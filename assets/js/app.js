@@ -1,6 +1,6 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {SEED,BSEED} from './seed.js';
-import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps} from './core.js';
+import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks} from './core.js';
 import {getRemote,putRemote} from './github.js';
 
 const $=s=>document.querySelector(s);
@@ -37,7 +37,7 @@ function render(){
   $('#sub').textContent=W.length?`${W.length} тренировок · с ${dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date)} по ${dLong(sorted[0].date)}`:'Тренировок пока нет';
   const wg=G.filter(g=>g.weighted&&g.rows.filter(r=>r.w>0).length>1);
   if(setHTML($('#stats'),`<div style="--i:0"><b data-n="${G.length}">${G.length}</b><span>упражнений</span></div><div style="--i:1"><b><span data-n="${wg.filter(g=>g.chg>0.001).length}">${wg.filter(g=>g.chg>0.001).length}</span> из ${wg.length}</b><span>становятся сильнее</span></div><div style="--i:2"><b data-n="${W.reduce((s,w)=>s+(w.items||[]).length,0)}">${W.reduce((s,w)=>s+(w.items||[]).length,0)}</b><span>записей</span></div>`)&&!RM())
-    for(const el of $('#stats').querySelectorAll('[data-n]')){const to=+el.dataset.n,from=+(el.dataset.f||0),t0=performance.now()+120;
+    if(!RM())for(const el of $('#stats').querySelectorAll('[data-n]')){const to=+el.dataset.n,from=+(el.dataset.f||0),t0=performance.now()+120;
       const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/700)),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};el.textContent=from;requestAnimationFrame(step)}
   const gyms=['Все',...new Set(W.map(w=>w.gym).filter(Boolean))];
   setHTML($('#gyms'),gyms.map(g=>`<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${g===gymF}">${esc(g)}</button>`).join(''));
@@ -56,7 +56,7 @@ function render(){
   const LIM=9,shown=filt||jAll?jl:jl.slice(0,LIM);
   $('#jc').textContent=`Показано ${shown.length} из ${filt?jl.length+' (за период)':sorted.length}`;
   $('#jall').hidden=filt||jl.length<=LIM;$('#jall').textContent=jAll?'Свернуть':`Показать все (${jl.length})`;
-  $('#wk').className='wk stg';
+  $('#wk').className=$('#wk')._seen?'wk':'wk stg';if(!$('#tab-journal').hidden)$('#wk')._seen=1;
   setHTML($('#wk'),shown.length?shown.map((w,i)=>`<article class="panel wkc" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span><span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
   renderBody();
 }
@@ -66,7 +66,7 @@ function renderDetail(g){
   const el=$('#detail');
   if(!g){setHTML(el,'<div class="empty">Выбери упражнение слева</div>');el._k=null;return}
   const rs=g.rows;const wr=rs.filter(r=>r.w>0);
-  const html=`<h2>${esc(g.ex)} <span class="tag">${esc(g.gyms.join(' · '))}</span></h2>
+  const html=`<button type="button" class="back ghost" data-back>← Все упражнения</button><h2>${esc(g.ex)} <span class="tag">${esc(g.gyms.join(' · '))}</span></h2>
   ${g.weighted?`<h3 style="margin-top:16px">Рекорды рабочего веса по повторам</h3><div class="recs">${recsOf(rs).map(r=>`<div><span>на ${r.r} ${raz(r.r)}</span><b>${esc(wTxt(r))}</b><small>${esc(dShort(r.date))} · ${esc(r.gym)}</small></div>`).join('')}</div>`:''}
   <div class="legend">${g.weighted?'<span><i></i>рабочий вес, кг</span><span><i class="e"></i>сила с учётом повторов (≈1ПМ)</span>':'<span><i></i>повторов в подходе</span>'}</div>
   <div class="fig"><svg id="ch" role="img" aria-label="График прогресса"></svg></div>
@@ -87,11 +87,11 @@ function renderDetail(g){
     const P=pts.filter(p=>val(p)!=null);
     if(!P.length){svg.innerHTML='';return}
     const vs=P.flatMap(p=>g.weighted?[p.w,p.e||p.w]:[p.r]);
-    let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo=Math.max(0,lo-pad);hi+=pad;
+    let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.06;lo=Math.max(0,lo-pad);hi+=pad;const nt=niceTicks(lo,hi,5,!g.weighted);lo=nt.lo;hi=nt.hi;
     const x=i=>P.length===1?(L+Wd-R)/2:L+i*(Wd-L-R)/(P.length-1);
     const y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
     let s='';
-    for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(Math.round(v*10)/10))}</text>`}
+    for(const v of nt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(v))}</text>`}
     const step=Math.max(1,Math.ceil(P.length/Math.floor((Wd-L-R)/(small?40:52))));
     const roomy=(Wd-L-R)/Math.max(1,P.length-1)>=(small?44:56);
     const an=svg.dataset.drawn?'':' ';svg.dataset.drawn=1;
@@ -112,14 +112,16 @@ function renderDetail(g){
 
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.k){sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:'smooth',block:'start'})}
+  if('back' in t.dataset){const cur=document.querySelector('#list .ex[aria-current=true]');$('#tab-progress .main>.panel').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});cur&&cur.focus({preventScroll:true})}
+  else if(t.dataset.k){sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
   else if(t.dataset.g){gymF=t.dataset.g;sel=null;render()}
   else if(t.dataset.ed)openEd(W.find(w=>w.id===t.dataset.ed),false);
   else if(t.dataset.cp)openEd(W.find(w=>w.id===t.dataset.cp),true);
   else if(t.dataset.del){
-    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Точно удалить?';t.classList.add('danger');setTimeout(()=>{t.dataset.sure='';t.textContent='Удалить';t.classList.remove('danger')},4000);return}
+    const w=W.find(x=>x.id===t.dataset.del);if(!w)return;
     const card=t.closest('.wkc');if(card&&!RM()){card.classList.add('rout');await new Promise(r=>setTimeout(r,200))}
-    change({t:'del',id:t.dataset.del})
+    change({t:'del',id:w.id});
+    flash(`Тренировка ${dLong(w.date)} удалена`,{label:'Отменить',fn:()=>{change({t:'up',w});flash('Тренировка восстановлена')}}) 
   }
 });
 $('#q').addEventListener('input',render);
@@ -140,10 +142,10 @@ function rowHTML(it={}){
   return `<div class="row${isNew?' new':''}">
   <div class="top2"><span class="num"></span><select class="exs" aria-label="Упражнение"><option value="">Выбери упражнение…</option><option value="__new" ${isNew?'selected':''}>+ Новое упражнение</option><optgroup label="Мои упражнения">${opts}</optgroup></select><button type="button" class="ghost rm" aria-label="Убрать упражнение">✕</button></div>
   <div class="newx"><input type="text" class="exn" placeholder="Название нового упражнения" value="${esc(isNew?it.ex:'')}" aria-label="Название нового упражнения"></div>
-  <div class="f"><span class="lb">Вес, кг</span><div class="stp"><button type="button" data-st="-0.5" aria-label="Вес меньше на 0,5" tabindex="-1">−</button><input class="fw" inputmode="decimal" placeholder="0" aria-label="Вес, кг" value="${esc(it.w!=null?fmt(it.w):'')}"><button type="button" data-st="0.5" aria-label="Вес больше на 0,5" tabindex="-1">+</button></div></div>
+  <div class="f"><span class="lb">Вес, кг</span><div class="stp"><button type="button" data-st="-0.5" aria-label="Вес меньше на 0,5" tabindex="-1">−</button><input class="fw" inputmode="decimal" aria-label="Вес, кг" value="${esc(it.w!=null?fmt(it.w):'')}"><button type="button" data-st="0.5" aria-label="Вес больше на 0,5" tabindex="-1">+</button></div></div>
   <div class="f"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес">${[['total','общий'],['leg','на ногу'],['arm','на руку']].map(([k,t])=>`<button type="button" data-wt="${k}" aria-pressed="${k===wt}">${t}</button>`).join('')}</div></div>
-  <div class="f"><span class="lb">Подходы</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше подходов" tabindex="-1">−</button><input class="fs" inputmode="numeric" placeholder="3" aria-label="Подходы" value="${esc(it.s??'')}"><button type="button" data-st="1" aria-label="Больше подходов" tabindex="-1">+</button></div></div>
-  <div class="f"><span class="lb">Повторов</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше повторов" tabindex="-1">−</button><input class="fr" inputmode="numeric" placeholder="12" aria-label="Повторов в подходе" value="${esc(it.r??'')}"><button type="button" data-st="1" aria-label="Больше повторов" tabindex="-1">+</button></div></div>
+  <div class="f"><span class="lb">Подходы</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше подходов" tabindex="-1">−</button><input class="fs" inputmode="numeric" aria-label="Подходы" value="${esc(it.s??'')}"><button type="button" data-st="1" aria-label="Больше подходов" tabindex="-1">+</button></div></div>
+  <div class="f"><span class="lb">Повторов</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше повторов" tabindex="-1">−</button><input class="fr" inputmode="numeric" aria-label="Повторов в подходе" value="${esc(it.r??'')}"><button type="button" data-st="1" aria-label="Больше повторов" tabindex="-1">+</button></div></div>
   <label class="f wide wfull">Уровень / резинка<input class="fl" placeholder="например, 5 ур или зелёная" value="${esc(it.l)}"></label>
   <label class="f wide wfull">Заметка<input class="fn" placeholder="хват, ощущения…" value="${esc(note)}"></label>
   <p class="hint">${esc(known?hintFor(it.ex):'')}</p></div>`}
@@ -158,7 +160,9 @@ function openEd(w,copy){
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();$('#ferr').textContent='';
   openOv($('#ov'));$('#fd').focus({preventScroll:true});
 }
-$('#add').onclick=()=>openEd(null);
+const mob=matchMedia('(max-width:700px)');
+$('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):openEd(null);
+{let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-8||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y},{passive:true})}
 $('#cancel').onclick=()=>closeOv($('#ov'));
 $('#addrow').onclick=()=>{$('#rows').insertAdjacentHTML('beforeend',rowHTML());renum();const r=$('#rows').lastElementChild;r.classList.add('rin');r.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});r.querySelector('select').focus({preventScroll:true})};
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -166,6 +170,7 @@ $('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.st){const inp=b.parentElement.querySelector('input'),d=+b.dataset.st;const v=Math.max(0,Math.round(((num(inp.value)||0)+d)*100)/100);inp.value=fmt(v);
     inp.classList.remove('bump');void inp.offsetWidth;inp.classList.add('bump')}
   else if(b.dataset.wt){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)}});
+$('#rows').addEventListener('input',e=>{const p=e.target.closest('[aria-invalid]');if(p)p.removeAttribute('aria-invalid')});
 $('#rows').addEventListener('change',e=>{
   if(!e.target.classList.contains('exs'))return;
   const row=e.target.closest('.row'),v=e.target.value;
@@ -173,24 +178,30 @@ $('#rows').addEventListener('change',e=>{
   if(v==='__new'){row.querySelector('.hint').textContent='';row.querySelector('.exn').focus();return}
   row.querySelector('.hint').textContent=hintFor(v);
   const l=lastUse(v)||[...W].flatMap(w=>w.items||[]).reverse().find(i=>i.ex===v);
-  if(l){const wt=wtOf(l);for(const x of row.querySelectorAll('[data-wt]'))x.setAttribute('aria-pressed',x.dataset.wt===wt)}
+  if(l){const wt=wtOf(l);for(const x of row.querySelectorAll('[data-wt]'))x.setAttribute('aria-pressed',x.dataset.wt===wt);
+    const f=row.querySelector('.fw'),fs=row.querySelector('.fs'),fr=row.querySelector('.fr');
+    if(!f.value&&!fs.value&&!fr.value){if(l.w!=null)f.value=fmt(l.w);if(l.s)fs.value=l.s;if(l.r)fr.value=l.r;
+      for(const i of [f,fs,fr])i.closest('.stp').removeAttribute('aria-invalid')}}
 });
 $('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const v=r.querySelector('.exs').value;if(v&&v!=='__new')r.querySelector('.hint').textContent=hintFor(v)}});
 $('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();if(!$('#fg').value)$('#fg').value=w.gym}};
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const date=$('#fd').value,gym=$('#fg').value.trim();
-  let bad='';
+  let bad='',firstBad=null;
+  for(const x of $('#rows').querySelectorAll('[aria-invalid]'))x.removeAttribute('aria-invalid');
   const items=[...$('#rows').children].map((r,i)=>{
     const sel=r.querySelector('.exs').value,isNew=sel==='__new';
     const ex=isNew?r.querySelector('.exn').value.trim():sel;
-    if(!ex){if(isNew)bad=`Впиши название нового упражнения (№${i+1})`;return null}
+    if(!ex){if(isNew){bad=`Впиши название нового упражнения (№${i+1})`;firstBad=firstBad||r.querySelector('.exn')}return null}
     const s=num(r.querySelector('.fs').value),rp=num(r.querySelector('.fr').value);
-    if(!s||!rp){bad=bad||`Укажи подходы и повторы у «${ex}»`;return null}
+    if(!s||!rp){bad=bad||`Укажи ${!s&&!rp?'подходы и повторы':!s?'подходы':'повторы'} у «${ex}»`;
+      for(const [v,c] of [[s,'.fs'],[rp,'.fr']])if(!v){r.querySelector(c).closest('.stp').setAttribute('aria-invalid','true');firstBad=firstBad||r.querySelector(c)}
+      return null}
     return {ex,m:isNew?false:!!knownM.get(ex),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
       wt:r.querySelector('[data-wt][aria-pressed=true]')?.dataset.wt||'total',l:r.querySelector('.fl').value.trim(),v:'',n:r.querySelector('.fn').value.trim()}
   }).filter(Boolean);
-  if(bad){$('#ferr').textContent=bad;return}
+  if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
   if(!date){$('#ferr').textContent='Укажи дату';return}
   if(!gym){$('#ferr').textContent='Укажи зал — от него зависит прогресс на тренажёрах';return}
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
@@ -209,7 +220,7 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd});flash('Копия загружена: '+W.length+' тренировок.')}
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
-function showTab(){const t=location.hash==='#journal'?'journal':location.hash==='#body'?'body':'progress';
+function showTab(){const t=location.hash==='#journal'?'journal':location.hash==='#body'?'body':'progress';document.documentElement.dataset.tab=t;
   for(const n of ['progress','journal','body']){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
   if(t==='body')for(const sv of [$('#bw'),$('#bm')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.dataset.tab===t?'page':'false');
@@ -223,16 +234,16 @@ addEventListener('resize',moveInd);document.fonts&&document.fonts.ready.then(mov
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector('.tabs').classList.add('ready')));
 $('#jf').addEventListener('change',render);$('#jt').addEventListener('change',render);
 $('#jr').onclick=()=>{$('#jf').value='';$('#jt').value='';jAll=false;render()};
-$('#jall').onclick=()=>{jAll=!jAll;render();if(!jAll)$('#tab-journal').scrollIntoView({behavior:'smooth'})};
+$('#jall').onclick=()=>{jAll=!jAll;render();if(!jAll)$('#tab-journal').scrollIntoView({behavior:RM()?'auto':'smooth'})};
 function lineChart(svg,series,unit){
   const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
     const small=Wd<520,L=small?34:42,R=16,T=22,Bm=30;
     const all=series.flatMap(se=>se.pts);if(!all.length){svg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Пока нет данных</text>`;return}
     const ts=all.map(p=>Date.parse(p.d));let t0=Math.min(...ts),t1=Math.max(...ts);if(t0===t1){t0-=864e5;t1+=864e5}
-    let lo=Math.min(...all.map(p=>p.v)),hi=Math.max(...all.map(p=>p.v));if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+    let lo=Math.min(...all.map(p=>p.v)),hi=Math.max(...all.map(p=>p.v));if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.06;lo-=pad;hi+=pad;const yt=niceTicks(lo,hi,5);lo=yt.lo;hi=yt.hi;
     const x=d=>L+(Date.parse(d)-t0)/(t1-t0)*(Wd-L-R),y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-Bm);
     const an=!svg.dataset.drawn;svg.dataset.drawn=1;let s='';
-    for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(Math.round(v*10)/10))}</text>`}
+    for(const v of yt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(v))}</text>`}
     const ds=[...new Set(all.map(p=>p.d))].sort(),nt=Math.max(2,Math.floor((Wd-L-R)/(small?58:70)));
     const st=Math.max(1,Math.ceil(ds.length/nt));let lastX=-1e9;
     ds.forEach((d,i)=>{if(i%st&&i!==ds.length-1)return;const xx=x(d);if(xx-lastX<(small?46:54))return;lastX=xx;s+=`<text x="${xx}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(dShort(d))}</text>`});
@@ -266,15 +277,22 @@ function openB(m){bEdit=m?m.id:null;$('#bvt').textContent=m?'Изменить з
 $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>closeOv($('#bv'));
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.be)openB(B.find(m=>m.id===t.dataset.be));
-  else if(t.dataset.bd){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Точно?';t.classList.add('danger');setTimeout(()=>{t.dataset.sure='';t.textContent='Удалить';t.classList.remove('danger')},4000);return}change({t:'bdel',id:t.dataset.bd})}});
+  else if(t.dataset.bd){const m=B.find(x=>x.id===t.dataset.bd);if(!m)return;change({t:'bdel',id:m.id});
+    flash(`Замер ${dShort(m.date)} удалён`,{label:'Отменить',fn:()=>{change({t:'bup',m});flash('Замер восстановлен')}})}});
 $('#bform').addEventListener('submit',e=>{e.preventDefault();const date=$('#b_d').value;
   const m={date,w:num($('#b_w').value),waist:num($('#b_a').value),hips:num($('#b_h').value),thigh:num($('#b_t').value),n:$('#b_n').value.trim()};
   if(!date){$('#berr').textContent='Укажи дату';return}
   if([m.w,m.waist,m.hips,m.thigh].every(x=>x==null)){$('#berr').textContent='Заполни хотя бы вес или один замер';return}
   m.id=bEdit||('m-'+date+'-'+Date.now().toString(36));for(const k of ['w','waist','hips','thigh'])if(m[k]==null)m[k]=null;
   change({t:'bup',m});closeOv($('#bv'));flash(bEdit?'Замер обновлён':'Замер записан')});
-function flash(t){const el=document.createElement('div');el.className='msg';el.textContent=t;$('#msg').appendChild(el);
-  setTimeout(()=>{if(RM()){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),260)},4200)}
+function flash(t,act){const el=document.createElement('div');el.className='msg';el.textContent=t;
+  if(act){const b=document.createElement('button');b.type='button';b.textContent=act.label;el.append(' ',b);el.classList.add('has-act');
+    b.onclick=()=>{act.fn();clearTimeout(tm);el.remove()}}
+  $('#msg').appendChild(el);
+  const hide=()=>{if(RM()){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),260)};
+  let tm=setTimeout(hide,act?7000:4200);
+  const pause=()=>clearTimeout(tm),resume=()=>{clearTimeout(tm);tm=setTimeout(hide,3000)};
+  el.addEventListener('pointerenter',pause);el.addEventListener('pointerleave',resume);el.addEventListener('focusin',pause);el.addEventListener('focusout',resume)}
 
 const KEY='lia_fit_v1';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -282,7 +300,7 @@ let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[
 try{const r=ls.get(KEY);W=r?JSON.parse(r):SEED}catch(e){W=SEED}
 try{const r=ls.get(KEY+'_body');B=r?JSON.parse(r):BSEED}catch(e){B=BSEED}
 const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
-function setSt(t,bad){const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
+function setSt(t,bad){const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
 W=migrate(W)[0];
 let syncing=false,again=false,lastSync=0;
 async function sync(){
@@ -293,12 +311,12 @@ async function sync(){
       const base=data?{workouts:data.workouts,body:data.body||B}:{workouts:W,body:B};
       const next=data?applyOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
       if(!tok){if(data){W=next.workouts;B=next.body;cache();render()}
-        setSt(pend.length?'Есть несохранённые в GitHub изменения — добавь ключ':data?'Данные из GitHub · только просмотр':'В GitHub пока нет данных — добавь ключ',!!pend.length);break}
+        setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
       if(!data||pend.length||!data.body||mch){try{await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
       W=next.workouts;B=next.body;pend=[];savePend();cache();render();lastSync=Date.now();
-      setSt('Синхронизировано '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));break}
+      setSt('Сохранено · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));break}
   }catch(e){
-    setSt(e.status===401||e.status===403?'Ключ не подходит — проверь его в «Синхронизация»':navigator.onLine===false?'Нет интернета — сохранено на устройстве, отправлю позже':'Не получилось связаться с GitHub — сохранено на устройстве',true)}
+    setSt(e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
   syncing=false;if(again){again=false;sync()}
 }
 function change(op){const n=applyOps({workouts:W,body:B},[op]);W=n.workouts;B=n.body;pend.push(op);savePend();cache();render();sync()}
