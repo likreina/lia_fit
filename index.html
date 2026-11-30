@@ -36,11 +36,11 @@
       <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
     </div>
-    <button class="primary" id="add" type="button"><span aria-hidden="true" style="font-size:20px;font-weight:400">+</span> Записать тренировку</button>
+    <button class="primary" id="add" type="button"><span aria-hidden="true" class="plus">+</span><span class="lab lw">Записать тренировку</span><span class="lab lb">Записать замер</span></button>
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress">Прогресс</a><a href="#journal" data-tab="journal" aria-controls="tab-journal">Журнал тренировок</a><a href="#body" data-tab="body" aria-controls="tab-body">Вес и замеры</a><span class="ind" aria-hidden="true"></span></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">

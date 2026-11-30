@@ -1,6 +1,6 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {SEED,BSEED} from './seed.js';
-import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps} from './core.js';
+import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks} from './core.js';
 import {getRemote,putRemote} from './github.js';
 
 const $=s=>document.querySelector(s);
@@ -66,7 +66,7 @@ function renderDetail(g){
   const el=$('#detail');
   if(!g){setHTML(el,'<div class="empty">Выбери упражнение слева</div>');el._k=null;return}
   const rs=g.rows;const wr=rs.filter(r=>r.w>0);
-  const html=`<h2>${esc(g.ex)} <span class="tag">${esc(g.gyms.join(' · '))}</span></h2>
+  const html=`<button type="button" class="back ghost" data-back>← Все упражнения</button><h2>${esc(g.ex)} <span class="tag">${esc(g.gyms.join(' · '))}</span></h2>
   ${g.weighted?`<h3 style="margin-top:16px">Рекорды рабочего веса по повторам</h3><div class="recs">${recsOf(rs).map(r=>`<div><span>на ${r.r} ${raz(r.r)}</span><b>${esc(wTxt(r))}</b><small>${esc(dShort(r.date))} · ${esc(r.gym)}</small></div>`).join('')}</div>`:''}
   <div class="legend">${g.weighted?'<span><i></i>рабочий вес, кг</span><span><i class="e"></i>сила с учётом повторов (≈1ПМ)</span>':'<span><i></i>повторов в подходе</span>'}</div>
   <div class="fig"><svg id="ch" role="img" aria-label="График прогресса"></svg></div>
@@ -87,11 +87,11 @@ function renderDetail(g){
     const P=pts.filter(p=>val(p)!=null);
     if(!P.length){svg.innerHTML='';return}
     const vs=P.flatMap(p=>g.weighted?[p.w,p.e||p.w]:[p.r]);
-    let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo=Math.max(0,lo-pad);hi+=pad;
+    let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.06;lo=Math.max(0,lo-pad);hi+=pad;const nt=niceTicks(lo,hi,5,!g.weighted);lo=nt.lo;hi=nt.hi;
     const x=i=>P.length===1?(L+Wd-R)/2:L+i*(Wd-L-R)/(P.length-1);
     const y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
     let s='';
-    for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(Math.round(v*10)/10))}</text>`}
+    for(const v of nt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(v))}</text>`}
     const step=Math.max(1,Math.ceil(P.length/Math.floor((Wd-L-R)/(small?40:52))));
     const roomy=(Wd-L-R)/Math.max(1,P.length-1)>=(small?44:56);
     const an=svg.dataset.drawn?'':' ';svg.dataset.drawn=1;
@@ -112,7 +112,8 @@ function renderDetail(g){
 
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.k){sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
+  if('back' in t.dataset){const cur=document.querySelector('#list .ex[aria-current=true]');$('#tab-progress .main>.panel').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});cur&&cur.focus({preventScroll:true})}
+  else if(t.dataset.k){sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
   else if(t.dataset.g){gymF=t.dataset.g;sel=null;render()}
   else if(t.dataset.ed)openEd(W.find(w=>w.id===t.dataset.ed),false);
   else if(t.dataset.cp)openEd(W.find(w=>w.id===t.dataset.cp),true);
@@ -159,7 +160,9 @@ function openEd(w,copy){
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();$('#ferr').textContent='';
   openOv($('#ov'));$('#fd').focus({preventScroll:true});
 }
-$('#add').onclick=()=>openEd(null);
+const mob=matchMedia('(max-width:700px)');
+$('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):openEd(null);
+{let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-8||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y},{passive:true})}
 $('#cancel').onclick=()=>closeOv($('#ov'));
 $('#addrow').onclick=()=>{$('#rows').insertAdjacentHTML('beforeend',rowHTML());renum();const r=$('#rows').lastElementChild;r.classList.add('rin');r.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});r.querySelector('select').focus({preventScroll:true})};
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -217,7 +220,7 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd});flash('Копия загружена: '+W.length+' тренировок.')}
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
-function showTab(){const t=location.hash==='#journal'?'journal':location.hash==='#body'?'body':'progress';
+function showTab(){const t=location.hash==='#journal'?'journal':location.hash==='#body'?'body':'progress';document.documentElement.dataset.tab=t;
   for(const n of ['progress','journal','body']){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
   if(t==='body')for(const sv of [$('#bw'),$('#bm')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.dataset.tab===t?'page':'false');
@@ -237,10 +240,10 @@ function lineChart(svg,series,unit){
     const small=Wd<520,L=small?34:42,R=16,T=22,Bm=30;
     const all=series.flatMap(se=>se.pts);if(!all.length){svg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Пока нет данных</text>`;return}
     const ts=all.map(p=>Date.parse(p.d));let t0=Math.min(...ts),t1=Math.max(...ts);if(t0===t1){t0-=864e5;t1+=864e5}
-    let lo=Math.min(...all.map(p=>p.v)),hi=Math.max(...all.map(p=>p.v));if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+    let lo=Math.min(...all.map(p=>p.v)),hi=Math.max(...all.map(p=>p.v));if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.06;lo-=pad;hi+=pad;const yt=niceTicks(lo,hi,5);lo=yt.lo;hi=yt.hi;
     const x=d=>L+(Date.parse(d)-t0)/(t1-t0)*(Wd-L-R),y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-Bm);
     const an=!svg.dataset.drawn;svg.dataset.drawn=1;let s='';
-    for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(Math.round(v*10)/10))}</text>`}
+    for(const v of yt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(v))}</text>`}
     const ds=[...new Set(all.map(p=>p.d))].sort(),nt=Math.max(2,Math.floor((Wd-L-R)/(small?58:70)));
     const st=Math.max(1,Math.ceil(ds.length/nt));let lastX=-1e9;
     ds.forEach((d,i)=>{if(i%st&&i!==ds.length-1)return;const xx=x(d);if(xx-lastX<(small?46:54))return;lastX=xx;s+=`<text x="${xx}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(dShort(d))}</text>`});

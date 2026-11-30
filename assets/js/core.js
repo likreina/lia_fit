@@ -55,3 +55,13 @@ export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
   case 'all':return {workouts:o.list,body:o.body||b};case 'up':return {workouts:up(w,o.w),body:b};case 'del':return {workouts:w.filter(x=>x.id!==o.id),body:b};
   case 'bup':return {workouts:w,body:up(b,o.m)};case 'bdel':return {workouts:w,body:b.filter(x=>x.id!==o.id)};default:return S}},st);
+// «Красивые» деления оси: шаг 1/2/2,5/5 × 10ⁿ, для целых величин (повторы) — только целые.
+export function niceTicks(lo,hi,n=5,int=false){
+  if(!(hi>lo)){lo-=1;hi+=1}
+  const raw=(hi-lo)/Math.max(1,n-1),p=10**Math.floor(Math.log10(raw));
+  let step=(int?[1,2,5,10]:[1,2,2.5,5,10]).map(m=>m*p).find(s=>s>=raw-1e-12);
+  if(int)step=Math.max(1,Math.round(step));
+  const r=v=>Math.round(v*1e6)/1e6,a=r(Math.floor(lo/step+1e-9)*step),b=r(Math.ceil(hi/step-1e-9)*step),ticks=[];
+  for(let v=a;v<=b+step/1e6;v=r(v+step))ticks.push(v);
+  return {lo:a,hi:b,step,ticks};
+}
