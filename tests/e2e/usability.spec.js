@@ -9,7 +9,7 @@ const lastOf = ex => {
 test.describe('доступность', () => {
   for (const tab of ['progress', 'journal', 'body']) {
     test(`axe: нет нарушений WCAG 2.2 AA на вкладке ${tab}`, async ({page, repo, errors}) => {
-      await page.goto('/#' + tab);
+      await page.goto('/app/#' + tab);
       await expect(page.locator('#st')).not.toBeEmpty();
       await page.waitForTimeout(600); // анимации появления
       const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -18,7 +18,7 @@ test.describe('доступность', () => {
   }
 
   test('ссылка «Перейти к содержимому» ведёт в main', async ({page, repo, errors}) => {
-    await page.goto('/');
+    await page.goto('/app/');
     await page.keyboard.press('Tab');
     const skip = page.locator('.skip');
     await expect(skip).toBeFocused();
@@ -29,7 +29,7 @@ test.describe('доступность', () => {
 
   test('при уменьшении движения счётчики сразу показывают итог', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
-    await page.goto('/');
+    await page.goto('/app/');
     await expect(page.locator('#stats b').first()).toHaveText(/^\d+$/);
     const n = await page.locator('#stats b').first().textContent();
     expect(Number(n)).toBeGreaterThan(0);
@@ -39,7 +39,7 @@ test.describe('доступность', () => {
 test.describe('форма тренировки', () => {
   test('поля пустые, а при выборе упражнения подставляется прошлый раз', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/');
+    await page.goto('/app/');
     await page.locator('#add').click();
     const row = page.locator('#rows .row').first();
     for (const c of ['.fw', '.fs', '.fr']) {
@@ -55,7 +55,7 @@ test.describe('форма тренировки', () => {
 
   test('незаполненное поле подсвечивается и получает фокус', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/');
+    await page.goto('/app/');
     await page.locator('#add').click();
     const row = page.locator('#rows .row').first();
     await row.locator('select.exs').selectOption('__new');
@@ -73,7 +73,7 @@ test.describe('форма тренировки', () => {
 test.describe('удаление с отменой', () => {
   test('тренировку можно вернуть кнопкой «Отменить»', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/#journal');
+    await page.goto('/app/#journal');
     await expect(page.locator('#st')).toContainText('Сохранено');
     const first = page.locator('#wk article').first();
     const id = await first.getAttribute('data-id');
@@ -87,7 +87,7 @@ test.describe('удаление с отменой', () => {
 
   test('замер можно вернуть кнопкой «Отменить»', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/#body');
+    await page.goto('/app/#body');
     await page.locator('#btb [data-bd]').first().click();
     await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length - 1);
     await page.locator('.msg button', {hasText: 'Отменить'}).click();
@@ -96,7 +96,7 @@ test.describe('удаление с отменой', () => {
 });
 
 test('сайт можно установить на экран «Домой»: манифест и иконки на месте', async ({page, request, repo, errors}) => {
-  await page.goto('/');
+  await page.goto('/app/');
   const href = await page.locator('link[rel=manifest]').getAttribute('href');
   const manifest = await (await request.get(new URL(href, page.url()).href)).json();
   expect(manifest.icons.length).toBeGreaterThan(0);

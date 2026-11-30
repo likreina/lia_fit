@@ -2,7 +2,7 @@ import {test, expect, DATA, withToken} from './fixtures.js';
 
 test.describe('просмотр', () => {
   test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
-    await page.goto('/');
+    await page.goto('/app/');
     await expect(page).toHaveTitle('Дневник силы');
     await expect(page.locator('#sub')).toContainText(`${DATA.workouts.length} тренировок`);
     await expect(page.locator('#st')).toContainText('Только просмотр');
@@ -11,7 +11,7 @@ test.describe('просмотр', () => {
   });
 
   test('поиск по упражнениям фильтрует список', async ({page, repo, errors}) => {
-    await page.goto('/');
+    await page.goto('/app/');
     const total = await page.locator('#list .ex').count();
     await page.locator('#q').fill('ягодичн');
     await expect(page.locator('#list .ex')).not.toHaveCount(total);
@@ -21,7 +21,7 @@ test.describe('просмотр', () => {
   });
 
   test('вкладки «Журнал» и «Тело» открываются по ссылкам', async ({page, repo, errors}) => {
-    await page.goto('/');
+    await page.goto('/app/');
     await page.locator('.tabs a[data-tab=journal]').click();
     await expect(page).toHaveURL(/#journal$/);
     await expect(page.locator('#tab-journal')).toBeVisible();
@@ -34,13 +34,13 @@ test.describe('просмотр', () => {
 
   test('работает без сети: показывает стартовые данные и сообщает об ошибке', async ({page, repo, errors}) => {
     repo.status = 500;
-    await page.goto('/');
+    await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('GitHub не отвечает');
     await expect(page.locator('#list .ex').first()).toBeVisible();
   });
 
   test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {
-    await page.goto('/');
+    await page.goto('/app/');
     await page.locator('#thm').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.reload();
@@ -51,7 +51,7 @@ test.describe('просмотр', () => {
 test.describe('запись', () => {
   test('новая тренировка сохраняется и отправляется в GitHub (ветка main)', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/');
+    await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Сохранено');
 
     await page.locator('#add').click();
@@ -79,7 +79,7 @@ test.describe('запись', () => {
 
   test('форма тренировки валидирует обязательные поля', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/');
+    await page.goto('/app/');
     await page.locator('#add').click();
     const row = page.locator('#rows .row').first();
     await row.locator('select.exs').selectOption('__new');
@@ -90,7 +90,7 @@ test.describe('запись', () => {
 
   test('замер тела добавляется на вкладке «Тело»', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/#body');
+    await page.goto('/app/#body');
     await expect(page.locator('#st')).toContainText('Сохранено');
     // на телефоне замер записывает плавающая кнопка
     await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
@@ -104,7 +104,7 @@ test.describe('запись', () => {
   test('неверный ключ — понятное сообщение, данные остаются на устройстве', async ({page, repo, errors}) => {
     await withToken(page, 'bad');
     repo.status = 401;
-    await page.goto('/');
+    await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Ключ доступа не подошёл');
   });
 });
