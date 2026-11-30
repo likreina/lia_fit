@@ -4,7 +4,7 @@ import {cp, mkdir, rm, writeFile} from 'node:fs/promises';
 
 const out = 'dist';
 // data.json не публикуется: сайт читает и пишет его через GitHub API, а не как статический файл.
-const files = ['index.html', 'assets'];
+const files = ['index.html', 'manifest.webmanifest', 'assets'];
 
 await rm(out, {recursive: true, force: true});
 await mkdir(out, {recursive: true});

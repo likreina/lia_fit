@@ -6,7 +6,7 @@
   --bg:light-dark(#faf7f5,#120b16);--card:light-dark(#fff,#1c1423);--card2:light-dark(#fdfbfc,#231a2b);
   --ink:light-dark(#22122c,#f2e9f6);--mute:light-dark(#76677f,#a594ae);--line:light-dark(#ece3ea,#2f2238);
   --head:#2b1238;--acc:#ff5a4e;--acc2:#ff7a52;--acc-ink:light-dark(#d93a2f,#ff7a70);
-  --plum:light-dark(#6b2fa0,#c9a6ff);--up:light-dark(#0b7a55,#4fd19b);--down:light-dark(#b8430f,#ff9466);
+  --plum:light-dark(#6b2fa0,#c9a6ff);--up:light-dark(#056445,#4fd19b);--down:light-dark(#a83c0c,#ff9466);
   --soft:light-dark(#f5eef6,#291e31);--shc:light-dark(rgb(43 18 56/.09),rgb(0 0 0/.5));
   --sh1:0 1px 2px var(--shc),0 4px 14px -6px var(--shc);
   --sh2:0 2px 4px var(--shc),0 18px 40px -16px var(--shc);
@@ -23,6 +23,10 @@ h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.02em}h2{font-
 .band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 [hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:12px;z-index:50;padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
+main:focus{outline:none}
 
 /* ---------- шапка ---------- */
 header{color:#f6eefa;position:relative;overflow:clip;
@@ -41,7 +45,7 @@ button:focus-visible,.btn:focus-within:has(:focus-visible),input:focus-visible,s
 .primary{background:linear-gradient(180deg,var(--acc2),var(--acc));border-color:transparent;color:#fff;font-weight:700;box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 6px 16px -8px var(--acc)}
 .ghost{background:transparent}
 header .ghost,header .icon{color:#f6eefa;border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.05)}
-.icon{width:44px;padding:0;font-size:18px}
+.icon{flex:none;width:44px;padding:0;font-size:18px}
 button.danger,button.danger:hover{color:#fff!important;background:var(--down)!important;border-color:var(--down)!important}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 input,select{font:16px Onest,sans-serif;min-height:46px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;transition:border-color .15s,box-shadow .2s}
@@ -172,9 +176,27 @@ label.f,.f{font-size:13px;color:var(--mute);display:block}label.f input,label.f 
 .bump{animation:bump .22s var(--ease)}
 @keyframes bump{40%{transform:scale(1.12)}}
 
+/* ---------- поле с ошибкой ---------- */
+.stp[aria-invalid=true]{border-color:var(--down);box-shadow:0 0 0 3px color-mix(in oklab,var(--down) 18%,transparent)}
+.stp[aria-invalid=true] input{background:color-mix(in oklab,var(--down) 6%,transparent)}
+.steps{margin:4px 0 12px;padding-inline-start:20px;line-height:1.55}.steps li{margin:4px 0}
+.steps a,.dlg .note a{color:var(--acc-ink);font-weight:500}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;border-radius:6px;background:var(--soft)}
+
 /* ---------- тосты ---------- */
 .toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:grid;gap:8px;width:min(440px,calc(100% - 32px));pointer-events:none}
 .msg{padding:13px 18px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:var(--sh2);font-weight:500;text-align:center}
+.msg.has-act{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;padding:6px 6px 6px 18px}
+.msg button{flex:none;min-height:44px;border:0;background:color-mix(in oklab,var(--bg) 16%,transparent);color:var(--bg);font-weight:700}
+.msg button:focus-visible{outline-color:var(--acc2)}
+
+/* ---------- сенсорные экраны: цели касания не меньше 44 px ---------- */
+@media(pointer:coarse){
+  .chip,.st,td.acts2 button,.wkc .acts button,.seg button{min-height:44px}
+  .st{line-height:42px}
+  .seg{padding:2px}
+  .x{width:44px;min-height:44px}
+}
 
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.main>.panel:first-child{position:static}.list{max-height:330px}.bgrid{grid-template-columns:minmax(0,1fr)}.bkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .wfull{grid-column:1/-1}.top{grid-template-columns:minmax(0,1fr)}}

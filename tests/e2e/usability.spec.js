@@ -1,0 +1,109 @@
+import AxeBuilder from '@axe-core/playwright';
+import {test, expect, DATA, withToken} from './fixtures.js';
+
+const lastOf = ex => {
+  for (const w of [...DATA.workouts].sort((a, b) => (a.date < b.date ? 1 : -1)))
+    for (const it of w.items) if (it.ex === ex) return it;
+};
+
+test.describe('доступность', () => {
+  for (const tab of ['progress', 'journal', 'body']) {
+    test(`axe: нет нарушений WCAG 2.2 AA на вкладке ${tab}`, async ({page, repo, errors}) => {
+      await page.goto('/#' + tab);
+      await expect(page.locator('#st')).not.toBeEmpty();
+      await page.waitForTimeout(600); // анимации появления
+      const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+    });
+  }
+
+  test('ссылка «Перейти к содержимому» ведёт в main', async ({page, repo, errors}) => {
+    await page.goto('/');
+    await page.keyboard.press('Tab');
+    const skip = page.locator('.skip');
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main')).toBeFocused();
+  });
+
+  test('при уменьшении движения счётчики сразу показывают итог', async ({page, repo, errors}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('/');
+    await expect(page.locator('#stats b').first()).toHaveText(/^\d+$/);
+    const n = await page.locator('#stats b').first().textContent();
+    expect(Number(n)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('форма тренировки', () => {
+  test('поля пустые, а при выборе упражнения подставляется прошлый раз', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/');
+    await page.locator('#add').click();
+    const row = page.locator('#rows .row').first();
+    for (const c of ['.fw', '.fs', '.fr']) {
+      await expect(row.locator(c)).toHaveValue('');
+      await expect(row.locator(c)).not.toHaveAttribute('placeholder', /\d/);
+    }
+    await row.locator('select.exs').selectOption('Ягодичный мост');
+    const last = lastOf('Ягодичный мост');
+    await expect(row.locator('.fs')).toHaveValue(String(last.s));
+    await expect(row.locator('.fr')).toHaveValue(String(last.r));
+    if (last.w != null) await expect(row.locator('.fw')).toHaveValue(String(last.w).replace('.', ','));
+  });
+
+  test('незаполненное поле подсвечивается и получает фокус', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/');
+    await page.locator('#add').click();
+    const row = page.locator('#rows .row').first();
+    await row.locator('select.exs').selectOption('__new');
+    await row.locator('.exn').fill('Новое');
+    await row.locator('.fs').fill('3');
+    await page.locator('#form button[type=submit]').click();
+    await expect(page.locator('#ferr')).toHaveText('Укажи повторы у «Новое»');
+    await expect(row.locator('.fr')).toBeFocused();
+    await expect(row.locator('.fr').locator('..')).toHaveAttribute('aria-invalid', 'true');
+    await row.locator('.fr').fill('8');
+    await expect(row.locator('.fr').locator('..')).not.toHaveAttribute('aria-invalid');
+  });
+});
+
+test.describe('удаление с отменой', () => {
+  test('тренировку можно вернуть кнопкой «Отменить»', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/#journal');
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    const first = page.locator('#wk article').first();
+    const id = await first.getAttribute('data-id');
+    await first.locator('[data-del]').click();
+    await expect(page.locator(`#wk article[data-id="${id}"]`)).toHaveCount(0);
+    await page.locator('.msg button', {hasText: 'Отменить'}).click();
+    await expect(page.locator(`#wk article[data-id="${id}"]`)).toHaveCount(1);
+    await expect.poll(() => repo.data.workouts.some(w => w.id === id)).toBe(true);
+    await expect.poll(() => repo.data.workouts.length).toBe(DATA.workouts.length);
+  });
+
+  test('замер можно вернуть кнопкой «Отменить»', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/#body');
+    await page.locator('#btb [data-bd]').first().click();
+    await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length - 1);
+    await page.locator('.msg button', {hasText: 'Отменить'}).click();
+    await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length);
+  });
+});
+
+test('сайт можно установить на экран «Домой»: манифест и иконки на месте', async ({page, request, repo, errors}) => {
+  await page.goto('/');
+  const href = await page.locator('link[rel=manifest]').getAttribute('href');
+  const manifest = await (await request.get(new URL(href, page.url()).href)).json();
+  expect(manifest.icons.length).toBeGreaterThan(0);
+  for (const icon of manifest.icons) {
+    const r = await request.get(new URL(icon.src, new URL(href, page.url())).href);
+    expect(r.ok(), icon.src).toBe(true);
+  }
+  const apple = await page.locator('link[rel=apple-touch-icon]').getAttribute('href');
+  expect((await request.get(new URL(apple, page.url()).href)).ok()).toBe(true);
+});
