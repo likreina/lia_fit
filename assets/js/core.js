@@ -1,0 +1,57 @@
+// Чистая логика дневника: форматирование, статистика, миграции данных,
+// операции над состоянием. Без DOM — покрыто модульными тестами (tests/unit).
+export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
+export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7);
+export const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+export const dLong=iso=>+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1];
+export const e1=(w,r)=>w>0&&r>0?w*(1+Math.min(r,30)/30):null;
+export const keyOf=it=>it.ex;
+export function groups(W){
+  const g=new Map();
+  for(const w of W)for(const it of (w.items||[])){
+    if(!it.ex)continue;const k=keyOf(it);
+    if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:null,rows:[]});
+    g.get(k).rows.push({...it,date:w.date,gym:w.gym,wid:w.id});
+  }
+  for(const x of g.values()){
+    x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.gyms=[...new Set(x.rows.map(r=>r.gym).filter(Boolean))];
+    const wr=x.rows.filter(r=>r.w>0);x.weighted=wr.length>0;
+    x.first=wr[0];x.last=wr[wr.length-1];
+    x.best=wr.reduce((m,r)=>Math.max(m,e1(r.w,r.r)||0),0);
+    const ss=new Map();for(const r of x.rows){const v=x.weighted?e1(r.w,r.r):r.r;if(v>0)ss.set(r.date,Math.max(ss.get(r.date)||0,v))}
+    const sv=[...ss.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]);x.chg=null;
+    if(sv.length>=2){const k=Math.min(3,Math.floor(sv.length/2)),a=Math.max(...sv.slice(0,k)),b=Math.max(...sv.slice(-k));x.chg=b/a-1}
+  }
+  return [...g.values()].sort((a,b)=>a.key.localeCompare(b.key,'ru'));
+}
+export const raz=n=>(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'раза':'раз';
+export const sr=r=>`${r.s}×${r.r}`;
+export const wtOf=it=>it.wt||(/на ногу/.test(it.n||'')?'leg':/на каждую руку|на руку/.test(it.n||'')?'arm':(it.ex==='Болгарские выпады'&&it.w>0)?'leg':'total');
+export const WTL={total:'',leg:' на ногу',arm:' на руку'};
+export const wTxt=r=>r.w!=null?fmt(r.w)+' кг'+WTL[wtOf(r)]:'';
+export function recsOf(rows){const m=new Map();for(const r of rows){if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
+export const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
+export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>0.001?'up':c<-0.001?'down':'flat'}">${c>0?'+':''}${Math.round(c*100)}%</span>`;
+export function csv(W){
+  const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const L=[['Дата','Зал','Упражнение','Тренажёр','Подходы','Повторы','Вес кг','Вес считается','≈1ПМ','Уровень','Заметка'].join(';')];
+  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:'на руку'}[wtOf(it)],fmt(e1(it.w,it.r)&&Math.round(e1(it.w,it.r)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
+  return '﻿'+L.join('\r\n');
+}
+export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
+export const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+export const REN={'Присед в Смите узкие ноги':'Присед в Смите','Отведения на ягодицы, тренажёр':'Разведения на ягодицы, тренажёр','Отведения на ягодицы, рычажный тренажёр':'Разведения на ягодицы, рычажный тренажёр'};
+export function migrate(list){let ch=false;const out=list.map(w=>{let wc=false;const items=(w.items||[]).map(it=>{let ex=REN[it.ex]||it.ex,m=it.m,v=it.v;
+    if(ex==='Молитва на пресс'&&/рычаж/.test(v||'')){ex='Молитва на пресс, рычажный тренажёр';v='';m=true}
+    let wt=it.wt;
+    if(ex==='Молитва на пресс'){if(w.gym==='Зал 1'){ex='Молитва на пресс, кроссовер';m=false}else if(w.gym==='DDX'){ex='Молитва на пресс, блочный тренажёр';m=true}}
+    if(ex==='Жим одной ногой'){if(w.gym==='DDX')ex='Жим одной ногой, блочный тренажёр';else if(w.gym==='BF')ex='Жим одной ногой, тренажёр 45° с блинами'}
+    if(ex==='Нижний блок (тренажёр)'&&w.gym==='DDX'){ex='Нижний блок, блочный тренажёр на обе руки';wt='total'}
+    if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;return {...it,ex,m,v,wt}}return it});
+  if(wc){ch=true;return {...w,items}}return w});return [out,ch]}
+export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
+export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
+  case 'all':return {workouts:o.list,body:o.body||b};case 'up':return {workouts:up(w,o.w),body:b};case 'del':return {workouts:w.filter(x=>x.id!==o.id),body:b};
+  case 'bup':return {workouts:w,body:up(b,o.m)};case 'bdel':return {workouts:w,body:b.filter(x=>x.id!==o.id)};default:return S}},st);
