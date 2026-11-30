@@ -6,7 +6,7 @@ import {
 } from '../../assets/js/core.js';
 
 const item = (o = {}) => ({ex: 'Жим', m: false, s: 3, r: 10, w: 20, v: '', l: '', n: '', wt: 'total', ...o});
-const wo = (date, items, gym = 'Зал 1') => ({id: 'w-' + date, date, gym, items});
+const wo = (date, items, gym = 'HM') => ({id: 'w-' + date, date, gym, items});
 
 describe('форматирование', () => {
   test('esc экранирует HTML', () => {
@@ -80,7 +80,7 @@ describe('расчёты силы', () => {
     assert.deepEqual(G.map(g => g.key), ['Жим', 'Планка']);
     const press = G[0];
     assert.deepEqual(press.rows.map(r => r.date), ['2026-01-01', '2026-01-05', '2026-01-10']);
-    assert.deepEqual(press.gyms, ['Зал 1', 'DDX']);
+    assert.deepEqual(press.gyms, ['HM', 'DDX']);
     assert.equal(press.weighted, true);
     assert.equal(press.first.w, 20);
     assert.equal(press.last.w, 30);
@@ -110,6 +110,15 @@ describe('данные и синхронизация', () => {
       ['Присед в Смите', 'Молитва на пресс, блочный тренажёр', 'Жим одной ногой, тренажёр 45° с блинами']);
     assert.equal(out[1].items[0].m, true);
     assert.equal(W[0].items[0].ex, 'Присед в Смите узкие ноги', 'исходные данные не мутируются');
+  });
+  test('migrate переименовывает «Зал 1» в HM, правила по залу работают после переименования', () => {
+    const W = [wo('2026-01-01', [item({ex: 'Молитва на пресс'})], 'Зал 1'), wo('2026-01-02', [item()], 'DDX')];
+    const [out, changed] = migrate(W);
+    assert.equal(changed, true);
+    assert.equal(out[0].gym, 'HM');
+    assert.equal(out[0].items[0].ex, 'Молитва на пресс, кроссовер');
+    assert.equal(out[1], W[1], 'другие залы не меняются');
+    assert.equal(W[0].gym, 'Зал 1', 'исходные данные не мутируются');
   });
   test('migrate не трогает актуальные данные', () => {
     const W = [wo('2026-01-01', [item()])];
@@ -153,8 +162,8 @@ describe('экспорт CSV', () => {
     assert.ok(out.startsWith('﻿'));
     const lines = out.slice(1).split('\r\n');
     assert.equal(lines.length, 3);
-    assert.equal(lines[1], '01.01.2026;Зал 1;Жим;да;3;10;20;общий;26,7;;');
-    assert.equal(lines[2], '01.02.2026;Зал 1;"Тяга; узкая";;3;10;20;на ногу;26,7;;"с ""паузой"""');
+    assert.equal(lines[1], '01.01.2026;HM;Жим;да;3;10;20;общий;26,7;;');
+    assert.equal(lines[2], '01.02.2026;HM;"Тяга; узкая";;3;10;20;на ногу;26,7;;"с ""паузой"""');
   });
 });
 
@@ -180,5 +189,20 @@ describe('деления осей графиков', () => {
   });
   test('без ошибок округления', () => {
     for (const t of niceTicks(0.1, 0.7, 5).ticks) assert.equal(String(t).length <= 5, true, String(t));
+  });
+});
+
+import {plural, perWeek} from '../../assets/js/core.js';
+
+describe('показатели в шапке', () => {
+  test('plural склоняет по-русски', () => {
+    const f = n => plural(n, 'тренировка', 'тренировки', 'тренировок');
+    assert.deepEqual([1, 2, 5, 11, 21, 22, 36, 42, 111, 0].map(f),
+      ['тренировка', 'тренировки', 'тренировок', 'тренировок', 'тренировка', 'тренировки', 'тренировок', 'тренировки', 'тренировок', 'тренировок']);
+  });
+  test('perWeek — среднее за последние 4 недели', () => {
+    const W = ['2026-11-30', '2026-11-28', '2026-11-20', '2026-11-10', '2026-11-03', '2026-11-02', '2026-10-01'].map(date => ({date}));
+    assert.equal(perWeek(W, '2026-11-30'), 5 / 4);
+    assert.equal(perWeek([], '2026-11-30'), 0);
   });
 });
