@@ -92,7 +92,8 @@ test.describe('запись', () => {
     await withToken(page);
     await page.goto('/#body');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await page.locator('#badd').click();
+    // на телефоне замер записывает плавающая кнопка
+    await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
     await page.locator('#b_d').fill('2030-02-01');
     await page.locator('#b_w').fill('61,4');
     await page.locator('#bform button[type=submit]').click();

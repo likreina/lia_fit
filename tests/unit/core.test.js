@@ -157,3 +157,28 @@ describe('экспорт CSV', () => {
     assert.equal(lines[2], '01.02.2026;Зал 1;"Тяга; узкая";;3;10;20;на ногу;26,7;;"с ""паузой"""');
   });
 });
+
+import {niceTicks} from '../../assets/js/core.js';
+
+describe('деления осей графиков', () => {
+  test('повторы — только целые круглые деления', () => {
+    const t = niceTicks(7.3, 12.6, 5, true);
+    assert.ok(t.ticks.every(Number.isInteger), t.ticks.join());
+    assert.ok(t.lo <= 7.3 && t.hi >= 12.6);
+    assert.deepEqual(t.ticks, [6, 8, 10, 12, 14]);
+  });
+  test('вес — шаг из ряда 1, 2, 2,5, 5', () => {
+    const t = niceTicks(55.2, 71.4, 5);
+    assert.equal(t.step, 5);
+    assert.deepEqual(t.ticks, [55, 60, 65, 70, 75]);
+    assert.deepEqual(niceTicks(0, 1, 5).ticks, [0, 0.25, 0.5, 0.75, 1]);
+  });
+  test('одно значение и маленький диапазон', () => {
+    const t = niceTicks(10, 10, 5, true);
+    assert.ok(t.lo < 10 && t.hi > 10);
+    assert.ok(t.ticks.length >= 2 && t.ticks.length <= 6);
+  });
+  test('без ошибок округления', () => {
+    for (const t of niceTicks(0.1, 0.7, 5).ticks) assert.equal(String(t).length <= 5, true, String(t));
+  });
+});
