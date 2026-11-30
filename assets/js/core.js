@@ -43,14 +43,16 @@ export function csv(W){
 export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
 export const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 export const REN={'Присед в Смите узкие ноги':'Присед в Смите','Отведения на ягодицы, тренажёр':'Разведения на ягодицы, тренажёр','Отведения на ягодицы, рычажный тренажёр':'Разведения на ягодицы, рычажный тренажёр'};
-export function migrate(list){let ch=false;const out=list.map(w=>{let wc=false;const items=(w.items||[]).map(it=>{let ex=REN[it.ex]||it.ex,m=it.m,v=it.v;
+// Переименования залов: «Зал 1» — это HM
+export const GREN={'Зал 1':'HM'};
+export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN[w.gym]||w.gym;let wc=gym!==w.gym;const items=(w.items||[]).map(it=>{let ex=REN[it.ex]||it.ex,m=it.m,v=it.v;
     if(ex==='Молитва на пресс'&&/рычаж/.test(v||'')){ex='Молитва на пресс, рычажный тренажёр';v='';m=true}
     let wt=it.wt;
-    if(ex==='Молитва на пресс'){if(w.gym==='Зал 1'){ex='Молитва на пресс, кроссовер';m=false}else if(w.gym==='DDX'){ex='Молитва на пресс, блочный тренажёр';m=true}}
-    if(ex==='Жим одной ногой'){if(w.gym==='DDX')ex='Жим одной ногой, блочный тренажёр';else if(w.gym==='BF')ex='Жим одной ногой, тренажёр 45° с блинами'}
-    if(ex==='Нижний блок (тренажёр)'&&w.gym==='DDX'){ex='Нижний блок, блочный тренажёр на обе руки';wt='total'}
+    if(ex==='Молитва на пресс'){if(gym==='HM'){ex='Молитва на пресс, кроссовер';m=false}else if(gym==='DDX'){ex='Молитва на пресс, блочный тренажёр';m=true}}
+    if(ex==='Жим одной ногой'){if(gym==='DDX')ex='Жим одной ногой, блочный тренажёр';else if(gym==='BF')ex='Жим одной ногой, тренажёр 45° с блинами'}
+    if(ex==='Нижний блок (тренажёр)'&&gym==='DDX'){ex='Нижний блок, блочный тренажёр на обе руки';wt='total'}
     if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;return {...it,ex,m,v,wt}}return it});
-  if(wc){ch=true;return {...w,items}}return w});return [out,ch]}
+  if(wc){ch=true;return {...w,gym,items}}return w});return [out,ch]}
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
   case 'all':return {workouts:o.list,body:o.body||b};case 'up':return {workouts:up(w,o.w),body:b};case 'del':return {workouts:w.filter(x=>x.id!==o.id),body:b};
@@ -65,3 +67,7 @@ export function niceTicks(lo,hi,n=5,int=false){
   for(let v=a;v<=b+step/1e6;v=r(v+step))ticks.push(v);
   return {lo:a,hi:b,step,ticks};
 }
+// Склонение: plural(5,'тренировка','тренировки','тренировок') → 'тренировок'
+export const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?many:b===1?one:b>=2&&b<=4?few:many};
+// Сколько тренировок в неделю в среднем за последние 4 недели (до даты today включительно)
+export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;return W.filter(w=>{const d=Date.parse(w.date);return d>=from&&d<=t}).length/4}
