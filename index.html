@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дневник силы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: личный тренировочный дневник — бодро, ясно, без лишнего
+   IDEA: страница из блокнота тренера, где у каждого упражнения своя линия роста
+   PICTURE: большой график выбранного упражнения — вес и сила по датам
+   COLOUR and TYPE: глубокий сливовый, белый, коралловый акцент; Unbounded + Onest
+   LAYOUT: шапка-полоса, слева список упражнений, справа график; ниже журнал тренировок */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#140d18);--card:light-dark(#fff,#1f1626);--ink:light-dark(#22122c,#f2e9f6);--mute:light-dark(#76677f,#a594ae);--line:light-dark(#ece3ea,#34263d);--head:#2b1238;--acc:#ff5a4e;--plum:light-dark(#6b2fa0,#c9a6ff);--up:light-dark(#0b7a55,#4fd19b);--down:light-dark(#b8430f,#ff9466);--soft:light-dark(#f4edf6,#2a1e33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Onest,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:22px;font-weight:600}h3{font-size:18px;font-weight:600}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#f6eefa}
+header .wrap{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-end;justify-content:space-between}
+header p{margin:8px 0 0;color:#d6c4e0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:20px}
+.stats b{display:block;font:800 26px Unbounded,sans-serif;color:#fff}.stats span{font-size:13px;color:#cdb8da}
+button,.btn{font:500 16px Onest,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.ghost{background:transparent}
+header .ghost{color:#f6eefa;border-color:#5a3b6c}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+input,select{font:16px Onest,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .wrap{display:flex;gap:4px}
+.tabs a{display:inline-flex;align-items:center;min-height:52px;padding:0 18px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc);font-weight:700}
+.tabs a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+[hidden]{display:none!important}
+.st{flex-basis:100%;font-size:13px;color:#cdb8da;text-align:end}.st.bad{color:#ffb4a8}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{max-height:640px;overflow-y:auto;margin:0 -8px;padding:0 8px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:start;padding:10px 12px;border-radius:12px;border:0;background:none;min-height:56px;height:auto}
+.ex:hover{background:var(--soft)}.ex[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
+.ex .nm{font-weight:500}.ex .mt{grid-column:1;font-size:13px;color:var(--mute)}
+.ex .bd{grid-row:1/3;grid-column:2;align-self:center;font-weight:700;font-size:14px;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mute);vertical-align:middle;white-space:nowrap}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 32px;margin:14px 0 6px}
+.kpis div span{display:block;font-size:13px;color:var(--mute)}.kpis div b{font:600 clamp(22px,3vw,30px) Unbounded,sans-serif;white-space:nowrap}
+.fig{position:relative;min-height:340px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:6px;background:var(--acc)}
+.legend i.e{background:repeating-linear-gradient(90deg,var(--plum) 0 5px,transparent 5px 9px)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}td.n{text-align:end;white-space:nowrap}
+.flag{color:var(--down)}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.wkc h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wkc ul{list-style:none;padding:0;margin:10px 0 12px;font-size:14px}.wkc li{padding:3px 0;display:flex;justify-content:space-between;gap:10px}.wkc li span:last-child{text-align:end;flex:none;max-width:48%;color:var(--mute)}
+.wkc .acts button{min-height:38px;font-size:14px;padding:0 12px}
+.note{font-size:13px;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgb(20 8 26/.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:20px;padding:22px;width:min(1000px,100%);border:1px solid var(--line)}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+label.f{font-size:13px;color:var(--mute);display:block}label.f input,label.f select{margin-top:4px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.8fr);gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.row .top2{grid-column:1/-1;display:flex;gap:8px;align-items:center}.row .top2 select{flex:1;font-weight:500}
+.row .num{font:800 16px Unbounded,sans-serif;color:var(--acc);width:28px;flex:none;text-align:center}
+.row .newx{grid-column:1/-1;display:none;gap:10px;align-items:center;flex-wrap:wrap}.row.new .newx{display:flex}.row .newx input[type=text]{flex:1 1 220px}
+.row .m{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);white-space:nowrap;min-height:44px}.row .m input{width:20px;min-height:20px}
+.row .rm{min-height:44px;padding:0 14px}
+.row .hint{grid-column:1/-1;white-space:pre-line;font-size:13px;color:var(--mute);margin:-2px 0 0}
+.row .wide{grid-column:span 2}
+.recs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.recs div{background:var(--soft);border-radius:12px;padding:8px 12px;min-width:92px}.recs span{display:block;font-size:12px;color:var(--mute)}.recs b{font:600 18px Unbounded,sans-serif;white-space:nowrap}.recs small{display:block;font-size:12px;color:var(--mute)}
+.seg{display:flex;margin-top:4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;border-radius:0;min-height:42px;padding:0 6px;font-size:14px;background:none}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.msg{padding:12px 16px;border-radius:12px;background:var(--soft);margin-bottom:16px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.list{max-height:320px}}
+@media(max-width:760px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .wfull{grid-column:1/-1}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.fig path.wl{stroke-dasharray:3000;stroke-dashoffset:3000;animation:dr 1.1s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Дневник силы</h1>
+    <p id="sub">Загружаю тренировки…</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="acts">
+    <span id="st" class="st"></span><button class="ghost" id="syncb" type="button">Синхронизация</button><button class="ghost" id="exp" type="button">Скачать для Excel</button><button class="ghost" id="bk" type="button">Резервная копия</button><label class="btn ghost" style="display:inline-flex;align-items:center;color:#f6eefa;border-color:#5a3b6c">Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
+    <button class="primary" id="add" type="button">+ Записать тренировку</button>
+  </div>
+</div></header>
+
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress">Прогресс</a><a href="#journal" data-tab="journal">Журнал тренировок</a></div></nav>
+<div class="wrap" style="padding:16px max(5vw,16px) 0"><div id="msg"></div></div>
+<section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
+  <div class="main">
+    <div class="panel">
+      <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
+      <div class="chips" id="gyms"></div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
+  </div>
+</div></section>
+
+<section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
+  <h2>Журнал тренировок</h2>
+  <p class="note">Новые сверху. В свободных весах (гантели, штанга, своё тело) прогресс общий для всех залов, тренажёры и блоки считаются по каждому залу отдельно.</p>
+  <div class="wk" id="wk"></div>
+</div></section>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <form class="dlg" id="form" novalidate>
+    <h2 id="dt">Новая тренировка</h2>
+    <div class="top">
+      <label class="f">Дата<input type="date" id="fd" required></label>
+      <label class="f">Зал<input id="fg" list="gymlist" placeholder="BF"></label>
+      <label class="f">Заполнить как в тренировке<select id="fc"></select></label>
+    </div>
+    <div class="rows" id="rows"></div>
+    <p class="note">Для нового упражнения отметь «тренажёр или блок», если вес зависит от зала. Тогда прогресс по нему считается отдельно в каждом зале, а гантели и штанга — общие. Вес можно писать с запятой.</p>
+    <div class="acts" style="justify-content:space-between;margin-top:14px">
+      <button type="button" id="addrow">+ Упражнение</button>
+      <span class="acts"><button type="button" id="cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></span>
+    </div>
+    <p class="note flag" id="ferr"></p>
+  </form>
+</div>
+<div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
+  <h2 id="svt">Синхронизация с GitHub</h2>
+  <p class="note">Тренировки хранятся в файле data.json в репозитории likreina/lia_fit, поэтому на всех устройствах они одинаковые. Чтобы сайт мог записывать в этот файл, один раз на каждом устройстве вставь сюда свой ключ доступа GitHub. Ключ хранится только в этом браузере.</p>
+  <label class="f">Ключ доступа (token)<input id="tk" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
+
+<script>
+const SEED=[];
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
+const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7);
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const dLong=iso=>+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1];
+const e1=(w,r)=>w>0&&r>0?w*(1+Math.min(r,30)/30):null;
+let W=[],sel=null,gymF='Все',editId=null,canWrite=true;
+
+const keyOf=(it,gym)=>it.m?it.ex+' · '+gym:it.ex;
+function groups(){
+  const g=new Map();
+  for(const w of W)for(const it of (w.items||[])){
+    if(!it.ex)continue;const k=keyOf(it,w.gym);
+    if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:it.m?w.gym:null,rows:[]});
+    g.get(k).rows.push({...it,date:w.date,gym:w.gym});
+  }
+  for(const x of g.values()){
+    x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    const wr=x.rows.filter(r=>r.w>0);x.weighted=wr.length>0;
+    x.first=wr[0];x.last=wr[wr.length-1];
+    x.best=wr.reduce((m,r)=>Math.max(m,e1(r.w,r.r)||0),0);
+    x.chg=x.weighted&&x.first.w>0?x.last.w/x.first.w-1:null;
+    if(!x.weighted&&x.rows.length>1){const a=x.rows[0],b=x.rows[x.rows.length-1];x.chg=a.r>0?b.r/a.r-1:null}
+  }
+  return [...g.values()].sort((a,b)=>b.rows.length-a.rows.length||a.key.localeCompare(b.key,'ru'));
+}
+const sr=r=>`${r.s}×${r.r}`;
+const wtOf=it=>it.wt||(/на ногу/.test(it.n||'')?'leg':/на каждую руку|на руку/.test(it.n||'')?'arm':(it.ex==='Болгарские выпады'&&it.w>0)?'leg':'total');
+const WTL={total:'',leg:' на ногу',arm:' на руку'};
+const wTxt=r=>r.w!=null?fmt(r.w)+' кг'+WTL[wtOf(r)]:'';
+function recsOf(rows){const m=new Map();for(const r of rows){if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
+const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
+const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>0.001?'up':c<-0.001?'down':'flat'}">${c>0?'+':''}${Math.round(c*100)}%</span>`;
+
+function render(){
+  const G=groups();
+  const sorted=[...W].sort((a,b)=>a.date<b.date?1:-1);
+  $('#sub').textContent=W.length?`${W.length} тренировок · с ${dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date)} по ${dLong(sorted[0].date)}`:'Тренировок пока нет';
+  const wg=G.filter(g=>g.weighted&&g.rows.filter(r=>r.w>0).length>1);
+  $('#stats').innerHTML=`<div><b>${G.length}</b><span>упражнений</span></div><div><b>${wg.filter(g=>g.chg>0.001).length} из ${wg.length}</b><span>с ростом рабочего веса</span></div><div><b>${W.reduce((s,w)=>s+(w.items||[]).length,0)}</b><span>записей</span></div>`;
+  const gyms=['Все',...new Set(W.map(w=>w.gym).filter(Boolean))];
+  $('#gyms').innerHTML=gyms.map(g=>`<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${g===gymF}">${esc(g)}</button>`).join('');
+  $('#gymlist').innerHTML=gyms.slice(1).map(g=>`<option value="${esc(g)}">`).join('');
+  const exs=new Map();for(const w of W)for(const it of w.items||[])exs.set(it.ex,!!it.m);
+  $('#exlist').innerHTML=[...exs.keys()].sort((a,b)=>a.localeCompare(b,'ru')).map(e=>`<option value="${esc(e)}">`).join('');
+  knownM=exs;
+  const q=$('#q').value.trim().toLowerCase();
+  const vis=G.filter(g=>(gymF==='Все'||g.gym===gymF||(!g.gym&&g.rows.some(r=>r.gym===gymF)))&&(!q||g.key.toLowerCase().includes(q)));
+  if(sel&&!G.find(g=>g.key===sel))sel=null;
+  if(!sel&&vis.length)sel=vis[0].key;
+  $('#list').innerHTML=vis.length?vis.map(g=>{const l=g.rows[g.rows.length-1];return `<button type="button" class="ex" data-k="${esc(g.key)}" aria-current="${g.key===sel}"><span class="nm">${esc(g.ex)} ${g.gym?`<span class="tag">${esc(g.gym)}</span>`:''}</span><span class="mt">${g.rows.length} раз · ${esc(lastTxt(l))}</span><span class="bd">${badge(g.chg)}</span></button>`}).join(''):'<div class="empty">Ничего не нашлось</div>';
+  renderDetail(G.find(g=>g.key===sel));
+  $('#wk').innerHTML=sorted.length?sorted.map(w=>`<article class="panel wkc"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):'<div class="empty">Запиши первую тренировку — кнопка вверху.</div>';
+}
+let knownM=new Map();
+
+function renderDetail(g){
+  const el=$('#detail');
+  if(!g){el.innerHTML='<div class="empty">Выбери упражнение слева</div>';return}
+  const rs=g.rows;const wr=rs.filter(r=>r.w>0);
+  let k='';
+  if(g.weighted){
+    const maxW=Math.max(...wr.map(r=>r.w));
+    k=`<div><span>Было</span><b>${fmt(g.first.w)} кг</b></div><div><span>Сейчас</span><b>${fmt(g.last.w)} кг</b></div><div><span>Рекорд веса</span><b>${fmt(maxW)} кг</b></div><div><span>Изменение</span><b>${badge(g.chg)}</b></div>`;
+  }else{
+    const mx=Math.max(...rs.map(r=>r.r));
+    k=`<div><span>Первый раз</span><b>${esc(sr(rs[0]))}</b></div><div><span>Последний</span><b>${esc(sr(rs[rs.length-1]))}</b></div><div><span>Максимум в подходе</span><b>${mx}</b></div>`;
+  }
+  el.innerHTML=`<h2>${esc(g.ex)} ${g.gym?`<span class="tag">${esc(g.gym)}</span>`:'<span class="tag">все залы</span>'}</h2>
+  <div class="kpis">${k}</div>
+  ${g.weighted?`<h3 style="margin-top:18px">Рекорды рабочего веса по повторам</h3><div class="recs">${recsOf(rs).map(r=>`<div><span>на ${r.r} раз</span><b>${esc(wTxt(r))}</b><small>${esc(dShort(r.date))}${g.gym?'':' · '+esc(r.gym)}</small></div>`).join('')}</div>`:''}
+  <div class="legend">${g.weighted?'<span><i></i>рабочий вес, кг</span><span><i class="e"></i>сила с учётом повторов (≈1ПМ)</span>':'<span><i></i>повторов в подходе</span>'}</div>
+  <div class="fig"><svg id="ch" role="img" aria-label="График прогресса"></svg></div>
+  <p class="note">≈1ПМ — расчётный максимум на 1 повтор по формуле Эпли: вес × (1 + повторы/30). При периодизации вес и повторы скачут, а эта линия показывает, сильнее ли ты стала в целом.</p>
+  <div class="scroll"><table><thead><tr><th>Дата</th><th>Зал</th><th>Подходы</th><th>Вес</th><th>≈1ПМ</th><th>Пометка</th></tr></thead><tbody>${[...rs].reverse().map(r=>`<tr><td class="n">${esc(dShort(r.date))}</td><td>${esc(r.gym)}</td><td class="n">${esc(sr(r))}</td><td class="n">${r.w!=null?esc(wTxt(r)):'—'}</td><td class="n">${e1(r.w,r.r)?esc(fmt(Math.round(e1(r.w,r.r)*10)/10)):''}</td><td class="${/ПРОВЕРЬ/.test(r.n||'')?'flag':''}">${esc([r.v,r.l,r.n].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`;
+  const svg=$('#ch');
+  const pts=[];const byD=new Map();
+  for(const r of rs){const p=byD.get(r.date);
+    if(!p){const n={date:r.date,w:r.w,r:r.r,lab:sr(r),e:e1(r.w,r.r)};byD.set(r.date,n);pts.push(n)}
+    else{p.lab+=' + '+sr(r);if((r.w||0)>(p.w||0)){p.w=r.w;p.r=r.r}p.e=Math.max(p.e||0,e1(r.w,r.r)||0)||null}}
+  const draw=()=>{
+    const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+    const small=Wd<520,L=small?34:44,R=14,T=28,B=small?34:48;
+    const val=p=>g.weighted?p.w:p.r;
+    const P=pts.filter(p=>val(p)!=null);
+    if(!P.length){svg.innerHTML='';return}
+    const vs=P.flatMap(p=>g.weighted?[p.w,p.e||p.w]:[p.r]);
+    let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo=Math.max(0,lo-pad);hi+=pad;
+    const x=i=>P.length===1?(L+Wd-R)/2:L+i*(Wd-L-R)/(P.length-1);
+    const y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+    let s='';
+    for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(Math.round(v*10)/10))}</text>`}
+    const step=Math.max(1,Math.ceil(P.length/Math.floor((Wd-L-R)/(small?40:52))));
+    const roomy=(Wd-L-R)/Math.max(1,P.length-1)>=(small?44:56);
+    if(g.weighted){const ep=P.filter(p=>p.e);s+=`<path d="${ep.map((p,i)=>(i?'L':'M')+x(P.indexOf(p))+' '+y(p.e)).join('')}" fill="none" stroke="var(--plum)" stroke-width="2" stroke-dasharray="5 4"/>`}
+    s+=`<path class="wl" d="${P.map((p,i)=>(i?'L':'M')+x(i)+' '+y(val(p))).join('')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    P.forEach((p,i)=>{const cx=x(i),cy=y(val(p));
+      s+=`<g><title>${esc(dShort(p.date)+': '+p.lab+(p.w!=null?' · '+fmt(p.w)+' кг':''))}</title><circle cx="${cx}" cy="${cy}" r="${small?4:5}" fill="var(--card)" stroke="var(--acc)" stroke-width="2.5"/>${roomy?`<text x="${cx}" y="${cy-11}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${esc(g.weighted?fmt(p.w):p.r)}</text>`:''}</g>`;
+      if(i%step===0||i===P.length-1&&step===1){s+=`<text x="${cx}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(dShort(p.date))}</text>`;if(!small)s+=`<text x="${cx}" y="${H-B+34}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(p.lab.length>9?p.lab.slice(0,8)+'…':p.lab)}</text>`}
+    });
+    svg.innerHTML=s;
+  };
+  if(window._ro)window._ro.disconnect();
+  window._ro=new ResizeObserver(draw);window._ro.observe(svg);
+}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.k){sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(t.dataset.g){gymF=t.dataset.g;sel=null;render()}
+  else if(t.dataset.ed)openEd(W.find(w=>w.id===t.dataset.ed),false);
+  else if(t.dataset.cp)openEd(W.find(w=>w.id===t.dataset.cp),true);
+  else if(t.dataset.del){
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Точно удалить?';setTimeout(()=>{t.dataset.sure='';t.textContent='Удалить'},4000);return}
+    change({t:'del',id:t.dataset.del})
+  }
+});
+$('#q').addEventListener('input',render);
+
+function exNames(){return [...knownM.keys()].sort((a,b)=>a.localeCompare(b,'ru'))}
+function lastUse(ex){const gym=$('#fg').value.trim();let best=null,same=null;
+  for(const w of W)for(const it of w.items||[])if(it.ex===ex){const r={...it,date:w.date,gym:w.gym};if(!best||r.date>best.date)best=r;if(w.gym===gym&&(!same||r.date>same.date))same=r}
+  return knownM.get(ex)?(same||null):best}
+function hintFor(ex){if(!ex)return '';const gym=$('#fg').value.trim(),mach=knownM.get(ex);
+  const rows=W.flatMap(w=>(w.items||[]).filter(i=>i.ex===ex&&(!mach||w.gym===gym)).map(i=>({...i,date:w.date,gym:w.gym})));
+  const l=lastUse(ex);if(!l)return mach?'В этом зале ещё не делала, подсказок нет':'';
+  const rc=recsOf(rows).map(r=>`${r.r} раз — ${fmt(r.w)}`).join(' · ');
+  return `Прошлый раз ${dShort(l.date)} (${l.gym}): ${lastTxt(l)}`+(rc?`\nРекорды: ${rc} кг`:'')}
+function rowHTML(it={}){
+  const known=it.ex&&knownM.has(it.ex),isNew=it.ex&&!known,wt=it.ex?wtOf(it):'total';
+  const opts=exNames().map(e=>`<option value="${esc(e)}" ${e===it.ex?'selected':''}>${esc(e)}</option>`).join('');
+  const note=[it.v,it.n].filter(Boolean).join(' · ');
+  return `<div class="row${isNew?' new':''}">
+  <div class="top2"><span class="num"></span><select class="exs" aria-label="Упражнение"><option value="">Выбери упражнение…</option><option value="__new" ${isNew?'selected':''}>+ Новое упражнение</option><optgroup label="Мои упражнения">${opts}</optgroup></select><button type="button" class="ghost rm" aria-label="Убрать упражнение">✕</button></div>
+  <div class="newx"><input type="text" class="exn" placeholder="Название нового упражнения" value="${esc(isNew?it.ex:'')}" aria-label="Название нового упражнения"><label class="m"><input type="checkbox" class="exm" ${it.m?'checked':''}>тренажёр или блок</label></div>
+  <label class="f">Вес, кг<input class="fw" inputmode="decimal" placeholder="0" value="${esc(it.w!=null?fmt(it.w):'')}"></label>
+  <div class="f"><span class="f note">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес">${[['total','общий'],['leg','на ногу'],['arm','на руку']].map(([k,t])=>`<button type="button" data-wt="${k}" aria-pressed="${k===wt}">${t}</button>`).join('')}</div></div>
+  <label class="f">Подходы<input class="fs" inputmode="numeric" placeholder="3" value="${esc(it.s??'')}"></label>
+  <label class="f">Повторов в подходе<input class="fr" inputmode="numeric" placeholder="12" value="${esc(it.r??'')}"></label>
+  <label class="f wide wfull">Уровень / резинка<input class="fl" placeholder="например, 5 ур или зелёная" value="${esc(it.l)}"></label>
+  <label class="f wide wfull">Заметка<input class="fn" placeholder="хват, ощущения…" value="${esc(note)}"></label>
+  <p class="hint">${esc(known?hintFor(it.ex):'')}</p></div>`}
+function renum(){[...$('#rows').children].forEach((r,i)=>r.querySelector('.num').textContent=i+1)}
+function openEd(w,copy){
+  editId=w&&!copy?w.id:null;
+  $('#dt').textContent=editId?'Изменить тренировку':'Новая тренировка';
+  $('#fd').value=editId?w.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');
+  $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+(x.gym||'')+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
+  const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[{}];
+  $('#rows').innerHTML=items.map(rowHTML).join('');renum();$('#ferr').textContent='';
+  $('#ov').classList.add('on');$('#fd').focus();
+}
+$('#add').onclick=()=>openEd(null);
+$('#cancel').onclick=()=>$('#ov').classList.remove('on');
+$('#ov').addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').classList.remove('on')});
+$('#addrow').onclick=()=>{$('#rows').insertAdjacentHTML('beforeend',rowHTML());renum();$('#rows').lastElementChild.querySelector('select').focus()};
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('rm')){b.closest('.row').remove();renum()}
+  else if(b.dataset.wt){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)}});
+$('#rows').addEventListener('change',e=>{
+  if(!e.target.classList.contains('exs'))return;
+  const row=e.target.closest('.row'),v=e.target.value;
+  row.classList.toggle('new',v==='__new');
+  if(v==='__new'){row.querySelector('.hint').textContent='';row.querySelector('.exn').focus();return}
+  row.querySelector('.hint').textContent=hintFor(v);
+  const l=lastUse(v)||[...W].flatMap(w=>w.items||[]).reverse().find(i=>i.ex===v);
+  if(l){const wt=wtOf(l);for(const x of row.querySelectorAll('[data-wt]'))x.setAttribute('aria-pressed',x.dataset.wt===wt)}
+});
+$('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const v=r.querySelector('.exs').value;if(v&&v!=='__new')r.querySelector('.hint').textContent=hintFor(v)}});
+$('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();if(!$('#fg').value)$('#fg').value=w.gym}};
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const date=$('#fd').value,gym=$('#fg').value.trim();
+  let bad='';
+  const items=[...$('#rows').children].map((r,i)=>{
+    const sel=r.querySelector('.exs').value,isNew=sel==='__new';
+    const ex=isNew?r.querySelector('.exn').value.trim():sel;
+    if(!ex){if(isNew)bad=`Впиши название нового упражнения (№${i+1})`;return null}
+    const s=num(r.querySelector('.fs').value),rp=num(r.querySelector('.fr').value);
+    if(!s||!rp){bad=bad||`Укажи подходы и повторы у «${ex}»`;return null}
+    return {ex,m:isNew?r.querySelector('.exm').checked:!!knownM.get(ex),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
+      wt:r.querySelector('[data-wt][aria-pressed=true]')?.dataset.wt||'total',l:r.querySelector('.fl').value.trim(),v:'',n:r.querySelector('.fn').value.trim()}
+  }).filter(Boolean);
+  if(bad){$('#ferr').textContent=bad;return}
+  if(!date){$('#ferr').textContent='Укажи дату';return}
+  if(!gym){$('#ferr').textContent='Укажи зал — от него зависит прогресс на тренажёрах';return}
+  if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
+    const id=editId||('w-'+date+'-'+Date.now().toString(36));
+  change({t:'up',w:{id,date,gym,items}});$('#ov').classList.remove('on');location.hash='journal'
+});
+
+function csv(){
+  const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const L=[['Дата','Зал','Упражнение','Тренажёр','Подходы','Повторы','Вес кг','Вес считается','≈1ПМ','Уровень','Заметка'].join(';')];
+  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:'на руку'}[wtOf(it)],fmt(e1(it.w,it.r)&&Math.round(e1(it.w,it.r)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
+  return '﻿'+L.join('\r\n');
+}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('#exp').onclick=()=>dl('trenirovki-'+today()+'.csv',csv(),'text/csv;charset=utf-8');
+$('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify(W),'application/json');
+$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d)||!d.every(w=>w&&typeof w.date==='string'&&Array.isArray(w.items)))throw 0;
+    change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)}))});flash('Копия загружена: '+W.length+' тренировок.')}
+  catch(err){flash('Это не похоже на файл резервной копии дневника.')}
+  e.target.value=''};
+function showTab(){const t=location.hash==='#journal'?'journal':'progress';
+  $('#tab-progress').hidden=t!=='progress';$('#tab-journal').hidden=t!=='journal';
+  for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.dataset.tab===t?'page':'false');
+  if(t==='progress'&&window._ro){const c=$('#ch');if(c){window._ro.disconnect();window._ro.observe(c)}}}
+addEventListener('hashchange',showTab);showTab();
+function flash(t){$('#msg').innerHTML=`<div class="msg">${esc(t)}</div>`;setTimeout(()=>{$('#msg').innerHTML=''},6000)}
+
+const KEY='lia_fit_v1',GH={o:'likreina',r:'lia_fit',p:'data.json'};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[]')}catch(e){}
+try{const r=ls.get(KEY);W=r?JSON.parse(r):SEED}catch(e){W=SEED}
+const cache=()=>ls.set(KEY,JSON.stringify(W)),savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
+function setSt(t,bad){const e=$('#st');e.textContent=t;e.className='st'+(bad?' bad':'')}
+const api=()=>`https://api.github.com/repos/${GH.o}/${GH.r}/contents/${GH.p}`;
+const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
+const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function getRemote(){const h={Accept:'application/vnd.github+json'};if(tok)h.Authorization='Bearer '+tok;
+  const r=await fetch(api(),{headers:h,cache:'no-store'});
+  if(r.status===404)return {list:null,sha:null};
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
+  const j=await r.json();const list=JSON.parse(b64d(j.content));if(!Array.isArray(list))throw new Error('bad data');return {list,sha:j.sha}}
+async function putRemote(list,sha){const body={message:'Дневник: обновление '+new Date().toLocaleString('ru-RU'),content:b64e(JSON.stringify(list)),branch:'main'};if(sha)body.sha=sha;
+  const r=await fetch(api(),{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}}
+const applyOps=(list,ops)=>ops.reduce((l,o)=>o.t==='all'?o.list:o.t==='up'?l.filter(w=>w.id!==o.w.id).concat([o.w]):l.filter(w=>w.id!==o.id),list);
+let syncing=false,again=false,lastSync=0;
+async function sync(){
+  if(syncing){again=true;return}syncing=true;setSt('Синхронизация…');
+  try{
+    for(let k=0;k<3;k++){
+      const {list,sha}=await getRemote();
+      if(!tok){if(list){W=applyOps(list,pend);cache();render()}
+        setSt(pend.length?'Есть несохранённые в GitHub изменения — добавь ключ':list?'Данные из GitHub · только просмотр':'В GitHub пока нет данных — добавь ключ',!!pend.length);break}
+      const next=list?applyOps(list,pend):W;
+      if(!list||pend.length){try{await putRemote(next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
+      W=next;pend=[];savePend();cache();render();lastSync=Date.now();
+      setSt('Синхронизировано '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));break}
+  }catch(e){
+    setSt(e.status===401||e.status===403?'Ключ не подходит — проверь его в «Синхронизация»':navigator.onLine===false?'Нет интернета — сохранено на устройстве, отправлю позже':'Не получилось связаться с GitHub — сохранено на устройстве',true)}
+  syncing=false;if(again){again=false;sync()}
+}
+function change(op){W=applyOps(W,[op]);pend.push(op);savePend();cache();render();sync()}
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>20000)sync()});
+$('#syncb').onclick=()=>{$('#tk').value=tok;$('#sv').classList.add('on');$('#tk').focus()};
+$('#tkc').onclick=()=>$('#sv').classList.remove('on');
+$('#sv').addEventListener('keydown',e=>{if(e.key==='Escape')$('#sv').classList.remove('on')});
+$('#tkdel').onclick=()=>{tok='';ls.del('lia_tok');$('#sv').classList.remove('on');sync()};
+$('#sform').addEventListener('submit',e=>{e.preventDefault();tok=$('#tk').value.trim();if(tok)ls.set('lia_tok',tok);else ls.del('lia_tok');$('#sv').classList.remove('on');sync()});
+sync();
+render();
+}
+</script>
+</body>
+</html>
