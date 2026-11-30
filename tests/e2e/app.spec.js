@@ -1,0 +1,109 @@
+import {test, expect, DATA, withToken} from './fixtures.js';
+
+test.describe('просмотр', () => {
+  test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle('Дневник силы');
+    await expect(page.locator('#sub')).toContainText(`${DATA.workouts.length} тренировок`);
+    await expect(page.locator('#st')).toContainText('только просмотр');
+    await expect(page.locator('#list .ex').first()).toBeVisible();
+    await expect(page.locator('#detail svg').first()).toBeVisible();
+  });
+
+  test('поиск по упражнениям фильтрует список', async ({page, repo, errors}) => {
+    await page.goto('/');
+    const total = await page.locator('#list .ex').count();
+    await page.locator('#q').fill('ягодичн');
+    await expect(page.locator('#list .ex')).not.toHaveCount(total);
+    for (const name of await page.locator('#list .ex .nm').allTextContents()) expect(name.toLowerCase()).toContain('ягодичн');
+    await page.locator('#q').fill('несуществующее упражнение');
+    await expect(page.locator('#list .empty')).toBeVisible();
+  });
+
+  test('вкладки «Журнал» и «Тело» открываются по ссылкам', async ({page, repo, errors}) => {
+    await page.goto('/');
+    await page.locator('.tabs a[data-tab=journal]').click();
+    await expect(page).toHaveURL(/#journal$/);
+    await expect(page.locator('#tab-journal')).toBeVisible();
+    await expect(page.locator('#wk article').first()).toBeVisible();
+    await page.locator('.tabs a[data-tab=body]').click();
+    await expect(page.locator('#tab-body')).toBeVisible();
+    await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length);
+    await expect(page.locator('#tab-progress')).toBeHidden();
+  });
+
+  test('работает без сети: показывает стартовые данные и сообщает об ошибке', async ({page, repo, errors}) => {
+    repo.status = 500;
+    await page.goto('/');
+    await expect(page.locator('#st')).toContainText('Не получилось связаться с GitHub');
+    await expect(page.locator('#list .ex').first()).toBeVisible();
+  });
+
+  test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {
+    await page.goto('/');
+    await page.locator('#thm').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+});
+
+test.describe('запись', () => {
+  test('новая тренировка сохраняется и отправляется в GitHub (ветка main)', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/');
+    await expect(page.locator('#st')).toContainText('Синхронизировано');
+
+    await page.locator('#add').click();
+    await page.locator('#fd').fill('2030-01-15');
+    await page.locator('#fg').fill('Тестовый зал');
+    const row = page.locator('#rows .row').first();
+    await row.locator('select.exs').selectOption('__new');
+    await row.locator('.exn').fill('Тестовое упражнение');
+    await row.locator('.fw').fill('12,5');
+    await row.locator('.fs').fill('3');
+    await row.locator('.fr').fill('10');
+    await page.locator('#form button[type=submit]').click();
+
+    await expect(page).toHaveURL(/#journal$/);
+    await expect(page.locator('#wk article').first()).toContainText('Тестовое упражнение');
+    await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
+    const put = repo.puts.at(-1);
+    expect(put.branch).toBe('main');
+    expect(put.auth).toBe('Bearer test-token');
+    const saved = repo.data.workouts.find(w => w.date === '2030-01-15');
+    expect(saved.gym).toBe('Тестовый зал');
+    expect(saved.items[0]).toMatchObject({ex: 'Тестовое упражнение', s: 3, r: 10, w: 12.5, wt: 'total'});
+    expect(repo.data.workouts).toHaveLength(DATA.workouts.length + 1);
+  });
+
+  test('форма тренировки валидирует обязательные поля', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/');
+    await page.locator('#add').click();
+    const row = page.locator('#rows .row').first();
+    await row.locator('select.exs').selectOption('__new');
+    await page.locator('#form button[type=submit]').click();
+    await expect(page.locator('#ferr')).toContainText('Впиши название');
+    expect(repo.puts).toHaveLength(0);
+  });
+
+  test('замер тела добавляется на вкладке «Тело»', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/#body');
+    await expect(page.locator('#st')).toContainText('Синхронизировано');
+    await page.locator('#badd').click();
+    await page.locator('#b_d').fill('2030-02-01');
+    await page.locator('#b_w').fill('61,4');
+    await page.locator('#bform button[type=submit]').click();
+    await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length + 1);
+    await expect.poll(() => repo.data.body.some(m => m.date === '2030-02-01' && m.w === 61.4)).toBe(true);
+  });
+
+  test('неверный ключ — понятное сообщение, данные остаются на устройстве', async ({page, repo, errors}) => {
+    await withToken(page, 'bad');
+    repo.status = 401;
+    await page.goto('/');
+    await expect(page.locator('#st')).toContainText('Ключ не подходит');
+  });
+});
