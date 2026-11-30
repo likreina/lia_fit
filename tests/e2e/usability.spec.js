@@ -121,3 +121,55 @@ test('сайт можно установить на экран «Домой»: �
   const apple = await page.locator('link[rel=apple-touch-icon]').getAttribute('href');
   expect((await request.get(new URL(apple, page.url()).href)).ok()).toBe(true);
 });
+
+test.describe('окна удерживают фокус', () => {
+  for (const [name, open, dlg] of [
+    ['новая тренировка', p => p.locator('#add').click(), '#ov'],
+    ['синхронизация', p => p.locator('#st').click(), '#sv'],
+  ]) {
+    test(`Tab и Shift+Tab не выходят из окна «${name}», после закрытия фокус возвращается`, async ({page, repo, errors}) => {
+      await page.goto('/app/');
+      await expect(page.locator('#st')).not.toBeEmpty();
+      const opener = name === 'синхронизация' ? '#st' : '#add';
+      await open(page);
+      await expect(page.locator(dlg)).toBeVisible();
+      for (const key of ['Tab', 'Shift+Tab']) {
+        for (let i = 0; i < 30; i++) {
+          await page.keyboard.press(key);
+          expect(await page.evaluate(d => !!document.activeElement.closest(d), dlg), `${key} №${i + 1}`).toBe(true);
+        }
+      }
+      await expect(page.locator('header')).toHaveJSProperty('inert', true);
+      await page.keyboard.press('Escape');
+      await expect(page.locator(dlg)).toBeHidden();
+      await expect(page.locator(opener)).toBeFocused();
+      await expect(page.locator('header')).toHaveJSProperty('inert', false);
+    });
+  }
+
+  test('замер: окно на вкладке «Тело» тоже удерживает фокус', async ({page, repo, errors}) => {
+    await page.goto('/app/#body');
+    await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+    await expect(page.locator('#bv')).toBeVisible();
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement.closest('#bv'))).toBe(true);
+    }
+  });
+});
+
+test('кнопка записи всегда с одной подписью', async ({page, repo, errors}) => {
+  await page.goto('/app/#body');
+  const label = await page.locator('#add').innerText();
+  expect(label.replace('+', '').trim()).toMatch(/^Записать (тренировку|замер)$/);
+});
+
+test('показатели в шапке понятные: тренировки, упражнения, в неделю', async ({page, repo, errors}) => {
+  await page.goto('/app/');
+  await expect(page.locator('#stats > div')).toHaveCount(3);
+  const labels = await page.locator('#stats > div > span').allTextContents();
+  expect(labels[0]).toMatch(/^трениров/);
+  expect(labels[1]).toMatch(/^упражнени/);
+  expect(labels[2]).toBe('в неделю');
+  await expect(page.locator('#sub')).toHaveText(/^Записи с /);
+});

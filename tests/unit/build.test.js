@@ -1,0 +1,46 @@
+// Сборка: все ссылки на стили, скрипты и картинки получают версию — иначе после выпуска
+// браузер может смешать новую страницу со старыми файлами из кэша.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync, readFileSync, existsSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+const out = mkdtempSync(join(tmpdir(), 'lia-build-'));
+execFileSync(process.execPath, ['scripts/build.js'], {env: {...process.env, OUT: out}});
+const read = f => readFileSync(join(out, f), 'utf8');
+
+test.after(() => rmSync(out, {recursive: true, force: true}));
+
+test('в сборку попадает только сайт', () => {
+  for (const f of ['index.html', 'app/index.html', 'app/manifest.webmanifest', 'assets/js/app.js', '.nojekyll']) assert.ok(existsSync(join(out, f)), f);
+  for (const f of ['data.json', 'tests', 'package.json', 'scripts']) assert.ok(!existsSync(join(out, f)), f);
+});
+
+test('у всех ссылок на assets в HTML есть одна и та же версия', () => {
+  const versions = new Set();
+  for (const f of ['index.html', 'app/index.html']) {
+    const refs = [...read(f).matchAll(/(?:href|src|srcset)="((?:\.\.\/)?assets\/[^"]+)"/g)].map(m => m[1]);
+    assert.ok(refs.length > 3, f);
+    for (const r of refs) {
+      const m = r.match(/\?v=([0-9a-f]{10})$/);
+      assert.ok(m, `${f}: ${r} без версии`);
+      versions.add(m[1]);
+    }
+  }
+  assert.equal(versions.size, 1);
+});
+
+test('import в модулях и иконки манифеста тоже с версией', () => {
+  for (const f of ['assets/js/app.js', 'assets/js/github.js']) {
+    const imports = [...read(f).matchAll(/from\s*'([^']+)'/g)].map(m => m[1]);
+    assert.ok(imports.length > 0, f);
+    for (const i of imports) assert.match(i, /\?v=[0-9a-f]{10}$/, `${f}: ${i}`);
+  }
+  for (const icon of JSON.parse(read('app/manifest.webmanifest')).icons) assert.match(icon.src, /\?v=[0-9a-f]{10}$/);
+});
+
+test('исходники не меняются', () => {
+  assert.doesNotMatch(readFileSync('app/index.html', 'utf8'), /\?v=/);
+});

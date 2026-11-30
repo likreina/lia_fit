@@ -1,19 +1,26 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {SEED,BSEED} from './seed.js';
-import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks} from './core.js';
+import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek} from './core.js';
 import {getRemote,putRemote} from './github.js';
 
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
 let lastFocus=null;
-function openOv(ov){lastFocus=document.activeElement;ov.classList.remove('out');ov.classList.add('on');document.documentElement.classList.add('lock')}
+// Пока окно открыто, остальная страница inert: Tab не уходит под окно, экранный диктор не читает фон
+function trap(ov){for(const el of document.body.children)if(!/^(SCRIPT|DATALIST)$/.test(el.tagName)&&el.id!=='msg')el.inert=!!ov&&el!==ov}
+function openOv(ov){lastFocus=document.activeElement;ov.classList.remove('out');ov.classList.add('on');document.documentElement.classList.add('lock');trap(ov)}
 function closeOv(ov){if(!ov.classList.contains('on'))return;
-  const done=()=>{ov.classList.remove('on','out');if(!document.querySelector('.ov.on'))document.documentElement.classList.remove('lock');lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
+  const done=()=>{ov.classList.remove('on','out');const other=document.querySelector('.ov.on');trap(other);if(!other)document.documentElement.classList.remove('lock');lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
   if(RM()){done();return}ov.classList.add('out');setTimeout(done,230)}
 for(const ov of document.querySelectorAll('.ov')){
   ov.addEventListener('pointerdown',e=>{if(e.target===ov)closeOv(ov)});
-  ov.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv(ov)});
+  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOv(ov);return}
+    if(e.key!=='Tab')return;  // по кругу: с последнего элемента — на первый и обратно
+    const f=[...ov.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent&&x.tabIndex>=0);
+    if(!f.length)return;const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===first||!ov.contains(document.activeElement))){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
   ov.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeOv(ov)})}
 function tipify(svg,items,T,Bt){
   const fig=svg.parentElement;let tip=fig.querySelector('.tip');if(!tip){tip=document.createElement('div');tip.className='tip';tip.setAttribute('aria-hidden','true');fig.appendChild(tip)}
@@ -34,9 +41,9 @@ let W=[],B=[],jAll=false,bEdit=null,sel=null,gymF='Все',editId=null,canWrite=
 function render(){
   const G=groups(W);
   const sorted=[...W].sort((a,b)=>a.date<b.date?1:-1);
-  $('#sub').textContent=W.length?`${W.length} тренировок · с ${dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date)} по ${dLong(sorted[0].date)}`:'Тренировок пока нет';
-  const wg=G.filter(g=>g.weighted&&g.rows.filter(r=>r.w>0).length>1);
-  if(setHTML($('#stats'),`<div style="--i:0"><b data-n="${G.length}">${G.length}</b><span>упражнений</span></div><div style="--i:1"><b><span data-n="${wg.filter(g=>g.chg>0.001).length}">${wg.filter(g=>g.chg>0.001).length}</span> из ${wg.length}</b><span>становятся сильнее</span></div><div style="--i:2"><b data-n="${W.reduce((s,w)=>s+(w.items||[]).length,0)}">${W.reduce((s,w)=>s+(w.items||[]).length,0)}</b><span>записей</span></div>`)&&!RM())
+  $('#sub').textContent=W.length?`Записи с ${dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date)} по ${dLong(sorted[0].date)}`:'Тренировок пока нет';
+  const pw=perWeek(W,today()),nW=W.length,nG=G.length;
+  if(setHTML($('#stats'),`<div style="--i:0"><b data-n="${nW}">${nW}</b><span>${plural(nW,'тренировка','тренировки','тренировок')}</span></div><div style="--i:1"><b data-n="${nG}">${nG}</b><span>${plural(nG,'упражнение','упражнения','упражнений')}</span></div><div style="--i:2" title="В среднем за последние 4 недели"><b>${pw?esc(fmt(Math.round(pw*10)/10)):'—'}</b><span>в неделю</span></div>`)&&!RM())
     if(!RM())for(const el of $('#stats').querySelectorAll('[data-n]')){const to=+el.dataset.n,from=+(el.dataset.f||0),t0=performance.now()+120;
       const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/700)),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};el.textContent=from;requestAnimationFrame(step)}
   const gyms=['Все',...new Set(W.map(w=>w.gym).filter(Boolean))];
@@ -167,6 +174,8 @@ function openEd(w,copy){
   openOv($('#ov'));$('#fd').focus({preventScroll:true});
 }
 const mob=matchMedia('(max-width:700px)');
+const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.tab==='body'&&mob.matches?'Записать замер':'Записать тренировку'};
+mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):openEd(null);
 {let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-8||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y},{passive:true})}
 $('#cancel').onclick=()=>closeOv($('#ov'));
@@ -230,7 +239,7 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd});flash('Копия загружена: '+W.length+' тренировок.')}
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
-function showTab(){const t=location.hash==='#journal'?'journal':location.hash==='#body'?'body':'progress';document.documentElement.dataset.tab=t;
+function showTab(){const t=location.hash==='#journal'?'journal':location.hash==='#body'?'body':'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of ['progress','journal','body']){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
   if(t==='body')for(const sv of [$('#bw'),$('#bm')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.dataset.tab===t?'page':'false');
