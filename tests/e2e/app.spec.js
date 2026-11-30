@@ -56,6 +56,7 @@ test.describe('запись', () => {
 
     await page.locator('#add').click();
     await page.locator('#fd').fill('2030-01-15');
+    await page.locator('#fgp button', {hasText: 'Новый зал'}).click();
     await page.locator('#fg').fill('Тестовый зал');
     const row = page.locator('#rows .row').first();
     await row.locator('select.exs').selectOption('__new');
@@ -67,7 +68,7 @@ test.describe('запись', () => {
 
     await expect(page).toHaveURL(/#journal$/);
     await expect(page.locator('#wk article').first()).toContainText('Тестовое упражнение');
-    await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
+    await expect.poll(() => repo.data.workouts.some(w => w.date === '2030-01-15')).toBe(true);
     const put = repo.puts.at(-1);
     expect(put.branch).toBe('main');
     expect(put.auth).toBe('Bearer test-token');
@@ -81,11 +82,13 @@ test.describe('запись', () => {
     await withToken(page);
     await page.goto('/app/');
     await page.locator('#add').click();
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    const before = repo.puts.length;
     const row = page.locator('#rows .row').first();
     await row.locator('select.exs').selectOption('__new');
     await page.locator('#form button[type=submit]').click();
     await expect(page.locator('#ferr')).toContainText('Впиши название');
-    expect(repo.puts).toHaveLength(0);
+    expect(repo.puts).toHaveLength(before);
   });
 
   test('замер тела добавляется на вкладке «Тело»', async ({page, repo, errors}) => {
