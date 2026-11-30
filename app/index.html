@@ -87,8 +87,11 @@
     <h2 id="dt">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
     <div class="top">
       <label class="f">Дата<input type="date" id="fd" required></label>
-      <label class="f">Зал<input id="fg" list="gymlist" placeholder="BF"></label>
       <label class="f">Заполнить как в тренировке<select id="fc"></select></label>
+      <div class="f gymf"><span class="lb" id="fgl">Зал</span>
+        <div class="chips gpick" id="fgp" role="group" aria-labelledby="fgl"></div>
+        <input id="fg" list="gymlist" placeholder="Название нового зала" aria-label="Название нового зала" autocomplete="off" hidden>
+      </div>
     </div>
     <div class="rows" id="rows"></div>
     <p class="note">Упражнения с одинаковым названием считаются одним — прогресс общий для всех залов. Если в другом зале это другой тренажёр, дай ему своё название. Вес можно писать с запятой.</p>

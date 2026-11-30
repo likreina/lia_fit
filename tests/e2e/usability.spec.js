@@ -17,6 +17,20 @@ test.describe('доступность', () => {
     });
   }
 
+  test('axe: нет нарушений в окне новой тренировки', async ({page, repo, errors}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('/app/');
+    await page.locator('#add').click();
+    await expect(page.locator('#fgp button[aria-pressed=true]')).toBeVisible();
+    // axe не считает контраст под полупрозрачным фоном окна — проверяем выбранный зал явно
+    const {color, bg} = await page.locator('#fgp button[aria-pressed=true]').evaluate(b => {
+      const c = getComputedStyle(b); return {color: c.color, bg: c.backgroundColor};
+    });
+    expect(color).not.toBe(bg);
+    const r = await new AxeBuilder({page}).include('#ov').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+  });
+
   test('ссылка «Перейти к содержимому» ведёт в main', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await page.keyboard.press('Tab');

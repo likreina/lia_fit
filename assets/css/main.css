@@ -147,7 +147,10 @@ td.acts2{white-space:nowrap;text-align:end}td.acts2 button{min-height:34px;paddi
 .dlg>h2{padding-inline-end:48px}
 .x{position:absolute;top:16px;right:16px;width:40px;min-height:40px;padding:0;border-radius:50%;border:0;background:var(--soft);color:var(--mute);font-size:18px}
 .dfoot{position:sticky;bottom:0;margin:16px -24px -24px;padding:14px 24px calc(14px + env(safe-area-inset-bottom));background:color-mix(in oklab,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);border-radius:0 0 24px 24px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;z-index:2}
-.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.gymf{grid-column:1/-1}.gpick{margin:0}.gpick .chip{min-height:44px;padding:0 16px;font-size:15px;color:var(--ink)}
+.gpick .chip.add{border-style:dashed;color:var(--mute)}.gpick .chip[aria-pressed=true]{color:var(--bg);border-style:solid}
+.gymf input{margin-top:8px}
 label.f,.f{font-size:13px;color:var(--mute);display:block}label.f input,label.f select{margin-top:5px}
 .f .lb{display:block;margin-bottom:5px}
 .rows{display:grid;gap:12px}

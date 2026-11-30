@@ -126,6 +126,12 @@ document.addEventListener('click',async e=>{
 });
 $('#q').addEventListener('input',render);
 
+function gymNames(){const last=new Map();for(const w of W)if(w.gym&&!(last.get(w.gym)>w.date))last.set(w.gym,w.date);
+  return [...last.keys()].sort((a,b)=>last.get(a)<last.get(b)?1:-1)}
+function renderGymPick(isNew){const v=$('#fg').value.trim(),gs=gymNames(),known=gs.includes(v),nw=isNew||(!!v&&!known);
+  $('#fgp').innerHTML=gs.map(g=>`<button type="button" class="chip" data-pg="${esc(g)}" aria-pressed="${!nw&&g===v}">${esc(g)}</button>`).join('')+
+    `<button type="button" class="chip add" data-pg="" aria-pressed="${nw}">+ Новый зал</button>`;
+  $('#fg').hidden=!nw}
 function exNames(){return [...knownM.keys()].sort((a,b)=>a.localeCompare(b,'ru'))}
 function lastUse(ex){const gym=$('#fg').value.trim();let best=null,same=null;
   for(const w of W)for(const it of w.items||[])if(it.ex===ex){const r={...it,date:w.date,gym:w.gym};if(!best||r.date>best.date)best=r;if(w.gym===gym&&(!same||r.date>same.date))same=r}
@@ -154,7 +160,7 @@ function openEd(w,copy){
   editId=w&&!copy?w.id:null;
   $('#dt').textContent=editId?'Изменить тренировку':'Новая тренировка';
   $('#fd').value=editId?w.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');
+  $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');renderGymPick();
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+(x.gym||'')+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
   const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[{}];
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();$('#ferr').textContent='';
@@ -183,8 +189,12 @@ $('#rows').addEventListener('change',e=>{
     if(!f.value&&!fs.value&&!fr.value){if(l.w!=null)f.value=fmt(l.w);if(l.s)fs.value=l.s;if(l.r)fr.value=l.r;
       for(const i of [f,fs,fr])i.closest('.stp').removeAttribute('aria-invalid')}}
 });
+$('#fgp').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;
+  if(b.dataset.pg){$('#fg').value=b.dataset.pg;renderGymPick(false)}
+  else{$('#fg').value='';renderGymPick(true);$('#fg').focus()}
+  $('#fg').dispatchEvent(new Event('change'))});
 $('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const v=r.querySelector('.exs').value;if(v&&v!=='__new')r.querySelector('.hint').textContent=hintFor(v)}});
-$('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();if(!$('#fg').value)$('#fg').value=w.gym}};
+$('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const date=$('#fd').value,gym=$('#fg').value.trim();
@@ -203,7 +213,7 @@ $('#form').addEventListener('submit',async e=>{
   }).filter(Boolean);
   if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
   if(!date){$('#ferr').textContent='Укажи дату';return}
-  if(!gym){$('#ferr').textContent='Укажи зал — от него зависит прогресс на тренажёрах';return}
+  if(!gym){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
     const id=editId||('w-'+date+'-'+Date.now().toString(36));
   const wasEdit=!!editId;change({t:'up',w:{id,date,gym,items}});closeOv($('#ov'));location.hash='journal';
