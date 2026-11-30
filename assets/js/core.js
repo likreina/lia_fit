@@ -67,3 +67,7 @@ export function niceTicks(lo,hi,n=5,int=false){
   for(let v=a;v<=b+step/1e6;v=r(v+step))ticks.push(v);
   return {lo:a,hi:b,step,ticks};
 }
+// Склонение: plural(5,'тренировка','тренировки','тренировок') → 'тренировок'
+export const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?many:b===1?one:b>=2&&b<=4?few:many};
+// Сколько тренировок в неделю в среднем за последние 4 недели (до даты today включительно)
+export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;return W.filter(w=>{const d=Date.parse(w.date);return d>=from&&d<=t}).length/4}

@@ -26,6 +26,9 @@ main:focus{outline:none}
 /* первый экран */
 .hero{color:#f6eefa;position:relative;overflow:clip;padding-bottom:clamp(40px,7vw,90px);
   background:radial-gradient(1000px 460px at 92% -20%,rgb(255 90 78/.34),transparent 62%),radial-gradient(800px 420px at -10% 110%,rgb(150 80 220/.4),transparent 60%),var(--head)}
+/* в тёмной теме первый экран плавно перетекает в фон, без резкой полосы */
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:140px;pointer-events:none;background:linear-gradient(transparent,light-dark(transparent,var(--bg)))}
+.hero>*{position:relative;z-index:1}
 .nav{display:flex;align-items:center;gap:24px;min-height:76px}
 .brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font:600 17px Unbounded,sans-serif;text-decoration:none;margin-inline-end:auto}
 .brand img{border-radius:9px}

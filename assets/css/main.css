@@ -26,7 +26,7 @@ header p{margin:8px 0 0;color:#d6c4e0}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .stats>div{padding:10px 16px 11px;border-radius:14px;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.09);backdrop-filter:blur(6px)}
 .stats b{display:block;font:800 24px/1.15 Unbounded,sans-serif;color:#fff}.stats>div>span{font-size:13px;color:#cdb8da}
-.plus{font-size:20px;font-weight:400}#add .lb{display:none}
+.plus{font-size:20px;font-weight:400}
 .back{display:none;min-height:40px;padding:0 12px 0 8px;margin:-6px 0 10px -6px;color:var(--mute);border-color:transparent}
 .hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 
@@ -212,7 +212,6 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;borde
   .tabs a[aria-current=page] .ti{color:var(--acc-ink)}
   .tabs .ind{top:0;bottom:auto;border-radius:0 0 3px 3px}
   /* на «Теле» плавающая кнопка записывает замер */
-  html[data-tab=body] #add .lw{display:none}html[data-tab=body] #add .lb{display:inline}
   html[data-tab=body] #badd{display:none}
   .fabmin #add{width:56px;padding:0;border-radius:50%}
   .fabmin #add .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
