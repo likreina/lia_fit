@@ -1,0 +1,159 @@
+import {test, describe} from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  esc, num, fmt, dShort, dLong, e1, raz, sr, wtOf, wTxt, recsOf, lastTxt, badge,
+  groups, csv, b64e, b64d, migrate, up, applyOps,
+} from '../../assets/js/core.js';
+
+const item = (o = {}) => ({ex: 'Жим', m: false, s: 3, r: 10, w: 20, v: '', l: '', n: '', wt: 'total', ...o});
+const wo = (date, items, gym = 'Зал 1') => ({id: 'w-' + date, date, gym, items});
+
+describe('форматирование', () => {
+  test('esc экранирует HTML', () => {
+    assert.equal(esc('<a href="x">\'&'), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;');
+    assert.equal(esc(null), '');
+  });
+  test('num понимает запятую и пустые значения', () => {
+    assert.equal(num('12,5'), 12.5);
+    assert.equal(num('7'), 7);
+    assert.equal(num(''), null);
+    assert.equal(num(null), null);
+    assert.equal(num('abc'), null);
+  });
+  test('fmt округляет до сотых и ставит запятую', () => {
+    assert.equal(fmt(12.345), '12,35');
+    assert.equal(fmt(20), '20');
+    assert.equal(fmt(null), '');
+  });
+  test('даты', () => {
+    assert.equal(dShort('2026-09-16'), '16.09');
+    assert.equal(dLong('2026-09-01'), '1 сентября');
+    assert.equal(dLong('2026-12-31'), '31 декабря');
+  });
+  test('raz склоняет «раз/раза»', () => {
+    assert.deepEqual([1, 2, 4, 5, 11, 12, 14, 22, 112].map(raz),
+      ['раз', 'раза', 'раза', 'раз', 'раз', 'раз', 'раз', 'раза', 'раз']);
+  });
+  test('sr, wTxt, lastTxt', () => {
+    assert.equal(sr(item()), '3×10');
+    assert.equal(wTxt(item({w: 12.5, wt: 'leg'})), '12,5 кг на ногу');
+    assert.equal(wTxt(item({w: null})), '');
+    assert.equal(lastTxt(item({w: 5, wt: 'arm', l: 'резинка'})), '3×10 · 5 кг на руку · резинка');
+  });
+  test('badge показывает знак и класс', () => {
+    assert.match(badge(0.25), /class="up">\+25%/);
+    assert.match(badge(-0.1), /class="down">-10%/);
+    assert.match(badge(0), /class="flat">0%/);
+    assert.match(badge(null), /—/);
+  });
+});
+
+describe('расчёты силы', () => {
+  test('e1 — оценка 1ПМ по Эпли, повторы ограничены 30', () => {
+    assert.equal(e1(30, 10), 40);
+    assert.equal(e1(10, 60), e1(10, 30));
+    assert.equal(e1(0, 10), null);
+    assert.equal(e1(20, 0), null);
+  });
+  test('wtOf: явное поле важнее эвристик', () => {
+    assert.equal(wtOf({wt: 'arm', n: 'на ногу'}), 'arm');
+    assert.equal(wtOf({n: 'по 5 кг на ногу'}), 'leg');
+    assert.equal(wtOf({n: 'на каждую руку'}), 'arm');
+    assert.equal(wtOf({ex: 'Болгарские выпады', w: 8}), 'leg');
+    assert.equal(wtOf({ex: 'Болгарские выпады', w: null}), 'total');
+    assert.equal(wtOf({}), 'total');
+  });
+  test('recsOf: лучший вес на каждое число повторов, раньшая дата при равенстве', () => {
+    const rows = [
+      {r: 10, w: 20, date: '2026-01-02'}, {r: 10, w: 25, date: '2026-01-05'},
+      {r: 10, w: 25, date: '2026-01-03'}, {r: 8, w: 30, date: '2026-01-04'}, {r: 12, w: null, date: '2026-01-06'},
+    ];
+    assert.deepEqual(recsOf(rows), [{r: 8, w: 30, date: '2026-01-04'}, {r: 10, w: 25, date: '2026-01-03'}]);
+  });
+  test('groups собирает упражнение по всем тренировкам и считает прогресс', () => {
+    const W = [
+      wo('2026-01-10', [item({w: 30})], 'DDX'),
+      wo('2026-01-01', [item({w: 20}), item({ex: 'Планка', w: null, r: 60})]),
+      wo('2026-01-05', [item({w: 25})]),
+    ];
+    const G = groups(W);
+    assert.deepEqual(G.map(g => g.key), ['Жим', 'Планка']);
+    const press = G[0];
+    assert.deepEqual(press.rows.map(r => r.date), ['2026-01-01', '2026-01-05', '2026-01-10']);
+    assert.deepEqual(press.gyms, ['Зал 1', 'DDX']);
+    assert.equal(press.weighted, true);
+    assert.equal(press.first.w, 20);
+    assert.equal(press.last.w, 30);
+    assert.equal(press.best, e1(30, 10));
+    assert.ok(Math.abs(press.chg - 0.5) < 1e-9);
+    const plank = G[1];
+    assert.equal(plank.weighted, false);
+    assert.equal(plank.chg, null);
+  });
+});
+
+describe('данные и синхронизация', () => {
+  test('b64e/b64d — обратимы для кириллицы и больших строк', () => {
+    const s = 'Ягодичный мост 💪 ' + 'ж'.repeat(100000);
+    assert.equal(b64d(b64e(s)), s);
+    assert.equal(b64d(b64e('Жим').replace(/(.{2})/g, '$1\n')), 'Жим');
+  });
+  test('migrate переименовывает упражнения и сообщает об изменениях', () => {
+    const W = [
+      wo('2026-01-01', [item({ex: 'Присед в Смите узкие ноги'})]),
+      wo('2026-01-02', [item({ex: 'Молитва на пресс'})], 'DDX'),
+      wo('2026-01-03', [item({ex: 'Жим одной ногой'})], 'BF'),
+    ];
+    const [out, changed] = migrate(W);
+    assert.equal(changed, true);
+    assert.deepEqual(out.map(w => w.items[0].ex),
+      ['Присед в Смите', 'Молитва на пресс, блочный тренажёр', 'Жим одной ногой, тренажёр 45° с блинами']);
+    assert.equal(out[1].items[0].m, true);
+    assert.equal(W[0].items[0].ex, 'Присед в Смите узкие ноги', 'исходные данные не мутируются');
+  });
+  test('migrate не трогает актуальные данные', () => {
+    const W = [wo('2026-01-01', [item()])];
+    const [out, changed] = migrate(W);
+    assert.equal(changed, false);
+    assert.equal(out[0], W[0]);
+  });
+  test('up заменяет запись по id и добавляет новую', () => {
+    const l = [{id: 'a', x: 1}, {id: 'b', x: 2}];
+    assert.deepEqual(up(l, {id: 'a', x: 3}), [{id: 'b', x: 2}, {id: 'a', x: 3}]);
+    assert.equal(up(l, {id: 'c'}).length, 3);
+  });
+  test('applyOps применяет очередь операций поверх удалённого состояния', () => {
+    const st = {workouts: [wo('2026-01-01', [item()])], body: [{id: 'm1', date: '2026-01-01', w: 60}]};
+    const ops = [
+      {t: 'up', w: wo('2026-01-02', [item()])},
+      {t: 'del', id: 'w-2026-01-01'},
+      {t: 'bup', m: {id: 'm2', date: '2026-01-02', w: 59}},
+      {t: 'bdel', id: 'm1'},
+      {t: 'unknown'},
+    ];
+    const r = applyOps(st, ops);
+    assert.deepEqual(r.workouts.map(w => w.id), ['w-2026-01-02']);
+    assert.deepEqual(r.body.map(m => m.id), ['m2']);
+    assert.equal(st.workouts.length, 1, 'исходное состояние не мутируется');
+  });
+  test('applyOps: «all» заменяет всё, тело сохраняется, если в копии его нет', () => {
+    const st = {workouts: [], body: [{id: 'm1'}]};
+    assert.deepEqual(applyOps(st, [{t: 'all', list: [{id: 'x'}], body: null}]), {workouts: [{id: 'x'}], body: [{id: 'm1'}]});
+    assert.deepEqual(applyOps(st, [{t: 'all', list: [], body: [{id: 'm9'}]}]).body, [{id: 'm9'}]);
+  });
+});
+
+describe('экспорт CSV', () => {
+  test('сортирует по дате, экранирует ; и кавычки, начинается с BOM', () => {
+    const W = [
+      wo('2026-02-01', [item({ex: 'Тяга; узкая', n: 'с "паузой"', wt: 'leg'})]),
+      wo('2026-01-01', [item({m: true})]),
+    ];
+    const out = csv(W);
+    assert.ok(out.startsWith('﻿'));
+    const lines = out.slice(1).split('\r\n');
+    assert.equal(lines.length, 3);
+    assert.equal(lines[1], '01.01.2026;Зал 1;Жим;да;3;10;20;общий;26,7;;');
+    assert.equal(lines[2], '01.02.2026;Зал 1;"Тяга; узкая";;3;10;20;на ногу;26,7;;"с ""паузой"""');
+  });
+});

@@ -1,0 +1,20 @@
+{
+  "name": "lia-fit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Дневник силы — личный фитнес-дневник: тренировки, прогресс по упражнениям и замеры тела",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
