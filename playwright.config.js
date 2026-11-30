@@ -19,9 +19,10 @@ export default defineConfig({
     {name: 'mobile', use: {...devices['Pixel 7']}},
   ],
   webServer: {
-    command: `node scripts/serve.js`,
+    // тестируем собранный сайт — ровно то, что публикуется
+    command: `node scripts/build.js && node scripts/serve.js dist`,
     env: {PORT: String(port)},
     url: `http://localhost:${port}/`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });
