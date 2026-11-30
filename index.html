@@ -3,128 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// Кто уже пользуется дневником (или пришёл по старой ссылке вида /#journal) — сразу в дневник.
+// ?home — показать эту страницу всё равно.
+try{const q=new URLSearchParams(location.search),old=/^#(progress|journal|body)$/.test(location.hash);
+  if(!q.has('home')&&(old||localStorage.getItem('lia_tok')||localStorage.getItem('lia_fit_v1')))location.replace('app/'+location.hash);
+  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+</script>
+<title>Дневник силы — видно, как ты становишься сильнее</title>
+<meta name="description" content="Бесплатный дневник тренировок: запись подходов за минуту, прогресс по каждому упражнению с учётом веса и повторов, вес и замеры тела. Работает на телефоне и компьютере без установки.">
+<link rel="canonical" href="https://likreina.github.io/lia_fit/">
 <meta name="theme-color" content="#2b1238">
-<script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<title>Дневник силы</title>
-<meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Дневник силы">
+<meta property="og:title" content="Дневник силы — видно, как ты становишься сильнее">
+<meta property="og:description" content="Записывай тренировки за минуту — дневник сам посчитает прогресс по каждому упражнению.">
+<meta property="og:url" content="https://likreina.github.io/lia_fit/">
+<meta property="og:image" content="https://likreina.github.io/lia_fit/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Дневник силы">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/landing.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Дневник силы","url":"https://likreina.github.io/lia_fit/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"ru","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
-<header class="band"><div class="wrap">
-  <div>
-    <h1>Дневник силы</h1>
-    <p id="sub">Загружаю тренировки…</p>
-    <div class="stats" id="stats"></div>
-  </div>
-  <div class="hact">
-    <button id="st" class="st" type="button" title="Синхронизация с GitHub"></button>
-    <button class="icon" id="thm" type="button" aria-label="Тема оформления">◐</button>
-    <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
-    <div class="mnp" id="mnp" popover>
-      <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация с GitHub</button>
-      <hr>
-      <button class="mi" id="exp" type="button"><i>↓</i>Скачать для Excel</button>
-      <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
-      <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
-    </div>
-    <button class="primary" id="add" type="button"><span aria-hidden="true" class="plus">+</span><span class="lab lw">Записать тренировку</span><span class="lab lb">Записать замер</span></button>
-  </div>
-</div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
-<div id="msg" class="toasts" role="status" aria-live="polite"></div>
+<header class="hero">
+  <nav class="nav wrap" aria-label="Основное меню">
+    <a class="brand" href="./?home"><img src="assets/icons/icon.svg" width="32" height="32" alt=""><span>Дневник силы</span></a>
+    <ul>
+      <li><a href="#features">Возможности</a></li>
+      <li><a href="#how">Как это работает</a></li>
+      <li><a href="#faq">Вопросы</a></li>
+    </ul>
+    <a class="btn ghost" href="app/">Открыть дневник</a>
+  </nav>
+
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">Дневник тренировок</p>
+      <h1>Видно, как ты становишься сильнее</h1>
+      <p class="lead">Записывай подходы за минуту — дневник сам посчитает прогресс по каждому упражнению, с учётом и веса, и повторов.</p>
+      <div class="cta">
+        <a class="btn primary" href="app/">Открыть дневник</a>
+        <a class="btn ghost" href="#how">Как это работает</a>
+      </div>
+      <p class="small">Бесплатно · без установки · телефон и компьютер</p>
+    </div>
+    <div class="shots">
+      <figure class="shot desk">
+        <picture>
+          <source srcset="assets/img/app-desktop-dark.jpg" media="(prefers-color-scheme: dark)">
+          <img src="assets/img/app-desktop-light.jpg" width="1920" height="1200" alt="Дневник на компьютере: список упражнений с процентами роста и график прогресса приседа" fetchpriority="high">
+        </picture>
+      </figure>
+      <figure class="shot phone">
+        <picture>
+          <source srcset="assets/img/app-phone-dark.jpg" media="(prefers-color-scheme: dark)">
+          <img src="assets/img/app-phone-light.jpg" width="780" height="1328" alt="Дневник на телефоне: вес и замеры тела с графиком" loading="lazy">
+        </picture>
+      </figure>
+    </div>
+  </div>
+</header>
+
 <main id="main" tabindex="-1">
-<section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
-  <div class="main">
-    <div class="panel">
-      <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
-      <div class="chips" id="gyms"></div>
-      <div class="list" id="list"></div>
-      <p class="note" style="margin:10px 0 0">% — насколько выросла сила (≈1ПМ, учитывает и вес, и повторы): лучшая из последних 3 тренировок против лучшей из первых 3. Для упражнений без веса — по повторам.</p>
+  <section class="band" id="features" aria-labelledby="f-h">
+    <div class="wrap">
+      <h2 id="f-h" class="rv">Всё, что нужно в зале, — и ничего лишнего</h2>
+      <div class="grid4">
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+          <h3>Прогресс по каждому упражнению</h3>
+          <p>График рабочего веса и расчётной силы (≈1ПМ), рекорды для каждого числа повторов и процент роста — видно, что работает, а что стоит на месте.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+          <h3>Запись за минуту</h3>
+          <p>Выбери упражнение — вес, подходы и повторы подставятся из прошлого раза. Можно повторить целую тренировку одной кнопкой.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg></div>
+          <h3>Вес и замеры</h3>
+          <p>Вес, талия, бёдра и обхват бедра на одном экране: графики и изменения с первого замера.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div>
+          <h3>Данные можно забрать</h3>
+          <p>Выгрузка в Excel (CSV) и резервная копия в один клик. Нет сети в зале — запись сохранится на телефоне и отправится позже.</p>
+        </article>
+      </div>
     </div>
-    <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
-  </div>
-</div></section>
+  </section>
 
-<section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
-  <h2>Журнал тренировок</h2>
-  <p class="note">Новые сверху.</p>
-  <div class="jbar">
-    <label class="f">С даты<input type="date" id="jf"></label>
-    <label class="f">По дату<input type="date" id="jt"></label>
-    <button type="button" id="jr" class="ghost">Сбросить</button>
-    <span class="note" id="jc"></span>
-  </div>
-  <div class="wkscroll"><div class="wk" id="wk"></div></div>
-  <div class="more"><button type="button" id="jall">Показать все</button></div>
-</div></section>
+  <section class="band alt" id="how" aria-labelledby="h-h">
+    <div class="wrap">
+      <h2 id="h-h" class="rv">Как это работает</h2>
+      <ol class="steps">
+        <li class="rv"><b>Открой дневник</b><span>В браузере на телефоне или компьютере. На iPhone его можно добавить на экран «Домой» — будет как приложение.</span></li>
+        <li class="rv"><b>Запиши тренировку</b><span>Дата, зал, упражнения. Подсказка покажет прошлый результат и рекорды в этом упражнении.</span></li>
+        <li class="rv"><b>Смотри прогресс</b><span>После пары тренировок появятся графики и проценты роста — по каждому упражнению отдельно.</span></li>
+      </ol>
+    </div>
+  </section>
 
-<section class="band" id="tab-body" style="padding-top:20px" hidden><div class="wrap">
-  <div class="bhead"><h2>Вес и замеры</h2><button type="button" class="primary" id="badd"><span aria-hidden="true" style="font-size:20px;font-weight:400">+</span> Записать замер</button></div>
-  <div class="bkpi" id="bkpi"></div>
-  <div class="bgrid">
-    <div class="panel"><h3>Вес, кг</h3><div class="fig" style="min-height:300px"><svg id="bw" role="img" aria-label="График веса"></svg></div></div>
-    <div class="panel"><h3>Замеры, см</h3><div class="legend lg" style="margin-top:8px"><span><i class="t"></i>талия</span><span><i class="h"></i>бёдра</span><span><i class="g"></i>одно бедро</span></div><div class="fig" style="min-height:280px"><svg id="bm" role="img" aria-label="График замеров"></svg></div></div>
-  </div>
-  <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
-</div></section>
+  <section class="band" id="soon" aria-labelledby="s-h">
+    <div class="wrap"><div class="soon rv">
+      <div>
+        <h2 id="s-h">Скоро</h2>
+        <p>Мы работаем над тем, чтобы дневником было ещё проще пользоваться.</p>
+      </div>
+      <ul>
+        <li><b>Вход по почте и Apple ID</b><span>Свой личный дневник без технических настроек.</span></li>
+        <li><b>Apple «Здоровье»</b><span>Вес и тренировки с iPhone и Apple Watch — автоматически.</span></li>
+      </ul>
+    </div></div>
+  </section>
+
+  <section class="band alt" id="faq" aria-labelledby="q-h">
+    <div class="wrap narrow">
+      <h2 id="q-h" class="rv">Вопросы</h2>
+      <details class="rv"><summary>Это бесплатно?</summary><p>Да, полностью.</p></details>
+      <details class="rv"><summary>Нужно что-то устанавливать?</summary><p>Нет, дневник работает в браузере. На iPhone откройте его в Safari, нажмите «Поделиться» → «На экран „Домой“», и он будет открываться как приложение.</p></details>
+      <details class="rv"><summary>Как считается прогресс?</summary><p>Для каждого упражнения считается расчётный максимум на один повтор по формуле Эпли: вес × (1 + повторы / 30). Так видно рост силы, даже если вы меняете вес и число повторов. Процент роста — лучший результат последних трёх тренировок против лучшего из первых трёх. Для упражнений без веса считаются повторы.</p></details>
+      <details class="rv"><summary>Где хранятся данные?</summary><p>Сейчас — в файле на GitHub, поэтому дневник одинаковый на всех устройствах. Пока нет сети, изменения хранятся в браузере. Хранение в личном аккаунте со входом по почте — в планах.</p></details>
+      <details class="rv"><summary>Почему для записи нужен ключ GitHub?</summary><p>Пока дневник сохраняет данные в GitHub, и ключ даёт ему право записывать. Смотреть дневник можно без ключа. Когда появится вход по почте, ключ станет не нужен.</p></details>
+    </div>
+  </section>
+
+  <section class="band final" aria-labelledby="c-h">
+    <div class="wrap rv">
+      <h2 id="c-h">Начни с сегодняшней тренировки</h2>
+      <a class="btn primary" href="app/">Открыть дневник</a>
+    </div>
+  </section>
 </main>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
-  <form class="dlg" id="form" novalidate>
-    <h2 id="dt">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-    <div class="top">
-      <label class="f">Дата<input type="date" id="fd" required></label>
-      <label class="f">Зал<input id="fg" list="gymlist" placeholder="BF"></label>
-      <label class="f">Заполнить как в тренировке<select id="fc"></select></label>
-    </div>
-    <div class="rows" id="rows"></div>
-    <p class="note">Упражнения с одинаковым названием считаются одним — прогресс общий для всех залов. Если в другом зале это другой тренажёр, дай ему своё название. Вес можно писать с запятой.</p>
-    <p class="note flag" id="ferr" role="alert"></p>
-    <div class="dfoot">
-      <button type="button" id="addrow">+ Упражнение</button>
-      <span class="acts" style="justify-content:flex-end"><button type="button" id="cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span>
-    </div>
-  </form>
-</div>
-<div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
-  <h2 id="svt">Синхронизация с GitHub</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <p class="note">Тренировки хранятся на GitHub, поэтому на всех устройствах они одинаковые. Смотреть их можно без входа, а чтобы записывать — один раз на каждом устройстве добавь ключ доступа:</p>
-  <ol class="steps note">
-    <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a> (нужно войти в свой аккаунт).</li>
-    <li>В «Repository access» выбери <b>Only select repositories → lia_fit</b>.</li>
-    <li>В «Permissions → Contents» выбери <b>Read and write</b> и нажми «Generate token».</li>
-    <li>Скопируй ключ (начинается с <code>github_pat_</code>) и вставь ниже.</li>
-  </ol>
-  <p class="note">Ключ хранится только в этом браузере и никуда, кроме GitHub, не отправляется.</p>
-  <label class="f">Ключ доступа (token)<input id="tk" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-  <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
-</form></div>
-<div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>
-  <h2 id="bvt">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <div class="bform">
-    <label class="f">Дата<input type="date" id="b_d"></label>
-    <label class="f">Вес, кг<input id="b_w" inputmode="decimal" placeholder="57,6"></label>
-    <label class="f">Талия, см<input id="b_a" inputmode="decimal" placeholder="61"></label>
-    <label class="f">Бёдра, см<input id="b_h" inputmode="decimal" placeholder="90"></label>
-    <label class="f">Одно бедро, см<input id="b_t" inputmode="decimal" placeholder="50,5"></label>
-    <label class="f">Заметка<input id="b_n" placeholder="утром, натощак…"></label>
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Дневник силы</span>
+    <a href="app/">Дневник</a>
+    <a href="https://github.com/likreina/lia_fit" rel="noopener">Исходный код</a>
   </div>
-  <p class="note">Заполняй только то, что измерила: можно записать один вес без замеров.</p>
-  <p class="note flag" id="berr" role="alert"></p>
-  <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="bcancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
-</form></div>
-<datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
+</footer>
 
-<script type="module" src="assets/js/app.js"></script>
+<script>
+// Появление блоков при прокрутке; без анимации, если включено «уменьшение движения».
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  document.documentElement.classList.add('js-rv');
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+</script>
 </body>
 </html>

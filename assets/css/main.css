@@ -2,17 +2,6 @@
    IDEA: страница из блокнота тренера, где у каждого упражнения своя линия роста
    COLOUR and TYPE: глубокий сливовый, белый, коралловый акцент; Unbounded + Onest
    MOTION: только transform/opacity, ease-out для входа, 150–350 мс, уважает prefers-reduced-motion */
-:root{color-scheme:light dark;
-  --bg:light-dark(#faf7f5,#120b16);--card:light-dark(#fff,#1c1423);--card2:light-dark(#fdfbfc,#231a2b);
-  --ink:light-dark(#22122c,#f2e9f6);--mute:light-dark(#76677f,#a594ae);--line:light-dark(#ece3ea,#2f2238);
-  --head:#2b1238;--acc:#ff5a4e;--acc2:#ff7a52;--acc-ink:light-dark(#d93a2f,#ff7a70);
-  --plum:light-dark(#6b2fa0,#c9a6ff);--up:light-dark(#056445,#4fd19b);--down:light-dark(#a83c0c,#ff9466);
-  --soft:light-dark(#f5eef6,#291e31);--shc:light-dark(rgb(43 18 56/.09),rgb(0 0 0/.5));
-  --sh1:0 1px 2px var(--shc),0 4px 14px -6px var(--shc);
-  --sh2:0 2px 4px var(--shc),0 18px 40px -16px var(--shc);
-  --r:16px;--rl:22px;
-  --ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.34,1.5,.64,1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-tap-highlight-color:transparent}
 html.lock{overflow:hidden}
@@ -292,3 +281,4 @@ button,.btn,.chip,.ex,.seg button,.mnp .mi,.wkc{transition:background-color .18s
   .recs div{animation:tabin .35s var(--ease) both}
   .recs div:nth-child(2){animation-delay:.04s}.recs div:nth-child(3){animation-delay:.08s}.recs div:nth-child(4){animation-delay:.12s}.recs div:nth-child(n+5){animation-delay:.16s}
 }
+.mnp a.mi{align-items:center;text-decoration:none}
