@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1238">
+<script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>Дневник силы</title>
+<meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
+<link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Дневник силы">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Дневник силы</h1>
+    <p id="sub">Загружаю тренировки…</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="hact">
+    <button id="st" class="st" type="button" title="Синхронизация с GitHub"></button>
+    <button class="icon" id="thm" type="button" aria-label="Тема оформления">◐</button>
+    <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
+    <div class="mnp" id="mnp" popover>
+      <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация с GitHub</button>
+      <hr>
+      <button class="mi" id="exp" type="button"><i>↓</i>Скачать для Excel</button>
+      <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
+      <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
+      <hr>
+      <a class="mi" href="../?home"><i>i</i>О дневнике</a>
+    </div>
+    <button class="primary" id="add" type="button"><span aria-hidden="true" class="plus">+</span><span class="lab lw">Записать тренировку</span><span class="lab lb">Записать замер</span></button>
+  </div>
+</div></header>
+
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
+<div id="msg" class="toasts" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1">
+<section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
+  <div class="main">
+    <div class="panel">
+      <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
+      <div class="chips" id="gyms"></div>
+      <div class="list" id="list"></div>
+      <p class="note" style="margin:10px 0 0">% — насколько выросла сила (≈1ПМ, учитывает и вес, и повторы): лучшая из последних 3 тренировок против лучшей из первых 3. Для упражнений без веса — по повторам.</p>
+    </div>
+    <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
+  </div>
+</div></section>
+
+<section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
+  <h2>Журнал тренировок</h2>
+  <p class="note">Новые сверху.</p>
+  <div class="jbar">
+    <label class="f">С даты<input type="date" id="jf"></label>
+    <label class="f">По дату<input type="date" id="jt"></label>
+    <button type="button" id="jr" class="ghost">Сбросить</button>
+    <span class="note" id="jc"></span>
+  </div>
+  <div class="wkscroll"><div class="wk" id="wk"></div></div>
+  <div class="more"><button type="button" id="jall">Показать все</button></div>
+</div></section>
+
+<section class="band" id="tab-body" style="padding-top:20px" hidden><div class="wrap">
+  <div class="bhead"><h2>Вес и замеры</h2><button type="button" class="primary" id="badd"><span aria-hidden="true" style="font-size:20px;font-weight:400">+</span> Записать замер</button></div>
+  <div class="bkpi" id="bkpi"></div>
+  <div class="bgrid">
+    <div class="panel"><h3>Вес, кг</h3><div class="fig" style="min-height:300px"><svg id="bw" role="img" aria-label="График веса"></svg></div></div>
+    <div class="panel"><h3>Замеры, см</h3><div class="legend lg" style="margin-top:8px"><span><i class="t"></i>талия</span><span><i class="h"></i>бёдра</span><span><i class="g"></i>одно бедро</span></div><div class="fig" style="min-height:280px"><svg id="bm" role="img" aria-label="График замеров"></svg></div></div>
+  </div>
+  <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
+</div></section>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <form class="dlg" id="form" novalidate>
+    <h2 id="dt">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+    <div class="top">
+      <label class="f">Дата<input type="date" id="fd" required></label>
+      <label class="f">Зал<input id="fg" list="gymlist" placeholder="BF"></label>
+      <label class="f">Заполнить как в тренировке<select id="fc"></select></label>
+    </div>
+    <div class="rows" id="rows"></div>
+    <p class="note">Упражнения с одинаковым названием считаются одним — прогресс общий для всех залов. Если в другом зале это другой тренажёр, дай ему своё название. Вес можно писать с запятой.</p>
+    <p class="note flag" id="ferr" role="alert"></p>
+    <div class="dfoot">
+      <button type="button" id="addrow">+ Упражнение</button>
+      <span class="acts" style="justify-content:flex-end"><button type="button" id="cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span>
+    </div>
+  </form>
+</div>
+<div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
+  <h2 id="svt">Синхронизация с GitHub</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note">Тренировки хранятся на GitHub, поэтому на всех устройствах они одинаковые. Смотреть их можно без входа, а чтобы записывать — один раз на каждом устройстве добавь ключ доступа:</p>
+  <ol class="steps note">
+    <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a> (нужно войти в свой аккаунт).</li>
+    <li>В «Repository access» выбери <b>Only select repositories → lia_fit</b>.</li>
+    <li>В «Permissions → Contents» выбери <b>Read and write</b> и нажми «Generate token».</li>
+    <li>Скопируй ключ (начинается с <code>github_pat_</code>) и вставь ниже.</li>
+  </ol>
+  <p class="note">Ключ хранится только в этом браузере и никуда, кроме GitHub, не отправляется.</p>
+  <label class="f">Ключ доступа (token)<input id="tk" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>
+  <h2 id="bvt">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="bform">
+    <label class="f">Дата<input type="date" id="b_d"></label>
+    <label class="f">Вес, кг<input id="b_w" inputmode="decimal" placeholder="57,6"></label>
+    <label class="f">Талия, см<input id="b_a" inputmode="decimal" placeholder="61"></label>
+    <label class="f">Бёдра, см<input id="b_h" inputmode="decimal" placeholder="90"></label>
+    <label class="f">Одно бедро, см<input id="b_t" inputmode="decimal" placeholder="50,5"></label>
+    <label class="f">Заметка<input id="b_n" placeholder="утром, натощак…"></label>
+  </div>
+  <p class="note">Заполняй только то, что измерила: можно записать один вес без замеров.</p>
+  <p class="note flag" id="berr" role="alert"></p>
+  <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="bcancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
+
+<script type="module" src="../assets/js/app.js"></script>
+</body>
+</html>
