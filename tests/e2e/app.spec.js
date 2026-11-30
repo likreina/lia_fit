@@ -5,7 +5,7 @@ test.describe('просмотр', () => {
     await page.goto('/');
     await expect(page).toHaveTitle('Дневник силы');
     await expect(page.locator('#sub')).toContainText(`${DATA.workouts.length} тренировок`);
-    await expect(page.locator('#st')).toContainText('только просмотр');
+    await expect(page.locator('#st')).toContainText('Только просмотр');
     await expect(page.locator('#list .ex').first()).toBeVisible();
     await expect(page.locator('#detail svg').first()).toBeVisible();
   });
@@ -35,7 +35,7 @@ test.describe('просмотр', () => {
   test('работает без сети: показывает стартовые данные и сообщает об ошибке', async ({page, repo, errors}) => {
     repo.status = 500;
     await page.goto('/');
-    await expect(page.locator('#st')).toContainText('Не получилось связаться с GitHub');
+    await expect(page.locator('#st')).toContainText('GitHub не отвечает');
     await expect(page.locator('#list .ex').first()).toBeVisible();
   });
 
@@ -52,7 +52,7 @@ test.describe('запись', () => {
   test('новая тренировка сохраняется и отправляется в GitHub (ветка main)', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/');
-    await expect(page.locator('#st')).toContainText('Синхронизировано');
+    await expect(page.locator('#st')).toContainText('Сохранено');
 
     await page.locator('#add').click();
     await page.locator('#fd').fill('2030-01-15');
@@ -91,7 +91,7 @@ test.describe('запись', () => {
   test('замер тела добавляется на вкладке «Тело»', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/#body');
-    await expect(page.locator('#st')).toContainText('Синхронизировано');
+    await expect(page.locator('#st')).toContainText('Сохранено');
     await page.locator('#badd').click();
     await page.locator('#b_d').fill('2030-02-01');
     await page.locator('#b_w').fill('61,4');
@@ -104,6 +104,6 @@ test.describe('запись', () => {
     await withToken(page, 'bad');
     repo.status = 401;
     await page.goto('/');
-    await expect(page.locator('#st')).toContainText('Ключ не подходит');
+    await expect(page.locator('#st')).toContainText('Ключ доступа не подошёл');
   });
 });

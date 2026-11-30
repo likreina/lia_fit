@@ -6,11 +6,19 @@
 <meta name="theme-color" content="#2b1238">
 <script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Дневник силы</title>
+<meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Дневник силы">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body>
+<a class="skip" href="#main">Перейти к содержимому</a>
 <header class="band"><div class="wrap">
   <div>
     <h1>Дневник силы</h1>
@@ -20,20 +28,21 @@
   <div class="hact">
     <button id="st" class="st" type="button" title="Синхронизация с GitHub"></button>
     <button class="icon" id="thm" type="button" aria-label="Тема оформления">◐</button>
-    <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-haspopup="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
-    <div class="mnp" id="mnp" popover role="menu">
-      <button class="mi" id="syncb" type="button" role="menuitem"><i>⟳</i>Синхронизация с GitHub</button>
+    <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
+    <div class="mnp" id="mnp" popover>
+      <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация с GitHub</button>
       <hr>
-      <button class="mi" id="exp" type="button" role="menuitem"><i>↓</i>Скачать для Excel</button>
-      <button class="mi" id="bk" type="button" role="menuitem"><i>⎘</i>Резервная копия</button>
-      <label class="btn mi" role="menuitem" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
+      <button class="mi" id="exp" type="button"><i>↓</i>Скачать для Excel</button>
+      <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
+      <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
     </div>
     <button class="primary" id="add" type="button"><span aria-hidden="true" style="font-size:20px;font-weight:400">+</span> Записать тренировку</button>
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress">Прогресс</a><a href="#journal" data-tab="journal">Журнал тренировок</a><a href="#body" data-tab="body">Вес и замеры</a><span class="ind" aria-hidden="true"></span></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress">Прогресс</a><a href="#journal" data-tab="journal" aria-controls="tab-journal">Журнал тренировок</a><a href="#body" data-tab="body" aria-controls="tab-body">Вес и замеры</a><span class="ind" aria-hidden="true"></span></div></nav>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
+<main id="main" tabindex="-1">
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
   <div class="main">
     <div class="panel">
@@ -66,8 +75,9 @@
     <div class="panel"><h3>Вес, кг</h3><div class="fig" style="min-height:300px"><svg id="bw" role="img" aria-label="График веса"></svg></div></div>
     <div class="panel"><h3>Замеры, см</h3><div class="legend lg" style="margin-top:8px"><span><i class="t"></i>талия</span><span><i class="h"></i>бёдра</span><span><i class="g"></i>одно бедро</span></div><div class="fig" style="min-height:280px"><svg id="bm" role="img" aria-label="График замеров"></svg></div></div>
   </div>
-  <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th>Заметка</th><th></th></tr></thead><tbody id="btb"></tbody></table></div>
+  <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
 </div></section>
+</main>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
@@ -88,7 +98,14 @@
 </div>
 <div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
   <h2 id="svt">Синхронизация с GitHub</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <p class="note">Тренировки хранятся в файле data.json в репозитории likreina/lia_fit, поэтому на всех устройствах они одинаковые. Чтобы сайт мог записывать в этот файл, один раз на каждом устройстве вставь сюда свой ключ доступа GitHub. Ключ хранится только в этом браузере.</p>
+  <p class="note">Тренировки хранятся на GitHub, поэтому на всех устройствах они одинаковые. Смотреть их можно без входа, а чтобы записывать — один раз на каждом устройстве добавь ключ доступа:</p>
+  <ol class="steps note">
+    <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a> (нужно войти в свой аккаунт).</li>
+    <li>В «Repository access» выбери <b>Only select repositories → lia_fit</b>.</li>
+    <li>В «Permissions → Contents» выбери <b>Read and write</b> и нажми «Generate token».</li>
+    <li>Скопируй ключ (начинается с <code>github_pat_</code>) и вставь ниже.</li>
+  </ol>
+  <p class="note">Ключ хранится только в этом браузере и никуда, кроме GitHub, не отправляется.</p>
   <label class="f">Ключ доступа (token)<input id="tk" type="password" autocomplete="off" placeholder="github_pat_…"></label>
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
