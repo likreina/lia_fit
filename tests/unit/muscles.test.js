@@ -109,3 +109,12 @@ describe('тоннаж', () => {
     for (const [k] of MUSCLES) assert.ok(MNAME[k]);
   });
 });
+
+import {MAPPED, bodyMap} from '../../assets/js/bodymap.js';
+test('на схеме тела есть все мышцы, выбранные и «горячие» помечены', () => {
+  for (const [k] of MUSCLES) assert.ok(MAPPED.has(k), `нет на схеме: ${k}`);
+  const svg = bodyMap({glutes: 1, quads: .5}, new Set(['hams']));
+  assert.match(svg, /class="bm hot" data-bm="glutes" style="--v:1\.000"/);
+  assert.match(svg, /class="bm on" data-bm="hams"/);
+  assert.equal((svg.match(/data-bm="calves"/g) || []).length, 4, 'икры: спереди и сзади, слева и справа');
+});

@@ -13,6 +13,8 @@ export default defineConfig({
     trace: 'off',
     locale: 'ru-RU',
     timezoneId: 'Europe/Moscow',
+    // сервис-воркер мешает подмене GitHub API; офлайн-режим проверяется отдельным тестом
+    serviceWorkers: 'block',
   },
   projects: [
     {name: 'desktop', use: {...devices['Desktop Chrome']}},

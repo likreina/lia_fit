@@ -7,7 +7,7 @@ const lastOf = ex => {
 };
 
 test.describe('доступность', () => {
-  for (const tab of ['progress', 'journal', 'body']) {
+  for (const tab of ['progress', 'muscles', 'library', 'food', 'journal', 'body']) {
     test(`axe: нет нарушений WCAG 2.2 AA на вкладке ${tab}`, async ({page, repo, errors}) => {
       await page.goto('/app/#' + tab);
       await expect(page.locator('#st')).not.toBeEmpty();

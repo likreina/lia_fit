@@ -218,3 +218,18 @@ describe('разметка мышц в состоянии', () => {
     assert.equal(b.workouts.length, 2);
   });
 });
+
+import {prsOf} from '../../assets/js/core.js';
+describe('рекорды', () => {
+  test('новый рекорд по расчётной силе и по повторам без веса; первая тренировка — не рекорд', () => {
+    const W = [
+      wo('2026-01-01', [item({w: 20, r: 10}), item({ex: 'Подтягивания', w: null, r: 5})]),
+      wo('2026-01-05', [item({w: 22.5, r: 8}), item({ex: 'Подтягивания', w: null, r: 6}), item({ex: 'Новое', w: 10})]),
+    ];
+    const prs = prsOf(W, W[1]);
+    assert.deepEqual(prs.map(p => [p.ex, p.kind]), [['Жим', 'e1'], ['Подтягивания', 'reps']]);
+    assert.deepEqual(prsOf(W, W[0]), []);
+    const W2 = [...W, wo('2026-01-09', [item({w: 20, r: 10})])];
+    assert.deepEqual(prsOf(W2, W2[2]), [], 'повтор старого результата — не рекорд');
+  });
+});
