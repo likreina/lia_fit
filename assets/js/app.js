@@ -814,5 +814,7 @@ $('#phform').addEventListener('submit',async e=>{e.preventDefault();const f=$('#
   catch(err){$('#ph_err').textContent='Не получилось сохранить фото — возможно, в браузере закончилось место.'}});
 
 // запуск — после всех объявлений
+// офлайн-режим: сервис-воркер есть только в собранном сайте (scripts/build.js)
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 sync();
 render();

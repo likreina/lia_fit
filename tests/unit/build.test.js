@@ -44,3 +44,13 @@ test('import в модулях и иконки манифеста тоже с в
 test('исходники не меняются', () => {
   assert.doesNotMatch(readFileSync('app/index.html', 'utf8'), /\?v=/);
 });
+
+test('офлайн-режим: сервис-воркер кэширует оболочку этой версии', () => {
+  const sw = read('sw.js');
+  const v = sw.match(/const C = 'lia-([0-9a-f]{10})'/)[1];
+  const files = JSON.parse(sw.match(/FILES = (\[.*?\]);/)[1]);
+  for (const f of ['app/', 'app/index.html', `assets/js/app.js?v=${v}`, `assets/css/main.css?v=${v}`]) assert.ok(files.includes(f), f);
+  for (const f of files) assert.ok(existsSync(join(out, f.split('?')[0].replace(/\/$/, '/index.html').replace(/^\.\/$/, 'index.html'))), f);
+  assert.ok(!files.some(f => f.startsWith('assets/img/')), 'картинки лендинга не кэшируются');
+  assert.match(sw, /u\.origin !== location\.origin\) return/, 'запросы к GitHub API не перехватываются');
+});
