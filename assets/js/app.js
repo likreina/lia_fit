@@ -3,6 +3,7 @@ import {SEED,BSEED} from './seed.js';
 import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek} from './core.js';
 import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
+import {bodyMap} from './bodymap.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
 import {catalogOf,MUSCLES,MNAME,profileOf,muscleTonnage,weeklyMuscle,validMap,fmtTon} from './muscles.js';
 
@@ -389,6 +390,7 @@ function renderMuscles(){
   const rows=MUSCLES.map(([k,n,g])=>({k,n,g,v:cur.per[k]||0,p:prev?prev.per[k]||0:null})).sort((a,b)=>b.v-a.v);
   const max=Math.max(1,...rows.map(r=>r.v));
   if(!mSel)mSel=rows[0].k;
+  $('#mbody').innerHTML=bodyMap(Object.fromEntries(rows.map(r=>[r.k,r.v/max])),new Set([mSel]),`Тепловая карта нагрузки за ${PERN[mPer]}`);
   const d=prev&&prev.total&&cur.total?cur.total/prev.total-1:null;
   $('#msum').innerHTML=cur.total?`Тоннаж за ${PERN[mPer]}: <b>${esc(fmtTon(cur.total))}</b>${d!=null?` <span class="mdl">${badge(d)} к прошлым ${mPer==='7'?'7 дням':PERN[mPer]}</span>`:''}`:`За ${PERN[mPer]} подходов с весом нет`;
   setHTML($('#mlist'),rows.map(r=>`<button type="button" class="mrow${r.v?'':' zero'}" data-mu="${r.k}" aria-current="${r.k===mSel}">
@@ -425,6 +427,8 @@ function barChart(svg,pts){
   svg._draw=draw;if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);
 }
 $('#mper').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;mPer=b.dataset.per;renderMuscles()});
+$('#mbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;mSel=p.dataset.bm;renderMuscles();
+  const c=$(`#mlist [data-mu="${mSel}"]`);c&&c.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})});
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;mSel=b.dataset.mu;renderMuscles();
   if(innerWidth<900)$('#mdetail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})});
 $('#mdetail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -467,6 +471,7 @@ function libItems(){
   return items}
 function renderLibrary(){
   for(const b of $('#lmus').querySelectorAll('[data-lm]'))b.setAttribute('aria-pressed',lSel.has(b.dataset.lm));
+  $('#lbody').innerHTML=bodyMap({},lSel,'Схема мышц: нажми на мышцу, чтобы выбрать');
   $('#lpsum').textContent=lSel.size?[...lSel].map(k=>MNAME[k]).join(', '):'все';
   const q=$('#lq').value.trim().toLowerCase().replace(/ё/g,'е'),eq=$('#leq').value,dn=$('#ldone').value;
   let L=libItems().map(x=>({...x,score:lSel.size?[...lSel].reduce((s,k)=>s+(x.m[k]||0),0):0}));
@@ -480,6 +485,7 @@ function renderLibrary(){
     <div class="lf">${x.st?`<span class="ldone">✓ В дневнике: ${x.st.n} ${raz(x.st.n)} · последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё не делала</span>'}${canWrite?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join(''):'<div class="empty">Ничего не нашлось — попробуй убрать часть мышц или фильтров</div>');
 }
+$('#lbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;const k=p.dataset.bm;lSel.has(k)?lSel.delete(k):lSel.add(k);renderLibrary()});
 $('#lmus').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(!b)return;const k=b.dataset.lm;lSel.has(k)?lSel.delete(k):lSel.add(k);renderLibrary()});
 for(const id of ['#lq','#leq','#ldone'])$(id).addEventListener('input',renderLibrary);
 $('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#ldone').value='';renderLibrary()};

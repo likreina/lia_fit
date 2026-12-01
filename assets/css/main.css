@@ -393,3 +393,16 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .lpick>summary small{font-weight:500;color:var(--mute);margin-inline-start:auto;text-align:end}
 .lpick[open]>summary{margin-bottom:8px}
 @media(max-width:700px){.lpick{padding:4px 16px 12px}}
+
+/* ---------- схема тела ---------- */
+.body{display:block;width:100%;height:auto;max-height:420px}
+.body text{font:500 15px Onest,sans-serif;fill:var(--mute)}
+.body .bs{fill:color-mix(in oklab,var(--ink) 6%,var(--card))}
+.body .bm{--base:color-mix(in oklab,var(--mute) 26%,var(--card));fill:var(--base);stroke:var(--card);stroke-width:1;cursor:pointer;transition:fill .2s,stroke .2s}
+.body .bm.hot{fill:color-mix(in oklab,var(--acc) calc(18% + var(--v) * 82%),var(--base))}
+.body .bm.on{fill:var(--acc);stroke:var(--ink);stroke-width:1.6}
+@media(hover:hover){.body .bm:hover{stroke:var(--ink);stroke-width:1.2}}
+.lpwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:center}
+.mbody{margin:0 0 10px;padding:0 6px 10px;border-bottom:1px solid var(--line)}
+.mbody .body{max-height:300px}
+@media(max-width:700px){.lpwrap{grid-template-columns:minmax(0,1fr)}.lbody .body{max-height:300px}}
