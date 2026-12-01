@@ -174,6 +174,20 @@
   <p class="note flag" id="merr" role="alert"></p>
   <div class="dfoot"><button type="button" id="mreset" class="ghost">Как по умолчанию</button><span class="acts"><button type="button" id="mcancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
+<div class="ov" id="mcv" role="dialog" aria-modal="true" aria-labelledby="mcvt"><form class="dlg" id="mcform" style="max-width:560px" novalidate>
+  <h2 id="mcvt">Новый тренажёр</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note" id="mcgym"></p>
+  <div class="mcgrid">
+    <label class="f">Фирма<select id="mcb"></select></label>
+    <label class="f">Вид<select id="mct"></select></label>
+    <label class="f mcwide">Модель или своё название (необязательно)<input id="mcm" autocomplete="off" placeholder="например, кроссовер у окна"></label>
+    <label class="f">Передаточное число<select id="mck"></select></label>
+    <label class="f">Начальный вес, кг<input id="mcbase" inputmode="decimal" autocomplete="off"></label>
+  </div>
+  <p class="note mcsrc" id="mcsrc"></p>
+  <p class="note flag" id="mcerr" role="alert"></p>
+  <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="mccancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>

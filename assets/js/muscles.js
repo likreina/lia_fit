@@ -3,6 +3,7 @@
 // переопределить для любого упражнения (хранится в data.json → muscles).
 import {wtOf} from './core.js';
 import {CATALOG} from './catalog.js';
+import {realLoad} from './machines.js';
 
 // Мышцы и группы — в порядке показа
 export const MUSCLES = [
@@ -113,18 +114,20 @@ export function bodyWeightAt(B, date) {
 }
 
 // Тоннаж одного упражнения в тренировке, кг
-export function itemTonnage(it, prof, bwKg) {
+// mach — тренажёр подхода (начальный вес и передаточное число), если указан
+export function itemTonnage(it, prof, bwKg, mach) {
   const s = it.s || 0, r = it.r || 0;
   if (!s || !r || !prof) return 0;
   const sides = (wtOf(it) !== 'total' || prof.uni) && !prof.assisted ? 2 : 1;
   // гравитрон: вес на табло помогает, реальная нагрузка = вес тела − помощь
   const load = prof.assisted ? (bwKg ? Math.max(0, bwKg - (it.w || 0)) : 0)
+    : mach && (it.w > 0 || mach.base > 0) ? realLoad(it.w || 0, mach)
     : it.w > 0 ? it.w : (prof.bw > 0 && bwKg ? prof.bw * bwKg : 0);
   return s * r * load * sides;
 }
 
 // Сводка за период [from, to] (ISO-даты, включительно; пустые — без ограничения)
-export function muscleTonnage(W, B, overrides = {}, from = '', to = '') {
+export function muscleTonnage(W, B, overrides = {}, from = '', to = '', machines = {}) {
   const per = Object.fromEntries(MUSCLES.map(([k]) => [k, 0]));
   const byEx = {}, unknown = new Set();
   let total = 0;
@@ -134,7 +137,7 @@ export function muscleTonnage(W, B, overrides = {}, from = '', to = '') {
     for (const it of w.items || []) {
       const prof = profileOf(it.ex, overrides);
       if (!prof) { unknown.add(it.ex); continue; }
-      const t = itemTonnage(it, prof, bw);
+      const t = itemTonnage(it, prof, bw, machines[it.mc]);
       if (!t) continue;
       total += t;
       for (const [k, pct] of Object.entries(prof.m)) {
@@ -155,7 +158,7 @@ export function weekStart(iso) {
 }
 
 // Тоннаж мышцы по неделям: последние n недель до даты to включительно
-export function weeklyMuscle(W, B, overrides, muscle, to, n = 12) {
+export function weeklyMuscle(W, B, overrides, muscle, to, n = 12, machines = {}) {
   const end = weekStart(to), weeks = [];
   for (let i = n - 1; i >= 0; i--) {
     const d = new Date(end + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7 * i);
@@ -169,7 +172,7 @@ export function weeklyMuscle(W, B, overrides, muscle, to, n = 12) {
     for (const it of w.items || []) {
       const prof = profileOf(it.ex, overrides);
       const pct = prof?.m[muscle];
-      if (pct) v[k] += itemTonnage(it, prof, bw) * pct / 100;
+      if (pct) v[k] += itemTonnage(it, prof, bw, machines[it.mc]) * pct / 100;
     }
   }
   return weeks.map(d => ({d, v: v[d]}));

@@ -3,17 +3,18 @@ import {SEED,BSEED} from './seed.js';
 import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek} from './core.js';
 import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
+import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
 import {catalogOf,MUSCLES,MNAME,profileOf,muscleTonnage,weeklyMuscle,validMap,fmtTon} from './muscles.js';
 
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
-let lastFocus=null;
+const focusStack=[];
 // Пока окно открыто, остальная страница inert: Tab не уходит под окно, экранный диктор не читает фон
 function trap(ov){for(const el of document.body.children)if(!/^(SCRIPT|DATALIST)$/.test(el.tagName)&&el.id!=='msg')el.inert=!!ov&&el!==ov}
-function openOv(ov){lastFocus=document.activeElement;ov.classList.remove('out');ov.classList.add('on');document.documentElement.classList.add('lock');trap(ov)}
+function openOv(ov){focusStack.push(document.activeElement);ov.classList.remove('out');ov.classList.add('on');document.documentElement.classList.add('lock');trap(ov)}
 function closeOv(ov){if(!ov.classList.contains('on'))return;
-  const done=()=>{ov.classList.remove('on','out');const other=document.querySelector('.ov.on');trap(other);if(!other)document.documentElement.classList.remove('lock');lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
+  const done=()=>{ov.classList.remove('on','out');const other=document.querySelector('.ov.on');trap(other);if(!other)document.documentElement.classList.remove('lock');const lf=focusStack.pop();lf&&lf.isConnected&&lf.focus&&lf.focus({preventScroll:true})};
   if(RM()){done();return}ov.classList.add('out');setTimeout(done,230)}
 for(const ov of document.querySelectorAll('.ov')){
   ov.addEventListener('pointerdown',e=>{if(e.target===ov)closeOv(ov)});
@@ -37,7 +38,7 @@ function tipify(svg,items,T,Bt){
     tip.style.transform=`translate(${tx}px,${ty}px)`;tip.classList.add('on')};
   svg.onpointermove=show;svg.onpointerdown=show;svg.onpointerleave=e=>{if(e.pointerType==='mouse')hide()};svg._hide=hide;hide()}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fig'))for(const s of document.querySelectorAll('.fig>svg'))s._hide&&s._hide()});
-let W=[],B=[],M={},jAll=false,bEdit=null,sel=null,gymF='Все',editId=null,canWrite=true;
+let W=[],B=[],M={},MC=[],jAll=false,bEdit=null,sel=null,gymF='Все',editId=null,canWrite=true;
 
 
 function render(){
@@ -62,11 +63,12 @@ function render(){
   renderDetail(G.find(g=>g.key===sel));
   const jf=$('#jf').value,jt=$('#jt').value,filt=!!(jf||jt);
   const jl=sorted.filter(w=>(!jf||w.date>=jf)&&(!jt||w.date<=jt));
+  const MM=mcMap();
   const LIM=9,shown=filt||jAll?jl:jl.slice(0,LIM);
   $('#jc').textContent=`Показано ${shown.length} из ${filt?jl.length+' (за период)':sorted.length}`;
   $('#jall').hidden=filt||jl.length<=LIM;$('#jall').textContent=jAll?'Свернуть':`Показать все (${jl.length})`;
   $('#wk').className=$('#wk')._seen?'wk':'wk stg';if(!$('#tab-journal').hidden)$('#wk')._seen=1;
-  setHTML($('#wk'),shown.length?shown.map((w,i)=>`<article class="panel wkc" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span><span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
+  setHTML($('#wk'),shown.length?shown.map((w,i)=>`<article class="panel wkc" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span><span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}${it.mc&&MM[it.mc]&&it.w!=null?`<br><small>реально ${esc(fmt(realLoad(it.w,MM[it.mc])))} кг</small>`:''}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
   renderBody();
   renderMuscles();
   renderLibrary();
@@ -164,6 +166,7 @@ function rowHTML(it={}){
   <div class="top2"><span class="num"></span><select class="exs" aria-label="Упражнение"><option value="">Выбери упражнение…</option><option value="__new" ${isNew?'selected':''}>+ Новое упражнение</option><optgroup label="Мои упражнения">${opts}</optgroup><optgroup label="Справочник">${copts}</optgroup></select><button type="button" class="ghost rm" aria-label="Убрать упражнение">✕</button></div>
   <div class="newx"><input type="text" class="exn" placeholder="Название нового упражнения" value="${esc(isNew?it.ex:'')}" aria-label="Название нового упражнения"></div>
   <div class="f"><span class="lb">Вес, кг</span><div class="stp"><button type="button" data-st="-0.5" aria-label="Вес меньше на 0,5" tabindex="-1">−</button><input class="fw" inputmode="decimal" aria-label="Вес, кг" value="${esc(it.w!=null?fmt(it.w):'')}"><button type="button" data-st="0.5" aria-label="Вес больше на 0,5" tabindex="-1">+</button></div></div>
+  <div class="f wfull mcf" data-mc="${esc(it.mc||'')}" hidden><span class="lb">Тренажёр</span><div class="mcrow"><select class="mcs" aria-label="Тренажёр"></select><button type="button" class="ghost sm mce" hidden>Настроить</button></div><p class="mcr note" aria-live="polite"></p></div>
   <div class="f"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес">${[['total','общий'],['leg','на ногу'],['arm','на руку']].map(([k,t])=>`<button type="button" data-wt="${k}" aria-pressed="${k===wt}">${t}</button>`).join('')}</div></div>
   <div class="f"><span class="lb">Подходы</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше подходов" tabindex="-1">−</button><input class="fs" inputmode="numeric" aria-label="Подходы" value="${esc(it.s??'')}"><button type="button" data-st="1" aria-label="Больше подходов" tabindex="-1">+</button></div></div>
   <div class="f"><span class="lb">Повторов</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше повторов" tabindex="-1">−</button><input class="fr" inputmode="numeric" aria-label="Повторов в подходе" value="${esc(it.r??'')}"><button type="button" data-st="1" aria-label="Больше повторов" tabindex="-1">+</button></div></div>
@@ -178,7 +181,7 @@ function openEd(w,copy,pre){
   $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');renderGymPick();
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+(x.gym||'')+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
   const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
-  $('#rows').innerHTML=items.map(rowHTML).join('');renum();$('#ferr').textContent='';
+  $('#rows').innerHTML=items.map(rowHTML).join('');renum();initRows();$('#ferr').textContent='';
   openOv($('#ov'));$('#fd').focus({preventScroll:true});
 }
 const mob=matchMedia('(max-width:700px)');
@@ -187,7 +190,7 @@ mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):openEd(null);
 {let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-8||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y},{passive:true})}
 $('#cancel').onclick=()=>closeOv($('#ov'));
-$('#addrow').onclick=()=>{$('#rows').insertAdjacentHTML('beforeend',rowHTML());renum();const r=$('#rows').lastElementChild;r.classList.add('rin');r.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});r.querySelector('select').focus({preventScroll:true})};
+$('#addrow').onclick=()=>{$('#rows').insertAdjacentHTML('beforeend',rowHTML());renum();fillMc($('#rows').lastElementChild);const r=$('#rows').lastElementChild;r.classList.add('rin');r.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});r.querySelector('select').focus({preventScroll:true})};
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('rm')){const row=b.closest('.row');if(RM()){row.remove();renum()}else{row.classList.add('rout');setTimeout(()=>{row.remove();renum()},200)}}
   else if(b.dataset.st){const inp=b.parentElement.querySelector('input'),d=+b.dataset.st;const v=Math.max(0,Math.round(((num(inp.value)||0)+d)*100)/100);inp.value=fmt(v);
@@ -211,7 +214,7 @@ $('#fgp').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(
   else{$('#fg').value='';renderGymPick(true);$('#fg').focus()}
   $('#fg').dispatchEvent(new Event('change'))});
 $('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const v=r.querySelector('.exs').value;if(v&&v!=='__new')r.querySelector('.hint').textContent=hintFor(v)}});
-$('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
+$('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();initRows();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const date=$('#fd').value,gym=$('#fg').value.trim();
@@ -226,7 +229,7 @@ $('#form').addEventListener('submit',async e=>{
       for(const [v,c] of [[s,'.fs'],[rp,'.fr']])if(!v){r.querySelector(c).closest('.stp').setAttribute('aria-invalid','true');firstBad=firstBad||r.querySelector(c)}
       return null}
     return {ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
-      wt:r.querySelector('[data-wt][aria-pressed=true]')?.dataset.wt||'total',l:r.querySelector('.fl').value.trim(),v:'',n:r.querySelector('.fn').value.trim()}
+      wt:r.querySelector('[data-wt][aria-pressed=true]')?.dataset.wt||'total',...(mcOf(r)?{mc:mcOf(r)}:{}),l:r.querySelector('.fl').value.trim(),v:'',n:r.querySelector('.fn').value.trim()}
   }).filter(Boolean);
   if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
   if(!date){$('#ferr').textContent='Укажи дату';return}
@@ -241,10 +244,10 @@ $('#form').addEventListener('submit',async e=>{
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $('#exp').onclick=()=>dl('trenirovki-'+today()+'.csv',csv(W),'text/csv;charset=utf-8');
-$('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M}),'application/json');
+$('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC}),'application/json');
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const raw=JSON.parse(await f.text());const d=Array.isArray(raw)?raw:raw&&raw.workouts;const bd=raw&&Array.isArray(raw.body)?raw.body:null,mu=raw&&raw.muscles&&typeof raw.muscles==='object'?raw.muscles:null;if(!Array.isArray(d)||!d.every(w=>w&&typeof w.date==='string'&&Array.isArray(w.items)))throw 0;
-    change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd,muscles:mu});flash('Копия загружена: '+W.length+' тренировок.')}
+  try{const raw=JSON.parse(await f.text());const d=Array.isArray(raw)?raw:raw&&raw.workouts;const bd=raw&&Array.isArray(raw.body)?raw.body:null,mu=raw&&raw.muscles&&typeof raw.muscles==='object'?raw.muscles:null,mcs=raw&&Array.isArray(raw.machines)?raw.machines:null;if(!Array.isArray(d)||!d.every(w=>w&&typeof w.date==='string'&&Array.isArray(w.items)))throw 0;
+    change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd,muscles:mu,machines:mcs});flash('Копия загружена: '+W.length+' тренировок.')}
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
 function showTab(){const h=location.hash.slice(1),t=['muscles','library','journal','body'].includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
@@ -328,7 +331,8 @@ let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[
 try{const r=ls.get(KEY);W=r?JSON.parse(r):SEED}catch(e){W=SEED}
 try{const r=ls.get(KEY+'_body');B=r?JSON.parse(r):BSEED}catch(e){B=BSEED}
 try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
-const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
+try{MC=JSON.parse(ls.get(KEY+'_mc')||'[]')||[]}catch(e){MC=[]}
+const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
 function setSt(t,bad){const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
 W=migrate(W)[0];
 let syncing=false,again=false,lastSync=0;
@@ -337,18 +341,18 @@ async function sync(){
   try{
     for(let k=0;k<3;k++){
       const {data,sha}=await getRemote(tok);
-      const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M}:{workouts:W,body:B,muscles:M};
+      const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC}:{workouts:W,body:B,muscles:M,machines:MC};
       const next=data?applyOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
-      if(!tok){if(data){W=next.workouts;B=next.body;M=next.muscles||{};cache();render()}
+      if(!tok){if(data){W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];cache();render()}
         setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
       if(!data||pend.length||!data.body||mch){try{await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
-      W=next.workouts;B=next.body;M=next.muscles||{};pend=[];savePend();cache();render();lastSync=Date.now();
+      W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];pend=[];savePend();cache();render();lastSync=Date.now();
       setSt('Сохранено · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));break}
   }catch(e){
     setSt(e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
   syncing=false;if(again){again=false;sync()}
 }
-function change(op){const n=applyOps({workouts:W,body:B,muscles:M},[op]);W=n.workouts;B=n.body;M=n.muscles||{};pend.push(op);savePend();cache();render();sync()}
+function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];pend.push(op);savePend();cache();render();sync()}
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>20000)sync()});
 $('#impl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#imp').click()}};
@@ -379,7 +383,7 @@ const PERN={'7':'неделю','28':'4 недели','91':'3 месяца',all:'
 const tonAxis=v=>v>=1000?fmt(v/1000)+' т':fmt(v);
 function renderMuscles(){
   const to=today(),from=mPer==='all'?'':addDays(to,-(+mPer-1));
-  const cur=muscleTonnage(W,B,M,from,to),prev=mPer==='all'?null:muscleTonnage(W,B,M,addDays(from,-+mPer),addDays(from,-1));
+  const MM=mcMap(),cur=muscleTonnage(W,B,M,from,to,MM),prev=mPer==='all'?null:muscleTonnage(W,B,M,addDays(from,-+mPer),addDays(from,-1),MM);
   for(const b of $('#mper').children)b.setAttribute('aria-pressed',b.dataset.per===mPer);
   const rows=MUSCLES.map(([k,n,g])=>({k,n,g,v:cur.per[k]||0,p:prev?prev.per[k]||0:null})).sort((a,b)=>b.v-a.v);
   const max=Math.max(1,...rows.map(r=>r.v));
@@ -395,7 +399,7 @@ function renderMuscles(){
   renderMDetail(cur);
 }
 function renderMDetail(cur){
-  const k=mSel,name=MNAME[k],wk=weeklyMuscle(W,B,M,k,today(),12),tot=cur.per[k]||0;
+  const k=mSel,name=MNAME[k],wk=weeklyMuscle(W,B,M,k,today(),12,mcMap()),tot=cur.per[k]||0;
   const ex=Object.entries(cur.byEx[k]||{}).sort((a,b)=>b[1]-a[1]);
   const html=`<button type="button" class="back ghost" data-mback>← Все мышцы</button><h3>${esc(name)}</h3>
   <p class="note">Тоннаж по неделям — последние 12 недель</p>
@@ -479,6 +483,52 @@ $('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#
 $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lgo){sel=b.dataset.lgo;$('#q').value='';gymF='Все';location.hash='progress';render()}
   else if(b.dataset.ladd)openEd(null,false,b.dataset.ladd)});
+
+/* ---------- тренажёры ---------- */
+const mcMap=()=>Object.fromEntries(MC.map(m=>[m.id,m]));
+const mcOf=r=>{const v=r.querySelector('.mcs')?.value;return v&&v!=='__add'?v:''};
+const exMt=ex=>catalogOf(ex)?.mt||(knownM.get(ex)?'stack':'');
+function fillMc(r,pick){
+  const sel=r.querySelector('.exs').value,ex=sel==='__new'?r.querySelector('.exn').value.trim():sel,box=r.querySelector('.mcf');
+  const mt=exMt(ex),gym=$('#fg').value.trim(),cur=pick!==undefined?pick:(box.dataset.mc||mcOf(r));
+  const list=MC.filter(m=>m.gym===gym&&(!mt||m.mt===mt||m.id===cur));
+  box.hidden=!ex||(!mt&&!cur);
+  r.querySelector('.mcs').innerHTML='<option value="">— не указан (вес как на табло) —</option>'+list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(machineName(m))} · ${esc(ratioTxt(m.k))}${m.base?` · старт ${esc(fmt(m.base))} кг`:''}</option>`).join('')+'<option value="__add">+ Добавить тренажёр…</option>';
+  box.dataset.mc=mcOf(r);mcReal(r)}
+function mcReal(r){const id=mcOf(r),m=MC.find(x=>x.id===id),w=num(r.querySelector('.fw').value);
+  r.querySelector('.mce').hidden=!m;
+  r.querySelector('.mcr').textContent=m?`Реальная нагрузка: ${w!=null||m.base?fmt(realLoad(w||0,m))+' кг':'—'} (старт ${fmt(m.base||0)} кг + ${ratioTxt(m.k)} от табло)`:''}
+function initRows(){for(const r of $('#rows').children)fillMc(r)}
+$('#rows').addEventListener('change',e=>{const r=e.target.closest('.row');if(!r)return;
+  if(e.target.classList.contains('exs')||e.target.classList.contains('exn')){const sel=r.querySelector('.exs').value;fillMc(r,lastMachine(W,sel,$('#fg').value.trim())||'')}
+  else if(e.target.classList.contains('mcs')){if(e.target.value==='__add'){fillMc(r,'');openMC(null,r)}else{r.querySelector('.mcf').dataset.mc=e.target.value;mcReal(r)}}});
+$('#rows').addEventListener('input',e=>{if(e.target.classList.contains('fw')){const r=e.target.closest('.row');mcReal(r)}});
+$('#rows').addEventListener('click',e=>{if(e.target.closest('[data-st]'))mcReal(e.target.closest('.row'));
+  const b=e.target.closest('.mce');if(b){const r=b.closest('.row');openMC(MC.find(m=>m.id===mcOf(r)),r)}});
+$('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const ex=r.querySelector('.exs').value;fillMc(r,lastMachine(W,ex,$('#fg').value.trim())||'')}});
+/* окно тренажёра */
+let mcRow=null,mcEdit=null;
+$('#mcb').innerHTML=BRANDS.map(b=>`<option>${esc(b)}</option>`).join('');
+$('#mct').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${esc(t.n)}</option>`).join('');
+$('#mck').innerHTML=RATIOS.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
+function mcPreset(){const p=presetFor($('#mcb').value,$('#mct').value),t=TYPES[$('#mct').value];
+  $('#mcbase').value=fmt(p.base);$('#mck').value=String(RATIOS.find(([v])=>Math.abs(v-p.k)<1e-6)?.[0]??1);
+  $('#mcsrc').textContent=`${t.hint} Подставлено: ${p.src}. Проверь табличку на тренажёре — значения можно поправить.`}
+function openMC(m,row){mcRow=row;mcEdit=m||null;const ex=row?.querySelector('.exs').value;
+  $('#mcvt').textContent=m?'Настройка тренажёра':'Новый тренажёр';
+  $('#mcgym').textContent=`Зал: ${$('#fg').value.trim()||'—'}`;
+  $('#mcb').value=m?.brand||'Другая';$('#mct').value=m?.mt||exMt(ex)||'stack';$('#mcm').value=m?.model||'';
+  if(m){$('#mcbase').value=fmt(m.base||0);$('#mck').value=String(RATIOS.find(([v])=>Math.abs(v-m.k)<1e-6)?.[0]??1);$('#mcsrc').textContent=TYPES[m.mt]?.hint||''}else mcPreset();
+  $('#mcerr').textContent='';openOv($('#mcv'));$('#mcb').focus({preventScroll:true})}
+$('#mcb').addEventListener('change',mcPreset);$('#mct').addEventListener('change',mcPreset);
+$('#mccancel').onclick=()=>closeOv($('#mcv'));
+$('#mcform').addEventListener('submit',e=>{e.preventDefault();const gym=$('#fg').value.trim(),base=num($('#mcbase').value);
+  if(!gym){$('#mcerr').textContent='Сначала выбери зал в тренировке';return}
+  if(base==null||base<0||base>300){$('#mcerr').textContent='Начальный вес — от 0 до 300 кг';$('#mcbase').focus();return}
+  const m={id:mcEdit?.id||('mc-'+Date.now().toString(36)),gym,mt:$('#mct').value,brand:$('#mcb').value,model:$('#mcm').value.trim(),k:+$('#mck').value,base};
+  change({t:'mc',m});closeOv($('#mcv'));
+  if(mcRow&&mcRow.isConnected)fillMc(mcRow,m.id);
+  flash(mcEdit?'Тренажёр обновлён':`Тренажёр сохранён для зала ${gym}`)});
 
 // запуск — после всех объявлений
 sync();
