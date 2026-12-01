@@ -54,9 +54,14 @@ export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN
     if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;return {...it,ex,m,v,wt}}return it});
   if(wc){ch=true;return {...w,gym,items}}return w});return [out,ch]}
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
+// Операции над состоянием {workouts, body, muscles?}; muscles — своя разметка мышц по упражнениям
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
-  case 'all':return {workouts:o.list,body:o.body||b};case 'up':return {workouts:up(w,o.w),body:b};case 'del':return {workouts:w.filter(x=>x.id!==o.id),body:b};
-  case 'bup':return {workouts:w,body:up(b,o.m)};case 'bdel':return {workouts:w,body:b.filter(x=>x.id!==o.id)};default:return S}},st);
+  case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;return r}
+  case 'up':return {...S,workouts:up(w,o.w)};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
+  case 'bup':return {...S,body:up(b,o.m)};case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
+  case 'mc':return {...S,machines:up(S.machines||[],o.m)};
+  case 'mus':{const m={...(S.muscles||{})};if(o.map)m[o.ex]=o.map;else delete m[o.ex];return {...S,muscles:m}}
+  default:return S}},st);
 // «Красивые» деления оси: шаг 1/2/2,5/5 × 10ⁿ, для целых величин (повторы) — только целые.
 export function niceTicks(lo,hi,n=5,int=false){
   if(!(hi>lo)){lo-=1;hi+=1}

@@ -5,14 +5,19 @@ const gymOf = g => (g === 'Зал 1' ? 'HM' : g);
 
 test.describe('залы', () => {
   test('«Зал 1» показывается как HM и пересохраняется в GitHub', async ({page, repo, errors}) => {
+    // свои данные со старым названием: рабочий data.json сайт уже перенёс на HM
+    const legacy = structuredClone(DATA);
+    for (const w of legacy.workouts) if (w.gym === 'HM' || w.gym === 'Зал 1') w.gym = 'Зал 1';
+    const n = legacy.workouts.filter(w => w.gym === 'Зал 1').length;
+    expect(n).toBeGreaterThan(0);
+    repo.data = legacy;
     await withToken(page);
     await page.goto('/app/');
     await expect(page.locator('#gyms .chip', {hasText: 'HM'})).toBeVisible();
     await expect(page.locator('#gyms .chip', {hasText: 'Зал 1'})).toHaveCount(0);
     await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
     expect(repo.data.workouts.some(w => w.gym === 'Зал 1')).toBe(false);
-    expect(repo.data.workouts.filter(w => w.gym === 'HM').length)
-      .toBe(DATA.workouts.filter(w => w.gym === 'Зал 1').length);
+    expect(repo.data.workouts.filter(w => w.gym === 'HM').length).toBe(n);
   });
 
   test('в форме — кнопки с залами, по умолчанию выбран последний', async ({page, repo, errors}) => {
