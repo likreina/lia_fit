@@ -6,7 +6,7 @@
 <script>
 // Кто уже пользуется дневником (или пришёл по старой ссылке вида /#journal) — сразу в дневник.
 // ?home — показать эту страницу всё равно.
-try{const q=new URLSearchParams(location.search),old=/^#(progress|journal|body)$/.test(location.hash);
+try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|library|journal|body)$/.test(location.hash);
   if(!q.has('home')&&(old||localStorage.getItem('lia_tok')||localStorage.getItem('lia_fit_v1')))location.replace('app/'+location.hash);
   const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 </script>

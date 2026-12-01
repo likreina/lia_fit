@@ -1,0 +1,52 @@
+import {test, expect, DATA, withToken} from './fixtures.js';
+
+test.describe('вкладка «Мышцы»', () => {
+  test('показывает тоннаж по мышцам за период и график по неделям', async ({page, repo, errors}) => {
+    await page.goto('/app/#muscles');
+    await expect(page.locator('#tab-muscles')).toBeVisible();
+    await expect(page.locator('#mlist .mrow')).toHaveCount(17);
+    await page.locator('#mper [data-per=all]').click();
+    await expect(page.locator('#mper [data-per=all]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#msum')).toContainText('Тоннаж за всё время');
+    const first = page.locator('#mlist .mrow').first();
+    await expect(first.locator('.mv')).toHaveText(/(кг|т)/);
+    await page.locator('#mlist .mrow', {hasText: 'Большая ягодичная'}).click();
+    await expect(page.locator('#mdetail h3').first()).toHaveText('Большая ягодичная');
+    await expect(page.locator('#mch rect').first()).toBeVisible();
+    await expect(page.locator('#mdetail .mex li').first()).toBeVisible();
+    await expect(page.locator('#mlist .mun')).toHaveCount(0);
+  });
+
+  test('из списка упражнений мышцы можно перейти к упражнению', async ({page, repo, errors}) => {
+    await page.goto('/app/#muscles');
+    await page.locator('#mper [data-per=all]').click();
+    const link = page.locator('#mdetail [data-goex]').first();
+    const name = await link.textContent();
+    await link.click();
+    await expect(page).toHaveURL(/#progress$/);
+    await expect(page.locator('#detail h2')).toContainText(name);
+  });
+
+  test('доли мышц можно поправить в карточке упражнения — сохраняются в GitHub', async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/app/');
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
+    await expect(page.locator('#detail .mus .mchip').first()).toContainText('Большая ягодичная');
+    await page.locator('#detail [data-mued]').click();
+    await expect(page.locator('#mv')).toBeVisible();
+    await expect(page.locator('#msumv')).toContainText('100%');
+    await page.locator('#mrows [data-mk=glutes]').fill('50');
+    await expect(page.locator('#msumv')).toContainText('не хватает 20%');
+    await page.locator('#mform button[type=submit]').click();
+    await expect(page.locator('#merr')).toContainText('ровно 100');
+    await page.locator('#mrows [data-mk=gmed]').fill('20');
+    await page.locator('#mform button[type=submit]').click();
+    await expect(page.locator('#mv')).toBeHidden();
+    await expect(page.locator('#detail .mus')).toContainText('своя разметка');
+    await expect.poll(() => repo.data.muscles?.['Ягодичный мост']?.m?.gmed).toBe(20);
+    await page.locator('#detail [data-mued]').click();
+    await page.locator('#mreset').click();
+    await expect.poll(() => repo.data.muscles?.['Ягодичный мост']).toBeUndefined();
+  });
+});
