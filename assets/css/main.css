@@ -5,7 +5,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-tap-highlight-color:transparent}
 html.lock{overflow:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:proportional-nums}
+td.n,th.n{font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:Unbounded,Onest,sans-serif;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
 h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.02em}h2{font-size:clamp(19px,2.4vw,22px);font-weight:600}h3{font-size:17px;font-weight:600}
 ::selection{background:color-mix(in oklab,var(--acc) 30%,transparent)}
@@ -351,3 +352,44 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .mcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.mcwide{grid-column:1/-1}
 .mcsrc{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 @media(max-width:600px){.mcgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- телефон: компактная шапка, круглая кнопка, плотнее блоки ---------- */
+@media(max-width:700px){
+  header.band{padding:12px 16px 14px}
+  header .wrap{display:block}
+  header .wrap>div:first-child{min-height:44px}
+  header h1,header #sub{padding-inline-end:150px}
+  header h1{font-size:22px;line-height:44px}
+  header p{margin-top:0}
+  html:not([data-tab=progress]) #sub{display:none}
+  .hact{position:absolute;top:12px;right:16px;order:0;flex-basis:auto;margin:0;gap:6px}
+  /* статус — точка; текст остаётся для экранного диктора и во всплывающей подсказке */
+  .hact .st{width:44px;min-height:44px;padding:0;font-size:0;line-height:0;margin:0;display:grid;place-items:center;border-radius:12px;flex:none}
+  .hact .st::before{margin:0;width:10px;height:10px}
+  .stats{margin-top:10px}
+  /* плавающая кнопка — всегда круглая «+» */
+  #add{width:56px;padding:0;border-radius:50%}
+  #add .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #add .plus{font-size:28px}
+  /* графики ниже */
+  .fig{min-height:240px}#tab-body .fig{min-height:240px!important}
+  /* период — сегменты во всю ширину */
+  .seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:0;width:100%}
+  .seg2 .chip{padding:0 4px;font-size:13px}
+  .mhead{gap:12px}
+  /* журнал: фильтр дат в одну строку */
+  .jbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+  .jbar label.f{width:auto}
+  .jbar #jr{grid-column:2;grid-row:2;justify-self:end;min-height:40px;padding:0 12px}
+  .jbar .note{grid-column:1;grid-row:2;margin:0}
+  /* справочник */
+  .lpick{padding:0}
+}
+/* справочник: выбор мышц сворачивается */
+.lpick>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 0;font-weight:700}
+.lpick>summary::-webkit-details-marker{display:none}
+.lpick>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s var(--ease)}
+.lpick[open]>summary::after{transform:rotate(-135deg)}
+.lpick>summary small{font-weight:500;color:var(--mute);margin-inline-start:auto;text-align:end}
+.lpick[open]>summary{margin-bottom:8px}
+@media(max-width:700px){.lpick{padding:4px 16px 12px}}
