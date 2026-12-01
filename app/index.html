@@ -43,7 +43,7 @@
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#muscles" data-tab="muscles" aria-controls="tab-muscles"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"/><path d="M4 20l3-3M17 7l3-3"/></svg><span>Мышцы</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
@@ -56,6 +56,24 @@
     </div>
     <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
   </div>
+</div></section>
+
+<section class="band" id="tab-muscles" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead">
+    <h2>Нагрузка по мышцам</h2>
+    <div class="chips seg2" id="mper" role="group" aria-label="Период">
+      <button type="button" class="chip" data-per="7" aria-pressed="false">Неделя</button>
+      <button type="button" class="chip" data-per="28" aria-pressed="true">4 недели</button>
+      <button type="button" class="chip" data-per="91" aria-pressed="false">3 месяца</button>
+      <button type="button" class="chip" data-per="all" aria-pressed="false">Всё время</button>
+    </div>
+  </div>
+  <p class="msum" id="msum"></p>
+  <div class="mgrid">
+    <div class="panel"><div class="mlist" id="mlist"></div></div>
+    <div class="panel" id="mdetail"></div>
+  </div>
+  <p class="note mnote">Тоннаж = подходы × повторы × вес. Вес «на руку» / «на ногу» и упражнения на одну сторону считаются ×2. Подходы без веса — по доле веса тела из последнего замера (если она задана для упражнения). Тоннаж упражнения делится между мышцами по процентам — их можно поправить в карточке упражнения на вкладке «Прогресс».</p>
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
@@ -128,6 +146,15 @@
   <p class="note">Заполняй только то, что измерила: можно записать один вес без замеров.</p>
   <p class="note flag" id="berr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="bcancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<div class="ov" id="mv" role="dialog" aria-modal="true" aria-labelledby="mvt"><form class="dlg" id="mform" style="max-width:640px" novalidate>
+  <h2 id="mvt">Мышцы</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note" id="mvx"></p>
+  <div class="mrows" id="mrows"></div>
+  <label class="f mbw">Доля веса тела, % — для подходов без веса<input id="mbw" inputmode="numeric" autocomplete="off"></label>
+  <p class="msumv" id="msumv" aria-live="polite"></p>
+  <p class="note flag" id="merr" role="alert"></p>
+  <div class="dfoot"><button type="button" id="mreset" class="ghost">Как по умолчанию</button><span class="acts"><button type="button" id="mcancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
