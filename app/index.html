@@ -43,7 +43,7 @@
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#muscles" data-tab="muscles" aria-controls="tab-muscles"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"/><path d="M4 20l3-3M17 7l3-3"/></svg><span>Мышцы</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#muscles" data-tab="muscles" aria-controls="tab-muscles"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"/><path d="M4 20l3-3M17 7l3-3"/></svg><span>Мышцы</span></a><a href="#library" data-tab="library" aria-controls="tab-library"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg><span>Справочник</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
@@ -74,6 +74,24 @@
     <div class="panel" id="mdetail"></div>
   </div>
   <p class="note mnote">Тоннаж = подходы × повторы × вес. Вес «на руку» / «на ногу» и упражнения на одну сторону считаются ×2. Подходы без веса — по доле веса тела из последнего замера (если она задана для упражнения). Тоннаж упражнения делится между мышцами по процентам — их можно поправить в карточке упражнения на вкладке «Прогресс».</p>
+</div></section>
+
+<section class="band" id="tab-library" style="padding-top:20px" hidden><div class="wrap">
+  <h2>Справочник упражнений</h2>
+  <p class="note">Выбери мышцы — покажу упражнения на них, самые подходящие сверху. Те, что уже есть в дневнике, выделены.</p>
+  <div class="panel lpick">
+    <div class="lpgroups" id="lmus" role="group" aria-label="Мышцы"></div>
+    <div class="lbar">
+      <input id="lq" type="search" placeholder="Найти упражнение" aria-label="Поиск по справочнику">
+      <select id="leq" aria-label="Оборудование"></select>
+      <select id="ldone" aria-label="Показывать">
+        <option value="">Все упражнения</option><option value="done">Только из дневника</option><option value="new">Только новые</option>
+      </select>
+      <button type="button" id="lreset" class="ghost">Сбросить</button>
+    </div>
+  </div>
+  <p class="note" id="lcount" aria-live="polite"></p>
+  <div class="lgrid" id="llist"></div>
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">

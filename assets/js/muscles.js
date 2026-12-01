@@ -2,12 +2,14 @@
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
 import {wtOf} from './core.js';
+import {CATALOG} from './catalog.js';
 
 // Мышцы и группы — в порядке показа
 export const MUSCLES = [
   ['quads', 'Квадрицепс', 'Ноги'],
   ['hams', 'Бицепс бедра', 'Ноги'],
   ['adductors', 'Приводящие', 'Ноги'],
+  ['calves', 'Икры', 'Ноги'],
   ['glutes', 'Большая ягодичная', 'Ягодицы'],
   ['gmed', 'Средняя ягодичная', 'Ягодицы'],
   ['lats', 'Широчайшие', 'Спина'],
@@ -20,6 +22,7 @@ export const MUSCLES = [
   ['biceps', 'Бицепс', 'Руки'],
   ['triceps', 'Трицепс', 'Руки'],
   ['abs', 'Пресс', 'Кор'],
+  ['obliques', 'Косые мышцы живота', 'Кор'],
 ];
 export const MNAME = Object.fromEntries(MUSCLES.map(([k, n]) => [k, n]));
 
@@ -63,51 +66,11 @@ const P = {
   legraise:  {m: {abs: 100}, bw: .3},
 };
 
-// Точные названия из дневника
-const EXACT = {
-  'Австралийские подтягивания': 'invrow',
-  'Боковые отведения': 'lateral',
-  'Болгарские в Смите': 'lunge',
-  'Болгарские выпады': 'lunge',
-  'Верхний блок, обратный хват': 'pulldownU',
-  'Верхний блок, параллельный хват': 'pulldown',
-  'Гиперэкстензия (стойка)': 'hyper',
-  'Гиперэкстензия (тренажёр)': 'hyper',
-  'Жим гантелей 45°': 'incline',
-  'Жим одной ногой, блочный тренажёр': 'legpress1',
-  'Жим одной ногой, тренажёр 45° с блинами': 'legpress1',
-  'Зашагивания': 'stepup',
-  'Махи вбок на ягодицы': 'abd1',
-  'Молитва на пресс, блочный тренажёр': 'cablecr',
-  'Молитва на пресс, кроссовер': 'cablecr',
-  'Молитва на пресс, рычажный тренажёр': 'cablecr',
-  'Нижний блок': 'row',
-  'Нижний блок (тренажёр)': 'row1',
-  'Нижний блок, блочный тренажёр на обе руки': 'row',
-  'Обратные скручивания на прямой скамье': 'legraise',
-  'Отведения вбок': 'lateral',
-  'Отжимания узко от Смита': 'pushupCG',
-  'Подтягивания': 'pullup',
-  'Подъем ног к турнику': 'legraise',
-  'Присед в Смите': 'squat',
-  'Присед в Смите глубокий': 'deepsquat',
-  'Разведения на ягодицы стоя': 'abd1',
-  'Разведения на ягодицы, рычажный тренажёр': 'abd',
-  'Разведения на ягодицы, тренажёр': 'abd',
-  'Разгибания на квадрицепс': 'legext',
-  'Румынская на 1 ноге': 'rdl1',
-  'Румынская с гантелями': 'rdl',
-  'Румынская со штангой': 'rdl',
-  'Сгибания голени лежа': 'hamcurl',
-  'Сгибания голени сидя': 'hamcurl',
-  'Скорпион': 'kickback',
-  'Скорпион (тренажёр)': 'kickback',
-  'Скручивания на наклонной скамье': 'crunch',
-  'Тяга штанги в наклоне': 'bbrow',
-  'Ягодичный мост': 'bridge',
-  'Ягодичный мост (тренажёр)': 'bridge',
-  'Y-подъемы': 'yraise',
-};
+// Поиск по справочнику: название или другое название, без учёта регистра и ё/е
+const norm = x => x.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+const INDEX = new Map();
+for (const e of CATALOG) for (const n of [e.n, ...(e.a || [])]) if (!INDEX.has(norm(n))) INDEX.set(norm(n), e);
+export const catalogOf = ex => INDEX.get(norm(ex)) || null;
 
 // Для новых упражнений — угадываем по словам в названии (порядок важен)
 const RULES = [
@@ -132,9 +95,10 @@ const RULES = [
 
 // Профиль упражнения: своя разметка пользователя → точное название → правило по словам
 export function profileOf(ex, overrides = {}) {
-  const base = P[EXACT[ex]] || P[(RULES.find(([re]) => re.test(ex)) || [])[1]];
+  const c = catalogOf(ex);
+  const base = c ? {m: c.m, bw: c.bw || 0, uni: !!c.uni, assisted: !!c.assisted} : P[(RULES.find(([re]) => re.test(ex)) || [])[1]];
   const o = overrides[ex];
-  if (o && o.m && Object.keys(o.m).length) return {m: o.m, bw: o.bw ?? base?.bw ?? 0, uni: o.uni ?? base?.uni ?? false, custom: true};
+  if (o && o.m && Object.keys(o.m).length) return {m: o.m, bw: o.bw ?? base?.bw ?? 0, uni: o.uni ?? base?.uni ?? false, assisted: !!base?.assisted, custom: true};
   return base ? {...base, custom: false} : null;
 }
 export const defaultProfile = ex => profileOf(ex, {});
@@ -152,8 +116,10 @@ export function bodyWeightAt(B, date) {
 export function itemTonnage(it, prof, bwKg) {
   const s = it.s || 0, r = it.r || 0;
   if (!s || !r || !prof) return 0;
-  const sides = wtOf(it) !== 'total' || prof.uni ? 2 : 1;
-  const load = it.w > 0 ? it.w : (prof.bw > 0 && bwKg ? prof.bw * bwKg : 0);
+  const sides = (wtOf(it) !== 'total' || prof.uni) && !prof.assisted ? 2 : 1;
+  // гравитрон: вес на табло помогает, реальная нагрузка = вес тела − помощь
+  const load = prof.assisted ? (bwKg ? Math.max(0, bwKg - (it.w || 0)) : 0)
+    : it.w > 0 ? it.w : (prof.bw > 0 && bwKg ? prof.bw * bwKg : 0);
   return s * r * load * sides;
 }
 
