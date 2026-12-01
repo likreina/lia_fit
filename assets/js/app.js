@@ -5,6 +5,7 @@ import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {parseQuick} from './quick.js';
+import {staleMuscles,progression,suggestWorkout,streak,periodStats,imbalance,goalProgress} from './summary.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,plan,waterNorm,ageAt,entryTotals,dayTotals,periodSummary,weightChange,FOODS,MEALS} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
 import {catalogOf,MUSCLES,MNAME,profileOf,muscleTonnage,weeklyMuscle,validMap,fmtTon} from './muscles.js';
@@ -76,6 +77,7 @@ function render(){
   renderMuscles();
   renderLibrary();
   renderFood();
+  renderOverview();
 }
 let knownM=new Map();
 
@@ -160,7 +162,8 @@ function hintFor(ex){if(!ex)return '';const gym=$('#fg').value.trim(),mach=known
   const rows=W.flatMap(w=>(w.items||[]).filter(i=>i.ex===ex).map(i=>({...i,date:w.date,gym:w.gym})));
   const l=lastUse(ex);if(!l)return '';
   const rc=recsOf(rows).map(r=>`${r.r} ${raz(r.r)} — ${fmt(r.w)}`).join(' · ');
-  return `Прошлый раз ${dShort(l.date)} (${l.gym}): ${lastTxt(l)}`+(rc?`\nРекорды: ${rc} кг`:'')}
+  const pg=progression(rows.filter(r=>r.gym===(gym||l.gym)));
+  return `Прошлый раз ${dShort(l.date)} (${l.gym}): ${lastTxt(l)}`+(rc?`\nРекорды: ${rc} кг`:'')+(pg?`\nСовет: ${fmt(pg.w)} кг × ${pg.r} — ${pg.why}`:'')}
 function rowHTML(it={}){
   const known=it.ex&&knownM.has(it.ex),inCat=it.ex&&!known&&catalogOf(it.ex)?.n===it.ex,isNew=it.ex&&!known&&!inCat,wt=it.ex?wtOf(it):'total';
   const opts=exNames().map(e=>`<option value="${esc(e)}" ${e===it.ex?'selected':''}>${esc(e)}</option>`).join('');
@@ -718,6 +721,52 @@ function loadDraft(){let d=null;try{d=JSON.parse(ls.get('lia_draft')||'null')}ca
     const h=r.querySelector('.hint');if(x.sel&&x.sel!=='__new')h.textContent=hintFor(x.sel);mcReal(r)});
   return true}
 $('#form').addEventListener('input',saveDraft);$('#form').addEventListener('change',saveDraft);
+
+/* ---------- обзор: что сегодня, итоги, цели ---------- */
+let oPer=7;
+function renderOverview(){
+  const td=today(),st=staleMuscles(W,M,td),sg=suggestWorkout(W,M,td);
+  const old=st.filter(x=>x.days!=null&&x.days>=4).slice(0,4),never=st.filter(x=>x.days==null).map(x=>MNAME[x.k].toLowerCase()),fresh=st.filter(x=>x.days!=null&&x.days<=1).map(x=>MNAME[x.k].toLowerCase());
+  const sw=sg?.workout,tips=sw?(sw.items||[]).map(it=>{const rows=W.flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=progression(rows);return p?{ex:it.ex,p}:null}).filter(Boolean).slice(0,4):[];
+  setHTML($('#ovtoday'),`<h3 id="ovth">Что сегодня</h3>
+    ${old.length?`<p class="ovl">Давно не было нагрузки:</p><ul class="ovstale">${old.map(x=>`<li><span>${esc(MNAME[x.k])}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:'<p class="ovl">Все мышцы получали нагрузку в последние 3 дня.</p>'}
+    ${fresh.length?`<p class="note">Восстанавливаются (вчера–сегодня): ${esc(fresh.join(', '))}.</p>`:''}
+    ${sw?`<div class="ovsug"><p>Подойдёт тренировка от <b>${esc(dLong(sw.date))}</b> · ${esc(sw.gym||'')}: ${esc((sw.items||[]).slice(0,4).map(i=>i.ex).join(', '))}${(sw.items||[]).length>4?'…':''}</p>
+      ${tips.length?`<ul class="ovtips">${tips.map(t=>`<li><b>${esc(t.ex)}</b>: попробуй ${esc(fmt(t.p.w))} кг × ${t.p.r}<small> — ${esc(t.p.why)}</small></li>`).join('')}</ul>`:''}
+      ${canWrite?`<button type="button" class="primary sm" data-ovrep="${esc(sw.id)}">Повторить эту тренировку</button>`:''}</div>`:''}
+    ${never.length&&never.length<MUSCLES.length?`<p class="note">Ещё ни разу: ${esc(never.join(', '))} — подбери упражнения в «Справочнике».</p>`:''}`);
+  // итоги
+  const goal=+PR.wgoal||3,sk=streak(W,goal,td),S=periodStats(W,B,M,mcMap(),td,oPer);
+  const thisWeek=W.filter(w=>w.date>=weekStartLocal(td)&&w.date<=td).length;
+  const dT=S.prevTonnage?S.tonnage/S.prevTonnage-1:null,imb=imbalance(S.per);
+  const P=nutPlan(),F=periodSummary(FD,WA,S.from,td,P.target||null),wc=weightChange(B,S.from,td);
+  const goals=(PR.goals||[]).map(g=>({...g,...goalProgress(W,g)}));
+  setHTML($('#ovsum'),`<div class="mhead"><h3 id="ovsh">Итоги</h3><div class="chips seg2 seg2-2" id="operb" role="group" aria-label="Период">
+      <button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button></div></div>
+    <div class="ovgoal"><span>Цель: <b>${goal}</b> ${plural(goal,'тренировка','тренировки','тренировок')} в неделю · на этой неделе <b>${thisWeek}</b>${thisWeek>=goal?' ✓':''}</span>
+      <span class="ovstep"><button type="button" class="icon ghost sm" data-wg="-1" aria-label="Уменьшить цель">−</button><button type="button" class="icon ghost sm" data-wg="1" aria-label="Увеличить цель">+</button></span>
+      ${sk?`<span class="ovstreak">🔥 Серия: ${sk} ${plural(sk,'неделя','недели','недель')} подряд</span>`:''}</div>
+    <div class="fpgrid">
+      <div><span>Тренировок</span><b>${S.workouts}</b><small>было ${S.prevWorkouts} за прошлый период</small></div>
+      <div><span>Тоннаж</span><b>${esc(fmtTon(S.tonnage))}</b><small>${dT!=null?`${dT>=0?'+':''}${Math.round(dT*100)}% к прошлому периоду`:'нет данных для сравнения'}</small></div>
+      <div><span>Рекорды</span><b>${S.prs.length}</b><small>${S.prs.length?esc(S.prs.slice(0,2).map(p=>p.ex).join(', ')):'пока нет — всё впереди'}</small></div>
+      ${F.logged?`<div><span>Калории в среднем</span><b>${kc(F.avg)} ккал</b><small>${F.balance!=null?`${F.balance<0?'дефицит':'профицит'} ≈ ${fmt(Math.round(Math.abs(F.fatKg)*100)/100)} кг жира`:`учтено дней: ${F.logged}`}</small></div>`:''}
+      <div><span>Вес</span><b>${wc?`${wc.kg>0?'+':wc.kg<0?'−':''}${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг`:'—'}</b><small>${wc?'по замерам за период':'нужно 2 замера'}</small></div>
+    </div>
+    ${S.missed.length&&S.missed.length<MUSCLES.length?`<p class="note">Без нагрузки за период: ${esc(S.missed.map(k=>MNAME[k].toLowerCase()).join(', '))}.</p>`:''}
+    ${imb.map(t=>`<p class="note ovimb">⚖ ${esc(t)}.</p>`).join('')}
+    <div class="ovgoals"><h4>Цели по упражнениям</h4>${goals.length?`<ul>${goals.map(g=>`<li><div><b>${esc(g.ex)}</b> — ${esc(fmt(g.w))} кг × ${g.r}${g.done?' <span class="up">✓ достигнута</span>':''}<span class="fbar" aria-hidden="true"><i style="width:${(g.pct*100).toFixed(0)}%"></i></span><small class="note">${Math.round(g.pct*100)}% (по расчётной силе)</small></div><button type="button" class="ghost sm" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></li>`).join('')}</ul>`:'<p class="note">Поставь цель — например, «Ягодичный мост 80 кг × 8».</p>'}
+      ${canWrite?`<form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">+ Цель</button></form>`:''}</div>`);
+}
+const weekStartLocal=iso=>{const d=new Date(iso+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
+$('#ovtoday').addEventListener('click',e=>{const b=e.target.closest('[data-ovrep]');if(b)openEd(W.find(w=>w.id===b.dataset.ovrep),true)});
+$('#ovsum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.op){oPer=+b.dataset.op;renderOverview()}
+  else if(b.dataset.wg){change({t:'prof',p:{wgoal:Math.max(1,Math.min(7,(+PR.wgoal||3)+ +b.dataset.wg))}})}
+  else if(b.dataset.gdel){change({t:'prof',p:{goals:(PR.goals||[]).filter(g=>g.id!==b.dataset.gdel)}})}});
+$('#ovsum').addEventListener('submit',e=>{if(e.target.id!=='ovgf')return;e.preventDefault();const w=num($('#og_w').value),r=Math.round(num($('#og_r').value)||1);
+  if(!(w>0)){flash('Укажи целевой вес');$('#og_w').focus();return}
+  change({t:'prof',p:{goals:[...(PR.goals||[]),{id:'g-'+Date.now().toString(36),ex:$('#og_ex').value,w,r}]}});flash('Цель добавлена')});
 
 // запуск — после всех объявлений
 sync();

@@ -464,3 +464,28 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .rest .rt{font:600 20px Unbounded,sans-serif;font-variant-numeric:tabular-nums;min-width:64px}
 .rest button{color:var(--bg);border-color:color-mix(in oklab,var(--bg) 30%,transparent);min-height:40px}
 @media(max-width:700px){.rest{bottom:calc(150px + env(safe-area-inset-bottom))}}
+
+/* ---------- обзор ---------- */
+.ovw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;margin-bottom:24px;align-items:start}
+.ovw h3{margin-bottom:10px}
+.ovl{margin:0 0 6px;font-weight:500}
+.ovstale{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.ovstale li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.ovstale b{color:var(--acc-ink);white-space:nowrap}
+.ovsug{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.ovsug p{margin:0 0 8px}
+.ovtips{margin:0 0 12px;padding-inline-start:18px;font-size:14px}.ovtips li{margin:4px 0}.ovtips small{color:var(--mute)}
+.ovgoal{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.ovstep{display:inline-flex;gap:4px}.ovstep .icon{width:36px;min-height:36px}
+.ovstreak{font-weight:700;color:var(--acc-ink)}
+.ovgoals{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ovgoals h4{margin:0 0 8px;font:600 15px Unbounded,sans-serif}
+.ovgoals ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+.ovgoals li{display:flex;gap:10px;align-items:center}.ovgoals li>div{flex:1}
+.ovgoals .fbar{height:8px;margin:6px 0 2px}
+.ovimb{padding:8px 12px;border-radius:12px;background:color-mix(in oklab,var(--acc) 8%,var(--soft));color:var(--ink)}
+.ovgf{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px auto;gap:8px}
+@media(max-width:900px){.ovw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ovgf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovgf select{grid-column:1/-1}}
+@media(pointer:coarse){.ovstep .icon{width:44px;min-height:44px}}
+
+@media(max-width:600px){#ovsum .fpgrid,#fpsum .fpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fpgrid b{font-size:17px}}
