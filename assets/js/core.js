@@ -56,10 +56,14 @@ export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
 // Операции над состоянием {workouts, body, muscles?}; muscles — своя разметка мышц по упражнениям
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
-  case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;return r}
+  case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;for(const k of ['profile','food','water'])if(o[k])r[k]=o[k];return r}
   case 'up':return {...S,workouts:up(w,o.w)};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
   case 'bup':return {...S,body:up(b,o.m)};case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};
+  case 'prof':return {...S,profile:{...(S.profile||{}),...o.p}};
+  case 'fup':return {...S,food:up(S.food||[],o.e)};
+  case 'fdel':return {...S,food:(S.food||[]).filter(x=>x.id!==o.id)};
+  case 'wat':{const w={...(S.water||{})};if(o.ml>0)w[o.date]=o.ml;else delete w[o.date];return {...S,water:w}}
   case 'mus':{const m={...(S.muscles||{})};if(o.map)m[o.ex]=o.map;else delete m[o.ex];return {...S,muscles:m}}
   default:return S}},st);
 // «Красивые» деления оси: шаг 1/2/2,5/5 × 10ⁿ, для целых величин (повторы) — только целые.
@@ -76,3 +80,15 @@ export function niceTicks(lo,hi,n=5,int=false){
 export const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?many:b===1?one:b>=2&&b<=4?few:many};
 // Сколько тренировок в неделю в среднем за последние 4 недели (до даты today включительно)
 export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;return W.filter(w=>{const d=Date.parse(w.date);return d>=from&&d<=t}).length/4}
+// Рекорды тренировки: подходы, где расчётная сила (≈1ПМ) — или повторы без веса —
+// больше, чем в любой более ранней тренировке с этим упражнением
+export function prsOf(W,w){
+  const res=[];
+  for(const it of w.items||[]){
+    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it.ex));
+    if(!prev.length)continue;
+    if(it.w>0){const best=Math.max(0,...prev.map(i=>e1(i.w,i.r)||0)),cur=e1(it.w,it.r);if(cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
+    else if(!prev.some(i=>i.w>0)){const best=Math.max(0,...prev.map(i=>i.r||0));if(it.r>best)res.push({...it,kind:'reps',prev:best})}
+  }
+  return res;
+}
