@@ -2,7 +2,8 @@
 import {SEED,BSEED} from './seed.js';
 import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek} from './core.js';
 import {getRemote,putRemote} from './github.js';
-import {MUSCLES,MNAME,profileOf,muscleTonnage,weeklyMuscle,validMap,fmtTon} from './muscles.js';
+import {CATALOG,EQ} from './catalog.js';
+import {catalogOf,MUSCLES,MNAME,profileOf,muscleTonnage,weeklyMuscle,validMap,fmtTon} from './muscles.js';
 
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,6 +69,7 @@ function render(){
   setHTML($('#wk'),shown.length?shown.map((w,i)=>`<article class="panel wkc" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span><span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
   renderBody();
   renderMuscles();
+  renderLibrary();
 }
 let knownM=new Map();
 
@@ -154,11 +156,12 @@ function hintFor(ex){if(!ex)return '';const gym=$('#fg').value.trim(),mach=known
   const rc=recsOf(rows).map(r=>`${r.r} ${raz(r.r)} — ${fmt(r.w)}`).join(' · ');
   return `Прошлый раз ${dShort(l.date)} (${l.gym}): ${lastTxt(l)}`+(rc?`\nРекорды: ${rc} кг`:'')}
 function rowHTML(it={}){
-  const known=it.ex&&knownM.has(it.ex),isNew=it.ex&&!known,wt=it.ex?wtOf(it):'total';
+  const known=it.ex&&knownM.has(it.ex),inCat=it.ex&&!known&&catalogOf(it.ex)?.n===it.ex,isNew=it.ex&&!known&&!inCat,wt=it.ex?wtOf(it):'total';
   const opts=exNames().map(e=>`<option value="${esc(e)}" ${e===it.ex?'selected':''}>${esc(e)}</option>`).join('');
+  const copts=CATALOG.filter(c=>!knownM.has(c.n)).map(c=>c.n).sort((a,b)=>a.localeCompare(b,'ru')).map(e=>`<option value="${esc(e)}" ${e===it.ex?'selected':''}>${esc(e)}</option>`).join('');
   const note=[it.v,it.n].filter(Boolean).join(' · ');
   return `<div class="row${isNew?' new':''}">
-  <div class="top2"><span class="num"></span><select class="exs" aria-label="Упражнение"><option value="">Выбери упражнение…</option><option value="__new" ${isNew?'selected':''}>+ Новое упражнение</option><optgroup label="Мои упражнения">${opts}</optgroup></select><button type="button" class="ghost rm" aria-label="Убрать упражнение">✕</button></div>
+  <div class="top2"><span class="num"></span><select class="exs" aria-label="Упражнение"><option value="">Выбери упражнение…</option><option value="__new" ${isNew?'selected':''}>+ Новое упражнение</option><optgroup label="Мои упражнения">${opts}</optgroup><optgroup label="Справочник">${copts}</optgroup></select><button type="button" class="ghost rm" aria-label="Убрать упражнение">✕</button></div>
   <div class="newx"><input type="text" class="exn" placeholder="Название нового упражнения" value="${esc(isNew?it.ex:'')}" aria-label="Название нового упражнения"></div>
   <div class="f"><span class="lb">Вес, кг</span><div class="stp"><button type="button" data-st="-0.5" aria-label="Вес меньше на 0,5" tabindex="-1">−</button><input class="fw" inputmode="decimal" aria-label="Вес, кг" value="${esc(it.w!=null?fmt(it.w):'')}"><button type="button" data-st="0.5" aria-label="Вес больше на 0,5" tabindex="-1">+</button></div></div>
   <div class="f"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес">${[['total','общий'],['leg','на ногу'],['arm','на руку']].map(([k,t])=>`<button type="button" data-wt="${k}" aria-pressed="${k===wt}">${t}</button>`).join('')}</div></div>
@@ -168,13 +171,13 @@ function rowHTML(it={}){
   <label class="f wide wfull">Заметка<input class="fn" placeholder="хват, ощущения…" value="${esc(note)}"></label>
   <p class="hint">${esc(known?hintFor(it.ex):'')}</p></div>`}
 function renum(){[...$('#rows').children].forEach((r,i)=>r.querySelector('.num').textContent=i+1)}
-function openEd(w,copy){
+function openEd(w,copy,pre){
   editId=w&&!copy?w.id:null;
   $('#dt').textContent=editId?'Изменить тренировку':'Новая тренировка';
   $('#fd').value=editId?w.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');renderGymPick();
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+(x.gym||'')+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
-  const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[{}];
+  const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();$('#ferr').textContent='';
   openOv($('#ov'));$('#fd').focus({preventScroll:true});
 }
@@ -222,7 +225,7 @@ $('#form').addEventListener('submit',async e=>{
     if(!s||!rp){bad=bad||`Укажи ${!s&&!rp?'подходы и повторы':!s?'подходы':'повторы'} у «${ex}»`;
       for(const [v,c] of [[s,'.fs'],[rp,'.fr']])if(!v){r.querySelector(c).closest('.stp').setAttribute('aria-invalid','true');firstBad=firstBad||r.querySelector(c)}
       return null}
-    return {ex,m:isNew?false:!!knownM.get(ex),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
+    return {ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
       wt:r.querySelector('[data-wt][aria-pressed=true]')?.dataset.wt||'total',l:r.querySelector('.fl').value.trim(),v:'',n:r.querySelector('.fn').value.trim()}
   }).filter(Boolean);
   if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
@@ -244,8 +247,8 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd,muscles:mu});flash('Копия загружена: '+W.length+' тренировок.')}
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
-function showTab(){const h=location.hash.slice(1),t=['muscles','journal','body'].includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
-  for(const n of ['progress','muscles','journal','body']){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
+function showTab(){const h=location.hash.slice(1),t=['muscles','library','journal','body'].includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
+  for(const n of ['progress','muscles','library','journal','body']){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
   if(t==='body')for(const sv of [$('#bw'),$('#bm')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   if(t==='muscles'){const c=$('#mch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.dataset.tab===t?'page':'false');
@@ -442,6 +445,40 @@ $('#mform').addEventListener('submit',e=>{e.preventDefault();const m=mvMap(),bw=
   if(!validMap(m)){$('#merr').textContent='Сумма процентов должна быть ровно 100 %';return}
   if(bw!=null&&(bw<0||bw>150)){$('#merr').textContent='Доля веса тела — от 0 до 150 %';$('#mbw').focus();return}
   change({t:'mus',ex:mvEx,map:{m,bw:bw?bw/100:0}});closeOv($('#mv'));flash(`Мышцы для «${mvEx}» сохранены`)});
+
+/* ---------- справочник ---------- */
+const lSel=new Set();
+{const groups=[...new Set(MUSCLES.map(m=>m[2]))];
+ $('#lmus').innerHTML=groups.map(g=>`<div class="lpg"><span class="lpgn">${esc(g)}</span>${MUSCLES.filter(m=>m[2]===g).map(([k,n])=>`<button type="button" class="chip" data-lm="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>`).join('');
+ $('#leq').innerHTML='<option value="">Любое оборудование</option>'+Object.entries(EQ).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
+function libItems(){
+  // справочник + свои упражнения из дневника, которых в нём нет
+  const stat=new Map();
+  for(const w of W)for(const it of w.items||[]){const c=catalogOf(it.ex),k=c?c.n:it.ex,o=stat.get(k)||{n:0,last:'',names:new Set()};
+    o.n++;if(w.date>o.last)o.last=w.date;o.names.add(it.ex);stat.set(k,o)}
+  const items=CATALOG.map(c=>({n:c.n,eq:c.eq,m:(M[c.n]?.m)||c.m,st:stat.get(c.n)}));
+  for(const [k,o] of stat)if(!catalogOf(k)){const p=profileOf(k,M);items.push({n:k,eq:'',m:p?.m||{},st:o,own:true})}
+  return items}
+function renderLibrary(){
+  for(const b of $('#lmus').querySelectorAll('[data-lm]'))b.setAttribute('aria-pressed',lSel.has(b.dataset.lm));
+  const q=$('#lq').value.trim().toLowerCase().replace(/ё/g,'е'),eq=$('#leq').value,dn=$('#ldone').value;
+  let L=libItems().map(x=>({...x,score:lSel.size?[...lSel].reduce((s,k)=>s+(x.m[k]||0),0):0}));
+  L=L.filter(x=>(!lSel.size||x.score>0)&&(!eq||x.eq===eq)&&(!dn||(dn==='done')===!!x.st)&&(!q||x.n.toLowerCase().replace(/ё/g,'е').includes(q)));
+  L.sort((a,b)=>b.score-a.score||(!!b.st-!!a.st)||a.n.localeCompare(b.n,'ru'));
+  const done=L.filter(x=>x.st).length;
+  $('#lcount').textContent=`${L.length} ${plural(L.length,'упражнение','упражнения','упражнений')}`+(L.length?`, из них в дневнике — ${done}`:'')+(lSel.size?` · на: ${[...lSel].map(k=>MNAME[k].toLowerCase()).join(', ')}`:'');
+  setHTML($('#llist'),L.length?L.map(x=>`<article class="lcard${x.st?' done':''}">
+    <div class="lt"><h3>${esc(x.n)}</h3>${x.eq?`<span class="tag">${esc(EQ[x.eq])}</span>`:'<span class="tag">своё</span>'}</div>
+    <div class="lm">${Object.entries(x.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip${lSel.has(k)?' on':''}" style="--w:${v}%">${esc(MNAME[k]||k)} <b>${v}%</b></span>`).join('')}</div>
+    <div class="lf">${x.st?`<span class="ldone">✓ В дневнике: ${x.st.n} ${raz(x.st.n)} · последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё не делала</span>'}${canWrite?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
+  </article>`).join(''):'<div class="empty">Ничего не нашлось — попробуй убрать часть мышц или фильтров</div>');
+}
+$('#lmus').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(!b)return;const k=b.dataset.lm;lSel.has(k)?lSel.delete(k):lSel.add(k);renderLibrary()});
+for(const id of ['#lq','#leq','#ldone'])$(id).addEventListener('input',renderLibrary);
+$('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#ldone').value='';renderLibrary()};
+$('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lgo){sel=b.dataset.lgo;$('#q').value='';gymF='Все';location.hash='progress';render()}
+  else if(b.dataset.ladd)openEd(null,false,b.dataset.ladd)});
 
 // запуск — после всех объявлений
 sync();

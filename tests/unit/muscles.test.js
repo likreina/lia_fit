@@ -1,7 +1,8 @@
 import {test, describe} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {MUSCLES, MNAME, profileOf, defaultProfile, bodyWeightAt, itemTonnage, muscleTonnage, weekStart, weeklyMuscle, validMap, fmtTon} from '../../assets/js/muscles.js';
+import {CATALOG, EQ} from '../../assets/js/catalog.js';
+import {catalogOf, MUSCLES, MNAME, profileOf, defaultProfile, bodyWeightAt, itemTonnage, muscleTonnage, weekStart, weeklyMuscle, validMap, fmtTon} from '../../assets/js/muscles.js';
 import {migrate} from '../../assets/js/core.js';
 
 const data = JSON.parse(readFileSync(new URL('../../data.json', import.meta.url), 'utf8'));
@@ -16,6 +17,30 @@ describe('разметка мышц', () => {
       assert.ok(p, `нет разметки: ${ex}`);
       assert.ok(validMap(p.m), `${ex}: ${JSON.stringify(p.m)}`);
     }
+  });
+  test('справочник: доли в сумме 100 %, известные мышцы и оборудование, без повторов', () => {
+    assert.ok(CATALOG.length >= 140, String(CATALOG.length));
+    const seen = new Set();
+    for (const e of CATALOG) {
+      assert.ok(validMap(e.m), `${e.n}: ${JSON.stringify(e.m)}`);
+      assert.ok(e.eq in EQ, `${e.n}: ${e.eq}`);
+      for (const n of [e.n, ...(e.a || [])]) {
+        const k = n.toLowerCase().replace(/ё/g, 'е');
+        assert.ok(!seen.has(k), `повтор названия: ${n}`);
+        seen.add(k);
+      }
+    }
+    for (const [k] of MUSCLES) assert.ok(CATALOG.some(e => e.m[k]), `нет упражнений на ${k}`);
+  });
+  test('поиск по справочнику не зависит от регистра, ё/е и других названий', () => {
+    assert.equal(catalogOf('ЖИМ ЛЁЖА').n, 'Жим штанги лёжа');
+    assert.equal(catalogOf('жим лежа').n, 'Жим штанги лёжа');
+    assert.equal(catalogOf('Хип-траст').n, 'Ягодичный мост');
+  });
+  test('гравитрон: нагрузка = вес тела − помощь', () => {
+    const p = defaultProfile('Подтягивания в гравитроне');
+    assert.equal(itemTonnage(it({ex: 'Подтягивания в гравитроне', s: 3, r: 8, w: 20}), p, 60), 3 * 8 * 40);
+    assert.ok(itemTonnage(it({ex: 'Подтягивания в гравитроне', w: 30}), p, 60) > itemTonnage(it({ex: 'Подтягивания в гравитроне', w: 40}), p, 60));
   });
   test('новые упражнения угадываются по названию', () => {
     assert.ok(defaultProfile('Присед со штангой').m.quads > 0);
