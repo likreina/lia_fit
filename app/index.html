@@ -175,6 +175,11 @@
         <input id="fg" list="gymlist" placeholder="Название нового зала" aria-label="Название нового зала" autocomplete="off" hidden>
       </div>
     </div>
+    <div class="quick">
+      <label class="lb" for="qin">Быстрая запись — текстом или голосом</label>
+      <div class="qrow"><input id="qin" autocomplete="off" placeholder="присед 3х10 40; мост 3 по 12 60 кг" aria-describedby="qmsg"><button type="button" class="icon" id="qmic" aria-label="Надиктовать" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="qadd">Добавить</button></div>
+      <p class="note" id="qmsg" aria-live="polite">Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.</p>
+    </div>
     <div class="rows" id="rows"></div>
     <p class="note">Упражнения с одинаковым названием считаются одним — прогресс общий для всех залов. Если в другом зале это другой тренажёр, дай ему своё название. Вес можно писать с запятой.</p>
     <p class="note flag" id="ferr" role="alert"></p>
@@ -255,6 +260,13 @@
   <p class="note flag" id="fd_err" role="alert"></p>
   <div class="dfoot"><button type="button" id="fd_del" class="ghost" hidden>Удалить</button><span class="acts"><button type="button" id="fd_cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
+<div class="rest" id="rest" role="timer" aria-label="Таймер отдыха" hidden>
+  <span class="rt" id="rtime">1:30</span>
+  <button type="button" class="ghost sm" data-rt="-15" aria-label="Меньше на 15 секунд">−15</button>
+  <button type="button" class="ghost sm" data-rt="15" aria-label="Больше на 15 секунд">+15</button>
+  <button type="button" class="ghost sm" id="rstop" aria-label="Остановить таймер">✕</button>
+</div>
+<p class="sr" id="restmsg" aria-live="assertive"></p>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>

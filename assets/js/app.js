@@ -1,9 +1,10 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {SEED,BSEED} from './seed.js';
-import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek} from './core.js';
+import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek,prsOf} from './core.js';
 import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
+import {parseQuick} from './quick.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,plan,waterNorm,ageAt,entryTotals,dayTotals,periodSummary,weightChange,FOODS,MEALS} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
 import {catalogOf,MUSCLES,MNAME,profileOf,muscleTonnage,weeklyMuscle,validMap,fmtTon} from './muscles.js';
@@ -13,7 +14,7 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
 const focusStack=[];
 // Пока окно открыто, остальная страница inert: Tab не уходит под окно, экранный диктор не читает фон
-function trap(ov){for(const el of document.body.children)if(!/^(SCRIPT|DATALIST)$/.test(el.tagName)&&el.id!=='msg')el.inert=!!ov&&el!==ov}
+function trap(ov){for(const el of document.body.children)if(!/^(SCRIPT|DATALIST)$/.test(el.tagName)&&!['msg','rest','restmsg'].includes(el.id))el.inert=!!ov&&el!==ov}
 function openOv(ov){focusStack.push(document.activeElement);ov.classList.remove('out');ov.classList.add('on');document.documentElement.classList.add('lock');trap(ov)}
 function closeOv(ov){if(!ov.classList.contains('on'))return;
   const done=()=>{ov.classList.remove('on','out');const other=document.querySelector('.ov.on');trap(other);if(!other)document.documentElement.classList.remove('lock');const lf=focusStack.pop();lf&&lf.isConnected&&lf.focus&&lf.focus({preventScroll:true})};
@@ -173,6 +174,7 @@ function rowHTML(it={}){
   <div class="f"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес">${[['total','общий'],['leg','на ногу'],['arm','на руку']].map(([k,t])=>`<button type="button" data-wt="${k}" aria-pressed="${k===wt}">${t}</button>`).join('')}</div></div>
   <div class="f"><span class="lb">Подходы</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше подходов" tabindex="-1">−</button><input class="fs" inputmode="numeric" aria-label="Подходы" value="${esc(it.s??'')}"><button type="button" data-st="1" aria-label="Больше подходов" tabindex="-1">+</button></div></div>
   <div class="f"><span class="lb">Повторов</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше повторов" tabindex="-1">−</button><input class="fr" inputmode="numeric" aria-label="Повторов в подходе" value="${esc(it.r??'')}"><button type="button" data-st="1" aria-label="Больше повторов" tabindex="-1">+</button></div></div>
+  <div class="f wfull setbar"><button type="button" class="sm setd">✓ Подход сделан</button><span class="setc note" aria-live="polite"></span></div>
   <label class="f wide wfull">Уровень / резинка<input class="fl" placeholder="например, 5 ур или зелёная" value="${esc(it.l)}"></label>
   <label class="f wide wfull">Заметка<input class="fn" placeholder="хват, ощущения…" value="${esc(note)}"></label>
   <p class="hint">${esc(known?hintFor(it.ex):'')}</p></div>`}
@@ -186,6 +188,8 @@ function openEd(w,copy,pre){
   const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();initRows();$('#ferr').textContent='';
   // на телефоне не открываем сразу клавиатуру/календарь — фокус на заголовок окна
+  $('#qmsg').textContent='Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.';$('#qin').value='';
+  if(!w&&!pre&&loadDraft())$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
   openOv($('#ov'));(mob.matches?$('#dt'):$('#fd')).focus({preventScroll:true});
 }
 const mob=matchMedia('(max-width:700px)');
@@ -240,8 +244,10 @@ $('#form').addEventListener('submit',async e=>{
   if(!gym){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
     const id=editId||('w-'+date+'-'+Date.now().toString(36));
-  const wasEdit=!!editId;change({t:'up',w:{id,date,gym,items}});closeOv($('#ov'));location.hash='journal';
+  const wasEdit=!!editId,nw={id,date,gym,items};change({t:'up',w:nw});ls.del('lia_draft');restStop();closeOv($('#ov'));location.hash='journal';
+  const prs=prsOf(W,nw);
   flash(wasEdit?'Тренировка обновлена':'Тренировка записана 💪');
+  for(const p of prs.slice(0,3))flash(`🏆 Рекорд: ${p.ex} — ${p.kind==='e1'?`${fmt(p.w)} кг × ${p.r}`:`${p.r} повторов`}`);
   requestAnimationFrame(()=>{const c=document.querySelector(`.wkc[data-id="${CSS.escape(id)}"]`);if(c){c.classList.remove('hl');void c.offsetWidth;c.classList.add('hl');c.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}})
 });
 
@@ -654,6 +660,64 @@ $('#fdform').addEventListener('submit',ev=>{ev.preventDefault();const e=fdEntry(
   if(!e){$('#fd_err').textContent=$('#fd_only').checked?'Укажи калории порции':'Укажи граммы и калории на 100 г (или выбери продукт из списка)';return}
   if(!e.name&&!$('#fd_only').checked){$('#fd_err').textContent='Напиши, что это за продукт';$('#fd_q').focus();return}
   const id=fEdit?.id||('f-'+fDay+'-'+Date.now().toString(36));change({t:'fup',e:{...e,id,date:fEdit?.date||fDay}});closeOv($('#fdv'));flash(fEdit?'Запись обновлена':'Добавлено')});
+
+/* ---------- быстрая запись и голос ---------- */
+const qNames=()=>[...exNames(),...CATALOG.map(c=>c.n).filter(n=>!knownM.has(n))];
+function quickAdd(){const txt=$('#qin').value.trim();if(!txt)return;
+  const ok=[],bad=[];
+  for(const x of parseQuick(txt,qNames())){if(!x.ok){bad.push(x.seg);continue}
+    let r=[...$('#rows').children].find(r=>!r.querySelector('.exs').value);
+    if(!r){$('#rows').insertAdjacentHTML('beforeend',rowHTML());renum();r=$('#rows').lastElementChild;fillMc(r)}
+    const sel=r.querySelector('.exs'),name=x.ex||x.name.replace(/^./,c=>c.toUpperCase());
+    if(x.ex&&[...sel.options].some(o=>o.value===x.ex))sel.value=x.ex;else{sel.value='__new';r.classList.add('new');r.querySelector('.exn').value=name}
+    sel.dispatchEvent(new Event('change',{bubbles:true}));
+    r.querySelector('.fs').value=x.s;r.querySelector('.fr').value=x.r;if(x.w!=null)r.querySelector('.fw').value=fmt(x.w);
+    if(x.wt!=='total')for(const b of r.querySelectorAll('[data-wt]'))b.setAttribute('aria-pressed',b.dataset.wt===x.wt);
+    mcReal(r);ok.push(`${name} ${x.s}×${x.r}${x.w!=null?' · '+fmt(x.w)+' кг':''}`)}
+  $('#qmsg').textContent=(ok.length?`Добавлено: ${ok.join('; ')}. Проверь и нажми «Сохранить».`:'')+(bad.length?` Не поняла: «${bad.join('», «')}» — попробуй так: «присед 3х10 40».`:'');
+  $('#qin').value=bad.join('; ');saveDraft()}
+$('#qadd').onclick=quickAdd;
+$('#qin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd()}});
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+ if(SR){$('#qmic').hidden=false;
+  $('#qmic').onclick=()=>{if(rec){rec.stop();return}
+    rec=new SR();rec.lang='ru-RU';rec.interimResults=true;const base=$('#qin').value?$('#qin').value+'; ':'';
+    rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('#qin').value=base+t};
+    rec.onerror=e=>{$('#qmsg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Нет доступа к микрофону — разреши его в настройках браузера.':'Не получилось распознать — попробуй ещё раз или напиши текстом.'};
+    rec.onend=()=>{rec=null;$('#qmic').setAttribute('aria-pressed','false');$('#qmic').classList.remove('rec');quickAdd()};
+    try{rec.start();$('#qmic').setAttribute('aria-pressed','true');$('#qmic').classList.add('rec');$('#qmsg').textContent='Слушаю… например: «присед три по десять сорок килограмм».'}catch(e){rec=null}}}}
+
+/* ---------- подходы и таймер отдыха ---------- */
+let restEnd=0,restT=null;
+const restFmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function restTick(){const left=Math.max(0,Math.round((restEnd-Date.now())/1000));$('#rtime').textContent=restFmt(left);
+  if(left<=0){restStop();$('#restmsg').textContent='Отдых закончился — следующий подход';flash('⏱ Отдых закончился — следующий подход');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+function restStart(sec){restEnd=Date.now()+sec*1000;$('#rest').hidden=false;clearInterval(restT);restT=setInterval(restTick,250);restTick()}
+function restStop(){clearInterval(restT);restT=null;$('#rest').hidden=true}
+$('#rest').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){restEnd=Math.max(Date.now()+5000,restEnd+ +b.dataset.rt*1000);restTick()}});
+$('#rstop').onclick=restStop;
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('.setd');if(!b)return;const r=b.closest('.row');
+  const n=(+r.dataset.done||0)+1,plan=num(r.querySelector('.fs').value);r.dataset.done=n;
+  r.querySelector('.setc').textContent=`Сделано: ${n}${plan?` из ${plan}`:''}${plan&&n>=plan?' ✓':''}`;
+  if(!plan||n<plan)restStart(+(PR.rest||90));else restStop();saveDraft()});
+
+/* ---------- черновик тренировки: не теряется, если закрыть окно посреди занятия ---------- */
+function saveDraft(){if(editId)return;const rows=[...$('#rows').children].map(r=>({sel:r.querySelector('.exs').value,exn:r.querySelector('.exn').value,
+  w:r.querySelector('.fw').value,s:r.querySelector('.fs').value,r:r.querySelector('.fr').value,l:r.querySelector('.fl').value,n:r.querySelector('.fn').value,
+  wt:r.querySelector('[data-wt][aria-pressed=true]')?.dataset.wt,mc:mcOf(r),done:r.dataset.done||0})).filter(x=>x.sel||x.w||x.s||x.r);
+  if(rows.length)ls.set('lia_draft',JSON.stringify({date:$('#fd').value,gym:$('#fg').value,rows,t:Date.now()}));else ls.del('lia_draft')}
+function loadDraft(){let d=null;try{d=JSON.parse(ls.get('lia_draft')||'null')}catch(e){}
+  if(!d||Date.now()-d.t>36*3600e3)return false;
+  $('#fd').value=d.date||$('#fd').value;if(d.gym){$('#fg').value=d.gym;renderGymPick()}
+  $('#rows').innerHTML=d.rows.map(()=>rowHTML()).join('');renum();
+  [...$('#rows').children].forEach((r,i)=>{const x=d.rows[i],sel=r.querySelector('.exs');
+    if([...sel.options].some(o=>o.value===x.sel))sel.value=x.sel;if(x.sel==='__new'){r.classList.add('new');r.querySelector('.exn').value=x.exn}
+    fillMc(r,x.mc||'');for(const [c,v] of [['.fw',x.w],['.fs',x.s],['.fr',x.r],['.fl',x.l],['.fn',x.n]])r.querySelector(c).value=v||'';
+    if(x.wt)for(const b of r.querySelectorAll('[data-wt]'))b.setAttribute('aria-pressed',b.dataset.wt===x.wt);
+    if(+x.done){r.dataset.done=x.done;r.querySelector('.setc').textContent=`Сделано: ${x.done}${x.s?` из ${x.s}`:''}`}
+    const h=r.querySelector('.hint');if(x.sel&&x.sel!=='__new')h.textContent=hintFor(x.sel);mcReal(r)});
+  return true}
+$('#form').addEventListener('input',saveDraft);$('#form').addEventListener('change',saveDraft);
 
 // запуск — после всех объявлений
 sync();

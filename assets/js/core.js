@@ -80,3 +80,15 @@ export function niceTicks(lo,hi,n=5,int=false){
 export const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?many:b===1?one:b>=2&&b<=4?few:many};
 // Сколько тренировок в неделю в среднем за последние 4 недели (до даты today включительно)
 export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;return W.filter(w=>{const d=Date.parse(w.date);return d>=from&&d<=t}).length/4}
+// Рекорды тренировки: подходы, где расчётная сила (≈1ПМ) — или повторы без веса —
+// больше, чем в любой более ранней тренировке с этим упражнением
+export function prsOf(W,w){
+  const res=[];
+  for(const it of w.items||[]){
+    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it.ex));
+    if(!prev.length)continue;
+    if(it.w>0){const best=Math.max(0,...prev.map(i=>e1(i.w,i.r)||0)),cur=e1(it.w,it.r);if(cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
+    else if(!prev.some(i=>i.w>0)){const best=Math.max(0,...prev.map(i=>i.r||0));if(it.r>best)res.push({...it,kind:'reps',prev:best})}
+  }
+  return res;
+}
