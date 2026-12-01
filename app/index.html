@@ -43,10 +43,14 @@
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#muscles" data-tab="muscles" aria-controls="tab-muscles"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"/><path d="M4 20l3-3M17 7l3-3"/></svg><span>Мышцы</span></a><a href="#library" data-tab="library" aria-controls="tab-library"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg><span>Справочник</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#muscles" data-tab="muscles" aria-controls="tab-muscles"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"/><path d="M4 20l3-3M17 7l3-3"/></svg><span>Мышцы</span></a><a href="#library" data-tab="library" aria-controls="tab-library"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg><span>Справочник</span></a><a href="#food" data-tab="food" aria-controls="tab-food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
+  <div class="ovw">
+    <section class="panel" id="ovtoday" aria-labelledby="ovth"></section>
+    <section class="panel" id="ovsum" aria-labelledby="ovsh"></section>
+  </div>
   <div class="main">
     <div class="panel">
       <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
@@ -70,7 +74,7 @@
   </div>
   <p class="msum" id="msum"></p>
   <div class="mgrid">
-    <div class="panel"><div class="mlist" id="mlist"></div></div>
+    <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Давность</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p><div class="mlist" id="mlist"></div></div>
     <div class="panel" id="mdetail"></div>
   </div>
   <p class="note mnote">Тоннаж = подходы × повторы × вес. Вес «на руку» / «на ногу» и упражнения на одну сторону считаются ×2. Подходы без веса — по доле веса тела из последнего замера (если она задана для упражнения). Тоннаж упражнения делится между мышцами по процентам — их можно поправить в карточке упражнения на вкладке «Прогресс».</p>
@@ -81,7 +85,7 @@
   <p class="note">Выбери мышцы — покажу упражнения на них, самые подходящие сверху. Те, что уже есть в дневнике, выделены.</p>
   <details class="panel lpick" id="lpick" open>
     <summary>Мышцы <small id="lpsum">все</small></summary>
-    <div class="lpgroups" id="lmus" role="group" aria-label="Мышцы"></div>
+    <div class="lpwrap"><div class="lbody" id="lbody"></div><div class="lpgroups" id="lmus" role="group" aria-label="Мышцы"></div></div>
     <div class="lbar">
       <input id="lq" type="search" placeholder="Найти упражнение" aria-label="Поиск по справочнику">
       <select id="leq" aria-label="Оборудование"></select>
@@ -93,6 +97,52 @@
   </details>
   <p class="note" id="lcount" aria-live="polite"></p>
   <div class="lgrid" id="llist"></div>
+</div></section>
+
+<section class="band" id="tab-food" style="padding-top:20px" hidden><div class="wrap">
+  <div class="fhead">
+    <h2>Питание</h2>
+    <div class="fdate" role="group" aria-label="День">
+      <button type="button" class="icon ghost" id="fprev" aria-label="Предыдущий день">‹</button>
+      <input type="date" id="fday" aria-label="Дата дневника">
+      <button type="button" class="icon ghost" id="fnext" aria-label="Следующий день">›</button>
+      <button type="button" class="ghost sm" id="ftoday">Сегодня</button>
+    </div>
+  </div>
+  <div class="fgrid">
+    <div class="panel fsum" id="fsum"></div>
+    <div class="panel fwater" id="fwater"></div>
+  </div>
+  <div class="fmeals" id="fmeals"></div>
+
+  <div class="panel fper">
+    <div class="mhead"><h3>Итоги</h3>
+      <div class="chips seg2 seg2-2" id="fperb" role="group" aria-label="Период">
+        <button type="button" class="chip" data-fp="7" aria-pressed="true">7 дней</button>
+        <button type="button" class="chip" data-fp="30" aria-pressed="false">30 дней</button>
+      </div>
+    </div>
+    <div id="fpsum"></div>
+    <div class="fig" style="min-height:220px"><svg id="fch" role="img" aria-label="Калории по дням"></svg></div>
+  </div>
+
+  <details class="panel fgoal" id="fgoal">
+    <summary><span>Цель и норма калорий</span><small id="fgsum"></small></summary>
+    <form id="pform" class="pform" novalidate>
+      <div class="f"><span class="lb">Пол</span><div class="seg" role="group" aria-label="Пол"><button type="button" data-sex="f" aria-pressed="true">женский</button><button type="button" data-sex="m" aria-pressed="false">мужской</button></div></div>
+      <label class="f">Год рождения<input id="p_by" inputmode="numeric" autocomplete="bday-year" placeholder="1995"></label>
+      <label class="f">Рост, см<input id="p_h" inputmode="decimal" placeholder="168"></label>
+      <label class="f">Вес, кг<input id="p_w" inputmode="decimal" aria-describedby="p_wsrc"></label>
+      <label class="f">% жира (необязательно)<input id="p_bf" inputmode="decimal" placeholder="для формулы Кэтча — Макардла"></label>
+      <label class="f pw">Активность<select id="p_act"></select></label>
+      <div class="f wfull"><span class="lb">Цель</span><div class="seg" role="group" aria-label="Цель" id="p_goal"></div></div>
+      <label class="f">Темп, кг в неделю<select id="p_rate"><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1">1</option></select></label>
+      <label class="f pw">Основная формула<select id="p_f"></select></label>
+      <p class="note wfull" id="p_wsrc"></p>
+      <div class="wfull acts"><button class="primary" type="submit">Сохранить</button></div>
+    </form>
+    <div id="presult"></div>
+  </details>
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
@@ -115,6 +165,22 @@
     <div class="panel"><h3>Замеры, см</h3><div class="legend lg" style="margin-top:8px"><span><i class="t"></i>талия</span><span><i class="h"></i>бёдра</span><span><i class="g"></i>одно бедро</span></div><div class="fig" style="min-height:280px"><svg id="bm" role="img" aria-label="График замеров"></svg></div></div>
   </div>
   <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
+
+  <section class="panel phs" aria-labelledby="phh">
+    <h3 id="phh">Фото прогресса</h3>
+    <p class="note">Фото хранятся <b>только в этом браузере на этом устройстве</b> и никуда не отправляются. Если очистить данные сайта или сменить телефон — они пропадут. Снимай при одинаковом свете и в одной позе — так сравнение честнее.</p>
+    <form class="phform" id="phform">
+      <label class="f">Дата<input type="date" id="ph_d"></label>
+      <div class="f"><span class="lb">Ракурс</span><div class="seg" role="group" aria-label="Ракурс" id="ph_pose"></div></div>
+      <label class="f phfile">Фото<input type="file" id="ph_f" accept="image/*"></label>
+      <button class="primary" type="submit">Добавить фото</button>
+    </form>
+    <p class="note flag" id="ph_err" role="alert"></p>
+    <div class="chips" id="ph_filter" role="group" aria-label="Показывать ракурс"></div>
+    <p class="note" id="ph_hint"></p>
+    <div class="phgrid" id="ph_list"></div>
+    <div class="phcmp" id="ph_cmp" hidden></div>
+  </section>
 </div></section>
 </main>
 
@@ -128,6 +194,11 @@
         <div class="chips gpick" id="fgp" role="group" aria-labelledby="fgl"></div>
         <input id="fg" list="gymlist" placeholder="Название нового зала" aria-label="Название нового зала" autocomplete="off" hidden>
       </div>
+    </div>
+    <div class="quick">
+      <label class="lb" for="qin">Быстрая запись — текстом или голосом</label>
+      <div class="qrow"><input id="qin" autocomplete="off" placeholder="присед 3х10 40; мост 3 по 12 60 кг" aria-describedby="qmsg"><button type="button" class="icon" id="qmic" aria-label="Надиктовать" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="qadd">Добавить</button></div>
+      <p class="note" id="qmsg" aria-live="polite">Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.</p>
     </div>
     <div class="rows" id="rows"></div>
     <p class="note">Упражнения с одинаковым названием считаются одним — прогресс общий для всех залов. Если в другом зале это другой тренажёр, дай ему своё название. Вес можно писать с запятой.</p>
@@ -188,6 +259,34 @@
   <p class="note flag" id="mcerr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="mccancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
+<div class="ov" id="fdv" role="dialog" aria-modal="true" aria-labelledby="fdvt"><form class="dlg" id="fdform" style="max-width:600px" novalidate>
+  <h2 id="fdvt" tabindex="-1">Добавить еду</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="fdtop">
+    <label class="f">Приём пищи<select id="fd_meal"></select></label>
+    <label class="f fdq">Продукт или блюдо<input id="fd_q" autocomplete="off" placeholder="начни вводить: гречка, творог…" aria-describedby="fd_hint"></label>
+  </div>
+  <div class="fdsug" id="fd_sug" role="listbox" aria-label="Подходящие продукты"></div>
+  <p class="note" id="fd_hint">Значения на 100 г примерные — сверь с упаковкой. Можно ввести свои.</p>
+  <div class="fdnums">
+    <label class="f">Граммы<input id="fd_g" inputmode="decimal"></label>
+    <label class="f">Ккал на 100 г<input id="fd_k" inputmode="decimal"></label>
+    <label class="f">Белки<input id="fd_p" inputmode="decimal"></label>
+    <label class="f">Жиры<input id="fd_f" inputmode="decimal"></label>
+    <label class="f">Углеводы<input id="fd_c" inputmode="decimal"></label>
+  </div>
+  <label class="fdonly"><input type="checkbox" id="fd_only"> Знаю только калории порции</label>
+  <label class="f fdkcal" hidden>Калории порции<input id="fd_kc" inputmode="decimal"></label>
+  <p class="fdtot" id="fd_tot" aria-live="polite"></p>
+  <p class="note flag" id="fd_err" role="alert"></p>
+  <div class="dfoot"><button type="button" id="fd_del" class="ghost" hidden>Удалить</button><span class="acts"><button type="button" id="fd_cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<div class="rest" id="rest" role="timer" aria-label="Таймер отдыха" hidden>
+  <span class="rt" id="rtime">1:30</span>
+  <button type="button" class="ghost sm" data-rt="-15" aria-label="Меньше на 15 секунд">−15</button>
+  <button type="button" class="ghost sm" data-rt="15" aria-label="Больше на 15 секунд">+15</button>
+  <button type="button" class="ghost sm" id="rstop" aria-label="Остановить таймер">✕</button>
+</div>
+<p class="sr" id="restmsg" aria-live="assertive"></p>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>

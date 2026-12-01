@@ -50,3 +50,12 @@ test.describe('вкладка «Мышцы»', () => {
     await expect.poll(() => repo.data.muscles?.['Ягодичный мост']).toBeUndefined();
   });
 });
+
+test('схема: режим «Давность» показывает, когда мышцу нагружали', async ({page, repo, errors}) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
+  await page.goto('/app/#muscles');
+  await page.locator('#mmode [data-mm=rest]').click();
+  await expect(page.locator('#mmode [data-mm=rest]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#mbleg')).toContainText('недавно');
+  expect(await page.locator('#mbody .bm.hot').count()).toBeGreaterThan(0);
+});
