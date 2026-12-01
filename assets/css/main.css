@@ -344,3 +344,10 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .lf .note{margin-inline-end:auto}
 .ldone{margin-inline-end:auto;font-size:13px;font-weight:700;color:var(--up)}
 @media(max-width:760px){.lbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lbar #lq{grid-column:1/-1}.lpgn{width:100%}}
+
+/* ---------- тренажёры ---------- */
+.mcrow{display:flex;gap:8px;align-items:center}.mcrow select{flex:1}
+.mcr{margin:6px 0 0}.mcr:empty{display:none}
+.mcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.mcwide{grid-column:1/-1}
+.mcsrc{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+@media(max-width:600px){.mcgrid{grid-template-columns:minmax(0,1fr)}}
