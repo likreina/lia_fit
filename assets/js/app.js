@@ -5,6 +5,7 @@ import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {parseQuick} from './quick.js';
+import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK} from './photos.js';
 import {staleMuscles,progression,suggestWorkout,streak,periodStats,imbalance,goalProgress} from './summary.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,plan,waterNorm,ageAt,entryTotals,dayTotals,periodSummary,weightChange,FOODS,MEALS} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
@@ -266,6 +267,7 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 function showTab(){const h=location.hash.slice(1),t=['muscles','library','food','journal','body'].includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of ['progress','muscles','library','food','journal','body']){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
   if(t==='body')for(const sv of [$('#bw'),$('#bm')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
+  if(t==='body')renderPhotos();
   if(t==='food'){const c=$('#fch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   if(t==='muscles'){const c=$('#mch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.dataset.tab===t?'page':'false');
@@ -393,7 +395,7 @@ $('#thm').onclick=()=>{const c=document.documentElement.dataset.theme||'';const 
   const go=()=>setThm(n);document.startViewTransition&&!RM()?document.startViewTransition(go):go();flash('Тема: '+THN[n])};
 
 /* ---------- мышцы ---------- */
-let mPer='28',mSel=null,mvEx=null;
+let mPer='28',mSel=null,mvEx=null,mMode='load';
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const PERN={'7':'неделю','28':'4 недели','91':'3 месяца',all:'всё время'};
 const tonAxis=v=>v>=1000?fmt(v/1000)+' т':fmt(v);
@@ -404,7 +406,12 @@ function renderMuscles(){
   const rows=MUSCLES.map(([k,n,g])=>({k,n,g,v:cur.per[k]||0,p:prev?prev.per[k]||0:null})).sort((a,b)=>b.v-a.v);
   const max=Math.max(1,...rows.map(r=>r.v));
   if(!mSel)mSel=rows[0].k;
-  $('#mbody').innerHTML=bodyMap(Object.fromEntries(rows.map(r=>[r.k,r.v/max])),new Set([mSel]),`Тепловая карта нагрузки за ${PERN[mPer]}`);
+  for(const b of $('#mmode').children)b.setAttribute('aria-pressed',b.dataset.mm===mMode);
+  if(mMode==='rest'){const st=staleMuscles(W,M,to),vals=Object.fromEntries(st.map(x=>[x.k,x.days==null?0:Math.max(0,1-x.days/7)]));
+    $('#mbody').innerHTML=bodyMap(vals,new Set([mSel]),'Давность нагрузки: чем ярче, тем недавнее');
+    $('#mbleg').textContent='Ярче — нагружали недавно (идёт восстановление, 1–2 дня), бледнее — давно. Серые — больше недели или ни разу.'}
+  else{$('#mbody').innerHTML=bodyMap(Object.fromEntries(rows.map(r=>[r.k,r.v/max])),new Set([mSel]),`Тепловая карта нагрузки за ${PERN[mPer]}`);
+    $('#mbleg').textContent=`Ярче — больше тоннаж за ${PERN[mPer]}.`}
   const d=prev&&prev.total&&cur.total?cur.total/prev.total-1:null;
   $('#msum').innerHTML=cur.total?`Тоннаж за ${PERN[mPer]}: <b>${esc(fmtTon(cur.total))}</b>${d!=null?` <span class="mdl">${badge(d)} к прошлым ${mPer==='7'?'7 дням':PERN[mPer]}</span>`:''}`:`За ${PERN[mPer]} подходов с весом нет`;
   setHTML($('#mlist'),rows.map(r=>`<button type="button" class="mrow${r.v?'':' zero'}" data-mu="${r.k}" aria-current="${r.k===mSel}">
@@ -440,6 +447,7 @@ function barChart(svg,pts){
     tipify(svg,pts.map((p,i)=>({x:L+i*bw+bw/2,ys:[{y:y(p.v),c:'var(--acc)'}],html:`<b>Неделя с ${esc(dLong(p.d))}</b><br>${esc(fmtTon(p.v))}`})),T,H-Bm)};
   svg._draw=draw;if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);
 }
+$('#mmode').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;mMode=b.dataset.mm;renderMuscles()});
 $('#mper').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;mPer=b.dataset.per;renderMuscles()});
 $('#mbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;mSel=p.dataset.bm;renderMuscles();
   const c=$(`#mlist [data-mu="${mSel}"]`);c&&c.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})});
@@ -767,6 +775,43 @@ $('#ovsum').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#ovsum').addEventListener('submit',e=>{if(e.target.id!=='ovgf')return;e.preventDefault();const w=num($('#og_w').value),r=Math.round(num($('#og_r').value)||1);
   if(!(w>0)){flash('Укажи целевой вес');$('#og_w').focus();return}
   change({t:'prof',p:{goals:[...(PR.goals||[]),{id:'g-'+Date.now().toString(36),ex:$('#og_ex').value,w,r}]}});flash('Цель добавлена')});
+
+/* ---------- фото прогресса (только на устройстве) ---------- */
+let phPose='front',phSel=[],phURLs=[];
+$('#ph_pose').innerHTML=POSES.map(([k,n])=>`<button type="button" data-php="${k}" aria-pressed="${k==='front'}">${n}</button>`).join('');
+$('#ph_filter').innerHTML=POSES.map(([k,n])=>`<button type="button" class="chip" data-phf="${k}" aria-pressed="${k==='front'}">${n}</button>`).join('');
+$('#ph_d').value=today();
+const near=(date,k)=>{const L=B.filter(m=>m[k]!=null).sort((a,b)=>Math.abs(Date.parse(a.date)-Date.parse(date))-Math.abs(Date.parse(b.date)-Date.parse(date)));return L[0]&&Math.abs(Date.parse(L[0].date)-Date.parse(date))<=10*864e5?L[0]:null};
+async function renderPhotos(){
+  if(!photosOK()){$('#ph_list').innerHTML='<p class="empty">Этот браузер не умеет хранить фото.</p>';return}
+  for(const b of $('#ph_filter').children)b.setAttribute('aria-pressed',b.dataset.phf===phPose);
+  const L=(await listPhotos()).filter(p=>p.pose===phPose);
+  phURLs.forEach(u=>URL.revokeObjectURL(u));phURLs=[];
+  phSel=phSel.filter(id=>L.some(p=>p.id===id));
+  $('#ph_hint').textContent=L.length>1?'Выбери два фото, чтобы сравнить.':L.length?'Добавь ещё одно фото в этом ракурсе, чтобы сравнивать.':'';
+  $('#ph_list').innerHTML=L.length?L.map(p=>{const u=URL.createObjectURL(p.blob);phURLs.push(u);const on=phSel.includes(p.id);
+    return `<figure class="phc${on?' on':''}"><button type="button" class="phpick" data-phs="${p.id}" aria-pressed="${on}" aria-label="Выбрать фото от ${esc(dLong(p.date))} для сравнения"><img src="${u}" alt="Фото от ${esc(dLong(p.date))}" loading="lazy" width="${p.w}" height="${p.h}"></button><figcaption>${esc(dLong(p.date))}<button type="button" class="ghost sm" data-phdel="${p.id}" aria-label="Удалить фото от ${esc(dLong(p.date))}">✕</button></figcaption></figure>`}).join(''):'<p class="empty">Фото пока нет</p>';
+  const cmp=$('#ph_cmp');
+  if(phSel.length===2){const [a,b]=phSel.map(id=>L.find(p=>p.id===id)).sort((x,y)=>x.date<y.date?-1:1),ua=URL.createObjectURL(a.blob),ub=URL.createObjectURL(b.blob);phURLs.push(ua,ub);
+    const diff=k=>{const x=near(a.date,k),y=near(b.date,k);return x&&y&&x.date!==y.date?y[k]-x[k]:null},dw=diff('w'),dwa=diff('waist'),dh=diff('hips');
+    const ch=[[dw,'вес','кг'],[dwa,'талия','см'],[dh,'бёдра','см']].filter(x=>x[0]!=null).map(([v,n,u])=>`${n} ${v>0?'+':v<0?'−':''}${fmt(Math.abs(Math.round(v*10)/10))} ${u}`);
+    cmp.hidden=false;cmp.innerHTML=`<h4>${esc(dLong(a.date))} → ${esc(dLong(b.date))} · ${daysBetweenUI(a.date,b.date)} ${plural(daysBetweenUI(a.date,b.date),'день','дня','дней')}</h4>
+      <div class="phslide" style="--x:50%;aspect-ratio:${b.w}/${b.h}"><img src="${ua}" alt="До: ${esc(dLong(a.date))}"><img class="phtop" src="${ub}" alt="После: ${esc(dLong(b.date))}"><span class="phline" aria-hidden="true"></span></div>
+      <label class="phrange"><span class="sr">Граница между фото</span><input type="range" min="0" max="100" value="50" id="ph_rng"></label>
+      <p class="note">${ch.length?`По замерам рядом с этими датами: ${esc(ch.join(', '))}.`:'Замеров рядом с этими датами нет — добавь их на этой вкладке, чтобы видеть изменения в цифрах.'}</p>`}
+  else{cmp.hidden=true;cmp.innerHTML=''}
+}
+const daysBetweenUI=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+$('#ph_pose').addEventListener('click',e=>{const b=e.target.closest('[data-php]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)});
+$('#ph_filter').addEventListener('click',e=>{const b=e.target.closest('[data-phf]');if(!b)return;phPose=b.dataset.phf;phSel=[];renderPhotos()});
+$('#ph_list').addEventListener('click',async e=>{const s=e.target.closest('[data-phs]'),d=e.target.closest('[data-phdel]');
+  if(s){const id=s.dataset.phs;phSel=phSel.includes(id)?phSel.filter(x=>x!==id):[...phSel,id].slice(-2);renderPhotos()}
+  else if(d){await deletePhoto(d.dataset.phdel);flash('Фото удалено');renderPhotos()}});
+$('#ph_cmp').addEventListener('input',e=>{if(e.target.id==='ph_rng')e.target.closest('.phcmp').querySelector('.phslide').style.setProperty('--x',e.target.value+'%')});
+$('#phform').addEventListener('submit',async e=>{e.preventDefault();const f=$('#ph_f').files[0],date=$('#ph_d').value,pose=document.querySelector('[data-php][aria-pressed=true]').dataset.php;
+  $('#ph_err').textContent='';if(!f){$('#ph_err').textContent='Выбери фото';return}if(!date){$('#ph_err').textContent='Укажи дату';return}
+  try{await addPhoto(f,date,pose);$('#ph_f').value='';phPose=pose;flash('Фото сохранено на этом устройстве');renderPhotos()}
+  catch(err){$('#ph_err').textContent='Не получилось сохранить фото — возможно, в браузере закончилось место.'}});
 
 // запуск — после всех объявлений
 sync();

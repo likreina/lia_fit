@@ -74,7 +74,7 @@
   </div>
   <p class="msum" id="msum"></p>
   <div class="mgrid">
-    <div class="panel"><div class="mbody" id="mbody"></div><div class="mlist" id="mlist"></div></div>
+    <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Давность</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p><div class="mlist" id="mlist"></div></div>
     <div class="panel" id="mdetail"></div>
   </div>
   <p class="note mnote">Тоннаж = подходы × повторы × вес. Вес «на руку» / «на ногу» и упражнения на одну сторону считаются ×2. Подходы без веса — по доле веса тела из последнего замера (если она задана для упражнения). Тоннаж упражнения делится между мышцами по процентам — их можно поправить в карточке упражнения на вкладке «Прогресс».</p>
@@ -165,6 +165,22 @@
     <div class="panel"><h3>Замеры, см</h3><div class="legend lg" style="margin-top:8px"><span><i class="t"></i>талия</span><span><i class="h"></i>бёдра</span><span><i class="g"></i>одно бедро</span></div><div class="fig" style="min-height:280px"><svg id="bm" role="img" aria-label="График замеров"></svg></div></div>
   </div>
   <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
+
+  <section class="panel phs" aria-labelledby="phh">
+    <h3 id="phh">Фото прогресса</h3>
+    <p class="note">Фото хранятся <b>только в этом браузере на этом устройстве</b> и никуда не отправляются. Если очистить данные сайта или сменить телефон — они пропадут. Снимай при одинаковом свете и в одной позе — так сравнение честнее.</p>
+    <form class="phform" id="phform">
+      <label class="f">Дата<input type="date" id="ph_d"></label>
+      <div class="f"><span class="lb">Ракурс</span><div class="seg" role="group" aria-label="Ракурс" id="ph_pose"></div></div>
+      <label class="f phfile">Фото<input type="file" id="ph_f" accept="image/*"></label>
+      <button class="primary" type="submit">Добавить фото</button>
+    </form>
+    <p class="note flag" id="ph_err" role="alert"></p>
+    <div class="chips" id="ph_filter" role="group" aria-label="Показывать ракурс"></div>
+    <p class="note" id="ph_hint"></p>
+    <div class="phgrid" id="ph_list"></div>
+    <div class="phcmp" id="ph_cmp" hidden></div>
+  </section>
 </div></section>
 </main>
 
