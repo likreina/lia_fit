@@ -85,7 +85,7 @@ details p{color:var(--mute);padding:0 0 20px;max-width:62ch}
   .js-rv .rv.in{opacity:1;transform:none}
   .grid4 .rv:nth-child(2),.steps .rv:nth-child(2){transition-delay:.06s}
   .grid4 .rv:nth-child(3),.steps .rv:nth-child(3){transition-delay:.12s}
-  .grid4 .rv:nth-child(4){transition-delay:.18s}
+  .grid4 .rv:nth-child(4n){transition-delay:.18s}.grid4 .rv:nth-child(4n+3){transition-delay:.12s}.grid4 .rv:nth-child(4n+2){transition-delay:.06s}
   .hero-copy>*{animation:up .7s var(--ease) both}
   .hero-copy>:nth-child(2){animation-delay:.05s}.hero-copy>:nth-child(3){animation-delay:.1s}.hero-copy>:nth-child(4){animation-delay:.15s}.hero-copy>:nth-child(5){animation-delay:.2s}
   .shot.desk{animation:up .9s .15s var(--ease) both}.shot.phone{animation:up .9s .3s var(--ease) both}

@@ -46,4 +46,26 @@ for (const f of await walk(out)) {
   const src = await readFile(f, 'utf8'), res = rule[1](src);
   if (res !== src) { await writeFile(f, res); n++; }
 }
+// Офлайн-режим: сервис-воркер кэширует оболочку сайта этой версии. Запросы к GitHub API
+// (другой домен) он не трогает — данные всегда идут в сеть, а без сети копятся на устройстве.
+const shell = ['./', 'index.html', 'app/', 'app/index.html', 'app/manifest.webmanifest',
+  ...(await walk(join(out, 'assets'))).map(f => f.slice(out.length + 1).split('\\').join('/'))
+    .filter(f => !f.startsWith('assets/img/')).map(f => `${f}?v=${v}`)];
+await writeFile(`${out}/sw.js`, `// Сгенерировано scripts/build.js — версия ${v}
+const C = 'lia-${v}', FILES = ${JSON.stringify(shell)};
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.mode === 'navigate') {
+    // страницы — сначала сеть (свежая версия), без сети — из кэша
+    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
+      .catch(() => caches.match(e.request).then(r => r || caches.match(u.pathname.includes('/app/') ? 'app/' : './'))));
+    return;
+  }
+  // файлы с версией в адресе не меняются — сначала кэш
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});
+`);
 console.log(`Сайт собран в ${out}/: ${files.join(', ')} · версия файлов ${v} (${n} файлов со ссылками)`);
