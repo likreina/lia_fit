@@ -62,7 +62,7 @@
   <div class="mhead">
     <h2>Нагрузка по мышцам</h2>
     <div class="chips seg2" id="mper" role="group" aria-label="Период">
-      <button type="button" class="chip" data-per="7" aria-pressed="false">Неделя</button>
+      <button type="button" class="chip" data-per="7" aria-pressed="false">7 дней</button>
       <button type="button" class="chip" data-per="28" aria-pressed="true">4 недели</button>
       <button type="button" class="chip" data-per="91" aria-pressed="false">3 месяца</button>
       <button type="button" class="chip" data-per="all" aria-pressed="false">Всё время</button>
@@ -79,7 +79,8 @@
 <section class="band" id="tab-library" style="padding-top:20px" hidden><div class="wrap">
   <h2>Справочник упражнений</h2>
   <p class="note">Выбери мышцы — покажу упражнения на них, самые подходящие сверху. Те, что уже есть в дневнике, выделены.</p>
-  <div class="panel lpick">
+  <details class="panel lpick" id="lpick" open>
+    <summary>Мышцы <small id="lpsum">все</small></summary>
     <div class="lpgroups" id="lmus" role="group" aria-label="Мышцы"></div>
     <div class="lbar">
       <input id="lq" type="search" placeholder="Найти упражнение" aria-label="Поиск по справочнику">
@@ -89,14 +90,13 @@
       </select>
       <button type="button" id="lreset" class="ghost">Сбросить</button>
     </div>
-  </div>
+  </details>
   <p class="note" id="lcount" aria-live="polite"></p>
   <div class="lgrid" id="llist"></div>
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
   <h2>Журнал тренировок</h2>
-  <p class="note">Новые сверху.</p>
   <div class="jbar">
     <label class="f">С даты<input type="date" id="jf"></label>
     <label class="f">По дату<input type="date" id="jt"></label>
@@ -120,7 +120,7 @@
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
-    <h2 id="dt">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+    <h2 id="dt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
     <div class="top">
       <label class="f">Дата<input type="date" id="fd" required></label>
       <label class="f">Заполнить как в тренировке<select id="fc"></select></label>
@@ -152,7 +152,7 @@
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>
-  <h2 id="bvt">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <h2 id="bvt" tabindex="-1">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div class="bform">
     <label class="f">Дата<input type="date" id="b_d"></label>
     <label class="f">Вес, кг<input id="b_w" inputmode="decimal" placeholder="57,6"></label>

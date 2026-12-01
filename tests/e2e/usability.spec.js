@@ -173,3 +173,11 @@ test('показатели в шапке понятные: тренировки,
   expect(labels[2]).toBe('в неделю');
   await expect(page.locator('#sub')).toHaveText(/^Записи с /);
 });
+
+test('цифры в тексте пропорциональные (без «дыр» вокруг 1), в таблицах — моноширинные', async ({page, repo, errors}) => {
+  await page.goto('/app/');
+  expect(await page.locator('body').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
+  expect(await page.locator('#sub').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
+  await expect(page.locator('#detail td.n').first()).toBeVisible();
+  expect(await page.locator('#detail td.n').first().evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('tabular-nums');
+});

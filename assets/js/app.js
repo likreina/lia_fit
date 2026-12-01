@@ -182,7 +182,8 @@ function openEd(w,copy,pre){
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+(x.gym||'')+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
   const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();initRows();$('#ferr').textContent='';
-  openOv($('#ov'));$('#fd').focus({preventScroll:true});
+  // на телефоне не открываем сразу клавиатуру/календарь — фокус на заголовок окна
+  openOv($('#ov'));(mob.matches?$('#dt'):$('#fd')).focus({preventScroll:true});
 }
 const mob=matchMedia('(max-width:700px)');
 const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.tab==='body'&&mob.matches?'Записать замер':'Записать тренировку'};
@@ -304,7 +305,7 @@ function renderBody(){
 }
 function openB(m){bEdit=m?m.id:null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
   $('#b_d').value=m?m.date:today();for(const [id,k] of [['b_w','w'],['b_a','waist'],['b_h','hips'],['b_t','thigh']])$('#'+id).value=m&&m[k]!=null?fmt(m[k]):'';
-  $('#b_n').value=m?.n||'';$('#berr').textContent='';openOv($('#bv'));$('#b_w').focus({preventScroll:true})}
+  $('#b_n').value=m?.n||'';$('#berr').textContent='';openOv($('#bv'));(mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
 $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>closeOv($('#bv'));
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.be)openB(B.find(m=>m.id===t.dataset.be));
@@ -452,6 +453,7 @@ $('#mform').addEventListener('submit',e=>{e.preventDefault();const m=mvMap(),bw=
 
 /* ---------- справочник ---------- */
 const lSel=new Set();
+if(matchMedia('(max-width:700px)').matches)$('#lpick').open=false;
 {const groups=[...new Set(MUSCLES.map(m=>m[2]))];
  $('#lmus').innerHTML=groups.map(g=>`<div class="lpg"><span class="lpgn">${esc(g)}</span>${MUSCLES.filter(m=>m[2]===g).map(([k,n])=>`<button type="button" class="chip" data-lm="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>`).join('');
  $('#leq').innerHTML='<option value="">Любое оборудование</option>'+Object.entries(EQ).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
@@ -465,6 +467,7 @@ function libItems(){
   return items}
 function renderLibrary(){
   for(const b of $('#lmus').querySelectorAll('[data-lm]'))b.setAttribute('aria-pressed',lSel.has(b.dataset.lm));
+  $('#lpsum').textContent=lSel.size?[...lSel].map(k=>MNAME[k]).join(', '):'все';
   const q=$('#lq').value.trim().toLowerCase().replace(/ё/g,'е'),eq=$('#leq').value,dn=$('#ldone').value;
   let L=libItems().map(x=>({...x,score:lSel.size?[...lSel].reduce((s,k)=>s+(x.m[k]||0),0):0}));
   L=L.filter(x=>(!lSel.size||x.score>0)&&(!eq||x.eq===eq)&&(!dn||(dn==='done')===!!x.st)&&(!q||x.n.toLowerCase().replace(/ё/g,'е').includes(q)));

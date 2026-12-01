@@ -14,7 +14,10 @@ test.describe('справочник', () => {
 
   test('выбор мышц: упражнения на них, самые подходящие сверху', async ({page, repo, errors}) => {
     await page.goto('/app/#library');
+    // на телефоне выбор мышц свёрнут
+    if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lmus [data-lm=gmed]').click();
+    await expect(page.locator('#lpsum')).toHaveText('Средняя ягодичная');
     await expect(page.locator('#lmus [data-lm=gmed]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#lcount')).toContainText('средняя ягодичная');
     const first = page.locator('#llist .lcard').first();
@@ -30,6 +33,7 @@ test.describe('справочник', () => {
     await withToken(page);
     await page.goto('/app/#library');
     await expect(page.locator('#st')).toContainText('Сохранено');
+    if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lq').fill('фронтальный');
     await page.locator('#llist .lcard [data-ladd]').first().click();
     await expect(page.locator('#ov')).toBeVisible();
@@ -41,6 +45,7 @@ test.describe('справочник', () => {
     await page.locator('#form button[type=submit]').click();
     await expect.poll(() => repo.data.workouts.some(w => w.items.some(i => i.ex === 'Фронтальный присед' && i.w === 30))).toBe(true);
     await page.goto('/app/#library');
+    if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lq').fill('фронтальный');
     await expect(page.locator('#llist .lcard').first()).toHaveClass(/done/);
   });
