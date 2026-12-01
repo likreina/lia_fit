@@ -56,10 +56,14 @@ export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
 // Операции над состоянием {workouts, body, muscles?}; muscles — своя разметка мышц по упражнениям
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
-  case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;return r}
+  case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;for(const k of ['profile','food','water'])if(o[k])r[k]=o[k];return r}
   case 'up':return {...S,workouts:up(w,o.w)};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
   case 'bup':return {...S,body:up(b,o.m)};case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};
+  case 'prof':return {...S,profile:{...(S.profile||{}),...o.p}};
+  case 'fup':return {...S,food:up(S.food||[],o.e)};
+  case 'fdel':return {...S,food:(S.food||[]).filter(x=>x.id!==o.id)};
+  case 'wat':{const w={...(S.water||{})};if(o.ml>0)w[o.date]=o.ml;else delete w[o.date];return {...S,water:w}}
   case 'mus':{const m={...(S.muscles||{})};if(o.map)m[o.ex]=o.map;else delete m[o.ex];return {...S,muscles:m}}
   default:return S}},st);
 // «Красивые» деления оси: шаг 1/2/2,5/5 × 10ⁿ, для целых величин (повторы) — только целые.
