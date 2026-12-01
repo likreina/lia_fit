@@ -206,3 +206,15 @@ describe('показатели в шапке', () => {
     assert.equal(perWeek([], '2026-11-30'), 0);
   });
 });
+
+describe('разметка мышц в состоянии', () => {
+  test('операция mus добавляет и удаляет свою разметку, не трогая остальное', () => {
+    const st = {workouts: [{id: 'a'}], body: []};
+    const a = applyOps(st, [{t: 'mus', ex: 'Жим', map: {m: {chest: 100}}}]);
+    assert.deepEqual(a.muscles, {'Жим': {m: {chest: 100}}});
+    assert.equal(a.workouts, st.workouts);
+    const b = applyOps(a, [{t: 'up', w: {id: 'b'}}, {t: 'mus', ex: 'Жим', map: null}]);
+    assert.deepEqual(b.muscles, {});
+    assert.equal(b.workouts.length, 2);
+  });
+});
