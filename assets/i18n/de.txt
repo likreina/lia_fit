@@ -1267,3 +1267,8 @@ pro Arm/Bein
 Monatsringe
 Trainings in 30 Tagen
 Trainings {0} von {1}, Eiweiß {2} von {3} Tagen, Wasser {4} von {5} Tagen
+Trainings pro Woche — Ziel
+Ziel — {0} {1} pro Woche, änderbar im Fragebogen (Menü „⋯“).
+Monatsziel
+Wochenziel
+Mehr anzeigen ({0})
