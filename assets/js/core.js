@@ -6,9 +6,11 @@ export const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v)
 let DEC=',',DFMT=null;
 export function setLocale(loc){DEC=/^(en|zh|ar|he|ja|ko)/.test(loc)?'.':',';DFMT=/^ru/.test(loc)?null:new Intl.DateTimeFormat(loc,{day:'numeric',month:'long',timeZone:'UTC'})}
 export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',DEC);
-export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7);
+// год показываем, только если дата не из текущего года (история за прошлые годы)
+const otherY=iso=>+iso.slice(0,4)!==new Date().getFullYear();
+export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7)+(otherY(iso)?'.'+iso.slice(2,4):'');
 export const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-export const dLong=iso=>DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z')):+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1];
+export const dLong=iso=>(DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z')):+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1])+(otherY(iso)?' '+iso.slice(0,4):'');
 // ≈1ПМ по формуле Бжицки: 36/(37−r). Она честнее к многоповторным подходам (15×15 кг ≥ 6×20 кг);
 // после 20 повторов рост замедляется линейно, а больше 50 повторов не учитываются
 export const e1k=r=>{r=Math.min(r,50);return r<=20?36/(37-r):36/17+(r-20)/30};
@@ -27,6 +29,8 @@ export function repProgress(rows,k=3){
   const A=mx(s.slice(0,q)),Z=mx(s.slice(-q)),ta=av(s.slice(0,q)),tz=av(s.slice(-q));
   return {pct:Z.v/A.v-1,first:A,last:Z,dw:wt?Math.round((Z.w-A.w)*100)/100:null,e1a:wt?A.v:null,e1z:wt?Z.v:null,ton:ta>0?tz/ta-1:null,tonA:ta,tonZ:tz,weighted:wt,n:s.length};
 }
+// Тренировка на сегодня уже сделана — похвала по полу из анкеты
+export const doneToday=sex=>sex==='m'?'Ты уже потренировался сегодня — молодец! 💪':sex==='f'?'Ты уже потренировалась сегодня — умница! 💪':'Сегодняшняя тренировка сделана — так держать! 💪';
 export const keyOf=it=>it.ex;
 export function groups(W){
   const g=new Map();

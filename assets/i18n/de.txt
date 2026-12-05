@@ -1580,3 +1580,60 @@ erstes → letztes
 nach ≈1RM
 ≈1RM, kg
 % — Kraftzuwachs nach geschätztem Maximum (≈1RM, Brzycki-Formel): Gewicht und Wiederholungen werden auf eine Zahl gebracht, daher sind schwere 4er- und leichte 12er-Sätze vergleichbar. Bester Satz der ersten 3 Trainings gegen den besten der letzten 3. Übungen ohne Gewicht — nach Wiederholungen.
+{0}{1} · Woche {2} von {3}
+· Trainer {0}
+Die Produktdatenbank ist nicht erreichbar — prüfe die Verbindung oder gib die Werte selbst ein.
+Zurück zu meinem Tagebuch
+In der Erholung wirst du stärker.
+Bleib in Bewegung — dann klappt es.
+Disziplin heißt, sich zu erinnern, was man will.
+Pflege deinen Körper — er ist der einzige Ort, an dem du lebst.
+Im Studio geht es nicht um Form, sondern um Charakter.
+Suche Markenprodukte…
+Jedes Kilo auf der Stange hast du dir verdient.
+Jeder Satz ist eine Investition in dich.
+Kamera nicht verfügbar — gib den Barcode als Ziffern ein.
+Das beste Training ist das, das stattgefunden hat.
+Jeden Tag ein kleiner Schritt — in einem Jahr ein großes Ergebnis.
+Langsam ist auch vorwärts.
+Mein Tagebuch
+Richte die Kamera auf den Barcode…
+Tippe, um zu deinem Tagebuch zurückzukehren
+Warte nicht auf Motivation — fang an, sie holt dich ein.
+Vergleich dich nicht mit anderen — sondern mit dir von gestern.
+Nichts gefunden — versuch es kürzer oder gib die Werte von der Packung ein.
+Ruhe gehört auch zum Plan.
+Ruh dich aus — das nächste Training schlage ich morgen vor.
+Ruh dich aus. Als Nächstes laut Plan — Woche {0} · {1}: {2}.
+Zum Testprofil wechseln? Dort ist ein separates leeres Tagebuch (data-test.json): probier alles aus, deine Einträge bleiben unverändert. Zurück im selben Menü.
+Fortschritt ist nicht immer laut. Aber er ist da.
+Heute eine Wiederholung mehr.
+Regelmäßigkeit schlägt Perfektion.
+Tu heute, was andere auf morgen verschieben.
+Heute tust du, wofür du dir morgen dankst.
+Das heutige Training ist erledigt — weiter so! 💪
+Stärke kommt zu denen, die wiederkommen.
+Stärke ist nicht das Gewicht auf der Stange, sondern nicht aufzugeben.
+Stärker als gestern ist schon ein Sieg.
+Barcode mit der Kamera scannen
+Erst baust du die Gewohnheit, dann baut sie dich.
+Dein Körper erinnert sich an jedes Training.
+Geduld und Progression sind die besten Trainer.
+Testprofil
+Technik vor Gewicht. Das Gewicht kommt.
+Kein Produkt mit diesem Barcode — gib die Werte von der Packung ein.
+Markenprodukte
+Trainer:
+Du kannst mehr, als du denkst.
+Du hast heute schon trainiert — super! 💪
+Du hast heute schon trainiert — stark! 💪
+Du bist schon stärker als vor einem Monat.
+Wenn es schwer ist, wächst du.
+Ein gutes Training beginnt mit der Entscheidung zu kommen.
+Ein Ziel ohne Plan ist nur ein Traum. Du hast einen Plan.
+Buchweizen, Hüttenkäse, 4001234567890
+🧪 Testprofil
+Produkt, Marke oder Barcode
+So funktioniert's
+Markenprodukte stammen aus der offenen Datenbank Open Food Facts. Werte pro 100 g — prüfe die Packung, eigene Werte sind möglich.
+Das Tagebuch ersetzt weder Arzt noch Trainer. Bei Krankheit, Verletzung oder in der Schwangerschaft — zuerst ärztlicher Rat.
