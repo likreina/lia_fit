@@ -262,3 +262,18 @@ test('периодизация: тяжёлые на 4 и лёгкие на 12 с
   expect_(repProgress([{date: '2026-11-27', w: 47, r: 4}], 1)).toBe(null);
 });
 function expect_(v) { return {toBe: x => assert.deepStrictEqual(v, x)}; }
+
+test('замеры: доп. поля и пакетные операции', async () => {
+  const {applyOps, MEAS_KEYS} = await import('../../assets/js/core.js');
+  const {backupPlan} = await import('../../assets/js/diary-ui.js').catch(() => ({}));
+  assert.ok(MEAS_KEYS.includes('chest') && MEAS_KEYS.includes('calf'));
+  const S = applyOps({workouts: [], body: [{id: 'a', date: '2021-01-05', w: 60}]}, [
+    {t: 'bups', list: [{id: 'a', date: '2021-01-05', w: 61}, {id: 'b', date: '2021-01-18', waist: 66, calf: 35}]},
+    {t: 'aups', list: [{id: 'x', date: '2025-05-01', kind: 'stepper', min: 20}]}]);
+  assert.equal(S.body.length, 2); assert.equal(S.body.find(m => m.id === 'a').w, 61);
+  assert.equal(S.profile.acts.length, 1);
+  if (backupPlan) {
+    const p = backupPlan({workouts: [{id: 'w1', date: '2021-07-29', items: []}, {id: 'old', date: '2021-07-30', items: []}], body: [{id: 'b', date: '2021-01-18'}]}, {W: [{id: 'old'}], B: [{id: 'b'}], A: []});
+    assert.deepEqual(p.ws.map(w => w.id), ['w1']); assert.equal(p.bs.length, 0);
+  }
+});

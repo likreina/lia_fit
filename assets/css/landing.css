@@ -113,3 +113,15 @@ details p{color:var(--mute);padding:0 0 20px;max-width:62ch}
 /* язык */
 .nav .lang{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid color-mix(in oklab,currentColor 25%,transparent);background:transparent;color:inherit;font:500 14px/1 Onest,sans-serif;max-width:130px}
 .nav .lang option{color:#111}
+
+/* лиса и «Для кого» */
+.eyebrow{display:flex;align-items:center;gap:10px}
+.efox{width:44px;height:44px;flex:none}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.foxtip{display:flex;gap:20px;align-items:center;margin-top:28px;padding:20px 24px;border-radius:var(--rl);background:color-mix(in oklab,var(--acc) 10%,var(--card));border:1px solid var(--line)}
+.foxtip img{flex:none;width:96px;height:96px}
+.foxtip p{color:var(--mute)}.foxtip b{color:var(--ink)}
+.ffox{margin:0 auto 12px;width:120px;height:120px}
+@media(prefers-reduced-motion:no-preference){.ffox,.efox{animation:fxl 2.4s ease-in-out infinite}@keyframes fxl{50%{transform:translateY(-6px)}}}
+@media(max-width:1000px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.foxtip{flex-direction:column;text-align:center}}
