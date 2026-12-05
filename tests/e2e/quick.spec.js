@@ -29,21 +29,6 @@ test.describe('быстрая запись', () => {
     await expect(page.locator('#qin')).toHaveValue('ерунда какая-то');
   });
 
-  test('«Подход сделан» считает подходы и запускает таймер отдыха', async ({page, repo, errors}) => {
-    await page.goto('/app/');
-    await page.locator('#add').click();
-    await page.locator('#qin').fill('мост 3 по 12 60');
-    await page.locator('#qadd').click();
-    await page.locator('#rows .row .setd').first().click();
-    await expect(page.locator('#rows .row .setc').first()).toHaveText('Сделано: 1 из 3');
-    await expect(page.locator('#rest')).toBeVisible();
-    await expect(page.locator('#rtime')).toHaveText(/^1:(2\d|30)$/);
-    await page.locator('#rest [data-rt="15"]').click();
-    await expect(page.locator('#rtime')).toHaveText(/^1:(3\d|4[0-5])$/);
-    await page.locator('#rstop').click();
-    await expect(page.locator('#rest')).toBeHidden();
-  });
-
   test('черновик восстанавливается, если закрыть окно посреди тренировки', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await page.locator('#add').click();

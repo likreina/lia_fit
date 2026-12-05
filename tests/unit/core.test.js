@@ -233,3 +233,23 @@ describe('рекорды', () => {
     assert.deepEqual(prsOf(W2, W2[2]), [], 'повтор старого результата — не рекорд');
   });
 });
+
+import {WTFIX, WTFIX_UNTIL} from '../../assets/js/core.js';
+describe('тип веса в гантельных упражнениях', () => {
+  test('старые записи с «общим» весом → на руку/ногу; новые и уже указанные не трогаются', () => {
+    const W = [
+      wo('2026-11-20', [item({ex: 'Боковые отведения', wt: 'total'}), item({ex: 'Румынская с гантелями'}), item({ex: 'Болгарские выпады', wt: 'leg'})]),
+      wo('2026-12-10', [item({ex: 'Боковые отведения', wt: 'total'})]),
+    ];
+    delete W[0].items[1].wt;
+    const [out, changed] = migrate(W);
+    assert.equal(changed, true);
+    assert.deepEqual(out[0].items.map(i => i.wt), ['arm', 'leg', 'leg']);
+    assert.equal(out[1].items[0].wt, 'total', `после ${WTFIX_UNTIL} «общий» — осознанный выбор`);
+    assert.deepEqual(Object.keys(WTFIX).sort(), ['Боковые отведения', 'Болгарские выпады', 'Жим гантелей 45°', 'Отведения вбок', 'Румынская с гантелями']);
+  });
+  test('в groups у строки есть индекс записи в тренировке', () => {
+    const G = groups([wo('2026-01-01', [item({ex: 'А'}), item({ex: 'Б'})])]);
+    assert.equal(G.find(g => g.key === 'Б').rows[0].ii, 1);
+  });
+});
