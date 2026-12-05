@@ -1,7 +1,7 @@
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {groups, wtOf, e1, prsOf} from './core.js';
+import {groups, wtOf, e1, prsOf, MEAS_EXTRA} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, itemTonnage, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 
@@ -119,10 +119,11 @@ export function buildWorkbook(ExcelJS, data) {
   finish(mu, ['t28', 'p28', 'tall', 'pall']);
 
   // 6. Тело
+  const XM = MEAS_EXTRA.filter(([k]) => B.some(m => m[k] != null));
   const bo = sheet(wb, 'Тело', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['Вес, кг', 'w', 10, '0.0'], ['Талия, см', 'waist', 11, '0.0'], ['Бёдра, см', 'hips', 11, '0.0'],
-    ['Бедро, см', 'thigh', 11, '0.0'], ['Заметка', 'n', 30]]);
-  for (const m of [...B].sort((a, b) => (a.date < b.date ? 1 : -1))) bo.addRow({date: D(m.date), w: m.w, waist: m.waist, hips: m.hips, thigh: m.thigh, n: m.n || ''});
-  finish(bo, ['w', 'waist', 'hips', 'thigh']);
+    ['Бедро, см', 'thigh', 11, '0.0'], ...XM.map(([k, t]) => [t + ', см', k, 11, '0.0']), ['Заметка', 'n', 30]]);
+  for (const m of [...B].sort((a, b) => (a.date < b.date ? 1 : -1))) bo.addRow({date: D(m.date), w: m.w, waist: m.waist, hips: m.hips, thigh: m.thigh, ...Object.fromEntries(XM.map(([k]) => [k, m[k] ?? null])), n: m.n || ''});
+  finish(bo, ['w', 'waist', 'hips', 'thigh', ...XM.map(x => x[0])]);
 
   // 7. Питание — по дням
   const days = [...new Set([...FD.map(e => e.date), ...Object.keys(WA)])].sort().reverse();

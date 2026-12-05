@@ -1580,3 +1580,111 @@ first → last
 by ≈1RM
 ≈1RM, kg
 % — strength gain by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so heavy 4-rep sets and light 12-rep sets are comparable. Best set of the first 3 workouts vs best of the last 3. Bodyweight exercises — by reps.
+{0}{1} · week {2} of {3}
+· coach {0}
+The product database is unavailable — check your connection or enter values manually.
+Back to my diary
+Recovery is when you get stronger.
+Keep moving — and it will work out.
+Discipline is remembering what you want.
+Take care of your body — it's the only place you live.
+The gym isn't about shape. It's about character.
+Searching branded products…
+Every kilo on the bar is earned by you.
+Every set is an investment in yourself.
+Camera unavailable — type the barcode digits.
+The best workout is the one that happened.
+A small step every day — a big result in a year.
+Slow is still forward.
+My diary
+Point the camera at the barcode…
+Tap to return to your diary
+Don't wait for motivation — start, and it will catch up.
+Don't compare yourself to others — compare to yesterday's you.
+Nothing found — try a shorter query or enter values from the package.
+Rest is part of the plan too.
+Rest and recover — I'll suggest the next workout tomorrow.
+Rest and recover. Next in the plan — week {0} · {1}: {2}.
+Switch to the test profile? It's a separate empty diary (data-test.json): try anything, your entries won't change. Switch back in this same menu.
+Progress isn't always loud. But it's there.
+Let today be one rep more.
+Consistency beats perfection.
+Do today what others put off until tomorrow.
+Today you do what you'll thank yourself for tomorrow.
+Today's workout is done — keep it up! 💪
+Strength comes to those who keep coming back.
+Strength isn't the weight on the bar — it's not giving up.
+Stronger than yesterday is already a win.
+Scan barcode with camera
+First you build the habit, then the habit builds you.
+Your body remembers every workout.
+Patience and progression are the best coaches.
+Test profile
+Technique over weight. The weight will come.
+No product with this barcode — enter values from the package.
+Branded products
+Coach:
+You can do more than you think.
+You've already trained today — well done! 💪
+You've already trained today — well done! 💪
+You're already stronger than a month ago.
+If it's hard, you're growing.
+A good workout starts with deciding to show up.
+A goal without a plan is just a dream. You have a plan.
+buckwheat, cottage cheese, 4601234567890
+🧪 Test profile
+Product, brand or barcode
+How to use
+Branded products come from the open Open Food Facts database. Values per 100 g — check the package; you can enter your own.
+The diary doesn't replace a doctor or coach. With illness, injury or during pregnancy — consult a doctor first.
+, cm
+{0}, cm
+The file has no workouts or measurements.
+Everything from this backup is already in the diary.
+Calf
+Chart of other measurements
+Deltoid
+Add {0} from the backup? What is already recorded won't change.
+Added:
+Belly
+Above the knee
+Couldn't read the backup.
+Underbust
+Forearm
+Arm (biceps)
+Neck
+Workout during pregnancy
+other workouts
+other workouts
+other workout
+measurement
+measurements
+measurements
+🤰 pregnancy
+More measurements: chest, belly, arm…
+Other measurements, cm
+Other
+Hi! I'm Fox — I'll help you get started. Seven steps and the diary is yours.
+I'm Fox, I'll be with you in the diary. Tell me a little about yourself so the tips are more accurate.
+Excel · CSV · text · PDF · photo · backup (.json)
+A workout diary with a fox
+Log your sets in a minute — the diary calculates progress for every exercise: estimated max, tonnage, records. Upload your coach's program and you'll always know what to do today.
+Free · no install · phone and computer · no ads
+Estimated max (≈1RM) and tonnage — honest even when your coach changes the rep scheme. Records, growth percentage and a hint when to add weight.
+Food by barcode
+Products from Russian and other manufacturers, brand search and a barcode scanner. Calorie target for your goal, macros, water and deficit summaries.
+Your coach's program
+Upload a program from Excel, PDF or a photo — the diary suggests the next workout, marks what's done and sums up results with a PDF report.
+Steps and other workouts
+Running, swimming, yoga, martial arts — 20 activity types with calories burned. Steps toward a goal and a day streak.
+Cycle and well-being
+A cycle calendar with training-load tips, supplements and health limitations. Personal data is stored encrypted.
+Who it's for
+You train with a coach
+An 8-week program right in the diary: what's today, what weights you used last time, results for each exercise — your coach will love the report.
+You train on your own
+A technique library, load per muscle and hints about what you haven't trained in a while. No guessing — just your numbers.
+You're changing your shape
+Weight, measurements and before/after photos next to your food log. You see what works: strength goes up, the waist goes down.
+Fox will help.
+A motto of the day, praise after a workout and a short "How to use" guide — the diary talks to you like a friend, without the lecturing.
