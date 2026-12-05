@@ -4,8 +4,10 @@ test.describe('справочник', () => {
   test('показывает все упражнения, сделанные выделены', async ({page, repo, errors}) => {
     await page.goto('/app/#library');
     await expect(page.locator('#tab-library')).toBeVisible();
-    const n = await page.locator('#llist .lcard').count();
-    expect(n).toBeGreaterThan(140);
+    await expect(page.locator('#lcount')).toContainText(/^1[4-9]\d упражнени/);
+    await expect(page.locator('#llist .lcard')).toHaveCount(24);
+    while (await page.locator('#llist [data-lmore]').count()) await page.locator('#llist [data-lmore]').click();
+    expect(await page.locator('#llist .lcard').count()).toBeGreaterThan(140);
     const done = await page.locator('#llist .lcard.done').count();
     const names = new Set(DATA.workouts.flatMap(w => w.items.map(i => i.ex)));
     expect(done).toBeGreaterThan(30);
