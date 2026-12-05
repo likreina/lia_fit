@@ -895,3 +895,13 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .help li{position:relative;padding:12px 14px 12px 52px;border-radius:14px;background:var(--card2,color-mix(in oklab,var(--ink) 4%,transparent));line-height:1.5;counter-increment:h}
 .help li::before{content:counter(h);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font:700 14px/1 var(--display)}
 .help b{display:block;margin-bottom:2px}
+/* бренд: знак в шапке и лиса-подсказчица */
+header h1 .hlogo{display:inline-block;vertical-align:-5px;margin-inline-end:10px;border-radius:8px}
+.foxsay{display:flex;gap:12px;align-items:center;margin:4px 0 14px;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent,#c6ff3d) 10%,transparent)}
+.foxsay img{flex:none;width:64px;height:64px}
+.foxsay p{margin:0;line-height:1.4}
+@media (max-width:640px){header h1 .hlogo{width:24px;height:24px;margin-inline-end:8px}}
+.nox .bxth,.nox .bxtd{display:none}
+.bmore{margin:8px 0 4px}.bmore summary{cursor:pointer;font-weight:600;padding:6px 0}
+.bmore .bform{margin-top:8px}
+.tag.tpreg{background:color-mix(in srgb,#ec4899 16%,transparent);color:inherit;margin-inline-start:6px}

@@ -1637,3 +1637,54 @@ Product, brand or barcode
 How to use
 Branded products come from the open Open Food Facts database. Values per 100 g — check the package; you can enter your own.
 The diary doesn't replace a doctor or coach. With illness, injury or during pregnancy — consult a doctor first.
+, cm
+{0}, cm
+The file has no workouts or measurements.
+Everything from this backup is already in the diary.
+Calf
+Chart of other measurements
+Deltoid
+Add {0} from the backup? What is already recorded won't change.
+Added:
+Belly
+Above the knee
+Couldn't read the backup.
+Underbust
+Forearm
+Arm (biceps)
+Neck
+Workout during pregnancy
+other workouts
+other workouts
+other workout
+measurement
+measurements
+measurements
+🤰 pregnancy
+More measurements: chest, belly, arm…
+Other measurements, cm
+Other
+Hi! I'm Fox — I'll help you get started. Seven steps and the diary is yours.
+I'm Fox, I'll be with you in the diary. Tell me a little about yourself so the tips are more accurate.
+Excel · CSV · text · PDF · photo · backup (.json)
+A workout diary with a fox
+Log your sets in a minute — the diary calculates progress for every exercise: estimated max, tonnage, records. Upload your coach's program and you'll always know what to do today.
+Free · no install · phone and computer · no ads
+Estimated max (≈1RM) and tonnage — honest even when your coach changes the rep scheme. Records, growth percentage and a hint when to add weight.
+Food by barcode
+Products from Russian and other manufacturers, brand search and a barcode scanner. Calorie target for your goal, macros, water and deficit summaries.
+Your coach's program
+Upload a program from Excel, PDF or a photo — the diary suggests the next workout, marks what's done and sums up results with a PDF report.
+Steps and other workouts
+Running, swimming, yoga, martial arts — 20 activity types with calories burned. Steps toward a goal and a day streak.
+Cycle and well-being
+A cycle calendar with training-load tips, supplements and health limitations. Personal data is stored encrypted.
+Who it's for
+You train with a coach
+An 8-week program right in the diary: what's today, what weights you used last time, results for each exercise — your coach will love the report.
+You train on your own
+A technique library, load per muscle and hints about what you haven't trained in a while. No guessing — just your numbers.
+You're changing your shape
+Weight, measurements and before/after photos next to your food log. You see what works: strength goes up, the waist goes down.
+Fox will help.
+A motto of the day, praise after a workout and a short "How to use" guide — the diary talks to you like a friend, without the lecturing.

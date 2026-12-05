@@ -1637,3 +1637,54 @@ Produkt, Marke oder Barcode
 So funktioniert's
 Markenprodukte stammen aus der offenen Datenbank Open Food Facts. Werte pro 100 g — prüfe die Packung, eigene Werte sind möglich.
 Das Tagebuch ersetzt weder Arzt noch Trainer. Bei Krankheit, Verletzung oder in der Schwangerschaft — zuerst ärztlicher Rat.
+, cm
+{0}, cm
+Die Datei enthält keine Trainings oder Maße.
+Alles aus dieser Sicherung ist schon im Tagebuch.
+Wade
+Diagramm weiterer Maße
+Schulter
+{0} aus der Sicherung hinzufügen? Bereits Erfasstes bleibt unverändert.
+Hinzugefügt:
+Bauch
+Über dem Knie
+Die Sicherung konnte nicht gelesen werden.
+Unterbrust
+Unterarm
+Arm (Bizeps)
+Hals
+Training während der Schwangerschaft
+andere Trainings
+andere Trainings
+anderes Training
+Messung
+Messungen
+Messungen
+🤰 Schwangerschaft
+Weitere Maße: Brust, Bauch, Arm…
+Weitere Maße, cm
+Weitere
+Hallo! Ich bin Fuchs und helfe dir beim Start. Sieben Schritte, und das Tagebuch gehört dir.
+Ich bin Fuchs und begleite dich im Tagebuch. Erzähl etwas über dich, dann werden die Tipps genauer.
+Excel · CSV · Text · PDF · Foto · Sicherung (.json)
+Ein Trainingstagebuch mit Fuchs
+Sätze in einer Minute erfassen — das Tagebuch berechnet den Fortschritt jeder Übung: geschätztes Maximum, Tonnage, Rekorde. Lade das Programm deines Trainers hoch und du weißt immer, was heute dran ist.
+Kostenlos · ohne Installation · Handy und Computer · ohne Werbung
+Geschätztes Maximum (≈1RM) und Tonnage — ehrlich, auch wenn der Trainer das Wiederholungsschema ändert. Rekorde, Zuwachs in Prozent und ein Hinweis, wann du mehr Gewicht nehmen solltest.
+Ernährung per Barcode
+Produkte russischer und anderer Hersteller, Suche nach Marke und Barcode-Scanner. Kalorienziel passend zu deinem Ziel, Makros, Wasser und Defizit-Bilanz.
+Programm vom Trainer
+Lade ein Programm aus Excel, PDF oder einem Foto hoch — das Tagebuch schlägt das nächste Training vor, hakt Erledigtes ab und fasst alles in einem PDF-Bericht zusammen.
+Schritte und andere Trainings
+Laufen, Schwimmen, Yoga, Kampfsport — 20 Aktivitäten mit Kalorienverbrauch. Schritte zum Ziel und eine Tagesserie.
+Zyklus und Wohlbefinden
+Zykluskalender mit Belastungstipps, Nahrungsergänzung und gesundheitliche Einschränkungen. Persönliches wird verschlüsselt gespeichert.
+Für wen
+Du trainierst mit Trainer
+Ein 8-Wochen-Programm direkt im Tagebuch: was heute dran ist, welche Gewichte du zuletzt hattest, Ergebnisse je Übung — dein Trainer wird den Bericht lieben.
+Du trainierst allein
+Technik-Nachschlagewerk, Belastung je Muskel und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.
+Du veränderst deine Figur
+Gewicht, Maße und Vorher-/Nachher-Fotos neben der Ernährung. Du siehst, was wirkt: die Kraft steigt, die Taille schrumpft.
+Fuchs hilft dir.
+Ein Motto des Tages, Lob nach dem Training und eine kurze Anleitung „So geht's" — das Tagebuch spricht mit dir locker und ohne Belehrungen.
