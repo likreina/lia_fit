@@ -554,3 +554,15 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 @media(max-width:700px){.tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#add{right:max(16px,env(safe-area-inset-right))}}
 input,select,textarea{font-size:16px} /* iOS не увеличивает страницу при фокусе на поле, если шрифт ≥ 16 px */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* ---------- техника ---------- */
+.tqgrid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+.tqbody .body{max-height:300px}
+.tqinfo h3{font:700 16px var(--display);margin:14px 0 6px}
+.tqc,.tqm{margin:0;padding-inline-start:20px;line-height:1.5}.tqc li,.tqm li{margin:4px 0}
+.tqm li::marker{color:var(--down)}
+.tqyt{margin-top:16px}
+.tqvid{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.tqvid h3{font:700 16px var(--display);margin:0 0 6px}
+.tqvid video{display:block;width:100%;max-height:60vh;border-radius:16px;background:#000;margin:8px 0}
+.tqva{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+@media(max-width:700px){.tqgrid{grid-template-columns:minmax(0,1fr)}.tqbody .body{max-height:240px}}
