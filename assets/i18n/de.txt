@@ -1,0 +1,1263 @@
+# Deutsch
+% Körperfett (optional)
+({0}) und
+(für den Zeitraum)
+(aus den Einstellungen)
+(du musst dich in deinem Konto anmelden).
+(Unter- + Obergriff)
+(pro Arm)
+(letztes Mal {0} × {1})
+) und füge ihn unten ein.
++ 500 ml an Trainingstagen
++ Zum Training
++ Tag
++ Hinzufügen
++ Gerät hinzufügen…
++ Neue Übung
++ Neues Studio
++ Übung
++ Ziel
++250 ml
++500 ml
+1 kg Fett ≈ {0} kcal: um 1 kg Fett zu verlieren, brauchst du insgesamt ein Defizit von etwa {1} kcal — z. B. 500 kcal am Tag ≈ 15 Tage. Das Gewicht auf der Waage schwankt auch durch Wasser, vergleiche daher den Trend über 2–4 Wochen.
+140+ Übungen mit Muskelanteilen. Wähle einen Muskel auf der Karte — du siehst, wie du ihn belastest und was schon im Tagebuch ist.
+1:1 — Gewicht auf der Anzeige
+1–3 Jahre
+1–3 Trainings pro Woche
+2-mal in Folge {0}×{1} mit {2} kg
+2:1 — Hälfte
+3 Monate
+3:1 — ein Drittel
+3–5 Trainings pro Woche
+4 Wochen
+4:1 — ein Viertel
+6–7 Trainings pro Woche
+7 Tage
+Apple Health
+Excel · CSV · Text · PDF · Foto
+ExcelJS wurde nicht geladen
+GitHub antwortet nicht — alles ist auf dem Gerät gespeichert
+GitHub antwortet nicht — alles ist auf dem Gerät gespeichert — tippe, um das Speichern einzurichten
+ohne Gewicht
+zum ersten Mal — wähle ein Gewicht
+PDF · Excel · CSV · Text · Foto. Du kannst eine Datei hierher ziehen.
+Word wird noch nicht unterstützt — kopiere den Text in das Feld unten.
+Word wird noch nicht unterstützt — kopiere den Programmtext in das Feld unten.
+{0} / {1} / {2} g
+{0} {1} in 20 Wochen · heller = mehr Tonnage
+{0} {1} fallen auf Tage, an denen im Tagebuch schon Einträge sind ({2}{3}). Was soll ich tun?
+{0} {1} konnten nicht gelesen werden — sie werden nicht importiert. Falls dort Trainings stehen, korrigiere den Text und erkenne ihn erneut.
+{0} {1} unsicher.
+{0} · {1} kcal
+{0} für {1} {2}. Womit verknüpfen? Dann werden Gewichte früherer Trainings übernommen; leer — bleibt wie in der Datei.
+{0} von {1} {2}{3}
+{0} von {1} Tagen
+{0} von {1} abgehakt
+{0} kg
+{0} kcal
+{0} kcal · E {1} F {2} K {3}{4}
+{0} kcal{1}
+{0} l
+{0} nicht im Tagebuch. Womit soll {1} verknüpft werden? Leer — als neu hinzufügen.
+{0} Eingesetzt: {1}. Prüfe das Schild am Gerät — die Werte lassen sich anpassen.
+{0} t
+{0} Üb.
+{0} — meiden · {1} — mit Vorsicht
+{0}% nach geschätzter Kraft
+{0}{1} kcal
+{0}Die Punkte springen, wenn sich das Satzschema ändert; die Trendlinie zeigt, ob du insgesamt stärker wirst.
+„{0}“ vom {1} gelöscht
+· Gewicht pro Bein
+· Gewicht pro Arm
+· Kur beendet
+· meins
+· pro Seite
+· für: {0}
+· erwartet {0}.
+· Rekord
+· heute
+Bauchdeckenstraffung
+August
+August
+Aktivität
+Profil
+Profil
+Das Profil legt deine Ausgangsdaten fest: daraus werden Kalorienziele und Veränderungen von Gewicht und Maßen berechnet. Alles lässt sich später im Menü „⋯ → Profil“ ändern.
+Profil gespeichert
+Appetit und Gewicht können wegen Wasser steigen — das ist normal, schau auf den Monatstrend.
+April
+April
+Kniearthrose
+Hüftarthrose
+Arthroskopie, Meniskus- oder Kniebandoperation
+Nahrungsergänzung & Vitamine
+Bilanz für {0}
+Oberschenkel
+Oberschenkel
+Oberschenkel, cm
+kein Defizit
+Ohne Belastung: Waden, Bauch, schräge Bauchmuskeln.
+Ohne Namen
+Ohne Muskelzuordnung, nicht in der Tonnage: {0}. Öffne die Übung im Tab „Fortschritt“ und tippe „Muskeln festlegen“.
+Eiweiß
+Eiweiß / Fett / Kohlenhydrate
+Eiweiß, g
+Eiweiß {0} g, Fett 0,9 g pro kg
+Eiweiß im Ziel
+Schwangerschaft
+Kostenlos · ohne Installation · Handy und Computer
+Bizeps
+Beinbeuger
+Die Beinbeuger werden {0}-mal stärker belastet als der Quadrizeps — ergänze Kniebeugen oder Beinpresse
+Kabelzug / Crossover
+Kabelzugmaschine (Steckgewichte)
+Herzerkrankungen (KHK, Arrhythmie, Herzinsuffizienz)
+Schmerzen im unteren Rücken
+Unterbauchschmerzen
+Großer Gesäßmuskel
+Mehr als 3 Jahre
+{0} kcal über dem Ziel
+Mehr Wiederholungen
+Mehr Sätze
+Asthma
+Schnelleintrag — per Text oder Stimme
+Hüfte
+Hüfte
+Hüfte, cm
+Wähle unter „Permissions → Contents“
+Wähle unter „Repository access“
+Im Browser auf Handy oder Computer. Auf dem iPhone kannst du es zum Home-Bildschirm hinzufügen — wie eine App.
+In den Daten fehlt das Jahr. Welches Jahr ist es?
+Das Programm enthält keine Übungen
+Durchschnitt pro Tag
+In deinen Trainings
+In der Datei
+Zu den Vorlagen
+Wichtig
+Wichtig.
+Krampfadern, Thrombophlebitis
+Gewicht
+Gewicht bei Kurzhantel- und einbeinigen Übungen — wie ist es angegeben?
+Gewicht & Maße
+Gewicht und Trainings von iPhone und Apple Watch — automatisch.
+Gewicht kg
+Gewicht über dem Kopf
+Gewicht über dem Kopf, axiale Belastung der Wirbelsäule
+Gewicht nach Messungen
+Gewicht zählt
+Gewicht, kg
+abends
+Blähungen
+Ansicht
+Das Video ist größer als 300 MB — kürze es oder nimm ein kürzeres auf
+Video auf diesem Gerät gespeichert
+Video gelöscht
+Sieh, wie du stärker wirst
+Hängen
+Vitamin B12
+Vitamin C
+Vitamin D
+Vitamin D3
+zum Essen
+Wasser
+Wasser im Ziel
+Wasser, ml
+Funktionen
+Fragen
+Ein unvollendeter Trainingsentwurf wurde wiederhergestellt.
+Rückbildung nach der Geburt (bis 3–6 Monate)
+Gib einen Namen ein
+Gib den Namen des neuen Studios ein
+Gib den Namen der neuen Übung ein (Nr. {0})
+Einnahmezeit
+Alle
+alle
+Alle Muskeln wurden in den letzten 3 Tagen belastet.
+Alle Trainings des Programms sind erledigt
+Alle Übungen
+insgesamt {0} {1}. Stimmt das?
+Füge den Programmtext ein — zum Beispiel eine Nachricht vom Trainer.
+Alles richtig — erstellen
+gesamte Zeit
+Gesamte Zeit
+Alles, was du im Studio brauchst — und nichts Überflüssiges
+Anmeldung per E-Mail und Apple ID
+Wähle zwei Fotos zum Vergleichen.
+Wähle ein Studio — davon hängt der Fortschritt an Geräten ab
+Wähle Muskeln — ich zeige passende Übungen, die besten zuerst. Übungen aus deinem Tagebuch sind hervorgehoben.
+Wähle dein Geschlecht — davon hängen Kalorienziele und der Bereich „Zyklus“ ab.
+Wähle links eine Übung
+Übung wählen…
+Wähle eine Datei oder füge Text ein.
+Wähle ein Foto
+Wähle, wann eingenommen wird
+Auswahl wird gespeichert
+Datei wählen
+Datei oder Foto wählen
+Ausfluss
+Hoch
+Hoch: 6–7 Trainings pro Woche
+hoher Druck im Bauchraum (Pressen)
+hoher Druck im Bauchraum (Pressen), tiefe Kniebeugung unter Last
+hoher Druck im Bauchraum (Pressen), axiale Belastung der Wirbelsäule
+Hautunreinheiten
+g ·
+Kurzhanteln
+Wo werden die Daten gespeichert?
+Bluthochdruck
+Kettlebell
+Hauptmuskel
+Glaukom, starke Kurzsichtigkeit, Risiko einer Netzhautablösung
+tiefe Hüftbeugung oder Adduktion
+tiefe Kniebeugung unter Last
+tiefe Kniebeugung unter Last, Scherbelastung am Knie (Streckung mit Gewicht am Unterschenkel)
+Geburtsjahr
+Kopfschmerzen
+Tabelle wird erstellt…
+Foto wird vorbereitet…
+Fertig! Deine Ausgangsdaten sind gespeichert
+Gramm
+Grenze zwischen den Fotos
+Gewichtsdiagramm
+Maßdiagramm
+Fortschrittsdiagramm
+Brust
+Gruppe
+Bandscheibenvorfall oder -vorwölbung der Lendenwirbelsäule
+Bandscheibenvorfall oder -vorwölbung der Halswirbelsäule
+Ja, vollständig.
+Lass uns kennenlernen
+Lange keine Belastung:
+Zeit seit Belastung
+Zeit seit Belastung: je heller, desto kürzer her
+Weiter im Programm: Woche {0}, {1}
+Zyklusdaten werden gespeichert
+Noch keine Daten — Speichern verbinden
+Datum
+Tagebuchdatum
+Datum wurde nicht erfasst — prüfe es
+Datum, Studio, Übungen. Ein Hinweis zeigt dein letztes Ergebnis und Rekorde bei dieser Übung.
+Aktionen
+Dezember
+Dezember
+Tag
+Tag
+Tag {0}
+Zyklustag {0}
+mittags · zum Essen
+Halte dein Inhalationsgerät bereit und wärme dich schrittweise auf.
+Defizit
+Defizit
+Rektusdiastase
+Deine Zykluslänge schwankt deutlich — die Prognose ist ungenauer. Sprich das am besten mit deiner Gynäkologin an.
+für die Katch-McArdle-Formel
+Für diese Übung gibt es noch keine Hinweise — sieh dir die Technik auf YouTube an.
+Tagebuch
+Tagebuch am Computer: Übungsliste mit Zuwachs in Prozent und Fortschrittsdiagramm der Kniebeuge
+Tagebuch am Handy: Körpergewicht und Maße mit Diagramm
+Krafttagebuch
+Das Krafttagebuch dient nur zur Information und ersetzt weder Arzt noch Trainer. Für dein Training und deine Gesundheit bist du selbst verantwortlich: bei Erkrankungen, nach Operationen und Verletzungen sowie in der Schwangerschaft — zuerst ärztlichen Rat einholen.
+Krafttagebuch — sieh, wie du stärker wirst
+Das Krafttagebuch ist eine Informationsseite. Für dein Training und deine Gesundheit bist du selbst verantwortlich; bei Erkrankungen, nach Operationen und in der Schwangerschaft hol dir zuerst ärztlichen Rat.
+Trainingstagebuch
+Tagebuch: Aktualisierung
+Tage
+Tage mit genug Wasser
+Tage lassen sich im Plan unten umbenennen, löschen oder ergänzen.
+Tage
+Bis zu einem Jahr
+vor dem Essen
+Hinzufügen
+Video hinzufügen
+Essen hinzufügen
+Als separate Trainings hinzufügen
+Foto hinzufügen
+Hinzugefügt
+Hinzugefügt {0} · {1} MB
+Zur Liste hinzugefügt
+Hinzugefügt: {0}. Prüfe und tippe „Speichern“.
+Füge ein weiteres Foto aus dieser Perspektive hinzu, um zu vergleichen.
+Füge mindestens eine Übung hinzu
+Dosierung
+Anteil
+Anteil des Körpergewichts — 0 bis 150 %
+Anteil des Körpergewichts, % — für Sätze ohne Gewicht
+Anteil über die gesamte Zeit
+Andere
+Anderes Datum
+Anderes Startdatum
+Andere Programme
+Sonstiges — für dich (wirkt sich nicht auf die Listen aus)
+Ist kein Gewicht angegeben, wird die letzte Messung verwendet — {0} kg.
+Eintrag vorhanden
+Weitere Aktionen
+Noch nicht im Tagebuch
+Eisen
+weiblich
+Weiblich
+Frauengesundheit: Zyklus
+Bankdrücken und Flys sind in den ersten Monaten meist verboten.
+Druckübungen sind {0}-mal stärker belastet als Zugübungen — ergänze Zugübungen: Rücken, hintere Schulter
+Fett
+Fett, g
+Journal
+Journal in Excel und Google Tabellen: Blätter nach Trainings, Wochen, Muskeln und Ernährung. Das Tagebuch öffnet sich auch offline.
+Trainingsjournal
+Keine Sätze mit Gewicht in {0}
+Keine Essenseinträge im Zeitraum
+Keine Trainings an diesen Tagen
+Keine Belastung dieses Muskels im Zeitraum
+Schlüssel vergessen
+Programm beenden und Bilanz ziehen?
+Frühstück
+Texterkennung wird geladen (einmalig ~10 MB)…
+Importiert {0} {1}{2}
+Importieren
+{0} {1} importieren
+Tagebuch aus Datei oder Text importieren
+Trainingstagebuch importieren
+Sicherung laden
+Programm hochladen
+lege ein Ziel unter „Ernährung“ fest
+Lege unten ein Ziel fest, um deinen Bedarf zu sehen.
+Muskeln festlegen
+Verspätung
+Verspätung {0} {1}
+Die Periode ist über eine Woche verspätet — wenn das für dich ungewöhnlich ist, geh zur Ärztin.
+Hintere Schulter
+halte {0} kg und füge eine Wiederholung hinzu
+Schließen
+Studio
+Studio: {0}
+Studios
+Video ersetzen
+Vorhandene Einträge durch importierte ersetzen
+Messung {0} gelöscht
+Messung wiederhergestellt
+Messung gespeichert
+Messung aktualisiert
+Noch keine Messungen
+Keine Messungen um diese Tage — füge sie in diesem Tab hinzu, um Veränderungen in Zahlen zu sehen.
+Gewichtsmessungen müssen mindestens 10 Tage auseinanderliegen
+Maße, cm
+Notiz
+Ich trainiere selbstständig
+Messung eintragen
+Training eintragen
+Einträge
+Einträge vom {0} bis {1}
+Trage Sätze in einer Minute ein — das Tagebuch berechnet den Fortschritt jeder Übung, mit Gewicht und Wiederholungen.
+Spracheingabe in Sekunden
+Eintrag aktualisiert
+Eintrag gelöscht
+Trage dein erstes Training ein — Schaltfläche „Training eintragen“.
+Trage ein Training ein
+Fülle die Felder aus, wenn du eine Messung für heute hinzufügen möchtest.
+Gib mindestens Gewicht oder ein Maß an
+Wie im Training ausfüllen
+Fülle nur aus, was du hast: du kannst auch nur das Gewicht ohne Maße eintragen.
+Gesundheit
+Gesundheit & Einschränkungen
+Die Werte pro 100 g sind ungefähr — vergleiche mit der Verpackung. Du kannst eigene eingeben.
+Ich kenne nur die Kalorien der Portion
+usw.
+und {0} weitere
+und tippe „Generate token“.
+und wird nirgendwohin gesendet.
+und werden nirgendwohin gesendet. Wenn du die Websitedaten löschst oder das Handy wechselst, gehen sie verloren. Fotografiere bei gleichem Licht und in gleicher Pose — so ist der Vergleich fairer.
+und werden nirgendwohin gesendet. Die Prognose ist nur ein grober Richtwert, sie eignet sich nicht zur Verhütung und ersetzt keine Gynäkologin. Ist dein Zyklus kürzer als 21 oder länger als 35 Tage, schwankt stark oder ist schmerzhaft — geh zur Ärztin.
+davon im Tagebuch — {0}
+Vermeide ruckartige Kopfbewegungen und Belastung des Nackens.
+Vermeide Hüftbeugung über 90° und das Kreuzen des Beins über die Mittellinie.
+Änderungen nicht gesendet — Speichern verbinden
+Bearbeiten
+Messung bearbeiten
+Eintrag bearbeiten
+Muskeln bearbeiten
+Training bearbeiten
+KI-Assistent
+Waden
+Oder Text einfügen
+Oder den Programmtext einfügen
+Schulter-Impingement, Rotatorenmanschettenverletzung
+Name
+Zyklusverlauf
+Ausgangsdaten
+Ausgangsdaten sind schon vorhanden — erste Messung {0}{1}
+Quellcode
+Bilanz
+Bilanz
+Bilanz & Ziele
+Ergebnisse des Programms „{0}“
+Juli
+Juli
+Juni
+Juni
+Jod
+ggü. Vorwoche
+jeden
+wie im System
+wie in der Datei
+Wie soll das Programm heißen?
+wie ärztlich verordnet
+Standard
+wie das Training lief, Befinden…
+Wie das Gewicht gezählt wird
+Wie wird der Fortschritt berechnet?
+Wie trainierst du?
+Wie ich trainiere
+So funktioniert es
+Welcher Anteil der Last auf jeden Muskel entfällt. Summe — 100 %. Die Tonnage der Übung wird nach diesen Anteilen auf die Muskeln verteilt.
+Kalorien
+Kalorien pro Tag
+Kalorien nach Tagen
+Kalorien vom Foto einer Mahlzeit, Beschreibung der Veränderungen auf Fortschrittsfotos, freie Spracheingabe und Tipps in Wochenbilanzen.
+Kalorien der Portion
+Kalzium
+Quadrizeps
+Der Quadrizeps wird {0}-mal stärker belastet als die Beinbeuger — ergänze rumänisches Kreuzheben oder Beinbeugen
+Kaiserschnitt
+Kilogramm
+Kilogramm
+Kilogramm
+Kcal
+kcal
+Kcal pro 100 g
+Zugriffsschlüssel (Token)
+Der Zugriffsschlüssel passt nicht — tippe, um ihn zu prüfen
+Der Schlüssel wird nur in diesem Browser gespeichert und nur an GitHub gesendet.
+Wann
+Kollagen
+Wochenringe
+Kompressionskleidung beim Training — nach Empfehlung eines Phlebologen.
+Kontrolliere den Blutzucker vor und nach dem Training.
+Sicherung geladen
+Rumpf
+Schräge Bauchmuskeln
+Schöne Tabelle, auch offline
+Kreatin
+wer es verordnet hat, Laborwerte…
+Katch-McArdle (braucht % Körperfett)
+Laparoskopie oder offene Bauchoperation
+Beste Kraft ≈1RM
+Bestes Gewicht, kg
+Bester Zuwachs
+Beliebige Ausrüstung
+Lutealphase
+in Rückenlage
+Magnesium
+Schmierblutung
+Mai
+Brustvergrößerung (Implantate)
+März
+März
+Mai
+Melatonin
+Menstruation
+Weniger als {0} kcal pro Tag wird ohne Arzt nicht empfohlen.
+Weniger Wiederholungen
+Weniger Sätze
+Monat
+Periode
+Periode dauert, Tage
+Periode hat heute begonnen
+Minimal
+Minimal: Bürojob, kein Training
+Mifflin-St Jeor
+Vielen fallen schwere Sätze an diesen Tagen leichter — gute Zeit für Rekorde.
+Modell oder eigener Name (optional)
+kann gefährlich sein
+Kann gefährlich sein
+Mehrere Übungen mit „;“ trennen. Auf dem iPhone kannst du auch mit dem Mikrofon der Tastatur diktieren.
+Meine Übungen
+Meine Liste
+Mein Technikvideo
+Männlich
+männlich
+Multivitamine
+Wir arbeiten daran, dass das Tagebuch noch einfacher wird.
+Muskel
+Muskeln
+Muskeln für „{0}“ gespeichert
+Muskeln nicht zugeordnet — Tonnage wird nicht gezählt
+Muskeln auf Standardzuordnung zurückgesetzt
+pro {0} {1}
+pro Bein
+Pro Arm / Bein, wie üblich (laut Nachschlagewerk)
+pro Arm
+Für heute nichts. Füge hinzu, was dir ärztlich verordnet wurde — und hake die Einnahme ab.
+Auf dem Foto wurde keine Tabelle mit Sätzen gefunden. Fotografiere gerader und näher oder lade PDF / Excel hoch.
+Muskelaufbau
+aufgenommen
+Belastung
+Belastung der Brustmuskulatur
+Belastung des Nackens
+Muskelbelastung
+Belastung und Puls mit dem Kardiologen abstimmen.
+Diktieren
+Name
+Name von Tag {0}
+Ein Name aus der Datei kann mit einer Übung im Tagebuch verknüpft werden — dann werden Gewichte früherer Trainings übernommen.
+Name des neuen Studios
+Name der neuen Übung
+Gefunden
+Übung suchen
+Schreib, was das für ein Lebensmittel ist
+z. B. Stufe 5 oder grün
+z. B. Vitamin D3
+z. B. Crossover am Fenster
+z. B. Sprunggelenkverletzung 2023
+Einrichten
+Geräteeinstellung
+Einstellungen
+nüchtern
+Start
+Beginn der Einnahme
+Startgewicht — Gewicht der Stange. Bei einer Smith-Maschine mit Gegengewicht nahe null.
+Startgewicht — Gewicht des leeren Schlittens.
+Startgewicht — Gewicht der leeren Plattform (meist 45–75 kg).
+Startgewicht — Widerstand des leeren Hebels, falls bekannt.
+Startgewicht, kg
+Mit Vorlage starten
+Training starten
+Training des Tages starten
+Programmtraining starten
+tippe los: Buchweizen, Quark…
+Beginne mit dem heutigen Training
+egal
+Fotoerkennung wurde nicht geladen — prüfe das Internet oder lade PDF / Excel hoch.
+nicht festgelegt
+Halte nicht die Luft an: ausatmen bei Anstrengung. Schwere Sätze bis zum Versagen sind nicht ratsam.
+Datei konnte nicht gelesen werden.
+Datei konnte nicht gelesen werden. Versuche ein anderes Format oder füge den Text ein.
+Erkennung fehlgeschlagen — versuche es erneut oder schreibe es als Text.
+Tabelle konnte nicht erstellt werden — prüfe die Verbindung und versuche es erneut
+Foto konnte nicht gespeichert werden — vielleicht ist der Browserspeicher voll.
+Speichern fehlgeschlagen — vielleicht ist der Browserspeicher voll.
+Nicht erkannt: „{0}“ — versuche es so: „Kniebeuge 3x10 40“.
+Wochen
+Wochen
+Wochen
+Wochen
+Woche
+Woche
+Woche
+Woche {0} · {1}
+Woche {0} · {1}
+Woche ab
+Woche ab {0}
+nein
+Kein Mikrofonzugriff — erlaube ihn in den Browsereinstellungen.
+keine Einträge
+Kein Internet — alles ist auf dem Handy gespeichert, wird später gesendet
+Kein Gegenstück im Tagebuch
+Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.
+Nichts zu importieren — alle Trainings sind schon im Tagebuch
+Niedrig
+Niedrig: 1–3 Trainings pro Woche
+Nichts gefunden
+Nichts gefunden — entferne einige Muskeln oder Filter
+Neues Training
+neu
+Neue Messung
+Neues Gerät
+Beine
+Bein
+Ziel {0}
+Wasserziel
+Wasserziel, ml
+Ziel für das Vorhaben
+Ziel — 30 ml pro kg Körpergewicht. Das ist ein Richtwert: bei Hitze und langen Trainings brauchst du mehr.
+Ziel — 30 ml pro kg Körpergewicht{0}. Das ist ein Richtwert: bei Hitze und langen Trainings brauchst du mehr.
+November
+November
+Muss ich etwas installieren?
+nötig: ≥ 10 Tage mit Essenseinträgen und ≥ 2 Gewichtsmessungen in 3 Wochen
+Über das Tagebuch
+Über dich
+Mittagessen
+Übersicht
+stark
+Grundumsatz
+Ausrüstung
+gesamt
+Gesamtgewicht
+Übliche Zykluslänge, Tage
+Meist ist das Gewicht auf der Anzeige die Last (1:1).
+Übungen mit Teilbewegung und Stärkung des Gesäßes passen meist gut.
+Übungen ohne axiale Belastung sind meist erlaubt: Geräte mit Rückenstütze, Hyperextension ohne Rundrücken — in Absprache mit dem Arzt.
+Eisprung
+Einschränkungen
+Die Einschränkungen gelten meist einige Wochen — kläre die Dauer mit dem Augenarzt.
+Ein Oberschenkel
+ein Oberschenkel
+Ein Oberschenkel, cm
+erwartet
+Periode erwartet
+um den Eisprung
+Ende (falls vorhanden)
+Das Ende liegt vor dem Beginn
+Oktober
+Oktober
+Omega-3
+Sie sind im Plan unten gelb markiert — vergleiche sie mit der Datei und korrigiere sie bei Bedarf.
+Pressen und Kopfüber-Positionen sind gefährlich.
+Augenoperation (inkl. Laserkorrektur)
+Operation an Handgelenk oder Hand
+Schulteroperation
+Wirbelsäulenoperation
+Herzoperation (Sternotomie)
+Trainingserfahrung
+Richte dich nach deinem Befinden: bei Beschwerden kannst du den Umfang senken.
+axiale Belastung der Wirbelsäule
+axiale Belastung der Wirbelsäule, Beugung der Wirbelsäule unter Last (Rumpfbeugung)
+axiale Belastung der Wirbelsäule; Beugung der Wirbelsäule unter Last (Rumpfbeugung); Rumpfrotation
+Haupt
+Hauptformel
+Hauptmenü
+Grundumsatz nach Formeln
+Noch {0} kcal
+Osteoporose
+Osteochondrose
+Arme über Schulterhöhe heben und Drücken hinter dem Kopf werden meist ausgeschlossen.
+Öffne
+Öffne das Tagebuch
+Ganzes Training öffnen
+Tagebuch öffnen
+super
+Abbrechen
+Rückgängig
+{0} {1} seit {2} als erledigt markieren — sie ähneln Programmtagen
+Dieses Datum markieren
+Markiere Erkrankungen oder Operationen — ich zeige Übungen, die du meiden oder vorsichtig machen solltest. Die Symbole ⛔ und ⚠ erscheinen auch im Nachschlagewerk und im Programm.
+Markiere den Beginn der Periode
+Bestätige, dass du verstehst: die Seite dient der Information, bei Erkrankungen ist ärztlicher Rat nötig.
+Beginn der Periode markiert
+Ende der Periode markiert
+Markiert: {0}
+Sehr hoch
+Sehr hoch: schwere körperliche Arbeit oder 2 Trainings am Tag
+Unsichere Zuordnung
+Erste
+Übersetzung
+Vordere Schulter
+Zum Inhalt springen
+Umschalten
+Keine Ungleichgewichte bei der Tonnage.
+Snacks
+Übertrage früher notierte Trainings: Excel- oder CSV-Tabelle (auch ein Export dieses Tagebuchs), PDF, Foto oder einfach Text aus Notizen. Vor dem Import stelle ich ein paar Fragen, damit alles richtig übernommen wird.
+Frühere Operationen
+Zeitraum
+Zeitraum der Werte
+Ernährung
+Ernährung & Wasser
+Plan nach Wochen
+Plan: wie
+Schultern
+schlecht
+schlechter Schlaf
+Bis Datum
+Nach Programm
+Nach dem Programm „{0}“: Sätze und Wiederholungen aus dem Plan, Gewicht vom letzten Mal (für die Zielwiederholungen umgerechnet). Prüfe und tippe „Speichern“.
+Im Programm gab es noch keine Trainings mit Gewichten.
+Programm vom Trainer
+Nach Vorlage
+Wdh.
+Wiederholung
+Wiederholungen
+Wiederholen
+Wiederholungen
+Wiederholungen
+Wiederholungen pro Satz
+Wiederholungen pro Satz
+Wiederholungen
+Wiederholungen
+Gewicht halten
+Unterbereiche
+Details: Plan nach Tagen und Wochen
+Die Vorschläge „Heute“ folgen dem Programm: nach jedem Training wird das nächste angeboten.
+Die Vorschläge „Heute“ basieren auf deinen bisherigen Trainings. Ein Trainerprogramm kannst du unten hochladen — der Modus wechselt automatisch.
+Hinweise und häufige Fehler für 140+ Übungen, beanspruchte Muskeln auf der Karte, YouTube-Videos — und dein eigenes Technikvideo zum Vergleich.
+Satz
+Sätze
+Sätze
+Sätze
+Sätze
+Sätze
+Sätze und Wiederholungen
+Passende Lebensmittel
+Später
+Im Nachschlagewerk suchen
+Übung suchen
+Vorerst speichert das Tagebuch die Daten auf GitHub, und der Schlüssel erlaubt das Schreiben. Ansehen geht auch ohne Schlüssel. Sobald es die Anmeldung per E-Mail gibt, wird der Schlüssel überflüssig.
+Solange weniger als zwei Zyklen erfasst sind, basiert die Prognose auf diesen Zahlen, danach auf deinem Verlauf.
+Noch keine Daten
+Noch leer.
+{0} von {1} angezeigt
+Anzeigen
+Alle anzeigen ({0})
+Anzeigen
+Zyklustag in der „Übersicht“ anzeigen
+Perspektive anzeigen
+Geschlecht
+Beckenbodenübungen sind hilfreich — in Absprache mit dem Arzt.
+Kopfüber-Position oder Beine über dem Kopf
+Schulterposition mit Impingement-Risiko
+Notiz
+Ich verstehe: die Seite dient nur der Information, für mein Training bin ich selbst verantwortlich, und bei Erkrankungen, nach Operationen und in der Schwangerschaft ist ärztlicher Rat nötig.
+Verstanden
+nach dem Essen
+Nach ein paar Trainings erscheinen Diagramme und Zuwachs in Prozent — für jede Übung einzeln.
+Danach erscheinen Zyklustag, Phase und Prognose. Je mehr Zyklen erfasst sind, desto genauer die Prognose.
+Letztes Mal
+Letzte
+Ansehen und Überflüssiges abwählen
+später
+Abnehmen
+Warum braucht das Speichern einen GitHub-Schlüssel?
+Hinweise aus der Datei ({0})
+Vorheriger Tag
+Vorheriger Monat
+Bauch
+Adduktoren
+Schick das Programm so, wie du es vom Trainer bekommen hast: als PDF, Excel-Tabelle, Foto oder Screenshot der Tabelle oder einfach als Nachrichtentext. Ich erkenne Tage, Wochen und Sätze, zeige das Ergebnis — und erstelle den Plan erst nach deiner Prüfung.
+Mahlzeit
+Prüfe das Gewicht
+Prüfe das Gewicht — in Kilogramm.
+Prüfe das Geburtsjahr
+Prüfe das Geburtsjahr.
+Prüfe das Programm
+Prüfe die Größe — in Zentimetern.
+Programm
+Programm „{0}“ abgeschlossen —
+Programm beendet — Ergebnisse unten
+Programm aus einer Nachricht
+Programm aktualisiert
+Programm erstellt · als erledigt markiert: {0}
+Programm erstellt — das nächste Training wartet schon
+Programm vom Trainer
+Trainingsprogramm
+Programm gelöscht
+Stimme dein Programm in der Schwangerschaft mit deiner Frauenärztin ab.
+Fortschritt
+Fortschritt jeder Übung
+Programm fortsetzen
+Lebensmittel oder Gericht
+Sprich vor Trainingsbeginn mit deinem behandelnden Arzt: nur er kennt das Stadium der Erkrankung, die Zeit seit der Operation und was für dich passt.
+Senkung der Beckenorgane, Inkontinenz
+Überspringen
+Überspringen — Vorhandenes behalten
+Proteinpulver
+Überschuss
+Überschuss
+Letztes Mal {0} ({1}): {2}
+Nabel- oder Leistenbruch
+Beanspruchte Muskeln: {0}
+Arbeitsgewicht und geschätzte Kraft (≈1RM), Rekorde für jede Wiederholungszahl, Zuwachs in Prozent und ein Hinweis, wann du das Gewicht steigern kannst.
+Mal
+Mal
+Mal
+Rückenstrecker
+Bereiche
+Reizbarkeit
+Perspektive
+Erkennen
+Text erkennen
+Erkenne Seite {0} von {1}…
+Erkenne Text… {0}%
+Speiseplan
+Tatsächliche Last: {0} (Start {1} kg + {2} von der Anzeige)
+tatsächlich {0} kg
+Regelmäßigkeit
+Sicherung
+Band
+Rekord
+Rekord
+Rekorde
+Noch keine Rekorde — alles kommt noch
+Rekorde
+Rekorde des Arbeitsgewichts nach Wiederholungen
+Rekorde: {0} kg
+Kraftzuwachs
+Größe, cm
+Arme
+Arm
+Hebelgerät (Scheiben)
+Hebelgerät
+seit {0}
+Seit {0} keine Trainings, die Programmtagen ähneln
+Mit Aktivität
+Ab Datum
+Mit Essen
+Seit wann trainierst du nach diesem Programm?
+Mit Vorsicht
+mit Vorsicht
+Mit Vorsicht: {0}.
+Die Seite empfiehlt keine Nahrungsergänzungsmittel und Vitamine.
+Selbstständig
+Befinden
+Meist fühlst du dich gut; achte bei schweren Sätzen auf die Technik.
+Diabetes (mit Retinopathie)
+Seite
+Zurücksetzen
+Einklappen
+hell
+Eigene Variante
+Eigengewicht
+Dein persönliches Tagebuch ohne technische Einrichtung.
+eigene Zuordnung
+eigenes
+Scherbelastung am Knie (Streckung mit Gewicht am Unterschenkel)
+erledigt
+Als aktuell festlegen
+Heute
+September
+September
+Mittlerer Rücken
+Hinten
+Bürojob, kein Training
+Durchschnittliche Kraft
+Symptome
+Mit GitHub synchronisieren
+Synchronisiere…
+Sag „Kniebeuge drei mal zehn vierzig“ — das Tagebuch erkennt Übung, Sätze und Gewicht. Pausentimer und Satzzähler.
+Skoliose Grad 2–4
+Wie viele Wochen dauert das Programm?
+Kopiere den Schlüssel (beginnt mit
+Bald
+Rumpfrotation
+Beugung der Wirbelsäule unter Last (Rumpfbeugung)
+Beugung der Wirbelsäule unter Last (Rumpfbeugung), Kopfüber-Position oder Beine über dem Kopf
+Beugung der Wirbelsäule unter Last (Rumpfbeugung), Rumpfrotation
+Crunches und Beugen mit rundem Rücken erhöhen das Risiko von Wirbelbrüchen.
+Crunches, Beinheben und Planks — nur mit Erlaubnis einer Fachperson.
+Nächste Periode
+Nächster Tag
+Nächster Monat
+Ich höre zu… zum Beispiel: „Kniebeuge drei mal zehn vierzig Kilo“.
+Smith
+Technik auf YouTube ansehen
+Sieh deinen Fortschritt
+Wähle zuerst ein Studio im Training
+Zuerst — ärztliche Freigabe und Beckenbodenmuskulatur.
+Filme dich oder bitte den Trainer — und vergleiche deine Technik über die Zeit. Das Video wird gespeichert
+Tipp: {0} kg × {1} — {2}
+verbrannt
+Schlüssel auf GitHub erstellen
+Gespeichert
+Gespeichert ·
+Speichern
+Vorne
+Rücken
+Die Listen unten folgen allgemeinen Empfehlungen und berücksichtigen deine Situation nicht. Sprich vor dem Training bei Erkrankungen und nach Operationen unbedingt mit deinem behandelnden Arzt.
+Die Liste ist leer.
+Die Liste wird gespeichert
+Nachschlagewerk
+Übungsverzeichnis
+Vorher-/Nachher-Vergleich per Schieberegler neben den Maßen. Fotos werden nur auf deinem Gerät gespeichert.
+Keine Übung aus deinem Tagebuch ist für die gewählten Zustände gefährlich. Das ersetzt keine ärztliche Beratung.
+Durchschnittlicher Zyklus
+Mittel
+Seitliche Schulter
+Mittlerer Gesäßmuskel
+Mittel: 3–5 Trainings pro Woche
+Das alte Format .xls kann nicht gelesen werden — speichere die Tabelle als .xlsx (Datei → Speichern unter).
+Das alte Format .xls kann nicht gelesen werden — speichere die Tabelle als .xlsx.
+Zeilen
+Zeilen
+Zeile
+Die Prozente müssen genau 100 % ergeben
+Summe: {0}%
+Supersatz
+Muskelkarte
+Muskelkarte: tippe auf einen Muskel, um ihn auszuwählen
+Gegessen
+Excel- / Google-Tabelle
+Tabelle heruntergeladen. Für Google Tabellen: sheets.new → Datei → Importieren → Hochladen
+so lala
+Diese Datei wird nicht unterstützt.
+Diese Datei wird nicht unterstützt. Möglich: PDF, Excel (.xlsx), CSV, Text oder Foto.
+Taille
+Taille
+Taille, cm
+Körper
+Design
+Design: wie im System
+Design: wie im System. Umschalten
+Ein Tempo über 1 % des Körpergewichts pro Woche — hohes Risiko, Muskeln zu verlieren.
+Tempo, kg pro Woche
+Heatmap der Belastung für {0}
+Technik
+Technik jeder Übung
+typischer Wert für diesen Gerätetyp
+nur in diesem Browser auf diesem Gerät
+Nur aus dem Tagebuch
+Nur auf diesem Gerät
+nur auf diesem Gerät
+Ich fange gerade an
+Nur neue
+Nur Ansicht · Speichern verbinden
+Tonnage
+Tonnage für {0}
+Tonnage über die gesamte Zeit, kg
+Tonnage für 17 Muskeln auf der Körperkarte, Ungleichgewichte wie „mehr Zug- als Druckübungen“ und was lange nicht trainiert wurde.
+Tonnage nach Wochen — letzte 12 Wochen
+Tonnage nach Wochen: {0}
+Tonnage, kg
+Die Punkte springen, wenn sich das Satzschema ändert; die Trendlinie zeigt, ob du insgesamt stärker wirst.
+Meniskus- oder Kniebandverletzung
+Gerät
+Gerät aktualisiert
+Gerät für Studio {0} gespeichert
+Trend {0}{1}
+Trend: Durchschnitt aus 3 Trainings
+Training
+Training {0} gelöscht
+Training wiederhergestellt
+Training des Tages
+Training des Tages: Übungen wie {0}, Gewichte und Wiederholungen mit Progression. Prüfe und tippe „Speichern“.
+Training gespeichert 💪
+Training aktualisiert
+Training im Programm markiert
+Training fällt
+Training übersprungen
+Trainings
+Trainings
+Trainings für {0}
+Trainings fallen
+Trainings seit Montag
+Die Trainings liegen auf GitHub, daher sind sie auf allen Geräten gleich. Ansehen geht ohne Anmeldung, zum Eintragen füge auf jedem Gerät einmal einen Zugriffsschlüssel hinzu:
+Trainings, Maße und Ernährung liegen in einer Datei auf GitHub, daher ist das Tagebuch auf allen Geräten gleich; offline warten Änderungen im Browser. Fortschrittsfotos werden nur auf deinem Gerät gespeichert und nirgendwohin gesendet. Speicherung in einem persönlichen Konto mit E-Mail-Anmeldung ist geplant.
+Training
+Trainings
+Trainings
+Keine Trainings gefunden. Nötig sind Daten und Übungen mit Sätzen, z. B. „12.09“ und „Kniebeuge 3x10 40“.
+Noch keine Trainings
+Trainings fallen
+Trainings.
+Trizeps
+Karpaltunnelsyndrom
+Heißhunger auf Süßes
+Zugübungen sind {0}-mal stärker belastet als Druckübungen — ergänze Druckübungen: Brust, Schultern, Trizeps
+schwere körperliche Arbeit oder 2 Trainings am Tag
+dunkel
+Bei {0} {1} fehlt das Studio. Welches soll ich setzen?
+Entfernen
+250 ml entfernen
+Übung entfernen
+Trainingsziel erhöhen
+Kohlenhydrate
+Kohlenhydrate, g
+Bruchoperation (Leisten-, Nabelbruch)
+Gelöscht
+Löschen
+Video löschen
+Tag löschen
+Aus dem Training entfernen
+Programm „{0}“ löschen? Die Trainings im Journal bleiben.
+Stoßbelastung (Sprünge, Rucke)
+Abendessen
+Gib {0} an
+Gib {0} für „{1}“ an
+Gib Geburtsjahr, Größe und Gewicht an (oder trage eine Messung im Tab „Körper“ ein).
+Gib ein Datum an
+Gib die Kalorien der Portion an
+Gib das Zielgewicht an
+Trainingsziel senken
+mittel
+Stütz auf den Händen
+Übung
+Übung
+Übung im Tagebuch
+Übungen
+Übungen
+Übungen
+Übungen
+Übungen für {0}
+Übungen werden individuell gewählt — am besten mit einer Physiotherapeutin.
+Übungen mit gleichem Namen zählen als eine — der Fortschritt gilt für alle Studios. Ist es in einem anderen Studio ein anderes Gerät, gib ihm einen eigenen Namen. Gewicht kann mit Komma geschrieben werden.
+Stufe
+Stufe / Band
+Müdigkeit
+morgens
+morgens · zum Essen
+morgens, mittags · zum Essen
+morgens, nüchtern…
+gezählte Tage: {0} von {1}
+Dateien werden direkt im Browser gelesen und nirgendwohin gesendet. Fotos werden nur ungefähr erkannt — PDF und Excel sind genauer.
+Februar
+Februar
+fruchtbares Fenster
+Marke
+Folsäure
+Follikelphase
+Formel
+Formeln liefern eine Schätzung: der tatsächliche Verbrauch weicht um 10–15 % ab. Vergleiche nach 2–3 Wochen die Bilanz mit deiner Gewichtsveränderung und passe die Aktivität an.
+Foto
+Noch keine Fotos
+Fortschrittsfotos
+Foto auf diesem Gerät gespeichert
+Foto gelöscht
+Fotos werden gespeichert
+Harris-Benedict (Revision 1984)
+Griff, Gefühl…
+gut
+Chronische Nackenschmerzen
+Chronische Erkrankungen
+Zielgewicht, kg
+Übungsziele
+Ziel
+Ziel hinzugefügt
+Ziel und Kalorienbedarf
+Ziel & Training
+Das Ziel liegt unter dem Grundumsatz — so abzunehmen ist schwer und riskant. Senke das Tempo.
+Ziel gespeichert
+Zyklus
+Zyklus {0} {1}
+Zink
+Meist 2:1 — 20 kg auf der Anzeige, tatsächlich 10 kg. Schau auf das Schild am Gerät.
+Meist hilft die Stärkung der Rückenmuskulatur ohne axiale Belastung.
+Was man meist meiden sollte
+Was man meist meiden sollte:
+Datei wird gelesen…
+Was die Karte zeigt
+Was heute ansteht, Wochen- und Monatsbilanz, eine Serie von Wochen mit erreichtem Ziel und Übungsziele.
+Heute
+empfindliche Brust
+Vorlage „{0}“ gespeichert
+Vorlage „{0}“. Prüfe die Gewichte und tippe „Speichern“.
+Vorlagen
+Latissimus
+Langhantel
+Knieprothese
+Hüftprothese
+Diese Übungen sind schon in deinem Tagebuch — besprich sie mit deinem Arzt.
+Diese Übungen
+Ist es kostenlos?
+Das ist der Ausgangspunkt: von hier aus werden Veränderungen von Gewicht und Maßen gezählt.
+Das ist kein Video
+Das sieht nicht nach einer Sicherungsdatei des Tagebuchs aus.
+Das ist eine Gedächtnisstütze, kein Trainerersatz: wenn etwas schmerzt, hör auf und prüfe die Technik mit einer Fachperson.
+Das ist eine Information, keine medizinische Empfehlung.
+Das ist nur deine persönliche Erinnerungsliste. Nahrungsergänzung verordnen, dosieren und absetzen sollte ein Arzt — sprich vor der Einnahme mit einer Fachperson und lass Laborwerte machen.
+Diese Übung
+Dieser Browser kann keine Fotos speichern.
+Gesäß
+Sprache
+Sprache der Oberfläche · Language
+Januar
+Januar
+Heller — mehr Tonnage für {0}.
+Heller — kürzlich belastet (Erholung, 1–2 Tage), blasser — länger her. Grau — mehr als eine Woche oder nie.
+Zellen erkannt
+Zelle erkannt
+Zellen erkannt
+— {0} kg × {1}{2}
+— {0}% zu viel
+— tippe, um das Speichern einzurichten
+— nicht angegeben (Gewicht wie auf der Anzeige) —
+— {0}% fehlen
+— leer —
+— ≈ {0} kg
+← Alle Muskeln
+← Alle Übungen
+← Zurück
+⇪ Aus Datei oder Text importieren
+≈1RM
+≈1RM: erstes Mal → letztes
+⚠ Mit Vorsicht
+⛔ Kann gefährlich sein
+⬇ Als Excel herunterladen
+🎉 Programm „{0}“ abgeschlossen! Die Ergebnisse stehen im Tab „Programm“
+🏆 Rekord: {0} — {1}
+~kg
+~Mal
+~Mal
+~St.
+~t
+~g
+~l
+~ml
+~kcal
+~cm
+~T.
+~Üb.
+~Satz
+~Sätze
+~Sätze
+~Wdh.
+~Wdh.
+~Wdh.
+~Training
+~Trainings
+~Trainings
+~Training
+~Tag
+~Tage
+~Tage
+~Woche
+~Wochen
+~Wochen
+~Monat
+~Monate
+~Monate
+~letztes
+~heute
+~Rekord
+~Mo
+~Di
+~Mi
+~Do
+~Fr
+~Sa
+~So
+~Jahre
+~Jahre
+~Jahr
+~pro Bein
+~pro Arm
+~pro Seite
+~≈1RM
+~E
+~F
+~K
+Trage alles ein, was du isst — Lücken lassen den Verbrauch zu niedrig erscheinen.
+1 kg in {0} Wo.
+30 Tage
+7 Tage
+{0} {1} kcal pro Tag
+{0} · in {1} {2}
+{0} für den Zeitraum
+{0} ggü. vorherigen {1}
+{0} kg × {1}
+{0} kg × {1} kcal / 7 Tage
+{0} Wdh.
+{0} Wdh.
+{0}, insgesamt {1} {2}. Stimmt das?
+· E {0} · F {1} · K {2} g
+ersetzt {0}
+übersprungen {0}
+Start {0} kg
+Tonnage {0} t
+Ohne Belastung: {0}.
+Vorher
+Nachher
+Erholen sich: {0}{1}.
+Hackenschmidt-Maschine
+Tag {0} von ~{1}
+Beenden und Bilanz ziehen
+Importiert {0} {1}{2}{3}
+Plan bearbeiten
+Ausgangsdaten sind schon vorhanden — erste Messung {0}{1}. Fülle die Felder aus, wenn du eine Messung für heute hinzufügen möchtest.
+So geht’s
+Sicherung geladen:
+Periode hat heute geendet
+Kann gefährlich sein:
+Du kannst Bilanz ziehen.
+Muskeln:
+Gefunden:
+Zum Beispiel „{0}“.
+Startgewicht — 0 bis 300 kg
+Wo. {0}
+Eisprung (≈)
+Originaldatei öffnen
+Als erledigt markieren
+Laut Messungen um diese Tage: {0}.
+Nach Programm:
+Zwischenbilanz
+Der tatsächliche Verbrauch aus Gewicht und Essen erscheint, wenn {0} vorhanden ist (jetzt: {1} Tage mit Einträgen, {2} Messungen).
+Tatsächlicher Verbrauch nach deinen Daten
+Mit Vorsicht:
+Kraft
+Nächstes: Woche {0} von {1} · {2}
+Design:
+Tempo
+Tonnage für {0}:
+Ein bereits erledigtes Training
+Gib Gramm und Kalorien pro 100 g an (oder wähle ein Lebensmittel aus der Liste)
+Fruchtbares Fenster (≈)
+Die Formel ergibt {0} kcal. Für das Ziel nach tatsächlichem Verbrauch:
+Häufige Fehler
+Vorlagen:
+von {0} kcal
+von {0} l
+2 Messungen im Zeitraum nötig
+erwartet {0}
+laut Plan {0}
+vom {0} bis {1}
+Kraft pro Training (≈1RM), kg
+in 3 Wochen: im Schnitt {0} kcal, Gewicht {1}{2} kg pro Woche ({3} Tage mit Einträgen, {4} Messungen).
+Training, {0}
+≈ {0} kg Fett {1}
+≈ {0} kg{1}
+≈ {0} kcal pro Tag
+≈1RM {0} kg
+≈1RM — geschätztes Einwiederholungsmaximum nach der Epley-Formel: Gewicht × (1 + Wiederholungen/30). Damit lassen sich Trainings mit unterschiedlichem Gewicht und unterschiedlicher Wiederholungszahl vergleichen.
+Im Tagebuch: {0} {1} · zuletzt {2}
+Serie: {0} {1}
+{0} {1} kg
+{0}{1} g
+{0}{1} kg
+{0}{1} von {2} {3}{4}
+{0}-mal in Folge {1}×{2} mit {3} kg
+{0} {1}, davon im Tagebuch — {2}
+% — wie stark die Kraft gewachsen ist (≈1RM, berücksichtigt Gewicht und Wiederholungen): das beste der letzten 3 Trainings gegenüber dem besten der ersten 3. Bei Übungen ohne Gewicht — nach Wiederholungen.
+Tonnage = Sätze × Wiederholungen × Gewicht. Gewicht „pro Arm“ / „pro Bein“ und einseitige Übungen zählen ×2. Sätze ohne Gewicht — nach dem Anteil des Körpergewichts aus der letzten Messung (falls für die Übung festgelegt). Die Tonnage der Übung wird prozentual auf die Muskeln verteilt — anpassen kannst du das in der Übungskarte im Tab „Fortschritt“.
+Stufe nicht erfasst
+Periode hat begonnen
+~Januar
+~Februar
+~März
+~April
+~Mai
+~Juni
+~Juli
+~August
+~September
+~Oktober
+~November
+~Dezember
+~von
+ggü. vorherigen {0}
+in {0}
+{0} (aus den Einstellungen)
+{0}, Woche {1}
+{0}, Prozent
+{0}: 5 mehr
+{0}: 5 weniger
+Gewicht +0,5
+Gewicht −0,5
+Foto vom {0} zum Vergleich wählen
+Jahr
+Vorher: {0}
+Anderes Studio
+Eintrag vom {0} bearbeiten
+Trainingskalender für 20 Wochen: {0} Trainingstage
+Mein Technikvideo: {0}
+Programmname
+Nachher: {0}
+Womit „{0}“ verknüpfen
+„{0}“ mit einer Übung verknüpfen
+Erledigt {0} von {1}
+Training vom {0} als Vorlage speichern
+Trainings {0} von {1}, Eiweiß {2} von 7 Tagen, Wasser {3} von 7 Tagen
+„{0}“ entfernen
+{0} löschen
+Eintrag vom {0} löschen
+Foto vom {0} löschen
+Ziel {0} löschen
+Vorlage {0} löschen
+Übung im Tagebuch für „{0}“
+Foto vom {0}
+anderes Studio
+für 7 Tage
+neu: {0}
+übersprungen
+Kalorienbedarf nach drei Formeln für dein Ziel, Ernährungstagebuch mit Makros, Wasser. Bilanz: das Defizit und wie viel Fett das ist (1 kg ≈ 7700 kcal).
+Für jede Übung wird das geschätzte Einwiederholungsmaximum nach der Epley-Formel berechnet: Gewicht × (1 + Wiederholungen / 30). So sieht man den Kraftzuwachs, auch wenn Gewicht und Wiederholungszahl wechseln. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
+© {0} Krafttagebuch
+sie
+sie
+~Übung
+~Übungen
+~Übungen
