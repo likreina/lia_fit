@@ -9,7 +9,9 @@ const enc = obj => Buffer.from(JSON.stringify(obj)).toString('base64');
 export const test = base.extend({
   // repo.data = содержимое data.json (null → файла нет), repo.puts = все записи сайта
   repo: async ({page}, use) => {
-    const repo = {data: structuredClone(DATA), sha: 'sha-1', puts: [], status: null};
+    // data.json — живой дневник: анкету, еду и воду в нём заполняют с сайта, поэтому для тестов
+    // они всегда одинаковые — анкета не заполнена, еда и вода не ведутся
+    const repo = {data: {...structuredClone(DATA), profile: {wgoal: 3}, food: [], water: {}}, sha: 'sha-1', puts: [], status: null};
     // анкету первого входа проверяет отдельный тест — в остальных она не всплывает
     await page.addInitScript(() => { if (!sessionStorage.getItem('onb_test')) localStorage.setItem('lia_onb', 'later'); });
     await page.route('https://fonts.googleapis.com/**', r => r.abort());
