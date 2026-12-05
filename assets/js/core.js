@@ -2,10 +2,13 @@
 // операции над состоянием. Без DOM — покрыто модульными тестами (tests/unit).
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
-export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
+// Язык чисел и дат (см. i18n.js): десятичный разделитель и названия месяцев
+let DEC=',',DFMT=null;
+export function setLocale(loc){DEC=/^(en|zh|ar|he|ja|ko)/.test(loc)?'.':',';DFMT=/^ru/.test(loc)?null:new Intl.DateTimeFormat(loc,{day:'numeric',month:'long',timeZone:'UTC'})}
+export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',DEC);
 export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7);
 export const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-export const dLong=iso=>+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1];
+export const dLong=iso=>DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z')):+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1];
 export const e1=(w,r)=>w>0&&r>0?w*(1+Math.min(r,30)/30):null;
 export const keyOf=it=>it.ex;
 export function groups(W){
@@ -63,7 +66,9 @@ export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
 // Операции над состоянием {workouts, body, muscles?}; muscles — своя разметка мышц по упражнениям
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
   case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;for(const k of ['profile','food','water'])if(o[k])r[k]=o[k];return r}
-  case 'up':return {...S,workouts:up(w,o.w)};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
+  case 'up':return {...S,workouts:up(w,o.w)};
+  // пачка тренировок (загрузка дневника): del — id, которые заменяются
+  case 'ups':return {...S,workouts:o.list.reduce(up,w.filter(x=>!(o.del||[]).includes(x.id)))};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
   case 'bup':return {...S,body:up(b,o.m)};case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};
   case 'prof':return {...S,profile:{...(S.profile||{}),...o.p}};

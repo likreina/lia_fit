@@ -1,0 +1,162 @@
+// Чтение программы из файла в строки таблицы: Excel (ExcelJS), CSV/текст, PDF (pdf.js),
+// фото и сканы (Tesseract — распознавание текста прямо в браузере, файл никуда не отправляется).
+// Тяжёлые библиотеки загружаются только когда нужны.
+import {loadExcelJS} from './export.js';
+import {rowsFromText} from './program.js';
+
+const here = p => new URL(p + new URL(import.meta.url).search, import.meta.url).href;
+// Tesseract (~10 МБ с языками) не храним в репозитории — берём с CDN с закреплённой версией
+export const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
+const cellText = v => {
+  if (v == null) return '';
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (typeof v === 'object') {
+    if (v.richText) return v.richText.map(t => t.text).join('');
+    if ('result' in v) return cellText(v.result);
+    if (v.text) return String(v.text);
+    return '';
+  }
+  return String(v);
+};
+
+export async function readXlsx(buf) {
+  const X = await loadExcelJS(), wb = new X.Workbook();
+  await wb.xlsx.load(buf);
+  const rows = [];
+  wb.eachSheet(ws => {
+    ws.eachRow({includeEmpty: false}, r => {
+      const cells = [];
+      for (let c = 1; c <= r.cellCount; c++) {
+        const cell = r.getCell(c);
+        // в объединённых ячейках значение только у главной — остальные пропускаем
+        if (cell.isMerged && cell.master !== cell) { cells.push(''); continue; }
+        cells.push(cellText(cell.value).trim());
+      }
+      rows.push(cells);
+    });
+    rows.push([]);
+  });
+  return rows;
+}
+
+let pdfjs = null;
+async function loadPdf() {
+  if (!pdfjs) {
+    pdfjs = await import(here('../vendor/pdfjs/pdf.min.mjs'));
+    pdfjs.GlobalWorkerOptions.workerSrc = here('../vendor/pdfjs/pdf.worker.min.mjs');
+  }
+  return pdfjs;
+}
+
+// PDF с текстом: собираем строки по координате y, ячейки — по x. Без текста (скан) — распознаём как фото.
+export async function readPdf(buf, onStep) {
+  const lib = await loadPdf();
+  const doc = await lib.getDocument({data: new Uint8Array(buf), isEvalSupported: false}).promise;
+  const rows = [];
+  let chars = 0;
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p), tc = await page.getTextContent();
+    const items = tc.items.filter(i => i.str && i.str.trim()).map(i => ({s: i.str.trim(), x: i.transform[4], y: i.transform[5], h: Math.abs(i.transform[3]) || 8, w: i.width}));
+    chars += items.reduce((n, i) => n + i.s.length, 0);
+    items.sort((a, b) => b.y - a.y || a.x - b.x);
+    const lines = [];
+    for (const it of items) {
+      const ln = lines.find(l => Math.abs(l.y - it.y) <= Math.max(2, it.h * 0.45));
+      if (ln) ln.items.push(it); else lines.push({y: it.y, items: [it]});
+    }
+    for (const l of lines.sort((a, b) => b.y - a.y)) {
+      const cells = [];
+      for (const it of l.items.sort((a, b) => a.x - b.x)) {
+        const last = cells[cells.length - 1];
+        // кусочки одной ячейки (слова одного названия) склеиваем, если между ними нет промежутка
+        if (last && it.x - last.end < it.h * 0.6 && !/^\d+[*xх×]\d+/.test(it.s)) { last.s += ' ' + it.s; last.end = it.x + it.w; }
+        else cells.push({s: it.s, end: it.x + it.w});
+      }
+      rows.push(cells.map(c => c.s));
+    }
+    rows.push([]);
+  }
+  if (chars >= 30) return {rows, ocr: false};
+  // скан без текстового слоя
+  const out = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    onStep && onStep(`Распознаю страницу ${p} из ${doc.numPages}…`);
+    const page = await doc.getPage(p), vp = page.getViewport({scale: 2.5});
+    const c = document.createElement('canvas');
+    c.width = vp.width; c.height = vp.height;
+    await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+    out.push(await ocrCanvas(c, onStep));
+  }
+  return {rows: rowsFromText(out.join('\n'), true), ocr: true};
+}
+
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = TESSERACT_URL;
+    s.crossOrigin = 'anonymous';
+    s.onload = () => (window.Tesseract ? res(window.Tesseract) : rej(new Error('ocr')));
+    s.onerror = () => rej(new Error('ocr'));
+    document.head.appendChild(s);
+  });
+}
+
+// Подготовка снимка: крупнее, в оттенки серого, растянуть контраст, порог — так цифры
+// и звёздочки в таблице читаются заметно лучше
+export function prepare(src, scale) {
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  // крупнее — точнее, но площадь холста ограничена (в iOS ~16 млн пикселей)
+  const k = scale || Math.max(1, Math.min(3, Math.sqrt(15.5e6 / (w * h))));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d', {willReadFrequently: true});
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(src, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height), px = d.data, hist = new Uint32Array(256);
+  for (let i = 0; i < px.length; i += 4) { const v = (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000 | 0; px[i] = v; hist[v]++; }
+  const n = px.length / 4;
+  let lo = 0, hi = 255, acc = 0;
+  for (; lo < 255 && (acc += hist[lo]) < n * 0.02; lo++);
+  acc = 0;
+  for (; hi > 0 && (acc += hist[hi]) < n * 0.02; hi--);
+  const span = Math.max(1, hi - lo);
+  for (let i = 0; i < px.length; i += 4) { const v = (px[i] - lo) * 255 / span; px[i] = px[i + 1] = px[i + 2] = v > 150 ? 255 : 0; }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+
+async function ocrCanvas(canvas, onStep) {
+  const T = await loadTesseract();
+  const worker = await T.createWorker('rus+eng', 1, {
+    logger: m => { if (onStep && m.status === 'recognizing text') onStep(`Распознаю текст… ${Math.round(m.progress * 100)}%`); },
+  });
+  try { const {data} = await worker.recognize(canvas); return data.text; } finally { await worker.terminate(); }
+}
+
+export async function readImage(file, onStep) {
+  onStep && onStep('Готовлю фото…');
+  const bmp = await createImageBitmap(file);
+  const c = prepare(bmp);
+  bmp.close && bmp.close();
+  onStep && onStep('Загружаю распознавание текста (один раз ~10 МБ)…');
+  const text = await ocrCanvas(c, onStep);
+  return {rows: rowsFromText(text, true), ocr: true, text};
+}
+
+// Любой поддерживаемый файл → {rows, ocr, kind}
+export async function readProgramFile(file, onStep) {
+  const name = (file.name || '').toLowerCase(), type = file.type || '';
+  if (/\.xlsx$|spreadsheetml/.test(name + type)) return {rows: await readXlsx(await file.arrayBuffer()), ocr: false, kind: 'xlsx'};
+  if (/\.xls$/.test(name)) throw Object.assign(new Error('xls'), {code: 'xls'});
+  if (/\.pdf$/.test(name) || type === 'application/pdf') return {...await readPdf(await file.arrayBuffer(), onStep), kind: 'pdf'};
+  if (/^image\//.test(type) || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/.test(name)) return {...await readImage(file, onStep), kind: 'photo'};
+  if (/\.csv$/.test(name) || type === 'text/csv') {
+    const t = await file.text(), sep = (t.match(/;/g) || []).length >= (t.match(/,/g) || []).length ? ';' : ',';
+    return {rows: t.split(/\r?\n/).map(l => l.split(sep).map(c => c.replace(/^"|"$/g, ''))), ocr: false, kind: 'csv'};
+  }
+  if (/^text\//.test(type) || /\.(txt|md|text)$/.test(name)) return {rows: rowsFromText(await file.text()), ocr: false, kind: 'text'};
+  if (/\.docx?$/.test(name)) throw Object.assign(new Error('doc'), {code: 'doc'});
+  throw Object.assign(new Error('type'), {code: 'type'});
+}

@@ -1,0 +1,89 @@
+// Новые разделы: программа тренера, загрузка дневника, цикл, БАДы, ограничения по здоровью
+import AxeBuilder from '@axe-core/playwright';
+import {test, expect, withToken, DATA} from './fixtures.js';
+
+const axe = page => new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+const ok = async page => { await page.locator('#discok').click(); };
+
+test('программа из текста: вопросы → создать → следующая тренировка → сохранение отмечает её', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/#program');
+  await ok(page);
+  await page.locator('#pg_text').fill('День 1\nПрисед в Смите 3*12\nЯгодичный мост 4*10\n\nДень 2\nВерхний блок 3*12\nТяга гантели к поясу 3*10');
+  await page.locator('#pg_textgo').click();
+  await expect(page.locator('#pgv')).toBeVisible();
+  await expect(page.locator('#pg_q > li').first()).toBeVisible();
+  expect(await page.locator('#pg_q > li').count()).toBeGreaterThanOrEqual(2);
+  await page.locator('#pg_name').fill('Тестовая программа');
+  if (await page.locator('#pg_link').isVisible()) await page.locator('#pg_link').uncheck();
+  await page.locator('#pgform button[type=submit]').click();
+  await expect(page.locator('#pgv')).toBeHidden();
+  await expect(page.locator('#pgnh')).toContainText('неделя 1');
+  await expect(page.locator('#pgnh')).toContainText('День 1');
+  await expect.poll(() => repo.data.profile?.programs?.length).toBe(1);
+  await page.locator('[data-pgo]').click();
+  await expect(page.locator('#ov')).toBeVisible();
+  await page.locator('#ov button[type=submit]').click();
+  await expect(page.locator('#pgnh')).toContainText('День 2');
+  await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(1);
+});
+
+test('дневник из текста: список вопросов и загрузка в журнал', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+  await page.goto('/app/#journal');
+  await ok(page);
+  await page.locator('#djopen2').click();
+  await page.locator('#dj_text').fill('01.06 HM\nПрисед в Смите 3х15 20\nНовое упражнение Х 3*10 12\n\n03.06\nЯгодичный мост 3*12 60');
+  await page.locator('#dj_go').click();
+  await expect(page.locator('#dj_list > li').first()).toContainText('Нашла 2 тренировки');
+  await expect(page.locator('#dj_year')).toHaveValue('2026');
+  await expect(page.locator('#dj_list')).toContainText('не указан зал');
+  await expect(page.locator('[data-djmap]')).toHaveCount(1);
+  expect((await axe(page)).violations).toEqual([]);
+  await page.locator('#dj_ok').click();
+  await expect(page.locator('#djv')).toBeHidden();
+  await expect.poll(() => repo.data.workouts.length).toBe(DATA.workouts.length + 2);
+  expect(repo.data.workouts.some(w => w.date === '2026-06-01' && w.gym === 'HM')).toBe(true);
+});
+
+test('цикл: только на устройстве, прогноз и день цикла в «Обзоре»', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.clock.setFixedTime(new Date('2026-11-12T10:00:00'));
+  await page.goto('/app/#cycle');
+  await ok(page);
+  await expect(page.locator('#subw a[aria-current=page]')).toHaveText('Цикл');
+  await page.locator('#cy_other').fill('2026-11-01');
+  await page.locator('[data-cystart-other]').click();
+  await expect(page.locator('#cy_now')).toContainText('День 12');
+  await expect(page.locator('#cy_now')).toContainText('Следующие месячные');
+  expect((await axe(page)).violations).toEqual([]);
+  await page.goto('/app/');
+  await expect(page.locator('#ovtoday .cyline')).toContainText('День 12 цикла');
+  expect(JSON.stringify(repo.puts)).not.toContain('2026-11-01');
+});
+
+test('БАДы: предупреждение, добавление и отметка приёма — только на устройстве', async ({page, repo, errors}) => {
+  await page.goto('/app/#supps');
+  await ok(page);
+  await expect(page.locator('#tab-supps .warnbox')).toContainText('врач');
+  await page.locator('#sp_n').fill('Витамин D');
+  await page.locator('#sp_d').fill('2000 МЕ');
+  await page.locator('#sp_form button[type=submit]').click();
+  await expect(page.locator('#sp_list')).toContainText('Витамин D');
+  await expect(page.locator('#sp_today')).toContainText('Витамин D');
+  expect((await axe(page)).violations).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('lia_supps'))).toContain('Витамин D');
+});
+
+test('ограничения по здоровью: опасные упражнения и значки в справочнике', async ({page, repo, errors}) => {
+  await page.goto('/app/#health');
+  await ok(page);
+  await expect(page.locator('#tab-health .warnbox')).toContainText('врач');
+  await page.locator('#hl_c input[value=hernia_lumbar]').check();
+  await expect(page.locator('#hl_res .hlmine')).toBeVisible();
+  await expect(page.locator('#hl_res')).toContainText('Присед в Смите');
+  expect((await axe(page)).violations).toEqual([]);
+  await page.goto('/app/#library');
+  await expect(page.locator('#tab-library .risk').first()).toBeVisible();
+});
