@@ -1,0 +1,204 @@
+// Вкладки «Цикл», «БАДы и витамины», «Здоровье»: всё хранится только на этом устройстве
+// (localStorage) — data.json публичный, а это чувствительные данные.
+import {esc, dLong, dShort, MONTHS} from './core.js';
+import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPeriod, endPeriod, addDays, daysBetween, phaseOf} from './cycle.js';
+import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
+
+let C = null;
+const $ = s => document.querySelector(s);
+const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* нет места */ } }};
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+
+/* ================= цикл ================= */
+export const loadCycle = () => { try { return normCycle(JSON.parse(ls.get('lia_cycle') || 'null')); } catch (e) { return normCycle(null); } };
+const saveCycle = c => { ls.set('lia_cycle', JSON.stringify(c)); renderCycle(); C.onLocal(); };
+let cyMonth = null, cySel = null;
+const WD = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+const MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+
+// Для «Обзора»: строка про день цикла (если включено)
+export function cycleLine(today) {
+  const c = loadCycle();
+  if (!c.on) return '';
+  const p = predict(c, today);
+  if (!p) return '';
+  if (p.late) return `<p class="cyline"><b>Задержка ${p.late} ${plural(p.late, 'день', 'дня', 'дней')}</b> · ожидались ${esc(dLong(p.next))}. <a href="#cycle">Цикл</a></p>`;
+  return p.phase ? `<p class="cyline"><b>День ${p.day} цикла</b> · ${esc(p.phase.name)}. ${esc(p.phase.note)}</p>` : '';
+}
+
+function renderCycle() {
+  const td = C.today(), c = loadCycle(), p = predict(c, td), st = cycleStats(c);
+  cySel = cySel || td;
+  cyMonth = cyMonth || td.slice(0, 7);
+  const last = c.periods[c.periods.length - 1], open = last && !last.end && daysBetween(last.start, td) < 12;
+  C.setHTML($('#cy_now'), (p ? `<p class="kl">${p.late ? 'Задержка' : `День ${p.day} из ~${p.len}`}</p>
+    <h3 class="cyh">${p.late ? `${p.late} ${plural(p.late, 'день', 'дня', 'дней')}` : esc(p.phase?.name || '')}</h3>
+    ${p.phase && !p.late ? `<p>${esc(p.phase.note)}</p>` : ''}
+    <ul class="cyfacts"><li><span>Следующие месячные</span><b>${p.late ? `ожидались ${esc(dLong(p.next))}` : `${esc(dLong(p.next))} · через ${p.inDays} ${plural(p.inDays, 'день', 'дня', 'дней')}`}</b></li>
+      ${p.late ? '' : `<li><span>Овуляция (≈)</span><b>${esc(dLong(p.ovul))}</b></li><li><span>Фертильное окно (≈)</span><b>${esc(dShort(p.fertile[0]))} — ${esc(dShort(p.fertile[1]))}</b></li>`}
+      <li><span>Средний цикл</span><b>${st.avgLen} ${plural(st.avgLen, 'день', 'дня', 'дней')}${st.fromHistory ? '' : ' (из настроек)'}</b></li></ul>
+    ${p.irregular ? '<p class="note flag">Длина твоих циклов заметно меняется — прогноз менее точный. Стоит обсудить это с гинекологом.</p>' : ''}
+    ${p.late >= 7 ? '<p class="note flag">Задержка больше недели — если это необычно для тебя, обратись к врачу.</p>' : ''}`
+    : '<h3 class="cyh">Отметь начало месячных</h3><p class="note">После этого появятся день цикла, фаза и прогноз. Чем больше циклов записано — тем точнее прогноз.</p>')
+    + `<div class="acts cyacts">${open ? `<button type="button" class="primary" data-cyend>Месячные закончились сегодня</button>` : `<button type="button" class="primary" data-cystart>Месячные начались сегодня</button>`}
+      <label class="f cydate"><span class="sr">Другая дата</span><input type="date" id="cy_other" max="${td}" aria-label="Другая дата начала"></label><button type="button" class="ghost" data-cystart-other>Отметить эту дату</button></div>`);
+  // календарь
+  const [y, m] = cyMonth.split('-').map(Number), first = `${cyMonth}-01`, dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  $('#cy_month').textContent = `${MON[m - 1]} ${y}`;
+  let g = WD.map(w => `<span class="cywd" aria-hidden="true">${w}</span>`).join('') + '<span></span>'.repeat(lead);
+  for (let d = 1; d <= dim; d++) {
+    const iso = addDays(first, d - 1), k = dayKind(c, iso, td), e = c.days[iso];
+    g += `<button type="button" class="cyd ${k || ''}${iso === td ? ' td' : ''}" data-cyd="${iso}" aria-pressed="${iso === cySel}" aria-label="${d} ${MONTHS[m - 1]}${k ? ', ' + {period: 'месячные', pred: 'ожидаются месячные', fertile: 'фертильное окно', ovul: 'овуляция'}[k] : ''}${e ? ', есть запись' : ''}">${d}${e && (e.sym?.length || e.mood || e.note) ? '<i aria-hidden="true"></i>' : ''}</button>`;
+  }
+  C.setHTML($('#cy_cal'), g);
+  // день
+  const e = c.days[cySel] || {}, inP = dayKind(c, cySel, td) === 'period';
+  C.setHTML($('#cy_day'), `<h3>${esc(dLong(cySel))}${cySel === td ? ' · сегодня' : ''}</h3>
+    <div class="cydgrid"><div class="f"><span class="lb">Выделения</span><div class="seg" role="group" aria-label="Выделения">${FLOW.map(([k, n]) => `<button type="button" data-cyflow="${k}" aria-pressed="${String(e.flow ?? (inP ? '' : '0')) === k}">${n}</button>`).join('')}</div></div>
+    <div class="f"><span class="lb">Самочувствие</span><div class="seg" role="group" aria-label="Самочувствие">${MOODS.map(([k, ic, n]) => `<button type="button" data-cymood="${k}" aria-pressed="${String(e.mood || '') === k}" aria-label="${n}" title="${n}">${ic}</button>`).join('')}</div></div></div>
+    <div class="f"><span class="lb">Симптомы</span><div class="chips" role="group" aria-label="Симптомы">${SYMPTOMS.map(([k, n]) => `<button type="button" class="chip" data-cysym="${k}" aria-pressed="${(e.sym || []).includes(k)}">${n}</button>`).join('')}</div></div>
+    <label class="f">Заметка<input id="cy_note" value="${esc(e.note || '')}" autocomplete="off" placeholder="как прошла тренировка, самочувствие…"></label>`);
+  // история
+  const P = c.periods;
+  C.setHTML($('#cy_hist'), P.length ? `<ul class="cyhist">${[...P].reverse().slice(0, 12).map((x, i, arr) => {
+    const prev = P[P.length - 2 - i], len = prev ? daysBetween(prev.start, x.start) : null;
+    return `<li><span>${esc(dLong(x.start))}${x.start.slice(0, 4) !== C.today().slice(0, 4) ? ' ' + x.start.slice(0, 4) : ''}</span><span class="note">${x.end ? `${daysBetween(x.start, x.end) + 1} ${plural(daysBetween(x.start, x.end) + 1, 'день', 'дня', 'дней')}` : ''}</span><b>${len ? `цикл ${len} ${plural(len, 'день', 'дня', 'дней')}` : ''}</b><button type="button" class="ghost sm" data-cydel="${esc(x.start)}" aria-label="Удалить запись от ${esc(dLong(x.start))}">✕</button></li>`; void arr; }).join('')}</ul>` : '<p class="note">Пока пусто.</p>');
+  $('#cy_len').value = c.len || ''; $('#cy_plen').value = c.plen || ''; $('#cy_on').checked = !!c.on;
+}
+
+function onCycleClick(e) {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const c = loadCycle(), td = C.today();
+  if ('cystart' in b.dataset) { saveCycle({...startPeriod(c, td), on: true}); C.flash('Отмечено начало месячных'); }
+  else if ('cystartOther' in b.dataset) { const d = $('#cy_other').value; if (!d) { $('#cy_other').focus(); return; } saveCycle({...startPeriod(c, d), on: true}); C.flash(`Отмечено: ${dLong(d)}`); }
+  else if ('cyend' in b.dataset) { saveCycle(endPeriod(c, td)); C.flash('Отмечено окончание месячных'); }
+  else if (b.dataset.cyd) { cySel = b.dataset.cyd; renderCycle(); }
+  else if (b.dataset.cydel) { const x = loadCycle(); x.periods = x.periods.filter(p => p.start !== b.dataset.cydel); saveCycle(x); }
+  else if (b.dataset.cyflow != null || b.dataset.cymood || b.dataset.cysym) {
+    const x = loadCycle(), d = {...(x.days[cySel] || {})};
+    if (b.dataset.cyflow != null) {
+      d.flow = b.dataset.cyflow;
+      // отметка выделений в день без месячных — начало новых месячных
+      if (+d.flow > 0 && dayKind(x, cySel, td) !== 'period') Object.assign(x, startPeriod(x, cySel));
+    }
+    if (b.dataset.cymood) d.mood = d.mood === b.dataset.cymood ? '' : b.dataset.cymood;
+    if (b.dataset.cysym) { const s = new Set(d.sym || []); s.has(b.dataset.cysym) ? s.delete(b.dataset.cysym) : s.add(b.dataset.cysym); d.sym = [...s]; }
+    x.days[cySel] = d;
+    saveCycle(x);
+  }
+}
+
+/* ================= БАДы ================= */
+const SP_SUG = ['Витамин D3', 'Омега-3', 'Магний', 'Железо', 'Цинк', 'Кальций', 'Витамин C', 'Витамин B12', 'Фолиевая кислота', 'Йод', 'Мультивитамины', 'Креатин', 'Протеин', 'Коллаген', 'Мелатонин'];
+const TIMES = {am: 'утро', pm: 'день', ev: 'вечер'};
+const FOOD = {with: 'во время еды', before: 'до еды', after: 'после еды', empty: 'натощак'};
+export const loadSupps = () => { try { const x = JSON.parse(ls.get('lia_supps') || 'null'); return x && Array.isArray(x.list) ? {log: {}, ...x} : {list: [], log: {}}; } catch (e) { return {list: [], log: {}}; } };
+const saveSupps = x => { ls.set('lia_supps', JSON.stringify(x)); renderSupps(); };
+let spEdit = null;
+const activeOn = (s, d) => (!s.start || s.start <= d) && (!s.end || s.end >= d);
+
+function renderSupps() {
+  const td = C.today(), S = loadSupps(), act = S.list.filter(s => activeOn(s, td)), log = S.log[td] || {};
+  const doses = act.flatMap(s => (s.times?.length ? s.times : ['am']).map(t => ({s, t})));
+  const taken = doses.filter(x => (log[x.s.id] || []).includes(x.t)).length;
+  C.setHTML($('#sp_today'), doses.length ? `<p class="note">${taken} из ${doses.length} отмечено</p><ul class="sptoday">${doses.map(({s, t}) => {
+    const on = (log[s.id] || []).includes(t);
+    return `<li><button type="button" class="spchk" data-spk="${esc(s.id)}" data-spt2="${t}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small>${TIMES[t]}${s.food ? ' · ' + FOOD[s.food] : ''}</small></span></button></li>`; }).join('')}</ul>`
+    : '<p class="note">На сегодня ничего нет. Добавь то, что назначил врач, — и отмечай приём.</p>');
+  const d7 = [...Array(7)].map((_, i) => addDays(td, i - 6));
+  C.setHTML($('#sp_list'), S.list.length ? `<ul class="splist">${S.list.map(s => {
+    const need = d7.filter(d => activeOn(s, d)).length * (s.times?.length || 1), got = d7.reduce((n, d) => n + ((S.log[d] || {})[s.id] || []).length, 0);
+    const over = s.end && s.end < td;
+    return `<li class="${over ? 'over' : ''}"><div><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small class="note">${(s.times || []).map(t => TIMES[t]).join(', ')}${s.food ? ' · ' + FOOD[s.food] : ''}${s.start || s.end ? ` · ${s.start ? 'с ' + esc(dShort(s.start)) : ''}${s.end ? ' по ' + esc(dShort(s.end)) : ''}` : ''}${over ? ' · курс закончен' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></div>
+      <span class="sp7" title="за 7 дней">${need ? `${got} / ${need}` : ''}</span><span class="acts"><button type="button" class="ghost sm" data-spe="${esc(s.id)}">Изменить</button><button type="button" class="ghost sm" data-spd="${esc(s.id)}" aria-label="Удалить ${esc(s.name)}">✕</button></span></li>`; }).join('')}</ul>` : '<p class="note">Список пуст.</p>');
+}
+
+function spFill(s) {
+  spEdit = s ? s.id : null;
+  $('#sp_ft').textContent = s ? 'Изменить' : 'Добавить';
+  $('#sp_n').value = s?.name || ''; $('#sp_d').value = s?.dose || ''; $('#sp_food').value = s?.food || '';
+  $('#sp_s').value = s?.start || ''; $('#sp_e').value = s?.end || ''; $('#sp_note').value = s?.note || '';
+  for (const b of document.querySelectorAll('[data-spt]')) b.setAttribute('aria-pressed', s ? (s.times || []).includes(b.dataset.spt) : b.dataset.spt === 'am');
+  $('#sp_cancel').hidden = !s; $('#sp_err').textContent = '';
+}
+
+/* ================= здоровье ================= */
+function renderHealth() {
+  const h = loadHealth(), sel = new Set(h.ids);
+  const opt = c => `<label class="hlopt"><input type="checkbox" value="${c.id}" ${sel.has(c.id) ? 'checked' : ''}> <span>${esc(c.n)}</span></label>`;
+  C.setHTML($('#hl_c'), CONDITIONS.map(opt).join(''));
+  C.setHTML($('#hl_s'), SURGERIES.map(opt).join(''));
+  if (document.activeElement !== $('#hl_other')) $('#hl_other').value = h.other || '';
+  if (!h.ids.length) { C.setHTML($('#hl_res'), '<div class="panel"><p class="note">Отметь заболевания или операции — покажу упражнения, которых стоит избегать или делать с осторожностью. Значки ⛔ и ⚠ появятся и в справочнике, и в программе.</p></div>'); return; }
+  const mine = C.exNames(), mineRisk = mine.map(ex => ({ex, ...assess(ex, h.ids)})).filter(x => x.level);
+  const chip = (x, cls) => `<li class="hlx ${cls}"><span>${esc(x.ex)}</span><small>${esc([...new Set(x.reasons.filter(r => r.level === cls).map(r => LOADS[r.load]))].join(', '))}</small></li>`;
+  let html = mineRisk.length ? `<section class="panel hlmine" aria-labelledby="hlmh"><h3 id="hlmh">В твоих тренировках</h3>
+    <p class="note">Эти упражнения уже есть в дневнике — обсуди их с врачом.</p><ul class="hlxs">${mineRisk.map(x => chip(x, x.level)).join('')}</ul></section>`
+    : '<section class="panel"><p class="note">Среди упражнений из твоего дневника опасных для выбранных состояний не нашлось. Это не отменяет консультацию врача.</p></section>';
+  for (const id of h.ids) {
+    const c = conditionById(id);
+    if (!c) continue;
+    const L = riskyList([id], mine), av = L.filter(x => x.level === 'avoid'), ca = L.filter(x => x.level === 'care');
+    html += `<details class="panel hlcond"><summary><span>${esc(c.n)}</span><small class="note">${av.length} — избегать · ${ca.length} — осторожно</small></summary>
+      ${c.tip ? `<p class="note">${esc(c.tip)}</p>` : ''}
+      <p class="hlwhy">Чего обычно стоит избегать: <b>${esc(c.avoid.map(t => LOADS[t]).join('; ') || '—')}</b>. С осторожностью: ${esc(c.care.map(t => LOADS[t]).join('; ') || '—')}.</p>
+      ${av.length ? `<h4>⛔ Может быть опасно</h4><ul class="hlxs">${av.map(x => chip(x, 'avoid')).join('')}</ul>` : ''}
+      ${ca.length ? `<h4>⚠ С осторожностью</h4><ul class="hlxs">${ca.map(x => chip(x, 'care')).join('')}</ul>` : ''}</details>`;
+  }
+  html += '<p class="note disc">Проконсультируйся с лечащим врачом перед началом тренировок: только он знает стадию заболевания, сроки после операции и что можно именно тебе.</p>';
+  C.setHTML($('#hl_res'), html);
+}
+
+/* ================= запуск ================= */
+export function initWellness(ctx) {
+  C = ctx;
+  $('#tab-cycle').addEventListener('click', onCycleClick);
+  $('#cy_prev').onclick = () => { const [y, m] = cyMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 2, 1)); cyMonth = d.toISOString().slice(0, 7); renderCycle(); };
+  $('#cy_next').onclick = () => { const [y, m] = cyMonth.split('-').map(Number), d = new Date(Date.UTC(y, m, 1)); cyMonth = d.toISOString().slice(0, 7); renderCycle(); };
+  $('#cy_day').addEventListener('change', e => { if (e.target.id === 'cy_note') { const x = loadCycle(); x.days[cySel] = {...(x.days[cySel] || {}), note: e.target.value.trim()}; saveCycle(x); } });
+  $('#cy_set').addEventListener('change', () => { const x = loadCycle(); x.len = Math.min(40, Math.max(21, parseInt($('#cy_len').value, 10) || 28)); x.plen = Math.min(10, Math.max(2, parseInt($('#cy_plen').value, 10) || 5)); x.on = $('#cy_on').checked; saveCycle(x); });
+  $('#cy_set').addEventListener('submit', e => e.preventDefault());
+  // БАДы
+  $('#splist').innerHTML = SP_SUG.map(n => `<option value="${esc(n)}">`).join('');
+  $('#sp_t').addEventListener('click', e => { const b = e.target.closest('[data-spt]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+  $('#sp_cancel').onclick = () => spFill(null);
+  $('#sp_form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#sp_n').value.trim(), times = [...document.querySelectorAll('[data-spt][aria-pressed=true]')].map(b => b.dataset.spt);
+    if (!name) { $('#sp_err').textContent = 'Впиши название'; $('#sp_n').focus(); return; }
+    if (!times.length) { $('#sp_err').textContent = 'Выбери, когда принимать'; return; }
+    const s = $('#sp_s').value, en = $('#sp_e').value;
+    if (s && en && en < s) { $('#sp_err').textContent = 'Окончание раньше начала'; return; }
+    const S = loadSupps(), item = {id: spEdit || 's-' + Date.now().toString(36), name, dose: $('#sp_d').value.trim(), times, food: $('#sp_food').value, start: s, end: en, note: $('#sp_note').value.trim()};
+    S.list = spEdit ? S.list.map(x => (x.id === spEdit ? item : x)) : [...S.list, item];
+    saveSupps(S); C.flash(spEdit ? 'Сохранено' : 'Добавлено в список'); spFill(null);
+  });
+  $('#tab-supps').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const S = loadSupps(), td = C.today();
+    if (b.dataset.spk) { const day = {...(S.log[td] || {})}, cur = new Set(day[b.dataset.spk] || []); cur.has(b.dataset.spt2) ? cur.delete(b.dataset.spt2) : cur.add(b.dataset.spt2); day[b.dataset.spk] = [...cur]; S.log[td] = day;
+      // храним отметки за 120 дней
+      for (const d of Object.keys(S.log)) if (d < addDays(td, -120)) delete S.log[d];
+      saveSupps(S); }
+    else if (b.dataset.spe) { spFill(S.list.find(x => x.id === b.dataset.spe)); $('#sp_n').focus(); }
+    else if (b.dataset.spd) { const x = S.list.find(q => q.id === b.dataset.spd); S.list = S.list.filter(q => q.id !== b.dataset.spd); saveSupps(S); C.flash('Удалено', {label: 'Отменить', fn: () => { const y = loadSupps(); y.list.push(x); saveSupps(y); }}); }
+  });
+  // здоровье
+  $('#hl_form').addEventListener('change', () => {
+    const ids = [...document.querySelectorAll('#hl_form input[type=checkbox]:checked')].map(i => i.value);
+    saveHealth({ids, other: $('#hl_other').value.trim()});
+    renderHealth(); C.onLocal();
+  });
+  $('#hl_form').addEventListener('submit', e => e.preventDefault());
+}
+
+export function renderWellness(tab) {
+  if (!C) return;
+  if (!tab || tab === 'cycle') renderCycle();
+  if (!tab || tab === 'supps') renderSupps();
+  if (!tab || tab === 'health') renderHealth();
+}
+void phaseOf;

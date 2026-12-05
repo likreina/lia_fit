@@ -25,7 +25,7 @@ test.describe('быстрая запись', () => {
     await page.locator('#add').click();
     await page.locator('#qin').fill('ерунда какая-то');
     await page.locator('#qin').press('Enter');
-    await expect(page.locator('#qmsg')).toContainText('Не поняла');
+    await expect(page.locator('#qmsg')).toContainText('Не удалось разобрать');
     await expect(page.locator('#qin')).toHaveValue('ерунда какая-то');
   });
 

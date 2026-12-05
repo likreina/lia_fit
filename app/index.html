@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
-<script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}</script>
+<style>.i18n-wait body{visibility:hidden}</style>
 <title>Дневник силы</title>
 <meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
 <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
@@ -37,17 +38,22 @@
       <hr>
       <button class="mi" id="exp" type="button"><i>↓</i>Таблица Excel / Google</button>
       <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
+      <button class="mi" id="djopen" type="button"><i>⇪</i>Загрузить дневник из файла или текста</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
       <hr>
+      <button class="mi" id="onbopen" type="button"><i>☺</i>Анкета</button>
+      <label class="mi mlang"><i aria-hidden="true">🌐</i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
       <a class="mi" href="../?home"><i>i</i>О дневнике</a>
     </div>
     <button class="primary" id="add" type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-tab="progress" aria-controls="tab-progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#muscles" data-tab="muscles" aria-controls="tab-muscles"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"/><path d="M4 20l3-3M17 7l3-3"/></svg><span>Мышцы</span></a><a href="#library" data-tab="library" aria-controls="tab-library"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg><span>Справочник</span></a><a href="#food" data-tab="food" aria-controls="tab-food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#journal" data-tab="journal" aria-controls="tab-journal"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Журнал<span class="tlong"> тренировок</span></span></a><a href="#body" data-tab="body" aria-controls="tab-body"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 20l1.5-9h7L17 20"/><circle cx="12" cy="6" r="2.5"/></svg><span><span class="tlong">Вес и замеры</span><span class="tshort">Тело</span></span></a><span class="ind" aria-hidden="true"></span></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><a href="#progress" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Тренировки</span></a><a href="#library" data-grp="library"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M6 21h13v-3"/><path d="M9 7h6"/></svg><span>Упражнения</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#body" data-grp="health"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/><path d="M8 12h2l1.5-2.5L13 14l1.5-2H16"/></svg><span>Здоровье</span></a><span class="ind" aria-hidden="true"></span></div></nav>
+
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
+<nav class="subnav" id="subnav" aria-label="Подразделы" hidden><div class="wrap"><div class="chips" id="subw"></div></div></nav>
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
   <div class="bento" id="bento"></div>
   <div class="main">
@@ -138,11 +144,6 @@
       <label class="f">Темп, кг в неделю<select id="p_rate"><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1">1</option></select></label>
       <label class="f pw">Основная формула<select id="p_f"></select></label>
       <p class="note wfull" id="p_wsrc"></p>
-      <fieldset class="wfull cyc" id="cycf"><legend>Цикл — по желанию</legend>
-        <label class="fdonly"><input type="checkbox" id="cy_on"> Учитывать цикл в «Обзоре»</label>
-        <div class="cygrid"><label class="f">Начало последнего цикла<input type="date" id="cy_start"></label><label class="f">Длина цикла, дней<input id="cy_len" inputmode="numeric" placeholder="28"></label></div>
-        <p class="note">Хранится <b>только на этом устройстве</b> и никуда не отправляется.</p>
-      </fieldset>
       <div class="wfull acts"><button class="primary" type="submit">Сохранить</button></div>
     </form>
     <div id="presult"></div>
@@ -150,7 +151,7 @@
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
-  <div class="jhead"><h2>Журнал тренировок</h2><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></div>
+  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><button type="button" class="ghost sm" id="djopen2">⇪ Загрузить из файла или текста</button><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></span></div>
   <div class="tpls" id="tpls"></div>
   <div class="jbar">
     <label class="f">С даты<input type="date" id="jf"></label>
@@ -187,7 +188,86 @@
     <div class="phcmp" id="ph_cmp" hidden></div>
   </section>
 </div></section>
+
+<section class="band" id="tab-program" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead"><h2>Программа тренировок</h2>
+    <div class="chips pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" class="chip" data-pmode="self" aria-pressed="true">Занимаюсь самостоятельно</button><button type="button" class="chip" data-pmode="program" aria-pressed="false">По программе тренера</button></div>
+  </div>
+  <p class="note" id="pg_modehint"></p>
+  <div id="pg_body"></div>
+  <details class="panel pgimp" id="pg_import" open>
+    <summary>Загрузить программу</summary>
+    <p class="note">Пришли программу так, как её дал тренер: файл PDF, таблицу Excel, фото или скриншот таблицы, или просто текст сообщения. Я распознаю дни, недели и подходы, покажу, что получилось, — и только после твоей проверки составлю план.</p>
+    <div class="pgdrop" id="pg_drop">
+      <label class="btn primary" id="pg_lbl" role="button" tabindex="0">Выбрать файл или фото<input type="file" id="pg_file" accept=".pdf,.xlsx,.xls,.csv,.txt,.md,image/*,application/pdf" hidden></label>
+      <span class="note">PDF · Excel · CSV · текст · фото. Можно перетащить файл сюда.</span>
+    </div>
+    <label class="f pgtext">Или вставь текст программы<textarea id="pg_text" rows="5" placeholder="День 1&#10;Присед 3*8 4*12 3*8&#10;Верхний блок 3*12&#10;&#10;День 2&#10;Румынская тяга 3х12"></textarea></label>
+    <div class="acts"><button type="button" id="pg_textgo">Распознать текст</button></div>
+    <p class="note" id="pg_st" role="status" aria-live="polite"></p>
+    <p class="note">Файлы читаются прямо в браузере и никуда не отправляются. Фото распознаётся приблизительно — PDF и Excel точнее.</p>
+  </details>
+</div></section>
+
+<section class="band" id="tab-cycle" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead"><h2>Женское здоровье: цикл</h2></div>
+  <div class="cygrid2">
+    <div class="panel cynow" id="cy_now"></div>
+    <div class="panel cycal"><div class="cycalh"><button type="button" class="icon ghost" id="cy_prev" aria-label="Предыдущий месяц">‹</button><h3 id="cy_month" aria-live="polite"></h3><button type="button" class="icon ghost" id="cy_next" aria-label="Следующий месяц">›</button></div>
+      <div class="cycalg" id="cy_cal" role="group" aria-labelledby="cy_month"></div>
+      <div class="legend cyleg"><span><i class="cp"></i>месячные</span><span><i class="cpp"></i>ожидаются</span><span><i class="cf"></i>фертильное окно</span><span><i class="co"></i>овуляция</span></div>
+    </div>
+  </div>
+  <div class="panel cyday" id="cy_day"></div>
+  <div class="cygrid2">
+    <div class="panel"><h3>История циклов</h3><div id="cy_hist"></div></div>
+    <form class="panel cyset" id="cy_set"><h3>Настройки</h3>
+      <label class="f">Обычная длина цикла, дней<input id="cy_len" inputmode="numeric" placeholder="28"></label>
+      <label class="f">Месячные длятся, дней<input id="cy_plen" inputmode="numeric" placeholder="5"></label>
+      <label class="fdonly"><input type="checkbox" id="cy_on"> Показывать день цикла в «Обзоре»</label>
+      <p class="note">Пока записано меньше двух циклов, прогноз строится по этим цифрам, потом — по твоей истории.</p>
+    </form>
+  </div>
+  <p class="note disc">Данные о цикле хранятся <b>только на этом устройстве</b> и никуда не отправляются. Прогноз — приблизительный ориентир, он не подходит для контрацепции и не заменяет гинеколога. Если цикл короче 21 или длиннее 35 дней, сильно меняется или есть боль — обратись к врачу.</p>
+</div></section>
+
+<section class="band" id="tab-supps" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead"><h2>БАДы и витамины</h2></div>
+  <div class="panel disc warnbox" role="note"><b>Сайт не рекомендует принимать БАДы и витамины.</b> Это только твой личный список для напоминания. Назначать, дозировать и отменять добавки должен врач — перед приёмом проконсультируйся со специалистом и сдай анализы.</div>
+  <div class="spgrid">
+    <section class="panel" aria-labelledby="sp_th"><h3 id="sp_th">Сегодня</h3><div id="sp_today"></div></section>
+    <form class="panel spform" id="sp_form" novalidate><h3 id="sp_ft">Добавить</h3>
+      <label class="f">Название<input id="sp_n" list="splist" autocomplete="off" placeholder="например, витамин D3"></label>
+      <label class="f">Дозировка<input id="sp_d" autocomplete="off" placeholder="как назначил врач"></label>
+      <div class="f"><span class="lb">Когда</span><div class="seg" role="group" aria-label="Время приёма" id="sp_t"><button type="button" data-spt="am" aria-pressed="true">утро</button><button type="button" data-spt="pm" aria-pressed="false">день</button><button type="button" data-spt="ev" aria-pressed="false">вечер</button></div></div>
+      <label class="f">С едой<select id="sp_food"><option value="">не важно</option><option value="with">во время еды</option><option value="before">до еды</option><option value="after">после еды</option><option value="empty">натощак</option></select></label>
+      <label class="f">Начало курса<input type="date" id="sp_s"></label>
+      <label class="f">Окончание (если есть)<input type="date" id="sp_e"></label>
+      <label class="f wfull">Заметка<input id="sp_note" autocomplete="off" placeholder="кто назначил, анализы…"></label>
+      <p class="note flag wfull" id="sp_err" role="alert"></p>
+      <div class="acts wfull"><button type="button" class="ghost" id="sp_cancel" hidden>Отмена</button><button class="primary" type="submit">Сохранить</button></div>
+    </form>
+  </div>
+  <section class="panel" aria-labelledby="sp_lh"><h3 id="sp_lh">Мой список</h3><div id="sp_list"></div></section>
+  <p class="note disc">Список хранится <b>только на этом устройстве</b>.</p>
+  <datalist id="splist"></datalist>
+</div></section>
+
+<section class="band" id="tab-health" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead"><h2>Здоровье и ограничения</h2></div>
+  <div class="panel disc warnbox" role="note"><b>Это справка, а не медицинская рекомендация.</b> Списки ниже составлены по общим рекомендациям и не учитывают твою ситуацию. Перед тренировками при заболеваниях и после операций обязательно проконсультируйся с лечащим врачом.</div>
+  <div class="hlgrid">
+    <form class="panel hlpick" id="hl_form">
+      <fieldset><legend>Хронические заболевания</legend><div class="hlopts" id="hl_c"></div></fieldset>
+      <fieldset><legend>Перенесённые операции</legend><div class="hlopts" id="hl_s"></div></fieldset>
+      <label class="f">Другое — для себя (не влияет на списки)<input id="hl_other" autocomplete="off" placeholder="например, травма голеностопа в 2023"></label>
+      <p class="note">Выбор хранится <b>только на этом устройстве</b>.</p>
+    </form>
+    <div id="hl_res"></div>
+  </div>
+</div></section>
 </main>
+<footer class="band appfoot"><div class="wrap"><p class="note">Дневник силы носит информационный характер и не заменяет врача и тренера. Ответственность за свои тренировки и здоровье несёшь ты: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
@@ -237,7 +317,7 @@
     <label class="f">Одно бедро, см<input id="b_t" inputmode="decimal" placeholder="50,5"></label>
     <label class="f">Заметка<input id="b_n" placeholder="утром, натощак…"></label>
   </div>
-  <p class="note">Заполняй только то, что измерила: можно записать один вес без замеров.</p>
+  <p class="note">Заполняй только то, что есть: можно записать один вес без замеров.</p>
   <p class="note flag" id="berr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="bcancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
@@ -292,7 +372,7 @@
     <label class="f">Вес, кг<input id="ie_w" inputmode="decimal"></label>
     <label class="f">Подходы<input id="ie_s" inputmode="numeric"></label>
     <label class="f">Повторов<input id="ie_r" inputmode="numeric"></label>
-    <div class="f iewide"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес" id="ie_wt"><button type="button" data-iwt="total" aria-pressed="true">общий</button><button type="button" data-iwt="leg" aria-pressed="false">на ногу</button><button type="button" data-iwt="arm" aria-pressed="false">на руку</button></div></div>
+    <div class="f iewide"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес" id="ie_wt"><button type="button" data-iwt="one" aria-pressed="false">на 1 руку/ногу</button><button type="button" data-iwt="total" aria-pressed="true">общий</button></div></div>
     <label class="f iewide">Уровень / резинка<input id="ie_l"></label>
     <label class="f iewide">Заметка<input id="ie_n"></label>
   </div>
@@ -313,6 +393,57 @@
   </section>
   <p class="note">Это памятка, а не замена тренеру: если что-то болит — остановись и проверь технику со специалистом.</p>
 </div></div>
+<div class="ov" id="pgv" role="dialog" aria-modal="true" aria-labelledby="pgvt"><form class="dlg pgdlg" id="pgform" novalidate>
+  <h2 id="pgvt" tabindex="-1">Проверь программу</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <ol class="qs" id="pg_q"></ol>
+  <details class="pgmore" id="pg_more" open><summary>Подробно: план по дням и неделям</summary>
+  <div id="pg_days"></div>
+  <button type="button" class="ghost sm" id="pg_addday">+ День</button>
+  </details>
+  <details class="pgnotes" id="pg_notes" hidden></details>
+  <p class="note flag" id="pg_err" role="alert"></p>
+  <div class="dfoot"><span class="note">Название из файла можно связать с упражнением дневника — тогда подтянутся веса прошлых тренировок.</span><span class="acts"><button type="button" class="ghost" id="pg_cancel">Отмена</button><button class="primary" type="submit">Всё верно — создать</button></span></div>
+</form></div>
+<div class="ov" id="djv" role="dialog" aria-modal="true" aria-labelledby="djvt"><form class="dlg djdlg" id="djform" novalidate>
+  <h2 id="djvt" tabindex="-1">Загрузить дневник тренировок</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div id="dj_in">
+    <p class="note">Перенеси тренировки, записанные раньше: таблица Excel или CSV (в том числе выгрузка этого дневника), PDF, фото или просто текст из заметок. Перед загрузкой я задам несколько вопросов, чтобы всё легло правильно.</p>
+    <div class="pgdrop" id="dj_drop"><label class="btn primary" id="dj_lbl" role="button" tabindex="0">Выбрать файл<input type="file" id="dj_file" accept=".xlsx,.xls,.csv,.txt,.md,.pdf,image/*,application/pdf" hidden></label><span class="note">Excel · CSV · текст · PDF · фото</span></div>
+    <label class="f">Или вставь текст<textarea id="dj_text" rows="7" placeholder="12.09 HM&#10;Присед в Смите 3х15 20&#10;Болгарские выпады 3*12 7,5 кг на ногу&#10;&#10;15.09 BF&#10;Румынская с гантелями 4x6 25"></textarea></label>
+    <p class="note" id="dj_st" role="status" aria-live="polite"></p>
+  </div>
+  <div id="dj_qs" hidden><ol class="qs" id="dj_list"></ol></div>
+  <div class="dfoot"><button type="button" class="ghost" id="dj_back" hidden>← Назад</button><span class="acts"><button type="button" class="ghost" id="dj_cancel">Отмена</button><button type="button" id="dj_go">Распознать</button><button class="primary" type="submit" id="dj_ok" hidden>Загрузить</button></span></div>
+</form></div>
+<div class="ov" id="onbv" role="dialog" aria-modal="true" aria-labelledby="onbvt"><form class="dlg onbdlg" id="onbform" novalidate>
+  <h2 id="onbvt" tabindex="-1">Давай познакомимся</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note">Анкета задаёт исходные данные: от них считаются нормы калорий, изменения веса и замеров. Всё можно поменять потом в меню «⋯ → Анкета».</p>
+  <fieldset class="onbs"><legend>О тебе</legend><div class="onbg">
+    <label class="f">Имя<input id="onb_name" autocomplete="given-name" maxlength="40" aria-describedby="onb_nn"><small class="note" id="onb_nn">Только на этом устройстве</small></label>
+    <div class="f"><span class="lb" id="onb_sexl">Пол</span><div class="chips onbch" role="group" aria-labelledby="onb_sexl" id="onb_sex"></div></div>
+    <label class="f">Год рождения<input id="onb_by" inputmode="numeric" autocomplete="bday-year" placeholder="1995"></label>
+    <label class="f">Рост, см<input id="onb_h" inputmode="decimal" placeholder="168"></label>
+  </div></fieldset>
+  <fieldset class="onbs"><legend>Исходные данные</legend>
+    <p class="note" id="onb_start"></p><div class="onbg onbm">
+    <label class="f">Дата<input type="date" id="onb_d"></label>
+    <label class="f">Вес, кг<input id="onb_w" inputmode="decimal"></label>
+    <label class="f">Талия, см<input id="onb_waist" inputmode="decimal"></label>
+    <label class="f">Бёдра, см<input id="onb_hips" inputmode="decimal"></label>
+    <label class="f">Одно бедро, см<input id="onb_thigh" inputmode="decimal"></label>
+  </div></fieldset>
+  <fieldset class="onbs"><legend>Цель и тренировки</legend><div class="onbg">
+    <div class="f wfull"><span class="lb" id="onb_goall">Цель</span><div class="chips onbch" role="group" aria-labelledby="onb_goall" id="onb_goal"></div></div>
+    <label class="f wfull">Активность<select id="onb_act"></select></label>
+    <div class="f wfull"><span class="lb" id="onb_expl">Опыт тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_expl" id="onb_exp"></div></div>
+    <div class="f wfull"><span class="lb" id="onb_model">Как тренируешься</span><div class="chips onbch" role="group" aria-labelledby="onb_model" id="onb_mode"></div></div>
+  </div></fieldset>
+  <label class="fdonly onbok"><input type="checkbox" id="onb_ok"> Понимаю: сайт носит информационный характер, ответственность за тренировки на мне, а при заболеваниях, после операций и при беременности нужна консультация врача.</label>
+  <p class="note flag" id="onb_err" role="alert"></p>
+  <div class="dfoot"><button type="button" class="ghost" id="onb_later">Позже</button><span class="acts"><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<datalist id="pgexlist"></datalist>
+<div class="discb" id="discb" role="region" aria-label="Важно" hidden><p><b>Важно.</b> Дневник силы — информационный сайт. За свои тренировки и здоровье отвечаешь ты; при заболеваниях, после операций и при беременности сначала посоветуйся с врачом.</p><button type="button" class="primary sm" id="discok">Понятно</button></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>

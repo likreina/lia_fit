@@ -48,6 +48,8 @@ test.describe('карточка упражнения', () => {
     await page.goto('/app/');
     await page.locator('#add').click();
     await page.locator('#rows .row select.exs').first().selectOption('Жим Арнольда');
-    await expect(page.locator('#rows .row [data-wt=arm]').first()).toHaveAttribute('aria-pressed', 'true');
+    const one = page.locator('#rows .row [data-wt=one]').first();
+    await expect(one).toHaveAttribute('aria-pressed', 'true');
+    await expect(one).toHaveText('на 1 руку');
   });
 });
