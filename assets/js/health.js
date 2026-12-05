@@ -5,6 +5,7 @@
 import {catalogOf} from './muscles.js';
 import {CATALOG} from './catalog.js';
 import {esc} from './core.js';
+import {touchLocal} from './vault.js';
 
 // Виды нагрузки, которые определяем у упражнения
 export const LOADS = {
@@ -130,7 +131,7 @@ export function riskyList(ids, extra = []) {
 /* ---------- выбор пользователя (только на устройстве) ---------- */
 const KEY = 'lia_health';
 export function loadHealth() { try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); return x && Array.isArray(x.ids) ? x : {ids: [], other: ''}; } catch (e) { return {ids: [], other: ''}; } }
-export function saveHealth(h) { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* приватный режим */ } }
+export function saveHealth(h) { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* приватный режим */ } touchLocal(); }
 
 // Значок у упражнения в справочнике, программе и прогрессе (пусто, если ничего не выбрано)
 export function riskBadge(ex) {

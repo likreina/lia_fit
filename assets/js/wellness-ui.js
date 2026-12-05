@@ -3,6 +3,7 @@
 import {esc, dLong, dShort, MONTHS} from './core.js';
 import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPeriod, endPeriod, addDays, daysBetween, phaseOf} from './cycle.js';
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
+import {touchLocal} from './vault.js';
 
 let C = null;
 const $ = s => document.querySelector(s);
@@ -11,7 +12,7 @@ const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 &
 
 /* ================= цикл ================= */
 export const loadCycle = () => { try { return normCycle(JSON.parse(ls.get('lia_cycle') || 'null')); } catch (e) { return normCycle(null); } };
-const saveCycle = c => { ls.set('lia_cycle', JSON.stringify(c)); renderCycle(); C.onLocal(); };
+const saveCycle = c => { ls.set('lia_cycle', JSON.stringify(c)); touchLocal(); renderCycle(); C.onLocal(); };
 let cyMonth = null, cySel = null;
 const WD = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 const MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -96,7 +97,7 @@ const SP_SUG = ['Витамин D3', 'Омега-3', 'Магний', 'Желез
 const TIMES = {am: 'утро', pm: 'день', ev: 'вечер'};
 const FOOD = {with: 'во время еды', before: 'до еды', after: 'после еды', empty: 'натощак'};
 export const loadSupps = () => { try { const x = JSON.parse(ls.get('lia_supps') || 'null'); return x && Array.isArray(x.list) ? {log: {}, ...x} : {list: [], log: {}}; } catch (e) { return {list: [], log: {}}; } };
-const saveSupps = x => { ls.set('lia_supps', JSON.stringify(x)); renderSupps(); };
+const saveSupps = x => { ls.set('lia_supps', JSON.stringify(x)); touchLocal(); renderSupps(); };
 let spEdit = null;
 const activeOn = (s, d) => (!s.start || s.start <= d) && (!s.end || s.end >= d);
 
