@@ -144,3 +144,22 @@ export const FOODS = [
 ];
 
 export const MEALS = [['breakfast', 'Завтрак'], ['lunch', 'Обед'], ['dinner', 'Ужин'], ['snack', 'Перекусы']];
+
+// Реальный расход по данным (как у MacroFactor, но без подписки): средние калории за период
+// минус изменение веса по тренду (линейная регрессия замеров) × 7700 ккал/кг.
+// Нужно ≥ 10 дней с записями еды и ≥ 2 замера веса, разнесённых хотя бы на 10 дней.
+export function adaptiveTDEE(food, B, today, days = 21) {
+  const from = new Date(today + 'T00:00:00Z'); from.setUTCDate(from.getUTCDate() - (days - 1));
+  const f = from.toISOString().slice(0, 10);
+  const byDay = {};
+  for (const e of food) if (e.date >= f && e.date <= today) byDay[e.date] = (byDay[e.date] || 0) + entryTotals(e).kcal;
+  const logged = Object.keys(byDay).length;
+  const pts = (B || []).filter(m => m.w > 0 && m.date >= f && m.date <= today).map(m => [Date.parse(m.date) / 864e5, m.w]);
+  if (logged < 10 || pts.length < 2) return {ok: false, logged, weighIns: pts.length, need: 'нужно ≥ 10 дней с записями еды и ≥ 2 замера веса за 3 недели'};
+  const span = pts[pts.length - 1][0] - pts[0][0];
+  if (Math.abs(span) < 10) return {ok: false, logged, weighIns: pts.length, need: 'замеры веса должны быть разнесены хотя бы на 10 дней'};
+  const n = pts.length, mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n;
+  const slope = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0); // кг в день
+  const avg = Object.values(byDay).reduce((s, v) => s + v, 0) / logged;
+  return {ok: true, tdee: avg - slope * KCAL_PER_KG_FAT, avg, slopeWeek: slope * 7, logged, weighIns: n};
+}

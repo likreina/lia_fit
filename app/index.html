@@ -138,6 +138,11 @@
       <label class="f">Темп, кг в неделю<select id="p_rate"><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1">1</option></select></label>
       <label class="f pw">Основная формула<select id="p_f"></select></label>
       <p class="note wfull" id="p_wsrc"></p>
+      <fieldset class="wfull cyc" id="cycf"><legend>Цикл — по желанию</legend>
+        <label class="fdonly"><input type="checkbox" id="cy_on"> Учитывать цикл в «Обзоре»</label>
+        <div class="cygrid"><label class="f">Начало последнего цикла<input type="date" id="cy_start"></label><label class="f">Длина цикла, дней<input id="cy_len" inputmode="numeric" placeholder="28"></label></div>
+        <p class="note">Хранится <b>только на этом устройстве</b> и никуда не отправляется.</p>
+      </fieldset>
       <div class="wfull acts"><button class="primary" type="submit">Сохранить</button></div>
     </form>
     <div id="presult"></div>
@@ -146,6 +151,7 @@
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
   <div class="jhead"><h2>Журнал тренировок</h2><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></div>
+  <div class="tpls" id="tpls"></div>
   <div class="jbar">
     <label class="f">С даты<input type="date" id="jf"></label>
     <label class="f">По дату<input type="date" id="jt"></label>
