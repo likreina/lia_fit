@@ -1,7 +1,8 @@
 // Продукты производителей — из открытой базы Open Food Facts (CC-BY-SA, данные заполняют сами пользователи).
-// Поиск по названию или бренду среди товаров, продающихся в России, и по штрихкоду.
+// Поиск по названию или бренду — через поисковый сервис OFF (search.openfoodfacts.org; старый /cgi/search.pl
+// теперь открыт только с аккаунтом), по штрихкоду — через API товара.
 // Ответы кэшируются на устройстве на 30 дней. Значения на 100 г — их стоит сверить с упаковкой.
-const API = 'https://world.openfoodfacts.org';
+const API = 'https://world.openfoodfacts.org', SEARCH = 'https://search.openfoodfacts.org/search';
 const FIELDS = 'code,product_name,product_name_ru,brands,nutriments';
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* нет места */ } }};
 const cache = () => { try { return JSON.parse(ls.get('lia_offcache') || '{}'); } catch (e) { return {}; } };
@@ -14,7 +15,8 @@ export function toFood(p) {
   let k = r1(n['energy-kcal_100g']);
   if (k == null && n.energy_100g != null) k = Math.round(+n.energy_100g / 4.184);
   if (!name || k == null) return null;
-  const brand = (p.brands || '').split(',')[0].trim();
+  // brands: строка «A, B» (API товара) или массив «xx:A» (поиск)
+  const brand = (Array.isArray(p.brands) ? p.brands[0] || '' : (p.brands || '').split(',')[0]).replace(/^[a-z]{2}:/, '').trim();
   return [brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name, k, r1(n.proteins_100g) || 0, r1(n.fat_100g) || 0, r1(n.carbohydrates_100g) || 0, false, brand, p.code || ''];
 }
 
@@ -30,11 +32,11 @@ export async function searchOFF(q, signal) {
     if (r.ok) { const j = await r.json(); const f = j.product && toFood(j.product); if (f) list = [f]; }
     else if (r.status !== 404) throw new Error('off ' + r.status);
   } else {
-    const u = new URLSearchParams({search_terms: q, search_simple: '1', action: 'process', json: '1', page_size: '20', fields: FIELDS, tagtype_0: 'countries', tag_contains_0: 'contains', tag_0: 'russia', sort_by: 'unique_scans_n'});
-    const r = await fetch(`${API}/cgi/search.pl?${u}`, {signal});
+    const u = new URLSearchParams({q, langs: 'ru', page_size: '24', fields: FIELDS});
+    const r = await fetch(`${SEARCH}?${u}`, {signal});
     if (!r.ok) throw new Error('off ' + r.status);
     const seen = new Set();
-    for (const p of (await r.json()).products || []) { const f = toFood(p); if (f && !seen.has(f[0].toLowerCase())) { seen.add(f[0].toLowerCase()); list.push(f); } }
+    for (const p of (await r.json()).hits || []) { const f = toFood(p); if (f && !seen.has(f[0].toLowerCase())) { seen.add(f[0].toLowerCase()); list.push(f); } }
     list = list.slice(0, 12);
   }
   remember(key, list);
