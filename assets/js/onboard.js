@@ -3,6 +3,7 @@
 // data.json в репозитории открыт всем.
 import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
+import {touchLocal} from './vault.js';
 
 let C = null, shown = false;
 const $ = s => document.querySelector(s);
@@ -71,7 +72,9 @@ function save() {
   if (m.w != null && (m.w < 25 || m.w > 300)) { $('#onb_w').focus(); return err('Проверь вес — в килограммах.'); }
   if (!$('#onb_ok').checked) { $('#onb_ok').focus(); return err('Отметь, что понимаешь: сайт информационный, при болезнях нужна консультация врача.'); }
   const was = !!C.PR().onb;
-  ls.set('lia_name', $('#onb_name').value.trim().slice(0, 40));
+  const nm = $('#onb_name').value.trim().slice(0, 40), nmChanged = nm !== userName();
+  ls.set('lia_name', nm);
+  if (nmChanged) touchLocal();
   ls.set('lia_disc', '1'); const db = $('#discb'); if (db) db.hidden = true;
   const p = {sex, goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', wgoal: +pressed('wg') || 3, onb: C.PR().onb || C.today()};
   if (by) p.by = by;

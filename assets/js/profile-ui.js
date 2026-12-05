@@ -3,7 +3,6 @@
 import {esc, fmt} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
-import {SUM_OPTS} from './summary.js';
 
 let C = null;
 const $ = s => document.querySelector(s);
@@ -17,7 +16,6 @@ export function initProfile(ctx) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'pf_edit') openOnboard();
-    else if (b.dataset.pfsum != null) { C.change({t: 'prof', p: {sumEvery: +b.dataset.pfsum}}); C.flash('Частота сводок сохранена'); }
     else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.flash('Цель на неделю сохранена'); }
   });
   renderProfile();
@@ -29,7 +27,7 @@ export function renderProfile() {
   const y = +C.today().slice(0, 4), age = P.by ? y - P.by : null, name = userName();
   const act = ACTIVITY.find(a => a[0] === +P.act), first = B[0], last = B[B.length - 1];
   const wd = [...W].map(w => w.date).sort(), progs = P.programs || [];
-  const sum = P.sumEvery ?? 28, wg = +P.wgoal || 3;
+  const wg = +P.wgoal || 3;
   const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
   C.setHTML($('#pf_body'), `
   <section class="panel pfcard" aria-labelledby="pf_h">
@@ -47,21 +45,19 @@ export function renderProfile() {
       ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
       ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '')}
     </dl>
-    <p class="note">Имя хранится только на этом устройстве. Замеры и вес правятся в разделе <a href="#body">«Вес и замеры»</a>.</p>
+    <p class="note">Замеры и вес правятся в разделе <a href="#body">«Вес и замеры»</a>. Имя, цикл, БАДы и ограничения по здоровью хранятся зашифрованными — на телефоне и компьютере они одинаковые, если там введён один ключ GitHub.</p>
   </section>
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>
+    <p class="note">Итоги программы — в разделе «Тренировки → Журнал», там же сводка за любой период.</p>
     <p class="ovl" id="pf_wgl">Тренировок в неделю — цель</p>
     <div class="chips pfchips" role="group" aria-labelledby="pf_wgl">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="chip" data-pfwg="${n}" aria-pressed="${n === wg}">${n}</button>`).join('')}</div>
-    <p class="ovl" id="pf_sl">Как часто показывать сводку</p>
-    <div class="chips pfchips" role="group" aria-labelledby="pf_sl">${SUM_OPTS.map(([v, n]) => `<button type="button" class="chip" data-pfsum="${v}" aria-pressed="${v === sum}">${esc(n)}</button>`).join('')}</div>
-    <p class="note">Сводка появится на главной: тренировки, тоннаж, рост силы и рекорды за период. Итоги программы показываются в её конце в любом случае.</p>
   </section>
   <section class="panel pfstat" aria-labelledby="pf_th"><h3 id="pf_th">В дневнике</h3>
     <dl class="pfdl">
       ${row('Тренировок', W.length ? String(W.length) : '')}
       ${row('Первая', wd.length ? dD(wd[0]) : '')}
       ${row('Последняя', wd.length ? dD(wd[wd.length - 1]) : '')}
-      ${row('Программ', progs.length ? `${progs.length}: ${progs.map(p => p.name).join(', ')}` : '')}
+      ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)}<small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
     </dl>
   </section>`);
 }
