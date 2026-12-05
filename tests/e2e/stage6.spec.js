@@ -85,7 +85,7 @@ test('резервная копия .json: добавляет только но�
   await expect(page.locator('.tpreg').first()).toBeAttached();
 });
 
-test('бренд: знак в шапке, лиса в заставке и в «Как пользоваться»', async ({page, errors}) => {
+test('бренд: знак в шапке, лиса в заставке и в «Как пользоваться»', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/');
   await expect(page.locator('header h1 .hlogo')).toBeVisible();
