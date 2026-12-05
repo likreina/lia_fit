@@ -246,10 +246,16 @@ describe('тип веса в гантельных упражнениях', () =>
     assert.equal(changed, true);
     assert.deepEqual(out[0].items.map(i => i.wt), ['arm', 'leg', 'leg']);
     assert.equal(out[1].items[0].wt, 'total', `после ${WTFIX_UNTIL} «общий» — осознанный выбор`);
-    assert.deepEqual(Object.keys(WTFIX).sort(), ['Боковые отведения', 'Болгарские выпады', 'Жим гантелей 45°', 'Отведения вбок', 'Румынская с гантелями']);
+    for (const k of ['Боковые отведения', 'Отведения вбок', 'Жим гантелей 45°', 'Y-подъемы']) assert.equal(WTFIX[k], 'arm', k);
+    for (const k of ['Болгарские выпады', 'Румынская с гантелями', 'Румынская на 1 ноге', 'Жим одной ногой, блочный тренажёр', 'Жим одной ногой, тренажёр 45° с блинами', 'Махи вбок на ягодицы', 'Скорпион', 'Скорпион (тренажёр)']) assert.equal(WTFIX[k], 'leg', k);
   });
   test('в groups у строки есть индекс записи в тренировке', () => {
     const G = groups([wo('2026-01-01', [item({ex: 'А'}), item({ex: 'Б'})])]);
     assert.equal(G.find(g => g.key === 'Б').rows[0].ii, 1);
   });
+});
+
+test('тип веса в WTFIX совпадает со справочником', async () => {
+  const {catalogOf} = await import('../../assets/js/muscles.js');
+  for (const [k, v] of Object.entries(WTFIX)) assert.equal(catalogOf(k)?.wt, v, k);
 });
