@@ -6,6 +6,7 @@
   --ink:light-dark(#0e110d,#f1f4ee);--mute:light-dark(#5b6357,#9da59a);--line:light-dark(#e2e6dd,#262a25);
   /* акцент: заливка — лайм, текст на заливке — тёмный; в светлой теме — оливковый для текста и линий */
   --acc:light-dark(#4d7c0f,#c6ff3d);--acc2:light-dark(#65a30d,#a3e635);--on-acc:light-dark(#fff,#0b0d0a);--acc-ink:light-dark(#3f6212,#c6ff3d);
+  --fox:light-dark(#c2410c,#ff9a3d);--fox-soft:light-dark(rgb(255 154 61/.16),rgb(255 154 61/.14));
   --plum:light-dark(#6d28d9,#b39cff);--up:light-dark(#166534,#4ade80);--down:light-dark(#b42318,#ff8f70);
   --soft:light-dark(#eef1ea,#1f231e);--glass:light-dark(rgb(255 255 255/.72),rgb(24 27 24/.66));
   --edge:light-dark(rgb(14 17 13/.06),rgb(255 255 255/.06));--hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.05));
