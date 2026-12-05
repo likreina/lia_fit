@@ -1,5 +1,7 @@
 import {test, expect, withToken, DATA} from './fixtures.js';
 const lastDate = DATA.workouts.map(w => w.date).sort().pop();
+// день после последней тренировки в дневнике — сегодня ещё не тренировалась
+const dayAfter = new Date(new Date(lastDate + 'T10:00:00').getTime() + 864e5);
 
 test.describe('профиль, сводка, программы', () => {
   test('профиль без входа: данные анкеты, цель на неделю, правка анкеты', async ({page, repo, errors}) => {
@@ -34,7 +36,7 @@ test.describe('профиль, сводка, программы', () => {
   test('две программы из дневника появляются сами, с итогами и заменами', async ({page, repo, errors}) => {
     repo.data.profile = {wgoal: 3};
     await withToken(page);
-    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    await page.clock.setFixedTime(dayAfter);
     await page.goto('/app/#program');
     await expect.poll(() => (repo.data.profile.programs || []).map(p => p.id).sort().join()).toBe('pg-gym4,pg-plan8');
     const A = repo.data.profile.programs.find(p => p.id === 'pg-gym4');
