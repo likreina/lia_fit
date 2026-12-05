@@ -7,6 +7,7 @@ import {bodyMap} from './bodymap.js';
 import {parseQuick} from './quick.js';
 import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK,saveVideo,getVideo,deleteVideo} from './photos.js';
 import {techniqueOf,youtubeUrl} from './technique.js';
+import {buildWorkbook,loadExcelJS} from './export.js';
 import {staleMuscles,progression,suggestWorkout,streak,periodStats,imbalance,goalProgress} from './summary.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,plan,waterNorm,ageAt,entryTotals,dayTotals,periodSummary,weightChange,FOODS,MEALS} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
@@ -256,7 +257,12 @@ $('#form').addEventListener('submit',async e=>{
 
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-$('#exp').onclick=()=>dl('trenirovki-'+today()+'.csv',csv(W),'text/csv;charset=utf-8');
+async function exportXlsx(){flash('Готовлю таблицу…');
+  try{const X=await loadExcelJS(),wb=buildWorkbook(X,{W,B,FD,WA,M,MC,PR,today:today()});
+    const buf=await wb.xlsx.writeBuffer();dl('dnevnik-sily-'+today()+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    flash('Таблица скачана. Для Google Таблиц: sheets.new → Файл → Импорт → Загрузка')}
+  catch(e){flash('Не получилось сделать таблицу — проверь соединение и попробуй ещё раз')}}
+$('#exp').onclick=exportXlsx;$('#exp2').onclick=exportXlsx;
 $('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),'application/json');
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const raw=JSON.parse(await f.text());const d=Array.isArray(raw)?raw:raw&&raw.workouts;const bd=raw&&Array.isArray(raw.body)?raw.body:null,mu=raw&&raw.muscles&&typeof raw.muscles==='object'?raw.muscles:null,mcs=raw&&Array.isArray(raw.machines)?raw.machines:null,nut={profile:raw?.profile,food:Array.isArray(raw?.food)?raw.food:undefined,water:raw?.water};if(!Array.isArray(d)||!d.every(w=>w&&typeof w.date==='string'&&Array.isArray(w.items)))throw 0;
