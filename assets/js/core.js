@@ -13,7 +13,7 @@ export function groups(W){
   for(const w of W)for(const it of (w.items||[])){
     if(!it.ex)continue;const k=keyOf(it);
     if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:null,rows:[]});
-    g.get(k).rows.push({...it,date:w.date,gym:w.gym,wid:w.id});
+    g.get(k).rows.push({...it,date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it)});
   }
   for(const x of g.values()){
     x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.gyms=[...new Set(x.rows.map(r=>r.gym).filter(Boolean))];
@@ -43,6 +43,9 @@ export function csv(W){
 export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
 export const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 export const REN={'Присед в Смите узкие ноги':'Присед в Смите','Отведения на ягодицы, тренажёр':'Разведения на ягодицы, тренажёр','Отведения на ягодицы, рычажный тренажёр':'Разведения на ягодицы, рычажный тренажёр'};
+// Вес в этих упражнениях записывался на одну руку/ногу (уточнено 05.12.2026): правим старые записи
+// с «общим» весом; новые записи и сознательно выбранный «общий» после этой даты не трогаем
+export const WTFIX={'Отведения вбок':'arm','Боковые отведения':'arm','Жим гантелей 45°':'arm','Румынская с гантелями':'leg','Болгарские выпады':'leg'},WTFIX_UNTIL='2026-12-05';
 // Переименования залов: «Зал 1» — это HM
 export const GREN={'Зал 1':'HM'};
 export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN[w.gym]||w.gym;let wc=gym!==w.gym;const items=(w.items||[]).map(it=>{let ex=REN[it.ex]||it.ex,m=it.m,v=it.v;
@@ -51,6 +54,7 @@ export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN
     if(ex==='Молитва на пресс'){if(gym==='HM'){ex='Молитва на пресс, кроссовер';m=false}else if(gym==='DDX'){ex='Молитва на пресс, блочный тренажёр';m=true}}
     if(ex==='Жим одной ногой'){if(gym==='DDX')ex='Жим одной ногой, блочный тренажёр';else if(gym==='BF')ex='Жим одной ногой, тренажёр 45° с блинами'}
     if(ex==='Нижний блок (тренажёр)'&&gym==='DDX'){ex='Нижний блок, блочный тренажёр на обе руки';wt='total'}
+    if(WTFIX[ex]&&w.date<=WTFIX_UNTIL&&(wt||'total')==='total')wt=WTFIX[ex];
     if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;return {...it,ex,m,v,wt}}return it});
   if(wc){ch=true;return {...w,gym,items}}return w});return [out,ch]}
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);

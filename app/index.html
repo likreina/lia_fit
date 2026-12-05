@@ -280,13 +280,21 @@
   <p class="note flag" id="fd_err" role="alert"></p>
   <div class="dfoot"><button type="button" id="fd_del" class="ghost" hidden>Удалить</button><span class="acts"><button type="button" id="fd_cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
-<div class="rest" id="rest" role="timer" aria-label="Таймер отдыха" hidden>
-  <span class="rt" id="rtime">1:30</span>
-  <button type="button" class="ghost sm" data-rt="-15" aria-label="Меньше на 15 секунд">−15</button>
-  <button type="button" class="ghost sm" data-rt="15" aria-label="Больше на 15 секунд">+15</button>
-  <button type="button" class="ghost sm" id="rstop" aria-label="Остановить таймер">✕</button>
-</div>
-<p class="sr" id="restmsg" aria-live="assertive"></p>
+<div class="ov" id="iev" role="dialog" aria-modal="true" aria-labelledby="ievt"><form class="dlg" id="ieform" style="max-width:560px" novalidate>
+  <h2 id="ievt" tabindex="-1">Изменить запись</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note" id="iesub"></p>
+  <div class="iegrid">
+    <label class="f">Вес, кг<input id="ie_w" inputmode="decimal"></label>
+    <label class="f">Подходы<input id="ie_s" inputmode="numeric"></label>
+    <label class="f">Повторов<input id="ie_r" inputmode="numeric"></label>
+    <div class="f iewide"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес" id="ie_wt"><button type="button" data-iwt="total" aria-pressed="true">общий</button><button type="button" data-iwt="leg" aria-pressed="false">на ногу</button><button type="button" data-iwt="arm" aria-pressed="false">на руку</button></div></div>
+    <label class="f iewide">Уровень / резинка<input id="ie_l"></label>
+    <label class="f iewide">Заметка<input id="ie_n"></label>
+  </div>
+  <button type="button" class="lnk ieall" id="ie_all">Открыть всю тренировку</button>
+  <p class="note flag" id="ie_err" role="alert"></p>
+  <div class="dfoot"><button type="button" class="ghost" id="ie_del">Удалить из тренировки</button><span class="acts"><button type="button" class="ghost" id="ie_cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>
