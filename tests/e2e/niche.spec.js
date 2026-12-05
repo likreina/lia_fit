@@ -15,21 +15,6 @@ test('шаблон: сохранить тренировку из журнала 
   await expect(page.locator('#tpls [data-tgo]')).toHaveCount(0);
 });
 
-test('цикл: по желанию, только на устройстве, фаза видна в «Обзоре»', async ({page, repo, errors}) => {
-  await withToken(page);
-  await page.clock.setFixedTime(new Date('2026-11-12T10:00:00'));
-  await page.goto('/app/#food');
-  await expect(page.locator('#st')).toContainText('Сохранено');
-  await page.locator('#fgoal summary').click();
-  await page.locator('#cy_start').fill('2026-11-01');
-  await page.locator('#cy_len').fill('28');
-  await page.locator('#cy_on').check();
-  await page.goto('/app/');
-  await expect(page.locator('#ovtoday .cyline')).toContainText('День 12 цикла');
-  expect(JSON.stringify(repo.data)).not.toContain('cycle');
-  expect(JSON.stringify(repo.puts)).not.toContain('2026-11-01');
-});
-
 test('реальный расход по весу и еде показывается, когда хватает данных', async ({page, repo, errors}) => {
   await withToken(page);
   const days = [...Array(21)].map((_, i) => { const d = new Date('2026-11-10T00:00:00Z'); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });

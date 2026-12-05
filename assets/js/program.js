@@ -1,0 +1,303 @@
+// Программа от тренера: разбор таблицы или текста в план (недели × дни × упражнения),
+// сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
+// Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
+// оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
+import {e1, e1k} from './core.js';
+import {CATALOG} from './catalog.js';
+
+// «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
+const SEP = "[*xхХX×'’`\"°:]";
+const SET_RE = new RegExp(`(?<![\\d.,])([1-9])\\s*(?:${SEP}|по)\\s*(\\d{1,3}(?:\\s*[-–]\\s*\\d{1,3})?)(?![\\d.,])`, 'g');
+// повторы, которые реально встречаются в программах — по ним расшифровываются ошибки распознавания фото
+const OCR_REPS = new Set([6, 8, 10, 12, 15, 20, 25, 30]);
+
+const clean = s => String(s ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const reps = raw => { const m = String(raw).match(/\d+/); return m ? +m[0] : null; };
+
+// Ячейка с фото: «312» → 3×12, «442» → 4×12 (звёздочка прочиталась как «4»), «2112» → 2×12,
+// «3%» → 3×8 под вопросом. Возвращает {s, r, raw, u} — u: распознано неуверенно, проверить.
+export function decodeOcrCell(c) {
+  let t = clean(c).replace(/^[|[\]_(){}]+|[|[\]_(){}.,]+$/g, '').replace(/^#/, '4*').replace(/^[зЗ]/, '3');
+  if (!t) return null;
+  const m = t.match(new RegExp(`^([1-6])\\s*${SEP}\\s*(\\d{1,2})$`));
+  if (m && OCR_REPS.has(+m[2])) return {s: +m[1], r: +m[2], raw: `${m[1]}×${m[2]}`, u: false};
+  const pm = t.match(/^([1-6])\s*[*'"°:]?\s*%\s*(\d{0,2})$/);
+  if (pm) { const r = pm[2] && OCR_REPS.has(+pm[2]) ? +pm[2] : 8; return {s: +pm[1], r, raw: `${pm[1]}×${r}`, u: true}; }
+  if (m) { const r = +m[2]; return {s: +m[1], r, raw: `${m[1]}×${r}`, u: !OCR_REPS.has(r)}; }
+  if (!/^[1-6]\d{1,3}$/.test(t)) return null;
+  const s = +t[0], rest = t.slice(1);
+  const tries = [[rest, false], [rest.slice(1), true], ['1' + rest.slice(1), true]];
+  for (const [x, u] of tries) if (x && OCR_REPS.has(+x)) return {s, r: +x, raw: `${s}×${+x}`, u};
+  if (rest.length === 1) { const r = +('1' + rest); if (OCR_REPS.has(r)) return {s, r, raw: `${s}×${r}`, u: true}; }
+  return null;
+}
+
+// Подходы в строке: обычные «3*8» из текста/PDF/Excel и (для фото) расшифрованные ячейки
+function setsOf(cells, ocr) {
+  const out = [];
+  let firstAt = -1, pre = '';
+  cells.forEach((c, i) => {
+    const t = clean(c);
+    let found = false;
+    for (const m of t.matchAll(SET_RE)) {
+      const r = m[2].replace(/\s/g, '').replace('–', '-');
+      out.push({s: +m[1], r: reps(r), raw: `${m[1]}×${r}`, u: false});
+      if (firstAt < 0) { firstAt = i; pre = t.slice(0, m.index); }
+      found = true;
+    }
+    if (!found && ocr) {
+      const d = decodeOcrCell(t);
+      if (d && (out.length || i > 0)) { out.push(d); if (firstAt < 0) firstAt = i; }
+    }
+  });
+  return {sets: out, firstAt, pre};
+}
+
+const DAY_RE = /^(?:тренировка|занятие|день|day|workout|session|training)(?![а-яёa-z])[^\d\n]{0,24}(\d{1,2})(?!\d)/i;
+const WEEKDAYS = /^(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?![а-яёa-z])/i;
+
+// Номера недель «1 2 3 … 8» в строке (заголовок блока)
+function weekHeader(cells) {
+  const ints = cells.flatMap(c => (clean(c).match(/\d+/g) || []).map(Number));
+  const words = cells.join(' ').match(/[а-яa-z]{4,}/gi) || [];
+  if (ints.length < 3 || words.some(w => !/^(недел|week|день|day|упражн|exerc)/i.test(w))) return 0;
+  if (ints[0] !== 1) return 0;
+  let n = 1;
+  for (const x of ints.slice(1)) if (x === n + 1) n = x; else if (x > n + 1 && x <= n + 2) n = x; else return 0;
+  return n >= 3 ? n : 0;
+}
+
+function nameFrom(cells, firstAt, pre = '') {
+  // название — ячейки до первого подхода и текст перед ним в той же ячейке
+  let parts = [...cells.slice(0, firstAt < 0 ? cells.length : firstAt).map(clean), clean(pre)];
+  parts = parts.filter(p => p && !/^(superset|суперсет|ss|\d{1,2}[.)]?|№|[|[\]_]+)$/i.test(p) && !/^(вес|weight|количество повторов|повторы|reps)$/i.test(p));
+  let n = parts.join(' ').replace(/^[\d\s.)|[\]_:-]+(?=[A-Za-zА-Яа-яЁё])/, '').replace(/[|[\]_]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s:;,.-]+$/, '').trim();
+  return n.length >= 2 && /[A-Za-zА-Яа-яЁё]{2}/.test(n) ? n : '';
+}
+
+const leadDigit = cells => { const c = clean(cells[0]); const m = c.match(/^(\d)\s*(?:[|[]|$)/); return m && cells.length > 1 ? +m[1] : (/^\d\s*\|/.test(c) ? +c[0] : 0); };
+
+// Главная функция: строки (массивы ячеек) → черновик программы для проверки пользователем.
+// opts.ocr — строки получены с фото: включает расшифровку «312» и подобных ячеек.
+export function parseProgram(rows, opts = {}) {
+  const ocr = !!opts.ocr;
+  const days = [], notes = [];
+  let cur = null, title = '', blockWeeks = 0, setsMode = false, digitRows = [];
+  const newDay = () => { cur = {name: title || '', items: [], digit: 0}; days.push(cur); title = ''; return cur; };
+  const lines = rows.map(r => (Array.isArray(r) ? r : [r]).map(clean).filter(c => c !== ''));
+  for (const cells of lines) {
+    if (!cells.length) continue;
+    const text = cells.join(' ');
+    // таблица «подход = столбец»: заголовок «№ | Упражнение | Подход | 1 | 2 | 3 | 4»
+    if (/упражнени|exercise/i.test(text) && /подход|сет|set/i.test(text) && !SET_RE.test(text)) {
+      SET_RE.lastIndex = 0; setsMode = true; newDay(); continue;
+    }
+    SET_RE.lastIndex = 0;
+    if (setsMode) {
+      const li = cells.findIndex(c => /^(количество повторов|повторы|повторений|reps|repetitions)$/i.test(c));
+      const wi = cells.findIndex(c => /^(вес|weight|кг)$/i.test(c));
+      if (li > 0 || wi > 0) {
+        const at = li > 0 ? li : wi, name = nameFrom(cells.slice(0, at), -1), vals = cells.slice(at + 1);
+        const nums = vals.filter(v => /\d/.test(v)), note = vals.filter(v => !/\d/.test(v) || /[а-яa-z]{3}/i.test(v) && !/^\(?\d/.test(v)).join(' ');
+        if (!cur) newDay();
+        let it = cur.items.find(x => x.src === name);
+        if (!it && name) { it = {src: name, plan: [], ss: /superset|суперсет/i.test(cells[0]), note: ''}; cur.items.push(it); }
+        if (!it) continue;
+        if (li > 0 && nums.length) {
+          const pure = nums.filter(v => !/[а-яa-z]{3}/i.test(v));
+          const r = reps(pure[0]);
+          it.plan = [{s: pure.length, r, raw: pure.every(v => v === pure[0]) ? `${pure.length}×${pure[0]}` : pure.join(' / '), u: false}];
+          if (note) it.note = note;
+        } else if (wi > 0) {
+          const ws = nums.map(v => parseFloat(v.replace(',', '.'))).filter(x => x > 0);
+          if (ws.length) it.w = ws[0];
+        }
+        continue;
+      }
+    }
+    const wh = weekHeader(cells);
+    if (wh) { blockWeeks = wh; if (!cur || cur.items.length || title) newDay(); else if (title) cur.name = title; continue; }
+    const dm = text.match(DAY_RE) || text.match(WEEKDAYS);
+    const {sets, firstAt, pre} = setsOf(cells, ocr);
+    if (!sets.length) {
+      if (dm && text.length < 60) { if (cur && !cur.items.length) cur.name = text; else { title = text; cur = null; } }
+      else if (text.length > 24 && /[а-яa-z]{4}/i.test(text) && !/^[|[\]\s\d]+$/.test(text)) notes.push(text);
+      continue;
+    }
+    // фото: в строке должно быть хотя бы 3 подхода (иначе это мусор распознавания)
+    if (ocr && sets.length < 3) continue;
+    const name = nameFrom(cells, firstAt, pre);
+    if (!name) continue;
+    if (!cur) newDay();
+    const d = leadDigit(cells);
+    if (d) digitRows.push({day: cur, idx: cur.items.length, d});
+    let w = null;
+    const wm = text.match(/(\d+(?:[.,]\d+)?)\s*(?:кг|kg)/i);
+    if (wm) w = parseFloat(wm[1].replace(',', '.'));
+    cur.items.push({src: name, plan: sets.map(({s, r, raw, u}) => ({s, r, raw, u})), ss: false, note: '', ...(w ? {w} : {})});
+    void blockWeeks;
+  }
+  // фото: если заголовок блока не распознался, два дня слиплись — делим по номерам дней
+  // (номер дня стоит посередине блока, значит граница — посередине между номерами)
+  for (const day of [...days]) {
+    const ds = digitRows.filter(x => x.day === day);
+    if (ds.length < 2) continue;
+    const cuts = [];
+    for (let i = 1; i < ds.length; i++) if (ds[i].d !== ds[i - 1].d) cuts.push(Math.ceil((ds[i - 1].idx + ds[i].idx) / 2));
+    if (!cuts.length) continue;
+    const parts = [];
+    let from = 0;
+    for (const c of cuts) { parts.push(day.items.slice(from, c)); from = c; }
+    parts.push(day.items.slice(from));
+    const at = days.indexOf(day);
+    days.splice(at, 1, ...parts.map((items, i) => ({name: i ? '' : day.name, items})));
+  }
+  const kept = days.filter(d => d.items.length).map((d, i) => ({name: d.name || `День ${i + 1}`, items: d.items}));
+  const weeks = Math.max(1, ...kept.flatMap(d => d.items.map(i => i.plan.length)));
+  return {days: kept, weeks, notes, uncertain: kept.reduce((n, d) => n + d.items.reduce((m, i) => m + i.plan.filter(p => p.u).length, 0), 0)};
+}
+
+// Текст (сообщение от тренера, вставка, распознанное фото) → строки таблицы
+export function rowsFromText(text, ocr = false) {
+  return String(text || '').split(/\r?\n/).map(l => {
+    if (/\t/.test(l)) return l.split('\t');
+    if (ocr) return l.split(/\s*[|[\]]\s*/).flatMap(c => /^[\d#%*'"°:]+(\s+[\d#%*'"°:]+)+$/.test(c.trim()) ? c.trim().split(/\s+/) : [c]);
+    if (/[|]/.test(l)) return l.split(/\s*[|[\]]\s*/);
+    if (/;/.test(l) && !SET_RE.test(l)) { SET_RE.lastIndex = 0; return l.split(';'); }
+    SET_RE.lastIndex = 0;
+    return [l];
+  });
+}
+
+/* ---------- названия: «Болгарский» → «Болгарские выпады» ---------- */
+const ABBR = {рез: 'резинкой', срез: 'с резинкой', гант: 'гантелями', сгант: 'с гантелями', шт: 'штанга', накл: 'наклоне', внакл: 'в наклоне',
+  узк: 'узко', 1: 'одной', одн: 'одной', австрал: 'австралийские', мостик: 'мост', ктурнику: 'к турнику', вбок: 'вбок'};
+const STOP = new Set(['с', 'на', 'в', 'к', 'по', 'и', 'для', 'из', 'за', 'до', 'от', 'со', 'во', 'the', 'a', 'with']);
+export const normName = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim()
+  .split(' ').map(w => ABBR[w] || w).join(' ');
+const stems = s => normName(s).split(' ').filter(w => w && !STOP.has(w)).map(w => w.length > 5 ? w.slice(0, 5) : w);
+const near = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
+// Похожесть названий 0…1: доля слов исходного названия, найденных в кандидате, со штрафом за лишние
+export function nameScore(src, cand) {
+  const a = stems(src), b = stems(cand);
+  if (!a.length || !b.length) return 0;
+  const hit = a.filter(x => b.some(y => near(x, y))).length;
+  const back = b.filter(y => a.some(x => near(x, y))).length;
+  // главное слово (движение) обязано совпасть, и найдено больше половины слов
+  if (!b.some(y => near(a[0], y)) || (a.length > 1 && hit / a.length <= 0.5)) return 0;
+  return (hit / a.length) * 0.75 + (back / b.length) * 0.25;
+}
+
+// Лучшее совпадение: сначала свои упражнения из дневника, потом справочник (с другими названиями)
+export function matchExercise(src, mine = [], alias = {}) {
+  const k = normName(src);
+  if (alias[k]) return {ex: alias[k], score: 1};
+  let best = null;
+  const consider = (ex, label, bonus) => {
+    const sc = nameScore(src, label) + bonus;
+    if (!best || sc > best.score) best = {ex, score: sc};
+  };
+  for (const n of mine) consider(n, n, 0.15);
+  for (const c of CATALOG) for (const n of [c.n, ...(c.a || [])]) consider(c.n, n, 0);
+  return best && best.score >= 0.55 ? {ex: best.ex, score: Math.min(1, best.score)} : null;
+}
+
+/* ---------- программа: очередь, план на тренировку, итоги ---------- */
+export const slotKey = (w, d) => `${w}:${d}`;
+export function slots(p) {
+  const out = [];
+  for (let w = 1; w <= p.weeks; w++) for (let d = 0; d < p.days.length; d++) out.push({w, d});
+  return out;
+}
+export const doneSet = p => new Set((p.done || []).map(x => slotKey(x.w, x.d)));
+export function nextSlot(p) { const s = doneSet(p); return slots(p).find(x => !s.has(slotKey(x.w, x.d))) || null; }
+export function progressOf(p) { const all = slots(p).length, n = doneSet(p).size; return {done: n, all, pct: all ? n / all : 0}; }
+export const planAt = (it, w) => it.plan[w - 1] || it.plan[it.plan.length - 1] || {s: 3, r: 10, raw: '3×10'};
+
+const rowsOf = (W, ex) => W.flatMap(w => (w.items || []).filter(i => i.ex === ex).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id})))
+  .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
+// Вес под новое число повторов — через расчётный максимум (≈1ПМ, Бжицки), с шагом 0,5 кг
+export function weightFor(last, r) {
+  if (!last || !(last.w > 0) || !r) return last ? last.w ?? null : null;
+  if (last.r === r) return last.w;
+  const w = e1(last.w, last.r) / e1k(r);
+  return Math.max(0.5, Math.round(w * 2) / 2);
+}
+
+// Упражнения для тренировки по программе: подходы и повторы — из плана, вес — от прошлого раза
+export function planWorkout(p, slot, W) {
+  const day = p.days[slot.d];
+  return day.items.map(it => {
+    const pl = planAt(it, slot.w), ex = it.ex || it.src, last = rowsOf(W, ex).pop() || null;
+    const w = last ? weightFor(last, pl.r) : (it.w ?? null);
+    return {ex, m: last ? !!last.m : false, s: pl.s, r: pl.r || 10, w, wt: last?.wt || undefined, ...(last?.mc ? {mc: last.mc} : {}),
+      l: last?.l || '', v: '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note].filter(Boolean).join(' · '), plan: pl.raw, prev: last};
+  });
+}
+
+// Похожесть тренировки на день программы — доля упражнений дня, которые есть в тренировке
+export function daySimilarity(day, workout) {
+  const names = (workout.items || []).map(i => i.ex);
+  if (!day.items.length) return 0;
+  const hit = day.items.filter(it => names.some(n => n === it.ex || nameScore(it.ex || it.src, n) >= 0.6 || nameScore(it.src, n) >= 0.6)).length;
+  return hit / day.items.length;
+}
+
+// Уже сделанные тренировки (с даты начала) → места в программе: по порядку недель,
+// внутри недели — самый похожий из несделанных дней
+export function linkHistory(p, W) {
+  const done = [...(p.done || [])], used = new Set(done.map(x => x.wid));
+  const list = W.filter(w => w.date >= (p.start || '') && !used.has(w.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const links = [];
+  for (const w of list) {
+    const ds = new Set(done.map(x => slotKey(x.w, x.d)));
+    const week = slots(p).find(s => !ds.has(slotKey(s.w, s.d)))?.w;
+    if (!week) break;
+    let best = null;
+    p.days.forEach((day, d) => {
+      if (ds.has(slotKey(week, d))) return;
+      const sc = daySimilarity(day, w);
+      if (sc >= 0.4 && (!best || sc > best.sc)) best = {d, sc};
+    });
+    if (best) { const x = {w: week, d: best.d, wid: w.id, date: w.date}; done.push(x); links.push(x); }
+  }
+  return links;
+}
+
+// Итоги программы: по каждому упражнению — первый и последний раз в рамках программы
+export function programResults(p, W) {
+  const ids = new Set((p.done || []).map(x => x.wid));
+  const ws = W.filter(w => ids.has(w.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const exs = [...new Set(p.days.flatMap(d => d.items.map(i => i.ex || i.src)))];
+  let ton = 0;
+  for (const w of ws) for (const it of w.items || []) if (it.w > 0) ton += it.s * it.r * it.w * ((it.wt === 'leg' || it.wt === 'arm') ? 2 : 1);
+  const items = exs.map(ex => {
+    const rows = rowsOf(ws, ex);
+    if (!rows.length) return {ex, n: 0};
+    const first = rows[0], last = rows[rows.length - 1];
+    const best = rows.reduce((m, r) => (e1(r.w, r.r) || 0) > (e1(m.w, m.r) || 0) ? r : m, rows[0]);
+    const a = e1(first.w, first.r), b = e1(last.w, last.r);
+    return {ex, n: rows.length, first: {w: first.w, r: first.r, s: first.s, date: first.date}, last: {w: last.w, r: last.r, s: last.s, date: last.date},
+      best: {w: best.w, r: best.r}, dw: first.w != null && last.w != null ? Math.round((last.w - first.w) * 100) / 100 : null,
+      pct: a && b ? b / a - 1 : null};
+  });
+  const withPct = items.filter(i => i.pct != null && i.n >= 2);
+  const avg = withPct.length ? withPct.reduce((s, i) => s + i.pct, 0) / withPct.length : null;
+  const top = [...withPct].sort((x, y) => y.pct - x.pct).slice(0, 3).map(i => i.ex);
+  return {sessions: ws.length, planned: slots(p).length, from: ws[0]?.date || null, to: ws[ws.length - 1]?.date || null,
+    tonnage: Math.round(ton), avgPct: avg, top, items};
+}
+
+// С какой даты, скорее всего, уже идёт программа: самая ранняя дата, начиная с которой
+// каждая тренировка похожа на один из дней программы (для «отметить уже сделанные»)
+export function suggestStart(p, W) {
+  const ws = [...W].sort((a, b) => (a.date < b.date ? 1 : -1));
+  let best = null;
+  for (let k = 0; k < Math.min(ws.length, p.days.length * p.weeks); k++) {
+    const d = ws[k].date, total = W.filter(w => w.date >= d).length;
+    if (linkHistory({...p, start: d, done: []}, W).length === total) best = d; else break;
+  }
+  return best;
+}

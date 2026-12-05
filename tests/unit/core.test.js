@@ -49,9 +49,11 @@ describe('форматирование', () => {
 });
 
 describe('расчёты силы', () => {
-  test('e1 — оценка 1ПМ по Эпли, повторы ограничены 30', () => {
+  test('e1 — оценка 1ПМ по Бжицки, повторы ограничены 50', () => {
     assert.equal(e1(30, 10), 40);
-    assert.equal(e1(10, 60), e1(10, 30));
+    assert.equal(e1(10, 60), e1(10, 50));
+    assert.ok(e1(15, 15) > e1(20, 6), '15×15 кг сильнее, чем 6×20 кг');
+    assert.equal(e1(50, 1), 50);
     assert.equal(e1(0, 10), null);
     assert.equal(e1(20, 0), null);
   });
@@ -234,28 +236,15 @@ describe('рекорды', () => {
   });
 });
 
-import {WTFIX, WTFIX_UNTIL} from '../../assets/js/core.js';
 describe('тип веса в гантельных упражнениях', () => {
-  test('старые записи с «общим» весом → на руку/ногу; новые и уже указанные не трогаются', () => {
-    const W = [
-      wo('2026-11-20', [item({ex: 'Боковые отведения', wt: 'total'}), item({ex: 'Румынская с гантелями'}), item({ex: 'Болгарские выпады', wt: 'leg'})]),
-      wo('2026-12-10', [item({ex: 'Боковые отведения', wt: 'total'})]),
-    ];
-    delete W[0].items[1].wt;
+  test('сохранённый «общий» вес не перезаписывается при синхронизации', () => {
+    const W = [wo('2026-10-10', [item({ex: 'Скорпион', w: 8, wt: 'total'}), item({ex: 'Боковые отведения', wt: 'arm'})])];
     const [out, changed] = migrate(W);
-    assert.equal(changed, true);
-    assert.deepEqual(out[0].items.map(i => i.wt), ['arm', 'leg', 'leg']);
-    assert.equal(out[1].items[0].wt, 'total', `после ${WTFIX_UNTIL} «общий» — осознанный выбор`);
-    for (const k of ['Боковые отведения', 'Отведения вбок', 'Жим гантелей 45°', 'Y-подъемы']) assert.equal(WTFIX[k], 'arm', k);
-    for (const k of ['Болгарские выпады', 'Румынская с гантелями', 'Румынская на 1 ноге', 'Жим одной ногой, блочный тренажёр', 'Жим одной ногой, тренажёр 45° с блинами', 'Махи вбок на ягодицы', 'Скорпион', 'Скорпион (тренажёр)']) assert.equal(WTFIX[k], 'leg', k);
+    assert.equal(changed, false);
+    assert.deepEqual(out[0].items.map(i => i.wt), ['total', 'arm']);
   });
   test('в groups у строки есть индекс записи в тренировке', () => {
     const G = groups([wo('2026-01-01', [item({ex: 'А'}), item({ex: 'Б'})])]);
     assert.equal(G.find(g => g.key === 'Б').rows[0].ii, 1);
   });
-});
-
-test('тип веса в WTFIX совпадает со справочником', async () => {
-  const {catalogOf} = await import('../../assets/js/muscles.js');
-  for (const [k, v] of Object.entries(WTFIX)) assert.equal(catalogOf(k)?.wt, v, k);
 });

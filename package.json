@@ -17,6 +17,10 @@
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",
     "@playwright/test": "1.63.0",
-    "exceljs": "4.4.0"
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/rus": "^1.0.0",
+    "exceljs": "4.4.0",
+    "pdfjs-dist": "^4.10.38",
+    "tesseract.js": "^5.1.1"
   }
 }

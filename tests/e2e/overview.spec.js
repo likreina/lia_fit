@@ -25,8 +25,11 @@ test.describe('обзор', () => {
     await page.locator('#bento [data-op="30"]').click();
     await expect(page.locator('#bento [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#bento [data-wg="1"]').click();
-    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 4');
+    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 17');
+    await expect(page.locator('#orh')).toHaveText('Кольца месяца');
     await expect.poll(() => repo.data.profile?.wgoal).toBe(4);
+    await page.locator('#bento [data-op="7"]').click();
+    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 4');
     await page.locator('#og_ex').selectOption('Ягодичный мост');
     await page.locator('#og_w').fill('80');
     await page.locator('#og_r').fill('8');

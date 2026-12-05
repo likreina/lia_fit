@@ -10,6 +10,8 @@ export const test = base.extend({
   // repo.data = содержимое data.json (null → файла нет), repo.puts = все записи сайта
   repo: async ({page}, use) => {
     const repo = {data: structuredClone(DATA), sha: 'sha-1', puts: [], status: null};
+    // анкету первого входа проверяет отдельный тест — в остальных она не всплывает
+    await page.addInitScript(() => { if (!sessionStorage.getItem('onb_test')) localStorage.setItem('lia_onb', 'later'); });
     await page.route('https://fonts.googleapis.com/**', r => r.abort());
     await page.route('https://fonts.gstatic.com/**', r => r.abort());
     await page.route('https://api.github.com/**', async route => {
