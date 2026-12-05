@@ -24,9 +24,15 @@ test.describe('обзор', () => {
     await expect(page.locator('#bento .kpi').first()).toContainText('Тренировки за 7 дней');
     await page.locator('#bento [data-op="30"]').click();
     await expect(page.locator('#bento [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('#bento [data-wg="1"]').click();
-    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 17');
-    await expect(page.locator('#orh')).toHaveText('Кольца месяца');
+    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 13');
+    await expect(page.locator('#orh')).toHaveText('Цель на месяц');
+    // цель тренировок в неделю меняется в анкете
+    await page.locator('#mnb').click();
+    await page.locator('#onbopen').click();
+    await page.locator('#onb_sex [data-osex=f]').click();
+    await page.locator('#onb_wg [data-owg="4"]').click();
+    await page.locator('#onb_ok').check();
+    await page.locator('#onbform button[type=submit]').click();
     await expect.poll(() => repo.data.profile?.wgoal).toBe(4);
     await page.locator('#bento [data-op="7"]').click();
     await expect(page.locator('#bento .rleg li').first()).toContainText('/ 4');

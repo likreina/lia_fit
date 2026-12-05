@@ -160,8 +160,11 @@ test('кнопка записи всегда с одной подписью', as
 test('обзор: показатели с изменением, кольца недели, календарь регулярности, рекорды', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
   await page.goto('/app/');
-  await expect(page.locator('#bento .kpi')).toHaveCount(4);
+  // еда не ведётся — карточки калорий нет, колец белка и воды тоже
+  await expect(page.locator('#bento .kpi')).toHaveCount(3);
   await expect(page.locator('#bento .kpi').nth(1)).toContainText('Тоннаж');
+  await expect(page.locator('#bento .rleg li')).toHaveCount(1);
+  await expect(page.locator('#orh')).toHaveText('Цель на неделю');
   await expect(page.locator('#bento .kpi .spark').first()).toBeVisible();
   await expect(page.locator('#bento .rings svg')).toHaveAttribute('aria-label', /Тренировки \d+ из \d+/);
   expect(await page.locator('#bento .hm rect.on').count()).toBeGreaterThan(10);
