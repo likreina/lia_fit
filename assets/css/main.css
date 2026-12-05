@@ -568,3 +568,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:700px){.tqgrid{grid-template-columns:minmax(0,1fr)}.tqbody .body{max-height:240px}}
 
 .jhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+
+/* ---------- шаблоны, цикл, реальный расход ---------- */
+.tpls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}.tpls:empty{display:none}
+.tplh{font-size:13px;color:var(--mute)}.tpl{display:inline-flex;align-items:center;gap:2px}.tplx{width:36px;padding:0}
+.cyc{border:1px dashed var(--line);border-radius:16px;padding:12px 14px;margin:4px 0 0}.cyc legend{font-size:13px;color:var(--mute);padding:0 6px}
+.cygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.cyline{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:color-mix(in oklab,var(--plum) 12%,var(--soft))}
+.adapt{margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in oklab,var(--acc) 10%,var(--soft))}.adapt h4{margin:0 0 6px;font:700 15px var(--display)}.adapt p{margin:4px 0}
+p.adapt{background:none;padding:0}
