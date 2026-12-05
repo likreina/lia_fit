@@ -1,0 +1,105 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseProgram, rowsFromText, decodeOcrCell, matchExercise, nextSlot, planWorkout, linkHistory, programResults, weightFor, suggestStart, slots} from '../../assets/js/program.js';
+
+const fx = f => readFileSync(new URL('../fixtures/' + f, import.meta.url), 'utf8');
+
+test('ячейки с фото: звёздочка, прочитанная как 4, 1, % или апостроф', () => {
+  assert.deepEqual(decodeOcrCell("3'8"), {s: 3, r: 8, raw: '3×8', u: false});
+  assert.equal(decodeOcrCell('312').r, 12);
+  assert.equal(decodeOcrCell('442').r, 12);
+  assert.equal(decodeOcrCell('2112').r, 12);
+  assert.equal(decodeOcrCell('4720').r, 20);
+  assert.equal(decodeOcrCell('#15').s, 4);
+  assert.equal(decodeOcrCell('3%').u, true);
+  assert.equal(decodeOcrCell('Присед'), null);
+});
+
+test('таблица «недели по столбцам» из текста / PDF', () => {
+  const rows = [['Тренировка в зале 1'], ['День', 'Упражнения', 'Недели'], ['1', '2', '3', '4'],
+    ['Присед с резинкой', '3*6', '4*8', '2*8', '3*6'], ['1', 'Подтягивания', '3*15', '3*8', '2*6', '3*12'],
+    ['Тренировка в зале 2'], ['1', '2', '3', '4'], ['Румынская тяга с гант', '3*6', '4*12', '2*12', '3*6']];
+  const p = parseProgram(rows);
+  assert.equal(p.days.length, 2);
+  assert.equal(p.weeks, 4);
+  assert.equal(p.days[0].name, 'Тренировка в зале 1');
+  assert.equal(p.days[0].items[1].src, 'Подтягивания');
+  assert.deepEqual(p.days[0].items[0].plan.map(x => x.raw), ['3×6', '4×8', '2×8', '3×6']);
+  assert.equal(p.uncertain, 0);
+});
+
+test('сообщение от тренера текстом', () => {
+  const p = parseProgram(rowsFromText('День 1\nПрисед 3х10 40 кг\nМост 4*12\n\nДень 2\nРумынская тяга 3 по 12'));
+  assert.equal(p.days.length, 2);
+  assert.equal(p.days[0].items[0].w, 40);
+  assert.equal(p.days[1].items[0].plan[0].r, 12);
+  assert.equal(p.weeks, 1);
+});
+
+test('таблица «подход = столбец» с весом и повторами (Excel тренера)', () => {
+  const rows = [['', '№', 'Упражнение', 'Подход (сет)', 1, 2, 3, 4, 'Примечание'],
+    ['SUPERSET', 1, 'Разгибания ног', 'Вес'], ['SUPERSET', 1, 'Разгибания ног', 'Количество повторов', 15, 15, 15],
+    ['', 5, 'Гиперэкстензия ягодичная', 'Количество повторов', '15*4', '15*4', '15*4', '15*4', 'ОП 15 секунд'],
+    [], ['', '№', 'Упражнение', 'Подход (сет)', 1, 2, 3, 4], ['', 1, 'Подтягивания в Гравитроне', 'Вес', 20], ['', 1, 'Подтягивания в Гравитроне', 'Количество повторов', 15, 12, 10, 8]];
+  const p = parseProgram(rows.map(r => r.map(String)));
+  assert.equal(p.days.length, 2);
+  assert.equal(p.days[0].items[0].ss, true);
+  assert.equal(p.days[0].items[0].plan[0].raw, '3×15');
+  assert.equal(p.days[0].items[1].note, 'ОП 15 секунд');
+  assert.equal(p.days[1].items[0].plan[0].raw, '15 / 12 / 10 / 8');
+  assert.equal(p.days[1].items[0].w, 20);
+});
+
+test('фото программы (распознанный текст): дни, 8 недель, упражнения', () => {
+  for (const f of ['ocr-plan-new.txt', 'ocr-plan-old.txt']) {
+    const p = parseProgram(rowsFromText(fx(f), true), {ocr: true});
+    assert.equal(p.weeks, 8, f);
+    assert.ok(p.days.length >= 3, f + ': ' + p.days.length);
+    const names = p.days.flatMap(d => d.items.map(i => i.src));
+    assert.ok(names.includes('Боковые отведения'), f);
+    assert.ok(names.length >= 18, f);
+    assert.ok(p.days.every(d => d.items.every(i => i.plan.length >= 6)), f);
+  }
+});
+
+test('названия из программы → упражнения дневника и справочника', () => {
+  assert.equal(matchExercise('Болгарский', [])?.ex, 'Болгарские выпады');
+  assert.equal(matchExercise('Верхний блок', ['Верхний блок, обратный хват'])?.ex, 'Верхний блок, обратный хват');
+  assert.equal(matchExercise('Приседания с рез', []), null);
+  assert.equal(matchExercise('Фрогги', [], {'фрогги': 'Разведения на ягодицы стоя'})?.ex, 'Разведения на ягодицы стоя');
+});
+
+const prog = {weeks: 2, start: '2026-11-27', days: [
+  {name: 'День 1', items: [{src: 'Присед', ex: 'Присед в Смите', plan: [{s: 3, r: 8, raw: '3×8'}, {s: 4, r: 12, raw: '4×12'}]}]},
+  {name: 'День 2', items: [{src: 'Румынская', ex: 'Румынская с гантелями', plan: [{s: 3, r: 12, raw: '3×12'}]}]}], done: []};
+const W = [
+  {id: 'a', date: '2026-11-20', items: [{ex: 'Присед в Смите', s: 3, r: 8, w: 20}]},
+  {id: 'b', date: '2026-11-27', items: [{ex: 'Присед в Смите', s: 3, r: 8, w: 25}]},
+  {id: 'c', date: '2026-11-29', items: [{ex: 'Румынская с гантелями', s: 3, r: 12, w: 20}]},
+];
+
+test('очередь: следующая тренировка и вес под новые повторы', () => {
+  assert.deepEqual(nextSlot(prog), {w: 1, d: 0});
+  assert.equal(slots(prog).length, 4);
+  const it = planWorkout({...prog, done: [{w: 1, d: 0}, {w: 1, d: 1}]}, {w: 2, d: 0}, W)[0];
+  assert.equal(it.s, 4); assert.equal(it.r, 12);
+  assert.equal(it.w, weightFor({w: 25, r: 8}, 12));
+  assert.ok(it.w < 25 && it.w > 18);
+});
+
+test('уже сделанные тренировки привязываются к дням, дата начала угадывается', () => {
+  const links = linkHistory(prog, W);
+  assert.deepEqual(links.map(x => [x.wid, x.w, x.d]), [['b', 1, 0], ['c', 1, 1]]);
+  assert.equal(suggestStart(prog, W), '2026-11-27');
+});
+
+test('итоги программы: было → стало', () => {
+  const W2 = [...W, {id: 'd', date: '2026-12-04', items: [{ex: 'Присед в Смите', s: 4, r: 12, w: 25}]}];
+  const r = programResults({...prog, done: [{w: 1, d: 0, wid: 'b'}, {w: 1, d: 1, wid: 'c'}, {w: 2, d: 0, wid: 'd'}]}, W2);
+  assert.equal(r.sessions, 3); assert.equal(r.planned, 4);
+  const sq = r.items.find(i => i.ex === 'Присед в Смите');
+  assert.equal(sq.first.w, 25); assert.equal(sq.last.r, 12);
+  assert.ok(sq.pct > 0);
+  assert.equal(r.top[0], 'Присед в Смите');
+});

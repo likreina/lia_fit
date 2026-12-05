@@ -33,7 +33,8 @@ const v = hash.digest('hex').slice(0, 10);
 
 const rules = [
   // HTML: href/src/srcset на assets/ и ../assets/ (кроме абсолютных адресов)
-  [/\.html$/, s => s.replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)],
+  [/\.html$/, s => s.replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
+    .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
   // JS-модули: import ... from './x.js'
   [/\.js$/, s => s.replace(/(from\s*'\.\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
   // манифест: иконки
@@ -50,7 +51,8 @@ for (const f of await walk(out)) {
 // (другой домен) он не трогает — данные всегда идут в сеть, а без сети копятся на устройстве.
 const shell = ['./', 'index.html', 'app/', 'app/index.html', 'app/manifest.webmanifest',
   ...(await walk(join(out, 'assets'))).map(f => f.slice(out.length + 1).split('\\').join('/'))
-    .filter(f => !f.startsWith('assets/img/')).map(f => `${f}?v=${v}`)];
+    // картинки лендинга, словари других языков и pdf.js не нужны сразу — кэшируются при первом обращении
+    .filter(f => !/^assets\/(img|i18n|vendor\/pdfjs)\//.test(f)).map(f => `${f}?v=${v}`)];
 await writeFile(`${out}/sw.js`, `// Сгенерировано scripts/build.js — версия ${v}
 const C = 'lia-${v}', FILES = ${JSON.stringify(shell)};
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -64,8 +66,11 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(e.request).then(r => r || caches.match(u.pathname.includes('/app/') ? 'app/' : './'))));
     return;
   }
-  // файлы с версией в адресе не меняются — сначала кэш
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  // файлы с версией в адресе не меняются — сначала кэш; загруженные по требованию тоже кладём в кэш
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+    if (res.ok && u.searchParams.get('v') === '${v}') { const cp = res.clone(); caches.open(C).then(c => c.put(e.request, cp)); }
+    return res;
+  })));
 });
 `);
 console.log(`Сайт собран в ${out}/: ${files.join(', ')} · версия файлов ${v} (${n} файлов со ссылками)`);
