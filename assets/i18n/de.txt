@@ -1571,3 +1571,12 @@ Name des Trainers (optional)
 Zum Beispiel „Erstes Programm“
 Schritte heute
 z. B. 8500
+Kraft — nach geschätztem Maximum (≈1RM, Brzycki-Formel): Gewicht und Wiederholungen werden auf eine Zahl gebracht, daher sind 4 × 60 kg und 12 × 45 kg vergleichbar und die Periodisierung verfälscht nichts. Vorher — bester Satz des ersten Trainings, nachher — des letzten. Tonnage — Gewicht × Wiederholungen × Sätze pro Training, erstes gegen letztes.
+Kraft — nach geschätztem Maximum (≈1RM, Brzycki-Formel): Gewicht und Wiederholungen werden auf eine Zahl gebracht, daher sind 4 × 60 kg und 12 × 45 kg vergleichbar. Vorher — bester Satz der ersten Trainings im Zeitraum, nachher — der letzten.
+Noch nichts zu vergleichen: jede Übung wurde einmal gemacht — Vergleiche gibt es ab Woche 2 des Programms.
+Tonnage gesamt
+Tonnage pro Training
+erstes → letztes
+nach ≈1RM
+≈1RM, kg
+% — Kraftzuwachs nach geschätztem Maximum (≈1RM, Brzycki-Formel): Gewicht und Wiederholungen werden auf eine Zahl gebracht, daher sind schwere 4er- und leichte 12er-Sätze vergleichbar. Bester Satz der ersten 3 Trainings gegen den besten der letzten 3. Übungen ohne Gewicht — nach Wiederholungen.
