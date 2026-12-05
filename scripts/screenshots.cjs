@@ -70,11 +70,11 @@ function demo() {
   const og = await b.newPage({viewport: {width: 1200, height: 630}});
   await og.goto(`http://localhost:${port}/?home`);
   await og.setContent(`<!doctype html><html><head>
-    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Onest:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=Onest:wght@500&display=swap" rel="stylesheet">
     <style>body{margin:0;width:1200px;height:630px;overflow:hidden;color:#f6eefa;font-family:Onest,sans-serif;
-      background:radial-gradient(900px 420px at 95% -20%,rgb(255 90 78/.4),transparent 62%),radial-gradient(700px 380px at -10% 120%,rgb(150 80 220/.45),transparent 60%),#2b1238}
-      .t{position:absolute;left:72px;top:96px;width:560px}.b{display:flex;gap:14px;align-items:center;font:800 26px Unbounded}
-      h1{font:800 58px/1.08 Unbounded;letter-spacing:-.02em;margin:36px 0 22px}p{font-size:26px;color:#e2d3ea;margin:0}
+      background:radial-gradient(900px 420px at 95% -20%,rgb(198 255 61/.18),transparent 62%),radial-gradient(700px 380px at -10% 120%,rgb(139 92 246/.25),transparent 60%),#0e100e}
+      .t{position:absolute;left:72px;top:96px;width:560px}.b{display:flex;gap:14px;align-items:center;font:800 26px Manrope}
+      h1{font:800 58px/1.08 Manrope;letter-spacing:-.02em;margin:36px 0 22px}p{font-size:26px;color:#e2d3ea;margin:0}
       img.s{position:absolute;left:660px;top:90px;width:760px;border-radius:18px;box-shadow:0 40px 80px -30px rgb(0 0 0/.6)}</style></head>
     <body><div class="t"><div class="b"><img src="http://localhost:${port}/assets/icons/icon.svg" width="52">Дневник силы</div>
     <h1>Видно, как ты становишься сильнее</h1><p>Тренировки, прогресс, вес и замеры</p></div>

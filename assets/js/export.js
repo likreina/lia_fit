@@ -1,0 +1,151 @@
+// Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
+// мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
+// ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
+import {groups, wtOf, e1, prsOf} from './core.js';
+import {MUSCLES, profileOf, muscleTonnage, itemTonnage, bodyWeightAt, weekStart} from './muscles.js';
+import {dayTotals, waterNorm} from './nutrition.js';
+
+const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
+const C = {head: 'FF0E100E', headText: 'FFF1F4EE', acc: 'FFC6FF3D', band: 'FFF4F7EF', rec: 'FFE9FBC8', line: 'FFE2E6DD', mute: 'FF5B6357'};
+const D = iso => new Date(iso + 'T00:00:00Z');
+const r1 = v => v == null ? null : Math.round(v * 10) / 10;
+
+function sheet(wb, name, cols, opts = {}) {
+  const ws = wb.addWorksheet(name, {views: [{state: 'frozen', ySplit: 1}], properties: {defaultRowHeight: 20}});
+  ws.columns = cols.map(([header, key, width, numFmt]) => ({header, key, width, style: numFmt ? {numFmt} : {}}));
+  const h = ws.getRow(1);
+  h.height = 28;
+  h.eachCell(c => {
+    c.font = {bold: true, color: {argb: C.headText}, name: 'Calibri', size: 11};
+    c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.head}};
+    c.alignment = {vertical: 'middle', horizontal: 'left', wrapText: true};
+    c.border = {bottom: {style: 'medium', color: {argb: C.acc}}};
+  });
+  if (opts.filter !== false) ws.autoFilter = {from: {row: 1, column: 1}, to: {row: 1, column: cols.length}};
+  return ws;
+}
+function finish(ws, numericKeys = []) {
+  ws.eachRow((row, n) => {
+    if (n === 1) return;
+    row.eachCell(c => {
+      c.alignment = {vertical: 'middle', ...(c.alignment || {})};
+      c.border = {bottom: {style: 'thin', color: {argb: C.line}}};
+    });
+  });
+  for (const k of numericKeys) ws.getColumn(k).alignment = {horizontal: 'right', vertical: 'middle'};
+}
+
+// data: {W, B, FD, WA, M, MC, PR, today}
+export function buildWorkbook(ExcelJS, data) {
+  const {W, B = [], FD = [], WA = {}, M = {}, MC = [], PR = {}, today} = data;
+  const MM = Object.fromEntries(MC.map(m => [m.id, m]));
+  const MN = Object.fromEntries(MUSCLES.map(([k, n, g]) => [k, {n, g}]));
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Дневник силы';
+  wb.created = new Date();
+  const sorted = [...W].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const prSet = new Set();
+  for (const w of sorted) for (const p of prsOf(W, w)) prSet.add(w.id + '|' + p.ex);
+
+  // 1. Журнал — строка на каждое упражнение
+  const j = sheet(wb, 'Журнал', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['День', 'dow', 6], ['Зал', 'gym', 10], ['Упражнение', 'ex', 38],
+    ['Подходы', 's', 9], ['Повторы', 'r', 9], ['Вес, кг', 'w', 9, '0.##'], ['Вес считается', 'wt', 13], ['Тоннаж, кг', 't', 11, '#,##0'],
+    ['≈1ПМ, кг', 'e', 10, '0.0'], ['Рекорд', 'pr', 8], ['Главная мышца', 'mus', 20], ['Заметка', 'n', 30]]);
+  let band = false, prev = null;
+  for (const w of [...sorted].reverse()) {
+    if (w.date !== prev) { band = !band; prev = w.date; }
+    const bw = bodyWeightAt(B, w.date);
+    for (const it of w.items || []) {
+      const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
+      const isPr = prSet.has(w.id + '|' + it.ex);
+      const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
+        wt: WT[wtOf(it)], t: p ? Math.round(itemTonnage(it, p, bw, MM[it.mc])) || null : null, e: r1(e1(it.w, it.r)),
+        pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
+      if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
+      if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
+    }
+  }
+  finish(j, ['s', 'r', 'w', 't', 'e']);
+
+  // 2. Тренировки — строка на тренировку
+  const tw = sheet(wb, 'Тренировки', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['День', 'dow', 6], ['Зал', 'gym', 10], ['Упражнений', 'n', 12],
+    ['Подходов', 's', 10], ['Тоннаж, кг', 't', 12, '#,##0'], ['Рекордов', 'pr', 10], ['Упражнения', 'list', 70]]);
+  for (const w of [...sorted].reverse()) {
+    const t = muscleTonnage([w], B, M, '', '', MM).total;
+    tw.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', n: (w.items || []).length,
+      s: (w.items || []).reduce((s, i) => s + (i.s || 0), 0), t: Math.round(t), pr: prsOf(W, w).length,
+      list: (w.items || []).map(i => i.ex).join(', ')});
+  }
+  finish(tw, ['n', 's', 't', 'pr']);
+
+  // 3. Недели — с полосками тоннажа
+  const wk = sheet(wb, 'Недели', [['Неделя с', 'wk', 12, 'dd.mm.yyyy'], ['Тренировок', 'n', 12], ['Тоннаж, кг', 't', 13, '#,##0'],
+    ['К прошлой неделе', 'd', 16, '+0%;-0%;0%'], ['Рекордов', 'pr', 10], ['Залы', 'gyms', 20]]);
+  const weeks = {};
+  for (const w of sorted) { const k = weekStart(w.date); (weeks[k] ||= []).push(w); }
+  const keys = Object.keys(weeks).sort();
+  let prevT = null;
+  const wRows = keys.map(k => {
+    const L = weeks[k], t = Math.round(muscleTonnage(L, B, M, '', '', MM).total);
+    const r = {wk: D(k), n: L.length, t, d: prevT ? t / prevT - 1 : null, pr: L.reduce((s, w) => s + prsOf(W, w).length, 0), gyms: [...new Set(L.map(w => w.gym))].join(', ')};
+    prevT = t;
+    return r;
+  });
+  for (const r of wRows.reverse()) wk.addRow(r);
+  if (wRows.length) wk.addConditionalFormatting({ref: `C2:C${wRows.length + 1}`, rules: [{type: 'dataBar', cfvo: [{type: 'min'}, {type: 'max'}], color: {argb: 'FF8CC63F'}}]});
+  wk.getColumn('d').eachCell((c, n) => { if (n > 1 && typeof c.value === 'number') c.font = {color: {argb: c.value >= 0 ? 'FF166534' : 'FFB42318'}, bold: true}; });
+  finish(wk, ['n', 't', 'd', 'pr']);
+
+  // 4. Упражнения — прогресс
+  const ex = sheet(wb, 'Упражнения', [['Упражнение', 'ex', 38], ['Раз', 'n', 7], ['Первая', 'a', 12, 'dd.mm.yyyy'], ['Последняя', 'b', 12, 'dd.mm.yyyy'],
+    ['Лучший вес, кг', 'bw', 14, '0.##'], ['Лучшая сила ≈1ПМ', 'be', 16, '0.0'], ['Рост силы', 'chg', 11, '+0%;-0%;0%'], ['Последний раз', 'last', 26], ['Залы', 'gyms', 16]]);
+  for (const g of groups(W)) {
+    const wr = g.rows.filter(r => r.w > 0), last = g.rows[g.rows.length - 1];
+    const row = ex.addRow({ex: g.ex, n: g.rows.length, a: D(g.rows[0].date), b: D(last.date), bw: wr.length ? Math.max(...wr.map(r => r.w)) : null,
+      be: g.best ? r1(g.best) : null, chg: g.chg, last: `${last.s}×${last.r}${last.w != null ? ' · ' + last.w + ' кг' : ''}`, gyms: g.gyms.join(', ')});
+    if (typeof g.chg === 'number') row.getCell('chg').font = {color: {argb: g.chg >= 0 ? 'FF166534' : 'FFB42318'}, bold: true};
+  }
+  finish(ex, ['n', 'bw', 'be', 'chg']);
+
+  // 5. Мышцы
+  const from28 = (() => { const d = D(today); d.setUTCDate(d.getUTCDate() - 27); return d.toISOString().slice(0, 10); })();
+  const m28 = muscleTonnage(W, B, M, from28, today, MM), mAll = muscleTonnage(W, B, M, '', '', MM);
+  const mu = sheet(wb, 'Мышцы', [['Мышца', 'm', 24], ['Группа', 'g', 12], ['Тоннаж за 4 недели, кг', 't28', 20, '#,##0'], ['Доля', 'p28', 9, '0%'],
+    ['Тоннаж за всё время, кг', 'tall', 22, '#,##0'], ['Доля за всё время', 'pall', 17, '0%']]);
+  for (const [k, n, g] of [...MUSCLES].sort((a, b) => (mAll.per[b[0]] || 0) - (mAll.per[a[0]] || 0)))
+    mu.addRow({m: n, g, t28: Math.round(m28.per[k] || 0), p28: m28.total ? (m28.per[k] || 0) / m28.total : 0, tall: Math.round(mAll.per[k] || 0), pall: mAll.total ? (mAll.per[k] || 0) / mAll.total : 0});
+  mu.addConditionalFormatting({ref: `C2:C${MUSCLES.length + 1}`, rules: [{type: 'dataBar', cfvo: [{type: 'min'}, {type: 'max'}], color: {argb: 'FF8CC63F'}}]});
+  finish(mu, ['t28', 'p28', 'tall', 'pall']);
+
+  // 6. Тело
+  const bo = sheet(wb, 'Тело', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['Вес, кг', 'w', 10, '0.0'], ['Талия, см', 'waist', 11, '0.0'], ['Бёдра, см', 'hips', 11, '0.0'],
+    ['Бедро, см', 'thigh', 11, '0.0'], ['Заметка', 'n', 30]]);
+  for (const m of [...B].sort((a, b) => (a.date < b.date ? 1 : -1))) bo.addRow({date: D(m.date), w: m.w, waist: m.waist, hips: m.hips, thigh: m.thigh, n: m.n || ''});
+  finish(bo, ['w', 'waist', 'hips', 'thigh']);
+
+  // 7. Питание — по дням
+  const days = [...new Set([...FD.map(e => e.date), ...Object.keys(WA)])].sort().reverse();
+  const nu = sheet(wb, 'Питание', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['Ккал', 'k', 9, '#,##0'], ['Белки, г', 'p', 10, '0'], ['Жиры, г', 'f', 10, '0'],
+    ['Углеводы, г', 'c', 12, '0'], ['Вода, мл', 'wa', 10, '#,##0'], ['Норма воды, мл', 'wn', 15, '#,##0'], ['Записей', 'n', 9]]);
+  const lastBW = d => bodyWeightAt(B, d) || (PR.w ? +PR.w : null);
+  for (const d of days) {
+    const t = dayTotals(FD, d);
+    nu.addRow({date: D(d), k: Math.round(t.kcal) || null, p: Math.round(t.p) || null, f: Math.round(t.f) || null, c: Math.round(t.c) || null,
+      wa: WA[d] || null, wn: waterNorm(lastBW(d), W.some(w => w.date === d)), n: t.n});
+  }
+  finish(nu, ['k', 'p', 'f', 'c', 'wa', 'wn', 'n']);
+  return wb;
+}
+
+// Загрузка ExcelJS в браузере — только при выгрузке (≈ 850 КБ)
+export function loadExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = new URL('../vendor/exceljs.min.js' + new URL(import.meta.url).search, import.meta.url).href;
+    s.onload = () => window.ExcelJS ? res(window.ExcelJS) : rej(new Error('ExcelJS не загрузился'));
+    s.onerror = () => rej(new Error('ExcelJS не загрузился'));
+    document.head.appendChild(s);
+  });
+}

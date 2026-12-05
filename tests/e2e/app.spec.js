@@ -4,7 +4,7 @@ test.describe('просмотр', () => {
   test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page).toHaveTitle('Дневник силы');
-    await expect(page.locator('#stats > div').first()).toContainText(`${DATA.workouts.length}`);
+    await expect(page.locator('#bento .kpi').first()).toBeVisible();
     await expect(page.locator('#st')).toContainText('Только просмотр');
     await expect(page.locator('#list .ex').first()).toBeVisible();
     await expect(page.locator('#detail svg').first()).toBeVisible();

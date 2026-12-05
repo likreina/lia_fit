@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b1238">
+<meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
 <script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Дневник силы</title>
 <meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
@@ -14,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Дневник силы">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/main.css">
 </head>
@@ -24,7 +27,6 @@
   <div>
     <h1>Дневник силы</h1>
     <p id="sub">Загружаю тренировки…</p>
-    <div class="stats" id="stats"></div>
   </div>
   <div class="hact">
     <button id="st" class="st" type="button" title="Синхронизация с GitHub"></button>
@@ -33,7 +35,7 @@
     <div class="mnp" id="mnp" popover>
       <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация с GitHub</button>
       <hr>
-      <button class="mi" id="exp" type="button"><i>↓</i>Скачать для Excel</button>
+      <button class="mi" id="exp" type="button"><i>↓</i>Таблица Excel / Google</button>
       <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
       <hr>
@@ -47,10 +49,7 @@
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
-  <div class="ovw">
-    <section class="panel" id="ovtoday" aria-labelledby="ovth"></section>
-    <section class="panel" id="ovsum" aria-labelledby="ovsh"></section>
-  </div>
+  <div class="bento" id="bento"></div>
   <div class="main">
     <div class="panel">
       <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
@@ -139,6 +138,11 @@
       <label class="f">Темп, кг в неделю<select id="p_rate"><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1">1</option></select></label>
       <label class="f pw">Основная формула<select id="p_f"></select></label>
       <p class="note wfull" id="p_wsrc"></p>
+      <fieldset class="wfull cyc" id="cycf"><legend>Цикл — по желанию</legend>
+        <label class="fdonly"><input type="checkbox" id="cy_on"> Учитывать цикл в «Обзоре»</label>
+        <div class="cygrid"><label class="f">Начало последнего цикла<input type="date" id="cy_start"></label><label class="f">Длина цикла, дней<input id="cy_len" inputmode="numeric" placeholder="28"></label></div>
+        <p class="note">Хранится <b>только на этом устройстве</b> и никуда не отправляется.</p>
+      </fieldset>
       <div class="wfull acts"><button class="primary" type="submit">Сохранить</button></div>
     </form>
     <div id="presult"></div>
@@ -146,7 +150,8 @@
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
-  <h2>Журнал тренировок</h2>
+  <div class="jhead"><h2>Журнал тренировок</h2><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></div>
+  <div class="tpls" id="tpls"></div>
   <div class="jbar">
     <label class="f">С даты<input type="date" id="jf"></label>
     <label class="f">По дату<input type="date" id="jt"></label>
@@ -280,13 +285,34 @@
   <p class="note flag" id="fd_err" role="alert"></p>
   <div class="dfoot"><button type="button" id="fd_del" class="ghost" hidden>Удалить</button><span class="acts"><button type="button" id="fd_cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
-<div class="rest" id="rest" role="timer" aria-label="Таймер отдыха" hidden>
-  <span class="rt" id="rtime">1:30</span>
-  <button type="button" class="ghost sm" data-rt="-15" aria-label="Меньше на 15 секунд">−15</button>
-  <button type="button" class="ghost sm" data-rt="15" aria-label="Больше на 15 секунд">+15</button>
-  <button type="button" class="ghost sm" id="rstop" aria-label="Остановить таймер">✕</button>
-</div>
-<p class="sr" id="restmsg" aria-live="assertive"></p>
+<div class="ov" id="iev" role="dialog" aria-modal="true" aria-labelledby="ievt"><form class="dlg" id="ieform" style="max-width:560px" novalidate>
+  <h2 id="ievt" tabindex="-1">Изменить запись</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note" id="iesub"></p>
+  <div class="iegrid">
+    <label class="f">Вес, кг<input id="ie_w" inputmode="decimal"></label>
+    <label class="f">Подходы<input id="ie_s" inputmode="numeric"></label>
+    <label class="f">Повторов<input id="ie_r" inputmode="numeric"></label>
+    <div class="f iewide"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес" id="ie_wt"><button type="button" data-iwt="total" aria-pressed="true">общий</button><button type="button" data-iwt="leg" aria-pressed="false">на ногу</button><button type="button" data-iwt="arm" aria-pressed="false">на руку</button></div></div>
+    <label class="f iewide">Уровень / резинка<input id="ie_l"></label>
+    <label class="f iewide">Заметка<input id="ie_n"></label>
+  </div>
+  <button type="button" class="lnk ieall" id="ie_all">Открыть всю тренировку</button>
+  <p class="note flag" id="ie_err" role="alert"></p>
+  <div class="dfoot"><button type="button" class="ghost" id="ie_del">Удалить из тренировки</button><span class="acts"><button type="button" class="ghost" id="ie_cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<div class="ov" id="tqv" role="dialog" aria-modal="true" aria-labelledby="tqvt"><div class="dlg" style="max-width:760px">
+  <h2 id="tqvt" tabindex="-1">Техника</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="tqgrid"><div class="tqbody" id="tqbody"></div><div class="tqinfo" id="tqinfo"></div></div>
+  <a class="btn tqyt" id="tqyt" target="_blank" rel="noopener">Смотреть технику на YouTube <span aria-hidden="true">↗</span></a>
+  <section class="tqvid" aria-labelledby="tqvh">
+    <h3 id="tqvh">Моё видео техники</h3>
+    <p class="note">Сними себя или попроси тренера — и сравнивай технику со временем. Видео хранится <b>только на этом устройстве</b> и никуда не отправляется.</p>
+    <div id="tqvideo"></div>
+    <label class="btn" id="tq_lbl" tabindex="0" role="button">Добавить видео<input type="file" id="tq_f" accept="video/*" hidden></label>
+    <p class="note flag" id="tq_err" role="alert"></p>
+  </section>
+  <p class="note">Это памятка, а не замена тренеру: если что-то болит — остановись и проверь технику со специалистом.</p>
+</div></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>

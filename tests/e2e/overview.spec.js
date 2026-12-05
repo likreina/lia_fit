@@ -6,10 +6,12 @@ test.describe('обзор', () => {
     await page.goto('/app/');
     await expect(page.locator('#ovtoday h3')).toHaveText('Что сегодня');
     await expect(page.locator('#ovtoday .ovstale li').first()).toContainText(/дн/);
-    const rep = page.locator('#ovtoday [data-ovrep]');
+    const rep = page.locator('#ovtoday [data-ovday]');
     if (await rep.count()) {
       await rep.click();
       await expect(page.locator('#ov')).toBeVisible();
+      await expect(page.locator('#dt')).toHaveText('Тренировка дня');
+      await expect(page.locator('#qmsg')).toContainText('с учётом прогрессии');
       expect(await page.locator('#rows .row').count()).toBeGreaterThan(0);
     }
   });
@@ -19,20 +21,20 @@ test.describe('обзор', () => {
     await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await expect(page.locator('#ovsum .fpgrid')).toContainText('Тренировок');
-    await page.locator('#ovsum [data-op="30"]').click();
-    await expect(page.locator('#ovsum [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('#ovsum [data-wg="1"]').click();
-    await expect(page.locator('#ovsum .ovgoal b').first()).toHaveText('4');
+    await expect(page.locator('#bento .kpi').first()).toContainText('Тренировки за 7 дней');
+    await page.locator('#bento [data-op="30"]').click();
+    await expect(page.locator('#bento [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#bento [data-wg="1"]').click();
+    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 4');
     await expect.poll(() => repo.data.profile?.wgoal).toBe(4);
     await page.locator('#og_ex').selectOption('Ягодичный мост');
     await page.locator('#og_w').fill('80');
     await page.locator('#og_r').fill('8');
     await page.locator('#ovgf button[type=submit]').click();
-    await expect(page.locator('#ovsum .ovgoals li')).toContainText('Ягодичный мост — 80 кг × 8');
+    await expect(page.locator('#bento .ovgoals li')).toContainText('Ягодичный мост — 80 кг × 8');
     await expect.poll(() => repo.data.profile?.goals?.length).toBe(1);
-    await page.locator('#ovsum [data-gdel]').click();
-    await expect(page.locator('#ovsum .ovgoals li')).toHaveCount(0);
+    await page.locator('#bento [data-gdel]').click();
+    await expect(page.locator('#bento .ovgoals li')).toHaveCount(0);
   });
 
   test('в форме — совет прогрессии', async ({page, repo, errors}) => {
