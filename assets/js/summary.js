@@ -98,3 +98,37 @@ export function goalProgress(W, g) {
   const best = Math.max(0, ...rows.map(i => e1(i.w, i.r) || 0)), target = e1(g.w, g.r || 1);
   return {best, target, pct: target ? Math.min(1, best / target) : 0, done: best >= target - 1e-9};
 }
+
+// Сводка за период (раз в N недель): тренировки, тоннаж к прошлому периоду, рост силы
+// по упражнениям (первая тренировка периода → последняя), рекорды, вес
+export const SUM_OPTS = [[7, 'Каждую неделю'], [14, 'Каждые 2 недели'], [28, 'Каждые 4 недели'], [0, 'Только в конце программы']];
+export function digest(W, B, overrides, machines, from, to) {
+  const len = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
+  const st = periodStats(W, B, overrides, machines, to, len);
+  const cur = W.filter(w => w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const by = new Map();
+  for (const w of cur) for (const it of w.items || []) {
+    const v = it.w > 0 ? e1(it.w, it.r) : null, x = by.get(it.ex) || {ex: it.ex, ses: new Map(), weighted: false};
+    if (v) x.weighted = true;
+    const val = v || it.r || 0, prevV = x.ses.get(w.date) || 0;
+    if (val > prevV) x.ses.set(w.date, val);
+    if (!x.first) x.first = {...it, date: w.date};
+    x.last = {...it, date: w.date};
+    by.set(it.ex, x);
+  }
+  const ex = [...by.values()].filter(x => x.ses.size >= 2).map(x => { const v = [...x.ses.values()]; return {ex: x.ex, n: x.ses.size, pct: v[v.length - 1] / v[0] - 1, first: x.first, last: x.last}; });
+  const avg = ex.length ? ex.reduce((s, x) => s + x.pct, 0) / ex.length : null;
+  const bw = (B || []).filter(m => m.w > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const w0 = bw.filter(m => m.date <= from).pop() || bw.find(m => m.date >= from && m.date <= to), w1 = bw.filter(m => m.date <= to).pop();
+  return {from, to, len, workouts: st.workouts, prevWorkouts: st.prevWorkouts, tonnage: st.tonnage, prevTonnage: st.prevTonnage,
+    prs: st.prs, avgPct: avg, up: [...ex].sort((a, b) => b.pct - a.pct).slice(0, 5), down: ex.filter(x => x.pct < -0.05).sort((a, b) => a.pct - b.pct).slice(0, 3),
+    weight: w0 && w1 && w1.date > w0.date ? {from: w0.w, to: w1.w} : null, imbalance: imbalance(st.per)};
+}
+// Пора ли показать сводку: прошло N дней с прошлой (или с первой тренировки)
+export function digestDue(W, every, seen, today) {
+  if (!every || !W.length) return null;
+  const first = W.reduce((m, w) => (w.date < m ? w.date : m), W[0].date), start = seen || first;
+  const days = Math.round((Date.parse(today) - Date.parse(start)) / 864e5);
+  if (days < every) return null;
+  return {from: addDays(today, -(every - 1)), to: today};
+}

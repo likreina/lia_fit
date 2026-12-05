@@ -8,8 +8,8 @@ let C = null, shown = false;
 const $ = s => document.querySelector(s);
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* приватный режим */ } }};
 export const userName = () => ls.get('lia_name') || '';
-const EXP = [['new', 'Только начинаю'], ['y1', 'До года'], ['y3', '1–3 года'], ['y3p', 'Больше 3 лет']];
-const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];
+export const EXP = [['new', 'Только начинаю'], ['y1', 'До года'], ['y3', '1–3 года'], ['y3p', 'Больше 3 лет']];
+export const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];
 const seg = (name, list, cur) => list.map(([k, n]) => `<button type="button" class="chip" data-o${name}="${k}" aria-pressed="${k === cur}">${esc(n)}</button>`).join('');
 const pressed = name => document.querySelector(`[data-o${name}][aria-pressed=true]`)?.dataset['o' + name] || '';
 
