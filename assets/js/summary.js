@@ -1,5 +1,5 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {e1, prsOf} from './core.js';
+import {e1, prsOf, repProgress} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
 const DAY = 864e5;
@@ -106,16 +106,8 @@ export function digest(W, B, overrides, machines, from, to) {
   const st = periodStats(W, B, overrides, machines, to, len);
   const cur = W.filter(w => w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
   const by = new Map();
-  for (const w of cur) for (const it of w.items || []) {
-    const v = it.w > 0 ? e1(it.w, it.r) : null, x = by.get(it.ex) || {ex: it.ex, ses: new Map(), weighted: false};
-    if (v) x.weighted = true;
-    const val = v || it.r || 0, prevV = x.ses.get(w.date) || 0;
-    if (val > prevV) x.ses.set(w.date, val);
-    if (!x.first) x.first = {...it, date: w.date};
-    x.last = {...it, date: w.date};
-    by.set(it.ex, x);
-  }
-  const ex = [...by.values()].filter(x => x.ses.size >= 2).map(x => { const v = [...x.ses.values()]; return {ex: x.ex, n: x.ses.size, pct: v[v.length - 1] / v[0] - 1, first: x.first, last: x.last}; });
+  for (const w of cur) for (const it of w.items || []) { const a = by.get(it.ex) || []; a.push({...it, date: w.date}); by.set(it.ex, a); }
+  const ex = [...by.entries()].map(([name, rows]) => { const rp = repProgress(rows, 1); return rp ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last} : null; }).filter(Boolean);
   const avg = ex.length ? ex.reduce((s, x) => s + x.pct, 0) / ex.length : null;
   const bw = (B || []).filter(m => m.w > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
   const w0 = bw.filter(m => m.date <= from).pop() || bw.find(m => m.date >= from && m.date <= to), w1 = bw.filter(m => m.date <= to).pop();

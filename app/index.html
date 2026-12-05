@@ -41,8 +41,7 @@
       <button class="mi" id="djopen" type="button"><i>⇪</i>Загрузить дневник из файла или текста</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
       <hr>
-      <a class="mi" href="#profile" id="pfopen"><i>☺</i>Профиль</a>
-      <button class="mi" id="onbopen" type="button"><i>✎</i>Анкета</button>
+      <a class="mi" href="#profile" id="pfopen"><i>☺</i>Профиль и анкета</a>
       <label class="mi mlang"><i aria-hidden="true">🌐</i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
       <a class="mi" href="../?home"><i>i</i>О дневнике</a>
     </div>
@@ -62,7 +61,7 @@
       <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
       <div class="chips" id="gyms"></div>
       <div class="list" id="list"></div>
-      <p class="note" style="margin:10px 0 0">% — насколько выросла сила (≈1ПМ, учитывает и вес, и повторы): лучшая из последних 3 тренировок против лучшей из первых 3. Для упражнений без веса — по повторам.</p>
+      <p class="note" style="margin:10px 0 0">% — рост силы с учётом периодизации: подходы сравниваются только в одной схеме повторов (1–5, 6–8, 9–12, 13–16, 17+), внутри неё — по ≈1ПМ; лучшие из первых 3 тренировок против лучших из последних 3. Для упражнений без веса — по повторам.</p>
     </div>
     <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
   </div>
@@ -271,6 +270,35 @@
     <div id="hl_res"></div>
   </div>
 </div></section>
+<section class="band" id="tab-other" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead"><h2>Другие тренировки</h2></div>
+  <p class="note" style="margin:-4px 0 16px">Кардио, йога, плавание, игры — всё, кроме силовых. Силовые записываются в «Журнал».</p>
+  <div class="agrid">
+    <form class="panel aform" id="aform" aria-labelledby="afh"><h3 id="afh">Записать</h3>
+      <label class="f">Вид<select id="a_type"></select></label>
+      <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Минут<input id="a_min" inputmode="numeric" placeholder="45"></label><label class="f" id="a_kmw">Км<input id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
+      <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
+      <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
+      <p class="note flag" id="a_err" role="alert"></p>
+      <div class="acts"><button type="submit" class="primary" id="a_save">Добавить</button><button type="button" class="ghost" id="a_cancel" hidden>Отмена</button></div>
+    </form>
+    <section class="panel" aria-labelledby="ash"><h3 id="ash">Мои записи</h3><dl class="jresk" id="a_sum"></dl><div id="a_list"></div></section>
+  </div>
+  <section class="panel" aria-labelledby="arh" style="margin-top:16px"><h3 id="arh">Справочник</h3><p class="note">Что даёт каждый вид нагрузки и как делать его безопасно. Расход калорий — примерный, по таблицам MET и твоему весу.</p><div class="arefs" id="a_ref"></div></section>
+</div></section>
+<section class="band" id="tab-steps" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead"><h2>Шаги</h2></div>
+  <div class="agrid">
+    <section class="panel" aria-label="Шаги сегодня"><div id="s_today"></div>
+      <form class="sform" id="sform2"><label class="f">Дата<input type="date" id="s_d"></label><label class="f">Шагов за день<input id="s_n" inputmode="numeric" placeholder="например, 8500"></label>
+        <div class="chips sadd"><button type="button" class="chip" data-sadd="1000">+1 000</button><button type="button" class="chip" data-sadd="5000">+5 000</button></div>
+        <button type="submit" class="primary">Сохранить</button><p class="note flag" id="s_err" role="alert"></p></form>
+      <p class="ovl" id="s_gl">Цель в день</p><div class="chips pfchips" id="s_goal" role="group" aria-labelledby="s_gl"></div>
+    </section>
+    <section class="panel" aria-labelledby="sch"><h3 id="sch">14 дней</h3><dl class="jresk" id="s_kpi"></dl><div class="stchart" id="s_chart"></div></section>
+  </div>
+  <section class="panel" aria-labelledby="slh" style="margin-top:16px"><h3 id="slh">История</h3><div id="s_list"></div></section>
+</div></section>
 <section class="band" id="tab-profile" style="padding-top:20px" hidden><div class="wrap">
   <div class="mhead"><h2>Профиль</h2></div>
   <div class="pfgrid" id="pf_body"></div>
@@ -287,6 +315,7 @@
       <div class="f gymf"><span class="lb" id="fgl">Зал</span>
         <div class="chips gpick" id="fgp" role="group" aria-labelledby="fgl"></div>
         <input id="fg" list="gymlist" placeholder="Название нового зала" aria-label="Название нового зала" autocomplete="off" hidden>
+        <div id="fgf" hidden></div>
       </div>
     </div>
     <div class="quick">
@@ -303,6 +332,13 @@
     </div>
   </form>
 </div>
+<div class="ov" id="pnv" role="dialog" aria-modal="true" aria-labelledby="pnt"><form class="dlg" id="pnform" style="max-width:460px">
+  <h2 id="pnt">Название и тренер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <label class="f">Название программы<input id="pn_name" maxlength="60" autocomplete="off" placeholder="Например, «Первая программа»"></label>
+  <label class="f" style="margin-top:12px">Тренер<input id="pn_coach" maxlength="60" autocomplete="off" placeholder="Имя тренера (необязательно)"></label>
+  <p class="note flag" id="pn_err" role="alert"></p>
+  <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="ghost" data-close>Отмена</button><button type="submit" class="primary">Сохранить</button></div>
+</form></div>
 <div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
   <h2 id="svt">Синхронизация с GitHub</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <p class="note">Тренировки хранятся на GitHub, поэтому на всех устройствах они одинаковые. Смотреть их можно без входа, а чтобы записывать — один раз на каждом устройстве добавь ключ доступа:</p>
