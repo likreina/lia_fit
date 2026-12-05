@@ -35,8 +35,8 @@ test('тестовый профиль: свой файл data-test.json, сво�
 
 test('питание: товары производителей из Open Food Facts по названию и штрихкоду', async ({page, repo, errors}) => {
   await withToken(page);
-  await page.route('https://world.openfoodfacts.org/cgi/search.pl**', r => r.fulfill({json: {products: [
-    {code: '4600000000001', product_name: 'Творог 5%', brands: 'Простоквашино', nutriments: {'energy-kcal_100g': 121, proteins_100g: 17, fat_100g: 5, carbohydrates_100g: 1.8}},
+  await page.route('https://search.openfoodfacts.org/search**', r => r.fulfill({json: {hits: [
+    {code: '4600000000001', product_name: 'Творог 5%', brands: ['xx:Простоквашино'], nutriments: {'energy-kcal_100g': 121, proteins_100g: 17, fat_100g: 5, carbohydrates_100g: 1.8}},
     {code: '4600000000002', product_name: 'Без калорий', brands: 'X', nutriments: {}}]}}));
   await page.route('https://world.openfoodfacts.org/api/v2/product/**', r => r.fulfill({json: {product: {code: '4607000000000', product_name_ru: 'Кефир 1%', brands: 'Домик в деревне', nutriments: {'energy-kcal_100g': 40, proteins_100g: 3, fat_100g: 1, carbohydrates_100g: 4}}}}));
   await page.goto('/app/#food');
