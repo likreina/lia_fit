@@ -2,7 +2,7 @@
 import {isTest,switchProfile} from './profiles.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {SEED,BSEED} from './seed.js';
-import {setLocale,esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,doneToday,niceTicks,plural,perWeek,prsOf} from './core.js';
+import {setLocale,esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,doneToday,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,perWeek,prsOf} from './core.js';
 import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
@@ -88,7 +88,7 @@ function render(){
   $('#jc').textContent=`Показано ${shown.length} из ${filt?jl.length+' (за период)':sorted.length}`;
   $('#jall').hidden=filt||jl.length<=LIM;$('#jall').textContent=jAll?'Свернуть':`Показать все (${jl.length})`;
   $('#wk').className=$('#wk')._seen?'wk':'wk stg';if(!$('#tab-journal').hidden)$('#wk')._seen=1;
-  setHTML($('#wk'),shown.length?shown.map((w,i)=>`<article class="panel wkc" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span><span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}${it.mc&&MM[it.mc]&&it.w!=null?`<br><small>реально ${esc(fmt(realLoad(it.w,MM[it.mc])))} кг</small>`:''}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-tpl="${esc(w.id)}" aria-label="Сохранить тренировку от ${esc(dLong(w.date))} как шаблон">В шаблоны</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
+  setHTML($('#wk'),shown.length?shown.map((w,i)=>`<article class="panel wkc" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span>${w.preg?'<span class="tag tpreg" title="Тренировка во время беременности">🤰 беременность</span>':''}<span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}${it.mc&&MM[it.mc]&&it.w!=null?`<br><small>реально ${esc(fmt(realLoad(it.w,MM[it.mc])))} кг</small>`:''}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-tpl="${esc(w.id)}" aria-label="Сохранить тренировку от ${esc(dLong(w.date))} как шаблон">В шаблоны</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
   renderBody();
   renderTemplates();
   renderMuscles();
@@ -297,7 +297,7 @@ $('#form').addEventListener('submit',async e=>{
   if(!gym){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
     const id=editId||('w-'+date+'-'+Date.now().toString(36));
-  const wasEdit=!!editId,nw={id,date,gym,items},hook=saveHook;saveHook=null;change({t:'up',w:nw});ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';if(hook)hook(nw);
+  const wasEdit=!!editId,nw={...(editId?W.find(x=>x.id===editId)||{}:{}),id,date,gym,items},hook=saveHook;saveHook=null;change({t:'up',w:nw});ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';if(hook)hook(nw);
   const prs=prsOf(W,nw);
   flash(wasEdit?'Тренировка обновлена':'Тренировка записана 💪');
   for(const p of prs.slice(0,3))flash(`🏆 Рекорд: ${p.ex} — ${p.kind==='e1'?`${fmt(p.w)} кг × ${p.r}`:`${p.r} повторов`}`);
@@ -380,21 +380,30 @@ function renderBody(){
   setHTML($('#bkpi'),kp);
   lineChart($('#bw'),[{c:'var(--acc)',pts:ser('w'),lab:true,wd:3}],'кг');
   lineChart($('#bm'),[{c:'var(--plum)',pts:ser('waist'),lab:true,name:'талия'},{c:'var(--acc)',pts:ser('hips'),lab:true,name:'бёдра'},{c:'#0d9488',pts:ser('thigh'),lab:true,name:'бедро'}],'см');
+  const XC=['#f59e0b','#3b82f6','#ec4899','#14b8a6','#8b5cf6','#ef4444','#84cc16','#06b6d4','#a16207'];
+  const xs=MEAS_EXTRA.map(([k,t],i)=>({k,t,c:XC[i],pts:ser(k)})).filter(x=>x.pts.length);
+  $('#bxp').hidden=!xs.length;
+  if(xs.length){setHTML($('#bxl'),xs.map(x=>`<span><i style="background:${x.c}"></i>${esc(x.t.toLowerCase())}</span>`).join(''));
+    lineChart($('#bx'),xs.map(x=>({c:x.c,pts:x.pts,lab:xs.length<4,name:x.t.toLowerCase()})),'см')}
+  const ext=m=>MEAS_EXTRA.filter(([k])=>m[k]!=null).map(([k,t])=>`${t.toLowerCase()} ${fmt(m[k])}`).join(', ');
   const v=x=>x==null?'—':esc(fmt(x));
-  $('#btb').innerHTML=L.length?[...L].reverse().map(m=>`<tr><td class="d">${esc(dShort(m.date))}</td><td class="n">${v(m.w)}</td><td class="n">${v(m.waist)}</td><td class="n">${v(m.hips)}</td><td class="n">${v(m.thigh)}</td><td class="note">${esc(m.n||'')}</td><td class="acts2">${canWrite?`<button type="button" data-be="${esc(m.id)}">Изменить</button><button type="button" class="ghost" data-bd="${esc(m.id)}">Удалить</button>`:''}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Замеров пока нет</td></tr>';
+  $('#btb').closest('table').classList.toggle('nox',!L.some(m=>ext(m)));
+  $('#btb').innerHTML=L.length?[...L].reverse().map(m=>`<tr><td class="d">${esc(dShort(m.date))}</td><td class="n">${v(m.w)}</td><td class="n">${v(m.waist)}</td><td class="n">${v(m.hips)}</td><td class="n">${v(m.thigh)}</td><td class="note bxtd">${esc(ext(m))}</td><td class="note">${esc(m.n||'')}</td><td class="acts2">${canWrite?`<button type="button" data-be="${esc(m.id)}">Изменить</button><button type="button" class="ghost" data-bd="${esc(m.id)}">Удалить</button>`:''}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Замеров пока нет</td></tr>';
 }
 function openB(m){bEdit=m?m.id:null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
   $('#b_d').value=m?m.date:today();for(const [id,k] of [['b_w','w'],['b_a','waist'],['b_h','hips'],['b_t','thigh']])$('#'+id).value=m&&m[k]!=null?fmt(m[k]):'';
+  for(const [k] of MEAS_EXTRA)$('#bx_'+k).value=m&&m[k]!=null?fmt(m[k]):'';$('#bmore').open=!!m&&MEAS_EXTRA.some(([k])=>m[k]!=null);
   $('#b_n').value=m?.n||'';$('#berr').textContent='';openOv($('#bv'));(mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
+$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см<input id="bx_${k}" inputmode="decimal"></label>`).join('');
 $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>closeOv($('#bv'));
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.be)openB(B.find(m=>m.id===t.dataset.be));
   else if(t.dataset.bd){const m=B.find(x=>x.id===t.dataset.bd);if(!m)return;change({t:'bdel',id:m.id});
     flash(`Замер ${dShort(m.date)} удалён`,{label:'Отменить',fn:()=>{change({t:'bup',m});flash('Замер восстановлен')}})}});
 $('#bform').addEventListener('submit',e=>{e.preventDefault();const date=$('#b_d').value;
-  const m={date,w:num($('#b_w').value),waist:num($('#b_a').value),hips:num($('#b_h').value),thigh:num($('#b_t').value),n:$('#b_n').value.trim()};
+  const m={date,w:num($('#b_w').value),waist:num($('#b_a').value),hips:num($('#b_h').value),thigh:num($('#b_t').value),n:$('#b_n').value.trim()};for(const [k] of MEAS_EXTRA){const x=num($('#bx_'+k).value);if(x!=null)m[k]=x}
   if(!date){$('#berr').textContent='Укажи дату';return}
-  if([m.w,m.waist,m.hips,m.thigh].every(x=>x==null)){$('#berr').textContent='Заполни хотя бы вес или один замер';return}
+  if(MEAS_KEYS.every(k=>m[k]==null)){$('#berr').textContent='Заполни хотя бы вес или один замер';return}
   m.id=bEdit||('m-'+date+'-'+Date.now().toString(36));for(const k of ['w','waist','hips','thigh'])if(m[k]==null)m[k]=null;
   change({t:'bup',m});closeOv($('#bv'));flash(bEdit?'Замер обновлён':'Замер записан')});
 function flash(t,act){const el=document.createElement('div');el.className='msg';el.textContent=t;

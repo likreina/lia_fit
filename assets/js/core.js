@@ -82,7 +82,8 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'up':return {...S,workouts:up(w,o.w)};
   // пачка тренировок (загрузка дневника): del — id, которые заменяются
   case 'ups':return {...S,workouts:o.list.reduce(up,w.filter(x=>!(o.del||[]).includes(x.id)))};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
-  case 'bup':return {...S,body:up(b,o.m)};case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
+  case 'bup':return {...S,body:up(b,o.m)};case 'bups':return {...S,body:o.list.reduce(up,b)};
+  case 'aups':{const P={...(S.profile||{})};P.acts=o.list.reduce(up,P.acts||[]);return {...S,profile:P}}case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};
   case 'prof':return {...S,profile:{...(S.profile||{}),...o.p}};
   case 'fup':return {...S,food:up(S.food||[],o.e)};
@@ -120,3 +121,8 @@ export function prsOf(W,w){
   }
   return res;
 }
+
+// Замеры тела: первые четыре — основные, остальные — «ещё замеры» (в см)
+export const MEAS_MAIN=[['w','Вес','кг'],['waist','Талия','см'],['hips','Бёдра','см'],['thigh','Одно бедро','см']];
+export const MEAS_EXTRA=[['belly','Живот'],['chest','Грудь'],['underbust','Под грудью'],['neck','Шея'],['arm','Рука (бицепс)'],['delt','Дельта'],['forearm','Предплечье'],['knee','Над коленом'],['calf','Голень']];
+export const MEAS_KEYS=[...MEAS_MAIN.map(x=>x[0]),...MEAS_EXTRA.map(x=>x[0])];

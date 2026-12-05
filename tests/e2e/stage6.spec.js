@@ -51,3 +51,46 @@ test('питание: товары производителей из Open Food F
   await page.locator('#fd_q').fill('4607000000000');
   await expect(page.locator('#fd_sug')).toContainText('Кефир 1% (Домик в деревне)');
 });
+
+test('замеры: дополнительные поля, график «Другие замеры» и столбец в таблице', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/#body');
+  await expect(page.locator('#bxp')).toBeHidden();
+  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+  await page.locator('#b_d').fill('2021-01-05');
+  await page.locator('#b_a').fill('66');
+  await page.locator('#bmore summary').click();
+  await page.locator('#bx_calf').fill('35');
+  await page.locator('#bx_arm').fill('29');
+  await page.locator('#bform button[type=submit]').click();
+  await expect.poll(() => repo.data.body.find(m => m.date === '2021-01-05')?.calf).toBe(35);
+  expect(repo.data.body.find(m => m.date === '2021-01-05').arm).toBe(29);
+  await expect(page.locator('#bxp')).toBeVisible();
+  await expect(page.locator('#btb')).toContainText('голень 35');
+});
+
+test('резервная копия .json: добавляет только новое, метка «беременность» видна в журнале', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/#journal');
+  const before = repo.data.workouts.length;
+  const bk = {v: 2, workouts: [repo.data.workouts[0], {id: 'w-h-1', date: '2025-04-21', gym: 'SS Adler', preg: true, items: [{ex: 'Ягодичный мост', s: 3, r: 12, w: 40, wt: 'total', l: '', v: '', n: ''}]}],
+    body: [{id: 'm-h-1', date: '2021-01-05', waist: 66, hips: 97, thigh: 58, calf: 35, arm: 29, n: ''}], profile: {acts: [{id: 'a-h-1', date: '2025-05-02', kind: 'stepper', min: 20}]}};
+  page.once('dialog', d => d.accept());
+  await page.locator('#djopen2').click();
+  await page.locator('#dj_file').setInputFiles({name: 'lia-fit-2025.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bk))});
+  await expect.poll(() => repo.data.workouts.length).toBe(before + 1);
+  await expect.poll(() => repo.data.body.some(m => m.id === 'm-h-1')).toBe(true);
+  await expect.poll(() => (repo.data.profile.acts || []).length).toBe(1);
+  await page.locator('#jall').click().catch(() => {});
+  await expect(page.locator('.tpreg').first()).toBeAttached();
+});
+
+test('бренд: знак в шапке, лиса в заставке и в «Как пользоваться»', async ({page, errors}) => {
+  await withToken(page);
+  await page.goto('/app/');
+  await expect(page.locator('header h1 .hlogo')).toBeVisible();
+  await expect(page.locator('#splash img')).toHaveAttribute('src', /fox\.svg/);
+  await page.locator('#mnb').click();
+  await page.locator('#helpopen').click();
+  await expect(page.locator('#helpv .foxsay img')).toBeVisible();
+});
