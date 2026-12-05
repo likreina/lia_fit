@@ -1691,3 +1691,11 @@ A motto of the day, praise after a workout and a short "How to use" guide — th
 Hi! I'm here 🦊
 Time to train!
 Great job!
+Start typing: Ber…
+Filter: name or street
+No address ({0})
+Nothing found — change the filter.
+Filter
++ Add goal
+by estimated strength
+% — progress toward the goal by estimated strength (≈1RM).

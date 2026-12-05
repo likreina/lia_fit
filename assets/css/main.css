@@ -73,6 +73,8 @@ input[type=search]{padding-inline-start:40px;background:var(--card) no-repeat 13
 .main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
 .panel{background:var(--glass);border:1px solid var(--edge);border-radius:var(--rl);padding:20px;box-shadow:var(--sh1);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
 .main>.panel:first-child{position:sticky;top:130px}
+/* пока идёт заставка или появление вкладки, размытие подложки выключено: иначе Chrome на миг рисует тёмный прямоугольник не на месте */
+.boot .panel,.tabin .panel{-webkit-backdrop-filter:none;backdrop-filter:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .chip{min-height:36px;padding:0 14px;border-radius:99px;font-size:14px;background:var(--card2)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -259,7 +261,8 @@ button,.btn,.chip,.ex,.seg button,.mnp .mi,.wkc{transition:background-color .18s
   .tabin .kpis>:nth-child(2),.tabin .bcol>:nth-child(2),.tabin .wrap>.panel:nth-child(2){animation-delay:50ms}
   .tabin .kpis>:nth-child(3),.tabin .bcol>:nth-child(3),.tabin .wrap>.panel:nth-child(3){animation-delay:100ms}
   .tabin .kpis>:nth-child(n+4),.tabin .bcol>:nth-child(n+4),.tabin .wrap>.panel:nth-child(n+4){animation-delay:150ms}
-  @keyframes tabin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* только прозрачность: transform у предка ломает backdrop-filter панелей в Chrome (тёмный прямоугольник при загрузке) */
+  @keyframes tabin{from{opacity:0}to{opacity:1}}
   .fade{animation:fadein .3s var(--ease) both}
   @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   header .wrap>div:first-child{animation:tabin .6s var(--ease) both}
@@ -481,9 +484,22 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .ovstreak{font-weight:700;color:var(--acc-ink)}
 .ovgoals{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .ovgoals h4{margin:0 0 8px;font:600 15px var(--display)}
-.ovgoals ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
-.ovgoals li{display:flex;gap:10px;align-items:center}.ovgoals li>div{flex:1}
-.ovgoals .fbar{height:8px;margin:6px 0 2px}
+/* цели — компактные строки: название и цель, процент, тонкая полоса; кнопки — маленькие иконки справа */
+.ovgoals .gll{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.gl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"t p a" "b b a";align-items:center;gap:5px 10px;padding:8px 6px 9px 12px;border-radius:12px;background:var(--card2)}
+.gl .gt{grid-area:t;margin:0;min-width:0;font-size:14px;line-height:1.3}
+.gl .gt span{display:block;color:var(--mute);font-size:13px}
+.gl .gp{grid-area:p;font:600 14px var(--display);font-variant-numeric:tabular-nums;color:var(--acc-ink,var(--ink))}
+.gl.done .gp{color:var(--up,var(--acc))}
+.gl .fbar{grid-area:b;height:6px;margin:0}
+.gl .ga{grid-area:a;display:flex;gap:2px}
+.gl .ic{width:34px;height:34px;min-height:34px;padding:0;border-radius:10px;border-color:transparent;background:none;color:var(--mute);font-size:14px}
+@media(hover:hover){.gl .ic{opacity:.55}.gl:hover .ic,.gl .ic:focus-visible{opacity:1}.gl .ic:hover{color:var(--ink);background:var(--soft)}}
+.gnote{margin:8px 0 0}
+.ovgadd{margin-top:10px}.ovgadd summary{cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:99px;border:1px dashed var(--line);font-size:14px;color:var(--mute);list-style:none}
+.ovgadd summary::-webkit-details-marker{display:none}
+.ovgadd[open]>summary{display:none}
+@media(hover:hover){.ovgadd summary:hover{color:var(--ink);border-color:color-mix(in oklab,var(--ink) 30%,var(--line))}}
 .ovimb{padding:8px 12px;border-radius:12px;background:color-mix(in oklab,var(--acc) 8%,var(--soft));color:var(--ink)}
 .ovgf{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px auto;gap:8px}
 @media(max-width:900px){.ovw{grid-template-columns:minmax(0,1fr)}}
@@ -742,7 +758,7 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 @media(max-width:520px){.onbg:not(.onbm){grid-template-columns:minmax(0,1fr)}}
 .brings,.bgoals{display:flex;flex-direction:column}
 .brings .rings{flex:1;align-items:center}
-.bgoals .ovgf{margin-top:auto}
+.bgoals .ovgadd{margin-top:auto;padding-top:10px}
 /* выбранный вариант в анкете: лаймовый фон и галочка — видно в обеих темах */
 .onbch .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
 .onbch .chip[aria-pressed=true]::before{content:"✓ "}
@@ -826,6 +842,14 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 /* две колонки обзора: слева «Что сегодня» и рекорды, справа цель, регулярность, цели — без пустот */
 .bcol{grid-column:span 2;display:flex;flex-direction:column;gap:16px;min-width:0}
 .bcol>.panel{grid-column:auto}
+.bento>.bwide{grid-column:1/-1}
+.bwide .gll{grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:6px 10px}
+/* столбцов столько, чтобы ряды были полными: 4 → 4 в ряд (или 2×2), 5–6 → по 3, 7–8 → по 4 */
+.bwide .gll[data-gc="1"]{--gc:1}.bwide .gll[data-gc="2"]{--gc:2}.bwide .gll[data-gc="3"]{--gc:3}.bwide .gll[data-gc="4"]{--gc:4}
+@media(max-width:1100px){.bwide .gll[data-gc="4"]{--gc:2}}
+@media(max-width:900px){.bwide .gll[data-gc="3"]{--gc:1}}
+@media(max-width:640px){.bwide .gll{--gc:1!important}}
+.bwide .ovgf{max-width:640px}
 @media(max-width:1000px){.bcol{grid-column:1/-1}}
 @media(max-width:600px){.bcol{gap:10px}}
 #jres:not(:empty){margin-top:12px}
@@ -865,8 +889,20 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .gfind{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .gfind summary{cursor:pointer;font-weight:600;font-size:14px}
 .gfrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end;margin-top:10px}
-.gfres{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto;margin:6px 0}
-.gfres .chip small{color:var(--mute);font-weight:400}
+.gfres{margin:6px 0}
+.gfcity{position:relative}
+.gfsug{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);max-height:260px;overflow:auto}
+.gfsug li{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;cursor:pointer}
+.gfsug li span{font-size:12px;color:var(--mute)}
+.gfsug li:hover,.gfsug li:focus{background:var(--soft);outline:none}
+.gfflt{margin:4px 0 8px}
+.gflist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:300px;overflow:auto;padding:2px}
+.gfitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.gfitem b{font-weight:600;font-size:14px}.gfitem span{font-size:12px;color:var(--mute)}
+.gfitem[aria-pressed=true]{border-color:var(--acc);background:color-mix(in oklab,var(--acc) 12%,var(--card2))}
+@media(hover:hover){.gfitem:hover{border-color:color-mix(in oklab,var(--ink) 25%,var(--line))}}
+.gfnoaddr{grid-column:1/-1;margin-top:4px}.gfnoaddr summary{cursor:pointer;font-size:13px;color:var(--mute);padding:6px 2px}
+.gfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
 @media(max-width:600px){.gfrow{grid-template-columns:1fr 1fr}.gfrow .ghost{grid-column:1/-1}}
 /* фигура-манекен в справочнике */
 .lfig{margin:-4px -4px 10px;border-radius:14px;background:var(--soft);display:grid;place-items:center;height:132px;overflow:hidden}
