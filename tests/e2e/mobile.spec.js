@@ -12,13 +12,10 @@ test.describe('телефон', () => {
     await expect(page.locator('.tabs a[data-tab=body]')).toHaveAccessibleName('Тело');
   });
 
-  test('шапка занимает не больше трети экрана, статистика — только на «Прогрессе»', async ({page, repo, errors}) => {
+  test('шапка компактная — не больше пятой части экрана', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await expect(page.locator('#stats')).toBeVisible();
     const h = (await page.locator('header').boundingBox()).height;
-    expect(h).toBeLessThan(page.viewportSize().height / 3);
-    await page.locator('.tabs a[data-tab=journal]').click();
-    await expect(page.locator('#stats')).toBeHidden();
+    expect(h).toBeLessThan(page.viewportSize().height / 5);
   });
 
   test('плавающая кнопка зависит от вкладки', async ({page, repo, errors}) => {
