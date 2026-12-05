@@ -383,6 +383,7 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
   .jbar label.f{width:auto}
   .jbar #jr{grid-column:2;grid-row:2;justify-self:end;min-height:40px;padding:0 12px}
   .jbar .note{grid-column:1;grid-row:2;margin:0}
+  .jbar #jsum{grid-column:1/-1;grid-row:3;min-height:44px}
   /* справочник */
   .lpick{padding:0}
 }
@@ -529,7 +530,7 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .spark .sl{filter:drop-shadow(0 0 6px color-mix(in oklab,var(--acc) 60%,transparent))}}
 :root[data-theme=dark] .spark .sl{filter:drop-shadow(0 0 6px color-mix(in oklab,var(--acc) 60%,transparent))}
 .btoday,.brings,.bheat,.brecs,.bgoals,.bbal{grid-column:span 2}
-@media(min-width:1001px){.bento{grid-auto-flow:row dense}.btoday{grid-row:span 2}}
+
 .ovbal{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .btoday .primary{margin-top:4px}
 .rings{display:flex;gap:18px;align-items:center}
@@ -771,28 +772,60 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .cyline{border-inline-start:3px solid var(--acc);padding-inline-start:10px}
 .pgsub{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .pgresh .pgpdf{margin-inline-start:auto;align-self:flex-start}
-/* Сводка за период на главной */
-.bento>.bsum{grid-column:1/-1}
-.bsumh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.bsumh h3{margin-bottom:2px}
-.bsuma{display:flex;gap:8px;flex-wrap:wrap}
-.bsumk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
-.bsumk>div{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-.bsumk span{font-size:12px;color:var(--mute)}.bsumk b{font:700 22px/1.15 var(--display)}
-.bsumu{list-style:none;margin:4px 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px}
-.bsumu li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
-/* Профиль */
-.pfgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
-.pfcard{grid-row:span 2}
-.pfhd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.pfhd>div{flex:1;min-width:140px}.pfhd h3{margin:0}
-.pfav{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font:800 22px/1 var(--display)}
-.pfdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin:0 0 12px}
-.pfdl dt{font-size:12px;color:var(--mute)}.pfdl dd{margin:2px 0 0;font-weight:600}
+/* Профиль — одна спокойная колонка */
+.pfgrid{display:flex;flex-direction:column;gap:16px;max-width:820px}
+.pfhd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.pfhd>div{flex:1;min-width:160px}.pfhd h3{margin:0 0 2px;font:700 22px/1.2 var(--display)}.pfhd .note{margin:0}
+.pfav{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);border:2px solid var(--acc);font:800 22px/1 var(--display)}
+.pfdl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px;margin:0 0 16px}
+.pfdl dt{font-size:13px;color:var(--mute);margin-bottom:2px}.pfdl dd{margin:0;font-weight:600;font-size:15px;line-height:1.35}
 .pfnone{color:var(--mute);font-weight:400}
-.pfchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.pfchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.pfchips .chip{min-width:44px;justify-content:center}
 .pfchips .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
-@media(max-width:800px){.pfgrid{grid-template-columns:1fr}.pfcard{grid-row:auto}}
-.bsumu b{white-space:nowrap}
+@media(max-width:700px){.pfdl{grid-template-columns:repeat(2,minmax(0,1fr))}.pfhd .primary{width:100%}}
 .pfgrid h3{font:700 17px/1.2 var(--display);letter-spacing:-.01em;margin-bottom:12px}
-.pfgrid .ovl{font-size:13px;color:var(--mute);margin:10px 0 0}
+.pfgrid .ovl{font-size:14px;color:var(--mute);margin:12px 0 0}
 .pfdl dd{overflow-wrap:anywhere}
+/* «Что сегодня»: план по программе — главное на экране */
+.ovplan{background:color-mix(in oklab,var(--acc) 9%,transparent);border:1px solid color-mix(in oklab,var(--acc) 35%,transparent);border-radius:16px;padding:16px;margin:0 0 16px}
+.ovpk{margin:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.ovpt{margin:4px 0 12px;font:700 20px/1.2 var(--display);letter-spacing:-.01em}
+.ovpl{list-style:none;margin:0 0 14px;padding:0;counter-reset:ovp}
+.ovpl li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);counter-increment:ovp}
+.ovpl li:first-child{border-top:0}
+.ovpl li::before{content:counter(ovp);color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.ovpn{font-weight:600}.ovps{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovpw{grid-column:2/-1;color:var(--mute);font-size:13px}
+.ovpgo{width:100%;min-height:48px;font-size:16px}
+.btoday .cyline{margin:0 0 14px}
+/* Итоги программ и сводка за период в журнале */
+#jres,#jsumout{display:grid;gap:16px}#jres:not(:empty),#jsumout:not(:empty){margin-bottom:20px}
+.jresh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.jresh h3{margin:2px 0 2px;font:700 20px/1.2 var(--display)}.jresh .note{margin:0}
+.jresk{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 12px}
+.jresk>div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.jresk dt{font-size:12px;color:var(--mute)}.jresk dd{margin:2px 0 0;font:700 22px/1.2 var(--display);font-variant-numeric:tabular-nums}.jresk dd small{font-size:13px;color:var(--mute);font-weight:500}
+.jresd summary{cursor:pointer;font-weight:600;padding:6px 0}
+.jresl{list-style:none;margin:6px 0 0;padding:0;columns:2 300px;column-gap:24px}
+.jresl li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.jresl li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.jresl .pgsub{display:block}
+.jsumh{margin:-6px 0 14px}
+/* строка цикла — спокойная подсказка, без цветной плашки */
+.btoday .cyline{background:none;border:0;border-radius:0;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.btoday .cyline b{color:var(--ink,inherit);font-weight:600;display:block;margin-bottom:2px}
+.btoday .cyline b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--plum);margin-inline-end:8px;vertical-align:1px}
+.btoday .cyline.cy-easy b::before{background:#f59e0b}
+
+/* две колонки обзора: слева «Что сегодня» и рекорды, справа цель, регулярность, цели — без пустот */
+.bcol{grid-column:span 2;display:flex;flex-direction:column;gap:16px;min-width:0}
+.bcol>.panel{grid-column:auto}
+@media(max-width:1000px){.bcol{grid-column:1/-1}}
+@media(max-width:600px){.bcol{gap:10px}}
+#jres:not(:empty){margin-top:12px}
+.pfgrid .pfhd h3{margin:0 0 2px;font:700 22px/1.2 var(--display)}
+#tab-profile .mhead{margin-bottom:16px}
+.pfdl .pfwide{grid-column:1/-1}
+.pfprogs{list-style:none;margin:0;padding:0}.pfprogs li{padding:2px 0}.pfprogs small{color:var(--mute);font-weight:500;margin-inline-start:6px}
+@media(max-width:600px){.pfchips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.pfchips .chip{min-width:0;padding:0}}
