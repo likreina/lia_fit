@@ -48,6 +48,7 @@ test('дневник из текста: список вопросов и заг�
 });
 
 test('цикл: только на устройстве, прогноз и день цикла в «Обзоре»', async ({page, repo, errors}) => {
+  repo.data.profile = {...repo.data.profile, sex: 'f'};
   await withToken(page);
   await page.clock.setFixedTime(new Date('2026-11-12T10:00:00'));
   await page.goto('/app/#cycle');
