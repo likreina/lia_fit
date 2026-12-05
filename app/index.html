@@ -35,7 +35,7 @@
     <div class="mnp" id="mnp" popover>
       <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация с GitHub</button>
       <hr>
-      <button class="mi" id="exp" type="button"><i>↓</i>Скачать для Excel</button>
+      <button class="mi" id="exp" type="button"><i>↓</i>Таблица Excel / Google</button>
       <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
       <hr>
@@ -145,7 +145,7 @@
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
-  <h2>Журнал тренировок</h2>
+  <div class="jhead"><h2>Журнал тренировок</h2><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></div>
   <div class="jbar">
     <label class="f">С даты<input type="date" id="jf"></label>
     <label class="f">По дату<input type="date" id="jt"></label>

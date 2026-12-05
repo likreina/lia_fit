@@ -566,3 +566,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .tqvid video{display:block;width:100%;max-height:60vh;border-radius:16px;background:#000;margin:8px 0}
 .tqva{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 @media(max-width:700px){.tqgrid{grid-template-columns:minmax(0,1fr)}.tqbody .body{max-height:240px}}
+
+.jhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
