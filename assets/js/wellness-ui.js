@@ -23,7 +23,8 @@ export function cycleLine(today) {
   const p = predict(c, today);
   if (!p) return '';
   if (p.late) return `<p class="cyline"><b>Задержка ${p.late} ${plural(p.late, 'день', 'дня', 'дней')}</b> · ожидались ${esc(dLong(p.next))}. <a href="#cycle">Цикл</a></p>`;
-  return p.phase ? `<p class="cyline"><b>День ${p.day} цикла</b> · ${esc(p.phase.name)}. ${esc(p.phase.note)}</p>` : '';
+  const t = p.phase?.train;
+  return p.phase ? `<p class="cyline cy-${t.lvl}"><b>День ${p.day} цикла · ${esc(t.title)}</b> ${esc(t.tips[0])} <a href="#cycle">Подробнее</a></p>` : '';
 }
 
 function renderCycle() {
@@ -33,7 +34,7 @@ function renderCycle() {
   const last = c.periods[c.periods.length - 1], open = last && !last.end && daysBetween(last.start, td) < 12;
   C.setHTML($('#cy_now'), (p ? `<p class="kl">${p.late ? 'Задержка' : `День ${p.day} из ~${p.len}`}</p>
     <h3 class="cyh">${p.late ? `${p.late} ${plural(p.late, 'день', 'дня', 'дней')}` : esc(p.phase?.name || '')}</h3>
-    ${p.phase && !p.late ? `<p>${esc(p.phase.note)}</p>` : ''}
+    ${p.phase && !p.late ? `<div class="cytrain cy-${p.phase.train.lvl}"><p class="kl">Тренировки сейчас</p><h4>${esc(p.phase.train.title)}</h4><ul>${p.phase.train.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">${esc(p.phase.note)} Это ориентир: решает самочувствие.</p></div>` : ''}
     <ul class="cyfacts"><li><span>Следующие месячные</span><b>${p.late ? `ожидались ${esc(dLong(p.next))}` : `${esc(dLong(p.next))} · через ${p.inDays} ${plural(p.inDays, 'день', 'дня', 'дней')}`}</b></li>
       ${p.late ? '' : `<li><span>Овуляция (≈)</span><b>${esc(dLong(p.ovul))}</b></li><li><span>Фертильное окно (≈)</span><b>${esc(dShort(p.fertile[0]))} — ${esc(dShort(p.fertile[1]))}</b></li>`}
       <li><span>Средний цикл</span><b>${st.avgLen} ${plural(st.avgLen, 'день', 'дня', 'дней')}${st.fromHistory ? '' : ' (из настроек)'}</b></li></ul>

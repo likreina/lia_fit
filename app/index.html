@@ -41,7 +41,8 @@
       <button class="mi" id="djopen" type="button"><i>⇪</i>Загрузить дневник из файла или текста</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
       <hr>
-      <button class="mi" id="onbopen" type="button"><i>☺</i>Анкета</button>
+      <a class="mi" href="#profile" id="pfopen"><i>☺</i>Профиль</a>
+      <button class="mi" id="onbopen" type="button"><i>✎</i>Анкета</button>
       <label class="mi mlang"><i aria-hidden="true">🌐</i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
       <a class="mi" href="../?home"><i>i</i>О дневнике</a>
     </div>
@@ -265,6 +266,10 @@
     </form>
     <div id="hl_res"></div>
   </div>
+</div></section>
+<section class="band" id="tab-profile" style="padding-top:20px" hidden><div class="wrap">
+  <div class="mhead"><h2>Профиль</h2></div>
+  <div class="pfgrid" id="pf_body"></div>
 </div></section>
 </main>
 <footer class="band appfoot"><div class="wrap"><p class="note">Дневник силы носит информационный характер и не заменяет врача и тренера. Ответственность за свои тренировки и здоровье несёшь ты: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
