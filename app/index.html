@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b1238">
+<meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
 <script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Дневник силы</title>
 <meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
@@ -14,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Дневник силы">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/main.css">
 </head>
@@ -24,7 +27,6 @@
   <div>
     <h1>Дневник силы</h1>
     <p id="sub">Загружаю тренировки…</p>
-    <div class="stats" id="stats"></div>
   </div>
   <div class="hact">
     <button id="st" class="st" type="button" title="Синхронизация с GitHub"></button>
@@ -47,10 +49,7 @@
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
-  <div class="ovw">
-    <section class="panel" id="ovtoday" aria-labelledby="ovth"></section>
-    <section class="panel" id="ovsum" aria-labelledby="ovsh"></section>
-  </div>
+  <div class="bento" id="bento"></div>
   <div class="main">
     <div class="panel">
       <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">

@@ -41,13 +41,6 @@ test.describe('доступность', () => {
     await expect(page.locator('main')).toBeFocused();
   });
 
-  test('при уменьшении движения счётчики сразу показывают итог', async ({page, repo, errors}) => {
-    await page.emulateMedia({reducedMotion: 'reduce'});
-    await page.goto('/app/');
-    await expect(page.locator('#stats b').first()).toHaveText(/^\d+$/);
-    const n = await page.locator('#stats b').first().textContent();
-    expect(Number(n)).toBeGreaterThan(0);
-  });
 });
 
 test.describe('форма тренировки', () => {
@@ -164,13 +157,15 @@ test('кнопка записи всегда с одной подписью', as
   expect(label.replace('+', '').trim()).toMatch(/^Записать (тренировку|замер)$/);
 });
 
-test('показатели в шапке понятные: тренировки, упражнения, в неделю', async ({page, repo, errors}) => {
+test('обзор: показатели с изменением, кольца недели, календарь регулярности, рекорды', async ({page, repo, errors}) => {
+  await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
   await page.goto('/app/');
-  await expect(page.locator('#stats > div')).toHaveCount(3);
-  const labels = await page.locator('#stats > div > span').allTextContents();
-  expect(labels[0]).toMatch(/^трениров/);
-  expect(labels[1]).toMatch(/^упражнени/);
-  expect(labels[2]).toBe('в неделю');
+  await expect(page.locator('#bento .kpi')).toHaveCount(4);
+  await expect(page.locator('#bento .kpi').nth(1)).toContainText('Тоннаж');
+  await expect(page.locator('#bento .kpi .spark').first()).toBeVisible();
+  await expect(page.locator('#bento .rings svg')).toHaveAttribute('aria-label', /Тренировки \d+ из \d+/);
+  expect(await page.locator('#bento .hm rect.on').count()).toBeGreaterThan(10);
+  expect(await page.locator('#bento .recl li').count()).toBeGreaterThan(0);
   await expect(page.locator('#sub')).toHaveText(/^Записи с /);
 });
 

@@ -1,12 +1,18 @@
-/* Общие цвета, тени и кривые анимации — для дневника и лендинга */
+/* Дизайн-система: графит + лаймовый акцент, стеклянные карточки с глубиной (тренды 2026).
+   Цвета и шрифты — для дневника и лендинга. Контраст текста проверен (WCAG AA). */
 :root{color-scheme:light dark;
-  --bg:light-dark(#faf7f5,#1c1324);--card:light-dark(#fff,#261b30);--card2:light-dark(#fdfbfc,#2a1e34);
-  --ink:light-dark(#22122c,#f4ecf8);--mute:light-dark(#76677f,#b3a3bf);--line:light-dark(#ece3ea,#3a2c46);
-  --head:#2b1238;--acc:#ff5a4e;--acc2:#ff7a52;--acc-ink:light-dark(#c4362b,#ff8a80);
-  --plum:light-dark(#6b2fa0,#cfb0ff);--up:light-dark(#056445,#5fd9a5);--down:light-dark(#a83c0c,#ff9e75);
-  --soft:light-dark(#f5eef6,#30233b);--shc:light-dark(rgb(43 18 56/.09),rgb(8 2 12/.45));
-  --sh1:0 1px 2px var(--shc),0 4px 14px -6px var(--shc);
-  --sh2:0 2px 4px var(--shc),0 18px 40px -16px var(--shc);
-  --r:16px;--rl:22px;
+  --display:Manrope,Onest,system-ui,sans-serif;--text:Onest,system-ui,sans-serif;
+  --bg:light-dark(#f3f5f1,#0b0c0b);--card:light-dark(#fff,#161816);--card2:light-dark(#fafbf8,#1b1e1b);
+  --ink:light-dark(#0e110d,#f1f4ee);--mute:light-dark(#5b6357,#9da59a);--line:light-dark(#e2e6dd,#262a25);
+  /* акцент: заливка — лайм, текст на заливке — тёмный; в светлой теме — оливковый для текста и линий */
+  --acc:light-dark(#4d7c0f,#c6ff3d);--acc2:light-dark(#65a30d,#a3e635);--on-acc:light-dark(#fff,#0b0d0a);--acc-ink:light-dark(#3f6212,#c6ff3d);
+  --plum:light-dark(#6d28d9,#b39cff);--up:light-dark(#166534,#4ade80);--down:light-dark(#b42318,#ff8f70);
+  --soft:light-dark(#eef1ea,#1f231e);--glass:light-dark(rgb(255 255 255/.72),rgb(24 27 24/.66));
+  --edge:light-dark(rgb(14 17 13/.06),rgb(255 255 255/.06));--hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.05));
+  --head:#0e100e;--glow1:rgb(198 255 61/.16);--glow2:rgb(139 92 246/.18);
+  --shc:light-dark(rgb(14 17 13/.08),rgb(0 0 0/.55));
+  --sh1:0 1px 0 var(--hi) inset,0 1px 2px var(--shc),0 8px 24px -12px var(--shc);
+  --sh2:0 1px 0 var(--hi) inset,0 2px 6px var(--shc),0 24px 48px -20px var(--shc);
+  --r:16px;--rl:24px;
   --ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.34,1.5,.64,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
