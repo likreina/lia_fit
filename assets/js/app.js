@@ -10,6 +10,9 @@ import {techniqueOf,youtubeUrl} from './technique.js';
 import {buildWorkbook,loadExcelJS} from './export.js';
 import {initProgram,renderProgram,overviewProgram} from './program-ui.js';
 import {initProfile,renderProfile} from './profile-ui.js';
+import {initActivity,renderActivity,stepGoal} from './activity-ui.js';
+import {findGyms,gymFinderHTML} from './gymfind.js';
+import {figureSVG} from './figure.js';
 import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initWellness,renderWellness,cycleLine,loadCycle,loadSupps} from './wellness-ui.js';
 import {riskBadge,loadHealth,saveHealth} from './health.js';
@@ -91,6 +94,7 @@ function render(){
   renderFood();
   renderProgram();
   renderProfile();
+  renderActivity(lastBW());
   renderWellness(document.documentElement.dataset.tab==='health'?'health':'none');
   renderOverview();
 }
@@ -174,7 +178,19 @@ function gymNames(){const last=new Map();for(const w of W)if(w.gym&&!(last.get(w
 function renderGymPick(isNew){const v=$('#fg').value.trim(),gs=gymNames(),known=gs.includes(v),nw=isNew||(!!v&&!known);
   $('#fgp').innerHTML=gs.map(g=>`<button type="button" class="chip" data-pg="${esc(g)}" aria-pressed="${!nw&&g===v}">${esc(g)}</button>`).join('')+
     `<button type="button" class="chip add" data-pg="" aria-pressed="${nw}">+ Новый зал</button>`;
-  $('#fg').hidden=!nw}
+  $('#fg').hidden=!nw;const ff=$('#fgf');ff.hidden=!nw;if(nw&&!ff.firstChild){let L={};try{L=JSON.parse(ls.get('lia_gfloc')||'{}')}catch(e){}setHTML(ff,gymFinderHTML(L))}}
+$('#fgf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gfp){$('#fg').value=b.dataset.gfp;for(const x of document.querySelectorAll('[data-gfp]'))x.setAttribute('aria-pressed',x===b);return}
+  if(b.id!=='gf_go')return;const cc=$('#gf_cc').value,city=$('#gf_city').value.trim(),msg=$('#gf_msg');
+  if(!city){msg.textContent='Введи город';$('#gf_city').focus();return}
+  ls.set('lia_gfloc',JSON.stringify({country:cc,city}));msg.textContent='Ищу залы…';setHTML($('#gf_res'),'');b.disabled=true;
+  try{const r=await findGyms(cc,city);
+    if(!r.city)msg.textContent='Город не найден — проверь название';
+    else if(!r.gyms.length)msg.textContent=`В OpenStreetMap нет залов в городе ${r.city} — впиши название вручную.`;
+    else{msg.textContent=`${r.city}: найдено ${r.gyms.length}. Выбери свой зал:`;setHTML($('#gf_res'),r.gyms.map(g=>`<button type="button" class="chip" data-gfp="${esc(g.name)}" aria-pressed="false" title="${esc(g.addr)}">${esc(g.name)}${g.addr?`<small> · ${esc(g.addr)}</small>`:''}</button>`).join(''))}}
+  catch(err){msg.textContent='Не получилось связаться с картой — проверь интернет или впиши название вручную.'}
+  finally{b.disabled=false}});
+$('#fgf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gf_city'){e.preventDefault();$('#gf_go').click()}});
 function exNames(){return [...knownM.keys()].sort((a,b)=>a.localeCompare(b,'ru'))}
 function lastUse(ex){const gym=$('#fg').value.trim();let best=null,same=null;
   for(const w of W)for(const it of w.items||[])if(it.ex===ex){const r={...it,date:w.date,gym:w.gym};if(!best||r.date>best.date)best=r;if(w.gym===gym&&(!same||r.date>same.date))same=r}
@@ -303,8 +319,8 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
-const GROUPS=[['progress',[['progress','Обзор'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа']]],['library',[['library','Справочник']]],
-  ['food',[['food','Рацион'],['supps','БАДы и витамины']]],['health',[['body','Вес и замеры'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
+const GROUPS=[['progress',[['progress','Обзор'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки']]],['library',[['library','Справочник']]],
+  ['food',[['food','Рацион'],['supps','БАДы и витамины']]],['health',[['body','Вес и замеры'],['steps','Шаги'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
@@ -436,8 +452,12 @@ async function vaultSync(){if(!tok||vBusy||syncing)return;vBusy=true;
   catch(e){console.warn('vault',e)}finally{vBusy=false}}
 setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
 // Две программы тренера из этого дневника — добавляются один раз (см. myprograms.js)
-function seedMine(){if(!tok||PR.pseed||!isMyDiary(W))return;const ex=PR.programs||[],mine=myPrograms(W,today()).filter(p=>!ex.some(x=>x.id===p.id));
-  change({t:'prof',p:{programs:[...ex.map(x=>x.status==='active'?{...x,status:'paused'}:x),...mine],pseed:1,mode:'program'}})}
+function seedMine(){if(tok&&PR.pseed===1){renameMine();return}if(!tok||PR.pseed||!isMyDiary(W))return;const ex=PR.programs||[],mine=myPrograms(W,today()).filter(p=>!ex.some(x=>x.id===p.id));
+  change({t:'prof',p:{programs:[...ex.map(x=>x.status==='active'?{...x,status:'paused'}:x),...mine],pseed:2,mode:'program'}})}
+// старые названия «Тренировка в зале 1–4» / «План на 8 недель» → «Первая программа» / «Вторая программа»
+function renameMine(){const NM={'pg-gym4':['Тренировка в зале 1–4','Первая программа'],'pg-plan8':['План на 8 недель','Вторая программа']};
+  const list=(PR.programs||[]).map(p=>{const r=NM[p.id];if(!r||p.name!==r[0])return p;return {...p,name:r[1],days:p.days.map((d,i)=>/^Тренировка в зале \d$/.test(d.name)?{...d,name:`День ${i+1}`}:d)}});
+  change({t:'prof',p:{programs:list,pseed:2}})}
 const setNut=n=>{PR=n.profile||{};FD=n.food||[];WA=n.water||{}};
 function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);savePend();cache();render();sync()}
 addEventListener('online',()=>sync());
@@ -573,6 +593,7 @@ function renderLibrary(){
   const all=L.length;L=L.slice(0,lLim);
   $('#lcount').textContent=`${all} ${plural(all,'упражнение','упражнения','упражнений')}`+(all?`, из них в дневнике — ${done}`:'')+(lSel.size?` · на: ${[...lSel].map(k=>MNAME[k].toLowerCase()).join(', ')}`:'');
   setHTML($('#llist'),L.length?L.map(x=>`<article class="lcard${x.st?' done':''}">
+    <div class="lfig">${figureSVG(x.n,x.m)}</div>
     <div class="lt"><h3>${esc(x.n)}${riskBadge(x.n)}</h3>${x.eq?`<span class="tag">${esc(EQ[x.eq])}</span>`:'<span class="tag">своё</span>'}</div>
     <div class="lm">${Object.entries(x.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip${lSel.has(k)?' on':''}" style="--w:${v}%">${esc(MNAME[k]||k)} <b>${v}%</b></span>`).join('')}</div>
     <div class="lf">${x.st?`<span class="ldone">✓ В дневнике: ${x.st.n} ${raz(x.st.n)} · последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canWrite?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
@@ -636,7 +657,7 @@ $('#mcform').addEventListener('submit',e=>{e.preventDefault();const gym=$('#fg')
 /* ---------- питание ---------- */
 let fDay=today(),fPer=7,fEdit=null;
 const kc=v=>Math.round(v).toLocaleString(locale());
-const lastBW=()=>{const L=B.filter(m=>m.w>0).sort((a,b)=>a.date<b.date?-1:1);return L.length?L[L.length-1].w:null};
+function lastBW(){const L=B.filter(m=>m.w>0).sort((a,b)=>a.date<b.date?-1:1);return L.length?L[L.length-1].w:null}
 function nutPlan(){const w=num(PR.w)||lastBW();
   return w?plan({sex:PR.sex||'f',age:ageAt(PR.by,today()),height:num(PR.h),weight:w,bf:num(PR.bf),act:+PR.act||1.375,goal:PR.goal||'keep',rate:+PR.rate||.5,formula:PR.f||'mifflin'}):{formula:null}}
 const trainedOn=d=>W.some(w=>w.date===d);
@@ -828,17 +849,21 @@ function renderOverview(){
   const sw=sg?.workout,tips=sw?(sw.items||[]).map(it=>{const rows=W.flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=progression(rows);return p?{ex:it.ex,p}:null}).filter(Boolean).slice(0,3):[];
   const imb=imbalance(S.per),goals=(PR.goals||[]).map(g=>({...g,...goalProgress(W,g)}));
   const per=oPer===7?'7 дней':'30 дней';
+  const STP=PR.steps||{},stOn=Object.entries(STP).some(([d,v])=>d>=d30&&d<=td&&v>0),stV=dN.map(d=>STP[d]).filter(v=>v>0),stAvg=stV.length?stV.reduce((x,y)=>x+y,0)/stV.length:null,stToday=STP[td]||0,st14=days14.map(d=>STP[d]||null);
   $('#bento').classList.toggle('k3',!foodOn);
   setHTML($('#bento'),`
   <div class="bhd"><h2 class="sr">Обзор</h2><div class="chips seg2 seg2-2" role="group" aria-label="Период показателей"><button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button></div></div>
+  <div class="kpis">
   <section class="kpi panel" aria-label="Тренировки"><span class="kl">Тренировки за ${per}</span><b class="kv">${S.workouts}</b>${delta(S.workouts,S.prevWorkouts)}<span class="ks">${sk?`🔥 серия ${sk} ${plural(sk,'неделя','недели','недель')}`:`было ${S.prevWorkouts}`}</span></section>
   <section class="kpi panel" aria-label="Тоннаж"><span class="kl">Тоннаж за ${per}</span><b class="kv">${esc(fmtTon(S.tonnage))}</b>${delta(S.tonnage,S.prevTonnage)}${spark(wTon)}</section>
 ${foodOn?`  <section class="kpi panel" aria-label="Калории"><span class="kl">Калории в день</span><b class="kv">${F.logged?kc(F.avg):'—'}</b>${F.logged&&Fp.logged?delta(F.avg,Fp.avg):''}<span class="ks">${P.target?`норма ${kc(P.target)}`:'задай цель в «Питании»'}</span>${spark(kcal14,'s2')}</section>`:''}
   <section class="kpi panel" aria-label="Вес"><span class="kl">Вес</span><b class="kv">${lastW?esc(fmt(lastW.w)):'—'}<small> кг</small></b>${wc?`<span class="kd ${wc.kg<0?'up':wc.kg>0?'down':'flat'}">${wc.kg>0?'↑':wc.kg<0?'↓':'→'} ${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг</span>`:''}${spark(bw.slice(-10).map(m=>m.w),'s3')}</section>
+${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Шаги в день</span><b class="kv">${stAvg?esc(Math.round(stAvg).toLocaleString('ru-RU')):'—'}</b><span class="ks">цель ${esc(stepGoal(PR).toLocaleString('ru-RU'))}${stToday?` · сегодня ${esc(stToday.toLocaleString('ru-RU'))}`:''}</span>${spark(st14,'s2')}</section>`:''}
+  </div>
 
   <div class="bcol bmain">
-  <section class="panel btoday" id="ovtoday" aria-labelledby="ovth"><h3 id="ovth">Что сегодня</h3>
-    ${(()=>{const pg=overviewProgram();return pg!=null?pg:(sw?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(sw.gym||'')} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
+  <section class="panel btoday" id="ovtoday" aria-labelledby="ovth"><h3 id="ovth">Что сегодня <span class="ovdate">${esc(new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))}</span></h3>
+    ${(()=>{const pg=overviewProgram();return pg!=null?pg:W.some(w=>w.date===td)?`<div class="ovplan ovdone"><p class="ovpt">Сегодня тренировка уже есть ✓</p><p class="note">Отдыхай и восстанавливайся — следующую подскажу завтра.</p></div>`:(sw?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(sw.gym||'')} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
       ${tips.length?`<ul class="ovtips">${tips.map(t=>`<li><b>${esc(t.ex)}</b>: ${esc(fmt(t.p.w))} кг × ${t.p.r}<small> — ${esc(t.p.why)}</small></li>`).join('')}</ul>`:''}
       ${canWrite?`<button type="button" class="primary" data-ovday="${esc(sw.id)}">Начать тренировку дня</button>`:''}</div>`:'')})()}
     ${PR.sex==='f'?cycleLine(td):''}
@@ -853,7 +878,7 @@ ${foodOn?`  <section class="kpi panel" aria-label="Калории"><span class="
     <ul class="rleg"><li><i class="r1"></i><span>${mon?'Тренировки за 30 дней':'Тренировки с понедельника'}</span><b>${rDone} / ${rGoal}</b></li>
       ${showProt?`<li><i class="r2"></i><span>Белок в норме</span><b>${protDays} / ${rN}</b></li>`:''}
       ${showWater?`<li><i class="r3"></i><span>Вода в норме</span><b>${waterDays} / ${rN}</b></li>`:''}</ul></div>
-    <p class="note">Цель — ${goal} ${plural(goal,'тренировка','тренировки','тренировок')} в неделю, меняется в анкете (меню «⋯»).</p></section>
+    <p class="note">Цель — ${goal} ${plural(goal,'тренировка','тренировки','тренировок')} в неделю, меняется в <a href="#profile">профиле</a>.</p></section>
 
   <section class="panel bheat" aria-labelledby="ohh"><h3 id="ohh">Регулярность</h3><p class="note">${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за 20 недель · ярче — больше тоннаж</p>
     <div class="hmwrap"><svg class="hm" viewBox="0 0 297 102" role="img" aria-label="Календарь тренировок за 20 недель: ${hmN} тренировочных дней">${hm}</svg></div></section>
@@ -879,9 +904,9 @@ function sumHTML(d){const per=`${dShort(d.from)} — ${dShort(d.to)}`,setT=x=>x.
   </section>`}
 function sumPDF(d){const setT=x=>x.w>0?`${fmt(x.w)} кг × ${x.r}`:`${x.r} повт.`;
   printReport({title:'Сводка за период',sub:`${dLong(d.from)} — ${dLong(d.to)}`,lang:document.documentElement.lang||'ru',dateTxt:dLong(today()),
-    kpis:[['Тренировок',String(d.workouts),''],['Тоннаж',fmtTon(d.tonnage),''],['Сила в среднем',d.avgPct!=null?pctS(d.avgPct):'—','≈1ПМ: первый раз → последний',d.avgPct>0?'up':d.avgPct<0?'down':''],...(d.weight?[['Вес',`${fmt(d.weight.from)} → ${fmt(d.weight.to)} кг`,'']]:[])],
+    kpis:[['Тренировок',String(d.workouts),''],['Тоннаж',fmtTon(d.tonnage),''],['Сила в среднем',d.avgPct!=null?pctS(d.avgPct):'—','в одной схеме повторов',d.avgPct>0?'up':d.avgPct<0?'down':''],...(d.weight?[['Вес',`${fmt(d.weight.from)} → ${fmt(d.weight.to)} кг`,'']]:[])],
     tables:d.all.length?[{h:'По упражнениям',cols:[['Упражнение'],['Было','n'],['Стало','n'],['Сила','n']],rows:d.all.map(x=>[esc(x.ex),esc(setT(x.first)),esc(setT(x.last)),`<span class="${x.pct>=0?'up':'down'}">${pctS(x.pct)}</span>`])}]:[],
-    notes:'Сила — расчётный максимум на 1 повтор (≈1ПМ, формула Бжицки): первая тренировка периода против последней. Для упражнений без веса — по повторам.'})}
+    notes:'Учитываем периодизацию: подходы сравниваются только в одной схеме повторов (1–5, 6–8, 9–12, 13–16, 17+). Внутри схемы — по расчётному максимуму (≈1ПМ, Бжицки).'})}
 function showSum(){const [from,to]=sumRange();jSum=digest(W,B,M,MC,from,to);setHTML($('#jsumout'),sumHTML(jSum));$('#jsumout').scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'})}
 $('#jsum').onclick=showSum;
 $('#jsumout').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -999,7 +1024,7 @@ function renderTemplates(){const L=PR.templates||[];
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
 const ctx={W:()=>W,B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);
+initProgram(ctx);initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>setLang(ls_.value)}
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */

@@ -95,11 +95,12 @@ test('уже сделанные тренировки привязываются 
 });
 
 test('итоги программы: было → стало', () => {
-  const W2 = [...W, {id: 'd', date: '2026-12-04', items: [{ex: 'Присед в Смите', s: 4, r: 12, w: 25}]}];
+  // в одной схеме повторов (6–8): 25×8 → 27,5×8; схема 9–12 с первой неделей не сравнивается
+  const W2 = [...W, {id: 'd', date: '2026-12-04', items: [{ex: 'Присед в Смите', s: 4, r: 8, w: 27.5}]}];
   const r = programResults({...prog, done: [{w: 1, d: 0, wid: 'b'}, {w: 1, d: 1, wid: 'c'}, {w: 2, d: 0, wid: 'd'}]}, W2);
   assert.equal(r.sessions, 3); assert.equal(r.planned, 4);
   const sq = r.items.find(i => i.ex === 'Присед в Смите');
-  assert.equal(sq.first.w, 25); assert.equal(sq.last.r, 12);
+  assert.equal(sq.first.w, 25); assert.equal(sq.last.w, 27.5); assert.equal(sq.same, true);
   assert.ok(sq.pct > 0);
   assert.equal(r.top[0], 'Присед в Смите');
 });
