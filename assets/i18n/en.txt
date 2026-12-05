@@ -1571,3 +1571,12 @@ Coach's name (optional)
 For example, "First program"
 Steps today
 e.g. 8500
+Strength — by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so 4 × 60 kg and 12 × 45 kg are comparable and periodization doesn't skew the result. Before — best set of the first workout, after — of the last. Tonnage — weight × reps × sets per workout, first vs last.
+Strength — by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so 4 × 60 kg and 12 × 45 kg are comparable. Before — best set of the period's first workouts, after — of the last ones.
+Nothing to compare yet: each exercise has been done once — comparisons appear from week 2 of the program.
+Total tonnage
+Tonnage per workout
+first → last
+by ≈1RM
+≈1RM, kg
+% — strength gain by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so heavy 4-rep sets and light 12-rep sets are comparable. Best set of the first 3 workouts vs best of the last 3. Bodyweight exercises — by reps.

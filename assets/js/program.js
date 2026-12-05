@@ -305,13 +305,15 @@ export function programResults(p, W) {
     const best = rows.reduce((m, r) => (e1(r.w, r.r) || 0) > (e1(m.w, m.r) || 0) ? r : m, rows[0]);
     const subs = [...new Set(all.map(r => r.ex))].filter(n => n !== ex);
     return {ex, src: srcOf.get(ex), n: all.length, used: lastEx, subs, first: {w: first.w, r: first.r, s: first.s, date: first.date, wt: first.wt}, last: {w: last.w, r: last.r, s: last.s, date: last.date, wt: last.wt},
-      best: {w: best.w, r: best.r}, dw: rp ? rp.dw : null, pct: rp ? rp.pct : null, same: !!rp, nv: rows.length};
+      best: {w: best.w, r: best.r}, dw: rp ? rp.dw : null, pct: rp ? rp.pct : null, e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: rp?.ton ?? null, same: !!rp, nv: rows.length};
   });
   const withPct = items.filter(i => i.pct != null && i.nv >= 2);
   const avg = withPct.length ? withPct.reduce((s, i) => s + i.pct, 0) / withPct.length : null;
+  const withTon = items.filter(i => i.ton != null && i.nv >= 2);
+  const avgTon = withTon.length ? withTon.reduce((s, i) => s + i.ton, 0) / withTon.length : null;
   const top = [...withPct].sort((x, y) => y.pct - x.pct).slice(0, 3).map(i => i.used || i.ex);
   return {sessions: ws.length, planned: slots(p).length, skipped: (p.done || []).filter(x => x.skip).length, from: ws[0]?.date || null, to: ws[ws.length - 1]?.date || null,
-    tonnage: Math.round(ton), avgPct: avg, top, items};
+    tonnage: Math.round(ton), avgPct: avg, avgTon, top, items};
 }
 
 // С какой даты, скорее всего, уже идёт программа: самая ранняя дата, начиная с которой
