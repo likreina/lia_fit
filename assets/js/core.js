@@ -13,20 +13,19 @@ export const dLong=iso=>DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z'))
 // после 20 повторов рост замедляется линейно, а больше 50 повторов не учитываются
 export const e1k=r=>{r=Math.min(r,50);return r<=20?36/(37-r):36/17+(r-20)/30};
 export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
-// Периодизация: тяжёлые подходы на 4 повтора и лёгкие на 12 между собой не сравниваем.
-// Прогресс считается внутри одной схемы повторов (1–5, 6–8, 9–12, 13–16, 17+), а итог — среднее по схемам.
-export const repBucket=r=>r<=5?0:r<=8?1:r<=12?2:r<=16?3:4;
-export const REPB=['1–5','6–8','9–12','13–16','17+'];
+// Прогресс упражнения — по расчётному 1ПМ: вес и повторы приводятся к одному максимуму,
+// поэтому тяжёлые подходы на 4 и лёгкие на 12 сравнимы (периодизация не искажает итог).
+// Берётся лучший подход из первых k тренировок и из последних k. Рядом — тоннаж за тренировку.
+// Для упражнений без веса — по повторам.
 export function repProgress(rows,k=3){
-  const wt=rows.some(r=>r.w>0),use=rows.filter(r=>r.r>0&&(!wt||r.w>0)),B=new Map();
-  for(const r of use){const b=repBucket(r.r),m=B.get(b)||new Map(),v=wt?e1(r.w,r.r):r.r,c=m.get(r.date);if(!c||v>c.v)m.set(r.date,{...r,v});B.set(b,m)}
-  const res=[],mx=a=>a.reduce((m,x)=>x.v>m.v?x:m);
-  for(const [b,m] of B){const s=[...m.values()].sort((x,y)=>x.date<y.date?-1:1);if(s.length<2)continue;
-    const q=Math.max(1,Math.min(k,Math.floor(s.length/2))),A=mx(s.slice(0,q)),Z=mx(s.slice(-q));
-    res.push({b,n:s.length,first:A,last:Z,pct:Z.v/A.v-1,dw:wt?Math.round((Z.w-A.w)*100)/100:null})}
-  if(!res.length)return null;
-  const n=res.reduce((t,x)=>t+x.n,0),main=res.reduce((m,x)=>x.n>m.n||(x.n===m.n&&x.last.date>m.last.date)?x:m);
-  return {pct:res.reduce((t,x)=>t+x.pct*x.n,0)/n,first:main.first,last:main.last,dw:main.dw,bucket:main.b,buckets:res,weighted:wt};
+  const wt=rows.some(r=>r.w>0),use=rows.filter(r=>r.r>0&&(!wt||r.w>0)),D=new Map();
+  for(const r of use){const v=wt?e1(r.w,r.r):r.r,t=(r.s||1)*r.r*(wt?r.w:1),c=D.get(r.date);
+    if(!c)D.set(r.date,{best:{...r,v},ton:t});else{c.ton+=t;if(v>c.best.v)c.best={...r,v}}}
+  const s=[...D.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(x=>x[1]);
+  if(s.length<2)return null;
+  const q=Math.max(1,Math.min(k,Math.floor(s.length/2))),mx=a=>a.reduce((m,x)=>x.best.v>m.v?x.best:m,a[0].best),av=a=>a.reduce((t,x)=>t+x.ton,0)/a.length;
+  const A=mx(s.slice(0,q)),Z=mx(s.slice(-q)),ta=av(s.slice(0,q)),tz=av(s.slice(-q));
+  return {pct:Z.v/A.v-1,first:A,last:Z,dw:wt?Math.round((Z.w-A.w)*100)/100:null,e1a:wt?A.v:null,e1z:wt?Z.v:null,ton:ta>0?tz/ta-1:null,tonA:ta,tonZ:tz,weighted:wt,n:s.length};
 }
 export const keyOf=it=>it.ex;
 export function groups(W){
