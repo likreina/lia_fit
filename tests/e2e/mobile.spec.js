@@ -9,7 +9,8 @@ test.describe('телефон', () => {
     const bar = await page.locator('nav.tabs').boundingBox();
     expect(bar.y + bar.height).toBeGreaterThanOrEqual(vh - 1);
     for (const a of await page.locator('.tabs a').all()) await expect(a).toBeInViewport({ratio: 1});
-    await expect(page.locator('.tabs a[data-tab=body]')).toHaveAccessibleName('Тело');
+    await expect(page.locator('.tabs a')).toHaveCount(5);
+    await expect(page.locator('.tabs a[data-grp=health]')).toHaveAccessibleName('Здоровье');
   });
 
   test('шапка компактная — не больше пятой части экрана', async ({page, repo, errors}) => {
@@ -26,7 +27,7 @@ test.describe('телефон', () => {
     await page.locator('#add').click();
     await expect(page.locator('#bv')).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.locator('.tabs a[data-tab=journal]').click();
+    await page.locator('.tabs a[data-grp=train]').click();
     await expect(page.locator('#add')).toHaveAccessibleName('Записать тренировку');
     await page.locator('#add').click();
     await expect(page.locator('#ov')).toBeVisible();
@@ -63,8 +64,7 @@ test.describe('компьютер', () => {
     await page.goto('/app/');
     const bar = await page.locator('nav.tabs').boundingBox();
     expect(bar.y).toBeLessThan(400);
-    await expect(page.locator('.tabs a[data-tab=journal]')).toHaveAccessibleName('Журнал тренировок');
-    await expect(page.locator('.tabs a[data-tab=body]')).toHaveAccessibleName('Вес и замеры');
+    await expect(page.locator('.tabs a')).toHaveText(['Прогресс', 'Тренировки', 'Упражнения', 'Питание', 'Здоровье']);
     await expect(page.locator('#detail .back')).toBeHidden();
   });
 });
