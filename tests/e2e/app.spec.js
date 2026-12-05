@@ -20,16 +20,25 @@ test.describe('просмотр', () => {
     await expect(page.locator('#list .empty')).toBeVisible();
   });
 
-  test('вкладки «Журнал» и «Тело» открываются по ссылкам', async ({page, repo, errors}) => {
+  test('разделы и подразделы открываются по ссылкам', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await page.locator('.tabs a[data-tab=journal]').click();
+    await expect(page.locator('#subw a[aria-current=page]')).toHaveText('Обзор');
+    await page.locator('.tabs a[data-grp=train]').click();
     await expect(page).toHaveURL(/#journal$/);
     await expect(page.locator('#tab-journal')).toBeVisible();
     await expect(page.locator('#wk article').first()).toBeVisible();
-    await page.locator('.tabs a[data-tab=body]').click();
+    await page.locator('#subw a', {hasText: 'Программа'}).click();
+    await expect(page.locator('#tab-program')).toBeVisible();
+    await page.locator('.tabs a[data-grp=health]').click();
     await expect(page.locator('#tab-body')).toBeVisible();
+    await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Цикл', 'Ограничения']);
     await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length);
     await expect(page.locator('#tab-progress')).toBeHidden();
+    // раздел помнит последний подраздел
+    await page.locator('.tabs a[data-grp=train]').click();
+    await expect(page.locator('#tab-program')).toBeVisible();
+    await page.goto('/app/#library');
+    await expect(page.locator('#subnav')).toBeHidden();
   });
 
   test('работает без сети: показывает стартовые данные и сообщает об ошибке', async ({page, repo, errors}) => {

@@ -1,0 +1,208 @@
+// Языки интерфейса. Исходный язык — русский: строки в коде и разметке остаются русскими,
+// а для другого языка их переводит этот модуль прямо в DOM — и статическую разметку, и всё,
+// что отрисовывается потом (MutationObserver). Словари — assets/i18n/ru.txt и <язык>.txt, строка в строку:
+//   строка целиком; шаблон с {0}, {1}… (части подставляются и тоже переводятся);
+//   «~слово» — слова и короткие фразы для составных строк («5 раз · 40 кг на ногу»).
+// Во множественном числе в переводе пишется {форма1|форма2}: выбирается по Intl.PluralRules.
+export const ALL_LANGS = [['ru', 'Русский'], ['en', 'English'], ['ar', 'العربية'], ['zh', '中文'], ['es', 'Español'], ['de', 'Deutsch'],
+  ['fr', 'Français'], ['kk', 'Қазақша'], ['tr', 'Türkçe'], ['ky', 'Кыргызча'], ['hy', 'Հայերեն'], ['az', 'Azərbaycan']];
+// в переключателе — только языки с готовым словарём
+const READY = new Set(['ru', 'en', 'de']);
+export const LANGS = ALL_LANGS.filter(x => READY.has(x[0]));
+const RTL = new Set(['ar']);
+// названия упражнений и продуктов переведены на английский; для казахского и кыргызского
+// оставляем русские — их чаще знают по-русски
+const CONTENT = {kk: null, ky: null, ru: null};
+
+const CYR = /[А-Яа-яЁё]/;
+let lang = 'ru', D = null, C = null, RE = [], WORDS = [], NODOT = {}, obs = null;
+
+export function pickLang() {
+  let l = null;
+  try { l = localStorage.getItem('lia_lang'); } catch (e) { /* приватный режим */ }
+  if (l && LANGS.some(x => x[0] === l)) return l;
+  for (const n of navigator.languages || [navigator.language || 'ru']) {
+    const k = String(n).toLowerCase().slice(0, 2);
+    if (LANGS.some(x => x[0] === k)) return k;
+  }
+  return 'ru';
+}
+export const getLang = () => lang;
+export const locale = () => ({zh: 'zh-CN', ar: 'ar', en: 'en-GB'}[lang] || lang);
+
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function compile(dict) {
+  return Object.entries(dict.re || {}).map(([k, v]) => {
+    const names = [];
+    const src = '^' + esc(k).replace(/\\\{(\d)\\\}/g, (_, n) => { names.push(+n); return '(.+?)'; }) + '$';
+    // «слабые» шаблоны (мало постоянного текста: «с {0}») ловят что угодно — пробуем их последними
+    return {re: new RegExp(src, 's'), names, v, key: k, weak: k.replace(/\{\d\}/g, '').replace(/[\s.,:;·—–-]/g, '').length < 3};
+  }).sort((a, b) => b.key.length - a.key.length);
+}
+
+// Словари — текстовые файлы «строка в строку»: ru.txt (исходник) и <язык>.txt (перевод)
+const lines = t => t.split(/\r?\n/).filter(l => l && !l.startsWith('#'));
+async function txt(name) {
+  const r = await fetch(new URL(`../i18n/${name}.txt${new URL(import.meta.url).search}`, import.meta.url));
+  if (!r.ok) throw new Error(name);
+  return lines(await r.text());
+}
+export function zip(src, dst) {
+  const d = {exact: {}, re: {}, words: {}};
+  src.forEach((k, i) => {
+    const v = dst[i];
+    if (v == null || v === '') return;
+    if (k.startsWith('~')) d.words[k.slice(1)] = v.replace(/^~/, '');
+    else if (/\{\d\}/.test(k)) d.re[k] = v;
+    else d.exact[k] = v;
+  });
+  return d;
+}
+// чего нет в словаре языка — берётся из английского, а не остаётся русским
+async function loadDict(l) {
+  try {
+    const src = await txt('ru'), [own, en] = await Promise.all([txt(l), l === 'en' ? null : txt('en').catch(() => null)]);
+    const d = zip(src, own);
+    if (en) { const b = zip(src, en); for (const k of ['exact', 're', 'words']) d[k] = {...b[k], ...d[k]}; }
+    return d;
+  } catch (e) { return null; }
+}
+async function loadContent(l) {
+  try { return zip(await txt('content-ru'), await txt('content-' + l)).exact; } catch (e) { return null; }
+}
+
+export async function initI18n() {
+  try { return await init(); } finally { document.documentElement.classList.remove('i18n-wait'); }
+}
+async function init() {
+  lang = pickLang();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
+  if (lang === 'ru') return lang;
+  const cl = lang in CONTENT ? CONTENT[lang] : 'en';
+  [D, C] = await Promise.all([loadDict(lang), cl ? loadContent(cl) : null]);
+  if (!D) { lang = 'ru'; document.documentElement.lang = 'ru'; document.documentElement.dir = 'ltr'; return lang; }
+  RE = compile(D);
+  for (const [k, v] of Object.entries(D.exact)) if (/\.$/.test(k)) NODOT[k.slice(0, -1)] = v.replace(/[.。]$/, '');
+  WORDS = Object.entries(D.words || {}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^А-Яа-яЁёA-Za-z])${esc(k)}(?=$|[^А-Яа-яЁёA-Za-z])`, 'g'), v]);
+  translateTree(document);
+  obs = new MutationObserver(ms => {
+    for (const m of ms) {
+      if (m.type === 'characterData') node(m.target);
+      else if (m.type === 'attributes') attr(m.target, m.attributeName);
+      else for (const n of m.addedNodes) n.nodeType === 3 ? node(n) : n.nodeType === 1 && translateTree(n);
+    }
+  });
+  obs.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
+  return lang;
+}
+
+const plural = (n, forms) => {
+  const f = forms.split('|');
+  if (f.length === 1) return f[0];
+  const c = new Intl.PluralRules(locale()).select(n);
+  const order = {one: 0, two: 1, few: 1, many: 1, zero: 1, other: 1};
+  return f[Math.min(f.length - 1, c === 'one' ? 0 : order[c])] ?? f[f.length - 1];
+};
+const numOf = s => { const m = String(s).match(/-?\d+(?:[.,]\d+)?/); return m ? parseFloat(m[0].replace(',', '.')) : 1; };
+
+function fill(v, parts) {
+  const n = parts.length ? numOf(parts.find(p => /\d/.test(p)) ?? 1) : 1;
+  return v.replace(/\{(\d)\}/g, (_, i) => parts[+i] ?? '').replace(/\{([^{}]*\|[^{}]*)\}/g, (_, f) => plural(n, f));
+}
+
+// Перевод строки (без пробелов по краям)
+export function tr(s) {
+  if (!D || !s || !CYR.test(s)) return s;
+  const ex = D.exact[s] ?? C?.[s] ?? NODOT[s];
+  if (ex != null) return fill(ex, []);
+  const viaRe = weak => {
+    for (const r of RE) {
+      if (r.weak !== weak) continue;
+      const m = s.match(r.re);
+      if (m) { const parts = r.names.map((_, i) => tr(m[i + 1].trim())); return fill(r.v, parts); }
+    }
+    return null;
+  };
+  let out = viaRe(false);
+  if (out != null) return out;
+  // значки и знаки по краям («⚖ …», «· …», «— …», «….»): переводим середину
+  const m = s.match(/^([^А-Яа-яЁёA-Za-z0-9«“"({]+)?(.*?)([.…:]+)?$/s);
+  if (m && (m[1] || m[3]) && m[2]) { const core = tr(m[2]); if (core !== m[2]) return (m[1] || '') + core + (m[3] || ''); }
+  // составная строка: части через « · », «, », «: », « — », «. »
+  for (const lv of LEVELS) {
+    const seps = splitTop(s, lv);
+    if (seps.length > 1) return seps.map((p, i) => (i % 2 ? sepTr(p) : p.trim() ? p.replace(p.trim(), tr(p.trim())) : p)).join('');
+  }
+  out = viaRe(true);
+  return out != null ? out : words(s);
+}
+// режем по разделителям, но не внутри скобок и кавычек
+// сначала предложения, потом части через « · », « — », «: », «; », в последнюю очередь — запятые
+const LEVELS = [/^(\. |\n)/, /^( · | — | – |: |; )/, /^(, )/];
+function splitTop(s, sep) {
+  const out = [];
+  let depth = 0, last = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if ('(«“'.includes(c)) depth++;
+    else if (')»”'.includes(c)) depth = Math.max(0, depth - 1);
+    else if (!depth) {
+      const m = s.slice(i).match(sep);
+      if (m) { out.push(s.slice(last, i), m[1]); i += m[1].length - 1; last = i + 1; }
+    }
+  }
+  out.push(s.slice(last));
+  return out;
+}
+const sepTr = p => (lang === 'zh' ? {', ': '，', ': ': '：', '; ': '；'}[p] || p : lang === 'ar' && p === ', ' ? '، ' : p);
+function words(s) {
+  if (!CYR.test(s)) return s;
+  let out = s;
+  for (const [re, v] of WORDS) if (re.test(out)) { re.lastIndex = 0; out = out.replace(re, (_, pre) => pre + v); }
+  return out;
+}
+// Для кода: t('Строка') или t('Показано {0} из {1}', a, b)
+export function t(s, ...args) {
+  if (!args.length) return tr(s);
+  const src = s.replace(/\{(\d)\}/g, (_, i) => args[+i]);
+  if (!D) return src;
+  const v = D.re?.[s];
+  return v != null ? fill(v, args.map(a => tr(String(a)))) : tr(src);
+}
+
+/* ---------- DOM ---------- */
+const ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'content', 'label'];
+const SRC = new WeakMap();
+function node(n) {
+  const v = n.nodeValue;
+  if (!v || !CYR.test(v)) return;
+  const p = n.parentNode;
+  if (!p || p.closest?.('[translate=no],script,style,textarea') || (p.nodeType === 1 && p.isContentEditable)) return;
+  const s = v.trim(), out = tr(s);
+  if (out !== s) { SRC.set(n, v); n.nodeValue = v.replace(s, out); }
+}
+function attr(el, a) {
+  const v = el.getAttribute(a);
+  if (!v || !CYR.test(v) || el.closest('[translate=no]')) return;
+  if (a === 'content' && !(el.tagName === 'META' && /description|title/.test(el.getAttribute('name') || el.getAttribute('property') || ''))) return;
+  const out = tr(v.trim());
+  if (out !== v.trim()) el.setAttribute(a, out);
+}
+export function translateTree(root) {
+  if (!D) return;
+  const base = root.nodeType === 9 ? root.documentElement : root;
+  if (base.nodeType !== 1) return;
+  if (root.nodeType === 9) document.title = tr(document.title);
+  const w = document.createTreeWalker(base, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) node(n);
+  for (const a of ATTRS) {
+    if (base.hasAttribute?.(a)) attr(base, a);
+    for (const el of base.querySelectorAll(`[${a}]`)) attr(el, a);
+  }
+}
+
+export function setLang(l) {
+  try { localStorage.setItem('lia_lang', l); } catch (e) { /* приватный режим */ }
+  location.reload();
+}

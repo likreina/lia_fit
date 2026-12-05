@@ -1,8 +1,18 @@
-// Учёт цикла — по желанию и только на этом устройстве (localStorage, не уходит в data.json).
-// Фазы — приблизительная модель по средней длине; ориентир, а не медицинский прогноз.
+// Трекер цикла — по желанию и только на этом устройстве (localStorage, не уходит в data.json).
+// Прогноз — приблизительная модель по средней длине цикла; ориентир, а не медицинский прогноз
+// и не способ контрацепции.
+const DAY = 864e5;
+const addD = (iso, n) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);
+const diff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
+
+export const FLOW = [['0', 'нет'], ['1', 'мажущие'], ['2', 'умеренные'], ['3', 'обильные']];
+export const SYMPTOMS = [['cramps', 'боль внизу живота'], ['head', 'головная боль'], ['bloat', 'вздутие'], ['breast', 'чувствительность груди'],
+  ['acne', 'высыпания'], ['tired', 'усталость'], ['sweet', 'тяга к сладкому'], ['sleep', 'плохой сон'], ['mood', 'раздражительность'], ['back', 'боль в пояснице']];
+export const MOODS = [['4', '😀', 'отлично'], ['3', '🙂', 'хорошо'], ['2', '😐', 'так себе'], ['1', '🙁', 'плохо']];
+
 export function phaseOf(start, len, today) {
   if (!start || !(len >= 21 && len <= 40)) return null;
-  const d = Math.floor((Date.parse(today) - Date.parse(start)) / 864e5);
+  const d = Math.floor((Date.parse(today) - Date.parse(start)) / DAY);
   if (d < 0) return null;
   const day = d % len + 1, ov = len - 14;
   const phase = day <= 5 ? 'menses' : day < ov - 1 ? 'follicular' : day <= ov + 1 ? 'ovulation' : 'luteal';
@@ -15,3 +25,78 @@ export function phaseOf(start, len, today) {
   };
   return {day, len, phase, name: names[phase], note: notes[phase]};
 }
+
+// Старый формат {on, start, len} → новый со списком месячных
+export function normCycle(c) {
+  const x = {on: false, len: 28, plen: 5, periods: [], days: {}, ...(c || {})};
+  if (!Array.isArray(x.periods)) x.periods = [];
+  if (x.start && !x.periods.some(p => p.start === x.start)) x.periods.push({start: x.start});
+  delete x.start;
+  x.periods = x.periods.filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.start)).sort((a, b) => (a.start < b.start ? -1 : 1));
+  if (!x.days || typeof x.days !== 'object') x.days = {};
+  return x;
+}
+
+// Средняя длина цикла и месячных по истории (последние 6 циклов, без явных пропусков записи)
+export function cycleStats(c) {
+  const P = c.periods, lens = [];
+  for (let i = 1; i < P.length; i++) { const l = diff(P[i - 1].start, P[i].start); if (l >= 18 && l <= 60) lens.push(l); }
+  const pl = P.filter(p => p.end).map(p => diff(p.start, p.end) + 1).filter(l => l >= 1 && l <= 12);
+  const last = lens.slice(-6), avg = last.length >= 1 ? Math.round(last.reduce((a, b) => a + b, 0) / last.length) : null;
+  return {lens, avgLen: avg && last.length >= 2 ? avg : (+c.len || 28), fromHistory: last.length >= 2,
+    avgPlen: pl.length ? Math.round(pl.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, pl.length)) : (+c.plen || 5),
+    min: lens.length ? Math.min(...lens) : null, max: lens.length ? Math.max(...lens) : null};
+}
+
+// Прогноз на сегодня: день цикла, следующие месячные, овуляция и фертильное окно
+export function predict(c, today) {
+  const P = c.periods;
+  if (!P.length) return null;
+  const st = cycleStats(c), len = Math.min(40, Math.max(21, st.avgLen)), last = P[P.length - 1];
+  const day = diff(last.start, today) + 1;
+  if (day < 1) return null;
+  let next = addD(last.start, len), late = 0;
+  if (today > next) {
+    const over = diff(next, today);
+    // до 10 дней — задержка; больше — скорее всего, месячные просто не отметили: считаем дальше
+    if (over <= 10) late = over; else while (next < today) next = addD(next, len);
+  }
+  const ovul = addD(next, -14), cur = late ? null : phaseOf(last.start, len, today);
+  const inPeriod = last.end ? today <= last.end : day <= st.avgPlen;
+  return {day, len, plen: st.avgPlen, last: last.start, next, inDays: diff(today, next), late, ovul, fertile: [addD(ovul, -5), addD(ovul, 1)],
+    phase: inPeriod ? {...(cur || {}), phase: 'menses', name: 'менструация', note: phaseOf(last.start, len, last.start).note} : cur, fromHistory: st.fromHistory, irregular: st.max != null && st.max - st.min > 9};
+}
+
+// Отметка дня в календаре
+export function dayKind(c, iso, today) {
+  for (const p of c.periods) {
+    const end = p.end || addD(p.start, (+c.plen || 5) - 1);
+    if (iso >= p.start && iso <= end && (p.end || iso <= today || p === c.periods[c.periods.length - 1])) return 'period';
+  }
+  const pr = predict(c, today);
+  if (!pr || iso < today) return null;
+  // будущие циклы: повторяем прогноз на 3 цикла вперёд
+  for (let k = 0; k < 3; k++) {
+    const ns = addD(pr.next, k * pr.len), ne = addD(ns, pr.plen - 1), ov = addD(ns, -14);
+    if (iso >= ns && iso <= ne) return 'pred';
+    if (iso === ov) return 'ovul';
+    if (iso >= addD(ov, -5) && iso <= addD(ov, 1)) return 'fertile';
+  }
+  return null;
+}
+
+export function startPeriod(c, date) {
+  const x = normCycle(c);
+  const open = x.periods.find(p => !p.end && diff(p.start, date) >= 0 && diff(p.start, date) < 12);
+  if (open && open.start === date) return x;
+  if (open && diff(open.start, date) < 12 && diff(open.start, date) > 0) { /* уже идут — не дублируем */ return x; }
+  x.periods.push({start: date});
+  x.periods.sort((a, b) => (a.start < b.start ? -1 : 1));
+  return x;
+}
+export function endPeriod(c, date) {
+  const x = normCycle(c), p = [...x.periods].reverse().find(q => q.start <= date);
+  if (p) p.end = date;
+  return x;
+}
+export {addD as addDays, diff as daysBetween};

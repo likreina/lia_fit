@@ -1,0 +1,236 @@
+# Exercise and food names (English) — line by line with content-ru.txt
+Barbell squat
+Front squat
+Smith machine squat
+Deep Smith machine squat
+Goblet squat
+Kettlebell squat
+Dumbbell plié squat
+Hack squat
+Pendulum squat machine
+Bodyweight squat
+45° leg press
+Horizontal leg press
+Leg press, high foot placement
+Single-leg press, 45° plate-loaded machine
+Single-leg press, cable machine
+Leg extensions
+Sissy squat
+Bulgarian split squats
+Smith machine Bulgarian split squats
+Dumbbell lunges
+Reverse lunges
+Walking lunges
+Smith machine lunges
+Lateral lunges
+Curtsy lunges
+Step-ups
+Barbell Romanian deadlift
+Dumbbell Romanian deadlift
+Single-leg Romanian deadlift
+Smith machine Romanian deadlift
+Deadlift
+Sumo deadlift
+Stiff-leg deadlift
+Good mornings
+Lying leg curls
+Seated leg curls
+Standing leg curls
+Nordic curls
+Hip thrust
+Hip thrust machine
+Smith machine hip thrust
+Single-leg hip thrust
+Glute bridge on the floor
+Donkey kicks
+Glute kickback machine
+Cable kickbacks
+Kickback machine
+Hip abduction machine
+Hip abduction, lever machine
+Standing hip abduction
+Side leg raises for glutes
+Side-lying leg raises
+Lateral band walks
+Hip adduction machine
+Hyperextension (bench)
+Hyperextension (machine)
+Reverse hyperextension
+Glute hyperextension
+Kettlebell swings
+Standing calf raises
+Seated calf raises
+Smith machine calf raises
+Leg press calf raises
+Pull-ups
+Chin-ups
+Assisted pull-ups
+Inverted rows
+Lat pulldown, wide grip
+Lat pulldown, neutral grip
+Lat pulldown, underhand grip
+Single-arm lat pulldown
+Cable pullover
+Dumbbell pullover
+Lever pulldown
+Barbell bent-over row
+Dumbbell bent-over row
+Chest-supported dumbbell row
+T-bar row
+Seated cable row
+Seated row machine
+Seated row, two-handed cable machine
+Lever seated row
+Face pulls
+Barbell shrugs
+Dumbbell shrugs
+Barbell bench press
+Incline barbell bench press
+Dumbbell bench press
+45° dumbbell press
+Smith machine bench press
+Smith machine incline press
+Machine chest press
+Lever chest press
+Pec deck
+Cable crossover
+Dumbbell flyes
+Push-ups
+Bench dips
+Close-grip Smith push-ups
+Dips
+Assisted dips
+Overhead barbell press
+Seated dumbbell press
+Seated Smith machine press
+Machine shoulder press
+Arnold press
+Lateral raises
+Side raises
+Cable lateral raises
+Lateral raise machine
+Front dumbbell raises
+Upright row
+Bent-over reverse flyes
+Reverse pec deck
+Y-raises
+Barbell biceps curl
+Dumbbell curls
+Hammer curls
+Preacher curls
+Cable curls
+Skull crushers
+Cable triceps pushdowns
+Overhead triceps extension
+Triceps kickbacks
+Close-grip bench press
+Bench dips behind
+Crunches
+Incline bench crunches
+Reverse crunches on a flat bench
+Hanging leg raises
+Captain’s chair leg raises
+Cable crunches (kneeling), crossover
+Cable crunches (kneeling), stack machine
+Cable crunches (kneeling), lever machine
+Machine crunches
+Plank
+Side plank
+Russian twists
+Dumbbell side bends
+Cable woodchopper
+Ab wheel
+Stomach vacuum
+Chicken breast, raw
+Chicken breast, boiled
+Skinless chicken thigh, raw
+Turkey fillet, raw
+Lean beef, raw
+Lean pork, raw
+Ground beef 15 %
+Salmon, raw
+Cod, raw
+Canned tuna in water
+Boiled shrimp
+Chicken egg
+Egg white
+Cottage cheese 0 %
+Cottage cheese 5 %
+Cottage cheese 9 %
+Greek yogurt 2 %
+Plain yogurt 2.5 %
+Kefir 1 %
+Milk 2.5 %
+Hard cheese
+Mozzarella
+Whey protein
+Oats, dry
+Buckwheat, dry
+Buckwheat, boiled
+White rice, dry
+White rice, boiled
+Brown rice, dry
+Bulgur, dry
+Quinoa, dry
+Pasta, dry
+Pasta, boiled
+Wholegrain bread
+White bread
+Crispbread
+Potatoes, boiled
+Potatoes, baked
+Sweet potato, baked
+Beans, boiled
+Lentils, boiled
+Chickpeas, boiled
+Cucumber
+Tomato
+Broccoli
+White cabbage
+Carrot
+Bell pepper
+Spinach
+Lettuce
+Zucchini
+Avocado
+Banana
+Apple
+Orange
+Pear
+Mixed berries
+Grapes
+Dates
+Raisins
+Olive oil
+Butter 82 %
+Peanut butter
+Almonds
+Walnuts
+Chia seeds
+Honey
+Sugar
+Dark chocolate 70 %
+Milk chocolate
+Cookies
+Ice cream
+Pizza
+Burger
+French fries
+Sushi rolls
+Borscht
+Chicken soup
+Chicken pilaf
+Syrniki (cottage cheese pancakes)
+Pancakes
+Omelette
+Latte
+Orange juice
+Cola
+Beer 4.5 %
+Dry wine
+Smith machine squat, narrow stance
+Cable crunches (kneeling)
+Single-leg press
+Leg press (plate-loaded)
+Hip abduction machine
+Hip abduction, lever machine
