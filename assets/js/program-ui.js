@@ -1,4 +1,4 @@
-// Вкладка «Программа»: режим (сама / по программе тренера), загрузка и проверка программы,
+// Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
 import {esc, fmt, dLong, dShort, e1, num} from './core.js';
 import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart} from './program.js';
@@ -50,7 +50,7 @@ async function fromFile(f) {
   try {
     const r = await readProgramFile(f, s => status(s));
     const parsed = parseProgram(r.rows, {ocr: r.ocr});
-    if (!parsed.days.length) { status(r.ocr ? 'На фото не нашлось таблицы с подходами. Сними ровнее и крупнее или загрузи PDF / Excel.' : 'Не нашла упражнений с подходами вида «3×10». Проверь файл или вставь текст.', true); return; }
+    if (!parsed.days.length) { status(r.ocr ? 'На фото не нашлось таблицы с подходами. Сними ровнее и крупнее или загрузи PDF / Excel.' : 'Не найдено упражнений с подходами вида «3×10». Проверь файл или вставь текст.', true); return; }
     status('');
     // имя файла с телефона («IMG_1234», «10») — не название
     const base = f.name.replace(/\.[^.]+$/, ''), nice = /[A-Za-zА-Яа-яЁё]{3}/.test(base) && !/^(img|image|photo|scan|screenshot|снимок|скриншот)[\s_-]*\d/i.test(base);
@@ -89,10 +89,10 @@ function renderDraft() {
   const unc = d.days.reduce((n, x) => n + x.items.reduce((m, it) => m + cellsOf(it, d.weeks).filter(p => p && p.u).length, 0), 0);
   const noEx = d.days.reduce((n, x) => n + x.items.filter(it => !it.ex).length, 0);
   const ask = d.days.flatMap((x, di) => x.items.map((it, ii) => ({it, di, ii}))).filter(o => !o.it.ex || !o.it.sure);
-  const qs = [`<li><p class="qq">Я нашла <b>${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')}</b> (${esc(d.days.map(x => x.name).join(', '))}) и <b>${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}</b>. Сколько недель длится программа?</p>
+  const qs = [`<li><p class="qq">Найдено: <b>${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')}</b> (${esc(d.days.map(x => x.name).join(', '))}) и <b>${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}</b>. Сколько недель длится программа?</p>
     <label class="f qin">Недель<input id="pg_weeks" inputmode="numeric" value="${d.weeks}"></label><p class="note">Дни можно переименовать, удалить или дополнить в плане ниже.</p></li>`];
   if (unc) qs.push(`<li><p class="qq"><span class="pgu">${unc} ${plural(unc, 'ячейка распознана', 'ячейки распознаны', 'ячеек распознано')} неуверенно.</span> Они выделены жёлтым в плане ниже — сверь их с файлом и поправь, если нужно.</p>${d.preview ? `<a class="btn ghost sm" href="${d.preview}" target="_blank" rel="noopener">Открыть исходный файл</a>` : ''}</li>`);
-  if (ask.length) qs.push(`<li><p class="qq">${noEx ? 'Не нашла пару в дневнике' : 'Не уверена в паре'} для ${ask.length} ${plural(ask.length, 'упражнения', 'упражнений', 'упражнений')}. С чем связать? Тогда подтянутся веса прошлых тренировок; пусто — останется как в файле.</p>
+  if (ask.length) qs.push(`<li><p class="qq">${noEx ? 'Нет пары в дневнике' : 'Пара под вопросом'} для ${ask.length} ${plural(ask.length, 'упражнения', 'упражнений', 'упражнений')}. С чем связать? Тогда подтянутся веса прошлых тренировок; пусто — останется как в файле.</p>
     <div class="djmap">${ask.map(o => `<label class="f"><span>${esc(o.it.src || 'новое')}</span><input class="pg_exq${o.it.ex ? ' chk' : ''}" data-qdi="${o.di}" data-qii="${o.ii}" list="pgexlist" value="${esc(o.it.ex)}" placeholder="как в файле" aria-label="С чем связать «${esc(o.it.src)}»"></label>`).join('')}</div></li>`);
   qs.push(`<li id="pg_linkbox"><p class="qq">С какой даты ты занимаешься по этой программе?</p><label class="f qin">Начало<input type="date" id="pg_start" value="${esc(d.start)}"></label>
     <label class="fdonly" id="pg_linkl"><input type="checkbox" id="pg_link"> <span id="pg_linkt"></span></label></li>`);
@@ -183,7 +183,7 @@ function onDraftSubmit(e) {
   e.preventDefault();
   const p = draftProgram();
   if (!p.days.length) { $('#pg_err').textContent = 'В программе нет ни одного упражнения'; return; }
-  // запоминаем, как назвала упражнения: в следующий раз «Болгарский» сразу станет «Болгарские выпады»
+  // запоминаем, как упражнения названы в файле: в следующий раз «Болгарский» сразу станет «Болгарские выпады»
   const alias = {...(C.PR().alias || {})};
   for (const day of p.days) for (const it of day.items) if (it.src && it.ex && it.src !== it.ex) alias[normName(it.src)] = it.ex;
   const list = progs();

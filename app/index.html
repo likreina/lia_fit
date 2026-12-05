@@ -40,6 +40,8 @@
       <button class="mi" id="djopen" type="button"><i>⇪</i>Загрузить дневник из файла или текста</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
       <hr>
+      <button class="mi" id="onbopen" type="button"><i>☺</i>Анкета</button>
+      <label class="mi mlang"><i aria-hidden="true">🌐</i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
       <a class="mi" href="../?home"><i>i</i>О дневнике</a>
     </div>
     <button class="primary" id="add" type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
@@ -188,7 +190,7 @@
 
 <section class="band" id="tab-program" style="padding-top:20px" hidden><div class="wrap">
   <div class="mhead"><h2>Программа тренировок</h2>
-    <div class="chips pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" class="chip" data-pmode="self" aria-pressed="true">Занимаюсь сама</button><button type="button" class="chip" data-pmode="program" aria-pressed="false">По программе тренера</button></div>
+    <div class="chips pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" class="chip" data-pmode="self" aria-pressed="true">Занимаюсь самостоятельно</button><button type="button" class="chip" data-pmode="program" aria-pressed="false">По программе тренера</button></div>
   </div>
   <p class="note" id="pg_modehint"></p>
   <div id="pg_body"></div>
@@ -264,7 +266,7 @@
   </div>
 </div></section>
 </main>
-<footer class="band appfoot"><div class="wrap"><p class="note">Дневник силы носит информационный характер и не заменяет врача и тренера. Ты сама несёшь ответственность за свои тренировки и здоровье: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
+<footer class="band appfoot"><div class="wrap"><p class="note">Дневник силы носит информационный характер и не заменяет врача и тренера. Ответственность за свои тренировки и здоровье несёшь ты: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
@@ -314,7 +316,7 @@
     <label class="f">Одно бедро, см<input id="b_t" inputmode="decimal" placeholder="50,5"></label>
     <label class="f">Заметка<input id="b_n" placeholder="утром, натощак…"></label>
   </div>
-  <p class="note">Заполняй только то, что измерила: можно записать один вес без замеров.</p>
+  <p class="note">Заполняй только то, что есть: можно записать один вес без замеров.</p>
   <p class="note flag" id="berr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="bcancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
@@ -404,7 +406,7 @@
 <div class="ov" id="djv" role="dialog" aria-modal="true" aria-labelledby="djvt"><form class="dlg djdlg" id="djform" novalidate>
   <h2 id="djvt" tabindex="-1">Загрузить дневник тренировок</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div id="dj_in">
-    <p class="note">Перенеси тренировки, которые записывала раньше: таблица Excel или CSV (в том числе выгрузка этого дневника), PDF, фото или просто текст из заметок. Перед загрузкой я задам несколько вопросов, чтобы всё легло правильно.</p>
+    <p class="note">Перенеси тренировки, записанные раньше: таблица Excel или CSV (в том числе выгрузка этого дневника), PDF, фото или просто текст из заметок. Перед загрузкой я задам несколько вопросов, чтобы всё легло правильно.</p>
     <div class="pgdrop" id="dj_drop"><label class="btn primary" id="dj_lbl" role="button" tabindex="0">Выбрать файл<input type="file" id="dj_file" accept=".xlsx,.xls,.csv,.txt,.md,.pdf,image/*,application/pdf" hidden></label><span class="note">Excel · CSV · текст · PDF · фото</span></div>
     <label class="f">Или вставь текст<textarea id="dj_text" rows="7" placeholder="12.09 HM&#10;Присед в Смите 3х15 20&#10;Болгарские выпады 3*12 7,5 кг на ногу&#10;&#10;15.09 BF&#10;Румынская с гантелями 4x6 25"></textarea></label>
     <p class="note" id="dj_st" role="status" aria-live="polite"></p>
@@ -412,8 +414,35 @@
   <div id="dj_qs" hidden><ol class="qs" id="dj_list"></ol></div>
   <div class="dfoot"><button type="button" class="ghost" id="dj_back" hidden>← Назад</button><span class="acts"><button type="button" class="ghost" id="dj_cancel">Отмена</button><button type="button" id="dj_go">Распознать</button><button class="primary" type="submit" id="dj_ok" hidden>Загрузить</button></span></div>
 </form></div>
+<div class="ov" id="onbv" role="dialog" aria-modal="true" aria-labelledby="onbvt"><form class="dlg onbdlg" id="onbform" novalidate>
+  <h2 id="onbvt" tabindex="-1">Давай познакомимся</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note">Анкета задаёт исходные данные: от них считаются нормы калорий, изменения веса и замеров. Всё можно поменять потом в меню «⋯ → Анкета».</p>
+  <fieldset class="onbs"><legend>О тебе</legend><div class="onbg">
+    <label class="f">Имя<input id="onb_name" autocomplete="given-name" maxlength="40" aria-describedby="onb_nn"><small class="note" id="onb_nn">Только на этом устройстве</small></label>
+    <div class="f"><span class="lb" id="onb_sexl">Пол</span><div class="chips onbch" role="group" aria-labelledby="onb_sexl" id="onb_sex"></div></div>
+    <label class="f">Год рождения<input id="onb_by" inputmode="numeric" autocomplete="bday-year" placeholder="1995"></label>
+    <label class="f">Рост, см<input id="onb_h" inputmode="decimal" placeholder="168"></label>
+  </div></fieldset>
+  <fieldset class="onbs"><legend>Исходные данные</legend>
+    <p class="note" id="onb_start"></p><div class="onbg onbm">
+    <label class="f">Дата<input type="date" id="onb_d"></label>
+    <label class="f">Вес, кг<input id="onb_w" inputmode="decimal"></label>
+    <label class="f">Талия, см<input id="onb_waist" inputmode="decimal"></label>
+    <label class="f">Бёдра, см<input id="onb_hips" inputmode="decimal"></label>
+    <label class="f">Одно бедро, см<input id="onb_thigh" inputmode="decimal"></label>
+  </div></fieldset>
+  <fieldset class="onbs"><legend>Цель и тренировки</legend><div class="onbg">
+    <div class="f wfull"><span class="lb" id="onb_goall">Цель</span><div class="chips onbch" role="group" aria-labelledby="onb_goall" id="onb_goal"></div></div>
+    <label class="f wfull">Активность<select id="onb_act"></select></label>
+    <div class="f wfull"><span class="lb" id="onb_expl">Опыт тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_expl" id="onb_exp"></div></div>
+    <div class="f wfull"><span class="lb" id="onb_model">Как тренируешься</span><div class="chips onbch" role="group" aria-labelledby="onb_model" id="onb_mode"></div></div>
+  </div></fieldset>
+  <label class="fdonly onbok"><input type="checkbox" id="onb_ok"> Понимаю: сайт носит информационный характер, ответственность за тренировки на мне, а при заболеваниях, после операций и при беременности нужна консультация врача.</label>
+  <p class="note flag" id="onb_err" role="alert"></p>
+  <div class="dfoot"><button type="button" class="ghost" id="onb_later">Позже</button><span class="acts"><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
 <datalist id="pgexlist"></datalist>
-<div class="discb" id="discb" role="region" aria-label="Важно" hidden><p><b>Важно.</b> Дневник силы — информационный сайт. Ты сама отвечаешь за свои тренировки и здоровье; при заболеваниях, после операций и при беременности сначала посоветуйся с врачом.</p><button type="button" class="primary sm" id="discok">Понятно</button></div>
+<div class="discb" id="discb" role="region" aria-label="Важно" hidden><p><b>Важно.</b> Дневник силы — информационный сайт. За свои тренировки и здоровье отвечаешь ты; при заболеваниях, после операций и при беременности сначала посоветуйся с врачом.</p><button type="button" class="primary sm" id="discok">Понятно</button></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>

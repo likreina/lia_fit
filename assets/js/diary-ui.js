@@ -42,7 +42,7 @@ function step(n) {
 
 function analyze(rows) {
   const r = parseDiary(rows);
-  if (!r.workouts.length) { status('Не нашла тренировок. Нужны даты и упражнения с подходами, например «12.09» и «Присед 3х10 40».', true); return; }
+  if (!r.workouts.length) { status('Тренировок не найдено. Нужны даты и упражнения с подходами, например «12.09» и «Присед 3х10 40».', true); return; }
   const td = C.today(), y = +td.slice(0, 4);
   // год для дат без года: если с текущим годом дата в будущем — прошлый год
   const future = r.workouts.some(w => w.date.startsWith('????') && w.date.replace('????', y) > td);
@@ -70,7 +70,7 @@ function render() {
   const dups = ws.filter(w => W.some(x => x.date === w.date));
   const unknown = Object.entries(st.map).filter(([, v]) => !v.known);
   const qs = [];
-  qs.push(`<li><p class="qq">Нашла <b>${all.length} ${plural(all.length, 'тренировку', 'тренировки', 'тренировок')}</b>${all.length ? ` с ${esc(dLong(all[0].date))} по ${esc(dLong(all[all.length - 1].date))}` : ''}, всего ${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}. Всё верно?</p>
+  qs.push(`<li><p class="qq">Найдено: <b>${all.length} ${plural(all.length, 'тренировка', 'тренировки', 'тренировок')}</b>${all.length ? ` с ${esc(dLong(all[0].date))} по ${esc(dLong(all[all.length - 1].date))}` : ''}, всего ${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}. Всё верно?</p>
     <details class="djprev"><summary>Посмотреть и снять лишние</summary><ul>${fixYear(r.workouts, st.year).map((w, i) => `<li><label class="fdonly"><input type="checkbox" data-djw="${i}" ${st.skip.has(i) ? '' : 'checked'}> <b>${esc(dShort(w.date))}${w.gym ? ' · ' + esc(w.gym) : ''}</b> — ${esc(w.items.map(it => `${it.name} ${it.s}×${it.r}${it.w != null ? ' ' + fmt(it.w) : ''}`).join('; '))}</label></li>`).join('')}</ul></details></li>`);
   if (r.noYear) qs.push(`<li><p class="qq">В датах нет года. Какой это год?</p><select id="dj_year" aria-label="Год">${[0, 1, 2].map(k => C.today().slice(0, 4) - k).map(y => `<option ${y === st.year ? 'selected' : ''}>${y}</option>`).join('')}</select></li>`);
   if (noGym) qs.push(`<li><p class="qq">У ${noGym} ${plural(noGym, 'тренировки', 'тренировок', 'тренировок')} не указан зал. Какой поставить?</p>
@@ -82,7 +82,7 @@ function render() {
     <div class="djmap">${unknown.map(([n, v]) => `<label class="f"><span>${esc(n)}</span><input data-djmap="${esc(n)}" list="pgexlist" value="${esc(v.ex)}" class="${v.sug ? 'chk' : ''}" placeholder="новое: ${esc(n)}" aria-label="Связать «${esc(n)}» с упражнением"></label>`).join('')}</div></li>`);
   const hasDb = all.some(w => w.items.some(it => !it.wt && catalogOf(st.map[it.name]?.ex || it.name)?.wt));
   if (hasDb) qs.push(`<li><p class="qq">Вес в упражнениях с гантелями и на одну ногу — как указан?</p><div class="djr">${[['catalog', 'На одну руку / ногу, как обычно (по справочнику)'], ['total', 'Общий вес']].map(([k, t]) => `<label class="fdonly"><input type="radio" name="dj_wt" value="${k}" ${st.wt === k ? 'checked' : ''}> ${t}</label>`).join('')}</div></li>`);
-  if (r.bad.length) qs.push(`<li><p class="qq">${r.bad.length} ${plural(r.bad.length, 'строку', 'строки', 'строк')} я не поняла — они не загрузятся. Если там тренировки, поправь текст и распознай снова.</p><details><summary>Показать</summary><ul class="note">${r.bad.slice(0, 30).map(b => `<li>${esc(b)}</li>`).join('')}</ul></details></li>`);
+  if (r.bad.length) qs.push(`<li><p class="qq">${r.bad.length} ${plural(r.bad.length, 'строку', 'строки', 'строк')} не удалось разобрать — они не загрузятся. Если там тренировки, поправь текст и распознай снова.</p><details><summary>Показать</summary><ul class="note">${r.bad.slice(0, 30).map(b => `<li>${esc(b)}</li>`).join('')}</ul></details></li>`);
   C.setHTML($('#dj_list'), qs.join(''));
   // список упражнений для связывания
   const n = dups.length && st.dup === 'skip' ? ws.length - dups.length : ws.length;
