@@ -1267,3 +1267,8 @@ per arm/leg
 Monthly rings
 Workouts in 30 days
 Workouts {0} of {1}, protein {2} of {3} days, water {4} of {5} days
+Workouts per week — goal
+Goal — {0} {1} a week, change it in the questionnaire (menu “⋯”).
+Monthly goal
+Weekly goal
+Show more ({0})

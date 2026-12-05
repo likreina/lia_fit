@@ -17,7 +17,7 @@ export function initOnboard(ctx) {
   C = ctx;
   $('#onbopen').onclick = () => openOnboard();
   $('#onbform').addEventListener('click', e => {
-    const b = e.target.closest('[data-osex],[data-ogoal],[data-oexp],[data-omode]');
+    const b = e.target.closest('[data-osex],[data-ogoal],[data-oexp],[data-omode],[data-owg]');
     if (!b) return;
     for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b);
   });
@@ -46,6 +46,7 @@ export function openOnboard() {
   if (!P.act) $('#onb_act').value = '1.375';
   $('#onb_exp').innerHTML = seg('exp', EXP, P.exp || '');
   $('#onb_mode').innerHTML = seg('mode', MODES, P.mode || 'self');
+  $('#onb_wg').innerHTML = seg('wg', [1, 2, 3, 4, 5, 6, 7].map(n => [String(n), String(n)]), String(P.wgoal || 3));
   $('#onb_d').value = C.today();
   for (const [id, k] of [['onb_w', 'w'], ['onb_waist', 'waist'], ['onb_hips', 'hips'], ['onb_thigh', 'thigh']]) { $('#' + id).value = ''; $('#' + id).placeholder = last?.[k] != null ? fmt(last[k]) : ''; }
   $('#onb_start').innerHTML = first
@@ -72,7 +73,7 @@ function save() {
   const was = !!C.PR().onb;
   ls.set('lia_name', $('#onb_name').value.trim().slice(0, 40));
   ls.set('lia_disc', '1'); const db = $('#discb'); if (db) db.hidden = true;
-  const p = {sex, goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', onb: C.PR().onb || C.today()};
+  const p = {sex, goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', wgoal: +pressed('wg') || 3, onb: C.PR().onb || C.today()};
   if (by) p.by = by;
   if (h) p.h = h;
   C.change({t: 'prof', p});

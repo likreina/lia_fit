@@ -737,3 +737,31 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .brings,.bgoals{display:flex;flex-direction:column}
 .brings .rings{flex:1;align-items:center}
 .bgoals .ovgf{margin-top:auto}
+/* выбранный вариант в анкете: лаймовый фон и галочка — видно в обеих темах */
+.onbch .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+.onbch .chip[aria-pressed=true]::before{content:"✓ "}
+.bento.k3>.kpi:first-of-type{grid-column:span 2}
+/* телефон: таблицы — стопка карточек, без прокрутки вбок */
+@media(max-width:700px){
+  .tscroll{max-height:none!important;overflow:visible;border:0;background:none;border-radius:0}
+  .tscroll table,.tscroll tbody,.tscroll tr,.tscroll td,.tscroll th{display:block;width:auto;min-width:0}
+  .tscroll thead{display:none}
+  .tscroll tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+  .tscroll tbody tr:hover td{background:none}
+  .tscroll td,.tscroll th{border:0!important;padding:0!important;text-align:start!important;white-space:normal}
+  .tscroll tbody tr>:first-child{flex-basis:100%;font-weight:700}
+  .tscroll td[data-l]:not([data-l=""]):not(:first-child)::before{content:attr(data-l);display:block;color:var(--mute);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
+  .tscroll td:empty{display:none}
+  .tscroll td[colspan]{flex-basis:100%}
+  .tscroll tbody tr{position:relative}
+  .tscroll td[data-e="1"]{display:none}
+  .tscroll td.tact{position:absolute;top:8px;inset-inline-end:10px;display:flex;gap:6px}
+  .tscroll td.tact button{min-height:32px;padding:0 10px;font-size:13px}
+  .tscroll tbody tr:has(td.tact)>:first-child{padding-inline-end:150px!important;min-height:32px;display:flex;align-items:center}
+}
+.tmore2{display:none}
+@media(max-width:700px){.tscroll.clip tbody tr:nth-child(n+9){display:none}.tmore2{display:block;width:100%;margin-top:4px}}
+.rleg li{flex-wrap:nowrap}.rleg li span{flex:1;min-width:0}
+.bento>.bhd .seg2-2{max-width:none;width:auto}
+@media(max-width:700px){.seg2.seg2-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}
+.lmore{grid-column:1/-1;justify-self:center;min-width:240px}
