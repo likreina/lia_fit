@@ -13,7 +13,7 @@ import {buildWorkbook,loadExcelJS} from './export.js';
 import {initProgram,renderProgram,overviewProgram} from './program-ui.js';
 import {initProfile,renderProfile} from './profile-ui.js';
 import {initActivity,renderActivity,stepGoal} from './activity-ui.js';
-import {findGyms,gymFinderHTML} from './gymfind.js';
+import {findGyms,gymFinderHTML,suggestCities} from './gymfind.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
 import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initWellness,renderWellness,cycleLine,loadCycle,loadSupps} from './wellness-ui.js';
@@ -181,18 +181,39 @@ function renderGymPick(isNew){const v=$('#fg').value.trim(),gs=gymNames(),known=
   $('#fgp').innerHTML=gs.map(g=>`<button type="button" class="chip" data-pg="${esc(g)}" aria-pressed="${!nw&&g===v}">${esc(g)}</button>`).join('')+
     `<button type="button" class="chip add" data-pg="" aria-pressed="${nw}">+ Новый зал</button>`;
   $('#fg').hidden=!nw;const ff=$('#fgf');ff.hidden=!nw;if(nw&&!ff.firstChild){let L={};try{L=JSON.parse(ls.get('lia_gfloc')||'{}')}catch(e){}setHTML(ff,gymFinderHTML(L))}}
-$('#fgf').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.gfp){$('#fg').value=b.dataset.gfp;for(const x of document.querySelectorAll('[data-gfp]'))x.setAttribute('aria-pressed',x===b);return}
-  if(b.id!=='gf_go')return;const cc=$('#gf_cc').value,city=$('#gf_city').value.trim(),msg=$('#gf_msg');
+let gfPlace=null,gfT=0,gfAC=null,gfList=[];
+const gfRow=g=>`<button type="button" class="gfitem" data-gfp="${esc(g.pick)}" aria-pressed="false"><b>${esc(g.name)}</b>${g.addr?`<span>${esc(g.addr)}</span>`:''}</button>`;
+function gfRender(){const f=($('#gf_flt')?.value||'').trim().toLowerCase(),L=gfList.filter(g=>!f||(g.name+' '+g.addr).toLowerCase().includes(f)),A=L.filter(g=>g.addr),N=L.filter(g=>!g.addr);
+  setHTML($('#gf_list'),(A.length?A.map(gfRow).join(''):'')+(N.length?`<details class="gfnoaddr"${A.length?'':' open'}><summary>Без адреса (${N.length})</summary><div class="gfgrid">${N.map(gfRow).join('')}</div></details>`:'')+(L.length?'':'<p class="note">Ничего не нашлось — измени фильтр.</p>'))}
+async function gfSearch(){const cc=$('#gf_cc').value,city=$('#gf_city').value.trim(),msg=$('#gf_msg'),b=$('#gf_go');
   if(!city){msg.textContent='Введи город';$('#gf_city').focus();return}
-  ls.set('lia_gfloc',JSON.stringify({country:cc,city}));msg.textContent='Ищу залы…';setHTML($('#gf_res'),'');b.disabled=true;
-  try{const r=await findGyms(cc,city);
+  clearTimeout(gfT);gfAC?.abort();gfHideSug();ls.set('lia_gfloc',JSON.stringify({country:cc,city}));msg.textContent='Ищу залы…';setHTML($('#gf_res'),'');b.disabled=true;
+  try{const r=await findGyms(cc,city,gfPlace&&gfPlace.name===city?gfPlace:null);
     if(!r.city)msg.textContent='Город не найден — проверь название';
     else if(!r.gyms.length)msg.textContent=`В OpenStreetMap нет залов в городе ${r.city} — впиши название вручную.`;
-    else{msg.textContent=`${r.city}: найдено ${r.gyms.length}. Выбери свой зал:`;setHTML($('#gf_res'),r.gyms.map(g=>`<button type="button" class="chip" data-gfp="${esc(g.name)}" aria-pressed="false" title="${esc(g.addr)}">${esc(g.name)}${g.addr?`<small> · ${esc(g.addr)}</small>`:''}</button>`).join(''))}}
+    else{const cnt={};for(const g of r.gyms)cnt[g.name]=(cnt[g.name]||0)+1;
+      gfList=r.gyms.map(g=>({...g,pick:cnt[g.name]>1&&g.addr?`${g.name} (${g.addr})`:g.name}));
+      msg.textContent=`${r.city}: найдено ${r.gyms.length}. Выбери свой зал:`;
+      setHTML($('#gf_res'),`<label class="f gfflt"><span class="sr">Фильтр</span><input id="gf_flt" placeholder="Фильтр: название или улица" autocomplete="off"></label><div class="gflist" id="gf_list"></div>`);gfRender()}}
   catch(err){msg.textContent='Не получилось связаться с картой — проверь интернет или впиши название вручную.'}
-  finally{b.disabled=false}});
-$('#fgf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gf_city'){e.preventDefault();$('#gf_go').click()}});
+  finally{b.disabled=false}}
+function gfHideSug(){const u=$('#gf_sug');if(u){u.hidden=true;$('#gf_city').setAttribute('aria-expanded','false')}}
+$('#fgf').addEventListener('click',e=>{const b=e.target.closest('button,[data-gfc]');if(!b)return;
+  if(b.dataset.gfc!=null){const c=gfSugs[+b.dataset.gfc];gfPlace=c;$('#gf_city').value=c.name;gfSearch();return}
+  if(b.dataset.gfp){$('#fg').value=b.dataset.gfp;for(const x of document.querySelectorAll('[data-gfp]'))x.setAttribute('aria-pressed',x===b);return}
+  if(b.id==='gf_go')gfSearch()});
+let gfSugs=[];
+$('#fgf').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='gf_flt'){gfRender();return}
+  if(t.id==='gf_cc'){gfPlace=null;gfHideSug();return}
+  if(t.id!=='gf_city')return;gfPlace=null;clearTimeout(gfT);gfAC?.abort();const q=t.value.trim();if(q.length<2){gfHideSug();return}
+  gfT=setTimeout(async()=>{gfAC=new AbortController();try{gfSugs=await suggestCities($('#gf_cc').value,q,gfAC.signal);if($('#gf_city').value.trim()!==q)return;const u=$('#gf_sug');
+    if(!gfSugs.length){gfHideSug();return}
+    setHTML(u,gfSugs.map((c,i)=>`<li role="option" tabindex="-1" data-gfc="${i}"><b>${esc(c.name)}</b>${c.region?`<span>${esc(c.region)}</span>`:''}</li>`).join(''));u.hidden=false;t.setAttribute('aria-expanded','true')}catch(err){/* без подсказок */}},450)});
+$('#fgf').addEventListener('keydown',e=>{const t=e.target;
+  if(t.id==='gf_city'&&e.key==='ArrowDown'){const f=$('#gf_sug li');if(f&&!$('#gf_sug').hidden){e.preventDefault();f.focus()}return}
+  if(t.dataset?.gfc!=null){if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}else if(e.key==='ArrowDown'){e.preventDefault();(t.nextElementSibling||t).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(t.previousElementSibling||$('#gf_city')).focus()}else if(e.key==='Escape'){gfHideSug();$('#gf_city').focus()}return}
+  if(e.key==='Enter'&&t.id==='gf_city'){e.preventDefault();gfSearch()}});
 function exNames(){return [...knownM.keys()].sort((a,b)=>a.localeCompare(b,'ru'))}
 function lastUse(ex){const gym=$('#fg').value.trim();let best=null,same=null;
   for(const w of W)for(const it of w.items||[])if(it.ex===ex){const r={...it,date:w.date,gym:w.gym};if(!best||r.date>best.date)best=r;if(w.gym===gym&&(!same||r.date>same.date))same=r}
@@ -321,11 +342,11 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
-const GROUPS=[['progress',[['progress','Обзор'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки']]],['library',[['library','Справочник']]],
-  ['food',[['food','Рацион'],['supps','БАДы и витамины']]],['health',[['body','Вес и замеры'],['steps','Шаги'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
+const GROUPS=[['progress',[['progress','Обзор'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки'],['steps','Шаги']]],['library',[['library','Справочник']]],
+  ['food',[['food','Рацион'],['supps','БАДы и витамины']]],['health',[['body','Вес и замеры'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
-  for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin')}}
+  for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
   if(t==='body')for(const sv of [$('#bw'),$('#bm')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   if(t==='body')renderPhotos();
   if(t==='food'){const c=$('#fch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
@@ -916,9 +937,9 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
 
   <section class="panel brecs" data-ord="3" aria-labelledby="oph"><h3 id="oph">Рекорды</h3>${recs.length?`<ol class="recl">${recs.map(r=>`<li><span class="rd">${esc(dShort(r.date))}</span><span class="rn">${esc(r.ex)}</span><b>${r.kind==='e1'?`${esc(fmt(r.w))} кг × ${r.r}`:`${r.r} повт.`}</b></li>`).join('')}</ol>`:'<p class="empty">Рекордов пока нет — всё впереди</p>'}</section>
 
-  <section class="panel bgoals ovgoals" data-ord="4" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3>${goals.length?`<ul>${goals.map(g=>`<li><div><b>${esc(g.ex)}</b> — ${esc(fmt(g.w))} кг × ${g.r}${g.done?' <span class="up">✓</span>':''}<span class="fbar" aria-hidden="true"><i style="width:${(g.pct*100).toFixed(0)}%"></i></span><small class="note">${Math.round(g.pct*100)}% по расчётной силе</small></div>${canWrite?`<button type="button" class="ghost sm" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}">✎</button>`:''}<button type="button" class="ghost sm" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></li>`).join('')}</ul>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
-    ${canWrite?`<form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">+ Цель</button></form>`:''}</section>
-  </div>`);
+  </div>
+  <section class="panel bgoals ovgoals bwide" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3>${goals.length?`<ul class="gll" data-gc="${goals.length<=4?goals.length:goals.length<=6?3:4}">${goals.map(g=>{const p=Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${g.r}</span></p><span class="gp" title="по расчётной силе">${g.done?'✓':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${canWrite?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}">✎</button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></span></li>`}).join('')}</ul><p class="note gnote">% — сколько пройдено до цели по расчётной силе (≈1ПМ).</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
+    ${canWrite?`<details class="ovgadd" id="ovgadd"${goals.length?'':' open'}><summary>+ Добавить цель</summary><form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">Добавить</button></form></details>`:''}</section>`);
   balanceCols();
 }
 /* Колонки «Обзора» без пустот: панели с конца правой колонки переезжают под «Что сегодня», пока это уменьшает разрыв */
@@ -959,7 +980,7 @@ $('#bento').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.op){oPer=+b.dataset.op;renderOverview()}
   else if(b.dataset.ovday)startToday(b.dataset.ovday);
   else if(b.dataset.wg){change({t:'prof',p:{wgoal:Math.max(1,Math.min(7,(+PR.wgoal||3)+ +b.dataset.wg))}})}
-  else if(b.dataset.ged){const g=(PR.goals||[]).find(x=>x.id===b.dataset.ged);if(!g)return;gEdit=g.id;$('#og_ex').value=g.ex;$('#og_w').value=fmt(g.w);$('#og_r').value=g.r;$('#og_w').focus();flash('Измени цель и нажми «Добавить»')}
+  else if(b.dataset.ged){const g=(PR.goals||[]).find(x=>x.id===b.dataset.ged);if(!g)return;gEdit=g.id;$('#ovgadd').open=true;$('#og_ex').value=g.ex;$('#og_w').value=fmt(g.w);$('#og_r').value=g.r;$('#og_w').focus();flash('Измени цель и нажми «Добавить»')}
   else if(b.dataset.gdel){change({t:'prof',p:{goals:(PR.goals||[]).filter(g=>g.id!==b.dataset.gdel)}})}});
 $('#bento').addEventListener('submit',e=>{if(e.target.id!=='ovgf')return;e.preventDefault();const w=num($('#og_w').value),r=Math.round(num($('#og_r').value)||1);
   if(!(w>0)){flash('Укажи целевой вес');$('#og_w').focus();return}
@@ -1075,4 +1096,4 @@ if(!ls.get('lia_disc')){$('#discb').hidden=false;$('#discok').onclick=()=>{ls.se
 sync();
 render();
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)
-{const sp=document.getElementById('splash'),t0=performance.now();if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(0,500-t0))}
+{const sp=document.getElementById('splash'),t0=performance.now();if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},600)},Math.max(0,500-t0));else document.documentElement.classList.remove('boot')}

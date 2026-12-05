@@ -1691,3 +1691,11 @@ Ein Motto des Tages, Lob nach dem Training und eine kurze Anleitung „So geht's
 Hallo! Ich bin da 🦊
 Zeit fürs Training!
 Super gemacht!
+Tipp los: Ber…
+Filter: Name oder Straße
+Ohne Adresse ({0})
+Nichts gefunden — ändere den Filter.
+Filter
++ Ziel hinzufügen
+nach geschätzter Kraft
+% — Fortschritt zum Ziel nach geschätzter Kraft (≈1RM).

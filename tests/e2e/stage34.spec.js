@@ -166,6 +166,32 @@ test('поиск зала по стране и городу (OpenStreetMap)', as
   await page.locator('#gf_city').fill('Казань');
   await page.locator('#gf_go').click();
   await expect(page.locator('#gf_msg')).toContainText('найдено 2');
+  // с адресом — в списке, без адреса — в свёрнутой группе внизу
+  await expect(page.locator('#gf_list > .gfitem')).toHaveCount(1);
+  await expect(page.locator('.gfnoaddr summary')).toHaveText('Без адреса (1)');
   await page.locator('[data-gfp="Фитнес Лайт"]').click();
   await expect(page.locator('#fg')).toHaveValue('Фитнес Лайт');
+  await page.locator('#gf_flt').fill('баум');
+  await expect(page.locator('#gf_list .gfitem')).toHaveCount(1);
+});
+
+test('поиск зала: подсказки городов по мере ввода', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({json: [
+    {name: 'Минск', display_name: 'Минск, Беларусь', address: {state: 'Минск'}, boundingbox: ['53.8', '54.0', '27.4', '27.7']},
+    {name: 'Минск', display_name: 'Минск, Гомельская область', address: {state: 'Гомельская область'}, boundingbox: ['52.1', '52.2', '30.1', '30.2']}]}));
+  await page.route('https://overpass-api.de/**', r => r.fulfill({json: {elements: [{tags: {name: 'Адреналин', 'addr:street': 'улица Алешко', 'addr:housenumber': '1'}}, {tags: {name: 'Адреналин', 'addr:street': 'проспект Победителей', 'addr:housenumber': '9'}}]}}));
+  await page.goto('/app/');
+  await page.locator('#add').click();
+  await page.locator('#fgp [data-pg=""]').click();
+  await page.locator('#fgf summary').click();
+  await page.locator('#gf_cc').selectOption('by');
+  await page.locator('#gf_city').fill('мин');
+  await expect(page.locator('#gf_sug li')).toHaveCount(2);
+  await page.locator('#gf_sug li').first().click();
+  await expect(page.locator('#gf_city')).toHaveValue('Минск');
+  await expect(page.locator('#gf_msg')).toContainText('найдено 2');
+  // у сети с несколькими адресами в название зала добавляется адрес
+  await page.locator('#gf_list .gfitem').first().click();
+  await expect(page.locator('#fg')).toHaveValue(/^Адреналин \(/);
 });
