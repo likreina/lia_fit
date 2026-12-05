@@ -5,7 +5,8 @@ import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {parseQuick} from './quick.js';
-import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK} from './photos.js';
+import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK,saveVideo,getVideo,deleteVideo} from './photos.js';
+import {techniqueOf,youtubeUrl} from './technique.js';
 import {staleMuscles,progression,suggestWorkout,streak,periodStats,imbalance,goalProgress} from './summary.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,plan,waterNorm,ageAt,entryTotals,dayTotals,periodSummary,weightChange,FOODS,MEALS} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
@@ -84,7 +85,7 @@ function renderDetail(g){
   const rs=g.rows;const wr=rs.filter(r=>r.w>0);
   const prof=profileOf(g.ex,M);
   const html=`<button type="button" class="back ghost" data-back>← Все упражнения</button><h2>${esc(g.ex)} <span class="tag">${esc(g.gyms.join(' · '))}</span></h2>
-  <div class="mus">${prof?Object.entries(prof.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip" style="--w:${v}%">${esc(MNAME[k])} <b>${v}%</b></span>`).join(''):'<span class="flag">Мышцы не размечены — тоннаж не считается</span>'}${prof?.custom?'<span class="note">своя разметка</span>':''}${canWrite?`<button type="button" class="ghost sm" data-mued="${esc(g.ex)}">${prof?'Изменить мышцы':'Задать мышцы'}</button>`:''}</div>
+  <div class="mus">${prof?Object.entries(prof.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip" style="--w:${v}%">${esc(MNAME[k])} <b>${v}%</b></span>`).join(''):'<span class="flag">Мышцы не размечены — тоннаж не считается</span>'}${prof?.custom?'<span class="note">своя разметка</span>':''}${canWrite?`<button type="button" class="ghost sm" data-mued="${esc(g.ex)}">${prof?'Изменить мышцы':'Задать мышцы'}</button>`:''}<button type="button" class="ghost sm" data-tq="${esc(g.ex)}">Техника</button></div>
   ${g.weighted?`<h3 style="margin-top:16px">Рекорды рабочего веса по повторам</h3><div class="recs">${recsOf(rs).map(r=>`<div><span>на ${r.r} ${raz(r.r)}</span><b>${esc(wTxt(r))}</b><small>${esc(dShort(r.date))} · ${esc(r.gym)}</small></div>`).join('')}</div>`:''}
   <div class="legend"><span><i class="dot"></i>${g.weighted?'сила за тренировку (≈1ПМ), кг':'повторов в подходе'}</span><span><i class="dot rec"></i>рекорд</span><span><i></i>тренд: среднее за 3 тренировки</span></div>
   <div class="fig"><svg id="ch" role="img" aria-label="График прогресса"></svg></div>
@@ -130,6 +131,7 @@ function renderDetail(g){
 
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tq){openTQ(t.dataset.tq);return}
   if(t.dataset.ie){openIE(t.dataset.ie,+t.dataset.ii,sel);return}
   if(t.dataset.mued){openMV(t.dataset.mued);return}
   if('back' in t.dataset){const cur=document.querySelector('#list .ex[aria-current=true]');$('#tab-progress .main>.panel').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});cur&&cur.focus({preventScroll:true})}
@@ -501,7 +503,7 @@ function renderLibrary(){
   setHTML($('#llist'),L.length?L.map(x=>`<article class="lcard${x.st?' done':''}">
     <div class="lt"><h3>${esc(x.n)}</h3>${x.eq?`<span class="tag">${esc(EQ[x.eq])}</span>`:'<span class="tag">своё</span>'}</div>
     <div class="lm">${Object.entries(x.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip${lSel.has(k)?' on':''}" style="--w:${v}%">${esc(MNAME[k]||k)} <b>${v}%</b></span>`).join('')}</div>
-    <div class="lf">${x.st?`<span class="ldone">✓ В дневнике: ${x.st.n} ${raz(x.st.n)} · последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё не делала</span>'}${canWrite?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
+    <div class="lf">${x.st?`<span class="ldone">✓ В дневнике: ${x.st.n} ${raz(x.st.n)} · последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё не делала</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canWrite?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join(''):'<div class="empty">Ничего не нашлось — попробуй убрать часть мышц или фильтров</div>');
 }
 $('#lbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;const k=p.dataset.bm;lSel.has(k)?lSel.delete(k):lSel.add(k);renderLibrary()});
@@ -510,7 +512,8 @@ for(const id of ['#lq','#leq','#ldone'])$(id).addEventListener('input',renderLib
 $('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#ldone').value='';renderLibrary()};
 $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.lgo){sel=b.dataset.lgo;$('#q').value='';gymF='Все';location.hash='progress';render()}
-  else if(b.dataset.ladd)openEd(null,false,b.dataset.ladd)});
+  else if(b.dataset.ladd)openEd(null,false,b.dataset.ladd);
+  else if(b.dataset.ltq)openTQ(b.dataset.ltq)});
 
 /* ---------- тренажёры ---------- */
 const mcMap=()=>Object.fromEntries(MC.map(m=>[m.id,m]));
@@ -858,6 +861,26 @@ $('#ieform').addEventListener('submit',e=>{e.preventDefault();const w=W.find(x=>
   const it=w.items[ieRef.ii],items=[...w.items];
   items[ieRef.ii]={...it,s:Math.round(s),r:Math.round(r),w:wv,wt:$('#ie_wt [aria-pressed=true]').dataset.iwt,l:$('#ie_l').value.trim(),v:'',n:$('#ie_n').value.trim()};
   change({t:'up',w:{...w,items}});closeOv($('#iev'));flash('Запись обновлена')});
+
+/* ---------- техника упражнения: памятка, YouTube, своё видео на устройстве ---------- */
+let tqEx=null,tqURL=null;
+async function renderTQVideo(){const box=$('#tqvideo');if(tqURL){URL.revokeObjectURL(tqURL);tqURL=null}
+  let v=null;try{v=await getVideo(tqEx)}catch(e){}
+  if(v){tqURL=URL.createObjectURL(v.blob);box.innerHTML=`<video src="${tqURL}" controls playsinline preload="metadata" aria-label="Моё видео техники: ${esc(tqEx)}"></video><div class="tqva"><span class="note">Добавлено ${esc(dLong(v.date.slice(0,10)))} · ${Math.round(v.size/1048576)} МБ</span><button type="button" class="ghost sm" id="tq_del">Удалить видео</button></div>`;$('#tq_lbl').firstChild.textContent='Заменить видео'}
+  else{box.innerHTML='';$('#tq_lbl').firstChild.textContent='Добавить видео'}}
+function openTQ(ex){tqEx=ex;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex);
+  $('#tqvt').textContent=ex;
+  $('#tqbody').innerHTML=p?bodyMap(Object.fromEntries(Object.entries(p.m).map(([k,v])=>[k,v/100])),new Set(),`Работающие мышцы: ${Object.entries(p.m).map(([k,v])=>`${MNAME[k]} ${v}%`).join(', ')}`):'';
+  $('#tqinfo').innerHTML=`${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
+    ${p?`<div class="lm">${Object.entries(p.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip" style="--w:${v}%">${esc(MNAME[k])} <b>${v}%</b></span>`).join('')}</div>`:''}
+    ${t?`<h3>Как делать</h3><ol class="tqc">${t.cues.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h3>Частые ошибки</h3><ul class="tqm">${t.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note">Для этого упражнения памятки пока нет — посмотри технику на YouTube.</p>'}`;
+  $('#tqyt').href=youtubeUrl(ex);$('#tq_err').textContent='';renderTQVideo();openOv($('#tqv'));$('#tqvt').focus({preventScroll:true})}
+$('#tq_lbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#tq_f').click()}});
+$('#tq_f').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^video\//.test(f.type)){$('#tq_err').textContent='Это не видео';return}
+  if(f.size>300*1048576){$('#tq_err').textContent='Видео больше 300 МБ — обрежь его или сними короче';return}
+  try{await saveVideo(tqEx,f);flash('Видео сохранено на этом устройстве');renderTQVideo()}catch(err){$('#tq_err').textContent='Не получилось сохранить — возможно, в браузере закончилось место.'}});
+$('#tqvideo').addEventListener('click',async e=>{if(e.target.id==='tq_del'){await deleteVideo(tqEx);flash('Видео удалено');renderTQVideo()}});
 
 // запуск — после всех объявлений
 // офлайн-режим: сервис-воркер есть только в собранном сайте (scripts/build.js)
