@@ -55,8 +55,14 @@ export function zip(src, dst) {
   });
   return d;
 }
+// чего нет в словаре языка — берётся из английского, а не остаётся русским
 async function loadDict(l) {
-  try { return zip(await txt('ru'), await txt(l)); } catch (e) { return null; }
+  try {
+    const src = await txt('ru'), [own, en] = await Promise.all([txt(l), l === 'en' ? null : txt('en').catch(() => null)]);
+    const d = zip(src, own);
+    if (en) { const b = zip(src, en); for (const k of ['exact', 're', 'words']) d[k] = {...b[k], ...d[k]}; }
+    return d;
+  } catch (e) { return null; }
 }
 async function loadContent(l) {
   try { return zip(await txt('content-ru'), await txt('content-' + l)).exact; } catch (e) { return null; }
