@@ -16,8 +16,9 @@ const grab = p => p.evaluate(() => {
 });
 for (const vp of [{width: 1280, height: 900}, {width: 390, height: 844}]) {
   const p = await b.newPage({viewport: vp});
+  p.setDefaultTimeout(1500);
   await p.route('https://api.github.com/**', r => r.abort());
-  await p.addInitScript(() => localStorage.setItem('lia_tok', 'x'));
+  await p.addInitScript(() => { localStorage.setItem('lia_tok', 'x'); localStorage.setItem('lia_onb', 'later'); localStorage.setItem('lia_disc', '1'); });
   for (const u of ['', '?home']) { await p.goto(base + u); await p.waitForTimeout(500); (await grab(p)).forEach(x => out.add(x)); }
   await p.goto(base + 'app/');
   await p.waitForTimeout(800);
@@ -33,13 +34,14 @@ for (const vp of [{width: 1280, height: 900}, {width: 390, height: 844}]) {
     }
   }
   // окна
-  const dlg = async (open, extra) => { try { await p.goto(base + 'app/' + (open.hash || '')); await p.waitForTimeout(400); await open.fn(); await p.waitForTimeout(400); extra && await extra(); (await grab(p)).forEach(x => out.add(x)); } catch (e) { console.error(e.message); } };
+  const dlg = async (open, extra) => { try { await p.goto(base + 'app/' + (open.hash || '')); await p.waitForTimeout(400); await open.fn(); await p.waitForTimeout(400); extra && await extra(); (await grab(p)).forEach(x => out.add(x)); } catch (e) { console.error(e.message.split('\n')[0]); } };
   await dlg({hash: '#journal', fn: () => p.locator('#add').click()});
   await dlg({hash: '#food', fn: () => p.locator('#add').click()});
   await dlg({hash: '#body', fn: () => p.locator('#add').click()});
   await dlg({hash: '#journal', fn: () => p.locator('#djopen2').click()}, async () => { await p.locator('#dj_text').fill('12.09 HM\nПрисед 3х10 40\nНепонятное 3*10\nабракадабра\n\n15.09\nЖим 3*8 20'); await p.locator('#dj_go').click(); await p.waitForTimeout(300); });
   await dlg({hash: '#program', fn: async () => { await p.locator('#pg_text').fill('День 1\nПрисед 3*8 4*12\nНепонятное 3*10\nДень 2\nЖим 3*10'); await p.locator('#pg_textgo').click(); }});
   await dlg({hash: '', fn: () => p.locator('#mnb').click()});
+  await dlg({hash: '', fn: async () => { await p.locator('#mnb').click(); await p.locator('#onbopen').click(); }});
   await dlg({hash: '#journal', fn: () => p.locator('#wk article [data-edit], #wk article button').first().click()});
   await p.close();
 }

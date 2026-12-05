@@ -1,0 +1,1263 @@
+# English
+% body fat (optional)
+({0}) and
+(for the period)
+(from settings)
+(you need to sign in to your account).
+(underhand + overhand grip)
+(per arm)
+(last time {0} × {1})
+) and paste it below.
++ 500 ml on training days
++ To workout
++ Day
++ Add
++ Add machine…
++ New exercise
++ New gym
++ Exercise
++ Goal
++250 ml
++500 ml
+1 kg of fat ≈ {0} kcal: to lose 1 kg of fat you need a total deficit of about {1} kcal — e.g. 500 kcal a day ≈ 15 days. Scale weight also changes with water, so compare the trend over 2–4 weeks.
+140+ exercises with muscle shares. Pick a muscle on the map to see how to load it and what is already in your diary.
+1:1 — weight on the display
+1–3 years
+1–3 workouts a week
+2 times in a row {0}×{1} at {2} kg
+2:1 — half
+3 months
+3:1 — a third
+3–5 workouts a week
+4 weeks
+4:1 — a quarter
+6–7 workouts a week
+7 days
+Apple Health
+Excel · CSV · text · PDF · photo
+ExcelJS failed to load
+GitHub is not responding — everything is saved on the device
+GitHub is not responding — everything is saved on the device — tap to set up saving
+no weight
+first time — choose a weight
+PDF · Excel · CSV · text · photo. You can drag a file here.
+Word is not supported yet — copy the text into the field below.
+Word is not supported yet — copy the program text into the field below.
+{0} / {1} / {2} g
+{0} {1} over 20 weeks · brighter = more tonnage
+{0} {1} fall on dates that already have entries in the diary ({2}{3}). What should I do?
+{0} {1} could not be parsed — they will not be imported. If they contain workouts, fix the text and recognize again.
+{0} {1} uncertain.
+{0} · {1} kcal
+{0} for {1} {2}. What should they be linked to? Then weights from past workouts are used; leave empty to keep the name from the file.
+{0} of {1} {2}{3}
+{0} of {1} days
+{0} of {1} checked
+{0} kg
+{0} kcal
+{0} kcal · P {1} F {2} C {3}{4}
+{0} kcal{1}
+{0} l
+{0} not in the diary. What should {1} be linked to? Leave empty to add as new.
+{0} Filled in: {1}. Check the label on the machine — you can adjust the values.
+{0} t
+{0} ex.
+{0} — avoid · {1} — with caution
+{0}% by estimated strength
+{0}{1} kcal
+{0}Points jump when the set scheme changes; the trend line shows whether you are getting stronger overall.
+“{0}” from {1} deleted
+· weight per leg
+· weight per arm
+· course finished
+· mine
+· per side
+· for: {0}
+· expected {0}.
+· record
+· today
+Abdominoplasty
+August
+August
+Activity
+Profile
+profile
+The profile sets your starting data: calorie targets and changes in weight and measurements are counted from it. You can change everything later in the menu “⋯ → Profile”.
+Profile saved
+Appetite and scale weight may rise because of water — that is normal, look at the monthly trend.
+April
+April
+Knee osteoarthritis
+Hip osteoarthritis
+Arthroscopy, meniscus or knee ligament surgery
+Supplements & vitamins
+Balance for {0}
+thigh
+Thigh
+Thigh, cm
+no deficit
+No load: calves, abs, obliques.
+Untitled
+No muscle map, not counted in tonnage: {0}. Open the exercise in the “Progress” tab and tap “Set muscles”.
+Protein
+Protein / fat / carbs
+Protein, g
+protein {0} g, fat 0.9 g per kg
+Protein on target
+Pregnancy
+Free · nothing to install · phone and computer
+Biceps
+Hamstrings
+Hamstrings are loaded {0} times more than quads — add squats or leg presses
+Cable / crossover
+Cable machine (stack)
+Heart disease (coronary disease, arrhythmia, heart failure)
+lower back pain
+lower abdominal pain
+Gluteus maximus
+More than 3 years
+{0} kcal over target
+More reps
+More sets
+Asthma
+Quick log — by text or voice
+hips
+Hips
+Hips, cm
+In “Permissions → Contents” choose
+In “Repository access” choose
+In the browser on your phone or computer. On iPhone you can add it to the Home Screen — it will work like an app.
+The dates have no year. Which year is it?
+The program has no exercises
+Average per day
+In your workouts
+In the file
+To templates
+Important
+Important.
+Varicose veins, thrombophlebitis
+Weight
+Weight in dumbbell and single-leg exercises — how is it given?
+Weight & measurements
+Weight and workouts from iPhone and Apple Watch — automatically.
+Weight kg
+weight overhead
+weight overhead, axial spinal load
+Weight from measurements
+Weight counted
+Weight, kg
+evening
+bloating
+View
+Video is larger than 300 MB — trim it or record a shorter one
+Video saved on this device
+Video deleted
+See yourself getting stronger
+hanging
+Vitamin B12
+Vitamin C
+Vitamin D
+Vitamin D3
+with meals
+Water
+Water on target
+Water, ml
+Features
+FAQ
+Restored an unfinished workout draft.
+Postpartum recovery (up to 3–6 months)
+Enter a name
+Enter the name of the new gym
+Enter the name of the new exercise (#{0})
+When to take
+All
+all
+All muscles have been loaded in the last 3 days.
+All program workouts are done
+All exercises
+{0} {1} in total. Is that right?
+Paste the program text — for example, a message from your trainer.
+Correct — create
+all time
+All time
+Everything you need at the gym — and nothing extra
+Sign in with email and Apple ID
+Choose two photos to compare.
+Choose a gym — machine progress depends on it
+Choose muscles — I will show exercises for them, best matches first. Those already in your diary are highlighted.
+Choose your sex — calorie targets and the “Cycle” section depend on it.
+Choose an exercise on the left
+Choose an exercise…
+Choose a file or paste text.
+Choose a photo
+Choose when to take it
+Selection is stored
+Choose file
+Choose file or photo
+Discharge
+High
+High: 6–7 workouts a week
+high abdominal pressure (straining)
+high abdominal pressure (straining), deep knee flexion under load
+high abdominal pressure (straining), axial spinal load
+breakouts
+g ·
+Dumbbells
+Where is my data stored?
+Hypertension
+Kettlebell
+Main muscle
+Glaucoma, high myopia, risk of retinal detachment
+deep hip flexion or adduction
+deep knee flexion under load
+deep knee flexion under load, shear load on the knee (extension with weight on the shin)
+Year of birth
+headache
+Preparing the spreadsheet…
+Preparing the photo…
+Done! Your starting data is saved
+Grams
+Boundary between photos
+Weight chart
+Measurements chart
+Progress chart
+Chest
+Group
+Lumbar disc herniation or protrusion
+Cervical disc herniation or protrusion
+Yes, completely.
+Let’s get to know each other
+No load for a long time:
+Recency
+Load recency: the brighter, the more recent
+Next in the program: week {0}, {1}
+Cycle data is stored
+No data yet — connect saving
+Date
+Diary date
+date was not recorded — check
+Date, gym, exercises. A hint will show your last result and records for this exercise.
+Actions
+December
+December
+day
+Day
+Day {0}
+Cycle day {0}
+afternoon · with meals
+Keep your inhaler nearby and warm up gradually.
+deficit
+Deficit
+Diastasis recti
+Your cycle length varies noticeably — the forecast is less accurate. It is worth discussing with a gynecologist.
+for the Katch–McArdle formula
+There are no tips for this exercise yet — watch the technique on YouTube.
+Diary
+Diary on a computer: a list of exercises with growth percentages and a squat progress chart
+Diary on a phone: body weight and measurements with a chart
+Strength Diary
+Strength Diary is for information only and does not replace a doctor or a trainer. You are responsible for your own training and health: with illnesses, after surgery or injuries, or during pregnancy — consult a doctor first.
+Strength Diary — see yourself getting stronger
+Strength Diary is an information site. You are responsible for your own training and health; with illnesses, after surgery or during pregnancy, consult a doctor first.
+Workout diary
+Diary: update
+days
+days with enough water
+Days can be renamed, deleted or added in the plan below.
+days
+Up to a year
+before meals
+Add
+Add video
+Add food
+Add as separate workouts
+Add photo
+Added
+Added {0} · {1} MB
+Added to the list
+Added: {0}. Check and tap “Save”.
+Add one more photo from this angle to compare.
+Add at least one exercise
+Dose
+Share
+Bodyweight share — from 0 to 150 %
+Bodyweight share, % — for sets without weight
+Share over all time
+Other
+Another date
+Another start date
+Other programs
+Other — for yourself (does not affect the lists)
+If weight is not given, the latest measurement is used — {0} kg.
+has an entry
+More actions
+Not in the diary yet
+Iron
+female
+Female
+Women’s health: cycle
+Chest presses and flyes are usually forbidden for the first months.
+Presses are loaded {0} times more than pulls — add pulls: back, rear delts
+Fat
+Fat, g
+Log
+Log in Excel and Google Sheets: sheets by workouts, weeks, muscles and nutrition. The diary also opens offline.
+Workout log
+No weighted sets in {0}
+No food entries for the period
+No workouts on these dates
+No load on this muscle in this period
+Forget key
+Finish the program and sum up the results?
+Breakfast
+Loading text recognition (once, ~10 MB)…
+Imported {0} {1}{2}
+Import
+Import {0} {1}
+Import diary from a file or text
+Import workout diary
+Restore backup
+Upload program
+set a goal in “Nutrition”
+Set a goal below to see your target.
+Set muscles
+Late period
+Late by {0} {1}
+Period is more than a week late — if this is unusual for you, see a doctor.
+Rear delts
+hold {0} kg and add a rep
+Close
+Gym
+Gym: {0}
+Gyms
+Replace video
+Replace existing entries with imported ones
+Measurement {0} deleted
+Measurement restored
+Measurement saved
+Measurement updated
+No measurements yet
+No measurements near these dates — add them in this tab to see the changes in numbers.
+weight measurements must be at least 10 days apart
+Measurements, cm
+Note
+I train on my own
+Log measurement
+Log workout
+Entries
+Entries from {0} to {1}
+Log sets in a minute — the diary calculates progress for each exercise, taking both weight and reps into account.
+Voice logging in seconds
+Entry updated
+Entry deleted
+Log your first workout — the “Log workout” button.
+Log a workout
+Fill in the fields if you want to add a measurement for today.
+Fill in at least weight or one measurement
+Fill in as in the workout
+Fill in only what you have: you can log just your weight without measurements.
+Health
+Health & limitations
+Values per 100 g are approximate — check the package. You can enter your own.
+I only know the portion calories
+etc.
+and {0} more
+and tap “Generate token”.
+and is never sent anywhere.
+and are never sent anywhere. If you clear site data or change phones, they will be lost. Shoot in the same light and pose — the comparison is fairer.
+and are never sent anywhere. The forecast is a rough guide; it is not suitable for contraception and does not replace a gynecologist. If your cycle is shorter than 21 or longer than 35 days, varies a lot or is painful — see a doctor.
+of them in the diary — {0}
+Avoid sharp head movements and load on the neck.
+Avoid hip flexion beyond 90° and crossing the leg past the midline.
+Changes not sent — connect saving
+Edit
+Edit measurement
+Edit entry
+Edit muscles
+Edit workout
+AI assistant
+Calves
+Or paste text
+Or paste the program text
+Shoulder impingement, rotator cuff injury
+Name
+Cycle history
+Starting data
+Starting data already exists — first measurement {0}{1}
+Source code
+Summary
+summary
+Summary & goals
+Results of the program “{0}”
+July
+July
+June
+June
+Iodine
+vs last week
+each
+system default
+as in the file
+What should the program be called?
+as prescribed by a doctor
+Default
+how the workout went, how you feel…
+How weight is counted
+How is progress calculated?
+How do you train?
+How I train
+How it works
+What share of the load falls on each muscle. Total — 100 %. Exercise tonnage is split between muscles by these shares.
+Calories
+Calories per day
+Calories by day
+Calories from a photo of a meal, description of changes in progress photos, free-speech parsing and tips in weekly summaries.
+Portion calories
+Calcium
+Quads
+Quads are loaded {0} times more than hamstrings — add Romanian deadlifts or leg curls
+C-section
+kilogram
+kilograms
+kilograms
+Kcal
+kcal
+Kcal per 100 g
+Access key (token)
+The access key did not work — tap to check
+The key is stored only in this browser and is sent nowhere except GitHub.
+When
+Collagen
+Weekly rings
+Compression garments during training — as recommended by a phlebologist.
+Check your blood sugar before and after training.
+Backup restored
+Core
+Obliques
+A nice spreadsheet, and works offline
+Creatine
+who prescribed it, tests…
+Katch–McArdle (needs % body fat)
+Laparoscopy or open abdominal surgery
+Best strength ≈1RM
+Best weight, kg
+Best gain
+Any equipment
+luteal phase
+lying on the back
+Magnesium
+spotting
+May
+Breast augmentation (implants)
+March
+March
+May
+Melatonin
+menstruation
+Less than {0} kcal a day is not recommended without a doctor.
+Fewer reps
+Fewer sets
+Month
+period
+Period lasts, days
+Period started today
+Minimal
+Minimal: desk job, no workouts
+Mifflin–St Jeor
+Many people find heavy sets easier these days — a good time for records.
+Model or your own name (optional)
+may be dangerous
+May be dangerous
+You can enter several exercises separated by “;”. On iPhone you can also dictate with the keyboard microphone.
+My exercises
+My list
+My technique video
+Male
+male
+Multivitamins
+We are working to make the diary even easier to use.
+Muscle
+Muscles
+Muscles for “{0}” saved
+Muscles not mapped — tonnage is not counted
+Muscles reset to the default map
+per {0} {1}
+per leg
+Per arm / leg, as usual (from the reference)
+per arm
+Nothing for today. Add what your doctor prescribed — and mark when you take it.
+No table with sets found in the photo. Take it straighter and closer, or upload a PDF / Excel.
+Muscle gain
+eaten
+Load
+load on the chest muscles
+load on the neck
+Muscle load
+Agree load and heart rate with a cardiologist.
+Dictate
+Name
+Day {0} name
+A name from the file can be linked to an exercise in your diary — then weights from past workouts are used.
+New gym name
+New exercise name
+Found
+Find an exercise
+Write what this food is
+e.g. level 5 or green
+e.g. vitamin D3
+e.g. crossover by the window
+e.g. ankle injury in 2023
+Set up
+Machine setup
+Settings
+on an empty stomach
+Start
+Course start
+Starting weight — the bar weight. A counterbalanced Smith is close to zero.
+Starting weight — the weight of the empty carriage.
+Starting weight — the weight of the empty sled (usually 45–75 kg).
+Starting weight — resistance of the empty lever, if known.
+Starting weight, kg
+Start from template
+Start workout
+Start today’s workout
+Start program workout
+start typing: buckwheat, cottage cheese…
+Start with today’s workout
+doesn’t matter
+Photo recognition failed to load — check the internet or upload a PDF / Excel.
+not set
+Don’t hold your breath: exhale on effort. Heavy sets to failure are not advisable.
+Could not read the file.
+Could not read the file. Try another format or paste the text.
+Could not recognize — try again or type it.
+Could not create the spreadsheet — check the connection and try again
+Could not save the photo — the browser may be out of space.
+Could not save — the browser may be out of space.
+Could not parse: “{0}” — try like this: “squat 3x10 40”.
+Weeks
+weeks
+weeks
+Weeks
+week
+week
+Week
+week {0} · {1}
+Week {0} · {1}
+Week of
+Week of {0}
+no
+No microphone access — allow it in the browser settings.
+no entries
+No internet — everything is saved on the phone, will send later
+No match in the diary
+No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.
+Nothing to import — all workouts are already in the diary
+Low
+Low: 1–3 workouts a week
+Nothing found
+Nothing found — try removing some muscles or filters
+New workout
+new
+New measurement
+New machine
+Legs
+leg
+target {0}
+Water target
+Water target, ml
+Target for the goal
+Target — 30 ml per kg of body weight. This is a guide: in hot weather and during long workouts you need more.
+Target — 30 ml per kg of body weight{0}. This is a guide: in hot weather and during long workouts you need more.
+November
+November
+Do I need to install anything?
+need ≥ 10 days of food entries and ≥ 2 weight measurements in 3 weeks
+About the diary
+About you
+Lunch
+Overview
+heavy
+BMR
+Equipment
+total
+Total weight
+Usual cycle length, days
+Usually the weight on the display is the load (1:1).
+Partial range of motion exercises and glute strengthening usually work well.
+Exercises without axial load are usually allowed: back-supported machines, hyperextensions without rounding — as agreed with your doctor.
+ovulation
+Limitations
+Restrictions usually last several weeks — check the timing with your ophthalmologist.
+One thigh
+one thigh
+One thigh, cm
+expected
+period expected
+around ovulation
+End (if any)
+End is before the start
+October
+October
+Omega-3
+They are highlighted in yellow in the plan below — compare them with the file and fix if needed.
+Straining and head-down positions are dangerous.
+Eye surgery (incl. laser correction)
+Wrist or hand surgery
+Shoulder surgery
+Spine surgery
+Heart surgery (sternotomy)
+Training experience
+Go by how you feel: you can reduce volume if there is discomfort.
+axial spinal load
+axial spinal load, spinal flexion under load (trunk flexion)
+axial spinal load; spinal flexion under load (trunk flexion); trunk rotation
+main
+Main formula
+Main menu
+Basal metabolic rate by formula
+{0} kcal left
+Osteoporosis
+Osteochondrosis
+Raising arms above shoulder level and behind-the-neck presses are usually excluded.
+Open
+Open the diary
+Open the whole workout
+Open the diary
+great
+Cancel
+Undo
+Mark {0} {1} since {2} as done — they look like program days
+Mark this date
+Mark your conditions or surgeries — I will show exercises to avoid or do with caution. The ⛔ and ⚠ badges will also appear in the reference and in the program.
+Mark the start of your period
+Confirm that you understand: the site is informational, illnesses require a doctor’s advice.
+Period start marked
+Period end marked
+Marked: {0}
+Very high
+Very high: hard physical work or 2 workouts a day
+Uncertain match
+First
+Gear ratio
+Front delts
+Skip to content
+Switch
+No tonnage imbalances.
+Snacks
+Bring over workouts you logged before: an Excel or CSV table (including an export of this diary), PDF, photo or just text from notes. Before importing I will ask a few questions so everything fits correctly.
+Past surgeries
+Period
+Stats period
+Nutrition
+Nutrition & water
+Plan by weeks
+Plan: like
+Shoulders
+bad
+poor sleep
+To date
+By program
+By the program “{0}”: sets and reps from the plan, weight from last time (recalculated for the target reps). Check and tap “Save”.
+No weighted workouts in the program yet.
+Trainer’s program
+From template
+reps
+rep
+reps
+Repeat
+reps
+Reps
+reps per set
+Reps per set
+reps
+Reps
+Weight maintenance
+Subsections
+Details: plan by days and weeks
+“Today” suggestions follow the program: after each workout the next one is offered.
+“Today” suggestions are based on your past workouts. You can upload a trainer’s program below — the mode will switch automatically.
+Tips and common mistakes for 140+ exercises, working muscles on the map, YouTube videos — and your own technique video to compare.
+set
+sets
+Sets
+sets
+Sets
+sets
+sets and reps
+Matching foods
+Later
+Search the reference
+Search exercise
+For now the diary saves data to GitHub, and the key allows it to write. You can view the diary without a key. When email sign-in arrives, the key will no longer be needed.
+Until fewer than two cycles are logged, the forecast uses these numbers, then your history.
+No data yet
+Empty for now.
+Showing {0} of {1}
+Show
+Show all ({0})
+Show
+Show the cycle day in “Overview”
+Show angle
+Sex
+Pelvic floor exercises are useful — as agreed with your doctor.
+head-down position or legs above the head
+shoulder position with impingement risk
+Note
+I understand: the site is for information only, I am responsible for my training, and with illnesses, after surgery and during pregnancy a doctor’s advice is needed.
+Got it
+after meals
+After a couple of workouts, charts and growth percentages will appear — for each exercise separately.
+Then the cycle day, phase and forecast will appear. The more cycles you log, the more accurate the forecast.
+Last time
+Last
+View and uncheck extras
+later
+Weight loss
+Why does saving need a GitHub key?
+Notes from the file ({0})
+Previous day
+Previous month
+Abs
+Adductors
+Send the program as your trainer gave it: a PDF file, an Excel table, a photo or screenshot of the table, or just the message text. I will recognize days, weeks and sets, show the result — and only after you check it will I build the plan.
+Meal
+Check the weight
+Check the weight — in kilograms.
+Check the year of birth
+Check the year of birth.
+Check the program
+Check the height — in centimeters.
+Program
+Program “{0}” completed —
+Program finished — results below
+Program from a message
+Program updated
+Program created · marked as done: {0}
+Program created — the next workout is waiting
+Trainer’s program
+Training program
+Program deleted
+Agree your program during pregnancy with an obstetrician-gynecologist.
+Progress
+Progress for each exercise
+Continue the program
+Food or dish
+Consult your doctor before starting training: only they know the stage of the disease, the time since surgery and what is right for you.
+Pelvic organ prolapse, incontinence
+Skip
+Skip them — keep what is already logged
+Protein powder
+surplus
+Surplus
+Last time {0} ({1}): {2}
+Umbilical or inguinal hernia
+Working muscles: {0}
+Working weight and estimated strength (≈1RM), records for each rep count, growth percentage and a hint when to add weight.
+times
+Times
+times
+Spinal erectors
+Sections
+irritability
+Angle
+Recognize
+Recognize text
+Recognizing page {0} of {1}…
+Recognizing text… {0}%
+Diet
+Actual load: {0} (start {1} kg + {2} from the display)
+actually {0} kg
+Consistency
+Backup
+Band
+record
+Record
+Records
+No records yet — all ahead
+Records
+Working weight records by reps
+Records: {0} kg
+Strength gain
+Height, cm
+Arms
+arm
+Plate-loaded lever
+Lever machine
+since {0}
+No workouts similar to program days since {0}
+With activity
+From date
+With food
+Since what date have you been following this program?
+With caution
+with caution
+With caution: {0}.
+The site does not recommend taking supplements and vitamins.
+On my own
+Well-being
+You usually feel good; watch your technique in heavy sets.
+Diabetes (with retinopathy)
+Side
+Reset
+Collapse
+light
+Your option
+Bodyweight
+Your personal diary with no technical setup.
+custom map
+custom
+shear load on the knee (extension with weight on the shin)
+done
+Make current
+Today
+September
+September
+Mid back
+Back
+desk job, no workouts
+Average strength
+Symptoms
+Sync with GitHub
+Syncing…
+Say “squat three by ten forty” — the diary will parse the exercise, sets and weight. Rest timer and set counter.
+Scoliosis grade 2–4
+How many weeks does the program last?
+Copy the key (starts with
+Soon
+trunk rotation
+spinal flexion under load (trunk flexion)
+spinal flexion under load (trunk flexion), head-down position or legs above the head
+spinal flexion under load (trunk flexion), trunk rotation
+Crunches and bends with a rounded back increase the risk of vertebral fractures.
+Crunches, leg raises and planks — only with a specialist’s permission.
+Next period
+Next day
+Next month
+Listening… for example: “squat three by ten forty kilograms”.
+Smith
+Watch technique on YouTube
+See your progress
+First choose a gym in the workout
+First — a doctor’s permission and pelvic floor muscles.
+Film yourself or ask your trainer — and compare your technique over time. The video is stored
+Tip: {0} kg × {1} — {2}
+burned
+creating a key on GitHub
+Saved
+Saved ·
+Save
+Front
+Back
+The lists below follow general recommendations and do not take your situation into account. Before training with illnesses or after surgery, be sure to consult your doctor.
+The list is empty.
+The list is stored
+Reference
+Exercise reference
+“Before / after” slider comparison next to measurements. Photos are stored only on your device.
+None of the exercises in your diary are dangerous for the selected conditions. This does not replace a doctor’s consultation.
+Average cycle
+Medium
+Side delts
+Gluteus medius
+Medium: 3–5 workouts a week
+The old .xls format cannot be read — save the table as .xlsx (File → Save as).
+The old .xls format cannot be read — save the table as .xlsx.
+lines
+lines
+line
+Percentages must add up to exactly 100 %
+Total: {0}%
+superset
+Muscle map
+Muscle map: tap a muscle to select it
+Eaten
+Excel / Google spreadsheet
+Spreadsheet downloaded. For Google Sheets: sheets.new → File → Import → Upload
+so-so
+This file is not supported.
+This file is not supported. Allowed: PDF, Excel (.xlsx), CSV, text or photo.
+waist
+Waist
+Waist, cm
+Body
+Theme
+Theme: system
+Theme: system. Switch
+A pace above 1 % of body weight per week — high risk of losing muscle.
+Pace, kg per week
+Load heat map for {0}
+Technique
+Technique for every exercise
+typical value for this type of machine
+only in this browser on this device
+Only from the diary
+Only on this device
+only on this device
+Just starting
+Only new
+View only · connect saving
+Tonnage
+Tonnage for {0}
+Tonnage over all time, kg
+Tonnage for 17 muscles on the body map, imbalances like “more pulls than presses” and what has not been trained for a while.
+Tonnage by week — last 12 weeks
+Tonnage by week: {0}
+Tonnage, kg
+Points jump when the set scheme changes; the trend line shows whether you are getting stronger overall.
+Meniscus or knee ligament injury
+Machine
+Machine updated
+Machine saved for gym {0}
+trend {0}{1}
+trend: average of 3 workouts
+workout
+Workout {0} deleted
+Workout restored
+Today’s workout
+Today’s workout: exercises as {0}, weights and reps with progression. Check and tap “Save”.
+Workout saved 💪
+Workout updated
+Workout marked in the program
+workout falls
+Workout skipped
+workouts
+Workouts
+Workouts for {0}
+workouts fall
+Workouts since Monday
+Workouts are stored on GitHub, so they are the same on all devices. You can view them without signing in, and to log — add an access key once on each device:
+Workouts, measurements and nutrition are in a file on GitHub, so the diary is the same on all devices; while offline, changes wait in the browser. Progress photos are stored only on your device and never sent anywhere. Storage in a personal account with email sign-in is planned.
+workout
+workouts
+Workouts
+No workouts found. Dates and exercises with sets are needed, e.g. “12.09” and “Squat 3x10 40”.
+No workouts yet
+workouts fall
+workouts.
+Triceps
+Carpal tunnel syndrome
+sugar cravings
+Pulls are loaded {0} times more than presses — add presses: chest, shoulders, triceps
+hard physical work or 2 workouts a day
+dark
+{0} {1} have no gym. Which one should I set?
+Remove
+Remove 250 ml
+Remove exercise
+Increase workout goal
+Carbs
+Carbs, g
+Hernia repair (inguinal, umbilical)
+Deleted
+Delete
+Delete video
+Delete day
+Remove from workout
+Delete the program “{0}”? Workouts in the log will stay.
+impact load (jumps, jerks)
+Dinner
+Enter {0}
+Enter {0} for “{1}”
+Enter year of birth, height and weight (or log a measurement in the “Body” tab).
+Enter a date
+Enter portion calories
+Enter target weight
+Decrease workout goal
+medium
+weight on the wrists
+Exercise
+exercise
+Exercise in the diary
+exercises
+Exercises
+exercises
+Exercises
+Exercises for {0}
+Exercises are chosen individually — preferably with a physical therapist.
+Exercises with the same name count as one — progress is shared across gyms. If another gym has a different machine, give it its own name. Weight can be written with a comma.
+Level
+Level / band
+fatigue
+morning
+morning · with meals
+morning, afternoon · with meals
+in the morning, on an empty stomach…
+days counted: {0} of {1}
+Files are read right in the browser and never sent anywhere. Photos are recognized approximately — PDF and Excel are more accurate.
+February
+February
+fertile window
+Brand
+Folic acid
+follicular phase
+Formula
+Formulas give an estimate: real expenditure differs by 10–15 %. After 2–3 weeks compare the results with your weight change and adjust activity.
+Photo
+No photos yet
+Progress photos
+Photo saved on this device
+Photo deleted
+Photos are stored
+Harris–Benedict (1984 revision)
+grip, sensations…
+good
+Chronic neck pain
+Chronic conditions
+Target weight, kg
+Exercise goals
+Goal
+Goal added
+Goal and calorie target
+Goal & training
+The target is below your BMR — losing weight this way is hard and risky. Reduce the pace.
+Goal saved
+Cycle
+cycle {0} {1}
+Zinc
+Most often 2:1 — 20 kg on the display, 10 kg actually. Check the label on the machine.
+Strengthening the back muscles without axial load helps most often.
+What is usually best avoided
+What is usually best avoided:
+Reading the file…
+What the map shows
+What to do today, weekly and monthly summaries, a streak of weeks with the goal met and exercise goals.
+Today
+breast tenderness
+Template “{0}” saved
+Template “{0}”. Check the weights and tap “Save”.
+Templates
+Lats
+Barbell
+Knee replacement
+Hip replacement
+These exercises are already in your diary — discuss them with your doctor.
+These exercises
+Is it free?
+This is the starting point: changes in weight and measurements will be counted from it.
+This is not a video
+This does not look like a diary backup file.
+This is a reminder, not a replacement for a trainer: if something hurts, stop and check your technique with a specialist.
+This is reference information, not medical advice.
+This is only your personal reminder list. Supplements must be prescribed, dosed and stopped by a doctor — consult a specialist and get tested before taking them.
+This exercise
+This browser cannot store photos.
+Glutes
+Language
+Interface language · Language
+January
+January
+Brighter = more tonnage for {0}.
+Brighter — loaded recently (recovering, 1–2 days), paler — long ago. Grey — more than a week or never.
+cells recognized
+cell recognized
+cells recognized
+— {0} kg × {1}{2}
+— {0}% too much
+— tap to set up saving
+— not set (weight as on the display) —
+— {0}% missing
+— empty —
+— ≈ {0} kg
+← All muscles
+← All exercises
+← Back
+⇪ Import from a file or text
+≈1RM
+≈1RM: first time → last
+⚠ With caution
+⛔ May be dangerous
+⬇ Download Excel
+🎉 Program “{0}” completed! Results are in the “Program” tab
+🏆 Record: {0} — {1}
+~kg
+~times
+~times
+~lvl
+~t
+~g
+~l
+~ml
+~kcal
+~cm
+~d
+~ex.
+~set
+~sets
+~sets
+~rep
+~reps
+~reps
+~workout
+~workouts
+~workouts
+~workout
+~day
+~days
+~days
+~week
+~weeks
+~weeks
+~month
+~months
+~months
+~last
+~today
+~record
+~Mon
+~Tue
+~Wed
+~Thu
+~Fri
+~Sat
+~Sun
+~years
+~years
+~year
+~per leg
+~per arm
+~per side
+~≈1RM
+~P
+~F
+~C
+Log everything you eat — gaps understate expenditure.
+1 kg in {0} wk
+30 days
+7 days
+{0} {1} kcal a day
+{0} · in {1} {2}
+{0} for the period
+{0} vs previous {1}
+{0} kg × {1}
+{0} kg × {1} kcal / 7 days
+{0} reps
+{0} reps
+{0}, {1} {2} in total. Is that right?
+· P {0} · F {1} · C {2} g
+replaced {0}
+skipped {0}
+start {0} kg
+tonnage {0} t
+No load: {0}.
+Before
+After
+Recovering: {0}{1}.
+Hack machine
+Day {0} of ~{1}
+Finish and sum up
+Imported {0} {1}{2}{3}
+Edit plan
+Starting data already exists — first measurement {0}{1}. Fill in the fields if you want to add a measurement for today.
+How to do it
+Backup restored:
+Period ended today
+May be dangerous:
+You can sum up the results.
+Muscles:
+Found:
+For example, “{0}”.
+Starting weight — from 0 to 300 kg
+Wk {0}
+Ovulation (≈)
+Open the original file
+Mark as done
+From measurements near these dates: {0}.
+By program:
+Interim results
+Actual expenditure from weight and food will appear when there is {0} (now: {1} days with entries, {2} measurements).
+Actual expenditure from your data
+With caution:
+Strength
+Next: week {0} of {1} · {2}
+Theme:
+Pace
+Tonnage for {0}:
+An already completed workout
+Enter grams and calories per 100 g (or choose a food from the list)
+Fertile window (≈)
+The formula gives {0} kcal. For the goal based on actual expenditure:
+Common mistakes
+Templates:
+of {0} kcal
+of {0} l
+need 2 measurements in the period
+expected {0}
+planned {0}
+from {0} to {1}
+strength per workout (≈1RM), kg
+over 3 weeks: on average {0} kcal, weight {1}{2} kg per week ({3} days with entries, {4} measurements).
+workout, {0}
+≈ {0} kg of fat {1}
+≈ {0} kg{1}
+≈ {0} kcal a day
+≈1RM {0} kg
+≈1RM — estimated one-rep max by the Epley formula: weight × (1 + reps/30). It compares workouts with different weights and rep counts.
+In the diary: {0} {1} · last {2}
+streak: {0} {1}
+{0} {1} kg
+{0}{1} g
+{0}{1} kg
+{0}{1} of {2} {3}{4}
+{0} times in a row {1}×{2} at {3} kg
+{0} {1}, {2} of them in the diary
+% — how much strength has grown (≈1RM, counts both weight and reps): the best of the last 3 workouts vs the best of the first 3. For bodyweight exercises — by reps.
+Tonnage = sets × reps × weight. “Per arm” / “per leg” weight and single-side exercises count ×2. Sets without weight use the bodyweight share from the latest measurement (if set for the exercise). Exercise tonnage is split between muscles by percentages — you can adjust them in the exercise card in the “Progress” tab.
+level not recorded
+Period started
+~January
+~February
+~March
+~April
+~May
+~June
+~July
+~August
+~September
+~October
+~November
+~December
+~of
+vs previous {0}
+in {0}
+{0} (from settings)
+{0}, week {1}
+{0}, percent
+{0}: 5 more
+{0}: 5 less
+Weight +0.5
+Weight −0.5
+Choose the photo from {0} to compare
+Year
+Before: {0}
+Another gym
+Edit entry from {0}
+Workout calendar for 20 weeks: {0} training days
+My technique video: {0}
+Program name
+After: {0}
+What to link “{0}” to
+Link “{0}” to an exercise
+Done {0} of {1}
+Save the workout from {0} as a template
+Workouts {0} of {1}, protein {2} of 7 days, water {3} of 7 days
+Remove “{0}”
+Delete {0}
+Delete the entry from {0}
+Delete the photo from {0}
+Delete goal {0}
+Delete template {0}
+Diary exercise for “{0}”
+Photo from {0}
+another gym
+for 7 days
+new: {0}
+skipped
+Calorie target by three formulas for your goal, a food diary with macros, water. Summaries: the deficit and how much fat that is (1 kg ≈ 7700 kcal).
+For each exercise an estimated one-rep max is calculated by the Epley formula: weight × (1 + reps / 30). This shows strength growth even if you change the weight and rep count. The growth percentage is the best result of the last three workouts vs the best of the first three. For bodyweight exercises, reps are counted.
+© {0} Strength Diary
+it
+they
+~exercise
+~exercises
+~exercises

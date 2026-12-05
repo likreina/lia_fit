@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
-<script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}</script>
+<style>.i18n-wait body{visibility:hidden}</style>
 <title>Дневник силы</title>
 <meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
 <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
