@@ -872,3 +872,4 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .fg-h,.fg-j{fill:var(--ink);fill-opacity:.72}
 .fg-fl{stroke:var(--ink);stroke-opacity:.18;stroke-width:1.5}
 .fg-p{fill:var(--ink);fill-opacity:.16}.fg-p2{stroke:var(--ink);stroke-opacity:.16;stroke-width:3}.fg-w{fill:var(--ink)}
+.btoday .ovsug{margin-bottom:16px}

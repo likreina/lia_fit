@@ -249,13 +249,16 @@ describe('тип веса в гантельных упражнениях', () =>
   });
 });
 
-test('периодизация: тяжёлые подходы на 4 повтора не сравниваются с лёгкими на 12', async () => {
+test('периодизация: тяжёлые на 4 и лёгкие на 12 сравниваются по ≈1ПМ, рядом — тоннаж', async () => {
   const {repProgress} = await import('../../assets/js/core.js');
-  // неделя 1: 47×4, неделя 2: 40×10 — разные схемы, сравнивать не с чем
-  expect_(repProgress([{date: '2026-11-27', w: 47, r: 4}, {date: '2026-12-04', w: 40, r: 10}], 1)).toBe(null);
-  // в одной схеме: 40×10 → 45×10 — рост
-  const r = repProgress([{date: '2026-11-27', w: 47, r: 4}, {date: '2026-12-04', w: 40, r: 10}, {date: '2026-12-11', w: 50, r: 4}, {date: '2026-12-18', w: 45, r: 10}], 1);
-  expect_(r.pct > 0.06 && r.pct < 0.13).toBe(true);
-  expect_(r.buckets.length).toBe(2);
+  // 47×4 (≈51,3) → 40×10 (≈53,3): по весу «минус 7 кг», по ≈1ПМ — небольшой рост
+  const a = repProgress([{date: '2026-11-27', w: 47, r: 4, s: 3}, {date: '2026-12-04', w: 40, r: 10, s: 3}], 1);
+  expect_(a.pct > 0.03 && a.pct < 0.05).toBe(true);
+  expect_(Math.round(a.ton * 100)).toBe(Math.round((1200 / 564 - 1) * 100));
+  // давний подход на 8 повторов не влияет: сравнивается первая тренировка с последней
+  const b = repProgress([{date: '2026-09-01', w: 30, r: 8}, {date: '2026-10-01', w: 50, r: 4}, {date: '2026-11-01', w: 40, r: 12}], 1);
+  expect_(b.first.w).toBe(30);
+  expect_(b.last.w).toBe(40);
+  expect_(repProgress([{date: '2026-11-27', w: 47, r: 4}], 1)).toBe(null);
 });
 function expect_(v) { return {toBe: x => assert.deepStrictEqual(v, x)}; }
