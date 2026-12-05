@@ -6,7 +6,6 @@ import {readProgramFile} from './readers.js';
 import {CATALOG} from './catalog.js';
 import {riskBadge} from './health.js';
 import {printReport} from './report.js';
-import {SUM_OPTS} from './summary.js';
 
 let C = null, draft = null;
 const $ = s => document.querySelector(s);
@@ -36,6 +35,7 @@ export function initProgram(ctx) {
     openDraft(parseProgram(rowsFromText(t)), 'text', 'Программа из сообщения');
   });
   $('#tab-program').addEventListener('click', onClick);
+  $('#jres')?.addEventListener('click', e => { const b = e.target.closest('[data-ppdf]'); if (!b) return; const x = progs().find(q => q.id === b.dataset.ppdf); if (x) programPDF(x); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-pgstart]'); if (b) startNext(); });
   // окно проверки
   $('#pgform').addEventListener('input', onDraftInput);
@@ -77,7 +77,6 @@ function openDraft(parsed, kind, name, edit, preview) {
       return {src: it.src, ex: m ? m.ex : '', sure: !!m && m.score >= 0.8, plan: it.plan.map(p => ({...p})), note: it.note || '', ss: !!it.ss, ...(it.w ? {w: it.w} : {})};
     })})),
     link: !edit, preview: preview || null,
-    noLen: !edit && !(parsed.weeks > 1), sum: C.PR().sumEvery ?? 28,
   };
   if (!edit) draft.start = suggestStart(draftProgram(), C.W()) || draft.start;
   renderDraft();
@@ -94,7 +93,6 @@ function renderDraft() {
   const ask = d.days.flatMap((x, di) => x.items.map((it, ii) => ({it, di, ii}))).filter(o => !o.it.ex || !o.it.sure);
   const qs = [`<li><p class="qq">Найдено: <b>${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')}</b> (${esc(d.days.map(x => x.name).join(', '))}) и <b>${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}</b>. Сколько недель длится программа?</p>
     <label class="f qin">Недель<input id="pg_weeks" inputmode="numeric" value="${d.weeks}"></label><p class="note">Дни можно переименовать, удалить или дополнить в плане ниже.</p></li>`];
-  if (d.noLen) qs.push(`<li><p class="qq">В файле не указано, сколько недель длится программа. Как часто показывать сводку прогресса?</p><div class="chips pfchips" role="group" aria-label="Частота сводки">${SUM_OPTS.map(([v, n]) => `<button type="button" class="chip" data-pgsum="${v}" aria-pressed="${v === d.sum}">${esc(n)}</button>`).join('')}</div><p class="note">Поменять можно в профиле.</p></li>`);
   if (unc) qs.push(`<li><p class="qq"><span class="pgu">${unc} ${plural(unc, 'ячейка распознана', 'ячейки распознаны', 'ячеек распознано')} неуверенно.</span> Они выделены жёлтым в плане ниже — сверь их с файлом и поправь, если нужно.</p>${d.preview ? `<a class="btn ghost sm" href="${d.preview}" target="_blank" rel="noopener">Открыть исходный файл</a>` : ''}</li>`);
   if (ask.length) qs.push(`<li><p class="qq">${noEx ? 'Нет пары в дневнике' : 'Пара под вопросом'} для ${ask.length} ${plural(ask.length, 'упражнения', 'упражнений', 'упражнений')}. С чем связать? Тогда подтянутся веса прошлых тренировок; пусто — останется как в файле.</p>
     <div class="djmap">${ask.map(o => `<label class="f"><span>${esc(o.it.src || 'новое')}</span><input class="pg_exq${o.it.ex ? ' chk' : ''}" data-qdi="${o.di}" data-qii="${o.ii}" list="pgexlist" value="${esc(o.it.ex)}" placeholder="как в файле" aria-label="С чем связать «${esc(o.it.src)}»"></label>`).join('')}</div></li>`);
@@ -170,7 +168,6 @@ function onDraftClick(e) {
   else if (b.dataset.pgdelDay != null) { d.days.splice(+b.dataset.pgdelDay, 1); renderDraft(); }
   else if (b.dataset.pgadd != null) { d.days[+b.dataset.pgadd].items.push({src: '', ex: '', sure: true, plan: [{s: 3, r: 10, raw: '3×10'}], note: '', ss: false}); renderDraft();
     const rows = document.querySelectorAll(`[data-di="${b.dataset.pgadd}"] .pg_ex`); rows[rows.length - 1]?.focus(); }
-  else if (b.dataset.pgsum != null) { d.sum = +b.dataset.pgsum; for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); }
   else if (b.id === 'pg_addday') { d.days.push({name: `День ${d.days.length + 1}`, items: []}); renderDraft(); }
 }
 
@@ -199,7 +196,7 @@ function onDraftSubmit(e) {
   } else {
     const np = {...p, status: 'active', created: C.today(), done: []};
     if (draft.link) np.done = linkHistory(np, C.W());
-    saveProgs([...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), np], {alias, mode: 'program', ...(draft.noLen ? {sumEvery: draft.sum} : {})});
+    saveProgs([...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), np], {alias, mode: 'program'});
     C.flash(np.done.length ? `Программа создана · отмечено сделанных: ${np.done.length}` : 'Программа создана — следующая тренировка уже ждёт');
   }
   C.closeOv($('#pgv'));
@@ -302,6 +299,7 @@ function gridHTML(p) {
 
 export function renderProgram() {
   if (!C) return;
+  journalResults();
   const PR = C.PR(), mode = PR.mode || 'self', p = activeProgram(), W = C.W(), can = C.canWrite();
   for (const b of document.querySelectorAll('#pg_mode [data-pmode]')) b.setAttribute('aria-pressed', b.dataset.pmode === mode);
   $('#pg_modehint').textContent = mode === 'self' ? 'Подсказки «Что сегодня» строятся по твоим прошлым тренировкам. Программу от тренера можно загрузить ниже — режим переключится сам.' : 'Подсказки «Что сегодня» идут по программе: после каждой тренировки предлагается следующая.';
@@ -336,9 +334,26 @@ export function overviewProgram() {
   const p = activeProgram();
   if ((C.PR().mode || 'self') !== 'program' || !p) return null;
   const s = nextSlot(p);
-  if (!s) return `<div class="ovsug"><p>Программа «${esc(p.name)}» пройдена — <a href="#program">итоги</a>.</p></div>`;
-  const items = planWorkout(p, s, C.W());
-  return `<div class="ovsug"><p>По программе: <b>неделя ${s.w} · ${esc(dayName(p, s.d))}</b></p><ul class="ovtips">${items.slice(0, 4).map(it => `<li><b>${esc(it.ex)}</b>: ${esc(it.plan)}${it.w != null && it.prev ? `<small> — ≈ ${esc(fmt(it.w))} кг</small>` : ''}</li>`).join('')}${items.length > 4 ? `<li class="note">и ещё ${items.length - 4}</li>` : ''}</ul>
-    ${C.canWrite() ? '<button type="button" class="primary" data-pgstart>Начать тренировку по программе</button>' : ''}</div>`;
+  if (!s) return `<div class="ovplan"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Программа пройдена 🏁</p><a class="btn primary" href="#journal">Смотреть итоги</a></div>`;
+  const items = planWorkout(p, s, C.W()), dn = (p.done || []).filter(x => !x.skip).length;
+  return `<div class="ovplan"><p class="ovpk">${esc(p.name)} · неделя ${s.w} из ${p.weeks}</p><p class="ovpt">Сегодня по плану: ${esc(dayName(p, s.d))}</p>
+    <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.w != null && it.prev ? `<small class="ovpw">≈ ${esc(fmt(it.w))} кг</small>` : ''}</li>`).join('')}</ol>
+    ${C.canWrite() ? '<button type="button" class="primary ovpgo" data-pgstart>Начать тренировку</button>' : ''}</div>`;
+}
+// Итоги завершённых программ — в журнале тренировок
+function journalResults() {
+  const el = $('#jres');
+  if (!el) return;
+  const done = progs().filter(p => p.status === 'done');
+  C.setHTML(el, done.map(p => {
+    const r = programResults(p, C.W()), rows = r.items.filter(i => i.n && i.pct != null && i.n > 1).sort((a, b) => b.pct - a.pct);
+    return `<section class="panel jres" aria-labelledby="jr-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Итоги программы</p><h3 id="jr-${esc(p.id)}">${esc(p.name)}</h3>
+      <p class="note">${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))}` : ''}</p></div><button type="button" class="ghost sm" data-ppdf="${esc(p.id)}">⬇ PDF</button></div>
+      <dl class="jresk"><div><dt>Сила в среднем</dt><dd class="${r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''}">${r.avgPct != null ? pct(r.avgPct) : '—'}</dd></div>
+        <div><dt>Тренировок</dt><dd>${r.sessions}<small> из ${r.planned}</small></dd></div>
+        <div><dt>Тоннаж</dt><dd>${r.tonnage ? esc(fmt(Math.round(r.tonnage / 100) / 10)) + '<small> т</small>' : '—'}</dd></div></dl>
+      ${rows.length ? `<details class="jresd"><summary>Рост по упражнениям (${rows.length})</summary><ul class="jresl">${rows.map(i => `<li><span>${esc(i.used || i.ex)}${subsNote(i)}</span><b class="${i.pct > 0 ? 'up' : i.pct < 0 ? 'down' : ''}">${pct(i.pct)}</b></li>`).join('')}</ul></details>` : ''}
+    </section>`;
+  }).join(''));
 }
 void e1; void num;
