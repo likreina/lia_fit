@@ -1,4 +1,5 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, DATA} from './fixtures.js';
+const lastDate = DATA.workouts.map(w => w.date).sort().pop();
 
 test.describe('профиль, сводка, программы', () => {
   test('профиль без входа: данные анкеты, цель на неделю, правка анкеты', async ({page, repo, errors}) => {
@@ -39,19 +40,19 @@ test.describe('профиль, сводка, программы', () => {
     const A = repo.data.profile.programs.find(p => p.id === 'pg-gym4');
     expect(A.status).toBe('done');
     expect(A.done.filter(s => !s.skip).length).toBe(31);
-    await expect(page.locator('.pgres', {hasText: 'Итоги программы «Тренировка в зале'})).toContainText('31 из 32');
-    await expect(page.locator('.pgres', {hasText: 'Итоги программы «Тренировка в зале'})).toContainText('замены:');
+    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('31 из 32');
+    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('замены:');
     // итоги — и в журнале, а на главной первым идёт план на сегодня со всеми упражнениями
     await page.goto('/app/#journal');
     await expect(page.locator('#jres .jres')).toHaveCount(1);
-    await expect(page.locator('#jres')).toContainText('Тренировка в зале 1–4');
+    await expect(page.locator('#jres')).toContainText('Первая программа');
     await page.goto('/app/');
     await expect(page.locator('#ovtoday .ovplan .ovpt')).toContainText('Сегодня по плану');
     await expect(page.locator('#ovtoday')).not.toContainText('и ещё');
   });
 
   test('цикл: день и рекомендации к тренировкам — только у женщин', async ({page, repo, errors}) => {
-    repo.data.profile = {wgoal: 3, pseed: 1, sex: 'f'};
+    repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
     await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     await page.addInitScript(() => localStorage.setItem('lia_cycle', JSON.stringify({on: true, len: 28, plen: 5, periods: [{start: '2026-12-04'}]})));
     await page.goto('/app/');
@@ -62,7 +63,7 @@ test.describe('профиль, сводка, программы', () => {
   });
 
   test('у мужчин нет подраздела «Цикл»', async ({page, repo, errors}) => {
-    repo.data.profile = {wgoal: 3, pseed: 1, sex: 'm'};
+    repo.data.profile = {wgoal: 3, pseed: 2, sex: 'm'};
     await page.goto('/app/#body');
     await expect(page.locator('#subw')).toContainText('Вес и замеры');
     await expect(page.locator('#subw a[href="#cycle"]')).toHaveCount(0);
@@ -70,7 +71,7 @@ test.describe('профиль, сводка, программы', () => {
 });
 
 test('личные данные: зашифрованы в data.json и появляются на втором устройстве с тем же ключом', async ({page, repo, browser, errors}) => {
-  repo.data.profile = {wgoal: 3, pseed: 1, sex: 'f'};
+  repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
   await withToken(page, 'tok-123');
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
@@ -95,4 +96,73 @@ test('личные данные: зашифрованы в data.json и появ
   await expect.poll(() => p2.evaluate(() => localStorage.getItem('lia_cycle') || '')).toContain('2026-11-19');
   await expect(p2.locator('#sub')).toContainText('Тестовая');
   await ctx2.close();
+});
+
+test('шаги: запись за день, цель и плитка на главной', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+  await page.goto('/app/#steps');
+  await page.locator('#s_n').fill('7500');
+  await page.locator('[data-sadd="1000"]').click();
+  await page.locator('#sform2 button[type=submit]').click();
+  await expect.poll(() => repo.data.profile.steps?.['2026-12-05']).toBe(8500);
+  await expect(page.locator('#s_today')).toContainText('Цель на сегодня выполнена');
+  await page.locator('[data-sgoal="10000"]').click();
+  await expect.poll(() => repo.data.profile.stepGoal).toBe(10000);
+  await page.goto('/app/');
+  await expect(page.locator('#bento .kpi[aria-label="Шаги"]')).toContainText('8');
+});
+
+test('другие тренировки: запись со справочником, правка и удаление', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/#other');
+  await expect(page.locator('#a_ref .aref').first()).toBeVisible();
+  await page.locator('#a_ref [data-aref="swim"]').click();
+  await expect(page.locator('#a_type')).toHaveValue('swim');
+  await page.locator('#a_min').fill('40');
+  await page.locator('#a_km').fill('1,5');
+  await page.locator('#a_save').click();
+  await expect.poll(() => repo.data.profile.acts?.length).toBe(1);
+  expect(repo.data.profile.acts[0]).toMatchObject({type: 'swim', min: 40, km: 1.5});
+  await expect(page.locator('#a_list')).toContainText('Плавание');
+  await page.locator('#a_list [data-aed]').click();
+  await page.locator('#a_min').fill('50');
+  await page.locator('#a_save').click();
+  await expect.poll(() => repo.data.profile.acts[0].min).toBe(50);
+  await page.locator('#a_list [data-adel]').click();
+  await expect.poll(() => repo.data.profile.acts.length).toBe(0);
+});
+
+test('программа: название и тренер меняются, план на сегодня скрыт после тренировки', async ({page, repo, errors}) => {
+  repo.data.profile = {wgoal: 3};
+  await withToken(page);
+  await page.clock.setFixedTime(new Date(lastDate + 'T20:00:00'));
+  await page.goto('/app/#program');
+  await expect.poll(() => (repo.data.profile.programs || []).length).toBe(2);
+  expect(repo.data.profile.programs.find(p => p.id === 'pg-gym4').name).toBe('Первая программа');
+  await page.locator('[data-pname="pg-gym4"]').click();
+  await page.locator('#pn_name').fill('Осень с тренером');
+  await page.locator('#pn_coach').fill('Анна');
+  await page.locator('#pnform button[type=submit]').click();
+  await expect.poll(() => repo.data.profile.programs.find(p => p.id === 'pg-gym4')).toMatchObject({name: 'Осень с тренером', coach: 'Анна'});
+  // в этот день тренировка уже есть — «на сегодня» её не предлагаем
+  await page.goto('/app/');
+  await expect(page.locator('#ovtoday .ovplan')).toContainText('Сегодня тренировка уже есть');
+  await expect(page.locator('#ovtoday [data-pgstart]')).toHaveCount(0);
+});
+
+test('поиск зала по стране и городу (OpenStreetMap)', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({json: [{display_name: 'Казань, Татарстан, Россия', boundingbox: ['55.6', '55.9', '48.8', '49.3']}]}));
+  await page.route('https://overpass-api.de/**', r => r.fulfill({json: {elements: [{tags: {name: 'Фитнес Лайт', 'addr:street': 'улица Баумана', 'addr:housenumber': '1'}}, {tags: {name: 'Атлет'}}]}}));
+  await page.goto('/app/');
+  await page.locator('#add').click();
+  await page.locator('#fgp [data-pg=""]').click();
+  await page.locator('#fgf summary').click();
+  await page.locator('#gf_cc').selectOption('ru');
+  await page.locator('#gf_city').fill('Казань');
+  await page.locator('#gf_go').click();
+  await expect(page.locator('#gf_msg')).toContainText('найдено 2');
+  await page.locator('[data-gfp="Фитнес Лайт"]').click();
+  await expect(page.locator('#fg')).toHaveValue('Фитнес Лайт');
 });

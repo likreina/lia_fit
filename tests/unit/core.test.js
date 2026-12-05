@@ -248,3 +248,14 @@ describe('тип веса в гантельных упражнениях', () =>
     assert.equal(G.find(g => g.key === 'Б').rows[0].ii, 1);
   });
 });
+
+test('периодизация: тяжёлые подходы на 4 повтора не сравниваются с лёгкими на 12', async () => {
+  const {repProgress} = await import('../../assets/js/core.js');
+  // неделя 1: 47×4, неделя 2: 40×10 — разные схемы, сравнивать не с чем
+  expect_(repProgress([{date: '2026-11-27', w: 47, r: 4}, {date: '2026-12-04', w: 40, r: 10}], 1)).toBe(null);
+  // в одной схеме: 40×10 → 45×10 — рост
+  const r = repProgress([{date: '2026-11-27', w: 47, r: 4}, {date: '2026-12-04', w: 40, r: 10}, {date: '2026-12-11', w: 50, r: 4}, {date: '2026-12-18', w: 45, r: 10}], 1);
+  expect_(r.pct > 0.06 && r.pct < 0.13).toBe(true);
+  expect_(r.buckets.length).toBe(2);
+});
+function expect_(v) { return {toBe: x => assert.deepStrictEqual(v, x)}; }
