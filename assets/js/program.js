@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1, e1k} from './core.js';
+import {e1, e1k, repProgress} from './core.js';
 import {CATALOG} from './catalog.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
@@ -301,13 +301,11 @@ export function programResults(p, W) {
     const lastEx = [...cnt.keys()].reduce((m, k) => (cnt.get(k) >= cnt.get(m) ? k : m)), vr = all.filter(r => r.ex === lastEx);
     // строки с весом 0 (гриф не учтён) не мешают сравнивать силу
     const wr = vr.filter(r => r.w > 0), rows = wr.length >= 2 ? wr : vr;
-    const first = rows[0], last = rows[rows.length - 1];
+    const rp = repProgress(rows, 1), first = rp ? rp.first : rows[0], last = rp ? rp.last : rows[rows.length - 1];
     const best = rows.reduce((m, r) => (e1(r.w, r.r) || 0) > (e1(m.w, m.r) || 0) ? r : m, rows[0]);
-    const a = e1(first.w, first.r), b = e1(last.w, last.r);
     const subs = [...new Set(all.map(r => r.ex))].filter(n => n !== ex);
     return {ex, src: srcOf.get(ex), n: all.length, used: lastEx, subs, first: {w: first.w, r: first.r, s: first.s, date: first.date, wt: first.wt}, last: {w: last.w, r: last.r, s: last.s, date: last.date, wt: last.wt},
-      best: {w: best.w, r: best.r}, dw: first.w != null && last.w != null ? Math.round((last.w - first.w) * 100) / 100 : null,
-      pct: a && b && rows.length >= 2 ? b / a - 1 : (!a && !b && first.r && last.r && rows.length >= 2 ? last.r / first.r - 1 : null), nv: rows.length};
+      best: {w: best.w, r: best.r}, dw: rp ? rp.dw : null, pct: rp ? rp.pct : null, same: !!rp, nv: rows.length};
   });
   const withPct = items.filter(i => i.pct != null && i.nv >= 2);
   const avg = withPct.length ? withPct.reduce((s, i) => s + i.pct, 0) / withPct.length : null;

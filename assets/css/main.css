@@ -829,3 +829,46 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .pfdl .pfwide{grid-column:1/-1}
 .pfprogs{list-style:none;margin:0;padding:0}.pfprogs li{padding:2px 0}.pfprogs small{color:var(--mute);font-weight:500;margin-inline-start:6px}
 @media(max-width:600px){.pfchips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.pfchips .chip{min-width:0;padding:0}}
+.ovdate{display:block;font:500 14px/1.3 var(--text);color:var(--mute);margin-top:2px;text-transform:none}
+.ovdate::first-letter{text-transform:uppercase}
+.ovplan.ovdone{background:var(--soft);border-color:var(--line)}
+.ovplan.ovdone .ovpt{margin-bottom:6px}
+.pgfoot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+/* Другие тренировки и шаги */
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:800px){.agrid{grid-template-columns:1fr}}
+.aform{display:flex;flex-direction:column;gap:12px}.aform h3,.agrid h3{margin:0 0 4px;font:700 17px/1.2 var(--display)}
+.arow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.alist li:first-child{border-top:0}
+.alist li>div{flex:1;min-width:0}.alist b{display:block}.alist small{color:var(--mute);font-size:13px}
+.ai{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--soft);font-size:18px}
+.arefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.aref{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.aref h4{margin:0;font:700 16px/1.25 var(--display)}.aref p{margin:0;font-size:14px}.aref .ghost{align-self:flex-start;margin-top:auto}
+.stbig{margin:2px 0 8px;font:800 40px/1 var(--display);font-variant-numeric:tabular-nums}.stbig small{font-size:18px;color:var(--mute);font-weight:600}
+.stbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.stbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.sform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;margin:16px 0 4px}
+.sform .sadd{grid-column:1/-1;display:flex;gap:6px}.sform .primary{grid-column:1/-1}.sform .flag{grid-column:1/-1;margin:0}
+.stchart svg{width:100%;height:auto;display:block}.stchart rect{fill:color-mix(in oklab,var(--acc) 45%,var(--soft))}.stchart rect.ok{fill:var(--acc)}
+.stchart text{font-size:8px;fill:var(--mute)}.stchart .goal{stroke:var(--mute);stroke-dasharray:3 3;stroke-width:1}
+@media(max-width:600px){.arow{grid-template-columns:repeat(2,minmax(0,1fr))}.arow .f:first-child{grid-column:1/-1}}
+.bento>.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
+.bento>.kpis>.kpi{grid-column:auto!important}
+@media(max-width:600px){.bento>.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bento>.kpis>.kpi:last-child:nth-child(odd){grid-column:1/-1!important}}
+#tab-other .mhead,#tab-steps .mhead{margin-bottom:14px}#tab-other .mhead+.note{margin:-6px 0 16px!important}
+.gfind{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.gfind summary{cursor:pointer;font-weight:600;font-size:14px}
+.gfrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end;margin-top:10px}
+.gfres{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto;margin:6px 0}
+.gfres .chip small{color:var(--mute);font-weight:400}
+@media(max-width:600px){.gfrow{grid-template-columns:1fr 1fr}.gfrow .ghost{grid-column:1/-1}}
+/* фигура-манекен в справочнике */
+.lfig{margin:-4px -4px 10px;border-radius:14px;background:var(--soft);display:grid;place-items:center;height:132px;overflow:hidden}
+.mnq{width:150px;height:132px;display:block}
+.mnq line{stroke-linecap:round}
+.fg-b,.fg-on{stroke-width:7}.fg-far{stroke-width:6;opacity:.38}
+.fg-b{stroke:var(--ink);stroke-opacity:.72}.fg-on{stroke:var(--acc)}
+.fg-h,.fg-j{fill:var(--ink);fill-opacity:.72}
+.fg-fl{stroke:var(--ink);stroke-opacity:.18;stroke-width:1.5}
+.fg-p{fill:var(--ink);fill-opacity:.16}.fg-p2{stroke:var(--ink);stroke-opacity:.16;stroke-width:3}.fg-w{fill:var(--ink)}

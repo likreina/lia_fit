@@ -13,6 +13,21 @@ export const dLong=iso=>DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z'))
 // после 20 повторов рост замедляется линейно, а больше 50 повторов не учитываются
 export const e1k=r=>{r=Math.min(r,50);return r<=20?36/(37-r):36/17+(r-20)/30};
 export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
+// Периодизация: тяжёлые подходы на 4 повтора и лёгкие на 12 между собой не сравниваем.
+// Прогресс считается внутри одной схемы повторов (1–5, 6–8, 9–12, 13–16, 17+), а итог — среднее по схемам.
+export const repBucket=r=>r<=5?0:r<=8?1:r<=12?2:r<=16?3:4;
+export const REPB=['1–5','6–8','9–12','13–16','17+'];
+export function repProgress(rows,k=3){
+  const wt=rows.some(r=>r.w>0),use=rows.filter(r=>r.r>0&&(!wt||r.w>0)),B=new Map();
+  for(const r of use){const b=repBucket(r.r),m=B.get(b)||new Map(),v=wt?e1(r.w,r.r):r.r,c=m.get(r.date);if(!c||v>c.v)m.set(r.date,{...r,v});B.set(b,m)}
+  const res=[],mx=a=>a.reduce((m,x)=>x.v>m.v?x:m);
+  for(const [b,m] of B){const s=[...m.values()].sort((x,y)=>x.date<y.date?-1:1);if(s.length<2)continue;
+    const q=Math.max(1,Math.min(k,Math.floor(s.length/2))),A=mx(s.slice(0,q)),Z=mx(s.slice(-q));
+    res.push({b,n:s.length,first:A,last:Z,pct:Z.v/A.v-1,dw:wt?Math.round((Z.w-A.w)*100)/100:null})}
+  if(!res.length)return null;
+  const n=res.reduce((t,x)=>t+x.n,0),main=res.reduce((m,x)=>x.n>m.n||(x.n===m.n&&x.last.date>m.last.date)?x:m);
+  return {pct:res.reduce((t,x)=>t+x.pct*x.n,0)/n,first:main.first,last:main.last,dw:main.dw,bucket:main.b,buckets:res,weighted:wt};
+}
 export const keyOf=it=>it.ex;
 export function groups(W){
   const g=new Map();
@@ -26,9 +41,7 @@ export function groups(W){
     const wr=x.rows.filter(r=>r.w>0);x.weighted=wr.length>0;
     x.first=wr[0];x.last=wr[wr.length-1];
     x.best=wr.reduce((m,r)=>Math.max(m,e1(r.w,r.r)||0),0);
-    const ss=new Map();for(const r of x.rows){const v=x.weighted?e1(r.w,r.r):r.r;if(v>0)ss.set(r.date,Math.max(ss.get(r.date)||0,v))}
-    const sv=[...ss.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]);x.chg=null;
-    if(sv.length>=2){const k=Math.min(3,Math.floor(sv.length/2)),a=Math.max(...sv.slice(0,k)),b=Math.max(...sv.slice(-k));x.chg=b/a-1}
+    const rp=repProgress(x.rows);x.chg=rp?rp.pct:null;
   }
   return [...g.values()].sort((a,b)=>a.key.localeCompare(b.key,'ru'));
 }
@@ -72,6 +85,10 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'fup':return {...S,food:up(S.food||[],o.e)};
   case 'fdel':return {...S,food:(S.food||[]).filter(x=>x.id!==o.id)};
   case 'wat':{const w={...(S.water||{})};if(o.ml>0)w[o.date]=o.ml;else delete w[o.date];return {...S,water:w}}
+  // шаги за день и «другие» тренировки (бег, йога…) — в анкете, отдельными операциями, чтобы устройства не затирали друг друга
+  case 'stp':{const P={...(S.profile||{})},m={...(P.steps||{})};if(o.n>0)m[o.date]=o.n;else delete m[o.date];P.steps=m;return {...S,profile:P}}
+  case 'aup':{const P={...(S.profile||{})};P.acts=up(P.acts||[],o.a);return {...S,profile:P}}
+  case 'adel':{const P={...(S.profile||{})};P.acts=(P.acts||[]).filter(x=>x.id!==o.id);return {...S,profile:P}}
   case 'mus':{const m={...(S.muscles||{})};if(o.map)m[o.ex]=o.map;else delete m[o.ex];return {...S,muscles:m}}
   default:return S}},st);
 // «Красивые» деления оси: шаг 1/2/2,5/5 × 10ⁿ, для целых величин (повторы) — только целые.

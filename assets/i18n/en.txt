@@ -1371,3 +1371,203 @@ The list is
 encrypted
 and available only on devices with your GitHub key.
 Your selection is
+, protein {0} of {1} days
+, water {0} of {1} days
+, {0} of them in the diary
+. Switch
+. How many weeks does the program last?
+. Log everything you eat — gaps lower the estimate.
+: {0} kg × {1}
+vault: could not decrypt — different key
+{0} · {1} min{2} · {3}{4}{5}
+{0} kcal per 30 min at a moderate pace
+{0}: {1} found. Pick your gym:
+{0}{1}{2} {3}, {4} {5} a week{6}
+· {0} km
+· interim results
+· today {0}
+· start {0} kg
+· goal ✓
+· ≈ {0} kcal
+Australia
+Austria
+Azerbaijan
+Argentina
+Armenia
+Running
+No joint pain; calm practices in the "easy week" of your cycle.
+Belarus
+Belgium
+Wraps and gloves; the punch starts from the legs and torso.
+Boxing / martial arts
+Brisk walking
+OpenStreetMap has no gyms in {0} — type the name yourself.
+7-day average
+Enter a city
+Enter a name
+United Kingdom
+Cycling / exercise bike
+Recovering: {0}.
+Time
+Whole body with no joint load, good for the back.
+Second program
+Endurance and strong legs.
+Endurance, heart, calorie burn. More joint load than walking.
+Germany
+Flexibility, balance, breathing and recovery.
+City
+City not found — check the name
+Rowing machine
+Georgia
+Data © OpenStreetMap contributors. Gym not listed? Type the name yourself.
+{0} to goal
+Other workouts
+Other
+Egypt
+Last 30 days
+Last 7 days
+Save
+No entries yet. Add a run, a swim, yoga — anything except strength training.
+Entry updated
+Playful cardio with sprints and turns.
+Indonesia
+Interval (HIIT)
+Spain
+Searching for gyms…
+Yoga
+Kazakhstan
+Canada
+Low-impact cardio, good for legs and glutes.
+Cardio with coordination and a good mood.
+Cardio that works legs, back and arms.
+Cardio, coordination, arm and core strength.
+Cyprus
+China
+Team sports
+Short intense bursts with rest: saves time, hits hard.
+Kyrgyzstan
+Skiing / snowboarding
+Any activity not on the list.
+Light
+Slow and controlled, don't hold your breath.
+Mexico
+Core muscles and posture, movement control.
+Gentle full-body cardio, easy on knees and back.
+Name and coach
+Find
+For example, "Hip thrust 80 kg × 8".
+For example, Berlin
+Start by alternating running and walking; add no more than 10 % volume a week.
+Don't lean on the handrails — keep your torso upright.
+No exercises with sets like "3×10" found. Check the file or paste the text.
+Couldn't reach the map — check your connection or type the name yourself.
+No more than 2–3 times a week and not on heavy leg days.
+UAE
+Describe it in the note.
+Rest and recover — I'll suggest the next one tomorrow.
+Very intense cardio and calf work.
+Poles sized to height (height × 0.68), push back, not down.
+First program
+Make the first runs warm-ups.
+Pilates
+Swimming
+8-week plan
+Program plan
+By exercise
+Mobility and recovery after strength training.
+Nothing yet. Copy your step count from your phone or watch.
+Check the step count
+Jump on the balls of your feet, not too high.
+Warm up shoulders and knees before playing.
+Warm up your feet and ankles.
+Stretching / foam rolling
+Burn, approx.
+Russia
+USA
+The gentlest cardio: fine every day, including recovery days.
+Saudi Arabia
+You've already trained today ✓
+No steps logged today
+Saddle height so your leg is almost straight at the bottom.
+Serbia
+Hard on glutes and thighs, raises heart rate fast.
+Jump rope
+Nordic walking
+Watch your ankles and knees when jumping.
+Next in the plan — week {0} · {1}: {2}.
+Mixed bodyweight and equipment moves, endurance and strength.
+Legs push first, then torso, arms last.
+Saved: {0} {1}
+Nothing to compare yet: no rep scheme has repeated — comparisons usually appear from week 2 of the program.
+Place your whole foot, don't lean on the handrails.
+Stepper / stairs
+Country
+Movement pattern
+Thailand
+Dancing
+A pace where you can talk but not sing. Comfortable shoes, straight back.
+Tennis / padel
+Technique beats speed, especially in explosive moves.
+Coach
+Coach: {0} ·
+Gym workout 1–4
+Workout added
+Workouts {0} of {1}{2}{3}
+Turkey
+Stretch to a light pull, hold 20–40 seconds.
+Delete {0} {1}
+Delete steps for {0}
+Uzbekistan
+Enter the duration in minutes
+Periodization-aware: sets are compared only within the same rep scheme (1–5, 6–8, 9–12, 13–16, 17+) — heavy 4-rep sets with each other, 12-rep sets with each other. Within a scheme — by estimated max (≈1RM, Brzycki). "—" means the scheme hasn't repeated yet.
+Periodization-aware: sets are compared only within the same rep scheme (1–5, 6–8, 9–12, 13–16, 17+). Within a scheme — by estimated max (≈1RM, Brzycki).
+France
+Functional / CrossFit
+Football, volleyball, basketball — cardio and agility.
+Walking with poles: works arms and back, easier on the knees.
+14-day goal
+Today's goal reached 🎉
+Goal — {0} {1} a week, change it in the
+Mix strokes, watch your breathing.
+Steps
+Steps per day
+Steps, last 14 days
+Steps toward goal
+Switzerland
+Elliptical
+done once
+within one rep scheme
+weight
+year
+years
+over the whole program
+of 14
+years
+min
+optional
+rep scheme hasn't repeated yet
+goal {0}{1}
+step
+steps
+steps
+— over 3 weeks: {0} kcal on average, weight {1}{2} kg a week ({3} days logged, {4} weigh-ins).
+— workout, {0}
+≈ {0} kg
+✓ In the diary: {0} {1} · last {2}
+🔍 Find a gym in your city
+🔥 streak {0} {1}
+Intensity
+History
+Cardio, yoga, swimming, games — everything except strength. Strength goes in the "Journal".
+Km
+Minutes
+My entries
+Profile and questionnaire
+Daily goal
+What each activity gives you and how to do it safely. Calorie burn is approximate, from MET tables and your weight.
+Steps per day
+14 days
+Coach's name (optional)
+For example, "First program"
+Steps today
+e.g. 8500
