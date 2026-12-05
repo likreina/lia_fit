@@ -153,13 +153,17 @@
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
   <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><button type="button" class="ghost sm" id="djopen2">⇪ Загрузить из файла или текста</button><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></span></div>
+  <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
   <div class="jbar">
     <label class="f">С даты<input type="date" id="jf"></label>
     <label class="f">По дату<input type="date" id="jt"></label>
     <button type="button" id="jr" class="ghost">Сбросить</button>
+    <button type="button" id="jsum" class="primary">Сводка за период</button>
     <span class="note" id="jc"></span>
   </div>
+  <p class="note jsumh">Сводка строится за выбранные даты, без дат — за последние 4 недели.</p>
+  <div id="jsumout" aria-live="polite"></div>
   <div class="wkscroll"><div class="wk" id="wk"></div></div>
   <div class="more"><button type="button" id="jall">Показать все</button></div>
 </div></section>
@@ -229,7 +233,7 @@
       <p class="note">Пока записано меньше двух циклов, прогноз строится по этим цифрам, потом — по твоей истории.</p>
     </form>
   </div>
-  <p class="note disc">Данные о цикле хранятся <b>только на этом устройстве</b> и никуда не отправляются. Прогноз — приблизительный ориентир, он не подходит для контрацепции и не заменяет гинеколога. Если цикл короче 21 или длиннее 35 дней, сильно меняется или есть боль — обратись к врачу.</p>
+  <p class="note disc">Данные о цикле <b>зашифрованы</b>: на другие устройства они попадают только с твоим ключом GitHub, другие их не увидят. Прогноз — приблизительный ориентир, он не подходит для контрацепции и не заменяет гинеколога. Если цикл короче 21 или длиннее 35 дней, сильно меняется или есть боль — обратись к врачу.</p>
 </div></section>
 
 <section class="band" id="tab-supps" style="padding-top:20px" hidden><div class="wrap">
@@ -250,7 +254,7 @@
     </form>
   </div>
   <section class="panel" aria-labelledby="sp_lh"><h3 id="sp_lh">Мой список</h3><div id="sp_list"></div></section>
-  <p class="note disc">Список хранится <b>только на этом устройстве</b>.</p>
+  <p class="note disc">Список <b>зашифрован</b> и доступен только на устройствах с твоим ключом GitHub.</p>
   <datalist id="splist"></datalist>
 </div></section>
 
@@ -262,7 +266,7 @@
       <fieldset><legend>Хронические заболевания</legend><div class="hlopts" id="hl_c"></div></fieldset>
       <fieldset><legend>Перенесённые операции</legend><div class="hlopts" id="hl_s"></div></fieldset>
       <label class="f">Другое — для себя (не влияет на списки)<input id="hl_other" autocomplete="off" placeholder="например, травма голеностопа в 2023"></label>
-      <p class="note">Выбор хранится <b>только на этом устройстве</b>.</p>
+      <p class="note">Выбор <b>зашифрован</b> и доступен только на устройствах с твоим ключом GitHub.</p>
     </form>
     <div id="hl_res"></div>
   </div>

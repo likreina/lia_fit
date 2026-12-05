@@ -1342,3 +1342,32 @@ im Programm: {0}
 Ersatz: {0}
 nicht angegeben
 Profil
+. Name, Zyklus, Nahrungsergänzung und gesundheitliche Einschränkungen werden verschlüsselt gespeichert — auf Handy und Computer gleich, wenn dort derselbe GitHub-Schlüssel eingegeben ist.
+{0} · Woche {1} von {2}
+{0} → {1} kg
+Keine Trainings in diesem Zeitraum.
+Übersicht schließen
+Maße und Gewicht bearbeitest du unter
+Programmergebnisse
+Programmergebnisse findest du unter „Training → Tagebuch“, dort auch eine Übersicht für jeden Zeitraum.
+Persönliche Daten von einem anderen Gerät geladen
+Programm abgeschlossen 🏁
+Programme
+Fortschritt je Übung ({0})
+Übersicht für einen Zeitraum
+Heute laut Plan: {0}
+Kraft ist das geschätzte Einwiederholungsmaximum (≈1RM, Brzycki-Formel): erstes Training im Zeitraum gegenüber dem letzten. Bei Übungen ohne Gewicht — nach Wiederholungen.
+Ergebnisse ansehen
+Um Fortschritt zu sehen, muss eine Übung mindestens zweimal im Zeitraum vorkommen.
+abgeschlossen
+läuft
+von {0}
+pausiert
+Die Übersicht gilt für die gewählten Daten, ohne Daten — für die letzten 4 Wochen.
+Zyklusdaten sind
+verschlüsselt
+: Sie gelangen nur mit deinem GitHub-Schlüssel auf andere Geräte, niemand sonst sieht sie.
+Die Liste ist
+verschlüsselt
+und nur auf Geräten mit deinem GitHub-Schlüssel verfügbar.
+Deine Auswahl ist

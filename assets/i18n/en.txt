@@ -1342,3 +1342,32 @@ in the program: {0}
 substitutions: {0}
 not set
 profile
+. Name, cycle, supplements and health limits are stored encrypted — they are the same on your phone and computer if the same GitHub key is entered there.
+{0} · week {1} of {2}
+{0} → {1} kg
+No workouts for these dates.
+Close summary
+Measurements and weight are edited in
+Program results
+Program results are in “Workouts → Log”, along with a summary for any period.
+Personal data loaded from another device
+Program completed 🏁
+Programs
+Progress by exercise ({0})
+Summary for a period
+Today’s plan: {0}
+Strength is the estimated one-rep max (≈1RM, Brzycki formula): first workout of the period vs. the last. For bodyweight exercises — by reps.
+See results
+To see progress, an exercise must appear at least twice in the period.
+finished
+in progress
+of {0}
+paused
+The summary covers the selected dates; without dates — the last 4 weeks.
+Cycle data is
+encrypted
+: it reaches other devices only with your GitHub key, nobody else can see it.
+The list is
+encrypted
+and available only on devices with your GitHub key.
+Your selection is
