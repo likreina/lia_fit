@@ -233,3 +233,29 @@ describe('рекорды', () => {
     assert.deepEqual(prsOf(W2, W2[2]), [], 'повтор старого результата — не рекорд');
   });
 });
+
+import {WTFIX, WTFIX_UNTIL} from '../../assets/js/core.js';
+describe('тип веса в гантельных упражнениях', () => {
+  test('старые записи с «общим» весом → на руку/ногу; новые и уже указанные не трогаются', () => {
+    const W = [
+      wo('2026-11-20', [item({ex: 'Боковые отведения', wt: 'total'}), item({ex: 'Румынская с гантелями'}), item({ex: 'Болгарские выпады', wt: 'leg'})]),
+      wo('2026-12-10', [item({ex: 'Боковые отведения', wt: 'total'})]),
+    ];
+    delete W[0].items[1].wt;
+    const [out, changed] = migrate(W);
+    assert.equal(changed, true);
+    assert.deepEqual(out[0].items.map(i => i.wt), ['arm', 'leg', 'leg']);
+    assert.equal(out[1].items[0].wt, 'total', `после ${WTFIX_UNTIL} «общий» — осознанный выбор`);
+    for (const k of ['Боковые отведения', 'Отведения вбок', 'Жим гантелей 45°', 'Y-подъемы']) assert.equal(WTFIX[k], 'arm', k);
+    for (const k of ['Болгарские выпады', 'Румынская с гантелями', 'Румынская на 1 ноге', 'Жим одной ногой, блочный тренажёр', 'Жим одной ногой, тренажёр 45° с блинами', 'Махи вбок на ягодицы', 'Скорпион', 'Скорпион (тренажёр)']) assert.equal(WTFIX[k], 'leg', k);
+  });
+  test('в groups у строки есть индекс записи в тренировке', () => {
+    const G = groups([wo('2026-01-01', [item({ex: 'А'}), item({ex: 'Б'})])]);
+    assert.equal(G.find(g => g.key === 'Б').rows[0].ii, 1);
+  });
+});
+
+test('тип веса в WTFIX совпадает со справочником', async () => {
+  const {catalogOf} = await import('../../assets/js/muscles.js');
+  for (const [k, v] of Object.entries(WTFIX)) assert.equal(catalogOf(k)?.wt, v, k);
+});

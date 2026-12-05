@@ -74,3 +74,16 @@ test('база продуктов: калории сходятся с БЖУ (±
     if (k > 30 && !/Пиво|Вино/.test(n)) assert.ok(Math.abs(calc - k) / k < .3, `${n}: ${k} vs ${calc.toFixed(0)}`);
   }
 });
+
+import {adaptiveTDEE} from '../../assets/js/nutrition.js';
+test('реальный расход: калории минус тренд веса × 7700', () => {
+  const food = [], B = [];
+  for (let i = 0; i < 21; i++) { const d = new Date('2026-11-10T00:00:00Z'); d.setUTCDate(d.getUTCDate() + i); food.push({date: d.toISOString().slice(0, 10), kcal: 1800}); }
+  B.push({date: '2026-11-10', w: 60}, {date: '2026-11-20', w: 59.5}, {date: '2026-11-30', w: 59});
+  const r = adaptiveTDEE(food, B, '2026-11-30');
+  assert.equal(r.ok, true);
+  assert.ok(Math.abs(r.slopeWeek + .35) < 1e-9, 'минус 0,35 кг в неделю');
+  assert.ok(Math.abs(r.tdee - (1800 + .05 * 7700)) < 1e-6, 'расход = 1800 + 385');
+  assert.equal(adaptiveTDEE(food.slice(0, 5), B, '2026-11-30').ok, false);
+  assert.equal(adaptiveTDEE(food, [{date: '2026-11-28', w: 59}, {date: '2026-11-30', w: 59}], '2026-11-30').ok, false);
+});
