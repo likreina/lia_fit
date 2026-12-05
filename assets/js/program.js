@@ -241,7 +241,7 @@ export function planWorkout(p, slot, W) {
 export function daySimilarity(day, workout) {
   const names = (workout.items || []).map(i => i.ex);
   if (!day.items.length) return 0;
-  const hit = day.items.filter(it => names.some(n => n === it.ex || nameScore(it.ex || it.src, n) >= 0.6 || nameScore(it.src, n) >= 0.6)).length;
+  const hit = day.items.filter(it => names.some(n => n === it.ex || it.alt?.includes(n) || nameScore(it.ex || it.src, n) >= 0.6 || nameScore(it.src, n) >= 0.6)).length;
   return hit / day.items.length;
 }
 
@@ -266,27 +266,53 @@ export function linkHistory(p, W) {
   return links;
 }
 
-// Итоги программы: по каждому упражнению — первый и последний раз в рамках программы
+// Какие записи тренировки относятся к строкам дня программы: сначала точное название,
+// потом замены (it.alt) — каждая запись достаётся одной строке
+export function matchDay(day, w) {
+  const items = w.items || [], used = new Set(), pick = new Map();
+  const take = (k, ok) => { const j = items.findIndex((i, ix) => !used.has(ix) && ok(i.ex)); if (j >= 0) { used.add(j); pick.set(k, j); } };
+  day.items.forEach((it, k) => take(k, ex => ex === (it.ex || it.src)));
+  day.items.forEach((it, k) => { if (!pick.has(k) && it.alt?.length) take(k, ex => it.alt.includes(ex)); });
+  return pick;
+}
+
+// Итоги программы: по каждому упражнению — первый и последний раз в рамках программы.
+// Замены считаются в той же строке; рост силы — по варианту, который делался чаще всего
+// (сравнивать скорпион с жимом ногами бессмысленно)
 export function programResults(p, W) {
-  const ids = new Set((p.done || []).map(x => x.wid));
-  const ws = W.filter(w => ids.has(w.id)).sort((a, b) => (a.date < b.date ? -1 : 1));
-  const exs = [...new Set(p.days.flatMap(d => d.items.map(i => i.ex || i.src)))];
+  const byId = new Map(W.map(w => [w.id, w])), real = (p.done || []).filter(x => x.wid && byId.has(x.wid));
+  const ws = [...new Set(real.map(x => byId.get(x.wid)))].sort((a, b) => (a.date < b.date ? -1 : 1));
   let ton = 0;
   for (const w of ws) for (const it of w.items || []) if (it.w > 0) ton += it.s * it.r * it.w * ((it.wt === 'leg' || it.wt === 'arm') ? 2 : 1);
-  const items = exs.map(ex => {
-    const rows = rowsOf(ws, ex);
-    if (!rows.length) return {ex, n: 0};
+  const order = [...new Set(p.days.flatMap(d => d.items.map(i => i.ex || i.src)))], rowsBy = new Map(order.map(k => [k, []]));
+  const srcOf = new Map();
+  for (const d of p.days) for (const i of d.items) if (!srcOf.has(i.ex || i.src)) srcOf.set(i.ex || i.src, i.src || i.ex);
+  for (const x of real) {
+    const w = byId.get(x.wid), day = p.days[x.d];
+    if (!day) continue;
+    for (const [k, j] of matchDay(day, w)) rowsBy.get(day.items[k].ex || day.items[k].src).push({...w.items[j], date: w.date, gym: w.gym, wid: w.id});
+  }
+  const items = order.map(ex => {
+    const all = rowsBy.get(ex).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    if (!all.length) return {ex, src: srcOf.get(ex), n: 0};
+    // основной вариант — тот, что делался чаще (при равенстве — последний); разовая замена его не сбивает
+    const cnt = new Map();
+    for (const r of all) cnt.set(r.ex, (cnt.get(r.ex) || 0) + 1);
+    const lastEx = [...cnt.keys()].reduce((m, k) => (cnt.get(k) >= cnt.get(m) ? k : m)), vr = all.filter(r => r.ex === lastEx);
+    // строки с весом 0 (гриф не учтён) не мешают сравнивать силу
+    const wr = vr.filter(r => r.w > 0), rows = wr.length >= 2 ? wr : vr;
     const first = rows[0], last = rows[rows.length - 1];
     const best = rows.reduce((m, r) => (e1(r.w, r.r) || 0) > (e1(m.w, m.r) || 0) ? r : m, rows[0]);
     const a = e1(first.w, first.r), b = e1(last.w, last.r);
-    return {ex, n: rows.length, first: {w: first.w, r: first.r, s: first.s, date: first.date}, last: {w: last.w, r: last.r, s: last.s, date: last.date},
+    const subs = [...new Set(all.map(r => r.ex))].filter(n => n !== ex);
+    return {ex, src: srcOf.get(ex), n: all.length, used: lastEx, subs, first: {w: first.w, r: first.r, s: first.s, date: first.date, wt: first.wt}, last: {w: last.w, r: last.r, s: last.s, date: last.date, wt: last.wt},
       best: {w: best.w, r: best.r}, dw: first.w != null && last.w != null ? Math.round((last.w - first.w) * 100) / 100 : null,
-      pct: a && b ? b / a - 1 : null};
+      pct: a && b && rows.length >= 2 ? b / a - 1 : (!a && !b && first.r && last.r && rows.length >= 2 ? last.r / first.r - 1 : null), nv: rows.length};
   });
-  const withPct = items.filter(i => i.pct != null && i.n >= 2);
+  const withPct = items.filter(i => i.pct != null && i.nv >= 2);
   const avg = withPct.length ? withPct.reduce((s, i) => s + i.pct, 0) / withPct.length : null;
-  const top = [...withPct].sort((x, y) => y.pct - x.pct).slice(0, 3).map(i => i.ex);
-  return {sessions: ws.length, planned: slots(p).length, from: ws[0]?.date || null, to: ws[ws.length - 1]?.date || null,
+  const top = [...withPct].sort((x, y) => y.pct - x.pct).slice(0, 3).map(i => i.used || i.ex);
+  return {sessions: ws.length, planned: slots(p).length, skipped: (p.done || []).filter(x => x.skip).length, from: ws[0]?.date || null, to: ws[ws.length - 1]?.date || null,
     tonnage: Math.round(ton), avgPct: avg, top, items};
 }
 

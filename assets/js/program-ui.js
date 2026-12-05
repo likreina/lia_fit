@@ -5,6 +5,8 @@ import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, pr
 import {readProgramFile} from './readers.js';
 import {CATALOG} from './catalog.js';
 import {riskBadge} from './health.js';
+import {printReport} from './report.js';
+import {SUM_OPTS} from './summary.js';
 
 let C = null, draft = null;
 const $ = s => document.querySelector(s);
@@ -75,6 +77,7 @@ function openDraft(parsed, kind, name, edit, preview) {
       return {src: it.src, ex: m ? m.ex : '', sure: !!m && m.score >= 0.8, plan: it.plan.map(p => ({...p})), note: it.note || '', ss: !!it.ss, ...(it.w ? {w: it.w} : {})};
     })})),
     link: !edit, preview: preview || null,
+    noLen: !edit && !(parsed.weeks > 1), sum: C.PR().sumEvery ?? 28,
   };
   if (!edit) draft.start = suggestStart(draftProgram(), C.W()) || draft.start;
   renderDraft();
@@ -91,6 +94,7 @@ function renderDraft() {
   const ask = d.days.flatMap((x, di) => x.items.map((it, ii) => ({it, di, ii}))).filter(o => !o.it.ex || !o.it.sure);
   const qs = [`<li><p class="qq">Найдено: <b>${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')}</b> (${esc(d.days.map(x => x.name).join(', '))}) и <b>${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}</b>. Сколько недель длится программа?</p>
     <label class="f qin">Недель<input id="pg_weeks" inputmode="numeric" value="${d.weeks}"></label><p class="note">Дни можно переименовать, удалить или дополнить в плане ниже.</p></li>`];
+  if (d.noLen) qs.push(`<li><p class="qq">В файле не указано, сколько недель длится программа. Как часто показывать сводку прогресса?</p><div class="chips pfchips" role="group" aria-label="Частота сводки">${SUM_OPTS.map(([v, n]) => `<button type="button" class="chip" data-pgsum="${v}" aria-pressed="${v === d.sum}">${esc(n)}</button>`).join('')}</div><p class="note">Поменять можно в профиле.</p></li>`);
   if (unc) qs.push(`<li><p class="qq"><span class="pgu">${unc} ${plural(unc, 'ячейка распознана', 'ячейки распознаны', 'ячеек распознано')} неуверенно.</span> Они выделены жёлтым в плане ниже — сверь их с файлом и поправь, если нужно.</p>${d.preview ? `<a class="btn ghost sm" href="${d.preview}" target="_blank" rel="noopener">Открыть исходный файл</a>` : ''}</li>`);
   if (ask.length) qs.push(`<li><p class="qq">${noEx ? 'Нет пары в дневнике' : 'Пара под вопросом'} для ${ask.length} ${plural(ask.length, 'упражнения', 'упражнений', 'упражнений')}. С чем связать? Тогда подтянутся веса прошлых тренировок; пусто — останется как в файле.</p>
     <div class="djmap">${ask.map(o => `<label class="f"><span>${esc(o.it.src || 'новое')}</span><input class="pg_exq${o.it.ex ? ' chk' : ''}" data-qdi="${o.di}" data-qii="${o.ii}" list="pgexlist" value="${esc(o.it.ex)}" placeholder="как в файле" aria-label="С чем связать «${esc(o.it.src)}»"></label>`).join('')}</div></li>`);
@@ -166,6 +170,7 @@ function onDraftClick(e) {
   else if (b.dataset.pgdelDay != null) { d.days.splice(+b.dataset.pgdelDay, 1); renderDraft(); }
   else if (b.dataset.pgadd != null) { d.days[+b.dataset.pgadd].items.push({src: '', ex: '', sure: true, plan: [{s: 3, r: 10, raw: '3×10'}], note: '', ss: false}); renderDraft();
     const rows = document.querySelectorAll(`[data-di="${b.dataset.pgadd}"] .pg_ex`); rows[rows.length - 1]?.focus(); }
+  else if (b.dataset.pgsum != null) { d.sum = +b.dataset.pgsum; for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); }
   else if (b.id === 'pg_addday') { d.days.push({name: `День ${d.days.length + 1}`, items: []}); renderDraft(); }
 }
 
@@ -194,7 +199,7 @@ function onDraftSubmit(e) {
   } else {
     const np = {...p, status: 'active', created: C.today(), done: []};
     if (draft.link) np.done = linkHistory(np, C.W());
-    saveProgs([...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), np], {alias, mode: 'program'});
+    saveProgs([...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), np], {alias, mode: 'program', ...(draft.noLen ? {sumEvery: draft.sum} : {})});
     C.flash(np.done.length ? `Программа создана · отмечено сделанных: ${np.done.length}` : 'Программа создана — следующая тренировка уже ждёт');
   }
   C.closeOv($('#pgv'));
@@ -227,6 +232,7 @@ function onClick(e) {
   const p = activeProgram();
   if (b.dataset.pgo != null) { const [w, d] = b.dataset.pgo.split(':').map(Number); startNext({w, d}); }
   else if (b.dataset.pskip != null && p) { const s = nextSlot(p); if (s) upd(p.id, x => ({...x, done: [...(x.done || []), {w: s.w, d: s.d, wid: '', skip: true, date: C.today()}]})); C.flash('Тренировка пропущена', {label: 'Отменить', fn: () => upd(p.id, x => ({...x, done: (x.done || []).slice(0, -1)}))}); }
+  else if (b.dataset.ppdf) { const x = progs().find(q => q.id === b.dataset.ppdf); if (x) programPDF(x); }
   else if (b.dataset.pfin && p) { if (!confirm('Завершить программу и подвести итоги?')) return; upd(p.id, x => ({...x, status: 'done', finished: C.today(), result: programResults(x, C.W())})); C.flash('Программа завершена — итоги ниже'); }
   else if (b.dataset.pedit) { const x = progs().find(q => q.id === b.dataset.pedit); if (x) openDraft({days: x.days.map(d => ({name: d.name, items: d.items.map(it => ({...it}))})), weeks: x.weeks, notes: []}, x.src, x.name, x); }
   else if (b.dataset.pdel) { const x = progs().find(q => q.id === b.dataset.pdel); if (!x || !confirm(`Удалить программу «${x.name}»? Тренировки в журнале останутся.`)) return; saveProgs(progs().filter(q => q.id !== x.id)); C.flash('Программа удалена'); }
@@ -240,18 +246,46 @@ function onClick(e) {
   }
 }
 
+/* ---------- итоги программы в PDF ---------- */
+const setTxt = x => x.w != null && x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : `${x.r} повт.`;
+function programPDF(p) {
+  const r = programResults(p, C.W()), rows = r.items.filter(i => i.n);
+  const cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
+  printReport({
+    title: `Итоги программы «${p.name}»`,
+    sub: `${r.from ? `${dLong(r.from)} — ${dLong(r.to)} · ` : ''}${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}, ${p.days.length} ${plural(p.days.length, 'тренировка', 'тренировки', 'тренировок')} в неделю${p.status === 'done' ? '' : ' · промежуточные итоги'}`,
+    dateTxt: dLong(C.today()),
+    kpis: [['Тренировок', `${r.sessions} из ${r.planned}`, r.skipped ? `пропущено ${r.skipped}` : ''],
+      ['Сила в среднем', r.avgPct != null ? pct(r.avgPct) : '—', '≈1ПМ: первый раз → последний', cls(r.avgPct)],
+      ['Тоннаж', r.tonnage ? `${fmt(Math.round(r.tonnage / 100) / 10)} т` : '—', 'за всю программу'],
+      ['Лучший прирост', r.top[0] || '—', '']],
+    tables: [{h: 'По упражнениям', cols: [['Упражнение'], ['Раз', 'n'], ['Было', 'n'], ['Стало', 'n'], ['Лучшее', 'n'], ['Сила', 'n']],
+      rows: rows.map(i => [`${esc(i.used || i.ex)}${subsNote(i).replace('pgsub', '')}`, String(i.n), esc(setTxt(i.first)), esc(setTxt(i.last)), esc(i.best?.w ? `${fmt(i.best.w)} × ${i.best.r}` : '—'),
+        i.pct != null ? `<span class="${cls(i.pct)}">${esc(pct(i.pct))}</span>` : '—'])}],
+    notes: 'Сила — расчётный максимум на 1 повтор (≈1ПМ, формула Бжицки): первый раз в программе против последнего, по основному варианту упражнения. Для упражнений без веса — по повторам.',
+  });
+}
+
 /* ---------- отрисовка вкладки ---------- */
 function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
+
+// подпись под упражнением: как оно называлось в программе и чем его заменяли
+export function subsNote(i) {
+  const name = i.used || i.ex, other = (i.subs || []).concat(i.ex !== name ? [i.ex] : []).filter(n => n !== name);
+  const parts = [i.src && normName(i.src) !== normName(name) ? `в программе: ${i.src}` : '', other.length ? `замены: ${[...new Set(other)].join(', ')}` : ''].filter(Boolean);
+  return parts.length ? `<small class="pgsub">${esc(parts.join(' · '))}</small>` : '';
+}
 
 function resultsHTML(p, r) {
   if (!r) return '';
   const rows = r.items.filter(i => i.n);
   return `<section class="panel pgres" aria-labelledby="pgr-${esc(p.id)}"><div class="pgresh"><span class="pgbadge" aria-hidden="true">🏁</span><div><h3 id="pgr-${esc(p.id)}">Итоги программы «${esc(p.name)}»</h3>
-    <p class="note">${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))} · ` : ''}${r.sessions} из ${r.planned} ${plural(r.planned, 'тренировки', 'тренировок', 'тренировок')}${r.tonnage ? ` · тоннаж ${esc(fmt(Math.round(r.tonnage / 100) / 10))} т` : ''}</p></div></div>
+    <p class="note">${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))} · ` : ''}${r.sessions} из ${r.planned} ${plural(r.planned, 'тренировки', 'тренировок', 'тренировок')}${r.tonnage ? ` · тоннаж ${esc(fmt(Math.round(r.tonnage / 100) / 10))} т` : ''}</p></div>
+    <button type="button" class="ghost sm pgpdf" data-ppdf="${esc(p.id)}">⬇ PDF</button></div>
     <div class="pgkpi"><div><span>Сила в среднем</span><b class="${r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''}">${r.avgPct != null ? pct(r.avgPct) : '—'}</b><small>≈1ПМ: первый раз → последний</small></div>
       <div><span>Тренировок</span><b>${r.sessions}<small> / ${r.planned}</small></b></div>
       <div><span>Лучший прирост</span><b class="pgtop">${r.top.length ? esc(r.top[0]) : '—'}</b></div></div>
-    ${rows.length ? `<div class="tscroll"><table class="pgrt"><thead><tr><th>Упражнение</th><th class="n">Было</th><th class="n">Стало</th><th class="n">Вес</th><th class="n">Сила</th></tr></thead><tbody>${rows.map(i => `<tr><td>${esc(i.ex)}</td>
+    ${rows.length ? `<div class="tscroll"><table class="pgrt"><thead><tr><th>Упражнение</th><th class="n">Было</th><th class="n">Стало</th><th class="n">Вес</th><th class="n">Сила</th></tr></thead><tbody>${rows.map(i => `<tr><td>${esc(i.used || i.ex)}${subsNote(i)}</td>
       <td class="n">${i.first.w != null ? esc(fmt(i.first.w)) + ' × ' + i.first.r : i.first.r + ' повт.'}</td><td class="n">${i.last.w != null ? esc(fmt(i.last.w)) + ' × ' + i.last.r : i.last.r + ' повт.'}</td>
       <td class="n ${i.dw > 0 ? 'up' : i.dw < 0 ? 'down' : ''}">${i.dw != null && i.n > 1 ? (i.dw > 0 ? '+' : i.dw < 0 ? '−' : '') + esc(fmt(Math.abs(i.dw))) + ' кг' : '—'}</td>
       <td class="n ${i.pct > 0 ? 'up' : i.pct < 0 ? 'down' : ''}">${i.pct != null && i.n > 1 ? pct(i.pct) : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">По программе ещё не было тренировок с весами.</p>'}
