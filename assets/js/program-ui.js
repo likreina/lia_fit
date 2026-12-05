@@ -1,6 +1,6 @@
 // Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
-import {esc, fmt, dLong, dShort, e1, num} from './core.js';
+import {esc, fmt, dLong, dShort, e1, num, doneToday} from './core.js';
 import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart} from './program.js';
 import {readProgramFile} from './readers.js';
 import {CATALOG} from './catalog.js';
@@ -249,6 +249,9 @@ function onClick(e) {
   }
 }
 
+// тренер — отдельной заметной строкой под названием программы
+const coachL = p => p.coach ? `<p class="pgcoach"><span aria-hidden="true">👤</span> Тренер: <b>${esc(p.coach)}</b></p>` : '';
+const coachK = p => p.coach ? ` · тренер ${esc(p.coach)}` : '';
 /* ---------- итоги программы в PDF ---------- */
 const setTxt = x => x.w != null && x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : `${x.r} повт.`;
 function programPDF(p) {
@@ -286,8 +289,8 @@ const setCell = x => x.w != null && x.w > 0 ? `${esc(fmt(x.w))} × ${x.r}` : `${
 function resultsHTML(p, r, interim, acts = '') {
   if (!r) return '';
   const rows = r.items.filter(i => i.n), cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
-  return `<section class="panel pgres" aria-labelledby="pgr-${esc(p.id)}"><div class="pgresh"><div><p class="ovpk">${interim ? 'Промежуточные итоги' : 'Итоги программы'}</p><h3 id="pgr-${esc(p.id)}">${esc(p.name)}</h3>
-    <p class="note">${p.coach ? `Тренер: ${esc(p.coach)} · ` : ''}${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))}` : ''}</p></div>
+  return `<section class="panel pgres" aria-labelledby="pgr-${esc(p.id)}"><div class="pgresh"><div><p class="ovpk">${interim ? 'Промежуточные итоги' : 'Итоги программы'}</p><h3 id="pgr-${esc(p.id)}">${esc(p.name)}</h3>${coachL(p)}
+    <p class="note">${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))}` : ''}</p></div>
     <button type="button" class="ghost sm pgpdf" data-ppdf="${esc(p.id)}">⬇ PDF</button></div>
     <dl class="jresk"><div><dt>Сила в среднем</dt><dd class="${cls(r.avgPct)}">${r.avgPct != null ? pct(r.avgPct) : '—'}</dd></div>
       <div><dt>Тренировок</dt><dd>${r.sessions}<small> из ${r.planned}</small></dd></div>
@@ -321,7 +324,7 @@ export function renderProgram() {
     const items = s ? planWorkout(p, s, W) : [];
     const used = new Set((p.done || []).map(x => x.wid));
     const recent = [...W].filter(w => !used.has(w.id) && w.date >= (p.start || '')).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
-    html += `<section class="panel pgnext" aria-labelledby="pgnh"><div class="pgnh"><div><p class="kl">${esc(p.name)}</p><h3 id="pgnh">${s ? `Следующая: неделя ${s.w} из ${p.weeks} · ${esc(dayName(p, s.d))}` : 'Все тренировки программы сделаны'}</h3></div>
+    html += `<section class="panel pgnext" aria-labelledby="pgnh"><div class="pgnh"><div><p class="kl">${esc(p.name)}</p>${coachL(p)}<h3 id="pgnh">${s ? `Следующая: неделя ${s.w} из ${p.weeks} · ${esc(dayName(p, s.d))}` : 'Все тренировки программы сделаны'}</h3></div>
       <div class="pgprog" role="img" aria-label="Сделано ${pr.done} из ${pr.all}"><span class="fbar"><i style="width:${(pr.pct * 100).toFixed(0)}%"></i></span><small>${pr.done} / ${pr.all}</small></div></div>
       ${s ? `<ol class="pglist">${items.map(it => `<li><span class="pgex">${esc(it.ex)}${riskBadge(it.ex)}</span><b>${esc(it.plan)}</b><small>${it.w != null && it.prev ? `≈ ${esc(fmt(it.w))} кг${it.prev.r !== it.r && it.prev.w > 0 ? ` (прошлый раз ${esc(fmt(it.prev.w))} × ${it.prev.r})` : ''}` : it.prev ? 'без веса' : 'впервые — подбери вес'}</small></li>`).join('')}</ol>
       ${can ? `<div class="acts"><button type="button" class="primary" data-pgo="${s.w}:${s.d}">Начать тренировку</button><button type="button" class="ghost" data-pskip>Пропустить</button>
@@ -348,9 +351,9 @@ export function overviewProgram() {
   const s = nextSlot(p);
   if (!s) return `<div class="ovplan"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Программа пройдена 🏁</p><a class="btn primary" href="#journal">Смотреть итоги</a></div>`;
   const items = planWorkout(p, s, C.W());
-  if (C.W().some(w => w.date === C.today())) return `<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Сегодня тренировка уже есть ✓</p>
-    <p class="note">Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a></div>`;
-  return `<div class="ovplan"><p class="ovpk">${esc(p.name)} · неделя ${s.w} из ${p.weeks}</p><p class="ovpt">Сегодня по плану: ${esc(dayName(p, s.d))}</p>
+  if (C.W().some(w => w.date === C.today())) return `<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
+    <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a></div>`;
+  return `<div class="ovplan"><p class="ovpk">${esc(p.name)}${coachK(p)} · неделя ${s.w} из ${p.weeks}</p><p class="ovpt">Сегодня по плану: ${esc(dayName(p, s.d))}</p>
     <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.w != null && it.prev ? `<small class="ovpw">≈ ${esc(fmt(it.w))} кг</small>` : ''}</li>`).join('')}</ol>
     ${C.canWrite() ? '<button type="button" class="primary ovpgo" data-pgstart>Начать тренировку</button>' : ''}</div>`;
 }
@@ -361,7 +364,7 @@ function journalResults() {
   const done = progs().filter(p => p.status === 'done');
   C.setHTML(el, done.map(p => {
     const r = programResults(p, C.W()), rows = r.items.filter(i => i.n && i.pct != null && i.n > 1).sort((a, b) => b.pct - a.pct), cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
-    return `<section class="panel jres" aria-labelledby="jr-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Итоги программы</p><h3 id="jr-${esc(p.id)}">${esc(p.name)}</h3>
+    return `<section class="panel jres" aria-labelledby="jr-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Итоги программы</p><h3 id="jr-${esc(p.id)}">${esc(p.name)}</h3>${coachL(p)}
       <p class="note">${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))}` : ''}</p></div><button type="button" class="ghost sm" data-ppdf="${esc(p.id)}">⬇ PDF</button></div>
       <dl class="jresk"><div><dt>Сила в среднем</dt><dd class="${r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''}">${r.avgPct != null ? pct(r.avgPct) : '—'}</dd></div>
         <div><dt>Тренировок</dt><dd>${r.sessions}<small> из ${r.planned}</small></dd></div>

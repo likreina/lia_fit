@@ -21,6 +21,7 @@ export function initDiary(ctx) {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     status('Читаю файл…');
+    if (/\.json$/i.test(f.name) || f.type === 'application/json') { try { backup(JSON.parse(await f.text())); } catch (err) { status('Не получилось прочитать резервную копию.', true); } return; }
     try {
       const r = await readProgramFile(f, s => status(s));
       analyze(r.text ? rowsFromText(r.text) : r.rows);
@@ -124,4 +125,25 @@ function commit() {
   C.closeOv($('#djv'));
   location.hash = 'journal';
   C.flash(`Загружено ${list.length} ${plural(list.length, 'тренировка', 'тренировки', 'тренировок')}${skipped ? ` · пропущено ${skipped}` : ''}${del.length ? ` · заменено ${del.length}` : ''}`);
+}
+
+// Резервная копия (.json, как «⋯ → Резервная копия»): добавляет то, чего ещё нет в дневнике, ничего не удаляя.
+export function backupPlan(bk, cur) {
+  const ids = new Set(cur.W.map(w => w.id)), bids = new Set(cur.B.map(m => m.id)), aids = new Set(cur.A.map(a => a.id));
+  const ws = (Array.isArray(bk.workouts) ? bk.workouts : []).filter(w => w && w.id && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && Array.isArray(w.items) && !ids.has(w.id));
+  const bs = (Array.isArray(bk.body) ? bk.body : []).filter(m => m && m.id && /^\d{4}-\d{2}-\d{2}$/.test(m.date) && !bids.has(m.id));
+  const as = (Array.isArray(bk.profile?.acts) ? bk.profile.acts : []).filter(a => a && a.id && !aids.has(a.id));
+  return {ws, bs, as};
+}
+function backup(bk) {
+  if (!bk || typeof bk !== 'object' || !(Array.isArray(bk.workouts) || Array.isArray(bk.body))) { status('В файле нет тренировок и замеров.', true); return; }
+  const {ws, bs, as} = backupPlan(bk, {W: C.W(), B: C.B(), A: C.PR().acts || []});
+  if (!ws.length && !bs.length && !as.length) { status('Всё из этой копии уже есть в дневнике.'); return; }
+  const parts = [ws.length && `${ws.length} ${plural(ws.length, 'тренировку', 'тренировки', 'тренировок')}`, bs.length && `${bs.length} ${plural(bs.length, 'замер', 'замера', 'замеров')}`, as.length && `${as.length} ${plural(as.length, 'другую тренировку', 'другие тренировки', 'других тренировок')}`].filter(Boolean).join(', ');
+  if (!confirm(`Добавить из резервной копии ${parts}? То, что уже записано, не изменится.`)) { status(''); return; }
+  if (ws.length) C.change({t: 'ups', list: ws, del: []});
+  if (bs.length) C.change({t: 'bups', list: bs});
+  if (as.length) C.change({t: 'aups', list: as});
+  C.closeOv($('#djv'));
+  C.flash('Добавлено: ' + parts);
 }

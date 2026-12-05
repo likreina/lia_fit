@@ -147,9 +147,10 @@ test('программа: название и тренер меняются, п�
   await page.locator('#pn_coach').fill('Анна');
   await page.locator('#pnform button[type=submit]').click();
   await expect.poll(() => repo.data.profile.programs.find(p => p.id === 'pg-gym4')).toMatchObject({name: 'Осень с тренером', coach: 'Анна'});
+  await expect(page.locator('.pgres .pgcoach').first()).toContainText('Тренер: Анна');
   // в этот день тренировка уже есть — «на сегодня» её не предлагаем
   await page.goto('/app/');
-  await expect(page.locator('#ovtoday .ovplan')).toContainText('Сегодня тренировка уже есть');
+  await expect(page.locator('#ovtoday .ovplan')).toContainText('Сегодняшняя тренировка сделана');
   await expect(page.locator('#ovtoday [data-pgstart]')).toHaveCount(0);
 });
 
