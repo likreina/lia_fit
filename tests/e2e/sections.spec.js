@@ -115,7 +115,7 @@ test('анкета при первом входе: исходные данные
   expect(repo.data.body.some(m => m.date === '2026-12-05' && m.w === 82.5)).toBe(true);
   expect(JSON.stringify(repo.data)).not.toContain('Алекс');
   await expect(page.locator('#sub')).toContainText('Алекс');
-  await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Шаги', 'Ограничения']);
+  await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Ограничения']);
   // повторно не всплывает, правится из меню
   await page.reload();
   await expect(page.locator('#onbv')).toBeHidden();
