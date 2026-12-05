@@ -1,8 +1,8 @@
 // Языки интерфейса. Исходный язык — русский: строки в коде и разметке остаются русскими,
 // а для другого языка их переводит этот модуль прямо в DOM — и статическую разметку, и всё,
-// что отрисовывается потом (MutationObserver). Словари — assets/i18n/<язык>.js:
-//   exact — строка целиком; re — шаблоны с {0}, {1}…: части перевода подставляются рекурсивно;
-//   words — слова и короткие фразы для составных строк («5 раз · 40 кг на ногу»).
+// что отрисовывается потом (MutationObserver). Словари — assets/i18n/ru.txt и <язык>.txt, строка в строку:
+//   строка целиком; шаблон с {0}, {1}… (части подставляются и тоже переводятся);
+//   «~слово» — слова и короткие фразы для составных строк («5 раз · 40 кг на ногу»).
 // Во множественном числе в переводе пишется {форма1|форма2}: выбирается по Intl.PluralRules.
 export const LANGS = [['ru', 'Русский'], ['en', 'English'], ['ar', 'العربية'], ['zh', '中文'], ['es', 'Español'], ['de', 'Deutsch'],
   ['fr', 'Français'], ['kk', 'Қазақша'], ['tr', 'Türkçe'], ['ky', 'Кыргызча'], ['hy', 'Հայերեն'], ['az', 'Azərbaycan']];
@@ -12,7 +12,7 @@ const RTL = new Set(['ar']);
 const CONTENT = {kk: null, ky: null, ru: null};
 
 const CYR = /[А-Яа-яЁё]/;
-let lang = 'ru', D = null, C = null, RE = [], WORDS = [], obs = null;
+let lang = 'ru', D = null, C = null, RE = [], WORDS = [], NODOT = {}, obs = null;
 
 export function pickLang() {
   let l = null;
@@ -32,24 +32,49 @@ function compile(dict) {
   return Object.entries(dict.re || {}).map(([k, v]) => {
     const names = [];
     const src = '^' + esc(k).replace(/\\\{(\d)\\\}/g, (_, n) => { names.push(+n); return '(.+?)'; }) + '$';
-    return {re: new RegExp(src, 's'), names, v, key: k};
+    // «слабые» шаблоны (мало постоянного текста: «с {0}») ловят что угодно — пробуем их последними
+    return {re: new RegExp(src, 's'), names, v, key: k, weak: k.replace(/\{\d\}/g, '').replace(/[\s.,:;·—–-]/g, '').length < 3};
   }).sort((a, b) => b.key.length - a.key.length);
 }
 
+// Словари — текстовые файлы «строка в строку»: ru.txt (исходник) и <язык>.txt (перевод)
+const lines = t => t.split(/\r?\n/).filter(l => l && !l.startsWith('#'));
+async function txt(name) {
+  const r = await fetch(new URL(`../i18n/${name}.txt${new URL(import.meta.url).search}`, import.meta.url));
+  if (!r.ok) throw new Error(name);
+  return lines(await r.text());
+}
+export function zip(src, dst) {
+  const d = {exact: {}, re: {}, words: {}};
+  src.forEach((k, i) => {
+    const v = dst[i];
+    if (v == null || v === '') return;
+    if (k.startsWith('~')) d.words[k.slice(1)] = v.replace(/^~/, '');
+    else if (/\{\d\}/.test(k)) d.re[k] = v;
+    else d.exact[k] = v;
+  });
+  return d;
+}
 async function loadDict(l) {
-  try { return (await import(new URL(`../i18n/${l}.js${new URL(import.meta.url).search}`, import.meta.url).href)).default; } catch (e) { return null; }
+  try { return zip(await txt('ru'), await txt(l)); } catch (e) { return null; }
+}
+async function loadContent(l) {
+  try { return zip(await txt('content-ru'), await txt('content-' + l)).exact; } catch (e) { return null; }
 }
 
 export async function initI18n() {
+  try { return await init(); } finally { document.documentElement.classList.remove('i18n-wait'); }
+}
+async function init() {
   lang = pickLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
   if (lang === 'ru') return lang;
-  D = await loadDict(lang);
   const cl = lang in CONTENT ? CONTENT[lang] : 'en';
-  C = cl ? (cl === lang ? D?.content : (await loadDict(cl))?.content) || null : null;
+  [D, C] = await Promise.all([loadDict(lang), cl ? loadContent(cl) : null]);
   if (!D) { lang = 'ru'; document.documentElement.lang = 'ru'; document.documentElement.dir = 'ltr'; return lang; }
   RE = compile(D);
+  for (const [k, v] of Object.entries(D.exact)) if (/\.$/.test(k)) NODOT[k.slice(0, -1)] = v.replace(/[.。]$/, '');
   WORDS = Object.entries(D.words || {}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^А-Яа-яЁёA-Za-z])${esc(k)}(?=$|[^А-Яа-яЁёA-Za-z])`, 'g'), v]);
   translateTree(document);
   obs = new MutationObserver(ms => {
@@ -80,16 +105,46 @@ function fill(v, parts) {
 // Перевод строки (без пробелов по краям)
 export function tr(s) {
   if (!D || !s || !CYR.test(s)) return s;
-  const ex = D.exact[s] ?? C?.[s];
+  const ex = D.exact[s] ?? C?.[s] ?? NODOT[s];
   if (ex != null) return fill(ex, []);
-  for (const r of RE) {
-    const m = s.match(r.re);
-    if (m) { const parts = r.names.map((_, i) => tr(m[i + 1].trim())); return fill(r.v, parts); }
+  const viaRe = weak => {
+    for (const r of RE) {
+      if (r.weak !== weak) continue;
+      const m = s.match(r.re);
+      if (m) { const parts = r.names.map((_, i) => tr(m[i + 1].trim())); return fill(r.v, parts); }
+    }
+    return null;
+  };
+  let out = viaRe(false);
+  if (out != null) return out;
+  // значки и знаки по краям («⚖ …», «· …», «— …», «….»): переводим середину
+  const m = s.match(/^([^А-Яа-яЁёA-Za-z0-9«“"({]+)?(.*?)([.…:]+)?$/s);
+  if (m && (m[1] || m[3]) && m[2]) { const core = tr(m[2]); if (core !== m[2]) return (m[1] || '') + core + (m[3] || ''); }
+  // составная строка: части через « · », «, », «: », « — », «. »
+  for (const lv of LEVELS) {
+    const seps = splitTop(s, lv);
+    if (seps.length > 1) return seps.map((p, i) => (i % 2 ? sepTr(p) : p.trim() ? p.replace(p.trim(), tr(p.trim())) : p)).join('');
   }
-  // составная строка: части через « · », «, », «: », « — »
-  const seps = s.split(/( · | — | – |: |; |, |\n)/);
-  if (seps.length > 1) return seps.map((p, i) => (i % 2 ? sepTr(p) : p.trim() ? p.replace(p.trim(), tr(p.trim())) : p)).join('');
-  return words(s);
+  out = viaRe(true);
+  return out != null ? out : words(s);
+}
+// режем по разделителям, но не внутри скобок и кавычек
+// сначала предложения, потом части через « · », « — », «: », «; », в последнюю очередь — запятые
+const LEVELS = [/^(\. |\n)/, /^( · | — | – |: |; )/, /^(, )/];
+function splitTop(s, sep) {
+  const out = [];
+  let depth = 0, last = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if ('(«“'.includes(c)) depth++;
+    else if (')»”'.includes(c)) depth = Math.max(0, depth - 1);
+    else if (!depth) {
+      const m = s.slice(i).match(sep);
+      if (m) { out.push(s.slice(last, i), m[1]); i += m[1].length - 1; last = i + 1; }
+    }
+  }
+  out.push(s.slice(last));
+  return out;
 }
 const sepTr = p => (lang === 'zh' ? {', ': '，', ': ': '：', '; ': '；'}[p] || p : lang === 'ar' && p === ', ' ? '، ' : p);
 function words(s) {

@@ -109,3 +109,7 @@ details p{color:var(--mute);padding:0 0 20px;max-width:62ch}
   .shots{padding-bottom:10%}
 }
 @media(max-width:480px){.nav .btn{display:none}}
+
+/* язык */
+.nav .lang{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid color-mix(in oklab,currentColor 25%,transparent);background:transparent;color:inherit;font:500 14px/1 Onest,sans-serif;max-width:130px}
+.nav .lang option{color:#111}

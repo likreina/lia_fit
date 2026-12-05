@@ -1,7 +1,7 @@
 // Тоннаж по мышцам: каждое упражнение раскладывается на мышцы в процентах.
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
-import {wtOf} from './core.js';
+import {wtOf, fmt} from './core.js';
 import {CATALOG} from './catalog.js';
 import {realLoad} from './machines.js';
 
@@ -185,4 +185,4 @@ export function validMap(m) {
 }
 
 // 1234 → «1,2 т», 850 → «850 кг»
-export const fmtTon = kg => !kg ? '0' : kg >= 1000 ? `${(Math.round(kg / 100) / 10).toString().replace('.', ',')} т` : `${Math.round(kg)} кг`;
+export const fmtTon = kg => !kg ? '0' : kg >= 1000 ? `${fmt(Math.round(kg / 100) / 10)} т` : `${Math.round(kg)} кг`;

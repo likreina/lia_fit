@@ -396,7 +396,7 @@ async function sync(){
         setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
       if(!data||pend.length||!data.body||mch){try{await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
       W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);pend=[];savePend();cache();render();lastSync=Date.now();
-      setSt('Сохранено · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));break}
+      setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break}
   }catch(e){
     setSt(e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
   syncing=false;if(again){again=false;sync()}else setTimeout(()=>maybeOnboard(),300)
@@ -596,7 +596,7 @@ $('#mcform').addEventListener('submit',e=>{e.preventDefault();const gym=$('#fg')
 
 /* ---------- питание ---------- */
 let fDay=today(),fPer=7,fEdit=null;
-const kc=v=>Math.round(v).toLocaleString('ru-RU');
+const kc=v=>Math.round(v).toLocaleString(locale());
 const lastBW=()=>{const L=B.filter(m=>m.w>0).sort((a,b)=>a.date<b.date?-1:1);return L.length?L[L.length-1].w:null};
 function nutPlan(){const w=num(PR.w)||lastBW();
   return w?plan({sex:PR.sex||'f',age:ageAt(PR.by,today()),height:num(PR.h),weight:w,bf:num(PR.bf),act:+PR.act||1.375,goal:PR.goal||'keep',rate:+PR.rate||.5,formula:PR.f||'mifflin'}):{formula:null}}
@@ -609,7 +609,7 @@ function renderFood(){
     ${target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}">${left>=0?`Осталось ${kc(left)} ккал`:`Больше нормы на ${kc(-left)} ккал`}</p>`:'<p class="note">Задай цель ниже, чтобы видеть норму.</p>'}
     <div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`);
   const wn=waterNorm(num(PR.w)||lastBW(),trainedOn(fDay)),wf=WA[fDay]||0;
-  setHTML($('#fwater'),`<div class="fkc"><span class="note">Вода</span><b>${(wf/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})} л</b><span class="note">${wn?`из ${(wn/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})} л`:''}</span></div>
+  setHTML($('#fwater'),`<div class="fkc"><span class="note">Вода</span><b>${(wf/1000).toLocaleString(locale(),{maximumFractionDigits:2})} л</b><span class="note">${wn?`из ${(wn/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})} л`:''}</span></div>
     ${wn?bar(wf,wn,'water'):''}<div class="wbtns"><button type="button" data-wa="250">+250 мл</button><button type="button" data-wa="500">+500 мл</button><button type="button" class="ghost" data-wa="-250" ${wf?'':'disabled'} aria-label="Убрать 250 мл">−250</button></div>
     <p class="note">Норма — 30 мл на кг веса${trainedOn(fDay)?' + 500 мл в день тренировки':''}. Это ориентир: в жару и при долгих тренировках нужно больше.</p>`);
   setHTML($('#fmeals'),MEALS.map(([k,n])=>{const L=FD.filter(e=>e.date===fDay&&e.meal===k),sum=L.reduce((s,e)=>s+entryTotals(e).kcal,0);
