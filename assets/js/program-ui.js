@@ -259,12 +259,13 @@ function programPDF(p) {
     sub: `${p.coach ? `Тренер: ${p.coach} · ` : ''}${r.from ? `${dLong(r.from)} — ${dLong(r.to)} · ` : ''}${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}, ${p.days.length} ${plural(p.days.length, 'тренировка', 'тренировки', 'тренировок')} в неделю${p.status === 'done' ? '' : ' · промежуточные итоги'}`,
     dateTxt: dLong(C.today()),
     kpis: [['Тренировок', `${r.sessions} из ${r.planned}`, r.skipped ? `пропущено ${r.skipped}` : ''],
-      ['Сила в среднем', r.avgPct != null ? pct(r.avgPct) : '—', 'в одной схеме повторов', cls(r.avgPct)],
-      ['Тоннаж', r.tonnage ? `${fmt(Math.round(r.tonnage / 100) / 10)} т` : '—', 'за всю программу'],
-      ['Лучший прирост', r.top[0] || '—', '']],
-    tables: [{h: 'По упражнениям', cols: [['Упражнение'], ['Раз', 'n'], ['Было', 'n'], ['Стало', 'n'], ['Лучшее', 'n'], ['Сила', 'n']],
-      rows: rows.map(i => [`${esc(i.used || i.ex)}${subsNote(i).replace('pgsub', '')}`, String(i.n), i.same ? esc(setTxt(i.first)) : '—', i.same ? esc(setTxt(i.last)) : '—', esc(i.best?.w ? `${fmt(i.best.w)} × ${i.best.r}` : '—'),
-        i.pct != null ? `<span class="${cls(i.pct)}">${esc(pct(i.pct))}</span>` : '—'])}],
+      ['Сила в среднем', r.avgPct != null ? pct(r.avgPct) : '—', 'по ≈1ПМ', cls(r.avgPct)],
+      ['Тоннаж за тренировку', r.avgTon != null ? pct(r.avgTon) : '—', 'первая → последняя', cls(r.avgTon)],
+      ['Тоннаж всего', r.tonnage ? `${fmt(Math.round(r.tonnage / 100) / 10)} т` : '—', 'за всю программу'],
+      ['Лучший прирост', r.top[0] || '—', '']].filter(Boolean),
+    tables: [{h: 'По упражнениям', cols: [['Упражнение'], ['Раз', 'n'], ['Было', 'n'], ['Стало', 'n'], ['≈1ПМ, кг', 'n'], ['Сила', 'n'], ['Тоннаж', 'n']],
+      rows: rows.map(i => [`${esc(i.used || i.ex)}${subsNote(i).replace('pgsub', '')}`, String(i.n), i.same ? esc(setTxt(i.first)) : '—', i.same ? esc(setTxt(i.last)) : '—', e1c(i),
+        i.pct != null ? `<span class="${cls(i.pct)}">${esc(pct(i.pct))}</span>` : '—', i.ton != null ? `<span class="${cls(i.ton)}">${esc(pct(i.ton))}</span>` : '—'])}],
     notes: PERIOD_NOTE,
   });
 }
@@ -279,7 +280,8 @@ export function subsNote(i) {
   return parts.length ? `<small class="pgsub">${esc(parts.join(' · '))}</small>` : '';
 }
 
-const PERIOD_NOTE = 'Учитываем периодизацию: подходы сравниваются только в одной схеме повторов (1–5, 6–8, 9–12, 13–16, 17+) — тяжёлые на 4 повтора с такими же, на 12 — с такими же. Внутри схемы — по расчётному максимуму (≈1ПМ, Бжицки). «—» — схема ещё не повторялась.';
+const PERIOD_NOTE = 'Сила — по расчётному максимуму (≈1ПМ, формула Бжицки): вес и повторы приводятся к одному числу, поэтому 4 × 60 кг и 12 × 45 кг сравнимы и периодизация не искажает итог. Было — лучший подход первой тренировки, стало — последней. Тоннаж — вес × повторы × подходы за тренировку, первая против последней.';
+const e1c = i => i.e1a ? `${esc(fmt(Math.round(i.e1a * 2) / 2))} → ${esc(fmt(Math.round(i.e1z * 2) / 2))}` : '—';
 const setCell = x => x.w != null && x.w > 0 ? `${esc(fmt(x.w))} × ${x.r}` : `${x.r} повт.`;
 function resultsHTML(p, r, interim, acts = '') {
   if (!r) return '';
@@ -289,10 +291,11 @@ function resultsHTML(p, r, interim, acts = '') {
     <button type="button" class="ghost sm pgpdf" data-ppdf="${esc(p.id)}">⬇ PDF</button></div>
     <dl class="jresk"><div><dt>Сила в среднем</dt><dd class="${cls(r.avgPct)}">${r.avgPct != null ? pct(r.avgPct) : '—'}</dd></div>
       <div><dt>Тренировок</dt><dd>${r.sessions}<small> из ${r.planned}</small></dd></div>
-      <div><dt>Тоннаж</dt><dd>${r.tonnage ? esc(fmt(Math.round(r.tonnage / 100) / 10)) + '<small> т</small>' : '—'}</dd></div></dl>
-    ${rows.length && !rows.some(i => i.same) ? `<p class="note">Сравнивать пока не с чем: схемы повторов ещё не повторялись — обычно сравнение появляется со 2-й недели программы.</p>` : rows.length ? `<div class="tscroll"><table class="pgrt"><thead><tr><th>Упражнение</th><th class="n">Было</th><th class="n">Стало</th><th class="n">Вес</th><th class="n">Сила</th></tr></thead><tbody>${rows.map(i => `<tr><td>${esc(i.used || i.ex)}${subsNote(i)}</td>
-      ${i.same ? `<td class="n">${setCell(i.first)}</td><td class="n">${setCell(i.last)}</td><td class="n ${cls(i.dw)}">${i.dw != null ? (i.dw > 0 ? '+' : i.dw < 0 ? '−' : '') + esc(fmt(Math.abs(i.dw))) + ' кг' : '—'}</td><td class="n ${cls(i.pct)}">${pct(i.pct)}</td>`
-        : `<td class="n" colspan="4"><span class="note">${i.n > 1 ? 'схема повторов ещё не повторялась' : 'был 1 раз'}</span></td>`}</tr>`).join('')}</tbody></table></div>
+      <div><dt>Тоннаж за тренировку</dt><dd class="${cls(r.avgTon)}">${r.avgTon != null ? pct(r.avgTon) : '—'}</dd></div>
+      <div><dt>Тоннаж всего</dt><dd>${r.tonnage ? esc(fmt(Math.round(r.tonnage / 100) / 10)) + '<small> т</small>' : '—'}</dd></div></dl>
+    ${rows.length && !rows.some(i => i.same) ? `<p class="note">Сравнивать пока не с чем: каждое упражнение сделано один раз — сравнение появится со 2-й недели программы.</p>` : rows.length ? `<div class="tscroll"><table class="pgrt"><thead><tr><th>Упражнение</th><th class="n">Было</th><th class="n">Стало</th><th class="n">≈1ПМ, кг</th><th class="n">Сила</th><th class="n">Тоннаж</th></tr></thead><tbody>${rows.map(i => `<tr><td>${esc(i.used || i.ex)}${subsNote(i)}</td>
+      ${i.same ? `<td class="n">${setCell(i.first)}</td><td class="n">${setCell(i.last)}</td><td class="n">${e1c(i)}</td><td class="n ${cls(i.pct)}">${pct(i.pct)}</td><td class="n ${cls(i.ton)}">${i.ton != null ? pct(i.ton) : '—'}</td>`
+        : `<td class="n" colspan="5"><span class="note">был 1 раз</span></td>`}</tr>`).join('')}</tbody></table></div>
     <p class="note">${PERIOD_NOTE}</p>` : '<p class="note">По программе ещё не было тренировок с весами.</p>'}
     ${acts ? `<div class="acts pgfoot">${acts}</div>` : ''}
   </section>`;
@@ -357,13 +360,14 @@ function journalResults() {
   if (!el) return;
   const done = progs().filter(p => p.status === 'done');
   C.setHTML(el, done.map(p => {
-    const r = programResults(p, C.W()), rows = r.items.filter(i => i.n && i.pct != null && i.n > 1).sort((a, b) => b.pct - a.pct);
+    const r = programResults(p, C.W()), rows = r.items.filter(i => i.n && i.pct != null && i.n > 1).sort((a, b) => b.pct - a.pct), cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
     return `<section class="panel jres" aria-labelledby="jr-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Итоги программы</p><h3 id="jr-${esc(p.id)}">${esc(p.name)}</h3>
       <p class="note">${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))}` : ''}</p></div><button type="button" class="ghost sm" data-ppdf="${esc(p.id)}">⬇ PDF</button></div>
       <dl class="jresk"><div><dt>Сила в среднем</dt><dd class="${r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''}">${r.avgPct != null ? pct(r.avgPct) : '—'}</dd></div>
         <div><dt>Тренировок</dt><dd>${r.sessions}<small> из ${r.planned}</small></dd></div>
-        <div><dt>Тоннаж</dt><dd>${r.tonnage ? esc(fmt(Math.round(r.tonnage / 100) / 10)) + '<small> т</small>' : '—'}</dd></div></dl>
-      ${rows.length ? `<details class="jresd"><summary>Рост по упражнениям (${rows.length})</summary><ul class="jresl">${rows.map(i => `<li><span>${esc(i.used || i.ex)}${subsNote(i)}</span><b class="${i.pct > 0 ? 'up' : i.pct < 0 ? 'down' : ''}">${pct(i.pct)}</b></li>`).join('')}</ul></details>` : ''}
+        <div><dt>Тоннаж за тренировку</dt><dd class="${cls(r.avgTon)}">${r.avgTon != null ? pct(r.avgTon) : '—'}</dd></div>
+      <div><dt>Тоннаж всего</dt><dd>${r.tonnage ? esc(fmt(Math.round(r.tonnage / 100) / 10)) + '<small> т</small>' : '—'}</dd></div></dl>
+      ${rows.length ? `<details class="jresd"><summary>Рост по упражнениям (${rows.length})</summary><ul class="jresl">${rows.map(i => `<li><span>${esc(i.used || i.ex)}${subsNote(i)}</span><b class="${cls(i.pct)}">${pct(i.pct)}</b></li>`).join('')}</ul><p class="note">${PERIOD_NOTE}</p></details>` : ''}
     </section>`;
   }).join(''));
 }
