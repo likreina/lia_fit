@@ -1371,3 +1371,203 @@ Die Liste ist
 verschlüsselt
 und nur auf Geräten mit deinem GitHub-Schlüssel verfügbar.
 Deine Auswahl ist
+, Eiweiß an {0} von {1} Tagen
+, Wasser an {0} von {1} Tagen
+, davon im Tagebuch — {0}
+. Wechseln
+. Wie viele Wochen dauert das Programm?
+. Erfasse alles, was du isst — Lücken verfälschen den Verbrauch.
+: {0} kg × {1}
+vault: Entschlüsselung fehlgeschlagen — anderer Schlüssel
+{0} · {1} Min.{2} · {3}{4}{5}
+{0} kcal pro 30 Min. bei mittlerem Tempo
+{0}: {1} gefunden. Wähle dein Studio:
+{0}{1}{2} {3}, {4} {5} pro Woche{6}
+· {0} km
+· Zwischenstand
+· heute {0}
+· Start {0} kg
+· Ziel ✓
+· ≈ {0} kcal
+Australien
+Österreich
+Aserbaidschan
+Argentinien
+Armenien
+Laufen
+Ohne Gelenkschmerzen; in der „leichten Woche“ des Zyklus ruhige Übungen.
+Belarus
+Belgien
+Bandagen und Handschuhe, der Schlag kommt aus Beinen und Rumpf.
+Boxen / Kampfsport
+Zügiges Gehen
+OpenStreetMap kennt keine Studios in {0} — trag den Namen selbst ein.
+Durchschnitt 7 Tage
+Stadt eingeben
+Namen eingeben
+Vereinigtes Königreich
+Radfahren / Heimtrainer
+In Erholung: {0}.
+Zeit
+Ganzer Körper ohne Gelenkbelastung, gut für den Rücken.
+Zweites Programm
+Ausdauer und starke Beine.
+Ausdauer, Herz, Kalorienverbrauch. Höhere Gelenkbelastung als Gehen.
+Deutschland
+Beweglichkeit, Gleichgewicht, Atmung und Erholung.
+Stadt
+Stadt nicht gefunden — prüfe den Namen
+Rudergerät
+Georgien
+Daten © OpenStreetMap-Mitwirkende. Dein Studio fehlt? Trag den Namen selbst ein.
+Noch {0} bis zum Ziel
+Andere Trainings
+Sonstiges
+Ägypten
+Letzte 30 Tage
+Letzte 7 Tage
+Speichern
+Noch keine Einträge. Füge Laufen, Schwimmen, Yoga hinzu — alles außer Krafttraining.
+Eintrag geändert
+Spielerisches Cardio mit Sprints und Drehungen.
+Indonesien
+Intervall (HIIT)
+Spanien
+Suche Studios…
+Yoga
+Kasachstan
+Kanada
+Gelenkschonendes Cardio, gut für Beine und Po.
+Cardio mit Koordination und guter Laune.
+Cardio für Beine, Rücken und Arme.
+Cardio, Koordination, Arm- und Rumpfkraft.
+Zypern
+China
+Mannschaftssport
+Kurze intensive Abschnitte mit Pausen: spart Zeit, fordert stark.
+Kirgisistan
+Ski / Snowboard
+Jede Aktivität, die nicht in der Liste steht.
+Leicht
+Langsam und kontrolliert, Atem nicht anhalten.
+Mexiko
+Rumpfmuskulatur und Haltung, Bewegungskontrolle.
+Sanftes Ganzkörper-Cardio, schont Knie und Rücken.
+Name und Trainer
+Suchen
+Zum Beispiel „Hip Thrust 80 kg × 8“.
+Zum Beispiel Berlin
+Beginne mit Laufen und Gehen im Wechsel, steigere den Umfang um höchstens 10 % pro Woche.
+Nicht auf die Griffe stützen — Oberkörper gerade halten.
+Keine Übungen mit Sätzen wie „3×10“ gefunden. Prüfe die Datei oder füge den Text ein.
+Karte nicht erreichbar — prüfe die Verbindung oder trag den Namen selbst ein.
+Höchstens 2–3 Mal pro Woche und nicht an schweren Beintagen.
+VAE
+Beschreibe sie in der Notiz.
+Ruh dich aus — das nächste schlage ich morgen vor.
+Sehr intensives Cardio und Wadentraining.
+Stöcke nach Körpergröße (Größe × 0,68), nach hinten abstoßen, nicht nach unten.
+Erstes Programm
+Die ersten Abfahrten zum Aufwärmen.
+Pilates
+Schwimmen
+8-Wochen-Plan
+Programmplan
+Nach Übungen
+Beweglichkeit und Erholung nach dem Krafttraining.
+Noch leer. Übertrage die Schritte vom Handy oder der Uhr.
+Prüfe die Schrittzahl
+Auf den Fußballen springen, nicht zu hoch.
+Schultern und Knie vor dem Spiel aufwärmen.
+Füße und Sprunggelenke aufwärmen.
+Dehnen / Faszienrolle
+Verbrauch, ca.
+Russland
+USA
+Das schonendste Cardio: jeden Tag geeignet, auch an Erholungstagen.
+Saudi-Arabien
+Heute schon trainiert ✓
+Heute noch keine Schritte
+Sattel so hoch, dass das Bein unten fast gestreckt ist.
+Serbien
+Fordert Po und Oberschenkel stark, treibt den Puls schnell hoch.
+Seilspringen
+Nordic Walking
+Achte beim Springen auf Sprunggelenke und Knie.
+Als Nächstes laut Plan — Woche {0} · {1}: {2}.
+Gemischte Übungen mit Körpergewicht und Geräten, Ausdauer und Kraft.
+Erst Beine, dann Rumpf, zuletzt Arme.
+Gespeichert: {0} {1}
+Noch nichts zu vergleichen: kein Wiederholungsschema hat sich wiederholt — Vergleiche gibt es meist ab Woche 2.
+Ganzen Fuß aufsetzen, nicht auf die Griffe stützen.
+Stepper / Treppen
+Land
+Bewegungsablauf
+Thailand
+Tanzen
+Ein Tempo, bei dem du reden, aber nicht singen kannst. Bequeme Schuhe, gerader Rücken.
+Tennis / Padel
+Technik vor Tempo, besonders bei explosiven Bewegungen.
+Trainer
+Trainer: {0} ·
+Studiotraining 1–4
+Training hinzugefügt
+Trainings {0} von {1}{2}{3}
+Türkei
+Bis zu leichter Spannung dehnen, 20–40 Sekunden halten.
+{0} {1} löschen
+Schritte vom {0} löschen
+Usbekistan
+Dauer in Minuten angeben
+Periodisierung berücksichtigt: Sätze werden nur im selben Wiederholungsschema verglichen (1–5, 6–8, 9–12, 13–16, 17+) — schwere 4er-Sätze miteinander, 12er miteinander. Innerhalb eines Schemas nach geschätztem Maximum (≈1RM, Brzycki). „—“ heißt, das Schema hat sich noch nicht wiederholt.
+Periodisierung berücksichtigt: Sätze werden nur im selben Wiederholungsschema verglichen (1–5, 6–8, 9–12, 13–16, 17+). Innerhalb eines Schemas nach geschätztem Maximum (≈1RM, Brzycki).
+Frankreich
+Functional / CrossFit
+Fußball, Volleyball, Basketball — Cardio und Geschicklichkeit.
+Gehen mit Stöcken: bezieht Arme und Rücken ein, schont die Knie.
+Ziel in 14 Tagen
+Tagesziel erreicht 🎉
+Ziel — {0} {1} pro Woche, änderbar im
+Wechsle die Lagen, achte auf die Atmung.
+Schritte
+Schritte pro Tag
+Schritte, letzte 14 Tage
+Schritte zum Ziel
+Schweiz
+Crosstrainer
+1 Mal
+im selben Wiederholungsschema
+Gewicht
+Jahr
+Jahre
+im gesamten Programm
+von 14
+Jahre
+Min.
+optional
+Wiederholungsschema noch nicht wiederholt
+Ziel {0}{1}
+Schritt
+Schritte
+Schritte
+— in 3 Wochen: im Schnitt {0} kcal, Gewicht {1}{2} kg pro Woche ({3} Tage erfasst, {4} Messungen).
+— Training, {0}
+≈ {0} kg
+✓ Im Tagebuch: {0} {1} · zuletzt {2}
+🔍 Studio in deiner Stadt finden
+🔥 Serie {0} {1}
+Intensität
+Verlauf
+Cardio, Yoga, Schwimmen, Spiele — alles außer Kraft. Krafttraining kommt ins „Journal“.
+Km
+Minuten
+Meine Einträge
+Profil und Fragebogen
+Tagesziel
+Was jede Aktivität bringt und wie sie sicher gelingt. Der Kalorienverbrauch ist geschätzt, nach MET-Tabellen und deinem Gewicht.
+Schritte am Tag
+14 Tage
+Name des Trainers (optional)
+Zum Beispiel „Erstes Programm“
+Schritte heute
+z. B. 8500

@@ -16,7 +16,6 @@ const pressed = name => document.querySelector(`[data-o${name}][aria-pressed=tru
 
 export function initOnboard(ctx) {
   C = ctx;
-  $('#onbopen').onclick = () => openOnboard();
   $('#onbform').addEventListener('click', e => {
     const b = e.target.closest('[data-osex],[data-ogoal],[data-oexp],[data-omode],[data-owg]');
     if (!b) return;

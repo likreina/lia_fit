@@ -31,7 +31,7 @@ test.describe('просмотр', () => {
     await expect(page.locator('#tab-program')).toBeVisible();
     await page.locator('.tabs a[data-grp=health]').click();
     await expect(page.locator('#tab-body')).toBeVisible();
-    await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Ограничения']); // «Цикл» — только если в анкете женский пол
+    await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Шаги', 'Ограничения']); // «Цикл» — только если в анкете женский пол
     await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length);
     await expect(page.locator('#tab-progress')).toBeHidden();
     // раздел помнит последний подраздел
