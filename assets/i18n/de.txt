@@ -1272,3 +1272,73 @@ Ziel — {0} {1} pro Woche, änderbar im Fragebogen (Menü „⋯“).
 Monatsziel
 Wochenziel
 Mehr anzeigen ({0})
+{0} Das ist eine Orientierung: Entscheidend ist dein Befinden.
+{0} von {1}
+{0} kg · {1}
+{0} dient nur der Information und ersetzt weder Arzt noch Trainer.
+{0} cm
+„Gewicht & Maße“
+Fragebogen noch nicht ausgefüllt
+Fragebogen ausgefüllt am {0}
+Ohne Namen
+Im Tagebuch
+Die Datei gibt nicht an, wie viele Wochen das Programm dauert. Wie oft soll die Fortschrittsübersicht erscheinen?
+Die Waage kann wegen Wasser mehr anzeigen — das ist normal.
+Startgewicht
+Aktuelles Gewicht
+Zurück zu den gewohnten Gewichten
+Alter
+Zeit für Steigerung
+Zyklustag {0} · {1}
+Fragebogen ausfüllen
+Ändere das Ziel und tippe auf „Hinzufügen“
+Fragebogen bearbeiten
+Ziel {0} bearbeiten
+Der Name wird nur auf diesem Gerät gespeichert. Maße und Gewicht bearbeitest du unter
+Jede Woche
+Alle 2 Wochen
+Alle 4 Wochen
+Wie oft die Übersicht zeigen
+Bestes
+Größter Zuwachs
+Leichter Modus: Beginn der Periode
+Weniger Pressatmung und axiale Belastung — schwere Kniebeugen, Kreuzheben, schwere Beinpresse.
+Du kannst zu den Arbeitsgewichten zurückkehren, wenn du dich gut fühlst.
+Du kannst einen Satz hinzufügen oder das Volumen erhöhen.
+Beginne mit Aufwärmsätzen und steigere schrittweise.
+Keine schweren Gewichte: bleib bei den gewohnten oder reduziere um 10 %, Rekorde später.
+Keine Maximalgewichte: Arbeitsgewichte um 10–20 % senken, keine Sätze bis zum Versagen, keine Rekorde.
+Woche vor der Periode: keine Rekorde
+Normales Training
+Erfahrung
+Längere Satzpausen, achte auf Schlaf.
+Kraftspitze — aber schone die Gelenke
+Leichtes Training, Gehen, Dehnen sind gut. Bei starken Schmerzen — Ruhe.
+Mehr
+Änderbar im Profil.
+Programme
+Gesunken: {0} — prüfe Schlaf, Ernährung und Zyklusphase.
+Profil
+Größe
+Übersicht für {0}
+Übersicht für {0} {1}
+Die Übersicht erscheint auf der Startseite: Trainings, Tonnage, Kraftzuwachs und Rekorde im Zeitraum. Programmergebnisse werden am Ende ohnehin gezeigt.
+Die Übersicht kommt {0} — die Häufigkeit änderst du im
+Bänder sind in diesen Tagen dehnbarer: gut aufwärmen, vorsichtig mit Sprüngen, ruckartigen Bewegungen und tiefen schweren Kniebeugen.
+Die Kraft ist meist auf dem Höhepunkt, Rekorde sind möglich.
+Kraft ist das geschätzte Einwiederholungsmaximum (≈1RM, Brzycki-Formel): erstes Mal im Programm gegenüber dem letzten, für die Hauptvariante der Übung. Bei Übungen ohne Gewicht — nach Wiederholungen.
+Kraft, im Schnitt
+Kraft und Erholung steigen — gute Zeit, Gewicht zu steigern und Rekorde aufzustellen.
+Die Körpertemperatur ist höher — trink mehr Wasser, die Ausdauer kann geringer sein.
+Nur am Programmende
+Training jetzt
+Trainiere wie gewohnt.
+Ziel geändert
+Wochenziel gespeichert
+Häufigkeit der Übersicht
+Häufigkeit gespeichert
+vorher {0}
+im Programm: {0}
+Ersatz: {0}
+nicht angegeben
+Profil

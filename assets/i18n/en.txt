@@ -1272,3 +1272,73 @@ Goal — {0} {1} a week, change it in the questionnaire (menu “⋯”).
 Monthly goal
 Weekly goal
 Show more ({0})
+{0} This is a guideline: how you feel decides.
+{0} of {1}
+{0} kg · {1}
+{0} is for information only and does not replace a doctor or coach.
+{0} cm
+“Weight & measurements”
+Questionnaire not filled in yet
+Questionnaire filled in on {0}
+No name
+In the diary
+The file doesn’t say how many weeks the program lasts. How often should the progress summary appear?
+The scale may go up due to water — that’s normal.
+Starting weight
+Current weight
+Back to usual weights
+Age
+Time to progress
+Cycle day {0} · {1}
+Fill in the questionnaire
+Change the goal and press “Add”
+Edit questionnaire
+Edit goal {0}
+Your name is stored only on this device. Measurements and weight are edited in
+Every week
+Every 2 weeks
+Every 4 weeks
+How often to show the summary
+Best
+Biggest gains
+Easy mode: start of your period
+Fewer straining and spinal-load exercises — heavy squats, deadlifts, heavy leg press.
+You can return to working weights if you feel well.
+You can add a set or increase volume.
+Start with warm-up sets and add weight gradually.
+Don’t lift heavy: keep usual weights or drop 10 %, save records for later.
+Don’t lift max weights: drop working weights by 10–20 %, no sets to failure and no records.
+Week before your period: no records
+Regular training
+Experience
+Rest longer between sets, watch your sleep.
+Peak strength — but protect your joints
+Light workouts, walking and stretching are fine. With strong pain — rest.
+More
+You can change it in your profile.
+Programs
+Dropped: {0} — check sleep, nutrition and cycle phase.
+Profile
+Height
+Summary for {0}
+Summary for {0} {1}
+The summary appears on the home screen: workouts, tonnage, strength gains and records for the period. Program results are shown at its end anyway.
+The summary comes {0} — you can change how often in
+Ligaments are looser these days: warm up well, be careful with jumps, jerks and deep heavy squats.
+Strength is usually at its peak, records are possible.
+Strength is the estimated one-rep max (≈1RM, Brzycki formula): first time in the program vs. the last, for the main variant of the exercise. For bodyweight exercises — by reps.
+Strength, average
+Energy and recovery are rising — a good time to add weight and set records.
+Body temperature is higher — drink more water, endurance may be lower than usual.
+Only at the end of a program
+Training now
+Train as usual.
+Goal updated
+Weekly goal saved
+Summary frequency
+Summary frequency saved
+was {0}
+in the program: {0}
+substitutions: {0}
+not set
+profile
