@@ -718,3 +718,17 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 @media(max-width:600px){.qs>li{padding-inline-start:48px}.qs>li::before{inset-inline-start:10px}}
 .pgmode{flex-wrap:wrap}.discb .primary{flex:none}
 #tab-cycle .mhead,#tab-supps .mhead,#tab-health .mhead{margin-bottom:14px}
+
+/* ---------- язык ---------- */
+.mnp .mlang{align-items:center;cursor:default}.mnp .mlang select{margin-inline-start:auto;min-height:36px;width:auto;max-width:150px;padding:0 8px;font-size:14px}
+/* ---------- анкета ---------- */
+.onbdlg{max-width:680px}
+.onbs{border:1px solid var(--line);border-radius:16px;padding:12px 16px 16px;margin:14px 0 0}
+.onbs legend{font:700 15px var(--display);padding:0 6px}
+.onbs .note{margin:4px 0 8px}
+.onbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.onbg .wfull{grid-column:1/-1}
+.onbch{margin:0}.onbch .chip{min-height:44px;padding:0 16px;font-size:15px;border:1px solid var(--line);color:var(--ink)}
+.onbok{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;line-height:1.45}
+.onbok input{margin-top:3px;flex:none}
+@media(max-width:520px){.onbg:not(.onbm){grid-template-columns:minmax(0,1fr)}}

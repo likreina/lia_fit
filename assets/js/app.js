@@ -1,6 +1,6 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {SEED,BSEED} from './seed.js';
-import {esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek,prsOf} from './core.js';
+import {setLocale,esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,niceTicks,plural,perWeek,prsOf} from './core.js';
 import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
@@ -12,6 +12,10 @@ import {initProgram,renderProgram,overviewProgram} from './program-ui.js';
 import {initWellness,renderWellness,cycleLine,loadCycle,loadSupps} from './wellness-ui.js';
 import {riskBadge,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
+import {initOnboard,maybeOnboard,userName} from './onboard.js';
+import {initI18n,LANGS,getLang,setLang,locale} from './i18n.js';
+// язык — до первой отрисовки, чтобы интерфейс не «мигал» русским
+await initI18n();setLocale(locale());
 import {staleMuscles,progression,suggestWorkout,streak,periodStats,imbalance,goalProgress} from './summary.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,plan,waterNorm,ageAt,entryTotals,dayTotals,periodSummary,weightChange,FOODS,MEALS,adaptiveTDEE} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
@@ -55,7 +59,7 @@ let W=[],B=[],M={},MC=[],PR={},FD=[],WA={},jAll=false,bEdit=null,sel=null,gymF='
 function render(){
   const G=groups(W);
   const sorted=[...W].sort((a,b)=>a.date<b.date?1:-1);
-  $('#sub').textContent=W.length?`Записи с ${dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date)} по ${dLong(sorted[0].date)}`:'Тренировок пока нет';
+  $('#sub').textContent=(userName()?userName()+' · ':'')+(W.length?`Записи с ${dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date)} по ${dLong(sorted[0].date)}`:'Тренировок пока нет');
   const gyms=['Все',...new Set(W.map(w=>w.gym).filter(Boolean))];
   setHTML($('#gyms'),gyms.map(g=>`<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${g===gymF}">${esc(g)}</button>`).join(''));
   $('#gymlist').innerHTML=gyms.slice(1).map(g=>`<option value="${esc(g)}">`).join('');
@@ -295,7 +299,7 @@ function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress
   if(t==='food'){const c=$('#fch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   if(t==='muscles'){const c=$('#mch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   if(['cycle','supps','health'].includes(t))renderWellness(t);
-  const [g,subs]=grpOf(t);
+  const [g,all]=grpOf(t),subs=all.filter(([k])=>k!=='cycle'||PR.sex!=='m'||t==='cycle');
   for(const a of document.querySelectorAll('.tabs a')){const on=a.dataset.grp===g;a.setAttribute('aria-current',on?'page':'false');if(on)a.setAttribute('href','#'+t)}
   const sn=$('#subnav');sn.hidden=subs.length<2;
   if(subs.length>1)setHTML($('#subw'),subs.map(([k,l])=>`<a class="chip" href="#${k}" aria-controls="tab-${k}"${k===t?' aria-current="page"':''}>${l}</a>`).join(''));
@@ -395,7 +399,7 @@ async function sync(){
       setSt('Сохранено · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));break}
   }catch(e){
     setSt(e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
-  syncing=false;if(again){again=false;sync()}
+  syncing=false;if(again){again=false;sync()}else setTimeout(()=>maybeOnboard(),300)
 }
 const setNut=n=>{PR=n.profile||{};FD=n.food||[];WA=n.water||{}};
 function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);savePend();cache();render();sync()}
@@ -532,7 +536,7 @@ function renderLibrary(){
   setHTML($('#llist'),L.length?L.map(x=>`<article class="lcard${x.st?' done':''}">
     <div class="lt"><h3>${esc(x.n)}${riskBadge(x.n)}</h3>${x.eq?`<span class="tag">${esc(EQ[x.eq])}</span>`:'<span class="tag">своё</span>'}</div>
     <div class="lm">${Object.entries(x.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip${lSel.has(k)?' on':''}" style="--w:${v}%">${esc(MNAME[k]||k)} <b>${v}%</b></span>`).join('')}</div>
-    <div class="lf">${x.st?`<span class="ldone">✓ В дневнике: ${x.st.n} ${raz(x.st.n)} · последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё не делала</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canWrite?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
+    <div class="lf">${x.st?`<span class="ldone">✓ В дневнике: ${x.st.n} ${raz(x.st.n)} · последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canWrite?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join(''):'<div class="empty">Ничего не нашлось — попробуй убрать часть мышц или фильтров</div>');
 }
 $('#lbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;const k=p.dataset.bm;lSel.has(k)?lSel.delete(k):lSel.add(k);renderLibrary()});
@@ -715,7 +719,7 @@ function quickAdd(){const txt=$('#qin').value.trim();if(!txt)return;
     r.querySelector('.fs').value=x.s;r.querySelector('.fr').value=x.r;if(x.w!=null)r.querySelector('.fw').value=fmt(x.w);
     if(x.wt!=='total')for(const b of r.querySelectorAll('[data-wt]'))b.setAttribute('aria-pressed',b.dataset.wt===x.wt);
     mcReal(r);ok.push(`${name} ${x.s}×${x.r}${x.w!=null?' · '+fmt(x.w)+' кг':''}`)}
-  $('#qmsg').textContent=(ok.length?`Добавлено: ${ok.join('; ')}. Проверь и нажми «Сохранить».`:'')+(bad.length?` Не поняла: «${bad.join('», «')}» — попробуй так: «присед 3х10 40».`:'');
+  $('#qmsg').textContent=(ok.length?`Добавлено: ${ok.join('; ')}. Проверь и нажми «Сохранить».`:'')+(bad.length?` Не удалось разобрать: «${bad.join('», «')}» — попробуй так: «присед 3х10 40».`:'');
   $('#qin').value=bad.join('; ');saveDraft()}
 $('#qadd').onclick=quickAdd;
 $('#qin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quickAdd()}});
@@ -922,8 +926,9 @@ function renderTemplates(){const L=PR.templates||[];
 // офлайн-режим: сервис-воркер есть только в собранном сайте (scripts/build.js)
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
-const ctx={W:()=>W,PR:()=>PR,change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initWellness(ctx);initDiary(ctx);
+const ctx={W:()=>W,B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
+initProgram(ctx);initWellness(ctx);initDiary(ctx);initOnboard(ctx);
+{const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>setLang(ls_.value)}
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
 if(!ls.get('lia_disc')){$('#discb').hidden=false;$('#discok').onclick=()=>{ls.set('lia_disc','1');$('#discb').hidden=true}}

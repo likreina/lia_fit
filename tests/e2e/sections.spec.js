@@ -36,7 +36,7 @@ test('дневник из текста: список вопросов и заг�
   await page.locator('#djopen2').click();
   await page.locator('#dj_text').fill('01.06 HM\nПрисед в Смите 3х15 20\nНовое упражнение Х 3*10 12\n\n03.06\nЯгодичный мост 3*12 60');
   await page.locator('#dj_go').click();
-  await expect(page.locator('#dj_list > li').first()).toContainText('Нашла 2 тренировки');
+  await expect(page.locator('#dj_list > li').first()).toContainText('Найдено: 2 тренировки');
   await expect(page.locator('#dj_year')).toHaveValue('2026');
   await expect(page.locator('#dj_list')).toContainText('не указан зал');
   await expect(page.locator('[data-djmap]')).toHaveCount(1);
@@ -86,4 +86,40 @@ test('ограничения по здоровью: опасные упражн�
   expect((await axe(page)).violations).toEqual([]);
   await page.goto('/app/#library');
   await expect(page.locator('#tab-library .risk').first()).toBeVisible();
+});
+
+test('анкета при первом входе: исходные данные, имя только на устройстве, мужчине раздел «Цикл» не показывается', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.addInitScript(() => { sessionStorage.setItem('onb_test', '1'); localStorage.removeItem('lia_onb'); });
+  await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+  await page.goto('/app/#health');
+  await expect(page.locator('#onbv')).toBeVisible();
+  await expect(page.locator('#onb_start')).toContainText('первый замер');
+  await page.locator('#onbv').evaluate(e => Promise.all(e.getAnimations({subtree: true}).map(a => a.finished)));
+  expect((await axe(page)).violations).toEqual([]);
+  await page.locator('#onbform button[type=submit]').click();
+  await expect(page.locator('#onb_err')).toContainText('пол');
+  await page.locator('#onb_name').fill('Алекс');
+  await page.locator('[data-osex=m]').click();
+  await page.locator('#onb_by').fill('1990');
+  await page.locator('#onb_h').fill('180');
+  await page.locator('#onb_w').fill('82,5');
+  await page.locator('[data-ogoal=gain]').click();
+  await page.locator('#onb_ok').check();
+  await page.locator('#onbform button[type=submit]').click();
+  await expect(page.locator('#onbv')).toBeHidden();
+  await expect(page.locator('#discb')).toBeHidden();
+  await expect.poll(() => repo.data.profile?.onb).toBe('2026-12-05');
+  expect(repo.data.profile).toMatchObject({sex: 'm', by: 1990, h: 180, goal: 'gain'});
+  expect(repo.data.body.some(m => m.date === '2026-12-05' && m.w === 82.5)).toBe(true);
+  expect(JSON.stringify(repo.data)).not.toContain('Алекс');
+  await expect(page.locator('#sub')).toContainText('Алекс');
+  await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Ограничения']);
+  // повторно не всплывает, правится из меню
+  await page.reload();
+  await expect(page.locator('#onbv')).toBeHidden();
+  await page.locator('#mnb').click();
+  await page.locator('#onbopen').click();
+  await expect(page.locator('#onbvt')).toHaveText('Анкета');
+  await expect(page.locator('[data-osex=m]')).toHaveAttribute('aria-pressed', 'true');
 });
