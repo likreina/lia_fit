@@ -1192,7 +1192,7 @@ workout, {0}
 ≈ {0} kg{1}
 ≈ {0} kcal a day
 ≈1RM {0} kg
-≈1RM — estimated one-rep max by the Epley formula: weight × (1 + reps/30). It compares workouts with different weights and rep counts.
+≈1RM — estimated one-rep max by the Brzycki formula: weight × 36 / (37 − reps). It compares workouts with different weights and rep counts.
 In the diary: {0} {1} · last {2}
 streak: {0} {1}
 {0} {1} kg
@@ -1254,10 +1254,16 @@ for 7 days
 new: {0}
 skipped
 Calorie target by three formulas for your goal, a food diary with macros, water. Summaries: the deficit and how much fat that is (1 kg ≈ 7700 kcal).
-For each exercise an estimated one-rep max is calculated by the Epley formula: weight × (1 + reps / 30). This shows strength growth even if you change the weight and rep count. The growth percentage is the best result of the last three workouts vs the best of the first three. For bodyweight exercises, reps are counted.
+For each exercise the estimated one-rep max is calculated by the Brzycki formula: weight × 36 / (37 − reps). This shows strength growth even when you change weight and reps. Growth percentage is the best result of the last three workouts vs the best of the first three. For bodyweight exercises reps are counted.
 © {0} Strength Diary
 it
 they
 ~exercise
 ~exercises
 ~exercises
+on 1 leg
+on 1 arm
+per arm/leg
+Monthly rings
+Workouts in 30 days
+Workouts {0} of {1}, protein {2} of {3} days, water {4} of {5} days

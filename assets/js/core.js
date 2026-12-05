@@ -9,7 +9,10 @@ export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',DEC);
 export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7);
 export const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 export const dLong=iso=>DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z')):+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1];
-export const e1=(w,r)=>w>0&&r>0?w*(1+Math.min(r,30)/30):null;
+// ≈1ПМ по формуле Бжицки: 36/(37−r). Она честнее к многоповторным подходам (15×15 кг ≥ 6×20 кг);
+// после 20 повторов рост замедляется линейно, а больше 50 повторов не учитываются
+export const e1k=r=>{r=Math.min(r,50);return r<=20?36/(37-r):36/17+(r-20)/30};
+export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
 export const keyOf=it=>it.ex;
 export function groups(W){
   const g=new Map();
@@ -46,11 +49,6 @@ export function csv(W){
 export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
 export const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 export const REN={'Присед в Смите узкие ноги':'Присед в Смите','Отведения на ягодицы, тренажёр':'Разведения на ягодицы, тренажёр','Отведения на ягодицы, рычажный тренажёр':'Разведения на ягодицы, рычажный тренажёр'};
-// Вес в этих упражнениях записывался на одну руку/ногу (уточнено 05.12.2026): правим старые записи
-// с «общим» весом; новые записи и сознательно выбранный «общий» после этой даты не трогаем
-export const WTFIX={'Отведения вбок':'arm','Боковые отведения':'arm','Жим гантелей 45°':'arm','Y-подъемы':'arm',
-  'Румынская с гантелями':'leg','Румынская на 1 ноге':'leg','Болгарские выпады':'leg','Жим одной ногой, блочный тренажёр':'leg',
-  'Жим одной ногой, тренажёр 45° с блинами':'leg','Махи вбок на ягодицы':'leg','Скорпион':'leg','Скорпион (тренажёр)':'leg'},WTFIX_UNTIL='2026-12-05';
 // Переименования залов: «Зал 1» — это HM
 export const GREN={'Зал 1':'HM'};
 export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN[w.gym]||w.gym;let wc=gym!==w.gym;const items=(w.items||[]).map(it=>{let ex=REN[it.ex]||it.ex,m=it.m,v=it.v;
@@ -59,7 +57,6 @@ export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN
     if(ex==='Молитва на пресс'){if(gym==='HM'){ex='Молитва на пресс, кроссовер';m=false}else if(gym==='DDX'){ex='Молитва на пресс, блочный тренажёр';m=true}}
     if(ex==='Жим одной ногой'){if(gym==='DDX')ex='Жим одной ногой, блочный тренажёр';else if(gym==='BF')ex='Жим одной ногой, тренажёр 45° с блинами'}
     if(ex==='Нижний блок (тренажёр)'&&gym==='DDX'){ex='Нижний блок, блочный тренажёр на обе руки';wt='total'}
-    if(WTFIX[ex]&&w.date<=WTFIX_UNTIL&&(wt||'total')==='total')wt=WTFIX[ex];
     if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;return {...it,ex,m,v,wt}}return it});
   if(wc){ch=true;return {...w,gym,items}}return w});return [out,ch]}
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);

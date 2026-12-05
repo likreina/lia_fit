@@ -1192,7 +1192,7 @@ Training, {0}
 ≈ {0} kg{1}
 ≈ {0} kcal pro Tag
 ≈1RM {0} kg
-≈1RM — geschätztes Einwiederholungsmaximum nach der Epley-Formel: Gewicht × (1 + Wiederholungen/30). Damit lassen sich Trainings mit unterschiedlichem Gewicht und unterschiedlicher Wiederholungszahl vergleichen.
+≈1RM — geschätztes Einwiederholungsmaximum nach der Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Damit lassen sich Trainings mit unterschiedlichem Gewicht und unterschiedlicher Wiederholungszahl vergleichen.
 Im Tagebuch: {0} {1} · zuletzt {2}
 Serie: {0} {1}
 {0} {1} kg
@@ -1254,10 +1254,16 @@ für 7 Tage
 neu: {0}
 übersprungen
 Kalorienbedarf nach drei Formeln für dein Ziel, Ernährungstagebuch mit Makros, Wasser. Bilanz: das Defizit und wie viel Fett das ist (1 kg ≈ 7700 kcal).
-Für jede Übung wird das geschätzte Einwiederholungsmaximum nach der Epley-Formel berechnet: Gewicht × (1 + Wiederholungen / 30). So sieht man den Kraftzuwachs, auch wenn Gewicht und Wiederholungszahl wechseln. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
+Für jede Übung wird das geschätzte Einwiederholungsmaximum nach der Brzycki-Formel berechnet: Gewicht × 36 / (37 − Wiederholungen). So sieht man den Kraftzuwachs, auch wenn Gewicht und Wiederholungszahl wechseln. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
 © {0} Krafttagebuch
 sie
 sie
 ~Übung
 ~Übungen
 ~Übungen
+pro Bein
+pro Arm
+pro Arm/Bein
+Monatsringe
+Trainings in 30 Tagen
+Trainings {0} von {1}, Eiweiß {2} von {3} Tagen, Wasser {4} von {5} Tagen

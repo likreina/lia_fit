@@ -529,6 +529,8 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .spark .sl{filter:drop-shadow(0 0 6px color-mix(in oklab,var(--acc) 60%,transparent))}}
 :root[data-theme=dark] .spark .sl{filter:drop-shadow(0 0 6px color-mix(in oklab,var(--acc) 60%,transparent))}
 .btoday,.brings,.bheat,.brecs,.bgoals,.bbal{grid-column:span 2}
+@media(min-width:1001px){.bento{grid-auto-flow:row dense}.btoday{grid-row:span 2}}
+.ovbal{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 .btoday .primary{margin-top:4px}
 .rings{display:flex;gap:18px;align-items:center}
 .rings svg{width:132px;height:132px;flex:none}
@@ -732,3 +734,6 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .onbok{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;line-height:1.45}
 .onbok input{margin-top:3px;flex:none}
 @media(max-width:520px){.onbg:not(.onbm){grid-template-columns:minmax(0,1fr)}}
+.brings,.bgoals{display:flex;flex-direction:column}
+.brings .rings{flex:1;align-items:center}
+.bgoals .ovgf{margin-top:auto}

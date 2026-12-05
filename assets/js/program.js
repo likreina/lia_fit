@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1} from './core.js';
+import {e1, e1k} from './core.js';
 import {CATALOG} from './catalog.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
@@ -218,11 +218,11 @@ export const planAt = (it, w) => it.plan[w - 1] || it.plan[it.plan.length - 1] |
 const rowsOf = (W, ex) => W.flatMap(w => (w.items || []).filter(i => i.ex === ex).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id})))
   .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
-// Вес под новое число повторов — через расчётный максимум (≈1ПМ, Эпли), с шагом 0,5 кг
+// Вес под новое число повторов — через расчётный максимум (≈1ПМ, Бжицки), с шагом 0,5 кг
 export function weightFor(last, r) {
   if (!last || !(last.w > 0) || !r) return last ? last.w ?? null : null;
   if (last.r === r) return last.w;
-  const w = e1(last.w, last.r) / (1 + Math.min(r, 30) / 30);
+  const w = e1(last.w, last.r) / e1k(r);
   return Math.max(0.5, Math.round(w * 2) / 2);
 }
 
