@@ -21,7 +21,18 @@ main:focus{outline:none}
 /* ---------- шапка ---------- */
 header{color:#f1f4ee;position:relative;overflow:clip;
   background:radial-gradient(900px 380px at 92% -40%,var(--glow1),transparent 62%),radial-gradient(700px 320px at -8% 140%,var(--glow2),transparent 60%),var(--head)}
-header::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgb(255 255 255/.14),transparent)}
+header::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent 5%,color-mix(in oklab,#c6ff3d 70%,transparent) 35%,color-mix(in oklab,#ff9a3d 75%,transparent) 65%,transparent 95%);opacity:.8}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(rgb(255 255 255/.07) 1px,transparent 1.3px) 0 0/18px 18px;
+  -webkit-mask-image:linear-gradient(100deg,transparent 30%,#000 70%);mask-image:linear-gradient(100deg,transparent 30%,#000 70%)}
+header .wrap{position:relative;z-index:1}
+header h1{background:linear-gradient(92deg,#fff 0%,#f4ffe0 45%,#d8ff7a 80%,#ffb36b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1 .hlogo{-webkit-background-clip:border-box}
+#sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hchip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px;border-radius:99px;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.1);color:#cfd6ca;font-size:14px;line-height:1.2}
+.hname{color:#fff;font-weight:600;padding-inline-start:4px}
+.hname i{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;font:700 12px var(--display);font-style:normal;color:#1a1206;background:linear-gradient(135deg,#ffb36b,#ff8a1f)}
+
 header .wrap{display:flex;flex-wrap:wrap;gap:22px 32px;align-items:flex-end;justify-content:space-between}
 header p{margin:8px 0 0;color:#b9c0b5}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
@@ -982,5 +993,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .kpi .ks .fire,.fx-fire{color:var(--fox);font-weight:700}
 .rec b,.pgrec{color:var(--fox)}
 .help li::before{background:var(--fox-soft)!important;color:var(--fox)!important}
-.fdhead-fox{display:flex;align-items:center;gap:10px}.fdhead-fox img{width:52px;height:52px}
+.tfox{display:flex;align-items:flex-end;gap:10px;margin:4px 0 16px;max-width:640px}
+.tfox img{flex:none;width:52px;height:52px;margin-bottom:-3px;transform-origin:50% 100%}
+.tfox .bub{margin:0;padding:8px 13px;border-radius:14px 14px 14px 4px;background:var(--fox-soft);border:1px solid color-mix(in oklab,var(--fox) 28%,transparent);font-size:14px;line-height:1.45;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.tabin .tfox img{animation:foxpop .5s var(--ease) .15s both}@keyframes foxpop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}}
+@media(max-width:600px){.tfox img{width:44px;height:44px}.tfox .bub{font-size:13px}}
 .empty.fox{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.empty.fox img{width:96px;height:96px}

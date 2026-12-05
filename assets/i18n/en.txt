@@ -1699,3 +1699,15 @@ Filter
 + Add goal
 by estimated strength
 % — progress toward the goal by estimated strength (≈1RM).
+Even load on all muscles means fewer injuries and a nicer shape.
+Pick muscles and I'll find exercises just for them.
+Every logged workout is a step toward a record. I'll remember it all!
+Follow your coach's plan and I'll tell you what's on the program today.
+Cardio, yoga, swimming: log everything except strength training here.
+Even a walk counts! Copy your steps from your phone or watch.
+Protein in every meal helps your muscles recover.
+Mark what you take so it's easier not to skip.
+Weigh yourself in the morning before eating for more honest numbers.
+On the easy days of your cycle you can lower the weights: that's caring for progress too.
+Mark your limitations and I'll warn you about risky exercises.
+The more accurate your profile, the more accurate my tips.
