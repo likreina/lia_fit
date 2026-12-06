@@ -80,6 +80,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <nav class="subnav" id="subnav" aria-label="Подразделы" hidden><div class="wrap"><div class="chips" id="subw"></div></div></nav>
 <section class="band" id="tab-progress" style="padding-top:20px"><div class="wrap">
   <div class="bento" id="bento"></div>
+</div></section>
+
+<section class="band" id="tab-growth" style="padding-top:20px" hidden><div class="wrap">
+  <h2 class="tabh">Рост по упражнениям</h2>
   <div class="main">
     <div class="panel">
       <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
@@ -102,6 +106,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     </div>
   </div>
   <p class="msum" id="msum"></p>
+  <div class="mhint" id="mhint"></div>
   <div class="mgrid">
     <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Давность</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p><div class="mlist" id="mlist"></div></div>
     <div class="panel" id="mdetail"></div>
@@ -176,6 +181,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
   <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><button type="button" class="ghost sm" id="djopen2">⇪ Загрузить из файла или текста</button><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></span></div>
+  <div id="jheat"></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
   <div class="jbar">
