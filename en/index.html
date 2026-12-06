@@ -87,11 +87,11 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <main id="main" tabindex="-1">
   <section class="band" id="pain" aria-labelledby="p-h">
     <div class="wrap">
-      <h2 id="p-h" class="rv">Sound familiar?</h2>
+      <h2 id="p-h" class="rv">All your fitness progress — instead of dozens of notes</h2>
       <div class="grid3">
         <article class="card rv"><h3>Notes get lost</h3><p>Weights in your notes, the plan in a chat with your coach, food in another app. A month later you can't remember what you lifted last time.</p></article>
         <article class="card rv"><h3>Hard to tell if you're progressing</h3><p>The weight goes up, then the rep scheme changes. Comparing by hand takes ages, and it's easy to quit before you notice results.</p></article>
-        <article class="card rv"><h3>The scale stalls while your body changes</h3><p>The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what really works.</p></article>
+        <article class="card rv"><h3>The scale stalls while your body changes</h3><p>The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.</p></article>
       </div>
     </div>
   </section>
@@ -110,27 +110,55 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
             </svg>
           </figure>
           <h3>Progress for each exercise</h3>
-          <p>Strength gains, records and volume are calculated for you — fairly, even when the weight or rep scheme changes. See where you're growing and when to add weight.</p>
+          <p>Strength gains, records and volume are calculated for you — fairly, even when the weight or rep scheme changes. Track strength gains and get load suggestions.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
-          <h3>Log in a minute</h3>
+          <h3>Log workouts in seconds</h3>
           <p>Say "squat three by ten forty" and the sets are logged. A hint shows your last result, and there's a rest timer.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"></path><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="M9 12l2 2 4-4M9 17h6"></path></svg></div>
-          <h3>Trainer’s program</h3>
+          <h3>Your training plan, always at hand</h3>
           <p>Upload a plan from Excel, PDF or a photo — the diary shows today's workout and sums up the cycle.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
-          <h3>Nutrition next to your workouts</h3>
+          <h3>Workouts and nutrition in one app</h3>
           <p>A calorie target for your goal, macros and water. Find foods by name or barcode.</p>
         </article>
       </div>
       <ul class="more rv" aria-label="And also">
         <li>Muscle load on a body map</li><li>140+ exercises with technique tips</li><li>Steps and cardio</li><li>Cycle and well-being</li><li>Export to Excel</li><li>Works offline</li>
       </ul>
+    </div>
+  </section>
+
+  <section class="band" id="scen" aria-labelledby="s-h">
+    <div class="wrap">
+      <h2 id="s-h" class="rv">Three scenarios — one diary</h2>
+      <div class="scen">
+        <article class="card rv sc">
+          <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Hip thrust</p>
+            <table class="sct"><thead><tr><th>Set</th><th>Previous</th><th>Plan</th><th>Kg</th><th>Reps</th><th></th></tr></thead><tbody><tr class="ok"><th>W</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
+            <p class="scr"><span>Rest</span><b>01:18</b><small>−15 · +15</small></p></div></div>
+          <h3>Workout in progress</h3><p>Tick off sets — your last result and the coach’s plan sit next to every set. Rest is timed for you, and at the end you see what matched the plan.</p><ul class="scl"><li>Warm-up, working and drop sets</li><li>Coach’s plan vs. what you did, per session</li><li>Share a workout in one tap</li></ul>
+        </article>
+        <article class="card rv sc">
+          <div class="scv" aria-hidden="true"><div class="scw scn">
+            <div class="scring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"></circle><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="66 100"></circle></svg><span><b>640</b><small>kcal left</small></span></div>
+            <ul class="scm"><li><span>Breakfast</span><b>420</b></li><li><span>Lunch</span><b>610</b></li><li><span>Snack</span><b>180</b></li></ul><p class="screc"><span class="ph"></span>Buckwheat with chicken · 480 kcal</p></div></div>
+          <h3>Nutrition for your goal</h3><p>See how many calories are left today and which dishes fit. Your own recipes are calculated automatically: calories and macros per portion.</p><ul class="scl"><li>Calories and macros left for the day</li><li>Recipe ideas with photos that fit what’s left</li><li>Your own recipes with automatic macros</li></ul>
+        </article>
+        <article class="card rv sc">
+          <div class="scv" aria-hidden="true"><div class="scw">
+            <p class="scper"><span>1 mo</span><span class="on">3 mo</span><span>Year</span></p>
+            <svg class="scch" viewBox="0 0 300 110" preserveAspectRatio="none"><path class="g" d="M0 30H300M0 60H300M0 90H300"></path><path class="l" d="M0 92 L40 86 L80 88 L120 72 L160 66 L200 54 L240 46 L300 26"></path><circle cx="300" cy="26" r="4"></circle></svg>
+            <dl class="scmx"><div><dt>Strength</dt><dd>+12%</dd></div><div><dt>Weight</dt><dd>−1,8 kg</dd></div><div><dt>Waist</dt><dd>−3 cm</dd></div></dl></div></div>
+          <h3>Progress over a period</h3><p>Strength, weight and measurements over the same period. Before/after photos are framed against your previous shot, and weekly and monthly summaries build themselves.</p><ul class="scl"><li>Estimated max for each exercise</li><li>Strength, nutrition and measurements side by side</li><li>Weekly and monthly reports, guided photos</li></ul>
+        </article>
+      </div>
+      <p class="note scnote rv">Numbers in the examples are illustrative.</p>
     </div>
   </section>
 
@@ -150,7 +178,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="grid3">
         <article class="card rv"><h3>Weight &amp; measurements</h3><p>Waist, hips, weight and your own measurement points on charts — next to your strength gains for the same period.</p></article>
         <article class="card rv"><h3>Before / after photos</h3><p>Compare any two dates with a slider. Photos stay on your device and are never uploaded.</p></article>
-        <article class="card rv"><h3>What works</h3><p>Strength up, waist down, calories on target — you see it at once, without spreadsheets or manual maths.</p></article>
+        <article class="card rv"><h3>One period, all numbers</h3><p>Compare changes in strength, weight and measurements over the same period — without spreadsheets or manual maths.</p></article>
       </div>
     </div>
   </section>
@@ -160,8 +188,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="w-h" class="rv">Who it's for</h2>
       <div class="grid3">
         <article class="card rv"><h3>You train with a coach</h3><p>Your plan is already in the diary: today's workout, last time's weights, results for every exercise and a report for your coach.</p></article>
-        <article class="card rv"><h3>You train on your own</h3><p>An exercise library with technique, muscle load and hints on what you haven't trained for a while. No guesswork — just your numbers.</p></article>
-        <article class="card rv"><h3>You're changing your shape</h3><p>Weight, measurements and photos next to nutrition and strength. See what works and what to change.</p></article>
+        <article class="card rv"><h3>You train on your own</h3><p>An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.</p></article>
+        <article class="card rv"><h3>You're changing your shape</h3><p>Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.</p></article>
       </div>
       <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Help along the way.</b> Short hints when something's unclear, and a summary after each workout. Plain, friendly language.</p></div>
     </div>
@@ -172,7 +200,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="h-h" class="rv">How to start</h2>
       <ol class="steps">
         <li class="rv"><b>Open the diary</b><span>Tap "Start for free" on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.</span></li>
-        <li class="rv"><b>Log your first workout</b><span>Or upload your coach's plan — the diary splits it into days for you.</span></li>
+        <li class="rv"><b>Log your first workout</b><span>Or upload your plan and check the automatically built schedule.</span></li>
         <li class="rv"><b>See your progress</b><span>After a couple of workouts you'll see charts, records and growth percentages for every exercise.</span></li>
       </ol>
     </div>
@@ -183,7 +211,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="q-h" class="rv">FAQ</h2>
       <details class="rv"><summary>Is it free?</summary><p>Yes. All features are free right now, with no ads.</p></details>
       <details class="rv"><summary>Do I need to install anything?</summary><p>No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.</p></details>
-      <details class="rv"><summary>How is progress calculated?</summary><p>For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.</p></details>
+      <details class="rv"><summary>How is progress calculated?</summary><p>For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's most accurate for sets of up to 10–12 reps; above 20 reps the estimate grows slowly instead of blowing up, and reps above 50 are ignored. It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.</p></details>
       <details class="rv"><summary>Where is my data stored?</summary><p>Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.</p></details>
       <details class="rv"><summary>What do I need to save entries?</summary><p>For now, syncing needs a personal GitHub key — the diary shows how to get one in a couple of minutes. You can browse the diary and the demo without a key. We're working on a regular email sign-in.</p></details>
     </div>

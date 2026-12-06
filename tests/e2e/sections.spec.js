@@ -27,8 +27,11 @@ test('программа из текста: вопросы → создать �
   await expect(page.locator('#pgnh')).toContainText('День 1');
   await expect.poll(() => repo.data.profile?.programs?.length).toBe(1);
   await page.locator('[data-pgo]').click();
-  await expect(page.locator('#ov')).toBeVisible();
-  await page.locator('#ov button[type=submit]').click();
+  // тренировка по программе сразу открывается в режиме «Тренировка идёт»
+  await expect(page.locator('#lv')).toBeVisible();
+  await page.locator('#lv_list [data-ok="0"]').first().click();
+  await page.locator('#lv_done').click();
+  await page.goto('/app/#program');
   await expect(page.locator('#pgnh')).toContainText('День 2');
   await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(1);
 });

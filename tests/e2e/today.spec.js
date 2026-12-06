@@ -58,3 +58,16 @@ test('форма тренировки: упражнения можно меня�
   await page.locator('#rows .row').nth(1).locator('[data-mv="-1"]').click();
   expect(await first().inputValue()).not.toBe(a);
 });
+
+test('точка графика открывает эту тренировку в журнале', async ({page, repo, errors}) => {
+  await page.goto('/app/#growth');
+  await page.locator('#list .ex').first().click();
+  const svg = page.locator('#ch');
+  await expect(svg.locator('circle').first()).toBeAttached();
+  if (await page.locator('#discb').isVisible()) await page.locator('#discb button').first().click();
+  await svg.scrollIntoViewIfNeeded();
+  const c = svg.locator('circle').last(), box = await c.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/#journal$/);
+  await expect(page.locator('#wk .wkc.hl')).toHaveCount(1);
+});
