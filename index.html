@@ -53,7 +53,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow"><img class="efox" src="assets/img/fox.svg" width="44" height="44" alt="">Дневник тренировок с лисой</p>
+      <p class="eyebrow"><img class="efox" src="assets/img/fox.svg" width="44" height="44" alt="">Дневник силовых тренировок</p>
       <h1>Видно, как ты становишься сильнее</h1>
       <p class="lead">Записывай подходы за минуту — дневник сам посчитает прогресс по каждому упражнению: расчётный максимум, тоннаж, рекорды. Загрузи программу тренера — и всегда будешь знать, что делать сегодня.</p>
       <div class="cta">
@@ -63,6 +63,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <p class="small">Бесплатно · без установки · телефон и компьютер · без рекламы</p>
     </div>
     <div class="shots">
+      <div class="hfox" aria-hidden="true"><img src="assets/img/fox.svg" width="230" height="230" alt=""></div>
       <figure class="shot desk">
         <picture>
           <source srcset="assets/img/app-desktop-dark.jpg" media="(prefers-color-scheme: dark)">
@@ -87,6 +88,13 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+          <figure class="fchart" aria-hidden="true">
+            <span class="fcv">47,5&nbsp;кг <b>+46%</b></span>
+            <svg viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="fcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+              <path class="fca" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14 L320 120 L0 120Z" fill="url(#fcg)"/>
+              <path class="fcl" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14" pathLength="1"/>
+            </svg>
+          </figure>
           <h3>Прогресс по каждому упражнению</h3>
           <p>Расчётный максимум (≈1ПМ) и тоннаж — честно, даже когда тренер меняет схему повторов. Рекорды, процент роста и подсказка, когда добавлять вес.</p>
         </article>
@@ -157,7 +165,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
         <article class="card rv"><h3>Тренируешься сама или сам</h3><p>Справочник с техникой, нагрузка по мышцам и подсказки, что давно не тренировалось. Никаких догадок — только твои цифры.</p></article>
         <article class="card rv"><h3>Меняешь фигуру</h3><p>Вес, замеры и фото «до / после» рядом с питанием. Видно, что работает: сила растёт, талия уходит.</p></article>
       </div>
-      <div class="foxtip rv"><img src="assets/img/fox.svg" width="96" height="96" alt=""><p><b>Лиса подскажет.</b> Девиз дня, похвала после тренировки и короткая инструкция «Как пользоваться» — дневник говорит с тобой на «ты» и без занудства.</p></div>
+      <div class="foxtip rv"><img src="assets/img/fox.svg" width="96" height="96" alt=""><p><b>Подскажет по ходу.</b> Настрой на день, похвала после тренировки и короткая инструкция, если что-то непонятно. Пишем просто и на «ты».</p></div>
     </div>
   </section>
 
@@ -216,6 +224,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
 <script>
 // Появление блоков при прокрутке; без анимации, если включено «уменьшение движения».
+// лиса в герое поворачивается за курсором (объём через CSS 3D)
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&matchMedia('(hover:hover)').matches){const f=document.querySelector('.hfox img');
+  addEventListener('pointermove',e=>{if(!f)return;const r=f.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;
+    f.style.setProperty('--ry',(dx*36).toFixed(1)+'deg');f.style.setProperty('--rx',(-dy*24).toFixed(1)+'deg')},{passive:true})}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
   document.documentElement.classList.add('js-rv');
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});

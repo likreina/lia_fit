@@ -8,7 +8,7 @@ test.describe('лендинг', () => {
     await expect(page.locator('h1')).toHaveText('Видно, как ты становишься сильнее');
     const cta = page.locator('.hero-copy a.primary');
     await expect(cta).toHaveAttribute('href', 'app/');
-    for (const img of await page.locator('.shots img').all()) {
+    for (const img of await page.locator('.shots img:not(.hfox img)').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
     }

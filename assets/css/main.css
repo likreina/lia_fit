@@ -1234,3 +1234,15 @@ body:not(#_) .chip[aria-pressed=true],body:not(#_) .chip[aria-pressed=true]:hove
   body:not(#_) .tscroll tr.yr th{display:block;background:none;padding:0;font:400 18px var(--display);color:var(--mute)}
 }
 @media(max-width:700px){.pbl{white-space:nowrap;flex-shrink:0}.pbar .chips{flex-shrink:0;display:flex}.pbar .chip{flex-shrink:0;padding-inline:14px}}
+
+/* ===== «Вечная» анимация шапки: два рыжих сияния медленно плывут, линия света бежит по низу ===== */
+body:not(#_) header::before{display:block;content:"";position:absolute;inset:-60% -10%;pointer-events:none;z-index:0;opacity:1;-webkit-mask-image:none;mask-image:none;
+  background:radial-gradient(38% 60% at 20% 50%,rgb(255 95 31/.16),transparent 70%),radial-gradient(30% 55% at 80% 40%,rgb(255 138 82/.14),transparent 70%);
+  filter:blur(8px);animation:aur 22s ease-in-out infinite alternate}
+body:not(#_) header::after{display:block;content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--acc) 50%,transparent) 0 0/40% 100% no-repeat;animation:sweep 7s linear infinite;opacity:.8}
+@keyframes aur{0%{transform:translate3d(-6%,-4%,0) scale(1)}50%{transform:translate3d(8%,6%,0) scale(1.08)}100%{transform:translate3d(-2%,8%,0) scale(.96)}}
+@keyframes sweep{0%{background-position:-40% 0}100%{background-position:140% 0}}
+header h1 .hlogo{animation:lg 4s ease-in-out infinite}
+@keyframes lg{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){body:not(#_) header::before,body:not(#_) header::after,header h1 .hlogo{animation:none}}
