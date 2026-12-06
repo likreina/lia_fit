@@ -1,7 +1,6 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
-import {SEED,BSEED} from './seed.js';
 import {setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,doneToday,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,perWeek,prsOf,live} from './core.js';
 import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
@@ -19,7 +18,6 @@ import {riskBadge,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale} from './i18n.js';
-import {isMyDiary,myPrograms} from './myprograms.js';
 // язык — до первой отрисовки, чтобы интерфейс не «мигал» русским
 await initI18n();setLocale(locale());
 import {staleMuscles,progression,suggestWorkout,streak,periodStats,imbalance,goalProgress,digest} from './summary.js';
@@ -493,7 +491,8 @@ if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttr
   document.body.prepend(b)}
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[]')}catch(e){}
-const SEED0=isMain?SEED:[],BSEED0=isMain?BSEED:[];
+// стартовых данных в коде нет: до первой загрузки из GitHub дневник пуст (публичный код — без личных записей)
+const SEED0=[],BSEED0=[];
 try{const r=ls.get(KEY);W=r?JSON.parse(r):SEED0}catch(e){W=SEED0}
 try{const r=ls.get(KEY+'_body');B=r?JSON.parse(r):BSEED0}catch(e){B=BSEED0}
 try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
@@ -533,7 +532,7 @@ async function sync(){
       setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break}
   }catch(e){
     setSt(e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
-  syncing=false;if(again){again=false;sync()}else{seedMine();vaultSync();setTimeout(()=>maybeOnboard(),300)}
+  syncing=false;if(again){again=false;sync()}else{vaultSync();setTimeout(()=>maybeOnboard(),300)}
 }
 // Личные данные между устройствами — зашифрованным «сейфом» в анкете (см. vault.js)
 let vBusy=false,vTimer=0;
@@ -544,13 +543,6 @@ async function vaultSync(){if(!tok||vBusy||syncing)return;vBusy=true;
     else if(r?.failed)console.warn('vault: не удалось расшифровать — другой ключ')}
   catch(e){console.warn('vault',e)}finally{vBusy=false}}
 setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
-// Две программы тренера из этого дневника — добавляются один раз (см. myprograms.js)
-function seedMine(){if(!isMain)return;if(tok&&PR.pseed===1){renameMine();return}if(!tok||PR.pseed||!isMyDiary(W))return;const ex=PR.programs||[],mine=myPrograms(live(W),today()).filter(p=>!ex.some(x=>x.id===p.id));
-  change({t:'prof',p:{programs:[...ex.map(x=>x.status==='active'?{...x,status:'paused'}:x),...mine],pseed:2,mode:'program'}})}
-// старые названия «Тренировка в зале 1–4» / «План на 8 недель» → «Первая программа» / «Вторая программа»
-function renameMine(){const NM={'pg-gym4':['Тренировка в зале 1–4','Первая программа'],'pg-plan8':['План на 8 недель','Вторая программа']};
-  const list=(PR.programs||[]).map(p=>{const r=NM[p.id];if(!r||p.name!==r[0])return p;return {...p,name:r[1],days:p.days.map((d,i)=>/^Тренировка в зале \d$/.test(d.name)?{...d,name:`День ${i+1}`}:d)}});
-  change({t:'prof',p:{programs:list,pseed:2}})}
 const setNut=n=>{PR=n.profile||{};FD=n.food||[];WA=n.water||{}};
 function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);savePend();cache();render();
   // несколько правок подряд (подходы, галочки) уходят одним сохранением

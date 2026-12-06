@@ -2,7 +2,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import {test, expect, withToken, DATA} from './fixtures.js';
 
-const axe = page => new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+// контраст меряем после переходов цвета (иначе под нагрузкой axe ловит кнопку посреди анимации)
+const axe = async page => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+  return new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+};
 const ok = async page => { await page.locator('#discok').click(); };
 
 test('программа из текста: вопросы → создать → следующая тренировка → сохранение отмечает её', async ({page, repo, errors}) => {

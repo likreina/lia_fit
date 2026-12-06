@@ -1,9 +1,8 @@
-// Проверка формата дневника на тестовом файле tests/fixtures/diary.json (выдуманные замеры)
-// и стартовых данных seed.js: ловит повреждённую структуру до того, как она сломает дневник.
+// Проверка формата дневника на тестовом файле tests/fixtures/diary.json (выдуманные замеры):
+// ловит повреждённую структуру до того, как она сломает дневник.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SEED, BSEED} from '../../assets/js/seed.js';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const isNum = v => v === null || (typeof v === 'number' && Number.isFinite(v));
@@ -46,7 +45,3 @@ test('тестовый дневник имеет формат v2 и коррек
   checkBody(data.body, 'diary.json');
 });
 
-test('стартовые данные (seed.js) корректны', () => {
-  checkWorkouts(SEED, 'SEED');
-  checkBody(BSEED, 'BSEED');
-});
