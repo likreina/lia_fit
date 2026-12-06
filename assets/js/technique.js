@@ -120,6 +120,6 @@ const ILL = {
   'Болгарские выпады': 'bulgarian', 'Жим гантелей сидя': 'db-ohp', 'Жим ногами 45°': 'leg-press', 'Жим штанги лёжа': 'bench',
   'Присед со штангой': 'squat', 'Разгибания на квадрицепс': 'leg-ext',
   'Румынская со штангой': 'rdl', 'Верхний блок, широкий хват': 'lat-pull', 'Тяга гантели в наклоне': 'db-row',
-  'Нижний блок': 'cable-row', 'Ягодичный мост': 'hip-thrust',
+  'Нижний блок': 'cable-row', 'Махи гантелей': 'lateral', 'Ягодичный мост': 'hip-thrust',
 };
-export function illOf(name) { const f = ILL[name]; return f ? `../assets/img/ex/${f}.webp` : null; }
+export function illOf(...names) { for (const n of names) if (ILL[n]) return `../assets/img/ex/${ILL[n]}.webp`; return null; }
