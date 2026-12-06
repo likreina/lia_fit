@@ -1872,3 +1872,30 @@ Datensynchronisierung
 Nahrungsergänzung und Vitamine
 Gesundheitliche Besonderheiten
 Cardio und mehr
+Alle Studios
+Noch nichts zum Vergleichen: Du brauchst zwei weitere vergleichbare Trainings.
+Noch nichts zum Vergleichen: Du brauchst ein weiteres vergleichbares Training mit gleicher Wiederholungszahl.
+Mehr Wiederholungen pro Satz: von {0} auf {1} ({2}).
+Weniger Wiederholungen pro Satz: von {0} auf {1} ({2}).
+Gleich viele Wiederholungen pro Satz: {0}.
+Das Arbeitsgewicht bei {0} Wiederholungen ist seit 3 Trainings gleich — {1} kg. Versuch eine Wiederholung oder etwas mehr Gewicht.
+Das Arbeitsgewicht bei {0} Wiederholungen stieg von {1} auf {2} kg: {3}.
+Das Arbeitsgewicht bei {0} Wiederholungen sank von {1} auf {2} kg: {3}.
+Das Arbeitsgewicht bei {0} Wiederholungen bleibt bei {1} kg.
+Verglichen wird die gleiche Wiederholungszahl in derselben Übungsvariante.
+≈1RM ist eine Schätzung, kein gemessenes Maximum; ab 10 Wiederholungen ist sie ungenauer.
+Starte mit deinem ersten Training
+Trag ein, was du heute gemacht hast, oder lade das Programm deines Trainers — das Tagebuch rechnet den Fortschritt selbst.
+Erstes Training eintragen
+Beispiel ansehen
+Schnellaktionen
+Ernährung heute
+Erste Mahlzeit hinzufügen
+Deine Woche in Zahlen
+Dein Monat in Zahlen
+Zeitraum in Zahlen
+Highlight
+Neuer Rekord:
+Am stärksten gestiegen:
+Trainingsziel erreicht
+Keine Trainings in diesem Zeitraum.

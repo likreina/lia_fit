@@ -13,8 +13,8 @@ test.describe('залы', () => {
     repo.data = legacy;
     await withToken(page);
     await page.goto('/app/#growth');
-    await expect(page.locator('#gyms .chip', {hasText: 'HM'})).toBeVisible();
-    await expect(page.locator('#gyms .chip', {hasText: 'Зал 1'})).toHaveCount(0);
+    await expect(page.locator('#gyms option', {hasText: 'HM'})).toHaveCount(1);
+    await expect(page.locator('#gyms option', {hasText: 'Зал 1'})).toHaveCount(0);
     await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
     expect(repo.data.workouts.some(w => w.gym === 'Зал 1')).toBe(false);
     expect(repo.data.workouts.filter(w => w.gym === 'HM').length).toBe(n);

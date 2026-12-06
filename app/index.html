@@ -87,8 +87,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="main">
     <div class="panel">
       <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
-      <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
-      <div class="chips" id="gyms"></div>
+      <div class="frow"><input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select></div>
       <div class="list" id="list"></div>
       <p class="note" style="margin:10px 0 0">% — насколько выросла сила за выбранный период. Считаем по расчётному максимуму (≈1ПМ): так подходы с разным весом и повторами можно сравнить. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам.</p>
     </div>
