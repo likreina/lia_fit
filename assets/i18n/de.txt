@@ -926,7 +926,7 @@ Trainings
 Trainings für {0}
 Trainings fallen
 Trainings seit Montag
-Die Trainings liegen auf GitHub, daher sind sie auf allen Geräten gleich. Ansehen geht ohne Anmeldung, zum Eintragen füge auf jedem Gerät einmal einen Zugriffsschlüssel hinzu:
+Deine Trainings liegen in deinem privaten GitHub-Repository – auf allen Geräten gleich und nur für dich sichtbar. Um sie zu öffnen und einzutragen, füge auf jedem Gerät einmal einen Zugriffsschlüssel hinzu:
 Trainings, Maße und Ernährung liegen in einer Datei auf GitHub, daher ist das Tagebuch auf allen Geräten gleich; offline warten Änderungen im Browser. Fortschrittsfotos werden nur auf deinem Gerät gespeichert und nirgendwohin gesendet. Speicherung in einem persönlichen Konto mit E-Mail-Anmeldung ist geplant.
 Training
 Trainings
@@ -1744,3 +1744,4 @@ Profil und Fragebogen öffnen
 Profil und Profilwechsel
 Wie soll das neue Profil heißen? Es bekommt ein eigenes leeres Tagebuch.
 Test
+Kein Zugriff auf lia_fit-data – gib deinem Schlüssel Zugriff; Änderungen bleiben auf dem Gerät
