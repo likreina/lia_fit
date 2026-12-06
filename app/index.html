@@ -87,10 +87,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 class="tabh">Рост по упражнениям</h2>
   <div class="main">
     <div class="panel">
+      <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button></div></div>
       <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
       <div class="chips" id="gyms"></div>
       <div class="list" id="list"></div>
-      <p class="note" style="margin:10px 0 0">% — рост силы по расчётному максимуму (≈1ПМ, формула Бжицки): вес и повторы приводятся к одному числу, поэтому тяжёлые подходы на 4 и лёгкие на 12 сравнимы. Лучший подход из первых 3 тренировок против лучшего из последних 3. Для упражнений без веса — по повторам.</p>
+      <p class="note" style="margin:10px 0 0">% — насколько выросла сила за выбранный период. Считаем по расчётному максимуму (≈1ПМ): так подходы с разным весом и повторами можно сравнить. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам.</p>
     </div>
     <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
   </div>
@@ -151,7 +152,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="fmeals" id="fmeals"></div>
 
   <div class="panel fper">
-    <div class="mhead"><h3>Итоги</h3>
+    <div class="mhead"><h3>Итоги питания</h3>
       <div class="chips seg2 seg2-2" id="fperb" role="group" aria-label="Период">
         <button type="button" class="chip" data-fp="7" aria-pressed="true">7 дней</button>
         <button type="button" class="chip" data-fp="30" aria-pressed="false">30 дней</button>
@@ -185,14 +186,15 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div id="jheat"></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
-  <div class="jbar">
-    <label class="f">С даты<input type="date" id="jf"></label>
-    <label class="f">По дату<input type="date" id="jt"></label>
-    <button type="button" id="jr" class="ghost">Сбросить</button>
-    <button type="button" id="jsum" class="primary">Сводка за период</button>
-    <span class="note" id="jc"></span>
-  </div>
-  <p class="note jsumh">Сводка строится за выбранные даты, без дат — за последние 4 недели.</p>
+  <section class="panel jsumbox" aria-labelledby="jsh">
+    <div class="phd"><div><h3 id="jsh">Сводка и фильтр по датам</h3><p class="note jsumh">Выбери даты — журнал покажет только их, а сводка посчитает итоги. Без дат — последние 4 недели.</p></div><span class="note" id="jc"></span></div>
+    <div class="jbar">
+      <label class="f">С даты<input type="date" id="jf"></label>
+      <label class="f">По дату<input type="date" id="jt"></label>
+      <button type="button" id="jsum" class="primary">Сводка за период</button>
+      <button type="button" id="jr" class="ghost">Сбросить</button>
+    </div>
+  </section>
   <div id="jsumout" aria-live="polite"></div>
   <div class="wkscroll"><div class="wk" id="wk"></div></div>
   <div class="more"><button type="button" id="jall">Показать все</button></div>
@@ -200,12 +202,20 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-body" style="padding-top:20px" hidden><div class="wrap">
   <div class="bhead"><h2>Вес и замеры</h2><button type="button" class="primary" id="badd"><span aria-hidden="true" style="font-size:20px;font-weight:400">+</span> Записать замер</button></div>
-  <div class="bkpi" id="bkpi"></div>
-  <div class="bgrid">
-    <div class="panel"><h3>Вес, кг</h3><div class="fig" style="min-height:300px"><svg id="bw" role="img" aria-label="График веса"></svg></div></div>
-    <div class="panel"><h3>Замеры, см</h3><div class="legend lg" style="margin-top:8px"><span><i class="t"></i>талия</span><span><i class="h"></i>бёдра</span><span><i class="g"></i>одно бедро</span></div><div class="fig" style="min-height:280px"><svg id="bm" role="img" aria-label="График замеров"></svg></div></div>
-    <div class="panel" id="bxp" hidden><h3>Другие замеры, см</h3><div class="legend lg" id="bxl" style="margin-top:8px"></div><div class="fig" style="min-height:280px"><svg id="bx" role="img" aria-label="График других замеров"></svg></div></div>
+  <div class="pbar" id="bper" role="group" aria-label="Период для графиков и сравнения">
+    <span class="pbl">Сравнить с</span>
+    <div class="chips seg2"><button type="button" class="chip" data-bp="91" aria-pressed="false">3 месяца назад</button><button type="button" class="chip" data-bp="365" aria-pressed="true">год назад</button><button type="button" class="chip" data-bp="all" aria-pressed="false">первым замером</button><button type="button" class="chip" data-bp="custom" aria-pressed="false">своими датами</button></div>
+    <span class="pbd" id="bpd" hidden><label>с <input type="date" id="bp_f"></label><label>по <input type="date" id="bp_t"></label></span>
   </div>
+  <section class="panel bwpan" aria-labelledby="bwh">
+    <div class="phd"><div><h3 id="bwh">Вес</h3><p class="bwnow" id="bwnow"></p></div></div>
+    <div class="fig" style="min-height:300px"><svg id="bw" role="img" aria-label="График веса"></svg></div>
+  </section>
+  <section class="panel" id="bmp" aria-labelledby="bmh" hidden>
+    <div class="phd"><div><h3 id="bmh">Замеры, см</h3><p class="note" id="bmnote">Последнее значение и изменение за период</p></div></div>
+    <div class="mcards" id="bmc"></div>
+  </section>
+  <h3 class="sub">Все записи</h3>
   <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th class="n bxth">Другие</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
 
   <section class="panel phs" aria-labelledby="phh">
@@ -272,7 +282,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="panel disc warnbox" role="note"><b>Сайт не рекомендует принимать БАДы и витамины.</b> Это только твой личный список для напоминания. Назначать, дозировать и отменять добавки должен врач — перед приёмом проконсультируйся со специалистом и сдай анализы.</div>
   <div class="spgrid">
     <section class="panel" aria-labelledby="sp_th"><h3 id="sp_th">Сегодня</h3><div id="sp_today"></div></section>
-    <form class="panel spform" id="sp_form" novalidate><h3 id="sp_ft">Добавить</h3>
+    <form class="panel spform" id="sp_form" novalidate><h3 id="sp_ft">Новая добавка</h3>
       <label class="f">Название<input id="sp_n" list="splist" autocomplete="off" placeholder="например, витамин D3"></label>
       <label class="f">Дозировка<input id="sp_d" autocomplete="off" placeholder="как назначил врач"></label>
       <div class="f"><span class="lb">Когда</span><div class="seg" role="group" aria-label="Время приёма" id="sp_t"><button type="button" data-spt="am" aria-pressed="true">утро</button><button type="button" data-spt="pm" aria-pressed="false">день</button><button type="button" data-spt="ev" aria-pressed="false">вечер</button></div></div>
@@ -306,7 +316,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="mhead"><h2>Другие тренировки</h2></div>
   <p class="note" style="margin:-4px 0 16px">Кардио, йога, плавание, игры — всё, кроме силовых. Силовые записываются в «Журнал».</p>
   <div class="agrid">
-    <form class="panel aform" id="aform" aria-labelledby="afh"><h3 id="afh">Записать</h3>
+    <form class="panel aform" id="aform" aria-labelledby="afh"><h3 id="afh">Добавить тренировку</h3>
       <label class="f">Вид<select id="a_type"></select></label>
       <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Минут<input id="a_min" inputmode="numeric" placeholder="45"></label><label class="f" id="a_kmw">Км<input id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
       <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
@@ -314,7 +324,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <p class="note flag" id="a_err" role="alert"></p>
       <div class="acts"><button type="submit" class="primary" id="a_save">Добавить</button><button type="button" class="ghost" id="a_cancel" hidden>Отмена</button></div>
     </form>
-    <section class="panel" aria-labelledby="ash"><h3 id="ash">Мои записи</h3><dl class="jresk" id="a_sum"></dl><div id="a_list"></div></section>
+    <section class="panel" aria-labelledby="ash"><h3 id="ash">Последние 7 дней</h3><dl class="jresk" id="a_sum"></dl><div id="a_list"></div></section>
   </div>
   <section class="panel" aria-labelledby="arh" style="margin-top:16px"><h3 id="arh">Справочник</h3><p class="note">Что даёт каждый вид нагрузки и как делать его безопасно. Расход калорий — примерный, по таблицам MET и твоему весу.</p><div class="arefs" id="a_ref"></div></section>
 </div></section>
@@ -327,7 +337,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
         <button type="submit" class="primary">Сохранить</button><p class="note flag" id="s_err" role="alert"></p></form>
       <p class="ovl" id="s_gl">Цель в день</p><div class="chips pfchips" id="s_goal" role="group" aria-labelledby="s_gl"></div>
     </section>
-    <section class="panel" aria-labelledby="sch"><h3 id="sch">14 дней</h3><dl class="jresk" id="s_kpi"></dl><div class="stchart" id="s_chart"></div></section>
+    <section class="panel" aria-labelledby="sch"><h3 id="sch">Шаги за 2 недели</h3><dl class="jresk" id="s_kpi"></dl><div class="stchart" id="s_chart"></div></section>
   </div>
   <section class="panel" aria-labelledby="slh" style="margin-top:16px"><h3 id="slh">История</h3><div id="s_list"></div></section>
 </div></section>

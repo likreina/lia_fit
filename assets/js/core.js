@@ -3,12 +3,16 @@
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
 // Язык чисел и дат (см. i18n.js): десятичный разделитель и названия месяцев
-let DEC=',',DFMT=null;
-export function setLocale(loc){DEC=/^(en|zh|ar|he|ja|ko)/.test(loc)?'.':',';DFMT=/^ru/.test(loc)?null:new Intl.DateTimeFormat(loc,{day:'numeric',month:'long',timeZone:'UTC'})}
+let DEC=',',DFMT=null,DMON=null,DSINCE=null;
+export function setLocale(loc){DEC=/^(en|zh|ar|he|ja|ko)/.test(loc)?'.':',';DFMT=/^ru/.test(loc)?null:new Intl.DateTimeFormat(loc,{day:'numeric',month:'long',timeZone:'UTC'});DMON=/^ru/.test(loc)?null:new Intl.DateTimeFormat(loc,{month:'short',year:'2-digit',timeZone:'UTC'});DSINCE=/^ru/.test(loc)?null:new Intl.DateTimeFormat(loc,{month:'long',year:'numeric',timeZone:'UTC'})}
 export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',DEC);
 // год показываем, только если дата не из текущего года (история за прошлые годы)
 const otherY=iso=>+iso.slice(0,4)!==new Date().getFullYear();
 export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7)+(otherY(iso)?'.'+iso.slice(2,4):'');
+// подпись оси времени: на длинных отрезках (больше года) — «мар 21», иначе дата
+export const dAxis=(iso,spanDays)=>spanDays>370?(DMON?DMON.format(new Date(iso.slice(0,10)+'T00:00:00Z')):['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][+iso.slice(5,7)-1]+' '+iso.slice(2,4)):dShort(iso);
+// «с июля 2021» / «since July 2021» — начало дневника в шапке
+export const dSince=iso=>DSINCE?DSINCE.format(new Date(iso.slice(0,10)+'T00:00:00Z')):MONTHS[+iso.slice(5,7)-1]+' '+iso.slice(0,4);
 export const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 export const dLong=iso=>(DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z')):+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1])+(otherY(iso)?' '+iso.slice(0,4):'');
 // ≈1ПМ по формуле Бжицки: 36/(37−r). Она честнее к многоповторным подходам (15×15 кг ≥ 6×20 кг);
