@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, readFileSync, existsSync, rmSync} from 'node:fs';
+import {mkdtempSync, readFileSync, readdirSync, existsSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
@@ -32,13 +32,25 @@ test('у всех ссылок на assets в HTML есть одна и та ж�
   assert.equal(versions.size, 1);
 });
 
-test('import в модулях и иконки манифеста тоже с версией', () => {
-  for (const f of ['assets/js/app.js', 'assets/js/github.js']) {
-    const imports = [...read(f).matchAll(/from\s*'([^']+)'/g)].map(m => m[1]);
-    assert.ok(imports.length > 0, f);
+test('дневник собран в один сжатый файл, import в нём и в частях — с версией', () => {
+  const js = readdirSync(join(out, 'assets/js'));
+  assert.ok(!js.includes('core.js') && !js.includes('github.js'), 'модули склеены в бандл');
+  assert.ok(js.some(f => f.startsWith('chunk-')), 'памятки техники и выгрузка грузятся отдельно');
+  assert.ok(!/\\u04[0-9a-f]{2}/.test(read('assets/js/app.js')), 'кириллица не экранирована (иначе файл в 2 раза больше)');
+  for (const f of js) {
+    const imports = [...read(`assets/js/${f}`).matchAll(/(?:from\s*|import\s*\(\s*)["']([^"']+)["']/g)].map(m => m[1]);
     for (const i of imports) assert.match(i, /\?v=[0-9a-f]{10}$/, `${f}: ${i}`);
   }
+  assert.match(read('assets/js/app.js'), /import\(["']\.\/chunk-/);
   for (const icon of JSON.parse(read('app/manifest.webmanifest')).icons) assert.match(icon.src, /\?v=[0-9a-f]{10}$/);
+});
+
+test('лендинг на других языках попадает в сборку со ссылками на уровень выше', () => {
+  for (const l of ['en', 'de']) {
+    const h = read(`${l}/index.html`);
+    assert.match(h, new RegExp(`<html lang="${l}"`));
+    assert.match(h, /href="\.\.\/assets\/css\/landing\.css\?v=[0-9a-f]{10}"/);
+  }
 });
 
 test('исходники не меняются', () => {
