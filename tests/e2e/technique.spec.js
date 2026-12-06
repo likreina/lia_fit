@@ -16,7 +16,7 @@ test.describe('техника упражнений', () => {
   });
 
   test('своё видео техники сохраняется на устройстве и удаляется', async ({page, repo, errors}) => {
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     await page.locator('#detail [data-tq]').click();
     await expect(page.locator('#tqv')).toBeVisible();

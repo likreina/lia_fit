@@ -12,7 +12,7 @@ test.describe('залы', () => {
     expect(n).toBeGreaterThan(0);
     repo.data = legacy;
     await withToken(page);
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     await expect(page.locator('#gyms .chip', {hasText: 'HM'})).toBeVisible();
     await expect(page.locator('#gyms .chip', {hasText: 'Зал 1'})).toHaveCount(0);
     await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
