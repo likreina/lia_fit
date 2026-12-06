@@ -1946,3 +1946,59 @@ Remove exercise {0}
 Weight, set {0}, {1}
 Reps, set {0}, {1}
 Added: {0}
+My recipes
++ New recipe
+New recipe
+Edit recipe
+Edit recipe {0}
+Delete recipe {0}
++ Serving
+{0} kcal per 100 g · serving {1} g — {2} kcal · P {3} F {4} C {5}
+Build a dish from products — the diary will count calories and macros per serving, and the dish will appear in product search.
+Dish name
+e.g. oatmeal with banana
+Servings
+Cooked weight, g
+Cooked weight — if the dish loses water while cooking. Without it, we use the sum of raw ingredients.
+Products
+Product
+kcal/100 g
+Calories per 100 g
+Remove product
++ Product
+Total {0} kcal · {1} g. Per 100 g: {2} kcal, P {3} F {4} C {5}. Serving {6} g — {7} kcal.
+Add products and grams.
+Name the dish
+Enter grams and calories for “{0}”
+Add at least one product
+Recipe deleted
+Recipe updated
+Recipe saved — it's now in product search
+Before and after
+Over this time
+Green marks smaller measurements and more strength. What counts as good depends on your goal.
+Plan vs. actual
+· {0} of {1} exercises as planned ({2} %)
+· {0} of {1} exercises as planned
+Plan
+Actual
+Result
+as planned
+below plan
+not done
+Beyond plan: {0}
+✓ — sets and reps at least as planned · ↓ — below plan · — — exercise skipped.
+week {0}
+Share
+Share workout from {0}
+Workout text copied — paste it into a message
+Couldn't copy
+📷 Shoot with pose guide
+Line up your silhouette with the last photo — the comparison will be fairer.
+Guide opacity
+↺ Switch camera
+Shoot now
+Shoot in 5 s
+Guide: photo from {0}. Line up your silhouette: same light, same distance.
+This is the first photo from this angle: stand straight, arms at your sides. The grid helps keep the camera level.
+No camera access — allow it in browser settings or choose a file.

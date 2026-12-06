@@ -1,7 +1,7 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
-import {setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,doneToday,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,perWeek,prsOf,live} from './core.js';
+import {setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,doneToday,MEAS_MAIN,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,perWeek,prsOf,live} from './core.js';
 import {getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
@@ -9,6 +9,8 @@ import {parseQuick} from './quick.js';
 import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK,saveVideo,getVideo,deleteVideo} from './photos.js';
 import {initProgram,renderProgram,overviewProgram} from './program-ui.js';
 import {initLive,startLive,openLive,liveActive} from './live-ui.js';
+import {shareWorkout} from './share.js';
+import {initRecipes,renderRecipes,recipeFoods} from './recipes-ui.js';
 import {initProfile,renderProfile} from './profile-ui.js';
 import {initActivity,renderActivity,stepGoal} from './activity-ui.js';
 import {findGyms,gymFinderHTML,suggestCities} from './gymfind.js';
@@ -33,10 +35,16 @@ const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=h
 const focusStack=[];
 // Пока окно открыто, остальная страница inert: Tab не уходит под окно, экранный диктор не читает фон
 function trap(ov){for(const el of document.body.children)if(!/^(SCRIPT|DATALIST)$/.test(el.tagName)&&el.id!=='msg')el.inert=!!ov&&el!==ov}
-function openOv(ov){focusStack.push(document.activeElement);ov.classList.remove('out');ov.classList.add('on');document.documentElement.classList.add('lock');trap(ov)}
-function closeOv(ov){if(!ov.classList.contains('on'))return;
+// системная кнопка «Назад» (Android) и свайп назад (iOS) закрывают верхнее окно, а не уводят со страницы
+function openOv(ov){focusStack.push(document.activeElement);ov.classList.remove('out');ov.classList.add('on');document.documentElement.classList.add('lock');trap(ov);try{history.pushState({ov:ov.id},'')}catch(e){}}
+addEventListener('popstate',()=>{const open=[...document.querySelectorAll('.ov.on:not(.out)')];if(open.length)closeOv(open[open.length-1],true)});
+function closeOv(ov,fromBack){if(!ov.classList.contains('on'))return;
+  if(!fromBack&&history.state&&history.state.ov===ov.id)try{history.replaceState(null,'')}catch(e){}
   const done=()=>{ov.classList.remove('on','out');const other=document.querySelector('.ov.on');trap(other);if(!other)document.documentElement.classList.remove('lock');const lf=focusStack.pop();lf&&lf.isConnected&&lf.focus&&lf.focus({preventScroll:true})};
   if(RM()){done();return}ov.classList.add('out');setTimeout(done,230)}
+// экранная клавиатура: поле в окне не прячется под ней (iOS не сжимает страницу — докручиваем сами)
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches?.('input,select,textarea')||!t.closest('.dlg')||!matchMedia('(pointer:coarse)').matches)return;
+  setTimeout(()=>{const vv=window.visualViewport,r=t.getBoundingClientRect();if(vv&&(r.bottom>vv.height-12||r.top<0))t.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})},320)});
 for(const ov of document.querySelectorAll('.ov')){
   ov.addEventListener('pointerdown',e=>{if(e.target===ov)closeOv(ov)});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOv(ov);return}
@@ -100,7 +108,7 @@ function render(){
   $('#jc').textContent=`Показано ${shown.length} из ${filt?jl.length+' (за период)':sorted.length}`;
   $('#jall').hidden=filt||jl.length<=LIM;$('#jall').textContent=jAll?'Свернуть':`Показать все (${jl.length})`;
   $('#wk').className=$('#wk')._seen?'wk':'wk stg';if(!$('#tab-journal').hidden)$('#wk')._seen=1;
-  let jy='';setHTML($('#wk'),shown.length?shown.map((w,i)=>(w.date.slice(0,4)!==jy?`<h3 class="jyr">${jy=w.date.slice(0,4)}</h3>`:'')+`<article class="panel wkc${w.arch?' arch':''}" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span>${w.arch?'<span class="tag tarch" title="Архив: видно в истории, но не учитывается в советах, рекордах и целях">архив</span>':''}${w.preg?'<span class="tag tpreg" title="Тренировка во время беременности">🤰 беременность</span>':''}<span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}${it.mc&&MM[it.mc]&&it.w!=null?`<br><small>реально ${esc(fmt(realLoad(it.w,MM[it.mc])))} кг</small>`:''}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-tpl="${esc(w.id)}" aria-label="Сохранить тренировку от ${esc(dLong(w.date))} как шаблон">В шаблоны</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty fox"><img src="../assets/img/fox-think.svg" width="96" height="96" alt="">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
+  let jy='';setHTML($('#wk'),shown.length?shown.map((w,i)=>(w.date.slice(0,4)!==jy?`<h3 class="jyr">${jy=w.date.slice(0,4)}</h3>`:'')+`<article class="panel wkc${w.arch?' arch':''}" data-id="${esc(w.id)}" style="--i:${Math.min(i,12)}"><h3>${esc(dLong(w.date))} <span class="tag">${esc(w.gym||'—')}</span>${w.arch?'<span class="tag tarch" title="Архив: видно в истории, но не учитывается в советах, рекордах и целях">архив</span>':''}${w.preg?'<span class="tag tpreg" title="Тренировка во время беременности">🤰 беременность</span>':''}<span class="note" style="margin-inline-start:auto">${(w.items||[]).length} упр.</span></h3><ul>${(w.items||[]).map(it=>`<li><span>${esc(it.ex)}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}${it.mc&&MM[it.mc]&&it.w!=null?`<br><small>реально ${esc(fmt(realLoad(it.w,MM[it.mc])))} кг</small>`:''}</span></li>`).join('')}</ul>${canWrite?`<div class="acts"><button type="button" data-ed="${esc(w.id)}">Изменить</button><button type="button" data-cp="${esc(w.id)}">Повторить</button><button type="button" class="ghost" data-share="${esc(w.id)}" aria-label="Поделиться тренировкой от ${esc(dLong(w.date))}">Поделиться</button><button type="button" class="ghost" data-tpl="${esc(w.id)}" aria-label="Сохранить тренировку от ${esc(dLong(w.date))} как шаблон">В шаблоны</button><button type="button" class="ghost" data-del="${esc(w.id)}">Удалить</button></div>`:''}</article>`).join(''):`<div class="empty fox"><img src="../assets/img/fox-think.svg" width="96" height="96" alt="">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
   renderBody();
   renderTemplates();
   renderMuscles();
@@ -186,6 +194,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.k){sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
   else if(t.dataset.ed)openEd(W.find(w=>w.id===t.dataset.ed),false);
   else if(t.dataset.cp)openEd(W.find(w=>w.id===t.dataset.cp),true);
+  else if(t.dataset.share){const w=W.find(x=>x.id===t.dataset.share);if(w)shareWorkout(w,W,flash)}
   else if(t.dataset.tpl){const w=W.find(x=>x.id===t.dataset.tpl);if(w){const name=(w.items||[]).slice(0,2).map(i=>i.ex.split(',')[0]).join(' + ')+((w.items||[]).length>2?' и др.':'');
     change({t:'prof',p:{templates:[...(PR.templates||[]),{id:'t-'+Date.now().toString(36),name,gym:w.gym,items:(w.items||[]).map(({ex,m,s,r,w:wv,wt,mc,l})=>({ex,m,s,r,w:wv,wt,mc,l,v:'',n:''}))}]}});flash(`Шаблон «${name}» сохранён`)}}
   else if(t.dataset.tgo){const tp=(PR.templates||[]).find(x=>x.id===t.dataset.tgo);if(tp){openEd({id:'',date:today(),gym:tp.gym,items:tp.items},true);$('#dt').textContent='По шаблону';$('#qmsg').textContent=`Шаблон «${tp.name}». Проверь веса и нажми «Сохранить».`}}
@@ -438,6 +447,19 @@ function sparkSVG(pts){const n=pts.length;if(n<2)return '<svg class="mspark" vie
   const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}
   const X=(p,k)=>6+k/(n-1)*188,Y=v=>6+(1-(v-lo)/(hi-lo))*44,d=pts.map((p,k)=>(k?'L':'M')+X(p,k).toFixed(1)+' '+Y(p.v).toFixed(1)).join('');
   return `<svg class="mspark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L194 56L6 56Z" fill="var(--acc)" opacity=".10"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+/* «До и после» за выбранный период: тело, сила, тренировки и питание рядом */
+function renderBA(L,pf,pt){const P=L.filter(m=>m.date>=pf&&m.date<=pt),el=$('#bba');
+  const rows=[...MEAS_MAIN.map(([k,t,u])=>[k,t,u]),...MEAS_EXTRA.map(([k,t])=>[k,t,'см'])].map(([k,t,u])=>{const a=P.filter(m=>m[k]!=null);return a.length>1&&a[0].date!==a[a.length-1].date?{t,u,from:a[0][k],to:a[a.length-1][k],fd:a[0].date,td:a[a.length-1].date}:null}).filter(Boolean);
+  if(!rows.length){el.hidden=true;setHTML(el,'');return}
+  const f=rows.reduce((m,r)=>r.fd<m?r.fd:m,rows[0].fd),t=rows.reduce((m,r)=>r.td>m?r.td:m,rows[0].td),dg=digest(W,B,M,MC,f,t),FS=periodSummary(FD,WA,f,t,null);
+  const d=v=>{const x=Math.round(v*10)/10;return `${x>0?'+':x<0?'−':''}${fmt(Math.abs(x))}`};
+  el.hidden=false;
+  setHTML(el,`<h3 id="bbah">До и после <span class="note">${esc(dShort(f))} → ${esc(dShort(t))}</span></h3>
+    <div class="bbag"><div><p class="ovl">Тело</p><ul class="bbal">${rows.map(r=>`<li><span>${esc(r.t)}</span><span class="n">${esc(fmt(r.from))} → <b>${esc(fmt(r.to))}</b> ${esc(r.u)}</span><b class="n ${r.to<r.from?'up':r.to>r.from?'down':''}">${esc(d(r.to-r.from))}</b></li>`).join('')}</ul></div>
+    <div><p class="ovl">За это время</p><ul class="bbal"><li><span>Тренировок</span><b class="n">${dg.workouts}</b></li>
+      <li><span>Сила в среднем</span><b class="n ${dg.avgPct>0?'up':dg.avgPct<0?'down':''}">${dg.avgPct!=null?esc(pctT(dg.avgPct)):'—'}</b></li>
+      ${FS.logged?`<li><span>Калории в день</span><b class="n">${esc(kc(FS.avg))}</b></li>`:''}</ul>
+      <p class="note">Зелёным — изменения в сторону уменьшения объёмов и роста силы. Что считать хорошим, зависит от твоей цели.</p></div></div>`)}
 function renderBody(){
   const L=[...B].sort((a,b)=>a.date<b.date?-1:1);
   const ser=k=>L.filter(m=>m[k]!=null).map(m=>({d:m.date,v:m[k]}));
@@ -451,6 +473,7 @@ function renderBody(){
   const wAll=ser('w'),wP=inP(wAll);
   setHTML($('#bwnow'),!wAll.length?'<span class="note">Взвешиваний пока нет</span>':!wP.length?`<span class="note">За выбранный период взвешиваний нет — последнее ${esc(fmt(wAll[wAll.length-1].v))} кг, ${esc(dLong(wAll[wAll.length-1].d))}</span>`:`<b>${esc(fmt(wP[wP.length-1].v))}<span> кг</span></b>${wP.length>1?chg(wP,'кг')+` <span class="note">с ${esc(dLong(wP[0].d))} (${esc(fmt(wP[0].v))} кг)</span>`:''}`);
   lineChart($('#bw'),[{c:'var(--acc)',pts:wP,lab:true,wd:3}],'кг');
+  renderBA(L,pf,pt);
   // замеры: карточка на каждый, у кого есть значения в периоде
   const MS=[['waist','Талия'],['hips','Бёдра'],['thigh','Одно бедро'],...MEAS_EXTRA].map(([k,t])=>({k,t,pts:inP(ser(k))})).filter(x=>x.pts.length);
   const anyM=[['waist'],['hips'],['thigh'],...MEAS_EXTRA].some(([k])=>L.some(m=>m[k]!=null));
@@ -795,7 +818,7 @@ function lastBW(){const L=B.filter(m=>m.w>0).sort((a,b)=>a.date<b.date?-1:1);ret
 function nutPlan(){const w=num(PR.w)||lastBW();
   return w?plan({sex:PR.sex||'f',age:ageAt(PR.by,today()),height:num(PR.h),weight:w,bf:num(PR.bf),act:+PR.act||1.375,goal:PR.goal||'keep',rate:+PR.rate||.5,formula:PR.f||'mifflin'}):{formula:null}}
 const trainedOn=d=>W.some(w=>w.date===d);
-function renderFood(){
+function renderFood(){renderRecipes();
   $('#fday').value=fDay;const P=nutPlan(),t=dayTotals(FD,fDay),target=P.target||null;
   const bar=(v,max,cls='')=>`<span class="fbar ${cls}" aria-hidden="true"><i style="width:${Math.min(100,max?v/max*100:0).toFixed(1)}%"></i></span>`;
   const left=target?target-t.kcal:null;
@@ -873,7 +896,8 @@ $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;
 $('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=today();renderFood()};
 $('#fwater').addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(!b)return;change({t:'wat',date:fDay,ml:Math.max(0,(WA[fDay]||0)+ +b.dataset.wa)})});
 /* окно продукта */
-const myFoods=()=>{const m=new Map();for(const e of [...FD].sort((a,b)=>a.date<b.date?1:-1))if(e.name&&e.k100!=null&&!m.has(e.name.toLowerCase()))m.set(e.name.toLowerCase(),[e.name,e.k100,e.p100||0,e.f100||0,e.c100||0,true]);return [...m.values()]};
+const myFoods=()=>[...recipeFoods(),...myFoods0()];
+const myFoods0=()=>{const m=new Map();for(const e of [...FD].sort((a,b)=>a.date<b.date?1:-1))if(e.name&&e.k100!=null&&!m.has(e.name.toLowerCase()))m.set(e.name.toLowerCase(),[e.name,e.k100,e.p100||0,e.f100||0,e.c100||0,true]);return [...m.values()]};
 const fdBtn=x=>`<button type="button" role="option" class="fdo" data-fo='${esc(JSON.stringify(x.slice(0,5)).replace(/'/g,'&#39;'))}'>${esc(x[0])}<small>${kc(x[1])} ккал · Б ${fmt(x[2])} Ж ${fmt(x[3])} У ${fmt(x[4])}${x[5]?' · моё':''}</small></button>`;
 let offT=0,offAC=null;
 function fdSug(){const raw=$('#fd_q').value.trim(),q=raw.toLowerCase().replace(/ё/g,'е');clearTimeout(offT);offAC?.abort();$('#fd_off').textContent='';if(!q){$('#fd_sug').innerHTML='';return}
@@ -1150,6 +1174,25 @@ $('#phform').addEventListener('submit',async e=>{e.preventDefault();const f=$('#
   try{await addPhoto(f,date,pose);$('#ph_f').value='';phPose=pose;flash('Фото сохранено на этом устройстве');renderPhotos()}
   catch(err){$('#ph_err').textContent='Не получилось сохранить фото — возможно, в браузере закончилось место.'}});
 
+/* камера с подсказкой позы: прошлое фото того же ракурса полупрозрачно поверх видео, таймер, вибрация */
+{let stream=null,facing='user',gURL='',cdT=0;
+ const stopCam=()=>{clearInterval(cdT);$('#cam_cd').textContent='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;if(gURL){URL.revokeObjectURL(gURL);gURL=''}};
+ const startCam=async()=>{stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1440},height:{ideal:1920}},audio:false});$('#cam_v').srcObject=stream;await $('#cam_v').play()}catch(e){closeOv($('#camv'));$('#ph_err').textContent='Нет доступа к камере — разреши её в настройках браузера или выбери файл.'}};
+ const pose=()=>document.querySelector('[data-php][aria-pressed=true]').dataset.php;
+ const snap=async()=>{const v=$('#cam_v');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0);
+   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+   const date=$('#ph_d').value||today(),p=pose();closeOv($('#camv'));
+   try{await addPhoto(blob,date,p);phPose=p;flash('Фото сохранено на этом устройстве');renderPhotos()}catch(err){$('#ph_err').textContent='Не получилось сохранить фото — возможно, в браузере закончилось место.'}};
+ if(navigator.mediaDevices?.getUserMedia&&photosOK()){$('#ph_cam').hidden=false;
+  $('#ph_cam').onclick=async()=>{$('#ph_err').textContent='';const L=(await listPhotos()).filter(x=>x.pose===pose()),last=L[L.length-1];
+    const g=$('#cam_g');if(last){gURL=URL.createObjectURL(last.blob);g.src=gURL;g.hidden=false;$('#cam_n').textContent=`Подсказка — фото от ${dLong(last.date)}. Совмести силуэт: тот же свет, то же расстояние.`}else{g.hidden=true;$('#cam_n').textContent='Это первое фото в этом ракурсе: встань ровно, руки вдоль тела. Сетка поможет держать камеру прямо.'}
+    g.style.opacity=$('#cam_op').value/100;$('#camv').classList.toggle('mirror',facing==='user');openOv($('#camv'));startCam()};
+  $('#cam_op').addEventListener('input',e=>{$('#cam_g').style.opacity=e.target.value/100});
+  $('#cam_flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('#camv').classList.toggle('mirror',facing==='user');startCam()};
+  $('#cam_now').onclick=snap;
+  $('#cam_go').onclick=()=>{clearInterval(cdT);let n=5;$('#cam_cd').textContent=n;cdT=setInterval(()=>{n--;if(n>0){$('#cam_cd').textContent=n;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}else{clearInterval(cdT);$('#cam_cd').textContent='';snap()}},1000)};
+  new MutationObserver(()=>{if(!$('#camv').classList.contains('on'))stopCam()}).observe($('#camv'),{attributes:true,attributeFilter:['class']})}}
+
 /* ---------- правка одной записи упражнения (без всей тренировки) ---------- */
 let ieRef=null;
 function openIE(wid,ii,ex){const w=W.find(x=>x.id===wid);if(!w)return;
@@ -1206,7 +1249,7 @@ function renderTemplates(){const L=PR.templates||[];
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
 const ctx={W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initLive({...ctx,names:()=>qNames()});initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+initProgram(ctx);initLive({...ctx,names:()=>qNames()});initRecipes({...ctx,myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
