@@ -1814,11 +1814,11 @@ Je kräftiger die Farbe, desto mehr Tonnage in {0}.
 {0} — {1}
 Beginn des Zeitraums
 Ende des Zeitraums
-Kraft-Tagebuch — bewusst trainieren, Fortschritt sehen
+Kraft-Tagebuch — bewusst trainieren, Fortschritt verfolgen
 So startest du
 Anmelden
 Training · Ernährung · Fortschritt
-Bewusst trainieren. Fortschritt sehen.
+Bewusst trainieren. Fortschritt verfolgen.
 Training, Ernährung, Kraftwerte und Körperveränderungen — in einer App. Das Tagebuch berechnet den Fortschritt jeder Übung und zeigt, was heute ansteht.
 Kostenlos starten
 Demo ausprobieren
@@ -1871,3 +1871,4 @@ Muskelbelastung
 Datensynchronisierung
 Nahrungsergänzung und Vitamine
 Gesundheitliche Besonderheiten
+Cardio und mehr

@@ -10,7 +10,7 @@ test.describe('телефон', () => {
     expect(bar.y + bar.height).toBeGreaterThanOrEqual(vh - 1);
     for (const a of await page.locator('.tabs a').all()) await expect(a).toBeInViewport({ratio: 1});
     await expect(page.locator('.tabs a')).toHaveCount(5);
-    await expect(page.locator('.tabs a[data-grp=health]')).toHaveAccessibleName('Здоровье');
+    await expect(page.locator('.tabs a[data-grp=profile]')).toHaveAccessibleName('Профиль');
   });
 
   test('шапка компактная — не больше пятой части экрана', async ({page, repo, errors}) => {
@@ -60,11 +60,12 @@ test.describe('телефон', () => {
 test.describe('компьютер', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'только десктопная раскладка'));
 
-  test('вкладки сверху с полными названиями, кнопки «назад» нет', async ({page, repo, errors}) => {
+  test('боковое меню с полными названиями, кнопки «назад» нет', async ({page, repo, errors}) => {
     await page.goto('/app/');
     const bar = await page.locator('nav.tabs').boundingBox();
-    expect(bar.y).toBeLessThan(400);
-    await expect(page.locator('.tabs a')).toHaveText(['Прогресс', 'Тренировки', 'Упражнения', 'Питание', 'Здоровье']);
+    expect(bar.x).toBe(0);
+    expect(bar.height).toBeGreaterThan(page.viewportSize().height - 2);
+    await expect(page.locator('.tabs a')).toHaveText(['Сегодня', 'Тренировки', 'Питание', 'Прогресс', 'Профиль']);
     await expect(page.locator('#detail .back')).toBeHidden();
   });
 });

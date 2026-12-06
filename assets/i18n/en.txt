@@ -1814,11 +1814,11 @@ The richer the colour, the more tonnage over {0}.
 {0} — {1}
 Period start
 Period end
-Strength Diary — train mindfully, see your progress
+Strength Diary — train mindfully, track your progress
 How to start
 Sign in
 Workouts · Nutrition · Progress
-Train mindfully. See your progress.
+Train mindfully. Track your progress.
 Workouts, nutrition, strength stats and body changes — in one app. The diary tracks progress for every exercise and tells you what to do today.
 Start for free
 Try the demo
@@ -1871,3 +1871,4 @@ Muscle load
 Data sync
 Supplements and vitamins
 Health considerations
+Cardio and more
