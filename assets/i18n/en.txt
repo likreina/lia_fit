@@ -227,7 +227,7 @@ Lumbar disc herniation or protrusion
 Cervical disc herniation or protrusion
 Yes, completely.
 Let’s get to know each other
-No load for a long time:
+No load for a long time
 Recency
 Load recency: the brighter, the more recent
 Next in the program: week {0}, {1}
@@ -1579,7 +1579,7 @@ Tonnage per workout
 first → last
 by ≈1RM
 ≈1RM, kg
-% — strength gain by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so heavy 4-rep sets and light 12-rep sets are comparable. Best set of the first 3 workouts vs best of the last 3. Bodyweight exercises — by reps.
+% — strength gain over the selected period by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so heavy 4-rep sets and light 12-rep sets are comparable. Best set of the first 3 workouts vs best of the last 3. Bodyweight exercises — by reps.
 {0}{1} · week {2} of {3}
 · coach {0}
 The product database is unavailable — check your connection or enter values manually.
@@ -1746,3 +1746,51 @@ What should the new profile be called? It gets its own empty diary.
 Test
 No access to lia_fit-data — give your key access; changes are kept on this device
 Estimated max
+{0} {1} a week · change
+{0} {1} · since {2}
+{0} {1} this year · brighter means more tonnage
+On average
+ a week
+Best week
+Streak
+{0} {1} on goal
+Workout calendar for the year: {0} training days
+Weight chart period
+Latest value and change since the first measurement
+All entries
+No weigh-ins yet
+Share of total load
+Last worked
+never
+Weekly tonnage · last 12 weeks
+Each bar is a week total; orange is the current week.
+No exercises for this muscle in the last 12 weeks
+Share is the part of this muscle’s load that came from the exercise.
+{0} {1} ago
+Compare with
+3 months ago
+a year ago
+the first entry
+custom dates
+Period for charts and comparison
+Latest value and change over the period
+No measurements in this period — pick a longer one
+No weigh-ins in this period — last one {0} kg, {1}
+since {0} ({1} kg)
+Growth over
+all years
+Period for growth
+Summary and date filter
+Pick dates — the log shows only them and the summary adds them up. Without dates — the last 4 weeks.
+Last 7 days
+Earlier
+No workouts outside the gym this week.
+{0} intensity
+Add a workout
+Steps over 2 weeks
+New supplement
+Edit supplement
+Nutrition summary
+Best weight for each rep count
+% — how much stronger you got over the selected period. We use the estimated max (≈1RM), so sets with different weights and reps can be compared: the best set of the first 3 workouts against the best of the last 3; without weight — by reps.
+Workout calendar, scrolls sideways
