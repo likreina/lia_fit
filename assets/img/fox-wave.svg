@@ -20,5 +20,5 @@
   <circle filter="url(#c)" cx="82" cy="158" r="8" fill="#ff9a3d"/>
   <path d="M122 124 Q146 112 156 86" stroke="#ff9a3d" stroke-width="13" fill="none" stroke-linecap="round"/>
   <circle filter="url(#c)" cx="156" cy="84" r="8" fill="#ff9a3d"/>
-  <path d="M168 70 q8 4 6 14" stroke="#a3e635" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M176 62 q12 6 9 22" stroke="#a3e635" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M168 70 q8 4 6 14" stroke="#8a8986" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M176 62 q12 6 9 22" stroke="#8a8986" stroke-width="3.5" fill="none" stroke-linecap="round"/>
 </svg>

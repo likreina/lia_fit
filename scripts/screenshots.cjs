@@ -60,8 +60,8 @@ function demo() {
   };
   const desk = {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1.5};
   const pick = ex => async p => { await p.locator('#list .ex', {hasText: ex}).first().click(); };
-  await shoot('app-desktop-light.jpg', desk, 'light', '#progress', pick('Присед со штангой'));
-  await shoot('app-desktop-dark.jpg', desk, 'dark', '#progress', pick('Присед со штангой'));
+  await shoot('app-desktop-light.jpg', desk, 'light', '#growth', pick('Присед со штангой'));
+  await shoot('app-desktop-dark.jpg', desk, 'dark', '#growth', pick('Присед со штангой'));
   const toKpi = p => p.evaluate(() => scrollTo(0, document.querySelector('#tab-body h2').getBoundingClientRect().top + scrollY - 16));
   const phone = {...devices['iPhone 13'], deviceScaleFactor: 2};
   await shoot('app-phone-light.jpg', phone, 'light', '#body', toKpi);
@@ -69,12 +69,12 @@ function demo() {
   // превью для соцсетей 1200×630
   const og = await (await b.newContext({viewport: {width: 1200, height: 630}, locale: 'ru-RU'})).newPage();
   await og.setContent(`<!doctype html><html><head>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=Onest:wght@500&display=swap" rel="stylesheet">
-    <style>body{margin:0;width:1200px;height:630px;overflow:hidden;color:#f6eefa;font-family:Onest,sans-serif;
-      background:radial-gradient(900px 420px at 95% -20%,rgb(198 255 61/.18),transparent 62%),radial-gradient(700px 380px at -10% 120%,rgb(139 92 246/.25),transparent 60%),#0e100e}
-      .t{position:absolute;left:72px;top:96px;width:560px}.b{display:flex;gap:14px;align-items:center;font:800 26px Manrope}
-      h1{font:800 58px/1.08 Manrope;letter-spacing:-.02em;margin:36px 0 22px}p{font-size:26px;color:#e2d3ea;margin:0}
-      img.s{position:absolute;left:660px;top:90px;width:760px;border-radius:18px;box-shadow:0 40px 80px -30px rgb(0 0 0/.6)}</style></head>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Onest:wght@500&display=swap" rel="stylesheet">
+    <style>body{margin:0;width:1200px;height:630px;overflow:hidden;color:#0b0b0b;font-family:Onest,sans-serif;
+      background:radial-gradient(900px 420px at 95% -20%,rgb(255 95 31/.16),transparent 62%),#f4f3f0}
+      .t{position:absolute;left:72px;top:96px;width:560px}.b{display:flex;gap:14px;align-items:center;font:500 24px Unbounded;letter-spacing:-.03em}
+      h1{font:500 54px/1.02 Unbounded;letter-spacing:-.045em;margin:36px 0 22px}p{font-size:26px;color:#5c5c5a;margin:0}
+      img.s{position:absolute;left:660px;top:90px;width:760px;border-radius:18px;box-shadow:0 30px 60px -24px rgb(0 0 0/.25)}</style></head>
     <body><div class="t"><div class="b"><img src="http://localhost:${port}/assets/icons/icon.svg" width="52">Дневник силы</div>
     <h1>Видно, как ты становишься сильнее</h1><p>Тренировки, прогресс, вес и замеры</p></div>
     <img class="s" src="http://localhost:${port}/assets/img/app-desktop-light.jpg">
