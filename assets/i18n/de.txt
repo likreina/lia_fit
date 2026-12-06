@@ -1745,3 +1745,4 @@ Profil und Profilwechsel
 Wie soll das neue Profil heißen? Es bekommt ein eigenes leeres Tagebuch.
 Test
 Kein Zugriff auf lia_fit-data – gib deinem Schlüssel Zugriff; Änderungen bleiben auf dem Gerät
+Geschätztes Maximum

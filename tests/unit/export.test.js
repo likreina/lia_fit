@@ -5,7 +5,7 @@ import ExcelJS from 'exceljs';
 import {buildWorkbook} from '../../assets/js/export.js';
 import {migrate} from '../../assets/js/core.js';
 
-const data = JSON.parse(readFileSync(new URL('../../data.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../fixtures/diary.json', import.meta.url), 'utf8'));
 const W = migrate(data.workouts)[0];
 const FD = [{id: 'f1', date: '2026-11-30', meal: 'lunch', g: 200, k100: 110, p100: 4, f100: 1, c100: 21}];
 
