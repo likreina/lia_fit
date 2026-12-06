@@ -1,5 +1,5 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
-import {isTest,isMain,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
+import {isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {SEED,BSEED} from './seed.js';
 import {setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,doneToday,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,perWeek,prsOf,live} from './core.js';
@@ -476,6 +476,10 @@ function cardify(){for(const t of document.querySelectorAll('.tscroll table')){
     if(td.dataset.l!==l)td.dataset.l=l;if((td.dataset.e||'')!==e)td.dataset.e=e;if(btn!==td.classList.contains('tact'))td.classList.toggle('tact',btn)})}}
 new MutationObserver(()=>{cancelAnimationFrame(cardRaf);cardRaf=requestAnimationFrame(cardify)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const KEY='lia_fit_v1';
+// «Посмотреть на примере»: полоса сверху — что это и как завести свой дневник
+if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttribute('role','note');
+  b.innerHTML='<div class="wrap"><p><b>Это пример дневника.</b> Данные выдуманные: можно нажимать что угодно — ничего не сохранится.</p><a class="primary" href="./">Завести свой дневник</a></div>';
+  document.body.prepend(b)}
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[]')}catch(e){}
 const SEED0=isMain?SEED:[],BSEED0=isMain?BSEED:[];
@@ -485,7 +489,7 @@ try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
 try{MC=JSON.parse(ls.get(KEY+'_mc')||'[]')||[]}catch(e){MC=[]}
 try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food||[];WA=x.water||{}}catch(e){}
 const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC));ls.set(KEY+'_nut',JSON.stringify({profile:PR,food:FD,water:WA}))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
-function setSt(t,bad){const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
+function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
 W=migrate(W)[0];
 let syncing=false,again=false,lastSync=0;
 async function sync(){
@@ -534,7 +538,7 @@ $('#sform').addEventListener('submit',e=>{e.preventDefault();tok=$('#tk').value.
 /* меню */
 $('#helpopen').onclick=()=>{openOv($('#helpv'));$('#helpt').focus({preventScroll:true})};
 /* Меню профиля в шапке: открыть профиль, переключиться (мой / тестовый / свои) или создать новый */
-function curProfileName(){return isTest?'Тестовый':isMain?(userName()||'Мой дневник'):(customProfiles().find(x=>x.id===profile())?.name||'Профиль')}
+function curProfileName(){return isDemo?'Пример':isTest?'Тестовый':isMain?(userName()||'Мой дневник'):(customProfiles().find(x=>x.id===profile())?.name||'Профиль')}
 function renderPfMenu(){const cur=profile(),list=[['main',mainName()||'Мой дневник'],['test','Тестовый профиль'],...customProfiles().map(x=>[x.id,x.name])];
   setHTML($('#pfp'),`<p class="pfh">Профили</p>${list.map(([id,n])=>`<button type="button" class="mi pfi" data-pf="${esc(id)}"${id===cur?' aria-current="true"':''}><i aria-hidden="true">${id==='test'?'🧪':esc([...n][0].toUpperCase())}</i><span>${esc(n)}</span>${id===cur?'<b aria-hidden="true">✓</b>':''}</button>`).join('')}
     <button type="button" class="mi" data-pfnew><i aria-hidden="true">+</i><span>Новый профиль</span></button><hr><a class="mi" href="#profile" data-pfgo><i aria-hidden="true">☺</i><span>Открыть профиль и анкету</span></a>`)}
