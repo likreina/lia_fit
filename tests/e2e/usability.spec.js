@@ -161,8 +161,9 @@ test('обзор: показатели с изменением, кольца н�
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
   await page.goto('/app/');
   // еда не ведётся — карточки калорий нет, колец белка и воды тоже
-  await expect(page.locator('#bento .kpi')).toHaveCount(3);
-  await expect(page.locator('#bento .kpi').nth(1)).toContainText('Тоннаж');
+  await expect(page.locator('#bento .kpi')).toHaveCount(4);
+  await expect(page.locator('#bento .kpi').nth(1)).toContainText('Цель на неделю');
+  await expect(page.locator('#bento .kpi').nth(2)).toContainText('Тоннаж');
   await expect(page.locator('#bento .rleg li')).toHaveCount(1);
   await expect(page.locator('#orh')).toHaveText('Цель на неделю');
   await expect(page.locator('#bento .kpi .spark').first()).toBeVisible();

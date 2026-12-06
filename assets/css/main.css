@@ -271,10 +271,10 @@ button,.btn,.chip,.ex,.seg button,.mnp .mi,.wkc{transition:background-color .18s
   @media(hover:hover){.wkc:hover{transform:translateY(-2px);box-shadow:var(--sh2)}}
   .tabin{animation:tabin .4s var(--ease) both}
   /* карточки появляются по очереди, а не все разом */
-  .tabin .kpis>*,.tabin .bcol>*,.tabin .wrap>.panel{animation:tabin .45s var(--ease) both}
-  .tabin .kpis>:nth-child(2),.tabin .bcol>:nth-child(2),.tabin .wrap>.panel:nth-child(2){animation-delay:50ms}
-  .tabin .kpis>:nth-child(3),.tabin .bcol>:nth-child(3),.tabin .wrap>.panel:nth-child(3){animation-delay:100ms}
-  .tabin .kpis>:nth-child(n+4),.tabin .bcol>:nth-child(n+4),.tabin .wrap>.panel:nth-child(n+4){animation-delay:150ms}
+  .tabin .kpis>*,.tabin .bento>.panel,.tabin .wrap>.panel{animation:tabin .45s var(--ease) both}
+  .tabin .kpis>:nth-child(2),.tabin .bento>.panel:nth-child(2),.tabin .wrap>.panel:nth-child(2){animation-delay:50ms}
+  .tabin .kpis>:nth-child(3),.tabin .bento>.panel:nth-child(3),.tabin .wrap>.panel:nth-child(3){animation-delay:100ms}
+  .tabin .kpis>:nth-child(n+4),.tabin .bento>.panel:nth-child(n+4),.tabin .wrap>.panel:nth-child(n+4){animation-delay:150ms}
   /* только прозрачность: transform у предка ломает backdrop-filter панелей в Chrome (тёмный прямоугольник при загрузке) */
   @keyframes tabin{from{opacity:0}to{opacity:1}}
   .fade{animation:fadein .3s var(--ease) both}
@@ -855,8 +855,6 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .btoday .cyline.cy-easy b::before{background:#f59e0b}
 
 /* две колонки обзора: слева «Что сегодня» и рекорды, справа цель, регулярность, цели — без пустот */
-.bcol{grid-column:span 2;display:flex;flex-direction:column;gap:16px;min-width:0}
-.bcol>.panel{grid-column:auto}
 .bento>.bwide{grid-column:1/-1}
 .bwide .gll{grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:6px 10px}
 /* столбцов столько, чтобы ряды были полными: 4 → 4 в ряд (или 2×2), 5–6 → по 3, 7–8 → по 4 */
@@ -865,8 +863,6 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 @media(max-width:900px){.bwide .gll[data-gc="3"]{--gc:1}}
 @media(max-width:640px){.bwide .gll{--gc:1!important}}
 .bwide .ovgf{max-width:640px}
-@media(max-width:1000px){.bcol{grid-column:1/-1}}
-@media(max-width:600px){.bcol{gap:10px}}
 #jres:not(:empty){margin-top:12px}
 .pfgrid .pfhd h3{margin:0 0 2px;font:700 22px/1.2 var(--display)}
 #tab-profile .mhead{margin-bottom:16px}
@@ -1037,13 +1033,29 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   .tabin .wrap>*{animation:tabin .42s var(--ease) both}
   .tabin .wrap>:nth-child(2){animation-delay:40ms}.tabin .wrap>:nth-child(3){animation-delay:80ms}
   .tabin .wrap>:nth-child(4){animation-delay:120ms}.tabin .wrap>:nth-child(n+5){animation-delay:160ms}
-  .tabin .kpis>*,.tabin .bcol>*{animation:tabin .42s var(--ease) both}
+  .tabin .kpis>*,.tabin .bento>.panel{animation:tabin .42s var(--ease) both}
 }
-/* Обзор: колонки заканчиваются вровень; блоки раскладывает balanceOv() */
-.bcol>.panel:last-child{flex:1 1 auto}
-.bento.meas .bcol>.panel{flex:none!important}
-.bcol .gll{grid-template-columns:minmax(0,1fr)}
-.bcol .gll.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
-.bcol .ovgf{max-width:none}
-@media(max-width:1000px){.bcol>.panel:last-child{flex:none}}
-@media(max-width:640px){.bcol .gll.g2{grid-template-columns:minmax(0,1fr)}}
+/* Обзор: блоки идут стопкой на всю ширину, внутри — ровные сетки одинаковых плиток (пустотам неоткуда взяться) */
+.bento{grid-template-columns:minmax(0,1fr)}
+.bento>.panel{grid-column:1/-1}
+.kpi.kring{display:flex;flex-direction:column;gap:8px}
+.kpi.kring .rings{display:flex;align-items:center;gap:12px;margin:0}
+.kpi.kring .rings svg{width:64px;height:64px;flex:none}
+.kpi.kring .rleg{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:2px;font-size:13px}
+.kpi.kring .rleg li{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:6px;align-items:center;padding:0;border:0}
+.kpi.kring .rleg i{grid-row:1}
+.kpi.kring .rleg b{grid-column:2;grid-row:1;margin:0;font:700 20px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.kpi.kring .rleg span{grid-column:2;grid-row:2;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.kring a.ks{color:var(--mute);text-decoration:none;font-size:12px;margin-top:auto}
+@media(hover:hover){.kpi.kring a.ks:hover{color:var(--ink);text-decoration:underline}}
+.btoday .ovfox{margin-bottom:14px}
+.btoday .ovfox img{width:56px;height:56px}
+.btoday .ovpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:8px}
+.btoday .ovpl li,.btoday .ovpl li:first-child{border:0;border-radius:14px;background:var(--soft);padding:10px 12px}
+.btoday .ovpgo,.btoday .ovsug .primary{width:auto;min-width:min(300px,100%)}
+.brecs .recl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.brecs .recl li{margin:0}
+.bento .bgoals .gll{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
+@media(max-width:1100px){.brecs .recl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.brecs .recl{grid-template-columns:minmax(0,1fr)}.btoday .ovpgo,.btoday .ovsug .primary{width:100%}.btoday .ovpl{gap:6px}}
+@media(max-width:600px){.kpi.kring .rings svg{width:48px;height:48px}.kpi.kring .rings{gap:8px}.btoday .ovpl .ovpn{white-space:normal;overflow:visible;text-overflow:clip}}
