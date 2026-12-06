@@ -773,7 +773,7 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 @media(max-width:520px){.onbg:not(.onbm){grid-template-columns:minmax(0,1fr)}}
 .brings,.bgoals{display:flex;flex-direction:column}
 .brings .rings{flex:1;align-items:center}
-.bgoals .ovgadd{margin-top:auto;padding-top:10px}
+.bgoals .ovgadd{margin-top:10px}
 /* выбранный вариант в анкете: лаймовый фон и галочка — видно в обеих темах */
 .onbch .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
 .onbch .chip[aria-pressed=true]::before{content:"✓ "}
@@ -1039,3 +1039,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   .tabin .wrap>:nth-child(4){animation-delay:120ms}.tabin .wrap>:nth-child(n+5){animation-delay:160ms}
   .tabin .kpis>*,.tabin .bcol>*{animation:tabin .42s var(--ease) both}
 }
+/* Обзор: колонки заканчиваются вровень; блоки раскладывает balanceOv() */
+.bcol>.panel:last-child{flex:1 1 auto}
+.bento.meas .bcol>.panel{flex:none!important}
+.bcol .gll{grid-template-columns:minmax(0,1fr)}
+.bcol .gll.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.bcol .ovgf{max-width:none}
+@media(max-width:1000px){.bcol>.panel:last-child{flex:none}}
+@media(max-width:640px){.bcol .gll.g2{grid-template-columns:minmax(0,1fr)}}
