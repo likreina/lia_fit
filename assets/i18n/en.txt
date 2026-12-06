@@ -1794,3 +1794,6 @@ Nutrition summary
 Best weight for each rep count
 % — how much stronger you got over the selected period. We use the estimated max (≈1RM), so sets with different weights and reps can be compared: the best set of the first 3 workouts against the best of the last 3; without weight — by reps.
 Workout calendar, scrolls sideways
+Free workout diary: log sets by voice, track progress and load per muscle, browse the exercise library, count calories against your target, see summaries and goals. Works on phone and computer, nothing to install.
+Log a workout in a minute — the diary works out your progress for every exercise.
+Language

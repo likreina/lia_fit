@@ -8,8 +8,6 @@ import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {parseQuick} from './quick.js';
 import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK,saveVideo,getVideo,deleteVideo} from './photos.js';
-import {techniqueOf,youtubeUrl} from './technique.js';
-import {buildWorkbook,loadExcelJS} from './export.js';
 import {initProgram,renderProgram,overviewProgram} from './program-ui.js';
 import {initProfile,renderProfile} from './profile-ui.js';
 import {initActivity,renderActivity,stepGoal} from './activity-ui.js';
@@ -336,7 +334,7 @@ $('#form').addEventListener('submit',async e=>{
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 async function exportXlsx(){flash('Готовлю таблицу…');
-  try{const X=await loadExcelJS(),wb=buildWorkbook(X,{W,B,FD,WA,M,MC,PR,today:today()});
+  try{const {buildWorkbook,loadExcelJS}=await import('./export.js'),X=await loadExcelJS(),wb=buildWorkbook(X,{W,B,FD,WA,M,MC,PR,today:today()});
     const buf=await wb.xlsx.writeBuffer();dl('dnevnik-sily-'+today()+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     flash('Таблица скачана. Для Google Таблиц: sheets.new → Файл → Импорт → Загрузка')}
   catch(e){flash('Не получилось сделать таблицу — проверь соединение и попробуй ещё раз')}}
@@ -1115,7 +1113,8 @@ async function renderTQVideo(){const box=$('#tqvideo');if(tqURL){URL.revokeObjec
   let v=null;try{v=await getVideo(tqEx)}catch(e){}
   if(v){tqURL=URL.createObjectURL(v.blob);box.innerHTML=`<video src="${tqURL}" controls playsinline preload="metadata" aria-label="Моё видео техники: ${esc(tqEx)}"></video><div class="tqva"><span class="note">Добавлено ${esc(dLong(v.date.slice(0,10)))} · ${Math.round(v.size/1048576)} МБ</span><button type="button" class="ghost sm" id="tq_del">Удалить видео</button></div>`;$('#tq_lbl').firstChild.textContent='Заменить видео'}
   else{box.innerHTML='';$('#tq_lbl').firstChild.textContent='Добавить видео'}}
-function openTQ(ex){tqEx=ex;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex);
+// памятки техники (~65 КБ) грузятся при первом открытии
+async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl}=await import('./technique.js');if(tqEx!==ex)return;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex);
   $('#tqvt').textContent=ex;
   $('#tqbody').innerHTML=p?bodyMap(Object.fromEntries(Object.entries(p.m).map(([k,v])=>[k,v/100])),new Set(),`Работающие мышцы: ${Object.entries(p.m).map(([k,v])=>`${MNAME[k]} ${v}%`).join(', ')}`):'';
   $('#tqinfo').innerHTML=`${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
