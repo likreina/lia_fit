@@ -1667,7 +1667,7 @@ Other
 Hi! I'm Fox — I'll help you get started. Seven steps and the diary is yours.
 I'm Fox, I'll be with you in the diary. Tell me a little about yourself so the tips are more accurate.
 Excel · CSV · text · PDF · photo · backup (.json)
-A workout diary with a fox
+Strength training diary
 Log your sets in a minute — the diary calculates progress for every exercise: estimated max, tonnage, records. Upload your coach's program and you'll always know what to do today.
 Free · no install · phone and computer · no ads
 Estimated max (≈1RM) and tonnage — honest even when your coach changes the rep scheme. Records, growth percentage and a hint when to add weight.
@@ -1686,8 +1686,8 @@ You train on your own
 A technique library, load per muscle and hints about what you haven't trained in a while. No guessing — just your numbers.
 You're changing your shape
 Weight, measurements and before/after photos next to your food log. You see what works: strength goes up, the waist goes down.
-Fox will help.
-A motto of the day, praise after a workout and a short "How to use" guide — the diary talks to you like a friend, without the lecturing.
+Help along the way.
+A boost for the day, praise after a workout and a short guide when something is unclear. Plain, friendly words.
 Hi! I'm here 🦊
 Time to train!
 Great job!
