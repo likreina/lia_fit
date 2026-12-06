@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test';
 
-// «Посмотреть на примере»: выдуманный дневник без ключа и анкеты, ничего не пишет ни на устройство, ни в GitHub
+// «Попробовать демоверсию»: выдуманный дневник без ключа и анкеты, ничего не пишет ни на устройство, ни в GitHub
 test('пример с лендинга: данные есть, анкеты нет, ничего не сохраняется', async ({page}) => {
   const errors = [], gh = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -8,7 +8,7 @@ test('пример с лендинга: данные есть, анкеты не
   await page.route('https://fonts.gstatic.com/**', r => r.abort());
   await page.route('https://api.github.com/**', r => { gh.push(r.request().url()); return r.abort(); });
   await page.goto('/?home');
-  await page.locator('.hero-copy a', {hasText: 'Посмотреть на примере'}).click();
+  await page.locator('.hero-copy a', {hasText: 'Попробовать демоверсию'}).click();
   await expect(page).toHaveURL(/\/app\/\?demo$/);
   await expect(page.locator('.demobar')).toContainText('Это пример дневника');
   await expect(page.locator('#bento .kpi').first()).toBeVisible();

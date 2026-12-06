@@ -52,12 +52,12 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <p id="sub">Загружаю тренировки…</p>
   </div>
   <div class="hact">
-    <button id="st" class="st" type="button" title="Синхронизация с GitHub"></button>
+    <button id="st" class="st" type="button" title="Синхронизация данных"></button>
     <button class="icon" id="thm" type="button" aria-label="Тема оформления">◐</button>
     <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
     <div class="mnp pfp" id="pfp" popover></div>
     <div class="mnp" id="mnp" popover>
-      <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация с GitHub</button>
+      <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация данных</button>
       <hr>
       <button class="mi" id="exp" type="button"><i>↓</i>Таблица Excel / Google</button>
       <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
@@ -84,7 +84,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 
 <section class="band" id="tab-growth" style="padding-top:20px" hidden><div class="wrap">
-  <h2 class="tabh">Рост силы</h2>
+  <h2 class="tabh">Силовые показатели</h2>
   <div class="main">
     <div class="panel">
       <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
@@ -99,7 +99,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-muscles" style="padding-top:20px" hidden><div class="wrap">
   <div class="mhead">
-    <h2>Нагрузка по мышцам</h2>
+    <h2>Мышечная нагрузка</h2>
     <div class="chips seg2" id="mper" role="group" aria-label="Период">
       <button type="button" class="chip" data-per="7" aria-pressed="false">7 дней</button>
       <button type="button" class="chip" data-per="28" aria-pressed="true">4 недели</button>
@@ -280,7 +280,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 
 <section class="band" id="tab-supps" style="padding-top:20px" hidden><div class="wrap">
-  <div class="mhead"><h2>БАДы и витамины</h2></div>
+  <div class="mhead"><h2>Добавки и витамины</h2></div>
   <div class="panel disc warnbox" role="note"><b>Сайт не рекомендует принимать БАДы и витамины.</b> Это только твой личный список для напоминания. Назначать, дозировать и отменять добавки должен врач — перед приёмом проконсультируйся со специалистом и сдай анализы.</div>
   <div class="spgrid">
     <section class="panel" aria-labelledby="sp_th"><h3 id="sp_th">Сегодня</h3><div id="sp_today"></div></section>
@@ -302,7 +302,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 
 <section class="band" id="tab-health" style="padding-top:20px" hidden><div class="wrap">
-  <div class="mhead"><h2>Здоровье и ограничения</h2></div>
+  <div class="mhead"><h2>Особенности здоровья</h2></div>
   <div class="panel disc warnbox" role="note"><b>Это справка, а не медицинская рекомендация.</b> Списки ниже составлены по общим рекомендациям и не учитывают твою ситуацию. Перед тренировками при заболеваниях и после операций обязательно проконсультируйся с лечащим врачом.</div>
   <div class="hlgrid">
     <form class="panel hlpick" id="hl_form">
@@ -380,7 +380,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 id="helpt" tabindex="-1">Как пользоваться</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div class="foxsay"><img src="../assets/img/fox.svg" width="72" height="72" alt=""><p>Привет! Я Лиса — помогу разобраться. Семь шагов, и дневник твой.</p></div>
   <ol class="help">
-    <li><b>Подключи запись.</b> Меню ⋯ → «Синхронизация с GitHub» → вставь ключ. С тем же ключом на телефоне и компьютере будут одни и те же данные; личное (имя, цикл, здоровье) хранится зашифрованным.</li>
+    <li><b>Подключи запись.</b> Меню ⋯ → «Синхронизация данных» → вставь ключ. С тем же ключом на телефоне и компьютере будут одни и те же данные; личное (имя, цикл, здоровье) хранится зашифрованным.</li>
     <li><b>Записывай тренировки.</b> Зелёная кнопка «Записать тренировку»: выбери упражнение — подставится прошлый раз. Можно надиктовать или написать текстом: «присед 3х10 40».</li>
     <li><b>Тренируешься с тренером?</b> «Тренировки → Программа» → загрузи программу файлом, фото или текстом. Каждый день в «Обзоре» будет тренировка по плану, а в конце — итоги программы в «Журнале».</li>
     <li><b>Следи за прогрессом.</b> «Прогресс» — рост силы по каждому упражнению (по расчётному 1ПМ), мышцы, рекорды. В «Журнале» — сводка за любой период и выгрузка в PDF.</li>
@@ -399,7 +399,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="ghost" data-close>Отмена</button><button type="submit" class="primary">Сохранить</button></div>
 </form></div>
 <div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
-  <h2 id="svt">Синхронизация с GitHub</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <h2 id="svt">Синхронизация данных</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <p class="note">Тренировки хранятся в твоём приватном репозитории на GitHub, поэтому на всех устройствах они одинаковые и видны только тебе. Чтобы открыть и записывать их, один раз на каждом устройстве добавь ключ доступа:</p>
   <ol class="steps note">
     <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a> (нужно войти в свой аккаунт).</li>

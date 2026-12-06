@@ -30,7 +30,6 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
       h.removeAttribute('dir');
       h.dataset.staticLang = lang;
       d.querySelectorAll('.in').forEach(e => { e.classList.remove('in'); });
-      d.querySelectorAll('[style]').forEach(e => { if (e.closest('.hfox')) e.removeAttribute('style'); });
       d.getElementById('langsel').innerHTML = '';
       const set = (sel, attr, v) => { const e = d.querySelector(sel); if (e) e.setAttribute(attr, v); };
       set('link[rel=canonical]', 'href', SITE + lang + '/');
