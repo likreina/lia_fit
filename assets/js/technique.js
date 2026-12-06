@@ -114,3 +114,12 @@ export function techniqueKey(name) {
 }
 export function techniqueOf(name) { const k = techniqueKey(name); return k && T[k] ? {key: k, cues: T[k].c, mistakes: T[k].m} : null; }
 export const youtubeUrl = name => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${name} техника выполнения`);
+
+// Иллюстрации техники (инфографика «старт — финиш — мышцы»): точное название из каталога → файл в assets/img/ex.
+const ILL = {
+  'Болгарские выпады': 'bulgarian', 'Жим гантелей сидя': 'db-ohp', 'Жим ногами 45°': 'leg-press', 'Жим штанги лёжа': 'bench',
+  'Присед со штангой': 'squat', 'Разгибания на квадрицепс': 'leg-ext',
+  'Румынская со штангой': 'rdl', 'Верхний блок, широкий хват': 'lat-pull', 'Тяга гантели в наклоне': 'db-row',
+  'Нижний блок': 'cable-row', 'Ягодичный мост': 'hip-thrust',
+};
+export function illOf(name) { const f = ILL[name]; return f ? `../assets/img/ex/${f}.webp` : null; }

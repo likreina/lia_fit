@@ -2114,3 +2114,15 @@ Oder lade deinen Plan hoch und prüfe den automatisch erstellten Ablauf.
 Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Am genauesten ist sie bei Sätzen bis 10–12 Wiederholungen; über 20 Wiederholungen wächst der Wert nur langsam, mehr als 50 werden nicht gezählt. Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
 Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was sich wirklich verändert.
 Tippe auf einen Punkt, um dieses Training im Tagebuch zu öffnen.
+Klimmzüge mit Band
+Orange
+Rot
+Lila
+Grün
+Blau
+Band: {0}
+{0}: Unterstützung {1}–{2} kg
+Kein Band gewählt
+z. B. Stufe 5 oder grünes Band
+Tippen, um groß zu öffnen
+{0}: Start- und Endposition, beteiligte Muskeln und wichtige Hinweise

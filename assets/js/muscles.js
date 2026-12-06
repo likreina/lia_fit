@@ -1,7 +1,7 @@
 // Тоннаж по мышцам: каждое упражнение раскладывается на мышцы в процентах.
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
-import {wtOf, fmt} from './core.js';
+import {wtOf, fmt, bandOf, bandHelp} from './core.js';
 import {CATALOG} from './catalog.js';
 import {realLoad} from './machines.js';
 
@@ -97,9 +97,9 @@ const RULES = [
 // Профиль упражнения: своя разметка пользователя → точное название → правило по словам
 export function profileOf(ex, overrides = {}) {
   const c = catalogOf(ex);
-  const base = c ? {m: c.m, bw: c.bw || 0, uni: !!c.uni, assisted: !!c.assisted} : P[(RULES.find(([re]) => re.test(ex)) || [])[1]];
+  const base = c ? {m: c.m, bw: c.bw || 0, uni: !!c.uni, assisted: !!c.assisted, band: !!c.band} : P[(RULES.find(([re]) => re.test(ex)) || [])[1]];
   const o = overrides[ex];
-  if (o && o.m && Object.keys(o.m).length) return {m: o.m, bw: o.bw ?? base?.bw ?? 0, uni: o.uni ?? base?.uni ?? false, assisted: !!base?.assisted, custom: true};
+  if (o && o.m && Object.keys(o.m).length) return {m: o.m, bw: o.bw ?? base?.bw ?? 0, uni: o.uni ?? base?.uni ?? false, assisted: !!base?.assisted, band: !!base?.band, custom: true};
   return base ? {...base, custom: false} : null;
 }
 export const defaultProfile = ex => profileOf(ex, {});
@@ -120,7 +120,9 @@ export function itemTonnage(it, prof, bwKg, mach) {
   if (!s || !r || !prof) return 0;
   const sides = (wtOf(it) !== 'total' || prof.uni) && !prof.assisted ? 2 : 1;
   // гравитрон: вес на табло помогает, реальная нагрузка = вес тела − помощь
-  const load = prof.assisted ? (bwKg ? Math.max(0, bwKg - (it.w || 0)) : 0)
+  // резинка: помощь — середина диапазона выбранного цвета
+  const help = prof.band ? (bandOf(it) ? bandHelp(bandOf(it)) : it.w || 0) : it.w || 0;
+  const load = prof.assisted ? (bwKg ? Math.max(0, bwKg - help) : 0)
     : mach && (it.w > 0 || mach.base > 0) ? realLoad(it.w || 0, mach)
     : it.w > 0 ? it.w : (prof.bw > 0 && bwKg ? prof.bw * bwKg : 0);
   return s * r * load * sides;

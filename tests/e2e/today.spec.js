@@ -1,4 +1,4 @@
-import {test, expect} from './fixtures.js';
+import {test, expect, withToken} from './fixtures.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
@@ -70,4 +70,19 @@ test('точка графика открывает эту тренировку �
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page).toHaveURL(/#journal$/);
   await expect(page.locator('#wk .wkc.hl')).toHaveCount(1);
+});
+
+test('подтягивания с резинкой: цвет резинки выбирается в тренировке и сохраняется', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/#journal');
+  await page.locator('#jlive').click();
+  await page.locator('#lv_q').fill('Подтягивания с резинкой');
+  await page.locator('#lv_q').press('Enter');
+  const ex = page.locator('#lv_list .lvx').first();
+  await ex.locator('[data-band="red"]').click();
+  await expect(ex.locator('[data-band="red"]')).toHaveAttribute('aria-pressed', 'true');
+  await ex.locator('[data-f=r]').first().fill('8');
+  await ex.locator('[data-ok="0"]').click();
+  await page.locator('#lv_done').click();
+  await expect.poll(() => repo.data.workouts.flatMap(w => w.items).find(i => i.ex === 'Подтягивания с резинкой')?.l || '').toContain('Красная');
 });

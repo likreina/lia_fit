@@ -65,7 +65,7 @@ test.describe('компьютер', () => {
     const bar = await page.locator('nav.tabs').boundingBox();
     expect(bar.x).toBe(0);
     expect(bar.height).toBeGreaterThan(page.viewportSize().height - 2);
-    await expect(page.locator('.tabs a')).toHaveText(['Сегодня', 'Тренировки', 'Питание', 'Прогресс', 'Профиль']);
+    await expect(page.locator('.tabs a:not(.mi)')).toHaveText(['Сегодня', 'Тренировки', 'Питание', 'Прогресс', 'Профиль']);
     await expect(page.locator('#detail .back')).toBeHidden();
   });
 });
