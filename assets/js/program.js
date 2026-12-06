@@ -327,3 +327,28 @@ export function suggestStart(p, W) {
   }
   return best;
 }
+
+// План и факт: по каждой сделанной тренировке программы — что было в плане и что сделано на самом деле.
+// st: 'ok' — сделано не меньше плана, 'under' — меньше подходов или повторов, 'miss' — упражнения не было.
+export function planFact(p, W) {
+  const byId = new Map(W.map(w => [w.id, w]));
+  const out = [];
+  for (const x of [...(p.done || [])].filter(x => !x.skip && x.wid).sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1))) {
+    const w = byId.get(x.wid), day = p.days[x.d];
+    if (!w || !day) continue;
+    const left = [...(w.items || [])];
+    const rows = day.items.map(it => {
+      const pl = planAt(it, x.w), name = normName(it.ex || it.src);
+      const hit = left.filter(i => normName(i.ex) === name);
+      for (const h of hit) left.splice(left.indexOf(h), 1);
+      if (!hit.length) return {ex: it.ex || it.src, plan: pl, fact: null, st: 'miss'};
+      const s = hit.reduce((n, i) => n + (i.s || 0), 0), r = Math.max(...hit.map(i => i.r || 0)), wt = Math.max(...hit.map(i => i.w || 0));
+      const st = s >= (pl.s || 0) && (!pl.r || r >= pl.r) ? 'ok' : 'under';
+      return {ex: it.ex || it.src, plan: pl, fact: {s, r, w: wt}, st};
+    });
+    out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: left.map(i => i.ex),
+      ok: rows.filter(r => r.st === 'ok').length, n: rows.length});
+  }
+  const n = out.reduce((a, s) => a + s.n, 0), ok = out.reduce((a, s) => a + s.ok, 0);
+  return {sessions: out, n, ok, pct: n ? ok / n : null};
+}

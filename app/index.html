@@ -2,7 +2,7 @@
 <html lang="ru" class="boot">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#141214" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f4f5" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="light dark">
@@ -150,6 +150,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="panel fwater" id="fwater"></div>
   </div>
   <div class="fmeals" id="fmeals"></div>
+  <section class="panel frec" id="frec" aria-label="Мои рецепты"></section>
 
   <div class="panel fper">
     <div class="mhead"><h3>Итоги питания</h3>
@@ -207,6 +208,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="chips seg2"><button type="button" class="chip" data-bp="91" aria-pressed="false">3 месяца назад</button><button type="button" class="chip" data-bp="365" aria-pressed="true">год назад</button><button type="button" class="chip" data-bp="all" aria-pressed="false">первым замером</button><button type="button" class="chip" data-bp="custom" aria-pressed="false">своими датами</button></div>
     <span class="pbd" id="bpd" hidden><input type="date" id="bp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="bp_t" aria-label="Конец периода"></span>
   </div>
+  <section class="panel bba" id="bba" aria-labelledby="bbah" hidden></section>
   <section class="panel bwpan" aria-labelledby="bwh">
     <div class="phd"><div><h3 id="bwh">Вес</h3><p class="bwnow" id="bwnow"></p></div></div>
     <div class="fig" style="min-height:300px"><svg id="bw" role="img" aria-label="График веса"></svg></div>
@@ -226,6 +228,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div class="f"><span class="lb">Ракурс</span><div class="seg" role="group" aria-label="Ракурс" id="ph_pose"></div></div>
       <label class="f phfile">Фото<input type="file" id="ph_f" accept="image/*"></label>
       <button class="primary" type="submit">Добавить фото</button>
+      <button type="button" class="ghost" id="ph_cam" hidden>📷 Снять с подсказкой позы</button>
     </form>
     <p class="note flag" id="ph_err" role="alert"></p>
     <div class="chips" id="ph_filter" role="group" aria-label="Показывать ракурс"></div>
@@ -363,6 +366,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
 </div>
 <button type="button" class="lvmini" id="lvmini" hidden><span class="lvdot" aria-hidden="true"></span><span>Тренировка идёт</span><b id="lvm_t">0:00</b><span class="sr">— развернуть</span></button>
+<div class="ov" id="camv" role="dialog" aria-modal="true" aria-labelledby="camt"><div class="dlg camd">
+  <h2 id="camt" tabindex="-1">Фото прогресса</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note" id="cam_n">Совмести силуэт с прошлым фото — так сравнение будет честнее.</p>
+  <div class="camw"><video id="cam_v" playsinline muted></video><img id="cam_g" alt="" hidden><span class="camgrid" aria-hidden="true"></span><b class="camcd" id="cam_cd" aria-live="assertive"></b></div>
+  <label class="camop"><span>Прозрачность подсказки</span><input type="range" id="cam_op" min="0" max="80" value="35"></label>
+  <div class="dfoot"><button type="button" class="ghost" id="cam_flip">↺ Другая камера</button><span class="acts"><button type="button" class="ghost" id="cam_now">Снять сразу</button><button type="button" class="primary" id="cam_go">Снять через 5 с</button></span></div>
+</div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
     <h2 id="dt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
@@ -461,6 +471,19 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="note mcsrc" id="mcsrc"></p>
   <p class="note flag" id="mcerr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="mccancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<div class="ov" id="rcv" role="dialog" aria-modal="true" aria-labelledby="rcvt"><form class="dlg" id="rcform" style="max-width:640px" novalidate>
+  <h2 id="rcvt" tabindex="-1">Новый рецепт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="rctop"><label class="f rcwide">Название блюда<input id="rc_name" autocomplete="off" placeholder="например, овсянка с бананом"></label>
+    <label class="f">Порций<input id="rc_serv" inputmode="numeric"></label>
+    <label class="f">Готовый вес, г<input id="rc_yield" inputmode="decimal" placeholder="необязательно" aria-describedby="rc_yh"></label></div>
+  <p class="note" id="rc_yh">Готовый вес — если блюдо уваривается или ужаривается. Без него считаем по сумме сырых продуктов.</p>
+  <p class="lb" id="rc_il">Продукты</p>
+  <ul class="rcrows" id="rc_rows" aria-labelledby="rc_il"></ul><datalist id="rc_names"></datalist>
+  <button type="button" class="ghost sm" id="rc_add">+ Продукт</button>
+  <p class="rctot" id="rc_tot" role="status"></p>
+  <p class="note flag" id="rc_err" role="alert"></p>
+  <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="rc_cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="fdv" role="dialog" aria-modal="true" aria-labelledby="fdvt"><form class="dlg" id="fdform" style="max-width:600px" novalidate>
   <h2 id="fdvt" tabindex="-1">Добавить еду</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>

@@ -163,3 +163,18 @@ export function adaptiveTDEE(food, B, today, days = 21) {
   const avg = Object.values(byDay).reduce((s, v) => s + v, 0) / logged;
   return {ok: true, tdee: avg - slope * KCAL_PER_KG_FAT, avg, slopeWeek: slope * 7, logged, weighIns: n};
 }
+
+// Рецепт: сумма ингредиентов (сырой вес) → на 100 г готового блюда и на порцию.
+// Готовый вес (yieldG) учитывает уварку/ужарку; если не указан — равен сумме ингредиентов.
+export function recipeTotals(r) {
+  const sum = {kcal: 0, p: 0, f: 0, c: 0, g: 0};
+  for (const it of r.items || []) {
+    if (!(it.g > 0)) continue;
+    const t = entryTotals(it);
+    sum.kcal += t.kcal; sum.p += t.p; sum.f += t.f; sum.c += t.c; sum.g += it.g;
+  }
+  const total = r.yieldG > 0 ? r.yieldG : sum.g, serv = Math.max(1, Math.round(r.serv || 1));
+  const k = total ? 100 / total : 0, r1 = x => Math.round(x * 10) / 10;
+  return {...sum, total, serv, portion: total ? Math.round(total / serv) : 0,
+    k100: r1(sum.kcal * k), p100: r1(sum.p * k), f100: r1(sum.f * k), c100: r1(sum.c * k)};
+}

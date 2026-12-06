@@ -1946,3 +1946,59 @@ Nach unten: {0}
 Gewicht, Satz {0}, {1}
 Wdh., Satz {0}, {1}
 Hinzugefügt: {0}
+Meine Rezepte
++ Neues Rezept
+Neues Rezept
+Rezept bearbeiten
+Rezept {0} bearbeiten
+Rezept {0} löschen
++ Portion
+{0} kcal pro 100 g · Portion {1} g — {2} kcal · E {3} F {4} K {5}
+Stell ein Gericht aus Produkten zusammen — das Tagebuch rechnet Kalorien und Makros pro Portion, und das Gericht erscheint in der Produktsuche.
+Name des Gerichts
+z. B. Haferbrei mit Banane
+Portionen
+Fertiggewicht, g
+Fertiggewicht — falls das Gericht beim Kochen Wasser verliert. Ohne Angabe rechnen wir mit der Summe der Rohzutaten.
+Produkte
+Produkt
+kcal/100 g
+Kalorien pro 100 g
+Produkt entfernen
++ Produkt
+Gesamt {0} kcal · {1} g. Pro 100 g: {2} kcal, E {3} F {4} K {5}. Portion {6} g — {7} kcal.
+Füge Produkte und Gramm hinzu.
+Gib dem Gericht einen Namen
+Gib Gramm und Kalorien für „{0}“ an
+Füge mindestens ein Produkt hinzu
+Rezept gelöscht
+Rezept aktualisiert
+Rezept gespeichert — es ist jetzt in der Produktsuche
+Vorher und nachher
+In dieser Zeit
+Grün markiert kleinere Umfänge und mehr Kraft. Was gut ist, hängt von deinem Ziel ab.
+Plan und Ist
+· {0} von {1} Übungen nach Plan ({2} %)
+· {0} von {1} Übungen nach Plan
+Plan
+Ist
+Ergebnis
+nach Plan
+unter Plan
+nicht gemacht
+Über Plan hinaus: {0}
+✓ — Sätze und Wiederholungen mindestens nach Plan · ↓ — unter Plan · — — Übung ausgelassen.
+Woche {0}
+Teilen
+Training vom {0} teilen
+Trainingstext kopiert — füge ihn in eine Nachricht ein
+Kopieren fehlgeschlagen
+📷 Mit Posen-Hilfe aufnehmen
+Richte deine Silhouette am letzten Foto aus — so ist der Vergleich fairer.
+Deckkraft der Hilfe
+↺ Kamera wechseln
+Sofort aufnehmen
+In 5 s aufnehmen
+Hilfe: Foto vom {0}. Richte die Silhouette aus: gleiches Licht, gleicher Abstand.
+Das ist das erste Foto aus diesem Winkel: Steh gerade, Arme seitlich. Das Raster hilft, die Kamera gerade zu halten.
+Kein Kamerazugriff — erlaube ihn in den Browsereinstellungen oder wähle eine Datei.
