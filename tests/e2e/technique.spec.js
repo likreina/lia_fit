@@ -25,8 +25,10 @@ test.describe('техника упражнений', () => {
     await expect(img).toHaveAttribute('alt', /Присед со штангой/);
     await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBe(1448);
     await page.locator('#tqv [data-close]').click();
+    await expect(page.locator('#tqv')).toBeHidden();
     await page.locator('#lq').fill('гакк');
-    await page.locator('#llist [data-ltq]').first().click();
+    await page.locator('#llist [data-ltq="Гакк-присед"]').click();
+    await expect(page.locator('#tqvt')).toHaveText('Гакк-присед');
     await expect(page.locator('#tqill')).toBeHidden();
   });
 
