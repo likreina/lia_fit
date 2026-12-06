@@ -23,7 +23,7 @@ test.describe('вкладка «Мышцы»', () => {
     const link = page.locator('#mdetail [data-goex]').first();
     const name = await link.textContent();
     await link.click();
-    await expect(page).toHaveURL(/#progress$/);
+    await expect(page).toHaveURL(/#growth$/);
     await expect(page.locator('#detail h2')).toContainText(name);
   });
 

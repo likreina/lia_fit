@@ -1281,3 +1281,28 @@ header h1 .hlogo{width:30px;height:30px;vertical-align:-7px;margin-inline-end:10
 @media(max-width:380px){body:not(#_) .tabs a{font-size:10.5px;letter-spacing:-.01em;padding-inline:2px}}
 @media(max-width:360px){header h1{font-size:0!important}header h1 .hlogo{margin:0}}
 .subnav .chips.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+/* поиск и зал — одним рядом: не больше двух уровней фильтров */
+.frow{display:flex;gap:8px;margin:12px 0}.frow input{flex:1 1 auto;min-width:0;margin:0}.frow select{flex:0 0 auto;width:auto;max-width:48%;margin:0}
+.frow select[hidden]{display:none}
+/* вывод словами под упражнением */
+.insight{margin:14px 0 4px;padding:14px 16px;border-radius:var(--r);background:var(--soft);border-inline-start:3px solid var(--line)}
+.insight p{margin:0}.insight p+p{margin-top:6px}
+.insight>p:first-child{font-weight:600;color:var(--ink)}
+.insight.up{border-inline-start-color:var(--ok)}.insight.down{border-inline-start-color:var(--acc-ink)}.insight.need{border-inline-start-style:dashed}
+/* Аудит 3: экран «Сегодня» */
+.btoday.thero{background:linear-gradient(135deg,color-mix(in oklab,var(--acc) 12%,var(--card)),var(--card) 70%);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--acc) 35%,transparent)}
+#ovtoday.thero>h3{font:700 22px/1.2 var(--display)}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qrow .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--rs);color:var(--acc-ink);text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
+.qacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.qacts>a,.qacts>button{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh1);color:inherit;text-decoration:none;font:600 15px/1.2 var(--text);border:0;text-align:start;cursor:pointer;width:auto}
+.qacts>a:hover,.qacts>button:hover{box-shadow:inset 0 0 0 1px var(--acc)}
+.qacts .qi{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in oklab,var(--acc) 12%,transparent);color:var(--acc-ink);font-size:16px}
+@media(max-width:600px){.qacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tfood .tfk{margin:4px 0 8px;font:700 28px/1 var(--display)}.tfood .tfk span{font:500 16px var(--text);color:var(--mute)}
+.tfm,.trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:10px;margin:12px 0 0}
+.tfm div,.trk div{background:var(--soft);border-radius:var(--rs);padding:10px 12px}
+.tfm dt,.trk dt{font-size:13px;color:var(--mute)}.tfm dd,.trk dd{margin:2px 0 0;font:700 20px/1.2 var(--display)}
+.tfm small,.trk small{font:500 13px var(--text);color:var(--mute)}
+.trk dd.up{color:var(--up)}.trk .trx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trmain{margin:12px 0 0}.trmain .trl{display:inline-block;margin-inline-end:6px;padding:2px 8px;border-radius:99px;background:color-mix(in oklab,var(--acc) 14%,transparent);color:var(--acc-ink);font-size:12px;font-weight:600}

@@ -1872,3 +1872,30 @@ Data sync
 Supplements and vitamins
 Health considerations
 Cardio and more
+All gyms
+Nothing to compare yet: you need two more comparable workouts.
+Nothing to compare yet: you need one more comparable workout with the same number of reps.
+More reps per set: from {0} to {1} ({2}).
+Fewer reps per set: from {0} to {1} ({2}).
+Same reps per set: {0}.
+Working weight at {0} reps hasn't changed for the last 3 workouts — {1} kg. Try adding a rep or a little weight.
+Working weight at {0} reps went up from {1} to {2} kg: {3}.
+Working weight at {0} reps went down from {1} to {2} kg: {3}.
+Working weight at {0} reps holds at {1} kg.
+We compare the same number of reps in the same exercise variant.
+≈1RM is an estimate, not a measured max; it's less accurate at 10+ reps.
+Start with your first workout
+Log what you did today or load your coach's program — the diary will track your progress.
+Log first workout
+See an example
+Quick actions
+Nutrition today
+Add your first meal
+Your week in numbers
+Your month in numbers
+Period in numbers
+Highlight
+New record:
+Grew the most:
+Workout goal reached
+No workouts in this period.
