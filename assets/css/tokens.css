@@ -1,22 +1,23 @@
-/* Дизайн-система: графит + лаймовый акцент, стеклянные карточки с глубиной (тренды 2026).
-   Цвета и шрифты — для дневника и лендинга. Контраст текста проверен (WCAG AA). */
+/* Дизайн-система 2026: гиперминимализм — белый/графит, один рыжий «лисий» акцент, крупная геометрическая
+   типографика (Unbounded) и спокойный текст (Onest); объём «пластилина» оставлен у карточек и кнопок.
+   Рыжий — только для действия и прогресса; состояние — зелёный/красный; цикл — сливовый. Контраст — WCAG AA. */
 :root{color-scheme:light dark;
-  --display:Manrope,Onest,system-ui,sans-serif;--text:Onest,system-ui,sans-serif;
-  --bg:light-dark(#f3f5f1,#0b0c0b);--card:light-dark(#fff,#161816);--card2:light-dark(#fafbf8,#1b1e1b);
-  --ink:light-dark(#0e110d,#f1f4ee);--mute:light-dark(#5b6357,#9da59a);--line:light-dark(#e2e6dd,#262a25);
-  /* акцент: заливка — лайм, текст на заливке — тёмный; в светлой теме — оливковый для текста и линий */
-  --acc:light-dark(#4d7c0f,#c6ff3d);--acc2:light-dark(#65a30d,#a3e635);--on-acc:light-dark(#fff,#0b0d0a);--acc-ink:light-dark(#3f6212,#c6ff3d);
-  --fox:light-dark(#c2410c,#ff9a3d);--fox-soft:light-dark(rgb(255 154 61/.16),rgb(255 154 61/.14));
+  --display:Unbounded,Manrope,system-ui,sans-serif;--text:Onest,system-ui,sans-serif;
+  --bg:light-dark(#f4f3f0,#0b0b0b);--card:light-dark(#fff,#161616);--card2:light-dark(#fafaf8,#1b1b1b);
+  --ink:light-dark(#0b0b0b,#f3f2ef);--mute:light-dark(#5c5c5a,#a3a3a0);--line:light-dark(#e3e2de,#2a2a2a);
+  /* акцент: заливка — рыжий с чёрным текстом; для текста и ссылок — более глубокий оттенок */
+  --acc:light-dark(#ff5f1f,#ff6b2c);--acc2:light-dark(#ff7e45,#ff8a52);--on-acc:#0b0b0b;--acc-ink:light-dark(#ad3a0b,#ff8f5a);
+  --fox:light-dark(#ad3a0b,#ff8f5a);--fox-soft:light-dark(rgb(255 95 31/.12),rgb(255 107 44/.14));
   --plum:light-dark(#6d28d9,#b39cff);--up:light-dark(#166534,#4ade80);--down:light-dark(#b42318,#ff8f70);
-  --soft:light-dark(#eef1ea,#1f231e);--glass:light-dark(rgb(255 255 255/.72),rgb(24 27 24/.66));
-  --edge:light-dark(rgb(14 17 13/.06),rgb(255 255 255/.06));--hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.05));
-  --head:#0e100e;--glow1:rgb(198 255 61/.16);--glow2:rgb(139 92 246/.18);
-  --shc:light-dark(rgb(14 17 13/.08),rgb(0 0 0/.55));
+  --soft:light-dark(#efeeea,#1f1f1f);--glass:light-dark(rgb(255 255 255/.78),rgb(22 22 22/.72));
+  --edge:light-dark(rgb(11 11 11/.06),rgb(255 255 255/.06));--hi:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.05));
+  --head:var(--bg);--glow1:rgb(255 95 31/.10);--glow2:transparent;
+  --shc:light-dark(rgb(11 11 11/.07),rgb(0 0 0/.55));
   /* «пластилин»: светлая кромка сверху, мягкая тень внутри снизу и под карточкой */
-  --clayd:light-dark(rgb(80 60 30/.07),rgb(0 0 0/.38));
+  --clayd:light-dark(rgb(60 40 20/.06),rgb(0 0 0/.38));
   --sh1:0 2px 0 var(--hi) inset,0 -4px 10px var(--clayd) inset,0 2px 3px var(--shc),0 14px 28px -14px var(--shc);
   --sh2:0 2px 0 var(--hi) inset,0 -5px 12px var(--clayd) inset,0 4px 8px var(--shc),0 28px 52px -22px var(--shc);
   --shb:0 1px 0 var(--hi) inset,0 -2px 0 var(--clayd) inset,0 2px 4px var(--shc);
-  --r:16px;--rl:24px;
-  --ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.34,1.5,.64,1)}
+  --r:16px;--rl:22px;
+  --ease:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.34,1.5,.64,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

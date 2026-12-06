@@ -12,7 +12,7 @@ const out = [
   for (const [src, dst, size, transparent] of out) {
     const p = await b.newPage({viewport: {width: size, height: size}});
     const svg = readFileSync(src, 'utf8');
-    await p.setContent(`<style>html,body{margin:0;background:${transparent ? 'transparent' : '#0e100e'}}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
+    await p.setContent(`<style>html,body{margin:0;background:${transparent ? 'transparent' : '#0b0b0b'}}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
     await p.screenshot({path: dst, omitBackground: transparent});
     await p.close();
     console.log(dst);

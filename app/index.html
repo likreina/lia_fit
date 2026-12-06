@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#0e100e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}</script>
 <style>.i18n-wait body{visibility:hidden}</style>
 <style>
 /* заставка при загрузке — до основных стилей, чтобы появлялась сразу */
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(700px 420px at 85% 0,rgb(198 255 61/.10),transparent 60%),radial-gradient(600px 380px at 0 100%,rgb(139 92 246/.16),transparent 60%),#0e100e;color:#f2f5ee;font-family:Manrope,Onest,system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;color-scheme:light dark;background:radial-gradient(700px 420px at 85% 0,rgb(255 95 31/.12),transparent 60%),light-dark(#f4f3f0,#0b0b0b);color:light-dark(#0b0b0b,#f3f2ef);font-family:Unbounded,Manrope,system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none}
 #splash .sp{display:grid;justify-items:center;gap:14px;text-align:center;max-width:420px}
 #splash img{width:132px;height:132px;transform-origin:50% 90%;animation:spLift 1.4s ease-in-out infinite}
-#splash b{font-size:30px;font-weight:800;letter-spacing:-.02em}
-#splash q{quotes:"«" "»";font:500 15px/1.45 Onest,system-ui,sans-serif;color:rgb(242 245 238/.72)}
-#splash i{display:block;width:160px;height:3px;border-radius:3px;background:rgb(255 255 255/.12);overflow:hidden;position:relative;margin-top:6px}
-#splash i::after{content:"";position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,#a3e635,#c6ff3d);animation:spBar 1.1s ease-in-out infinite}
+#splash b{font-size:30px;font-weight:500;letter-spacing:-.04em}
+#splash q{quotes:"«" "»";font:500 15px/1.45 Onest,system-ui,sans-serif;color:light-dark(#5c5c5a,#a3a3a0)}
+#splash i{display:block;width:160px;height:3px;border-radius:3px;background:light-dark(rgb(11 11 11/.1),rgb(255 255 255/.12));overflow:hidden;position:relative;margin-top:6px}
+#splash i::after{content:"";position:absolute;inset:0;width:40%;border-radius:3px;background:linear-gradient(90deg,#ff8a52,#ff5f1f);animation:spBar 1.1s ease-in-out infinite}
 @keyframes spLift{0%,100%{transform:translateY(0) scaleY(1)}45%{transform:translateY(-8px) scaleY(1.03)}70%{transform:translateY(1px) scaleY(.97)}}
 @keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#splash img,#splash i::after{animation:none}#splash i::after{width:100%}}
@@ -32,7 +32,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Дневник силы">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/main.css">
 </head>
