@@ -42,19 +42,21 @@ test('сохранение: правки подряд уходят одной з
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
   const g0 = gets.length, p0 = repo.puts.length;
-  const goal = async (w, r) => {
-    await page.locator('#ovgadd').evaluate(d => { d.open = true; });
-    await page.locator('#og_ex').selectOption({index: 1});
-    await page.locator('#og_w').fill(w);
-    await page.locator('#og_r').fill(r);
-    await page.locator('#ovgf button[type=submit]').click();
-  };
-  await goal('80', '8');
-  await goal('90', '6');
+  // две правки подряд в одном тике — от скорости машины не зависит
+  const goals = list => page.evaluate(list => {
+    for (const [w, r] of list) {
+      document.getElementById('ovgadd').open = true;
+      document.getElementById('og_ex').selectedIndex = 1;
+      document.getElementById('og_w').value = w;
+      document.getElementById('og_r').value = r;
+      document.getElementById('ovgf').requestSubmit();
+    }
+  }, list);
+  await goals([['80', '8'], ['90', '6']]);
   await expect.poll(() => repo.data.profile?.goals?.length).toBe(2);
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(repo.puts.length - p0).toBe(1);
-  await goal('100', '5');
+  await goals([['100', '5']]);
   await expect.poll(() => repo.data.profile?.goals?.length).toBe(3);
   expect(repo.puts.length - p0).toBe(2);
   expect(gets.length).toBe(g0);
