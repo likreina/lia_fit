@@ -169,7 +169,7 @@ test('обзор: показатели с изменением, кольца н�
   await expect(page.locator('#bento .rings svg')).toHaveAttribute('aria-label', /Тренировки \d+ из \d+/);
   expect(await page.locator('#jheat .hm rect.on').count()).toBeGreaterThan(10);
   expect(await page.locator('#bento .recl li').count()).toBeGreaterThan(0);
-  await expect(page.locator('#sub')).toHaveText(/^Записи с /);
+  await expect(page.locator('#sub')).toContainText('Записи с ');
 });
 
 test('цифры в тексте пропорциональные (без «дыр» вокруг 1), в таблицах — моноширинные', async ({page, repo, errors}) => {

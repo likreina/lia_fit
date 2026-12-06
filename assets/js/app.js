@@ -1,5 +1,5 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
-import {isTest,switchProfile} from './profiles.js';
+import {isTest,isMain,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {SEED,BSEED} from './seed.js';
 import {setLocale,esc,num,fmt,dShort,dLong,e1,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,csv,migrate,applyOps,doneToday,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,perWeek,prsOf,live} from './core.js';
@@ -68,7 +68,7 @@ let W=[],B=[],M={},MC=[],PR={},FD=[],WA={},jAll=false,bEdit=null,sel=null,gymF='
 function render(){
   const G=groups(W);
   const sorted=[...W].sort((a,b)=>a.date<b.date?1:-1);
-  {const un=userName();setHTML($('#sub'),(un?`<span class="hchip hname"><i aria-hidden="true">${esc([...un][0].toUpperCase())}</i>${esc(un)}</span>`:'')+(W.length?`<span class="hchip hdates">Записи с ${esc(dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date))} по ${esc(dLong(sorted[0].date))}</span><span class="hchip">${W.length} ${plural(W.length,'тренировка','тренировки','тренировок')}</span>`:'<span class="hchip">Тренировок пока нет</span>'))}
+  {const un=curProfileName();setHTML($('#sub'),`<button type="button" class="hchip hname" id="pfbtn" popovertarget="pfp" aria-haspopup="true" aria-expanded="false" title="Профиль и смена профиля"><i aria-hidden="true">${esc([...un][0].toUpperCase())}</i>${esc(un)}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`+(W.length?`<span class="hchip hdates">Записи с ${esc(dLong([...W].sort((a,b)=>a.date<b.date?-1:1)[0].date))} по ${esc(dLong(sorted[0].date))}</span><span class="hchip">${W.length} ${plural(W.length,'тренировка','тренировки','тренировок')}</span>`:'<span class="hchip">Тренировок пока нет</span>'))}
   const gyms=['Все',...new Set(W.map(w=>w.gym).filter(Boolean))];
   setHTML($('#gyms'),gyms.map(g=>`<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${g===gymF}">${esc(g)}</button>`).join(''));
   $('#gymlist').innerHTML=gyms.slice(1).map(g=>`<option value="${esc(g)}">`).join('');
@@ -342,7 +342,7 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
-const GROUPS=[['progress',[['progress','Обзор'],['growth','Рост'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки'],['steps','Шаги']]],['library',[['library','Справочник']]],
+const GROUPS=[['progress',[['progress','Обзор'],['growth','Рост силы'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки'],['steps','Шаги']]],['library',[['library','Справочник']]],
   ['food',[['food','Рацион'],['supps','БАДы и витамины']]],['health',[['body','Вес и замеры'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
@@ -449,7 +449,7 @@ new MutationObserver(()=>{cancelAnimationFrame(cardRaf);cardRaf=requestAnimation
 const KEY='lia_fit_v1';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[]')}catch(e){}
-const SEED0=isTest?[]:SEED,BSEED0=isTest?[]:BSEED;
+const SEED0=isMain?SEED:[],BSEED0=isMain?BSEED:[];
 try{const r=ls.get(KEY);W=r?JSON.parse(r):SEED0}catch(e){W=SEED0}
 try{const r=ls.get(KEY+'_body');B=r?JSON.parse(r):BSEED0}catch(e){B=BSEED0}
 try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
@@ -485,7 +485,7 @@ async function vaultSync(){if(!tok||vBusy||syncing)return;vBusy=true;
   catch(e){console.warn('vault',e)}finally{vBusy=false}}
 setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
 // Две программы тренера из этого дневника — добавляются один раз (см. myprograms.js)
-function seedMine(){if(isTest)return;if(tok&&PR.pseed===1){renameMine();return}if(!tok||PR.pseed||!isMyDiary(W))return;const ex=PR.programs||[],mine=myPrograms(live(W),today()).filter(p=>!ex.some(x=>x.id===p.id));
+function seedMine(){if(!isMain)return;if(tok&&PR.pseed===1){renameMine();return}if(!tok||PR.pseed||!isMyDiary(W))return;const ex=PR.programs||[],mine=myPrograms(live(W),today()).filter(p=>!ex.some(x=>x.id===p.id));
   change({t:'prof',p:{programs:[...ex.map(x=>x.status==='active'?{...x,status:'paused'}:x),...mine],pseed:2,mode:'program'}})}
 // старые названия «Тренировка в зале 1–4» / «План на 8 недель» → «Первая программа» / «Вторая программа»
 function renameMine(){const NM={'pg-gym4':['Тренировка в зале 1–4','Первая программа'],'pg-plan8':['План на 8 недель','Вторая программа']};
@@ -503,6 +503,19 @@ $('#tkdel').onclick=()=>{tok='';ls.del('lia_tok');closeOv($('#sv'));sync()};
 $('#sform').addEventListener('submit',e=>{e.preventDefault();tok=$('#tk').value.trim();if(tok)ls.set('lia_tok',tok);else ls.del('lia_tok');closeOv($('#sv'));sync()});
 /* меню */
 $('#helpopen').onclick=()=>{openOv($('#helpv'));$('#helpt').focus({preventScroll:true})};
+/* Меню профиля в шапке: открыть профиль, переключиться (мой / тестовый / свои) или создать новый */
+function curProfileName(){return isTest?'Тестовый':isMain?(userName()||'Мой дневник'):(customProfiles().find(x=>x.id===profile())?.name||'Профиль')}
+function renderPfMenu(){const cur=profile(),list=[['main',mainName()||'Мой дневник'],['test','Тестовый профиль'],...customProfiles().map(x=>[x.id,x.name])];
+  setHTML($('#pfp'),`<p class="pfh">Профили</p>${list.map(([id,n])=>`<button type="button" class="mi pfi" data-pf="${esc(id)}"${id===cur?' aria-current="true"':''}><i aria-hidden="true">${id==='test'?'🧪':esc([...n][0].toUpperCase())}</i><span>${esc(n)}</span>${id===cur?'<b aria-hidden="true">✓</b>':''}</button>`).join('')}
+    <button type="button" class="mi" data-pfnew><i aria-hidden="true">+</i><span>Новый профиль</span></button><hr><a class="mi" href="#profile" data-pfgo><i aria-hidden="true">☺</i><span>Открыть профиль и анкету</span></a>`)}
+{const pfp=$('#pfp');
+  pfp.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;renderPfMenu();const r=$('#pfbtn')?.getBoundingClientRect();if(r){pfp.style.top=Math.round(r.bottom+8)+'px';pfp.style.left=Math.round(Math.max(8,Math.min(r.left,innerWidth-pfp.offsetWidth-8)))+'px'}$('#pfbtn')?.setAttribute('aria-expanded','true')});
+  pfp.addEventListener('toggle',e=>{if(e.newState==='closed')$('#pfbtn')?.setAttribute('aria-expanded','false')});
+  pfp.addEventListener('click',e=>{const t=e.target.closest('[data-pf],[data-pfnew],[data-pfgo]');if(!t)return;
+    if(t.dataset.pfgo!=null){pfp.hidePopover?.();return}
+    if(t.dataset.pfnew!=null){const n=(prompt('Как назвать новый профиль? У него будет свой пустой дневник.')||'').trim();if(!n)return;switchProfile(addProfile(n));return}
+    if(t.dataset.pf===profile()){pfp.hidePopover?.();return}
+    switchProfile(t.dataset.pf)})}
 {const b=$('#pswitch');b.querySelector('span').textContent=isTest?'Вернуться в свой дневник':'Тестовый профиль';b.querySelector('i').textContent=isTest?'←':'🧪';
   b.onclick=()=>{if(!isTest&&!confirm('Перейти в тестовый профиль? Там отдельный пустой дневник (файл data-test.json): можно пробовать всё, твои записи не изменятся. Вернуться — в этом же меню.'))return;switchProfile(isTest?'main':'test')};
   if(isTest){const t=document.createElement('button');t.type='button';t.className='ptag';t.textContent='🧪 Тестовый профиль';t.title='Нажми, чтобы вернуться в свой дневник';t.onclick=()=>switchProfile('main');$('#sub').before(t)}}
@@ -868,14 +881,14 @@ const delta=(cur,prev,inv=false)=>{if(!prev||cur==null)return '';const d=cur/pre
   return `<span class="kd ${cls}">${d>0?'↑':d<0?'↓':'→'} ${Math.abs(Math.round(d*100))}%</span>`};
 function ring(pct,cls,r){const c=2*Math.PI*r,p=Math.max(0,Math.min(1,pct));return `<circle class="rb" cx="60" cy="60" r="${r}"/><circle class="rf ${cls}" cx="60" cy="60" r="${r}" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 60 60)"/>`}
 // Лиса на «Обзоре»: поза и приветствие по ситуации дня
-const FOXT=['Привет! Я рядом 🦊','Время тренировки!','Отличная работа!'];
+const FOXT=['Привет!','Время тренировки!','Тренировка записана'];
 /* Лиса в каждом разделе: своя поза и короткая подсказка под заголовком */
-const TABFOX={muscles:['think','Ровная нагрузка на все мышцы — меньше травм и красивее силуэт.'],library:['think','Выбери мышцы — подберу упражнения именно для них.'],
-  journal:['lift','Каждая записанная тренировка — шаг к рекорду. Я всё запомню!'],program:['lift','Следуй плану тренера, а я подскажу, что сегодня по программе.'],
-  other:['wave','Кардио, йога, плавание — всё, кроме силовых, записывай сюда.'],steps:['wave','Даже прогулка считается! Перепиши шаги из телефона или часов.'],
-  food:['food','Белок в каждом приёме пищи помогает мышцам восстанавливаться.'],supps:['food','Отмечай, что принимаешь, — так проще не пропускать.'],
-  body:['wave','Взвешивайся утром натощак — так цифры честнее.'],cycle:['sleep','В лёгкие дни цикла можно сбавить веса — это тоже забота о прогрессе.'],
-  health:['think','Отметь ограничения — я предупрежу о рискованных упражнениях.'],profile:['wave','Чем точнее профиль, тем точнее мои подсказки.']};
+const TABFOX={muscles:['think','Бледные мышцы на схеме давно не нагружались — их стоит добавить.'],library:['think','Нажми на мышцу на схеме — покажу упражнения для неё.'],
+  journal:['lift','Тренировку можно повторить или сохранить шаблоном — кнопки под карточкой.'],program:['lift','Здесь план тренера: что сегодня по программе и как идут недели.'],
+  other:['wave','Кардио, йога, плавание — всё, кроме силовых, записывай сюда.'],steps:['wave','Хватит одного числа в день — перепиши шаги из телефона или часов.'],
+  food:['food','Белок лучше делить на 3–4 приёма в день, чем съедать за раз.'],supps:['food','Отмечай, что принимаешь, — так проще не пропускать.'],
+  body:['wave','Взвешивайся утром натощак — так цифры честнее.'],cycle:['sleep','Перед месячными силы часто меньше — в эти дни можно взять веса полегче.'],
+  health:['think','Отметь ограничения — я предупрежу о рискованных упражнениях.'],profile:['wave','Рост, вес и цель нужны, чтобы посчитать нормы калорий и белка.']};
 for(const [t,[pose,tip]] of Object.entries(TABFOX)){const w=$('#tab-'+t+' .wrap'),h=w&&w.firstElementChild;if(!h)continue;
   const d=document.createElement('div');d.className='tfox';d.innerHTML=`<img src="../assets/img/fox-${pose}.svg" width="52" height="52" alt="" loading="lazy"><p class="bub">${esc(tip)}</p>`;h.after(d)}
 function foxHello(done,plan){const pose=done?'party':plan?'lift':(new Date().getHours()>=21?'sleep':'wave'),t=done?FOXT[2]:plan?FOXT[1]:FOXT[0];
