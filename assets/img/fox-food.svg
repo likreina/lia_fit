@@ -18,7 +18,7 @@
   <path filter="url(#c)" d="M60 50 Q100 38 140 50 L140 58 Q100 46 60 58 Z" fill="#8b5cf6"/>
   <path d="M80 124 Q62 134 64 148" stroke="#ff9a3d" stroke-width="13" fill="none" stroke-linecap="round"/>
   <path d="M120 124 Q138 134 136 148" stroke="#ff9a3d" stroke-width="13" fill="none" stroke-linecap="round"/>
-  <ellipse cx="100" cy="152" rx="46" ry="11" fill="#fff" stroke="#d9dccf" stroke-width="2"/><path filter="url(#c)" d="M66 148 Q100 118 134 148 Z" fill="#a3e635"/><circle filter="url(#c)" cx="86" cy="138" r="6" fill="#ff6f6f"/><circle filter="url(#c)" cx="112" cy="134" r="5" fill="#ffd166"/><circle filter="url(#c)" cx="100" cy="140" r="4" fill="#4caf50"/>
+  <ellipse cx="100" cy="152" rx="46" ry="11" fill="#fff" stroke="#d9dccf" stroke-width="2"/><path filter="url(#c)" d="M66 148 Q100 118 134 148 Z" fill="#8a8986"/><circle filter="url(#c)" cx="86" cy="138" r="6" fill="#ff6f6f"/><circle filter="url(#c)" cx="112" cy="134" r="5" fill="#ffd166"/><circle filter="url(#c)" cx="100" cy="140" r="4" fill="#4caf50"/>
   <circle filter="url(#c)" cx="64" cy="149" r="8" fill="#ff9a3d"/>
   <circle filter="url(#c)" cx="136" cy="149" r="8" fill="#ff9a3d"/>
 </svg>
