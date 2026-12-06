@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://likreina.github.io/lia_fit/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://likreina.github.io/lia_fit/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likreina.github.io/lia_fit/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likreina.github.io/lia_fit/"/></url>
+  <url><loc>https://likreina.github.io/lia_fit/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likreina.github.io/lia_fit/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likreina.github.io/lia_fit/"/></url>
+  <url><loc>https://likreina.github.io/lia_fit/de/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likreina.github.io/lia_fit/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likreina.github.io/lia_fit/"/></url>
 </urlset>

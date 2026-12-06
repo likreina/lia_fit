@@ -70,3 +70,45 @@ test.describe('перенаправления', () => {
     await expect(page.locator('h1')).toHaveText('Видно, как ты становишься сильнее');
   });
 });
+
+test.describe('лендинг на других языках', () => {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'See yourself getting stronger'], ['de', 'de-DE', null]]) {
+    test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
+      const c = await b.newContext({locale: browser});
+      await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      const p = await c.newPage();
+      const text = () => p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); return m.innerText.replace(/\s+/g, ' ').trim(); });
+      await p.goto('/?home');
+      await expect(p.locator('html')).toHaveAttribute('lang', lang);
+      await p.waitForTimeout(200);
+      const live = await text();
+      await p.goto(`/${lang}/`);
+      await expect(p.locator('html')).toHaveAttribute('lang', lang);
+      if (h1) await expect(p.locator('h1')).toHaveText(h1);
+      expect(await text()).toBe(live);
+      // переводы без JavaScript: в исходном HTML нет русского текста (кроме подписи переключателя языка)
+      const html = await (await p.request.get(`/${lang}/`)).text();
+      const body = html.replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->|Язык · Language/g, '');
+      expect(body.match(/[А-Яа-яЁё][^<>"]*/g)).toBeNull();
+      for (const l of ['ru', 'en', 'de', 'x-default']) await expect(p.locator(`link[rel=alternate][hreflang="${l}"]`)).toHaveCount(1);
+      await expect(p.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/${lang}/$`));
+      // картинки и стили грузятся по путям на уровень выше
+      for (const img of await p.locator('.shots img:not(.hfox img)').all()) {
+        await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+      }
+      await c.close();
+    });
+  }
+
+  test('выбор языка открывает страницу на нём и запоминается', async ({page}) => {
+    await page.goto('/?home');
+    await page.locator('#langsel').selectOption('de');
+    await expect(page).toHaveURL(/\/de\/\?home$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.goto('/?home');
+    await expect(page).toHaveURL(/\/de\/\?home$/);
+    await page.locator('#langsel').selectOption('ru');
+    await expect(page).toHaveURL(/\/\?home$/);
+    await expect(page.locator('h1')).toHaveText('Видно, как ты становишься сильнее');
+  });
+});
