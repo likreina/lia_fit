@@ -2,6 +2,21 @@ import {test, expect, withToken, DATA} from './fixtures.js';
 const lastDate = DATA.workouts.map(w => w.date).sort().pop();
 // день после последней тренировки в дневнике — сегодня ещё не тренировалась
 const dayAfter = new Date(new Date(lastDate + 'T10:00:00').getTime() + 864e5);
+// выдуманная программа тренера на тренировках тестового дневника: 2 недели × 2 дня,
+// сделано 3 из 4, в одной тренировке разведения на ягодицы заменены на рычажный тренажёр
+const I = (src, ex, plan, alt) => ({src, ex, plan: plan.split(' ').map(x => { const [a, b] = x.split('*').map(Number); return {s: a, r: b, raw: `${a}×${b}`}; }), ...(alt ? {alt} : {})});
+const testProgram = status => ({
+  id: 'pg-test', name: 'Программа тренера', src: 'pdf', start: '2026-11-23', weeks: 2, status, created: '2026-11-22',
+  days: [
+    {name: 'День 1', items: [I('Присед', 'Присед в Смите глубокий', '3*12'), I('Тяга верхнего блока', 'Верхний блок, обратный хват', '3*12'),
+      I('Махи в стороны', 'Боковые отведения', '3*12'), I('Разведения', 'Разведения на ягодицы, тренажёр', '3*15', ['Разведения на ягодицы, рычажный тренажёр'])]},
+    {name: 'День 2', items: [I('Румынская тяга', 'Румынская с гантелями', '3*12'), I('Жим под углом', 'Жим гантелей 45°', '3*8'),
+      I('Ягодичный мост', 'Ягодичный мост (тренажёр)', '3*8')]},
+  ],
+  done: [{w: 1, d: 0, wid: 'w-2026-11-24', date: '2026-11-24'}, {w: 1, d: 1, wid: 'w-2026-11-29', date: '2026-11-29'},
+    {w: 2, d: 0, wid: 'w-2026-11-30', date: '2026-11-30'}],
+  ...(status === 'done' ? {finished: '2026-11-30'} : {}),
+});
 
 test.describe('профиль, сводка, программы', () => {
   test('профиль без входа: данные анкеты, цель на неделю, правка анкеты', async ({page, repo, errors}) => {
@@ -33,24 +48,16 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('#jsumout')).toBeEmpty();
   });
 
-  test('две программы из дневника появляются сами, с итогами и заменами', async ({page, repo, errors}) => {
-    repo.data.profile = {wgoal: 3};
+  test('завершённая программа: итоги с заменами — в программе и в журнале', async ({page, repo, errors}) => {
+    repo.data.profile = {wgoal: 3, pseed: 2, programs: [testProgram('done')]};
     await withToken(page);
     await page.clock.setFixedTime(dayAfter);
     await page.goto('/app/#program');
-    await expect.poll(() => (repo.data.profile.programs || []).map(p => p.id).sort().join()).toBe('pg-gym4,pg-plan8');
-    const A = repo.data.profile.programs.find(p => p.id === 'pg-gym4');
-    expect(A.status).toBe('done');
-    expect(A.done.filter(s => !s.skip).length).toBe(31);
-    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('31 из 32');
+    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('3 из 4');
     await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('замены:');
-    // итоги — и в журнале, а на главной первым идёт план на сегодня со всеми упражнениями
     await page.goto('/app/#journal');
     await expect(page.locator('#jres .jres')).toHaveCount(1);
-    await expect(page.locator('#jres')).toContainText('Первая программа');
-    await page.goto('/app/');
-    await expect(page.locator('#ovtoday .ovplan .ovpt')).toContainText('Сегодня по плану');
-    await expect(page.locator('#ovtoday')).not.toContainText('и ещё');
+    await expect(page.locator('#jres')).toContainText('Программа тренера');
   });
 
   test('цикл: день и рекомендации к тренировкам — только у женщин', async ({page, repo, errors}) => {
@@ -136,17 +143,15 @@ test('другие тренировки: запись со справочник�
 });
 
 test('программа: название и тренер меняются, план на сегодня скрыт после тренировки', async ({page, repo, errors}) => {
-  repo.data.profile = {wgoal: 3};
+  repo.data.profile = {wgoal: 3, pseed: 2, mode: 'program', programs: [testProgram('active')]};
   await withToken(page);
   await page.clock.setFixedTime(new Date(lastDate + 'T20:00:00'));
   await page.goto('/app/#program');
-  await expect.poll(() => (repo.data.profile.programs || []).length).toBe(2);
-  expect(repo.data.profile.programs.find(p => p.id === 'pg-gym4').name).toBe('Первая программа');
-  await page.locator('[data-pname="pg-gym4"]').click();
+  await page.locator('[data-pname="pg-test"]').click();
   await page.locator('#pn_name').fill('Осень с тренером');
   await page.locator('#pn_coach').fill('Анна');
   await page.locator('#pnform button[type=submit]').click();
-  await expect.poll(() => repo.data.profile.programs.find(p => p.id === 'pg-gym4')).toMatchObject({name: 'Осень с тренером', coach: 'Анна'});
+  await expect.poll(() => repo.data.profile.programs.find(p => p.id === 'pg-test')).toMatchObject({name: 'Осень с тренером', coach: 'Анна'});
   await expect(page.locator('.pgres .pgcoach').first()).toContainText('Тренер: Анна');
   // в этот день тренировка уже есть — «на сегодня» её не предлагаем
   await page.goto('/app/');
