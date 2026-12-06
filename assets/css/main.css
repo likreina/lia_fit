@@ -1021,3 +1021,21 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   .ovps{order:4;font-size:14px}
   .bhd{margin-bottom:-2px}
 }
+
+/* ---------- «пластилин»: объёмные кнопки и чипы, нажатие проминает ---------- */
+.ghost,.chip,.seg button,.icon,button.sm{box-shadow:var(--shb)}
+.ghost:active,.chip:active,.seg button:active,.icon:active{transform:translateY(1px);box-shadow:0 1px 2px var(--shc) inset}
+.chip[aria-pressed=true],.chip[aria-current=page],.seg button[aria-pressed=true]{box-shadow:0 2px 0 rgb(255 255 255/.14) inset,0 -2px 0 rgb(0 0 0/.25) inset,0 3px 6px var(--shc)}
+.primary{box-shadow:0 2px 0 rgb(255 255 255/.32) inset,0 -3px 0 rgb(0 0 0/.18) inset,0 8px 18px -8px var(--acc)}
+.primary:active{transform:translateY(2px);box-shadow:0 2px 4px rgb(0 0 0/.22) inset,0 3px 8px -6px var(--acc)}
+.kpi,.ovplan,.ovfox .bub,.tfox .bub{box-shadow:var(--sh1)}
+.ovplan{border-color:transparent}
+.ovfox img,.tfox img{filter:drop-shadow(0 6px 6px rgb(90 40 0/.18))}
+
+/* ---------- анимация появления одна для всех вкладок ---------- */
+@media(prefers-reduced-motion:no-preference){
+  .tabin .wrap>*{animation:tabin .42s var(--ease) both}
+  .tabin .wrap>:nth-child(2){animation-delay:40ms}.tabin .wrap>:nth-child(3){animation-delay:80ms}
+  .tabin .wrap>:nth-child(4){animation-delay:120ms}.tabin .wrap>:nth-child(n+5){animation-delay:160ms}
+  .tabin .kpis>*,.tabin .bcol>*{animation:tabin .42s var(--ease) both}
+}
