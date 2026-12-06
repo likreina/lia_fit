@@ -45,7 +45,7 @@ test.describe('телефон', () => {
   });
 
   test('из упражнения можно вернуться к списку', async ({page, repo, errors}) => {
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     const ex = page.locator('#list .ex').nth(3);
     const name = await ex.locator('.nm').textContent();
     await ex.click();
