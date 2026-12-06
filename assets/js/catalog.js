@@ -98,6 +98,7 @@ export const CATALOG = [
   // ---------- спина: вертикальные тяги ----------
   E('Подтягивания', 'bw', {lats: 55, biceps: 25, midback: 15, reardelt: 5}, {bw: 1, a: ['Подтягивания широким хватом']}),
   E('Подтягивания обратным хватом', 'bw', {lats: 50, biceps: 30, midback: 15, reardelt: 5}, {bw: 1}),
+  E('Подтягивания с резинкой', 'rb', {lats: 55, biceps: 25, midback: 15, reardelt: 5}, {assisted: true, band: true, a: ['Подтягивания с резиной', 'Подтягивания с эспандером']}),
   E('Подтягивания в гравитроне', 'mc', {lats: 55, biceps: 25, midback: 15, reardelt: 5}, {mt: 'stack', assisted: true, a: ['Гравитрон']}),
   E('Австралийские подтягивания', 'bw', {lats: 35, midback: 30, biceps: 20, reardelt: 15}, {bw: .55, a: ['Горизонтальные подтягивания']}),
   E('Верхний блок, широкий хват', 'cb', {lats: 60, biceps: 15, midback: 15, reardelt: 10}, {mt: 'stack', a: ['Тяга верхнего блока', 'Верхний блок']}),

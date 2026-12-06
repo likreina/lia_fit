@@ -363,6 +363,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <p class="note" id="lv_empty">Добавь первое упражнение — подходы подставятся по прошлому разу.</p>
     <form class="lvq" id="lv_qf" role="search"><label class="sr" for="lv_q">Найти упражнение</label><input id="lv_q" list="lv_names" autocomplete="off" placeholder="Найти упражнение: присед, жим, мост…"><button type="submit" id="lv_qb">+ Упражнение</button></form>
     <datalist id="lv_names"></datalist>
+    <datalist id="bandlist"><option value="Оранжевая / жёлтая резинка (2–15 кг)"></option><option value="Красная резинка (5–22 кг)"></option><option value="Фиолетовая резинка (12–36 кг)"></option><option value="Зелёная резинка (17–54 кг)"></option><option value="Синяя / чёрная резинка (23–77 кг)"></option></datalist>
     <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span>Отдых <b id="lv_rv">1:30</b></span><button type="button" class="ghost sm" data-rd="-15" aria-label="Отдых на 15 секунд меньше">−15 с</button><button type="button" class="ghost sm" data-rd="15" aria-label="Отдых на 15 секунд больше">+15 с</button><button type="button" class="ghost sm" data-rskip>Пропустить</button></div>
     <p class="sr" id="lv_say" aria-live="polite"></p>
   </div>

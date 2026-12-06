@@ -2,7 +2,7 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {esc, fmt, num, dShort, prsOf, live as liveW, wtOf} from './core.js';
+import {esc, fmt, num, dShort, prsOf, live as liveW, wtOf, BANDS, bandOf} from './core.js';
 import {progression} from './summary.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
@@ -83,7 +83,7 @@ function setsFor(e, it) {
 }
 function exEntry(ex, it = null) {
   const last = rowsOf(ex).pop();
-  const e = {ex, wt: it?.wt || (last ? wtOf(last) : catalogOf(ex)?.wt || 'total'), mc: it?.mc || last?.mc || '', v: it?.v || '',
+  const e = {ex, wt: it?.wt || (last ? wtOf(last) : catalogOf(ex)?.wt || 'total'), mc: it?.mc || last?.mc || '', v: it?.v || '', l: it?.l ?? last?.l ?? '',
     m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq), plan: it?.plan || null, rec: null};
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
   e.sets = setsFor(e, it && !it.plan ? it : null);
@@ -152,6 +152,7 @@ function exHTML(e, i) {
       <button type="button" class="ghost ic" data-up="${i}" aria-label="Выше: ${esc(e.ex)}" ${i ? '' : 'disabled'}>↑</button>
       <button type="button" class="ghost ic" data-down="${i}" aria-label="Ниже: ${esc(e.ex)}" ${i < S.list.length - 1 ? '' : 'disabled'}>↓</button>
       <button type="button" class="ghost ic" data-xdel="${i}" aria-label="Убрать упражнение ${esc(e.ex)}">✕</button></span></div>
+    ${catalogOf(e.ex)?.band ? `<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${BANDS.map(([k, n, lo, hi, c]) => `<button type="button" class="chip" data-band="${k}" aria-pressed="${bandOf(e) === k}" title="${esc(n)}: помощь ${lo}–${hi} кг"><i style="background:${c}"></i>${esc(n.split(' ')[0])}</button>`).join('')}</div>` : ''}
     ${rec ? `<p class="lvrec">${rec}</p>` : ''}${pl ? `<p class="lvplan">${pl}</p>` : ''}
     <p class="note">${lw ? `Прошлый раз ${esc(dShort(lw.date))}${lw.gym && lw.gym !== S.gym ? ` · ${esc(lw.gym)}` : ''}${h.exact ? '' : ' — в другом зале или на другом тренажёре'}` : 'Первый раз — запиши, как получится'}</p>
     <table class="lvs${hasPlan ? ' wplan' : ''}"><thead><tr><th scope="col">Подход</th><th scope="col">Прошлый</th>${hasPlan ? '<th scope="col">План</th>' : ''}<th scope="col">Кг</th><th scope="col">Повт.</th><th scope="col"><span class="sr">Сделано</span></th></tr></thead><tbody>
@@ -229,7 +230,7 @@ export function liveItems(list) {
       const w = num(s.w) || 0, r = Math.round(num(s.r)), k = s.k || 'n';
       if (cur && cur.w === w && cur.r === r && cur._k === k) cur.s++;
       else {
-        cur = {ex: e.ex, m: e.m, s: 1, r, w, wt: e.wt, ...(e.mc ? {mc: e.mc} : {}), l: '', v: e.v || '', n: '', _k: k, ...(k === 'w' ? {wu: true} : k === 'd' ? {dr: true} : {})};
+        cur = {ex: e.ex, m: e.m, s: 1, r, w, wt: e.wt, ...(e.mc ? {mc: e.mc} : {}), l: e.l || '', v: e.v || '', n: '', _k: k, ...(k === 'w' ? {wu: true} : k === 'd' ? {dr: true} : {})};
         items.push(cur);
       }
     }
@@ -339,6 +340,12 @@ export function initLive(ctx) {
       $('#lv_list').children[i]?.querySelector(`[data-st="${k}"]`)?.focus();
       $('#lv_say').textContent = `Подход ${+k + 1}: ${SET_T[s.k]}`;
       return;
+    }
+    if (b.dataset.band) {
+      const B = BANDS.find(x => x[0] === b.dataset.band);
+      ex.l = bandOf(ex) === B[0] ? '' : `${B[1]} резинка (${B[2]}–${B[3]} кг)`;
+      save(); render(); $('#lv_list').children[i]?.querySelector(`[data-band="${B[0]}"]`)?.focus();
+      $('#lv_say').textContent = ex.l ? `Резинка: ${B[1]}` : 'Резинка не выбрана'; return;
     }
     if (b.dataset.tech != null) { C.openTech && C.openTech(ex.ex); return; }
     if (b.dataset.rec != null) {

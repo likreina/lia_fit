@@ -234,3 +234,4 @@ Single-leg press
 Leg press (plate-loaded)
 Hip abduction machine
 Hip abduction, lever machine
+Band-assisted pull-ups
