@@ -211,3 +211,71 @@ test('программа: план и факт по каждой сделанн�
   await expect(pf.locator('.pfs')).toHaveCount(3);
   await expect(pf.locator('.pft tbody tr').first()).toBeVisible();
 });
+
+test('программа → активная тренировка: план и прошлый раз напротив подходов, типы подходов, отметка в программе', async ({page, repo, errors}) => {
+  repo.data.profile = {wgoal: 3, pseed: 2, mode: 'program', programs: [testProgram('active')]};
+  await withToken(page);
+  await page.clock.setFixedTime(dayAfter);
+  await page.goto('/app/#program');
+  await page.locator('[data-pgo]').first().click();
+  // сразу активная тренировка, без промежуточной формы
+  await expect(page.locator('#lv')).toBeVisible();
+  await expect(page.locator('#ov')).toBeHidden();
+  await expect(page.locator('#lv_h')).toContainText('Неделя 2');
+  const ex = page.locator('#lv_list .lvx').first();
+  await expect(ex.locator('.lvs thead th')).toHaveText(['Подход', 'Прошлый', 'План', 'Кг', 'Повт.', 'Сделано']);
+  await expect(ex.locator('.lvplan')).toContainText('План тренера');
+  await expect(ex.locator('tbody tr').first().locator('.lvp').first()).toHaveText(/\d+×\d+|—/);
+  // первый подход — разминочный
+  await ex.locator('[data-st="0"]').click();
+  await expect(ex.locator('[data-st="0"]')).toHaveText('Р');
+  await expect(ex.locator('[data-st="1"]')).toHaveText('1');
+  await ex.locator('[data-ok="0"]').click();
+  await ex.locator('[data-ok="1"]').click();
+  // техника открывается поверх, подходы на месте
+  const tech = ex.locator('[data-tech]');
+  if (await tech.count()) {
+    await tech.click();
+    await expect(page.locator('#tqv')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#tqv')).toBeHidden();
+    await expect(ex.locator('[data-ok="1"]')).toHaveAttribute('aria-pressed', 'true');
+  }
+  // новая тренировка во время текущей — выбор, а не удаление
+  await page.locator('#lv_min').click();
+  await page.goto('/app/#journal');
+  await page.locator('#jlive').click();
+  await expect(page.locator('#lv')).toBeVisible();
+  await page.locator('#lv_done').click();
+  await expect(page.locator('#lv')).toBeHidden();
+  await expect.poll(() => repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10))).toBeTruthy();
+  const saved = repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10));
+  expect(saved.items[0].wu).toBe(true);
+  expect(saved.items[1].wu).toBeUndefined();
+  await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(4);
+});
+
+test('активная тренировка: вторая тренировка откладывает первую в черновики', async ({page, repo, errors}) => {
+  repo.data.profile = {wgoal: 3, pseed: 2, mode: 'program', programs: [testProgram('active')]};
+  await withToken(page);
+  await page.clock.setFixedTime(dayAfter);
+  await page.goto('/app/#journal');
+  await page.locator('#jlive').click();
+  await page.locator('#lv_q').fill('Ягодичный мост');
+  await page.locator('#lv_q').press('Enter');
+  await page.locator('#lv_min').click();
+  await page.goto('/app/#program');
+  await page.locator('[data-pgo]').first().click();
+  await expect(page.locator('#lvbusy')).toBeVisible();
+  await page.locator('[data-lvb="draft"]').click();
+  await expect(page.locator('#lv')).toBeVisible();
+  await expect(page.locator('#lv_h')).toContainText('Неделя 2');
+  await page.locator('#lv_min').click();
+  await page.goto('/app/');
+  await expect(page.locator('.tdraft li')).toHaveCount(1);
+  await page.locator('[data-drs="0"]').click();
+  await expect(page.locator('#lv_list h3').first()).toHaveText('Ягодичный мост');
+  // текущая (по программе) ушла в черновики вместо удаления
+  await page.locator('#lv_min').click();
+  await expect(page.locator('.tdraft li')).toContainText('Неделя 2');
+});

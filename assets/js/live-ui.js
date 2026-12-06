@@ -1,19 +1,33 @@
-// «Тренировка идёт»: подходы с галочками, таймер отдыха, автосохранение на устройстве,
-// свёрнутая панель внизу экрана. При завершении подходы складываются в обычную запись тренировки.
+// «Тренировка идёт»: подходы с галочками, прошлый результат и план напротив каждого подхода,
+// типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
+// (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
+// При завершении подходы складываются в обычную запись тренировки.
 import {esc, fmt, num, dShort, prsOf, live as liveW, wtOf} from './core.js';
 import {progression} from './summary.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
+import {profile} from './profiles.js';
 
-const KEY = 'lia_live', RKEY = 'lia_rest';
+const KEY = 'lia_live', RKEY = 'lia_rest', IDB_KEY = () => 'live:' + profile();
 const $ = s => document.querySelector(s);
 const ls = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* место закончилось — сессия живёт в памяти */ } },
+  set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
   del: k => { try { localStorage.removeItem(k); } catch (e) { /* нет доступа */ } },
 };
-let C = null, S = null, tick = null, lock = null;
-// экран не гаснет, пока идёт тренировка (где браузер это умеет)
+// IndexedDB: надёжнее localStorage (не упирается в квоту строк, не чистится вместе с «данными страниц»)
+let dbP = null;
+function db() {
+  if (!dbP) dbP = new Promise((res, rej) => {
+    try { const r = indexedDB.open('lia', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  });
+  return dbP;
+}
+async function idbGet(k) { const d = await db(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbPut(k, v) { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); if (v === null) t.objectStore('kv').delete(k); else t.objectStore('kv').put(v, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
+
+let C = null, S = null, DR = [], lock = null, saveErr = false, replaceAt = -1;
 async function keepAwake() {
   if (!S || lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
   try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch (e) { lock = null; }
@@ -22,62 +36,149 @@ function letSleep() { try { lock && lock.release(); } catch (e) { /* уже от
 
 const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 const restLen = () => +ls.get(RKEY) || 90;
-const save = () => { if (S) ls.set(KEY, JSON.stringify(S)); else ls.del(KEY); };
 export const liveActive = () => !!S;
+export const liveDrafts = () => DR.map(d => ({title: d.title || 'Тренировка', saved: d.saved, n: d.list.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0)}));
 
-function rowsOf(ex) {
-  return liveW(C.W()).flatMap(w => (w.items || []).filter(i => i.ex === ex).map(i => ({...i, date: w.date, gym: w.gym})));
+// Сохранение в обе копии; если не записалась ни одна — предупреждаем, что данные живут только в памяти
+function save() {
+  const has = !!(S || DR.length), box = {ts: Date.now(), cur: S, drafts: DR};
+  const okLS = has ? ls.set(KEY, JSON.stringify(box)) : (ls.del(KEY), true);
+  if (okLS && saveErr) warnSave(false);
+  if (typeof indexedDB === 'undefined') { if (!okLS) warnSave(true); return; }
+  idbPut(IDB_KEY(), has ? box : null).then(() => { if (saveErr) warnSave(false); }, () => { if (!okLS) warnSave(true); });
 }
-function lastOf(ex) {
-  let best = null;
-  for (const r of rowsOf(ex)) if (!best || r.date > best.date) best = r;
-  return best;
-}
-// подходы для нового упражнения: по прогрессии, иначе как в прошлый раз, иначе один пустой
-function setsFor(ex, it) {
-  const src = it || lastOf(ex), p = progression(rowsOf(ex));
-  const n = Math.max(1, Math.min(10, Math.round(src?.s || 3)));
-  const w = p ? p.w : src?.w ?? '', r = p ? p.r : src?.r ?? '';
-  return src || p ? Array.from({length: n}, () => ({w: w === '' ? '' : w, r, done: false})) : [{w: '', r: '', done: false}];
-}
-function exEntry(ex, it) {
-  const last = lastOf(ex);
-  return {ex, sets: setsFor(ex, it), wt: it?.wt || (last ? wtOf(last) : catalogOf(ex)?.wt || 'total'), mc: it?.mc || last?.mc || '', m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq)};
+function warnSave(on) {
+  saveErr = on;
+  const el = $('#lv_save');
+  if (el) { el.hidden = !on; el.textContent = on ? 'Не получается сохранить черновик на устройстве — не закрывай вкладку и заверши тренировку, чтобы ничего не потерять.' : ''; }
 }
 
+const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'};
+// История упражнения с учётом зала, тренажёра и варианта: сначала точные совпадения, иначе все записи
+function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).filter(i => i.ex === ex && !i.wu).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id}))); }
+function hist(e) {
+  const all = rowsOf(e.ex), gym = S?.gym || '';
+  const same = all.filter(r => (!gym || r.gym === gym) && (!e.mc || (r.mc || '') === e.mc) && (r.v || '') === (e.v || ''));
+  return {rows: same.length ? same : all, exact: !!same.length || !all.length};
+}
+function lastWorkout(rows) {
+  if (!rows.length) return null;
+  const d = rows.reduce((m, r) => r.date > m.date || (r.date === m.date && r.wid > m.wid) ? r : m, rows[0]);
+  return {date: d.date, gym: d.gym, rows: rows.filter(r => r.wid === d.wid)};
+}
+// подходы прошлой тренировки по одному: 3×10 → [10, 10, 10]
+const flatSets = lw => lw ? lw.rows.flatMap(r => Array.from({length: Math.max(1, r.s || 1)}, () => ({w: r.w, r: r.r}))) : [];
+const sx = s => s && s.r > 0 ? (s.w > 0 ? `${fmt(s.w)}×${s.r}` : `${s.r}`) : '—';
+
+// Рекомендация (прогрессия по прошлым тренировкам) — отдельно от плана тренера
+function recFor(e) { const p = progression(hist(e).rows); return p ? {w: p.w, r: p.r, why: p.why} : null; }
+function setsFor(e, it) {
+  const prev = flatSets(lastWorkout(hist(e).rows)), plan = e.plan, rec = e.rec;
+  if (!plan && !rec && !it && !prev.length) return [{w: '', r: '', done: false, k: 'n'}];
+  const n = Math.max(1, Math.min(12, Math.round(plan?.s || it?.s || prev.length || 3)));
+  // приоритет: план тренера → рекомендация → прошлый раз
+  const w = plan && plan.w != null ? plan.w : rec ? rec.w : (it?.w ?? prev[0]?.w ?? '');
+  const r = plan?.r || rec?.r || it?.r || prev[0]?.r || '';
+  return Array.from({length: n}, () => ({w: w == null ? '' : w, r, done: false, k: 'n'}));
+}
+function exEntry(ex, it = null) {
+  const last = rowsOf(ex).pop();
+  const e = {ex, wt: it?.wt || (last ? wtOf(last) : catalogOf(ex)?.wt || 'total'), mc: it?.mc || last?.mc || '', v: it?.v || '',
+    m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq), plan: it?.plan || null, rec: null};
+  e.rec = it && 'rec' in it ? it.rec : recFor(e);
+  e.sets = setsFor(e, it && !it.plan ? it : null);
+  return e;
+}
+
+/* ---------- старт / черновики ---------- */
+// items: [{ex, s, r, w, wt, mc, plan:{s,r,w,raw}, rec:{w,r,why}}]; meta: {gym, title, prog:{id,w,d}}
 export function startLive(items = [], meta = {}) {
-  if (S && !confirm('Тренировка уже идёт. Начать новую? Незавершённые подходы пропадут.')) { openLive(); return; }
+  if (S) { askBusy(items, meta); return; }
+  begin(items, meta);
+}
+function begin(items, meta) {
   const gyms = C.gyms();
-  S = {t0: Date.now(), gym: meta.gym || gyms[0] || '', title: meta.title || '', list: items.map(it => exEntry(it.ex, it)), restEnd: 0, restFor: 0};
+  S = {v: 2, t0: Date.now(), gym: meta.gym || gyms[0] || '', title: meta.title || '', prog: meta.prog || null, list: [], restEnd: 0, restFor: 0};
+  S.list = items.map(it => exEntry(it.ex, it));
   save(); openLive(); C.onLocal(); keepAwake();
+  try { navigator.storage?.persist?.(); } catch (e) { /* браузер не умеет */ }
   if (!S.list.length) requestAnimationFrame(() => $('#lv_q').focus());
 }
-
-function hintTxt(ex) {
-  const l = lastOf(ex);
-  if (!l) return 'Первый раз — запиши, как получится';
-  return `Прошлый раз ${dShort(l.date)}: ${l.s}×${l.r}${l.w ? ' · ' + fmt(l.w) + ' кг' : ''}`;
+// Уже идёт другая тренировка: продолжить, отложить в черновик или удалить
+let pending = null;
+function askBusy(items, meta) {
+  pending = {items, meta};
+  $('#lvb_t').textContent = `Сейчас идёт «${S.title || 'Тренировка'}» — ${mmss((Date.now() - S.t0) / 1000)}.`;
+  C.openOv($('#lvbusy'));
+  $('#lvb_h').focus();
 }
+function busyAct(a) {
+  const p = pending; pending = null;
+  C.closeOv($('#lvbusy'));
+  if (a === 'cont' || !p) { setTimeout(openLive, 0); return; }
+  if (a === 'draft') { DR = [{...S, saved: Date.now()}, ...DR].slice(0, 5); C.flash('Тренировка отложена в черновики'); }
+  S = null; setTimeout(() => begin(p.items, p.meta), 0);
+}
+export function resumeDraft(i) {
+  const d = DR[i];
+  if (!d) return;
+  if (S) DR[i] = {...S, saved: Date.now()}; else DR.splice(i, 1);
+  S = {...d}; delete S.saved;
+  save(); openLive(); C.onLocal(); keepAwake();
+}
+export function dropDraft(i) { DR.splice(i, 1); save(); C.onLocal(); }
 
-function render() {
-  if (!S) return;
-  const gyms = C.gyms(), done = S.list.reduce((n, e) => n + e.sets.filter(s => s.done).length, 0), all = S.list.reduce((n, e) => n + e.sets.length, 0);
-  $('#lv_gym').innerHTML = [...new Set([S.gym, ...gyms].filter(Boolean))].map(g => `<option ${g === S.gym ? 'selected' : ''}>${esc(g)}</option>`).join('') + '<option value="__new">+ Новый зал</option>';
-  $('#lv_prog').textContent = all ? `${done} из ${all} подходов` : '';
-  $('#lv_list').innerHTML = S.list.map((e, i) => `<li class="lvx" data-i="${i}">
-    <div class="lvh"><h3>${esc(e.ex)}</h3><span class="lvmv">
+/* ---------- отрисовка ---------- */
+function recordTxt(e) {
+  const tr = e.plan?.r || e.sets.find(s => s.k !== 'w')?.r;
+  if (!(tr > 0)) return '';
+  let best = 0;
+  for (const r of hist(e).rows) if (r.w > 0 && r.r >= tr) best = Math.max(best, r.w);
+  return best ? `<span>Рекорд на ${tr} повт.</span> <b>${esc(fmt(best))} кг</b>` : '';
+}
+function planTxt(e) {
+  const out = [];
+  if (e.plan) out.push(`<span class="lvpl">План тренера: <b>${esc(e.plan.raw || `${e.plan.s}×${e.plan.r}`)}${e.plan.w != null ? ` · ${esc(fmt(e.plan.w))} кг` : ''}</b></span>`);
+  if (e.rec) out.push(`<span class="lvrc">Подсказка по нагрузке: <b>${esc(fmt(e.rec.w))} кг × ${e.rec.r}</b>${e.rec.why ? ` — ${esc(e.rec.why)}` : ''}${e.plan ? ` <button type="button" class="link" data-rec="1">Подставить</button>` : ''}</span>`);
+  return out.join('');
+}
+function exHTML(e, i) {
+  const h = hist(e), lw = lastWorkout(h.rows), prev = flatSets(lw), hasPlan = !!e.plan, pl = planTxt(e), rec = recordTxt(e);
+  const tech = C.hasTech ? C.hasTech(e.ex) : false, sub = [S.gym, e.mc && C.mcName ? C.mcName(e.mc) : '', e.v].filter(Boolean).join(' · ');
+  let wn = 0;
+  return `<li class="lvx" data-i="${i}">
+    <div class="lvh"><div><h3>${esc(e.ex)}</h3>${sub ? `<p class="lvsub">${esc(sub)}</p>` : ''}</div><span class="lvmv">
+      ${tech ? `<button type="button" class="ghost ic" data-tech="${i}" aria-label="Техника: ${esc(e.ex)}" title="Техника">?</button>` : ''}
       <button type="button" class="ghost ic" data-up="${i}" aria-label="Выше: ${esc(e.ex)}" ${i ? '' : 'disabled'}>↑</button>
       <button type="button" class="ghost ic" data-down="${i}" aria-label="Ниже: ${esc(e.ex)}" ${i < S.list.length - 1 ? '' : 'disabled'}>↓</button>
       <button type="button" class="ghost ic" data-xdel="${i}" aria-label="Убрать упражнение ${esc(e.ex)}">✕</button></span></div>
-    <p class="note">${esc(hintTxt(e.ex))}</p>
-    <table class="lvs"><thead><tr><th scope="col">Подход</th><th scope="col">Вес, кг</th><th scope="col">Повторы</th><th scope="col"><span class="sr">Сделано</span></th></tr></thead><tbody>
-    ${e.sets.map((s, k) => `<tr class="${s.done ? 'done' : ''}"><th scope="row">${k + 1}</th>
-      <td><input inputmode="decimal" data-f="w" data-k="${k}" value="${esc(s.w === '' ? '' : fmt(s.w))}" aria-label="Вес, подход ${k + 1}, ${esc(e.ex)}"></td>
-      <td><input inputmode="numeric" data-f="r" data-k="${k}" value="${esc(s.r)}" aria-label="Повторы, подход ${k + 1}, ${esc(e.ex)}"></td>
-      <td><button type="button" class="lvok" data-ok="${k}" aria-pressed="${s.done}" aria-label="Подход ${k + 1} сделан">✓</button></td></tr>`).join('')}
+    ${rec ? `<p class="lvrec">${rec}</p>` : ''}${pl ? `<p class="lvplan">${pl}</p>` : ''}
+    <p class="note">${lw ? `Прошлый раз ${esc(dShort(lw.date))}${lw.gym && lw.gym !== S.gym ? ` · ${esc(lw.gym)}` : ''}${h.exact ? '' : ' — в другом зале или на другом тренажёре'}` : 'Первый раз — запиши, как получится'}</p>
+    <table class="lvs${hasPlan ? ' wplan' : ''}"><thead><tr><th scope="col">Подход</th><th scope="col">Прошлый</th>${hasPlan ? '<th scope="col">План</th>' : ''}<th scope="col">Кг</th><th scope="col">Повт.</th><th scope="col"><span class="sr">Сделано</span></th></tr></thead><tbody>
+    ${e.sets.map((s, k) => {
+      const lab = s.k === 'w' ? 'Р' : s.k === 'd' ? 'Д' : String(++wn), pv = prev[k];
+      return `<tr class="${s.done ? 'done' : ''} st-${s.k || 'n'}"><th scope="row"><button type="button" class="lvst" data-st="${k}" aria-label="Подход ${k + 1}: ${SET_T[s.k || 'n']}. Сменить тип">${lab}</button></th>
+      <td class="lvp">${esc(sx(pv))}</td>${hasPlan ? `<td class="lvp">${esc(e.plan.w != null ? `${fmt(e.plan.w)}×${e.plan.r}` : `×${e.plan.r}`)}</td>` : ''}
+      <td><input inputmode="decimal" data-f="w" data-k="${k}" value="${esc(s.w === '' ? '' : fmt(s.w))}" placeholder="${esc(pv?.w > 0 ? fmt(pv.w) : '')}" aria-label="Вес, подход ${k + 1}, ${esc(e.ex)}"></td>
+      <td><input inputmode="numeric" data-f="r" data-k="${k}" value="${esc(s.r)}" placeholder="${esc(pv?.r || '')}" aria-label="Повторы, подход ${k + 1}, ${esc(e.ex)}"></td>
+      <td><button type="button" class="lvok" data-ok="${k}" aria-pressed="${s.done}" aria-label="Подход ${k + 1} сделан">✓</button></td></tr>`;
+    }).join('')}
     </tbody></table>
-    <div class="lvsa"><button type="button" class="ghost sm" data-sadd="${i}">+ Подход</button>${e.sets.length > 1 ? `<button type="button" class="ghost sm" data-sdel="${i}">− Подход</button>` : ''}</div></li>`).join('');
+    <div class="lvsa"><button type="button" class="ghost sm" data-sadd="${i}">+ Подход</button>${e.sets.length > 1 ? `<button type="button" class="ghost sm" data-sdel="${i}">− Подход</button>` : ''}<button type="button" class="ghost sm lvrep" data-rep="${i}">Заменить упражнение</button></div></li>`;
+}
+function progTxt() {
+  const done = S.list.reduce((n, e) => n + e.sets.filter(s => s.done).length, 0), all = S.list.reduce((n, e) => n + e.sets.length, 0);
+  return all ? `${done} из ${all} подходов` : '';
+}
+function render() {
+  if (!S) return;
+  const gyms = C.gyms();
+  $('#lv_h').textContent = S.title || 'Тренировка идёт';
+  $('#lv_gym').innerHTML = [...new Set([S.gym, ...gyms].filter(Boolean))].map(g => `<option ${g === S.gym ? 'selected' : ''}>${esc(g)}</option>`).join('') + '<option value="__new">+ Новый зал</option>';
+  $('#lv_prog').textContent = progTxt();
+  $('#lv_list').innerHTML = S.list.map(exHTML).join('');
   $('#lv_empty').hidden = !!S.list.length;
+  warnSave(saveErr);
   renderTimer();
 }
 
@@ -96,6 +197,8 @@ function renderTimer() {
     $('#lv_say').textContent = 'Отдых закончился — следующий подход';
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { /* без вибрации */ }
     if (!$('#lv').classList.contains('on')) C.flash('Отдых закончился — следующий подход');
+    // системное уведомление, если вкладка свёрнута и уведомления разрешены (в мобильной сборке — нативные)
+    try { if (document.visibilityState === 'hidden' && window.Notification?.permission === 'granted') new Notification('Отдых закончился', {body: 'Следующий подход', tag: 'lia-rest'}); } catch (e) { /* нет уведомлений */ }
   }
   const mini = $('#lvmini'), open = $('#lv').classList.contains('on');
   mini.hidden = open;
@@ -117,18 +220,24 @@ export function openLive() {
 }
 function minimize() { C.closeOv($('#lv')); setTimeout(renderTimer, 260); }
 
-function finish() {
+// Подходы → строки записи: подряд одинаковые (вес, повторы, тип) складываются в «3×10»
+export function liveItems(list) {
   const items = [];
-  for (const e of S.list) {
-    const ok = e.sets.filter(s => s.done && num(s.r) > 0);
-    // подряд одинаковые подходы — одна строка «3×10 · 40 кг», разные — отдельные строки
+  for (const e of list) {
     let cur = null;
-    for (const s of ok) {
-      const w = num(s.w) || 0, r = Math.round(num(s.r));
-      if (cur && cur.w === w && cur.r === r) cur.s++;
-      else { cur = {ex: e.ex, m: e.m, s: 1, r, w, wt: e.wt, ...(e.mc ? {mc: e.mc} : {}), l: '', v: '', n: ''}; items.push(cur); }
+    for (const s of e.sets.filter(x => x.done && num(x.r) > 0)) {
+      const w = num(s.w) || 0, r = Math.round(num(s.r)), k = s.k || 'n';
+      if (cur && cur.w === w && cur.r === r && cur._k === k) cur.s++;
+      else {
+        cur = {ex: e.ex, m: e.m, s: 1, r, w, wt: e.wt, ...(e.mc ? {mc: e.mc} : {}), l: '', v: e.v || '', n: '', _k: k, ...(k === 'w' ? {wu: true} : k === 'd' ? {dr: true} : {})};
+        items.push(cur);
+      }
     }
   }
+  return items.map(({_k, ...it}) => it);
+}
+function finish() {
+  const items = liveItems(S.list);
   if (!items.length) {
     if (confirm('Ни один подход не отмечен. Закончить тренировку без записи?')) { stop(); C.flash('Тренировка не записана'); }
     return;
@@ -136,11 +245,13 @@ function finish() {
   if (!S.gym) { $('#lv_err').textContent = 'Выбери зал — от него зависит прогресс на тренажёрах'; $('#lv_gym').focus(); return; }
   const date = C.today(), id = 'w-' + date + '-' + Date.now().toString(36), mins = Math.max(1, Math.round((Date.now() - S.t0) / 60000));
   const w = {id, date, gym: S.gym, items, dur: mins};
-  C.change({t: 'up', w});
-  const prs = prsOf(liveW(C.W()), w);
+  try { C.change({t: 'up', w}); }
+  catch (e) { $('#lv_err').textContent = 'Не получилось записать тренировку. Черновик сохранён — попробуй ещё раз.'; return; }
+  const prog = S.prog, prs = prsOf(liveW(C.W()), w);
   stop();
+  if (prog && C.progDone) C.progDone(prog, w);
   location.hash = 'journal';
-  C.flash(`Тренировка записана 💪 · ${mins} мин`, {label: 'Поделиться', fn: () => shareWorkout(w, C.W(), C.flash)});
+  C.flash(`Тренировка записана 💪 · ${mins} мин`, {label: 'Поделиться', fn: () => shareWorkout(w, C.W(), C.flash, C.ton ? C.ton(w) : 0)});
   for (const p of prs.slice(0, 3)) C.flash(`🏆 Рекорд: ${p.ex} — ${p.kind === 'e1' ? `${fmt(p.w)} кг × ${p.r}` : `${p.r} повторов`}`);
 }
 function stop() { S = null; save(); letSleep(); C.closeOv($('#lv')); renderTimer(); C.onLocal(); }
@@ -149,29 +260,53 @@ function addEx(name) {
   name = name.trim();
   if (!name) return;
   const all = C.names(), hit = all.find(n => n.toLowerCase() === name.toLowerCase()) || name.replace(/^./, c => c.toUpperCase());
-  S.list.push(exEntry(hit)); save(); render();
+  let at;
+  if (replaceAt >= 0 && S.list[replaceAt]) {
+    const old = S.list[replaceAt], ne = exEntry(hit);
+    // замена: число подходов сохраняется, веса — от нового упражнения
+    while (ne.sets.length < old.sets.length) ne.sets.push({...ne.sets[ne.sets.length - 1]});
+    S.list[replaceAt] = ne; at = replaceAt;
+    $('#lv_say').textContent = `${old.ex} заменено на ${hit}`;
+  } else { S.list.push(exEntry(hit)); at = S.list.length - 1; $('#lv_say').textContent = `Добавлено: ${hit}`; }
+  resetReplace();
+  save(); render();
   $('#lv_q').value = '';
-  $('#lv_say').textContent = `Добавлено: ${hit}`;
-  const li = $('#lv_list').lastElementChild;
+  const li = $('#lv_list').children[at];
   li && li.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+function resetReplace() { replaceAt = -1; $('#lv_q').placeholder = 'Найти упражнение: присед, жим, мост…'; $('#lv_qb').textContent = '+ Упражнение'; }
+
+function apply(a) {
+  S = a?.cur || null; DR = Array.isArray(a?.drafts) ? a.drafts : [];
+  if (S && Date.now() - S.t0 > 12 * 3600e3) { DR = [{...S, saved: Date.now()}, ...DR].slice(0, 5); S = null; } // забытая сессия старше 12 часов — в черновики
+  if (S) for (const e of S.list) for (const s of e.sets) s.k = s.k || 'n';
+}
+function load() {
+  let a = null;
+  try { a = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { a = null; }
+  if (a && a.t0 && a.list) a = {ts: 0, cur: a, drafts: []}; // старый формат: в ключе лежала сама сессия
+  apply(a);
+  if (typeof indexedDB !== 'undefined') idbGet(IDB_KEY()).then(b => {
+    if (b && (!a || (b.ts || 0) > (a.ts || 0))) { apply(b); if (S && $('#lv').classList.contains('on')) render(); renderTimer(); C.onLocal(); }
+  }, () => {});
 }
 
 export function initLive(ctx) {
   C = ctx;
-  try { S = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { S = null; }
-  if (S && Date.now() - S.t0 > 12 * 3600e3) S = null; // забытая сессия старше 12 часов не всплывает
-  save();
+  load();
   $('#lv_rl').value = String(restLen());
   $('#lv_rl').addEventListener('change', e => ls.set(RKEY, e.target.value));
   $('#lv_min').onclick = minimize;
   $('#lv_done').onclick = finish;
   $('#lvmini').onclick = openLive;
+  $('#lvbusy').addEventListener('click', e => { const b = e.target.closest('[data-lvb]'); if (b) busyAct(b.dataset.lvb); });
   $('#lv_gym').addEventListener('change', e => {
-    if (e.target.value === '__new') { const n = (prompt('Название зала') || '').trim(); if (n) S.gym = n; render(); }
+    if (e.target.value === '__new') { const n = (prompt('Название зала') || '').trim(); if (n) S.gym = n; }
     else S.gym = e.target.value;
-    $('#lv_err').textContent = ''; save();
+    $('#lv_err').textContent = ''; save(); render();
   });
   $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); addEx($('#lv_q').value); });
+  $('#lv_q').addEventListener('keydown', e => { if (e.key === 'Escape' && replaceAt >= 0) { e.stopPropagation(); resetReplace(); } });
   $('#lv_list').addEventListener('input', e => {
     const t = e.target, li = t.closest('.lvx');
     if (!li || !t.dataset.f) return;
@@ -184,23 +319,44 @@ export function initLive(ctx) {
     if (!b) return;
     const li = b.closest('.lvx'), i = li ? +li.dataset.i : -1, ex = S.list[i];
     if (b.dataset.ok != null) {
-      const s = ex.sets[+b.dataset.ok];
-      if (!s.done && !(num(s.r) > 0)) { const inp = li.querySelector(`[data-f=r][data-k="${b.dataset.ok}"]`); inp.focus(); $('#lv_say').textContent = 'Впиши повторы этого подхода'; return; }
+      const k = b.dataset.ok, s = ex.sets[+k];
+      if (!s.done && !(num(s.r) > 0)) {
+        // пустые поля — берём прошлый результат из подсказки в поле
+        const inR = li.querySelector(`[data-f=r][data-k="${k}"]`), inW = li.querySelector(`[data-f=w][data-k="${k}"]`);
+        if (!inR.placeholder) { inR.focus(); $('#lv_say').textContent = 'Впиши повторы этого подхода'; return; }
+        s.r = num(inR.placeholder); inR.value = inR.placeholder;
+        if (s.w === '' && inW.placeholder) { s.w = num(inW.placeholder); inW.value = inW.placeholder; }
+      }
       s.done = !s.done; save();
       b.setAttribute('aria-pressed', s.done); b.closest('tr').classList.toggle('done', s.done);
-      if (s.done) startRest();
-      const done = S.list.reduce((n, x) => n + x.sets.filter(y => y.done).length, 0), all = S.list.reduce((n, x) => n + x.sets.length, 0);
-      $('#lv_prog').textContent = `${done} из ${all} подходов`;
+      if (s.done) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (s.k !== 'w') startRest(); }
+      $('#lv_prog').textContent = progTxt();
       return;
     }
-    if (b.dataset.sadd != null) { const l = ex.sets[ex.sets.length - 1] || {w: '', r: ''}; ex.sets.push({w: l.w, r: l.r, done: false}); }
+    if (b.dataset.st != null) {
+      const k = b.dataset.st, s = ex.sets[+k]; s.k = {n: 'w', w: 'd', d: 'n'}[s.k || 'n'];
+      save(); render();
+      $('#lv_list').children[i]?.querySelector(`[data-st="${k}"]`)?.focus();
+      $('#lv_say').textContent = `Подход ${+k + 1}: ${SET_T[s.k]}`;
+      return;
+    }
+    if (b.dataset.tech != null) { C.openTech && C.openTech(ex.ex); return; }
+    if (b.dataset.rec != null) {
+      for (const s of ex.sets) if (!s.done && s.k === 'n') { s.w = ex.rec.w; s.r = ex.rec.r; }
+      save(); render(); $('#lv_say').textContent = 'Подсказка подставлена в несделанные подходы'; return;
+    }
+    if (b.dataset.rep != null) {
+      replaceAt = i; $('#lv_q').placeholder = `Чем заменить «${ex.ex}»?`; $('#lv_qb').textContent = 'Заменить';
+      $('#lv_q').focus(); $('#lv_say').textContent = `Выбери упражнение вместо «${ex.ex}»`;
+      return;
+    }
+    if (b.dataset.sadd != null) { const l = ex.sets[ex.sets.length - 1] || {w: '', r: ''}; ex.sets.push({w: l.w, r: l.r, done: false, k: l.k === 'w' ? 'n' : (l.k || 'n')}); }
     else if (b.dataset.sdel != null) ex.sets.pop();
     else if (b.dataset.xdel != null) { if (ex.sets.some(s => s.done) && !confirm(`Убрать «${ex.ex}» вместе с отмеченными подходами?`)) return; S.list.splice(i, 1); }
     else if (b.dataset.up != null && i > 0) [S.list[i - 1], S.list[i]] = [S.list[i], S.list[i - 1]];
     else if (b.dataset.down != null && i < S.list.length - 1) [S.list[i + 1], S.list[i]] = [S.list[i], S.list[i + 1]];
     else return;
     save(); render();
-    // фокус остаётся на той же кнопке у перемещённого упражнения
     const k = b.dataset.up != null ? i - 1 : b.dataset.down != null ? i + 1 : i;
     const sel = b.dataset.up != null ? `[data-up="${k}"]` : b.dataset.down != null ? `[data-down="${k}"]` : b.dataset.sadd != null ? `[data-sadd="${k}"]` : b.dataset.sdel != null ? `[data-sdel="${k}"],[data-sadd="${k}"]` : '#lv_q';
     const f = $('#lv_list').querySelector(sel) || $('#lv_q');
@@ -215,6 +371,6 @@ export function initLive(ctx) {
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
   keepAwake();
-  tick = setInterval(renderTimer, 1000);
+  setInterval(renderTimer, 1000);
   renderTimer();
 }

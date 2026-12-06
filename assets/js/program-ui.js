@@ -214,18 +214,26 @@ function startNext(slot) {
   if (!p) return;
   const s = slot || nextSlot(p);
   if (!s) return;
-  const items = planWorkout(p, s, C.WC()).map(({plan, prev, ...it}) => it);
-  C.openEd({id: '', date: C.today(), gym: '', items}, true, null, nw => {
-    const cur = progs().find(x => x.id === p.id);
-    if (!cur) return;
-    const done = [...(cur.done || []).filter(x => slotKey(x.w, x.d) !== slotKey(s.w, s.d)), {w: s.w, d: s.d, wid: nw.id, date: nw.date}];
-    const fin = done.length >= slots(cur).length;
-    upd(p.id, x => ({...x, done, ...(fin ? {status: 'done', finished: nw.date, result: programResults({...x, done}, C.WC())} : {})}));
-    if (fin) { C.flash(`🎉 Программа «${cur.name}» пройдена! Итоги — на вкладке «Программа»`); }
-    else { const nx = nextSlot({...cur, done}); if (nx) C.flash(`Дальше по программе: неделя ${nx.w}, ${dayName(cur, nx.d)}`); }
+  const day = p.days[s.d], title = `Неделя ${s.w} · ${dayName(p, s.d)}`;
+  // план тренера и подсказка по нагрузке — раздельно: в поля идёт план, подсказка показывается рядом
+  const items = planWorkout(p, s, C.WC()).map(({plan, prev, ...it}, i) => {
+    const pl = planAt(day.items[i], s.w), coachW = day.items[i].w ?? null;
+    return {...it, plan: {s: pl.s, r: pl.r || it.r, w: coachW, raw: plan || `${pl.s}×${pl.r}`},
+      rec: prev && it.w != null && it.w !== coachW ? {w: it.w, r: pl.r || it.r, why: `пересчёт от прошлого раза ${prev.s}×${prev.r}${prev.w ? ' · ' + prev.w + ' кг' : ''}`} : null};
   });
-  $('#dt').textContent = `Неделя ${s.w} · ${dayName(p, s.d)}`;
-  $('#qmsg').textContent = `По программе «${p.name}»: подходы и повторы — из плана, вес — от прошлого раза (пересчитан под нужные повторы). Проверь и нажми «Сохранить».`;
+  if (C.startLive) { C.startLive(items, {title, prog: {id: p.id, w: s.w, d: s.d}}); return; }
+  C.openEd({id: '', date: C.today(), gym: '', items: items.map(({plan, rec, ...it}) => it)}, true, null, nw => progDone({id: p.id, w: s.w, d: s.d}, nw));
+  $('#dt').textContent = title;
+}
+// Тренировка по программе записана — отмечаем слот, при последнем подводим итоги
+export function progDone(pr, nw) {
+  const cur = progs().find(x => x.id === pr.id);
+  if (!cur) return;
+  const done = [...(cur.done || []).filter(x => slotKey(x.w, x.d) !== slotKey(pr.w, pr.d)), {w: pr.w, d: pr.d, wid: nw.id, date: nw.date}];
+  const fin = done.length >= slots(cur).length;
+  upd(pr.id, x => ({...x, done, ...(fin ? {status: 'done', finished: nw.date, result: programResults({...x, done}, C.WC())} : {})}));
+  if (fin) C.flash(`🎉 Программа «${cur.name}» пройдена! Итоги — на вкладке «Программа»`);
+  else { const nx = nextSlot({...cur, done}); if (nx) C.flash(`Дальше по программе: неделя ${nx.w}, ${dayName(cur, nx.d)}`); }
 }
 
 function onClick(e) {

@@ -2002,3 +2002,115 @@ Shoot in 5 s
 Guide: photo from {0}. Line up your silhouette: same light, same distance.
 This is the first photo from this angle: stand straight, arms at your sides. The grid helps keep the camera level.
 No camera access — allow it in browser settings or choose a file.
+Record for {0} reps
+Last time {0}
+Last time {0} · {1}
+Last time {0} — in another gym or on another machine
+Last time {0} · {1} — in another gym or on another machine
+Previous
+Kg
+Reps
+W
+D
+Replace exercise
+Replace
+Apply
+Coach's plan: {0}
+Load suggestion: {0}
+Technique: {0}
+Set {0}: working. Change type
+Set {0}: warm-up. Change type
+Set {0}: drop set. Change type
+A workout is already in progress
+«{0}» is in progress — {1}.
+You can continue it, save it as a draft and come back later, or delete it.
+Continue current
+Save as draft and start a new one
+Delete and start a new one
+Workout drafts
+{0} · sets checked: {1}
+Delete draft {0}
+Delete this workout draft?
+Draft deleted
+Workout saved to drafts
+Can't save the draft on this device — keep the tab open and finish the workout so nothing is lost.
+Couldn't save the workout. The draft is kept — try again.
+Replace «{0}» with?
+Choose an exercise instead of «{0}»
+{0} replaced with {1}
+Suggestion applied to remaining sets
+Many reps — the estimate is approximate
+Up to 20 min
+Exclude foods
+Exclude foods ({0})
+Dairy-free
+Gluten-free
+Nut-free
+Egg-free
+Very easy
+Easy
+Medium
+high protein
+Calories and macros are estimated from the food database: exact values depend on the brand and cooking method.
+per 100 g:
+Protein per 100 g
+Fat per 100 g
+Carbs per 100 g
+P
+F
+C
+Recipe ideas
+Left for today: {0}
+Fits what's left
+High protein
+No meat or fish
+Ingredients
+How to cook
+Portion
+1 portion
+Filters
+Set a calorie target below — the ideas will show what fits into the rest of your day.
+You've reached today's target. If you're hungry, pick a light snack.
+No recipes match these filters.
+A full portion doesn't fit what's left. Turn off «Fits what's left» — you can take half a portion in the recipe card.
+Fits what's left: {0} kcal will remain.
+{0} kcal over what's left — reduce the portion.
+Added: {0} — {1} kcal
+Saved to «My recipes» — you can change foods and grams
+This recipe is already in «My recipes»
+No macros for: {0} — the dish's macros will be incomplete.
+Three scenarios — one diary
+Hip thrust
+Tick off sets — your last result and the coach’s plan sit next to every set. Rest is timed for you, and at the end you see what matched the plan.
+Warm-up, working and drop sets
+Coach’s plan vs. what you did, per session
+Share a workout in one tap
+kcal left
+Snack
+Buckwheat with chicken · 480 kcal
+Nutrition for your goal
+See how many calories are left today and which dishes fit. Your own recipes are calculated automatically: calories and macros per portion.
+Calories and macros left for the day
+Recipe ideas with photos that fit what’s left
+Your own recipes with automatic macros
+1 mo
+3 mo
+Progress over a period
+Strength, weight and measurements over the same period. Before/after photos are framed against your previous shot, and weekly and monthly summaries build themselves.
+Estimated max for each exercise
+Strength, nutrition and measurements side by side
+Weekly and monthly reports, guided photos
+Numbers in the examples are illustrative.
+All your fitness progress — instead of dozens of notes
+Log workouts in seconds
+Your training plan, always at hand
+Workouts and nutrition in one app
+Strength gains, records and volume are calculated for you — fairly, even when the weight or rep scheme changes. Track strength gains and get load suggestions.
+One period, all numbers
+Compare changes in strength, weight and measurements over the same period — without spreadsheets or manual maths.
+An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.
+Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.
+Or upload your plan and check the automatically built schedule.
+For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's most accurate for sets of up to 10–12 reps; above 20 reps the estimate grows slowly instead of blowing up, and reps above 50 are ignored. It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.
+The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.
+Tap a point to open that workout in the journal.

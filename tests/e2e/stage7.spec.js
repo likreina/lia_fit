@@ -56,3 +56,51 @@ test('вес и замеры: блок «До и после» с силой за
   await expect(ba).toContainText('Талия');
   await expect(ba).toContainText('Сила в среднем');
 });
+
+test('рецепт: ручные БЖУ, неизвестный продукт и дробные порции', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/#food');
+  await page.locator('[data-rnew]').click();
+  await page.locator('#rc_name').fill('Каша');
+  await page.locator('#rc_serv').fill('2,5');
+  const r0 = page.locator('#rc_rows .rcrow').nth(0), r1 = page.locator('#rc_rows .rcrow').nth(1);
+  await r0.locator('.rcn').fill('Банан');
+  await expect(r0.locator('.rcp')).not.toHaveValue('');
+  await r0.locator('.rck').fill('100');
+  await r0.locator('.rcp').fill('10');
+  await r0.locator('.rcg').fill('100');
+  await r1.locator('.rcn').fill('Секретная добавка');
+  await r1.locator('.rcg').fill('50');
+  await r1.locator('.rck').fill('200');
+  await expect(page.locator('#rc_tot')).toContainText('Состав не указан для: Секретная добавка');
+  await page.locator('#rcform button[type=submit]').click();
+  await expect.poll(() => repo.data.profile.recipes?.[0]?.serv).toBe(2.5);
+  expect(repo.data.profile.recipes[0].items[0].p100).toBe(10);
+});
+
+test('подборка рецептов: под остаток калорий, карточка, порция в дневник', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/#food');
+  const pk = page.locator('#rpick');
+  await expect(pk.locator('h3')).toHaveText('Подборка рецептов');
+  await pk.locator('[data-pm="lunch"]').click();
+  const n0 = await pk.locator('.rcard').count();
+  expect(n0).toBeGreaterThan(0);
+  await pk.locator('[data-ptime="20"]').click();
+  expect(await pk.locator('.rcard').count()).toBeLessThanOrEqual(n0);
+  await pk.locator('[data-ptime="20"]').click();
+  await pk.locator('.ralg summary').click();
+  await pk.locator('[data-pno="gluten"]').click();
+  await expect(pk.locator('[data-pno="gluten"]')).toHaveAttribute('aria-pressed', 'true');
+  await pk.locator('.rcard').first().click();
+  await expect(page.locator('#rdv')).toBeVisible();
+  await expect(page.locator('#rd_body dl.rdk dt')).toHaveText(['Ккал', 'Белки', 'Жиры', 'Углеводы']);
+  await page.locator('#rd_body [data-sc="0.5"]').click();
+  await expect(page.locator('#rd_body [data-sc="0.5"]')).toHaveAttribute('aria-pressed', 'true');
+  const name = await page.locator('#rdt').textContent();
+  const before = (repo.data.food || []).length;
+  await page.locator('#rd_add').click();
+  await expect(page.locator('#rdv')).toBeHidden();
+  await expect.poll(() => (repo.data.food || []).length).toBe(before + 1);
+  expect(repo.data.food.at(-1).name).toBe(name);
+});

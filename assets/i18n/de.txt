@@ -2002,3 +2002,115 @@ In 5 s aufnehmen
 Hilfe: Foto vom {0}. Richte die Silhouette aus: gleiches Licht, gleicher Abstand.
 Das ist das erste Foto aus diesem Winkel: Steh gerade, Arme seitlich. Das Raster hilft, die Kamera gerade zu halten.
 Kein Kamerazugriff — erlaube ihn in den Browsereinstellungen oder wähle eine Datei.
+Rekord bei {0} Wdh.
+Letztes Mal {0}
+Letztes Mal {0} · {1}
+Letztes Mal {0} — in einem anderen Studio oder an einem anderen Gerät
+Letztes Mal {0} · {1} — in einem anderen Studio oder an einem anderen Gerät
+Vorher
+Kg
+Wdh.
+A
+D
+Übung ersetzen
+Ersetzen
+Übernehmen
+Plan des Trainers: {0}
+Belastungshinweis: {0}
+Technik: {0}
+Satz {0}: Arbeitssatz. Typ ändern
+Satz {0}: Aufwärmen. Typ ändern
+Satz {0}: Drop-Satz. Typ ändern
+Es läuft bereits ein Training
+«{0}» läuft gerade — {1}.
+Du kannst es fortsetzen, als Entwurf speichern und später weitermachen oder löschen.
+Aktuelles fortsetzen
+Als Entwurf speichern und neu starten
+Löschen und neu starten
+Trainingsentwürfe
+{0} · abgehakte Sätze: {1}
+Entwurf {0} löschen
+Diesen Trainingsentwurf löschen?
+Entwurf gelöscht
+Training als Entwurf gespeichert
+Der Entwurf lässt sich auf dem Gerät nicht speichern — lass den Tab offen und beende das Training, damit nichts verloren geht.
+Training konnte nicht gespeichert werden. Der Entwurf bleibt erhalten — versuch es noch einmal.
+Womit «{0}» ersetzen?
+Wähle eine Übung statt «{0}»
+{0} ersetzt durch {1}
+Hinweis in offene Sätze übernommen
+Viele Wiederholungen — Schätzung ungenau
+Bis 20 Minuten
+Lebensmittel ausschließen
+Lebensmittel ausschließen ({0})
+Ohne Milchprodukte
+Glutenfrei
+Ohne Nüsse
+Ohne Eier
+Sehr leicht
+Leicht
+Mittel
+proteinreich
+Kalorien und Makros sind aus der Lebensmitteldatenbank geschätzt: genaue Werte hängen von Marke und Zubereitung ab.
+pro 100 g:
+Eiweiß pro 100 g
+Fett pro 100 g
+Kohlenhydrate pro 100 g
+E
+F
+K
+Rezeptideen
+Heute übrig: {0}
+Passt in den Rest
+Proteinreich
+Ohne Fleisch und Fisch
+Zutaten
+Zubereitung
+Portion
+1 Portion
+Filter
+Lege unten ein Kalorienziel fest — die Ideen zeigen, was in den Rest des Tages passt.
+Das Tagesziel ist erreicht. Wenn du Hunger hast, wähle einen leichten Snack.
+Keine Rezepte für diese Filter.
+Eine ganze Portion passt nicht in den Rest. Schalte «Passt in den Rest» aus — in der Rezeptkarte kannst du eine halbe Portion wählen.
+Passt in den Rest: danach bleiben {0} kcal.
+{0} kcal über dem Rest — Portion verkleinern.
+Hinzugefügt: {0} — {1} kcal
+In «Meine Rezepte» gespeichert — Zutaten und Gramm lassen sich ändern
+Dieses Rezept ist schon in «Meine Rezepte»
+Keine Makros für: {0} — die Makros des Gerichts sind unvollständig.
+Drei Szenarien — ein Tagebuch
+Hip Thrust
+Hake Sätze ab — dein letztes Ergebnis und der Plan des Trainers stehen neben jedem Satz. Die Pause läuft automatisch, und am Ende siehst du, was nach Plan lief.
+Aufwärm-, Arbeits- und Drop-Sätze
+Plan des Trainers und Ist-Werte je Einheit
+Training mit einem Tipp teilen
+kcal übrig
+Snack
+Buchweizen mit Huhn · 480 kcal
+Ernährung für dein Ziel
+Du siehst, wie viele Kalorien heute übrig sind und welche Gerichte passen. Eigene Rezepte werden automatisch berechnet: Kalorien und Makros pro Portion.
+Übrige Kalorien und Makros des Tages
+Rezeptideen mit Fotos, die in den Rest passen
+Eigene Rezepte mit automatischen Makros
+1 Mon.
+3 Mon.
+Fortschritt im Zeitraum
+Kraft, Gewicht und Maße im selben Zeitraum. Vorher-/Nachher-Fotos richtest du an der Kontur des letzten Bildes aus, Wochen- und Monatsberichte entstehen von selbst.
+Geschätztes Maximum je Übung
+Kraft, Ernährung und Maße nebeneinander
+Wochen- und Monatsberichte, Fotos mit Hilfslinien
+Zahlen in den Beispielen sind fiktiv.
+Dein ganzer Fitness-Fortschritt — statt Dutzender Notizen
+Trainings in Sekunden eintragen
+Dein Trainingsplan immer griffbereit
+Training und Ernährung in einer App
+Kraftzuwachs, Rekorde und Volumen werden automatisch berechnet — fair, auch wenn sich Gewicht oder Wiederholungen ändern. Verfolge deinen Kraftzuwachs und erhalte Hinweise zur Belastung.
+Ein Zeitraum, alle Werte
+Vergleiche Kraft, Gewicht und Maße im selben Zeitraum — ohne Tabellen und Rechnen.
+Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Triff Entscheidungen auf Basis deiner Ergebnisse.
+Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Vergleiche Zeiträume und entscheide selbst, was du änderst.
+Oder lade deinen Plan hoch und prüfe den automatisch erstellten Ablauf.
+Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Am genauesten ist sie bei Sätzen bis 10–12 Wiederholungen; über 20 Wiederholungen wächst der Wert nur langsam, mehr als 50 werden nicht gezählt. Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
+Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was sich wirklich verändert.
+Tippe auf einen Punkt, um dieses Training im Tagebuch zu öffnen.

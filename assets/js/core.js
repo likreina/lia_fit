@@ -48,7 +48,8 @@ export function groups(W){
   for(const x of g.values()){
     x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.gyms=[...new Set(x.rows.map(r=>r.gym).filter(Boolean))];
     // архивные записи (w.arch) видны в истории, но не участвуют в рекордах и динамике
-    const cur=x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows;x.arch=!x.rows.some(r=>!r.arch);
+    // разминочные подходы (wu) видны в истории, но не влияют на рекорды и прогресс
+    const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).filter(r=>!r.wu);x.arch=!x.rows.some(r=>!r.arch);
     const wr=cur.filter(r=>r.w>0);x.weighted=x.rows.some(r=>r.w>0);
     x.first=wr[0];x.last=wr[wr.length-1]||x.rows.filter(r=>r.w>0).pop();
     x.best=wr.reduce((m,r)=>Math.max(m,e1(r.w,r.r)||0),0);
@@ -122,7 +123,8 @@ export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;retur
 export function prsOf(W,w){
   const res=[];
   for(const it of w.items||[]){
-    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it.ex));
+    if(it.wu)continue;
+    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it.ex&&!i.wu));
     if(!prev.length)continue;
     if(it.w>0){const best=Math.max(0,...prev.map(i=>e1(i.w,i.r)||0)),cur=e1(it.w,it.r);if(cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     else if(!prev.some(i=>i.w>0)){const best=Math.max(0,...prev.map(i=>i.r||0));if(it.r>best)res.push({...it,kind:'reps',prev:best})}
