@@ -388,10 +388,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </form></div>
 <div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
   <h2 id="svt">Синхронизация с GitHub</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <p class="note">Тренировки хранятся на GitHub, поэтому на всех устройствах они одинаковые. Смотреть их можно без входа, а чтобы записывать — один раз на каждом устройстве добавь ключ доступа:</p>
+  <p class="note">Тренировки хранятся в твоём приватном репозитории на GitHub, поэтому на всех устройствах они одинаковые и видны только тебе. Чтобы открыть и записывать их, один раз на каждом устройстве добавь ключ доступа:</p>
   <ol class="steps note">
     <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a> (нужно войти в свой аккаунт).</li>
-    <li>В «Repository access» выбери <b>Only select repositories → lia_fit</b>.</li>
+    <li>В «Repository access» выбери <b>Only select repositories → lia_fit-data</b>.</li>
     <li>В «Permissions → Contents» выбери <b>Read and write</b> и нажми «Generate token».</li>
     <li>Скопируй ключ (начинается с <code>github_pat_</code>) и вставь ниже.</li>
   </ol>
