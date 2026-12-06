@@ -136,7 +136,7 @@ h3{font-size:17px;font-weight:500;letter-spacing:-.01em}
 .btn.primary{background:var(--acc);color:var(--on-acc);box-shadow:var(--shb)}
 .btn.primary::after{content:"→";display:inline-block;transition:transform .35s var(--ease)}
 .btn.ghost{color:var(--ink);border-color:color-mix(in oklab,var(--ink) 22%,transparent);background:transparent}
-@media(hover:hover){.btn.primary:hover{filter:none;background:var(--ink);color:var(--bg)}.btn.primary:hover::after{transform:translateX(4px)}
+@media(hover:hover){.btn.primary:hover{filter:none;background:var(--acc2)}.btn.primary:hover::after{transform:translateX(4px)}
   .btn.ghost:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}}
 
 /* первый экран */
