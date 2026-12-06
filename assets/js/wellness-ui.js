@@ -119,7 +119,7 @@ function renderSupps() {
 
 function spFill(s) {
   spEdit = s ? s.id : null;
-  $('#sp_ft').textContent = s ? 'Изменить' : 'Добавить';
+  $('#sp_ft').textContent = s ? 'Изменить добавку' : 'Новая добавка';
   $('#sp_n').value = s?.name || ''; $('#sp_d').value = s?.dose || ''; $('#sp_food').value = s?.food || '';
   $('#sp_s').value = s?.start || ''; $('#sp_e').value = s?.end || ''; $('#sp_note').value = s?.note || '';
   for (const b of document.querySelectorAll('[data-spt]')) b.setAttribute('aria-pressed', s ? (s.times || []).includes(b.dataset.spt) : b.dataset.spt === 'am');

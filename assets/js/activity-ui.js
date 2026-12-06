@@ -101,13 +101,17 @@ export function renderActivity(kg) {
   const wk = addDays(td, -6), w7 = acts.filter(a => a.date >= wk && a.date <= td);
   const kc = w7.reduce((s, a) => s + (actKcal(a, kg) || 0), 0), mins = w7.reduce((s, a) => s + a.min, 0);
   $('#aform').hidden = !can;
-  C.setHTML($('#a_sum'), `<div><dt>За 7 дней</dt><dd>${w7.length}<small> ${plural(w7.length, 'тренировка', 'тренировки', 'тренировок')}</small></dd></div>
+  C.setHTML($('#a_sum'), `<div><dt>Тренировок</dt><dd>${w7.length}</dd></div>
     <div><dt>Время</dt><dd>${mins >= 60 ? `${Math.floor(mins / 60)}<small> ч</small> ${mins % 60}<small> мин</small>` : `${mins}<small> мин</small>`}</dd></div>
     <div><dt>Расход, примерно</dt><dd>${kg ? nf(kc) + '<small> ккал</small>' : '—'}</dd></div>`);
-  C.setHTML($('#a_list'), acts.length ? `<ul class="alist">${acts.slice(0, 40).map(a => { const t = actOf(a.type), k = actKcal(a, kg);
-    return `<li><span class="ai" aria-hidden="true">${t.i}</span><div><b>${esc(t.n)}</b><small>${esc(dLong(a.date))} · ${a.min} мин${a.km ? ` · ${esc(fmt(a.km))} км` : ''} · ${esc(LVL.find(l => l[0] === a.lvl)?.[1].toLowerCase() || '')}${k ? ` · ≈ ${nf(k)} ккал` : ''}${a.n ? ` · ${esc(a.n)}` : ''}</small></div>
-      ${can ? `<span class="acts"><button type="button" class="ghost sm" data-aed="${esc(a.id)}">Изменить</button><button type="button" class="ghost sm" data-adel="${esc(a.id)}" aria-label="Удалить ${esc(t.n)} ${esc(dShort(a.date))}">✕</button></span>` : ''}</li>`; }).join('')}</ul>`
-    : '<p class="note">Записей пока нет. Добавь пробежку, плавание, йогу — всё, кроме силовых.</p>');
+  const item = a => { const t = actOf(a.type), k = actKcal(a, kg), lv = LVL.find(l => l[0] === a.lvl)?.[1].toLowerCase();
+    return `<li><span class="ai" aria-hidden="true">${t.i}</span><div><b>${esc(t.n)}</b><small>${esc(dLong(a.date))} · ${a.min} мин${a.km ? ` · ${esc(fmt(a.km))} км` : ''}${lv ? ` · ${esc(lv)} интенсивность` : ''}${k ? ` · ≈ ${nf(k)} ккал` : ''}</small>${a.n ? `<small class="an">${esc(a.n)}</small>` : ''}</div>
+      ${can ? `<span class="acts"><button type="button" class="ghost sm" data-aed="${esc(a.id)}">Изменить</button><button type="button" class="ghost sm" data-adel="${esc(a.id)}" aria-label="Удалить ${esc(t.n)} ${esc(dShort(a.date))}">✕</button></span>` : ''}</li>`; };
+  const older = acts.filter(a => a.date < wk).slice(0, 60);
+  let yp = '';
+  C.setHTML($('#a_list'), !acts.length ? '<p class="note">Записей пока нет. Добавь пробежку, плавание, йогу — всё, кроме силовых.</p>'
+    : (w7.length ? `<ul class="alist">${w7.map(item).join('')}</ul>` : '<p class="note">За неделю тренировок вне зала не было.</p>')
+      + (older.length ? `<h4 class="sub">Раньше</h4>${older.map(a => (a.date.slice(0, 4) !== yp ? `${yp ? '</ul>' : ''}<p class="ayr">${yp = a.date.slice(0, 4)}</p><ul class="alist">` : '') + item(a)).join('')}</ul>` : ''));
   C.setHTML($('#a_ref'), ACTS.filter(a => a.k !== 'other').map(a => `<article class="aref"><h4><span aria-hidden="true">${a.i}</span> ${esc(a.n)}</h4><p>${esc(a.d)}</p><p class="note">💡 ${esc(a.t)}</p>
     <p class="note">≈ ${kg ? `${nf(a.met[1] * kg / 2)} ккал за 30 мин в среднем темпе` : `${a.met[0]}–${a.met[2]} MET`}</p>${can ? `<button type="button" class="ghost sm" data-aref="${a.k}">Записать</button>` : ''}</article>`).join(''));
   // ---- шаги

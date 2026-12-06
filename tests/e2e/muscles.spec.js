@@ -13,7 +13,7 @@ test.describe('вкладка «Мышцы»', () => {
     await page.locator('#mlist .mrow', {hasText: 'Большая ягодичная'}).click();
     await expect(page.locator('#mdetail h3').first()).toHaveText('Большая ягодичная');
     await expect(page.locator('#mch rect').first()).toBeVisible();
-    await expect(page.locator('#mdetail .mex li').first()).toBeVisible();
+    await expect(page.locator('#mdetail .mext tbody tr').first()).toBeVisible();
     await expect(page.locator('#mlist .mun')).toHaveCount(0);
   });
 

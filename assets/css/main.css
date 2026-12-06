@@ -1109,3 +1109,128 @@ header h1{font-weight:500}
 .btoday .ovpl li,.btoday .ovpl li:first-child{background:var(--card)}
 @media(max-width:440px){header h1{font-size:18px;white-space:nowrap;letter-spacing:-.035em}header h1 .hlogo{width:28px;height:28px;vertical-align:-6px}}
 @media(min-width:701px){.dlg{max-height:none}}
+
+/* ===================== Единая система заголовков =====================
+   Ровно четыре уровня на весь сайт, выравнивание всегда по началу строки:
+   T2 — заголовок раздела, T3 — заголовок карточки, T4 — подзаголовок внутри карточки,
+   T5 — подпись над числом. Селекторы с :not(#_) перебивают старые частные правила. */
+body:not(#_) main h2,body:not(#_) .band h2{font:400 clamp(26px,2.8vw,34px)/1.1 var(--display);letter-spacing:-.035em;margin:4px 0 16px;text-align:start;color:var(--ink)}
+body:not(#_) .dlg>h2,body:not(#_) dialog h2{font:400 24px/1.15 var(--display);letter-spacing:-.03em;margin:0 0 14px}
+body:not(#_) .band h3{font:400 19px/1.25 var(--display);letter-spacing:-.025em;margin:0 0 12px;text-align:start;color:var(--ink)}
+body:not(#_) .band h4,body:not(#_) .band .sub,body:not(#_) .band .mexh{font:600 12px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px;text-align:start}
+body:not(#_) .kl,body:not(#_) .ovpk,.mstat span,.mch span{font:600 11px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+/* в шапке раздела заголовок и кнопки — на одной линии */
+.bhead,.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+body:not(#_) .bhead h2,body:not(#_) .mhead h2{margin:0}
+/* шапка карточки: заголовок слева, переключатели справа */
+.phd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+body:not(#_) .phd h3{margin:0}
+.phd .ovpk{margin:0 0 4px}
+.phd .note{margin:4px 0 0}
+
+/* вес: число + изменение за выбранный период */
+.bwpan{margin-top:4px}
+.bwnow{margin:8px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bwnow b{font:400 clamp(30px,3.4vw,40px)/1 var(--display);letter-spacing:-.04em}
+.bwnow b span{font:500 15px var(--text);color:var(--mute);letter-spacing:0}
+.bwnow small,.mcf small{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft)}
+#bwper[hidden]{display:none}
+/* замеры: по карточке на каждый, с мини-графиком */
+#bmp{margin-top:20px}
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mcard{border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.mch{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mch b{font:400 26px/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
+.mch b small{font:500 13px var(--text);color:var(--mute);letter-spacing:0}
+.mspark{display:block;width:100%;height:56px}
+.mcf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+/* строка-год в таблицах и журнале */
+tr.yr th{position:static;background:var(--soft);box-shadow:none;font:500 13px var(--display);letter-spacing:.02em;color:var(--ink);text-transform:none;padding:8px 12px;text-align:start}
+.jyr{grid-column:1/-1;margin:14px 0 -4px!important;font:400 15px var(--display)!important;color:var(--mute)!important;letter-spacing:.02em!important}
+.jyr:first-child{margin-top:0!important}
+body:not(#_) .band .sub:first-child{margin-top:0}
+h3.sub{margin-top:28px!important}
+
+/* мышца: три числа, понятный пустой график, таблица упражнений с подписями */
+.mstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 4px}
+.mstat>div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mstat b{font:400 20px/1.1 var(--display);letter-spacing:-.02em}
+.mempty{padding:28px 12px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.mext{margin-top:4px;font-size:14.5px}
+.mext td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.mext th{position:static;box-shadow:none;background:none;padding:6px 8px;border-bottom:1px solid var(--line)}
+.mext .lnk{text-align:start}
+.pcb{display:inline-block;width:48px;height:6px;border-radius:9px;background:var(--soft);margin-inline-end:8px;vertical-align:middle;overflow:hidden}
+.pcb i{display:block;height:100%;background:var(--acc);border-radius:inherit}
+@media(max-width:560px){.mstat{grid-template-columns:1fr 1fr}.mstat>div:last-child{grid-column:1/-1}.pcb{display:none}}
+/* подписи-разделы внутри карточек — тот же T4 */
+body:not(#_) .mtodo .ovl{font:600 12px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+body:not(#_) .mtodo .ovbal .ovl{margin-top:18px}
+.mext td{vertical-align:middle}.mext .lnk{margin:0;padding:0}
+/* пока данные не отрисованы, подвал не должен «прыгать» вниз (CLS): main сразу занимает экран */
+main{min-height:100svh}
+#sub{min-height:36px}
+/* регулярность: календарь на всю ширину + итоги справа */
+.hmrow{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;margin-top:8px}
+body:not(#_) .jheat .hmwrap{max-width:none;overflow-x:auto;scrollbar-width:thin}
+.jheat .hm{min-width:620px}
+.hm text{font-family:var(--text)}
+.hmst{margin:0;display:grid;gap:10px}
+.hmst>div{background:var(--soft);border-radius:14px;padding:10px 14px}
+.hmst dt{font:600 11px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.hmst dd{margin:4px 0 0;font:400 24px/1.1 var(--display);letter-spacing:-.03em}
+.hmst dd small{font:500 13px var(--text);color:var(--mute);letter-spacing:0}
+@media(max-width:860px){.hmrow{grid-template-columns:1fr}.hmst{grid-template-columns:repeat(3,minmax(0,1fr))}.hmst dd{font-size:20px}}
+@media(max-width:480px){.hmst{grid-template-columns:1fr 1fr}.hmst>div:last-child{grid-column:1/-1}}
+/* один акцент: без зелёного и голубого — вторые линии графитовые */
+.spark.s3 .sl,.spark.s3 .sd{stroke:var(--ink);fill:var(--ink)}.spark.s3 .sl{fill:none}.spark.s3 .sa{fill:color-mix(in oklab,var(--ink) 8%,transparent)}
+.rf.r3,.rleg i.r3{stroke:var(--mute);background:var(--mute)}
+/* журнал: сводка по датам — отдельной карточкой с воздухом */
+.jsumbox{margin:20px 0 16px}
+body:not(#_) .jsumbox .jbar{margin:14px 0 0;gap:12px 14px;align-items:flex-end}
+body:not(#_) .jsumbox .jbar .note{margin:0}
+.jsumbox #jc{white-space:nowrap}
+/* итоги программы: ровные отступы между заголовком, тренером, датами и цифрами */
+body:not(#_) .pgres{padding:24px 26px}
+body:not(#_) .pgresh{align-items:flex-start;margin-bottom:20px}
+body:not(#_) .pgresh .ovpk{margin:0 0 8px}
+body:not(#_) .pgresh h3{margin:0 0 10px}
+body:not(#_) .pgresh .note{margin:8px 0 0}
+body:not(#_) .jresk{gap:12px;margin:0 0 18px}
+body:not(#_) .jresk>div{padding:14px 16px;border-radius:16px;display:flex;flex-direction:column;gap:8px}
+body:not(#_) .jresk dt{font:600 11px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+body:not(#_) .jresk dd{font:400 28px/1 var(--display);letter-spacing:-.03em;margin:0}
+body:not(#_) .pgres details>summary{font:600 12px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:10px 0;cursor:pointer}
+@media(max-width:600px){body:not(#_) .pgres{padding:18px}body:not(#_) .jsumbox .jbar{display:grid;grid-template-columns:1fr 1fr}body:not(#_) .jsumbox .jbar label.f{width:auto}body:not(#_) .jsumbox #jsum,body:not(#_) .jsumbox #jr{grid-column:auto;grid-row:auto;justify-self:stretch}}
+/* «Сравнить с» / «Рост за»: подпись и переключатели в одну строку */
+.pbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 16px}
+.pbar[hidden]{display:none}
+.pbl{font:600 11px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pbar .chips{margin:0}
+.pbd{display:flex;gap:10px;flex-wrap:wrap}.pbd[hidden]{display:none}
+.pbd label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.pbd input{min-height:38px;padding:6px 10px}
+#gper{margin:0 0 12px}
+body:not(#_) #detail h2{font-size:clamp(22px,2.2vw,28px);margin:0 0 12px}
+body:not(#_) .jres{padding:24px 26px}
+body:not(#_) .jresh{margin-bottom:20px}
+body:not(#_) .jresh .ovpk{margin:0 0 8px}
+body:not(#_) .jresh h3{margin:0 0 10px}
+body:not(#_) .jresh .note{margin:8px 0 0}
+body:not(#_) .jres details>summary{font:600 12px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:10px 0;cursor:pointer}
+body:not(#_) .jresk dd small{font:500 14px var(--text);color:var(--mute);letter-spacing:0;margin-inline-start:4px}
+@media(max-width:600px){body:not(#_) .jres{padding:18px}}
+/* выбранный переключатель остаётся читаемым и под курсором */
+body:not(#_) .chip[aria-pressed=true],body:not(#_) .chip[aria-pressed=true]:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.alist small.an{display:block;margin-top:2px;font-style:italic}
+.ayr{font:500 14px var(--display);color:var(--mute);margin:14px 0 4px}
+@media(max-width:700px){
+  .pbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+  .pbar .chips{flex-wrap:nowrap}.pbar .chip{white-space:nowrap}
+  .mcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mcard{padding:12px}.mch{flex-direction:column;align-items:flex-start;gap:4px}.mch b{font-size:22px}
+  .mspark{height:40px}.mcf{font-size:11.5px}
+  body:not(#_) .tscroll tr.yr{display:block;background:none;border:0;box-shadow:none;padding:0;margin:14px 0 6px}
+  body:not(#_) .tscroll tr.yr th{display:block;background:none;padding:0;font:400 18px var(--display);color:var(--mute)}
+}
+@media(max-width:700px){.pbl{white-space:nowrap;flex-shrink:0}.pbar .chips{flex-shrink:0;display:flex}.pbar .chip{flex-shrink:0;padding-inline:14px}}

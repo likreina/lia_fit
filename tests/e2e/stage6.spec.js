@@ -55,7 +55,7 @@ test('питание: товары производителей из Open Food F
 test('замеры: дополнительные поля, график «Другие замеры» и столбец в таблице', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/#body');
-  await expect(page.locator('#bxp')).toBeHidden();
+  await expect(page.locator('#bmc [data-mk=calf]')).toHaveCount(0);
   await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
   await page.locator('#b_d').fill('2021-01-05');
   await page.locator('#b_a').fill('66');
@@ -65,7 +65,8 @@ test('замеры: дополнительные поля, график «Дру
   await page.locator('#bform button[type=submit]').click();
   await expect.poll(() => repo.data.body.find(m => m.date === '2021-01-05')?.calf).toBe(35);
   expect(repo.data.body.find(m => m.date === '2021-01-05').arm).toBe(29);
-  await expect(page.locator('#bxp')).toBeVisible();
+  await page.locator('[data-bp=all]').click();
+  await expect(page.locator('#bmc [data-mk=calf]')).toContainText('35');
   await expect(page.locator('#btb')).toContainText('голень 35');
 });
 
