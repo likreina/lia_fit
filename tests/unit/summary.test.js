@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {lastLoaded, staleMuscles, progression, suggestWorkout, streak, periodStats, imbalance, goalProgress, daysBetween} from '../../assets/js/summary.js';
 import {migrate} from '../../assets/js/core.js';
 
-const data = JSON.parse(readFileSync(new URL('../../data.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../fixtures/diary.json', import.meta.url), 'utf8'));
 const W = migrate(data.workouts)[0];
 const w = (date, items) => ({id: 'w' + date, date, gym: 'HM', items: items.map(i => ({s: 3, r: 10, w: 20, wt: 'total', ...i}))});
 
