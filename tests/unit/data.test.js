@@ -1,5 +1,5 @@
-// Проверка рабочего файла данных data.json: сайт записывает его сам,
-// поэтому тест ловит повреждённую структуру до того, как она сломает дневник.
+// Проверка формата дневника на тестовом файле tests/fixtures/diary.json (выдуманные замеры)
+// и стартовых данных seed.js: ловит повреждённую структуру до того, как она сломает дневник.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +7,7 @@ import {SEED, BSEED} from '../../assets/js/seed.js';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const isNum = v => v === null || (typeof v === 'number' && Number.isFinite(v));
-const data = JSON.parse(readFileSync(new URL('../../data.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../fixtures/diary.json', import.meta.url), 'utf8'));
 
 function checkWorkouts(list, where) {
   assert.ok(Array.isArray(list), `${where}: workouts — массив`);
@@ -40,10 +40,10 @@ function checkBody(list, where) {
   }
 }
 
-test('data.json имеет формат v2 и корректные записи', () => {
+test('тестовый дневник имеет формат v2 и корректные записи', () => {
   assert.equal(data.v, 2);
-  checkWorkouts(data.workouts, 'data.json');
-  checkBody(data.body, 'data.json');
+  checkWorkouts(data.workouts, 'diary.json');
+  checkBody(data.body, 'diary.json');
 });
 
 test('стартовые данные (seed.js) корректны', () => {
