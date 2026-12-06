@@ -6,12 +6,13 @@ test.describe('просмотр', () => {
     await expect(page).toHaveTitle('Дневник силы');
     await expect(page.locator('#bento .kpi').first()).toBeVisible();
     await expect(page.locator('#st')).toContainText('Только просмотр');
+    await page.goto('/app/#growth');
     await expect(page.locator('#list .ex').first()).toBeVisible();
     await expect(page.locator('#detail svg').first()).toBeVisible();
   });
 
   test('поиск по упражнениям фильтрует список', async ({page, repo, errors}) => {
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     const total = await page.locator('#list .ex').count();
     await page.locator('#q').fill('ягодичн');
     await expect(page.locator('#list .ex')).not.toHaveCount(total);
@@ -45,7 +46,7 @@ test.describe('просмотр', () => {
     repo.status = 500;
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('GitHub не отвечает');
-    await expect(page.locator('#list .ex').first()).toBeVisible();
+    await expect(page.locator('#bento .kpi').first()).toBeVisible();
   });
 
   test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {

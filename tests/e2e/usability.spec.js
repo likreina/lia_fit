@@ -167,7 +167,7 @@ test('обзор: показатели с изменением, кольца н�
   await expect(page.locator('#orh')).toHaveText('Цель на неделю');
   await expect(page.locator('#bento .kpi .spark').first()).toBeVisible();
   await expect(page.locator('#bento .rings svg')).toHaveAttribute('aria-label', /Тренировки \d+ из \d+/);
-  expect(await page.locator('#bento .hm rect.on').count()).toBeGreaterThan(10);
+  expect(await page.locator('#jheat .hm rect.on').count()).toBeGreaterThan(10);
   expect(await page.locator('#bento .recl li').count()).toBeGreaterThan(0);
   await expect(page.locator('#sub')).toHaveText(/^Записи с /);
 });
@@ -176,6 +176,7 @@ test('цифры в тексте пропорциональные (без «ды
   await page.goto('/app/');
   expect(await page.locator('body').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
   expect(await page.locator('#sub').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
+  await page.goto('/app/#growth');
   await expect(page.locator('#detail td.n').first()).toBeVisible();
   expect(await page.locator('#detail td.n').first().evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('tabular-nums');
 });
