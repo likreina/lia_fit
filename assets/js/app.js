@@ -891,6 +891,15 @@ const TABFOX={muscles:['think','Бледные мышцы на схеме дав
   health:['think','Отметь ограничения — я предупрежу о рискованных упражнениях.'],profile:['wave','Рост, вес и цель нужны, чтобы посчитать нормы калорий и белка.']};
 for(const [t,[pose,tip]] of Object.entries(TABFOX)){const w=$('#tab-'+t+' .wrap'),h=w&&w.firstElementChild;if(!h)continue;
   const d=document.createElement('div');d.className='tfox';d.innerHTML=`<img src="../assets/img/fox-${pose}.svg" width="52" height="52" alt="" loading="lazy"><p class="bub">${esc(tip)}</p>`;h.after(d)}
+// Обзор: «Цель недели», «Рекорды» и «Цели» раскладываются по двум колонкам так, чтобы колонки были примерно равной высоты
+function balanceOv(){const bn=$('#bento'),m=bn&&bn.querySelector('.bmain'),s=bn&&bn.querySelector('.bside');if(!m||!s)return;
+  const bl=['.brings','.brecs','.bgoals'].map(q=>bn.querySelector(q)).filter(Boolean),put=k=>{const wantM=bl.filter((b,i)=>k>>i&1),wantS=bl.filter((b,i)=>!(k>>i&1)),cm=[...m.children].filter(c=>bl.includes(c));if(cm.length!==wantM.length||cm.some((c,i)=>c!==wantM[i])||s.children.length!==wantS.length||[...s.children].some((c,i)=>c!==wantS[i]))wantM.concat(wantS).forEach((b,i)=>(i<wantM.length?m:s).append(b))};
+  if(innerWidth<=1000||!bl.length)return put(0);
+  bn.classList.add('meas');const gap=parseFloat(getComputedStyle(s).rowGap)||16,ul=bn.querySelector('.bgoals .gll'),two=ul&&ul.children.length>3,
+    hs=[0,1].map(v=>{if(ul)ul.classList.toggle('g2',!!v);return bl.map(b=>b.getBoundingClientRect().height)}),h0=[...m.children].filter(c=>!bl.includes(c)).reduce((a,c)=>a+c.getBoundingClientRect().height+gap,0)-gap;bn.classList.remove('meas');
+  let best=0,bv=1,bd=Infinity;for(const v of two?[1,0]:[0])for(let k=0;k<1<<bl.length;k++){const h=hs[v];let L=h0,R=-gap,nR=0;bl.forEach((b,i)=>{if(k>>i&1)L+=gap+h[i];else{R+=gap+h[i];nR++}});if(!nR)continue;const d=Math.abs(L-R)+(k?8:0)+(v?0:8);if(d<bd){bd=d;best=k;bv=v}}
+  if(ul)ul.classList.toggle('g2',!!(two&&bv));put(best)}
+let ovRz;addEventListener('resize',()=>{clearTimeout(ovRz);ovRz=setTimeout(balanceOv,150)});document.fonts?.ready.then(()=>balanceOv());
 function foxHello(done,plan){const pose=done?'party':plan?'lift':(new Date().getHours()>=21?'sleep':'wave'),t=done?FOXT[2]:plan?FOXT[1]:FOXT[0];
   return `<div class="ovfox"><img src="../assets/img/fox-${pose}.svg" width="76" height="76" alt=""><p class="bub"><b>${esc(t)}</b>${window.LIA_MOTTO?`<i>${esc(window.LIA_MOTTO)}</i>`:''}</p></div>`}
 function renderOverview(){
@@ -937,10 +946,10 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
   <div class="bcol bmain">
   <section class="panel btoday" id="ovtoday" aria-labelledby="ovth"><h3 id="ovth">Что сегодня <span class="ovdate">${esc(new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))}</span></h3>
     ${foxHello(W.some(w=>w.date===td),!!sw||overviewProgram()!=null)}
+    ${PR.sex==='f'?cycleLine(td):''}
     ${(()=>{const pg=overviewProgram();return pg!=null?pg:W.some(w=>w.date===td)?`<div class="ovplan ovdone"><p class="ovpt">${esc(doneToday(PR.sex))}</p><p class="note">Отдыхай и восстанавливайся — следующую тренировку подскажу завтра.</p></div>`:(sw?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(sw.gym||'')} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
       ${tips.length?`<ul class="ovtips">${tips.map(t=>`<li><b>${esc(t.ex)}</b>: ${esc(fmt(t.p.w))} кг × ${t.p.r}<small> — ${esc(t.p.why)}</small></li>`).join('')}</ul>`:''}
       ${canWrite?`<button type="button" class="primary" data-ovday="${esc(sw.id)}">Начать тренировку дня</button>`:''}</div>`:'')})()}
-    ${PR.sex==='f'?cycleLine(td):''}
 </section>
 
   </div>
@@ -956,9 +965,10 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
 
   <section class="panel brecs" data-ord="3" aria-labelledby="oph"><h3 id="oph">Рекорды</h3>${recs.length?`<ol class="recl">${recs.map(r=>`<li><span class="rd">${esc(dShort(r.date))}</span><span class="rn">${esc(r.ex)}</span><b>${r.kind==='e1'?`${esc(fmt(r.w))} кг × ${r.r}`:`${r.r} повт.`}</b></li>`).join('')}</ol>`:'<p class="empty">Рекордов пока нет — всё впереди</p>'}</section>
 
-  </div>
-  <section class="panel bgoals ovgoals bwide" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3>${goals.length?`<ul class="gll" data-gc="${goals.length<=4?goals.length:goals.length<=6?3:4}">${goals.map(g=>{const p=Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${g.r}</span></p><span class="gp" title="по расчётной силе">${g.done?'✓':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${canWrite?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}">✎</button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></span></li>`}).join('')}</ul><p class="note gnote">% — сколько пройдено до цели по расчётной силе (≈1ПМ).</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
-    ${canWrite?`<details class="ovgadd" id="ovgadd"${goals.length?'':' open'}><summary>+ Добавить цель</summary><form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">Добавить</button></form></details>`:''}</section>`);
+  <section class="panel bgoals ovgoals" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3>${goals.length?`<ul class="gll${goals.length>3?' g2':''}">${goals.map(g=>{const p=Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${g.r}</span></p><span class="gp" title="по расчётной силе">${g.done?'✓':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${canWrite?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}">✎</button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></span></li>`}).join('')}</ul><p class="note gnote">% — сколько пройдено до цели по расчётной силе (≈1ПМ).</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
+    ${canWrite?`<details class="ovgadd" id="ovgadd"${goals.length?'':' open'}><summary>+ Добавить цель</summary><form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">Добавить</button></form></details>`:''}</section>
+  </div>`);
+  balanceOv();
   setHTML($('#mhint'),`<section class="panel mtodo" aria-label="Что подтянуть">
     ${old.length?`<p class="ovl">Давно не было нагрузки:</p><ul class="ovstale">${old.map(x=>`<li><span>${esc(MNAME[x.k])}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:'<p class="ovl">Все мышцы получали нагрузку в последние 3 дня.</p>'}
     ${fresh.length?`<p class="note">Восстанавливаются: ${esc(fresh.join(', '))}.</p>`:''}
