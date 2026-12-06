@@ -3,7 +3,7 @@ import {test, expect, withToken, DATA} from './fixtures.js';
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
 test('рост силы за свои даты — в списке только упражнения из этого периода', async ({page, repo, errors}) => {
   await page.goto('/app/#growth');
-  await expect(page.locator('h2.tabh', {hasText: 'Рост силы'})).toBeVisible();
+  await expect(page.locator('h2.tabh', {hasText: 'Силовые показатели'})).toBeVisible();
   await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(1);
   await page.locator('#gper [data-gp=custom]').click();
   await expect(page.locator('#gpd')).toBeVisible();

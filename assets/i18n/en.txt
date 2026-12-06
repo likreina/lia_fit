@@ -1814,3 +1814,60 @@ The richer the colour, the more tonnage over {0}.
 {0} — {1}
 Period start
 Period end
+Strength Diary — train mindfully, see your progress
+How to start
+Sign in
+Workouts · Nutrition · Progress
+Train mindfully. See your progress.
+Workouts, nutrition, strength stats and body changes — in one app. The diary tracks progress for every exercise and tells you what to do today.
+Start for free
+Try the demo
+Sound familiar?
+Notes get lost
+Weights in your notes, the plan in a chat with your coach, food in another app. A month later you can't remember what you lifted last time.
+Hard to tell if you're progressing
+The weight goes up, then the rep scheme changes. Comparing by hand takes ages, and it's easy to quit before you notice results.
+The scale stalls while your body changes
+The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what really works.
+Everything for your fitness progress
+47.5 kg
+Strength gains, records and volume are calculated for you — fairly, even when the weight or rep scheme changes. See where you're growing and when to add weight.
+Log in a minute
+Say "squat three by ten forty" and the sets are logged. A hint shows your last result, and there's a rest timer.
+Upload a plan from Excel, PDF or a photo — the diary shows today's workout and sums up the cycle.
+Nutrition next to your workouts
+A calorie target for your goal, macros and water. Find foods by name or barcode.
+Muscle load on a body map
+140+ exercises with technique tips
+Steps and cardio
+Export to Excel
+Works offline
+And also
+Try it with sample data
+A ready-made diary covering three months: workouts, strength charts, weight and measurements. Click anything — it's a sample, no data of yours is needed and nothing is saved.
+Strength and body on one screen
+Waist, hips, weight and your own measurement points on charts — next to your strength gains for the same period.
+Before / after photos
+Compare any two dates with a slider. Photos stay on your device and are never uploaded.
+What works
+Strength up, waist down, calories on target — you see it at once, without spreadsheets or manual maths.
+Your plan is already in the diary: today's workout, last time's weights, results for every exercise and a report for your coach.
+An exercise library with technique, muscle load and hints on what you haven't trained for a while. No guesswork — just your numbers.
+Weight, measurements and photos next to nutrition and strength. See what works and what to change.
+Short hints when something's unclear, and a summary after each workout. Plain, friendly language.
+Tap "Start for free" on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.
+Log your first workout
+Or upload your coach's plan — the diary splits it into days for you.
+After a couple of workouts you'll see charts, records and growth percentages for every exercise.
+Yes. All features are free right now, with no ads.
+For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.
+Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.
+What do I need to save entries?
+For now, syncing needs a personal GitHub key — the diary shows how to get one in a couple of minutes. You can browse the diary and the demo without a key. We're working on a regular email sign-in.
+A free workout diary: strength stats and records for every exercise, voice logging, your coach's plan, nutrition and body changes in one app. Works on phone and computer, no install needed.
+Workouts, nutrition, strength stats and body changes — in one app.
+Strength stats
+Muscle load
+Data sync
+Supplements and vitamins
+Health considerations

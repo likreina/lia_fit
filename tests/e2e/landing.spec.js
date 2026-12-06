@@ -5,10 +5,10 @@ test.describe('лендинг', () => {
   test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toHaveText('Видно, как ты становишься сильнее');
+    await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Видь свой прогресс.');
     const cta = page.locator('.hero-copy a.primary');
     await expect(cta).toHaveAttribute('href', 'app/');
-    for (const img of await page.locator('.shots img:not(.hfox img)').all()) {
+    for (const img of await page.locator('.shots img').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
     }
@@ -67,12 +67,12 @@ test.describe('перенаправления', () => {
     await page.locator('#mnb').click();
     await page.locator('#mnp a', {hasText: 'О дневнике'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Видно, как ты становишься сильнее');
+    await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Видь свой прогресс.');
   });
 });
 
 test.describe('лендинг на других языках', () => {
-  for (const [lang, browser, h1] of [['en', 'en-GB', 'See yourself getting stronger'], ['de', 'de-DE', null]]) {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'Train mindfully. See your progress.'], ['de', 'de-DE', null]]) {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -93,7 +93,7 @@ test.describe('лендинг на других языках', () => {
       for (const l of ['ru', 'en', 'de', 'x-default']) await expect(p.locator(`link[rel=alternate][hreflang="${l}"]`)).toHaveCount(1);
       await expect(p.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/${lang}/$`));
       // картинки и стили грузятся по путям на уровень выше
-      for (const img of await p.locator('.shots img:not(.hfox img)').all()) {
+      for (const img of await p.locator('.shots img').all()) {
         await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
       }
       await c.close();
@@ -109,6 +109,6 @@ test.describe('лендинг на других языках', () => {
     await expect(page).toHaveURL(/\/de\/\?home$/);
     await page.locator('#langsel').selectOption('ru');
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Видно, как ты становишься сильнее');
+    await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Видь свой прогресс.');
   });
 });

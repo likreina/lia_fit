@@ -1814,3 +1814,60 @@ Je kräftiger die Farbe, desto mehr Tonnage in {0}.
 {0} — {1}
 Beginn des Zeitraums
 Ende des Zeitraums
+Kraft-Tagebuch — bewusst trainieren, Fortschritt sehen
+So startest du
+Anmelden
+Training · Ernährung · Fortschritt
+Bewusst trainieren. Fortschritt sehen.
+Training, Ernährung, Kraftwerte und Körperveränderungen — in einer App. Das Tagebuch berechnet den Fortschritt jeder Übung und zeigt, was heute ansteht.
+Kostenlos starten
+Demo ausprobieren
+Kommt dir das bekannt vor?
+Notizen gehen verloren
+Gewichte in Notizen, der Plan im Chat mit dem Coach, Ernährung in einer anderen App. Nach einem Monat weißt du nicht mehr, was du zuletzt gehoben hast.
+Unklar, ob es vorangeht
+Mal steigt das Gewicht, mal ändert sich das Wiederholungsschema. Von Hand vergleichen dauert, und man gibt leicht auf, bevor man Ergebnisse sieht.
+Die Waage steht, der Körper verändert sich
+Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was wirklich wirkt.
+Alles für deinen Fitness-Fortschritt
+47,5 kg
+Kraftzuwachs, Rekorde und Volumen werden automatisch berechnet — fair, auch wenn sich Gewicht oder Wiederholungen ändern. Du siehst, wo du stärker wirst und wann mehr Gewicht dran ist.
+In einer Minute eingetragen
+Sag „Kniebeuge drei mal zehn vierzig" — die Sätze werden eingetragen. Ein Hinweis zeigt das letzte Ergebnis, dazu gibt es einen Pausentimer.
+Lade einen Plan aus Excel, PDF oder Foto hoch — das Tagebuch zeigt das heutige Training und zieht am Ende Bilanz.
+Ernährung neben dem Training
+Kalorienziel passend zu deinem Ziel, Makros und Wasser. Lebensmittel per Name oder Barcode finden.
+Muskelbelastung auf der Körperkarte
+140+ Übungen mit Technik
+Schritte und Cardio
+Export nach Excel
+Funktioniert offline
+Außerdem
+Probier es mit Beispieldaten
+Ein fertiges Tagebuch über drei Monate: Trainings, Kraftkurven, Gewicht und Maße. Klick alles an — es ist ein Beispiel, du brauchst keine eigenen Daten und nichts wird gespeichert.
+Kraft und Körper auf einem Bildschirm
+Taille, Hüfte, Gewicht und eigene Messpunkte in Diagrammen — neben dem Kraftzuwachs im selben Zeitraum.
+Vorher-/Nachher-Fotos
+Vergleiche beliebige Daten per Schieberegler. Fotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
+Was wirkt
+Kraft steigt, Taille schrumpft, Kalorien im Ziel — sofort sichtbar, ohne Tabellen und Rechnen.
+Der Plan ist schon im Tagebuch: das heutige Training, die Gewichte vom letzten Mal, Ergebnisse je Übung und ein Bericht für den Coach.
+Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.
+Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Du siehst, was wirkt und was du ändern kannst.
+Kurze Hinweise, wenn etwas unklar ist, und eine Bilanz nach dem Training. Einfach und per Du.
+Tippe auf „Kostenlos starten" am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.
+Trag dein erstes Training ein
+Oder lade den Plan deines Coachs hoch — das Tagebuch teilt ihn selbst in Tage auf.
+Nach ein paar Trainings erscheinen Diagramme, Rekorde und Zuwachs in Prozent für jede Übung.
+Ja. Alle Funktionen sind derzeit kostenlos, ohne Werbung.
+Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
+Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
+Was brauche ich zum Speichern?
+Zum Synchronisieren braucht es derzeit einen persönlichen GitHub-Schlüssel — das Tagebuch zeigt, wie du ihn in ein paar Minuten bekommst. Tagebuch und Demo kannst du ohne Schlüssel ansehen. Wir arbeiten an einer normalen Anmeldung per E-Mail.
+Ein kostenloses Trainingstagebuch: Kraftwerte und Rekorde je Übung, Eintragen per Sprache, Trainingsplan vom Coach, Ernährung und Körperveränderungen in einer App. Läuft auf Handy und Computer ohne Installation.
+Training, Ernährung, Kraftwerte und Körperveränderungen — in einer App.
+Kraftwerte
+Muskelbelastung
+Datensynchronisierung
+Nahrungsergänzung und Vitamine
+Gesundheitliche Besonderheiten
