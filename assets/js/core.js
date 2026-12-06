@@ -32,19 +32,23 @@ export function repProgress(rows,k=3){
 // Тренировка на сегодня уже сделана — похвала по полу из анкеты
 export const doneToday=sex=>sex==='m'?'Ты уже потренировался сегодня — молодец! 💪':sex==='f'?'Ты уже потренировалась сегодня — умница! 💪':'Сегодняшняя тренировка сделана — так держать! 💪';
 export const keyOf=it=>it.ex;
+// Текущий дневник без архивной истории
+export const live=W=>W.filter(w=>!w.arch);
 export function groups(W){
   const g=new Map();
   for(const w of W)for(const it of (w.items||[])){
     if(!it.ex)continue;const k=keyOf(it);
     if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:null,rows:[]});
-    g.get(k).rows.push({...it,date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it)});
+    g.get(k).rows.push({...it,date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it),...(w.arch?{arch:true}:{})});
   }
   for(const x of g.values()){
     x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.gyms=[...new Set(x.rows.map(r=>r.gym).filter(Boolean))];
-    const wr=x.rows.filter(r=>r.w>0);x.weighted=wr.length>0;
-    x.first=wr[0];x.last=wr[wr.length-1];
+    // архивные записи (w.arch) видны в истории, но не участвуют в рекордах и динамике
+    const cur=x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows;x.arch=!x.rows.some(r=>!r.arch);
+    const wr=cur.filter(r=>r.w>0);x.weighted=x.rows.some(r=>r.w>0);
+    x.first=wr[0];x.last=wr[wr.length-1]||x.rows.filter(r=>r.w>0).pop();
     x.best=wr.reduce((m,r)=>Math.max(m,e1(r.w,r.r)||0),0);
-    const rp=repProgress(x.rows);x.chg=rp?rp.pct:null;
+    const rp=repProgress(cur);x.chg=rp?rp.pct:null;
   }
   return [...g.values()].sort((a,b)=>a.key.localeCompare(b.key,'ru'));
 }
