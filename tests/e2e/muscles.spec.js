@@ -56,6 +56,6 @@ test('схема: режим «Давность» показывает, когд
   await page.goto('/app/#muscles');
   await page.locator('#mmode [data-mm=rest]').click();
   await expect(page.locator('#mmode [data-mm=rest]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#mbleg')).toContainText('недавно');
+  await expect(page.locator('#mbleg')).toContainText('недавнее');
   expect(await page.locator('#mbody .bm.hot').count()).toBeGreaterThan(0);
 });

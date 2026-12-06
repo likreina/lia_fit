@@ -1797,3 +1797,20 @@ Workout calendar, scrolls sideways
 Free workout diary: log sets by voice, track progress and load per muscle, browse the exercise library, count calories against your target, see summaries and goals. Works on phone and computer, nothing to install.
 Log a workout in a minute — the diary works out your progress for every exercise.
 Language
+See an example
+This is an example diary.
+The data is made up: tap anything you like — nothing will be saved.
+Start your own diary
+Example · nothing is saved
+Example
+custom dates
+Custom dates
+{0} — {1}
+all time to {0}
+vs the same span before
+Grey muscles on the map weren't worked in this period — add exercises for them.
+The richer the colour, the more recent the load: bright muscles are still recovering (1–2 days). Grey ones haven't been worked for over a week.
+The richer the colour, the more tonnage over {0}.
+{0} — {1}
+Period start
+Period end
