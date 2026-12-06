@@ -24,6 +24,8 @@ export const CATALOG = [
   E('Гоблет-присед', 'db', {quads: 50, glutes: 30, adductors: 15, abs: 5}, {a: ['Кубковый присед']}),
   E('Присед с гирей', 'kb', {quads: 50, glutes: 30, adductors: 15, abs: 5}),
   E('Присед плие с гантелью', 'db', {adductors: 35, quads: 35, glutes: 30}, {a: ['Плие', 'Сумо-присед']}),
+  E('Обратный гакк-присед', 'mc', {glutes: 50, quads: 35, hams: 10, adductors: 5}, {mt: 'hack', a: ['Обратные приседания в гакке']}),
+  E('Пистолетик с опорой', 'bw', {quads: 55, glutes: 30, adductors: 10, calves: 5}, {uni: true, bw: .85, wt: 'leg', a: ['Приседания на 1 ноге']}),
   E('Гакк-присед', 'mc', {quads: 65, glutes: 25, adductors: 10}, {mt: 'hack', a: ['Гакк-машина']}),
   E('Присед в тренажёре (маятник)', 'mc', {quads: 60, glutes: 30, adductors: 10}, {mt: 'lever'}),
   E('Присед без веса', 'bw', {quads: 50, glutes: 35, adductors: 15}, {bw: .7, a: ['Воздушные приседания']}),
@@ -41,6 +43,7 @@ export const CATALOG = [
   E('Выпады с гантелями', 'db', {quads: 45, glutes: 35, adductors: 10, hams: 10}, {uni: true, bw: .8, wt: 'leg'}),
   E('Выпады назад', 'db', {glutes: 45, quads: 35, hams: 10, adductors: 10}, {uni: true, bw: .8, a: ['Обратные выпады'], wt: 'leg'}),
   E('Выпады в ходьбе', 'db', {quads: 40, glutes: 40, hams: 10, adductors: 10}, {uni: true, bw: .8, wt: 'leg'}),
+  E('Выпады со штангой', 'bb', {quads: 40, glutes: 40, hams: 10, adductors: 10}, {uni: true, bw: .8}),
   E('Выпады в Смите', 'sm', {quads: 40, glutes: 40, hams: 10, adductors: 10}, {uni: true, bw: .8, mt: 'smith'}),
   E('Боковые выпады', 'db', {adductors: 35, quads: 35, glutes: 25, gmed: 5}, {uni: true, bw: .7, wt: 'leg'}),
   E('Реверанс-выпады', 'db', {glutes: 40, gmed: 20, quads: 30, adductors: 10}, {uni: true, bw: .7, a: ['Выпады-реверанс'], wt: 'leg'}),
@@ -50,6 +53,7 @@ export const CATALOG = [
   E('Румынская со штангой', 'bb', {hams: 45, glutes: 35, erectors: 15, adductors: 5}, {a: ['Румынская тяга', 'Румынская тяга со штангой']}),
   E('Румынская с гантелями', 'db', {hams: 45, glutes: 35, erectors: 15, adductors: 5}, {wt: 'leg'}),
   E('Румынская на 1 ноге', 'db', {hams: 40, glutes: 40, gmed: 10, erectors: 10}, {uni: true, bw: .5, a: ['Румынская на одной ноге'], wt: 'leg'}),
+  E('Становая на прямых ногах в Смите', 'sm', {hams: 50, glutes: 30, erectors: 20}, {mt: 'smith'}),
   E('Румынская в Смите', 'sm', {hams: 45, glutes: 35, erectors: 15, adductors: 5}, {mt: 'smith'}),
   E('Становая тяга', 'bb', {glutes: 30, hams: 25, erectors: 25, quads: 15, midback: 5}, {a: ['Классическая становая']}),
   E('Становая сумо', 'bb', {glutes: 30, adductors: 20, quads: 20, hams: 15, erectors: 15}),
@@ -61,6 +65,7 @@ export const CATALOG = [
   E('Скандинавские сгибания', 'bw', {hams: 90, glutes: 10}, {bw: .6}),
 
   // ---------- ягодицы ----------
+  E('Фрогги (лягушачий мост)', 'bw', {glutes: 80, adductors: 10, hams: 10}, {bw: .3, a: ['Лягушачий мост', 'Фрогги']}),
   E('Ягодичный мост', 'bb', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {a: ['Ягодичный мост со штангой', 'Хип-траст', 'Hip thrust']}),
   E('Ягодичный мост (тренажёр)', 'pl', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {mt: 'lever'}),
   E('Ягодичный мост в Смите', 'sm', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {mt: 'smith'}),
@@ -68,6 +73,7 @@ export const CATALOG = [
   E('Ягодичный мостик лёжа на полу', 'bw', {glutes: 70, hams: 20, abs: 10}, {bw: .3, a: ['Глют-бридж']}),
   E('Скорпион', 'bw', {glutes: 70, hams: 15, erectors: 15}, {uni: true, wt: 'leg'}),
   E('Скорпион (тренажёр)', 'mc', {glutes: 70, hams: 15, erectors: 15}, {uni: true, mt: 'stack', wt: 'leg'}),
+  E('Махи ногой на четвереньках', 'bw', {glutes: 75, hams: 15, erectors: 10}, {uni: true, bw: .15, wt: 'leg', a: ['Махи вверх на четвереньках']}),
   E('Отведение ноги назад в кроссовере', 'cb', {glutes: 75, hams: 15, erectors: 10}, {uni: true, mt: 'cable', a: ['Махи ногой назад в кроссовере', 'Кикбэк в кроссовере'], wt: 'leg'}),
   E('Отведение ноги назад в тренажёре', 'mc', {glutes: 75, hams: 15, erectors: 10}, {uni: true, mt: 'stack', a: ['Glute kickback'], wt: 'leg'}),
   E('Разведения на ягодицы, тренажёр', 'mc', {gmed: 80, glutes: 20}, {mt: 'stack', a: ['Разведение ног в тренажёре', 'Абдукция в тренажёре']}),
@@ -98,6 +104,8 @@ export const CATALOG = [
   E('Верхний блок, параллельный хват', 'cb', {lats: 55, biceps: 20, midback: 15, reardelt: 10}, {mt: 'stack'}),
   E('Верхний блок, обратный хват', 'cb', {lats: 50, biceps: 25, midback: 15, reardelt: 10}, {mt: 'stack'}),
   E('Тяга верхнего блока одной рукой', 'cb', {lats: 60, biceps: 20, midback: 10, reardelt: 10}, {uni: true, mt: 'cable', wt: 'arm'}),
+  E('Верхний блок за голову', 'cb', {lats: 55, midback: 20, biceps: 15, reardelt: 10}, {mt: 'stack', a: ['Тяга верхнего блока за голову']}),
+  E('Пуловер с канатом', 'cb', {lats: 70, triceps: 10, chest: 10, abs: 10}, {mt: 'cable'}),
   E('Пуловер в кроссовере', 'cb', {lats: 70, triceps: 10, chest: 10, abs: 10}, {mt: 'cable', a: ['Тяга прямыми руками']}),
   E('Пуловер с гантелью', 'db', {lats: 50, chest: 35, triceps: 15}),
   E('Рычажная тяга сверху', 'pl', {lats: 55, biceps: 20, midback: 15, reardelt: 10}, {mt: 'lever'}),
@@ -106,6 +114,8 @@ export const CATALOG = [
   E('Тяга штанги в наклоне', 'bb', {midback: 35, lats: 35, biceps: 10, reardelt: 10, erectors: 10}),
   E('Тяга гантели в наклоне', 'db', {lats: 45, midback: 30, biceps: 15, reardelt: 10}, {uni: true, a: ['Тяга гантели одной рукой'], wt: 'arm'}),
   E('Тяга гантелей лёжа на наклонной скамье', 'db', {midback: 45, lats: 25, reardelt: 20, biceps: 10}),
+  E('Тяга в Хаммере', 'pl', {midback: 40, lats: 40, biceps: 10, reardelt: 10}, {mt: 'lever', a: ['Хаммер', 'Горизонтальная тяга в Хаммере']}),
+  E('Тяга гантели в наклоне двумя руками', 'db', {midback: 40, lats: 35, biceps: 15, reardelt: 10}, {wt: 'arm', a: ['Тяга гантелей в наклоне одновременно']}),
   E('Тяга Т-грифа', 'pl', {midback: 40, lats: 35, biceps: 10, reardelt: 10, erectors: 5}, {mt: 'lever'}),
   E('Нижний блок', 'cb', {midback: 40, lats: 35, biceps: 15, reardelt: 10}, {mt: 'stack', a: ['Тяга нижнего блока', 'Горизонтальная тяга']}),
   E('Нижний блок (тренажёр)', 'mc', {midback: 40, lats: 35, biceps: 15, reardelt: 10}, {uni: true, mt: 'stack', wt: 'arm'}),
@@ -117,7 +127,9 @@ export const CATALOG = [
 
   // ---------- грудь ----------
   E('Жим штанги лёжа', 'bb', {chest: 60, triceps: 25, frontdelt: 15}, {a: ['Жим лёжа']}),
-  E('Жим штанги на наклонной скамье', 'bb', {chest: 55, frontdelt: 25, triceps: 20}),
+  E('Жим штанги на наклонной скамье', 'bb', {chest: 55, frontdelt: 25, triceps: 20}, {a: ['Жим штанги лёжа 45°']}),
+  E('Жим от груди в Хаммере', 'pl', {chest: 60, triceps: 20, frontdelt: 20}, {mt: 'lever'}),
+  E('Жим Т-грифа', 'pl', {frontdelt: 45, chest: 25, triceps: 25, abs: 5}, {mt: 'lever', a: ['Жим Т-грифа от груди']}),
   E('Жим гантелей лёжа', 'db', {chest: 60, triceps: 20, frontdelt: 20}, {wt: 'arm'}),
   E('Жим гантелей 45°', 'db', {chest: 55, frontdelt: 25, triceps: 20}, {a: ['Жим гантелей на наклонной скамье', 'Жим гантелей под углом'], wt: 'arm'}),
   E('Жим в Смите лёжа', 'sm', {chest: 60, triceps: 25, frontdelt: 15}, {mt: 'smith'}),
@@ -150,6 +162,7 @@ export const CATALOG = [
   E('Y-подъемы', 'db', {midback: 50, reardelt: 25, sidedelt: 25}, {a: ['Y-raise', 'У-отведения'], wt: 'arm'}),
 
   // ---------- руки ----------
+  E('Сгибания рук в тренажёре', 'mc', {biceps: 100}, {mt: 'stack', a: ['Бицепс в машине']}),
   E('Подъём штанги на бицепс', 'bb', {biceps: 100}, {a: ['Сгибания рук со штангой']}),
   E('Сгибания рук с гантелями', 'db', {biceps: 100}, {a: ['Бицепс с гантелями'], wt: 'arm'}),
   E('Молотки', 'db', {biceps: 100}, {a: ['Молотковые сгибания'], wt: 'arm'}),

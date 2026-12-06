@@ -82,7 +82,7 @@ function openDraft(parsed, kind, name, edit, preview) {
     })})),
     link: !edit, preview: preview || null,
   };
-  if (!edit) draft.start = suggestStart(draftProgram(), C.W()) || draft.start;
+  if (!edit) draft.start = suggestStart(draftProgram(), C.WC()) || draft.start;
   renderDraft();
   C.openOv($('#pgv'));
   $('#pgvt').focus({preventScroll: true});
@@ -125,7 +125,7 @@ function linkPreview() {
   const box = $('#pg_linkl');
   if (!box) return;
   if (draft.id) { box.hidden = true; return; }
-  const p = draftProgram(), n = linkHistory({...p, done: []}, C.W()).length;
+  const p = draftProgram(), n = linkHistory({...p, done: []}, C.WC()).length;
   box.hidden = false;
   $('#pg_link').checked = draft.link && n > 0;
   $('#pg_link').disabled = !n;
@@ -200,7 +200,7 @@ function onDraftSubmit(e) {
     C.flash('Программа обновлена');
   } else {
     const np = {...p, status: 'active', created: C.today(), done: []};
-    if (draft.link) np.done = linkHistory(np, C.W());
+    if (draft.link) np.done = linkHistory(np, C.WC());
     saveProgs([...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), np], {alias, mode: 'program'});
     C.flash(np.done.length ? `Программа создана · отмечено сделанных: ${np.done.length}` : 'Программа создана — следующая тренировка уже ждёт');
   }
@@ -214,13 +214,13 @@ function startNext(slot) {
   if (!p) return;
   const s = slot || nextSlot(p);
   if (!s) return;
-  const items = planWorkout(p, s, C.W()).map(({plan, prev, ...it}) => it);
+  const items = planWorkout(p, s, C.WC()).map(({plan, prev, ...it}) => it);
   C.openEd({id: '', date: C.today(), gym: '', items}, true, null, nw => {
     const cur = progs().find(x => x.id === p.id);
     if (!cur) return;
     const done = [...(cur.done || []).filter(x => slotKey(x.w, x.d) !== slotKey(s.w, s.d)), {w: s.w, d: s.d, wid: nw.id, date: nw.date}];
     const fin = done.length >= slots(cur).length;
-    upd(p.id, x => ({...x, done, ...(fin ? {status: 'done', finished: nw.date, result: programResults({...x, done}, C.W())} : {})}));
+    upd(p.id, x => ({...x, done, ...(fin ? {status: 'done', finished: nw.date, result: programResults({...x, done}, C.WC())} : {})}));
     if (fin) { C.flash(`🎉 Программа «${cur.name}» пройдена! Итоги — на вкладке «Программа»`); }
     else { const nx = nextSlot({...cur, done}); if (nx) C.flash(`Дальше по программе: неделя ${nx.w}, ${dayName(cur, nx.d)}`); }
   });
@@ -236,14 +236,14 @@ function onClick(e) {
   else if (b.dataset.pskip != null && p) { const s = nextSlot(p); if (s) upd(p.id, x => ({...x, done: [...(x.done || []), {w: s.w, d: s.d, wid: '', skip: true, date: C.today()}]})); C.flash('Тренировка пропущена', {label: 'Отменить', fn: () => upd(p.id, x => ({...x, done: (x.done || []).slice(0, -1)}))}); }
   else if (b.dataset.pname) { const x = progs().find(q => q.id === b.dataset.pname); if (!x) return; pnId = x.id; $('#pn_name').value = x.name || ''; $('#pn_coach').value = x.coach || ''; $('#pn_err').textContent = ''; C.openOv($('#pnv')); $('#pn_name').focus(); }
   else if (b.dataset.ppdf) { const x = progs().find(q => q.id === b.dataset.ppdf); if (x) programPDF(x); }
-  else if (b.dataset.pfin && p) { if (!confirm('Завершить программу и подвести итоги?')) return; upd(p.id, x => ({...x, status: 'done', finished: C.today(), result: programResults(x, C.W())})); C.flash('Программа завершена — итоги ниже'); }
+  else if (b.dataset.pfin && p) { if (!confirm('Завершить программу и подвести итоги?')) return; upd(p.id, x => ({...x, status: 'done', finished: C.today(), result: programResults(x, C.WC())})); C.flash('Программа завершена — итоги ниже'); }
   else if (b.dataset.pedit) { const x = progs().find(q => q.id === b.dataset.pedit); if (x) openDraft({days: x.days.map(d => ({name: d.name, items: d.items.map(it => ({...it}))})), weeks: x.weeks, notes: []}, x.src, x.name, x); }
   else if (b.dataset.pdel) { const x = progs().find(q => q.id === b.dataset.pdel); if (!x || !confirm(`Удалить программу «${x.name}»? Тренировки в журнале останутся.`)) return; saveProgs(progs().filter(q => q.id !== x.id)); C.flash('Программа удалена'); }
   else if (b.dataset.pres) { saveProgs(progs().map(q => (q.id === b.dataset.pres ? {...q, status: 'active', finished: null, result: null} : q.status === 'active' ? {...q, status: 'paused'} : q))); }
   else if (b.dataset.plink && p) {
     const sel = $('#pg_linksel'), wid = sel && sel.value, s = nextSlot(p);
     if (!wid || !s) return;
-    const w = C.W().find(x => x.id === wid);
+    const w = C.WC().find(x => x.id === wid);
     upd(p.id, x => ({...x, done: [...(x.done || []), {w: s.w, d: s.d, wid, date: w?.date || C.today()}]}));
     C.flash('Тренировка отмечена в программе');
   }
@@ -255,7 +255,7 @@ const coachK = p => p.coach ? ` · тренер ${esc(p.coach)}` : '';
 /* ---------- итоги программы в PDF ---------- */
 const setTxt = x => x.w != null && x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : `${x.r} повт.`;
 function programPDF(p) {
-  const r = programResults(p, C.W()), rows = r.items.filter(i => i.n);
+  const r = programResults(p, C.WC()), rows = r.items.filter(i => i.n);
   const cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
   printReport({
     title: `${p.status === 'done' ? 'Итоги программы' : 'Промежуточные итоги'} «${p.name}»`,
@@ -315,7 +315,7 @@ function gridHTML(p) {
 export function renderProgram() {
   if (!C) return;
   journalResults();
-  const PR = C.PR(), mode = PR.mode || 'self', p = activeProgram(), W = C.W(), can = C.canWrite();
+  const PR = C.PR(), mode = PR.mode || 'self', p = activeProgram(), W = C.WC(), can = C.canWrite();
   for (const b of document.querySelectorAll('#pg_mode [data-pmode]')) b.setAttribute('aria-pressed', b.dataset.pmode === mode);
   $('#pg_modehint').textContent = mode === 'self' ? 'Подсказки «Что сегодня» строятся по твоим прошлым тренировкам. Программу от тренера можно загрузить ниже — режим переключится сам.' : 'Подсказки «Что сегодня» идут по программе: после каждой тренировки предлагается следующая.';
   let html = '';
@@ -350,8 +350,8 @@ export function overviewProgram() {
   if ((C.PR().mode || 'self') !== 'program' || !p) return null;
   const s = nextSlot(p);
   if (!s) return `<div class="ovplan"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Программа пройдена 🏁</p><a class="btn primary" href="#journal">Смотреть итоги</a></div>`;
-  const items = planWorkout(p, s, C.W());
-  if (C.W().some(w => w.date === C.today())) return `<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
+  const items = planWorkout(p, s, C.WC());
+  if (C.WC().some(w => w.date === C.today())) return `<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a></div>`;
   return `<div class="ovplan"><p class="ovpk">${esc(p.name)}${coachK(p)} · неделя ${s.w} из ${p.weeks}</p><p class="ovpt">Сегодня по плану: ${esc(dayName(p, s.d))}</p>
     <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.w != null && it.prev ? `<small class="ovpw">≈ ${esc(fmt(it.w))} кг</small>` : ''}</li>`).join('')}</ol>
@@ -363,7 +363,7 @@ function journalResults() {
   if (!el) return;
   const done = progs().filter(p => p.status === 'done');
   C.setHTML(el, done.map(p => {
-    const r = programResults(p, C.W()), rows = r.items.filter(i => i.n && i.pct != null && i.n > 1).sort((a, b) => b.pct - a.pct), cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
+    const r = programResults(p, C.WC()), rows = r.items.filter(i => i.n && i.pct != null && i.n > 1).sort((a, b) => b.pct - a.pct), cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
     return `<section class="panel jres" aria-labelledby="jr-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Итоги программы</p><h3 id="jr-${esc(p.id)}">${esc(p.name)}</h3>${coachL(p)}
       <p class="note">${r.from ? `${esc(dLong(r.from))} — ${esc(dLong(r.to))}` : ''}</p></div><button type="button" class="ghost sm" data-ppdf="${esc(p.id)}">⬇ PDF</button></div>
       <dl class="jresk"><div><dt>Сила в среднем</dt><dd class="${r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''}">${r.avgPct != null ? pct(r.avgPct) : '—'}</dd></div>
