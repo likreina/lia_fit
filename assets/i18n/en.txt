@@ -926,7 +926,7 @@ Workouts
 Workouts for {0}
 workouts fall
 Workouts since Monday
-Workouts are stored on GitHub, so they are the same on all devices. You can view them without signing in, and to log — add an access key once on each device:
+Your workouts live in your private GitHub repository, so they are the same on every device and visible only to you. To open and log them, add an access key once on each device:
 Workouts, measurements and nutrition are in a file on GitHub, so the diary is the same on all devices; while offline, changes wait in the browser. Progress photos are stored only on your device and never sent anywhere. Storage in a personal account with email sign-in is planned.
 workout
 workouts
@@ -1744,3 +1744,4 @@ Open profile and questionnaire
 Profile and switching
 What should the new profile be called? It gets its own empty diary.
 Test
+No access to lia_fit-data — give your key access; changes are kept on this device

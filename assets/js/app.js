@@ -463,9 +463,10 @@ async function sync(){
   if(syncing){again=true;return}syncing=true;setSt('Синхронизация…');
   try{
     for(let k=0;k<3;k++){
-      const {data,sha}=await getRemote(tok);
+      const {data,sha,legacy}=await getRemote(tok);
       const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC,profile:data.profile||PR,food:data.food||FD,water:data.water||WA}:{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
       const next=data?applyOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
+      if(tok&&legacy){W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);cache();render();setSt('Нет доступа к lia_fit-data — дай ключу доступ, изменения пока на устройстве',true);break}
       if(!tok){if(data){W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);cache();render()}
         setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
       if(!data||pend.length||!data.body||mch){try{await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
