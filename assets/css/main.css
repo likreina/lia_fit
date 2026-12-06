@@ -1246,3 +1246,31 @@ body:not(#_) header::after{display:block;content:"";position:absolute;left:0;rig
 header h1 .hlogo{animation:lg 4s ease-in-out infinite}
 @keyframes lg{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){body:not(#_) header::before,body:not(#_) header::after,header h1 .hlogo{animation:none}}
+/* «Посмотреть на примере» (app/?demo) */
+.demobar{background:var(--ink);color:var(--bg);position:relative;z-index:5}
+.demobar .wrap{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;justify-content:space-between;padding-block:12px}
+.demobar p{margin:0;font-size:15px;line-height:1.4;color:color-mix(in oklab,var(--bg) 82%,transparent)}
+.demobar p b{color:var(--bg)}
+.demobar a.primary{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;flex-shrink:0;text-decoration:none}
+/* свои даты на Обзоре: три кнопки и поля дат справа */
+.bento>.bhd{flex-wrap:wrap;align-items:center;gap:10px 14px}
+@media(max-width:700px){.seg2.seg2-2{grid-template-columns:repeat(3,minmax(0,1fr))}.bento>.bhd{justify-content:stretch}.bento>.bhd>*{flex:1 1 100%}}
+/* в «Мышцах» поля дат под переключателем */
+.mhead{flex-wrap:wrap}
+#gpd{margin-top:10px}
+/* «Рост за» в узкой колонке: кнопки переносятся, а не уезжают за край */
+#gper,#gper .chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
+.pbd{align-items:center}.pbdash{color:var(--mute)}
+#mper .chip{white-space:nowrap}
+/* живая лиса в дневнике: покачивается, по нажатию подпрыгивает (как на лендинге, только спокойнее) */
+.ovfox img{width:96px;height:96px;cursor:pointer}
+.tfox img,.foxsay img,.empty.fox img{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+  .ovfox img,.foxsay img,.empty.fox img{animation:foxfloat 4.8s ease-in-out infinite;transform-origin:50% 100%}
+  .tfox img{animation:foxfloat 4.8s ease-in-out .7s infinite}
+  .tabin .tfox img{animation:foxpop .5s var(--ease) .15s both,foxfloat 4.8s ease-in-out .7s infinite}
+  .ovfox img.hop,.tfox img.hop,.foxsay img.hop,.empty.fox img.hop{animation:foxhop .7s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes foxfloat{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-3deg)}65%{transform:translateY(-2px) rotate(2deg)}}
+  @keyframes foxhop{0%{transform:none}25%{transform:translateY(4px) scale(1.08,.9)}55%{transform:translateY(-22px) rotate(-8deg) scale(.96,1.06)}80%{transform:translateY(0) scale(1.04,.96)}100%{transform:none}}
+}
+@media(max-width:600px){.ovfox img{width:80px;height:80px}}

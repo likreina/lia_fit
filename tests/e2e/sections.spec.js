@@ -96,7 +96,7 @@ test('анкета при первом входе: исходные данные
   await page.goto('/app/#health');
   await expect(page.locator('#onbv')).toBeVisible();
   await expect(page.locator('#onb_start')).toContainText('первый замер');
-  await page.locator('#onbv').evaluate(e => Promise.all(e.getAnimations({subtree: true}).map(a => a.finished)));
+  await page.locator('#onbv').evaluate(e => Promise.all(e.getAnimations({subtree: true}).filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished)));
   expect((await axe(page)).violations).toEqual([]);
   await page.locator('#onbform button[type=submit]').click();
   await expect(page.locator('#onb_err')).toContainText('пол');
