@@ -28,4 +28,6 @@ export async function getRemote(tok){if(GH.demo)return {data:structuredClone(GH.
 
 export async function putRemote(tok,st,sha){if(GH.demo)return;const body={message:'Дневник: обновление '+new Date().toLocaleString('ru-RU'),content:b64e(JSON.stringify({v:2,workouts:st.workouts,body:st.body,muscles:st.muscles||{},machines:st.machines||[],profile:st.profile||{},food:st.food||[],water:st.water||{}})),branch:GH.branch};if(sha)body.sha=sha;
   const r=await fetch(api(),{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok)fail(r)}
+  if(!r.ok)fail(r);
+  // новый sha файла — следующее сохранение сразу пишет, без повторного скачивания дневника
+  try{return (await r.json())?.content?.sha||null}catch(e){return null}}

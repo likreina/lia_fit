@@ -1,22 +1,23 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, DATA} from './fixtures.js';
 
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
 test('рост силы за свои даты — в списке только упражнения из этого периода', async ({page, repo, errors}) => {
   await page.goto('/app/#growth');
   await expect(page.locator('h2.tabh', {hasText: 'Рост силы'})).toBeVisible();
-  await expect(page.locator('#list .ex', {hasText: 'Скорпион'})).toHaveCount(1);
+  await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(1);
   await page.locator('#gper [data-gp=custom]').click();
   await expect(page.locator('#gpd')).toBeVisible();
   await page.locator('#gp_f').fill('2026-09-15');
   await page.locator('#gp_t').fill('2026-09-17');
   await page.locator('#gp_t').dispatchEvent('change');
-  await expect(page.locator('#list .ex', {hasText: 'Скорпион'})).toHaveCount(0);
-  await expect(page.locator('#list .ex', {hasText: 'Верхний блок, параллельный хват'})).toHaveCount(1);
-  await expect(page.locator('#list .ex')).toHaveCount(5);
+  await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(0);
+  await expect(page.locator('#list .ex .nm', {hasText: /^Верхний блок, параллельный хват$/})).toHaveCount(1);
+  const n = new Set(DATA.workouts.filter(w => w.date >= '2026-09-15' && w.date <= '2026-09-17').flatMap(w => w.items.map(i => i.ex))).size;
+  await expect(page.locator('#list .ex')).toHaveCount(n);
   // выбор запоминается
   await page.reload();
   await expect(page.locator('#gper [data-gp=custom]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#list .ex')).toHaveCount(5);
+  await expect(page.locator('#list .ex')).toHaveCount(n);
 });
 
 test('мышцы и обзор: свои даты', async ({page, repo, errors}) => {
@@ -41,13 +42,20 @@ test('сохранение: правки подряд уходят одной з
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
   const g0 = gets.length, p0 = repo.puts.length;
-  await page.locator('#bento [data-wg="1"]').click();
-  await page.locator('#bento [data-wg="1"]').click();
+  const goal = async (w, r) => {
+    await page.locator('#ovgadd').evaluate(d => { d.open = true; });
+    await page.locator('#og_ex').selectOption({index: 1});
+    await page.locator('#og_w').fill(w);
+    await page.locator('#og_r').fill(r);
+    await page.locator('#ovgf button[type=submit]').click();
+  };
+  await goal('80', '8');
+  await goal('90', '6');
+  await expect.poll(() => repo.data.profile?.goals?.length).toBe(2);
   await expect(page.locator('#st')).toContainText('Сохранено');
-  await expect.poll(() => repo.data.profile.wgoal).toBe(5);
   expect(repo.puts.length - p0).toBe(1);
-  await page.locator('#bento [data-wg="-1"]').click();
-  await expect.poll(() => repo.data.profile.wgoal).toBe(4);
+  await goal('100', '5');
+  await expect.poll(() => repo.data.profile?.goals?.length).toBe(3);
   expect(repo.puts.length - p0).toBe(2);
   expect(gets.length).toBe(g0);
 });

@@ -50,6 +50,10 @@ for(const ov of document.querySelectorAll('.ov')){
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 // период графика веса (3 месяца / год / всё время)
 let gPer=(()=>{try{return localStorage.getItem('lia_gper')||'365'}catch(e){return '365'}})();
+let gpF=(()=>{try{return localStorage.getItem('lia_gpf')||''}catch(e){return ''}})(),gpT=(()=>{try{return localStorage.getItem('lia_gpt')||''}catch(e){return ''}})();
+// период «Роста силы»: [с, по] (пустое «с» — с самого начала); gKey — для кэша отрисовки
+const gRange=()=>gPer==='custom'?[gpF||'',gpT||'9999']:gPer==='all'?['','9999']:[addDays(today(),-+gPer),'9999'];
+const gKey=()=>gPer==='custom'?`c${gpF}-${gpT}`:gPer;
 let bPer=(()=>{try{return localStorage.getItem('lia_bper')||'365'}catch(e){return '365'}})(),bpF='',bpT='';
 function tipify(svg,items,T,Bt){
   const fig=svg.parentElement;let tip=fig.querySelector('.tip');if(!tip){tip=document.createElement('div');tip.className='tip';tip.setAttribute('aria-hidden','true');fig.appendChild(tip)}
@@ -79,10 +83,12 @@ function render(){
   knownM=exs;
   const q=$('#q').value.trim().toLowerCase();
   // рост за выбранный период: «все годы» включает и архивную историю прошлых лет
-  {const from=gPer==='all'?'':addDays(today(),-+gPer),Wp=W.filter(w=>w.date>=from).map(w=>gPer==='all'&&w.arch?{...w,arch:false}:w),GP=new Map(groups(Wp).map(x=>[x.key,x.chg]));
-   for(const g of G)g.chg=GP.has(g.key)?GP.get(g.key):null;
-   for(const b of document.querySelectorAll('#gper [data-gp]'))b.setAttribute('aria-pressed',String(b.dataset.gp===gPer))}
-  const vis=G.filter(g=>(gymF==='Все'||g.rows.some(r=>r.gym===gymF))&&(!q||g.key.toLowerCase().includes(q)));
+  // в списке — только упражнения, которые делались в выбранный период
+  const [gF,gT]=gRange(),wide=gPer==='all'||gPer==='custom',Wp=W.filter(w=>w.date>=gF&&w.date<=gT).map(w=>wide&&w.arch?{...w,arch:false}:w),GP=new Map(groups(Wp).map(x=>[x.key,x.chg]));
+  for(const g of G)g.chg=GP.has(g.key)?GP.get(g.key):null;
+  for(const b of document.querySelectorAll('#gper [data-gp]'))b.setAttribute('aria-pressed',String(b.dataset.gp===gPer));
+  $('#gpd').hidden=gPer!=='custom';if(gPer==='custom'){$('#gp_f').value=gpF;$('#gp_t').value=gpT}
+  const vis=G.filter(g=>GP.has(g.key)&&(gymF==='Все'||g.rows.some(r=>r.gym===gymF))&&(!q||g.key.toLowerCase().includes(q)));
   if(sel&&!G.find(g=>g.key===sel))sel=null;
   if(!sel&&vis.length)sel=vis[0].key;
   setHTML($('#list'),vis.length?vis.map(g=>{const l=g.rows[g.rows.length-1];return `<button type="button" class="ex" data-k="${esc(g.key)}" aria-current="${g.key===sel}"><span class="nm">${esc(g.ex)}</span><span class="mt">${g.rows.length} ${raz(g.rows.length)} · ${esc(lastTxt(l))}</span><span class="bd">${badge(g.chg)}</span></button>`}).join(''):'<div class="empty">Ничего не нашлось</div>');
@@ -120,11 +126,11 @@ function renderDetail(g){
   <div class="fig"><svg id="ch" role="img" aria-label="График прогресса"></svg></div>
   <p class="note">${g.weighted?'≈1ПМ — расчётный максимум на 1 повтор по формуле Бжицки: вес × 36 / (37 − повторы). Он сравнивает тренировки с разным весом и числом повторов. ':''}Точки скачут, когда меняется схема подходов, а линия тренда показывает, становишься ли сильнее в целом.</p>
   <div class="tscroll"><table><thead><tr><th>Дата</th><th>Зал</th><th class="n">Подходы</th><th class="n">Вес</th><th class="n">≈1ПМ</th><th>Пометка</th><th></th></tr></thead><tbody>${(()=>{let yp='';return [...rs].reverse().map(r=>(r.date.slice(0,4)!==yp?`<tr class="yr"><th colspan="7" scope="rowgroup">${yp=r.date.slice(0,4)}</th></tr>`:'')+`<tr${r.arch?' class="arch"':''}><td class="d">${r.date.slice(8,10)}.${r.date.slice(5,7)}</td><td>${esc(r.gym)}</td><td class="n">${esc(sr(r))}</td><td class="n">${r.w!=null?esc(wTxt(r)):'—'}</td><td class="n">${e1(r.w,r.r)?esc(fmt(Math.round(e1(r.w,r.r)*10)/10)):''}</td><td class="${/ПРОВЕРЬ/.test(r.n||'')?'flag':''}">${esc([r.v,r.l,r.n].filter(Boolean).join(' · '))}</td><td class="acts2">${canWrite?`<button type="button" data-ie="${esc(r.wid)}" data-ii="${r.ii}" aria-label="Изменить запись от ${esc(dShort(r.date))}">Изменить</button>`:''}</td></tr>`).join('')})()}</tbody></table></div>`;
-  if(el._h===html&&el._gp===gPer)return;const sameK=el._k===g.key&&el._gp===gPer;el._k=g.key;el._gp=gPer;
+  if(el._h===html&&el._gp===gKey())return;const sameK=el._k===g.key&&el._gp===gKey();el._k=g.key;el._gp=gKey();
   if(!sameK&&!RM()){el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade')}
   setHTML(el,html);
   const svg=$('#ch');if(sameK)svg.dataset.drawn=1;
-  const pts=[];const byD=new Map(),gFrom=gPer==='all'?'':addDays(today(),-+gPer),rsP=rs.filter(r=>r.date>=gFrom).length>1?rs.filter(r=>r.date>=gFrom):rs;
+  const pts=[];const byD=new Map(),[gF,gT]=gRange(),inP=rs.filter(r=>r.date>=gF&&r.date<=gT),rsP=inP.length?inP:rs;
   for(const r of rsP){const p=byD.get(r.date);
     if(!p){const n={date:r.date,w:r.w,r:r.r,wt:wtOf(r),lab:sr(r),e:e1(r.w,r.r),arch:!!r.arch};byD.set(r.date,n);pts.push(n)}
     else{p.lab+=' + '+sr(r);if((r.w||0)>(p.w||0)){p.w=r.w;p.r=r.r;p.wt=wtOf(r)}p.e=Math.max(p.e||0,e1(r.w,r.r)||0)||null}}
@@ -437,7 +443,9 @@ function renderBody(){
   const nc=cols.length+3+(xt?1:0);
   let yPrev='';$('#btb').innerHTML=L.length?[...L].reverse().map(m=>(m.date.slice(0,4)!==yPrev?`<tr class="yr"><th colspan="${nc}" scope="rowgroup">${yPrev=m.date.slice(0,4)}</th></tr>`:'')+`<tr><td class="d">${m.date.slice(8,10)}.${m.date.slice(5,7)}</td>${cols.map(([k])=>`<td class="n">${v(m[k])}</td>`).join('')}${xt?`<td class="note bxtd">${esc(ext(m))}</td>`:''}<td class="note">${esc(m.n||'')}</td><td class="acts2">${canWrite?`<button type="button" data-be="${esc(m.id)}">Изменить</button><button type="button" class="ghost" data-bd="${esc(m.id)}">Удалить</button>`:''}</td></tr>`).join(''):`<tr><td colspan="${nc}" class="empty">Замеров пока нет</td></tr>`;
 }
-$('#gper').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;gPer=b.dataset.gp;try{localStorage.setItem('lia_gper',gPer)}catch(x){}render()});
+$('#gper').addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(!b)return;gPer=b.dataset.gp;try{localStorage.setItem('lia_gper',gPer)}catch(x){}
+  if(gPer==='custom'&&!gpF){gpF=addDays(today(),-182);gpT=today()}render()});
+for(const id of ['gp_f','gp_t'])$('#'+id).addEventListener('change',()=>{gpF=$('#gp_f').value;gpT=$('#gp_t').value;try{localStorage.setItem('lia_gpf',gpF);localStorage.setItem('lia_gpt',gpT)}catch(x){}render()});
 $('#bper').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b)return;bPer=b.dataset.bp;try{localStorage.setItem('lia_bper',bPer)}catch(x){}delete $('#bw').dataset.drawn;renderBody()});
 for(const id of ['bp_f','bp_t'])$('#'+id).addEventListener('change',()=>{bpF=$('#bp_f').value;bpT=$('#bp_t').value;delete $('#bw').dataset.drawn;renderBody()});
 function openB(m){bEdit=m?m.id:null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
@@ -475,6 +483,9 @@ function cardify(){for(const t of document.querySelectorAll('.tscroll table')){
   for(const tr of t.querySelectorAll('tbody tr'))[...tr.children].forEach((td,i)=>{const btn=!!td.querySelector('button,a.btn'),l=td.colSpan>1||btn?'':hs[i]||'',e=/^[—–-]?$/.test(td.textContent.trim())&&!btn?'1':'';
     if(td.dataset.l!==l)td.dataset.l=l;if((td.dataset.e||'')!==e)td.dataset.e=e;if(btn!==td.classList.contains('tact'))td.classList.toggle('tact',btn)})}}
 new MutationObserver(()=>{cancelAnimationFrame(cardRaf);cardRaf=requestAnimationFrame(cardify)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+// лиса подпрыгивает, если на неё нажать
+document.addEventListener('click',e=>{const f=e.target.closest('.ovfox img,.tfox img,.foxsay img,.empty.fox img');if(!f)return;
+  f.classList.remove('hop');void f.offsetWidth;f.classList.add('hop');f.addEventListener('animationend',()=>f.classList.remove('hop'),{once:true})});
 const KEY='lia_fit_v1';
 // «Посмотреть на примере»: полоса сверху — что это и как завести свой дневник
 if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttribute('role','note');
@@ -491,19 +502,34 @@ try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food|
 const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC));ls.set(KEY+'_nut',JSON.stringify({profile:PR,food:FD,water:WA}))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
 function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
 W=migrate(W)[0];
-let syncing=false,again=false,lastSync=0;
+let syncing=false,again=false,lastSync=0,rem=null,syncT=0;
 async function sync(){
   if(syncing){again=true;return}syncing=true;setSt('Синхронизация…');
   try{
-    for(let k=0;k<3;k++){
+    // Быстрый путь: дневник уже скачан в этой вкладке — пишем изменения сразу поверх известной версии
+    // (один запрос вместо двух и без скачивания всего файла). Если файл успел поменяться
+    // с другого устройства, GitHub ответит конфликтом — тогда обычный путь: скачать, слить, записать.
+    let done=false;
+    if(tok&&rem&&pend.length){const n0=pend.length,next=applyOps(structuredClone(rem.state),pend);
+      try{const ns=await putRemote(tok,next,rem.sha);
+        if(ns){rem={sha:ns,state:next};pend=pend.slice(n0);savePend();cache();lastSync=Date.now();
+          setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
+      catch(e){if(e.status!==409&&e.status!==422)throw e}
+      if(!done)rem=null}
+    for(let k=0;!done&&k<3;k++){
       const {data,sha,legacy}=await getRemote(tok);
+      // правки, сделанные пока идёт запись, не теряются: из очереди убираем только отправленные
+      const n0=pend.length;
       const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC,profile:data.profile||PR,food:data.food||FD,water:data.water||WA}:{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
       const next=data?applyOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
       if(tok&&legacy){W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);cache();render();setSt('Нет доступа к lia_fit-data — дай ключу доступ, изменения пока на устройстве',true);break}
       if(!tok){if(data){W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);cache();render()}
         setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
-      if(!data||pend.length||!data.body||mch){try{await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
-      W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);pend=[];savePend();cache();render();lastSync=Date.now();
+      let nsha=sha;
+      if(!data||pend.length||!data.body||mch){try{nsha=await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
+      rem=nsha?{sha:nsha,state:structuredClone(next)}:null;
+      const later=pend.slice(n0),cur=later.length?applyOps(next,later):next;
+      W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);pend=later;savePend();cache();render();lastSync=Date.now();
       setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break}
   }catch(e){
     setSt(e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
@@ -526,7 +552,9 @@ function renameMine(){const NM={'pg-gym4':['Тренировка в зале 1�
   const list=(PR.programs||[]).map(p=>{const r=NM[p.id];if(!r||p.name!==r[0])return p;return {...p,name:r[1],days:p.days.map((d,i)=>/^Тренировка в зале \d$/.test(d.name)?{...d,name:`День ${i+1}`}:d)}});
   change({t:'prof',p:{programs:list,pseed:2}})}
 const setNut=n=>{PR=n.profile||{};FD=n.food||[];WA=n.water||{}};
-function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);savePend();cache();render();sync()}
+function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);savePend();cache();render();
+  // несколько правок подряд (подходы, галочки) уходят одним сохранением
+  setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>20000)sync()});
 $('#impl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#imp').click()}};
@@ -568,24 +596,31 @@ $('#thm').onclick=()=>{const c=document.documentElement.dataset.theme||'';const 
   const go=()=>setThm(n);document.startViewTransition&&!RM()?document.startViewTransition(go):go();flash('Тема: '+THN[n])};
 
 /* ---------- мышцы ---------- */
-let mPer='28',mSel=null,mvEx=null,mMode='load';
+let mPer='28',mSel=null,mvEx=null,mMode='load',mpF='',mpT='';
 const PERN={'7':'неделю','28':'4 недели','91':'3 месяца',all:'всё время'};
+// период «Мышц»: [с, по]; для своих дат подпись — «с 01.09 по 30.11»
+const mRange=()=>{const to=today();return mPer==='custom'?[mpF||'',mpT||to]:mPer==='all'?['',to]:[addDays(to,-(+mPer-1)),to]};
+const pn=()=>{if(mPer!=='custom')return PERN[mPer];const [f,t]=mRange();return f?`период ${dShort(f)} — ${dShort(t)}`:`всё время по ${dShort(t)}`};
 const tonAxis=v=>v>=1000?fmt(v/1000)+' т':fmt(v);
 function renderMuscles(){
-  const to=today(),from=mPer==='all'?'':addDays(to,-(+mPer-1));
-  const MM=mcMap(),cur=muscleTonnage(W,B,M,from,to,MM),prev=mPer==='all'?null:muscleTonnage(W,B,M,addDays(from,-+mPer),addDays(from,-1),MM);
-  for(const b of $('#mper').children)b.setAttribute('aria-pressed',b.dataset.per===mPer);
+  const [from,to]=mRange(),len=from?Math.round((new Date(to)-new Date(from))/864e5)+1:0;
+  // сравнение — с таким же по длине отрезком прямо перед выбранным
+  const MM=mcMap(),cur=muscleTonnage(W,B,M,from,to,MM),first=W.reduce((m,w)=>!m||w.date<m?w.date:m,''),
+    // сравниваем, только если и прошлый отрезок целиком внутри дневника — иначе выйдут «+1800%»
+    prev=len&&first&&addDays(from,-len)>=first?muscleTonnage(W,B,M,addDays(from,-len),addDays(from,-1),MM):null;
+  for(const b of $('#mper').querySelectorAll('[data-per]'))b.setAttribute('aria-pressed',b.dataset.per===mPer);
+  $('#mpd').hidden=mPer!=='custom';if(mPer==='custom'){$('#mp_f').value=mpF;$('#mp_t').value=mpT}
   const rows=MUSCLES.map(([k,n,g])=>({k,n,g,v:cur.per[k]||0,p:prev?prev.per[k]||0:null})).sort((a,b)=>b.v-a.v);
   const max=Math.max(1,...rows.map(r=>r.v));
   if(!mSel)mSel=rows[0].k;
   for(const b of $('#mmode').children)b.setAttribute('aria-pressed',b.dataset.mm===mMode);
   if(mMode==='rest'){const st=staleMuscles(W,M,to),vals=Object.fromEntries(st.map(x=>[x.k,x.days==null?0:Math.max(0,1-x.days/7)]));
     $('#mbody').innerHTML=bodyMap(vals,new Set([mSel]),'Давность нагрузки: чем ярче, тем недавнее');
-    $('#mbleg').textContent='Ярче — нагружали недавно (идёт восстановление, 1–2 дня), бледнее — давно. Серые — больше недели или ни разу.'}
-  else{$('#mbody').innerHTML=bodyMap(Object.fromEntries(rows.map(r=>[r.k,r.v/max])),new Set([mSel]),`Тепловая карта нагрузки за ${PERN[mPer]}`);
-    $('#mbleg').textContent=`Ярче — больше тоннаж за ${PERN[mPer]}.`}
+    $('#mbleg').textContent='Чем насыщеннее цвет, тем недавнее была нагрузка: яркие мышцы ещё восстанавливаются (1–2 дня). Серые — не нагружались больше недели.'}
+  else{$('#mbody').innerHTML=bodyMap(Object.fromEntries(rows.map(r=>[r.k,r.v/max])),new Set([mSel]),`Тепловая карта нагрузки за ${pn()}`);
+    $('#mbleg').textContent=`Чем насыщеннее цвет, тем больше тоннаж за ${pn()}.`}
   const d=prev&&prev.total&&cur.total?cur.total/prev.total-1:null;
-  $('#msum').innerHTML=cur.total?`Тоннаж за ${PERN[mPer]}: <b>${esc(fmtTon(cur.total))}</b>${d!=null?` <span class="mdl">${badge(d)} к прошлым ${mPer==='7'?'7 дням':PERN[mPer]}</span>`:''}`:`За ${PERN[mPer]} подходов с весом нет`;
+  $('#msum').innerHTML=cur.total?`Тоннаж за ${pn()}: <b>${esc(fmtTon(cur.total))}</b>${d!=null?` <span class="mdl">${badge(d)} ${mPer==='custom'?'к такому же отрезку до этого':'к прошлым '+(mPer==='7'?'7 дням':PERN[mPer])}</span>`:''}`:`За ${pn()} подходов с весом нет`;
   setHTML($('#mlist'),rows.map(r=>`<button type="button" class="mrow${r.v?'':' zero'}" data-mu="${r.k}" aria-current="${r.k===mSel}">
     <span class="mn">${esc(r.n)}<small>${esc(r.g)}</small></span>
     <span class="mv">${r.v?esc(fmtTon(r.v)):'—'}${r.v?`<small>${Math.round(r.v/cur.total*100)}%</small>`:''}</span>
@@ -601,11 +636,11 @@ function renderMDetail(cur){
   const grp=(MUSCLES.find(r=>r[0]===k)||[])[2]||'';
   const html=`<button type="button" class="back ghost" data-mback>← Все мышцы</button>
   <div class="phd"><div><p class="ovpk">${esc(grp)}</p><h3>${esc(name)}</h3></div></div>
-  <div class="mstat"><div><span>Тоннаж за ${PERN[mPer]}</span><b>${tot?esc(fmtTon(tot)):'—'}</b></div><div><span>Доля всей нагрузки</span><b>${tot?share+'%':'—'}</b></div><div><span>Последняя нагрузка</span><b>${!st||st.days==null?'не было':st.days===0?'сегодня':st.days<=60?`${st.days} ${plural(st.days,'день','дня','дней')} назад`:esc(dLong(st.last))}</b></div></div>
+  <div class="mstat"><div><span>Тоннаж за ${pn()}</span><b>${tot?esc(fmtTon(tot)):'—'}</b></div><div><span>Доля всей нагрузки</span><b>${tot?share+'%':'—'}</b></div><div><span>Последняя нагрузка</span><b>${!st||st.days==null?'не было':st.days===0?'сегодня':st.days<=60?`${st.days} ${plural(st.days,'день','дня','дней')} назад`:esc(dLong(st.last))}</b></div></div>
   <h4 class="sub">Тоннаж по неделям · последние 12 недель</h4>
   ${any?`<div class="fig" style="min-height:220px"><svg id="mch" role="img" aria-label="Тоннаж по неделям: ${esc(name)}"></svg></div><p class="note">Столбик — сумма за неделю, рыжий — текущая неделя.</p>
   <table class="sr"><caption>Тоннаж по неделям: ${esc(name)}</caption><tbody>${wk.map(p=>`<tr><th>Неделя с ${esc(dLong(p.d))}</th><td>${esc(fmtTon(p.v))}</td></tr>`).join('')}</tbody></table>`:`<p class="empty mempty">За последние 12 недель упражнений на эту мышцу не было</p>`}
-  <h4 class="sub">Упражнения за ${PERN[mPer]}</h4>
+  <h4 class="sub">Упражнения за ${pn()}</h4>
   ${ex.length?`<table class="mext"><thead><tr><th>Упражнение</th><th class="n">Тоннаж</th><th class="n">Доля</th></tr></thead><tbody>${ex.map(([e,v])=>{const pc=Math.round(v/tot*100);return `<tr><td><button type="button" class="lnk" data-goex="${esc(e)}">${esc(e)}</button></td><td class="n">${esc(fmtTon(v))}</td><td class="n"><span class="pcb" aria-hidden="true"><i style="width:${pc}%"></i></span>${pc}%</td></tr>`}).join('')}</tbody></table><p class="note">Доля — какая часть нагрузки на эту мышцу пришлась на упражнение.</p>`:'<p class="empty">За этот период нагрузки на эту мышцу не было</p>'}`;
   const el=$('#mdetail');const same=el._k===k;el._k=k;
   if(setHTML(el,html)){const svg=$('#mch');if(svg){if(same)svg.dataset.drawn=1;barChart(svg,wk)}}
@@ -624,7 +659,8 @@ function barChart(svg,pts){
   svg._draw=draw;if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);
 }
 $('#mmode').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;mMode=b.dataset.mm;renderMuscles()});
-$('#mper').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;mPer=b.dataset.per;renderMuscles()});
+$('#mper').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;mPer=b.dataset.per;if(mPer==='custom'&&!mpF){mpF=addDays(today(),-90);mpT=today()}renderMuscles()});
+for(const id of ['mp_f','mp_t'])$('#'+id).addEventListener('change',()=>{mpF=$('#mp_f').value;mpT=$('#mp_t').value;renderMuscles()});
 $('#mbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;mSel=p.dataset.bm;renderMuscles();
   const c=$(`#mlist [data-mu="${mSel}"]`);c&&c.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})});
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;mSel=b.dataset.mu;renderMuscles();
@@ -907,7 +943,7 @@ function loadDraft(){let d=null;try{d=JSON.parse(ls.get('lia_draft')||'null')}ca
 $('#form').addEventListener('input',saveDraft);$('#form').addEventListener('change',saveDraft);
 
 /* ---------- обзор (бенто): показатели, что сегодня, кольца, регулярность, рекорды, цели ---------- */
-let oPer=7;
+let oPer=7,opF='',opT='';
 // мини-график: values — числа (null пропускается), aria-hidden: цифры есть рядом текстом
 function spark(vals,cls=''){const v=vals.map(x=>x==null?null:+x),ok=v.filter(x=>x!=null);if(ok.length<2)return '';
   const W0=120,H0=40,lo=Math.min(...ok),hi=Math.max(...ok),span=hi-lo||1,n=v.length;
@@ -920,7 +956,7 @@ function ring(pct,cls,r){const c=2*Math.PI*r,p=Math.max(0,Math.min(1,pct));retur
 // Лиса на «Обзоре»: поза и приветствие по ситуации дня
 const FOXT=['Привет!','Время тренировки!','Тренировка записана'];
 /* Лиса в каждом разделе: своя поза и короткая подсказка под заголовком */
-const TABFOX={muscles:['think','Бледные мышцы на схеме давно не нагружались — их стоит добавить.'],library:['think','Нажми на мышцу на схеме — покажу упражнения для неё.'],
+const TABFOX={muscles:['think','Серые мышцы на схеме в этот период не работали — добавь для них упражнения.'],library:['think','Нажми на мышцу на схеме — покажу упражнения для неё.'],
   journal:['lift','Тренировку можно повторить или сохранить шаблоном — кнопки под карточкой.'],program:['lift','Здесь план тренера: что сегодня по программе и как идут недели.'],
   other:['wave','Кардио, йога, плавание — всё, кроме силовых, записывай сюда.'],steps:['wave','Хватит одного числа в день — перепиши шаги из телефона или часов.'],
   food:['food','Белок лучше делить на 3–4 приёма в день, чем съедать за раз.'],supps:['food','Отмечай, что принимаешь, — так проще не пропускать.'],
@@ -931,9 +967,12 @@ for(const [t,[pose,tip]] of Object.entries(TABFOX)){const w=$('#tab-'+t+' .wrap'
 function foxHello(done,plan){const pose=done?'party':plan?'lift':(new Date().getHours()>=21?'sleep':'wave'),t=done?FOXT[2]:plan?FOXT[1]:FOXT[0];
   return `<div class="ovfox"><img src="../assets/img/fox-${pose}.svg" width="76" height="76" alt=""><p class="bub"><b>${esc(t)}</b>${window.LIA_MOTTO?`<i>${esc(window.LIA_MOTTO)}</i>`:''}</p></div>`}
 function renderOverview(){
-  const td=today(),MM=mcMap(),goal=+PR.wgoal||3,sk=streak(W,goal,td),S=periodStats(W,B,M,MM,td,oPer);
+  const td=today(),MM=mcMap(),goal=+PR.wgoal||3,sk=streak(W,goal,td);
+  // период: неделя, месяц или свои даты; сравнение — с таким же отрезком прямо перед ним
+  const oc=oPer==='custom',oEnd=oc?(opT&&opT<td?opT:td):td,oLen=oc?Math.max(1,Math.min(731,Math.round((new Date(oEnd)-new Date(opF||addDays(oEnd,-29)))/864e5)+1)):oPer,S=periodStats(W,B,M,MM,oEnd,oLen),first=W.reduce((m,w)=>!m||w.date<m?w.date:m,'');
+  if(oc&&(!first||addDays(S.from,-oLen)<first)){S.prevWorkouts=0;S.prevTonnage=0}
   const wkStart=weekStartLocal(td),thisWeek=W.filter(w=>w.date>=wkStart&&w.date<=td).length;
-  const P=nutPlan(),F=periodSummary(FD,WA,S.from,td,P.target||null),Fp=periodSummary(FD,WA,addDays(S.from,-oPer),addDays(S.from,-1),P.target||null),wc=weightChange(B,S.from,td);
+  const P=nutPlan(),F=periodSummary(FD,WA,S.from,oEnd,P.target||null),Fp=periodSummary(FD,WA,addDays(S.from,-oLen),addDays(S.from,-1),P.target||null),wc=weightChange(B,S.from,oEnd);
   // недельный тоннаж за 8 недель — для мини-графика
   const weeks=[...Array(8)].map((_,i)=>addDays(wkStart,-7*(7-i)));
   const wTon=weeks.map(a=>muscleTonnage(W,B,M,a,addDays(a,6),MM).total);
@@ -941,8 +980,8 @@ function renderOverview(){
   const bw=B.filter(m=>m.w>0).sort((a,b)=>a.date<b.date?-1:1),lastW=bw.length?bw[bw.length-1]:null;
   // кольца за выбранный период: неделя — тренировки с понедельника к цели, месяц — за 30 дней к цели × 30/7;
   // дни с нормой белка и воды — за те же 7 или 30 дней
-  const mon=oPer===30,rN=oPer,dN=[...Array(rN)].map((_,i)=>addDays(td,i-rN+1));
-  const rDone=mon?S.workouts:thisWeek,rGoal=mon?Math.round(goal*30/7):goal;
+  const mon=oPer!==7,rN=oLen,dN=[...Array(rN)].map((_,i)=>addDays(oEnd,i-rN+1));
+  const rDone=mon?S.workouts:thisWeek,rGoal=mon?Math.round(goal*oLen/7):goal;
   const protDays=P.protein?dN.filter(d=>dayTotals(FD,d).p>=P.protein*.9).length:0;
   const waterDays=dN.filter(d=>{const n=waterNorm(num(PR.w)||lastBW(),trainedOn(d));return n&&(WA[d]||0)>=n}).length;
   // показываем только то, что человек ведёт: еду или воду за последние 30 дней
@@ -964,13 +1003,13 @@ function renderOverview(){
   const st=staleMuscles(WL,M,td),sg=suggestWorkout(WL,M,td),old=st.filter(x=>x.days!=null&&x.days>=4).slice(0,4),fresh=st.filter(x=>x.days!=null&&x.days<=1).map(x=>MNAME[x.k].toLowerCase());
   const sw=sg?.workout,tips=sw?(sw.items||[]).map(it=>{const rows=WL.flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=progression(rows);return p?{ex:it.ex,p}:null}).filter(Boolean).slice(0,3):[];
   const imb=imbalance(S.per),goals=(PR.goals||[]).map(g=>({...g,...goalProgress(WL,g)}));
-  const per=oPer===7?'7 дней':'30 дней';
+  const per=oc?`${dShort(S.from)} — ${dShort(oEnd)}`:oPer===7?'7 дней':'30 дней';
   const STP=PR.steps||{},stOn=Object.entries(STP).some(([d,v])=>d>=d30&&d<=td&&v>0),stV=dN.map(d=>STP[d]).filter(v=>v>0),stAvg=stV.length?stV.reduce((x,y)=>x+y,0)/stV.length:null,stToday=STP[td]||0,st14=days14.map(d=>STP[d]||null);
   $('#bento').classList.toggle('k3',!foodOn);
   setHTML($('#bento'),`
-  <div class="bhd"><h2 class="sr">Обзор</h2><div class="chips seg2 seg2-2" role="group" aria-label="Период показателей"><button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button></div></div>
+  <div class="bhd"><h2 class="sr">Обзор</h2><div class="chips seg2 seg2-2" role="group" aria-label="Период показателей"><button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button><button type="button" class="chip" data-op="custom" aria-pressed="${oc}">Свои даты</button></div>${oc?`<span class="pbd"><input type="date" id="op_f" value="${esc(S.from)}" max="${td}" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="op_t" value="${esc(oEnd)}" max="${td}" aria-label="Конец периода"></span>`:''}</div>
   <div class="kpis">
-  <section class="kpi panel" aria-label="Тренировки"><span class="kl">Тренировки за ${per}</span><b class="kv">${S.workouts}</b>${delta(S.workouts,S.prevWorkouts)}<span class="ks">${sk?`<span class="fx-fire">🔥 серия ${sk} ${plural(sk,'неделя','недели','недель')}</span>`:`было ${S.prevWorkouts}`}</span></section>
+  <section class="kpi panel" aria-label="Тренировки"><span class="kl">Тренировки за ${per}</span><b class="kv">${S.workouts}</b>${delta(S.workouts,S.prevWorkouts)}<span class="ks">${sk?`<span class="fx-fire">🔥 серия ${sk} ${plural(sk,'неделя','недели','недель')}</span>`:oc&&!S.prevWorkouts?'':`было ${S.prevWorkouts}`}</span></section>
   <section class="kpi panel kring" aria-labelledby="orh"><span class="kl" id="orh">${showProt||showWater?(mon?'Кольца месяца':'Кольца недели'):(mon?'Цель на месяц':'Цель на неделю')}</span>
     <div class="rings"><svg viewBox="0 0 120 120" role="img" aria-label="Тренировки ${rDone} из ${rGoal}${showProt?`, белок ${protDays} из ${rN} дней`:''}${showWater?`, вода ${waterDays} из ${rN} дней`:''}">${ring(rDone/rGoal,'r1',52)}${showProt?ring(protDays/rN,'r2',40):''}${showWater?ring(waterDays/rN,'r3',showProt?28:40):''}</svg>
     <ul class="rleg"><li><i class="r1"></i><span>Тренировки</span><b>${rDone} / ${rGoal}</b></li>${showProt?`<li><i class="r2"></i><span>Белок</span><b>${protDays} / ${rN}</b></li>`:''}${showWater?`<li><i class="r3"></i><span>Вода</span><b>${waterDays} / ${rN}</b></li>`:''}</ul></div>
@@ -1029,8 +1068,9 @@ $('#jsum').onclick=showSum;
 $('#jsumout').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-jsumpdf')&&jSum)sumPDF(jSum);else if(b.hasAttribute('data-jsumx')){jSum=null;setHTML($('#jsumout'),'');$('#jsum').focus()}});
 const weekStartLocal=iso=>{const d=new Date(iso+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
+$('#bento').addEventListener('change',e=>{if(e.target.id==='op_f'||e.target.id==='op_t'){opF=$('#op_f').value;opT=$('#op_t').value;renderOverview()}});
 $('#bento').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.op){oPer=+b.dataset.op;renderOverview()}
+  if(b.dataset.op){oPer=b.dataset.op==='custom'?'custom':+b.dataset.op;renderOverview()}
   else if(b.dataset.ovday)startToday(b.dataset.ovday);
   else if(b.dataset.wg){change({t:'prof',p:{wgoal:Math.max(1,Math.min(7,(+PR.wgoal||3)+ +b.dataset.wg))}})}
   else if(b.dataset.ged){const g=(PR.goals||[]).find(x=>x.id===b.dataset.ged);if(!g)return;gEdit=g.id;$('#ovgadd').open=true;$('#og_ex').value=g.ex;$('#og_w').value=fmt(g.w);$('#og_r').value=g.r;$('#og_w').focus();flash('Измени цель и нажми «Добавить»')}
