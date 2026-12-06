@@ -1,12 +1,10 @@
 name: Deploy
 
-# Продакшен — ветка main. Коммиты сайта в data.json (сохранение тренировок)
-# не пересобирают сайт: данные читаются через GitHub API, а не со страницы.
+# Продакшен — ветка main. Дневник живёт в приватном likreina/lia_fit-data и читается через GitHub API.
 on:
   push:
     branches: [main]
     paths-ignore:
-      - data.json
       - '**.md'
   workflow_dispatch:
 

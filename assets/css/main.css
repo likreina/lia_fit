@@ -1080,7 +1080,7 @@ header .ghost,header .icon{color:var(--ink);border-color:var(--line);background:
 .stats>div{background:var(--card);border-color:var(--line)}.stats b{color:var(--ink)}.stats>div>span{color:var(--mute)}
 /* кнопки: главное действие — рыжая «таблетка», при наведении становится графитовой */
 .primary{background:var(--acc);color:var(--on-acc);border-radius:999px;box-shadow:var(--shb);transition:background-color .25s,color .25s,transform .3s var(--ease)}
-@media(hover:hover){.primary:hover{background:color-mix(in oklab,var(--acc) 86%,#000)}}
+@media(hover:hover){.primary:hover{background:var(--acc2)}}
 .foxsay{background:var(--fox-soft)}
 /* навигация: подписи капсом, рыжий индикатор */
 .tabs a{font-size:13px;letter-spacing:.08em;text-transform:uppercase}

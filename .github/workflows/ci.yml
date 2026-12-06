@@ -26,7 +26,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Модульные тесты и проверка data.json
+      - name: Модульные тесты
         run: npm run test:unit
 
       - name: Установка браузера

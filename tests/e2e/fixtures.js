@@ -3,13 +3,13 @@
 import {test as base, expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 
-export const DATA = JSON.parse(readFileSync(new URL('../../data.json', import.meta.url), 'utf8'));
+export const DATA = JSON.parse(readFileSync(new URL('../fixtures/diary.json', import.meta.url), 'utf8'));
 const enc = obj => Buffer.from(JSON.stringify(obj)).toString('base64');
 
 export const test = base.extend({
   // repo.data = содержимое data.json (null → файла нет), repo.puts = все записи сайта
   repo: async ({page}, use) => {
-    // data.json — живой дневник: анкету, еду и воду в нём заполняют с сайта, поэтому для тестов
+    // tests/fixtures/diary.json — выдуманный дневник: анкету, еду и воду для тестов
     // они всегда одинаковые — анкета не заполнена, еда и вода не ведутся
     const repo = {data: {...structuredClone(DATA), profile: {wgoal: 3, pseed: 2}, food: [], water: {}}, sha: 'sha-1', puts: [], status: null};
     // анкету первого входа проверяет отдельный тест — в остальных она не всплывает

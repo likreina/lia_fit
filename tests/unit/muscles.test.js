@@ -5,7 +5,7 @@ import {CATALOG, EQ} from '../../assets/js/catalog.js';
 import {catalogOf, MUSCLES, MNAME, profileOf, defaultProfile, bodyWeightAt, itemTonnage, muscleTonnage, weekStart, weeklyMuscle, validMap, fmtTon} from '../../assets/js/muscles.js';
 import {migrate} from '../../assets/js/core.js';
 
-const data = JSON.parse(readFileSync(new URL('../../data.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../fixtures/diary.json', import.meta.url), 'utf8'));
 const W = migrate(data.workouts)[0];
 const it = o => ({ex: 'Ягодичный мост', s: 3, r: 10, w: 40, wt: 'total', n: '', ...o});
 
