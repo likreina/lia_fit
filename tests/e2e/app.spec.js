@@ -23,23 +23,25 @@ test.describe('просмотр', () => {
 
   test('разделы и подразделы открываются по ссылкам', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await expect(page.locator('#subw a[aria-current=page]')).toHaveText('Обзор');
+    await expect(page.locator('#subnav')).toBeHidden(); // «Сегодня» — без подразделов
     await page.locator('.tabs a[data-grp=train]').click();
     await expect(page).toHaveURL(/#journal$/);
     await expect(page.locator('#tab-journal')).toBeVisible();
     await expect(page.locator('#wk article').first()).toBeVisible();
     await page.locator('#subw a', {hasText: 'Программа'}).click();
     await expect(page.locator('#tab-program')).toBeVisible();
-    await page.locator('.tabs a[data-grp=health]').click();
+    await page.locator('.tabs a[data-grp=progress]').click();
+    await expect(page.locator('#tab-growth')).toBeVisible();
+    await expect(page.locator('#subw a')).toHaveText(['Силовые показатели', 'Мышцы', 'Вес и замеры']);
+    await page.locator('#subw a', {hasText: 'Вес и замеры'}).click();
     await expect(page.locator('#tab-body')).toBeVisible();
-    await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Ограничения']); // «Цикл» — только если в анкете женский пол
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length);
     await expect(page.locator('#tab-progress')).toBeHidden();
     // раздел помнит последний подраздел
     await page.locator('.tabs a[data-grp=train]').click();
     await expect(page.locator('#tab-program')).toBeVisible();
-    await page.goto('/app/#library');
-    await expect(page.locator('#subnav')).toBeHidden();
+    await page.goto('/app/#profile');
+    await expect(page.locator('#subw a')).toHaveText(['Профиль', 'Особенности здоровья']); // «Цикл» — только если в анкете женский пол
   });
 
   test('работает без сети: показывает стартовые данные и сообщает об ошибке', async ({page, repo, errors}) => {

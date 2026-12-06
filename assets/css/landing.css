@@ -17,7 +17,7 @@ main:focus{outline:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 
 /* кнопки */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font:700 16px/1 Onest,sans-serif;text-decoration:none;border:1px solid transparent;transition:filter .18s,background-color .18s,border-color .18s,transform .16s var(--ease),box-shadow .25s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font:700 16px/1 var(--text);text-decoration:none;border:1px solid transparent;transition:filter .18s,background-color .18s,border-color .18s,transform .16s var(--ease),box-shadow .25s var(--ease)}
 .btn.primary{background:linear-gradient(180deg,var(--acc2),var(--acc));color:#fff;box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 10px 24px -10px var(--acc)}
 .btn.ghost{color:#f1f4ee;border-color:rgb(255 255 255/.22);background:rgb(255 255 255/.06);font-weight:500}
 @media(hover:hover){.btn.primary:hover{filter:brightness(1.06)}.btn.ghost:hover{background:rgb(255 255 255/.12);border-color:rgb(255 255 255/.34)}}
@@ -105,7 +105,7 @@ details p{color:var(--mute);padding:0 0 20px;max-width:62ch}
 @media(max-width:480px){.nav .btn{display:none}}
 
 /* язык */
-.nav .lang{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid color-mix(in oklab,currentColor 25%,transparent);background:transparent;color:inherit;font:500 14px/1 Onest,sans-serif;max-width:130px}
+.nav .lang{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid color-mix(in oklab,currentColor 25%,transparent);background:transparent;color:inherit;font:500 14px/1 var(--text);max-width:130px}
 .nav .lang option{color:#111}
 
 /* лиса и «Для кого» */
@@ -203,8 +203,8 @@ details[open] summary::after{background:var(--acc);color:var(--on-acc);border-co
 .fchart{position:relative;margin:auto 0 26px;padding-top:28px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:140px}
 .fchart svg{display:block;width:100%;height:clamp(110px,14vw,190px);overflow:visible}
 .fcl{fill:none;stroke:var(--acc);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.fcv{align-self:flex-end;font:600 clamp(20px,2vw,28px)/1 Unbounded,sans-serif;letter-spacing:-.03em;margin-bottom:10px}
-.fcv b{display:inline-block;margin-inline-start:8px;padding:5px 9px;border-radius:999px;background:var(--acc);color:var(--on-acc);font:700 13px/1 Onest,sans-serif;vertical-align:middle;letter-spacing:0}
+.fcv{align-self:flex-end;font:600 clamp(20px,2vw,28px)/1 var(--display);letter-spacing:-.03em;margin-bottom:10px}
+.fcv b{display:inline-block;margin-inline-start:8px;padding:5px 9px;border-radius:999px;background:var(--acc);color:var(--on-acc);font:700 13px/1 var(--text);vertical-align:middle;letter-spacing:0}
 @media (prefers-reduced-motion:no-preference){
   .js-rv .fcl{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease) .3s}
   .js-rv .fca,.js-rv .fcv{opacity:0;transition:opacity .8s var(--ease) 1.2s}
@@ -220,3 +220,10 @@ details[open] summary::after{background:var(--acc);color:var(--on-acc);border-co
 .demo{display:flex;align-items:center;justify-content:space-between;gap:24px 48px;flex-wrap:wrap;padding:clamp(28px,4vw,48px);border-radius:var(--rl);background:var(--card);box-shadow:var(--sh1)}
 .demo h2{margin-bottom:14px}
 .demo p{color:var(--mute);max-width:40em;margin:0}
+/* дизайн-система аудита: Manrope плотнее, без сверхтонких начертаний */
+.hero h1{font-weight:800;letter-spacing:-.035em}
+h2{font-weight:700;letter-spacing:-.03em}
+h3{font-weight:700}
+.final .btn.primary{background:#fff;color:var(--acc)}
+@media(hover:hover){.final .btn.primary:hover{background:var(--bg);color:var(--acc)}}
+.final .btn.ghost{color:#fff;border-color:rgb(255 255 255/.5)}
