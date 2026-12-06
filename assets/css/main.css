@@ -951,6 +951,9 @@ header h1 .hlogo{display:inline-block;width:42px;height:42px;vertical-align:-8px
 .nox .bxth,.nox .bxtd{display:none}
 .bmore{margin:8px 0 4px}.bmore summary{cursor:pointer;font-weight:600;padding:6px 0}
 .bmore .bform{margin-top:8px}
+.wkc.arch{opacity:.66}.wkc.arch:hover,.wkc.arch:focus-within{opacity:1}
+.tag.tarch{background:color-mix(in srgb,var(--mute,#888) 18%,transparent);color:inherit;margin-inline-start:6px}
+circle.parch{stroke-opacity:.4;fill-opacity:.4}tr.arch>td{opacity:.6}
 .tag.tpreg{background:color-mix(in srgb,#ec4899 16%,transparent);color:inherit;margin-inline-start:6px}
 
 /* ===== Дизайн 6.2: фон, навигация, лиса ===== */

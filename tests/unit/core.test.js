@@ -277,3 +277,19 @@ test('замеры: доп. поля и пакетные операции', asyn
     assert.deepEqual(p.ws.map(w => w.id), ['w1']); assert.equal(p.bs.length, 0);
   }
 });
+
+import {live, groups as groupsA} from '../../assets/js/core.js';
+test('архив: виден в истории, но не участвует в рекордах', () => {
+  const W = [
+    {id: 'a', date: '2021-08-01', arch: true, items: [{ex: 'Присед со штангой', s: 3, r: 10, w: 60}]},
+    {id: 'b', date: '2025-10-01', items: [{ex: 'Присед со штангой', s: 3, r: 10, w: 40}]},
+  ];
+  assert.deepEqual(live(W).map(w => w.id), ['b']);
+  const [g] = groupsA(W);
+  assert.equal(g.rows.length, 2);
+  assert.equal(g.rows[0].arch, true);
+  assert.equal(g.last.w, 40);
+  assert.ok(Math.abs(g.best - 40 * 36 / 27) < 1e-6);
+  const [h] = groupsA([W[0]]);
+  assert.equal(h.arch, true);
+});
