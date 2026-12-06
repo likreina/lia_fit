@@ -1244,7 +1244,7 @@ async function renderTQVideo(){const box=$('#tqvideo');if(tqURL){URL.revokeObjec
   if(v){tqURL=URL.createObjectURL(v.blob);box.innerHTML=`<video src="${tqURL}" controls playsinline preload="metadata" aria-label="Моё видео техники: ${esc(tqEx)}"></video><div class="tqva"><span class="note">Добавлено ${esc(dLong(v.date.slice(0,10)))} · ${Math.round(v.size/1048576)} МБ</span><button type="button" class="ghost sm" id="tq_del">Удалить видео</button></div>`;$('#tq_lbl').firstChild.textContent='Заменить видео'}
   else{box.innerHTML='';$('#tq_lbl').firstChild.textContent='Добавить видео'}}
 // памятки техники (~65 КБ) грузятся при первом открытии
-async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl,illOf}=await import('./technique.js');if(tqEx!==ex)return;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex),ill=illOf(c?.n||ex);
+async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl,illOf}=await import('./technique.js');if(tqEx!==ex)return;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex),ill=illOf(ex,c?.n);
   $('#tqvt').textContent=ex;
   {const f=$('#tqill');f.hidden=!ill;if(ill){f.querySelector('a').href=ill;const im=f.querySelector('img');im.src=ill;im.alt=`${ex}: исходное и конечное положение, работающие мышцы и ключевые подсказки`}}
   $('#tqbody').innerHTML=p?bodyMap(Object.fromEntries(Object.entries(p.m).map(([k,v])=>[k,v/100])),new Set(),`Работающие мышцы: ${Object.entries(p.m).map(([k,v])=>`${MNAME[k]} ${v}%`).join(', ')}`):'';
