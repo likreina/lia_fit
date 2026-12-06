@@ -1794,3 +1794,6 @@ Ernährungsübersicht
 Bestes Gewicht je Wiederholungszahl
 % — wie viel stärker du im gewählten Zeitraum geworden bist. Wir nutzen das geschätzte Maximum (≈1RM), damit Sätze mit verschiedenem Gewicht und Wiederholungen vergleichbar sind: bester Satz der ersten 3 Trainings gegen den besten der letzten 3; ohne Gewicht — nach Wiederholungen.
 Trainingskalender, seitlich scrollbar
+Kostenloses Trainingstagebuch: Sätze per Sprache erfassen, Fortschritt und Belastung pro Muskel, Übungskatalog, Ernährung mit Kalorienziel, Auswertungen und Ziele. Läuft auf Handy und Computer ohne Installation.
+Training in einer Minute erfassen — das Tagebuch berechnet den Fortschritt für jede Übung.
+Sprache · Language

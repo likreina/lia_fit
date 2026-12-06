@@ -75,6 +75,9 @@ export async function initI18n() {
   try { return await init(); } finally { document.documentElement.classList.remove('i18n-wait'); }
 }
 async function init() {
+  // готовая страница на другом языке (en/index.html — scripts/prerender.cjs): уже переведена
+  const st = document.documentElement.dataset.staticLang;
+  if (st) { lang = st; document.documentElement.lang = st; return lang; }
   lang = pickLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
@@ -185,7 +188,7 @@ function node(n) {
 function attr(el, a) {
   const v = el.getAttribute(a);
   if (!v || !CYR.test(v) || el.closest('[translate=no]')) return;
-  if (a === 'content' && !(el.tagName === 'META' && /description|title/.test(el.getAttribute('name') || el.getAttribute('property') || ''))) return;
+  if (a === 'content' && !(el.tagName === 'META' && /description|title|site_name/.test(el.getAttribute('name') || el.getAttribute('property') || ''))) return;
   const out = tr(v.trim());
   if (out !== v.trim()) el.setAttribute(a, out);
 }

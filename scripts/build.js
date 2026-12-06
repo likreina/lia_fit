@@ -8,10 +8,11 @@
 import {cp, mkdir, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
+import {build} from 'esbuild';
 
 const out = process.env.OUT || 'dist';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
-const files = ['index.html', 'app', 'assets', 'robots.txt', 'sitemap.xml'];
+const files = ['index.html', 'en', 'de', 'app', 'assets', 'robots.txt', 'sitemap.xml'];
 
 async function walk(dir) {
   const res = [];
@@ -27,6 +28,19 @@ await mkdir(out, {recursive: true});
 for (const f of files) await cp(f, `${out}/${f}`, {recursive: true});
 await writeFile(`${out}/.nojekyll`, '');
 
+// Скорость: дневник — один сжатый файл вместо ~30 модулей цепочкой (меньше запросов и в 2–3 раза
+// меньше байт). Пути вида new URL('../i18n/…', import.meta.url) не ломаются: бандл лежит там же,
+// где был app.js. Остальные модули в dist не нужны — их не кэширует и сервис-воркер.
+// i18n.js нужен лендингу отдельно, стили просто сжимаются.
+const tmp = `${out}/.js`;
+await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js'], bundle: true, splitting: true, format: 'esm', minify: true,
+  target: 'es2022', charset: 'utf8', outdir: tmp, chunkNames: 'chunk-[hash]', legalComments: 'none', logLevel: 'warning'});
+await rm(`${out}/assets/js`, {recursive: true});
+await cp(tmp, `${out}/assets/js`, {recursive: true});
+await rm(tmp, {recursive: true});
+for (const f of await readdir('assets/css')) await build({entryPoints: [`assets/css/${f}`], minify: true, charset: 'utf8', outfile: `${out}/assets/css/${f}`,
+  allowOverwrite: true, logLevel: 'warning'});
+
 const hash = createHash('sha256');
 for (const f of await walk('assets')) hash.update(f).update(await readFile(f));
 const v = hash.digest('hex').slice(0, 10);
@@ -36,7 +50,8 @@ const rules = [
   [/\.html$/, s => s.replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
     .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
   // JS-модули: import ... from './x.js'
-  [/\.js$/, s => s.replace(/(from\s*'\.\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
+  // JS-модули: import … from './x.js', import("./x.js") — в исходниках и в сжатом бандле
+  [/\.js$/, s => s.replace(/((?:from\s*|import\s*\(\s*)(["'])\.\/[^"'?]+\.js)\2/g, `$1?v=${v}$2`)],
   // манифест: иконки
   [/\.webmanifest$/, s => s.replace(/("src":\s*"[^"?]+)"/g, `$1?v=${v}"`)],
 ];
