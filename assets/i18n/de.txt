@@ -1797,3 +1797,20 @@ Trainingskalender, seitlich scrollbar
 Kostenloses Trainingstagebuch: Sätze per Sprache erfassen, Fortschritt und Belastung pro Muskel, Übungskatalog, Ernährung mit Kalorienziel, Auswertungen und Ziele. Läuft auf Handy und Computer ohne Installation.
 Training in einer Minute erfassen — das Tagebuch berechnet den Fortschritt für jede Übung.
 Sprache · Language
+Beispiel ansehen
+Das ist ein Beispiel-Tagebuch.
+Die Daten sind ausgedacht: Tippe, was du willst — nichts wird gespeichert.
+Eigenes Tagebuch anlegen
+Beispiel · nichts wird gespeichert
+Beispiel
+eigener Zeitraum
+Eigener Zeitraum
+{0} — {1}
+gesamte Zeit bis {0}
+ggü. dem gleichen Zeitraum davor
+Graue Muskeln auf der Karte wurden in diesem Zeitraum nicht trainiert — füge Übungen für sie hinzu.
+Je kräftiger die Farbe, desto kürzer liegt die Belastung zurück: kräftige Muskeln erholen sich noch (1–2 Tage). Graue wurden über eine Woche nicht trainiert.
+Je kräftiger die Farbe, desto mehr Tonnage in {0}.
+{0} — {1}
+Beginn des Zeitraums
+Ende des Zeitraums
