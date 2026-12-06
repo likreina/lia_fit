@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 
 const out = process.env.OUT || 'dist';
-// data.json не публикуется: сайт читает и пишет его через GitHub API, а не как статический файл.
+// Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
 const files = ['index.html', 'app', 'assets', 'robots.txt', 'sitemap.xml'];
 
 async function walk(dir) {
