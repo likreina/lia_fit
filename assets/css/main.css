@@ -1306,3 +1306,46 @@ header h1 .hlogo{width:30px;height:30px;vertical-align:-7px;margin-inline-end:10
 .tfm small,.trk small{font:500 13px var(--text);color:var(--mute)}
 .trk dd.up{color:var(--up)}.trk .trx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trmain{margin:12px 0 0}.trmain .trl{display:inline-block;margin-inline-end:6px;padding:2px 8px;border-radius:99px;background:color-mix(in oklab,var(--acc) 14%,transparent);color:var(--acc-ink);font-size:12px;font-weight:600}
+/* Аудит 4: «Тренировка идёт» */
+.lvd{max-width:720px;padding-bottom:0}
+.lvtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;position:sticky;top:-24px;z-index:2;background:var(--bg);padding:4px 0 12px;margin-top:-4px}
+.lvtop h2{margin:0}
+.lvmeta{margin:4px 0 0;color:var(--mute);font-size:14px}
+.lvclock{font:700 18px/1 var(--display);color:var(--acc-ink);font-variant-numeric:tabular-nums}
+.lvopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:4px 0 8px}
+.lvl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lvx{background:var(--soft);border-radius:var(--r);padding:12px 14px}
+.lvh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lvh h3{margin:0;font:700 17px/1.25 var(--display)}
+.lvmv{display:flex;gap:2px;flex:none}
+.lvmv .ic{min-width:40px;min-height:40px}
+.lvx>.note{margin:2px 0 8px}
+.lvs{width:100%;border-collapse:separate;border-spacing:0 6px}
+.lvs th{font-size:12px;font-weight:600;color:var(--mute);text-align:start;padding:0 4px}
+.lvs tbody th{vertical-align:middle;font:700 15px var(--display);color:var(--ink,inherit);width:44px;text-align:center}
+.lvs td{padding:0 4px}
+.lvs input{width:100%;min-height:44px;text-align:center;font-variant-numeric:tabular-nums}
+.lvs td:last-child{width:52px}
+.lvok{width:48px;min-height:44px;padding:0;border-radius:var(--rs);font-size:20px;background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.lvok[aria-pressed=true]{background:var(--ok);color:#fff;box-shadow:none}
+.lvs tr.done input{background:color-mix(in oklab,var(--ok) 10%,var(--card))}
+.lvsa{display:flex;gap:8px;margin-top:4px}
+.lvq{display:flex;gap:8px;margin:14px 0}
+.lvq input{flex:1;min-width:0}
+.lvrest{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 -24px;padding:12px 24px calc(12px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
+.lvrest>span{flex:1;font-weight:600}.lvrest b{font:700 22px var(--display);color:var(--acc-ink);font-variant-numeric:tabular-nums;margin-inline-start:4px}
+.lvrb{position:absolute;inset:0 0 auto;height:3px;background:var(--line)}.lvrb i{display:block;height:100%;background:var(--acc);transition:width 1s linear}
+.lvmini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:99px;background:var(--ink);color:var(--bg);border:0;box-shadow:0 10px 28px -8px rgb(0 0 0/.45);font-weight:600;width:auto;max-width:calc(100% - 32px);white-space:nowrap}
+.lvmini b{font-variant-numeric:tabular-nums}
+.lvdot{width:10px;height:10px;border-radius:50%;background:#e5486e}
+@media(prefers-reduced-motion:no-preference){.lvdot{animation:lvp 1.6s ease-in-out infinite}.lvok[aria-pressed=true]{animation:lvc .3s var(--spring,ease-out)}}
+@keyframes lvp{50%{opacity:.35}}
+@keyframes lvc{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:none}}
+@media(max-width:700px){.lvmini{bottom:calc(84px + env(safe-area-inset-bottom))}.lvrest{margin:0 -16px;padding-inline:16px}.lvtop{top:-16px}}
+body:has(.lvmini:not([hidden])) #add{display:none}
+.row .mv{min-height:44px;width:36px;padding:0;color:var(--mute);border-color:transparent}
+.row:first-child .mv[data-mv="-1"],.row:last-child .mv[data-mv="1"]{visibility:hidden}
+.lvmini{z-index:31}
+body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+@media(max-width:700px){.lvtop{top:-22px;padding-top:10px}}
+@media(max-width:420px){.lvs th{font-size:11px;padding:0 2px}.lvs td{padding:0 2px}.lvs tbody th{width:28px}.lvs td:last-child{width:48px}.lvmv .ic{min-width:36px}.lvh h3{font-size:16px}.lvrest{gap:6px}.lvrest>span{flex-basis:100%}}

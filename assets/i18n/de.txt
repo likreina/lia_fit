@@ -1899,3 +1899,50 @@ Neuer Rekord:
 Am stärksten gestiegen:
 Trainingsziel erreicht
 Keine Trainings in diesem Zeitraum.
+Training läuft
+Training minimieren
+Beenden
+Trainingszeit
+Pause zwischen Sätzen
+1 Min.
+1,5 Min.
+2 Min.
+3 Min.
+4 Min.
+Füge die erste Übung hinzu — die Sätze werden vom letzten Mal übernommen.
+Übung suchen: Kniebeuge, Drücken, Brücke…
+Pause
+15 Sekunden weniger Pause
+15 Sekunden mehr Pause
+−15 s
++15 s
+— aufklappen
+{0} von {1} Sätzen
+Satz
+Erledigt
+Satz {0} erledigt
++ Satz
+− Satz
+Erstes Mal — trag ein, wie es läuft
+Letztes Mal {0}: {1}
+Pause vorbei — nächster Satz
+Pause übersprungen
+Trag die Wiederholungen für diesen Satz ein
+Ein Training läuft bereits. Neues starten? Nicht abgeschlossene Sätze gehen verloren.
+Kein Satz abgehakt. Ohne Speichern beenden?
+Training nicht gespeichert
+Training gespeichert 💪 · {0} Min.
+Name des Studios
+▶ Training starten
++ Vergangenes hinzufügen
+Training fortsetzen
+Vergangenes hinzufügen
+Per Formular eintragen
+Nach oben
+Nach unten
+Nach oben: {0}
+Nach unten: {0}
+Übung {0} entfernen
+Gewicht, Satz {0}, {1}
+Wdh., Satz {0}, {1}
+Hinzugefügt: {0}

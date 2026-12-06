@@ -9,11 +9,15 @@ test.describe('обзор', () => {
     await expect(page.locator('#mhint .ovstale li').first()).toContainText(/дн/, {useInnerText: false});
     const rep = page.locator('#ovtoday [data-ovday]');
     if (await rep.count()) {
-      await rep.click();
+      await page.locator('#ovtoday [data-ovform]').click();
       await expect(page.locator('#ov')).toBeVisible();
       await expect(page.locator('#dt')).toHaveText('Тренировка дня');
       await expect(page.locator('#qmsg')).toContainText('с учётом прогрессии');
       expect(await page.locator('#rows .row').count()).toBeGreaterThan(0);
+      await page.locator('#cancel').click();
+      await rep.click();
+      await expect(page.locator('#lv')).toBeVisible();
+      expect(await page.locator('#lv_list .lvx').count()).toBeGreaterThan(0);
     }
   });
 

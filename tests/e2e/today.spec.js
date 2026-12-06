@@ -5,7 +5,7 @@ test('сегодня: главная карточка сверху, быстры
   await page.goto('/app/');
   const first = page.locator('#bento > *').first();
   await expect(first).toHaveId('ovtoday');
-  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(4);
+  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(5);
   await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
   await page.locator('[data-op="30"]').click();
@@ -18,4 +18,43 @@ test('силовые показатели: вывод о прогрессе по
   await page.goto('/app/#growth');
   await page.locator('#list .ex').first().click();
   await expect(page.locator('#detail .insight')).toBeVisible();
+});
+
+test('тренировка идёт: подходы с галочками, отдых, свернуть, автосохранение, завершить', async ({page, repo, errors}) => {
+  await page.goto('/app/#journal');
+  await page.locator('#jlive').click();
+  await expect(page.locator('#lv')).toBeVisible();
+  await page.locator('#lv_q').fill('Ягодичный мост');
+  await page.locator('#lv_q').press('Enter');
+  const ex = page.locator('#lv_list .lvx').first();
+  await expect(ex.locator('h3')).toHaveText('Ягодичный мост');
+  // повторы и вес подставились по прошлому разу
+  await expect(ex.locator('[data-f=r]').first()).not.toHaveValue('');
+  await ex.locator('[data-ok="0"]').click();
+  await expect(ex.locator('[data-ok="0"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lv_rest')).toBeVisible();
+  await page.locator('#lv_rest [data-rskip]').click();
+  await expect(page.locator('#lv_rest')).toBeHidden();
+  await page.locator('#lv_min').click();
+  await expect(page.locator('#lvmini')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#lvmini')).toBeVisible();
+  await page.locator('#lvmini').click();
+  await expect(page.locator('#lv_list [data-ok="0"]').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#lv_done').click();
+  await expect(page.locator('#lv')).toBeHidden();
+  await expect(page.locator('#lvmini')).toBeHidden();
+  await expect(page.locator('.msg').first()).toContainText('Тренировка записана');
+  await expect(page).toHaveURL(/#journal$/);
+});
+
+test('форма тренировки: упражнения можно менять местами', async ({page, repo, errors}) => {
+  await page.goto('/app/#journal');
+  await page.locator('#jpast').click();
+  await page.locator('#qin').fill('присед 3х10 40; мост 3 по 12 60');
+  await page.locator('#qadd').click();
+  const first = () => page.locator('#rows .row').first().locator('.exs');
+  const a = await first().inputValue();
+  await page.locator('#rows .row').nth(1).locator('[data-mv="-1"]').click();
+  expect(await first().inputValue()).not.toBe(a);
 });
