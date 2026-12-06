@@ -12,8 +12,11 @@
   --edge:light-dark(rgb(14 17 13/.06),rgb(255 255 255/.06));--hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.05));
   --head:#0e100e;--glow1:rgb(198 255 61/.16);--glow2:rgb(139 92 246/.18);
   --shc:light-dark(rgb(14 17 13/.08),rgb(0 0 0/.55));
-  --sh1:0 1px 0 var(--hi) inset,0 1px 2px var(--shc),0 8px 24px -12px var(--shc);
-  --sh2:0 1px 0 var(--hi) inset,0 2px 6px var(--shc),0 24px 48px -20px var(--shc);
+  /* «пластилин»: светлая кромка сверху, мягкая тень внутри снизу и под карточкой */
+  --clayd:light-dark(rgb(80 60 30/.07),rgb(0 0 0/.38));
+  --sh1:0 2px 0 var(--hi) inset,0 -4px 10px var(--clayd) inset,0 2px 3px var(--shc),0 14px 28px -14px var(--shc);
+  --sh2:0 2px 0 var(--hi) inset,0 -5px 12px var(--clayd) inset,0 4px 8px var(--shc),0 28px 52px -22px var(--shc);
+  --shb:0 1px 0 var(--hi) inset,0 -2px 0 var(--clayd) inset,0 2px 4px var(--shc);
   --r:16px;--rl:24px;
   --ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.34,1.5,.64,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
