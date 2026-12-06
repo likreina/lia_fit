@@ -284,7 +284,7 @@ function rowHTML(it={}){
   <div class="f"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес">${wtSeg(it.ex,wt)}</div></div>
   <div class="f"><span class="lb">Подходы</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше подходов" tabindex="-1">−</button><input class="fs" inputmode="numeric" aria-label="Подходы" value="${esc(it.s??'')}"><button type="button" data-st="1" aria-label="Больше подходов" tabindex="-1">+</button></div></div>
   <div class="f"><span class="lb">Повторов</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше повторов" tabindex="-1">−</button><input class="fr" inputmode="numeric" aria-label="Повторов в подходе" value="${esc(it.r??'')}"><button type="button" data-st="1" aria-label="Больше повторов" tabindex="-1">+</button></div></div>
-  <label class="f wide wfull">Уровень / резинка<input class="fl" placeholder="например, 5 ур или зелёная" value="${esc(it.l)}"></label>
+  <label class="f wide wfull">Уровень / резинка<input class="fl" list="bandlist" placeholder="например, 5 ур или зелёная резинка" value="${esc(it.l)}"></label>
   <label class="f wide wfull">Заметка<input class="fn" placeholder="хват, ощущения…" value="${esc(note)}"></label>
   <p class="hint">${esc(known?hintFor(it.ex):'')}</p></div>`}
 function renum(){[...$('#rows').children].forEach((r,i)=>r.querySelector('.num').textContent=i+1)}
@@ -372,7 +372,7 @@ async function exportXlsx(){flash('Готовлю таблицу…');
     const buf=await wb.xlsx.writeBuffer();dl('dnevnik-sily-'+today()+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     flash('Таблица скачана. Для Google Таблиц: sheets.new → Файл → Импорт → Загрузка')}
   catch(e){flash('Не получилось сделать таблицу — проверь соединение и попробуй ещё раз')}}
-$('#exp').onclick=exportXlsx;$('#exp2').onclick=exportXlsx;
+$('#exp2').onclick=exportXlsx;
 // в копию попадают и данные только с устройства (цикл, БАДы, здоровье) — чтобы перенести их на новый телефон
 $('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA,local:{cycle:loadCycle(),supps:loadSupps(),health:loadHealth()}}),'application/json');
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
@@ -598,7 +598,7 @@ addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>20000)sync()});
 $('#impl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#imp').click()}};
 const openSync=()=>{$('#tk').value=tok;openOv($('#sv'));$('#tk').focus({preventScroll:true})};
-$('#syncb').onclick=openSync;$('#st').onclick=openSync;
+$('#st').onclick=openSync;
 $('#tkc').onclick=()=>closeOv($('#sv'));
 $('#tkdel').onclick=()=>{tok='';ls.del('lia_tok');closeOv($('#sv'));sync()};
 $('#sform').addEventListener('submit',e=>{e.preventDefault();tok=$('#tk').value.trim();if(tok)ls.set('lia_tok',tok);else ls.del('lia_tok');closeOv($('#sv'));sync()});
@@ -617,9 +617,7 @@ function renderPfMenu(){const cur=profile(),list=[['main',mainName()||'Мой д
     if(t.dataset.pfnew!=null){const n=(prompt('Как назвать новый профиль? У него будет свой пустой дневник.')||'').trim();if(!n)return;switchProfile(addProfile(n));return}
     if(t.dataset.pf===profile()){pfp.hidePopover?.();return}
     switchProfile(t.dataset.pf)})}
-{const b=$('#pswitch');b.querySelector('span').textContent=isTest?'Вернуться в свой дневник':'Тестовый профиль';b.querySelector('i').textContent=isTest?'←':'🧪';
-  b.onclick=()=>{if(!isTest&&!confirm('Перейти в тестовый профиль? Там отдельный пустой дневник (файл data-test.json): можно пробовать всё, твои записи не изменятся. Вернуться — в этом же меню.'))return;switchProfile(isTest?'main':'test')};
-  if(isTest){const t=document.createElement('button');t.type='button';t.className='ptag';t.textContent='🧪 Тестовый профиль';t.title='Нажми, чтобы вернуться в свой дневник';t.onclick=()=>switchProfile('main');$('#sub').before(t)}}
+if(isTest){const t=document.createElement('button');t.type='button';t.className='ptag';t.textContent='🧪 Тестовый профиль';t.title='Нажми, чтобы вернуться в свой дневник';t.onclick=()=>switchProfile('main');$('#sub').before(t)}
 const mnp=$('#mnp');
 if(mnp.showPopover){mnp.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const r=$('#mnb').getBoundingClientRect();
     mnp.style.top=Math.round(r.bottom+8)+'px';mnp.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';$('#mnb').setAttribute('aria-expanded','true')});
@@ -627,6 +625,11 @@ if(mnp.showPopover){mnp.addEventListener('beforetoggle',e=>{if(e.newState!=='ope
   mnp.addEventListener('click',e=>{if(e.target.closest('.mi:not(.mlang)'))setTimeout(()=>mnp.hidePopover(),0)});
   addEventListener('resize',()=>{try{mnp.hidePopover()}catch(e){}})}
 else{mnp.removeAttribute('popover');mnp.hidden=true;$('#mnb').onclick=()=>{mnp.hidden=!mnp.hidden;const r=$('#mnb').getBoundingClientRect();mnp.style.top=r.bottom+8+'px';mnp.style.right=Math.max(8,innerWidth-r.right)+'px';mnp.style.zIndex=40}}
+// на широком экране пункты меню «⋯» живут внизу левой панели, кнопка «⋯» скрыта
+{const side=matchMedia('(min-width:1100px)'),foot=$('#sfoot');
+  const place=()=>{const to=side.matches?foot:mnp;if(mnp.matches?.(':popover-open'))try{mnp.hidePopover()}catch(e){}
+    for(const el of [...(side.matches?mnp:foot).children])to.append(el);$('#mnb').hidden=side.matches};
+  side.addEventListener('change',place);place()}
 /* тема */
 const SV='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',THM=['','light','dark'],THI={'':SV+'<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',light:SV+'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dark:SV+'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'},THN={'':'как в системе',light:'светлая',dark:'тёмная'};
 const setThm=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;$('#thm').innerHTML=THI[t];$('#thm').setAttribute('aria-label','Тема: '+THN[t]+'. Переключить');$('#thm').title='Тема: '+THN[t]};
@@ -1241,8 +1244,9 @@ async function renderTQVideo(){const box=$('#tqvideo');if(tqURL){URL.revokeObjec
   if(v){tqURL=URL.createObjectURL(v.blob);box.innerHTML=`<video src="${tqURL}" controls playsinline preload="metadata" aria-label="Моё видео техники: ${esc(tqEx)}"></video><div class="tqva"><span class="note">Добавлено ${esc(dLong(v.date.slice(0,10)))} · ${Math.round(v.size/1048576)} МБ</span><button type="button" class="ghost sm" id="tq_del">Удалить видео</button></div>`;$('#tq_lbl').firstChild.textContent='Заменить видео'}
   else{box.innerHTML='';$('#tq_lbl').firstChild.textContent='Добавить видео'}}
 // памятки техники (~65 КБ) грузятся при первом открытии
-async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl}=await import('./technique.js');if(tqEx!==ex)return;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex);
+async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl,illOf}=await import('./technique.js');if(tqEx!==ex)return;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex),ill=illOf(c?.n||ex);
   $('#tqvt').textContent=ex;
+  {const f=$('#tqill');f.hidden=!ill;if(ill){f.querySelector('a').href=ill;const im=f.querySelector('img');im.src=ill;im.alt=`${ex}: исходное и конечное положение, работающие мышцы и ключевые подсказки`}}
   $('#tqbody').innerHTML=p?bodyMap(Object.fromEntries(Object.entries(p.m).map(([k,v])=>[k,v/100])),new Set(),`Работающие мышцы: ${Object.entries(p.m).map(([k,v])=>`${MNAME[k]} ${v}%`).join(', ')}`):'';
   $('#tqinfo').innerHTML=`${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
     ${p?`<div class="lm">${Object.entries(p.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip" style="--w:${v}">${esc(MNAME[k])} <b>${v}%</b></span>`).join('')}</div>`:''}

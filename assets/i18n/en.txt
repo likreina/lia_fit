@@ -2114,3 +2114,15 @@ Or upload your plan and check the automatically built schedule.
 For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's most accurate for sets of up to 10–12 reps; above 20 reps the estimate grows slowly instead of blowing up, and reps above 50 are ignored. It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.
 The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.
 Tap a point to open that workout in the journal.
+Band-assisted pull-ups
+Orange
+Red
+Purple
+Green
+Blue
+Band: {0}
+{0}: assist {1}–{2} kg
+No band selected
+e.g. level 5 or green band
+Tap to open full size
+{0}: start and finish position, working muscles and key cues

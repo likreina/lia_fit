@@ -127,8 +127,7 @@ test('анкета при первом входе: исходные данные
   // повторно не всплывает, правится из меню
   await page.reload();
   await expect(page.locator('#onbv')).toBeHidden();
-  await page.locator('#mnb').click();
-  await page.locator('#pfopen').click();
+  await page.goto('/app/#profile');
   await page.locator('#pf_edit').click();
   await expect(page.locator('#onbvt')).toHaveText('Анкета');
   await expect(page.locator('[data-osex=m]')).toHaveAttribute('aria-pressed', 'true');

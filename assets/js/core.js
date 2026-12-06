@@ -61,6 +61,11 @@ export const raz=n=>(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'раза':'раз'
 export const sr=r=>`${r.s}×${r.r}`;
 export const wtOf=it=>it.wt||(/на ногу/.test(it.n||'')?'leg':/на каждую руку|на руку/.test(it.n||'')?'arm':(it.ex==='Болгарские выпады'&&it.w>0)?'leg':'total');
 export const WTL={total:'',leg:' на ногу',arm:' на руку'};
+// Резинки для подтягиваний: помощь в кг (диапазон производителя), в расчётах — середина диапазона
+export const BANDS=[['orange','Оранжевая / жёлтая',2,15,'#f29b30'],['red','Красная',5,22,'#d8413a'],['purple','Фиолетовая',12,36,'#7b4bb3'],['green','Зелёная',17,54,'#2f9a57'],['blue','Синяя / чёрная',23,77,'#2c4f9e']];
+const BAND_RE={orange:/оранж|жёлт|желт|orange|yellow/i,red:/красн|\bred\b/i,purple:/фиолет|purple/i,green:/зелён|зелен|green/i,blue:/син|чёрн|черн|blue|black/i};
+export const bandOf=it=>{const t=String(it?.band||it?.l||'');if(BANDS.some(b=>b[0]===t))return t;for(const [k,re] of Object.entries(BAND_RE))if(re.test(t))return k;return null};
+export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2:0};
 export const wTxt=r=>r.w!=null?fmt(r.w)+' кг'+WTL[wtOf(r)]:'';
 export function recsOf(rows){const m=new Map();for(const r of rows){if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
 export const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
