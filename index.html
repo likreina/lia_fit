@@ -66,14 +66,14 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="hfox" aria-hidden="true"><img src="assets/img/fox.svg" width="230" height="230" alt=""></div>
       <figure class="shot desk">
         <picture>
-          <source srcset="assets/img/app-desktop-dark.jpg" media="(prefers-color-scheme: dark)">
-          <img src="assets/img/app-desktop-light.jpg" width="1920" height="1200" alt="Дневник на компьютере: список упражнений с процентами роста и график прогресса приседа" fetchpriority="high">
+          <source srcset="assets/img/app-desktop-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="assets/img/app-desktop-light.webp" width="1920" height="1200" alt="Дневник на компьютере: список упражнений с процентами роста и график прогресса приседа" fetchpriority="high">
         </picture>
       </figure>
       <figure class="shot phone">
         <picture>
-          <source srcset="assets/img/app-phone-dark.jpg" media="(prefers-color-scheme: dark)">
-          <img src="assets/img/app-phone-light.jpg" width="780" height="1328" alt="Дневник на телефоне: вес и замеры тела с графиком" loading="lazy">
+          <source srcset="assets/img/app-phone-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="assets/img/app-phone-light.webp" width="780" height="1328" alt="Дневник на телефоне: вес и замеры тела с графиком" loading="lazy">
         </picture>
       </figure>
     </div>
@@ -241,6 +241,17 @@ await initI18n();
 const s = document.getElementById('langsel');
 s.innerHTML = LANGS.map(([k, n]) => `<option value="${k}"${k === getLang() ? ' selected' : ''}>${n}</option>`).join('');
 s.onchange = () => setLang(s.value);
+// снимки дневника — на языке страницы и в выбранной вручную теме
+{
+  const l = getLang(), sfx = ['en', 'de'].includes(l) ? '.' + l : '', th = document.documentElement.dataset.theme;
+  for (const pic of document.querySelectorAll('.shots picture')) {
+    const src = pic.querySelector('source'), img = pic.querySelector('img');
+    const [, name, q = ''] = img.getAttribute('src').match(/^(.*?)-(?:light|dark)\.webp(\?.*)?$/) || [];
+    if (!name) continue;
+    if (th) { src.remove(); img.src = `${name}-${th}${sfx}.webp${q}`; }
+    else if (sfx) { src.srcset = `${name}-dark${sfx}.webp${q}`; img.src = `${name}-light${sfx}.webp${q}`; }
+  }
+}
 </script>
 </body>
 </html>
