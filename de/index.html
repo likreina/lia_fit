@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<!-- Сгенерировано scripts/prerender.cjs из index.html — не править вручную -->
+<html lang="de" data-static-lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// Кто уже пользуется дневником (или пришёл по старой ссылке вида /#journal) — сразу в дневник.
+// ?home — показать эту страницу всё равно.
+try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|library|food|journal|body)$/.test(location.hash);
+  if(!q.has('home')&&(old||localStorage.getItem('lia_tok')||localStorage.getItem('lia_fit_v1')))location.replace('../app/'+location.hash);
+  // язык выбран раньше — открыть готовую страницу на нём (/en/, /de/)
+  const H=document.documentElement,cur=H.dataset.staticLang||'ru',sl=localStorage.getItem('lia_lang');
+  if(sl&&sl!==cur&&/^(ru|en|de)$/.test(sl))location.replace((cur==='ru'?'':'../')+(sl==='ru'?'':sl+'/')+location.search);
+  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}
+</script>
+<style>.i18n-wait body{visibility:hidden}</style>
+<title>Krafttagebuch — sieh, wie du stärker wirst</title>
+<meta name="description" content="Kostenloses Trainingstagebuch: Sätze per Sprache erfassen, Fortschritt und Belastung pro Muskel, Übungskatalog, Ernährung mit Kalorienziel, Auswertungen und Ziele. Läuft auf Handy und Computer ohne Installation.">
+<link rel="canonical" href="https://likreina.github.io/lia_fit/de/">
+<link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/">
+<link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/">
+<link rel="alternate" hreflang="de" href="https://likreina.github.io/lia_fit/de/">
+<link rel="alternate" hreflang="x-default" href="https://likreina.github.io/lia_fit/">
+<meta name="theme-color" content="#f4f3f0">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Krafttagebuch">
+<meta property="og:title" content="Krafttagebuch — sieh, wie du stärker wirst">
+<meta property="og:description" content="Training in einer Minute erfassen — das Tagebuch berechnet den Fortschritt für jede Übung.">
+<meta property="og:url" content="https://likreina.github.io/lia_fit/de/">
+<meta property="og:image" content="https://likreina.github.io/lia_fit/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&amp;family=Onest:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/landing.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Krafttagebuch","url":"https://likreina.github.io/lia_fit/de/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"de","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="hero">
+  <nav class="nav wrap" aria-label="Hauptmenü">
+    <a class="brand" href="./?home"><img src="../assets/icons/icon.svg" width="32" height="32" alt=""><span>Krafttagebuch</span></a>
+    <ul>
+      <li><a href="#features">Funktionen</a></li>
+      <li><a href="#who">Für wen</a></li>
+      <li><a href="#how">So funktioniert es</a></li>
+      <li><a href="#faq">Fragen</a></li>
+    </ul>
+    <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
+    <a class="btn ghost" href="../app/">Tagebuch öffnen</a>
+  </nav>
+
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow"><img class="efox" src="../assets/img/fox.svg" width="44" height="44" alt="">Krafttraining-Tagebuch</p>
+      <h1>Sieh, wie du stärker wirst</h1>
+      <p class="lead">Sätze in einer Minute erfassen — das Tagebuch berechnet den Fortschritt jeder Übung: geschätztes Maximum, Tonnage, Rekorde. Lade das Programm deines Trainers hoch und du weißt immer, was heute dran ist.</p>
+      <div class="cta">
+        <a class="btn primary" href="../app/">Tagebuch öffnen</a>
+        <a class="btn ghost" href="#how">So funktioniert es</a>
+      </div>
+      <p class="small">Kostenlos · ohne Installation · Handy und Computer · ohne Werbung</p>
+    </div>
+    <div class="shots">
+      <div class="hfox" aria-hidden="true"><img src="../assets/img/fox.svg" width="230" height="230" alt=""></div>
+      <figure class="shot desk">
+        <picture>
+          <source srcset="../assets/img/app-desktop-dark.de.webp" media="(prefers-color-scheme: dark)">
+          <img src="../assets/img/app-desktop-light.de.webp" width="1920" height="1200" alt="Tagebuch am Computer: Übungsliste mit Zuwachs in Prozent und Fortschrittsdiagramm der Kniebeuge" fetchpriority="high">
+        </picture>
+      </figure>
+      <figure class="shot phone">
+        <picture>
+          <source srcset="../assets/img/app-phone-dark.de.webp" media="(prefers-color-scheme: dark)">
+          <img src="../assets/img/app-phone-light.de.webp" width="780" height="1328" alt="Tagebuch am Handy: Körpergewicht und Maße mit Diagramm" loading="lazy">
+        </picture>
+      </figure>
+    </div>
+  </div>
+</header>
+<div class="mq" aria-hidden="true"><div class="mqt"><span>Sätze</span><i>✳</i><span>Tonnage</span><i>✳</i><span>Rekorde</span><i>✳</i><span>Geschätztes Maximum</span><i>✳</i><span>Programm vom Trainer</span><i>✳</i><span>Ernährung</span><i>✳</i><span>Schritte</span><i>✳</i><span>Fortschrittsfotos</span><i>✳</i><span>Technik</span><i>✳</i><span>Sätze</span><i>✳</i><span>Tonnage</span><i>✳</i><span>Rekorde</span><i>✳</i><span>Geschätztes Maximum</span><i>✳</i><span>Programm vom Trainer</span><i>✳</i><span>Ernährung</span><i>✳</i><span>Schritte</span><i>✳</i><span>Fortschrittsfotos</span><i>✳</i><span>Technik</span><i>✳</i></div></div>
+
+<main id="main" tabindex="-1">
+  <section class="band" id="features" aria-labelledby="f-h">
+    <div class="wrap">
+      <h2 id="f-h" class="rv">Alles, was du im Studio brauchst — und nichts Überflüssiges</h2>
+      <div class="grid4">
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
+          <figure class="fchart" aria-hidden="true">
+            <span class="fcv">47,5&nbsp;kg <b>+46%</b></span>
+            <svg viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="fcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"></stop><stop offset="1" stop-color="var(--acc)" stop-opacity="0"></stop></linearGradient></defs>
+              <path class="fca" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14 L320 120 L0 120Z" fill="url(#fcg)"></path>
+              <path class="fcl" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14" pathLength="1"></path>
+            </svg>
+          </figure>
+          <h3>Fortschritt jeder Übung</h3>
+          <p>Geschätztes Maximum (≈1RM) und Tonnage — ehrlich, auch wenn der Trainer das Wiederholungsschema ändert. Rekorde, Zuwachs in Prozent und ein Hinweis, wann du mehr Gewicht nehmen solltest.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+          <h3>Spracheingabe in Sekunden</h3>
+          <p>Sag „Kniebeuge drei mal zehn vierzig“ — das Tagebuch erkennt Übung, Sätze und Gewicht. Pausentimer und Satzzähler.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"></path></svg></div>
+          <h3>Muskelbelastung</h3>
+          <p>Tonnage für 17 Muskeln auf der Körperkarte, Ungleichgewichte wie „mehr Zug- als Druckübungen“ und was lange nicht trainiert wurde.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M8 7h7M8 11h5"></path></svg></div>
+          <h3>Übungsverzeichnis</h3>
+          <p>140+ Übungen mit Muskelanteilen. Wähle einen Muskel auf der Karte — du siehst, wie du ihn belastest und was schon im Tagebuch ist.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
+          <h3>Ernährung per Barcode</h3>
+          <p>Produkte russischer und anderer Hersteller, Suche nach Marke und Barcode-Scanner. Kalorienziel passend zu deinem Ziel, Makros, Wasser und Defizit-Bilanz.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+          <h3>Bilanz &amp; Ziele</h3>
+          <p>Was heute ansteht, Wochen- und Monatsbilanz, eine Serie von Wochen mit erreichtem Ziel und Übungsziele.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg></div>
+          <h3>Fortschrittsfotos</h3>
+          <p>Vorher-/Nachher-Vergleich per Schieberegler neben den Maßen. Fotos werden nur auf deinem Gerät gespeichert.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg></div>
+          <h3>Technik jeder Übung</h3>
+          <p>Hinweise und häufige Fehler für 140+ Übungen, beanspruchte Muskeln auf der Karte, YouTube-Videos — und dein eigenes Technikvideo zum Vergleich.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"></path><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="M9 12l2 2 4-4M9 17h6"></path></svg></div>
+          <h3>Programm vom Trainer</h3>
+          <p>Lade ein Programm aus Excel, PDF oder einem Foto hoch — das Tagebuch schlägt das nächste Training vor, hakt Erledigtes ab und fasst alles in einem PDF-Bericht zusammen.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"></circle><path d="M7 21l3-6 3 2v4M10 15l1-5 4 3 3 1M8 9l3-1"></path></svg></div>
+          <h3>Schritte und andere Trainings</h3>
+          <p>Laufen, Schwimmen, Yoga, Kampfsport — 20 Aktivitäten mit Kalorienverbrauch. Schritte zum Ziel und eine Tagesserie.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"></path></svg></div>
+          <h3>Zyklus und Wohlbefinden</h3>
+          <p>Zykluskalender mit Belastungstipps, Nahrungsergänzung und gesundheitliche Einschränkungen. Persönliches wird verschlüsselt gespeichert.</p>
+        </article>
+        <article class="card rv">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 4v16"></path></svg></div>
+          <h3>Schöne Tabelle, auch offline</h3>
+          <p>Journal in Excel und Google Tabellen: Blätter nach Trainings, Wochen, Muskeln und Ernährung. Das Tagebuch öffnet sich auch offline.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band who" id="who" aria-labelledby="w-h">
+    <div class="wrap">
+      <h2 id="w-h" class="rv">Für wen</h2>
+      <div class="grid3">
+        <article class="card rv"><h3>Du trainierst mit Trainer</h3><p>Ein 8-Wochen-Programm direkt im Tagebuch: was heute dran ist, welche Gewichte du zuletzt hattest, Ergebnisse je Übung — dein Trainer wird den Bericht lieben.</p></article>
+        <article class="card rv"><h3>Du trainierst allein</h3><p>Technik-Nachschlagewerk, Belastung je Muskel und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.</p></article>
+        <article class="card rv"><h3>Du veränderst deine Figur</h3><p>Gewicht, Maße und Vorher-/Nachher-Fotos neben der Ernährung. Du siehst, was wirkt: die Kraft steigt, die Taille schrumpft.</p></article>
+      </div>
+      <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Hilfe unterwegs.</b> Motivation für den Tag, Lob nach dem Training und eine kurze Anleitung, wenn etwas unklar ist. Einfach und per Du.</p></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="how" aria-labelledby="h-h">
+    <div class="wrap">
+      <h2 id="h-h" class="rv">So funktioniert es</h2>
+      <ol class="steps">
+        <li class="rv"><b>Öffne das Tagebuch</b><span>Im Browser auf Handy oder Computer. Auf dem iPhone kannst du es zum Home-Bildschirm hinzufügen — wie eine App.</span></li>
+        <li class="rv"><b>Trage ein Training ein</b><span>Datum, Studio, Übungen. Ein Hinweis zeigt dein letztes Ergebnis und Rekorde bei dieser Übung.</span></li>
+        <li class="rv"><b>Sieh deinen Fortschritt</b><span>Nach ein paar Trainings erscheinen Diagramme und Zuwachs in Prozent — für jede Übung einzeln.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="soon" aria-labelledby="s-h">
+    <div class="wrap"><div class="soon rv">
+      <div>
+        <h2 id="s-h">Bald</h2>
+        <p>Wir arbeiten daran, dass das Tagebuch noch einfacher wird.</p>
+      </div>
+      <ul>
+        <li><b>Anmeldung per E-Mail und Apple ID</b><span>Dein persönliches Tagebuch ohne technische Einrichtung.</span></li>
+        <li><b>KI-Assistent</b><span>Kalorien vom Foto einer Mahlzeit, Beschreibung der Veränderungen auf Fortschrittsfotos, freie Spracheingabe und Tipps in Wochenbilanzen.</span></li>
+        <li><b>Apple Health</b><span>Gewicht und Trainings von iPhone und Apple Watch — automatisch.</span></li>
+      </ul>
+    </div></div>
+  </section>
+
+  <section class="band alt" id="faq" aria-labelledby="q-h">
+    <div class="wrap narrow">
+      <h2 id="q-h" class="rv">Fragen</h2>
+      <details class="rv"><summary>Ist es kostenlos?</summary><p>Ja, vollständig.</p></details>
+      <details class="rv"><summary>Muss ich etwas installieren?</summary><p>Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.</p></details>
+      <details class="rv"><summary>Wie wird der Fortschritt berechnet?</summary><p>Für jede Übung wird das geschätzte Einwiederholungsmaximum nach der Brzycki-Formel berechnet: Gewicht × 36 / (37 − Wiederholungen). So sieht man den Kraftzuwachs, auch wenn Gewicht und Wiederholungszahl wechseln. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.</p></details>
+      <details class="rv"><summary>Wo werden die Daten gespeichert?</summary><p>Trainings, Maße und Ernährung liegen in einer Datei auf GitHub, daher ist das Tagebuch auf allen Geräten gleich; offline warten Änderungen im Browser. Fortschrittsfotos werden nur auf deinem Gerät gespeichert und nirgendwohin gesendet. Speicherung in einem persönlichen Konto mit E-Mail-Anmeldung ist geplant.</p></details>
+      <details class="rv"><summary>Warum braucht das Speichern einen GitHub-Schlüssel?</summary><p>Vorerst speichert das Tagebuch die Daten auf GitHub, und der Schlüssel erlaubt das Schreiben. Ansehen geht auch ohne Schlüssel. Sobald es die Anmeldung per E-Mail gibt, wird der Schlüssel überflüssig.</p></details>
+    </div>
+  </section>
+
+  <section class="band final" aria-labelledby="c-h">
+    <div class="wrap rv">
+      <img class="ffox" src="../assets/img/fox.svg" width="120" height="120" alt="">
+      <h2 id="c-h">Beginne mit dem heutigen Training</h2>
+      <a class="btn primary" href="../app/">Tagebuch öffnen</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 Krafttagebuch</span>
+    <a href="../app/">Tagebuch</a>
+    <a href="https://github.com/likreina/lia_fit" rel="noopener">Quellcode</a>
+  </div>
+</footer>
+
+<script>
+// Появление блоков при прокрутке; без анимации, если включено «уменьшение движения».
+// лиса в герое поворачивается за курсором (объём через CSS 3D)
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&matchMedia('(hover:hover)').matches){const f=document.querySelector('.hfox img');
+  addEventListener('pointermove',e=>{if(!f)return;const r=f.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;
+    f.style.setProperty('--ry',(dx*36).toFixed(1)+'deg');f.style.setProperty('--rx',(-dy*24).toFixed(1)+'deg')},{passive:true})}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  document.documentElement.classList.add('js-rv');
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+</script>
+<script type="module">
+// язык интерфейса — тот же модуль, что и в дневнике
+import {initI18n, LANGS, getLang} from '../assets/js/i18n.js';
+await initI18n();
+const s = document.getElementById('langsel');
+s.innerHTML = LANGS.map(([k, n]) => `<option value="${k}"${k === getLang() ? ' selected' : ''}>${n}</option>`).join('');
+s.onchange = () => {
+  try { localStorage.setItem('lia_lang', s.value); } catch (e) { /* приватный режим */ }
+  const st = document.documentElement.dataset.staticLang;
+  location.href = (st ? '../' : '') + (s.value === 'ru' ? '' : s.value + '/') + location.search;
+};
+// снимки дневника — на языке страницы и в выбранной вручную теме
+{
+  const l = getLang(), sfx = ['en', 'de'].includes(l) ? '.' + l : '', th = document.documentElement.dataset.theme;
+  for (const pic of document.querySelectorAll('.shots picture')) {
+    const src = pic.querySelector('source'), img = pic.querySelector('img');
+    const [, name, q = ''] = img.getAttribute('src').match(/^(.*?)-(?:light|dark)(?:\.[a-z]{2})?\.webp(\?.*)?$/) || [];
+    if (!name) continue;
+    if (th) { src.remove(); img.src = `${name}-${th}${sfx}.webp${q}`; }
+    else if (sfx) { src.srcset = `${name}-dark${sfx}.webp${q}`; img.src = `${name}-light${sfx}.webp${q}`; }
+  }
+}
+</script>
+
+
+</body></html>
