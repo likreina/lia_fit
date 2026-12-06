@@ -352,8 +352,8 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
-const GROUPS=[['progress',[['progress','Обзор'],['growth','Рост силы'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки'],['steps','Шаги']]],['library',[['library','Справочник']]],
-  ['food',[['food','Рацион'],['supps','БАДы и витамины']]],['health',[['body','Вес и замеры'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
+const GROUPS=[['progress',[['progress','Обзор'],['growth','Силовые показатели'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки'],['steps','Шаги']]],['library',[['library','Справочник']]],
+  ['food',[['food','Рацион'],['supps','Добавки и витамины']]],['health',[['body','Вес и замеры'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}

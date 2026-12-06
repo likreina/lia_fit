@@ -14,8 +14,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<title>Krafttagebuch — sieh, wie du stärker wirst</title>
-<meta name="description" content="Kostenloses Trainingstagebuch: Sätze per Sprache erfassen, Fortschritt und Belastung pro Muskel, Übungskatalog, Ernährung mit Kalorienziel, Auswertungen und Ziele. Läuft auf Handy und Computer ohne Installation.">
+<title>Kraft-Tagebuch — bewusst trainieren, Fortschritt sehen</title>
+<meta name="description" content="Ein kostenloses Trainingstagebuch: Kraftwerte und Rekorde je Übung, Eintragen per Sprache, Trainingsplan vom Coach, Ernährung und Körperveränderungen in einer App. Läuft auf Handy und Computer ohne Installation.">
 <link rel="canonical" href="https://likreina.github.io/lia_fit/de/">
 <link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/">
 <link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/">
@@ -25,8 +25,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Krafttagebuch">
-<meta property="og:title" content="Krafttagebuch — sieh, wie du stärker wirst">
-<meta property="og:description" content="Training in einer Minute erfassen — das Tagebuch berechnet den Fortschritt für jede Übung.">
+<meta property="og:title" content="Kraft-Tagebuch — bewusst trainieren, Fortschritt sehen">
+<meta property="og:description" content="Training, Ernährung, Kraftwerte und Körperveränderungen — in einer App.">
 <meta property="og:url" content="https://likreina.github.io/lia_fit/de/">
 <meta property="og:image" content="https://likreina.github.io/lia_fit/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -49,26 +49,25 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <ul>
       <li><a href="#features">Funktionen</a></li>
       <li><a href="#who">Für wen</a></li>
-      <li><a href="#how">So funktioniert es</a></li>
+      <li><a href="#how">So startest du</a></li>
       <li><a href="#faq">Fragen</a></li>
     </ul>
     <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
-    <a class="btn ghost" href="../app/">Tagebuch öffnen</a>
+    <a class="btn ghost" href="../app/">Anmelden</a>
   </nav>
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow"><img class="efox" src="../assets/img/fox.svg" width="44" height="44" alt="">Krafttraining-Tagebuch</p>
-      <h1>Sieh, wie du stärker wirst</h1>
-      <p class="lead">Sätze in einer Minute erfassen — das Tagebuch berechnet den Fortschritt jeder Übung: geschätztes Maximum, Tonnage, Rekorde. Lade das Programm deines Trainers hoch und du weißt immer, was heute dran ist.</p>
+      <p class="eyebrow">Training · Ernährung · Fortschritt</p>
+      <h1>Bewusst trainieren. Fortschritt sehen.</h1>
+      <p class="lead">Training, Ernährung, Kraftwerte und Körperveränderungen — in einer App. Das Tagebuch berechnet den Fortschritt jeder Übung und zeigt, was heute ansteht.</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Tagebuch öffnen</a>
-        <a class="btn ghost" href="../app/?demo">Beispiel ansehen</a>
+        <a class="btn primary" href="../app/">Kostenlos starten</a>
+        <a class="btn ghost" href="../app/?demo">Demo ausprobieren</a>
       </div>
       <p class="small">Kostenlos · ohne Installation · Handy und Computer · ohne Werbung</p>
     </div>
     <div class="shots">
-      <div class="hfox" aria-hidden="true"><img src="../assets/img/fox.svg" width="230" height="230" alt=""></div>
       <figure class="shot desk">
         <picture>
           <source srcset="../assets/img/app-desktop-dark.de.webp" media="(prefers-color-scheme: dark)">
@@ -84,12 +83,22 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     </div>
   </div>
 </header>
-<div class="mq" aria-hidden="true"><div class="mqt"><span>Sätze</span><i>✳</i><span>Tonnage</span><i>✳</i><span>Rekorde</span><i>✳</i><span>Geschätztes Maximum</span><i>✳</i><span>Programm vom Trainer</span><i>✳</i><span>Ernährung</span><i>✳</i><span>Schritte</span><i>✳</i><span>Fortschrittsfotos</span><i>✳</i><span>Technik</span><i>✳</i><span>Sätze</span><i>✳</i><span>Tonnage</span><i>✳</i><span>Rekorde</span><i>✳</i><span>Geschätztes Maximum</span><i>✳</i><span>Programm vom Trainer</span><i>✳</i><span>Ernährung</span><i>✳</i><span>Schritte</span><i>✳</i><span>Fortschrittsfotos</span><i>✳</i><span>Technik</span><i>✳</i></div></div>
 
 <main id="main" tabindex="-1">
-  <section class="band" id="features" aria-labelledby="f-h">
+  <section class="band" id="pain" aria-labelledby="p-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Alles, was du im Studio brauchst — und nichts Überflüssiges</h2>
+      <h2 id="p-h" class="rv">Kommt dir das bekannt vor?</h2>
+      <div class="grid3">
+        <article class="card rv"><h3>Notizen gehen verloren</h3><p>Gewichte in Notizen, der Plan im Chat mit dem Coach, Ernährung in einer anderen App. Nach einem Monat weißt du nicht mehr, was du zuletzt gehoben hast.</p></article>
+        <article class="card rv"><h3>Unklar, ob es vorangeht</h3><p>Mal steigt das Gewicht, mal ändert sich das Wiederholungsschema. Von Hand vergleichen dauert, und man gibt leicht auf, bevor man Ergebnisse sieht.</p></article>
+        <article class="card rv"><h3>Die Waage steht, der Körper verändert sich</h3><p>Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was wirklich wirkt.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="features" aria-labelledby="f-h">
+    <div class="wrap">
+      <h2 id="f-h" class="rv">Alles für deinen Fitness-Fortschritt</h2>
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
@@ -101,63 +110,47 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
             </svg>
           </figure>
           <h3>Fortschritt jeder Übung</h3>
-          <p>Geschätztes Maximum (≈1RM) und Tonnage — ehrlich, auch wenn der Trainer das Wiederholungsschema ändert. Rekorde, Zuwachs in Prozent und ein Hinweis, wann du mehr Gewicht nehmen solltest.</p>
+          <p>Kraftzuwachs, Rekorde und Volumen werden automatisch berechnet — fair, auch wenn sich Gewicht oder Wiederholungen ändern. Du siehst, wo du stärker wirst und wann mehr Gewicht dran ist.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
-          <h3>Spracheingabe in Sekunden</h3>
-          <p>Sag „Kniebeuge drei mal zehn vierzig“ — das Tagebuch erkennt Übung, Sätze und Gewicht. Pausentimer und Satzzähler.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 6.5c2-2 5-2 7 0l4 4c1.5 1.5 1.5 4 0 5.5l-1.5 1.5c-1.5 1.5-4 1.5-5.5 0l-4-4c-2-2-2-5 0-7z"></path></svg></div>
-          <h3>Muskelbelastung</h3>
-          <p>Tonnage für 17 Muskeln auf der Körperkarte, Ungleichgewichte wie „mehr Zug- als Druckübungen“ und was lange nicht trainiert wurde.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M8 7h7M8 11h5"></path></svg></div>
-          <h3>Übungsverzeichnis</h3>
-          <p>140+ Übungen mit Muskelanteilen. Wähle einen Muskel auf der Karte — du siehst, wie du ihn belastest und was schon im Tagebuch ist.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
-          <h3>Ernährung per Barcode</h3>
-          <p>Produkte russischer und anderer Hersteller, Suche nach Marke und Barcode-Scanner. Kalorienziel passend zu deinem Ziel, Makros, Wasser und Defizit-Bilanz.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
-          <h3>Bilanz &amp; Ziele</h3>
-          <p>Was heute ansteht, Wochen- und Monatsbilanz, eine Serie von Wochen mit erreichtem Ziel und Übungsziele.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg></div>
-          <h3>Fortschrittsfotos</h3>
-          <p>Vorher-/Nachher-Vergleich per Schieberegler neben den Maßen. Fotos werden nur auf deinem Gerät gespeichert.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg></div>
-          <h3>Technik jeder Übung</h3>
-          <p>Hinweise und häufige Fehler für 140+ Übungen, beanspruchte Muskeln auf der Karte, YouTube-Videos — und dein eigenes Technikvideo zum Vergleich.</p>
+          <h3>In einer Minute eingetragen</h3>
+          <p>Sag „Kniebeuge drei mal zehn vierzig" — die Sätze werden eingetragen. Ein Hinweis zeigt das letzte Ergebnis, dazu gibt es einen Pausentimer.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"></path><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="M9 12l2 2 4-4M9 17h6"></path></svg></div>
           <h3>Programm vom Trainer</h3>
-          <p>Lade ein Programm aus Excel, PDF oder einem Foto hoch — das Tagebuch schlägt das nächste Training vor, hakt Erledigtes ab und fasst alles in einem PDF-Bericht zusammen.</p>
+          <p>Lade einen Plan aus Excel, PDF oder Foto hoch — das Tagebuch zeigt das heutige Training und zieht am Ende Bilanz.</p>
         </article>
         <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"></circle><path d="M7 21l3-6 3 2v4M10 15l1-5 4 3 3 1M8 9l3-1"></path></svg></div>
-          <h3>Schritte und andere Trainings</h3>
-          <p>Laufen, Schwimmen, Yoga, Kampfsport — 20 Aktivitäten mit Kalorienverbrauch. Schritte zum Ziel und eine Tagesserie.</p>
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
+          <h3>Ernährung neben dem Training</h3>
+          <p>Kalorienziel passend zu deinem Ziel, Makros und Wasser. Lebensmittel per Name oder Barcode finden.</p>
         </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"></path></svg></div>
-          <h3>Zyklus und Wohlbefinden</h3>
-          <p>Zykluskalender mit Belastungstipps, Nahrungsergänzung und gesundheitliche Einschränkungen. Persönliches wird verschlüsselt gespeichert.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 4v16"></path></svg></div>
-          <h3>Schöne Tabelle, auch offline</h3>
-          <p>Journal in Excel und Google Tabellen: Blätter nach Trainings, Wochen, Muskeln und Ernährung. Das Tagebuch öffnet sich auch offline.</p>
-        </article>
+      </div>
+      <ul class="more rv" aria-label="Außerdem">
+        <li>Muskelbelastung auf der Körperkarte</li><li>140+ Übungen mit Technik</li><li>Schritte und Cardio</li><li>Zyklus und Wohlbefinden</li><li>Export nach Excel</li><li>Funktioniert offline</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" id="demo" aria-labelledby="d-h">
+    <div class="wrap"><div class="demo rv">
+      <div>
+        <h2 id="d-h">Probier es mit Beispieldaten</h2>
+        <p>Ein fertiges Tagebuch über drei Monate: Trainings, Kraftkurven, Gewicht und Maße. Klick alles an — es ist ein Beispiel, du brauchst keine eigenen Daten und nichts wird gespeichert.</p>
+      </div>
+      <a class="btn primary" href="../app/?demo">Demo ausprobieren</a>
+    </div></div>
+  </section>
+
+  <section class="band alt" id="body" aria-labelledby="b-h">
+    <div class="wrap">
+      <h2 id="b-h" class="rv">Kraft und Körper auf einem Bildschirm</h2>
+      <div class="grid3">
+        <article class="card rv"><h3>Gewicht &amp; Maße</h3><p>Taille, Hüfte, Gewicht und eigene Messpunkte in Diagrammen — neben dem Kraftzuwachs im selben Zeitraum.</p></article>
+        <article class="card rv"><h3>Vorher-/Nachher-Fotos</h3><p>Vergleiche beliebige Daten per Schieberegler. Fotos bleiben auf deinem Gerät und werden nirgends hochgeladen.</p></article>
+        <article class="card rv"><h3>Was wirkt</h3><p>Kraft steigt, Taille schrumpft, Kalorien im Ziel — sofort sichtbar, ohne Tabellen und Rechnen.</p></article>
       </div>
     </div>
   </section>
@@ -166,56 +159,41 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="w-h" class="rv">Für wen</h2>
       <div class="grid3">
-        <article class="card rv"><h3>Du trainierst mit Trainer</h3><p>Ein 8-Wochen-Programm direkt im Tagebuch: was heute dran ist, welche Gewichte du zuletzt hattest, Ergebnisse je Übung — dein Trainer wird den Bericht lieben.</p></article>
-        <article class="card rv"><h3>Du trainierst allein</h3><p>Technik-Nachschlagewerk, Belastung je Muskel und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.</p></article>
-        <article class="card rv"><h3>Du veränderst deine Figur</h3><p>Gewicht, Maße und Vorher-/Nachher-Fotos neben der Ernährung. Du siehst, was wirkt: die Kraft steigt, die Taille schrumpft.</p></article>
+        <article class="card rv"><h3>Du trainierst mit Trainer</h3><p>Der Plan ist schon im Tagebuch: das heutige Training, die Gewichte vom letzten Mal, Ergebnisse je Übung und ein Bericht für den Coach.</p></article>
+        <article class="card rv"><h3>Du trainierst allein</h3><p>Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.</p></article>
+        <article class="card rv"><h3>Du veränderst deine Figur</h3><p>Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Du siehst, was wirkt und was du ändern kannst.</p></article>
       </div>
-      <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Hilfe unterwegs.</b> Motivation für den Tag, Lob nach dem Training und eine kurze Anleitung, wenn etwas unklar ist. Einfach und per Du.</p></div>
+      <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Hilfe unterwegs.</b> Kurze Hinweise, wenn etwas unklar ist, und eine Bilanz nach dem Training. Einfach und per Du.</p></div>
     </div>
   </section>
 
   <section class="band alt" id="how" aria-labelledby="h-h">
     <div class="wrap">
-      <h2 id="h-h" class="rv">So funktioniert es</h2>
+      <h2 id="h-h" class="rv">So startest du</h2>
       <ol class="steps">
-        <li class="rv"><b>Öffne das Tagebuch</b><span>Im Browser auf Handy oder Computer. Auf dem iPhone kannst du es zum Home-Bildschirm hinzufügen — wie eine App.</span></li>
-        <li class="rv"><b>Trage ein Training ein</b><span>Datum, Studio, Übungen. Ein Hinweis zeigt dein letztes Ergebnis und Rekorde bei dieser Übung.</span></li>
-        <li class="rv"><b>Sieh deinen Fortschritt</b><span>Nach ein paar Trainings erscheinen Diagramme und Zuwachs in Prozent — für jede Übung einzeln.</span></li>
+        <li class="rv"><b>Öffne das Tagebuch</b><span>Tippe auf „Kostenlos starten" am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.</span></li>
+        <li class="rv"><b>Trag dein erstes Training ein</b><span>Oder lade den Plan deines Coachs hoch — das Tagebuch teilt ihn selbst in Tage auf.</span></li>
+        <li class="rv"><b>Sieh deinen Fortschritt</b><span>Nach ein paar Trainings erscheinen Diagramme, Rekorde und Zuwachs in Prozent für jede Übung.</span></li>
       </ol>
     </div>
   </section>
 
-  <section class="band" id="soon" aria-labelledby="s-h">
-    <div class="wrap"><div class="soon rv">
-      <div>
-        <h2 id="s-h">Bald</h2>
-        <p>Wir arbeiten daran, dass das Tagebuch noch einfacher wird.</p>
-      </div>
-      <ul>
-        <li><b>Anmeldung per E-Mail und Apple ID</b><span>Dein persönliches Tagebuch ohne technische Einrichtung.</span></li>
-        <li><b>KI-Assistent</b><span>Kalorien vom Foto einer Mahlzeit, Beschreibung der Veränderungen auf Fortschrittsfotos, freie Spracheingabe und Tipps in Wochenbilanzen.</span></li>
-        <li><b>Apple Health</b><span>Gewicht und Trainings von iPhone und Apple Watch — automatisch.</span></li>
-      </ul>
-    </div></div>
-  </section>
-
-  <section class="band alt" id="faq" aria-labelledby="q-h">
+  <section class="band" id="faq" aria-labelledby="q-h">
     <div class="wrap narrow">
       <h2 id="q-h" class="rv">Fragen</h2>
-      <details class="rv"><summary>Ist es kostenlos?</summary><p>Ja, vollständig.</p></details>
+      <details class="rv"><summary>Ist es kostenlos?</summary><p>Ja. Alle Funktionen sind derzeit kostenlos, ohne Werbung.</p></details>
       <details class="rv"><summary>Muss ich etwas installieren?</summary><p>Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.</p></details>
-      <details class="rv"><summary>Wie wird der Fortschritt berechnet?</summary><p>Für jede Übung wird das geschätzte Einwiederholungsmaximum nach der Brzycki-Formel berechnet: Gewicht × 36 / (37 − Wiederholungen). So sieht man den Kraftzuwachs, auch wenn Gewicht und Wiederholungszahl wechseln. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.</p></details>
-      <details class="rv"><summary>Wo werden die Daten gespeichert?</summary><p>Trainings, Maße und Ernährung liegen in einer Datei auf GitHub, daher ist das Tagebuch auf allen Geräten gleich; offline warten Änderungen im Browser. Fortschrittsfotos werden nur auf deinem Gerät gespeichert und nirgendwohin gesendet. Speicherung in einem persönlichen Konto mit E-Mail-Anmeldung ist geplant.</p></details>
-      <details class="rv"><summary>Warum braucht das Speichern einen GitHub-Schlüssel?</summary><p>Vorerst speichert das Tagebuch die Daten auf GitHub, und der Schlüssel erlaubt das Schreiben. Ansehen geht auch ohne Schlüssel. Sobald es die Anmeldung per E-Mail gibt, wird der Schlüssel überflüssig.</p></details>
+      <details class="rv"><summary>Wie wird der Fortschritt berechnet?</summary><p>Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.</p></details>
+      <details class="rv"><summary>Wo werden die Daten gespeichert?</summary><p>Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.</p></details>
+      <details class="rv"><summary>Was brauche ich zum Speichern?</summary><p>Zum Synchronisieren braucht es derzeit einen persönlichen GitHub-Schlüssel — das Tagebuch zeigt, wie du ihn in ein paar Minuten bekommst. Tagebuch und Demo kannst du ohne Schlüssel ansehen. Wir arbeiten an einer normalen Anmeldung per E-Mail.</p></details>
     </div>
   </section>
 
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
-      <img class="ffox" src="../assets/img/fox.svg" width="120" height="120" alt="">
       <h2 id="c-h">Beginne mit dem heutigen Training</h2>
-      <a class="btn primary" href="../app/">Tagebuch öffnen</a>
-      <a class="btn ghost" href="../app/?demo">Beispiel ansehen</a>
+      <a class="btn primary" href="../app/">Kostenlos starten</a>
+      <a class="btn ghost" href="../app/?demo">Demo ausprobieren</a>
     </div>
   </section>
 </main>
@@ -230,10 +208,6 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
 <script>
 // Появление блоков при прокрутке; без анимации, если включено «уменьшение движения».
-// лиса в герое поворачивается за курсором (объём через CSS 3D)
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&matchMedia('(hover:hover)').matches){const f=document.querySelector('.hfox img');
-  addEventListener('pointermove',e=>{if(!f)return;const r=f.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;
-    f.style.setProperty('--ry',(dx*36).toFixed(1)+'deg');f.style.setProperty('--rx',(-dy*24).toFixed(1)+'deg')},{passive:true})}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
   document.documentElement.classList.add('js-rv');
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
