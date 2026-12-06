@@ -1584,53 +1584,53 @@ nach ≈1RM
 · Trainer {0}
 Die Produktdatenbank ist nicht erreichbar — prüfe die Verbindung oder gib die Werte selbst ein.
 Zurück zu meinem Tagebuch
-In der Erholung wirst du stärker.
-Bleib in Bewegung — dann klappt es.
-Disziplin heißt, sich zu erinnern, was man will.
-Pflege deinen Körper — er ist der einzige Ort, an dem du lebst.
-Im Studio geht es nicht um Form, sondern um Charakter.
+Vergleiche dich mit dir vor einem Monat — die Grafiken sind unter „Kraftzuwachs“.
+Zughilfen nutzen, wenn beim Rücken der Griff zuerst nachgibt.
+Die letzten 1–2 Wiederholungen sind schwer, aber sauber — genau richtig.
+Ein Rekord muss nicht jede Woche kommen.
+Vor der Periode ist die Kraft oft geringer — leichtere Gewichte sind okay.
 Suche Markenprodukte…
-Jedes Kilo auf der Stange hast du dir verdient.
-Jeder Satz ist eine Investition in dich.
+In 1-kg-Schritten steigern ist für Schultern und Arme normaler Fortschritt.
+Voller Bewegungsumfang bringt mehr als zusätzliche Kilos.
 Kamera nicht verfügbar — gib den Barcode als Ziffern ein.
-Das beste Training ist das, das stattgefunden hat.
-Jeden Tag ein kleiner Schritt — in einem Jahr ein großes Ergebnis.
-Langsam ist auch vorwärts.
+Gewicht direkt nach dem Satz eintragen — später verschwimmt alles.
+Gewicht stagniert? Lieber eine Wiederholung mehr statt Kilos.
+Der Po braucht schwere Hip Thrusts und leichte Abduktionen.
 Mein Tagebuch
 Richte die Kamera auf den Barcode…
 Tippe, um zu deinem Tagebuch zurückzukehren
-Warte nicht auf Motivation — fang an, sie holt dich ein.
-Vergleich dich nicht mit anderen — sondern mit dir von gestern.
+Zwischen schweren Sätzen 2–3 Minuten Pause.
+Kaffee 30–60 Minuten vor dem Training hilft tatsächlich.
 Nichts gefunden — versuch es kürzer oder gib die Werte von der Packung ein.
-Ruhe gehört auch zum Plan.
+Neue Übung mit einem Gewicht beginnen, das sauber geht.
 Ruh dich aus — das nächste Training schlage ich morgen vor.
 Ruh dich aus. Als Nächstes laut Plan — Woche {0} · {1}: {2}.
 Zum Testprofil wechseln? Dort ist ein separates leeres Tagebuch (data-test.json): probier alles aus, deine Einträge bleiben unverändert. Zurück im selben Menü.
-Fortschritt ist nicht immer laut. Aber er ist da.
-Heute eine Wiederholung mehr.
-Regelmäßigkeit schlägt Perfektion.
-Tu heute, was andere auf morgen verschieben.
-Heute tust du, wofür du dir morgen dankst.
+Aufwärmen: ein paar leichte Sätze derselben Übung.
+Knie zeigen in Kniebeugen und Ausfallschritten in Richtung Zehen.
+Alle 6–8 Wochen eine leichtere Woche hilft, weiter Fortschritte zu machen.
+Hungrig trainieren ist schwer — 1–2 Stunden vorher etwas essen.
+Eiweiß: etwa 1,6 g pro kg Körpergewicht am Tag.
 Das heutige Training ist erledigt — weiter so! 💪
-Stärke kommt zu denen, die wiederkommen.
-Stärke ist nicht das Gewicht auf der Stange, sondern nicht aufzugeben.
-Stärker als gestern ist schon ein Sieg.
+Dehnen nach dem Training ist für Beweglichkeit, nicht für Erholung.
+7–9 Stunden Schlaf bringen mehr als ein zusätzlicher Satz.
+Alle Wiederholungen locker? Beim nächsten Mal mehr Gewicht.
 Barcode mit der Kamera scannen
-Erst baust du die Gewohnheit, dann baut sie dich.
-Dein Körper erinnert sich an jedes Training.
-Geduld und Progression sind die besten Trainer.
+Zwei bis drei Einheiten pro Muskel pro Woche sind ein gutes Minimum.
+Training verpasst? Mach einfach das nächste laut Plan.
+Schulterblätter zurück und unten schützen die Schultern beim Drücken.
 Testprofil
-Technik vor Gewicht. Das Gewicht kommt.
+Gelenkschmerz: Übung wechseln. Brennen im Muskel ist normal.
 Kein Produkt mit diesem Barcode — gib die Werte von der Packung ein.
 Markenprodukte
 Trainer:
-Du kannst mehr, als du denkst.
+40 Minuten Training sind besser als 90 ausgelassene.
 Du hast heute schon trainiert — super! 💪
 Du hast heute schon trainiert — stark! 💪
-Du bist schon stärker als vor einem Monat.
-Wenn es schwer ist, wächst du.
-Ein gutes Training beginnt mit der Entscheidung zu kommen.
-Ein Ziel ohne Plan ist nur ein Traum. Du hast einen Plan.
+Langsames Absenken belastet den Muskel genauso wie das Heben.
+Heller Urin heißt: du trinkst genug.
+Füße höher an der Beinpresse: mehr Po, tiefer: mehr Quadrizeps.
+Ausatmen bei der Anstrengung, einatmen beim Zurückgehen.
 Buchweizen, Hüttenkäse, 4001234567890
 🧪 Testprofil
 Produkt, Marke oder Barcode
@@ -1699,18 +1699,18 @@ Filter
 + Ziel hinzufügen
 nach geschätzter Kraft
 % — Fortschritt zum Ziel nach geschätzter Kraft (≈1RM).
-Gleichmäßige Belastung aller Muskeln heißt weniger Verletzungen und eine schönere Silhouette.
-Wähle Muskeln – ich finde Übungen genau dafür.
-Jedes eingetragene Training ist ein Schritt zum Rekord. Ich merke mir alles!
-Folge dem Plan deines Trainers – ich sage dir, was heute dran ist.
+Blasse Muskeln auf der Karte wurden länger nicht trainiert — lohnt sich, sie einzuplanen.
+Tippe auf einen Muskel, und ich zeige Übungen dafür.
+Ein Training lässt sich wiederholen oder als Vorlage speichern — die Knöpfe sind unter der Karte.
+Der Plan deines Coachs: was heute dran ist und wie die Wochen laufen.
 Cardio, Yoga, Schwimmen – alles außer Krafttraining trägst du hier ein.
-Auch ein Spaziergang zählt! Übertrage die Schritte vom Handy oder der Uhr.
-Eiweiß in jeder Mahlzeit hilft den Muskeln bei der Erholung.
+Eine Zahl pro Tag reicht — übernimm die Schritte vom Handy oder der Uhr.
+Eiweiß lieber auf 3–4 Mahlzeiten verteilen als auf einmal essen.
 Hake ab, was du nimmst – so vergisst du weniger.
 Wiege dich morgens nüchtern – so sind die Zahlen ehrlicher.
-An leichten Zyklustagen darfst du die Gewichte senken – auch das dient dem Fortschritt.
+Vor der Periode ist die Kraft oft geringer — an diesen Tagen sind leichtere Gewichte okay.
 Trage Einschränkungen ein – ich warne dich vor riskanten Übungen.
-Je genauer dein Profil, desto genauer meine Tipps.
+Größe, Gewicht und Ziel brauche ich für Kalorien- und Eiweißziele.
 Umgekehrte Hackenschmidt-Kniebeuge
 Pistol Squat mit Stütze
 Kreuzheben mit gestreckten Beinen an der Multipresse
@@ -1736,3 +1736,11 @@ Ferse hebt vom Boden ab
 Mit den Armen ziehen statt mit dem Bein arbeiten
 Fortschritt pro Übung
 Was nachholen
+Training eingetragen
+Hallo!
+Profile
+Neues Profil
+Profil und Fragebogen öffnen
+Profil und Profilwechsel
+Wie soll das neue Profil heißen? Es bekommt ein eigenes leeres Tagebuch.
+Test

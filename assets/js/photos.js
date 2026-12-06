@@ -1,6 +1,6 @@
 // Фото прогресса и видео техники: хранятся только в этом браузере (IndexedDB) и никуда не отправляются.
-import {isTest} from './profiles.js';
-const DB = isTest ? 'lia_photos_test' : 'lia_photos', STORE = 'photos', VIDEOS = 'videos';
+import {isTest, isMain, profile} from './profiles.js';
+const DB = isTest ? 'lia_photos_test' : isMain ? 'lia_photos' : 'lia_photos_' + profile(), STORE = 'photos', VIDEOS = 'videos';
 export const POSES = [['front', 'Спереди'], ['side', 'Сбоку'], ['back', 'Сзади']];
 
 function open() {
