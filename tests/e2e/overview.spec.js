@@ -6,7 +6,7 @@ test.describe('обзор', () => {
     await page.goto('/app/');
     await expect(page.locator('#ovtoday h3')).toContainText('Что сегодня');
     await expect(page.locator('#ovtoday .ovdate')).toContainText('8 декабря');
-    await expect(page.locator('#ovtoday .ovstale li').first()).toContainText(/дн/);
+    await expect(page.locator('#mhint .ovstale li').first()).toContainText(/дн/, {useInnerText: false});
     const rep = page.locator('#ovtoday [data-ovday]');
     if (await rep.count()) {
       await rep.click();

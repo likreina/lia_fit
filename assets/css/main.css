@@ -378,7 +378,8 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
   header.band{padding:12px 16px 14px}
   header .wrap{display:block}
   header .wrap>div:first-child{min-height:44px}
-  header h1,header #sub{padding-inline-end:150px}
+  header h1{padding-inline-end:150px}
+  header #sub{margin-top:8px}#sub .hdates{display:none}.hchip{min-height:26px;font-size:13px;padding:2px 10px}
   header h1{font-size:22px;line-height:44px}
   header p{margin-top:0}
   html:not([data-tab=progress]) #sub{display:none}
@@ -1002,3 +1003,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @media(prefers-reduced-motion:no-preference){.tabin .tfox img{animation:foxpop .5s var(--ease) .15s both}@keyframes foxpop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}}
 @media(max-width:600px){.tfox img{width:44px;height:44px}.tfox .bub{font-size:13px}}
 .empty.fox{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.empty.fox img{width:96px;height:96px}
+/* «Что подтянуть» на вкладке «Мышцы» и «Регулярность» в журнале */
+.mhint:empty,#jheat:empty{display:none}
+.mhint{margin:0 0 16px}.mtodo .ovl:first-child{margin-top:0}
+.mtodo .ovstale{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px}
+#jheat{margin:0 0 16px}.jheat .hmwrap{max-width:640px}
+.tabh{font:700 22px/1.2 var(--display);letter-spacing:-.01em;margin:0 0 14px}
+/* телефон: план дня плотнее — название, схема и вес в одну-две строки */
+@media(max-width:600px){
+  .ovplan{padding:12px}
+  .ovpl li{grid-template-columns:18px minmax(0,1fr) auto auto;padding:7px 0;font-size:15px}
+  .ovpn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ovpw{grid-column:auto;order:3;white-space:nowrap;font-size:12px}
+  .ovps{order:4;font-size:14px}
+  .bhd{margin-bottom:-2px}
+}

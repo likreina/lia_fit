@@ -11,6 +11,6 @@ test('дневник открывается без сети после перв�
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('h1')).toHaveText('Дневник силы');
-  await expect(page.locator('#list .ex').first()).toBeVisible();
+  await expect(page.locator('#bento .kpi').first()).toBeVisible();
   await context.setOffline(false);
 });
