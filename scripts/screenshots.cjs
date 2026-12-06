@@ -5,43 +5,10 @@ const {spawn, execFileSync} = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
 
-// Детерминированный генератор, чтобы снимки не менялись от запуска к запуску
-let seed = 7;
-const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-
-const GYMS = {ru: ['Фитнес-клуб', 'Дом'], en: ['Fitness club', 'Home'], de: ['Fitnessstudio', 'Zuhause']};
-function demo(lang = 'ru') {
-  seed = 7;
-  const plan = [
-    ['Присед со штангой', 30, 2.5, 8, 'total'], ['Румынская тяга', 35, 2.5, 10, 'total'],
-    ['Жим гантелей лёжа', 8, 1, 10, 'arm'], ['Тяга верхнего блока', 30, 2.5, 12, 'total'],
-    ['Ягодичный мост', 40, 5, 10, 'total'], ['Выпады с гантелями', 6, 1, 10, 'arm'],
-    ['Тяга гантели в наклоне', 8, 1, 10, 'arm'], ['Планка', null, 0, 45, 'total'],
-  ];
-  const workouts = [], body = [];
-  const start = new Date('2026-08-24');
-  for (let k = 0; k < 30; k++) {
-    const d = new Date(start); d.setDate(d.getDate() + Math.round(k * 3.3));
-    const date = d.toISOString().slice(0, 10);
-    const half = k % 2 ? plan.slice(4) : plan.slice(0, 4);
-    const items = half.map(([ex, w0, dw, r0, wt]) => {
-      const lvl = Math.floor(k / 4);
-      const w = w0 == null ? null : Math.max(5, w0 + dw * lvl + (rnd() < .2 ? -dw : 0));
-      return {ex, m: /блока/.test(ex), s: 3, r: w == null ? r0 + lvl * 5 : r0 + (rnd() < .3 ? 2 : 0), w, wt, l: '', v: '', n: ''};
-    });
-    workouts.push({id: 'w-' + date, date, gym: GYMS[lang][k % 5 === 4 ? 1 : 0], items});
-  }
-  for (let k = 0; k < 14; k++) {
-    const d = new Date(start); d.setDate(d.getDate() + k * 7);
-    const date = d.toISOString().slice(0, 10), t = k / 13;
-    body.push({id: 'm-' + date, date, w: Math.round((64.5 - 3.6 * t + (rnd() - .5) * .6) * 10) / 10,
-      waist: k % 2 ? null : Math.round((72 - 5 * t) * 2) / 2, hips: k % 2 ? null : Math.round((98 - 3 * t) * 2) / 2,
-      thigh: k % 2 ? null : Math.round((56 - 2.5 * t) * 2) / 2, n: ''});
-  }
-  return {v: 2, workouts, body};
-}
-
+// Демо-данные — те же, что в «Посмотреть на примере» (assets/js/demo.js), с фиксированной датой: снимки не меняются
 (async () => {
+  const {demoData} = await import('../assets/js/demo.js');
+  const demo = l => ({v: 2, ...demoData(l, new Date(2026, 10, 28))});
   const port = 4199;
   const srv = spawn(process.execPath, ['scripts/serve.js'], {env: {...process.env, PORT: String(port)}, stdio: 'ignore'});
   await new Promise(r => setTimeout(r, 600));

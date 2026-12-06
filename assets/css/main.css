@@ -1246,3 +1246,9 @@ body:not(#_) header::after{display:block;content:"";position:absolute;left:0;rig
 header h1 .hlogo{animation:lg 4s ease-in-out infinite}
 @keyframes lg{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){body:not(#_) header::before,body:not(#_) header::after,header h1 .hlogo{animation:none}}
+/* «Посмотреть на примере» (app/?demo) */
+.demobar{background:var(--ink);color:var(--bg);position:relative;z-index:5}
+.demobar .wrap{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;justify-content:space-between;padding-block:12px}
+.demobar p{margin:0;font-size:15px;line-height:1.4;color:color-mix(in oklab,var(--bg) 82%,transparent)}
+.demobar p b{color:var(--bg)}
+.demobar a.primary{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;flex-shrink:0;text-decoration:none}

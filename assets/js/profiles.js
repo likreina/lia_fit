@@ -2,6 +2,8 @@
 // Модуль подключается первым: в тестовом профиле все данные на устройстве (ключи lia_*) хранятся отдельно
 // с приставкой «t:», а запись идёт в свой файл. Общими остаются только ключ GitHub, язык и тема.
 import {GH} from './github.js';
+import {demoData} from './demo.js';
+import {pickLang} from './i18n.js';
 
 const S = Storage.prototype, get0 = S.getItem, set0 = S.setItem, del0 = S.removeItem;
 // Свои профили (создаются в меню профиля в шапке): id «p-…», свой файл data-<id>.json и приставка «<id>:».
@@ -10,12 +12,25 @@ const ls0 = k => { try { return get0.call(localStorage, k); } catch (e) { return
 export function customProfiles() { try { const a = JSON.parse(ls0('lia_profiles') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^p-[a-z0-9]+$/.test(x.id) && x.name) : []; } catch (e) { return []; } }
 let cur = 'main';
 { const v = ls0('lia_profile'); cur = v === 'test' || customProfiles().some(x => x.id === v) ? v : 'main'; }
+// «Посмотреть на примере» (app/?demo): выдуманный дневник только в памяти вкладки — без ключа, анкеты и записи.
+// Настоящие данные на устройстве не читаются и не меняются; общими остаются только язык и тема.
+export const isDemo = new URLSearchParams(location.search).has('demo');
+if (isDemo) {
+  cur = 'demo';
+  const mem = new Map([['lia_onb', 'later'], ['lia_disc', '1']]), own = k => k !== 'lia_lang' && k !== 'lia_theme';
+  const isMem = function (k) { return this === localStorage && typeof k === 'string' && own(k); };
+  S.getItem = function (k) { return isMem.call(this, k) ? (mem.has(k) ? mem.get(k) : null) : get0.call(this, k); };
+  S.setItem = function (k, v) { return isMem.call(this, k) ? void mem.set(k, String(v)) : set0.call(this, k, v); };
+  S.removeItem = function (k) { return isMem.call(this, k) ? void mem.delete(k) : del0.call(this, k); };
+  GH.demo = demoData(pickLang(), new Date(Date.now() - 864e5));
+  document.documentElement.classList.add('pdemo');
+}
 export const isTest = cur === 'test';
 export const isMain = cur === 'main';
 export const PROFILES = [['main', 'Мой дневник'], ['test', 'Тестовый профиль']];
 export const profile = () => cur;
 
-if (!isMain) {
+if (!isMain && !isDemo) {
   const pre = isTest ? 't:' : cur + ':';
   GH.p = isTest ? 'data-test.json' : `data-${cur}.json`;
   const map = function (k) { return this === localStorage && typeof k === 'string' && k.startsWith('lia_') && !SHARED.has(k) ? pre + k : k; };
@@ -35,6 +50,7 @@ export function addProfile(name) {
 }
 export function switchProfile(p) {
   try { set0.call(localStorage, 'lia_profile', p); } catch (e) { /* приватный режим */ }
+  if (isDemo) { location.href = location.pathname; return; }
   location.hash = '';
   location.reload();
 }
