@@ -1,7 +1,7 @@
 // Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
 import {esc, fmt, dLong, dShort, e1, num, doneToday} from './core.js';
-import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart} from './program.js';
+import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact} from './program.js';
 import {readProgramFile} from './readers.js';
 import {CATALOG} from './catalog.js';
 import {riskBadge} from './health.js';
@@ -273,6 +273,21 @@ function programPDF(p) {
   });
 }
 
+/* ---------- план и факт ---------- */
+const plTxt = pl => pl.raw || `${pl.s}×${pl.r}`;
+const fTxt = f => `${f.s}×${f.r}${f.w > 0 ? ` · ${fmt(f.w)} кг` : ''}`;
+const ST = {ok: ['✓', 'по плану'], under: ['↓', 'меньше плана'], miss: ['—', 'не сделано']};
+function factHTML(p, W) {
+  const F = planFact(p, W);
+  if (!F.sessions.length) return '';
+  return `<details class="panel pgfact"><summary>План и факт <span class="note">· по плану ${F.ok} из ${F.n} упражнений${F.pct != null ? ` (${Math.round(F.pct * 100)} %)` : ''}</span></summary>
+    ${[...F.sessions].reverse().map(s => `<section class="pfs" aria-label="${esc(dShort(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}"><h4>${esc(dShort(s.date))} · неделя ${s.w} · ${esc(dayName(p, s.d))} <small class="note">${s.ok} из ${s.n}</small></h4>
+      <table class="pft"><thead><tr><th scope="col">Упражнение</th><th scope="col">План</th><th scope="col">Факт</th><th scope="col"><span class="sr">Итог</span></th></tr></thead><tbody>
+      ${s.rows.map(r => `<tr class="pf-${r.st}"><th scope="row">${esc(r.ex)}</th><td class="n">${esc(plTxt(r.plan))}</td><td class="n">${r.fact ? esc(fTxt(r.fact)) : '—'}</td><td class="pfm"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></td></tr>`).join('')}
+      </tbody></table>${s.extra.length ? `<p class="note">Сверх плана: ${esc(s.extra.join(', '))}</p>` : ''}</section>`).join('')}
+    <p class="note">✓ — подходов и повторов не меньше плана · ↓ — меньше плана · — — упражнения не было.</p></details>`;
+}
+
 /* ---------- отрисовка вкладки ---------- */
 function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
 
@@ -333,6 +348,7 @@ export function renderProgram() {
       ${can ? `<div class="acts pgacts"><button type="button" class="ghost sm" data-pfin="1">Завершить и подвести итоги</button><button type="button" class="ghost sm" data-pedit="${esc(p.id)}">Изменить план</button><button type="button" class="ghost sm" data-pname="${esc(p.id)}">Название и тренер</button><button type="button" class="ghost sm" data-pdel="${esc(p.id)}">Удалить</button></div>` : ''}
     </section>
     <details class="panel pgplanw"><summary>План по неделям</summary>${gridHTML(p)}</details>
+    ${pr.done ? factHTML(p, W) : ''}
     ${pr.done ? `<details class="panel pgint"><summary>Промежуточные итоги</summary>${resultsHTML(p, programResults(p, W), true)}</details>` : ''}`;
   }
   const done = progs().filter(x => x.status === 'done').sort((a, b) => ((a.finished || '') < (b.finished || '') ? 1 : -1));

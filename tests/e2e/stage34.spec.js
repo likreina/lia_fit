@@ -200,3 +200,14 @@ test('поиск зала: подсказки городов по мере вв�
   await page.locator('#gf_list .gfitem').first().click();
   await expect(page.locator('#fg')).toHaveValue(/^Адреналин \(/);
 });
+
+test('программа: план и факт по каждой сделанной тренировке', async ({page, repo, errors}) => {
+  repo.data.profile = {wgoal: 3, pseed: 2, mode: 'program', programs: [testProgram('active')]};
+  await withToken(page);
+  await page.goto('/app/#program');
+  const pf = page.locator('details.pgfact');
+  await expect(pf.locator('summary')).toContainText(/по плану \d+ из \d+ упражнений/);
+  await pf.locator('summary').click();
+  await expect(pf.locator('.pfs')).toHaveCount(3);
+  await expect(pf.locator('.pft tbody tr').first()).toBeVisible();
+});

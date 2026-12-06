@@ -3,6 +3,7 @@
 import {esc, fmt, num, dShort, prsOf, live as liveW, wtOf} from './core.js';
 import {progression} from './summary.js';
 import {catalogOf} from './muscles.js';
+import {shareWorkout} from './share.js';
 
 const KEY = 'lia_live', RKEY = 'lia_rest';
 const $ = s => document.querySelector(s);
@@ -11,7 +12,13 @@ const ls = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* место закончилось — сессия живёт в памяти */ } },
   del: k => { try { localStorage.removeItem(k); } catch (e) { /* нет доступа */ } },
 };
-let C = null, S = null, tick = null;
+let C = null, S = null, tick = null, lock = null;
+// экран не гаснет, пока идёт тренировка (где браузер это умеет)
+async function keepAwake() {
+  if (!S || lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch (e) { lock = null; }
+}
+function letSleep() { try { lock && lock.release(); } catch (e) { /* уже отпущен */ } lock = null; }
 
 const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 const restLen = () => +ls.get(RKEY) || 90;
@@ -42,7 +49,7 @@ export function startLive(items = [], meta = {}) {
   if (S && !confirm('Тренировка уже идёт. Начать новую? Незавершённые подходы пропадут.')) { openLive(); return; }
   const gyms = C.gyms();
   S = {t0: Date.now(), gym: meta.gym || gyms[0] || '', title: meta.title || '', list: items.map(it => exEntry(it.ex, it)), restEnd: 0, restFor: 0};
-  save(); openLive(); C.onLocal();
+  save(); openLive(); C.onLocal(); keepAwake();
   if (!S.list.length) requestAnimationFrame(() => $('#lv_q').focus());
 }
 
@@ -133,10 +140,10 @@ function finish() {
   const prs = prsOf(liveW(C.W()), w);
   stop();
   location.hash = 'journal';
-  C.flash(`Тренировка записана 💪 · ${mins} мин`);
+  C.flash(`Тренировка записана 💪 · ${mins} мин`, {label: 'Поделиться', fn: () => shareWorkout(w, C.W(), C.flash)});
   for (const p of prs.slice(0, 3)) C.flash(`🏆 Рекорд: ${p.ex} — ${p.kind === 'e1' ? `${fmt(p.w)} кг × ${p.r}` : `${p.r} повторов`}`);
 }
-function stop() { S = null; save(); C.closeOv($('#lv')); renderTimer(); C.onLocal(); }
+function stop() { S = null; save(); letSleep(); C.closeOv($('#lv')); renderTimer(); C.onLocal(); }
 
 function addEx(name) {
   name = name.trim();
@@ -206,6 +213,8 @@ export function initLive(ctx) {
     else if (b.dataset.rskip != null) { S.restEnd = 0; $('#lv_say').textContent = 'Отдых пропущен'; }
     save(); renderTimer();
   });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+  keepAwake();
   tick = setInterval(renderTimer, 1000);
   renderTimer();
 }

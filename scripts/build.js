@@ -43,6 +43,7 @@ for (const f of await readdir('assets/css')) await build({entryPoints: [`assets/
 
 const hash = createHash('sha256');
 for (const f of await walk('assets')) hash.update(f).update(await readFile(f));
+hash.update(await readFile('brand.json'));
 const v = hash.digest('hex').slice(0, 10);
 
 const rules = [
@@ -55,11 +56,15 @@ const rules = [
   // манифест: иконки
   [/\.webmanifest$/, s => s.replace(/("src":\s*"[^"?]+)"/g, `$1?v=${v}"`)],
 ];
+// Бренд: рабочее название из исходников заменяется на утверждённое из brand.json (тексты, словари, манифест)
+const brand = JSON.parse(await readFile('brand.json', 'utf8'));
+const swaps = Object.keys(brand.base).filter(l => brand.name[l] && brand.name[l] !== brand.base[l]).map(l => [brand.base[l], brand.name[l]]);
+if (swaps.length) rules.push([/\.(html|js|txt|webmanifest|json|xml)$/, s => swaps.reduce((t, [a, b]) => t.split(a).join(b), s)]);
 let n = 0;
 for (const f of await walk(out)) {
-  const rule = rules.find(([re]) => re.test(f));
-  if (!rule) continue;
-  const src = await readFile(f, 'utf8'), res = rule[1](src);
+  const rs = rules.filter(([re]) => re.test(f));
+  if (!rs.length) continue;
+  const src = await readFile(f, 'utf8'), res = rs.reduce((t, r) => r[1](t), src);
   if (res !== src) { await writeFile(f, res); n++; }
 }
 // Офлайн-режим: сервис-воркер кэширует оболочку сайта этой версии. Запросы к GitHub API
