@@ -29,7 +29,7 @@ test.describe('вкладка «Мышцы»', () => {
 
   test('доли мышц можно поправить в карточке упражнения — сохраняются в GitHub', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     await expect(page.locator('#st')).toContainText('Сохранено');
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     await expect(page.locator('#detail .mus .mchip').first()).toContainText('Большая ягодичная');

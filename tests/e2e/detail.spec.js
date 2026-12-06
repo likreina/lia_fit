@@ -3,7 +3,7 @@ import {test, expect, withToken} from './fixtures.js';
 test.describe('карточка упражнения', () => {
   test('«Изменить» в таблице правит только эту запись, не всю тренировку', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     await expect(page.locator('#st')).toContainText('Сохранено');
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     const btn = page.locator('#detail [data-ie]').first();
@@ -24,7 +24,7 @@ test.describe('карточка упражнения', () => {
 
   test('запись можно удалить из тренировки с отменой', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     const n = await page.locator('#detail tbody tr').count();
     await page.locator('#detail [data-ie]').first().click();
@@ -35,7 +35,7 @@ test.describe('карточка упражнения', () => {
   });
 
   test('график: точки — сила за тренировку, линия — тренд, без ложных нулей', async ({page, repo, errors}) => {
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     await expect(page.locator('#detail .legend')).toContainText('тренд');
     await expect(page.locator('#ch path[stroke="var(--acc)"]')).toHaveCount(1);
@@ -45,7 +45,7 @@ test.describe('карточка упражнения', () => {
   });
 
   test('новое упражнение из справочника с гантелями — вес «на руку» по умолчанию', async ({page, repo, errors}) => {
-    await page.goto('/app/');
+    await page.goto('/app/#growth');
     await page.locator('#add').click();
     await page.locator('#rows .row select.exs').first().selectOption('Жим Арнольда');
     const one = page.locator('#rows .row [data-wt=one]').first();
