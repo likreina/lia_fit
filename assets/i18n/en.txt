@@ -1584,53 +1584,53 @@ by ≈1RM
 · coach {0}
 The product database is unavailable — check your connection or enter values manually.
 Back to my diary
-Recovery is when you get stronger.
-Keep moving — and it will work out.
-Discipline is remembering what you want.
-Take care of your body — it's the only place you live.
-The gym isn't about shape. It's about character.
+Compare yourself with last month — the charts are in the Strength progress tab.
+Use straps for back work if your grip gives out first.
+The last 1–2 reps are hard but form holds — that is the right effort.
+A record does not have to happen every week.
+Strength often dips before your period — lighter weights are fine.
 Searching branded products…
-Every kilo on the bar is earned by you.
-Every set is an investment in yourself.
+Dumbbells going up 1 kg at a time is normal progress for shoulders and arms.
+Full range of motion beats extra kilos.
 Camera unavailable — type the barcode digits.
-The best workout is the one that happened.
-A small step every day — a big result in a year.
-Slow is still forward.
+Log the weight right after the set — later it all blurs.
+Weight stuck? Try adding a rep instead of kilos.
+Glutes need both heavy thrusts and light abductions.
 My diary
 Point the camera at the barcode…
 Tap to return to your diary
-Don't wait for motivation — start, and it will catch up.
-Don't compare yourself to others — compare to yesterday's you.
+Rest 2–3 minutes between heavy sets.
+Coffee 30–60 minutes before training really helps.
 Nothing found — try a shorter query or enter values from the package.
-Rest is part of the plan too.
+Start a new exercise with a weight you can do cleanly.
 Rest and recover — I'll suggest the next workout tomorrow.
 Rest and recover. Next in the plan — week {0} · {1}: {2}.
 Switch to the test profile? It's a separate empty diary (data-test.json): try anything, your entries won't change. Switch back in this same menu.
-Progress isn't always loud. But it's there.
-Let today be one rep more.
-Consistency beats perfection.
-Do today what others put off until tomorrow.
-Today you do what you'll thank yourself for tomorrow.
+Warm-up: a couple of light sets of the same exercise.
+Knees track over the toes in squats and lunges.
+A lighter week every 6–8 weeks helps you keep progressing.
+Training hungry is hard — have a snack 1–2 hours before.
+Protein: about 1.6 g per kg of body weight a day.
 Today's workout is done — keep it up! 💪
-Strength comes to those who keep coming back.
-Strength isn't the weight on the bar — it's not giving up.
-Stronger than yesterday is already a win.
+Stretching after training is for mobility, not recovery.
+7–9 hours of sleep does more for growth than an extra set.
+All reps feel easy? Add weight next time.
 Scan barcode with camera
-First you build the habit, then the habit builds you.
-Your body remembers every workout.
-Patience and progression are the best coaches.
+Two or three sessions per muscle a week is a solid minimum.
+Missed a workout? Just do the next one on the plan.
+Shoulder blades back and down keep your shoulders safer in presses.
 Test profile
-Technique over weight. The weight will come.
+Joint pain means change the exercise. Muscle burn is fine.
 No product with this barcode — enter values from the package.
 Branded products
 Coach:
-You can do more than you think.
+A 40-minute workout beats a skipped 90-minute one.
 You've already trained today — well done! 💪
 You've already trained today — well done! 💪
-You're already stronger than a month ago.
-If it's hard, you're growing.
-A good workout starts with deciding to show up.
-A goal without a plan is just a dream. You have a plan.
+Lowering the weight slowly loads the muscle as much as lifting.
+Pale urine means you drink enough.
+Feet higher on the leg press work glutes more, lower work quads more.
+Exhale on the effort, inhale on the return.
 buckwheat, cottage cheese, 4601234567890
 🧪 Test profile
 Product, brand or barcode
@@ -1699,18 +1699,18 @@ Filter
 + Add goal
 by estimated strength
 % — progress toward the goal by estimated strength (≈1RM).
-Even load on all muscles means fewer injuries and a nicer shape.
-Pick muscles and I'll find exercises just for them.
-Every logged workout is a step toward a record. I'll remember it all!
-Follow your coach's plan and I'll tell you what's on the program today.
+Pale muscles on the map have not been worked for a while — worth adding.
+Tap a muscle on the map and I will show exercises for it.
+You can repeat a workout or save it as a template — buttons are under the card.
+Your coach's plan: what is on today and how the weeks are going.
 Cardio, yoga, swimming: log everything except strength training here.
-Even a walk counts! Copy your steps from your phone or watch.
-Protein in every meal helps your muscles recover.
+One number a day is enough — copy your steps from your phone or watch.
+Split protein over 3–4 meals a day rather than eating it all at once.
 Mark what you take so it's easier not to skip.
 Weigh yourself in the morning before eating for more honest numbers.
-On the easy days of your cycle you can lower the weights: that's caring for progress too.
+Strength often dips before your period — lighter weights are fine on those days.
 Mark your limitations and I'll warn you about risky exercises.
-The more accurate your profile, the more accurate my tips.
+Height, weight and goal are used to work out calorie and protein targets.
 Reverse hack squat
 Assisted pistol squat
 Smith machine stiff-leg deadlift
@@ -1736,3 +1736,11 @@ Heel lifting off the floor
 Pulling with your arms instead of working the leg
 Progress by exercise
 What to catch up on
+Workout logged
+Hi!
+Profiles
+New profile
+Open profile and questionnaire
+Profile and switching
+What should the new profile be called? It gets its own empty diary.
+Test
