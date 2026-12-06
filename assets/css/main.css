@@ -30,7 +30,10 @@ header h1{background:linear-gradient(92deg,#fff 0%,#f4ffe0 45%,#d8ff7a 80%,#ffb3
 header h1 .hlogo{-webkit-background-clip:border-box}
 #sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .hchip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px;border-radius:99px;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.1);color:#cfd6ca;font-size:14px;line-height:1.2}
-.hname{color:#fff;font-weight:600;padding-inline-start:4px}
+.hname{color:#fff;font-weight:600;padding-inline-start:4px;cursor:pointer;font:inherit;font-weight:600}
+.hname:hover{background:rgb(255 255 255/.12)}.hname svg{opacity:.7}
+.pfp .pfh{margin:4px 12px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pfp .pfi[aria-current=true]{background:var(--soft);font-weight:600}.pfp .mi b{margin-inline-start:auto;color:var(--acc-ink,var(--acc))}.pfp .mi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hname i{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;font:700 12px var(--display);font-style:normal;color:#1a1206;background:linear-gradient(135deg,#ffb36b,#ff8a1f)}
 
 header .wrap{display:flex;flex-wrap:wrap;gap:22px 32px;align-items:flex-end;justify-content:space-between}
@@ -382,7 +385,7 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
   header #sub{margin-top:8px}#sub .hdates{display:none}.hchip{min-height:26px;font-size:13px;padding:2px 10px}
   header h1{font-size:22px;line-height:44px}
   header p{margin-top:0}
-  html:not([data-tab=progress]) #sub{display:none}
+  html:not([data-tab=progress]) #sub>:not(.hname){display:none}
   .hact{position:absolute;top:12px;right:16px;order:0;flex-basis:auto;margin:0;gap:6px}
   /* статус — точка; текст остаётся для экранного диктора и во всплывающей подсказке */
   .hact .st{width:44px;min-height:44px;padding:0;font-size:0;line-height:0;margin:0;display:grid;place-items:center;border-radius:12px;flex:none}
