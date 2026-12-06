@@ -115,3 +115,42 @@ export function digest(W, B, overrides, machines, from, to) {
     prs: st.prs, avgPct: avg, all: [...ex].sort((a, b) => b.pct - a.pct), up: [...ex].sort((a, b) => b.pct - a.pct).slice(0, 5), down: ex.filter(x => x.pct < -0.05).sort((a, b) => a.pct - b.pct).slice(0, 3),
     weight: w0 && w1 && w1.date > w0.date ? {from: w0.w, to: w1.w} : null, imbalance: imbalance(st.per)};
 }
+
+// Вывод словами под графиком упражнения (аудит: «интерпретация, а не только числа»).
+// Сравниваем только сопоставимое: тот же вариант веса (на руку / общий), тот же тренажёр и одинаковое
+// число повторов. Без пары сопоставимых тренировок — честно говорим, сколько ещё нужно.
+// rows — подходы упражнения за выбранный период: {date, w, r, wt, mc}. Возвращает {kind, ...} или null.
+export function insightOf(rows, weighted) {
+  const L = rows.filter(r => r.r > 0 && (!weighted || r.w > 0)).sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (!L.length) return null;
+  if (!weighted) {
+    const byD = new Map();
+    for (const r of L) byD.set(r.date, Math.max(byD.get(r.date) || 0, r.r));
+    const ds = [...byD.keys()];
+    if (ds.length < 2) return {kind: 'need', need: 2 - ds.length};
+    const a = byD.get(ds[0]), b = Math.max(...ds.slice(1).map(d => byD.get(d)));
+    return {kind: 'reps', from: a, to: b, pct: a ? b / a - 1 : 0, n: ds.length};
+  }
+  // тот же вариант, что в последнем подходе: вес на руку/общий и тренажёр
+  const last = L[L.length - 1], same = L.filter(r => (r.wt || '') === (last.wt || '') && (r.mc || '') === (last.mc || ''));
+  // для каждого числа повторов — лучший вес в каждой тренировке
+  const byR = new Map();
+  for (const r of same) {
+    const m = byR.get(r.r) || new Map();
+    m.set(r.date, Math.max(m.get(r.date) || 0, r.w));
+    byR.set(r.r, m);
+  }
+  let best = null;
+  for (const [reps, m] of byR) {
+    const ds = [...m.keys()].sort();
+    if (ds.length < 2) continue;
+    const span = Date.parse(ds[ds.length - 1]) - Date.parse(ds[0]);
+    if (!best || ds.length > best.ds.length || (ds.length === best.ds.length && span > best.span)) best = {reps, m, ds, span};
+  }
+  const dates = new Set(same.map(r => r.date)).size;
+  if (!best) return {kind: 'need', need: dates < 2 ? 2 - dates : 1, cmp: true};
+  const from = best.m.get(best.ds[0]), to = Math.max(...best.ds.slice(1).map(d => best.m.get(d)));
+  const tail = best.ds.slice(-3).map(d => best.m.get(d));
+  const flat = best.ds.length >= 3 && tail.every(v => v === tail[0]) && to <= from;
+  return {kind: flat ? 'flat' : 'weight', reps: best.reps, from, to, pct: from ? to / from - 1 : 0, n: best.ds.length, wt: last.wt || '', mc: last.mc || ''};
+}
