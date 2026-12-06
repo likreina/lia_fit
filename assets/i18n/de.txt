@@ -1803,3 +1803,14 @@ Die Daten sind ausgedacht: Tippe, was du willst — nichts wird gespeichert.
 Eigenes Tagebuch anlegen
 Beispiel · nichts wird gespeichert
 Beispiel
+eigener Zeitraum
+Eigener Zeitraum
+{0} — {1}
+gesamte Zeit bis {0}
+ggü. dem gleichen Zeitraum davor
+Graue Muskeln auf der Karte wurden in diesem Zeitraum nicht trainiert — füge Übungen für sie hinzu.
+Je kräftiger die Farbe, desto kürzer liegt die Belastung zurück: kräftige Muskeln erholen sich noch (1–2 Tage). Graue wurden über eine Woche nicht trainiert.
+Je kräftiger die Farbe, desto mehr Tonnage in {0}.
+{0} — {1}
+Beginn des Zeitraums
+Ende des Zeitraums

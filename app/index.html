@@ -84,10 +84,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 
 <section class="band" id="tab-growth" style="padding-top:20px" hidden><div class="wrap">
-  <h2 class="tabh">Рост по упражнениям</h2>
+  <h2 class="tabh">Рост силы</h2>
   <div class="main">
     <div class="panel">
-      <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button></div></div>
+      <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
       <input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения">
       <div class="chips" id="gyms"></div>
       <div class="list" id="list"></div>
@@ -105,7 +105,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <button type="button" class="chip" data-per="28" aria-pressed="true">4 недели</button>
       <button type="button" class="chip" data-per="91" aria-pressed="false">3 месяца</button>
       <button type="button" class="chip" data-per="all" aria-pressed="false">Всё время</button>
+      <button type="button" class="chip" data-per="custom" aria-pressed="false">Свои даты</button>
     </div>
+    <span class="pbd" id="mpd" hidden><input type="date" id="mp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="mp_t" aria-label="Конец периода"></span>
   </div>
   <p class="msum" id="msum"></p>
   <div class="mhint" id="mhint"></div>
@@ -205,7 +207,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="pbar" id="bper" role="group" aria-label="Период для графиков и сравнения">
     <span class="pbl">Сравнить с</span>
     <div class="chips seg2"><button type="button" class="chip" data-bp="91" aria-pressed="false">3 месяца назад</button><button type="button" class="chip" data-bp="365" aria-pressed="true">год назад</button><button type="button" class="chip" data-bp="all" aria-pressed="false">первым замером</button><button type="button" class="chip" data-bp="custom" aria-pressed="false">своими датами</button></div>
-    <span class="pbd" id="bpd" hidden><label>с <input type="date" id="bp_f"></label><label>по <input type="date" id="bp_t"></label></span>
+    <span class="pbd" id="bpd" hidden><input type="date" id="bp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="bp_t" aria-label="Конец периода"></span>
   </div>
   <section class="panel bwpan" aria-labelledby="bwh">
     <div class="phd"><div><h3 id="bwh">Вес</h3><p class="bwnow" id="bwnow"></p></div></div>
