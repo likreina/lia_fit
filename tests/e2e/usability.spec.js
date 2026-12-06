@@ -47,6 +47,29 @@ test.describe('доступность', () => {
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
+  test('axe: нет нарушений в карточке рецепта из подборки и на панели подборки', async ({page, repo, errors}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('/app/#food');
+    await page.locator('#rpick .ralg summary').click();
+    let r = await new AxeBuilder({page}).include('#rpick').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+    await page.locator('#rpick .rcard').first().click();
+    await expect(page.locator('#rdv')).toBeVisible();
+    r = await new AxeBuilder({page}).include('#rdv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+  });
+
+  test('axe: окно «Тренировка уже идёт» и таблица подходов с планом', async ({page, repo, errors}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('/app/#journal');
+    await page.locator('#jlive').click();
+    await page.locator('#lv_q').fill('Ягодичный мост');
+    await page.locator('#lv_q').press('Enter');
+    await page.locator('#lv_list [data-st="0"]').click();
+    const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+  });
+
   test('axe: нет нарушений в окне новой тренировки', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto('/app/');

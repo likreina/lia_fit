@@ -87,11 +87,11 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <main id="main" tabindex="-1">
   <section class="band" id="pain" aria-labelledby="p-h">
     <div class="wrap">
-      <h2 id="p-h" class="rv">Kommt dir das bekannt vor?</h2>
+      <h2 id="p-h" class="rv">Dein ganzer Fitness-Fortschritt — statt Dutzender Notizen</h2>
       <div class="grid3">
         <article class="card rv"><h3>Notizen gehen verloren</h3><p>Gewichte in Notizen, der Plan im Chat mit dem Coach, Ernährung in einer anderen App. Nach einem Monat weißt du nicht mehr, was du zuletzt gehoben hast.</p></article>
         <article class="card rv"><h3>Unklar, ob es vorangeht</h3><p>Mal steigt das Gewicht, mal ändert sich das Wiederholungsschema. Von Hand vergleichen dauert, und man gibt leicht auf, bevor man Ergebnisse sieht.</p></article>
-        <article class="card rv"><h3>Die Waage steht, der Körper verändert sich</h3><p>Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was wirklich wirkt.</p></article>
+        <article class="card rv"><h3>Die Waage steht, der Körper verändert sich</h3><p>Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was sich wirklich verändert.</p></article>
       </div>
     </div>
   </section>
@@ -110,27 +110,55 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
             </svg>
           </figure>
           <h3>Fortschritt jeder Übung</h3>
-          <p>Kraftzuwachs, Rekorde und Volumen werden automatisch berechnet — fair, auch wenn sich Gewicht oder Wiederholungen ändern. Du siehst, wo du stärker wirst und wann mehr Gewicht dran ist.</p>
+          <p>Kraftzuwachs, Rekorde und Volumen werden automatisch berechnet — fair, auch wenn sich Gewicht oder Wiederholungen ändern. Verfolge deinen Kraftzuwachs und erhalte Hinweise zur Belastung.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
-          <h3>In einer Minute eingetragen</h3>
+          <h3>Trainings in Sekunden eintragen</h3>
           <p>Sag „Kniebeuge drei mal zehn vierzig" — die Sätze werden eingetragen. Ein Hinweis zeigt das letzte Ergebnis, dazu gibt es einen Pausentimer.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"></path><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="M9 12l2 2 4-4M9 17h6"></path></svg></div>
-          <h3>Programm vom Trainer</h3>
+          <h3>Dein Trainingsplan immer griffbereit</h3>
           <p>Lade einen Plan aus Excel, PDF oder Foto hoch — das Tagebuch zeigt das heutige Training und zieht am Ende Bilanz.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
-          <h3>Ernährung neben dem Training</h3>
+          <h3>Training und Ernährung in einer App</h3>
           <p>Kalorienziel passend zu deinem Ziel, Makros und Wasser. Lebensmittel per Name oder Barcode finden.</p>
         </article>
       </div>
       <ul class="more rv" aria-label="Außerdem">
         <li>Muskelbelastung auf der Körperkarte</li><li>140+ Übungen mit Technik</li><li>Schritte und Cardio</li><li>Zyklus und Wohlbefinden</li><li>Export nach Excel</li><li>Funktioniert offline</li>
       </ul>
+    </div>
+  </section>
+
+  <section class="band" id="scen" aria-labelledby="s-h">
+    <div class="wrap">
+      <h2 id="s-h" class="rv">Drei Szenarien — ein Tagebuch</h2>
+      <div class="scen">
+        <article class="card rv sc">
+          <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Hip Thrust</p>
+            <table class="sct"><thead><tr><th>Satz</th><th>Vorher</th><th>Plan</th><th>Kg</th><th>Wdh.</th><th></th></tr></thead><tbody><tr class="ok"><th>A</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
+            <p class="scr"><span>Pause</span><b>01:18</b><small>−15 · +15</small></p></div></div>
+          <h3>Training läuft</h3><p>Hake Sätze ab — dein letztes Ergebnis und der Plan des Trainers stehen neben jedem Satz. Die Pause läuft automatisch, und am Ende siehst du, was nach Plan lief.</p><ul class="scl"><li>Aufwärm-, Arbeits- und Drop-Sätze</li><li>Plan des Trainers und Ist-Werte je Einheit</li><li>Training mit einem Tipp teilen</li></ul>
+        </article>
+        <article class="card rv sc">
+          <div class="scv" aria-hidden="true"><div class="scw scn">
+            <div class="scring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"></circle><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="66 100"></circle></svg><span><b>640</b><small>kcal übrig</small></span></div>
+            <ul class="scm"><li><span>Frühstück</span><b>420</b></li><li><span>Mittagessen</span><b>610</b></li><li><span>Snack</span><b>180</b></li></ul><p class="screc"><span class="ph"></span>Buchweizen mit Huhn · 480 kcal</p></div></div>
+          <h3>Ernährung für dein Ziel</h3><p>Du siehst, wie viele Kalorien heute übrig sind und welche Gerichte passen. Eigene Rezepte werden automatisch berechnet: Kalorien und Makros pro Portion.</p><ul class="scl"><li>Übrige Kalorien und Makros des Tages</li><li>Rezeptideen mit Fotos, die in den Rest passen</li><li>Eigene Rezepte mit automatischen Makros</li></ul>
+        </article>
+        <article class="card rv sc">
+          <div class="scv" aria-hidden="true"><div class="scw">
+            <p class="scper"><span>1 Mon.</span><span class="on">3 Mon.</span><span>Jahr</span></p>
+            <svg class="scch" viewBox="0 0 300 110" preserveAspectRatio="none"><path class="g" d="M0 30H300M0 60H300M0 90H300"></path><path class="l" d="M0 92 L40 86 L80 88 L120 72 L160 66 L200 54 L240 46 L300 26"></path><circle cx="300" cy="26" r="4"></circle></svg>
+            <dl class="scmx"><div><dt>Kraft</dt><dd>+12%</dd></div><div><dt>Gewicht</dt><dd>−1,8 kg</dd></div><div><dt>Taille</dt><dd>−3 cm</dd></div></dl></div></div>
+          <h3>Fortschritt im Zeitraum</h3><p>Kraft, Gewicht und Maße im selben Zeitraum. Vorher-/Nachher-Fotos richtest du an der Kontur des letzten Bildes aus, Wochen- und Monatsberichte entstehen von selbst.</p><ul class="scl"><li>Geschätztes Maximum je Übung</li><li>Kraft, Ernährung und Maße nebeneinander</li><li>Wochen- und Monatsberichte, Fotos mit Hilfslinien</li></ul>
+        </article>
+      </div>
+      <p class="note scnote rv">Zahlen in den Beispielen sind fiktiv.</p>
     </div>
   </section>
 
@@ -150,7 +178,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="grid3">
         <article class="card rv"><h3>Gewicht &amp; Maße</h3><p>Taille, Hüfte, Gewicht und eigene Messpunkte in Diagrammen — neben dem Kraftzuwachs im selben Zeitraum.</p></article>
         <article class="card rv"><h3>Vorher-/Nachher-Fotos</h3><p>Vergleiche beliebige Daten per Schieberegler. Fotos bleiben auf deinem Gerät und werden nirgends hochgeladen.</p></article>
-        <article class="card rv"><h3>Was wirkt</h3><p>Kraft steigt, Taille schrumpft, Kalorien im Ziel — sofort sichtbar, ohne Tabellen und Rechnen.</p></article>
+        <article class="card rv"><h3>Ein Zeitraum, alle Werte</h3><p>Vergleiche Kraft, Gewicht und Maße im selben Zeitraum — ohne Tabellen und Rechnen.</p></article>
       </div>
     </div>
   </section>
@@ -160,8 +188,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="w-h" class="rv">Für wen</h2>
       <div class="grid3">
         <article class="card rv"><h3>Du trainierst mit Trainer</h3><p>Der Plan ist schon im Tagebuch: das heutige Training, die Gewichte vom letzten Mal, Ergebnisse je Übung und ein Bericht für den Coach.</p></article>
-        <article class="card rv"><h3>Du trainierst allein</h3><p>Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.</p></article>
-        <article class="card rv"><h3>Du veränderst deine Figur</h3><p>Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Du siehst, was wirkt und was du ändern kannst.</p></article>
+        <article class="card rv"><h3>Du trainierst allein</h3><p>Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Triff Entscheidungen auf Basis deiner Ergebnisse.</p></article>
+        <article class="card rv"><h3>Du veränderst deine Figur</h3><p>Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Vergleiche Zeiträume und entscheide selbst, was du änderst.</p></article>
       </div>
       <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Hilfe unterwegs.</b> Kurze Hinweise, wenn etwas unklar ist, und eine Bilanz nach dem Training. Einfach und per Du.</p></div>
     </div>
@@ -172,7 +200,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="h-h" class="rv">So startest du</h2>
       <ol class="steps">
         <li class="rv"><b>Öffne das Tagebuch</b><span>Tippe auf „Kostenlos starten" am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.</span></li>
-        <li class="rv"><b>Trag dein erstes Training ein</b><span>Oder lade den Plan deines Coachs hoch — das Tagebuch teilt ihn selbst in Tage auf.</span></li>
+        <li class="rv"><b>Trag dein erstes Training ein</b><span>Oder lade deinen Plan hoch und prüfe den automatisch erstellten Ablauf.</span></li>
         <li class="rv"><b>Sieh deinen Fortschritt</b><span>Nach ein paar Trainings erscheinen Diagramme, Rekorde und Zuwachs in Prozent für jede Übung.</span></li>
       </ol>
     </div>
@@ -183,7 +211,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="q-h" class="rv">Fragen</h2>
       <details class="rv"><summary>Ist es kostenlos?</summary><p>Ja. Alle Funktionen sind derzeit kostenlos, ohne Werbung.</p></details>
       <details class="rv"><summary>Muss ich etwas installieren?</summary><p>Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.</p></details>
-      <details class="rv"><summary>Wie wird der Fortschritt berechnet?</summary><p>Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.</p></details>
+      <details class="rv"><summary>Wie wird der Fortschritt berechnet?</summary><p>Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Am genauesten ist sie bei Sätzen bis 10–12 Wiederholungen; über 20 Wiederholungen wächst der Wert nur langsam, mehr als 50 werden nicht gezählt. Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.</p></details>
       <details class="rv"><summary>Wo werden die Daten gespeichert?</summary><p>Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.</p></details>
       <details class="rv"><summary>Was brauche ich zum Speichern?</summary><p>Zum Synchronisieren braucht es derzeit einen persönlichen GitHub-Schlüssel — das Tagebuch zeigt, wie du ihn in ein paar Minuten bekommst. Tagebuch und Demo kannst du ohne Schlüssel ansehen. Wir arbeiten an einer normalen Anmeldung per E-Mail.</p></details>
     </div>

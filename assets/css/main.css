@@ -1390,3 +1390,61 @@ body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top))
 /* Аудит 7б: планшеты и складные экраны — без «висящих» одиноких карточек */
 @media(min-width:601px) and (max-width:1099px){.bento>.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.qacts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media(min-width:601px) and (max-width:1099px) and (orientation:landscape){.bento>.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* База рецептов: подборка под остаток калорий */
+.rpick{margin-top:16px}
+.rleft{margin:2px 0 10px;font-size:15px}.rleft b{color:var(--acc-ink);font:700 18px var(--display)}
+.rflt{margin-top:6px}
+.rgrid{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
+.rcard{display:flex;flex-direction:column;width:100%;height:100%;padding:0;border:0;border-radius:var(--r);overflow:hidden;background:var(--soft);text-align:start;color:inherit;cursor:pointer;min-height:0}
+.rcard:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.rimg,.rcard .rph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:color-mix(in oklab,var(--acc) 10%,var(--soft))}
+.rph{display:grid!important;place-items:center;font-size:40px}
+.rcb{display:block;padding:10px 12px 12px}.rcb b{display:block;font:600 15px/1.3 var(--display)}.rcb small{display:block;margin-top:4px;color:var(--mute);font-size:13px}
+.rdd{max-width:640px}
+.rdimg{display:block;width:calc(100% + 48px);margin:-24px -24px 16px;aspect-ratio:16/9;object-fit:cover;border-radius:24px 24px 0 0}
+.rdd .rph.rdimg{font-size:56px}
+.rdd h2{margin:0 40px 4px 0}.rdk{margin:0 0 6px}.rdk b{font:700 20px var(--display);color:var(--acc-ink)}
+.rdd h3{margin:16px 0 6px;font:600 16px var(--display)}
+.rdi{list-style:none;margin:0;padding:0}.rdi li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rds{margin:0;padding-inline-start:20px}.rds li{margin:4px 0}
+.rdcr{margin-top:14px;font-size:12px}
+.rdm{min-width:160px}
+@media(max-width:700px){.rdimg{width:calc(100% + 32px);margin:-22px -16px 14px;border-radius:26px 26px 0 0}.rdd .dfoot{flex-wrap:wrap}}
+/* Активная тренировка v2: прошлый / план напротив подхода, типы подходов, рекорд, черновики */
+.lvsub{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.lvrec{display:flex;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:14px;color:var(--mute)}
+.lvrec b{color:var(--ink,inherit);font:700 15px var(--display);font-variant-numeric:tabular-nums}
+.lvplan{display:grid;gap:2px;margin:6px 0 0;font-size:13px;color:var(--mute)}
+.lvplan b{color:var(--ink,inherit);font-weight:600}
+.lvplan .link{background:none;border:0;padding:0 2px;min-height:32px;color:var(--acc-ink);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.lvs .lvp{font-size:13px;color:var(--mute);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lvst{width:40px;min-height:40px;padding:0;border-radius:var(--rs);background:none;border:0;font:700 15px var(--display);color:inherit;cursor:pointer}
+.lvst:hover{background:var(--card)}
+.st-w .lvst{color:var(--warn,#c98a12)}.st-d .lvst{color:var(--acc-ink)}
+.st-w input{font-style:italic}
+.lvsa{flex-wrap:wrap}.lvsa .lvrep{margin-inline-start:auto}
+.lvsave{margin:0 0 8px}
+.lvbd{max-width:460px}.lvbacts{display:grid;gap:8px;margin-top:14px}
+.tdl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.tdl li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tdl small{display:block;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:no-preference){.lvok.pop{animation:lvc .15s ease-out}}
+@media(max-width:420px){.lvs .lvp{font-size:12px}.lvst{width:28px}.lvs.wplan th:nth-child(2),.lvs.wplan td:nth-child(2){display:none}}
+.lvs td{vertical-align:middle}
+@media(max-width:360px){.lvx{padding:10px}.lvs td{padding:0 1px}.lvs .lvp{font-size:11px}.lvok{width:44px}.lvs td:last-child{width:44px}.lvs input{padding-inline:2px}}
+.ralg{margin-top:6px}.ralg summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:36px;display:flex;align-items:center}
+.ralg .chips{margin-top:4px}
+.rcb small.rct{margin-top:2px}
+.rdmeta{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;font-size:14px;color:var(--mute)}
+dl.rdk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px;text-align:center}
+dl.rdk div{background:var(--soft);border-radius:var(--rs);padding:8px 4px}
+dl.rdk dd{margin:0;font:700 18px/1.2 var(--display);font-variant-numeric:tabular-nums}
+dl.rdk div:first-child dd{color:var(--acc-ink)}
+dl.rdk dt{font-size:12px;color:var(--mute);order:2}
+dl.rdk div{display:flex;flex-direction:column-reverse}
+.rcrow .rcm{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(3,minmax(0,64px));gap:6px;align-items:center;margin-bottom:6px}
+.rcml{font-size:12px;color:var(--mute)}
+.rcrow .rcm input{min-height:40px;text-align:center}
+@keyframes hlw{0%,60%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:var(--sh1)}}
+.wkc.hl{animation:hlw 1.8s ease-out}
+@media(prefers-reduced-motion:reduce){.wkc.hl{animation:none;box-shadow:0 0 0 3px var(--acc)}}
