@@ -33,7 +33,7 @@ test.describe('просмотр', () => {
     await page.locator('.tabs a[data-grp=health]').click();
     await expect(page.locator('#tab-body')).toBeVisible();
     await expect(page.locator('#subw a')).toHaveText(['Вес и замеры', 'Ограничения']); // «Цикл» — только если в анкете женский пол
-    await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length);
+    await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length);
     await expect(page.locator('#tab-progress')).toBeHidden();
     // раздел помнит последний подраздел
     await page.locator('.tabs a[data-grp=train]').click();
@@ -110,7 +110,7 @@ test.describe('запись', () => {
     await page.locator('#b_d').fill('2030-02-01');
     await page.locator('#b_w').fill('61,4');
     await page.locator('#bform button[type=submit]').click();
-    await expect(page.locator('#btb tr')).toHaveCount(DATA.body.length + 1);
+    await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length + 1);
     await expect.poll(() => repo.data.body.some(m => m.date === '2030-02-01' && m.w === 61.4)).toBe(true);
   });
 
