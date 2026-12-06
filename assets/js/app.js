@@ -352,8 +352,11 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
-const GROUPS=[['progress',[['progress','Обзор'],['growth','Силовые показатели'],['muscles','Мышцы']]],['train',[['journal','Журнал'],['program','Программа'],['other','Другие тренировки'],['steps','Шаги']]],['library',[['library','Справочник']]],
-  ['food',[['food','Рацион'],['supps','Добавки и витамины']]],['health',[['body','Вес и замеры'],['cycle','Цикл'],['health','Ограничения']]],['profile',[['profile','Профиль']]]];
+const GROUPS=[['today',[['progress','Сегодня']]],
+  ['train',[['journal','Журнал'],['program','Программа'],['library','Упражнения'],['other','Кардио и другие'],['steps','Шаги']]],
+  ['food',[['food','Рацион'],['supps','Добавки и витамины']]],
+  ['progress',[['growth','Силовые показатели'],['muscles','Мышцы'],['body','Вес и замеры']]],
+  ['profile',[['profile','Профиль'],['health','Особенности здоровья'],['cycle','Цикл']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
@@ -367,8 +370,11 @@ function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress
   for(const a of document.querySelectorAll('.tabs a')){const on=a.dataset.grp===g;a.setAttribute('aria-current',on?'page':'false');if(on)a.setAttribute('href','#'+t)}
   const sn=$('#subnav');sn.hidden=subs.length<2;
   if(subs.length>1)setHTML($('#subw'),subs.map(([k,l])=>`<a class="chip" href="#${k}" aria-controls="tab-${k}"${k===t?' aria-current="page"':''}>${l}</a>`).join(''));
-  moveInd();
+  moveInd();chipMore();
   if(t==='progress'&&window._ro){const c=$('#ch');if(c){delete c.dataset.drawn;window._ro.disconnect();window._ro.observe(c)}}}
+// подразделы не влезают — край затухает, чтобы было видно, что ряд прокручивается
+function chipMore(){const c=$('#subw');if(c)c.classList.toggle('more',c.scrollLeft+c.clientWidth<c.scrollWidth-4)}
+$('#subw').addEventListener('scroll',chipMore,{passive:true});addEventListener('resize',chipMore);
 function moveInd(){const a=document.querySelector('.tabs a[aria-current=page]'),ind=document.querySelector('.tabs .ind');if(!ind)return;if(!a){ind.style.width='0';return}
   ind.style.width=a.offsetWidth+'px';ind.style.transform=`translateX(${a.offsetLeft}px)`;
   const w=a.parentElement;if(a.offsetLeft<w.scrollLeft||a.offsetLeft+a.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollTo({left:a.offsetLeft-16,behavior:RM()?'auto':'smooth'})}
@@ -481,9 +487,6 @@ function cardify(){for(const t of document.querySelectorAll('.tscroll table')){
   for(const tr of t.querySelectorAll('tbody tr'))[...tr.children].forEach((td,i)=>{const btn=!!td.querySelector('button,a.btn'),l=td.colSpan>1||btn?'':hs[i]||'',e=/^[—–-]?$/.test(td.textContent.trim())&&!btn?'1':'';
     if(td.dataset.l!==l)td.dataset.l=l;if((td.dataset.e||'')!==e)td.dataset.e=e;if(btn!==td.classList.contains('tact'))td.classList.toggle('tact',btn)})}}
 new MutationObserver(()=>{cancelAnimationFrame(cardRaf);cardRaf=requestAnimationFrame(cardify)}).observe(document.body,{childList:true,subtree:true,characterData:true});
-// лиса подпрыгивает, если на неё нажать
-document.addEventListener('click',e=>{const f=e.target.closest('.ovfox img,.tfox img,.foxsay img,.empty.fox img');if(!f)return;
-  f.classList.remove('hop');void f.offsetWidth;f.classList.add('hop');f.addEventListener('animationend',()=>f.classList.remove('hop'),{once:true})});
 const KEY='lia_fit_v1';
 // «Посмотреть на примере»: полоса сверху — что это и как завести свой дневник
 if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttribute('role','note');

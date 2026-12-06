@@ -46,7 +46,7 @@ header p{margin:8px 0 0;color:#b9c0b5}
 .hact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 
 /* ---------- кнопки и поля ---------- */
-button,.btn{font:500 15px/1 Onest,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button,.btn{font:500 15px/1 var(--text);min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button:focus-visible,.btn:focus-within:has(:focus-visible),input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .primary{background:linear-gradient(180deg,var(--acc2),var(--acc));border-color:transparent;color:var(--on-acc);font-weight:700;box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 6px 16px -8px var(--acc)}
 .ghost{background:transparent}
@@ -54,7 +54,7 @@ header .ghost,header .icon{color:#f1f4ee;border-color:rgb(255 255 255/.16);backg
 .icon{flex:none;width:44px;padding:0;font-size:18px}
 button.danger,button.danger:hover{color:#fff!important;background:var(--down)!important;border-color:var(--down)!important}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
-input,select{font:16px Onest,sans-serif;min-height:46px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;transition:border-color .15s,box-shadow .2s}
+input,select{font:16px var(--text);min-height:46px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;transition:border-color .15s,box-shadow .2s}
 input::placeholder{color:color-mix(in oklab,var(--mute) 70%,transparent)}
 input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in oklab,var(--acc) 16%,transparent);outline:none}
 input[type=search]{padding-inline-start:40px;background:var(--card) no-repeat 13px 50%/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2376677f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
@@ -102,7 +102,7 @@ input[type=search]{padding-inline-start:40px;background:var(--card) no-repeat 13
 .ex .bd span{display:inline-block;padding:4px 9px;border-radius:99px}
 .ex .bd .up{background:color-mix(in oklab,var(--up) 13%,transparent)}.ex .bd .down{background:color-mix(in oklab,var(--down) 13%,transparent)}
 .up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--mute)}
-.tag{display:inline-block;font:500 13px/1.6 Onest,sans-serif;padding:1px 10px;border-radius:99px;background:var(--soft);color:var(--mute);vertical-align:middle;white-space:nowrap;letter-spacing:0}
+.tag{display:inline-block;font:500 13px/1.6 var(--text);padding:1px 10px;border-radius:99px;background:var(--soft);color:var(--mute);vertical-align:middle;white-space:nowrap;letter-spacing:0}
 .fig{position:relative;min-height:340px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;overflow:visible}
 .tip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;white-space:nowrap;box-shadow:var(--sh2);opacity:0;transition:opacity .15s,transform .18s var(--ease)}
 .tip.on{opacity:1}.tip b{font-weight:700}.tip span{opacity:.75}
@@ -421,7 +421,7 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 
 /* ---------- схема тела ---------- */
 .body{display:block;width:100%;height:auto;max-height:420px}
-.body text{font:500 15px Onest,sans-serif;fill:var(--mute)}
+.body text{font:500 15px var(--text);fill:var(--mute)}
 .body .bs{fill:color-mix(in oklab,var(--ink) 6%,var(--card))}
 .body .bm{--base:color-mix(in oklab,var(--mute) 26%,var(--card));fill:var(--base);stroke:var(--card);stroke-width:1;cursor:pointer;transition:fill .2s,stroke .2s}
 .body .bm.hot{fill:color-mix(in oklab,var(--acc) calc(18% + var(--v) * 82%),var(--base))}
@@ -460,7 +460,7 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .fgoal{margin-top:16px}
 .fgoal>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font:500 17px var(--display)}
 .fgoal>summary::-webkit-details-marker{display:none}
-.fgoal>summary small{font:500 14px Onest,sans-serif;color:var(--mute);margin-inline-start:auto}
+.fgoal>summary small{font:500 14px var(--text);color:var(--mute);margin-inline-start:auto}
 .pform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
 .pform .wfull{grid-column:1/-1}
 .pform .seg button{white-space:normal;line-height:1.2;min-height:44px}
@@ -640,7 +640,7 @@ p.adapt{background:none;padding:0}
 .pgdrop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px;margin:12px 0;border:2px dashed var(--line);border-radius:18px;transition:border-color .2s,background .2s}
 .pgdrop.over{border-color:var(--acc);background:color-mix(in oklab,var(--acc) 6%,transparent)}
 .pgdrop[aria-busy=true]{opacity:.7}
-textarea{font:16px/1.45 Onest,sans-serif;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;resize:vertical}
+textarea{font:16px/1.45 var(--text);padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;resize:vertical}
 textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in oklab,var(--acc) 16%,transparent);outline:none}
 .pgtext{margin-top:4px}
 #tab-program .panel{margin-bottom:16px}
@@ -1235,17 +1235,6 @@ body:not(#_) .chip[aria-pressed=true],body:not(#_) .chip[aria-pressed=true]:hove
 }
 @media(max-width:700px){.pbl{white-space:nowrap;flex-shrink:0}.pbar .chips{flex-shrink:0;display:flex}.pbar .chip{flex-shrink:0;padding-inline:14px}}
 
-/* ===== «Вечная» анимация шапки: два рыжих сияния медленно плывут, линия света бежит по низу ===== */
-body:not(#_) header::before{display:block;content:"";position:absolute;inset:-60% -10%;pointer-events:none;z-index:0;opacity:1;-webkit-mask-image:none;mask-image:none;
-  background:radial-gradient(38% 60% at 20% 50%,rgb(255 95 31/.16),transparent 70%),radial-gradient(30% 55% at 80% 40%,rgb(255 138 82/.14),transparent 70%);
-  filter:blur(8px);animation:aur 22s ease-in-out infinite alternate}
-body:not(#_) header::after{display:block;content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,var(--acc) 50%,transparent) 0 0/40% 100% no-repeat;animation:sweep 7s linear infinite;opacity:.8}
-@keyframes aur{0%{transform:translate3d(-6%,-4%,0) scale(1)}50%{transform:translate3d(8%,6%,0) scale(1.08)}100%{transform:translate3d(-2%,8%,0) scale(.96)}}
-@keyframes sweep{0%{background-position:-40% 0}100%{background-position:140% 0}}
-header h1 .hlogo{animation:lg 4s ease-in-out infinite}
-@keyframes lg{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
-@media (prefers-reduced-motion:reduce){body:not(#_) header::before,body:not(#_) header::after,header h1 .hlogo{animation:none}}
 /* «Посмотреть на примере» (app/?demo) */
 .demobar{background:var(--ink);color:var(--bg);position:relative;z-index:5}
 .demobar .wrap{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;justify-content:space-between;padding-block:12px}
@@ -1262,15 +1251,33 @@ header h1 .hlogo{animation:lg 4s ease-in-out infinite}
 #gper,#gper .chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
 .pbd{align-items:center}.pbdash{color:var(--mute)}
 #mper .chip{white-space:nowrap}
-/* живая лиса в дневнике: покачивается, по нажатию подпрыгивает (как на лендинге, только спокойнее) */
-.ovfox img{width:96px;height:96px;cursor:pointer}
-.tfox img,.foxsay img,.empty.fox img{cursor:pointer}
-@media(prefers-reduced-motion:no-preference){
-  .ovfox img,.foxsay img,.empty.fox img{animation:foxfloat 4.8s ease-in-out infinite;transform-origin:50% 100%}
-  .tfox img{animation:foxfloat 4.8s ease-in-out .7s infinite}
-  .tabin .tfox img{animation:foxpop .5s var(--ease) .15s both,foxfloat 4.8s ease-in-out .7s infinite}
-  .ovfox img.hop,.tfox img.hop,.foxsay img.hop,.empty.fox img.hop{animation:foxhop .7s cubic-bezier(.3,1.6,.5,1)}
-  @keyframes foxfloat{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-3deg)}65%{transform:translateY(-2px) rotate(2deg)}}
-  @keyframes foxhop{0%{transform:none}25%{transform:translateY(4px) scale(1.08,.9)}55%{transform:translateY(-22px) rotate(-8deg) scale(.96,1.06)}80%{transform:translateY(0) scale(1.04,.96)}100%{transform:none}}
+/* лиса — только в подсказках и пустых состояниях, без постоянной анимации */
+.ovfox img{width:72px;height:72px}
+@media(max-width:600px){.ovfox img{width:60px;height:60px}}
+
+/* ===== Дизайн-система аудита: компактная шапка, боковое меню на компьютере, нижние вкладки на телефоне ===== */
+.sbrand{display:none}
+header h1{font:700 clamp(20px,2vw,26px)/1.1 var(--display);letter-spacing:-.02em}
+body:not(#_) header.band{padding-top:18px;padding-bottom:16px}
+header h1 .hlogo{width:30px;height:30px;vertical-align:-7px;margin-inline-end:10px;box-shadow:none;border-radius:8px}
+.tabs a{text-transform:none;letter-spacing:0;font-size:15px}
+@media(min-width:1100px){
+  body{padding-inline-start:248px}
+  body:not(#_) .tabs{position:fixed;inset:0 auto 0 0;width:248px;padding:18px 14px calc(18px + env(safe-area-inset-bottom));border:0;border-inline-end:1px solid var(--line);
+    background:var(--card2);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:8;overflow-y:auto}
+  .tabs .wrap{flex-direction:column;align-items:stretch;gap:2px;overflow:visible;max-width:none}
+  .sbrand{display:flex;align-items:center;gap:10px;padding:6px 12px 22px;font:700 17px var(--display);letter-spacing:-.02em;color:var(--ink)}
+  .sbrand img{border-radius:8px}
+  body:not(#_) .tabs a{margin:0;min-height:46px;padding:0 14px;gap:12px;border-radius:10px;font-size:15px;font-weight:500;color:var(--mute)}
+  body:not(#_) .tabs a[aria-current=page]{background:var(--fox-soft);color:var(--acc-ink);font-weight:700}
+  body:not(#_) .tabs a[aria-current=page] .ti{color:var(--acc-ink);opacity:1}
+  .tabs .ti{display:block;width:20px;height:20px;opacity:.8}
+  .tabs .ind{display:none}
+  header h1 .hlogo{display:none}
+  .subnav{padding-top:16px}
 }
-@media(max-width:600px){.ovfox img{width:80px;height:80px}}
+@media(min-width:1100px){header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#sub{margin-top:0}body:not(#_) header .wrap{align-items:center}}
+/* узкие телефоны (320–380): подписи вкладок помещаются, в шапке — только значок, подразделы явно прокручиваются */
+@media(max-width:380px){body:not(#_) .tabs a{font-size:10.5px;letter-spacing:-.01em;padding-inline:2px}}
+@media(max-width:360px){header h1{font-size:0!important}header h1 .hlogo{margin:0}}
+.subnav .chips.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}

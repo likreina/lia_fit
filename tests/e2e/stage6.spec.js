@@ -86,11 +86,11 @@ test('резервная копия .json: добавляет только но�
   await expect(page.locator('.tpreg').first()).toBeAttached();
 });
 
-test('бренд: знак в шапке, лиса в заставке и в «Как пользоваться»', async ({page, repo, errors}) => {
+test('бренд: знак в меню, в заставке — значок, лиса только в подсказках', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/');
-  await expect(page.locator('header h1 .hlogo')).toBeVisible();
-  await expect(page.locator('#splash img')).toHaveAttribute('src', /fox\.svg/);
+  await expect(page.locator('.tabs .sbrand img, header h1 .hlogo').filter({visible: true}).first()).toBeVisible();
+  await expect(page.locator('#splash img')).toHaveAttribute('src', /icon\.svg/);
   await page.locator('#mnb').click();
   await page.locator('#helpopen').click();
   await expect(page.locator('#helpv .foxsay img')).toBeVisible();

@@ -46,16 +46,15 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
   // превью для соцсетей 1200×630
   const og = await (await b.newContext({viewport: {width: 1200, height: 630}, locale: 'ru-RU'})).newPage();
   await og.setContent(`<!doctype html><html><head>
-    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Onest:wght@500&display=swap" rel="stylesheet">
-    <style>body{margin:0;width:1200px;height:630px;overflow:hidden;color:#0b0b0b;font-family:Onest,sans-serif;
-      background:radial-gradient(900px 420px at 95% -20%,rgb(255 95 31/.16),transparent 62%),#f4f3f0}
-      .t{position:absolute;left:72px;top:96px;width:560px}.b{display:flex;gap:14px;align-items:center;font:500 24px Unbounded;letter-spacing:-.03em}
-      h1{font:500 54px/1.02 Unbounded;letter-spacing:-.045em;margin:36px 0 22px}p{font-size:26px;color:#5c5c5a;margin:0}
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&family=Inter:wght@500&display=swap" rel="stylesheet">
+    <style>body{margin:0;width:1200px;height:630px;overflow:hidden;color:#1a1418;font-family:Inter,sans-serif;
+      background:#f7f4f5}
+      .t{position:absolute;left:72px;top:96px;width:560px}.b{display:flex;gap:14px;align-items:center;font:700 24px Manrope;letter-spacing:-.02em}
+      h1{font:800 56px/1.04 Manrope;letter-spacing:-.03em;margin:36px 0 22px}p{font-size:26px;color:#685c63;margin:0}
       img.s{position:absolute;left:660px;top:90px;width:760px;border-radius:18px;box-shadow:0 30px 60px -24px rgb(0 0 0/.25)}</style></head>
     <body><div class="t"><div class="b"><img src="http://localhost:${port}/assets/icons/icon.svg" width="52">Дневник силы</div>
-    <h1>Видно, как ты становишься сильнее</h1><p>Тренировки, прогресс, вес и замеры</p></div>
-    <img class="s" src="http://localhost:${port}/assets/img/app-desktop-light.webp">
-    <img src="http://localhost:${port}/assets/img/fox.svg" style="position:absolute;left:470px;top:400px;width:210px"></body></html>`);
+    <h1>Тренируйся осознанно. Отслеживай свой прогресс.</h1><p>Тренировки · Питание · Прогресс</p></div>
+    <img class="s" src="http://localhost:${port}/assets/img/app-desktop-light.webp"></body></html>`);
   await og.waitForTimeout(1200);
   await og.screenshot({path: 'assets/img/og.jpg', type: 'jpeg', quality: 85});
   console.log('assets/img/og.jpg');
