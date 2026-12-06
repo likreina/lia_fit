@@ -1899,3 +1899,50 @@ New record:
 Grew the most:
 Workout goal reached
 No workouts in this period.
+Workout in progress
+Minimize workout
+Finish
+Workout time
+Rest between sets
+1 min
+1.5 min
+2 min
+3 min
+4 min
+Add your first exercise — sets will be filled in from last time.
+Find exercise: squat, press, bridge…
+Rest
+15 seconds less rest
+15 seconds more rest
+−15 s
++15 s
+— expand
+{0} of {1} sets
+Set
+Done
+Set {0} done
++ Set
+− Set
+First time — log it as it goes
+Last time {0}: {1}
+Rest is over — next set
+Rest skipped
+Enter the reps for this set
+A workout is already in progress. Start a new one? Unfinished sets will be lost.
+No sets are checked. Finish without saving?
+Workout not saved
+Workout saved 💪 · {0} min
+Gym name
+▶ Start workout
++ Add past workout
+Continue workout
+Add past workout
+Use the form
+Move up
+Move down
+Up: {0}
+Down: {0}
+Remove exercise {0}
+Weight, set {0}, {1}
+Reps, set {0}, {1}
+Added: {0}

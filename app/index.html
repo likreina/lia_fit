@@ -182,7 +182,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 
 <section class="band" id="tab-journal" style="padding-top:20px" hidden><div class="wrap">
-  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><button type="button" class="ghost sm" id="djopen2">⇪ Загрузить из файла или текста</button><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></span></div>
+  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><button type="button" class="primary sm" id="jlive">▶ Начать тренировку</button><button type="button" class="ghost sm" id="jpast">+ Добавить прошедшую</button><button type="button" class="ghost sm" id="djopen2">⇪ Загрузить из файла или текста</button><button type="button" class="ghost sm" id="exp2">⬇ Скачать в Excel</button></span></div>
   <div id="jheat"></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
@@ -348,6 +348,21 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </main>
 <footer class="band appfoot"><div class="wrap"><p class="note">Дневник силы носит информационный характер и не заменяет врача и тренера. Ответственность за свои тренировки и здоровье несёшь ты: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
 
+<div class="ov" id="lv" role="dialog" aria-modal="true" aria-labelledby="lv_h">
+  <div class="dlg lvd">
+    <div class="lvtop"><div><h2 id="lv_h" tabindex="-1">Тренировка идёт</h2><p class="lvmeta"><span class="lvclock" id="lv_time" role="timer" aria-label="Время тренировки">0:00</span> · <span id="lv_prog"></span></p></div>
+      <span class="acts"><button type="button" class="ghost" id="lv_min" aria-label="Свернуть тренировку">Свернуть</button><button type="button" class="primary" id="lv_done">Завершить</button></span></div>
+    <div class="lvopts"><label class="f">Зал<select id="lv_gym"></select></label><label class="f">Отдых между подходами<select id="lv_rl"><option value="60">1 мин</option><option value="90">1,5 мин</option><option value="120">2 мин</option><option value="180">3 мин</option><option value="240">4 мин</option></select></label></div>
+    <p class="note flag" id="lv_err" role="alert"></p>
+    <ol class="lvl" id="lv_list"></ol>
+    <p class="note" id="lv_empty">Добавь первое упражнение — подходы подставятся по прошлому разу.</p>
+    <form class="lvq" id="lv_qf" role="search"><label class="sr" for="lv_q">Найти упражнение</label><input id="lv_q" list="lv_names" autocomplete="off" placeholder="Найти упражнение: присед, жим, мост…"><button type="submit">+ Упражнение</button></form>
+    <datalist id="lv_names"></datalist>
+    <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span>Отдых <b id="lv_rv">1:30</b></span><button type="button" class="ghost sm" data-rd="-15" aria-label="Отдых на 15 секунд меньше">−15 с</button><button type="button" class="ghost sm" data-rd="15" aria-label="Отдых на 15 секунд больше">+15 с</button><button type="button" class="ghost sm" data-rskip>Пропустить</button></div>
+    <p class="sr" id="lv_say" aria-live="polite"></p>
+  </div>
+</div>
+<button type="button" class="lvmini" id="lvmini" hidden><span class="lvdot" aria-hidden="true"></span><span>Тренировка идёт</span><b id="lvm_t">0:00</b><span class="sr">— развернуть</span></button>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
     <h2 id="dt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
