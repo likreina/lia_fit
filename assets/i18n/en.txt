@@ -2124,3 +2124,5 @@ Band: {0}
 {0}: assist {1}–{2} kg
 No band selected
 e.g. level 5 or green band
+Tap to open full size
+{0}: start and finish position, working muscles and key cues

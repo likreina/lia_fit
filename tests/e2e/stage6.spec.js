@@ -15,8 +15,8 @@ test('тестовый профиль: свой файл data-test.json, сво�
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
   page.once('dialog', d => d.accept());
-  await page.locator('#mnb').click();
-  await page.locator('#pswitch').click();
+  await page.locator('#pfbtn').click();
+  await page.locator('#pfp [data-pf="test"]').click();
   await expect(page.locator('.ptag')).toBeVisible();
   await expect.poll(() => test.puts).toBeGreaterThan(0);
   expect(test.data.workouts).toEqual([]);
@@ -91,7 +91,7 @@ test('бренд: знак в меню, в заставке — значок, л
   await page.goto('/app/');
   await expect(page.locator('.tabs .sbrand img, header h1 .hlogo').filter({visible: true}).first()).toBeVisible();
   await expect(page.locator('#splash img')).toHaveAttribute('src', /icon\.svg/);
-  await page.locator('#mnb').click();
+  if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
   await page.locator('#helpopen').click();
   await expect(page.locator('#helpv .foxsay img')).toBeVisible();
 });

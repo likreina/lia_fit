@@ -15,6 +15,21 @@ test.describe('техника упражнений', () => {
     await expect(page.locator('#tqyt')).toHaveAttribute('target', '_blank');
   });
 
+  test('иллюстрация техники: есть у упражнения из набора, загружается; у остальных скрыта', async ({page, repo, errors}) => {
+    await page.goto('/app/#library');
+    if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
+    await page.locator('#lq').fill('присед со штангой');
+    await page.locator('#llist [data-ltq="Присед со штангой"]').click();
+    const img = page.locator('#tqill img');
+    await expect(img).toBeVisible();
+    await expect(img).toHaveAttribute('alt', /Присед со штангой/);
+    await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBe(1448);
+    await page.locator('#tqv [data-close]').click();
+    await page.locator('#lq').fill('гакк');
+    await page.locator('#llist [data-ltq]').first().click();
+    await expect(page.locator('#tqill')).toBeHidden();
+  });
+
   test('своё видео техники сохраняется на устройстве и удаляется', async ({page, repo, errors}) => {
     await page.goto('/app/#growth');
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();

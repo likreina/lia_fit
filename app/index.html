@@ -56,15 +56,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
     <div class="mnp pfp" id="pfp" popover></div>
     <div class="mnp" id="mnp" popover>
-      <button class="mi" id="syncb" type="button"><i>⟳</i>Синхронизация данных</button>
-      <hr>
-      <button class="mi" id="exp" type="button"><i>↓</i>Таблица Excel / Google</button>
       <button class="mi" id="bk" type="button"><i>⎘</i>Резервная копия</button>
-      <button class="mi" id="djopen" type="button"><i>⇪</i>Загрузить дневник из файла или текста</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i>↑</i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
       <hr>
-      <a class="mi" href="#profile" id="pfopen"><i>☺</i>Профиль и анкета</a>
-      <button class="mi" id="pswitch" type="button"><i aria-hidden="true">🧪</i><span>Тестовый профиль</span></button>
       <label class="mi mlang"><i aria-hidden="true">🌐</i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
       <button class="mi" id="helpopen" type="button"><i aria-hidden="true">?</i>Как пользоваться</button>
       <a class="mi" href="../?home"><i>i</i>О дневнике</a>
@@ -73,7 +67,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">Дневник силы</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#growth" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><span class="ind" aria-hidden="true"></span></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">Дневник силы</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#growth" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><span class="ind" aria-hidden="true"></span><div class="sfoot" id="sfoot"></div></div></nav>
 
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
@@ -539,6 +533,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </form></div>
 <div class="ov" id="tqv" role="dialog" aria-modal="true" aria-labelledby="tqvt"><div class="dlg" style="max-width:760px">
   <h2 id="tqvt" tabindex="-1">Техника</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <figure class="tqill" id="tqill" hidden><a target="_blank" rel="noopener"><img alt="" width="1448" height="1086" loading="lazy" decoding="async"></a><figcaption class="note">Нажми, чтобы открыть крупно</figcaption></figure>
   <div class="tqgrid"><div class="tqbody" id="tqbody"></div><div class="tqinfo" id="tqinfo"></div></div>
   <a class="btn tqyt" id="tqyt" target="_blank" rel="noopener">Смотреть технику на YouTube <span aria-hidden="true">↗</span></a>
   <section class="tqvid" aria-labelledby="tqvh">

@@ -64,8 +64,8 @@ test.describe('перенаправления', () => {
   test('из дневника можно открыть лендинг через меню, и он не перенаправляет обратно', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page.locator('#bento .kpi').first()).toBeVisible();
-    await page.locator('#mnb').click();
-    await page.locator('#mnp a', {hasText: 'О дневнике'}).click();
+    if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
+    await page.locator('a.mi', {hasText: 'О дневнике'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
     await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Отслеживай свой прогресс.');
   });

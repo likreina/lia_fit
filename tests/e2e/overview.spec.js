@@ -32,8 +32,7 @@ test.describe('обзор', () => {
     await expect(page.locator('#bento .rleg li').first()).toContainText('/ 13');
     await expect(page.locator('#orh')).toHaveText('Цель на месяц');
     // цель тренировок в неделю меняется в анкете
-    await page.locator('#mnb').click();
-    await page.locator('#pfopen').click();
+    await page.locator('.tabs a[href="#profile"]').click();
     await page.locator('#pf_edit').click();
     await page.locator('#onb_sex [data-osex=f]').click();
     await page.locator('#onb_wg [data-owg="4"]').click();
