@@ -181,7 +181,7 @@ function draftProgram() {
   return {
     id: d.id || 'pg-' + Date.now().toString(36), name: d.name.trim() || 'Программа', ...(d.coach && d.coach.trim() ? {coach: d.coach.trim().slice(0, 60)} : {}), src: d.kind, start: d.start || C.today(), weeks: d.weeks,
     days: d.days.filter(x => x.items.length).map((x, i) => ({name: x.name.trim() || `День ${i + 1}`, items: x.items.filter(it => it.ex || it.src).map(it => ({
-      src: it.src || it.ex, ex: it.ex || it.src, plan: cellsOf(it, d.weeks).map(p => p ? {s: p.s, r: p.r, raw: p.raw} : {s: 3, r: 10, raw: '3×10'}),
+      src: it.src || it.ex, ex: it.ex || it.src, plan: cellsOf(it, d.weeks).map(p => p ? {s: p.s, r: p.r, raw: p.raw, ...(p.sets ? {sets: p.sets} : {})} : {s: 3, r: 10, raw: '3×10'}),
       ...(it.note ? {note: it.note} : {}), ...(it.ss ? {ss: true} : {}), ...(it.w ? {w: it.w} : {})}))})),
   };
 }
@@ -218,7 +218,7 @@ function startNext(slot) {
   // план тренера и подсказка по нагрузке — раздельно: в поля идёт план, подсказка показывается рядом
   const items = planWorkout(p, s, C.WC()).map(({plan, prev, ...it}, i) => {
     const pl = planAt(day.items[i], s.w), coachW = day.items[i].w ?? null;
-    return {...it, plan: {s: pl.s, r: pl.r || it.r, w: coachW, raw: plan || `${pl.s}×${pl.r}`},
+    return {...it, plan: {s: pl.s, r: pl.r || it.r, w: coachW, raw: plan || `${pl.s}×${pl.r}`, ...(pl.sets ? {sets: pl.sets.map(x => ({...x}))} : {})},
       rec: prev && it.w != null && it.w !== coachW ? {w: it.w, r: pl.r || it.r, why: `пересчёт от прошлого раза ${prev.s}×${prev.r}${prev.w ? ' · ' + prev.w + ' кг' : ''}`} : null};
   });
   if (C.startLive) { C.startLive(items, {title, prog: {id: p.id, w: s.w, d: s.d}}); return; }
@@ -241,12 +241,12 @@ function onClick(e) {
   if (!b) return;
   const p = activeProgram();
   if (b.dataset.pgo != null) { const [w, d] = b.dataset.pgo.split(':').map(Number); startNext({w, d}); }
-  else if (b.dataset.pskip != null && p) { const s = nextSlot(p); if (s) upd(p.id, x => ({...x, done: [...(x.done || []), {w: s.w, d: s.d, wid: '', skip: true, date: C.today()}]})); C.flash('Тренировка пропущена', {label: 'Отменить', fn: () => upd(p.id, x => ({...x, done: (x.done || []).slice(0, -1)}))}); }
+  else if (b.dataset.pskip != null && p) { const s = nextSlot(p); if (s) upd(p.id, x => ({...x, done: [...(x.done || []), {w: s.w, d: s.d, wid: '', skip: true, date: C.today()}]})); C.flash('Тренировка пропущена', {label: 'Вернуть', fn: () => upd(p.id, x => ({...x, done: (x.done || []).slice(0, -1)}))}); }
   else if (b.dataset.pname) { const x = progs().find(q => q.id === b.dataset.pname); if (!x) return; pnId = x.id; $('#pn_name').value = x.name || ''; $('#pn_coach').value = x.coach || ''; $('#pn_err').textContent = ''; C.openOv($('#pnv')); $('#pn_name').focus(); }
   else if (b.dataset.ppdf) { const x = progs().find(q => q.id === b.dataset.ppdf); if (x) programPDF(x); }
   else if (b.dataset.pfin && p) { if (!confirm('Завершить программу и подвести итоги?')) return; upd(p.id, x => ({...x, status: 'done', finished: C.today(), result: programResults(x, C.WC())})); C.flash('Программа завершена — итоги ниже'); }
   else if (b.dataset.pedit) { const x = progs().find(q => q.id === b.dataset.pedit); if (x) openDraft({days: x.days.map(d => ({name: d.name, items: d.items.map(it => ({...it}))})), weeks: x.weeks, notes: []}, x.src, x.name, x); }
-  else if (b.dataset.pdel) { const x = progs().find(q => q.id === b.dataset.pdel); if (!x || !confirm(`Удалить программу «${x.name}»? Тренировки в журнале останутся.`)) return; saveProgs(progs().filter(q => q.id !== x.id)); C.flash('Программа удалена'); }
+  else if (b.dataset.pdel) { const x = progs().find(q => q.id === b.dataset.pdel); if (!x) return; const was = progs(); saveProgs(was.filter(q => q.id !== x.id)); C.flash(`Программа «${x.name}» удалена. Тренировки в журнале остались`, {label: 'Вернуть', fn: () => saveProgs([...progs().filter(q => q.id !== x.id), x])}); }
   else if (b.dataset.pres) { saveProgs(progs().map(q => (q.id === b.dataset.pres ? {...q, status: 'active', finished: null, result: null} : q.status === 'active' ? {...q, status: 'paused'} : q))); }
   else if (b.dataset.plink && p) {
     const sel = $('#pg_linksel'), wid = sel && sel.value, s = nextSlot(p);

@@ -33,12 +33,24 @@ export function decodeOcrCell(c) {
 }
 
 // Подходы в строке: обычные «3*8» из текста/PDF/Excel и (для фото) расшифрованные ячейки
+// Пирамида в одной ячейке: «40×12, 50×10, 60×8» или «40кг×12 / 50кг×10» — вес и повторы каждого подхода
+const PYR_RE = /(?<![\d.,])(\d{2,3}(?:[.,]\d{1,3})?)\s*(?:кг|kg)?\s*[*xхХX×]\s*(\d{1,2})(?!\d)/gi;
+export function pyramidOf(t) {
+  const m = [...String(t).matchAll(PYR_RE)].map(x => ({w: parseFloat(x[1].replace(',', '.')), r: +x[2]})).filter(x => x.w >= 10 && x.r > 0);
+  return m.length >= 2 ? m : null;
+}
 function setsOf(cells, ocr) {
   const out = [];
   let firstAt = -1, pre = '';
   cells.forEach((c, i) => {
     const t = clean(c);
     let found = false;
+    const pyr = pyramidOf(t);
+    if (pyr) {
+      out.push({s: pyr.length, r: pyr[0].r, raw: pyr.map(x => `${String(x.w).replace('.', ',')}×${x.r}`).join(' · '), u: false, sets: pyr});
+      if (firstAt < 0) { firstAt = i; pre = t.slice(0, t.search(/\d/)); }
+      return;
+    }
     for (const m of t.matchAll(SET_RE)) {
       const r = m[2].replace(/\s/g, '').replace('–', '-');
       out.push({s: +m[1], r: reps(r), raw: `${m[1]}×${r}`, u: false});
@@ -79,6 +91,15 @@ const leadDigit = cells => { const c = clean(cells[0]); const m = c.match(/^(\d)
 
 // Главная функция: строки (массивы ячеек) → черновик программы для проверки пользователем.
 // opts.ocr — строки получены с фото: включает расшифровку «312» и подобных ячеек.
+// таблица «подход = столбец»: повторы и вес по столбцам → план каждого подхода (пирамида)
+function withWeights(it) {
+  const pl = it.plan[0];
+  if (!pl || !it.ws) return;
+  const n = Math.max(pl.rs?.length || 0, it.ws.length);
+  if (n < 2 || it.ws.every(w => w === it.ws[0])) return;
+  pl.sets = [...Array(n)].map((_, i) => ({w: it.ws[i] ?? it.ws[it.ws.length - 1], r: pl.rs?.[i] ?? pl.r}));
+  pl.s = n; pl.raw = pl.sets.map(x => `${String(x.w).replace('.', ',')}×${x.r}`).join(' · ');
+}
 export function parseProgram(rows, opts = {}) {
   const ocr = !!opts.ocr;
   const days = [], notes = [];
@@ -96,21 +117,22 @@ export function parseProgram(rows, opts = {}) {
     if (setsMode) {
       const li = cells.findIndex(c => /^(количество повторов|повторы|повторений|reps|repetitions)$/i.test(c));
       const wi = cells.findIndex(c => /^(вес|weight|кг)$/i.test(c));
-      if (li > 0 || wi > 0) {
+      if (li > 0 || wi >= 0) {
         const at = li > 0 ? li : wi, name = nameFrom(cells.slice(0, at), -1), vals = cells.slice(at + 1);
         const nums = vals.filter(v => /\d/.test(v)), note = vals.filter(v => !/\d/.test(v) || /[а-яa-z]{3}/i.test(v) && !/^\(?\d/.test(v)).join(' ');
         if (!cur) newDay();
-        let it = cur.items.find(x => x.src === name);
+        let it = cur.items.find(x => x.src === name) || (!name && wi >= 0 ? cur.items[cur.items.length - 1] : null);
         if (!it && name) { it = {src: name, plan: [], ss: /superset|суперсет/i.test(cells[0]), note: ''}; cur.items.push(it); }
         if (!it) continue;
         if (li > 0 && nums.length) {
           const pure = nums.filter(v => !/[а-яa-z]{3}/i.test(v));
           const r = reps(pure[0]);
-          it.plan = [{s: pure.length, r, raw: pure.every(v => v === pure[0]) ? `${pure.length}×${pure[0]}` : pure.join(' / '), u: false}];
+          it.plan = [{s: pure.length, r, raw: pure.every(v => v === pure[0]) ? `${pure.length}×${pure[0]}` : pure.join(' / '), u: false, rs: pure.map(reps)}];
           if (note) it.note = note;
-        } else if (wi > 0) {
+          if (it.ws) withWeights(it);
+        } else if (wi >= 0) {
           const ws = nums.map(v => parseFloat(v.replace(',', '.'))).filter(x => x > 0);
-          if (ws.length) it.w = ws[0];
+          if (ws.length) { it.w = ws[0]; it.ws = ws; withWeights(it); }
         }
         continue;
       }
@@ -134,7 +156,7 @@ export function parseProgram(rows, opts = {}) {
     let w = null;
     const wm = text.match(/(\d+(?:[.,]\d+)?)\s*(?:кг|kg)/i);
     if (wm) w = parseFloat(wm[1].replace(',', '.'));
-    cur.items.push({src: name, plan: sets.map(({s, r, raw, u}) => ({s, r, raw, u})), ss: false, note: '', ...(w ? {w} : {})});
+    cur.items.push({src: name, plan: sets.map(({s, r, raw, u, sets: ps}) => ({s, r, raw, u, ...(ps ? {sets: ps} : {})})), ss: false, note: '', ...(w && !sets.some(x => x.sets) ? {w} : {})});
     void blockWeeks;
   }
   // фото: если заголовок блока не распознался, два дня слиплись — делим по номерам дней
@@ -152,6 +174,7 @@ export function parseProgram(rows, opts = {}) {
     const at = days.indexOf(day);
     days.splice(at, 1, ...parts.map((items, i) => ({name: i ? '' : day.name, items})));
   }
+  for (const d of days) for (const it of d.items) { delete it.ws; for (const p of it.plan) delete p.rs; }
   const kept = days.filter(d => d.items.length).map((d, i) => ({name: d.name || `День ${i + 1}`, items: d.items}));
   const weeks = Math.max(1, ...kept.flatMap(d => d.items.map(i => i.plan.length)));
   return {days: kept, weeks, notes, uncertain: kept.reduce((n, d) => n + d.items.reduce((m, i) => m + i.plan.filter(p => p.u).length, 0), 0)};

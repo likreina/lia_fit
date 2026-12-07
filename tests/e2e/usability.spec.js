@@ -131,7 +131,7 @@ test.describe('форма тренировки', () => {
 });
 
 test.describe('удаление с отменой', () => {
-  test('тренировку можно вернуть кнопкой «Отменить»', async ({page, repo, errors}) => {
+  test('тренировку можно вернуть кнопкой «Вернуть»', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#journal');
     await expect(page.locator('#st')).toContainText('Сохранено');
@@ -139,18 +139,18 @@ test.describe('удаление с отменой', () => {
     const id = await first.getAttribute('data-id');
     await first.locator('[data-del]').click();
     await expect(page.locator(`#wk article[data-id="${id}"]`)).toHaveCount(0);
-    await page.locator('.msg button', {hasText: 'Отменить'}).click();
+    await page.locator('.msg button', {hasText: 'Вернуть'}).click();
     await expect(page.locator(`#wk article[data-id="${id}"]`)).toHaveCount(1);
     await expect.poll(() => repo.data.workouts.some(w => w.id === id)).toBe(true);
     await expect.poll(() => repo.data.workouts.length).toBe(DATA.workouts.length);
   });
 
-  test('замер можно вернуть кнопкой «Отменить»', async ({page, repo, errors}) => {
+  test('замер можно вернуть кнопкой «Вернуть»', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#body');
     await page.locator('#btb [data-bd]').first().click();
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length - 1);
-    await page.locator('.msg button', {hasText: 'Отменить'}).click();
+    await page.locator('.msg button', {hasText: 'Вернуть'}).click();
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length);
   });
 });

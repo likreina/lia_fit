@@ -1201,7 +1201,7 @@ streak: {0} {1}
 {0}{1} of {2} {3}{4}
 {0} times in a row {1}×{2} at {3} kg
 {0} {1}, {2} of them in the diary
-% — how much strength has grown (≈1RM, counts both weight and reps): the best of the last 3 workouts vs the best of the first 3. For bodyweight exercises — by reps.
+% — how much strength has grown (≈1RM, counts both weight and reps): the best of the last 3 workouts vs the best of the first 3. 1RM is estimated only from sets of up to 10 reps — formulas overestimate the max at 15–20 reps; such sets count as endurance records. For bodyweight exercises — by reps.
 Tonnage = sets × reps × weight. “Per arm” / “per leg” weight and single-side exercises count ×2. Sets without weight use the bodyweight share from the latest measurement (if set for the exercise). Exercise tonnage is split between muscles by percentages — you can adjust them in the exercise card in the “Progress” tab.
 level not recorded
 Period started
@@ -2129,3 +2129,56 @@ Tap to open full size
 Lifted today: {0} t
 Lifted today: {0} kg
 Today’s workout is done
+Rest timer after a set
+Rest timer starts automatically after a set
+Rest timer on
+Rest timer off
+Start rest timer
+Can't load that:
+or
+This weight can't be loaded with plates — pick the nearest
+step {0} kg
+Weight step {0} kg — change
+Weight step {0} kg
+Weight {0} kg
+Weight −{0} kg, set {1}
+Weight +{0} kg, set {1}
+plan {0}
+was {0} · plan {1}
+For reference: {0} — {1}. Different gym or machine — weights not filled in.
+For reference: {0} · {1} — {2}. Different gym or machine — weights not filled in.
+From your watch (optional)
+Duration and watch data (optional)
+Avg HR
+Max HR
+kcal from watch
+we'll estimate
+Add workout burn to the calorie target
+add to target
+Burned in workouts:
+incl. strength from watch: {0}
+What each type of activity gives you and how to do it safely. Calories burned are estimated from MET tables and your weight. If you entered kcal from your watch, we use those.
+No peanuts
+No fish
+No shellfish
+No sesame
+No soy
+Allergens:
+No major allergens in the ingredients
+. Check the label: ingredients vary by brand.
+ · no data: {0}
+Macros: no data
+Macros: no data
+⚠ No macro data for {0} {1} — protein, fat and carbs below are understated.
+items
+items
+Template deleted
+Undo
+Program “{0}” deleted. Workouts stay in the log
+(endurance)
+(watch)
+156 exercises: technique in text, 12 illustrated
+Offline entries wait on your device
+Recipe ideas that fit what’s left
+Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser and are sent once you're back online. The diary opens offline if it has been opened on this device before; food and gym search need a connection. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.
+Nothing: entries are saved in the browser on this device right away. To see them on your phone and computer at once, sync currently needs a setup step — see “Help” inside the diary. We're working on a regular email sign-in.

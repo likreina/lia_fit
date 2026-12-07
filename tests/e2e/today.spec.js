@@ -32,6 +32,9 @@ test('тренировка идёт: подходы с галочками, от�
   await expect(ex.locator('[data-f=r]').first()).not.toHaveValue('');
   await ex.locator('[data-ok="0"]').click();
   await expect(ex.locator('[data-ok="0"]')).toHaveAttribute('aria-pressed', 'true');
+  // таймер отдыха по умолчанию выключен: сам не запускается, есть ручная кнопка
+  await expect(page.locator('#lv_rest')).toBeHidden();
+  await page.locator('#lv_rbtn').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();

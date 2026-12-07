@@ -4,6 +4,7 @@ import {esc, fmt, num} from './core.js';
 import {FOODS, MEALS, recipeTotals} from './nutrition.js';
 import {RECIPES, MEAL_CODE} from './recipes-db.js';
 import {RECIPE_CREDITS} from './recipe-credits.js';
+import {ALLERGENS, ALG_NAME, recipeAllergens} from './allergens.js';
 
 const $ = s => document.querySelector(s);
 let C = null, edit = null;
@@ -65,7 +66,7 @@ export function initRecipes(ctx) {
     else if (b.dataset.red && r) openRC(r);
     else if (b.dataset.rdel && r) {
       C.change({t: 'prof', p: {recipes: recipes().filter(x => x.id !== r.id)}});
-      C.flash('Рецепт удалён', {label: 'Отменить', fn: () => C.change({t: 'prof', p: {recipes: [...recipes(), r]}})});
+      C.flash('Рецепт удалён', {label: 'Вернуть', fn: () => C.change({t: 'prof', p: {recipes: [...recipes(), r]}})});
     } else if (b.dataset.radd && r) {
       const t = recipeTotals(r);
       C.addFood({name: r.name, g: t.portion, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100});
@@ -101,11 +102,10 @@ export function initRecipes(ctx) {
 /* ---------- подборка рецептов: база с фото, по приёму пищи и под оставшиеся калории ---------- */
 const FM = new Map(FOODS.map(f => [f[0], f]));
 const dbItems = r => r.i.map(([name, g]) => { const f = FM.get(name) || [name, 0, 0, 0, 0]; return {name, g, k100: f[1], p100: f[2], f100: f[3], c100: f[4]}; });
-// аллергены и особенности — по составу (продукты из базы); «без X» = ни одного продукта с X
-const ALG = {dairy: /Молоко|Творог|Сметана|йогурт|Йогурт|Сыр|Кефир|сливочное|Протеин/, gluten: /Мука|Хлеб|Макароны|Булгур|Тортилья|Овсянка|Хлебцы/, nuts: /орех|Арахис/, egg: /Яйцо/};
-const algOf = r => Object.keys(ALG).filter(k => r.i.some(([n]) => ALG[k].test(n)));
+// аллергены — по справочнику продуктов (allergens.js); «без X» = ни одного продукта с X,
+// продукт без данных = рецепт не показываем при любом исключении (лучше не показать, чем ошибиться)
 const diff = r => r.s.length <= 2 && r.t <= 10 ? 'Очень легко' : r.t <= 25 ? 'Легко' : 'Средне';
-const DB = RECIPES.map(r => ({...r, items: dbItems(r), T: recipeTotals({serv: 1, items: dbItems(r)}), alg: algOf(r)}));
+const DB = RECIPES.map(r => ({...r, items: dbItems(r), T: recipeTotals({serv: 1, items: dbItems(r)}), ...((a) => ({alg: a.alg, unk: a.unknown}))(recipeAllergens(r.i))}));
 let pMeal = null, pFit = true, pTag = '', pTime = 0, pNo = new Set(), pick = null, pScale = 1;
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 21 ? 'dinner' : 'snack'; };
 const img = (r, cls = '') => RECIPE_CREDITS[r.id] ? `<img class="${cls}" src="../assets/img/recipes/${r.id}.webp" alt="" loading="lazy" width="480" height="360">` : `<span class="rph ${cls}" aria-hidden="true">🍽</span>`;
@@ -114,7 +114,7 @@ const macro = (t, k = 1) => `Б ${Math.round(t.p * k)} · Ж ${Math.round(t.f * 
 export function renderPicks() {
   if (!C) return;
   const meal = pMeal || mealNow(), code = MEAL_CODE[meal], left = C.left();
-  let L = DB.filter(r => r.m.includes(code) && (!pTag || r.tags.includes(pTag)) && (!pTime || r.t <= pTime) && !r.alg.some(a => pNo.has(a)));
+  let L = DB.filter(r => r.m.includes(code) && (!pTag || r.tags.includes(pTag)) && (!pTime || r.t <= pTime) && !r.alg.some(a => pNo.has(a)) && !(pNo.size && r.unk.length));
   const all = L.length;
   if (pFit && left != null) L = L.filter(r => r.T.kcal <= left);
   L.sort((a, b) => b.T.p / b.T.kcal - a.T.p / a.T.kcal);
@@ -124,7 +124,7 @@ export function renderPicks() {
   C.setHTML($('#rpick'), `<div class="mhead"><h3>Подборка рецептов</h3></div>${lt}
     <div class="chips" role="group" aria-label="Приём пищи">${MEALS.map(([k, t]) => `<button type="button" class="chip" data-pm="${k}" aria-pressed="${k === meal}">${t}</button>`).join('')}</div>
     <div class="chips rflt" role="group" aria-label="Фильтры">${left != null && left > 0 ? `<button type="button" class="chip" data-pfit aria-pressed="${pFit}">Помещается в остаток</button>` : ''}<button type="button" class="chip" data-ptag="hp" aria-pressed="${pTag === 'hp'}">Много белка</button><button type="button" class="chip" data-ptag="veg" aria-pressed="${pTag === 'veg'}">Без мяса и рыбы</button><button type="button" class="chip" data-ptime="20" aria-pressed="${pTime === 20}">До 20 минут</button></div>
-    <details class="ralg"${pNo.size ? ' open' : ''}><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${[['dairy', 'Без молочного'], ['gluten', 'Без глютена'], ['nuts', 'Без орехов'], ['egg', 'Без яиц']].map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details>
+    <details class="ralg"${pNo.size ? ' open' : ''}><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${ALLERGENS.map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details>
     ${L.length ? `<ul class="rgrid">${L.map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg')}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>`
       : `<p class="note">${all ? 'Целая порция не помещается в остаток. Сними фильтр «Помещается в остаток» — в карточке рецепта можно взять половину порции.' : 'Под эти фильтры рецептов нет.'}</p>`}`);
 }
@@ -137,6 +137,7 @@ function renderPickDlg() {
     <dl class="rdk"><div><dt>Ккал</dt><dd>${kc(t.kcal * k)}</dd></div><div><dt>Белки</dt><dd>${Math.round(t.p * k)}</dd></div><div><dt>Жиры</dt><dd>${Math.round(t.f * k)}</dd></div><div><dt>Углеводы</dt><dd>${Math.round(t.c * k)}</dd></div></dl>
     ${left != null && left > 0 ? `<p class="note">${t.kcal * k <= left ? `Помещается в остаток: после него останется ${kc(left - t.kcal * k)} ккал.` : `Больше остатка на ${kc(t.kcal * k - left)} ккал — уменьши порцию.`}</p>` : ''}
     <div class="f rdsc"><span class="lb" id="rd_scl">Порция</span><div class="chips" role="group" aria-labelledby="rd_scl">${[0.5, 0.75, 1, 1.5, 2].map(x => `<button type="button" class="chip" data-sc="${x}" aria-pressed="${x === k}">${x === 1 ? '1 порция' : String(x).replace('.', ',') + '×'}</button>`).join('')}</div></div>
+    <p class="note ralgl">${r.alg.length ? `Аллергены: <b>${esc(r.alg.map(x => ALG_NAME[x]).join(', '))}</b>` : 'Основных аллергенов в составе нет'}${r.unk.length ? ` · нет данных: ${esc(r.unk.join(', '))}` : ''}. Проверяй упаковку: состав у производителей разный.</p>
     <h3>Ингредиенты</h3><ul class="rdi">${r.items.map(it => `<li><span>${esc(it.name)}</span><b>${Math.round(it.g * k)} г</b></li>`).join('')}</ul>
     <p class="note">КБЖУ рассчитаны по базе продуктов и примерные: точные значения зависят от марки и способа приготовления.</p>
     <h3>Как готовить</h3><ol class="rds">${r.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>

@@ -83,7 +83,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
       <div class="frow"><input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select></div>
       <div class="list" id="list"></div>
-      <p class="note" style="margin:10px 0 0">% — насколько выросла сила за выбранный период. Считаем по расчётному максимуму (≈1ПМ): так подходы с разным весом и повторами можно сравнить. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам.</p>
+      <p class="note" style="margin:10px 0 0">% — насколько выросла сила за выбранный период. Считаем по расчётному максимуму (≈1ПМ): так подходы с разным весом и повторами можно сравнить. 1ПМ считаем только по подходам до 10 повторов — на 15–20 повторов формулы завышают максимум; такие подходы идут в рекорды выносливости. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам.</p>
     </div>
     <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
   </div>
@@ -318,13 +318,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <label class="f">Вид<select id="a_type"></select></label>
       <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Минут<input id="a_min" inputmode="numeric" placeholder="45"></label><label class="f" id="a_kmw">Км<input id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
       <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
+      <div class="arow"><label class="f">ккал с часов<input id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Пульс ср.<input id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
       <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
       <p class="note flag" id="a_err" role="alert"></p>
       <div class="acts"><button type="submit" class="primary" id="a_save">Добавить</button><button type="button" class="ghost" id="a_cancel" hidden>Отмена</button></div>
     </form>
     <section class="panel" aria-labelledby="ash"><h3 id="ash">Последние 7 дней</h3><dl class="jresk" id="a_sum"></dl><div id="a_list"></div></section>
   </div>
-  <section class="panel" aria-labelledby="arh" style="margin-top:16px"><h3 id="arh">Справочник</h3><p class="note">Что даёт каждый вид нагрузки и как делать его безопасно. Расход калорий — примерный, по таблицам MET и твоему весу.</p><div class="arefs" id="a_ref"></div></section>
+  <section class="panel" aria-labelledby="arh" style="margin-top:16px"><h3 id="arh">Справочник</h3><p class="note">Что даёт каждый вид нагрузки и как делать его безопасно. Расход калорий — примерный, по таблицам MET и твоему весу. Если записала ккал с часов, берём их.</p><div class="arefs" id="a_ref"></div></section>
 </div></section>
 <section class="band" id="tab-steps" style="padding-top:20px" hidden><div class="wrap">
   <div class="mhead"><h2>Шаги</h2></div>
@@ -348,9 +349,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <div class="ov" id="lv" role="dialog" aria-modal="true" aria-labelledby="lv_h">
   <div class="dlg lvd">
-    <div class="lvtop"><div><h2 id="lv_h" tabindex="-1">Тренировка идёт</h2><p class="lvmeta"><span class="lvclock" id="lv_time" role="timer" aria-label="Время тренировки">0:00</span> · <span id="lv_prog"></span></p></div>
-      <span class="acts"><button type="button" class="ghost" id="lv_min" aria-label="Свернуть тренировку">Свернуть</button><button type="button" class="primary" id="lv_done">Завершить</button></span></div>
-    <div class="lvopts"><label class="f">Зал<select id="lv_gym"></select></label><label class="f">Отдых между подходами<select id="lv_rl"><option value="60">1 мин</option><option value="90">1,5 мин</option><option value="120">2 мин</option><option value="180">3 мин</option><option value="240">4 мин</option></select></label></div>
+    <div class="lvtop"><div><h2 id="lv_h" tabindex="-1">Тренировка идёт</h2><p class="lvmeta"><span id="lv_prog"></span></p></div>
+      <span class="acts"><button type="button" class="ghost" id="lv_min" aria-label="Свернуть тренировку">Свернуть</button></span></div>
+    <div class="lvopts"><label class="f">Зал<select id="lv_gym"></select></label><label class="fdonly lvra"><input type="checkbox" id="lv_ra"> Таймер отдыха после подхода</label><label class="f">Отдых между подходами<select id="lv_rl"><option value="60">1 мин</option><option value="90">1,5 мин</option><option value="120">2 мин</option><option value="180">3 мин</option><option value="240">4 мин</option></select></label></div>
     <p class="note flag" id="lv_err" role="alert"></p>
     <p class="note flag lvsave" id="lv_save" role="alert" hidden></p>
     <ol class="lvl" id="lv_list"></ol>
@@ -358,7 +359,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <form class="lvq" id="lv_qf" role="search"><label class="sr" for="lv_q">Найти упражнение</label><input id="lv_q" list="lv_names" autocomplete="off" placeholder="Найти упражнение: присед, жим, мост…"><button type="submit" id="lv_qb">+ Упражнение</button></form>
     <datalist id="lv_names"></datalist>
     <datalist id="bandlist"><option value="Оранжевая / жёлтая резинка (2–15 кг)"></option><option value="Красная резинка (5–22 кг)"></option><option value="Фиолетовая резинка (12–36 кг)"></option><option value="Зелёная резинка (17–54 кг)"></option><option value="Синяя / чёрная резинка (23–77 кг)"></option></datalist>
+    <fieldset class="lvfin"><legend>С часов (по желанию)</legend><label class="f">ккал<input id="lv_kc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Пульс ср.<input id="lv_hr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="lv_hm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
+    <div class="lvfoot">
     <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span>Отдых <b id="lv_rv">1:30</b></span><button type="button" class="ghost sm" data-rd="-15" aria-label="Отдых на 15 секунд меньше">−15 с</button><button type="button" class="ghost sm" data-rd="15" aria-label="Отдых на 15 секунд больше">+15 с</button><button type="button" class="ghost sm" data-rskip>Пропустить</button></div>
+    <div class="lvbar"><span class="lvclock" id="lv_time" role="timer" aria-label="Время тренировки">0:00</span><button type="button" class="ghost sm" id="lv_rbtn" aria-label="Запустить таймер отдыха">Отдых</button><button type="button" class="primary" id="lv_done">Завершить</button></div>
+    </div>
     <p class="sr" id="lv_say" aria-live="polite"></p>
   </div>
 </div>
@@ -393,6 +398,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <p class="note" id="qmsg" aria-live="polite">Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.</p>
     </div>
     <div class="rows" id="rows"></div>
+    <fieldset class="lvfin fwatch"><legend>Длительность и данные с часов (по желанию)</legend><label class="f">Минут<input id="fdur" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">ккал<input id="fkc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Пульс ср.<input id="fhr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="fhm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
     <p class="note">Упражнения с одинаковым названием считаются одним — прогресс общий для всех залов. Если в другом зале это другой тренажёр, дай ему своё название. Вес можно писать с запятой.</p>
     <p class="note flag" id="ferr" role="alert"></p>
     <div class="dfoot">
@@ -405,13 +411,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 id="helpt" tabindex="-1">Как пользоваться</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div class="foxsay"><img src="../assets/img/fox.svg" width="72" height="72" alt=""><p>Привет! Я Лиса — помогу разобраться. Семь шагов, и дневник твой.</p></div>
   <ol class="help">
-    <li><b>Подключи запись.</b> Меню ⋯ → «Синхронизация данных» → вставь ключ. С тем же ключом на телефоне и компьютере будут одни и те же данные; личное (имя, цикл, здоровье) хранится зашифрованным.</li>
+    <li><b>Записи сохраняются сразу</b> — в браузере на этом устройстве. Чтобы на телефоне и компьютере были одни и те же данные, подключи синхронизацию: нажми на значок состояния в шапке (рядом с ◐) → «Синхронизация данных». Сейчас для неё нужен личный ключ GitHub: записи хранятся в твоём приватном репозитории <code>lia_fit-data</code>, ключ создаётся за пару минут по шагам в том же окне и хранится только в этом браузере. Личное (имя, цикл, здоровье) шифруется. Скоро будет обычный вход по почте.</li>
     <li><b>Записывай тренировки.</b> Зелёная кнопка «Записать тренировку»: выбери упражнение — подставится прошлый раз. Можно надиктовать или написать текстом: «присед 3х10 40».</li>
     <li><b>Тренируешься с тренером?</b> «Тренировки → Программа» → загрузи программу файлом, фото или текстом. Каждый день в «Обзоре» будет тренировка по плану, а в конце — итоги программы в «Журнале».</li>
     <li><b>Следи за прогрессом.</b> «Прогресс» — рост силы по каждому упражнению (по расчётному 1ПМ), мышцы, рекорды. В «Журнале» — сводка за любой период и выгрузка в PDF.</li>
     <li><b>Питание, шаги, кардио.</b> «Питание» — еда с поиском товаров по названию и штрихкоду; «Тренировки → Шаги» — шаги за день; «Тренировки → Другие» — бег, йога, плавание.</li>
-    <li><b>Хочешь попробовать без риска?</b> Меню ⋯ → «Тестовый профиль» — отдельный пустой дневник. Твои записи там не меняются.</li>
-    <li><b>На телефоне как приложение.</b> Открой сайт в браузере → «Поделиться» → «На экран Домой». Работает и без интернета — записи отправятся, когда сеть появится.</li>
+    <li><b>Хочешь попробовать без риска?</b> Нажми на имя профиля в шапке → «Тестовый профиль» — отдельный пустой дневник. Твои записи там не меняются.</li>
+    <li><b>На телефоне как приложение.</b> Открой сайт в браузере → «Поделиться» → «На экран Домой». Если дневник уже открывался на этом устройстве, он откроется и без сети; записи подождут и отправятся, когда сеть появится. Поиск продуктов и залов без сети не работает.</li>
   </ol>
   <p class="note">Дневник не заменяет врача и тренера. При болезнях, травмах и во время беременности — сначала консультация врача.</p>
   <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="primary" data-close>Понятно</button></div>

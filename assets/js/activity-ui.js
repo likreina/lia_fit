@@ -33,7 +33,8 @@ export const ACTS = [
 ];
 const LVL = [['low', 'Лёгкая'], ['mid', 'Средняя'], ['high', 'Высокая']];
 const actOf = k => ACTS.find(a => a.k === k) || ACTS[ACTS.length - 1];
-export const actKcal = (a, kg) => { const t = actOf(a.type), li = Math.max(0, LVL.findIndex(l => l[0] === a.lvl)); return kg && a.min ? Math.round(t.met[li] * kg * a.min / 60) : null; };
+// ккал с часов важнее оценки по MET
+export const actKcal = (a, kg) => { if (a.kcal > 0) return a.kcal; const t = actOf(a.type), li = Math.max(0, LVL.findIndex(l => l[0] === a.lvl)); return kg && a.min ? Math.round(t.met[li] * kg * a.min / 60) : null; };
 export const stepGoal = P => +P.stepGoal || 8000;
 export const stepKcal = (n, kg) => Math.round(n * 0.57 * (kg || 70) / 1000);
 
@@ -48,7 +49,7 @@ export function initActivity(ctx) {
   $('#tab-other').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aed) editAct(b.dataset.aed);
-    else if (b.dataset.adel) { const a = (C.PR().acts || []).find(x => x.id === b.dataset.adel); C.change({t: 'adel', id: b.dataset.adel}); C.flash('Запись удалена', a ? {label: 'Отменить', fn: () => C.change({t: 'aup', a})} : undefined); }
+    else if (b.dataset.adel) { const a = (C.PR().acts || []).find(x => x.id === b.dataset.adel); C.change({t: 'adel', id: b.dataset.adel}); C.flash('Запись удалена', a ? {label: 'Вернуть', fn: () => C.change({t: 'aup', a})} : undefined); }
     else if (b.dataset.aref) { $('#a_type').value = b.dataset.aref; syncDist(); $('#aform').scrollIntoView({behavior: 'smooth', block: 'center'}); $('#a_min').focus({preventScroll: true}); }
   });
   $('#sform2').addEventListener('submit', e => { e.preventDefault(); saveSteps(); });
@@ -57,7 +58,7 @@ export function initActivity(ctx) {
     if (b.dataset.sadd) { const v = (num($('#s_n').value) || 0) + +b.dataset.sadd; $('#s_n').value = v; }
     else if (b.dataset.sgoal) C.change({t: 'prof', p: {stepGoal: +b.dataset.sgoal}});
     else if (b.dataset.sed) { $('#s_d').value = b.dataset.sed; $('#s_n').value = (C.PR().steps || {})[b.dataset.sed] || ''; $('#s_n').focus(); }
-    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; C.change({t: 'stp', date: d, n: 0}); C.flash('Запись удалена', {label: 'Отменить', fn: () => C.change({t: 'stp', date: d, n})}); }
+    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; C.change({t: 'stp', date: d, n: 0}); C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n})}); }
   });
   $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] || ''; });
   resetAct();
@@ -66,13 +67,13 @@ export function initActivity(ctx) {
 
 function syncDist() { $('#a_kmw').hidden = !actOf($('#a_type').value).dist; }
 function resetAct() {
-  aEdit = null; $('#a_d').value = C.today(); $('#a_min').value = ''; $('#a_km').value = ''; $('#a_note').value = ''; $('#a_err').textContent = '';
+  aEdit = null; $('#a_d').value = C.today(); $('#a_min').value = ''; $('#a_km').value = ''; $('#a_note').value = ''; $('#a_kc').value = ''; $('#a_hr').value = ''; $('#a_err').textContent = '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === 'mid');
   $('#a_save').textContent = 'Добавить'; $('#a_cancel').hidden = true; syncDist();
 }
 function editAct(id) {
   const a = (C.PR().acts || []).find(x => x.id === id); if (!a) return;
-  aEdit = a.id; $('#a_type').value = a.type; $('#a_d').value = a.date; $('#a_min').value = a.min || ''; $('#a_km').value = a.km ? fmt(a.km) : ''; $('#a_note').value = a.n || '';
+  aEdit = a.id; $('#a_type').value = a.type; $('#a_d').value = a.date; $('#a_min').value = a.min || ''; $('#a_km').value = a.km ? fmt(a.km) : ''; $('#a_note').value = a.n || ''; $('#a_kc').value = a.kcal || ''; $('#a_hr').value = a.hr || '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === (a.lvl || 'mid'));
   $('#a_save').textContent = 'Сохранить'; $('#a_cancel').hidden = false; syncDist();
   $('#aform').scrollIntoView({behavior: 'smooth', block: 'center'}); $('#a_min').focus({preventScroll: true});
@@ -83,6 +84,9 @@ function saveAct() {
   const type = $('#a_type').value, a = {id: aEdit || 'a-' + date + '-' + Date.now().toString(36), date, type, min, lvl: document.querySelector('[data-alvl][aria-pressed=true]')?.dataset.alvl || 'mid'};
   if (km > 0 && actOf(type).dist) a.km = Math.round(km * 100) / 100;
   const n = $('#a_note').value.trim().slice(0, 120); if (n) a.n = n;
+  const kc = Math.round(num($('#a_kc').value) || 0), hr = Math.round(num($('#a_hr').value) || 0);
+  if (kc > 0 && kc <= 5000) a.kcal = kc;
+  if (hr >= 40 && hr <= 230) a.hr = hr;
   const was = !!aEdit;
   C.change({t: 'aup', a}); resetAct(); C.flash(was ? 'Запись изменена' : 'Тренировка добавлена');
 }
@@ -99,13 +103,15 @@ export function renderActivity(kg) {
   // ---- другие тренировки
   const acts = [...(P.acts || [])].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const wk = addDays(td, -6), w7 = acts.filter(a => a.date >= wk && a.date <= td);
-  const kc = w7.reduce((s, a) => s + (actKcal(a, kg) || 0), 0), mins = w7.reduce((s, a) => s + a.min, 0);
+  // + ккал с часов у силовых за ту же неделю
+  const wkc = C.W().filter(w => w.date >= wk && w.date <= td && w.kcal > 0).reduce((s, w) => s + w.kcal, 0);
+  const kc = w7.reduce((s, a) => s + (actKcal(a, kg) || 0), 0) + wkc, mins = w7.reduce((s, a) => s + a.min, 0);
   $('#aform').hidden = !can;
   C.setHTML($('#a_sum'), `<div><dt>Тренировок</dt><dd>${w7.length}</dd></div>
     <div><dt>Время</dt><dd>${mins >= 60 ? `${Math.floor(mins / 60)}<small> ч</small> ${mins % 60}<small> мин</small>` : `${mins}<small> мин</small>`}</dd></div>
-    <div><dt>Расход, примерно</dt><dd>${kg ? nf(kc) + '<small> ккал</small>' : '—'}</dd></div>`);
+    <div><dt>Расход, примерно</dt><dd>${kg || kc ? nf(kc) + '<small> ккал</small>' : '—'}</dd>${wkc ? `<small class="note">в т. ч. силовые с часов: ${nf(wkc)}</small>` : ''}</div>`);
   const item = a => { const t = actOf(a.type), k = actKcal(a, kg), lv = LVL.find(l => l[0] === a.lvl)?.[1].toLowerCase();
-    return `<li><span class="ai" aria-hidden="true">${t.i}</span><div><b>${esc(t.n)}</b><small>${esc(dLong(a.date))} · ${a.min} мин${a.km ? ` · ${esc(fmt(a.km))} км` : ''}${lv ? ` · ${esc(lv)} интенсивность` : ''}${k ? ` · ≈ ${nf(k)} ккал` : ''}</small>${a.n ? `<small class="an">${esc(a.n)}</small>` : ''}</div>
+    return `<li><span class="ai" aria-hidden="true">${t.i}</span><div><b>${esc(t.n)}</b><small>${esc(dLong(a.date))} · ${a.min} мин${a.km ? ` · ${esc(fmt(a.km))} км` : ''}${lv ? ` · ${esc(lv)} интенсивность` : ''}${k ? ` · ${a.kcal > 0 ? '' : '≈ '}${nf(k)} ккал${a.kcal > 0 ? ' (часы)' : ''}` : ''}${a.hr ? ` · ♥ ${a.hr}` : ''}</small>${a.n ? `<small class="an">${esc(a.n)}</small>` : ''}</div>
       ${can ? `<span class="acts"><button type="button" class="ghost sm" data-aed="${esc(a.id)}">Изменить</button><button type="button" class="ghost sm" data-adel="${esc(a.id)}" aria-label="Удалить ${esc(t.n)} ${esc(dShort(a.date))}">✕</button></span>` : ''}</li>`; };
   const older = acts.filter(a => a.date < wk).slice(0, 60);
   let yp = '';

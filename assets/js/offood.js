@@ -17,7 +17,8 @@ export function toFood(p) {
   if (!name || k == null) return null;
   // brands: строка «A, B» (API товара) или массив «xx:A» (поиск)
   const brand = (Array.isArray(p.brands) ? p.brands[0] || '' : (p.brands || '').split(',')[0]).replace(/^[a-z]{2}:/, '').trim();
-  return [brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name, k, r1(n.proteins_100g) || 0, r1(n.fat_100g) || 0, r1(n.carbohydrates_100g) || 0, false, brand, p.code || ''];
+  return [brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name, k, r1(n.proteins_100g), r1(n.fat_100g), r1(n.carbohydrates_100g), // нет в базе OFF — null, а не 0
+     false, brand, p.code || ''];
 }
 
 export const isBarcode = q => /^\d{8,14}$/.test(q.replace(/\s/g, ''));
