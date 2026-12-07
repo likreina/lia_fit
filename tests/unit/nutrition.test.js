@@ -42,10 +42,13 @@ test('вода: 30 мл/кг, +500 мл в день тренировки', () =>
 });
 
 test('записи еды и итоги дня', () => {
-  assert.deepEqual(entryTotals({g: 150, k100: 100, p100: 10, f100: 2, c100: 5}), {kcal: 150, p: 15, f: 3, c: 7.5});
+  assert.deepEqual(entryTotals({g: 150, k100: 100, p100: 10, f100: 2, c100: 5}), {kcal: 150, p: 15, f: 3, c: 7.5, u: false});
   assert.equal(entryTotals({kcal: 420}).kcal, 420);
   const F = [{date: '2026-01-01', g: 200, k100: 100}, {date: '2026-01-01', kcal: 300}, {date: '2026-01-02', kcal: 999}];
   assert.equal(dayTotals(F, '2026-01-01').kcal, 500);
+  // БЖУ не указаны — это «нет данных», а не ноль
+  assert.equal(entryTotals({g: 100, k100: 200, p100: null, f100: 5, c100: 10}).u, true);
+  assert.equal(dayTotals(F, '2026-01-01').u, 2);
 });
 
 test('итоги периода: дефицит и килограммы жира', () => {

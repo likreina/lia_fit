@@ -1201,7 +1201,7 @@ Serie: {0} {1}
 {0}{1} von {2} {3}{4}
 {0}-mal in Folge {1}×{2} mit {3} kg
 {0} {1}, davon im Tagebuch — {2}
-% — wie stark die Kraft gewachsen ist (≈1RM, berücksichtigt Gewicht und Wiederholungen): das beste der letzten 3 Trainings gegenüber dem besten der ersten 3. Bei Übungen ohne Gewicht — nach Wiederholungen.
+% — wie stark die Kraft gewachsen ist (≈1RM, berücksichtigt Gewicht und Wiederholungen): das beste der letzten 3 Trainings gegenüber dem besten der ersten 3. Das 1RM wird nur aus Sätzen bis 10 Wiederholungen geschätzt — bei 15–20 überschätzen Formeln das Maximum; solche Sätze zählen als Ausdauerrekorde. Bei Übungen ohne Gewicht — nach Wiederholungen.
 Tonnage = Sätze × Wiederholungen × Gewicht. Gewicht „pro Arm“ / „pro Bein“ und einseitige Übungen zählen ×2. Sätze ohne Gewicht — nach dem Anteil des Körpergewichts aus der letzten Messung (falls für die Übung festgelegt). Die Tonnage der Übung wird prozentual auf die Muskeln verteilt — anpassen kannst du das in der Übungskarte im Tab „Fortschritt“.
 Stufe nicht erfasst
 Periode hat begonnen
@@ -2126,3 +2126,59 @@ Kein Band gewählt
 z. B. Stufe 5 oder grünes Band
 Tippen, um groß zu öffnen
 {0}: Start- und Endposition, beteiligte Muskeln und wichtige Hinweise
+Heute bewegt: {0} t
+Heute bewegt: {0} kg
+Training für heute erledigt
+Pausentimer nach dem Satz
+Pausentimer startet automatisch nach dem Satz
+Pausentimer an
+Pausentimer aus
+Pausentimer starten
+Nicht ladbar:
+oder
+Dieses Gewicht lässt sich nicht laden — nimm das nächste
+Schritt {0} kg
+Gewichtsschritt {0} kg — ändern
+Gewichtsschritt {0} kg
+Gewicht {0} kg
+Gewicht −{0} kg, Satz {1}
+Gewicht +{0} kg, Satz {1}
+Plan {0}
+vorher {0} · Plan {1}
+Zur Info: {0} — {1}. Anderes Studio oder Gerät — Gewichte nicht übernommen.
+Zur Info: {0} · {1} — {2}. Anderes Studio oder Gerät — Gewichte nicht übernommen.
+Von der Uhr (optional)
+Dauer und Uhrdaten (optional)
+Puls Ø
+Puls max.
+kcal von der Uhr
+schätzen wir
+Trainingsverbrauch zum Kalorienziel addieren
+zum Ziel addieren
+Verbrauch im Training:
+davon Kraft von der Uhr: {0}
+Was jede Belastungsart bringt und wie man sie sicher macht. Der Kalorienverbrauch ist geschätzt (MET-Tabellen und dein Gewicht). Hast du kcal von der Uhr eingetragen, nehmen wir diese.
+Ohne Erdnüsse
+Ohne Fisch
+Ohne Meeresfrüchte
+Ohne Sesam
+Ohne Soja
+Allergene:
+Keine Hauptallergene in den Zutaten
+. Prüfe die Verpackung: Zutaten variieren je nach Hersteller.
+ · keine Daten: {0}
+Makros: keine Daten
+Makros: keine Daten
+⚠ Keine Makrodaten für {0} {1} — Eiweiß, Fett und Kohlenhydrate unten sind zu niedrig.
+Produkte
+Produkte
+Vorlage gelöscht
+Rückgängig
+Programm „{0}“ gelöscht. Trainings bleiben im Tagebuch
+(Ausdauer)
+(Uhr)
+156 Übungen: Technik als Text, 12 mit Illustration
+Offline-Einträge warten auf dem Gerät
+Rezeptideen, die in den Rest passen
+Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser und werden gesendet, sobald wieder Netz da ist. Das Tagebuch öffnet sich offline, wenn es auf diesem Gerät schon geöffnet wurde; Lebensmittel- und Studiosuche brauchen Netz. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
+Nichts: Einträge werden sofort im Browser auf diesem Gerät gespeichert. Um sie auf Handy und Computer gleichzeitig zu sehen, ist die Synchronisierung derzeit einmal einzurichten — die Anleitung steht in der „Hilfe“ im Tagebuch. Wir arbeiten an einer normalen Anmeldung per E-Mail.

@@ -54,7 +54,7 @@ test.describe('питание', () => {
     await page.locator('#fmeals [data-fe]').first().click();
     await page.locator('#fd_del').click();
     await expect(page.locator('#fmeals [data-fe]')).toHaveCount(0);
-    await page.locator('.msg button', {hasText: 'Отменить'}).click();
+    await page.locator('.msg button', {hasText: 'Вернуть'}).click();
     await expect(page.locator('#fmeals [data-fe]')).toHaveCount(1);
   });
 });

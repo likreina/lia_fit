@@ -104,3 +104,18 @@ test('итоги программы: было → стало', () => {
   assert.ok(sq.pct > 0);
   assert.equal(r.top[0], 'Присед в Смите');
 });
+
+test('пирамида тренера: вес и повторы каждого подхода сохраняются (текст и таблица по столбцам)', async () => {
+  const {pyramidOf} = await import('../../assets/js/program.js');
+  assert.deepEqual(pyramidOf('40×12, 50×10, 60×8'), [{w: 40, r: 12}, {w: 50, r: 10}, {w: 60, r: 8}]);
+  assert.deepEqual(pyramidOf('42,5кг×10 / 45 кг x 8'), [{w: 42.5, r: 10}, {w: 45, r: 8}]);
+  assert.equal(pyramidOf('3×12'), null);
+  const t = parseProgram([['Тренировка 1'], ['Присед', '40×12, 50×10, 60×8']]);
+  const pl = t.days[0].items[0].plan[0];
+  assert.equal(pl.s, 3);
+  assert.deepEqual(pl.sets, [{w: 40, r: 12}, {w: 50, r: 10}, {w: 60, r: 8}]);
+  const t2 = parseProgram([['№', 'Упражнение', 'Подход', '1', '2', '3'], ['1', 'Жим лёжа', 'Повторы', '12', '10', '8'], ['', '', 'Вес', '30', '35', '40']]);
+  const p2 = t2.days[0].items[0].plan[0];
+  assert.deepEqual(p2.sets, [{w: 30, r: 12}, {w: 35, r: 10}, {w: 40, r: 8}]);
+  assert.equal(p2.rs, undefined);
+});

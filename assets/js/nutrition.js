@@ -72,14 +72,15 @@ export const ageAt = (birthYear, iso) => birthYear ? +iso.slice(0, 4) - birthYea
 export function entryTotals(e) {
   if (e.g > 0 && e.k100 != null) {
     const m = e.g / 100;
-    return {kcal: e.k100 * m, p: (e.p100 || 0) * m, f: (e.f100 || 0) * m, c: (e.c100 || 0) * m};
+    // u — БЖУ неизвестны (пустое поле или нет в базе): в сумме 0, но показываем «нет данных», а не ноль
+    return {kcal: e.k100 * m, p: (e.p100 || 0) * m, f: (e.f100 || 0) * m, c: (e.c100 || 0) * m, u: e.p100 == null || e.f100 == null || e.c100 == null};
   }
-  return {kcal: e.kcal || 0, p: e.p || 0, f: e.f || 0, c: e.c || 0};
+  return {kcal: e.kcal || 0, p: e.p || 0, f: e.f || 0, c: e.c || 0, u: e.p == null || e.f == null || e.c == null};
 }
 
 export function dayTotals(food, date) {
-  const t = {kcal: 0, p: 0, f: 0, c: 0, n: 0};
-  for (const e of food) if (e.date === date) { const x = entryTotals(e); t.kcal += x.kcal; t.p += x.p; t.f += x.f; t.c += x.c; t.n++; }
+  const t = {kcal: 0, p: 0, f: 0, c: 0, n: 0, u: 0};
+  for (const e of food) if (e.date === date) { const x = entryTotals(e); t.kcal += x.kcal; t.p += x.p; t.f += x.f; t.c += x.c; t.n++; if (x.u) t.u++; }
   return t;
 }
 
@@ -175,7 +176,7 @@ export function recipeTotals(r) {
   for (const it of r.items || []) {
     if (!(it.g > 0)) continue;
     const t = entryTotals(it);
-    sum.kcal += t.kcal; sum.p += t.p; sum.f += t.f; sum.c += t.c; sum.g += it.g;
+    sum.kcal += t.kcal; sum.p += t.p; sum.f += t.f; sum.c += t.c; sum.g += it.g; if (t.u) sum.u = (sum.u || 0) + 1;
   }
   const total = r.yieldG > 0 ? r.yieldG : sum.g, serv = Math.max(1, Math.round(r.serv || 1));
   const k = total ? 100 / total : 0, r1 = x => Math.round(x * 10) / 10;

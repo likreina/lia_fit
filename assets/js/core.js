@@ -19,12 +19,17 @@ export const dLong=iso=>(DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z')
 // после 20 повторов рост замедляется линейно, а больше 50 повторов не учитываются
 export const e1k=r=>{r=Math.min(r,50);return r<=20?36/(37-r):36/17+(r-20)/30};
 export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
+// Силовой 1ПМ считаем только по подходам до 10 повторов: на 15–20 формулы сильно завышают максимум.
+// Подходы длиннее 10 — это выносливость, у них свои рекорды (вес на это число повторов).
+export const E1_MAX=10;
+export const e1s=(w,r)=>r>0&&r<=E1_MAX?e1(w,r):null;
+export const prTxt=p=>p.kind==='reps'?`${p.r} повт.`:`${fmt(p.w)} кг × ${p.r}${p.kind==='end'?' (выносливость)':''}`;
 // Прогресс упражнения — по расчётному 1ПМ: вес и повторы приводятся к одному максимуму,
 // поэтому тяжёлые подходы на 4 и лёгкие на 12 сравнимы (периодизация не искажает итог).
 // Берётся лучший подход из первых k тренировок и из последних k. Рядом — тоннаж за тренировку.
 // Для упражнений без веса — по повторам.
 export function repProgress(rows,k=3){
-  const wt=rows.some(r=>r.w>0),use=rows.filter(r=>r.r>0&&(!wt||r.w>0)),D=new Map();
+  const wt=rows.some(r=>r.w>0),all=rows.filter(r=>r.r>0&&(!wt||r.w>0)),st=wt?all.filter(r=>r.r<=E1_MAX):all,use=st.length>=2?st:all,D=new Map();
   for(const r of use){const v=wt?e1(r.w,r.r):r.r,t=(r.s||1)*r.r*(wt?r.w:1),c=D.get(r.date);
     if(!c)D.set(r.date,{best:{...r,v},ton:t});else{c.ton+=t;if(v>c.best.v)c.best={...r,v}}}
   const s=[...D.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(x=>x[1]);
@@ -52,7 +57,7 @@ export function groups(W){
     const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).filter(r=>!r.wu);x.arch=!x.rows.some(r=>!r.arch);
     const wr=cur.filter(r=>r.w>0);x.weighted=x.rows.some(r=>r.w>0);
     x.first=wr[0];x.last=wr[wr.length-1]||x.rows.filter(r=>r.w>0).pop();
-    x.best=wr.reduce((m,r)=>Math.max(m,e1(r.w,r.r)||0),0);
+    x.best=wr.reduce((m,r)=>Math.max(m,e1s(r.w,r.r)||0),0);
     const rp=repProgress(cur);x.chg=rp?rp.pct:null;
   }
   return [...g.values()].sort((a,b)=>a.key.localeCompare(b.key,'ru'));
@@ -131,7 +136,9 @@ export function prsOf(W,w){
     if(it.wu)continue;
     const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it.ex&&!i.wu));
     if(!prev.length)continue;
-    if(it.w>0){const best=Math.max(0,...prev.map(i=>e1(i.w,i.r)||0)),cur=e1(it.w,it.r);if(cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
+    if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
+    // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо
+    else if(it.w>0&&it.r>E1_MAX){const best=Math.max(0,...prev.filter(i=>i.r>=it.r).map(i=>i.w||0));if(best>0&&it.w>best)res.push({...it,kind:'end',prev:best})}
     else if(!prev.some(i=>i.w>0)){const best=Math.max(0,...prev.map(i=>i.r||0));if(it.r>best)res.push({...it,kind:'reps',prev:best})}
   }
   return res;

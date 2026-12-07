@@ -30,7 +30,7 @@ test.describe('карточка упражнения', () => {
     await page.locator('#detail [data-ie]').first().click();
     await page.locator('#ie_del').click();
     await expect(page.locator('#detail tbody tr')).toHaveCount(n - 1);
-    await page.locator('.msg button', {hasText: 'Отменить'}).click();
+    await page.locator('.msg button', {hasText: 'Вернуть'}).click();
     await expect(page.locator('#detail tbody tr')).toHaveCount(n);
   });
 

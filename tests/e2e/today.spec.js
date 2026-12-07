@@ -32,6 +32,9 @@ test('тренировка идёт: подходы с галочками, от�
   await expect(ex.locator('[data-f=r]').first()).not.toHaveValue('');
   await ex.locator('[data-ok="0"]').click();
   await expect(ex.locator('[data-ok="0"]')).toHaveAttribute('aria-pressed', 'true');
+  // таймер отдыха по умолчанию выключен: сам не запускается, есть ручная кнопка
+  await expect(page.locator('#lv_rest')).toBeHidden();
+  await page.locator('#lv_rbtn').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();
@@ -85,4 +88,11 @@ test('подтягивания с резинкой: цвет резинки вы
   await ex.locator('[data-ok="0"]').click();
   await page.locator('#lv_done').click();
   await expect.poll(() => repo.data.workouts.flatMap(w => w.items).find(i => i.ex === 'Подтягивания с резинкой')?.l || '').toContain('Красная');
+});
+
+test('лиса после тренировки показывает итог дня, а не «тренировка записана»', async ({page, repo, errors}) => {
+  await page.clock.setFixedTime(new Date('2026-09-16T20:00:00'));
+  await page.goto('/app/');
+  await expect(page.locator('#ovtoday .ovfox .bub b')).toHaveText(/^Сегодня поднято [\d\s,]+ (т|кг)$/);
+  await expect(page.locator('#ovtoday .ovfox')).not.toContainText('записана');
 });
