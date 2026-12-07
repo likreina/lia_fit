@@ -2126,3 +2126,6 @@ Kein Band gewählt
 z. B. Stufe 5 oder grünes Band
 Tippen, um groß zu öffnen
 {0}: Start- und Endposition, beteiligte Muskeln und wichtige Hinweise
+Heute bewegt: {0} t
+Heute bewegt: {0} kg
+Training für heute erledigt

@@ -999,7 +999,7 @@ const delta=(cur,prev,inv=false)=>{if(!prev||cur==null)return '';const d=cur/pre
   return `<span class="kd ${cls}">${d>0?'↑':d<0?'↓':'→'} ${Math.abs(Math.round(d*100))}%</span>`};
 function ring(pct,cls,r){const c=2*Math.PI*r,p=Math.max(0,Math.min(1,pct));return `<circle class="rb" cx="60" cy="60" r="${r}"/><circle class="rf ${cls}" cx="60" cy="60" r="${r}" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 60 60)"/>`}
 // Лиса на «Обзоре»: поза и приветствие по ситуации дня
-const FOXT=['Привет!','Время тренировки!','Тренировка записана'];
+const FOXT=['Привет!','Время тренировки!','Тренировка на сегодня есть'];
 /* Лиса в каждом разделе: своя поза и короткая подсказка под заголовком */
 const TABFOX={muscles:['think','Серые мышцы на схеме в этот период не работали — добавь для них упражнения.'],library:['think','Нажми на мышцу на схеме — покажу упражнения для неё.'],
   journal:['lift','Тренировку можно повторить или сохранить шаблоном — кнопки под карточкой.'],program:['lift','Здесь план тренера: что сегодня по программе и как идут недели.'],
@@ -1009,7 +1009,9 @@ const TABFOX={muscles:['think','Серые мышцы на схеме в это�
   health:['think','Отметь ограничения — я предупрежу о рискованных упражнениях.'],profile:['wave','Рост, вес и цель нужны, чтобы посчитать нормы калорий и белка.']};
 for(const [t,[pose,tip]] of Object.entries(TABFOX)){const w=$('#tab-'+t+' .wrap'),h=w&&w.firstElementChild;if(!h)continue;
   const d=document.createElement('div');d.className='tfox';d.innerHTML=`<img src="../assets/img/fox-${pose}.svg" width="52" height="52" alt="" loading="lazy"><p class="bub">${esc(tip)}</p>`;h.after(d)}
-function foxHello(done,plan){const pose=done?'party':plan?'lift':(new Date().getHours()>=21?'sleep':'wave'),t=done?FOXT[2]:plan?FOXT[1]:FOXT[0];
+function foxHello(done,plan){const pose=done?'party':plan?'lift':(new Date().getHours()>=21?'sleep':'wave');
+  // после тренировки — итог дня (поднятый тоннаж), а не повтор уведомления «записана»
+  const kg=done?done.reduce((a,w)=>a+(wTon(w)||0),0):0,t=done?(kg>=1000?`Сегодня поднято ${fmt(Math.round(kg/100)/10)} т`:kg>0?`Сегодня поднято ${fmt(Math.round(kg))} кг`:FOXT[2]):plan?FOXT[1]:FOXT[0];
   return `<div class="ovfox"><img src="../assets/img/fox-${pose}.svg" width="76" height="76" alt=""><p class="bub"><b>${esc(t)}</b>${window.LIA_MOTTO?`<i>${esc(window.LIA_MOTTO)}</i>`:''}</p></div>`}
 function renderOverview(){
   const td=today(),MM=mcMap(),goal=+PR.wgoal||3,sk=streak(W,goal,td);
@@ -1054,7 +1056,7 @@ function renderOverview(){
   $('#bento').classList.toggle('k3',!foodOn);
   setHTML($('#bento'),`
   <section class="panel btoday thero bwide" id="ovtoday" aria-labelledby="ovth"><h3 id="ovth">Что сегодня <span class="ovdate">${esc(new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))}</span></h3>
-    ${foxHello(W.some(w=>w.date===td),!!sw||overviewProgram()!=null)}
+    ${foxHello((d=>d.length?d:null)(W.filter(w=>w.date===td)),!!sw||overviewProgram()!=null)}
     ${PR.sex==='f'?cycleLine(td):''}
     ${(()=>{const pg=overviewProgram();return pg!=null?pg:W.some(w=>w.date===td)?`<div class="ovplan ovdone"><p class="ovpt">${esc(doneToday(PR.sex))}</p><p class="note">Отдыхай и восстанавливайся — следующую тренировку подскажу завтра.</p></div>`:!W.length?`<div class="ovplan ovempty"><p class="ovpt">Начни с первой тренировки</p><p class="note">Запиши, что делала или делал сегодня, или загрузи программу тренера — дневник сам посчитает прогресс.</p><div class="qrow">${canWrite?`<button type="button" class="primary" data-qa="w">Записать первую тренировку</button>`:''}<a class="btn ghost" href="#program">Загрузить программу</a><a class="btn ghost" href="./?demo">Посмотреть пример</a></div></div>`:(sw?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(sw.gym||'')} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
       ${tips.length?`<ul class="ovtips">${tips.map(t=>`<li><b>${esc(t.ex)}</b>: ${esc(fmt(t.p.w))} кг × ${t.p.r}<small> — ${esc(t.p.why)}</small></li>`).join('')}</ul>`:''}
