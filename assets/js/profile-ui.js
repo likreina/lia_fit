@@ -6,6 +6,8 @@ import {EXP, MODES, userName, openOnboard} from './onboard.js';
 
 let C = null;
 const $ = s => document.querySelector(s);
+const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lss = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* нет доступа */ } };
 const dD = iso => iso ? iso.split('-').reverse().join('.') : '';
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 
@@ -17,6 +19,12 @@ export function initProfile(ctx) {
     if (!b) return;
     if (b.id === 'pf_edit') openOnboard();
     else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.flash('Цель на неделю сохранена'); }
+  });
+  // те же ключи, что в тренировке и питании: переключатели синхронны
+  root.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'pf_rest') { lss('lia_restauto', t.checked ? '1' : '0'); C.flash(t.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'); }
+    else if (t.id === 'pf_burn') { lss('lia_addburn', t.checked ? '1' : '0'); C.flash('Сохранено'); }
   });
   renderProfile();
 }
@@ -51,6 +59,8 @@ export function renderProfile() {
     <p class="note">Итоги программы — в разделе «Тренировки → Журнал», там же сводка за любой период.</p>
     <p class="ovl" id="pf_wgl">Тренировок в неделю — цель</p>
     <div class="chips pfchips" role="group" aria-labelledby="pf_wgl">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="chip" data-pfwg="${n}" aria-pressed="${n === wg}">${n}</button>`).join('')}</div>
+    <label class="fdonly"><input type="checkbox" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}> Таймер отдыха запускается сам после подхода</label>
+    <label class="fdonly"><input type="checkbox" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}> Добавлять расход на тренировках к норме калорий</label>
   </section>
   <section class="panel pfstat" aria-labelledby="pf_th"><h3 id="pf_th">В дневнике</h3>
     <dl class="pfdl">

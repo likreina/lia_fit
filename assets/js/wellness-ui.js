@@ -186,7 +186,7 @@ export function initWellness(ctx) {
       for (const d of Object.keys(S.log)) if (d < addDays(td, -120)) delete S.log[d];
       saveSupps(S); }
     else if (b.dataset.spe) { spFill(S.list.find(x => x.id === b.dataset.spe)); $('#sp_n').focus(); }
-    else if (b.dataset.spd) { const x = S.list.find(q => q.id === b.dataset.spd); S.list = S.list.filter(q => q.id !== b.dataset.spd); saveSupps(S); C.flash('Удалено', {label: 'Отменить', fn: () => { const y = loadSupps(); y.list.push(x); saveSupps(y); }}); }
+    else if (b.dataset.spd) { const x = S.list.find(q => q.id === b.dataset.spd); S.list = S.list.filter(q => q.id !== b.dataset.spd); saveSupps(S); C.flash('Удалено', {label: 'Вернуть', fn: () => { const y = loadSupps(); y.list.push(x); saveSupps(y); }}); }
   });
   // здоровье
   $('#hl_form').addEventListener('change', () => {

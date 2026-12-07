@@ -258,8 +258,21 @@ test('периодизация: тяжёлые на 4 и лёгкие на 12 с
   // давний подход на 8 повторов не влияет: сравнивается первая тренировка с последней
   const b = repProgress([{date: '2026-09-01', w: 30, r: 8}, {date: '2026-10-01', w: 50, r: 4}, {date: '2026-11-01', w: 40, r: 12}], 1);
   expect_(b.first.w).toBe(30);
-  expect_(b.last.w).toBe(40);
+  // 40×12 — подход на выносливость: силу сравниваем по подходам до 10 повторов
+  expect_(b.last.w).toBe(50);
   expect_(repProgress([{date: '2026-11-27', w: 47, r: 4}], 1)).toBe(null);
+});
+test('рекорды: 1ПМ только до 10 повторов, многоповторные — выносливость', async () => {
+  const {prsOf, prTxt, e1s} = await import('../../assets/js/core.js');
+  assert.equal(e1s(40, 15), null);
+  assert.ok(e1s(40, 10) > 40);
+  const W = [{id: 'a', date: '2026-11-01', items: [{ex: 'Присед', w: 50, r: 5}, {ex: 'Мост', w: 40, r: 15}]}];
+  // 30×20 по формуле «сильнее» 50×5, но силовым рекордом не считается
+  const p1 = prsOf(W, {id: 'b', date: '2026-11-08', items: [{ex: 'Присед', w: 30, r: 20}, {ex: 'Мост', w: 45, r: 15}]});
+  assert.deepEqual(p1.map(p => [p.ex, p.kind]), [['Мост', 'end']]);
+  assert.equal(prTxt(p1[0]), '45 кг × 15 (выносливость)');
+  const p2 = prsOf(W, {id: 'c', date: '2026-11-08', items: [{ex: 'Присед', w: 52.5, r: 5}]});
+  assert.deepEqual(p2.map(p => p.kind), ['e1']);
 });
 function expect_(v) { return {toBe: x => assert.deepStrictEqual(v, x)}; }
 
