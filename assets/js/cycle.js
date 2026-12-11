@@ -121,3 +121,48 @@ export function endPeriod(c, date) {
   return x;
 }
 export {addD as addDays, diff as daysBetween};
+
+// Фаза цикла на любую прошедшую дату — по отмеченным месячным (длина цикла — до следующих месячных)
+export function phaseAt(c, iso) {
+  const P = c.periods;
+  let k = -1;
+  for (let i = 0; i < P.length; i++) if (P[i].start <= iso) k = i;
+  if (k < 0) return null;
+  const next = P[k + 1], len = next ? diff(P[k].start, next.start) : cycleStats(c).avgLen;
+  if (!(len >= 18 && len <= 60) || diff(P[k].start, iso) >= len) return null;
+  const ph = phaseOf(P[k].start, Math.min(40, Math.max(21, len)), iso);
+  if (!ph) return null;
+  const pl = P[k].end ? diff(P[k].start, P[k].end) + 1 : (+c.plen || 5);
+  return ph.day <= pl ? 'menses' : ph.phase === 'menses' ? 'follicular' : ph.phase;
+}
+
+// Тренировки по фазам цикла и по самочувствию: сколько тренировок, средний объём (кг за тренировку)
+// и сила — расчётный максимум в процентах от лучшего результата в этом упражнении.
+// Только тренировки, на дату которых известна фаза (или отмечено самочувствие).
+export const PHASES = [['menses', 'месячные'], ['follicular', 'фолликулярная'], ['ovulation', 'овуляция'], ['luteal', 'лютеиновая']];
+export function cycleLoad(c, W) {
+  const best = new Map(), e1 = (w, r) => (w > 0 && r > 0 && r <= 10 ? w * 36 / (37 - r) : 0);
+  for (const w of W) for (const i of w.items || []) { const v = e1(i.w, i.r); if (v > (best.get(i.ex) || 0)) best.set(i.ex, v); }
+  const acc = () => ({n: 0, ton: 0, str: 0, sn: 0});
+  const byP = Object.fromEntries(PHASES.map(([k]) => [k, acc()])), byM = Object.fromEntries(MOODS.map(([k]) => [k, acc()]));
+  for (const w of W) {
+    const ph = phaseAt(c, w.date), md = c.days?.[w.date]?.mood;
+    if (!ph && !md) continue;
+    let ton = 0, s = 0, sn = 0;
+    for (const i of w.items || []) {
+      if (i.w > 0) ton += (i.s || 1) * (i.r || 0) * i.w * (i.wt === 'arm' || i.wt === 'leg' ? 2 : 1);
+      const v = e1(i.w, i.r), b = best.get(i.ex);
+      if (v && b) { s += v / b; sn++; }
+    }
+    for (const g of [ph && byP[ph], md && byM[md]].filter(Boolean)) { g.n++; g.ton += ton; if (sn) { g.str += s / sn; g.sn++; } }
+  }
+  const fin = g => ({n: g.n, ton: g.n ? Math.round(g.ton / g.n) : null, str: g.sn ? g.str / g.sn : null});
+  return {phases: PHASES.map(([k, n]) => ({k, n: fin(byP[k]).n, name: n, ...fin(byP[k])})), moods: MOODS.map(([k, , n]) => ({k, name: n, ...fin(byM[k])}))};
+}
+
+// Самочувствие за период (для итогов недели): {k: число дней}
+export function moodCount(c, from, to) {
+  const out = {};
+  for (const [iso, d] of Object.entries(c.days || {})) if (iso >= from && iso <= to && d.mood) out[d.mood] = (out[d.mood] || 0) + 1;
+  return out;
+}

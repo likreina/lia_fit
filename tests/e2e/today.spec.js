@@ -61,6 +61,7 @@ test('тренировка идёт: подходы с галочками, от�
 
 test('форма тренировки: упражнения можно менять местами', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
+  await page.locator('#tab-journal .more summary').click();
   await page.locator('#jpast').click();
   await page.locator('#qin').fill('присед 3х10 40; мост 3 по 12 60');
   await page.locator('#qadd').click();

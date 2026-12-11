@@ -71,6 +71,28 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('.cytrain')).toContainText('Не поднимай максимальные веса');
   });
 
+  test('цикл: самочувствие с «Сегодня», отметка «Сохранено», таблица в «Прогрессе», «Скрыть»', async ({page, repo, errors}) => {
+    repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
+    repo.data.workouts = [{date: '2026-12-01', items: [{ex: 'Жим лёжа', sets: [{w: 40, r: 8}, {w: 40, r: 8}]}]}];
+    await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+    await page.addInitScript(() => { if (!localStorage.getItem('lia_cycle')) localStorage.setItem('lia_cycle', JSON.stringify({on: true, len: 28, plen: 5, periods: [{start: '2026-11-20'}]})); });
+    await page.goto('/app/');
+    const ln = page.locator('#ovtoday .cyline');
+    await ln.getByRole('button', {name: 'плохо'}).click();
+    await expect(ln).toContainText('Самочувствие: плохо');
+    await expect(ln).toContainText('лёгкая тренировка или отдых');
+    await page.goto('/app/#cycle');
+    await page.locator('[data-cymood="3"]').first().click();
+    await expect(page.locator('#cy_saved')).toContainText('Сохранено');
+    await page.goto('/app/#growth');
+    await expect(page.locator('.gcyc')).toContainText('По фазам цикла');
+    await page.goto('/app/');
+    await page.locator('#ovtoday [data-cyhide]').click();
+    await expect(page.locator('#ovtoday .cyline')).toHaveCount(0);
+    await page.locator('.msg button', {hasText: 'Вернуть'}).click();
+    await expect(page.locator('#ovtoday .cyline')).toHaveCount(1);
+  });
+
   test('у мужчин нет подраздела «Цикл»', async ({page, repo, errors}) => {
     repo.data.profile = {wgoal: 3, pseed: 2, sex: 'm'};
     await page.goto('/app/#body');
