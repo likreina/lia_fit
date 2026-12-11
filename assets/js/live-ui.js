@@ -405,7 +405,7 @@ function addEx(name) {
   const li = $('#lv_list').children[at];
   li && li.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
-function resetReplace() { replaceAt = -1; $('#lv_q').placeholder = 'Найти упражнение: присед, жим, мост…'; $('#lv_qb').textContent = '+ Упражнение'; }
+function resetReplace() { replaceAt = -1; $('#lv_q').placeholder = 'Поиск: присед, жим, мост…'; $('#lv_qb').textContent = 'Добавить упражнение'; }
 
 function apply(a) {
   S = a?.cur || null; DR = Array.isArray(a?.drafts) ? a.drafts : [];
@@ -436,7 +436,7 @@ export function initLive(ctx) {
     ls.set(RKEY, b.dataset.rs); $('#lv_rl').value = b.dataset.rs;
     $('#lv_rbtn').setAttribute('aria-expanded', 'false'); startRest(+b.dataset.rs); $('#lv_rpause').focus();
   });
-  $('#lv_cancel').onclick = () => S && askEnd('cancel');
+  $('#lv_cancel').onclick = () => { $('#lv .lvset').open = false; S && askEnd('cancel'); };
   $('#lvend').addEventListener('click', e => { const b = e.target.closest('[data-lve]'); if (b) endAct(b.dataset.lve); });
   $('#lv_min').onclick = minimize;
   $('#lv_done').onclick = finish;

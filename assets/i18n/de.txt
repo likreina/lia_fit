@@ -1192,7 +1192,7 @@ Training, {0}
 ≈ {0} kg{1}
 ≈ {0} kcal pro Tag
 ≈1RM {0} kg
-≈1RM — geschätztes Einwiederholungsmaximum nach der Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Damit lassen sich Trainings mit unterschiedlichem Gewicht und unterschiedlicher Wiederholungszahl vergleichen.
+Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. 
 Im Tagebuch: {0} {1} · zuletzt {2}
 Serie: {0} {1}
 {0} {1} kg
@@ -1201,7 +1201,7 @@ Serie: {0} {1}
 {0}{1} von {2} {3}{4}
 {0}-mal in Folge {1}×{2} mit {3} kg
 {0} {1}, davon im Tagebuch — {2}
-% — wie stark die Kraft gewachsen ist (≈1RM, berücksichtigt Gewicht und Wiederholungen): das beste der letzten 3 Trainings gegenüber dem besten der ersten 3. Das 1RM wird nur aus Sätzen bis 10 Wiederholungen geschätzt — bei 15–20 überschätzen Formeln das Maximum; solche Sätze zählen als Ausdauerrekorde. Bei Übungen ohne Gewicht — nach Wiederholungen.
+% — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
 Tonnage = Sätze × Wiederholungen × Gewicht. Gewicht „pro Arm“ / „pro Bein“ und einseitige Übungen zählen ×2. Sätze ohne Gewicht — nach dem Anteil des Körpergewichts aus der letzten Messung (falls für die Übung festgelegt). Die Tonnage der Übung wird prozentual auf die Muskeln verteilt — anpassen kannst du das in der Übungskarte im Tab „Fortschritt“.
 Stufe nicht erfasst
 Periode hat begonnen
@@ -2111,7 +2111,7 @@ Vergleiche Kraft, Gewicht und Maße im selben Zeitraum — ohne Tabellen und Rec
 Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Triff Entscheidungen auf Basis deiner Ergebnisse.
 Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Vergleiche Zeiträume und entscheide selbst, was du änderst.
 Oder lade deinen Plan hoch und prüfe den automatisch erstellten Ablauf.
-Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Am genauesten ist sie bei Sätzen bis 10–12 Wiederholungen; über 20 Wiederholungen wächst der Wert nur langsam, mehr als 50 werden nicht gezählt. Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
+Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Ohne Gewicht zählen Wiederholungen, bei Plank und anderen Halteübungen Sekunden.
 Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was sich wirklich verändert.
 Tippe auf einen Punkt, um dieses Training im Tagebuch zu öffnen.
 Klimmzüge mit Band
@@ -2341,7 +2341,7 @@ Pause 30 Sekunden länger
 Wie lange pausieren
 Hilfe: Synchronisierung
 Nur aus dem Programm
-% zeigt, wie stark die Kraft im gewählten Zeitraum gestiegen ist. Wir rechnen mit dem geschätzten Maximum (≈1RM), damit Sätze mit verschiedenem Gewicht und Wiederholungen vergleichbar sind. 1RM nur aus Sätzen bis 10 Wiederholungen: Bei 15–20 Wiederholungen überschätzen die Formeln das Maximum; solche Sätze haben eigene Rekorde — das Gewicht für diese Wiederholungszahl. Verglichen wird der beste Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen.
+% — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
 Mehr
 Vergangenes Training hinzufügen
 Aus Datei oder Text laden
@@ -2501,3 +2501,239 @@ Du bist das wichtigste Projekt deines Lebens.
 Beständigkeit schlägt Talent.
 Niemand bereut ein Training, das er gemacht hat.
 Langsam ist auch vorwärts.
+
+# аудит: мультиспорт, лендинг, питание, справочник
+(zählt nicht)
++ Block
+1 km ohne Pause
+10 Burpees, 15 Kettlebell-Swings 16 kg, 20 Kniebeugen
+45 oder 25:30
+5 km in 27:00
+AMRAP, EMOM, For Time, Tabata und Zirkeltraining.
+HIIT — Intervalle
+STREBIVO — Training, Ernährung und Sportanalyse
+STREBIVO — Training, Ernährung und Sportanalyse in einer App: Kraft, Laufen, Schwimmen, CrossFit und andere Sportarten. Läuft auf Handy und Computer ohne Installation.
+{0} {1} · gesamt {2}
+{0} {1} pro Woche
+{0} ohne Pause
+{0} in {1}
+{0} kcal pro 100 g · Portion {1} g — {2} kcal · E {3} g · F {4} g · K {5} g
+{0} Min.{1}
+{0} s
+{0} Std.{1}
+{0}{1} l
+· E {0} g · F {1} g · K {2} g
+· Ziel: {0}
+Aktive Zeit
+Aktivität nach Sportart
+E {0} g · F {1} g · K {2} g
+Badminton
+Gleichgewicht und starke Beine.
+Gleichgewicht, Po und Oberschenkel.
+Basketball
+Laufen oder Cardio
+Laufen im Gelände: Ausdauer und starke Füße.
+Laufen, Kraft, Intervalle und Dehnen — in einem Eintrag.
+Langlauf
+Ohne Installation
+Schone die Sprunggelenke bei der Landung.
+Burpees
+Bibliothek
+Block
+Trainingsblöcke
+Boxen
+Ringen / Judo / BJJ
+Zu Favoriten
+Radsport
+Sportart
+Volleyball
+Zeit
+Zeit eingetragen — ergänze Details und tippe auf „Hinzufügen“
+Haltezeit gestiegen: von {0} auf {1} ({2}).
+Haltezeit gesunken: von {0} auf {1} ({2}).
+Haltezeit unverändert: {0}.
+Zeit — mm:ss oder h:mm:ss, Sekunden 00–59
+Alle Sportarten
+Gesamt {0} kcal · {1} g. Pro 100 g: {2} kcal, E {3} g · F {4} g · K {5} g. Portion {6} g — {7} kcal.
+Unterstützend
+Dein ganzer Sport in einer App
+Wähle eine Sportart
+Wähle deinen Sport
+Ausgewählt:
+Ganzkörper-Ausdauer.
+Ski alpin
+Ja. In der Testphase sind alle Funktionen kostenlos, ohne Werbung.
+Die Daten sind erfunden, nichts wird gespeichert.
+Uhrdaten
+Uhrdaten (optional)
+Distanz ohne Pause
+Distanz in einer Zeit
+Distanz, Zeit und Intensität.
+Distanz, Zeit und Tempo, Abschnitte und Intervalle.
+Distanz, km
+Dauer
+Ernährungstagebuch
+Übung hinzufügen
+Füge Blöcke der Reihe nach hinzu — daraus wird ein Eintrag.
+Zusatzwdh.
+Anderes Teamspiel
+Andere Sportarten
+Andere Sportarten erscheinen hier, sobald du sie im Profil hinzufügst oder ein Training einträgst.
+Andere Sportart
+Einheiten
+Kampf-, Rückschlag-, Team- und Wintersport lassen sich auch eintragen: Zeit, Intensität und Kalorienverbrauch.
+Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Sie wird nur aus Sätzen bis 10 Wiederholungen berechnet; Sätze ab 11 Wiederholungen zählen nicht zum ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung.
+Keine Trainings in den letzten 4 Wochen.
+Lege im Ernährungstagebuch ein Kalorienziel fest — die Auswahl zeigt, was in den Rest des Tages passt.
+Aufgabe
+Beenden
+Vergangenes Training eintragen
+Trage das WOD-Ergebnis ein, um es mit dem letzten Mal zu vergleichen.
+Der Eintrag landet zusammen mit dem Krafttraining im Journal, Kalender und in der Statistik.
+Nach jedem Satz starten
+Handgelenkschoner und Helm.
+Schutzausrüstung ist Pflicht.
+Wintersport
+Spiel-Cardio mit kurzen Sprints.
+Favoriten
+Werkzeuge für deinen sportlichen Fortschritt
+Intervalle
+Alle
+Cardio
+Cardio, Sprints, Richtungswechsel.
+WOD
+WODs auf Zeit und Runden: AMRAP, EMOM, For Time, Tabata, Zirkel.
+Eislaufen
+CrossFit
+CrossFit (WOD)
+Runden
+Zirkel
+Zeitlimit
+Jede Schwierigkeit
+MMA
+Auf jedem Gerät
+Tippe auf „App ausprobieren“ auf Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du die App zum Home-Bildschirm hinzufügen.
+Name der Sportart
+Zum Beispiel 3 Trainings pro Woche
+Zum Beispiel 6 Runden à 3 Minuten
+Zum Beispiel Klettern
+Tischtennis
+Trainingseinstellungen
+Einsteiger
+Beginne mit kurzen Runden.
+Ungültige Dauer: Minuten (45) oder mm:ss (25:30), Sekunden 00–59
+Ungültige Blockzeit: Minuten oder mm:ss, Sekunden 00–59
+Ungültige Pausenzeit
+Ungültige Pausenzeit: mm:ss, Sekunden 00–59, z. B. 1:00
+Ungültige Rundenzeit: mm:ss, Sekunden 00–59, z. B. 3:00
+Ungültige Zeit: Minuten oder mm:ss, Sekunden 00–59, z. B. 25:30
+Ungültige Zeit: mm:ss, Sekunden 00–59
+Kürzlich (30 Tage)
+Mehrere Teile in einem Training: Laufen, Kraft, Intervalle, Dehnen.
+Richtwert — 30 ml pro kg Körpergewicht{0}.
+Übersicht
+Hauptmuskeln
+Freiwasser
+Abschnitte, 25- oder 50-m-Becken, Tempo pro 100 m.
+Ein sehr intensives Spiel mit Sprints.
+Padel
+Stöcke passend zur Größe, Tempo nach Puls.
+Zeitraum und Übersicht
+Schwimm in Begleitung und mit auffälliger Badekappe.
+Schwimmen im See oder Meer: Ausdauer und Orientierung.
+Pläne
+Keine Rezepte für diese Suche — versuch ein anderes Wort oder eine andere Zutat.
+Trainingsergebnis teilen
+Sätze, Arbeitsgewichte, Rekorde und geschätztes Maximum für jede Übung.
+Haltungen und Halten in Sekunden.
+Suche in allen Mahlzeiten: „{0}“
+Suche nach Name und Zutaten
+Rezepte suchen
+Suche: Kniebeuge, Drücken, Brücke…
+Hilfe bei jedem Schritt.
+App ausprobieren
+Beispieltagebuch.
+Kniebeugen 15, Liegestütze 10, Plank 0:40
+Kniebeuge, Drücken, Rudern
+Sprünge und Schulterarbeit.
+Sprünge, Sprints, Koordination.
+Arbeit
+Arbeit / Pause
+Arbeit / Pause — z. B. 0:40/0:20
+Du arbeitest an deiner Form
+Arbeite mit den Beinen, nicht nur mit dem Arm.
+Bereich der Bibliothek
+Wärme Schultern und Handgelenke auf.
+Wärme die Adduktoren auf.
+Verschiedene Sportarten
+Dehnen
+Beindehnung
+Runden im WOD
+Trage Runden und Pausen getrennt ein.
+Reaktion und Koordination.
+Modus
+Rezepte
+Befinden und Erholung
+In eigenen Worten
+Griffkraft, Rumpf, Ausdauer.
+Kraftübungen
+Squash
+Wie viele volle Runden hast du geschafft?
+Schnelligkeit und Beinkraft.
+Reaktionsschnelligkeit und Sprünge.
+Achte bei Ausfallschritten auf die Sprunggelenke.
+Technische Schwierigkeit
+Gemischtes Training
+Demo ansehen
+Snowboarden
+Tagebuch anlegen
+Ziel speichern
+Stabilisatoren
+Trage Kämpfe als Runden ein.
+Pausentimer
+Dein Sport. Deine Ziele. Dein Fortschritt.
+Das Tempo ist langsamer als auf Asphalt — richte dich nach Puls und Gefühl.
+Tempo, Distanz, Arbeitsgewichte und Ergebnisse ändern sich. Verfolge den Verlauf ohne Rechnen von Hand.
+Tennis
+Typ
+Trailrunning
+Training, Ernährung und Körperveränderungen
+Training, Ernährung und Sportanalyse in einer App
+Du trainierst selbstständig
+Block entfernen
+Aus Favoriten entfernen
+Löschen: {0}, {1}
+Schlag- und Ringtechnik, Ausdauer.
+Blockzeit angeben
+Distanz angeben
+Dauer angeben: Minuten (45) oder mm:ss (25:30)
+Anzahl der Runden angeben
+Übungen der Runde
+Filter{0}
+Funktionelles Training
+Fußball
+Gehen
+Eishockey
+Gutes Aufwärmen ist Pflicht.
+Ziel in eigenen Worten
+Zyklen
+Was du gemacht hast
+Block
+Blöcke
+Blöcke
+Runde
+Runden
+Runden
+für {0}
+einrichten
+Puls {0}
+Runde
+Runden
+Runden
+mit Trainer
+Sekunden Halten
+— ohne Pause bisher {0}
+— Schätzung nach Tempo: ≈ {0}
+— Ist:
+← Journal
+Design

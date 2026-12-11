@@ -1,9 +1,9 @@
 // Профиль: данные анкеты одним экраном, правка анкеты и настройки сводок.
 // Вход не нужен: без ключа GitHub изменения хранятся на этом устройстве.
-import {esc, fmt} from './core.js';
+import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
-import {SPORTS, mySports} from './session.js';
+import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss} from './session.js';
 
 let C = null;
 const $ = s => document.querySelector(s);
@@ -32,11 +32,24 @@ export function initProfile(ctx) {
       C.change({t: 'prof', p: {gymNames: m}}); C.flash('Названия залов сохранены'); return;
     }
     const f = e.target.closest('[data-spgoal]'); if (!f) return;
-    e.preventDefault(); setSport(f.dataset.spgoal, {goal: f.querySelector('input').value.trim().slice(0, 80)}); C.flash('Цель сохранена');
+    e.preventDefault();
+    const t = f.querySelector('[data-gt]')?.value || 'text', err = f.querySelector('[data-gerr]');
+    let goal = '';
+    if (t === 'text') goal = f.querySelector('[data-gx]').value.trim().slice(0, 80);
+    else {
+      const v = num(f.querySelector('[data-gm]').value), u = f.querySelector('[data-gu]').value, ts = f.querySelector('[data-gs]').value.trim();
+      if (!(v > 0)) { err.textContent = 'Укажи дистанцию'; f.querySelector('[data-gm]').setAttribute('aria-invalid', 'true'); f.querySelector('[data-gm]').focus(); return; }
+      const sec = ts ? parseTime(ts) : null;
+      if (t === 'time' && !sec) { err.textContent = 'Время — мм:сс или ч:мм:сс, секунды от 00 до 59'; f.querySelector('[data-gs]').setAttribute('aria-invalid', 'true'); f.querySelector('[data-gs]').focus(); return; }
+      const d = `${fmt(v)} ${u === 'm' ? 'м' : 'км'}`;
+      goal = t === 'time' ? `${d} за ${mmss(sec)}` : `${d} без остановки`;
+    }
+    err.textContent = ''; setSport(f.dataset.spgoal, {goal}); C.flash('Цель сохранена');
   });
   // те же ключи, что в тренировке и питании: переключатели синхронны
   root.addEventListener('change', e => {
     const t = e.target;
+    if (t.matches('[data-gt]')) { const f = t.closest('form'), tx = t.value === 'text'; f.querySelector('[data-gtx]').hidden = !tx; f.querySelector('[data-gtw]').hidden = t.value !== 'time'; for (const x of f.querySelectorAll('[data-gm],[data-gu]')) x.closest('.f').hidden = tx; return; }
     if (t.id === 'pf_rest') { lss('lia_restauto', t.checked ? '1' : '0'); C.flash(t.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'); }
     else if (t.id === 'pf_burn') { lss('lia_addburn', t.checked ? '1' : '0'); C.flash('Сохранено'); }
   });
@@ -112,11 +125,20 @@ function sportsHTML(P) {
   return `<section class="panel pfsport" aria-labelledby="pf_sp"><h3 id="pf_sp">Виды спорта</h3>
     <p class="note">Отметь всё, чем занимаешься. Для каждого вида — свои поля в записи тренировки и свой прогресс.</p>
     <div class="chips" role="group" aria-label="Виды спорта">${SPORTS.map(s => `<button type="button" class="chip" data-spt="${s.id}" aria-pressed="${on.has(s.id)}">${esc(s.n)}</button>`).join('')}</div>
-    ${L.map(s => { const n = SPORTS.find(x => x.id === s.id).n; return `<fieldset class="pfsp"><legend>${esc(n)}</legend>
+    <ul class="pfspl">${L.map(s => { const n = (SPORTS.find(x => x.id === s.id) || {n: s.id}).n, sp = SPORTS.find(x => x.id === s.id) || {}, g = parseGoal(s.goal);
+      const sub = [(EXP.find(x => String(x[0]) === String(s.exp)) || [])[1], s.freq ? `${s.freq} ${s.freq === 1 ? 'раз' : s.freq < 5 ? 'раза' : 'раз'} в неделю` : '', s.coach ? 'с тренером' : ''].filter(Boolean).join(' · ');
+      const unit = s.id === 'swim' ? 'm' : 'km', gt = s.goal ? (g ? (g.s ? 'time' : 'dist') : 'text') : 'time';
+      return `<li><details class="pfsp"><summary><span><b>${esc(n)}</b><small>${esc(sub || 'настроить')}${s.goal ? ` · цель: ${esc(s.goal)}` : ''}</small></span></summary>
       <p class="ovl">Опыт</p>${seg('spx', s.id, EXP, s.exp, 'Опыт: ' + n)}
       <p class="ovl">Тренировок в неделю</p>${seg('spf', s.id, [1, 2, 3, 4, 5, 6, 7].map(x => [x, String(x)]), s.freq, 'Тренировок в неделю: ' + n)}
       <p class="ovl">Тренер</p>${seg('spc', s.id, [['0', 'Без тренера'], ['1', 'Есть тренер']], s.coach ? '1' : '0', 'Тренер: ' + n)}
-      <form class="pfspg" data-spgoal="${s.id}"><label class="f">Цель<input value="${esc(s.goal || '')}" maxlength="80" placeholder="${s.id === 'run' ? 'Например, 5 км за 25 минут' : s.id === 'swim' ? 'Например, 2 км без остановки' : 'Например, присед 60 кг на 5 раз'}"></label><button type="submit" class="ghost sm">Сохранить</button></form>
-    </fieldset>`; }).join('')}
+      <form class="pfspg" data-spgoal="${s.id}"><p class="ovl">Цель</p>
+        ${sp.dist ? `<div class="pfgrow"><label class="f">Тип<select data-gt><option value="time"${gt === 'time' ? ' selected' : ''}>Дистанция за время</option><option value="dist"${gt === 'dist' ? ' selected' : ''}>Дистанция без остановки</option><option value="text"${gt === 'text' ? ' selected' : ''}>Своими словами</option></select></label>
+        <label class="f">Дистанция<input data-gm inputmode="decimal" value="${g ? esc(fmt(unit === 'm' ? g.m : g.m / 1000)) : ''}" placeholder="${unit === 'm' ? '2000' : '5'}"></label>
+        <label class="f">Единицы<select data-gu><option value="km"${unit === 'km' ? ' selected' : ''}>км</option><option value="m"${unit === 'm' ? ' selected' : ''}>м</option></select></label>
+        <label class="f" data-gtw>Время<input data-gs autocomplete="off" value="${g && g.s ? esc(mmss(g.s)) : ''}" placeholder="25:00"></label></div>` : ''}
+        <label class="f" data-gtx${sp.dist && gt !== 'text' ? ' hidden' : ''}>${sp.dist ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || !sp.dist ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
+        <p class="note flag" data-gerr role="alert"></p><button type="submit">Сохранить цель</button></form>
+    </details></li>`; }).join('')}</ul>
   </section>`;
 }

@@ -2,7 +2,7 @@
   "name": "lia-fit",
   "version": "1.0.0",
   "private": true,
-  "description": "Дневник силы — личный фитнес-дневник: тренировки, прогресс по упражнениям и замеры тела",
+  "description": "STREBIVO — личный фитнес-дневник: тренировки, прогресс по упражнениям и замеры тела",
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.js",
@@ -23,5 +23,11 @@
     "exceljs": "4.4.0",
     "pdfjs-dist": "^4.10.38",
     "tesseract.js": "^5.1.1"
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1",
+    "glob": "^15.0.3",
+    "rimraf": "^6.1.4"
   }
 }

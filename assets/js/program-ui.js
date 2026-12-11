@@ -1,6 +1,6 @@
 // Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
-import {esc, fmt, dLong, dShort, e1, num, doneToday} from './core.js';
+import {esc, fmt, dLong, dShort, e1, num, doneToday, repT} from './core.js';
 import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact} from './program.js';
 import {readProgramFile} from './readers.js';
 import {CATALOG} from './catalog.js';
@@ -262,7 +262,7 @@ function onClick(e) {
 const coachL = p => p.coach ? `<p class="pgcoach">Тренер: <b>${esc(p.coach)}</b></p>` : '';
 const coachK = p => p.coach ? ` · тренер ${esc(p.coach)}` : '';
 /* ---------- итоги программы в PDF ---------- */
-const setTxt = x => x.w != null && x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : `${x.r} повт.`;
+const setTxt = x => x.w != null && x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : repT(x.r, x.ex);
 function programPDF(p) {
   const r = programResults(p, C.WC()), rows = r.items.filter(i => i.n);
   const cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
@@ -309,7 +309,7 @@ export function subsNote(i) {
 
 const PERIOD_NOTE = 'Сила — по расчётному максимуму (≈1ПМ, формула Бжицки): вес и повторы приводятся к одному числу, поэтому 4 × 60 кг и 12 × 45 кг сравнимы и периодизация не искажает итог. Было — лучший подход первой тренировки, стало — последней. Тоннаж — вес × повторы × подходы за тренировку, первая против последней.';
 const e1c = i => i.e1a ? `${esc(fmt(Math.round(i.e1a * 2) / 2))} → ${esc(fmt(Math.round(i.e1z * 2) / 2))}` : '—';
-const setCell = x => x.w != null && x.w > 0 ? `${esc(fmt(x.w))} × ${x.r}` : `${x.r} повт.`;
+const setCell = x => x.w != null && x.w > 0 ? `${esc(fmt(x.w))} × ${x.r}` : repT(x.r, x.ex);
 function resultsHTML(p, r, interim, acts = '') {
   if (!r) return '';
   const rows = r.items.filter(i => i.n), cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
@@ -387,7 +387,7 @@ export function overviewProgram() {
 // «Прогресс»: первым — итог текущей программы с даты её начала (сделано из плана, как выросли веса),
 // ниже — итоги прошлых программ, свёрнутые
 // было → стало: лучший подход первой и последней тренировки программы, вес вместе с повторами, и рост в процентах
-const setT = x => x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : `${x.r} повт.`;
+const setT = x => x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : repT(x.r, x.ex);
 const growTxt = i => i.same ? `${setT(i.first)} → ${setT(i.last)}${i.pct != null ? ` · ${pct(i.pct)}` : ''}` : '';
 export function progressPrograms(pdfBtn = false, pfx = 'gp') {
   if (!C) return '';

@@ -1192,7 +1192,7 @@ workout, {0}
 ≈ {0} kg{1}
 ≈ {0} kcal a day
 ≈1RM {0} kg
-≈1RM — estimated one-rep max by the Brzycki formula: weight × 36 / (37 − reps). It compares workouts with different weights and rep counts.
+One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. 
 In the diary: {0} {1} · last {2}
 streak: {0} {1}
 {0} {1} kg
@@ -1201,7 +1201,7 @@ streak: {0} {1}
 {0}{1} of {2} {3}{4}
 {0} times in a row {1}×{2} at {3} kg
 {0} {1}, {2} of them in the diary
-% — how much strength has grown (≈1RM, counts both weight and reps): the best of the last 3 workouts vs the best of the first 3. 1RM is estimated only from sets of up to 10 reps — formulas overestimate the max at 15–20 reps; such sets count as endurance records. For bodyweight exercises — by reps.
+% — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
 Tonnage = sets × reps × weight. “Per arm” / “per leg” weight and single-side exercises count ×2. Sets without weight use the bodyweight share from the latest measurement (if set for the exercise). Exercise tonnage is split between muscles by percentages — you can adjust them in the exercise card in the “Progress” tab.
 level not recorded
 Period started
@@ -2111,7 +2111,7 @@ Compare changes in strength, weight and measurements over the same period — wi
 An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.
 Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.
 Or upload your plan and check the automatically built schedule.
-For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's most accurate for sets of up to 10–12 reps; above 20 reps the estimate grows slowly instead of blowing up, and reps above 50 are ignored. It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.
+One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. The growth percentage is the best result of the last three workouts versus the best of the first three. Bodyweight exercises use reps; planks and other holds use seconds.
 The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.
 Tap a point to open that workout in the journal.
 Band-assisted pull-ups
@@ -2341,7 +2341,7 @@ Rest 30 seconds longer
 How long to rest
 Help: sync
 Program only
-% is how much strength grew over the selected period. We use the estimated max (≈1RM) so sets with different weights and reps can be compared. 1RM uses only sets of up to 10 reps: at 15–20 reps the formulas overstate the max; such sets have their own records — the weight for that rep count. We compare the best set of the first 3 workouts with the best of the last 3; without weight, by reps.
+% — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
 More
 Add a past workout
 Import from a file or text
@@ -2501,3 +2501,239 @@ You are the main project of your life.
 Consistency beats talent.
 No one ever regretted a workout they did.
 Slow is still forward.
+
+# аудит: мультиспорт, лендинг, питание, справочник
+(does not count)
++ Block
+1 km non-stop
+10 burpees, 15 kettlebell swings 16 kg, 20 squats
+45 or 25:30
+5 km in 27:00
+AMRAP, EMOM, For Time, Tabata and circuits.
+HIIT — intervals
+STREBIVO — workouts, nutrition and sports analytics
+STREBIVO — workouts, nutrition and sports analytics in one app: strength, running, swimming, CrossFit and other sports. Works on phone and computer, nothing to install.
+{0} {1} · total {2}
+{0} {1} a week
+{0} non-stop
+{0} in {1}
+{0} kcal per 100 g · serving {1} g — {2} kcal · P {3} g · F {4} g · C {5} g
+{0} min{1}
+{0} s
+{0} h{1}
+{0}{1} l
+· P {0} g · F {1} g · C {2} g
+· goal: {0}
+Active time
+Activity by sport
+P {0} g · F {1} g · C {2} g
+Badminton
+Balance and strong legs.
+Balance, glutes and thighs.
+Basketball
+Running or cardio
+Running off-road: endurance and strong feet.
+Running, strength, intervals and stretching — in one entry.
+Cross-country skiing
+Nothing to install
+Protect your ankles when landing.
+Burpees
+Library
+Block
+Workout blocks
+Boxing
+Wrestling / judo / BJJ
+Add to favourites
+Cycling
+Sport
+Volleyball
+Finish time
+Time filled in — add details and tap “Add”
+Hold time went up: from {0} to {1} ({2}).
+Hold time went down: from {0} to {1} ({2}).
+Hold time unchanged: {0}.
+Time — mm:ss or h:mm:ss, seconds 00–59
+All sports
+Total {0} kcal · {1} g. Per 100 g: {2} kcal, P {3} g · F {4} g · C {5} g. Serving {6} g — {7} kcal.
+Secondary
+All your sport in one app
+Choose a sport
+Choose your sport
+Selected:
+Whole-body endurance.
+Alpine skiing
+Yes. During testing all features are free, and there are no ads.
+The data is made up, nothing will be saved.
+Watch data
+Watch data (optional)
+Non-stop distance
+Distance in a time
+Distance, time and intensity.
+Distance, time and pace, splits and intervals.
+Distance, km
+Duration
+Food diary
+Add exercise
+Add blocks in order — they make one entry.
+Extra reps
+Other team sport
+Other sports
+Other sports will appear here once you add them in your profile or log a workout.
+Other sport
+Units
+Combat, racket, team and winter sports can be logged too: time, intensity and calories burned.
+One rule everywhere: ≈1RM is an estimate of your one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). It is counted only from sets of up to 10 reps; sets of 11 reps or more are not included in ≈1RM and have their own records — the best weight for that number of reps. The weight actually lifted is a fact, ≈1RM is an estimate.
+No workouts in the last 4 weeks.
+Set a calorie target in the Food diary — the picks will show what fits into the rest of the day.
+Task
+Finish
+Log a past workout
+Log the WOD result to compare with last time.
+The entry goes into the shared journal, calendar and stats together with strength workouts.
+Start after every set
+Wrist guards and a helmet.
+Protective gear is a must.
+Winter sports
+Game cardio with short sprints.
+Favourites
+Tools for your sports progress
+Intervals
+Every
+Cardio
+Cardio, sprints, changes of direction.
+WOD
+Timed WODs and rounds: AMRAP, EMOM, For Time, Tabata, circuit.
+Skating
+CrossFit
+CrossFit (WOD)
+Rounds
+Circuit
+Time cap
+Any difficulty
+MMA
+On any device
+Tap “Try the app” on your phone or computer. Nothing to install, and on iPhone you can add it to the Home Screen.
+Sport name
+For example, 3 workouts a week
+For example, 6 rounds of 3 minutes
+For example, climbing
+Table tennis
+Workout settings
+Beginner
+Start with short rounds.
+Invalid duration: minutes (45) or mm:ss (25:30), seconds 00–59
+Invalid block time: minutes or mm:ss, seconds 00–59
+Invalid rest time
+Invalid rest time: mm:ss, seconds 00–59, e.g. 1:00
+Invalid round time: mm:ss, seconds 00–59, e.g. 3:00
+Invalid time: minutes or mm:ss, seconds 00–59, e.g. 25:30
+Invalid time: mm:ss, seconds 00–59
+Recent (30 days)
+Several parts in one workout: running, strength, intervals, stretching.
+Target — 30 ml per kg of body weight{0}.
+Overview
+Primary
+Open water
+Splits, 25 or 50 m pool, pace per 100 m.
+A very intense game with sprints.
+Padel
+Poles to your height, pace by heart rate.
+Period and summary
+Swim with a buddy and a bright cap.
+Swimming in a lake or the sea: endurance and navigation.
+Plans
+No recipes for this search — try another word or ingredient.
+Share your workout result
+Sets, working weights, records and estimated max for every exercise.
+Poses and holds in seconds.
+Searching all meals: “{0}”
+Search by name and ingredients
+Search recipes
+Search: squat, press, bridge…
+Help at every step.
+Try the app
+Example diary.
+Squats 15, push-ups 10, plank 0:40
+Squat, press, row
+Jumps and shoulder work.
+Jumps, sprints, coordination.
+Work
+Work / rest
+Work / rest — like 0:40/0:20
+Working on your fitness
+Use your legs, not just your arm.
+Library section
+Warm up your shoulders and wrists.
+Warm up your inner thighs.
+Different sports
+Stretching
+Leg stretching
+Rounds in the WOD
+Log rounds and rest separately.
+Reaction and coordination.
+Mode
+Recipes
+Wellbeing and recovery
+In your own words
+Grip strength, core, endurance.
+Strength exercises
+Squash
+How many full rounds did you complete?
+Leg speed and strength.
+Reaction speed and jumps.
+Watch your ankles on lunges.
+Technique difficulty
+Mixed workout
+See the demo
+Snowboarding
+Create a diary
+Save goal
+Stabilisers
+Log bouts as rounds.
+Rest timer
+Your sport. Your goals. Your progress.
+Pace is slower than on tarmac — go by heart rate and feel.
+Pace, distance, working weights and results change. Track the trend without manual maths.
+Tennis
+Type
+Trail running
+Workouts, nutrition and body changes
+Workouts, nutrition and sports analytics in one app
+You train on your own
+Remove block
+Remove from favourites
+Delete: {0}, {1}
+Striking and grappling technique, endurance.
+Enter the block time
+Enter the distance
+Enter the duration: minutes (45) or mm:ss (25:30)
+Enter the number of rounds
+Exercises in the round
+Filters{0}
+Functional training
+Football
+Walking
+Hockey
+A good warm-up is a must.
+Goal in your own words
+Cycles
+What you did
+block
+blocks
+blocks
+round
+rounds
+rounds
+for {0}
+set up
+HR {0}
+round
+rounds
+rounds
+with a coach
+seconds of hold
+— non-stop so far {0}
+— estimate from pace: ≈ {0}
+— actual:
+← Journal
+Theme
