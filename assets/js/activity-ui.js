@@ -63,7 +63,7 @@ export function initActivity(ctx) {
   $('#a_rpe').addEventListener('click', e => { const b = e.target.closest('[data-arpe]'); if (b) { const was = b.getAttribute('aria-pressed') === 'true'; for (const x of b.parentElement.children) x.setAttribute('aria-pressed', !was && x === b); } });
   $('#a_blk').addEventListener('click', onBlkClick);
   $('#a_blk').addEventListener('input', sumBlk);
-  $('#a_blk').addEventListener('change', e => { if (!e.target.matches('.a_mk')) return; const li = e.target.closest('.amixr'), d = parseTime(li.querySelector('.a_mt').value); li.outerHTML = mixRow({kind: e.target.value, dur: d || 0}); sumBlk(); });
+  $('#a_blk').addEventListener('change', e => { if (!e.target.matches('.a_mk')) return; const li = e.target.closest('.amixr'), d = parseTime(li.querySelector('.a_mt').value); li.outerHTML = mixRow({kind: MIX.find(x => x[0] === e.target.value)?.[0], dur: d || 0}); sumBlk(); });
   $('#a_lvl').innerHTML = LVL.map(([k, n]) => `<button type="button" class="chip" data-alvl="${k}" aria-pressed="${k === 'mid'}">${n}</button>`).join('');
   $('#a_lvl').addEventListener('click', e => { const b = e.target.closest('[data-alvl]'); if (b) for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); });
   $('#a_type').addEventListener('change', syncDist);
@@ -201,7 +201,7 @@ export const wodText = b => { const M = Object.fromEntries(WOD); const t = b.mod
 // ---- смешанная тренировка: блоки по порядку
 const MIX = [['intervals', 'Бег или кардио'], ['sets', 'Силовые'], ['rounds', 'Интервалы'], ['holds', 'Растяжка']];
 function mixRow(b = {}) {
-  const k = b.kind || 'intervals', it = b.items?.[0] || {}, st = b.sets || [];
+  const k = MIX.some(x => x[0] === b.kind) ? b.kind : 'intervals', it = b.items?.[0] || {}, st = b.sets || [];
   const f = k === 'intervals' ? `${fld('Дистанция, км', '', it.m ? fmt(it.m / 1000) : '', '2', 'decimal')}`
     : k === 'sets' ? `<label class="f">Упражнения<input class="a_mx" maxlength="80" value="${esc(b.ex || '')}" placeholder="Присед, жим, тяга"></label>`
     : k === 'rounds' ? `${fld('Раундов', '', b.n || '', '8')}<label class="f">Работа / отдых<input class="a_mwr" autocomplete="off" value="${b.work ? `${mmss(b.work)}/${mmss(b.rest || 0)}` : ''}" placeholder="0:40/0:20"></label>`
