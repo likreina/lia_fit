@@ -327,7 +327,7 @@ mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):liveActive()?openLive():pickSport();
 // несколько видов спорта — сначала выбор вида; только зал — сразу силовая, как раньше
 function pickSport(){if(onlyGym(PR))return openEd(null);
-  $('#spk_list').innerHTML=mySports(PR).map(s=>`<button type="button" class="spk" data-spk="${s.id}">${esc(sportOf(s.id).n)}</button>`).join('')+`<button type="button" class="spk ghost" data-spk="other">Другой вид</button>`;
+  $('#spk_list').innerHTML=mySports(PR).map(s=>`<button type="button" class="spk" data-spk="${esc(s.id)}">${esc(sportOf(s.id).n)}</button>`).join('')+`<button type="button" class="spk ghost" data-spk="other">Другой вид</button>`;
   openOv($('#spkv'));$('#spk_list button').focus()}
 $('#spk_list').addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(!b)return;const id=b.dataset.spk;closeOv($('#spkv'),false,id!=='strength');
   if(id==='strength')return liveActive()?openLive():openEd(null);
