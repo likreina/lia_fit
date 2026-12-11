@@ -296,10 +296,12 @@ export function matchDay(day, w) {
   const take = (k, ok) => { const j = items.findIndex((i, ix) => !used.has(ix) && ok(i.ex)); if (j >= 0) { used.add(j); pick.set(k, j); } };
   day.items.forEach((it, k) => take(k, ex => ex === (it.ex || it.src)));
   day.items.forEach((it, k) => { if (!pick.has(k) && it.alt?.length) take(k, ex => it.alt.includes(ex)); });
+  // замена во время тренировки: в записи помечено, вместо чего (it.was)
+  day.items.forEach((it, k) => { if (!pick.has(k)) { const j = items.findIndex((i, ix) => !used.has(ix) && i.was && normName(i.was) === normName(it.ex || it.src)); if (j >= 0) { used.add(j); pick.set(k, j); } } });
   return pick;
 }
 
-// Итоги программы: по каждому упражнению — первый и последний раз в рамках программы.
+// Итоги программы: по каждому упражнению — первый и последний раз за время программы.
 // Замены считаются в той же строке; рост силы — по варианту, который делался чаще всего
 // (сравнивать скорпион с жимом ногами бессмысленно)
 export function programResults(p, W) {
@@ -326,8 +328,8 @@ export function programResults(p, W) {
     const wr = vr.filter(r => r.w > 0), rows = wr.length >= 2 ? wr : vr;
     const rp = repProgress(rows, 1), first = rp ? rp.first : rows[0], last = rp ? rp.last : rows[rows.length - 1];
     const best = rows.reduce((m, r) => (e1(r.w, r.r) || 0) > (e1(m.w, m.r) || 0) ? r : m, rows[0]);
-    const subs = [...new Set(all.map(r => r.ex))].filter(n => n !== ex);
-    return {ex, src: srcOf.get(ex), n: all.length, used: lastEx, subs, first: {w: first.w, r: first.r, s: first.s, date: first.date, wt: first.wt}, last: {w: last.w, r: last.r, s: last.s, date: last.date, wt: last.wt},
+    const subs = [...new Set(all.map(r => r.ex))].filter(n => n !== ex), subN = Object.fromEntries([...cnt].filter(([k]) => k !== ex));
+    return {ex, src: srcOf.get(ex), n: all.length, used: lastEx, subs, subN, first: {w: first.w, r: first.r, s: first.s, date: first.date, wt: first.wt}, last: {w: last.w, r: last.r, s: last.s, date: last.date, wt: last.wt},
       best: {w: best.w, r: best.r}, dw: rp ? rp.dw : null, pct: rp ? rp.pct : null, e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: rp?.ton ?? null, same: !!rp, nv: rows.length};
   });
   const withPct = items.filter(i => i.pct != null && i.nv >= 2);
@@ -362,14 +364,17 @@ export function planFact(p, W) {
     const left = [...(w.items || [])];
     const rows = day.items.map(it => {
       const pl = planAt(it, x.w), name = normName(it.ex || it.src);
-      const hit = left.filter(i => normName(i.ex) === name);
+      let hit = left.filter(i => normName(i.ex) === name);
+      // нет такого упражнения — ищем замену: запись помечена «вместо» (was) или это вариант из программы (alt)
+      const sub = !hit.length;
+      if (sub) hit = left.filter(i => (i.was && normName(i.was) === name) || (it.alt || []).some(a => normName(a) === normName(i.ex)));
       for (const h of hit) left.splice(left.indexOf(h), 1);
       if (!hit.length) return {ex: it.ex || it.src, plan: pl, fact: null, st: 'miss'};
       const s = hit.reduce((n, i) => n + (i.s || 0), 0), r = Math.max(...hit.map(i => i.r || 0)), wt = Math.max(...hit.map(i => i.w || 0));
       const st = s >= (pl.s || 0) && (!pl.r || r >= pl.r) ? 'ok' : 'under';
-      return {ex: it.ex || it.src, plan: pl, fact: {s, r, w: wt}, st};
+      return {ex: it.ex || it.src, plan: pl, fact: {s, r, w: wt, ...(sub ? {sub: hit[0].ex} : {})}, st};
     });
-    out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: left.map(i => i.ex),
+    out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: left.map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
       ok: rows.filter(r => r.st === 'ok').length, n: rows.length});
   }
   const n = out.reduce((a, s) => a + s.n, 0), ok = out.reduce((a, s) => a + s.ok, 0);

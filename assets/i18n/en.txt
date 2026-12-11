@@ -2182,3 +2182,176 @@ Offline entries wait on your device
 Recipe ideas that fit what’s left
 Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser and are sent once you're back online. The diary opens offline if it has been opened on this device before; food and gym search need a connection. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.
 Nothing: entries are saved in the browser on this device right away. To see them on your phone and computer at once, sync currently needs a setup step — see “Help” inside the diary. We're working on a regular email sign-in.
+, with a substitute
+3 × 10 at 40
+{0} → {1} reps
+{0}: with an exercise substitute
+· substitutes: {0}
+· strength {0}
+Cable, crossover
+Cable machine
+“Progress” shows how strength and training volume change across phases and with how you feel.
+At the end tap “Finish”. Changed your mind? Tap “Cancel workout”; you can bring it back with “Undo” for a few seconds.
+At the end of the program you get a summary: workouts done, how weights grew and what was substituted.
+For exercises with two dumbbells or on one leg, you log the weight of one. Tonnage and totals count both sides.
+Restore suggestion: {0} kg
+Weight is logged {0} and counted twice in tonnage
+All sets the same? “As a line” → type “3 × 10 at 40” or tap “Mark all sets”.
+All sets in one line
+Choose 1, 1.25, 2.5 or 5 kg. Need another number, like 0.5 or 4.5? Tap “Other” and type it.
+Leave without saving
+Up
+Yes, if sync is off and there is no backup. So turn on sync or download a backup now and then.
+Cycle data is stored encrypted. The forecast is a guide, not a medical conclusion.
+The diary adds only new entries; existing ones won’t be duplicated.
+Does the diary replace a coach or a doctor?
+The diary remembers the step for each exercise separately.
+Other exercises
+Other
+With sync on, there’s nothing to move by hand: your data appears on any device after you sign in.
+More: {0}
+Close tip
+Logged: {0} × {1}{2}
+Log steps
+Entries are saved in this browser right away. No internet needed.
+Each day you can mark how you feel, symptoms and flow. After marking you’ll see “Saved”.
+Each day “Today” shows the planned workout. Tap “Start today’s workout”.
+How do you feel today?
+How do you feel?
+Step by equipment
+You can save the sets that have reps filled in, or leave without saving.
+On the new device open the diary, tap “⋯” → “Restore backup” and pick this file.
+On your phone, add the diary to the home screen: “Share” → “Add to Home Screen” (iPhone) or browser menu → “Add to Home screen” (Android).
+“Today” shows your cycle day and a workout tip based on the phase and how you feel.
+Tap “Upload program”: an Excel file, a photo or text from a message.
+Tap “Start workout” on “Today” or in “Workouts → Log”.
+Tap “⋯” in the header → “Backup”. A .json file with all entries downloads.
+Find a food by name or scan the barcode with your camera.
+Find the exercise with search. The weight fills in from past workouts; below the table you see where the number came from.
+Get started
+Not sure what to cook? See “Recipe picks”. The “Fits what’s left” filter shows what fits your daily target.
+Didn’t get that. Example: 3 × 10 at 40
+Don’t want the cycle on the main screen? Tap “Hide”. Turn it back on with “Show cycle day” in “Profile → Cycle”.
+Machine taken? Tap “⋯” next to the exercise → “Replace”. The swap shows as “instead of: …” in the workout, the log and the program summary.
+No. With illness, injury or during pregnancy, talk to a doctor first.
+Nothing to mark — enter reps
+No sets marked
+Down
+Nothing found. Try another word.
+Calorie and protein targets come from your questionnaire. Change your goal in “Profile”.
+OK
+Volume per workout
+One-rep max: the weight you can lift once. The diary estimates it with a formula from sets of up to 10 reps, so different weights and reps can be compared.
+Answer the questionnaire: height, weight, goal, workouts per week. You can change them in “Profile”.
+Rest paused
+Rest stopped
+Rest resumed
+Open “Food” and tap “Add food”.
+Open “Profile → Cycle” and mark when your last period started.
+Open “Workouts → Program” and choose “Coach’s program”.
+How does the diary know which weight to suggest?
+Cancel workout
+Cancel the workout?
+Mark all sets
+Sets marked: {0}
+Pause
+Paused {0}
+First time — log whatever you manage.
+No workouts on the program yet.
+By how you felt on the workout day
+By cycle phase
+No reps entered anywhere, nothing to save yet.
+Tip
+Set done? Tick it. Start rest with “Rest”: 60, 90 or 120 seconds; you can pause the timer or add 30 seconds.
+Search help
+Try things safely in a test profile: tap the profile name in the header → “Test profile”. It doesn’t change your main diary.
+Why “kg per arm”?
+Check how the diary read the program and fix it if needed. Then tap “Save”.
+Program “{0}”
+Will my data be lost if I clear the browser?
+You can add a past workout later: “Log” → “More ⋯” → “Add a past workout”.
+Past programs
+Backup and moving
+Plate-loaded lever machine with one loading peg
+Feeling bad: a light workout or a rest day is better today.
+Feeling saved
+Feeling so-so: stick to your usual weights, no records.
+Feeling good — you can add weight.
+Feeling:
+Bodyweight, band, everything else
+Custom step, kg
+Strength is the estimated max as a percentage of your best in the same exercise (sets up to 10 reps). Volume is weight × reps × sets. This is an observation from your entries, not a rule.
+Hide
+It looks at past workouts: the best set with the same reps or more. If last time every set had 2 reps to spare, it suggests one step heavier. With no matching sets, it works from the estimated max.
+Equipment
+Saved: {0}
+For reference: {0}{1} — {2}. That’s another gym or machine, so weights aren’t filled in.
+As a line
+Current program{0}
+Workout moved to drafts
+The workout won’t go into the log. Right after cancelling you can bring it back.
+Workout cancelled
+Enter grams; calories, protein, fat and carbs are calculated for you.
+No program exercises done yet
+Cell colour is the day’s tonnage: lighter is less, darker is more
+Cycle hidden. Turn it back on in “Profile → Cycle”
+Cycle, feeling and workouts
+FAQ
+What is 1RM?
+To have the same data on your phone and computer, turn on sync: tap the dot next to “Saved” in the header.
+Step
+Step {0} kg
+Weight step
+Weight step for “{0}”
+Default step
+The step is how many kilograms − or + changes the weight. The “Step” button is above the sets table.
+Step must be from 0.5 to 50 kg
+Barbell, Smith, hack squat and plate-loaded leg press
+1.25 kg plates on both sides
+more
+last time {0} — reps to spare, you can go one step heavier
+last time: {0}
+instead of: {0}
+instead of: {0} → {1}
+kettlebells in 4 kg steps
+s
+gyms
+gyms
+kg total
+kg per leg
+kg per arm
+best set at {0}+ reps: {1}
+luteal
+less
+single-leg
+single-arm
+e.g. 4.5
+one 1.25 kg plate
+2.5 kg stack plates
+5 kg stack plates
+at {0} kg
+per program: {0}
+from the estimated max of the set {0}
+dumbbells in 1 kg steps
+follicular
+Search
+Help: coach’s program
+Help: cycle
+Rest 30 seconds longer
+How long to rest
+Help: sync
+Program only
+% is how much strength grew over the selected period. We use the estimated max (≈1RM) so sets with different weights and reps can be compared. 1RM uses only sets of up to 10 reps: at 15–20 reps the formulas overstate the max; such sets have their own records — the weight for that rep count. We compare the best set of the first 3 workouts with the best of the last 3; without weight, by reps.
+More
+Add a past workout
+Import from a file or text
+Download as Excel
+STREBIVO is for information only and does not replace a doctor or coach. You are responsible for your training and health: with illness, after surgery or injury, or during pregnancy, see a doctor first.
+30 s
+Stop
+60 s
+90 s
+120 s
+Save as is
+Back to workout
+STREBIVO is an information site. You are responsible for your training and health; with illness, after surgery or during pregnancy, talk to a doctor first.

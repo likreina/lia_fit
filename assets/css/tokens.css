@@ -1,23 +1,23 @@
-/* Дизайн-система «Дневник силы»: бордово-чёрная палитра, Manrope для заголовков и Inter для текста,
-   табличные цифры, скругления 8/12/16, тонкие рамки вместо теней. Бордовый — действие и бренд,
-   зелёный — рост и успех; цвет никогда не единственный сигнал. Контраст — WCAG 2.2 AA в обеих темах. */
+/* Дизайн-система STREBIVO (DESIGN.md): швейцарский минимализм — монохром и один акцент, швейцарский красный.
+   Шрифт Inter, табличные цифры, скругления 4 px, линии вместо теней. Красный — главное действие и активное,
+   зелёный — рост и «сохранено»; цвет никогда не единственный сигнал. Контраст — WCAG 2.2 AA в обеих темах. */
 :root{color-scheme:light dark;
-  --display:Manrope,system-ui,sans-serif;--text:Inter,system-ui,sans-serif;
-  --bg:light-dark(#f7f4f5,#141214);--card:light-dark(#fff,#211d22);--card2:light-dark(#fbf9fa,#1b181c);
-  --ink:light-dark(#1a1418,#f5f0f3);--mute:light-dark(#685c63,#b3a8ae);--line:light-dark(#e7dfe3,#342d35);
-  /* акцент: заливка — бордовый с белым текстом; для текста и ссылок — бордовый в светлой теме, светло-розовый в тёмной */
-  --acc:#922f49;--acc2:light-dark(#7a2639,#a8395a);--on-acc:#fff;--acc-ink:light-dark(#922f49,#de8ca4);
-  --acc-lt:#de8ca4;
-  --fox:var(--acc-ink);--fox-soft:light-dark(rgb(146 47 73/.09),rgb(222 140 164/.13));
-  --plum:var(--ink);--ok:light-dark(#1f7a55,#43bc89);--up:var(--ok);--down:var(--mute);
-  --soft:light-dark(#f1ecef,#29242a);--glass:light-dark(rgb(255 255 255/.82),rgb(33 29 34/.78));
+  --display:Inter,system-ui,sans-serif;--text:Inter,system-ui,sans-serif;
+  --bg:light-dark(#fff,#0e0e0e);--card:light-dark(#fff,#141414);--card2:light-dark(#fafafa,#121212);
+  --ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);
+  /* акцент: заливка — красный с белым текстом (4,9:1); для текста и ссылок в тёмной теме — светлее */
+  --acc:#d62d20;--acc2:light-dark(#b8241a,#e5463a);--on-acc:#fff;--acc-ink:light-dark(#c42a1e,#f0473a);
+  --acc-lt:#f0473a;
+  --fox:var(--ink);--fox-soft:light-dark(#f4f4f4,#1a1a1a);
+  --plum:var(--ink);--ok:light-dark(#1f7a3a,#4cc27a);--up:var(--ok);--down:var(--mute);
+  --soft:light-dark(#f4f4f4,#1a1a1a);--glass:var(--bg);
   --edge:var(--line);--hi:transparent;
   --head:var(--bg);--glow1:transparent;--glow2:transparent;
-  --shc:light-dark(rgb(26 20 24/.08),rgb(0 0 0/.5));--clayd:transparent;
-  /* тонкие границы вместо множества теней; тень — только у поднятых элементов (окна, меню) */
+  --shc:transparent;--clayd:transparent;
+  /* теней нет: окна и меню отделены линией */
   --sh1:0 0 0 1px var(--line);
-  --sh2:0 0 0 1px var(--line),0 12px 32px -16px var(--shc);
+  --sh2:0 0 0 1px var(--line);
   --shb:none;
-  --r:12px;--rl:16px;--rs:8px;
-  --ease:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.34,1.5,.64,1)}
+  --r:4px;--rl:4px;--rs:4px;
+  --ease:cubic-bezier(.2,0,0,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.2,0,0,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

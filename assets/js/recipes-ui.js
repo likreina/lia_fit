@@ -108,7 +108,7 @@ const diff = r => r.s.length <= 2 && r.t <= 10 ? 'Очень легко' : r.t <
 const DB = RECIPES.map(r => ({...r, items: dbItems(r), T: recipeTotals({serv: 1, items: dbItems(r)}), ...((a) => ({alg: a.alg, unk: a.unknown}))(recipeAllergens(r.i))}));
 let pMeal = null, pFit = true, pTag = '', pTime = 0, pNo = new Set(), pick = null, pScale = 1;
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 21 ? 'dinner' : 'snack'; };
-const img = (r, cls = '') => RECIPE_CREDITS[r.id] ? `<img class="${cls}" src="../assets/img/recipes/${r.id}.webp" alt="" loading="lazy" width="480" height="360">` : `<span class="rph ${cls}" aria-hidden="true">🍽</span>`;
+const img = (r, cls = '') => RECIPE_CREDITS[r.id] ? `<img class="${cls}" src="../assets/img/recipes/${r.id}.webp" alt="" loading="lazy" width="480" height="360">` : '';
 const macro = (t, k = 1) => `Б ${Math.round(t.p * k)} · Ж ${Math.round(t.f * k)} · У ${Math.round(t.c * k)}`;
 
 export function renderPicks() {
