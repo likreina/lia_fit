@@ -35,9 +35,17 @@ test('тренировка идёт: подходы с галочками, от�
   // таймер отдыха по умолчанию выключен: сам не запускается, есть ручная кнопка
   await expect(page.locator('#lv_rest')).toBeHidden();
   await page.locator('#lv_rbtn').click();
+  await page.locator('#lv_rsel [data-rs="60"]').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
+  await expect(page.locator('#lv_rv')).toHaveText(/^(1:00|0:59)$/);
+  // пауза останавливает отсчёт, +30 с добавляет время, «Стоп» убирает таймер
+  await page.locator('#lv_rpause').click();
+  await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
+  await page.locator('#lv_rest [data-rd="30"]').click();
+  await expect(page.locator('#lv_rv')).toHaveText(/^1:(29|30)$/);
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();
+  await expect(page.locator('#lv_rbtn')).toBeVisible();
   await page.locator('#lv_min').click();
   await expect(page.locator('#lvmini')).toBeVisible();
   await page.reload();

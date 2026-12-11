@@ -361,12 +361,19 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <datalist id="bandlist"><option value="Оранжевая / жёлтая резинка (2–15 кг)"></option><option value="Красная резинка (5–22 кг)"></option><option value="Фиолетовая резинка (12–36 кг)"></option><option value="Зелёная резинка (17–54 кг)"></option><option value="Синяя / чёрная резинка (23–77 кг)"></option></datalist>
     <fieldset class="lvfin"><legend>С часов (по желанию)</legend><label class="f">ккал<input id="lv_kc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Пульс ср.<input id="lv_hr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="lv_hm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
     <div class="lvfoot">
-    <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span>Отдых <b id="lv_rv">1:30</b></span><button type="button" class="ghost sm" data-rd="-15" aria-label="Отдых на 15 секунд меньше">−15 с</button><button type="button" class="ghost sm" data-rd="15" aria-label="Отдых на 15 секунд больше">+15 с</button><button type="button" class="ghost sm" data-rskip>Пропустить</button></div>
-    <div class="lvbar"><span class="lvclock" id="lv_time" role="timer" aria-label="Время тренировки">0:00</span><button type="button" class="ghost sm" id="lv_rbtn" aria-label="Запустить таймер отдыха">Отдых</button><button type="button" class="primary" id="lv_done">Завершить</button></div>
+    <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span><span id="lv_rl2">Отдых</span> <b id="lv_rv">1:30</b></span><button type="button" class="ghost" data-rpause id="lv_rpause">Пауза</button><button type="button" class="ghost" data-rd="30" aria-label="Отдых на 30 секунд больше">+30 с</button><button type="button" class="ghost" data-rskip>Стоп</button></div>
+    <div class="lvrsel" id="lv_rsel" role="group" aria-label="Сколько отдыхать" hidden><button type="button" data-rs="60">60 с</button><button type="button" data-rs="90">90 с</button><button type="button" data-rs="120">120 с</button></div>
+    <div class="lvbar"><span class="lvclock" id="lv_time" role="timer" aria-label="Время тренировки">0:00</span><button type="button" class="lvrbtn" id="lv_rbtn" aria-expanded="false" aria-controls="lv_rsel">Отдых</button><button type="button" class="primary" id="lv_done">Завершить</button></div>
     </div>
+    <p class="lvcancel"><button type="button" class="ghost danger sm" id="lv_cancel">Отменить тренировку</button></p>
     <p class="sr" id="lv_say" aria-live="polite"></p>
   </div>
 </div>
+<div class="ov" id="lvend" role="dialog" aria-modal="true" aria-labelledby="lve_h"><div class="dlg lvbd">
+  <h2 id="lve_h" tabindex="-1">Ни один подход не отмечен</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p id="lve_t"></p>
+  <div class="lvbacts"><button type="button" class="primary" data-lve="asis" id="lve_asis">Сохранить как есть</button><button type="button" class="ghost danger" data-lve="drop" id="lve_drop">Выйти без сохранения</button><button type="button" class="ghost" data-lve="back">Вернуться к тренировке</button></div>
+</div></div>
 <div class="ov" id="lvbusy" role="dialog" aria-modal="true" aria-labelledby="lvb_h"><div class="dlg lvbd">
   <h2 id="lvb_h" tabindex="-1">Тренировка уже идёт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <p id="lvb_t"></p><p class="note">Её можно продолжить, отложить в черновики и вернуться позже или удалить.</p>

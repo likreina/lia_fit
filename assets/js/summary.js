@@ -39,6 +39,30 @@ export function progression(rows) {
   return {kind: 'reps', w: b.w, r: b.r + 1, why: `закрепи ${b.w} кг и добавь повтор`};
 }
 
+// Подсказка веса под нужное число повторов (обычно — из программы).
+// 1) Лучший подход, где сделано не меньше r повторов (за последние 90 дней, иначе за всё время):
+//    его вес и предлагаем, а если в последний раз с этим весом повторов было на 2+ больше — на шаг больше.
+// 2) Таких подходов нет — пересчёт через расчётный 1ПМ (подходы до 10 повторов), с округлением вниз до шага.
+// why — откуда взялась цифра, src — подход, от которого считали.
+export function loadFor(rows, r, step = 2.5, today = null) {
+  const L = rows.filter(x => x.w > 0 && x.r > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  if (!L.length || !(r > 0)) return null;
+  const last = L[L.length - 1].date, ref = today || last, recent = L.filter(x => daysBetween(x.date, ref) <= 90);
+  const pool = recent.length ? recent : L, st = step > 0 ? step : 2.5, down = w => Math.floor(w / st + 1e-9) * st;
+  const can = pool.filter(x => x.r >= r);
+  if (can.length) {
+    const best = can.reduce((m, x) => (x.w > m.w || (x.w === m.w && x.date >= m.date) ? x : m), can[0]);
+    const lastAt = L.filter(x => x.date === last && x.w >= best.w);
+    const easy = lastAt.length && lastAt.every(x => x.r >= r + 2);
+    const w = easy ? +(best.w + st).toFixed(3) : best.w;
+    return {w, r, src: {w: best.w, r: best.r, date: best.date}, kind: easy ? 'up' : 'best'};
+  }
+  const st1 = pool.filter(x => x.r <= 10), base = st1.length ? st1 : pool;
+  const top = base.reduce((m, x) => (e1(x.w, x.r) > e1(m.w, m.r) ? x : m), base[0]);
+  const w = down(e1(top.w, top.r) * (37 - Math.min(r, 36)) / 36);
+  return w > 0 ? {w, r, src: {w: top.w, r: top.r, date: top.date}, kind: 'e1', e1: e1(top.w, top.r)} : null;
+}
+
 // Предложение на сегодня: последняя тренировка, которая сильнее всего грузит давно забытые мышцы
 export function suggestWorkout(W, overrides, today) {
   const stale = staleMuscles(W, overrides, today).filter(x => x.days == null || x.days >= 4).slice(0, 5).map(x => x.k);

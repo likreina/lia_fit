@@ -1482,3 +1482,53 @@ dl.rdk div{display:flex;flex-direction:column-reverse}
 .fburn{margin:6px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 /* открыта экранная клавиатура (телефон): окно поднимается над ней и помещается в видимую часть */
 @media(max-width:700px){.kbopen .ov{bottom:var(--kb,0px)}.kbopen .dlg{max-height:calc(var(--vvh,100dvh) - 8px)}.kbopen .lvfoot{padding-block:6px}.kbopen .lvrest .lvrb{display:none}}
+
+/* ---------- этап 1Б: ничего не шире экрана ---------- */
+/* страница и окна не ездят вбок: лишнее обрезается, а не прокручивается */
+html,body{overflow-x:clip}
+.dlg{overflow-x:hidden}
+/* iOS увеличивает страницу при фокусе на поле со шрифтом меньше 16 px — на сенсорных экранах всегда 16 */
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+h1,h2,h3,h4,p,dd,dt,li,td,th,label,legend,summary{overflow-wrap:break-word}
+
+/* ---------- этап 1Б: живая тренировка ---------- */
+.lvh{align-items:flex-start}
+.lvh h3{flex:1;min-width:0;overflow-wrap:anywhere;hyphens:auto;padding-top:8px}
+.lvmenu{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lvmenu [data-xdel]{margin-inline-start:auto;color:var(--down)}
+.lvwas{margin:4px 0 0;font-size:13px;color:var(--acc-ink);font-weight:600}
+.lvinfo{display:grid;gap:4px;margin:8px 0 0;font-size:14px}
+.lvinfo>div{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:8px;align-items:baseline}
+.lvinfo dt{color:var(--mute)}
+.lvinfo dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.lvinfo dd small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+.lvnote:empty{display:none}
+.lvtool{display:flex;gap:8px;align-items:center;margin:8px 0 0}
+.lvstep{min-height:40px;text-decoration:none;font-weight:600;color:var(--ink)}
+.lvstep::after{content:"";display:inline-block;width:6px;height:6px;margin-inline-start:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.lvstep[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
+.lvsteps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.lvsteps .chip{min-height:40px;min-width:56px;justify-content:center;font-variant-numeric:tabular-nums}
+.lvstf{display:flex;gap:8px;flex-basis:100%}.lvstf input{max-width:120px;min-height:40px}
+.lvhelp{flex-basis:100%;text-align:start;background:none;border:0;padding:4px 0;min-height:32px;color:var(--acc-ink);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.lvs thead th:nth-child(2){white-space:nowrap}
+.lvcr td{padding-top:0}
+.lvcr .lvcap,.lvcr .lvsnap{text-align:start;margin:-4px 0 4px}
+.lvcap .link{background:none;border:0;padding:0;min-height:32px;color:var(--acc-ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.lvline{margin:8px 0 0}.lvline label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.lvlr{display:flex;gap:8px}.lvlr input{flex:1;min-width:0}
+.lvline .note:empty{display:none}
+.lvsa .ghost.sm{min-height:40px}
+.lvrsel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvrsel button{min-height:52px;font:700 18px var(--display);border-radius:var(--r);background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.lvbar .lvrbtn{min-height:52px;min-width:104px;padding:0 20px;font:700 17px var(--display);border-radius:var(--r);background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.lvbar #lv_done{min-height:52px}
+.lvrest{position:relative;padding-top:8px}
+.lvrest .ghost{min-height:48px;min-width:72px}
+.lvcancel{margin:16px 0 8px;text-align:center}
+@media(max-width:420px){.lvbar .lvrbtn{min-width:88px;padding:0 12px}.lvrest>span{flex-basis:100%}.lvrest .ghost{flex:1}}
+@media(prefers-reduced-motion:no-preference){.lvrsel button,.lvbar .lvrbtn,.lvsteps .chip{transition:background-color .18s ease-out,border-color .18s ease-out}}
+@media(hover:hover){.lvrsel button:hover,.lvbar .lvrbtn:hover{border-color:var(--ink)}}
+.lvrsel button:active,.lvbar .lvrbtn:active{background:var(--soft)}
+.jwas{display:block;font-size:12px;color:var(--acc-ink);font-weight:600}
+.pgdev sup{font-size:10px;margin-inline-start:1px;color:var(--acc-ink)}

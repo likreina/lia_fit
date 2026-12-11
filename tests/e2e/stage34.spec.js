@@ -223,9 +223,10 @@ test('программа → активная тренировка: план и 
   await expect(page.locator('#ov')).toBeHidden();
   await expect(page.locator('#lv_h')).toContainText('Неделя 2');
   const ex = page.locator('#lv_list .lvx').first();
-  await expect(ex.locator('.lvs thead th')).toHaveText(['Подход', 'Кг', 'Повт.', 'Сделано']);
-  await expect(ex.locator('.lvplan')).toContainText('План тренера');
-  await expect(ex.locator('tbody tr').first().locator('.lvcap, .lvsnap').first()).toContainText(/план|собрать/);
+  await expect(ex.locator('.lvs thead th')).toHaveText(['Подход', /^кг (всего|на руку|на ногу)$/, 'Повт.', 'Сделано']);
+  await expect(ex.locator('.lvinfo')).toContainText('По программе');
+  await expect(ex.locator('tr.lvcr').first()).toContainText(/по программе|собрать|подсказку/);
+  await expect(ex).not.toContainText('Подставить');
   // первый подход — разминочный
   await ex.locator('[data-st="0"]').click();
   await expect(ex.locator('[data-st="0"]')).toHaveText('Р');
@@ -253,6 +254,66 @@ test('программа → активная тренировка: план и 
   expect(saved.items[0].wu).toBe(true);
   expect(saved.items[1].wu).toBeUndefined();
   await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(4);
+});
+
+test('активная тренировка: замена видна, ввод строкой, «Отметить все», завершение без отметок и отмена с возвратом', async ({page, repo, errors}) => {
+  repo.data.profile = {wgoal: 3, pseed: 2, mode: 'program', programs: [testProgram('active')]};
+  await withToken(page);
+  await page.clock.setFixedTime(dayAfter);
+  await page.goto('/app/#program');
+  await page.locator('[data-pgo]').first().click();
+  const ex = page.locator('#lv_list .lvx').first(), orig = await ex.locator('h3').textContent();
+  // кнопки ↑ ↓ ✕ спрятаны в «⋯», название упражнения — во всю ширину
+  await expect(ex.locator('[data-up]')).toBeHidden();
+  await ex.locator('[data-more]').click();
+  await ex.locator('[data-rep]').click();
+  await page.locator('#lv_q').fill('Тяга гантели в наклоне');
+  await page.locator('#lv_q').press('Enter');
+  await expect(ex.locator('h3')).toHaveText('Тяга гантели в наклоне');
+  await expect(ex.locator('.lvwas')).toHaveText(`вместо: ${orig} → Тяга гантели в наклоне`);
+  await expect(ex.locator('.lvs thead th').nth(1)).toHaveText('кг на руку');
+  // шаг веса — явная кнопка с выбором
+  await ex.locator('[data-stp]').click();
+  await ex.locator('[data-stv="2.5"]').click();
+  await expect(ex.locator('[data-stp]')).toHaveText('Шаг 2,5 кг');
+  await ex.locator('[data-stp]').click();
+  await ex.locator('[data-stother]').click();
+  await ex.locator('.lvstf input').fill('4,5');
+  await ex.locator('.lvstf input').press('Enter');
+  await expect(ex.locator('[data-stp]')).toHaveText('Шаг 4,5 кг');
+  // все подходы одной строкой
+  await ex.locator('[data-line]').click();
+  await ex.locator('.lvline input').fill('3 × 10 по 14');
+  await ex.locator('.lvline input').press('Enter');
+  await expect(ex.locator('.lvok[aria-pressed=true]')).toHaveCount(3);
+  await expect(ex.locator('[data-f=w][data-k="2"]')).toHaveValue('14');
+  // второе упражнение: «Отметить все подходы»
+  const ex2 = page.locator('#lv_list .lvx').nth(1);
+  for (const inp of await ex2.locator('[data-f=r]').all()) if (!(await inp.inputValue()) && !(await inp.getAttribute('placeholder'))) await inp.fill('8');
+  await ex2.locator('[data-all]').click();
+  await expect(ex2.locator('.lvok[aria-pressed=false]')).toHaveCount(0);
+  await page.locator('#lv_done').click();
+  await expect(page.locator('#lv')).toBeHidden();
+  await expect.poll(() => repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10))?.items.find(i => i.ex === 'Тяга гантели в наклоне')?.was).toBe(orig);
+  // в журнале видно, что было вместо чего
+  await page.goto('/app/#journal');
+  await expect(page.locator('#wk')).toContainText(`вместо: ${orig}`);
+  // ничего не отмечено: «Завершить» всё равно нажимается и предлагает выбор
+  await page.locator('#jlive').click();
+  await page.locator('#lv_q').fill('Ягодичный мост');
+  await page.locator('#lv_q').press('Enter');
+  await page.locator('#lv_done').click();
+  await expect(page.locator('#lvend')).toBeVisible();
+  await page.locator('#lvend [data-lve="back"]').click();
+  await expect(page.locator('#lv')).toBeVisible();
+  // отмена тренировки — с подтверждением и возвратом
+  await page.locator('#lv_cancel').click();
+  await expect(page.locator('#lve_h')).toHaveText('Отменить тренировку?');
+  await page.locator('#lvend [data-lve="drop"]').click();
+  await expect(page.locator('#lv')).toBeHidden();
+  await page.locator('.msg button', {hasText: 'Вернуть'}).click();
+  await expect(page.locator('#lv')).toBeVisible();
+  await expect(page.locator('#lv_list h3').first()).toHaveText('Ягодичный мост');
 });
 
 test('активная тренировка: вторая тренировка откладывает первую в черновики', async ({page, repo, errors}) => {
@@ -314,7 +375,7 @@ test('тренировка: шаг веса, «не собрать», ккал �
   await page.locator('#lv_q').fill('Присед со штангой');
   await page.locator('#lv_q').press('Enter');
   const ex = page.locator('#lv_list .lvx').first();
-  await expect(ex.locator('[data-stp]')).toHaveText('шаг 2,5 кг');
+  await expect(ex.locator('[data-stp]')).toHaveText('Шаг 2,5 кг');
   const w = ex.locator('[data-f=w][data-k="0"]');
   await w.fill('31');
   await w.press('Tab');

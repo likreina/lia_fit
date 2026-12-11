@@ -289,9 +289,9 @@ function factHTML(p, W) {
   const F = planFact(p, W);
   if (!F.sessions.length) return '';
   return `<details class="panel pgfact"><summary>План и факт <span class="note">· по плану ${F.ok} из ${F.n} упражнений${F.pct != null ? ` (${Math.round(F.pct * 100)} %)` : ''}</span></summary>
-    ${[...F.sessions].reverse().map(s => `<section class="pfs" aria-label="${esc(dShort(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}"><h4>${esc(dShort(s.date))} · неделя ${s.w} · ${esc(dayName(p, s.d))} <small class="note">${s.ok} из ${s.n}</small></h4>
+    ${[...F.sessions].reverse().map(s => `<section class="pfs" aria-label="${esc(dShort(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}"><h4>${esc(dShort(s.date))} · неделя ${s.w} · ${esc(dayName(p, s.d))} <small class="note">${s.ok} из ${s.n}${s.subs ? ` · замен: ${s.subs}` : ''}</small></h4>
       <table class="pft"><thead><tr><th scope="col">Упражнение</th><th scope="col">План</th><th scope="col">Факт</th><th scope="col"><span class="sr">Итог</span></th></tr></thead><tbody>
-      ${s.rows.map(r => `<tr class="pf-${r.st}"><th scope="row">${esc(r.ex)}</th><td class="n">${esc(plTxt(r.plan))}</td><td class="n">${r.fact ? esc(fTxt(r.fact)) : '—'}</td><td class="pfm"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></td></tr>`).join('')}
+      ${s.rows.map(r => `<tr class="pf-${r.st}"><th scope="row">${esc(r.ex)}</th><td class="n">${esc(plTxt(r.plan))}</td><td class="n">${r.fact ? esc(fTxt(r.fact)) : '—'}${r.fact?.sub ? `<small class="pgsub">вместо: ${esc(r.fact.sub)}</small>` : ''}</td><td class="pfm"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></td></tr>`).join('')}
       </tbody></table>${s.extra.length ? `<p class="note">Сверх плана: ${esc(s.extra.join(', '))}</p>` : ''}</section>`).join('')}
     <p class="note">✓ — подходов и повторов не меньше плана · ↓ — меньше плана · — — упражнения не было.</p></details>`;
 }
@@ -302,7 +302,7 @@ function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h
 // подпись под упражнением: как оно называлось в программе и чем его заменяли
 export function subsNote(i) {
   const name = i.used || i.ex, other = (i.subs || []).concat(i.ex !== name ? [i.ex] : []).filter(n => n !== name);
-  const parts = [i.src && normName(i.src) !== normName(name) ? `в программе: ${i.src}` : '', other.length ? `замены: ${[...new Set(other)].join(', ')}` : ''].filter(Boolean);
+  const parts = [i.src && normName(i.src) !== normName(name) ? `в программе: ${i.src}` : '', other.length ? `замены: ${[...new Set(other)].map(n => i.subN?.[n] ? `${n} (${i.subN[n]} ${plural(i.subN[n], 'раз', 'раза', 'раз')})` : n).join(', ')}` : ''].filter(Boolean);
   return parts.length ? `<small class="pgsub">${esc(parts.join(' · '))}</small>` : '';
 }
 
@@ -327,11 +327,13 @@ function resultsHTML(p, r, interim, acts = '') {
   </section>`;
 }
 
+// в этот день упражнение меняли на другое (запись помечена «вместо»)
+const hasSub = wid => !!wid && (C.W().find(w => w.id === wid)?.items || []).some(i => i.was);
 function gridHTML(p) {
   const ds = doneSet(p), nx = nextSlot(p);
   return p.days.map((day, d) => `<div class="pggrid"><h4>${esc(dayName(p, d))}</h4><div class="tscroll"><table class="pgt pgplan"><thead><tr><th>Упражнение</th>${[...Array(p.weeks)].map((_, w) => `<th class="n${nx && nx.w === w + 1 ? ' cur' : ''}">${w + 1}</th>`).join('')}</tr>
     <tr class="pgdone"><td>сделано</td>${[...Array(p.weeks)].map((_, w) => { const k = slotKey(w + 1, d), x = (p.done || []).find(q => slotKey(q.w, q.d) === k);
-      return `<td class="n">${x ? (x.skip ? '<span title="пропущено">—</span>' : `<span class="up" title="${esc(dLong(x.date))}">✓</span>`) : nx && nx.w === w + 1 && nx.d === d ? '<span class="pgnow">●</span>' : ''}</td>`; }).join('')}</tr></thead>
+      return `<td class="n">${x ? (x.skip ? '<span title="пропущено">—</span>' : (hasSub(x.wid) ? `<span class="up pgdev" title="${esc(dLong(x.date))}: с заменой упражнения">✓<sup aria-hidden="true">з</sup><span class="sr">, с заменой</span></span>` : `<span class="up" title="${esc(dLong(x.date))}">✓</span>`)) : nx && nx.w === w + 1 && nx.d === d ? '<span class="pgnow">●</span>' : ''}</td>`; }).join('')}</tr></thead>
     <tbody>${day.items.map(it => `<tr><td>${esc(it.ex || it.src)}${riskBadge(it.ex || it.src)}</td>${[...Array(p.weeks)].map((_, w) => `<td class="n${ds.has(slotKey(w + 1, d)) ? ' dn' : ''}">${esc(planAt(it, w + 1).raw)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
 }
 
