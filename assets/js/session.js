@@ -10,29 +10,37 @@ export const SCHEMA = 3;
 // ah — тип Apple HealthKit (HKWorkoutActivityType), hc — Health Connect (ExerciseSessionRecord), fit — sport в формате FIT.
 export const SPORTS = [
   {id: 'strength', n: 'Силовые', blocks: ['sets'], ah: 'traditionalStrengthTraining', hc: 'EXERCISE_TYPE_STRENGTH_TRAINING', fit: 'training'},
-  {id: 'run', n: 'Бег и ходьба', blocks: ['intervals'], dist: true, ah: 'running', hc: 'EXERCISE_TYPE_RUNNING', fit: 'running'},
-  {id: 'bike', n: 'Велосипед', blocks: ['intervals'], dist: true, ah: 'cycling', hc: 'EXERCISE_TYPE_BIKING', fit: 'cycling'},
+  {id: 'run', n: 'Бег', blocks: ['intervals'], dist: true, ah: 'running', hc: 'EXERCISE_TYPE_RUNNING', fit: 'running'},
+  {id: 'walk', n: 'Ходьба', blocks: ['intervals'], dist: true, ah: 'walking', hc: 'EXERCISE_TYPE_WALKING', fit: 'walking'},
+  {id: 'bike', n: 'Велоспорт', blocks: ['intervals'], dist: true, ah: 'cycling', hc: 'EXERCISE_TYPE_BIKING', fit: 'cycling'},
   {id: 'swim', n: 'Плавание', blocks: ['intervals'], dist: true, pool: true, ah: 'swimming', hc: 'EXERCISE_TYPE_SWIMMING_POOL', fit: 'swimming'},
-  {id: 'hiit', n: 'Кроссфит и HIIT', blocks: ['rounds', 'sets', 'holds'], ah: 'highIntensityIntervalTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'hiit'},
-  {id: 'mind', n: 'Йога и пилатес', blocks: ['holds'], ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
+  {id: 'crossfit', n: 'Кроссфит', blocks: ['rounds', 'sets'], ah: 'crossTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'training'},
+  {id: 'hiit', n: 'HIIT', blocks: ['rounds', 'sets', 'holds'], ah: 'highIntensityIntervalTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'hiit'},
+  {id: 'yoga', n: 'Йога', blocks: ['holds'], ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
+  {id: 'pilates', n: 'Пилатес', blocks: ['holds'], ah: 'pilates', hc: 'EXERCISE_TYPE_PILATES', fit: 'training'},
   {id: 'combat', n: 'Единоборства', blocks: ['rounds'], ah: 'boxing', hc: 'EXERCISE_TYPE_BOXING', fit: 'boxing'},
   {id: 'racket', n: 'Ракеточные', blocks: [], ah: 'tennis', hc: 'EXERCISE_TYPE_TENNIS', fit: 'tennis'},
-  {id: 'team', n: 'Командные', blocks: [], ah: 'soccer', hc: 'EXERCISE_TYPE_SOCCER', fit: 'soccer'},
-  {id: 'winter', n: 'Зимние', blocks: ['intervals'], dist: true, ah: 'downhillSkiing', hc: 'EXERCISE_TYPE_SKIING', fit: 'alpine_skiing'},
-  {id: 'multi', n: 'Мультиспорт', blocks: ['intervals', 'sets', 'rounds', 'holds'], ah: 'mixedCardio', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'multisport'},
-  {id: 'other', n: 'Другое', blocks: [], ah: 'other', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'generic'},
+  {id: 'team', n: 'Командные игры', blocks: [], ah: 'soccer', hc: 'EXERCISE_TYPE_SOCCER', fit: 'soccer'},
+  {id: 'winter', n: 'Зимние виды', blocks: ['intervals'], dist: true, ah: 'downhillSkiing', hc: 'EXERCISE_TYPE_SKIING', fit: 'alpine_skiing'},
+  {id: 'multi', n: 'Смешанная тренировка', blocks: ['intervals', 'sets', 'rounds', 'holds'], ah: 'mixedCardio', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'multisport'},
+  {id: 'other', n: 'Другой спорт', blocks: [], ah: 'other', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'generic'},
+  // старое объединённое значение: читается, но в выборе не показывается
+  {id: 'mind', n: 'Йога и пилатес', legacy: true, blocks: ['holds'], ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
 ];
-export const sportOf = id => SPORTS.find(s => s.id === id) || SPORTS[SPORTS.length - 1];
+export const SPORTS_PICK = SPORTS.filter(s => !s.legacy);
+export const sportOf = id => SPORTS.find(s => s.id === id) || SPORTS.find(s => s.id === 'other');
 
 // Тип тренировки внутри вида спорта: ключи старого справочника «Другие тренировки» (activity-ui ACTS) — тоже постоянные.
 export const KIND_SPORT = {
-  gym: 'strength', walk: 'run', nordic: 'run', run: 'run', bike: 'bike', ellip: 'other', row: 'other', stairs: 'other',
-  swim: 'swim', hiit: 'hiit', func: 'hiit', yoga: 'mind', pilates: 'mind', stretch: 'mind', dance: 'other',
-  box: 'combat', tennis: 'racket', team: 'team', ski: 'winter', rope: 'hiit', other: 'other',
+  gym: 'strength', walk: 'walk', nordic: 'walk', run: 'run', trail: 'run', bike: 'bike', ellip: 'other', row: 'other', stairs: 'other',
+  swim: 'swim', open: 'swim', hiit: 'hiit', rope: 'hiit', func: 'crossfit', cross: 'crossfit', yoga: 'yoga', pilates: 'pilates', stretch: 'other', dance: 'other',
+  box: 'combat', mma: 'combat', wrestle: 'combat', tennis: 'racket', padel: 'racket', badminton: 'racket', squash: 'racket', tabletennis: 'racket',
+  team: 'team', football: 'team', basketball: 'team', volleyball: 'team', hockey: 'team',
+  ski: 'winter', xcski: 'winter', snowboard: 'winter', skating: 'winter', mixed: 'multi', other: 'other',
 };
 // Отдельные типы со своими данными для синхронизации со здоровьем (где они точнее вида спорта)
-const KIND_AH = {walk: 'walking', nordic: 'walking', ellip: 'elliptical', row: 'rowing', stairs: 'stairClimbing', pilates: 'pilates', stretch: 'flexibility', dance: 'dance', rope: 'jumpRope', func: 'functionalStrengthTraining'};
-const KIND_HC = {walk: 'EXERCISE_TYPE_WALKING', nordic: 'EXERCISE_TYPE_WALKING', ellip: 'EXERCISE_TYPE_ELLIPTICAL', row: 'EXERCISE_TYPE_ROWING_MACHINE', stairs: 'EXERCISE_TYPE_STAIR_CLIMBING_MACHINE', pilates: 'EXERCISE_TYPE_PILATES', stretch: 'EXERCISE_TYPE_STRETCHING', dance: 'EXERCISE_TYPE_DANCING'};
+const KIND_AH = { ellip: 'elliptical', row: 'rowing', stairs: 'stairClimbing', pilates: 'pilates', stretch: 'flexibility', dance: 'dance', rope: 'jumpRope', func: 'functionalStrengthTraining'};
+const KIND_HC = { ellip: 'EXERCISE_TYPE_ELLIPTICAL', row: 'EXERCISE_TYPE_ROWING_MACHINE', stairs: 'EXERCISE_TYPE_STAIR_CLIMBING_MACHINE', pilates: 'EXERCISE_TYPE_PILATES', stretch: 'EXERCISE_TYPE_STRETCHING', dance: 'EXERCISE_TYPE_DANCING'};
 export const healthType = s => ({ah: KIND_AH[s.kind] || sportOf(s.sport).ah, hc: KIND_HC[s.kind] || sportOf(s.sport).hc, fit: sportOf(s.sport).fit});
 
 // Виды блоков и их поля. Значения хранятся в стандартных единицах: кг, м, с, Вт, уд/мин.
@@ -60,14 +68,23 @@ export const fromM = (m, u = 'metric') => r2(m / UNITS[u].d[1]);
 // темп в секундах на км (или на милю), для плавания — на 100 м
 export const pace = (m, s, per = 1000) => m > 0 && s > 0 ? s * per / m : null;
 export const mmss = sec => { if (sec == null || !isFinite(sec)) return '—'; const t = Math.round(sec), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s).padStart(2, '0')}`; };
-// «25:30», «1:02:10», «25» (минуты) → секунды
+// «25:30», «1:02:10», «25» (минуты) → секунды. Ошибка → null:
+// пустое поле, ноль, отрицательное, секунды или минуты (в ч:мм:сс) вне 00–59, дробные части в мм:сс.
 export function parseTime(str) {
-  const p = String(str || '').trim().replace(',', '.').split(':').map(Number);
-  if (!p.length || p.some(x => !isFinite(x) || x < 0)) return null;
-  if (p.length === 1) return p[0] > 0 ? Math.round(p[0] * 60) : null;
-  if (p.length === 2) return Math.round(p[0] * 60 + p[1]);
-  if (p.length === 3) return Math.round(p[0] * 3600 + p[1] * 60 + p[2]);
-  return null;
+  const raw = String(str ?? '').trim();
+  if (!raw) return null;
+  if (!raw.includes(':')) { const v = Number(raw.replace(',', '.')); return isFinite(v) && v > 0 && v <= 24 * 60 ? Math.round(v * 60) : null; }
+  if (!/^\d+(:\d{1,2}){1,2}$/.test(raw)) return null;
+  const p = raw.split(':').map(Number);
+  if (p.slice(1).some(x => x > 59)) return null;
+  const sec = p.length === 2 ? p[0] * 60 + p[1] : p[0] * 3600 + p[1] * 60 + p[2];
+  return sec > 0 && sec <= 24 * 3600 ? sec : null;
+}
+// Длительность для показа без потери секунд: силовые — «1 ч 15 мин», циклические и остальные — «25:30», «1:24:36»
+export function fmtDur(sec, sport = '') {
+  if (!(sec > 0)) return '';
+  if (sport === 'strength') { const m = Math.round(sec / 60), h = Math.floor(m / 60); return h ? `${h} ч${m % 60 ? ` ${m % 60} мин` : ''}` : `${m} мин`; }
+  return mmss(sec);
 }
 
 // ---------- преобразование записей в сессии ----------
@@ -76,7 +93,7 @@ export function fromWorkout(w) {
   const items = w.items || [];
   return {
     id: w.id, date: w.date, sport: 'strength', kind: 'gym', place: w.gym || '', src: w.src || 'manual',
-    dur: w.min ? w.min * 60 : null, kcal: w.kcal || null, hr: w.hr || null, rpe: w.rpe || null, plan: w.plan || null,
+    dur: w.sec > 0 ? w.sec : w.min ? w.min * 60 : null, kcal: w.kcal || null, hr: w.hr || null, rpe: w.rpe || null, plan: w.plan || null,
     blocks: items.map(it => it.sets?.length
       ? {kind: 'sets', ex: it.ex, sets: it.sets.map(s => ({w: +s.w || 0, r: +s.r || 0}))}
       : {kind: 'sets', ex: it.ex, sets: Array.from({length: Math.max(1, +it.s || 1)}, () => ({w: +it.w || 0, r: +it.r || 0}))}),
@@ -85,12 +102,12 @@ export function fromWorkout(w) {
 }
 // «Другая тренировка» из profile.acts: старые — {type, min, km, lvl, kcal, hr, n}; новые добавляют sport, blocks, rpe, src
 export function fromAct(a) {
-  const kind = a.type || 'other', sport = a.sport || KIND_SPORT[kind] || 'other';
+  const kind = a.type || 'other', sport = KIND_SPORT[kind] && kind !== 'other' ? KIND_SPORT[kind] : a.sport && a.sport !== 'mind' ? a.sport : KIND_SPORT[kind] || 'other';
   let blocks = a.blocks;
   if (!blocks) blocks = a.km > 0 ? [{kind: 'intervals', items: [{m: Math.round(a.km * 1000), s: (a.min || 0) * 60}]}] : [];
   return {
     id: a.id, date: a.date, sport, kind, place: a.place || '', src: a.src || 'manual',
-    dur: a.sec || (a.min ? a.min * 60 : null), kcal: a.kcal || null, hr: a.hr || null, rpe: a.rpe || null, lvl: a.lvl || null,
+    dur: a.sec > 0 ? a.sec : (a.min ? a.min * 60 : null), kcal: a.kcal || null, hr: a.hr || null, rpe: a.rpe || null, lvl: a.lvl || null,
     note: a.n || '', blocks, legacy: a.blocks ? null : 'act',
   };
 }
@@ -111,7 +128,7 @@ export function validate(s) {
     if (!BLOCKS[b.kind]) { bad(); continue; }
     if (b.kind === 'sets' && !(b.ex && Array.isArray(b.sets) && b.sets.every(x => x.w >= 0 && x.r >= 0))) bad();
     if (b.kind === 'intervals' && !(Array.isArray(b.items) && b.items.length && b.items.every(x => (x.m > 0 || x.s > 0) && !(x.m < 0) && !(x.s < 0)))) bad();
-    if (b.kind === 'rounds' && !(b.n > 0 && b.work > 0 && !(b.rest < 0))) bad();
+    if (b.kind === 'rounds' && !(b.n > 0 && (b.work > 0 || b.mode === 'circuit') && !(b.rest < 0))) bad();
     if (b.kind === 'holds' && !(Array.isArray(b.items) && b.items.length && b.items.every(x => x.s > 0))) bad();
     if (b.kind === 'attempts' && !(b.ex && Array.isArray(b.items) && b.items.every(x => x.w >= 0 && typeof x.ok === 'boolean'))) bad();
   }
@@ -127,8 +144,11 @@ export function totals(s) {
     if (b.kind === 'rounds') { rounds += b.n; }
     if (b.kind === 'holds') for (const x of b.items) hold += x.s || 0;
   }
-  const roundSec = (s.blocks || []).filter(b => b.kind === 'rounds').reduce((a, b) => a + b.n * b.work + Math.max(0, b.n - 1) * (b.rest || 0), 0);
-  const dur = s.dur || sInt || roundSec || hold || null;
+  const roundSec = (s.blocks || []).filter(b => b.kind === 'rounds').reduce((a, b) => a + (b.dur > 0 ? b.dur
+    : b.mode === 'amrap' || b.mode === 'fortime' ? b.work || 0 : b.mode === 'circuit' ? 0 : b.n * (b.work || 0) + Math.max(0, b.n - 1) * (b.rest || 0)), 0);
+  // смешанная тренировка: у каждого блока может быть своё время
+  const blockSec = (s.blocks || []).reduce((a, b) => a + (b.dur > 0 ? b.dur : 0), 0);
+  const dur = s.dur || (blockSec && (s.blocks || []).length > 1 ? blockSec : 0) || sInt || roundSec || hold || null;
   return {m, dur, tInt: sInt, ton, sets, rounds, hold, pace: s.sport === 'swim' ? pace(m, sInt, 100) : pace(m, sInt)};
 }
 // нагрузка session-RPE: минуты × RPE (Foster, 2001)
@@ -139,7 +159,7 @@ export const load = s => { const t = totals(s); return s.rpe && t.dur ? Math.rou
 // Пока не заполнено — одни силовые с данными старой анкеты: кто ходит только в зал, видит всё как раньше.
 export function mySports(P = {}) {
   const L = Array.isArray(P.sports) && P.sports.length ? P.sports : [{id: 'strength', exp: P.exp || '', freq: +P.wgoal || 3, coach: P.mode === 'program'}];
-  return L.filter(s => SPORTS.some(x => x.id === s.id));
+  return L.map(s => s.id === 'mind' ? {...s, id: 'yoga'} : s).filter((s, i, A) => SPORTS.some(x => x.id === s.id) && A.findIndex(y => y.id === s.id) === i);
 }
 export const onlyGym = P => mySports(P).every(s => s.id === 'strength');
 
@@ -188,15 +208,25 @@ export function parseGoal(txt) {
   if (tm) s = tm[1].includes(':') ? parseTime(tm[1]) : Math.round(+tm[1] * (tm[2] && tm[2].startsWith('ч') ? 3600 : 60));
   return {m, s};
 }
-// Выполнена ли цель: одна тренировка не короче дистанции цели и (если задано время) с темпом не хуже нужного.
-// Возвращает {done, best} — best: лучший результат в пересчёте на дистанцию цели (секунды) или самая длинная дистанция.
+// Цель засчитывается только по факту. Факт — отрезок (или вся тренировка одним отрезком) на дистанцию цели,
+// не длиннее её больше чем на 2 %, со своим временем. Оценка — пересчёт среднего темпа более длинной тренировки:
+// показываем её отдельно и цель по ней не засчитываем. «Без остановки» — один непрерывный отрезок, сумма интервалов не считается.
 export function goalProgress(S, sport, g) {
   if (!g) return null;
-  let bestT = null, longest = 0;
+  let fact = null, est = null, longest = 0, longestOne = 0;
+  const fit = m => m >= g.m && m <= g.m * 1.02;
   for (const s of S.filter(x => x.sport === sport)) {
-    const t = totals(s); if (t.m > longest) longest = t.m;
-    const tt = t.tInt || t.dur;
-    if (g.s && t.m >= g.m && tt) { const est = tt * g.m / t.m; if (bestT == null || est < bestT) bestT = est; }
+    const t = totals(s), tt = t.tInt || t.dur;
+    if (t.m > longest) longest = t.m;
+    const segs = (s.blocks || []).filter(b => b.kind === 'intervals').flatMap(b => b.items);
+    for (const x of segs) {
+      if (x.m > longestOne) longestOne = x.m;
+      if (g.s && fit(x.m) && x.s > 0 && (fact == null || x.s < fact)) fact = x.s;
+    }
+    // отрезки подряд без пауз (общее время не больше суммы отрезков) — это одна непрерывная тренировка
+    if (g.s && segs.length > 1 && fit(t.m) && t.tInt && segs.every(x => x.s > 0) && (!s.dur || s.dur <= t.tInt * 1.02) && (fact == null || t.tInt < fact)) fact = t.tInt;
+    if (g.s && t.m > g.m * 1.02 && tt) { const e = tt * g.m / t.m; if (est == null || e < est) est = e; }
   }
-  return g.s ? {done: bestT != null && bestT <= g.s, best: bestT, longest} : {done: longest >= g.m, best: null, longest};
+  if (g.s) return {done: fact != null && fact <= g.s, fact, est: est != null && (fact == null || est < fact) ? est : null, best: fact, longest, longestOne};
+  return {done: longestOne >= g.m, fact: longestOne || null, est: null, best: null, longest, longestOne};
 }

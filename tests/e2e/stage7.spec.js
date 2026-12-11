@@ -2,7 +2,7 @@ import {test, expect, withToken} from './fixtures.js';
 
 test('рецепт: собрать блюдо, увидеть порцию и добавить её в дневник', async ({page, repo, errors}) => {
   await withToken(page);
-  await page.goto('/app/#food');
+  await page.goto('/app/#recipes');
   await expect(page.locator('#st')).toContainText('Сохранено');
   await page.locator('[data-rnew]').click();
   await page.locator('#rc_name').fill('Овсянка с бананом');
@@ -61,7 +61,7 @@ test('вес и замеры: блок «До и после» с силой за
 
 test('рецепт: ручные БЖУ, неизвестный продукт и дробные порции', async ({page, repo, errors}) => {
   await withToken(page);
-  await page.goto('/app/#food');
+  await page.goto('/app/#recipes');
   await page.locator('[data-rnew]').click();
   await page.locator('#rc_name').fill('Каша');
   await page.locator('#rc_serv').fill('2,5');
@@ -82,16 +82,16 @@ test('рецепт: ручные БЖУ, неизвестный продукт �
 
 test('подборка рецептов: под остаток калорий, карточка, порция в дневник', async ({page, repo, errors}) => {
   await withToken(page);
-  await page.goto('/app/#food');
+  await page.goto('/app/#recipes');
   const pk = page.locator('#rpick');
   await expect(pk.locator('h3')).toHaveText('Подборка рецептов');
   await pk.locator('[data-pm="lunch"]').click();
   const n0 = await pk.locator('.rcard').count();
   expect(n0).toBeGreaterThan(0);
+  await pk.locator('.rfilt > summary').click();
   await pk.locator('[data-ptime="20"]').click();
   expect(await pk.locator('.rcard').count()).toBeLessThanOrEqual(n0);
   await pk.locator('[data-ptime="20"]').click();
-  await pk.locator('.ralg summary').click();
   await pk.locator('[data-pno="gluten"]').click();
   await expect(pk.locator('[data-pno="gluten"]')).toHaveAttribute('aria-pressed', 'true');
   await pk.locator('.rcard').first().click();

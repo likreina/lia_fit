@@ -17,7 +17,7 @@ let cur = 'main';
 export const isDemo = new URLSearchParams(location.search).has('demo');
 if (isDemo) {
   cur = 'demo';
-  const mem = new Map([['lia_onb', 'later'], ['lia_disc', '1']]), own = k => k !== 'lia_lang' && k !== 'lia_theme';
+  const mem = new Map([['lia_onb', 'later'], ['lia_disc', '1'], ['lia_name', 'Анна']]), own = k => k !== 'lia_lang' && k !== 'lia_theme';
   const isMem = function (k) { return this === localStorage && typeof k === 'string' && own(k); };
   S.getItem = function (k) { return isMem.call(this, k) ? (mem.has(k) ? mem.get(k) : null) : get0.call(this, k); };
   S.setItem = function (k, v) { return isMem.call(this, k) ? void mem.set(k, String(v)) : set0.call(this, k, v); };

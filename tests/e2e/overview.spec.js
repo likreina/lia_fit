@@ -4,7 +4,7 @@ test.describe('обзор', () => {
   test('«Что сегодня»: давно не тренированные мышцы и тренировка, которую можно повторить', async ({page, repo, errors}) => {
     await page.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
     await page.goto('/app/');
-    await expect(page.locator('#ovtoday h3')).toContainText('Что сегодня');
+    await expect(page.locator('#ovtoday h3')).toContainText('Сегодня');
     await expect(page.locator('#ovtoday .ovdate')).toContainText('8 декабря');
     await expect(page.locator('#mhint .ovstale li').first()).toContainText(/дн/, {useInnerText: false});
     const rep = page.locator('#ovtoday [data-ovday]');

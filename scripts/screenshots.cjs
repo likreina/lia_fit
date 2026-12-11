@@ -52,8 +52,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
       .t{position:absolute;left:72px;top:96px;width:560px}.b{display:flex;gap:14px;align-items:center;font:700 24px Inter;letter-spacing:-.01em}
       h1{font:700 56px/1.05 Inter;letter-spacing:-.035em;margin:36px 0 22px}p{font-size:26px;color:#5c5c5c;margin:0}
       img.s{position:absolute;left:660px;top:90px;width:760px;border-radius:4px;border:1px solid #e3e3e3}</style></head>
-    <body><div class="t"><div class="b"><img src="http://localhost:${port}/assets/icons/icon.svg" width="52">Дневник силы</div>
-    <h1>Тренируйся осознанно. Отслеживай свой прогресс.</h1><p>Тренировки · Питание · Прогресс</p></div>
+    <body><div class="t"><div class="b"><img src="http://localhost:${port}/assets/icons/icon.svg" width="52">STREBIVO</div>
+    <h1>Твой спорт. Твои цели. Твой прогресс.</h1><p>Тренировки, питание и спортивная аналитика</p></div>
     <img class="s" src="http://localhost:${port}/assets/img/app-desktop-light.webp"></body></html>`);
   await og.waitForTimeout(1200);
   await og.screenshot({path: 'assets/img/og.jpg', type: 'jpeg', quality: 85});

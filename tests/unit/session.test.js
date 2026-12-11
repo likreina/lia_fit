@@ -62,7 +62,7 @@ test('старая копия: силовые и «Другие трениров
   for (const s of S) assert.deepEqual(validate(s), [], s.id);
   const run = S.find(s => s.id === 'a1');
   assert.equal(run.sport, 'run'); assert.equal(totals(run).m, 5000); assert.equal(run.dur, 1800); assert.equal(run.note, 'парк'); assert.equal(run.hr, 150);
-  assert.equal(S.find(s => s.id === 'a2').sport, 'mind');
+  assert.equal(S.find(s => s.id === 'a2').sport, 'yoga');
   const ton = d.workouts.reduce((a, w) => a + (w.items || []).reduce((b, i) => b + (i.s || 0) * (i.r || 0) * (i.w || 0), 0), 0);
   assert.equal(S.filter(s => s.sport === 'strength').reduce((a, s) => a + totals(s).ton, 0), ton);
 });
@@ -110,4 +110,19 @@ test('цели: «5 км за 25 минут», «проплыть 2 км без 
   assert.equal(g.done, false); assert.equal(Math.round(g.best), 1530);
   assert.equal(goalProgress(SS, 'run', parseGoal('5 км за 26 минут')).done, true);
   assert.equal(goalProgress(SS, 'swim', parseGoal('проплыть 2 км')).done, false);
+});
+test('цели: 10 км за 50 минут — только оценка для «5 км за 25», факт не засчитан; «без остановки» — один отрезок', () => {
+  const L = [run('x', '2026-11-20', [{m: 10000, s: 3000}])];
+  const g = goalProgress(L, 'run', parseGoal('5 км за 25 минут'));
+  assert.equal(g.done, false); assert.equal(g.fact, null); assert.equal(Math.round(g.est), 1500);
+  const sw = [{id: 'w', date: '2026-11-21', sport: 'swim', kind: 'swim', dur: 3600, blocks: [{kind: 'intervals', items: [{m: 1000, s: 1200}, {m: 1000, s: 1200}]}]}];
+  assert.equal(goalProgress(sw, 'swim', parseGoal('проплыть 2 км без остановки')).done, false);
+  assert.equal(goalProgress([{...sw[0], blocks: [{kind: 'intervals', items: [{m: 2000, s: 2500}]}]}], 'swim', parseGoal('проплыть 2 км')).done, true);
+});
+test('время: 1:99, ноль, пусто и минуты > 59 в ч:мм:сс отклоняются; секунды сохраняются', async () => {
+  const {fmtDur} = await import('../../assets/js/session.js');
+  for (const bad of ['1:99', '0', '', '0:00', '-5', '1:60:00', '5:3.5', 'abc']) assert.equal(parseTime(bad), null, bad);
+  assert.equal(parseTime('25:30'), 1530);
+  assert.equal(fmtDur(1530, 'run'), '25:30'); assert.equal(fmtDur(5076, 'bike'), '1:24:36'); assert.equal(fmtDur(4500, 'strength'), '1 ч 15 мин');
+  assert.equal(fromAct({id: 'a', date: '2026-11-01', type: 'run', min: 26, sec: 1530}).dur, 1530);
 });

@@ -23,7 +23,8 @@ test.describe('справочник', () => {
     await expect(page.locator('#lmus [data-lm=gmed]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#lcount')).toContainText('средняя ягодичная');
     const first = page.locator('#llist .lcard').first();
-    await expect(first.locator('.mchip.on')).toContainText(/Средняя ягодичная (8\d|9\d|100)%/);
+    await expect(first.locator('.lroles div').first()).toContainText('Основные')
+    await expect(first.locator('.mchip.on')).toContainText('Средняя ягодичная');
     for (const card of (await page.locator('#llist .lcard').all()).slice(0, 10)) await expect(card.locator('.mchip.on')).toHaveCount(1);
     await page.locator('#ldone').selectOption('done');
     for (const card of await page.locator('#llist .lcard').all()) await expect(card).toHaveClass(/done/);
