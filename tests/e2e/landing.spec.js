@@ -65,7 +65,7 @@ test.describe('перенаправления', () => {
     await page.goto('/app/');
     await expect(page.locator('#bento .kpi').first()).toBeVisible();
     if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
-    await page.locator('a.mi', {hasText: 'О дневнике'}).click();
+    await page.locator('a.mi', {hasText: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
     await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Отслеживай свой прогресс.');
   });

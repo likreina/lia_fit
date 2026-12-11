@@ -4,6 +4,7 @@ test('шаблон: сохранить тренировку из журнала 
   await withToken(page);
   await page.goto('/app/#journal');
   await expect(page.locator('#st')).toContainText('Сохранено');
+  await page.locator('#wk article .xmore summary').first().click();
   await page.locator('#wk article [data-tpl]').first().click();
   await expect(page.locator('#tpls [data-tgo]')).toHaveCount(1);
   await expect.poll(() => repo.data.profile?.templates?.length).toBe(1);

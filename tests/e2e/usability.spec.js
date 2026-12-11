@@ -137,6 +137,7 @@ test.describe('удаление с отменой', () => {
     await expect(page.locator('#st')).toContainText('Сохранено');
     const first = page.locator('#wk article').first();
     const id = await first.getAttribute('data-id');
+    await first.locator('.xmore summary').click();
     await first.locator('[data-del]').click();
     await expect(page.locator(`#wk article[data-id="${id}"]`)).toHaveCount(0);
     await page.locator('.msg button', {hasText: 'Вернуть'}).click();

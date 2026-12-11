@@ -301,6 +301,20 @@ export function matchDay(day, w) {
   return pick;
 }
 
+// Первая и последняя тренировка: в каждой — лучший подход (с весом — по расчётному максимуму, без веса — по повторам).
+// Рост — последняя против первой; тоннаж — тоже первая тренировка против последней. Ничего не отбрасывается по числу повторов.
+export function sessProgress(rows) {
+  const wt = rows.some(r => r.w > 0), use = rows.filter(r => r.r > 0 && (!wt || r.w > 0)), D = new Map();
+  for (const r of use) {
+    const v = wt ? e1(r.w, r.r) : r.r, t = (r.s || 1) * r.r * (wt ? r.w * ((r.wt === 'arm' || r.wt === 'leg') ? 2 : 1) : 1), c = D.get(r.date);
+    if (!c) D.set(r.date, {best: {...r, v}, ton: t}); else { c.ton += t; if (v > c.best.v || (v === c.best.v && r.w > c.best.w)) c.best = {...r, v}; }
+  }
+  const s = [...D.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(x => x[1]);
+  if (s.length < 2) return null;
+  const A = s[0], Z = s[s.length - 1];
+  return {pct: Z.best.v / A.best.v - 1, first: A.best, last: Z.best, dw: wt ? Math.round((Z.best.w - A.best.w) * 100) / 100 : null,
+    e1a: wt ? A.best.v : null, e1z: wt ? Z.best.v : null, ton: A.ton > 0 ? Z.ton / A.ton - 1 : null};
+}
 // Итоги программы: по каждому упражнению — первый и последний раз за время программы.
 // Замены считаются в той же строке; рост силы — по варианту, который делался чаще всего
 // (сравнивать скорпион с жимом ногами бессмысленно)
@@ -326,7 +340,7 @@ export function programResults(p, W) {
     const lastEx = [...cnt.keys()].reduce((m, k) => (cnt.get(k) >= cnt.get(m) ? k : m)), vr = all.filter(r => r.ex === lastEx);
     // строки с весом 0 (гриф не учтён) не мешают сравнивать силу
     const wr = vr.filter(r => r.w > 0), rows = wr.length >= 2 ? wr : vr;
-    const rp = repProgress(rows, 1), first = rp ? rp.first : rows[0], last = rp ? rp.last : rows[rows.length - 1];
+    const rp = sessProgress(rows), first = rp ? rp.first : rows[0], last = rp ? rp.last : rows[rows.length - 1];
     const best = rows.reduce((m, r) => (e1(r.w, r.r) || 0) > (e1(m.w, m.r) || 0) ? r : m, rows[0]);
     const subs = [...new Set(all.map(r => r.ex))].filter(n => n !== ex), subN = Object.fromEntries([...cnt].filter(([k]) => k !== ex));
     return {ex, src: srcOf.get(ex), n: all.length, used: lastEx, subs, subN, first: {w: first.w, r: first.r, s: first.s, date: first.date, wt: first.wt}, last: {w: last.w, r: last.r, s: last.s, date: last.date, wt: last.wt},

@@ -64,14 +64,16 @@ export function groups(W){
 }
 export const raz=n=>(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'раза':'раз';
 export const sr=r=>`${r.s}×${r.r}`;
-export const wtOf=it=>it.wt||(/на ногу/.test(it.n||'')?'leg':/на каждую руку|на руку/.test(it.n||'')?'arm':(it.ex==='Болгарские выпады'&&it.w>0)?'leg':'total');
+export const wtOf=it=>it.wt||(/на ногу/.test(it.n||'')?'leg':/на каждую руку|на руку/.test(it.n||'')?'arm':(it.ex==='Болгарские выпады'&&it.w>0)?'arm':'total');
 export const WTL={total:'',leg:' на ногу',arm:' на руку'};
 // Резинки для подтягиваний: помощь в кг (диапазон производителя), в расчётах — середина диапазона
 export const BANDS=[['orange','Оранжевая / жёлтая',2,15,'#f29b30'],['red','Красная',5,22,'#d8413a'],['purple','Фиолетовая',12,36,'#7b4bb3'],['green','Зелёная',17,54,'#2f9a57'],['blue','Синяя / чёрная',23,77,'#2c4f9e']];
 const BAND_RE={orange:/оранж|жёлт|желт|orange|yellow/i,red:/красн|\bred\b/i,purple:/фиолет|purple/i,green:/зелён|зелен|green/i,blue:/син|чёрн|черн|blue|black/i};
 export const bandOf=it=>{const t=String(it?.band||it?.l||'');if(BANDS.some(b=>b[0]===t))return t;for(const [k,re] of Object.entries(BAND_RE))if(re.test(t))return k;return null};
 export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2:0};
-export const wTxt=r=>r.w!=null?fmt(r.w)+' кг'+WTL[wtOf(r)]:'';
+// выпады на одну ногу с гантелями в обеих руках: вписан вес одной гантели, нагрузка на ногу — вдвое больше
+export const legFromArms=r=>wtOf(r)==='arm'&&r.w>0&&/^Болгарские выпады/.test(r.ex||'')?r.w*2:null;
+export const wTxt=r=>{if(r.w==null)return '';const l=legFromArms(r);return fmt(r.w)+' кг'+WTL[wtOf(r)]+(l?` (на ногу ${fmt(l)} кг)`:'')};
 export function recsOf(rows){const m=new Map();for(const r of rows){if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
 export const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
 export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>0.001?'up':c<-0.001?'down':'flat'}">${c>0?'+':''}${Math.round(c*100)}%</span>`;
@@ -86,12 +88,20 @@ export const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace
 export const REN={'Присед в Смите узкие ноги':'Присед в Смите','Отведения на ягодицы, тренажёр':'Разведения на ягодицы, тренажёр','Отведения на ягодицы, рычажный тренажёр':'Разведения на ягодицы, рычажный тренажёр'};
 // Переименования залов: «Зал 1» — это HM
 export const GREN={'Зал 1':'HM'};
+// Полные названия залов: в записях хранится короткий код (HM, BF…), название и адрес — в анкете
+// (profile.gymNames, закрытый дневник). Показываем название, если оно задано.
+let GN={};
+export const setGymNames=m=>{GN=m&&typeof m==='object'?m:{}};
+export const gymName=g=>g?(GN[g]||g):'';
 export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN[w.gym]||w.gym;let wc=gym!==w.gym;const items=(w.items||[]).map(it=>{let ex=REN[it.ex]||it.ex,m=it.m,v=it.v;
     if(ex==='Молитва на пресс'&&/рычаж/.test(v||'')){ex='Молитва на пресс, рычажный тренажёр';v='';m=true}
     let wt=it.wt;
     if(ex==='Молитва на пресс'){if(gym==='HM'){ex='Молитва на пресс, кроссовер';m=false}else if(gym==='DDX'){ex='Молитва на пресс, блочный тренажёр';m=true}}
     if(ex==='Жим одной ногой'){if(gym==='DDX')ex='Жим одной ногой, блочный тренажёр';else if(gym==='BF')ex='Жим одной ногой, тренажёр 45° с блинами'}
     if(ex==='Нижний блок (тренажёр)'&&gym==='DDX'){ex='Нижний блок, блочный тренажёр на обе руки';wt='total'}
+    // болгарские с гантелями: вписан вес одной гантели (на руку), на ногу приходится вдвое больше;
+    // «общий» вес до 12.12.2026 писали только для Смита с упором — это «Болгарские в Смите», вес верный
+    if(ex==='Болгарские выпады'){if(wt==='total'&&it.w>0&&w.date<'2026-12-12'){ex='Болгарские в Смите'}else if(wt==='leg'||(!wt&&it.w>0))wt='arm'}
     if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;return {...it,ex,m,v,wt}}return it});
   if(wc){ch=true;return {...w,gym,items}}return w});return [out,ch]}
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);

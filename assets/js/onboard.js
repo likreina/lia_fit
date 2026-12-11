@@ -4,6 +4,7 @@
 import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {touchLocal} from './vault.js';
+import {SPORTS, mySports} from './session.js';
 
 let C = null, shown = false;
 const $ = s => document.querySelector(s);
@@ -17,6 +18,8 @@ const pressed = name => document.querySelector(`[data-o${name}][aria-pressed=tru
 export function initOnboard(ctx) {
   C = ctx;
   $('#onbform').addEventListener('click', e => {
+    const sp = e.target.closest('[data-osp]');
+    if (sp) { sp.setAttribute('aria-pressed', sp.getAttribute('aria-pressed') !== 'true'); return; }
     const b = e.target.closest('[data-osex],[data-ogoal],[data-oexp],[data-omode],[data-owg]');
     if (!b) return;
     for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b);
@@ -44,6 +47,8 @@ export function openOnboard() {
   $('#onb_goal').innerHTML = seg('goal', Object.entries(GOALS), P.goal || '');
   $('#onb_act').innerHTML = ACTIVITY.map(([v, n, d]) => `<option value="${v}"${+P.act === v ? ' selected' : ''}>${esc(n)}: ${esc(d)}</option>`).join('');
   if (!P.act) $('#onb_act').value = '1.375';
+  const mine = new Set(mySports(P).map(s => s.id));
+  $('#onb_sp').innerHTML = SPORTS.map(s => `<button type="button" class="chip" data-osp="${s.id}" aria-pressed="${mine.has(s.id)}">${esc(s.n)}</button>`).join('');
   $('#onb_exp').innerHTML = seg('exp', EXP, P.exp || '');
   $('#onb_mode').innerHTML = seg('mode', MODES, P.mode || 'self');
   $('#onb_wg').innerHTML = seg('wg', [1, 2, 3, 4, 5, 6, 7].map(n => [String(n), String(n)]), String(P.wgoal || 3));
@@ -76,6 +81,9 @@ function save() {
   if (nmChanged) touchLocal();
   ls.set('lia_disc', '1'); const db = $('#discb'); if (db) db.hidden = true;
   const p = {sex, goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', wgoal: +pressed('wg') || 3, onb: C.PR().onb || C.today()};
+  // виды спорта: уже заполненные настройки по каждому виду сохраняем, новые — с данными анкеты
+  const ids = [...document.querySelectorAll('[data-osp][aria-pressed=true]')].map(b => b.dataset.osp), was0 = mySports(C.PR());
+  if (ids.length) p.sports = ids.map(id => was0.find(s => s.id === id) || {id, exp: id === 'strength' ? p.exp : '', freq: id === 'strength' ? p.wgoal : 2, coach: id === 'strength' && p.mode === 'program'});
   if (by) p.by = by;
   if (h) p.h = h;
   C.change({t: 'prof', p});

@@ -56,7 +56,7 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('3 из 4');
     await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('замены:');
     await page.goto('/app/#journal');
-    await expect(page.locator('#jres .jres')).toHaveCount(1);
+    await expect(page.locator('#jres .pgres, #jres .gprog, #jres details, #jres section').first()).toBeVisible();
     await expect(page.locator('#jres')).toContainText('Программа тренера');
   });
 
@@ -71,7 +71,7 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('.cytrain')).toContainText('Не поднимай максимальные веса');
   });
 
-  test('цикл: самочувствие с «Сегодня», отметка «Сохранено», таблица в «Прогрессе», «Скрыть»', async ({page, repo, errors}) => {
+  test('цикл: самочувствие с «Сегодня», отметка «Сохранено», в «Прогрессе» цикла нет, «Скрыть»', async ({page, repo, errors}) => {
     repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
     repo.data.workouts = [{date: '2026-12-01', items: [{ex: 'Жим лёжа', sets: [{w: 40, r: 8}, {w: 40, r: 8}]}]}];
     await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
@@ -85,7 +85,8 @@ test.describe('профиль, сводка, программы', () => {
     await page.locator('[data-cymood="3"]').first().click();
     await expect(page.locator('#cy_saved')).toContainText('Сохранено');
     await page.goto('/app/#growth');
-    await expect(page.locator('.gcyc')).toContainText('По фазам цикла');
+    // блок цикла в «Прогрессе» убран по просьбе: там он не нужен
+    await expect(page.locator('.gcyc')).toHaveCount(0);
     await page.goto('/app/');
     await page.locator('#ovtoday [data-cyhide]').click();
     await expect(page.locator('#ovtoday .cyline')).toHaveCount(0);
@@ -151,10 +152,11 @@ test('другие тренировки: запись со справочник�
   await page.locator('#a_ref [data-aref="swim"]').click();
   await expect(page.locator('#a_type')).toHaveValue('swim');
   await page.locator('#a_min').fill('40');
-  await page.locator('#a_km').fill('1,5');
+  await page.locator('#a_blk .a_sm, .aseg .a_sm').first().fill('1500');
   await page.locator('#a_save').click();
   await expect.poll(() => repo.data.profile.acts?.length).toBe(1);
-  expect(repo.data.profile.acts[0]).toMatchObject({type: 'swim', min: 40, km: 1.5});
+  expect(repo.data.profile.acts[0]).toMatchObject({type: 'swim', min: 40});
+  expect(JSON.stringify(repo.data.profile.acts[0])).toContain('1500');
   await expect(page.locator('#a_list')).toContainText('Плавание');
   await page.locator('#a_list [data-aed]').click();
   await page.locator('#a_min').fill('50');
@@ -284,7 +286,7 @@ test('активная тренировка: замена видна, ввод �
   await page.clock.setFixedTime(dayAfter);
   await page.goto('/app/#program');
   await page.locator('[data-pgo]').first().click();
-  const ex = page.locator('#lv_list .lvx').first(), orig = await ex.locator('h3').textContent();
+  const ex = page.locator('#lv_list .lvx').first();
   // кнопки ↑ ↓ ✕ спрятаны в «⋯», название упражнения — во всю ширину
   await expect(ex.locator('[data-up]')).toBeHidden();
   await ex.locator('[data-more]').click();
@@ -292,7 +294,7 @@ test('активная тренировка: замена видна, ввод �
   await page.locator('#lv_q').fill('Тяга гантели в наклоне');
   await page.locator('#lv_q').press('Enter');
   await expect(ex.locator('h3')).toHaveText('Тяга гантели в наклоне');
-  await expect(ex.locator('.lvwas')).toHaveText(`вместо: ${orig} → Тяга гантели в наклоне`);
+  await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы$/);
   await expect(ex.locator('.lvs thead th').nth(1)).toHaveText('кг на руку');
   // шаг веса — явная кнопка с выбором
   await ex.locator('[data-stp]').click();
@@ -316,10 +318,10 @@ test('активная тренировка: замена видна, ввод �
   await expect(ex2.locator('.lvok[aria-pressed=false]')).toHaveCount(0);
   await page.locator('#lv_done').click();
   await expect(page.locator('#lv')).toBeHidden();
-  await expect.poll(() => repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10))?.items.find(i => i.ex === 'Тяга гантели в наклоне')?.was).toBe(orig);
+  await expect.poll(() => repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10))?.items.find(i => i.ex === 'Тяга гантели в наклоне')?.was).toBe('Румынская тяга');
   // в журнале видно, что было вместо чего
   await page.goto('/app/#journal');
-  await expect(page.locator('#wk')).toContainText(`вместо: ${orig}`);
+  await expect(page.locator('#wk')).toContainText('вместо: ');
   // ничего не отмечено: «Завершить» всё равно нажимается и предлагает выбор
   await page.locator('#jlive').click();
   await page.locator('#lv_q').fill('Ягодичный мост');

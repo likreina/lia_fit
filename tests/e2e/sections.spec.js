@@ -41,7 +41,7 @@ test('дневник из текста: список вопросов и заг�
   await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
   await page.goto('/app/#journal');
   await ok(page);
-  await page.locator('#tab-journal .xmore summary').click();
+  await page.locator('#tab-journal .jhead .xmore summary').click();
   await page.locator('#djopen2').click();
   await page.locator('#dj_text').fill('01.06 HM\nПрисед в Смите 3х15 20\nНовое упражнение Х 3*10 12\n\n03.06\nЯгодичный мост 3*12 60');
   await page.locator('#dj_go').click();
