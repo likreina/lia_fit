@@ -40,7 +40,7 @@ test.describe('доступность', () => {
 
   test('axe: нет нарушений в окне рецепта', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
-    await page.goto('/app/#food');
+    await page.goto('/app/#recipes');
     await page.locator('[data-rnew]').click();
     await expect(page.locator('#rcv')).toBeVisible();
     const r = await new AxeBuilder({page}).include('#rcv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -49,8 +49,8 @@ test.describe('доступность', () => {
 
   test('axe: нет нарушений в карточке рецепта из подборки и на панели подборки', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
-    await page.goto('/app/#food');
-    await page.locator('#rpick .ralg summary').click();
+    await page.goto('/app/#recipes');
+    await page.locator('#rpick .rfilt > summary').click();
     let r = await new AxeBuilder({page}).include('#rpick').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     await page.locator('#rpick .rcard').first().click();

@@ -23,7 +23,7 @@ export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
 // Подходы длиннее 10 — это выносливость, у них свои рекорды (вес на это число повторов).
 export const E1_MAX=10;
 export const e1s=(w,r)=>r>0&&r<=E1_MAX?e1(w,r):null;
-export const prTxt=p=>p.kind==='reps'?`${p.r} повт.`:`${fmt(p.w)} кг × ${p.r}`;
+export const prTxt=p=>p.kind==='reps'?repT(p.r,p.ex):`${fmt(p.w)} кг × ${p.r}`;
 // Прогресс упражнения — по расчётному 1ПМ: вес и повторы приводятся к одному максимуму,
 // поэтому тяжёлые подходы на 4 и лёгкие на 12 сравнимы (периодизация не искажает итог).
 // Берётся лучший подход из первых k тренировок и из последних k. Рядом — тоннаж за тренировку.
@@ -63,7 +63,12 @@ export function groups(W){
   return [...g.values()].sort((a,b)=>a.key.localeCompare(b.key,'ru'));
 }
 export const raz=n=>(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'раза':'раз';
-export const sr=r=>`${r.s}×${r.r}`;
+// Статические упражнения (планка, вис, стульчик, вакуум): в поле «повторы» — секунды удержания
+export const HOLD_RE=/планк|удержан|^вис\b|вис на|стульчик|вакуум|уголок|hollow|plank|wall sit/i;
+export const isHold=ex=>HOLD_RE.test(String(ex||''));
+export const secT=s=>{s=Math.round(+s||0);const m=Math.floor(s/60),x=s%60;return m?`${m} мин${x?` ${x} с`:''}`:`${x} с`};
+export const repT=(r,ex)=>isHold(ex)?secT(r):`${r} повт.`;
+export const sr=r=>isHold(r.ex)?`${r.s} × ${secT(r.r)}`:`${r.s}×${r.r}`;
 export const wtOf=it=>it.wt||(/на ногу/.test(it.n||'')?'leg':/на каждую руку|на руку/.test(it.n||'')?'arm':(it.ex==='Болгарские выпады'&&it.w>0)?'arm':'total');
 export const WTL={total:'',leg:' на ногу',arm:' на руку'};
 // Резинки для подтягиваний: помощь в кг (диапазон производителя), в расчётах — середина диапазона

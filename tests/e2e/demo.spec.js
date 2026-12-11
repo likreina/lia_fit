@@ -8,9 +8,9 @@ test('пример с лендинга: данные есть, анкеты не
   await page.route('https://fonts.gstatic.com/**', r => r.abort());
   await page.route('https://api.github.com/**', r => { gh.push(r.request().url()); return r.abort(); });
   await page.goto('/?home');
-  await page.locator('.hero-copy a', {hasText: 'Попробовать демоверсию'}).click();
+  await page.locator('.hero-copy a', {hasText: 'Смотреть демо'}).click();
   await expect(page).toHaveURL(/\/app\/\?demo$/);
-  await expect(page.locator('.demobar')).toContainText('Это пример дневника');
+  await expect(page.locator('.demobar')).toContainText('Пример дневника');
   await expect(page.locator('#bento .kpi').first()).toBeVisible();
   await expect(page.locator('#sub')).toContainText('30 тренировок');
   await expect(page.locator('#st')).toHaveText('Пример · ничего не сохраняется');
@@ -22,7 +22,7 @@ test('пример с лендинга: данные есть, анкеты не
   expect(gh).toEqual([]);
   // свой дневник — без ?demo
   await page.goto('/app/?demo');
-  await page.locator('.demobar a', {hasText: 'Завести свой дневник'}).click();
+  await page.locator('.demobar a', {hasText: 'Создать дневник'}).click();
   await expect(page).toHaveURL(/\/app\/$/);
   await expect(page.locator('.demobar')).toHaveCount(0);
   expect(errors).toEqual([]);

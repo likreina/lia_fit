@@ -1279,7 +1279,7 @@ header h1 .hlogo{width:30px;height:30px;vertical-align:-7px;margin-inline-end:10
 @media(min-width:1100px){header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#sub{margin-top:0}body:not(#_) header .wrap{align-items:center}}
 /* узкие телефоны (320–380): подписи вкладок помещаются, в шапке — только значок, подразделы явно прокручиваются */
 @media(max-width:380px){body:not(#_) .tabs a{font-size:10.5px;letter-spacing:-.01em;padding-inline:2px}}
-@media(max-width:360px){header h1{font-size:0!important}header h1 .hlogo{margin:0}}
+@media(max-width:360px){body:not(#_) header h1{font-size:17px!important}body:not(#_) header h1 .hlogo{margin-inline-end:6px}}
 .subnav .chips.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
 /* поиск и зал — одним рядом: не больше двух уровней фильтров */
 .frow{display:flex;gap:8px;margin:12px 0}.frow input{flex:1 1 auto;min-width:0;margin:0}.frow select{flex:0 0 auto;width:auto;max-width:48%;margin:0}
@@ -1356,7 +1356,7 @@ body:has(.lvmini:not([hidden])) #add{display:none}
 .row .mv{min-height:44px;width:36px;padding:0;color:var(--mute);border-color:transparent}
 .row:first-child .mv[data-mv="-1"],.row:last-child .mv[data-mv="1"]{visibility:hidden}
 .lvmini{z-index:31}
-body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+@media(min-width:701px){body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top));bottom:auto}}
 @media(max-width:700px){.lvtop{top:-22px;padding-top:10px}}
 @media(max-width:420px){.lvs th{font-size:11px;padding:0 2px}.lvs td{padding:0 2px}.lvs tbody th{width:28px}.lvs td:last-child{width:48px}.lvmv .ic{min-width:36px}.lvh h3{font-size:16px}.lvrest{gap:6px}.lvrest>span{flex-basis:100%}}
 /* Аудит 7: план и факт */
@@ -1739,3 +1739,131 @@ body:not(#_) .lvbar .lvstop{background:transparent;color:var(--acc);border:1.5px
 body:not(#_) .lvbar .lvstop:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
 @media(max-width:420px){body:not(#_) .lvbar .lvstop{padding:0 10px}}
 @media(max-width:420px){body:not(#_) .lvbar #lv_done{min-width:0;flex:none}}
+
+/* поле с ошибкой */
+body:not(#_) input[aria-invalid=true],body:not(#_) select[aria-invalid=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+
+body:not(#_) .jfilt{margin:8px 0 12px}body:not(#_) .jfilt>summary{cursor:pointer;color:var(--mute);font:500 15px/20px var(--text);min-height:44px;display:flex;align-items:center;list-style:none}body:not(#_) .jfilt>summary::after{content:"›";margin-inline-start:8px;transform:rotate(90deg)}body:not(#_) .jfilt[open]>summary::after{transform:rotate(-90deg)}body:not(#_) .jfilt .panel{padding-top:8px;border-top:0}
+body:not(#_) .jsp{margin:4px 0 12px;flex-wrap:nowrap;overflow-x:auto}
+body:not(#_) .wact-t{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;margin:4px 0 0}body:not(#_) .wact-t span{color:var(--mute)}
+
+body:not(#_) .spf{margin:0 0 16px;flex-wrap:nowrap;overflow-x:auto}body:not(#_) .spf a.chip{text-decoration:none}
+body:not(#_) .spbars{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}body:not(#_) .spbars li{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr) 32px;gap:12px;align-items:center}body:not(#_) .spbars i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--w),var(--soft) var(--w))}body:not(#_) .spbars b{text-align:end;font-variant-numeric:tabular-nums}
+
+body:not(#_) .pfspl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}body:not(#_) .pfspl>li{border-bottom:1px solid var(--line)}body:not(#_) .pfsp{border:0;padding:0;margin:0}body:not(#_) .pfsp>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 0;cursor:pointer}body:not(#_) .pfsp>summary::-webkit-details-marker{display:none}body:not(#_) .pfsp>summary::after{content:"›";font-size:22px;color:var(--mute);transition:transform .15s}body:not(#_) .pfsp[open]>summary::after{transform:rotate(90deg)}body:not(#_) .pfsp>summary span{display:grid;gap:2px}body:not(#_) .pfsp>summary small{color:var(--mute);font-size:14px}body:not(#_) .pfsp[open]{padding-bottom:16px}
+body:not(#_) .pfgrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 12px}
+
+body:not(#_) .spkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body:not(#_) .spk{min-height:48px;justify-content:flex-start;text-align:start;padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:500 15px/20px var(--text)}body:not(#_) .spk[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}body:not(#_) .spkmore{margin-top:12px}body:not(#_) .spkmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}body:not(#_) .spkact{display:grid;gap:8px;margin-top:12px}body:not(#_) .spkact button{width:100%}
+
+body:not(#_) .alive{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;margin:8px 0 12px;border:1px solid var(--acc);border-radius:8px}body:not(#_) .alive span{flex:1;min-width:140px}body:not(#_) .alive b{font-variant-numeric:tabular-nums;font-size:20px;color:var(--acc);margin-inline-start:6px}
+
+body:not(#_) .amix{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:mx}body:not(#_) .amixr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}body:not(#_) .amixr:has(.a_mwr){grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,.9fr) minmax(0,.8fr) auto}@media(max-width:600px){body:not(#_) .amixr,body:not(#_) .amixr:has(.a_mwr){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body:not(#_) .amixr>button{justify-self:end}}
+body:not(#_) #a_wod{margin-bottom:12px;flex-wrap:wrap}
+/* ---------- аудит: «Сегодня» и мобильная оболочка ---------- */
+/* демо — одна компактная строка 44–56px; статус-точка в демо не нужна */
+body:not(#_) .demobar .wrap{flex-wrap:nowrap;padding-block:6px;min-height:48px;gap:12px}
+body:not(#_) .demobar p{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body:not(#_) .demobar a.primary{min-height:36px;padding:0 14px;font-size:14px}
+@media(max-width:600px){body:not(#_) .demobar .dbx{display:none}}
+html.pdemo #st{display:none}
+.mthm{display:none!important}
+/* шапка телефона в одну строку 56–64px; название STREBIVO видно и на 320px */
+@media(max-width:700px){
+  body:not(#_) header.band{padding:8px 12px}
+  body:not(#_) header .wrap{display:flex;align-items:center;gap:8px;min-height:48px}
+  body:not(#_) header .wrap>div:first-child{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;flex:1}
+  body:not(#_) header h1{padding:0;font-size:20px;line-height:44px;white-space:nowrap;flex:none}
+  body:not(#_) header h1 .hlogo{width:26px;height:26px}
+  body:not(#_) header #sub{margin:0;min-width:0}
+  body:not(#_) #sub>:not(.hname){display:none}
+  body:not(#_) .hname{min-height:36px}
+  body:not(#_) .hact{position:static;flex:none;gap:4px}
+}
+@media(max-width:400px){body:not(#_) .hname .hn,body:not(#_) .hname svg{display:none}body:not(#_) .hname{padding:3px 6px}}
+/* приветствие — маленькое, не занимает экран */
+body:not(#_) .btoday .ovfox{align-items:center;gap:10px;margin:8px 0 12px}
+body:not(#_) .btoday .ovfox img{width:48px;height:48px;margin:0}
+body:not(#_) .btoday .ovfox .bub{padding:6px 12px;font-size:14px;border-radius:var(--rs)}
+body:not(#_) .btoday .ovfox .bub b{font-size:14px;display:inline;margin-inline-end:6px}
+/* быстрые действия: главная — «Начать тренировку», остальные — сетка 2×2 */
+body:not(#_) .qacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0}
+body:not(#_) .qacts>a,body:not(#_) .qacts>button{min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);box-shadow:none;justify-content:flex-start;font:500 15px/1.25 var(--text);color:var(--ink);text-align:start}
+body:not(#_) .qacts>a::after,body:not(#_) .qacts>button::after{content:none}
+body:not(#_) .qacts>.qmain{grid-column:1/-1;justify-content:center;background:var(--acc);border-color:var(--acc);color:var(--on-acc,#fff);font-weight:600;min-height:52px}
+@media(min-width:901px){body:not(#_) .qacts{grid-template-columns:repeat(4,minmax(0,1fr))}body:not(#_) .qacts>.qmain{grid-column:auto}}
+/* плавающий «+» не дублирует главную кнопку «Сегодня» и не перекрывает контент */
+@media(max-width:700px){
+  body:not(#_) main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  /* нижнее меню: пять равных колонок */
+  body:not(#_) .tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  body:not(#_) .tabs .wrap>.sbrand,body:not(#_) .tabs .wrap>.sfoot{display:none}
+  body:not(#_) .tabs a{min-width:0;padding:6px 2px;font-size:11px;letter-spacing:-.01em}
+  body:not(#_) .tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+body:not(#_) .demobar .wrap{padding-inline:16px}
+@media(min-width:901px){body:not(#_) .qacts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+body:not(#_) #ovtoday{padding-bottom:12px}
+@media(max-width:360px){body:not(#_) .tabs a{font-size:10px;letter-spacing:-.02em}}
+/* ---------- аудит: активная тренировка ---------- */
+body:not(#_) .lvmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+body:not(#_) .lvgym select{min-height:36px;padding:4px 28px 4px 10px;font-size:14px;border-radius:var(--rs);width:auto;max-width:60vw}
+body:not(#_) .lvtop .acts{display:flex;gap:4px;align-items:flex-start}
+.lvset{position:relative}
+.lvset>summary{list-style:none;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:var(--rs);font-size:20px;cursor:pointer}
+.lvset>summary::-webkit-details-marker{display:none}
+.lvsetp{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(300px,86vw);padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px -12px rgb(0 0 0/.25);display:grid;gap:10px}
+.lvsetp .lvsh{margin:0;font-weight:600;font-size:14px}
+.lvsetp hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
+.lvsetp .lvcx{color:var(--acc);border:1px solid var(--acc);min-height:44px;font-weight:600}
+.lvwatch{margin:12px 0}
+.lvwatch>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.lvwatch .lvfin{margin-top:4px}
+body:not(#_) .lvbar{display:flex;align-items:center;gap:8px}
+body:not(#_) .lvbar .lvclock{margin-inline-end:auto}
+body:not(#_) .lvbar #lv_done{margin-inline-start:auto}
+/* меню ⋯ раскрывается под шапкой окна, а не поверх — окно прокручивается и обрезало бы выпадашку */
+body:not(#_) .lvtop{flex-wrap:wrap}
+.lvset[open]{position:static}
+body:not(#_) .lvset[open]>.lvsetp{position:absolute;left:0;right:0;top:100%;width:auto;margin-top:6px}
+body:not(#_) .lvtop{position:sticky}
+body:not(#_) .lvq{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+body:not(#_) .lvq input,body:not(#_) .lvq button{width:100%;min-height:48px}
+body:not(#_) .lvsetp .lvcx{background:transparent;color:var(--acc);border:1.5px solid var(--acc);border-radius:var(--rs)}
+/* ---------- аудит: питание ---------- */
+body:not(#_) .fwater .wrow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+body:not(#_) .fwater .wl{font-size:14px;color:var(--mute)}
+body:not(#_) .fwater .wrow>b{font-size:18px;font-variant-numeric:tabular-nums}
+body:not(#_) .fwater .wbtns{display:flex;gap:6px;margin:0 0 0 auto}
+body:not(#_) .fwater .wbtns button{min-height:44px;min-width:44px;padding:0 12px}
+body:not(#_) .fwater .wnote{margin:6px 0 0;font-size:13px}
+body:not(#_) .rq{margin:0 0 12px}
+body:not(#_) .rq input{width:100%;min-height:48px}
+.rfilt{margin:8px 0 12px;border:1px solid var(--line);border-radius:var(--rs);padding:0 12px}
+.rfilt>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.rfilt[open]{padding-bottom:12px}
+@media(max-width:700px){html:is([data-tab=food],[data-tab=recipes],[data-tab=profile],[data-tab=health],[data-tab=supps],[data-tab=cycle],[data-tab=other]) #add{display:none}}
+/* ---------- аудит: справочник упражнений ---------- */
+body:not(#_) .lsp{margin:0 0 12px}
+body:not(#_) .lt{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+body:not(#_) .lt h3{flex:1 1 60%}
+body:not(#_) .lfav{min-width:44px;min-height:44px;font-size:20px;line-height:1;color:var(--mute);border:0;background:none}
+body:not(#_) .lfav[aria-pressed=true]{color:var(--acc)}
+.lroles{margin:8px 0;display:grid;gap:4px;font-size:14px}
+.lroles>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px}
+.lroles dt{color:var(--mute)}
+.lroles dd{margin:0}
+body:not(#_) .lroles .mchip{background:none;border:0;padding:0;font:inherit;color:var(--ink)}
+body:not(#_) .lroles .mchip.on{color:var(--acc);font-weight:600}
+@media(max-width:420px){.lroles>div{grid-template-columns:1fr;gap:0}}
+body:not(#_) .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 8px}
+body:not(#_) .lt>h3{grid-column:1}body:not(#_) .lt>.lfav{grid-column:2;grid-row:1}body:not(#_) .lt>.tag{grid-column:1;justify-self:start;margin-top:4px}
+.lroles>div{display:flex;flex-wrap:wrap;gap:0 6px}
+.lroles dt{flex:none}
+@media(max-width:420px){.lroles>div{display:flex}}
+body:not(#_) #lbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+body:not(#_) #lbar>input{flex:1 1 100%;min-height:48px}
+body:not(#_) #lbar>select{flex:1 1 140px;min-height:44px}
+body:not(#_) #lbar[hidden]{display:none}
+body:not(#_) .spf a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink);text-decoration:none;font:500 14px var(--text)}
+body:not(#_) .jsp .chip,body:not(#_) .spf .chip{white-space:nowrap}
+@media(max-width:360px){body:not(#_) #thm{display:none}body:not(#_) .mthm{display:flex!important}}

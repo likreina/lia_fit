@@ -24,4 +24,4 @@ createServer(async (req, res) => {
     res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'});
     res.end('Not found');
   }
-}).listen(port, () => console.log(`Дневник силы: http://localhost:${port}/  (папка ${root})`));
+}).listen(port, () => console.log(`STREBIVO: http://localhost:${port}/  (папка ${root})`));

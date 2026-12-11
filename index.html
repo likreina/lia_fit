@@ -14,8 +14,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<title>Дневник силы — тренируйся осознанно, отслеживай свой прогресс</title>
-<meta name="description" content="Бесплатный дневник тренировок: силовые показатели и рекорды по каждому упражнению, запись подходов голосом, программа тренера, питание и изменения тела в одном приложении. Работает на телефоне и компьютере без установки.">
+<title>STREBIVO — тренировки, питание и спортивная аналитика</title>
+<meta name="description" content="STREBIVO — тренировки, питание и спортивная аналитика в одном приложении: силовые, бег, плавание, кроссфит и другие виды спорта. Работает на телефоне и компьютере без установки.">
 <link rel="canonical" href="https://likreina.github.io/lia_fit/">
 <link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/">
 <link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/">
@@ -24,9 +24,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:site_name" content="Дневник силы">
-<meta property="og:title" content="Дневник силы — тренируйся осознанно, отслеживай свой прогресс">
-<meta property="og:description" content="Тренировки, питание, силовые показатели и изменения тела — в одном приложении.">
+<meta property="og:site_name" content="STREBIVO">
+<meta property="og:title" content="STREBIVO — тренировки, питание и спортивная аналитика">
+<meta property="og:description" content="Тренировки, питание и спортивная аналитика в одном приложении">
 <meta property="og:url" content="https://likreina.github.io/lia_fit/">
 <meta property="og:image" content="https://likreina.github.io/lia_fit/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -39,7 +39,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/landing.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Дневник силы","url":"https://likreina.github.io/lia_fit/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"ru","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"ru","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}
 </script>
 </head>
 <body>
@@ -47,8 +47,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
 <header class="hero">
   <nav class="nav wrap" aria-label="Основное меню">
-    <a class="brand" href="./?home"><img src="assets/icons/icon.svg" width="32" height="32" alt=""><span>Дневник силы</span></a>
+    <a class="brand" href="./?home"><img src="assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
     <ul>
+      <li><a href="#sports">Виды спорта</a></li>
       <li><a href="#features">Возможности</a></li>
       <li><a href="#who">Для кого</a></li>
       <li><a href="#how">Как начать</a></li>
@@ -60,14 +61,13 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow">Тренировки · Питание · Прогресс</p>
-      <h1>Тренируйся осознанно. Отслеживай свой прогресс.</h1>
-      <p class="lead">Тренировки, питание, силовые показатели и изменения тела — в одном приложении. Дневник сам считает прогресс по каждому упражнению и подсказывает, что делать сегодня.</p>
+      <h1>Твой спорт. Твои цели. Твой прогресс.</h1>
+      <p class="lead">Тренировки, питание и спортивная аналитика в одном приложении</p>
       <div class="cta">
-        <a class="btn primary" href="app/">Начать бесплатно</a>
-        <a class="btn ghost" href="app/?demo">Попробовать демоверсию</a>
+        <a class="btn primary" href="app/">Попробовать приложение</a>
+        <a class="btn ghost" href="app/?demo">Смотреть демо</a>
       </div>
-      <p class="small">Бесплатно · без установки · телефон и компьютер · без рекламы</p>
+      <ul class="bens"><li>Разные виды спорта</li><li>На любом устройстве</li><li>Без установки</li></ul>
     </div>
     <div class="shots">
       <figure class="shot desk">
@@ -87,12 +87,28 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 </header>
 
 <main id="main" tabindex="-1">
+  <section class="band" id="sports" aria-labelledby="sp-h">
+    <div class="wrap">
+      <h2 id="sp-h" class="rv">Выбери свой спорт</h2>
+      <div class="spg">
+        <article class="card rv"><h3>Силовые</h3><p>Подходы, рабочие веса, рекорды и расчётный максимум по каждому упражнению.</p></article>
+        <article class="card rv"><h3>Бег и ходьба</h3><p>Дистанция, время и темп, отрезки и интервалы.</p></article>
+        <article class="card rv"><h3>Плавание</h3><p>Отрезки, бассейн 25 или 50 м, темп на 100 м.</p></article>
+        <article class="card rv"><h3>Велоспорт</h3><p>Дистанция, время и интенсивность.</p></article>
+        <article class="card rv"><h3>Кроссфит и HIIT</h3><p>AMRAP, EMOM, For Time, Tabata и круговые тренировки.</p></article>
+        <article class="card rv"><h3>Йога и пилатес</h3><p>Позы и удержания в секундах.</p></article>
+        <article class="card rv"><h3>Смешанная тренировка</h3><p>Бег, силовые, интервалы и растяжка — одной записью.</p></article>
+      </div>
+      <p class="note rv">Единоборства, ракеточные, командные и зимние виды тоже можно записать: время, интенсивность и расход калорий.</p>
+    </div>
+  </section>
+
   <section class="band" id="pain" aria-labelledby="p-h">
     <div class="wrap">
-      <h2 id="p-h" class="rv">Весь фитнес-прогресс — вместо десятков заметок</h2>
+      <h2 id="p-h" class="rv">Вся твоя спортивная жизнь — в одном приложении</h2>
       <div class="grid3">
         <article class="card rv"><h3>Записи теряются</h3><p>Веса в заметках, программа в чате с тренером, питание в отдельном приложении. Через месяц уже не вспомнить, сколько было в прошлый раз.</p></article>
-        <article class="card rv"><h3>Непонятно, есть ли прогресс</h3><p>Вес на штанге то растёт, то меняется схема повторов. Сравнивать вручную долго, и легко бросить, не заметив результата.</p></article>
+        <article class="card rv"><h3>Непонятно, есть ли прогресс</h3><p>Темп, дистанция, рабочие веса и результаты меняются. Отслеживай динамику без ручных расчётов.</p></article>
         <article class="card rv"><h3>Вес стоит, а тело меняется</h3><p>Весы показывают одно, зеркало другое. Без замеров и силовых рядом трудно понять, что на самом деле меняется.</p></article>
       </div>
     </div>
@@ -100,7 +116,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <section class="band alt" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Всё для твоего фитнес-прогресса</h2>
+      <h2 id="f-h" class="rv">Инструменты для твоего спортивного прогресса</h2>
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
@@ -131,7 +147,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
         </article>
       </div>
       <ul class="more rv" aria-label="А ещё">
-        <li>Мышечная нагрузка на схеме тела</li><li>Справочник 156 упражнений: техника текстом, у 12 — иллюстрации</li><li>Шаги и кардио</li><li>Цикл и самочувствие</li><li>Экспорт в Excel</li><li>Записи без сети ждут на устройстве</li>
+        <li>Мышечная нагрузка на схеме тела</li><li>Справочник 156 упражнений: техника текстом, у 12 — иллюстрации</li><li>Разные виды спорта</li><li>Самочувствие и восстановление</li><li>Экспорт в Excel</li><li>Записи без сети ждут на устройстве</li>
       </ul>
     </div>
   </section>
@@ -144,7 +160,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
           <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Ягодичный мост</p>
             <table class="sct"><thead><tr><th>Подход</th><th>Прошлый</th><th>План</th><th>Кг</th><th>Повт.</th><th></th></tr></thead><tbody><tr class="ok"><th>Р</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
             <p class="scr"><span>Отдых</span><b>01:18</b><small>−15 · +15</small></p></div></div>
-          <h3>Тренировка идёт</h3><p>Отмечай подходы галочкой — прошлый результат и план тренера стоят напротив каждого подхода. Отдых считается сам, а в конце видно, что сделано по плану.</p><ul class="scl"><li>Разминка, рабочие подходы и дроп-сеты</li><li>План тренера и факт по каждому занятию</li><li>Поделиться тренировкой в один тап</li></ul>
+          <h3>Тренировка идёт</h3><p>Отмечай подходы галочкой — прошлый результат и план тренера стоят напротив каждого подхода. Отдых считается сам, а в конце видно, что сделано по плану.</p><ul class="scl"><li>Разминка, рабочие подходы и дроп-сеты</li><li>План тренера и факт по каждому занятию</li><li>Поделиться результатом тренировки</li></ul>
         </article>
         <article class="card rv sc">
           <div class="scv" aria-hidden="true"><div class="scw scn">
@@ -164,19 +180,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     </div>
   </section>
 
-  <section class="band" id="demo" aria-labelledby="d-h">
-    <div class="wrap"><div class="demo rv">
-      <div>
-        <h2 id="d-h">Попробуй на примере</h2>
-        <p>Готовый дневник за три месяца: тренировки, графики силы, вес и замеры. Нажимай что угодно — это пример, твои данные не нужны и ничего не сохранится.</p>
-      </div>
-      <a class="btn primary" href="app/?demo">Попробовать демоверсию</a>
-    </div></div>
-  </section>
-
   <section class="band alt" id="body" aria-labelledby="b-h">
     <div class="wrap">
-      <h2 id="b-h" class="rv">Сила и тело — на одном экране</h2>
+      <h2 id="b-h" class="rv">Тренировки, питание и изменения тела</h2>
       <div class="grid3">
         <article class="card rv"><h3>Вес и замеры</h3><p>Талия, бёдра, вес и свои точки замеров на графиках — рядом с ростом силы за тот же период.</p></article>
         <article class="card rv"><h3>Фото «до / после»</h3><p>Сравнение любых дат ползунком. Фото хранятся только на твоём устройстве и никуда не отправляются.</p></article>
@@ -190,10 +196,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="w-h" class="rv">Для кого</h2>
       <div class="grid3">
         <article class="card rv"><h3>Занимаешься с тренером</h3><p>Программа уже в дневнике: что сегодня, какие веса были в прошлый раз, итоги по каждому упражнению и отчёт для тренера.</p></article>
-        <article class="card rv"><h3>Тренируешься сама или сам</h3><p>Справочник с техникой, мышечная нагрузка и подсказки, что давно не тренировалось. Принимай решения на основе своих результатов.</p></article>
-        <article class="card rv"><h3>Меняешь фигуру</h3><p>Вес, замеры и фото рядом с питанием и силовыми. Сравнивай периоды и сам решай, что поменять.</p></article>
+        <article class="card rv"><h3>Тренируешься самостоятельно</h3><p>Справочник с техникой, мышечная нагрузка и подсказки, что давно не тренировалось. Принимай решения на основе своих результатов.</p></article>
+        <article class="card rv"><h3>Работаешь над физической формой</h3><p>Вес, замеры и фото рядом с питанием и силовыми. Сравнивай периоды и сам решай, что поменять.</p></article>
       </div>
-      <div class="foxtip rv"><img src="assets/img/fox.svg" width="96" height="96" alt=""><p><b>Подскажет по ходу.</b> Короткие подсказки, если что-то непонятно, и итоги после тренировки. Пишем просто и на «ты».</p></div>
+      <div class="foxtip rv"><img src="assets/img/fox.svg" width="96" height="96" alt=""><p><b>Помощь на каждом этапе.</b> Короткие подсказки, если что-то непонятно, и итоги после тренировки. Пишем просто и на «ты».</p></div>
     </div>
   </section>
 
@@ -201,7 +207,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="h-h" class="rv">Как начать</h2>
       <ol class="steps">
-        <li class="rv"><b>Открой дневник</b><span>Нажми «Начать бесплатно» на телефоне или компьютере. Ничего устанавливать не нужно, а на iPhone дневник можно добавить на экран «Домой».</span></li>
+        <li class="rv"><b>Открой дневник</b><span>Нажми «Попробовать приложение» на телефоне или компьютере. Ничего устанавливать не нужно, а на iPhone дневник можно добавить на экран «Домой».</span></li>
         <li class="rv"><b>Запиши первую тренировку</b><span>Или загрузи программу и проверь автоматически сформированный план.</span></li>
         <li class="rv"><b>Смотри прогресс</b><span>После пары тренировок появятся графики, рекорды и проценты роста по каждому упражнению.</span></li>
       </ol>
@@ -211,9 +217,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band" id="faq" aria-labelledby="q-h">
     <div class="wrap narrow">
       <h2 id="q-h" class="rv">Вопросы</h2>
-      <details class="rv"><summary>Это бесплатно?</summary><p>Да. Все функции дневника сейчас бесплатны, рекламы нет.</p></details>
+      <details class="rv"><summary>Это бесплатно?</summary><p>Да. На этапе тестирования функции доступны бесплатно, рекламы нет.</p></details>
       <details class="rv"><summary>Нужно что-то устанавливать?</summary><p>Нет, дневник работает в браузере. На iPhone откройте его в Safari, нажмите «Поделиться» → «На экран „Домой“», и он будет открываться как приложение.</p></details>
-      <details class="rv"><summary>Как считается прогресс?</summary><p>Для каждого упражнения считается расчётный максимум на один повтор по формуле Бжицки: вес × 36 / (37 − повторы). Точнее всего она для подходов до 10–12 повторов; после 20 повторов оценка растёт медленно и не «улетает», а больше 50 повторов не учитываются. Это оценка, а не измеренный максимум, зато так виден рост силы, даже если меняются вес и число повторов. Процент роста — лучший результат последних трёх тренировок против лучшего из первых трёх. Для упражнений без веса считаются повторы.</p></details>
+      <details class="rv"><summary>Как считается прогресс?</summary><p>Единое правило: ≈1ПМ — оценка максимума на один повтор по формуле Бжицки (вес × 36 / (37 − повторы)). Считаем её только по подходам до 10 повторов; подходы на 11 и больше в ≈1ПМ не входят, у них свои рекорды — лучший вес на это число повторов. Реально поднятый вес — факт, ≈1ПМ — оценка. Процент роста — лучший результат последних трёх тренировок против лучшего из первых трёх. Для упражнений без веса считаются повторы, для планки и других удержаний — секунды.</p></details>
       <details class="rv"><summary>Где хранятся данные?</summary><p>Тренировки, замеры и питание синхронизируются между устройствами; пока нет сети, изменения ждут в браузере и отправятся, когда сеть появится. Дневник открывается без сети, если уже открывался на этом устройстве; поиск продуктов и залов без сети не работает. Личное — имя, цикл, здоровье — хранится только в зашифрованном виде. Фото прогресса остаются на твоём устройстве и никуда не отправляются.</p></details>
       <details class="rv"><summary>Что нужно, чтобы сохранять записи?</summary><p>Ничего: записи сразу сохраняются в браузере на этом устройстве. Чтобы видеть их на телефоне и компьютере одновременно, сейчас нужна настройка синхронизации — инструкция в «Справке» внутри дневника. Мы работаем над обычным входом по почте.</p></details>
     </div>
@@ -222,15 +228,15 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Начни с сегодняшней тренировки</h2>
-      <a class="btn primary" href="app/">Начать бесплатно</a>
-      <a class="btn ghost" href="app/?demo">Попробовать демоверсию</a>
+      <a class="btn primary" href="app/">Попробовать приложение</a>
+      <a class="btn ghost" href="app/?demo">Смотреть демо</a>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <span>© 2026 Дневник силы</span>
+    <span>© 2026 STREBIVO</span>
     <a href="app/">Дневник</a>
     <a href="https://github.com/likreina/lia_fit" rel="noopener">Исходный код</a>
   </div>

@@ -4,7 +4,7 @@
 import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {touchLocal} from './vault.js';
-import {SPORTS, mySports} from './session.js';
+import {SPORTS_PICK as SPORTS, mySports} from './session.js';
 
 let C = null, shown = false;
 const $ = s => document.querySelector(s);

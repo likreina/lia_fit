@@ -14,8 +14,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}
 </script>
 <style>.i18n-wait body{visibility:hidden}</style>
-<title>Strength Diary — train mindfully, track your progress</title>
-<meta name="description" content="A free workout diary: strength stats and records for every exercise, voice logging, your coach's plan, nutrition and body changes in one app. Works on phone and computer, no install needed.">
+<title>STREBIVO — workouts, nutrition and sports analytics</title>
+<meta name="description" content="STREBIVO — workouts, nutrition and sports analytics in one app: strength, running, swimming, CrossFit and other sports. Works on phone and computer, nothing to install.">
 <link rel="canonical" href="https://likreina.github.io/lia_fit/en/">
 <link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/">
 <link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/">
@@ -24,9 +24,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
-<meta property="og:site_name" content="Strength Diary">
-<meta property="og:title" content="Strength Diary — train mindfully, track your progress">
-<meta property="og:description" content="Workouts, nutrition, strength stats and body changes — in one app.">
+<meta property="og:site_name" content="STREBIVO">
+<meta property="og:title" content="STREBIVO — workouts, nutrition and sports analytics">
+<meta property="og:description" content="Workouts, nutrition and sports analytics in one app">
 <meta property="og:url" content="https://likreina.github.io/lia_fit/en/">
 <meta property="og:image" content="https://likreina.github.io/lia_fit/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -38,15 +38,16 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/landing.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Strength Diary","url":"https://likreina.github.io/lia_fit/en/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/en/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="hero">
   <nav class="nav wrap" aria-label="Main menu">
-    <a class="brand" href="./?home"><img src="../assets/icons/icon.svg" width="32" height="32" alt=""><span>Strength Diary</span></a>
+    <a class="brand" href="./?home"><img src="../assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
     <ul>
+      <li><a href="#sports">Sports</a></li>
       <li><a href="#features">Features</a></li>
       <li><a href="#who">Who it's for</a></li>
       <li><a href="#how">How to start</a></li>
@@ -58,14 +59,13 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow">Workouts · Nutrition · Progress</p>
-      <h1>Train mindfully. Track your progress.</h1>
-      <p class="lead">Workouts, nutrition, strength stats and body changes — in one app. The diary tracks progress for every exercise and tells you what to do today.</p>
+      <h1>Your sport. Your goals. Your progress.</h1>
+      <p class="lead">Workouts, nutrition and sports analytics in one app</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Start for free</a>
-        <a class="btn ghost" href="../app/?demo">Try the demo</a>
+        <a class="btn primary" href="../app/">Try the app</a>
+        <a class="btn ghost" href="../app/?demo">See the demo</a>
       </div>
-      <p class="small">Free · no install · phone and computer · no ads</p>
+      <ul class="bens"><li>Different sports</li><li>On any device</li><li>Nothing to install</li></ul>
     </div>
     <div class="shots">
       <figure class="shot desk">
@@ -85,12 +85,28 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 </header>
 
 <main id="main" tabindex="-1">
+  <section class="band" id="sports" aria-labelledby="sp-h">
+    <div class="wrap">
+      <h2 id="sp-h" class="rv">Choose your sport</h2>
+      <div class="spg">
+        <article class="card rv"><h3>Strength</h3><p>Sets, working weights, records and estimated max for every exercise.</p></article>
+        <article class="card rv"><h3>Running and walking</h3><p>Distance, time and pace, splits and intervals.</p></article>
+        <article class="card rv"><h3>Swimming</h3><p>Splits, 25 or 50 m pool, pace per 100 m.</p></article>
+        <article class="card rv"><h3>Cycling</h3><p>Distance, time and intensity.</p></article>
+        <article class="card rv"><h3>CrossFit and HIIT</h3><p>AMRAP, EMOM, For Time, Tabata and circuits.</p></article>
+        <article class="card rv"><h3>Yoga and Pilates</h3><p>Poses and holds in seconds.</p></article>
+        <article class="card rv"><h3>Mixed workout</h3><p>Running, strength, intervals and stretching — in one entry.</p></article>
+      </div>
+      <p class="note rv">Combat, racket, team and winter sports can be logged too: time, intensity and calories burned.</p>
+    </div>
+  </section>
+
   <section class="band" id="pain" aria-labelledby="p-h">
     <div class="wrap">
-      <h2 id="p-h" class="rv">All your fitness progress — instead of dozens of notes</h2>
+      <h2 id="p-h" class="rv">All your sport in one app</h2>
       <div class="grid3">
         <article class="card rv"><h3>Notes get lost</h3><p>Weights in your notes, the plan in a chat with your coach, food in another app. A month later you can't remember what you lifted last time.</p></article>
-        <article class="card rv"><h3>Hard to tell if you're progressing</h3><p>The weight goes up, then the rep scheme changes. Comparing by hand takes ages, and it's easy to quit before you notice results.</p></article>
+        <article class="card rv"><h3>Hard to tell if you're progressing</h3><p>Pace, distance, working weights and results change. Track the trend without manual maths.</p></article>
         <article class="card rv"><h3>The scale stalls while your body changes</h3><p>The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.</p></article>
       </div>
     </div>
@@ -98,7 +114,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <section class="band alt" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Everything for your fitness progress</h2>
+      <h2 id="f-h" class="rv">Tools for your sports progress</h2>
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
@@ -129,7 +145,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
         </article>
       </div>
       <ul class="more rv" aria-label="And also">
-        <li>Muscle load on a body map</li><li>156 exercises: technique in text, 12 illustrated</li><li>Steps and cardio</li><li>Cycle and well-being</li><li>Export to Excel</li><li>Offline entries wait on your device</li>
+        <li>Muscle load on a body map</li><li>156 exercises: technique in text, 12 illustrated</li><li>Different sports</li><li>Wellbeing and recovery</li><li>Export to Excel</li><li>Offline entries wait on your device</li>
       </ul>
     </div>
   </section>
@@ -142,7 +158,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
           <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Hip thrust</p>
             <table class="sct"><thead><tr><th>Set</th><th>Previous</th><th>Plan</th><th>Kg</th><th>Reps</th><th></th></tr></thead><tbody><tr class="ok"><th>W</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
             <p class="scr"><span>Rest</span><b>01:18</b><small>−15 · +15</small></p></div></div>
-          <h3>Workout in progress</h3><p>Tick off sets — your last result and the coach’s plan sit next to every set. Rest is timed for you, and at the end you see what matched the plan.</p><ul class="scl"><li>Warm-up, working and drop sets</li><li>Coach’s plan vs. what you did, per session</li><li>Share a workout in one tap</li></ul>
+          <h3>Workout in progress</h3><p>Tick off sets — your last result and the coach’s plan sit next to every set. Rest is timed for you, and at the end you see what matched the plan.</p><ul class="scl"><li>Warm-up, working and drop sets</li><li>Coach’s plan vs. what you did, per session</li><li>Share your workout result</li></ul>
         </article>
         <article class="card rv sc">
           <div class="scv" aria-hidden="true"><div class="scw scn">
@@ -162,19 +178,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     </div>
   </section>
 
-  <section class="band" id="demo" aria-labelledby="d-h">
-    <div class="wrap"><div class="demo rv">
-      <div>
-        <h2 id="d-h">Try it with sample data</h2>
-        <p>A ready-made diary covering three months: workouts, strength charts, weight and measurements. Click anything — it's a sample, no data of yours is needed and nothing is saved.</p>
-      </div>
-      <a class="btn primary" href="../app/?demo">Try the demo</a>
-    </div></div>
-  </section>
-
   <section class="band alt" id="body" aria-labelledby="b-h">
     <div class="wrap">
-      <h2 id="b-h" class="rv">Strength and body on one screen</h2>
+      <h2 id="b-h" class="rv">Workouts, nutrition and body changes</h2>
       <div class="grid3">
         <article class="card rv"><h3>Weight &amp; measurements</h3><p>Waist, hips, weight and your own measurement points on charts — next to your strength gains for the same period.</p></article>
         <article class="card rv"><h3>Before / after photos</h3><p>Compare any two dates with a slider. Photos stay on your device and are never uploaded.</p></article>
@@ -189,9 +195,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="grid3">
         <article class="card rv"><h3>You train with a coach</h3><p>Your plan is already in the diary: today's workout, last time's weights, results for every exercise and a report for your coach.</p></article>
         <article class="card rv"><h3>You train on your own</h3><p>An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.</p></article>
-        <article class="card rv"><h3>You're changing your shape</h3><p>Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.</p></article>
+        <article class="card rv"><h3>Working on your fitness</h3><p>Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.</p></article>
       </div>
-      <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Help along the way.</b> Short hints when something's unclear, and a summary after each workout. Plain, friendly language.</p></div>
+      <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Help at every step.</b> Short hints when something's unclear, and a summary after each workout. Plain, friendly language.</p></div>
     </div>
   </section>
 
@@ -199,7 +205,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="h-h" class="rv">How to start</h2>
       <ol class="steps">
-        <li class="rv"><b>Open the diary</b><span>Tap "Start for free" on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.</span></li>
+        <li class="rv"><b>Open the diary</b><span>Tap “Try the app” on your phone or computer. Nothing to install, and on iPhone you can add it to the Home Screen.</span></li>
         <li class="rv"><b>Log your first workout</b><span>Or upload your plan and check the automatically built schedule.</span></li>
         <li class="rv"><b>See your progress</b><span>After a couple of workouts you'll see charts, records and growth percentages for every exercise.</span></li>
       </ol>
@@ -209,9 +215,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band" id="faq" aria-labelledby="q-h">
     <div class="wrap narrow">
       <h2 id="q-h" class="rv">FAQ</h2>
-      <details class="rv"><summary>Is it free?</summary><p>Yes. All features are free right now, with no ads.</p></details>
+      <details class="rv"><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
       <details class="rv"><summary>Do I need to install anything?</summary><p>No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.</p></details>
-      <details class="rv"><summary>How is progress calculated?</summary><p>For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's most accurate for sets of up to 10–12 reps; above 20 reps the estimate grows slowly instead of blowing up, and reps above 50 are ignored. It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.</p></details>
+      <details class="rv"><summary>How is progress calculated?</summary><p>One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. The growth percentage is the best result of the last three workouts versus the best of the first three. Bodyweight exercises use reps; planks and other holds use seconds.</p></details>
       <details class="rv"><summary>Where is my data stored?</summary><p>Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser and are sent once you're back online. The diary opens offline if it has been opened on this device before; food and gym search need a connection. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.</p></details>
       <details class="rv"><summary>What do I need to save entries?</summary><p>Nothing: entries are saved in the browser on this device right away. To see them on your phone and computer at once, sync currently needs a setup step — see “Help” inside the diary. We're working on a regular email sign-in.</p></details>
     </div>
@@ -220,15 +226,15 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Start with today’s workout</h2>
-      <a class="btn primary" href="../app/">Start for free</a>
-      <a class="btn ghost" href="../app/?demo">Try the demo</a>
+      <a class="btn primary" href="../app/">Try the app</a>
+      <a class="btn ghost" href="../app/?demo">See the demo</a>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <span>© 2026 Strength Diary</span>
+    <span>© 2026 STREBIVO</span>
     <a href="../app/">Diary</a>
     <a href="https://github.com/likreina/lia_fit" rel="noopener">Source code</a>
   </div>
