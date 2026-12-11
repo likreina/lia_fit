@@ -3,7 +3,7 @@ import {test, expect, DATA, withToken} from './fixtures.js';
 test.describe('просмотр', () => {
   test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await expect(page).toHaveTitle('Дневник силы');
+    await expect(page).toHaveTitle('STREBIVO');
     await expect(page.locator('#bento .kpi').first()).toBeVisible();
     await expect(page.locator('#st')).toContainText('Только просмотр');
     await page.goto('/app/#growth');

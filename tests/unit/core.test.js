@@ -270,7 +270,7 @@ test('рекорды: 1ПМ только до 10 повторов, многоп�
   // 30×20 по формуле «сильнее» 50×5, но силовым рекордом не считается
   const p1 = prsOf(W, {id: 'b', date: '2026-11-08', items: [{ex: 'Присед', w: 30, r: 20}, {ex: 'Мост', w: 45, r: 15}]});
   assert.deepEqual(p1.map(p => [p.ex, p.kind]), [['Мост', 'end']]);
-  assert.equal(prTxt(p1[0]), '45 кг × 15 (выносливость)');
+  assert.equal(prTxt(p1[0]), '45 кг × 15');
   const p2 = prsOf(W, {id: 'c', date: '2026-11-08', items: [{ex: 'Присед', w: 52.5, r: 5}]});
   assert.deepEqual(p2.map(p => p.kind), ['e1']);
 });

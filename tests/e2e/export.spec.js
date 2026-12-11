@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 test('журнал скачивается таблицей Excel с листами и оформлением', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
   await expect(page.locator('#wk article').first()).toBeVisible();
+  await page.locator('#tab-journal .xmore summary').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#exp2').click()]);
   expect(dl.suggestedFilename()).toMatch(/^dnevnik-sily-\d{4}-\d{2}-\d{2}\.xlsx$/);
   const wb = new ExcelJS.Workbook();

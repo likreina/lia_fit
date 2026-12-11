@@ -10,6 +10,11 @@ import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {build} from 'esbuild';
 
+import {check as textCheck} from './text-check.mjs';
+
+// тексты без запрещённых оборотов (scripts/banned-phrases.txt) — иначе сборка не идёт
+{const h = textCheck(); if (h.length) { console.error('Запрещённые обороты:\n' + h.join('\n')); process.exit(1); }}
+
 const out = process.env.OUT || 'dist';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
 const files = ['index.html', 'en', 'de', 'app', 'assets', 'robots.txt', 'sitemap.xml'];

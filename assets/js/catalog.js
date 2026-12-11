@@ -51,7 +51,7 @@ export const CATALOG = [
 
   // ---------- задняя поверхность бедра ----------
   E('Румынская со штангой', 'bb', {hams: 45, glutes: 35, erectors: 15, adductors: 5}, {a: ['Румынская тяга', 'Румынская тяга со штангой']}),
-  E('Румынская с гантелями', 'db', {hams: 45, glutes: 35, erectors: 15, adductors: 5}, {wt: 'leg'}),
+  E('Румынская с гантелями', 'db', {hams: 45, glutes: 35, erectors: 15, adductors: 5}, {wt: 'arm'}),
   E('Румынская на 1 ноге', 'db', {hams: 40, glutes: 40, gmed: 10, erectors: 10}, {uni: true, bw: .5, a: ['Румынская на одной ноге'], wt: 'leg'}),
   E('Становая на прямых ногах в Смите', 'sm', {hams: 50, glutes: 30, erectors: 20}, {mt: 'smith'}),
   E('Румынская в Смите', 'sm', {hams: 45, glutes: 35, erectors: 15, adductors: 5}, {mt: 'smith'}),
@@ -114,7 +114,7 @@ export const CATALOG = [
   // ---------- спина: горизонтальные тяги ----------
   E('Тяга штанги в наклоне', 'bb', {midback: 35, lats: 35, biceps: 10, reardelt: 10, erectors: 10}),
   E('Тяга гантели в наклоне', 'db', {lats: 45, midback: 30, biceps: 15, reardelt: 10}, {uni: true, a: ['Тяга гантели одной рукой'], wt: 'arm'}),
-  E('Тяга гантелей лёжа на наклонной скамье', 'db', {midback: 45, lats: 25, reardelt: 20, biceps: 10}),
+  E('Тяга гантелей лёжа на наклонной скамье', 'db', {midback: 45, lats: 25, reardelt: 20, biceps: 10}, {wt: 'arm'}),
   E('Тяга в Хаммере', 'pl', {midback: 40, lats: 40, biceps: 10, reardelt: 10}, {mt: 'lever', a: ['Хаммер', 'Горизонтальная тяга в Хаммере']}),
   E('Тяга гантели в наклоне двумя руками', 'db', {midback: 40, lats: 35, biceps: 15, reardelt: 10}, {wt: 'arm', a: ['Тяга гантелей в наклоне одновременно']}),
   E('Тяга Т-грифа', 'pl', {midback: 40, lats: 35, biceps: 10, reardelt: 10, erectors: 5}, {mt: 'lever'}),

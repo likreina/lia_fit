@@ -6,6 +6,7 @@ test('сегодня: главная карточка сверху, быстры
   const first = page.locator('#bento > *').first();
   await expect(first).toHaveId('ovtoday');
   await expect(page.locator('.qacts a, .qacts button')).toHaveCount(5);
+  await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
   await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
   await page.locator('[data-op="30"]').click();
@@ -35,9 +36,17 @@ test('тренировка идёт: подходы с галочками, от�
   // таймер отдыха по умолчанию выключен: сам не запускается, есть ручная кнопка
   await expect(page.locator('#lv_rest')).toBeHidden();
   await page.locator('#lv_rbtn').click();
+  await page.locator('#lv_rsel [data-rs="60"]').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
+  await expect(page.locator('#lv_rv')).toHaveText(/^(1:00|0:59)$/);
+  // пауза останавливает отсчёт, +30 с добавляет время, «Стоп» убирает таймер
+  await page.locator('#lv_rpause').click();
+  await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
+  await page.locator('#lv_rest [data-rd="30"]').click();
+  await expect(page.locator('#lv_rv')).toHaveText(/^1:(29|30)$/);
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();
+  await expect(page.locator('#lv_rbtn')).toBeVisible();
   await page.locator('#lv_min').click();
   await expect(page.locator('#lvmini')).toBeVisible();
   await page.reload();
@@ -53,6 +62,7 @@ test('тренировка идёт: подходы с галочками, от�
 
 test('форма тренировки: упражнения можно менять местами', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
+  await page.locator('#tab-journal .xmore summary').click();
   await page.locator('#jpast').click();
   await page.locator('#qin').fill('присед 3х10 40; мост 3 по 12 60');
   await page.locator('#qadd').click();
