@@ -38,6 +38,7 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('#ovtoday')).toBeVisible();
     await expect(page.locator('#ovsum')).toHaveCount(0);
     await page.goto('/app/#journal');
+    await page.locator('.jfilt summary').click();
     await page.locator('#jf').fill('2026-10-01');
     await page.locator('#jt').fill('2026-10-31');
     await page.locator('#jsum').click();
@@ -147,7 +148,8 @@ test('шаги: запись за день, цель и плитка на гла
 
 test('другие тренировки: запись со справочником, правка и удаление', async ({page, repo, errors}) => {
   await withToken(page);
-  await page.goto('/app/#other');
+  await page.goto('/app/#library');
+  await page.locator('[data-lsp=sp]').click();
   await expect(page.locator('#a_ref .aref').first()).toBeVisible();
   await page.locator('#a_ref [data-aref="swim"]').click();
   await expect(page.locator('#a_type')).toHaveValue('swim');
@@ -158,11 +160,13 @@ test('другие тренировки: запись со справочник�
   expect(repo.data.profile.acts[0]).toMatchObject({type: 'swim', min: 40});
   expect(JSON.stringify(repo.data.profile.acts[0])).toContain('1500');
   await expect(page.locator('#a_list')).toContainText('Плавание');
-  await page.locator('#a_list [data-aed]').click();
+  await page.goto('/app/#journal');
+  await page.locator('#wk [data-aed]').click();
   await page.locator('#a_min').fill('50');
   await page.locator('#a_save').click();
   await expect.poll(() => repo.data.profile.acts[0].min).toBe(50);
-  await page.locator('#a_list [data-adel]').click();
+  await page.goto('/app/#journal');
+  await page.locator('#wk [data-adel]').click();
   await expect.poll(() => repo.data.profile.acts.length).toBe(0);
 });
 
@@ -411,6 +415,7 @@ test('тренировка: шаг веса, «не собрать», ккал �
   await expect(w).toHaveValue('35');
   await ex.locator('[data-f=r][data-k="0"]').fill('8');
   await ex.locator('[data-ok="0"]').click();
+  await page.locator('.lvwatch summary').click();
   await page.locator('#lv_kc').fill('320');
   // тренировка началась 16-го и закончилась после полуночи — записывается 16-м
   await page.clock.fastForward('40:00');

@@ -72,7 +72,7 @@ test.describe('перенаправления', () => {
 });
 
 test.describe('лендинг на других языках', () => {
-  for (const [lang, browser, h1] of [['en', 'en-GB', 'Train mindfully. Track your progress.'], ['de', 'de-DE', null]]) {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'Your sport. Your goals. Your progress.'], ['de', 'de-DE', null]]) {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());

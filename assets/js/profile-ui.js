@@ -6,6 +6,7 @@ import {EXP, MODES, userName, openOnboard} from './onboard.js';
 import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss} from './session.js';
 
 let C = null;
+const spOpen = new Set(); // раскрытые карточки видов спорта не схлопываются после правки
 const $ = s => document.querySelector(s);
 const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lss = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* нет доступа */ } };
@@ -15,6 +16,7 @@ const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 &
 export function initProfile(ctx) {
   C = ctx;
   const root = $('#tab-profile');
+  root.addEventListener('toggle', e => { const d = e.target; if (d.matches?.('.pfsp')) d.open ? spOpen.add(d.dataset.sp) : spOpen.delete(d.dataset.sp); }, true);
   root.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -128,7 +130,7 @@ function sportsHTML(P) {
     <ul class="pfspl">${L.map(s => { const n = (SPORTS.find(x => x.id === s.id) || {n: s.id}).n, sp = SPORTS.find(x => x.id === s.id) || {}, g = parseGoal(s.goal);
       const sub = [(EXP.find(x => String(x[0]) === String(s.exp)) || [])[1], s.freq ? `${s.freq} ${s.freq === 1 ? 'раз' : s.freq < 5 ? 'раза' : 'раз'} в неделю` : '', s.coach ? 'с тренером' : ''].filter(Boolean).join(' · ');
       const unit = s.id === 'swim' ? 'm' : 'km', gt = s.goal ? (g ? (g.s ? 'time' : 'dist') : 'text') : 'time';
-      return `<li><details class="pfsp"><summary><span><b>${esc(n)}</b><small>${esc(sub || 'настроить')}${s.goal ? ` · цель: ${esc(s.goal)}` : ''}</small></span></summary>
+      return `<li><details class="pfsp" data-sp="${esc(s.id)}"${spOpen.has(s.id) ? ' open' : ''}><summary><span><b>${esc(n)}</b><small>${esc(sub || 'настроить')}${s.goal ? ` · цель: ${esc(s.goal)}` : ''}</small></span></summary>
       <p class="ovl">Опыт</p>${seg('spx', s.id, EXP, s.exp, 'Опыт: ' + n)}
       <p class="ovl">Тренировок в неделю</p>${seg('spf', s.id, [1, 2, 3, 4, 5, 6, 7].map(x => [x, String(x)]), s.freq, 'Тренировок в неделю: ' + n)}
       <p class="ovl">Тренер</p>${seg('spc', s.id, [['0', 'Без тренера'], ['1', 'Есть тренер']], s.coach ? '1' : '0', 'Тренер: ' + n)}

@@ -1356,7 +1356,7 @@ body:has(.lvmini:not([hidden])) #add{display:none}
 .row .mv{min-height:44px;width:36px;padding:0;color:var(--mute);border-color:transparent}
 .row:first-child .mv[data-mv="-1"],.row:last-child .mv[data-mv="1"]{visibility:hidden}
 .lvmini{z-index:31}
-body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+@media(min-width:701px){body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top));bottom:auto}}
 @media(max-width:700px){.lvtop{top:-22px;padding-top:10px}}
 @media(max-width:420px){.lvs th{font-size:11px;padding:0 2px}.lvs td{padding:0 2px}.lvs tbody th{width:28px}.lvs td:last-child{width:48px}.lvmv .ic{min-width:36px}.lvh h3{font-size:16px}.lvrest{gap:6px}.lvrest>span{flex-basis:100%}}
 /* Аудит 7: план и факт */
