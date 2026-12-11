@@ -22,21 +22,21 @@
 @keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#splash i::after{animation:none}#splash i::after{width:100%}}
 </style>
-<title>Дневник силы</title>
+<title>STREBIVO</title>
 <meta name="description" content="Личный дневник тренировок: прогресс по каждому упражнению, журнал, вес и замеры тела.">
 <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Дневник силы">
+<meta name="apple-mobile-web-app-title" content="STREBIVO">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/main.css">
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp"><img src="../assets/icons/icon.svg" alt=""><b>Дневник силы</b><q id="spq"></q><i></i></div></div>
+<div id="splash" aria-hidden="true"><div class="sp"><img src="../assets/icons/icon.svg" alt=""><b>STREBIVO</b><q id="spq"></q><i></i></div></div>
 <script>
 /* Девиз дня: один и тот же весь день, на заставке и в «Обзоре» */
 window.LIA_MOTTOS=['Все повторы даются с запасом? В следующий раз добавь вес.','Вес встал? Попробуй добавить повтор, а не килограммы.','Последние 1–2 повтора тяжёлые, но техника та же — так и надо.','Пропустила тренировку — просто сделай следующую по плану.','Отдых между тяжёлыми подходами — 2–3 минуты.','Разминка: пара лёгких подходов того же упражнения.','Записывай вес сразу после подхода — потом всё смешается.','Сон 7–9 часов делает для роста больше, чем лишний подход.','Белок — около 1,6 г на кг веса в день.','Новое упражнение начни с веса, который сделаешь чисто.','Боль в суставе — повод сменить упражнение. Жжение в мышце — нормально.','Раз в 6–8 недель неделя полегче помогает расти дальше.','Медленное опускание веса нагружает мышцу не хуже подъёма.','Полная амплитуда даёт больше, чем лишние килограммы.','Ягодицам нужен и тяжёлый мост, и лёгкие отведения.','Две-три тренировки на мышцу в неделю — рабочий минимум.','Кофе за 30–60 минут до тренировки и правда помогает.','Если светлая моча — воды хватает.','Перед месячными силы часто меньше — можно взять веса полегче.','Тянуть спину удобнее с лямками, если хват устаёт раньше.','Стопы в жиме ногами выше — больше ягодиц, ниже — больше квадрицепса.','Выдох на усилии, вдох на возврате.','Лопатки сведены и опущены — так плечам безопаснее в жимах.','Колени идут по линии носков — в приседе и выпадах.','Тренировка на 40 минут лучше, чем пропущенная на 90.','Рекорд не обязан быть каждую неделю.','Растяжка после тренировки — для подвижности, не для восстановления.','Голодной тренироваться тяжело — перекуси за час-два.','Гантели по 1 кг шагом — нормальный прогресс для плеч и рук.','Сравнивай себя с собой месяц назад — графики во вкладке «Рост силы».'];
@@ -47,7 +47,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <a class="skip" href="#main">Перейти к содержимому</a>
 <header class="band"><div class="wrap">
   <div>
-    <h1><img class="hlogo" src="../assets/icons/icon.svg" width="30" height="30" alt="">Дневник силы</h1>
+    <h1><img class="hlogo" src="../assets/icons/icon.svg" width="30" height="30" alt="">STREBIVO</h1>
     <p id="sub">Загружаю тренировки…</p>
   </div>
   <div class="hact">
@@ -67,7 +67,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
 </div></header>
 
-<nav class="tabs" aria-label="Разделы"><div class="wrap"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">Дневник силы</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#growth" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><span class="ind" aria-hidden="true"></span><div class="sfoot" id="sfoot"></div></div></nav>
+<nav class="tabs" aria-label="Разделы"><div class="wrap"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">STREBIVO</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#growth" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><span class="ind" aria-hidden="true"></span><div class="sfoot" id="sfoot"></div></div></nav>
 
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
@@ -78,12 +78,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-growth" style="padding-top:20px" hidden><div class="wrap">
   <h2 class="tabh">Силовые показатели</h2>
+  <div id="gprog"></div>
   <div class="main">
     <div class="panel">
       <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
-      <div class="frow"><input id="q" type="search" placeholder="Найти упражнение" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select></div>
+      <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select></div>
+      <label class="gonly" id="gonlyl" hidden><input type="checkbox" id="gonly"> Только из программы</label>
       <div class="list" id="list"></div>
-      <p class="note" style="margin:10px 0 0">% — насколько выросла сила за выбранный период. Считаем по расчётному максимуму (≈1ПМ): так подходы с разным весом и повторами можно сравнить. 1ПМ считаем только по подходам до 10 повторов — на 15–20 повторов формулы завышают максимум; такие подходы идут в рекорды выносливости. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам.</p>
+      <p class="note" style="margin:10px 0 0">% — насколько выросла сила за выбранный период. Считаем по расчётному максимуму (≈1ПМ): так подходы с разным весом и повторами можно сравнить. 1ПМ считаем только по подходам до 10 повторов — на 15–20 повторов формулы завышают максимум; у таких подходов свои рекорды: вес на это число повторов. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам.</p>
     </div>
     <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
   </div>
@@ -345,7 +347,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="pfgrid" id="pf_body"></div>
 </div></section>
 </main>
-<footer class="band appfoot"><div class="wrap"><p class="note">Дневник силы носит информационный характер и не заменяет врача и тренера. Ответственность за свои тренировки и здоровье несёшь ты: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
+<footer class="band appfoot"><div class="wrap"><p class="note">STREBIVO носит информационный характер и не заменяет врача и тренера. Ответственность за свои тренировки и здоровье несёшь ты: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
 
 <div class="ov" id="lv" role="dialog" aria-modal="true" aria-labelledby="lv_h">
   <div class="dlg lvd">
@@ -610,7 +612,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot"><button type="button" class="ghost" id="onb_later">Позже</button><span class="acts"><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <datalist id="pgexlist"></datalist>
-<div class="discb" id="discb" role="region" aria-label="Важно" hidden><p><b>Важно.</b> Дневник силы — информационный сайт. За свои тренировки и здоровье отвечаешь ты; при заболеваниях, после операций и при беременности сначала посоветуйся с врачом.</p><button type="button" class="primary sm" id="discok">Понятно</button></div>
+<div class="discb" id="discb" role="region" aria-label="Важно" hidden><p><b>Важно.</b> STREBIVO — информационный сайт. За свои тренировки и здоровье отвечаешь ты; при заболеваниях, после операций и при беременности сначала посоветуйся с врачом.</p><button type="button" class="primary sm" id="discok">Понятно</button></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>

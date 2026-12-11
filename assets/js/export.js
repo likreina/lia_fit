@@ -42,7 +42,7 @@ export function buildWorkbook(ExcelJS, data) {
   const MM = Object.fromEntries(MC.map(m => [m.id, m]));
   const MN = Object.fromEntries(MUSCLES.map(([k, n, g]) => [k, {n, g}]));
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Дневник силы';
+  wb.creator = 'STREBIVO';
   wb.created = new Date();
   const sorted = [...W].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const prSet = new Set();

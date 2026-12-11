@@ -30,7 +30,7 @@ td small{display:block;color:#7a817c;font-size:11px}
 `;
 
 // kpis: [[подпись, значение, пояснение, класс]], tables: [{h, cols:[[заголовок, 'n'?]], rows:[[html…]]}]
-export function reportHTML({title, sub, kpis = [], tables = [], notes = '', lang = 'ru', brand = 'Дневник силы', dateTxt = ''}) {
+export function reportHTML({title, sub, kpis = [], tables = [], notes = '', lang = 'ru', brand = 'STREBIVO', dateTxt = ''}) {
   return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body>
 <div class="hd"><span class="brand"><i></i>${esc(brand)}</span><span class="date">${esc(dateTxt)}</span></div>
 <h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}

@@ -1486,7 +1486,7 @@ dl.rdk div{display:flex;flex-direction:column-reverse}
 /* ---------- этап 1Б: ничего не шире экрана ---------- */
 /* страница и окна не ездят вбок: лишнее обрезается, а не прокручивается */
 html,body{overflow-x:clip}
-.dlg{overflow-x:hidden}
+.dlg{overflow-x:clip}
 /* iOS увеличивает страницу при фокусе на поле со шрифтом меньше 16 px — на сенсорных экранах всегда 16 */
 @media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
 h1,h2,h3,h4,p,dd,dt,li,td,th,label,legend,summary{overflow-wrap:break-word}
@@ -1532,3 +1532,21 @@ h1,h2,h3,h4,p,dd,dt,li,td,th,label,legend,summary{overflow-wrap:break-word}
 .lvrsel button:active,.lvbar .lvrbtn:active{background:var(--soft)}
 .jwas{display:block;font-size:12px;color:var(--acc-ink);font-weight:600}
 .pgdev sup{font-size:10px;margin-inline-start:1px;color:var(--acc-ink)}
+/* ---------- этап 1Б: «Прогресс» ---------- */
+/* шапка на компьютере не прилипает — колонка со списком прилипает к самому верху, без пустого места */
+.main>.panel:first-child{top:16px}
+.gfrow{flex-wrap:wrap}.gfrow #q{flex:1 1 160px;min-width:0}.gfrow #gyms{flex:1 1 140px}
+.gonly{display:flex;align-items:center;gap:8px;min-height:40px;margin:8px 0 0;font-size:14px}
+.gonly input{width:20px;min-height:20px;margin:0}
+.lgh{margin:14px 8px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.lgh:first-child{margin-top:4px}
+.list .ex.inprog .nm{font-weight:700}
+#gprog:empty{display:none}
+.gprog{margin:0 0 16px}
+.gprog h3{margin:2px 0 8px}
+.gprog .jresl{columns:2 280px;column-gap:32px}
+.gpasts{margin:0 0 20px}.gph{font-size:15px;margin:0 0 8px;color:var(--mute)}
+.gpast{border-top:1px solid var(--line);padding:4px 0}
+.gpast summary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:44px;cursor:pointer;font-weight:600}
+.risk{cursor:help}
+.risknote{margin:-4px 0 12px;font-size:14px}.risknote.avoid{color:var(--down)}

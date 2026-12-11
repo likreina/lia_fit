@@ -384,6 +384,33 @@ export function overviewProgram() {
     ${C.canWrite() ? '<button type="button" class="primary ovpgo" data-pgstart>Начать тренировку</button>' : ''}</div>`;
 }
 // Итоги завершённых программ — в журнале тренировок
+// «Прогресс»: первым — итог текущей программы с даты её начала (сделано из плана, как выросли веса),
+// ниже — итоги прошлых программ, свёрнутые
+const growTxt = i => i.same && i.first.w > 0 && i.last.w > 0 ? `${fmt(i.first.w)} → ${fmt(i.last.w)} кг` : i.same ? `${i.first.r} → ${i.last.r} повт.` : '';
+export function progressPrograms() {
+  if (!C) return '';
+  const cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : ''), cur = activeProgram(), past = progs().filter(p => p.status === 'done').slice(-6).reverse();
+  const one = (p, open) => {
+    const r = programResults(p, C.WC()), rows = r.items.filter(i => i.n);
+    const kp = `<dl class="jresk"><div><dt>Тренировок</dt><dd>${r.sessions}<small> из ${r.planned}</small></dd></div>
+      <div><dt>Сила в среднем</dt><dd class="${cls(r.avgPct)}">${r.avgPct != null ? pct(r.avgPct) : '—'}</dd></div>
+      <div><dt>Тоннаж за тренировку</dt><dd class="${cls(r.avgTon)}">${r.avgTon != null ? pct(r.avgTon) : '—'}</dd></div></dl>`;
+    const list = rows.length ? `<ul class="jresl">${rows.map(i => `<li><span>${esc(i.used || i.ex)}${subsNote(i)}</span><b class="${cls(i.pct)}">${esc(growTxt(i) || `${i.n} ${plural(i.n, 'раз', 'раза', 'раз')}`)}</b></li>`).join('')}</ul>` : '<p class="note">По программе ещё не было тренировок.</p>';
+    const head = `${esc(p.name)}`, since = p.start ? `с ${esc(dLong(p.start))}` : r.from ? `с ${esc(dLong(r.from))}` : '';
+    return open ? `<section class="panel gprog" aria-labelledby="gp-${esc(p.id)}"><p class="ovpk">Текущая программа${since ? ' · ' + since : ''}</p><h3 id="gp-${esc(p.id)}">${head}</h3>${kp}${list}</section>`
+      : `<details class="gprog gpast"><summary><span>${head}</span><small class="note">${r.from ? `${esc(dShort(r.from))} — ${esc(dShort(r.to))} · ` : ''}${r.sessions} из ${r.planned}${r.avgPct != null ? ` · сила ${pct(r.avgPct)}` : ''}</small></summary>${kp}${list}</details>`;
+  };
+  return (cur ? one(cur, true) : '') + (past.length ? `<div class="gpasts"><h3 class="gph">Прошлые программы</h3>${past.map(p => one(p, false)).join('')}</div>` : '');
+}
+// названия упражнений текущей программы (с вариантами и заменами) — чтобы поднять их в списке «Прогресса»
+export function programExercises() {
+  const p = activeProgram();
+  if (!p) return null;
+  const set = new Set();
+  for (const d of p.days) for (const i of d.items) { set.add(normName(i.ex || i.src)); for (const a of i.alt || []) set.add(normName(a)); }
+  for (const w of C.WC()) for (const i of w.items || []) if (i.was && set.has(normName(i.was))) set.add(normName(i.ex));
+  return {name: p.name, has: ex => set.has(normName(ex))};
+}
 function journalResults() {
   const el = $('#jres');
   if (!el) return;
