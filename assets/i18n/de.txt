@@ -2182,3 +2182,176 @@ Offline-Einträge warten auf dem Gerät
 Rezeptideen, die in den Rest passen
 Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser und werden gesendet, sobald wieder Netz da ist. Das Tagebuch öffnet sich offline, wenn es auf diesem Gerät schon geöffnet wurde; Lebensmittel- und Studiosuche brauchen Netz. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
 Nichts: Einträge werden sofort im Browser auf diesem Gerät gespeichert. Um sie auf Handy und Computer gleichzeitig zu sehen, ist die Synchronisierung derzeit einmal einzurichten — die Anleitung steht in der „Hilfe“ im Tagebuch. Wir arbeiten an einer normalen Anmeldung per E-Mail.
+, mit Ersatz
+3 × 10 mit 40
+{0} → {1} Wdh.
+{0}: mit ersetzter Übung
+· Ersatz: {0}
+· Kraft {0}
+Kabelzug, Crossover
+Kabelgerät
+Unter „Fortschritt“ siehst du, wie sich Kraft und Volumen in den Phasen und je nach Befinden ändern.
+Am Ende tippe auf „Beenden“. Doch anders entschieden? Tippe auf „Training abbrechen“; mit „Rückgängig“ holst du es ein paar Sekunden lang zurück.
+Am Ende des Programms siehst du die Bilanz: erledigte Trainings, Gewichtszuwachs und was ersetzt wurde.
+Bei Übungen mit zwei Kurzhanteln oder einbeinig trägst du das Gewicht einer Seite ein. Tonnage und Bilanz zählen beide Seiten.
+Vorschlag zurück: {0} kg
+Gewicht wird {0} eingetragen und in der Tonnage doppelt gezählt
+Alle Sätze gleich? „Als Zeile“ → schreib „3 × 10 mit 40“ oder tippe auf „Alle Sätze abhaken“.
+Alle Sätze in einer Zeile
+Wähle 1; 1,25; 2,5 oder 5 kg. Brauchst du eine andere Zahl, etwa 0,5 oder 4,5, tippe auf „Andere“ und gib sie ein.
+Ohne Speichern verlassen
+Nach oben
+Ja, wenn die Synchronisierung aus ist und es keine Sicherung gibt. Schalte also die Synchronisierung ein oder lade ab und zu eine Sicherung herunter.
+Zyklusdaten werden verschlüsselt gespeichert. Die Prognose ist eine Orientierung, kein medizinischer Befund.
+Das Tagebuch fügt nur neue Einträge hinzu; vorhandene werden nicht doppelt angelegt.
+Ersetzt das Tagebuch Trainer oder Arzt?
+Das Tagebuch merkt sich die Stufe für jede Übung einzeln.
+Andere Übungen
+Andere
+Mit Synchronisierung musst du nichts von Hand übertragen: Die Daten erscheinen nach der Anmeldung auf jedem Gerät.
+Mehr: {0}
+Tipp schließen
+Eingetragen: {0} × {1}{2}
+Schritte eintragen
+Einträge werden sofort in diesem Browser gespeichert. Internet ist dafür nicht nötig.
+Jeden Tag kannst du Befinden, Symptome und Blutung eintragen. Danach erscheint „Gespeichert“.
+Jeden Tag zeigt „Heute“ das geplante Training. Tippe auf „Training des Tages starten“.
+Wie fühlst du dich heute?
+Wie fühlst du dich?
+Stufe je nach Gerät
+Du kannst die Sätze mit eingetragenen Wiederholungen speichern oder ohne Eintrag verlassen.
+Öffne das Tagebuch auf dem neuen Gerät, tippe auf „⋯“ → „Sicherung laden“ und wähle die Datei.
+Leg das Tagebuch auf dem Handy auf den Startbildschirm: „Teilen“ → „Zum Home-Bildschirm“ (iPhone) oder Browsermenü → „Zum Startbildschirm hinzufügen“ (Android).
+„Heute“ zeigt deinen Zyklustag und einen Trainingstipp passend zu Phase und Befinden.
+Tippe auf „Programm hochladen“: Excel-Datei, Foto oder Text aus einer Nachricht.
+Tippe auf „Training starten“ unter „Heute“ oder in „Training → Protokoll“.
+Tippe oben auf „⋯“ → „Sicherung“. Eine .json-Datei mit allen Einträgen wird heruntergeladen.
+Finde ein Lebensmittel per Name oder scanne den Barcode mit der Kamera.
+Finde die Übung über die Suche. Das Gewicht wird aus früheren Trainings eingesetzt; unter der Tabelle steht, woher die Zahl kommt.
+Loslegen
+Keine Idee, was du kochen sollst? Schau in die „Rezeptauswahl“. Der Filter „Passt in den Rest“ zeigt, was ins Tagesziel passt.
+Nicht verstanden. Beispiel: 3 × 10 mit 40
+Willst du den Zyklus nicht auf der Startseite sehen, tippe auf „Ausblenden“. Zurück holst du ihn mit „Zyklustag anzeigen“ unter „Profil → Zyklus“.
+Gerät belegt? Tippe bei der Übung auf „⋯“ → „Ersetzen“. Der Ersatz erscheint als „statt: …“ im Training, im Protokoll und in der Programmbilanz.
+Nein. Bei Krankheit, Verletzung oder in der Schwangerschaft sprich zuerst mit einem Arzt.
+Nichts abzuhaken — trag Wiederholungen ein
+Kein Satz abgehakt
+Nach unten
+Nichts gefunden. Versuch ein anderes Wort.
+Kalorien- und Eiweißziel ergeben sich aus dem Fragebogen. Dein Ziel änderst du im „Profil“.
+OK
+Volumen pro Training
+Einwiederholungsmaximum: das Gewicht, das du einmal heben kannst. Das Tagebuch schätzt es per Formel aus Sätzen bis 10 Wiederholungen, damit sich verschiedene Gewichte und Wiederholungen vergleichen lassen.
+Beantworte den Fragebogen: Größe, Gewicht, Ziel, Trainings pro Woche. Ändern kannst du das im „Profil“.
+Pause angehalten
+Pause beendet
+Pause läuft weiter
+Öffne „Ernährung“ und tippe auf „Essen hinzufügen“.
+Öffne „Profil → Zyklus“ und trag ein, wann deine letzte Periode begann.
+Öffne „Training → Programm“ und wähle „Nach Trainerprogramm“.
+Woher weiß das Tagebuch, welches Gewicht es vorschlägt?
+Training abbrechen
+Training abbrechen?
+Alle Sätze abhaken
+Abgehakte Sätze: {0}
+Pause
+Angehalten {0}
+Erstes Mal — trag ein, was du schaffst.
+Noch keine Trainings nach dem Programm.
+Nach Befinden am Trainingstag
+Nach Zyklusphase
+Nirgends Wiederholungen eingetragen, noch nichts zu speichern.
+Tipp
+Satz geschafft? Hak ihn ab. Die Pause startest du mit „Pause“: 60, 90 oder 120 Sekunden; den Timer kannst du anhalten oder um 30 Sekunden verlängern.
+Hilfe durchsuchen
+Gefahrlos ausprobieren kannst du im Testprofil: Tippe oben auf den Profilnamen → „Testprofil“. Dein Haupttagebuch bleibt unverändert.
+Warum „kg pro Arm“?
+Prüfe, wie das Tagebuch das Programm verstanden hat, und korrigiere bei Bedarf. Dann tippe auf „Speichern“.
+Programm „{0}“
+Gehen meine Daten verloren, wenn ich den Browser leere?
+Ein vergangenes Training trägst du nachträglich ein: „Protokoll“ → „Mehr ⋯“ → „Vergangenes Training hinzufügen“.
+Frühere Programme
+Sicherung und Umzug
+Hebelgerät mit einer Scheibenaufnahme
+Du fühlst dich schlecht: Heute lieber leicht trainieren oder pausieren.
+Befinden gespeichert
+Befinden mittelmäßig: Bleib bei den gewohnten Gewichten, keine Rekorde.
+Du fühlst dich gut — du kannst steigern.
+Befinden:
+Körpergewicht, Band, alles andere
+Eigene Stufe, kg
+Kraft ist das geschätzte Maximum in Prozent deiner Bestleistung in derselben Übung (Sätze bis 10 Wiederholungen). Volumen ist Gewicht × Wiederholungen × Sätze. Das ist eine Beobachtung aus deinen Einträgen, keine Regel.
+Ausblenden
+Es schaut auf frühere Trainings: den besten Satz mit gleich vielen oder mehr Wiederholungen. Hattest du zuletzt in jedem Satz 2 Wiederholungen Reserve, schlägt es eine Stufe mehr vor. Gibt es keine passenden Sätze, rechnet es vom geschätzten Maximum.
+Gerät
+Gespeichert: {0}
+Zur Info: {0}{1} — {2}. Das ist ein anderes Studio oder Gerät, deshalb sind keine Gewichte eingesetzt.
+Als Zeile
+Aktuelles Programm{0}
+Training in den Entwürfen
+Das Training kommt nicht ins Protokoll. Direkt nach dem Abbrechen kannst du es zurückholen.
+Training abgebrochen
+Gib die Gramm ein; Kalorien, Eiweiß, Fett und Kohlenhydrate werden berechnet.
+Noch keine Programmübungen gemacht
+Zellfarbe ist die Tagestonnage: heller heißt weniger, dunkler mehr
+Zyklus ausgeblendet. Zurück holst du ihn unter „Profil → Zyklus“
+Zyklus, Befinden und Training
+Häufige Fragen
+Was ist 1RM?
+Damit Handy und Computer dieselben Daten haben, schalte die Synchronisierung ein: Tippe oben auf den Punkt neben „Gespeichert“.
+Stufe
+Stufe {0} kg
+Gewichtsstufe
+Gewichtsstufe für „{0}“
+Standardstufe
+Die Stufe gibt an, um wie viele Kilo − oder + das Gewicht ändert. Die Schaltfläche „Stufe“ steht über der Satztabelle.
+Stufe: eine Zahl von 0,5 bis 50 kg
+Langhantel, Smith, Hackenschmidt und Beinpresse mit Scheiben
+Scheiben à 1,25 kg auf beiden Seiten
+mehr
+letztes Mal {0} — mit Reserve, du kannst eine Stufe schwerer
+letztes Mal: {0}
+statt: {0}
+statt: {0} → {1}
+Kettlebells in 4-kg-Schritten
+E
+Studios
+Studios
+kg gesamt
+kg pro Bein
+kg pro Arm
+bester Satz mit {0}+ Wdh.: {1}
+Lutealphase
+weniger
+einbeinig
+einarmig
+z. B. 4,5
+eine 1,25-kg-Scheibe
+Steckgewichte à 2,5 kg
+Steckgewichte à 5 kg
+mit {0} kg
+laut Programm: {0}
+nach geschätztem Maximum aus dem Satz {0}
+Kurzhanteln in 1-kg-Schritten
+Follikelphase
+Suche
+Hilfe: Trainerprogramm
+Hilfe: Zyklus
+Pause 30 Sekunden länger
+Wie lange pausieren
+Hilfe: Synchronisierung
+Nur aus dem Programm
+% zeigt, wie stark die Kraft im gewählten Zeitraum gestiegen ist. Wir rechnen mit dem geschätzten Maximum (≈1RM), damit Sätze mit verschiedenem Gewicht und Wiederholungen vergleichbar sind. 1RM nur aus Sätzen bis 10 Wiederholungen: Bei 15–20 Wiederholungen überschätzen die Formeln das Maximum; solche Sätze haben eigene Rekorde — das Gewicht für diese Wiederholungszahl. Verglichen wird der beste Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen.
+Mehr
+Vergangenes Training hinzufügen
+Aus Datei oder Text laden
+Als Excel herunterladen
+STREBIVO dient nur der Information und ersetzt weder Arzt noch Trainer. Für dein Training und deine Gesundheit bist du selbst verantwortlich: Bei Krankheit, nach Operationen und Verletzungen oder in der Schwangerschaft zuerst ärztlichen Rat einholen.
+30 s
+Stopp
+60 s
+90 s
+120 s
+So speichern
+Zurück zum Training
+STREBIVO ist eine Informationsseite. Für dein Training und deine Gesundheit bist du verantwortlich; bei Krankheit, nach Operationen oder in der Schwangerschaft sprich zuerst mit einem Arzt.

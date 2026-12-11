@@ -16,6 +16,7 @@ import {initActivity,renderActivity,stepGoal,actKcal} from './activity-ui.js';
 import {findGyms,gymFinderHTML,suggestCities} from './gymfind.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
 import {reconcile,setOnTouch,touchLocal} from './vault.js';
+import {initHelp,openHelp} from './help.js';
 import {initWellness,renderWellness,cycleLine,cycleLoadHTML,moodWeek,loadCycle,loadSupps} from './wellness-ui.js';
 import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
@@ -413,6 +414,7 @@ function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress
   for(const a of document.querySelectorAll('.tabs a')){const on=a.dataset.grp===g;a.setAttribute('aria-current',on?'page':'false');if(on)a.setAttribute('href','#'+t)}
   const sn=$('#subnav');sn.hidden=subs.length<2;
   if(subs.length>1)setHTML($('#subw'),subs.map(([k,l])=>`<a class="chip" href="#${k}" aria-controls="tab-${k}"${k===t?' aria-current="page"':''}>${l}</a>`).join(''));
+  {const w=$('#subw'),c=w.querySelector('[aria-current=page]');if(c&&!sn.hidden){const l=c.offsetLeft-w.offsetLeft;if(l<w.scrollLeft||l+c.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollLeft=Math.max(0,l-16)}}
   moveInd();chipMore();
   if(t==='progress'&&window._ro){const c=$('#ch');if(c){delete c.dataset.drawn;window._ro.disconnect();window._ro.observe(c)}}}
 // подразделы не влезают — край затухает, чтобы было видно, что ряд прокручивается
@@ -616,7 +618,7 @@ $('#tkc').onclick=()=>closeOv($('#sv'));
 $('#tkdel').onclick=()=>{tok='';ls.del('lia_tok');closeOv($('#sv'));sync()};
 $('#sform').addEventListener('submit',e=>{e.preventDefault();tok=$('#tk').value.trim();if(tok)ls.set('lia_tok',tok);else ls.del('lia_tok');closeOv($('#sv'));sync()});
 /* меню */
-$('#helpopen').onclick=()=>{openOv($('#helpv'));$('#helpt').focus({preventScroll:true})};
+$('#helpopen').onclick=()=>openHelp();
 /* Меню профиля в шапке: открыть профиль, переключиться (мой / тестовый / свои) или создать новый */
 function curProfileName(){return isDemo?'Пример':isTest?'Тестовый':isMain?(userName()||'Мой дневник'):(customProfiles().find(x=>x.id===profile())?.name||'Профиль')}
 function renderPfMenu(){const cur=profile(),list=[['main',mainName()||'Мой дневник'],['test','Тестовый профиль'],...customProfiles().map(x=>[x.id,x.name])];
@@ -1025,8 +1027,13 @@ const TABFOX={muscles:['think','Серые мышцы на схеме в это�
   food:['food','Белок лучше делить на 3–4 приёма в день, чем съедать за раз.'],supps:['food','Отмечай, что принимаешь, — так проще не пропускать.'],
   body:['wave','Взвешивайся утром натощак — так цифры честнее.'],cycle:['sleep','Перед месячными силы часто меньше — в эти дни можно взять веса полегче.'],
   health:['think','Отметь ограничения — я предупрежу о рискованных упражнениях.'],profile:['wave','Рост, вес и цель нужны, чтобы посчитать нормы калорий и белка.']};
-for(const [t,[pose,tip]] of Object.entries(TABFOX)){const w=$('#tab-'+t+' .wrap'),h=w&&w.firstElementChild;if(!h)continue;
-  const d=document.createElement('div');d.className='tfox';d.innerHTML=`<img src="../assets/img/fox-${pose}.svg" width="52" height="52" alt="" loading="lazy"><p class="bub">${esc(tip)}</p>`;h.after(d)}
+// показываем, пока не закроют ✕; закрытые — в lia_tips (на этом устройстве)
+const tipsSeen=()=>{try{return JSON.parse(localStorage.getItem('lia_tips')||'[]')}catch{return []}};
+for(const [t,[pose,tip]] of Object.entries(TABFOX)){const w=$('#tab-'+t+' .wrap');if(!w||tipsSeen().includes(t))continue;
+  const d=document.createElement('aside');d.className='tfox';d.setAttribute('aria-label','Подсказка');
+  d.innerHTML=`<img src="../assets/img/fox-${pose}.svg" width="40" height="40" alt="" loading="lazy"><p class="bub">${esc(tip)}</p><button type="button" class="x" aria-label="Закрыть подсказку">✕</button>`;
+  d.querySelector('.x').onclick=()=>{localStorage.setItem('lia_tips',JSON.stringify([...new Set([...tipsSeen(),t])]));d.remove()};
+  w.append(d)}
 function foxHello(done,plan){const pose=done?'party':plan?'lift':(new Date().getHours()>=21?'sleep':'wave');
   // после тренировки — итог дня (поднятый тоннаж), а не повтор уведомления «записана»
   const kg=done?done.reduce((a,w)=>a+(wTon(w)||0),0):0,t=done?(kg>=1000?`Сегодня поднято ${fmt(Math.round(kg/100)/10)} т`:kg>0?`Сегодня поднято ${fmt(Math.round(kg))} кг`:FOXT[2]):plan?FOXT[1]:FOXT[0];
@@ -1060,7 +1067,7 @@ function renderOverview(){
   for(let c=0;c<HW;c++){let n=0;const d0=addDays(hmStart,c*7);
     if(d0.slice(5,7)!==lastMon&&c<HW-1){lastMon=d0.slice(5,7);hm+=`<text x="${HL+c*15}" y="10" font-size="10" fill="var(--mute)">${MS[+lastMon-1]}</text>`}
     for(let r=0;r<7;r++){const d=addDays(hmStart,c*7+r);if(d>td)continue;const v=dayT[d]||0;if(v){hmN++;n++}
-      hm+=`<rect x="${HL+c*15}" y="${HT+r*15}" width="12" height="12" rx="3" class="${v?'on':''}" style="--v:${(v/hmMax).toFixed(2)}"><title>${esc(dLong(d))}${v?` — тренировка, ${esc(fmtTon(v-1))}`:''}</title></rect>`}
+      hm+=`<rect x="${HL+c*15}" y="${HT+r*15}" width="12" height="12" rx="1" class="${v?'on':''}" style="--v:${(v/hmMax).toFixed(2)}"><title>${esc(dLong(d))}${v?` — тренировка, ${esc(fmtTon(v-1))}`:''}</title></rect>`}
     wkCnt.push(n);bestWk=Math.max(bestWk,n)}
   hm+=['Пн','Ср','Пт'].map((t,k)=>`<text x="0" y="${HT+k*30+10}" font-size="10" fill="var(--mute)">${t}</text>`).join('');
   const fw=wkCnt.findIndex(n=>n>0),activeW=fw<0?0:HW-fw,avgW=activeW?Math.round(hmN/activeW*10)/10:0;
@@ -1080,7 +1087,7 @@ function renderOverview(){
       ${tips.length?`<ul class="ovtips">${tips.map(t=>`<li><b>${esc(t.ex)}</b>: ${esc(fmt(t.p.w))} кг × ${t.p.r}<small> — ${esc(t.p.why)}</small></li>`).join('')}</ul>`:''}
       ${canWrite?`<div class="qrow">${liveActive()?`<button type="button" class="primary" data-qa="live">Продолжить тренировку</button>`:`<button type="button" class="primary" data-ovday="${esc(sw.id)}">Начать тренировку дня</button>`}<button type="button" class="ghost" data-ovform="${esc(sw.id)}">Записать формой</button></div>`:''}</div>`:'')})()}
 </section>
-  <nav class="qacts bwide" aria-label="Быстрые действия">${canWrite?`<button type="button" data-qa="live"><span class="qi" aria-hidden="true">▶</span><span>${liveActive()?'Продолжить тренировку':'Начать тренировку'}</span></button><button type="button" data-qa="w"><span class="qi" aria-hidden="true">＋</span><span>Добавить прошедшую</span></button>`:''}<a href="#food"><span class="qi" aria-hidden="true">🍽</span><span>Добавить еду</span></a><a href="#body"><span class="qi" aria-hidden="true">📏</span><span>Записать замер</span></a><a href="#steps"><span class="qi" aria-hidden="true">👟</span><span>Шаги</span></a></nav>
+  <nav class="qacts bwide" aria-label="Быстрые действия">${canWrite?`<button type="button" data-qa="live"><span>${liveActive()?'Продолжить тренировку':'Начать тренировку'}</span></button><button type="button" data-qa="w"><span>Добавить прошедшую</span></button>`:''}<a href="#food"><span>Добавить еду</span></a><a href="#body"><span>Записать замер</span></a><a href="#steps"><span>Записать шаги</span></a></nav>
 ${canWrite&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
 `:''}${foodOn||P.target?`  <section class="panel tfood bwide" aria-labelledby="tfh"><h3 id="tfh">Питание сегодня</h3><p class="tfk"><b>${tT.n?kc(tT.kcal):'0'}</b>${P.target?`<span> / ${kc(P.target)}</span>`:''}</p>${P.target?`<span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,Math.round((tT.kcal||0)/P.target*100))}%"></i></span>`:''}
     <dl class="tfm"><div><dt>Белки</dt><dd>${Math.round(tT.p||0)}${P.protein?`<small> / ${Math.round(P.protein)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Жиры</dt><dd>${Math.round(tT.f||0)}${P.fat?`<small> / ${Math.round(P.fat)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Углеводы</dt><dd>${Math.round(tT.c||0)}${P.carbs?`<small> / ${Math.round(P.carbs)} г</small>`:'<small> г</small>'}</dd></div></dl>${tT.n?'':`<a class="ks" href="#food">Добавить первый приём пищи</a>`}</section>`:''}
@@ -1110,11 +1117,13 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
   <section class="panel bgoals ovgoals bwide" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3>${goals.length?`<ul class="gll">${goals.map(g=>{const p=Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${g.r}</span></p><span class="gp" title="по расчётной силе">${g.done?'✓':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${canWrite?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}">✎</button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></span></li>`}).join('')}</ul><p class="note gnote">% — сколько пройдено до цели по расчётной силе (≈1ПМ).</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
     ${canWrite?`<details class="ovgadd" id="ovgadd"${goals.length?'':' open'}><summary>+ Добавить цель</summary><form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">Добавить</button></form></details>`:''}</section>
 `);
+  // главная кнопка уже есть в «Что сегодня» — не дублируем её в быстрых действиях
+  if($('#ovtoday .qrow .primary'))$('#bento .qacts [data-qa="live"]')?.remove();
   setHTML($('#mhint'),`<section class="panel mtodo" aria-label="Что подтянуть">
     ${old.length?`<p class="ovl">Давно не было нагрузки</p><ul class="ovstale">${old.map(x=>`<li><span>${esc(MNAME[x.k])}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:'<p class="ovl">Все мышцы получали нагрузку в последние 3 дня.</p>'}
     ${fresh.length?`<p class="note">Восстанавливаются: ${esc(fresh.join(', '))}.</p>`:''}
     ${imb.length?`<div class="ovbal"><p class="ovl">Баланс за ${per}</p>${imb.map(t=>`<p class="ovimb">⚖ ${esc(t)}.</p>`).join('')}${S.missed.length&&S.missed.length<MUSCLES.length?`<p class="note">Без нагрузки: ${esc(S.missed.map(k=>MNAME[k].toLowerCase()).join(', '))}.</p>`:''}</div>`:''}</section>`);
-  setHTML($('#jheat'),`<section class="panel bheat jheat" aria-labelledby="ohh"><h3 id="ohh">Регулярность</h3><p class="note">${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год · ярче — больше тоннаж</p>
+  setHTML($('#jheat'),`<section class="panel bheat jheat" aria-labelledby="ohh"><h3 id="ohh">Регулярность</h3><p class="note">${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год</p><p class="hmleg" aria-label="Цвет клетки — тоннаж за день: светлее — меньше, темнее — больше"><span>меньше</span>${[.15,.4,.7,1].map(v=>`<i style="--v:${v}"></i>`).join('')}<span>больше</span></p>
     <div class="hmrow"><div class="hmwrap" tabindex="0" role="group" aria-label="Календарь тренировок, листается вбок"><svg class="hm" viewBox="0 0 ${HL+HW*15} ${HT+7*15}" role="img" aria-label="Календарь тренировок за год: ${hmN} тренировочных дней">${hm}</svg></div>
     <dl class="hmst"><div><dt>В среднем</dt><dd>${esc(fmt(avgW))}<small> в неделю</small></dd></div><div><dt>Лучшая неделя</dt><dd>${bestWk}<small> ${plural(bestWk,'тренировка','тренировки','тренировок')}</small></dd></div><div><dt>Серия</dt><dd>${sk}<small> ${plural(sk,'неделя','недели','недель')} с целью</small></dd></div></dl></div></section>`);
   {const hw=document.querySelector('#jheat .hmwrap');if(hw)requestAnimationFrame(()=>{hw.scrollLeft=hw.scrollWidth})}
@@ -1288,8 +1297,8 @@ function renderTemplates(){const L=PR.templates||[];
 // офлайн-режим: сервис-воркер есть только в собранном сайте (scripts/build.js)
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
-const ctx={startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:()=>fDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,fDay).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+const ctx={openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
+initProgram(ctx);initHelp(ctx);initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:()=>fDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,fDay).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
@@ -1299,6 +1308,6 @@ render();
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)
 {const sp=document.getElementById('splash'),t0=performance.now();if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},600)},Math.max(0,500-t0));else document.documentElement.classList.remove('boot')}
 // меню «Ещё ⋯»: закрывается после выбора пункта, по щелчку мимо и по Esc
-document.addEventListener('click',e=>{const m=e.target.closest('details.more');
-  document.querySelectorAll('details.more[open]').forEach(d=>{if(d!==m||e.target.closest('.morel button,.morel a'))d.open=false})});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.querySelector('details.more[open]');if(d){d.open=false;d.querySelector('summary').focus()}});
+document.addEventListener('click',e=>{const m=e.target.closest('details.xmore');
+  document.querySelectorAll('details.xmore[open]').forEach(d=>{if(d!==m||e.target.closest('.morel button,.morel a'))d.open=false})});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.querySelector('details.xmore[open]');if(d){d.open=false;d.querySelector('summary').focus()}});

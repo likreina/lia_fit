@@ -6,6 +6,7 @@ test('сегодня: главная карточка сверху, быстры
   const first = page.locator('#bento > *').first();
   await expect(first).toHaveId('ovtoday');
   await expect(page.locator('.qacts a, .qacts button')).toHaveCount(5);
+  await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
   await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
   await page.locator('[data-op="30"]').click();
@@ -61,7 +62,7 @@ test('тренировка идёт: подходы с галочками, от�
 
 test('форма тренировки: упражнения можно менять местами', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
-  await page.locator('#tab-journal .more summary').click();
+  await page.locator('#tab-journal .xmore summary').click();
   await page.locator('#jpast').click();
   await page.locator('#qin').fill('присед 3х10 40; мост 3 по 12 60');
   await page.locator('#qadd').click();
