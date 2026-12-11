@@ -38,7 +38,7 @@ export const CATALOG = [
   E('Сисси-присед', 'bw', {quads: 90, abs: 10}, {bw: .5}),
 
   // ---------- ноги: выпады и шаги ----------
-  E('Болгарские выпады', 'db', {quads: 40, glutes: 40, adductors: 10, hams: 10}, {uni: true, bw: .8, a: ['Болгарские сплит-приседания'], wt: 'leg'}),
+  E('Болгарские выпады', 'db', {quads: 40, glutes: 40, adductors: 10, hams: 10}, {uni: true, bw: .8, a: ['Болгарские сплит-приседания'], wt: 'arm'}),
   E('Болгарские в Смите', 'sm', {quads: 40, glutes: 40, adductors: 10, hams: 10}, {uni: true, bw: .8, mt: 'smith'}),
   E('Выпады с гантелями', 'db', {quads: 45, glutes: 35, adductors: 10, hams: 10}, {uni: true, bw: .8, wt: 'leg'}),
   E('Выпады назад', 'db', {glutes: 45, quads: 35, hams: 10, adductors: 10}, {uni: true, bw: .8, a: ['Обратные выпады'], wt: 'leg'}),

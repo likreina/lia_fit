@@ -1,5 +1,5 @@
 // Окно «Загрузить дневник тренировок»: файл или текст → вопросы пользователю → запись в журнал.
-import {esc, dLong, dShort, fmt} from './core.js';
+import {gymName, esc, dLong, dShort, fmt} from './core.js';
 import {parseDiary, fixYear} from './diary.js';
 import {rowsFromText, matchExercise, normName} from './program.js';
 import {readProgramFile} from './readers.js';
@@ -75,7 +75,7 @@ function render() {
     <details class="djprev"><summary>Посмотреть и снять лишние</summary><ul>${fixYear(r.workouts, st.year).map((w, i) => `<li><label class="fdonly"><input type="checkbox" data-djw="${i}" ${st.skip.has(i) ? '' : 'checked'}> <b>${esc(dShort(w.date))}${w.gym ? ' · ' + esc(w.gym) : ''}</b> — ${esc(w.items.map(it => `${it.name} ${it.s}×${it.r}${it.w != null ? ' ' + fmt(it.w) : ''}`).join('; '))}</label></li>`).join('')}</ul></details></li>`);
   if (r.noYear) qs.push(`<li><p class="qq">В датах нет года. Какой это год?</p><select id="dj_year" aria-label="Год">${[0, 1, 2].map(k => C.today().slice(0, 4) - k).map(y => `<option ${y === st.year ? 'selected' : ''}>${y}</option>`).join('')}</select></li>`);
   if (noGym) qs.push(`<li><p class="qq">У ${noGym} ${plural(noGym, 'тренировки', 'тренировок', 'тренировок')} не указан зал. Какой поставить?</p>
-    <div class="chips">${C.gyms().map(g => `<button type="button" class="chip" data-djgym="${esc(g)}" aria-pressed="${g === st.gym}">${esc(g)}</button>`).join('')}</div>
+    <div class="chips">${C.gyms().map(g => `<button type="button" class="chip" data-djgym="${esc(g)}" aria-pressed="${g === st.gym}">${esc(gymName(g))}</button>`).join('')}</div>
     <label class="f"><span class="sr">Свой вариант</span><input id="dj_gym" value="${esc(C.gyms().includes(st.gym) ? '' : st.gym)}" placeholder="другой зал" aria-label="Другой зал"></label></li>`);
   if (dups.length) qs.push(`<li><p class="qq">${dups.length} ${plural(dups.length, 'тренировка приходится', 'тренировки приходятся', 'тренировок приходятся')} на даты, где в дневнике уже есть записи (${esc(dups.slice(0, 4).map(w => dShort(w.date)).join(', '))}${dups.length > 4 ? '…' : ''}). Что сделать?</p>
     <div class="djr">${[['skip', 'Пропустить их — оставить то, что уже записано'], ['add', 'Добавить как отдельные тренировки'], ['replace', 'Заменить записанные на загружаемые']].map(([k, t]) => `<label class="fdonly"><input type="radio" name="dj_dup" value="${k}" ${st.dup === k ? 'checked' : ''}> ${t}</label>`).join('')}</div></li>`);

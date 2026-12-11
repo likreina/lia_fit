@@ -3,6 +3,7 @@
 import {esc, fmt} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
+import {SPORTS, mySports} from './session.js';
 
 let C = null;
 const $ = s => document.querySelector(s);
@@ -19,6 +20,19 @@ export function initProfile(ctx) {
     if (!b) return;
     if (b.id === 'pf_edit') openOnboard();
     else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.flash('Цель на неделю сохранена'); }
+    else if (b.dataset.spt) toggleSport(b.dataset.spt);
+    else if (b.dataset.spx) setSport(b.dataset.spx, {exp: b.dataset.v});
+    else if (b.dataset.spf) setSport(b.dataset.spf, {freq: +b.dataset.v});
+    else if (b.dataset.spc) setSport(b.dataset.spc, {coach: b.dataset.v === '1'});
+  });
+  root.addEventListener('submit', e => {
+    if (e.target.id === 'pf_gymf') {
+      e.preventDefault(); const m = {};
+      e.target.querySelectorAll('[data-gymn]').forEach(i => { const v = i.value.trim().slice(0, 60); if (v && v !== i.dataset.gymn) m[i.dataset.gymn] = v; });
+      C.change({t: 'prof', p: {gymNames: m}}); C.flash('Названия залов сохранены'); return;
+    }
+    const f = e.target.closest('[data-spgoal]'); if (!f) return;
+    e.preventDefault(); setSport(f.dataset.spgoal, {goal: f.querySelector('input').value.trim().slice(0, 80)}); C.flash('Цель сохранена');
   });
   // те же ключи, что в тренировке и питании: переключатели синхронны
   root.addEventListener('change', e => {
@@ -55,6 +69,8 @@ export function renderProfile() {
     </dl>
     <p class="note">Замеры и вес правятся в разделе <a href="#body">«Вес и замеры»</a>. Имя, цикл, БАДы и ограничения по здоровью хранятся зашифрованными — на телефоне и компьютере они одинаковые, если там введён один ключ GitHub.</p>
   </section>
+  ${sportsHTML(P)}
+  ${gymsHTML(P)}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>
     <p class="note">Итоги программы — в разделе «Тренировки → Журнал», там же сводка за любой период.</p>
     <p class="ovl" id="pf_wgl">Тренировок в неделю — цель</p>
@@ -70,4 +86,37 @@ export function renderProfile() {
       ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)}<small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
     </dl>
   </section>`);
+}
+
+// ---------- виды спорта ----------
+function saveSports(L) { C.change({t: 'prof', p: {sports: L}}); }
+function toggleSport(id) {
+  const L = mySports(C.PR()), has = L.some(s => s.id === id);
+  if (has && L.length === 1) { C.flash('Нужен хотя бы один вид спорта'); return; }
+  saveSports(has ? L.filter(s => s.id !== id) : [...L, {id, exp: '', freq: 2, coach: false}]);
+}
+function setSport(id, patch) { saveSports(mySports(C.PR()).map(s => s.id === id ? {...s, ...patch} : s)); }
+// коды залов из журнала → полные названия; хранятся в профиле (в зашифрованном дневнике), не в коде
+function gymsHTML(P) {
+  const codes = [...new Set(C.W().map(w => w.gym).filter(g => g && g !== '—'))].sort();
+  if (!codes.length) return '';
+  const N = P.gymNames || {};
+  return `<section class="panel" aria-labelledby="pf_gy"><h3 id="pf_gy">Залы</h3>
+    <p class="note">Как зал называется в журнале и на графиках. Код остаётся в записях, меняется только подпись.</p>
+    <form id="pf_gymf" class="pfgyms">${codes.map((g, i) => `<label class="f"><span>${esc(g)}</span><input data-gymn="${esc(g)}" value="${esc(N[g] || '')}" placeholder="${esc(g)}" maxlength="60" autocomplete="off"></label>`).join('')}
+    <button type="submit">Сохранить названия</button></form></section>`;
+}
+function sportsHTML(P) {
+  const L = mySports(P), on = new Set(L.map(s => s.id));
+  const seg = (attr, id, list, cur, lab) => `<div class="chips" role="group" aria-label="${esc(lab)}">${list.map(([k, n]) => `<button type="button" class="chip" data-${attr}="${id}" data-v="${k}" aria-pressed="${String(k) === String(cur)}">${esc(n)}</button>`).join('')}</div>`;
+  return `<section class="panel pfsport" aria-labelledby="pf_sp"><h3 id="pf_sp">Виды спорта</h3>
+    <p class="note">Отметь всё, чем занимаешься. Для каждого вида — свои поля в записи тренировки и свой прогресс.</p>
+    <div class="chips" role="group" aria-label="Виды спорта">${SPORTS.map(s => `<button type="button" class="chip" data-spt="${s.id}" aria-pressed="${on.has(s.id)}">${esc(s.n)}</button>`).join('')}</div>
+    ${L.map(s => { const n = SPORTS.find(x => x.id === s.id).n; return `<fieldset class="pfsp"><legend>${esc(n)}</legend>
+      <p class="ovl">Опыт</p>${seg('spx', s.id, EXP, s.exp, 'Опыт: ' + n)}
+      <p class="ovl">Тренировок в неделю</p>${seg('spf', s.id, [1, 2, 3, 4, 5, 6, 7].map(x => [x, String(x)]), s.freq, 'Тренировок в неделю: ' + n)}
+      <p class="ovl">Тренер</p>${seg('spc', s.id, [['0', 'Без тренера'], ['1', 'Есть тренер']], s.coach ? '1' : '0', 'Тренер: ' + n)}
+      <form class="pfspg" data-spgoal="${s.id}"><label class="f">Цель<input value="${esc(s.goal || '')}" maxlength="80" placeholder="${s.id === 'run' ? 'Например, 5 км за 25 минут' : s.id === 'swim' ? 'Например, 2 км без остановки' : 'Например, присед 60 кг на 5 раз'}"></label><button type="submit" class="ghost sm">Сохранить</button></form>
+    </fieldset>`; }).join('')}
+  </section>`;
 }

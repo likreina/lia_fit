@@ -30,7 +30,7 @@ test('рецепт: собрать блюдо, увидеть порцию и д
 
 test('системная кнопка «Назад» закрывает окно, а не уводит со страницы', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
-  await page.locator('#tab-journal .xmore summary').click();
+  await page.locator('#tab-journal .jhead .xmore summary').click();
   await page.locator('#jpast').click();
   await expect(page.locator('#ov')).toBeVisible();
   await page.goBack();
@@ -42,6 +42,7 @@ test('поделиться тренировкой: текст с упражне�
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.addInitScript(() => { delete Navigator.prototype.share; });
   await page.goto('/app/#journal');
+  await page.locator('#wk article .xmore summary').first().click();
   await page.locator('#wk [data-share]').first().click();
   await expect(page.locator('.msg').first()).toContainText('скопирован');
   const txt = await page.evaluate(() => navigator.clipboard.readText());

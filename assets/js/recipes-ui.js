@@ -106,7 +106,7 @@ const dbItems = r => r.i.map(([name, g]) => { const f = FM.get(name) || [name, 0
 // продукт без данных = рецепт не показываем при любом исключении (лучше не показать, чем ошибиться)
 const diff = r => r.s.length <= 2 && r.t <= 10 ? 'Очень легко' : r.t <= 25 ? 'Легко' : 'Средне';
 const DB = RECIPES.map(r => ({...r, items: dbItems(r), T: recipeTotals({serv: 1, items: dbItems(r)}), ...((a) => ({alg: a.alg, unk: a.unknown}))(recipeAllergens(r.i))}));
-let pMeal = null, pFit = true, pTag = '', pTime = 0, pNo = new Set(), pick = null, pScale = 1;
+let pN = 6, pMeal = null, pFit = true, pTag = '', pTime = 0, pNo = new Set(), pick = null, pScale = 1;
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 21 ? 'dinner' : 'snack'; };
 const img = (r, cls = '') => RECIPE_CREDITS[r.id] ? `<img class="${cls}" src="../assets/img/recipes/${r.id}.webp" alt="" loading="lazy" width="480" height="360">` : '';
 const macro = (t, k = 1) => `Б ${Math.round(t.p * k)} · Ж ${Math.round(t.f * k)} · У ${Math.round(t.c * k)}`;
@@ -125,7 +125,7 @@ export function renderPicks() {
     <div class="chips" role="group" aria-label="Приём пищи">${MEALS.map(([k, t]) => `<button type="button" class="chip" data-pm="${k}" aria-pressed="${k === meal}">${t}</button>`).join('')}</div>
     <div class="chips rflt" role="group" aria-label="Фильтры">${left != null && left > 0 ? `<button type="button" class="chip" data-pfit aria-pressed="${pFit}">Помещается в остаток</button>` : ''}<button type="button" class="chip" data-ptag="hp" aria-pressed="${pTag === 'hp'}">Много белка</button><button type="button" class="chip" data-ptag="veg" aria-pressed="${pTag === 'veg'}">Без мяса и рыбы</button><button type="button" class="chip" data-ptime="20" aria-pressed="${pTime === 20}">До 20 минут</button></div>
     <details class="ralg"${pNo.size ? ' open' : ''}><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${ALLERGENS.map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details>
-    ${L.length ? `<ul class="rgrid">${L.map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg')}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>`
+    ${L.length ? `<ul class="rgrid">${L.slice(0, pN).map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg')}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>${L.length > pN ? `<button type="button" class="ghost rmore" data-pmore>Показать ещё (${L.length - pN})</button>` : ''}`
       : `<p class="note">${all ? 'Целая порция не помещается в остаток. Сними фильтр «Помещается в остаток» — в карточке рецепта можно взять половину порции.' : 'Под эти фильтры рецептов нет.'}</p>`}`);
 }
 
@@ -149,7 +149,8 @@ export function initPicks() {
   $('#rpick').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.pm) pMeal = b.dataset.pm;
+    if (b.dataset.pmore != null) pN += 6;
+    else if (b.dataset.pm) { pMeal = b.dataset.pm; pN = 6; }
     else if (b.dataset.pfit != null) pFit = !pFit;
     else if (b.dataset.ptag) pTag = pTag === b.dataset.ptag ? '' : b.dataset.ptag;
     else if (b.dataset.ptime) pTime = pTime ? 0 : +b.dataset.ptime;
