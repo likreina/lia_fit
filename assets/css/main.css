@@ -1718,3 +1718,24 @@ body:not(#_) .lcard .tag{background:none;border:0;padding:0;color:var(--mute);fo
 body:not(#_) .lm .mchip.on{outline:0;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px}
 .pfgyms{display:grid;gap:12px;max-width:480px}.pfgyms button{justify-self:start;margin-top:4px}
 body:not(#_) .subnav+h2,body:not(#_) .subnav+.jhead,body:not(#_) .subnav+.phd{margin-top:16px}
+/* календарь цикла: одна гамма — красный для месячных, серый для фертильного окна, контрастная плашка для овуляции */
+body:not(#_) .cyd.period{background:var(--acc);color:var(--on-acc);font-weight:600}
+body:not(#_) .cyd.pred{background:transparent;color:var(--ink);border:1px dashed var(--acc)}
+body:not(#_) .cyd.fertile{background:var(--soft);color:var(--ink)}
+body:not(#_) .cyd.ovul{background:var(--ink);color:var(--bg);font-weight:600}
+body:not(#_) .cyd.td{box-shadow:inset 0 0 0 1px var(--ink)}
+body:not(#_) .cyd.ovul.td,body:not(#_) .cyd.period.td{box-shadow:inset 0 0 0 2px var(--bg)}
+body:not(#_) .cyleg i{width:14px;height:14px;border-radius:2px}
+body:not(#_) .cyleg .cp{background:var(--acc)}
+body:not(#_) .cyleg .cpp{background:transparent;outline:0;border:1px dashed var(--acc)}
+body:not(#_) .cyleg .cf{background:var(--soft);border:1px solid var(--line)}
+body:not(#_) .cyleg .co{background:var(--ink)}
+
+/* меню «Ещё» поверх соседних карточек */
+.wkc:has(details.xmore[open]),.panel:has(>*>details.xmore[open]),.panel:has(details.xmore[open]){position:relative;z-index:40}
+
+/* «Отменить» — рядом с «Завершить», заметная, но второстепенная */
+body:not(#_) .lvbar .lvstop{background:transparent;color:var(--acc);border:1.5px solid var(--acc);border-radius:var(--r,10px);min-height:44px;padding:0 16px;font:600 16px/20px var(--text);cursor:pointer}
+body:not(#_) .lvbar .lvstop:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+@media(max-width:420px){body:not(#_) .lvbar .lvstop{padding:0 10px}}
+@media(max-width:420px){body:not(#_) .lvbar #lv_done{min-width:0;flex:none}}

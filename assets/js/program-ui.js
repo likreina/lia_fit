@@ -218,7 +218,8 @@ function startNext(slot) {
   // план тренера и подсказка по нагрузке — раздельно: в поля идёт план, подсказка показывается рядом
   const items = planWorkout(p, s, C.WC()).map(({plan, prev, ...it}, i) => {
     const pl = planAt(day.items[i], s.w), coachW = day.items[i].w ?? null;
-    return {...it, plan: {s: pl.s, r: pl.r || it.r, w: coachW, raw: plan || `${pl.s}×${pl.r}`, ...(pl.sets ? {sets: pl.sets.map(x => ({...x}))} : {})},
+    const src = day.items[i].src;
+    return {...it, ...(src && normName(src) !== normName(it.ex) ? {src} : {}), plan: {s: pl.s, r: pl.r || it.r, w: coachW, raw: plan || `${pl.s}×${pl.r}`, ...(pl.sets ? {sets: pl.sets.map(x => ({...x}))} : {})},
       rec: prev && it.w != null && it.w !== coachW ? {w: it.w, r: pl.r || it.r, why: `пересчёт от прошлого раза ${prev.s}×${prev.r}${prev.w ? ' · ' + prev.w + ' кг' : ''}`} : null};
   });
   if (C.startLive) { C.startLive(items, {title, prog: {id: p.id, w: s.w, d: s.d}}); return; }
@@ -302,7 +303,7 @@ function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h
 // подпись под упражнением: как оно называлось в программе и чем его заменяли
 export function subsNote(i) {
   const name = i.used || i.ex, other = (i.subs || []).concat(i.ex !== name ? [i.ex] : []).filter(n => n !== name);
-  const parts = [i.src && normName(i.src) !== normName(name) ? `в программе: ${i.src}` : '', other.length ? `замены: ${[...new Set(other)].map(n => i.subN?.[n] ? `${n} (${i.subN[n]} ${plural(i.subN[n], 'раз', 'раза', 'раз')})` : n).join(', ')}` : ''].filter(Boolean);
+  const parts = [i.src && normName(i.src) !== normName(name) ? `вместо «${i.src}» из программы` : '', other.length ? `замены: ${[...new Set(other)].map(n => i.subN?.[n] ? `${n} (${i.subN[n]} ${plural(i.subN[n], 'раз', 'раза', 'раз')})` : n).join(', ')}` : ''].filter(Boolean);
   return parts.length ? `<small class="pgsub">${esc(parts.join(' · '))}</small>` : '';
 }
 
@@ -385,10 +386,12 @@ export function overviewProgram() {
 }
 // «Прогресс»: первым — итог текущей программы с даты её начала (сделано из плана, как выросли веса),
 // ниже — итоги прошлых программ, свёрнутые
-const growTxt = i => i.same && i.first.w > 0 && i.last.w > 0 ? `${fmt(i.first.w)} → ${fmt(i.last.w)} кг` : i.same ? `${i.first.r} → ${i.last.r} повт.` : '';
+// было → стало: лучший подход первой и последней тренировки программы, вес вместе с повторами, и рост в процентах
+const setT = x => x.w > 0 ? `${fmt(x.w)} кг × ${x.r}` : `${x.r} повт.`;
+const growTxt = i => i.same ? `${setT(i.first)} → ${setT(i.last)}${i.pct != null ? ` · ${pct(i.pct)}` : ''}` : '';
 export function progressPrograms(pdfBtn = false, pfx = 'gp') {
   if (!C) return '';
-  const cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : ''), cur = activeProgram(), past = progs().filter(p => p.status === 'done').slice(-6).reverse();
+  const cls = v => (v == null || Math.abs(v) < 0.01 ? 'flat' : v > 0 ? 'up' : 'down'), cur = activeProgram(), past = progs().filter(p => p.status === 'done').slice(-6).reverse();
   const one = (p, open) => {
     const r = programResults(p, C.WC()), rows = r.items.filter(i => i.n);
     const kp = `<dl class="jresk"><div><dt>Тренировок</dt><dd>${r.sessions}<small> из ${r.planned}</small></dd></div>

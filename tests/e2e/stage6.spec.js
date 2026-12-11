@@ -77,7 +77,7 @@ test('резервная копия .json: добавляет только но�
   const bk = {v: 2, workouts: [repo.data.workouts[0], {id: 'w-h-1', date: '2025-04-21', gym: 'SS Adler', preg: true, items: [{ex: 'Ягодичный мост', s: 3, r: 12, w: 40, wt: 'total', l: '', v: '', n: ''}]}],
     body: [{id: 'm-h-1', date: '2021-01-05', waist: 66, hips: 97, thigh: 58, calf: 35, arm: 29, n: ''}], profile: {acts: [{id: 'a-h-1', date: '2025-05-02', kind: 'stepper', min: 20}]}};
   page.once('dialog', d => d.accept());
-  await page.locator('#tab-journal .xmore summary').click();
+  await page.locator('#tab-journal .jhead .xmore summary').click();
   await page.locator('#djopen2').click();
   await page.locator('#dj_file').setInputFiles({name: 'lia-fit-2025.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bk))});
   await expect.poll(() => repo.data.workouts.length).toBe(before + 1);
@@ -94,7 +94,7 @@ test('бренд: знак в меню, в заставке — значок, л
   await expect(page.locator('#splash img')).toHaveAttribute('src', /icon\.svg/);
   if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
   await page.locator('#helpopen').click();
-  await expect(page.locator('#helpv .hsec > summary')).toHaveText(['Начать', 'Записать тренировку', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и перенос', 'Частые вопросы']);
+  await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и перенос', 'Частые вопросы']);
   // поиск по справке
   await page.locator('#hq').fill('штрихкод');
   await expect(page.locator('#helpv .hsec:visible')).toHaveCount(1);

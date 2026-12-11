@@ -30,7 +30,7 @@ test('рецепт: собрать блюдо, увидеть порцию и д
 
 test('системная кнопка «Назад» закрывает окно, а не уводит со страницы', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
-  await page.locator('#tab-journal .xmore summary').click();
+  await page.locator('#tab-journal .jhead .xmore summary').click();
   await page.locator('#jpast').click();
   await expect(page.locator('#ov')).toBeVisible();
   await page.goBack();

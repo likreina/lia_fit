@@ -5,7 +5,8 @@ test('сегодня: главная карточка сверху, быстры
   await page.goto('/app/');
   const first = page.locator('#bento > *').first();
   await expect(first).toHaveId('ovtoday');
-  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(5);
+  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(await page.locator('#ovtoday [data-pgstart],#ovtoday [data-ovday]').count() ? 4 : 5);
+  await expect(page.locator('#bento button', {hasText: /^Начать тренировку/})).toHaveCount(1);
   await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
   await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
@@ -62,7 +63,7 @@ test('тренировка идёт: подходы с галочками, от�
 
 test('форма тренировки: упражнения можно менять местами', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
-  await page.locator('#tab-journal .xmore summary').click();
+  await page.locator('#tab-journal .jhead .xmore summary').click();
   await page.locator('#jpast').click();
   await page.locator('#qin').fill('присед 3х10 40; мост 3 по 12 60');
   await page.locator('#qadd').click();

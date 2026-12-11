@@ -2196,7 +2196,7 @@ At the end of the program you get a summary: workouts done, how weights grew and
 For exercises with two dumbbells or on one leg, you log the weight of one. Tonnage and totals count both sides.
 Restore suggestion: {0} kg
 Weight is logged {0} and counted twice in tonnage
-All sets the same? “As a line” → type “3 × 10 at 40” or tap “Mark all sets”.
+All sets the same? Tap “Enter all sets at once” and type “3 × 10 at 40”, or tap “Mark all sets”.
 All sets in one line
 Choose 1, 1.25, 2.5 or 5 kg. Need another number, like 0.5 or 4.5? Tap “Other” and type it.
 Leave without saving
@@ -2286,7 +2286,7 @@ It looks at past workouts: the best set with the same reps or more. If last time
 Equipment
 Saved: {0}
 For reference: {0}{1} — {2}. That’s another gym or machine, so weights aren’t filled in.
-As a line
+Enter all sets at once
 Current program{0}
 Workout moved to drafts
 The workout won’t go into the log. Right after cancelling you can bring it back.
@@ -2471,3 +2471,33 @@ STREBIVO website
 program
 Which workout?
 How hard on a 1–10 scale (RPE)
+Stronger than yesterday. That's enough.
+You don't have to feel like it. You just have to show up.
+Discipline does what motivation can't.
+Every set is a brick. Fortresses are built from bricks.
+Hard means it's working.
+Strength comes to those who keep coming back.
+Your body hears everything you do regularly.
+Don't wait for Monday. Today works too.
+You've already come further than you once imagined.
+The best workout is the one that happened.
+A small step every day is a long way in a year.
+In doubt? Do one set. The rest will follow.
+You're stronger than you think. The bar will prove it.
+Results love the patient.
+Don't compare yourself to others. Compare yourself to yesterday.
+Sweat today, confidence tomorrow.
+Hard at first, easy as a habit.
+You train for yourself, not for numbers. Numbers are a bonus.
+Strength isn't about weight. It's about not giving up.
+Tired? Rest. But don't quit.
+Today's limit is tomorrow's warm-up.
+Do what you'll thank yourself for in a year.
+Every “didn't want to, did it anyway” builds character.
+You can do more than seemed possible yesterday.
+Muscles grow as long as you don't give up.
+A journey of a thousand reps begins with the first.
+You are the main project of your life.
+Consistency beats talent.
+No one ever regretted a workout they did.
+Slow is still forward.
