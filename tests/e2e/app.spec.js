@@ -41,7 +41,7 @@ test.describe('просмотр', () => {
     await page.locator('.tabs a[data-grp=train]').click();
     await expect(page.locator('#tab-program')).toBeVisible();
     await page.goto('/app/#profile');
-    await expect(page.locator('#subw a')).toHaveText(['Профиль', 'Особенности здоровья']); // «Цикл» — только если в анкете женский пол
+    await expect(page.locator('#subw a')).toHaveText(['Профиль', 'Здоровье', 'Добавки и витамины']); // «Цикл» — только если в анкете женский пол
   });
 
   test('работает без сети: показывает стартовые данные и сообщает об ошибке', async ({page, repo, errors}) => {

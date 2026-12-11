@@ -5,7 +5,7 @@ test.describe('лендинг', () => {
   test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Отслеживай свой прогресс.');
+    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои цели. Твой прогресс.');
     const cta = page.locator('.hero-copy a.primary');
     await expect(cta).toHaveAttribute('href', 'app/');
     for (const img of await page.locator('.shots img').all()) {
@@ -67,7 +67,7 @@ test.describe('перенаправления', () => {
     if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
     await page.locator('a.mi', {hasText: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Отслеживай свой прогресс.');
+    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои цели. Твой прогресс.');
   });
 });
 
@@ -109,6 +109,6 @@ test.describe('лендинг на других языках', () => {
     await expect(page).toHaveURL(/\/de\/\?home$/);
     await page.locator('#langsel').selectOption('ru');
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Тренируйся осознанно. Отслеживай свой прогресс.');
+    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои цели. Твой прогресс.');
   });
 });

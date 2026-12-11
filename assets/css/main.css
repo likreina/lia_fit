@@ -1778,8 +1778,6 @@ html.pdemo #st{display:none}
   body:not(#_) #sub>:not(.hname){display:none}
   body:not(#_) .hname{min-height:36px}
   body:not(#_) .hact{position:static;flex:none;gap:4px}
-  body:not(#_) #thm{display:none}
-  body:not(#_) .mthm{display:flex!important}
 }
 @media(max-width:400px){body:not(#_) .hname .hn,body:not(#_) .hname svg{display:none}body:not(#_) .hname{padding:3px 6px}}
 /* приветствие — маленькое, не занимает экран */
@@ -1795,7 +1793,6 @@ body:not(#_) .qacts>.qmain{grid-column:1/-1;justify-content:center;background:va
 @media(min-width:901px){body:not(#_) .qacts{grid-template-columns:repeat(4,minmax(0,1fr))}body:not(#_) .qacts>.qmain{grid-column:auto}}
 /* плавающий «+» не дублирует главную кнопку «Сегодня» и не перекрывает контент */
 @media(max-width:700px){
-  html[data-tab=progress] #add{display:none}
   body:not(#_) main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   /* нижнее меню: пять равных колонок */
   body:not(#_) .tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -1869,3 +1866,4 @@ body:not(#_) #lbar>select{flex:1 1 140px;min-height:44px}
 body:not(#_) #lbar[hidden]{display:none}
 body:not(#_) .spf a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink);text-decoration:none;font:500 14px var(--text)}
 body:not(#_) .jsp .chip,body:not(#_) .spf .chip{white-space:nowrap}
+@media(max-width:360px){body:not(#_) #thm{display:none}body:not(#_) .mthm{display:flex!important}}

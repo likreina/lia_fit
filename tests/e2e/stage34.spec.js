@@ -331,6 +331,7 @@ test('активная тренировка: замена видна, ввод �
   await page.locator('#lvend [data-lve="back"]').click();
   await expect(page.locator('#lv')).toBeVisible();
   // отмена тренировки — с подтверждением и возвратом
+  await page.locator('#lv .lvset>summary').click();
   await page.locator('#lv_cancel').click();
   await expect(page.locator('#lve_h')).toHaveText('Отменить тренировку?');
   await page.locator('#lvend [data-lve="drop"]').click();

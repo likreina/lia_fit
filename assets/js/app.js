@@ -332,7 +332,7 @@ function openEd(w,copy,pre,hook){
 const mob=matchMedia('(max-width:700px)');
 const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.tab==='body'&&mob.matches?'Записать замер':'Записать тренировку'};
 mob.addEventListener('change',addLabel);
-$('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):pickSport();
+$('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):pickSport('past');
 // Новая тренировка: сначала вид спорта, потом «Начать» или «Записать прошедшую». Только зал — сразу силовая, как раньше.
 let spkSel='strength';
 function pickSport(mode){
