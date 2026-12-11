@@ -61,7 +61,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <hr>
       <label class="mi mlang"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
       <button class="mi" id="helpopen" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></i>Как пользоваться</button>
-      <a class="mi" href="../?home"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></i>О дневнике</a>
+      <a class="mi" href="../?home"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>Сайт STREBIVO</a>
     </div>
     <button class="primary" id="add" type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
   </div>
@@ -81,7 +81,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div id="gprog"></div>
   <div class="main">
     <div class="panel">
-      <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
+      <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="prog" aria-pressed="false" hidden>программа</button><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
       <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select></div>
       <label class="gonly" id="gonlyl" hidden><input type="checkbox" id="gonly"> Только из программы</label>
       <div class="list" id="list"></div>
@@ -225,7 +225,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div class="f"><span class="lb">Ракурс</span><div class="seg" role="group" aria-label="Ракурс" id="ph_pose"></div></div>
       <label class="f phfile">Фото<input type="file" id="ph_f" accept="image/*"></label>
       <button class="primary" type="submit">Добавить фото</button>
-      <button type="button" class="ghost" id="ph_cam" hidden>📷 Снять с подсказкой позы</button>
+      <button type="button" class="ghost" id="ph_cam" hidden>Снять с подсказкой позы</button>
     </form>
     <p class="note flag" id="ph_err" role="alert"></p>
     <div class="chips" id="ph_filter" role="group" aria-label="Показывать ракурс"></div>
@@ -314,12 +314,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 <section class="band" id="tab-other" style="padding-top:20px" hidden><div class="wrap">
   <div class="mhead"><h2>Другие тренировки</h2></div>
-  <p class="note" style="margin:-4px 0 16px">Кардио, йога, плавание, игры — всё, кроме силовых. Силовые записываются в «Журнал».</p>
+  <p class="note" style="margin:-4px 0 16px">Бег, плавание, единоборства, йога, игры — всё, кроме силовых. Силовые записываются в «Журнал».</p>
   <div class="agrid">
     <form class="panel aform" id="aform" aria-labelledby="afh"><h3 id="afh">Добавить тренировку</h3>
       <label class="f">Вид<select id="a_type"></select></label>
+      <div id="a_blk"></div>
       <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Минут<input id="a_min" inputmode="numeric" placeholder="45"></label><label class="f" id="a_kmw">Км<input id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
       <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
+      <div class="f"><span class="lb" id="a_rpel">Насколько тяжело по шкале 1–10 (RPE)</span><div class="chips arpe" id="a_rpe" role="group" aria-labelledby="a_rpel"></div></div>
       <div class="arow"><label class="f">ккал с часов<input id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Пульс ср.<input id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
       <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
       <p class="note flag" id="a_err" role="alert"></p>
@@ -416,10 +418,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     </div>
   </form>
 </div>
-<div class="ov" id="helpv" role="dialog" aria-modal="true" aria-labelledby="helpt"><div class="dlg helpd" style="max-width:640px">
+<div class="ov" id="helpv" role="dialog" aria-modal="true" aria-labelledby="helpt"><div class="dlg helpd">
   <h2 id="helpt" tabindex="-1">Как пользоваться</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div id="helpbody"></div>
   <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="primary" data-close>Понятно</button></div>
+</div></div>
+<div class="ov" id="spkv" role="dialog" aria-modal="true" aria-labelledby="spkt"><div class="dlg" style="max-width:420px">
+  <h2 id="spkt" tabindex="-1">Какая тренировка?</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="spkl" id="spk_list"></div>
 </div></div>
 <div class="ov" id="pnv" role="dialog" aria-modal="true" aria-labelledby="pnt"><form class="dlg" id="pnform" style="max-width:460px">
   <h2 id="pnt">Название и тренер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
@@ -593,6 +599,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <fieldset class="onbs"><legend>Цель и тренировки</legend><div class="onbg">
     <div class="f wfull"><span class="lb" id="onb_goall">Цель</span><div class="chips onbch" role="group" aria-labelledby="onb_goall" id="onb_goal"></div></div>
     <label class="f wfull">Активность<select id="onb_act"></select></label>
+    <div class="f wfull"><span class="lb" id="onb_spl">Чем занимаешься <small>можно несколько</small></span><div class="chips onbch" role="group" aria-labelledby="onb_spl" id="onb_sp"></div></div>
     <div class="f wfull"><span class="lb" id="onb_expl">Опыт тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_expl" id="onb_exp"></div></div>
     <div class="f wfull"><span class="lb" id="onb_wgl">Тренировок в неделю — цель</span><div class="chips onbch" role="group" aria-labelledby="onb_wgl" id="onb_wg"></div></div>
     <div class="f wfull"><span class="lb" id="onb_model">Как тренируешься</span><div class="chips onbch" role="group" aria-labelledby="onb_model" id="onb_mode"></div></div>

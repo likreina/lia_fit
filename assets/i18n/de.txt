@@ -2355,3 +2355,119 @@ Stopp
 So speichern
 Zurück zum Training
 STREBIVO ist eine Informationsseite. Für dein Training und deine Gesundheit bist du verantwortlich; bei Krankheit, nach Operationen oder in der Schwangerschaft sprich zuerst mit einem Arzt.
+(Becken {0} m)
+({0} kg pro Bein)
+(Uhr)
++ Abschnitt
++ Pose
+, Pause {0}
+· Intensität {0}
+· Tempo {0}{1}
+· Halten {0}
+Fragebogen, Speichern, Handy und Computer
+Becken
+Laufen und Gehen
+Laufen, Radfahren, Ski: Abschnitte sind Distanz und Zeit. Das Tempo wird berechnet. Becken: Beckenlänge, Stil und Abschnitte, Tempo pro 100 m.
+Laufen, Schwimmen und andere Sportarten
+Ohne Trainer
+Meiste Runden:
+Im Tagebuch {0} {1}, zuletzt {2}
+Im Halten
+Radfahren
+Gewicht, 1RM, „pro Arm“, Datensicherheit
+Sportarten
+Runden- und Pausenzeit als mm:ss, z. B. 3:00
+Zeit in Minuten oder als mm:ss, z. B. 25:30
+Alle Trainings in 4 Wochen
+Distanz
+Distanz und Zeit
+Andere Sportart
+Kampfsport
+Kampfsport: Anzahl der Runden, Länge und Pause. Yoga und Dehnen: Posen und wie lange du jede hältst.
+Mit Trainer
+Weitere Aktionen für das Training vom {0}
+Keine Einträge in 4 Wochen.
+Plan hochladen und ihm folgen
+Wintersport
+Intervalle
+Ergebnisse je Sportart, Bestwerte und Ziele findest du unter „Fortschritt → Kraftwerte“, unter der Übungsliste.
+Gesamt {0}
+Gesamt {0} im Halten
+Gesamt {0} mit Pausen
+Yoga und Pilates
+Wie das Studio im Protokoll und in Diagrammen heißt. Der Code bleibt in den Einträgen, nur die Beschriftung ändert sich.
+So geht’s: {0}
+Mannschaftssport
+CrossFit und HIIT
+Bestes Tempo
+Bestes Tempo pro 100 m
+Bestes Tempo:
+Meter
+Multisport
+Um wie viel − und + das Gewicht ändern
+Belastung = Minuten × RPE (wie schwer auf einer Skala 1–10). Gezählt für Trainings mit RPE.
+Tippe auf „Training eintragen“ und wähle eine Sportart. Kraft öffnet das übliche Training, andere Sportarten ein Formular mit passenden Feldern.
+Studionamen gespeichert
+Zum Beispiel 2 km ohne Pause
+Zum Beispiel 5 km in 25 Minuten
+Zum Beispiel Kniebeuge 60 kg × 5
+Mindestens eine Sportart ist nötig
+Erfahrung:
+Einträge, Phasen, Tipps
+Markiere alles, was du machst. Jede Sportart hat eigene Felder im Training und eigenen Fortschritt.
+Markiere deine Sportarten im „Profil“: jede mit eigener Erfahrung, Häufigkeit, Trainer und Ziel.
+Markiere, wie schwer es war, von 1 bis 10. Zusammen mit der Dauer ergibt das die Trainingsbelastung.
+Abschnitte
+Abschnitte, Tempo, Runden, Posen
+Sätze, Gewicht, Pause, Abschluss
+Pose oder Übung
+Posen und Halten
+Versuche
+Prüfe die Felder:
+Lebensmittel, Barcode, Rezepte
+Durchschnittspuls
+Rückschlagspiele
+Verbrauch
+Runde
+Runden
+Runden
+Längste:
+Sekunden
+Serie {0} {1}
+Kraft
+Als Vorlage speichern
+Namen speichern
+Stil
+Trainings pro Woche
+Trainings pro Woche:
+Abschnitt entfernen
+Pose entfernen
+Halten
+Halten
+Sicherungsdatei und neues Gerät
+Schmetterling
+Brust
+Freistil
+Rücken
+Lagen
+erreicht
+min/km
+min/Meile
+pro 100 m
+— bisher längste {0}
+— jetzt ≈ {0} für {1}
+Tempo {0} {1}
+sehr leicht
+leicht
+ruhig
+moderat
+spürbar
+ziemlich schwer
+schwer
+sehr schwer
+fast am Limit
+Limit
+STREBIVO-Website
+Programm
+Welches Training?
+Wie schwer auf einer Skala 1–10 (RPE)

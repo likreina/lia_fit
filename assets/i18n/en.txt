@@ -2355,3 +2355,119 @@ Stop
 Save as is
 Back to workout
 STREBIVO is an information site. You are responsible for your training and health; with illness, after surgery or during pregnancy, talk to a doctor first.
+(pool {0} m)
+({0} kg per leg)
+(watch)
++ Segment
++ Pose
+, rest {0}
+· {0} intensity
+· pace {0}{1}
+· holds {0}
+Questionnaire, saving, phone and computer
+Pool
+Running and walking
+Running, cycling, skiing: segments are distance and time. Pace is calculated for you. Pool: pool length, stroke and segments, pace per 100 m.
+Running, swimming and other sports
+No coach
+Most rounds:
+In the diary {0} {1}, last {2}
+In holds
+Cycling
+Weight, 1RM, “per arm”, data safety
+Sports
+Round and rest time as mm:ss, e.g. 3:00
+Time in minutes or as mm:ss, e.g. 25:30
+All workouts in 4 weeks
+Distance
+Distance and time
+Other sport
+Combat sports
+Combat sports: number of rounds, their length and rest. Yoga and stretching: poses and how long you hold each.
+Have a coach
+More actions for the workout on {0}
+No entries in 4 weeks.
+Upload a plan and follow it
+Winter sports
+Intervals
+Results for each sport, best results and goals are in “Progress → Strength”, below the exercise list.
+Total {0}
+Total {0} in holds
+Total {0} with rest
+Yoga and Pilates
+How the gym is named in the log and charts. The code stays in the entries; only the label changes.
+How: {0}
+Team sports
+CrossFit and HIIT
+Best pace
+Best pace per 100 m
+Best pace:
+Metres
+Multisport
+How much − and + change the weight
+Load is minutes × RPE (how hard on a 1–10 scale). Counted for workouts with RPE.
+Tap “Log workout” and choose a sport. Strength opens the usual workout; other sports open a form with the right fields.
+Gym names saved
+For example, 2 km non-stop
+For example, 5 km in 25 minutes
+For example, squat 60 kg for 5 reps
+At least one sport is needed
+Experience:
+Entries, phases, tips
+Mark everything you do. Each sport has its own workout fields and its own progress.
+Mark your sports in “Profile”: each has its own experience, frequency, coach and goal.
+Mark how hard it was, from 1 to 10. Together with duration this gives the workout load.
+Segments
+Segments, pace, rounds, poses
+Sets, weight, rest, finishing
+Pose or exercise
+Poses and holds
+Attempts
+Check the fields:
+Foods, barcode, recipes
+Average heart rate
+Racket sports
+Burn
+Round
+Rounds
+Rounds
+Longest:
+Seconds
+Streak {0} {1}
+Strength
+Save as template
+Save names
+Stroke
+Workouts per week
+Workouts per week:
+Remove segment
+Remove pose
+Hold
+Holds
+Backup file and a new device
+butterfly
+breaststroke
+freestyle
+backstroke
+medley
+achieved
+min/km
+min/mile
+per 100 m
+— longest so far {0}
+— now ≈ {0} for {1}
+pace {0} {1}
+very easy
+easy
+steady
+moderate
+noticeable
+fairly hard
+hard
+very hard
+near max
+max
+STREBIVO website
+program
+Which workout?
+How hard on a 1–10 scale (RPE)

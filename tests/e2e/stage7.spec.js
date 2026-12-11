@@ -42,6 +42,7 @@ test('поделиться тренировкой: текст с упражне�
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.addInitScript(() => { delete Navigator.prototype.share; });
   await page.goto('/app/#journal');
+  await page.locator('#wk article .xmore summary').first().click();
   await page.locator('#wk [data-share]').first().click();
   await expect(page.locator('.msg').first()).toContainText('скопирован');
   const txt = await page.evaluate(() => navigator.clipboard.readText());

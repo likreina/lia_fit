@@ -1619,3 +1619,102 @@ body::before{display:none}
 .mi>i svg{display:block}
 .mlang span{white-space:nowrap}
 .sbrand~* .mlang span,.mlang{white-space:nowrap}
+/* профиль: виды спорта */
+.pfsp{border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:16px 0 0}
+.pfsp legend{font:600 17px var(--text);padding:0}
+.pfsp .ovl{margin:12px 0 4px}
+.pfsp .chips{margin:4px 0}
+.pfspg{display:flex;gap:8px;align-items:flex-end;margin-top:12px}.pfspg .f{flex:1;margin:0}
+/* «Другие тренировки»: блоки по виду спорта */
+.ablk{border:0;border-top:1px solid var(--line);margin:8px 0 0;padding:12px 0 0}
+.ablk legend{font:600 15px var(--text);padding:0}.ablk legend small{font-weight:400;color:var(--mute)}
+.aseg{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:end}.aseg .f{margin:0}
+.aseg+.aseg{margin-top:8px}
+.ablk .link{margin-top:8px}
+.arpe .chip{min-width:40px;justify-content:center}
+.spkl{display:grid;gap:8px;margin-top:16px}
+.spk{min-height:52px;justify-content:flex-start;text-align:start;padding:0 16px;font:500 16px var(--text)}
+/* «Прогресс»: виды спорта */
+.spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin:16px 0}
+.sprec{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.spgoal{margin:12px 0 0}
+/* единый вид панелей итогов: как у остальных панелей — те же отступы, заголовок, подписи без капса в раскрывашках */
+body:not(#_) .jres,body:not(#_) .gprog.panel{padding:20px}
+@media(max-width:600px){body:not(#_) .jres,body:not(#_) .gprog.panel{padding:16px}}
+body:not(#_) .jresh h3,body:not(#_) .gprog h3{font:500 clamp(17px,1.6vw,20px)/1.2 var(--display);letter-spacing:-.025em;margin:0 0 6px}
+body:not(#_) .jres details>summary,body:not(#_) .gprog details>summary,body:not(#_) .jresd summary{font:600 14px/1.35 var(--text);letter-spacing:0;text-transform:none;color:var(--ink);padding:10px 0}
+body:not(#_) .gprog .jresh{margin-bottom:16px}
+body:not(#_) .gprog .jresh .ovpk{margin:0 0 6px}
+.pgcoach{color:var(--mute)}.pgcoach b{color:var(--ink)}
+/* карточка рецепта — кнопка, но текст по левому краю и сверху (общий стиль кнопок центрирует) */
+body:not(#_) .rcard{align-items:stretch;justify-content:flex-start;text-align:start;font:inherit;min-height:0;padding:0}
+body:not(#_) .rcard .rcb{width:100%;text-align:start}
+
+/* ===== единые правила (DESIGN.md): подписи без капса, блоки без рамок-в-рамках, компактные строки на телефоне ===== */
+body:not(#_) :is(.fdsh,.hmst dt,.kl,.lgh,.lpgn,.mch span,.mstat span,.ovpk,.pbl,.pfp .pfh,.band .mexh,.band .sub,.band h4,.jres details>summary,.jresk dt,.mtodo .ovl,.pgres details>summary,th),
+body:not(#_) .tscroll td[data-l]::before{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;line-height:1.35;color:var(--mute)}
+body:not(#_) .ovpk,body:not(#_) .kl{font-size:13px}
+/* панель — это раздел страницы: линия сверху и воздух, без коробки; плашки внутри остаются единственным уровнем */
+body:not(#_) .panel{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:24px 0}
+body:not(#_) .panel .panel{border-top:0;padding:0}
+@media(max-width:600px){body:not(#_) .panel{padding:20px 0}}
+/* модальные окна и всплывающие формы — по-прежнему на карточке */
+body:not(#_) dialog .panel,body:not(#_) .ov .panel{background:var(--card);border:1px solid var(--line);padding:20px}
+/* телефон: таблицы-истории — строки через линию, подписи в строку («Талия 67,5»), без карточек */
+@media(max-width:700px){
+  body:not(#_) .tscroll tbody tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;margin:0}
+  body:not(#_) .tscroll tbody tr>:first-child{font-weight:600}
+  body:not(#_) .tscroll td[data-l]:not([data-l=""]):not(:first-child)::before{content:attr(data-l) " ";display:inline;margin:0}
+  body:not(#_) .tscroll td.tact{top:6px;inset-inline-end:0}
+  body:not(#_) .tscroll td.tact button{min-height:36px;padding:0 10px;font-size:13px;border-color:var(--line)}
+}
+@media(max-width:760px){.phform .f:has(.seg),.phform #ph_cam{grid-column:1/-1}.phform .seg{width:100%}.phform .seg button{flex:1}}
+input[type=file]{font:inherit;color:var(--mute)}
+input[type=file]::file-selector-button{font:500 14px var(--text);color:var(--ink);background:none;border:1px solid var(--line);border-radius:var(--rs);padding:8px 14px;margin-inline-end:12px;cursor:pointer}
+/* действия в строках истории — текстом, чтобы не спорили с цифрами */
+body:not(#_) .tscroll td.tact button{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:0 6px;min-height:36px}
+body:not(#_) .tscroll td.tact button:hover{color:var(--ink)}
+.rmore{margin-top:12px;width:100%}
+/* календарь регулярности открывается на свежих неделях (справа), даже если вкладка была скрыта при отрисовке */
+.hmwrap{direction:rtl}.hmwrap>*{direction:ltr}
+/* язык в меню — строка как остальные: значение справа текстом со стрелкой, без коробки поля */
+body:not(#_) .sfoot .mlang select{margin-inline-start:auto;min-height:32px;max-width:none;width:auto;padding:0 22px 0 4px;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center;-webkit-appearance:none;appearance:none;color:var(--mute);font:400 14px var(--text);cursor:pointer;text-align:end}
+body:not(#_) .sfoot .mlang:hover select{color:var(--ink)}
+body:not(#_) .sfoot .mlang select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(min-width:1100px){.sfoot .mlang span{flex:0 1 auto}}
+/* справка: сетка «номер | заголовок и строка о чём | +», шаги — красные номера в той же колонке */
+.helpd{max-width:760px}
+body:not(#_) .hsec>summary{display:grid;grid-template-columns:40px minmax(0,1fr) 24px;align-items:start;gap:0 12px;padding:16px 0;min-height:56px;font:inherit}
+.hsec .hn{font:500 14px/24px var(--text);color:var(--mute);font-variant-numeric:tabular-nums}
+.hsec .ht b{display:block;font:600 17px/24px var(--text);color:var(--ink)}
+.hsec .ht small{display:block;margin-top:2px;font:400 14px/20px var(--text);color:var(--mute)}
+body:not(#_) .hsec>summary::after{line-height:24px;font-size:20px;text-align:end}
+.hsec[open] .hn{color:var(--acc)}
+body:not(#_) .hsec ol{list-style:none;counter-reset:hs;padding:0 0 0 52px;margin:0 0 16px;gap:12px}
+body:not(#_) .hsec ol li{position:relative;counter-increment:hs;line-height:1.5}
+body:not(#_) .hsec ol li::before{content:counter(hs);position:absolute;inset-inline-start:-52px;width:40px;font:600 15px/24px var(--text);color:var(--acc);font-variant-numeric:tabular-nums}
+body:not(#_) .hsec>.note,.hsec .hstep,.hsec .hfaq{margin-inline-start:52px}
+body:not(#_) .hsec>.note{padding:12px 0 0;border-top:1px solid var(--line);margin-bottom:20px;font-size:14px}
+@media(max-width:600px){body:not(#_) .hsec>summary{grid-template-columns:28px minmax(0,1fr) 20px;gap:0 10px}body:not(#_) .hsec ol{padding-left:38px}body:not(#_) .hsec ol li::before{inset-inline-start:-38px;width:28px}body:not(#_) .hsec>.note,.hsec .hstep,.hsec .hfaq{margin-inline-start:38px}}
+/* быстрые действия на телефоне — список строк со стрелкой, а не россыпь плиток */
+@media(max-width:600px){
+  body:not(#_) .qacts{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+  body:not(#_) .qacts>a,body:not(#_) .qacts>button{min-height:52px;padding:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;justify-content:space-between;font:500 16px var(--text);color:var(--ink)}
+  body:not(#_) .qacts>a::after,body:not(#_) .qacts>button::after{content:"›";color:var(--mute);font-size:20px;line-height:1}
+}
+body:not(#_) .fx-fire{font-weight:500;color:var(--mute)}
+/* справочники: карточка = строка списка с линией сверху; мышцы — текстом через точку */
+body:not(#_) .lcard,body:not(#_) .aref{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:16px 0}
+body:not(#_) .lcard.done{background:none;border-color:var(--line)}
+body:not(#_) .lm{display:flex;flex-wrap:wrap;gap:2px 0;font-size:14px;color:var(--mute)}
+body:not(#_) .lm .mchip{background:none;border:0;padding:0;border-radius:0;font:400 14px/1.5 var(--text);color:var(--mute)}
+body:not(#_) .lm .mchip::after{content:"·";margin:0 8px}
+body:not(#_) .lm .mchip:last-child::after{content:none}
+body:not(#_) .lm .mchip b{font-weight:500;color:var(--ink)}
+body:not(#_) .lm .mchip.on{color:var(--ink)}
+body:not(#_) .lm .mchip::before{display:none}
+body:not(#_) .ldone{color:var(--mute);font-weight:400}
+body:not(#_) .lcard .tag{background:none;border:0;padding:0;color:var(--mute);font-size:13px}
+body:not(#_) .lm .mchip.on{outline:0;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px}
+.pfgyms{display:grid;gap:12px;max-width:480px}.pfgyms button{justify-self:start;margin-top:4px}
+body:not(#_) .subnav+h2,body:not(#_) .subnav+.jhead,body:not(#_) .subnav+.phd{margin-top:16px}

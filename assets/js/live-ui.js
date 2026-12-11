@@ -2,7 +2,7 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf} from './core.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf} from './core.js';
 import {progression, loadFor} from './summary.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
@@ -237,7 +237,7 @@ function exHTML(e, i) {
     ${e.was ? `<p class="lvwas">вместо: ${esc(e.was)} → ${esc(e.ex)}</p>` : ''}
     ${catalogOf(e.ex)?.band ? `<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${BANDS.map(([k, n, lo, hi, c]) => `<button type="button" class="chip" data-band="${k}" aria-pressed="${bandOf(e) === k}" title="${esc(n)}: помощь ${lo}–${hi} кг"><i style="background:${c}"></i>${esc(n.split(' ')[0])}</button>`).join('')}</div>` : ''}
     ${pl || rec ? `<dl class="lvinfo">${pl}${rec}</dl>` : ''}
-    <p class="note lvnote">${lw ? (h.exact ? '' : `Справочно: ${esc(dShort(lw.date))}${lw.gym && lw.gym !== S.gym ? ` · ${esc(lw.gym)}` : ''} — ${esc(flatSets(lw).map(sx).join(', '))}. Это другой зал или тренажёр, поэтому веса не подставлены.`) : 'Первый раз — запиши, как получится.'}</p>
+    <p class="note lvnote">${lw ? (h.exact ? '' : `Справочно: ${esc(dShort(lw.date))}${lw.gym && lw.gym !== S.gym ? ` · ${esc(gymName(lw.gym))}` : ''} — ${esc(flatSets(lw).map(sx).join(', '))}. Это другой зал или тренажёр, поэтому веса не подставлены.`) : 'Первый раз — запиши, как получится.'}</p>
     ${free ? '' : `<div class="lvtool"><button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}">Шаг ${esc(fmt(step))} кг</button></div>${stepHTML(e, i, step)}`}
     <table class="lvs"><thead><tr><th scope="col">Подход</th><th scope="col">${free ? 'Кг' : WT_HEAD[wt]}</th><th scope="col">Повт.</th><th scope="col"><span class="sr">Сделано</span></th></tr></thead><tbody>
     ${e.sets.map((s, k) => {
@@ -269,7 +269,7 @@ function render() {
   if (!S) return;
   const gyms = C.gyms();
   $('#lv_h').textContent = S.title || 'Тренировка идёт';
-  $('#lv_gym').innerHTML = [...new Set([S.gym, ...gyms].filter(Boolean))].map(g => `<option ${g === S.gym ? 'selected' : ''}>${esc(g)}</option>`).join('') + '<option value="__new">+ Новый зал</option>';
+  $('#lv_gym').innerHTML = [...new Set([S.gym, ...gyms].filter(Boolean))].map(g => `<option value="${esc(g)}" ${g === S.gym ? 'selected' : ''}>${esc(gymName(g))}</option>`).join('') + '<option value="__new">+ Новый зал</option>';
   $('#lv_prog').textContent = progTxt();
   $('#lv_list').innerHTML = S.list.map(exHTML).join('');
   $('#lv_empty').hidden = !!S.list.length;

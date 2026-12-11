@@ -50,6 +50,16 @@ export const HELP = [
     'Дневник добавит только новые записи — то, что уже есть, не задвоится.',
   ], 'Если включена синхронизация, переносить вручную не нужно: данные появятся на любом устройстве после входа.'],
 ];
+HELP.splice(2, 0, ['sport', 'Бег, плавание и другие виды спорта', [
+  'Отметь свои виды спорта в «Профиле»: у каждого — свой опыт, частота, тренер и цель.',
+  'Нажми «Записать тренировку» и выбери вид спорта. Для силовой откроется обычная тренировка, для остальных — форма с нужными полями.',
+  'Бег, велосипед, лыжи: отрезки — дистанция и время. Темп посчитается сам. Бассейн: длина бассейна, стиль и отрезки, темп — на 100 м.',
+  'Единоборства: число раундов, их длина и отдых. Йога и растяжка: позы и сколько держишь каждую.',
+  'Отметь, насколько тяжело было, от 1 до 10. Из этого и длительности считается нагрузка тренировки.',
+], 'Итоги по каждому виду спорта, лучшие результаты и цели — в «Прогрессе → Силовые показатели», ниже списка упражнений.']);
+// одна строка под заголовком: о чём раздел
+const DESC = {start: 'Анкета, сохранение, телефон и компьютер', workout: 'Подходы, вес, отдых, завершение', sport: 'Отрезки, темп, раунды, позы', step: 'На сколько меняется вес кнопками − и +',
+  program: 'Загрузить план и идти по нему', food: 'Продукты, штрихкод, рецепты', cycle: 'Отметки, фазы, советы', backup: 'Файл копии и новое устройство', faq: 'Вес, 1ПМ, «на руку», сохранность данных'};
 export const FAQ = [
   ['Откуда дневник знает, какой вес поставить?', 'Смотрит прошлые тренировки: лучший подход на столько же повторов или больше. Если в прошлый раз все подходы дались с запасом в 2 повтора, предлагает вес на шаг больше. Если подходящих подходов нет — считает от расчётного максимума.'],
   ['Что такое 1ПМ?', 'Одноповторный максимум — вес, который можно поднять один раз. Дневник считает его по формуле из подходов до 10 повторов, чтобы сравнивать разные веса и повторы.'],
@@ -59,12 +69,13 @@ export const FAQ = [
 ];
 
 const stepTable = () => `<table class="hstep"><caption>Шаг по умолчанию</caption><thead><tr><th scope="col">Снаряд</th><th scope="col" class="n">Шаг</th></tr></thead><tbody>${STEP_TABLE.map(([n, s, why]) => `<tr><th scope="row">${esc(n)}${why ? `<small>${esc(why)}</small>` : ''}</th><td class="n">${kg(s)} кг</td></tr>`).join('')}</tbody></table>`;
-const sec = ([id, t, steps, note, extra]) => `<details class="hsec" id="h-${id}"><summary>${esc(t)}</summary><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${extra === 'steps' ? stepTable() : ''}${note ? `<p class="note">${esc(note)}</p>` : ''}</details>`;
+const head = (id, t, i) => `<summary><span class="hn" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="ht"><b>${esc(t)}</b><small>${esc(DESC[id] || '')}</small></span></summary>`;
+const sec = ([id, t, steps, note, extra], i) => `<details class="hsec" id="h-${id}">${head(id, t, i)}<ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${extra === 'steps' ? stepTable() : ''}${note ? `<p class="note">${esc(note)}</p>` : ''}</details>`;
 
 export function helpHTML() {
   return `<label class="f hsearch"><span class="sr">Поиск по справке</span><input type="search" id="hq" placeholder="Поиск по справке" autocomplete="off"></label>
     <div id="hlist">${HELP.map(sec).join('')}
-    <details class="hsec" id="h-faq"><summary>Частые вопросы</summary><dl class="hfaq">${FAQ.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></div>
+    <details class="hsec" id="h-faq">${head('faq', 'Частые вопросы', HELP.length)}<dl class="hfaq">${FAQ.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></div>
     <p class="note" id="hnone" hidden>Ничего не нашлось. Попробуй другое слово.</p>`;
 }
 
