@@ -1,6 +1,6 @@
 // Активная тренировка без интерфейса: превращение подходов в записи журнала и замена упражнения.
 // Вынесено из live-ui.js, чтобы проверять тестами (DATA-01, PG-04, PG-05).
-import {num} from './core.js';
+import {num, ndAmb} from './core.js';
 import {changeKind} from './exercises.js';
 
 // условия варианта, которые переходят из записи в запись: число гантелей, стороны, степ, опора, амплитуда, хват, резинка
@@ -53,7 +53,10 @@ export function replaceEntry(list, at, ne) {
 export function setCond(list, at, key, val) {
   const e = list[at], done = e.sets.filter(s => s.done), left = e.sets.filter(s => !s.done);
   const apply = o => { if (val == null) delete o[key]; else o[key] = val; return o; };
-  if (!done.length || !left.length) { apply(e); return at; }
+  // Уточнение неизвестного числа гантелей относится к самой записи.
+  if (!done.length || (!left.length && key === 'nd' && done.some(s => ndAmb({...e, w: s.w})))) { apply(e); return at; }
+  // После последнего подхода смена условий относится только к следующему.
+  if (!left.length) left.push({w: '', r: '', done: false, k: 'n'});
   const ne = apply({...e, sets: left.map(s => ({...s}))});
   e.sets = done;
   list.splice(at + 1, 0, ne);
