@@ -381,14 +381,16 @@ export function paramsOfText(text) {
   else if (/(дв(умя|е)|2)\s+гантел|гантел\S*\s+(в\s+)?обеих|по\s+гантел\S*\s+в\s+кажд/.test(t)) p.nd = 2;
   // R-04: сначала отрицания — «без поддержки» содержит «поддерж», «без степа» содержит «степ»
   if (/без\s+(поддерж|опор)/.test(t)) p.sp = 0;
-  else if (/поддерж|опор\S*\s+(рук|о\s+)|держ\S*\s+за/.test(t)) p.sp = 1;
-  if (/без\s+(степ|платформ|возвыш|подставк)|с\s+пола\b/.test(t)) p.st = 0;
+  else if (/поддерж|с\s+опорой|опор\S*\s+(рук|о\s+)|держ\S*\s+за/.test(t)) p.sp = 1;
+  if (/без\s+(степ|платформ|возвыш|подставк)|с\s+пола(?![а-я])/.test(t)) p.st = 0;
   else if (/степ|платформ|возвыш|с\s+подставк|дефицит/.test(t)) p.st = 1;
-  if (/глубок|полн\S*\s+амплитуд/.test(t)) p.rom = 'deep';
-  else if (/неполн\S*\s+амплитуд|частичн/.test(t)) p.rom = 'partial';
+  if (/неполн\S*\s+амплитуд|частичн/.test(t)) p.rom = 'partial';
+  else if (/глубок|полн\S*\s+амплитуд/.test(t)) p.rom = 'deep';
+  else if (/обычн\S*\s+амплитуд/.test(t)) p.rom = 'norm';
   if (/обратн\S*\s+хват/.test(t)) p.grip = 'reverse';
   else if (/параллельн\S*\s+хват|нейтральн\S*\s+хват/.test(t)) p.grip = 'neutral';
   else if (/широк\S*\s+хват/.test(t)) p.grip = 'wide';
+  else if (/обычн\S*\s+хват/.test(t)) p.grip = 'norm';
   return p;
 }
 

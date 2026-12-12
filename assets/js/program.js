@@ -292,8 +292,12 @@ export function planWorkout(p, slot, W, gym = null) {
 const EQ_RE = /гантел|штанг|смит|тренаж|блок|кроссовер|гир|рычажн|хаммер|45|резин|гравитрон/i;
 export function reqOf(it) {
   const q = {};
-  const t = [it.src, it.ex].filter(Boolean).join(' '), P = resolve({ex: it.ex, src: it.src, fid: it.fid, vid: it.vid}), x = paramsOfText(t);
-  if (it.vid || EQ_RE.test(t)) { if (P.vid !== 'any') q.vid = P.vid; }
+  const t = EQ_RE.test(it.src || '') ? it.src : it.ex || '';
+  const x = {...paramsOfText(it.ex), ...paramsOfText(it.src)};
+  if (it.vid || EQ_RE.test(t)) {
+    const P = resolve({ex: t, fid: resolve(it).fid, vid: it.vid});
+    if (P.vid && P.vid !== 'any') q.vid = P.vid === 'mc' && it.mc ? resolve(it).vid : P.vid;
+  }
   if (it.mc) q.mc = it.mc;
   for (const k of ['nd', 'sp', 'st', 'rom', 'grip']) if (x[k] != null) q[k] = x[k];
   if (it.req && typeof it.req === 'object') Object.assign(q, it.req);
@@ -441,7 +445,7 @@ const varName = r => { const c = condText(r); return c ? `${r.ex}, ${c}` : [r.ex
 const SPEC_RE = /гантел|штанг|смит|тренаж|блок|кроссовер|гир|рычажн|хаммер|45|степ|резин|гравитрон|хват/i;
 export const specific = it => SPEC_RE.test(it.src || it.ex || '');
 // лучший подход каждой тренировки: больше внешний вес, при равном — больше повторов
-const topByDate = list => { const by = new Map(); for (const r of list) { const d = by.get(r.date); if (!d || (extW(r) || 0) > (extW(d) || 0) || ((extW(r) || 0) === (extW(d) || 0) && r.r > d.r)) by.set(r.date, r); } return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1)); };
+const topBySession = list => { const by = new Map(); for (const r of list) { const id = r.wid || r.date, d = by.get(id); if (!d || (extW(r) || 0) > (extW(d) || 0) || ((extW(r) || 0) === (extW(d) || 0) && r.r > d.r)) by.set(id, r); } return [...by.values()].sort((a, b) => a.date.localeCompare(b.date)); };
 // строки из sessProgress уже несут внешний вес (w) и вписанный (w1) — второй раз не умножаем
 // гравитрон: вес — помощь (aw), поднятого веса нет (w: 0) — F-02
 const cut = r => { const a = isAssistW(r); return {w: a ? 0 : r.w1 != null ? r.w : extW(r), aw: a ? (r.aw ?? r.w) : null, w1: a ? 0 : r.w1 ?? r.w, r: r.r, s: r.s, date: r.date, wt: r.wt, nd: ndOf(r), ex: r.ex, v: r.v || '', name: varName(r), cond: condText(r)}; };
@@ -452,7 +456,7 @@ const cut = r => { const a = isAssistW(r); return {w: a ? 0 : r.w1 != null ? r.w
 function variantResult(rows) {
   const asW = rows.some(isAssistW), known = rows.filter(r => !ndAmb(r)),
     calc = (known.length ? known : []).map(r => asW ? {...r, aw: r.w, w: 0, sets: r.sets?.map(x => ({...x, w: 0}))} : r);
-  const dates = new Set(rows.map(r => r.wid || r.date)).size, T = topByDate(calc.length ? calc : rows), wr = calc.filter(r => r.w > 0), use = wr.length >= 2 ? wr : calc;
+  const dates = new Set(rows.map(r => r.wid || r.date)).size, T = topBySession(calc.length ? calc : rows), wr = calc.filter(r => r.w > 0), use = wr.length >= 2 ? wr : calc;
   const rp = new Set(use.map(r => r.date)).size >= 2 ? sessProgress(use) : null;
   let kind = null;
   if (rp && rp.pct != null) kind = rp.e1a ? 'strength' : use.some(r => r.w > 0) ? 'weight' : 'reps';
@@ -498,7 +502,7 @@ export function programResults(p, W, opts = {}) {
     // переходы: по датам, когда менялся вариант (первый лучший подход дня)
     // R-08: «освоен новый вариант» — только впервые достигнутый более сложный вариант (амплитуда, без опоры,
     // меньше помощи); простая смена способа выполнения и возврат к уже бывшему варианту не считаются
-    const T = topByDate(all), steps = [], seen = new Set(T.length ? [compKey(T[0])] : []);
+    const T = topBySession(all), steps = [], seen = new Set(T.length ? [compKey(T[0])] : []);
     let mastered = 0;
     for (let q = 1; q < T.length; q++) if (compKey(T[q]) !== compKey(T[q - 1])) {
       const kind = stepKind(T[q - 1], T[q], bands), key = compKey(T[q]);
@@ -508,7 +512,7 @@ export function programResults(p, W, opts = {}) {
     }
     // замены — только другое основное упражнение; считаем тренировки, а не записи
     const subD = new Map();
-    for (const r of all) if (changeKind(pl, r) === 'sub') { if (!subD.has(r.ex)) subD.set(r.ex, new Set()); subD.get(r.ex).add(r.date); }
+    for (const r of all) if (changeKind(pl, r) === 'sub') { if (!subD.has(r.ex)) subD.set(r.ex, new Set()); subD.get(r.ex).add(r.wid || r.date); }
     const subs = [...subD.keys()], subN = Object.fromEntries([...subD].map(([k, v]) => [k, v.size]));
     const lastR = all[all.length - 1], back = subs.length > 0 && changeKind(pl, lastR) !== 'sub';
     // основной результат строки: вариант с наибольшим числом тренировок (при равенстве — последний)
@@ -564,8 +568,8 @@ export function planFact(p, W) {
       const pl = planAt(it, x.w), hit = M.get(k).map(j => w.items[j]), name = it.ex || it.src;
       if (!hit.length) return {ex: name, plan: pl, fact: null, parts: [], sets: {done: 0, dev: 0, nodata: 0, plan: pl.s || 0, total: 0}, st: 'miss'};
       // вес тренера сравнивается только с тем же вариантом (тот же снаряд или тренажёр)
-      const strict = Object.keys(reqOf(it)).length > 0;
-      const P = resolve(it), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !reqMiss(it, r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
+      const req = reqOf(it), strict = Object.keys(req).length > 0;
+      const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !reqMiss(it, r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
       const work = hit.filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
       // замена — только другое основное упражнение; другой вариант того же упражнения — не замена (раздел 5)
       const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' ? 'var' : ''; };

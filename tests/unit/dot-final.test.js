@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
-import {rowsFromText, parseProgram, weightFor, planFact, programResults, reportModel} from '../../assets/js/program.js';
+import {reqOf, rowsFromText, parseProgram, weightFor, planFact, programResults, reportModel} from '../../assets/js/program.js';
 import {buildWorkbook} from '../../assets/js/export.js';
 import {loadFor, progression, digest} from '../../assets/js/summary.js';
 import {muscleTonnage} from '../../assets/js/muscles.js';
@@ -73,4 +73,26 @@ test('R-10: OCR короткого плана с явной схемой и шу
   const text = 'День 1\nПриседания 3x10\nЖим штанги лёжа 4х12\nФото 800 600';
   const p = parseProgram(rowsFromText(text, true), {ocr: true});
   assert.deepEqual(p.days[0].items.map(i => i.plan[0].raw), ['3×10', '4×12']);
+});
+
+for (const [text, key, yes, no] of [['с опорой', 'sp', 1, 0], ['неполная амплитуда', 'rom', 'partial', 'deep'],
+  ['обычный хват', 'grip', 'norm', 'wide'], ['с пола', 'st', 0, 1], ['в Смите', 'vid', 'sm', 'db']]) {
+  test('R-06: условие в исходной строке тренера — ' + text, () => {
+    const p = plan({src: ex + ' ' + text, w: 10});
+    assert.equal(reqOf(p.days[0].items[0])[key], yes);
+    const f = planFact(p, session([{...item, [key]: yes}, {...item, [key]: no}]));
+    assert.equal(f.volume, 2);
+    assert.equal(f.setsDone, 1);
+    assert.equal(f.sessions[0].status, 'part');
+  });
+}
+
+test('V-06: две отдельные тренировки в один день сохраняют оба результата', () => {
+  const p = plan({});
+  p.weeks = 2;
+  p.done.push({d: 0, w: 2, wid: 'w2', date});
+  const W = [...session([item]), {date, id: 'w2', items: [{...item, w: 12}]}];
+  const [row] = reportModel(programResults(p, W), planFact(p, W)).items;
+  assert.equal(row.vars[0].n, 2);
+  assert.notEqual(row.first, row.last);
 });

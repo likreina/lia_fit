@@ -38,6 +38,7 @@ for (const [lang, title, sport] of [['en', 'Sleep, energy', 'Running'], ['de', '
     repo.data.profile.sports = [{id: 'run'}];
     await withToken(page);
     await page.goto('/app/');
+    await expect(page.locator('#st')).toContainText(lang === 'en' ? 'Saved' : 'Gespeichert', {timeout: 15000});
     await expect(page.locator('#ovtoday .ovpt')).toContainText(sport);
     await expect(page.locator('.wmore summary').first()).toContainText(title);
     await page.locator('.wmore summary').first().click();

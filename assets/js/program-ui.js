@@ -311,6 +311,7 @@ function factHTML(p, W) {
         <span class="pfm" title="${ST[r.st][1]}"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></span>
         <dl class="pfpf"><div><dt>План</dt><dd>${esc(plTxt(r.plan))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
           <div><dt>Подходы</dt><dd>${r.sets.done} / ${r.sets.plan}</dd></div></dl></li>`).join('')}</ul>
+      <p class="pftot"><span>Всего подходов</span><b>${s.volume} / ${s.setsPlan}</b></p>
       <p class="pftot"><span>Условия тренера</span><b class="${s.setsDone >= s.setsPlan ? 'up' : ''}">${s.setsDone} / ${s.setsPlan}</b></p>
       ${s.extra.length ? `<p class="note">Сверх плана: ${esc(s.extra.join(', '))}</p>` : ''}</article>`).join('')}
     <p class="note">Объём учитывает рабочие подходы в пределах плана. В соблюдение условий входят подходы с нужными повторами, весом и вариантом упражнения.</p></section>`;
@@ -325,13 +326,13 @@ const PERIOD_NOTE = 'Силовой прогресс считается толь
 function reportBody(M, pid) {
   const tiles = `<dl class="pgtiles">${M.tiles.map(([l, v, sm, c]) => `<div><dt>${esc(l)}</dt><dd class="${c}">${esc(v)}</dd>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`).join('')}</dl>`;
   if (!M.items.length) return tiles + '<p class="note">По программе ещё не было тренировок.</p>';
-  const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map((i, k) => `<li><details><summary>
+  const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map(i => `<li>${i.history ? '<details><summary>' : '<div class="pgsingle">'}
       <span class="pgrxn"><b>${esc(i.name)}</b><small>${esc(i.head)}</small></span>
       <span class="pgrxv"><span class="pgrxfl">${i.single ? `<span><small>Первый результат</small>${esc(i.first)}</span>` : `<span><small>Первый</small>${esc(i.first)}</span><span aria-hidden="true">→</span><span><small>Последний</small>${esc(i.last)}</span>`}</span>
-      <span class="pgrxt ${i.cls}">${esc(i.verdict)}</span></span></summary>
+      <span class="pgrxt ${i.cls}">${esc(i.verdict)}</span></span>${i.history ? '</summary>' : '</div>'}
       ${!i.history ? '' : `<ol class="pgvh" aria-label="История вариантов: ${esc(i.name)}">${i.vars.map(v => `<li><p class="pgvhn"><b>${esc(v.name)}</b>${v.sub ? ` <small class="pgsub">замена: ${esc(v.ex)}</small>` : ''}<small>${esc(v.nTxt)}</small></p>
         <p class="pgvhr"><span>${v.n > 1 ? `${esc(v.first)} → ${esc(v.last)}` : esc(v.first)}</span><b class="${v.cls}">${esc(v.change)}</b></p>${v.note ? `<p class="note">${esc(v.note)}</p>` : ''}</li>`).join('')}</ol>`}
-    </details></li>`).join('')}</ul>`;
+    ${i.history ? '</details>' : ''}</li>`).join('')}</ul>`;
   const subs = M.subs.length ? `<h4 class="pgrxh">Замены</h4><ul class="pgsubs">${M.subs.map(x => `<li><b>${esc(x.orig)}</b><span>Использовалась замена: ${esc(x.sub)} · ${x.n} ${plural(x.n, 'тренировка', 'тренировки', 'тренировок')}${x.back ? ' · возврат к исходному упражнению' : ''}</span></li>`).join('')}</ul>` : '';
   return `${tiles}${items}${subs}<p class="note">${PERIOD_NOTE}</p>`;
 }
