@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1, e1k, e1s, extW, ndOf, tonOf} from './core.js';
+import {e1, e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf} from './core.js';
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW} from './exercises.js';
 
@@ -440,18 +440,26 @@ export const specific = it => SPEC_RE.test(it.src || it.ex || '');
 // лучший подход каждой тренировки: больше внешний вес, при равном — больше повторов
 const topByDate = list => { const by = new Map(); for (const r of list) { const d = by.get(r.date); if (!d || (extW(r) || 0) > (extW(d) || 0) || ((extW(r) || 0) === (extW(d) || 0) && r.r > d.r)) by.set(r.date, r); } return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1)); };
 // строки из sessProgress уже несут внешний вес (w) и вписанный (w1) — второй раз не умножаем
-const cut = r => ({w: r.w1 != null ? r.w : extW(r), w1: r.w1 ?? r.w, r: r.r, s: r.s, date: r.date, wt: r.wt, nd: ndOf(r), ex: r.ex, v: r.v || '', name: varName(r), cond: condText(r)});
+// гравитрон: вес — помощь (aw), поднятого веса нет (w: 0) — F-02
+const cut = r => { const a = isAssistW(r); return {w: a ? 0 : r.w1 != null ? r.w : extW(r), aw: a ? (r.aw ?? r.w) : null, w1: a ? 0 : r.w1 ?? r.w, r: r.r, s: r.s, date: r.date, wt: r.wt, nd: ndOf(r), ex: r.ex, v: r.v || '', name: varName(r), cond: condText(r)}; };
 // Результат одного варианта (одного ключа сопоставимости) за программу.
 // kind: 'strength' — по ≈1ПМ; 'weight' — вес при тех же повторах; 'reps' — повторы без веса или при том же весе; null — один раз.
+// F-01: записи с неизвестным числом гантелей — факты (видны в истории), но в силу, проценты и рекорды не входят.
+// F-02: гравитрон — сравниваются повторы при той же помощи; противовес не вес и не тоннаж.
 function variantResult(rows) {
-  const dates = new Set(rows.map(r => r.date)).size, T = topByDate(rows), wr = rows.filter(r => r.w > 0), use = wr.length >= 2 ? wr : rows;
-  const rp = dates >= 2 ? sessProgress(use) : null;
+  const asW = rows.some(isAssistW), known = rows.filter(r => !ndAmb(r)),
+    calc = (known.length ? known : []).map(r => asW ? {...r, aw: r.w, w: 0, sets: r.sets?.map(x => ({...x, w: 0}))} : r);
+  const dates = new Set(rows.map(r => r.date)).size, T = topByDate(calc.length ? calc : rows), wr = calc.filter(r => r.w > 0), use = wr.length >= 2 ? wr : calc;
+  const rp = new Set(use.map(r => r.date)).size >= 2 ? sessProgress(use) : null;
   let kind = null;
   if (rp && rp.pct != null) kind = rp.e1a ? 'strength' : use.some(r => r.w > 0) ? 'weight' : 'reps';
   else if (rp && T.length >= 2 && extW(T[0]) === extW(T[T.length - 1])) kind = 'reps';
-  const reps = rp && T.length >= 2 && (extW(T[0]) || 0) === (extW(T[T.length - 1]) || 0) && T[0].r > 0 ? T[T.length - 1].r / T[0].r - 1 : null;
+  // F-01: число гантелей неизвестно во всех записях — при том же весе видно изменение повторов (факт), без процента силы
+  const amb = !known.length && T.length >= 2 && T[0].w === T[T.length - 1].w && T[0].r > 0;
+  if (amb) kind = 'reps';
+  const reps = amb || (rp && T.length >= 2 && (extW(T[0]) || 0) === (extW(T[T.length - 1]) || 0) && T[0].r > 0) ? T[T.length - 1].r / T[0].r - 1 : null;
   return {n: dates, first: cut(rp ? rp.first : T[0]), last: cut(rp ? rp.last : T[T.length - 1]), pct: rp?.pct ?? null, dw: rp?.dw ?? null,
-    e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: rp?.ton ?? null, reps, kind};
+    e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: asW ? null : rp?.ton ?? null, reps, kind};
 }
 // Итоги программы: по каждой строке плана — все подтверждённые варианты и замены.
 //   vars — история каждого варианта отдельно (ключ сопоставимости compKey): ранний прогресс не пропадает
@@ -504,14 +512,14 @@ export function programResults(p, W, opts = {}) {
     const main = vars.reduce((m, v) => (v.n > m.n || (v.n === m.n && v.to >= m.to) ? v : m), vars[0]);
     const cmp = vars.filter(v => v.kind === 'strength').sort((a, b) => b.n - a.n || (a.to < b.to ? 1 : -1))[0] || null;
     const f0 = T[0], l0 = T[T.length - 1], fv = compKey(f0) !== compKey(l0);
-    const best = all.reduce((m, r) => (e1s(extW(r), r.r) || 0) > (e1s(extW(m), m.r) || 0) ? r : m, all[0]);
+    const best = all.reduce((m, r) => (e1Rec(r) || 0) > (e1Rec(m) || 0) ? r : m, all[0]);
     return {ex, key, src: srcOf.get(key), n: all.length, sets: all.reduce((n, r) => n + setsOfRec(r).length, 0), sessions: new Set(all.map(r => r.date)).size, used: lastR.ex, mastered, subs, subN, back, vars, steps,
       // краткий итог строки: первый и последний результат программы; прирост — только если вариант не менялся
       first: fv ? cut(f0) : main.first, last: fv ? cut(l0) : main.last, best: {w: extW(best), r: best.r},
       dw: fv ? null : main.dw, pct: fv ? null : main.pct, e1a: fv ? null : main.e1a, e1z: fv ? null : main.e1z, ton: fv ? null : main.ton,
       kind: fv ? null : main.kind, same: !fv && main.n >= 2, nv: main.n, cmp,
       // смена варианта: первый результат программы против последнего — вес и техника, без вывода о силе
-      vchg: fv ? {from: cut(f0), to: cut(l0), dw: f0.w > 0 && l0.w > 0 ? extW(l0) / extW(f0) - 1 : null, kinds: [...new Set(steps.map(x => x.kind))]} : null};
+      vchg: fv ? {from: cut(f0), to: cut(l0), dw: f0.w > 0 && l0.w > 0 && !isAssistW(f0) && !isAssistW(l0) && !ndAmb(f0) && !ndAmb(l0) ? extW(l0) / extW(f0) - 1 : null, kinds: [...new Set(steps.map(x => x.kind))]} : null};
   });
   const done = items.filter(i => i.n), withPct = items.filter(i => i.cmp && i.cmp.pct != null);
   const avg = withPct.length ? withPct.reduce((s, i) => s + i.cmp.pct, 0) / withPct.length : null;
@@ -578,7 +586,7 @@ export function planFact(p, W) {
 const pctS = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + ' %';
 const kgS = w => String(Math.round(w * 100) / 100).replace('.', ',');
 const holdRe = /планк|вис|удержан|стойк/i;
-export const resTxt = x => !x ? '—' : x.w != null && x.w > 0 ? `${kgS(x.w)} кг × ${x.r}` : holdRe.test(x.ex || '') ? `${x.r} с` : `${x.r} повт.`;
+export const resTxt = x => !x ? '—' : x.w != null && x.w > 0 ? `${kgS(x.w)} кг × ${x.r}` : holdRe.test(x.ex || '') ? `${x.r} с` : `${x.r} повт.${x.aw > 0 ? ` · помощь ${kgS(x.aw)} кг` : ''}`;
 const plur = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 const trn = n => `${n} ${plur(n, 'тренировка', 'тренировки', 'тренировок')}`;
 // динамика одного варианта словами: «+20 % рабочего веса», «+3 повт.», «первый результат»

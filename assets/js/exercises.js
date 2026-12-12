@@ -411,7 +411,8 @@ export function resolve(it) {
   const known = !!fid;
   if (!fid) fid = 'x:' + low(ex).replace(/\s+/g, ' ').trim();
   for (const k of ['nd', 'sp', 'st']) if (it?.[k] === 0 || it?.[k] === 1 || it?.[k] === 2) p[k] = it[k];
-  for (const k of ['rom', 'grip']) if (it?.[k]) p[k] = it[k];
+  // F-04: явное «обычное» ('norm') отменяет амплитуду/хват из названия и старой заметки
+  for (const k of ['rom', 'grip']) if (it?.[k] === 'norm') delete p[k]; else if (it?.[k]) p[k] = it[k];
   const bd = bandKey(it);
   if (bd) p.band = bd;
   // опора одной рукой — во второй руке может быть только одна гантель (это не догадка, а условие)
