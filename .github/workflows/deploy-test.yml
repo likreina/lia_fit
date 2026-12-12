@@ -7,7 +7,8 @@ name: Deploy TEST
 #
 # Нужны секреты репозитория CLOUDFLARE_API_TOKEN (права: Cloudflare Pages — Edit) и CLOUDFLARE_ACCOUNT_ID.
 # Пока их нет, публикация пропускается с пояснением в сводке, остальное не ломается.
-# PR в develop — превью-сборка на своём адресе pr-<номер>.strebivo-test.pages.dev (приёмка до слияния).
+# PR в develop — превью-сборка на своём адресе pr-<номер>.strebivo-test.pages.dev.
+# PR с меткой «test» публикуется прямо на test.strebivo.com — так этап принимают в TEST до слияния.
 on:
   push:
     branches: [develop]
@@ -15,6 +16,7 @@ on:
       - '**.md'
   pull_request:
     branches: [develop]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
     inputs:
       ref:
@@ -87,22 +89,28 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           T: ${{ needs.pin.outputs.sha }}
           PR: ${{ github.event.pull_request.number }}
+          ON_TEST: ${{ contains(github.event.pull_request.labels.*.name, 'test') }}
         run: |
+          set -o pipefail
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "Секреты Cloudflare не заданы — публикация пропущена (см. docs/RELEASE.md, раздел TEST)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          B=main; [ -n "$PR" ] && B="pr-$PR"
-          npx --yes wrangler@4 pages project create strebivo-test --production-branch=main >/dev/null 2>&1 || true
+          B=main; [ -n "$PR" ] && [ "$ON_TEST" != true ] && B="pr-$PR"
+          # проект создаётся при первой публикации; ошибку создания показываем, а не глушим
+          if ! npx --yes wrangler@4 pages project list 2>/dev/null | grep -q strebivo-test; then
+            npx --yes wrangler@4 pages project create strebivo-test --production-branch=main
+          fi
           npx --yes wrangler@4 pages deploy dist-test --project-name=strebivo-test --branch="$B" --commit-hash="$T" --commit-dirty=true | tee deploy.log
           U=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | tail -1)
+          [ -n "$U" ] || { echo "Cloudflare не вернул адрес публикации"; exit 1; }
           [ "$B" = main ] || U=$(echo "$U" | sed -E "s#https://[a-z0-9]+\.#https://$B.#")
           echo "url=$U/app/" >> "$GITHUB_OUTPUT"
           echo "Опубликовано: $U/app/ (\`${T:0:7}\`, ветка Cloudflare $B)" >> "$GITHUB_STEP_SUMMARY"
       # Свой домен: test.strebivo.com (зона strebivo.com в том же аккаунте Cloudflare).
       # Нужны права токена Pages:Edit и Zone DNS:Edit; без них шаг не падает, а подсказывает.
       - name: Домен test.strebivo.com
-        if: steps.pub.outputs.url != '' && github.event_name != 'pull_request'
+        if: steps.pub.outputs.url != '' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'test'))
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
