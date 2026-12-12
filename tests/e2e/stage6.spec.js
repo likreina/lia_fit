@@ -1,5 +1,5 @@
 // Этап 6: тестовый профиль, продукты производителей (Open Food Facts)
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test('тестовый профиль: свой файл data-test.json, свои данные на устройстве, возврат в свой дневник', async ({page, repo, errors}) => {
   const test = {data: null, puts: 0};
@@ -56,7 +56,7 @@ test('замеры: дополнительные поля, график «Дру
   await withToken(page);
   await page.goto('/app/#body');
   await expect(page.locator('#bmc [data-mk=calf]')).toHaveCount(0);
-  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
   await page.locator('#b_d').fill('2021-01-05');
   await page.locator('#b_a').fill('66');
   await page.locator('#bmore summary').click();

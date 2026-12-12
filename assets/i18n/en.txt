@@ -2751,7 +2751,7 @@ STREBIVO is for information only and does not replace a doctor or a coach.
 · strength not comparable
 · symptoms: {0}
 Pain
-Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's programme from Excel, PDF or a photo.
+Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's strength programme from Excel, PDF or a photo.
 Exercise variant
 Weight, measurements and photos next to nutrition and strength. Compare periods with each other.
 Recovery
@@ -2863,3 +2863,6 @@ Train. Analyze. Progress.
 Muscle load analysis
 Exercise library with technique descriptions
 The diary works offline
+Progress shows after a repeat result
+Variations · in your diary
+Summary: {0}

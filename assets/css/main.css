@@ -1261,7 +1261,7 @@ header h1 .hlogo{width:30px;height:30px;vertical-align:-7px;margin-inline-end:10
 .tfm div,.trk div{background:var(--soft);border-radius:var(--rs);padding:10px 12px}
 .tfm dt,.trk dt{font-size:13px;color:var(--mute)}.tfm dd,.trk dd{margin:2px 0 0;font:700 20px/1.2 var(--display)}
 .tfm small,.trk small{font:500 13px var(--text);color:var(--mute)}
-.trk dd.up{color:var(--up)}.trk .trx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trk dd.up{color:var(--up)}.trk dd.trs{font:500 13px var(--text);color:var(--mute);margin:0}.trk dd.trs:empty{display:none}.trk .trx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trmain{margin:12px 0 0}.trmain .trl{display:inline-block;margin-inline-end:6px;padding:2px 8px;border-radius:var(--rs);background:color-mix(in oklab,var(--acc) 14%,transparent);color:var(--acc-ink);font-size:12px;font-weight:600}
 /* Аудит 4: «Тренировка идёт» */
 .lvd{max-width:720px;padding-bottom:0}
@@ -2077,7 +2077,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .lvtop{position:sticky}
 .lvq{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .lvq input,.lvq button{width:100%;min-height:48px}
-.lvsetp .lvcx{background:transparent;color:var(--acc);border:1.5px solid var(--acc);border-radius:var(--rs)}
+.lvsetp .lvcx{background:transparent;color:var(--acc-ink,var(--acc));border:1.5px solid var(--acc);border-radius:var(--rs)}
 .fwater .wrow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .fwater .wl{font-size:14px;color:var(--mute)}
 .fwater .wrow>b{font-size:18px;font-variant-numeric:tabular-nums}
@@ -2145,4 +2145,29 @@ input.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .risk.avoid{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
 .risk.care{color:var(--ink);background:color-mix(in srgb,#f0b400 18%,transparent)}
 @media(max-width:700px){body:has(#discb:not([hidden])) #add{bottom:calc(76px + var(--disch,64px) + 8px + env(safe-area-inset-bottom))}}
+/* V-02: у «Сегодня», планов и библиотеки свои главные кнопки — плавающая «+» там не нужна и
+   перекрывала оценку самочувствия. Где «+» осталась, под ней резервируется место; при открытой клавиатуре
+   нижняя панель и «+» убираются, чтобы не закрывать поле ввода. */
+@media(max-width:700px){
+  html:is([data-tab=progress],[data-tab=program],[data-tab=library]) #add{display:none}
+  html:is([data-tab=journal],[data-tab=sports],[data-tab=growth],[data-tab=muscles],[data-tab=body],[data-tab=steps]) body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  /* панель и «+» возвращаются с задержкой: иначе при нажатии на кнопку под ними (поле теряет фокус)
+     они появляются раньше, чем палец отпущен, и нажатие уходит в панель */
+  :is(.tabs,#add){transition:visibility 0s .4s}
+  html:has(main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select):focus) :is(.tabs,#add){visibility:hidden;transition:none}
+}
+/* V-03: виды спорта в журнале — одна строка с прокруткой, кнопки не сжимаются и не обрезаются */
+.jsp{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 4px;scroll-padding-inline:16px}
+.jsp::-webkit-scrollbar{display:none}
+.jsp .chip{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+/* V-04: фильтры библиотеки на узком экране — столбиком, подписи целиком */
+@media(max-width:520px){#lbar>select{flex:1 1 100%}}
+/* V-07: дата по языку приложения поверх системного поля; при фокусе — само поле для ввода с клавиатуры */
+.dwrap{display:grid;min-width:0}
+.pbd .dwrap{display:inline-grid}
+.dwrap>*{grid-area:1/1}
+.dtxt{align-self:center;z-index:1;padding-inline:14px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:16px var(--text);color:var(--ink)}
+input.dloc.dset:not(:focus){color:transparent}
+input.dloc.dset:not(:focus)::-webkit-datetime-edit{color:transparent}
+.dwrap:focus-within .dtxt,.dwrap:has(input:not(.dset)) .dtxt{visibility:hidden}
 }

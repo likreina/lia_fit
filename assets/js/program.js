@@ -4,7 +4,7 @@
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
 import {e1, e1k, e1s, extW, ndOf, tonOf} from './core.js';
 import {CATALOG} from './catalog.js';
-import {resolve, compKey, changeKind, condText, stepKind} from './exercises.js';
+import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW} from './exercises.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
 const SEP = "[*xхХX×'’`\"°:]";
@@ -258,21 +258,52 @@ export function weightFor(last, r) {
 // Подсказка веса берётся у последней рабочей записи того же основного упражнения вместе с её
 // условиями (вариант, тренажёр, число гантелей, степ, опора): вес без условий, при которых он был
 // поднят, переносить нельзя (раздел 11.8). Если тренер назначил конкретный вариант — только у него.
-export function planWorkout(p, slot, W) {
+export function planWorkout(p, slot, W, gym = null) {
   const day = p.days[slot.d];
   return day.items.map((it, k) => {
-    const pl = planAt(it, slot.w), ex = it.ex || it.src, P = resolve(it);
-    const fam = W.flatMap(w => (w.items || []).filter(i => !i.wu && resolve(i).fid === P.fid && (!specific(it) || resolve(i).vid === P.vid)).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id})))
+    const pl = planAt(it, slot.w), ex = it.ex || it.src, P = resolve(it), strict = !!it.req || specific(it);
+    // R-06: у конкретного назначения берём только записи, где выполнены обязательные условия тренера
+    const fam = W.flatMap(w => (w.items || []).filter(i => !i.wu && resolve(i).fid === P.fid && (!strict || !reqMiss(it, i).length)).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id})))
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     const last = fam.pop() || null;
-    const w = last ? weightFor(last, pl.r) : (it.w ?? null);
+    // вес переносится только вместе с условиями, при которых он поднят: тренажёр без номера в другом зале —
+    // другая машина, вес не переносим; на гравитроне вес — помощь, её не пересчитываем по повторам
+    const otherGym = !!(last && gym && last.gym && last.gym !== gym && compKey(last, last.gym) !== compKey(last, gym));
+    const w = !last || otherGym ? (it.w ?? null) : isAssistW(last) ? last.w ?? null : weightFor(last, pl.r);
     const same = last && last.ex !== ex ? last.ex : ex;
     const keep = {};
-    if (last) for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'band', 'mc', 'fid', 'vid']) if (last[f] != null && last[f] !== '') keep[f] = last[f];
+    if (last) for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'band', 'mc', 'fid', 'vid']) if (last[f] != null && last[f] !== '' && !(otherGym && f === 'mc')) keep[f] = last[f];
+    // обязательные условия тренера важнее прошлой записи
+    const q = reqOf(it);
+    for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'mc', 'vid']) if (q[f] != null) keep[f] = q[f];
     return {ex: same, m: last ? !!last.m : false, s: pl.s, r: pl.r || 10, w, wt: last?.wt || undefined, ...keep, pi: planId(it, k),
-      l: last?.l || '', v: last?.v || '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note].filter(Boolean).join(' · '), plan: pl.raw, prev: last,
+      l: last?.l || '', v: last?.v || '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note].filter(Boolean).join(' · '), plan: pl.raw, prev: otherGym ? null : last,
       ...(same !== ex ? {src: ex} : {})};
   });
+}
+
+// R-06: обязательные условия назначения — только то, что тренер указал явно: снаряд или тренажёр в названии
+// («в Смите», «гантели», номер тренажёра), параметры из текста («без степа», «с опорой», «обратный хват»)
+// или поле req. Общее назначение («Болгарские выпады») условий не задаёт — подходит любой вариант.
+const EQ_RE = /гантел|штанг|смит|тренаж|блок|кроссовер|гир|рычажн|хаммер|45|резин|гравитрон/i;
+export function reqOf(it) {
+  const q = {};
+  if (!it.req && !specific(it)) return q;
+  const t = [it.src, it.ex].filter(Boolean).join(' '), P = resolve({ex: it.ex, src: it.src, fid: it.fid, vid: it.vid}), x = paramsOfText(t);
+  if (it.vid || EQ_RE.test(t)) { if (P.vid !== 'any') q.vid = P.vid; }
+  if (it.mc) q.mc = it.mc;
+  for (const k of ['nd', 'sp', 'st', 'rom', 'grip']) if (x[k] != null) q[k] = x[k];
+  if (it.req && typeof it.req === 'object') Object.assign(q, it.req);
+  return q;
+}
+// какие обязательные условия запись не выполнила; неизвестное число гантелей не равно указанному
+export function reqMiss(it, r) {
+  const q = reqOf(it), R = resolve(r), out = [];
+  if (q.vid && R.vid !== q.vid) out.push('vid');
+  if (q.mc && String(r.mc || '') !== String(q.mc)) out.push('mc');
+  for (const k of ['nd', 'rom', 'grip']) if (q[k] != null && (R.p[k] ?? null) !== q[k]) out.push(k);
+  for (const k of ['sp', 'st']) if (q[k] != null && (R.p[k] ?? 0) !== q[k]) out.push(k);
+  return out;
 }
 
 // Похожесть тренировки на день программы — доля упражнений дня, которые есть в тренировке
@@ -317,7 +348,9 @@ export function matchDayAll(day, w) {
   const free = k => !single(k) || !pick.get(k).length;
   const take = (k, j) => { used.add(j); pick.get(k).push(j); };
   // 1) запись сделана по строке программы (planItemId) — без угадывания
-  items.forEach((i, j) => { if (!i.pi) return; const k = day.items.findIndex((it, kk) => planId(it, kk) === i.pi); if (k >= 0 && free(k)) take(k, j); });
+  // R-07: явная ссылка на строку важнее ограничения «по одной записи на строку» — одна строка может собрать
+  //    1 подход на тренажёре и 3 со штангой, даже если такое же упражнение стоит в дне ещё раз
+  items.forEach((i, j) => { if (!i.pi) return; const k = day.items.findIndex((it, kk) => planId(it, kk) === i.pi); if (k >= 0) take(k, j); });
   // 2) точное название
   day.items.forEach((it, k) => items.forEach((i, j) => { if (!used.has(j) && free(k) && normName(i.ex) === nm(it)) take(k, j); }));
   // 3) то же основное упражнение (другой вариант, тренажёр, условия), разрешённые варианты тренера (alt)
@@ -364,7 +397,9 @@ export function setsDone(pl, recs, planW, opts = {}) {
   const all = work.flatMap(r => { const c = opts.cmp ? opts.cmp(r) : true; return setsOfRec(r).map(x => ({...x, c})); });
   const want = pl.sets?.length ? pl.sets : Array.from({length: pl.s || all.length}, () => ({w: planW > 0 ? planW : 0, r: pl.r || 0}));
   const repsOk = (q, x) => !q.r || x.r >= q.r;
-  const full = (q, x) => repsOk(q, x) && (!(q.w > 0) || !x.c || (x.w > 0 && x.w >= q.w - 1e-9));
+  // R-06: вес тренера засчитывается только на сопоставимом варианте (тот же тренажёр и условия);
+  // подход на другом тренажёре с теми же килограммами — не выполнение плана, а отклонение
+  const full = (q, x) => repsOk(q, x) && (!(q.w > 0) || (x.c && x.w > 0 && x.w >= q.w - 1e-9));
   const g1 = maxMatch(want.length, all.length, (q, x) => full(want[q], all[x]));
   const used = new Set(g1.filter(x => x >= 0)), rest = want.map((q, i) => g1[i] < 0 ? i : -1).filter(i => i >= 0);
   const free = all.map((x, i) => i).filter(i => !used.has(i));
@@ -430,27 +465,35 @@ export function programResults(p, W, opts = {}) {
   const ws = [...new Set(real.map(x => byId.get(x.wid)))].sort((a, b) => (a.date < b.date ? -1 : 1));
   let ton = 0;
   for (const w of ws) for (const it of w.items || []) ton += tonOf(it);
-  const order = [...new Set(p.days.flatMap(d => d.items.map(i => i.ex || i.src)))], rowsBy = new Map(order.map(k => [k, []]));
-  const srcOf = new Map(), planOf = new Map();
-  for (const d of p.days) for (const i of d.items) { const k = i.ex || i.src; if (!srcOf.has(k)) { srcOf.set(k, i.src || i.ex); planOf.set(k, i); } }
+  // R-07: строки отчёта — назначения, а не названия. Одинаковые назначения в одном дне (A и B) — разные
+  // строки: ключ — название и номер повтора в дне. Одно назначение в разных днях недели — одна строка (история).
+  const keyOf = (day, k) => { const it = day.items[k], nm = normName(it.ex || it.src); let occ = 0; for (let q = 0; q < k; q++) if (normName(day.items[q].ex || day.items[q].src) === nm) occ++; return `${nm}#${occ}`; };
+  const order = [], rowsBy = new Map(), srcOf = new Map(), planOf = new Map(), nameOf = new Map();
+  for (const d of p.days) d.items.forEach((i, k) => { const key = keyOf(d, k); if (rowsBy.has(key)) return; order.push(key); rowsBy.set(key, []); srcOf.set(key, i.src || i.ex); planOf.set(key, i);
+    const occ = +key.split('#').pop(); nameOf.set(key, occ ? `${i.ex || i.src} (${occ + 1})` : i.ex || i.src); });
   for (const x of real) {
     const w = byId.get(x.wid), day = p.days[x.d];
     if (!day) continue;
-    for (const [k, js] of matchDayAll(day, w)) for (const j of js) if (!w.items[j].wu) rowsBy.get(day.items[k].ex || day.items[k].src).push({...w.items[j], date: w.date, gym: w.gym, wid: w.id});
+    for (const [k, js] of matchDayAll(day, w)) for (const j of js) if (!w.items[j].wu) rowsBy.get(keyOf(day, k)).push({...w.items[j], date: w.date, gym: w.gym, wid: w.id});
   }
-  const items = order.map(ex => {
-    const all = rowsBy.get(ex).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), pl = planOf.get(ex);
-    if (!all.length) return {ex, src: srcOf.get(ex), n: 0, vars: [], steps: []};
+  const items = order.map(key => {
+    const ex = nameOf.get(key), all = rowsBy.get(key).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), pl = planOf.get(key);
+    if (!all.length) return {ex, key, src: srcOf.get(key), n: 0, sets: 0, vars: [], steps: []};
     // варианты по ключу сопоставимости, в порядке первого появления
     const G = new Map();
     for (const r of all) { const k = compKey(r); if (!G.has(k)) G.set(k, []); G.get(k).push(r); }
     const vars = [...G.entries()].map(([key, rows]) => ({key, name: varName(rows[0]), cond: condText(rows[0]), ex: rows[0].ex,
       sub: changeKind(pl, rows[0]) === 'sub', from: rows[0].date, to: rows[rows.length - 1].date, ...variantResult(rows)}));
     // переходы: по датам, когда менялся вариант (первый лучший подход дня)
-    const T = topByDate(all), steps = [];
+    // R-08: «освоен новый вариант» — только впервые достигнутый более сложный вариант (амплитуда, без опоры,
+    // меньше помощи); простая смена способа выполнения и возврат к уже бывшему варианту не считаются
+    const T = topByDate(all), steps = [], seen = new Set(T.length ? [compKey(T[0])] : []);
+    let mastered = 0;
     for (let q = 1; q < T.length; q++) if (compKey(T[q]) !== compKey(T[q - 1])) {
-      const kind = stepKind(T[q - 1], T[q], bands);
+      const kind = stepKind(T[q - 1], T[q], bands), key = compKey(T[q]);
       if (kind !== 'same') steps.push({kind, date: T[q].date, from: cut(T[q - 1]), to: cut(T[q])});
+      if (['rom', 'tech', 'self'].includes(kind) && !seen.has(key)) mastered++;
+      seen.add(key);
     }
     // замены — только другое основное упражнение; считаем тренировки, а не записи
     const subD = new Map();
@@ -462,7 +505,7 @@ export function programResults(p, W, opts = {}) {
     const cmp = vars.filter(v => v.kind === 'strength').sort((a, b) => b.n - a.n || (a.to < b.to ? 1 : -1))[0] || null;
     const f0 = T[0], l0 = T[T.length - 1], fv = compKey(f0) !== compKey(l0);
     const best = all.reduce((m, r) => (e1s(extW(r), r.r) || 0) > (e1s(extW(m), m.r) || 0) ? r : m, all[0]);
-    return {ex, src: srcOf.get(ex), n: all.length, sessions: new Set(all.map(r => r.date)).size, used: lastR.ex, subs, subN, back, vars, steps,
+    return {ex, key, src: srcOf.get(key), n: all.length, sets: all.reduce((n, r) => n + setsOfRec(r).length, 0), sessions: new Set(all.map(r => r.date)).size, used: lastR.ex, mastered, subs, subN, back, vars, steps,
       // краткий итог строки: первый и последний результат программы; прирост — только если вариант не менялся
       first: fv ? cut(f0) : main.first, last: fv ? cut(l0) : main.last, best: {w: extW(best), r: best.r},
       dw: fv ? null : main.dw, pct: fv ? null : main.pct, e1a: fv ? null : main.e1a, e1z: fv ? null : main.e1z, ton: fv ? null : main.ton,
@@ -475,8 +518,8 @@ export function programResults(p, W, opts = {}) {
   const withTon = items.filter(i => i.ton != null);
   const avgTon = withTon.length ? withTon.reduce((s, i) => s + i.ton, 0) / withTon.length : null;
   const top3 = [...withPct].sort((x, y) => y.cmp.pct - x.cmp.pct).slice(0, 3).map(i => i.cmp.ex || i.ex);
-  // освоены новые варианты: подтверждённые переходы внутри того же упражнения (не замены, не облегчение)
-  const newVars = items.reduce((n, i) => n + i.steps.filter(x => ['rom', 'tech', 'self', 'variant'].includes(x.kind)).length, 0);
+  // освоены новые варианты: впервые достигнутые более сложные варианты (не замены, не облегчение, не смена способа)
+  const newVars = items.reduce((n, i) => n + (i.mastered || 0), 0);
   return {sessions: ws.length, planned: slots(p).length, skipped: progressOf(p).skipped, from: ws[0]?.date || null, to: ws[ws.length - 1]?.date || null,
     tonnage: Math.round(ton), avgPct: avg, avgN: withPct.length, avgOf: done.length, avgTon, top: top3, newVars, items};
 }
@@ -510,16 +553,17 @@ export function planFact(p, W) {
       const pl = planAt(it, x.w), hit = M.get(k).map(j => w.items[j]), name = it.ex || it.src;
       if (!hit.length) return {ex: name, plan: pl, fact: null, parts: [], sets: {done: 0, dev: 0, nodata: 0, plan: pl.s || 0, total: 0}, st: 'miss'};
       // вес тренера сравнивается только с тем же вариантом (тот же снаряд или тренажёр)
-      const P = resolve(it), sd = setsDone(pl, hit, it.w, {cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any'); }});
+      const P = resolve(it), sd = setsDone(pl, hit, it.w, {cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && (!it.mc || !r.mc || String(r.mc) === String(it.mc)) && !reqMiss(it, r).length; }});
       const work = hit.filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
       // замена — только другое основное упражнение; другой вариант того же упражнения — не замена (раздел 5)
       const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' ? 'var' : ''; };
       const subs = hit.filter(i => kind(i) === 'sub'), vars = hit.filter(i => kind(i) === 'var');
       const parts = hit.map(i => ({ex: i.ex, v: i.v || '', s: setsOfRec(i).length, r: i.r, w: extW(i), sets: i.sets || null, sub: kind(i) === 'sub', var: kind(i) === 'var', ...(i.wu ? {wu: true} : {})}));
       // тренер указал конкретный вариант (оборудование в названии или «обязательно») — другой вариант фиксируется как отклонение
-      const strict = !!it.req || specific(it), offVar = strict && vars.length > 0;
+      // R-06: отклонение — любое невыполненное обязательное условие («без степа» сделано со степом, другой тренажёр)
+      const strict = !!it.req || specific(it), miss = strict ? [...new Set(hit.filter(i => !i.wu && changeKind(it, i) !== 'sub').flatMap(i => reqMiss(it, i)))] : [], offVar = miss.length > 0;
       const st = sd.done >= sd.plan ? (offVar ? 'dev' : 'ok') : sd.done + sd.dev + sd.nodata >= sd.plan ? (sd.dev ? 'dev' : 'nodata') : 'under';
-      return {ex: name, plan: pl, fact: {s, r, w: wt, ...(subs.length ? {sub: subs[0].ex} : {}), ...(vars.length ? {var: vars[0].ex} : {})}, parts, sets: sd, st, ...(offVar ? {offVar: true} : {})};
+      return {ex: name, plan: pl, fact: {s, r, w: wt, ...(subs.length ? {sub: subs[0].ex} : {}), ...(vars.length ? {var: vars[0].ex} : {})}, parts, sets: sd, st, ...(offVar ? {offVar: true, miss} : {})};
     });
     const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.done, 0), ok = rows.filter(r => r.st === 'ok').length;
     out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: (w.items || []).filter((_, j) => !used.has(j)).map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
@@ -559,12 +603,14 @@ export function reportModel(r, F = null) {
     const kinds = [...new Set(i.steps.filter(x => x.kind !== 'sub').map(x => STEP_TXT[x.kind]))];
     let verdict, cls = '';
     if (i.vchg && i.pct == null) verdict = [...kinds, 'Прямое сравнение силы недоступно'].join('. ');
-    else if (i.sessions < 2) verdict = 'Динамика появится после повторного сопоставимого результата';
+    else if (i.sessions < 2) verdict = 'Динамика — после повторного результата';
     else { const c = varChange({n: i.nv, kind: i.kind, pct: i.pct, first: i.first, last: i.last}); verdict = c.txt; cls = c.cls; }
-    return {ex: i.ex, name: i.ex, head, first: resTxt(i.first), last: resTxt(i.last), verdict, cls,
+    // V-06: одна запись — одна строка «Первый результат», без повтора последнего значения и пояснений
+    const single = i.sessions < 2 && nv < 2 && !subN;
+    return {ex: i.ex, name: i.ex, head, single, first: resTxt(i.first), last: single ? '' : resTxt(i.last), verdict, cls,
       subs: i.subs.map(s => ({name: s, n: i.subN[s]})), back: i.back,
       vars: i.vars.map(v => { const c = varChange(v); return {name: v.cond ? v.cond.replace(/^./, ch => ch.toUpperCase()) : v.ex, ex: v.ex, sub: v.sub, n: v.n, nTxt: trn(v.n),
-        first: resTxt(v.first), last: resTxt(v.last), change: c.txt, cls: c.cls, note: v.n < 2 ? 'Динамика появится после повторного сопоставимого результата' : ''}; })};
+        first: resTxt(v.first), last: v.n > 1 ? resTxt(v.last) : '', change: c.txt, cls: c.cls, note: ''}; })};
   });
   const subs = items.flatMap(i => i.subs.map(s => ({orig: i.ex, sub: s.name, n: s.n, back: i.back})));
   return {tiles, items, subs};

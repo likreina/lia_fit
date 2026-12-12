@@ -18,7 +18,7 @@ function libItems(){
   const items=CATALOG.map(c=>({n:c.n,eq:c.eq,wt:c.wt,m:(C.M()[c.n]?.m)||c.m,st:stat.get(c.n)}));
   for(const [k,o] of stat)if(!catalogOf(k)){const p=profileOf(k,C.M());items.push({n:k,eq:'',m:p?.m||{},st:o,own:true})}
   return items}
-let lLim=24,lKey='';
+let lLim=12,lKey='';
 // сложность техники — ориентир по оборудованию: тренажёры проще свободных весов
 const ADV_RE=/подтяг|брусь|становая|рывок|толчок|пистолет|выход силой|фронтальн|румынск|гуд ?монинг|болгарск/i;
 const lvlOf=x=>ADV_RE.test(x.n)||x.eq==='bb'?'adv':['mc','pl','cb','rb','sm'].includes(x.eq)?'beg':'mid';
@@ -33,7 +33,7 @@ export function renderLibrary(){
   let L=libItems().map(x=>({...x,score:lSel.size?[...lSel].reduce((s,k)=>s+(x.m[k]||0),0):0}));
   L=L.filter(x=>(!lSel.size||x.score>0)&&(!eq||x.eq===eq)&&(!lv||lvlOf(x)===lv)&&(!dn||(dn==='fav'?fav.has(x.n):dn==='recent'?!!x.st&&x.st.last>=d30:(dn==='done')===!!x.st))&&(!q||x.n.toLowerCase().replace(/ё/g,'е').includes(q)));
   L.sort((a,b)=>b.score-a.score||(!!b.st-!!a.st)||a.n.localeCompare(b.n,'ru'));
-  const done=L.filter(x=>x.st).length,key=[...lSel].join()+'|'+q+'|'+eq+'|'+dn+'|'+lv;if(key!==lKey){lKey=key;lLim=24}
+  const done=L.filter(x=>x.st).length,key=[...lSel].join()+'|'+q+'|'+eq+'|'+dn+'|'+lv;if(key!==lKey){lKey=key;lLim=12}
   // основное упражнение → вложенные варианты (аудит 1А.2, раздел 3): одна карточка на семейство
   const fam=new Map();for(const x of L){const f=resolveEx({ex:x.n}).fid;if(!fam.has(f))fam.set(f,[]);fam.get(f).push(x)}
   const G=[...fam.entries()].map(([f,xs])=>({f,n:famName(f)||xs[0].n,xs,x:xs[0]}));
@@ -43,11 +43,11 @@ export function renderLibrary(){
     <span class="lva"><button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${x.st?`<button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:''}${C.canWrite()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</span></li>`;
   C.setHTML($('#llist'),GG.length?GG.map(g=>g.xs.length>1?`<article class="lcard lfam${g.xs.some(x=>x.st)?' done':''}">
     <div class="lt"><h3>${esc(g.n)}${riskBadge(g.x.n)}</h3><span class="tag">${g.xs.length} ${plural(g.xs.length,'вариант','варианта','вариантов')}</span></div>
-    <dl class="lroles">${musRoles(g.x.m).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
-    <details class="lvars"${q||g.xs.some(x=>x.st)?' open':''}><summary>Варианты выполнения</summary><ul>${g.xs.map(varLi).join('')}</ul></details>
+    <dl class="lroles">${musRoles(g.x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
+    <details class="lvars"${q?' open':''}><summary>Варианты выполнения${g.xs.some(x=>x.st)?' · есть в дневнике':''}</summary><ul>${g.xs.map(varLi).join('')}</ul></details>
   </article>`:g.x).map(x=>typeof x==='string'?x:`<article class="lcard${x.st?' done':''}">
     <div class="lt"><h3>${esc(x.n)}${riskBadge(x.n)}</h3><button type="button" class="ghost ic lfav" data-lfav="${esc(x.n)}" aria-pressed="${fav.has(x.n)}" aria-label="${fav.has(x.n)?'Убрать из избранного':'В избранное'}: ${esc(x.n)}">${fav.has(x.n)?'★':'☆'}</button>${x.eq?`<span class="tag">${esc(EQ[x.eq])}</span>`:'<span class="tag">своё</span>'}${x.wt==='arm'||x.wt==='leg'?`<span class="tag" title="Вес записывается ${x.wt==='arm'?'на одну руку':'на одну ногу'}, в тоннаже считается дважды">${x.wt==='arm'?'кг на руку':'кг на ногу'}</span>`:''}</div>
-    <dl class="lroles">${musRoles(x.m).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
+    <dl class="lroles">${musRoles(x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
     <div class="lf">${x.st?`<span class="ldone">В дневнике ${x.st.n} ${raz(x.st.n)}, последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${C.canWrite()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join('')+(all>GG.length?`<button type="button" class="ghost lmore" data-lmore>Показать ещё (${all-GG.length})</button>`:''):'<div class="empty">Ничего не нашлось — попробуй убрать часть мышц или фильтров</div>');
 }
@@ -61,7 +61,7 @@ $('#lmus').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if
 for(const id of ['#lq','#leq','#ldone','#llv'])$(id).addEventListener('input',renderLibrary);
 $('#tab-library .lsp').addEventListener('click',e=>{const b=e.target.closest('[data-lsp]');if(!b)return;const sp=b.dataset.lsp==='sp';for(const c of $('#tab-library .lsp').children)c.setAttribute('aria-pressed',c===b);$('#lpick').hidden=sp;$('#lbar').hidden=sp;$('#lcount').hidden=sp;$('#llist').hidden=sp;$('#lsports').hidden=!sp});
 $('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#ldone').value='';$('#llv').value='';renderLibrary()};
-$('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lmore!==undefined){lLim+=24;renderLibrary();return}
+$('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lmore!==undefined){lLim+=12;renderLibrary();return}
   if(b.dataset.lfav){const n=b.dataset.lfav,F=new Set(C.PR().favEx||[]);F.has(n)?F.delete(n):F.add(n);C.change({t:'prof',p:{favEx:[...F]}});renderLibrary();return}
   if(b.dataset.lgo)C.goGrowth(b.dataset.lgo);
   else if(b.dataset.ladd)C.openEd(null,false,b.dataset.ladd);

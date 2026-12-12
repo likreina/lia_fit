@@ -179,7 +179,7 @@ test('PG-11: за программу три варианта — история 
   assert.equal(it.vars[1].n, 2);
   assert.equal(it.vars[2].kind, null, 'один раз — без динамики');
   assert.equal(it.pct, null, 'общий процент силы при смене варианта не считается');
-  assert.equal(r.newVars, 2);
+  assert.equal(r.newVars, 1, 'R-08: освоен один более сложный вариант (со степа); переход «с поддержкой» — смена способа, не освоение');
   assert.equal(r.avgN, 1); assert.equal(r.avgOf, 1);
 });
 
@@ -251,4 +251,15 @@ test('смена условий посреди упражнения: сдела�
   const E2 = [{ex: 'Присед со штангой', sets: [s(false)]}];
   replaceEntry(E2, 0, {ex: 'Присед в Смите', sets: []});
   assert.equal(E2[0].sets.length, 1);
+});
+
+test('V-06: единственный результат — одна строка «Первый результат», без повтора последнего и пояснений', async () => {
+  const {reportModel} = await import('../../assets/js/program.js');
+  const P = {...prog([{ex: 'Болгарские выпады', plan: [{s: 3, r: 8, raw: '3×8'}]}], 3), name: 'Тест'};
+  const W = [wk(0, [{...B, nd: 2, s: 3, r: 8, w: 10}])];
+  const [it] = reportModel(programResults(P, W), planFact(P, W)).items;
+  assert.equal(it.single, true);
+  assert.equal(it.last, '', 'последний результат не дублирует первый');
+  assert.ok(it.first);
+  assert.ok(it.vars.every(v => !v.note && !v.last), 'пояснение об отсутствии динамики не повторяется');
 });

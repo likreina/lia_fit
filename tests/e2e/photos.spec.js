@@ -4,6 +4,7 @@ import {test, expect} from './fixtures.js';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAA8CAIAAACb22+3AAAAOklEQVR4nO3NIQEAMAgAsPOEaBITiw4YzFZg0ZXvwj9ZxWKxWCwWi8VisVgsFovFYrFYLBaLxWLx0gC/OQHqHLmMwQAAAABJRU5ErkJggg==', 'base64');
 
 test('фото прогресса сохраняются на устройстве и сравниваются ползунком', async ({page, repo, errors}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
   await page.goto('/app/#body');
   await expect(page.locator('#phh')).toHaveText('Фото прогресса');
   for (const d of ['2026-09-01', '2026-11-20']) {

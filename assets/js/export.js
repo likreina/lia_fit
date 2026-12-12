@@ -1,7 +1,7 @@
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {groups, wtOf, e1, prsOf, MEAS_EXTRA} from './core.js';
+import {groups, wtOf, e1s, extW, prsOf, MEAS_EXTRA} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, itemTonnage, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
@@ -61,7 +61,7 @@ export function buildWorkbook(ExcelJS, data) {
       const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
       const isPr = prSet.has(w.id + '|' + it.ex);
       const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
-        wt: WT[wtOf(it)], t: p ? Math.round(itemTonnage(it, p, bw, MM[it.mc])) || null : null, e: r1(e1(it.w, it.r)),
+        wt: WT[wtOf(it)], t: p ? Math.round(itemTonnage(it, p, bw, MM[it.mc])) || null : null, e: r1(e1s(extW(it), it.r)),
         pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
       if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
       if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
@@ -148,7 +148,7 @@ export function buildWorkbook(ExcelJS, data) {
       ps.addRow({p: p.name, ex: 'Сводка', t: M.tiles.map(([l, v, sm]) => `${l}: ${v}${sm ? ` (${sm})` : ''}`).join(' · ')}).font = {bold: true};
       for (const i of M.items) {
         ps.addRow({p: p.name, ex: i.name, v: i.head, a: i.first, z: i.last, t: i.verdict}).font = {bold: true};
-        for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (замена: ${v.ex})` : v.name, n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: v.change});
+        if (!i.single) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (замена: ${v.ex})` : v.name, n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: v.change});
       }
       for (const x of M.subs) ps.addRow({p: p.name, ex: x.orig, v: `Замена: ${x.sub}`, n: x.n, t: x.back ? 'возврат к исходному упражнению' : ''});
     }
