@@ -119,8 +119,10 @@ jobs:
         run: |
           api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' "$@"; }
           P=https://api.cloudflare.com/client/v4/accounts/$ACC/pages/projects/strebivo-test/domains
-          if ! api "$P/$D" | grep -q '"success":true'; then
-            api -X POST "$P" -d "{\"name\":\"$D\"}" | grep -q '"success":true' || NOTE="привязка к проекту"
+          G=$(api "$P/$D"); echo "Cloudflare, домен в проекте: $(echo "$G" | node -pe 'const j=JSON.parse(require("fs").readFileSync(0));j.success?"есть, статус "+j.result.status:JSON.stringify(j.errors)')"
+          if ! echo "$G" | grep -q '"success":true'; then
+            R=$(api -X POST "$P" -d "{\"name\":\"$D\"}"); echo "Cloudflare, привязка: $(echo "$R" | node -pe 'const j=JSON.parse(require("fs").readFileSync(0));j.success?"ок":JSON.stringify(j.errors)')"
+            echo "$R" | grep -qiE '"success":true|already' || NOTE="привязка к проекту"
           fi
           Z=$(api "https://api.cloudflare.com/client/v4/zones?name=strebivo.com" | node -pe 'JSON.parse(require("fs").readFileSync(0)).result?.[0]?.id||""')
           if [ -n "$Z" ]; then
