@@ -109,11 +109,13 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           ON_TEST: ${{ contains(github.event.pull_request.labels.*.name, 'test') }}
           FORK: ${{ github.event.pull_request.head.repo.full_name != '' && github.event.pull_request.head.repo.full_name != github.repository }}
+          # Dependabot не получает секреты Actions — как и PR из форка, без публикации
+          BOT: ${{ github.actor == 'dependabot[bot]' }}
         run: |
           set -euo pipefail
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            if [ "$FORK" = true ]; then
-              echo "PR из форка: секреты не передаются, публикация пропущена." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            if [ "$FORK" = true ] || [ "$BOT" = true ]; then
+              echo "PR из форка или от Dependabot: секреты не передаются, публикация пропущена." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
             M="Секреты Cloudflare (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID) не заданы — TEST не опубликован. См. docs/RELEASE.md, раздел TEST."
             echo "::error::$M"; echo "$M" >> "$GITHUB_STEP_SUMMARY"; exit 1
           fi

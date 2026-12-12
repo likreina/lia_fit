@@ -103,7 +103,8 @@ jobs:
         if: vars.TEST_URL != ''
         env:
           TEST_URL: ${{ vars.TEST_URL }}
-        run: node scripts/test-redirect.mjs dist/test "$TEST_URL"
+        # скрипт — из тестовой ветки: в стабильной копии его может ещё не быть
+        run: node .develop/scripts/test-redirect.mjs dist/test "$TEST_URL"
       # в version.json каждого канала — ровно тот коммит, который проверял CI
       - name: Сверка коммитов
         env:
