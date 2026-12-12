@@ -284,6 +284,7 @@ export function variantsOf(fid) {
 
 // Свои названия (из дневника и программ): семейство по ключевым словам, параметры — из текста.
 // Порядок важен: более узкие правила раньше («болгарск» раньше «выпад», «на одной ноге» раньше «мост»).
+/** @type {Array<[RegExp, string]>} */
 const KW = [
   [/болгарск|сплит.?присед/, 'bulgarian'],
   [/жим\s+(одной|1)\s+ног/, 'single_leg_press'],
@@ -418,6 +419,7 @@ export function resolve(it) {
   return {fid, vid: vid || 'any', vn, p, known, amb, uni: !!FAMILIES[fid]?.uni};
 }
 // резинка: явное поле или цвет в пометке («Зелёная резинка (17–54 кг)»); свой справочник — по id
+/** @type {Array<[string, RegExp]>} */
 const BAND_RE = [['orange', /оранж|ж[её]лт|orange|yellow/], ['red', /красн|\bred\b/], ['purple', /фиолет|purple/], ['green', /зел[её]н|green/], ['blue', /син|ч[её]рн|blue|black/]];
 export function bandKey(it) {
   if (it?.band) return it.band;
