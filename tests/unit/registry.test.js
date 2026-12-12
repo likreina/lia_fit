@@ -21,6 +21,9 @@ test('у каждого вида спорта заполнен контракт'
     if (s.metrics.includes('rounds')) assert.ok(s.blocks.includes('rounds'), `${at}: раунды`);
     if (s.metrics.includes('hold')) assert.ok(s.blocks.includes('holds'), `${at}: удержания`);
     if (s.fields.includes('pool')) assert.equal(s.du, 'm', `${at}: бассейн — в метрах`);
+    assert.ok(['dist', 'text'].includes(s.goal), `${at}: вид цели`);
+    if (s.goal === 'dist') assert.ok(s.du && s.metrics.includes('dist'), `${at}: цель по дистанции`);
+    assert.ok(s.plan === null || BLOCKS[s.plan], `${at}: тип программы`);
     if (s.fields.includes('segments')) assert.ok(s.fields.includes('dist'), `${at}: отрезки`);
   }
 });
@@ -34,7 +37,7 @@ test('единицы дистанции и темпа берутся из рее
 });
 
 test('новый вид спорта — одна запись в реестре, карточка прогресса строится без правок экранов', () => {
-  const sup = {id: 'sup', n: 'Сапборд', blocks: ['intervals'], dist: true, du: 'km', fields: ['dur', 'dist', 'rpe'], metrics: ['n', 'time', 'dist', 'pace'], ah: 'paddleSports', hc: 'EXERCISE_TYPE_PADDLING', fit: 'stand_up_paddleboarding'};
+  const sup = {id: 'sup', n: 'Сапборд', blocks: ['intervals'], dist: true, du: 'km', fields: ['dur', 'dist', 'rpe'], metrics: ['n', 'time', 'dist', 'pace'], goal: 'dist', plan: null, ah: 'paddleSports', hc: 'EXERCISE_TYPE_PADDLING', fit: 'stand_up_paddleboarding'};
   SPORTS.push(sup);
   try {
     assert.equal(sportOf('sup').n, 'Сапборд');

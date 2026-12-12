@@ -146,11 +146,11 @@ function sportsHTML(P) {
       <p class="ovl">Тренировок в неделю</p>${seg('spf', s.id, [1, 2, 3, 4, 5, 6, 7].map(x => [x, String(x)]), s.freq, 'Тренировок в неделю: ' + n)}
       <p class="ovl">Тренер</p>${seg('spc', s.id, [['0', 'Без тренера'], ['1', 'Есть тренер']], s.coach ? '1' : '0', 'Тренер: ' + n)}
       <form class="pfspg" data-spgoal="${s.id}"><p class="ovl">Цель</p>
-        ${sp.dist ? `<div class="pfgrow"><label class="f">Тип<select data-gt><option value="time"${gt === 'time' ? ' selected' : ''}>Дистанция за время</option><option value="dist"${gt === 'dist' ? ' selected' : ''}>Дистанция без остановки</option><option value="text"${gt === 'text' ? ' selected' : ''}>Своими словами</option></select></label>
+        ${sp.goal === 'dist' ? `<div class="pfgrow"><label class="f">Тип<select data-gt><option value="time"${gt === 'time' ? ' selected' : ''}>Дистанция за время</option><option value="dist"${gt === 'dist' ? ' selected' : ''}>Дистанция без остановки</option><option value="text"${gt === 'text' ? ' selected' : ''}>Своими словами</option></select></label>
         <label class="f">Дистанция<input data-gm inputmode="decimal" value="${g ? esc(fmt(unit === 'm' ? g.m : g.m / 1000)) : ''}" placeholder="${unit === 'm' ? '2000' : '5'}"></label>
         <label class="f">Единицы<select data-gu><option value="km"${unit === 'km' ? ' selected' : ''}>км</option><option value="m"${unit === 'm' ? ' selected' : ''}>м</option></select></label>
         <label class="f" data-gtw>Время<input data-gs autocomplete="off" value="${g && g.s ? esc(mmss(g.s)) : ''}" placeholder="25:00"></label></div>` : ''}
-        <label class="f" data-gtx${sp.dist && gt !== 'text' ? ' hidden' : ''}>${sp.dist ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || !sp.dist ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
+        <label class="f" data-gtx${sp.goal === 'dist' && gt !== 'text' ? ' hidden' : ''}>${sp.goal === 'dist' ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || !sp.goal === 'dist' ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
         <p class="note flag" data-gerr role="alert"></p><button type="submit">Сохранить цель</button></form>
     </details></li>`; }).join('')}</ul>
   </section>`;

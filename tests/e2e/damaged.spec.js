@@ -24,3 +24,29 @@ test('повреждённые блоки «другой тренировки» 
   // в GitHub не уходит «исправленная» версия: повреждённые записи остаются как были
   expect(repo.data.profile.acts).toEqual(BAD);
 });
+
+test('при следующих синхронизациях повреждённые записи не удаляются и не перезаписываются', async ({page, repo, errors}) => {
+  repo.data.profile = {wgoal: 3, pseed: 2, acts: structuredClone(BAD)};
+  await withToken(page);
+  await page.goto('/app/#body');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  // новая запись: дневник целиком уходит в GitHub
+  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+  await page.locator('#b_d').fill('2030-02-01');
+  await page.locator('#b_w').fill('61,4');
+  await page.locator('#bform button[type=submit]').click();
+  await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
+  await expect.poll(() => repo.data.body.some(m => m.date === '2030-02-01')).toBe(true);
+  expect(repo.data.profile.acts).toEqual(BAD);
+  // смена цели — операция над анкетой: список других тренировок она не трогает
+  const n = repo.puts.length;
+  await page.goto('/app/#profile');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  await page.reload();
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  expect(repo.puts.length).toBeGreaterThanOrEqual(n);
+  for (const p of repo.puts) {
+    const d = JSON.parse(Buffer.from(p.content, 'base64').toString('utf8'));
+    expect(d.profile.acts).toEqual(BAD);
+  }
+});

@@ -10,28 +10,29 @@ export const SCHEMA = 3;
 // Реестр видов спорта (контракт Sport Registry, docs/architecture/SPORTS.md).
 // id постоянные: по ним связываются записи, цели, программы и тренеры — не переименовывать.
 // blocks — виды блоков записи; fields — поля формы записи (FIELDS); metrics — показатели в «Прогрессе» (METRICS);
-// du — единица дистанции: 'km' (темп на 1 км) или 'm' (темп на 100 м).
+// du — единица дистанции: 'km' (темп на 1 км) или 'm' (темп на 100 м); goal — вид цели: 'dist' (дистанция,
+// дистанция за время) или 'text' (своими словами); plan — тип строк программы тренера ('sets'; null — программ пока нет).
 // ah — тип Apple HealthKit (HKWorkoutActivityType), hc — Health Connect (ExerciseSessionRecord), fit — sport в формате FIT.
 // Новый вид спорта — одна запись здесь и строка в контрактном тесте: экраны берут всё из реестра.
 const BASE = ['dur', 'rpe', 'hr', 'kcal'], CARDIO = ['n', 'time', 'dist', 'pace'];
 export const SPORTS = [
-  {id: 'strength', n: 'Силовые', blocks: ['sets'], fields: ['dur', 'sets', 'rpe', 'kcal'], metrics: ['n', 'time'], ah: 'traditionalStrengthTraining', hc: 'EXERCISE_TYPE_STRENGTH_TRAINING', fit: 'training'},
-  {id: 'run', n: 'Бег', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, ah: 'running', hc: 'EXERCISE_TYPE_RUNNING', fit: 'running'},
-  {id: 'walk', n: 'Ходьба', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist'], metrics: CARDIO, ah: 'walking', hc: 'EXERCISE_TYPE_WALKING', fit: 'walking'},
-  {id: 'bike', n: 'Велоспорт', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, ah: 'cycling', hc: 'EXERCISE_TYPE_BIKING', fit: 'cycling'},
-  {id: 'swim', n: 'Плавание', blocks: ['intervals'], dist: true, pool: true, du: 'm', fields: [...BASE, 'dist', 'segments', 'pool'], metrics: CARDIO, ah: 'swimming', hc: 'EXERCISE_TYPE_SWIMMING_POOL', fit: 'swimming'},
-  {id: 'crossfit', n: 'Кроссфит', blocks: ['rounds', 'sets'], fields: [...BASE, 'rounds', 'sets'], metrics: ['n', 'time', 'rounds'], ah: 'crossTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'training'},
-  {id: 'hiit', n: 'HIIT', blocks: ['rounds', 'sets', 'holds'], fields: [...BASE, 'rounds', 'sets', 'holds'], metrics: ['n', 'time', 'rounds', 'hold'], ah: 'highIntensityIntervalTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'hiit'},
-  {id: 'yoga', n: 'Йога', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
-  {id: 'pilates', n: 'Пилатес', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], ah: 'pilates', hc: 'EXERCISE_TYPE_PILATES', fit: 'training'},
-  {id: 'combat', n: 'Единоборства', blocks: ['rounds'], fields: [...BASE, 'rounds'], metrics: ['n', 'time', 'rounds'], ah: 'boxing', hc: 'EXERCISE_TYPE_BOXING', fit: 'boxing'},
-  {id: 'racket', n: 'Ракеточные', blocks: [], fields: BASE, metrics: ['n', 'time'], ah: 'tennis', hc: 'EXERCISE_TYPE_TENNIS', fit: 'tennis'},
-  {id: 'team', n: 'Командные игры', blocks: [], fields: BASE, metrics: ['n', 'time'], ah: 'soccer', hc: 'EXERCISE_TYPE_SOCCER', fit: 'soccer'},
-  {id: 'winter', n: 'Зимние виды', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, ah: 'downhillSkiing', hc: 'EXERCISE_TYPE_SKIING', fit: 'alpine_skiing'},
-  {id: 'multi', n: 'Смешанная тренировка', blocks: ['intervals', 'sets', 'rounds', 'holds'], du: 'km', fields: [...BASE, 'dist', 'sets', 'rounds', 'holds'], metrics: ['n', 'time', 'dist', 'rounds', 'hold'], ah: 'mixedCardio', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'multisport'},
-  {id: 'other', n: 'Другой спорт', blocks: [], fields: BASE, metrics: ['n', 'time'], ah: 'other', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'generic'},
+  {id: 'strength', n: 'Силовые', blocks: ['sets'], fields: ['dur', 'sets', 'rpe', 'kcal'], metrics: ['n', 'time'], goal: 'text', plan: 'sets', ah: 'traditionalStrengthTraining', hc: 'EXERCISE_TYPE_STRENGTH_TRAINING', fit: 'training'},
+  {id: 'run', n: 'Бег', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'running', hc: 'EXERCISE_TYPE_RUNNING', fit: 'running'},
+  {id: 'walk', n: 'Ходьба', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'walking', hc: 'EXERCISE_TYPE_WALKING', fit: 'walking'},
+  {id: 'bike', n: 'Велоспорт', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'cycling', hc: 'EXERCISE_TYPE_BIKING', fit: 'cycling'},
+  {id: 'swim', n: 'Плавание', blocks: ['intervals'], dist: true, pool: true, du: 'm', fields: [...BASE, 'dist', 'segments', 'pool'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'swimming', hc: 'EXERCISE_TYPE_SWIMMING_POOL', fit: 'swimming'},
+  {id: 'crossfit', n: 'Кроссфит', blocks: ['rounds', 'sets'], fields: [...BASE, 'rounds', 'sets'], metrics: ['n', 'time', 'rounds'], goal: 'text', plan: null, ah: 'crossTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'training'},
+  {id: 'hiit', n: 'HIIT', blocks: ['rounds', 'sets', 'holds'], fields: [...BASE, 'rounds', 'sets', 'holds'], metrics: ['n', 'time', 'rounds', 'hold'], goal: 'text', plan: null, ah: 'highIntensityIntervalTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'hiit'},
+  {id: 'yoga', n: 'Йога', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], goal: 'text', plan: null, ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
+  {id: 'pilates', n: 'Пилатес', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], goal: 'text', plan: null, ah: 'pilates', hc: 'EXERCISE_TYPE_PILATES', fit: 'training'},
+  {id: 'combat', n: 'Единоборства', blocks: ['rounds'], fields: [...BASE, 'rounds'], metrics: ['n', 'time', 'rounds'], goal: 'text', plan: null, ah: 'boxing', hc: 'EXERCISE_TYPE_BOXING', fit: 'boxing'},
+  {id: 'racket', n: 'Ракеточные', blocks: [], fields: BASE, metrics: ['n', 'time'], goal: 'text', plan: null, ah: 'tennis', hc: 'EXERCISE_TYPE_TENNIS', fit: 'tennis'},
+  {id: 'team', n: 'Командные игры', blocks: [], fields: BASE, metrics: ['n', 'time'], goal: 'text', plan: null, ah: 'soccer', hc: 'EXERCISE_TYPE_SOCCER', fit: 'soccer'},
+  {id: 'winter', n: 'Зимние виды', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'downhillSkiing', hc: 'EXERCISE_TYPE_SKIING', fit: 'alpine_skiing'},
+  {id: 'multi', n: 'Смешанная тренировка', blocks: ['intervals', 'sets', 'rounds', 'holds'], du: 'km', fields: [...BASE, 'dist', 'sets', 'rounds', 'holds'], metrics: ['n', 'time', 'dist', 'rounds', 'hold'], goal: 'text', plan: null, ah: 'mixedCardio', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'multisport'},
+  {id: 'other', n: 'Другой спорт', blocks: [], fields: BASE, metrics: ['n', 'time'], goal: 'text', plan: null, ah: 'other', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'generic'},
   // старое объединённое значение: читается, но в выборе не показывается
-  {id: 'mind', n: 'Йога и пилатес', legacy: true, blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
+  {id: 'mind', n: 'Йога и пилатес', legacy: true, blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], goal: 'text', plan: null, ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
 ];
 // Словари контракта: поля формы записи и показатели прогресса
 export const FIELDS = {dur: 'Длительность', dist: 'Дистанция', segments: 'Отрезки', pool: 'Бассейн', sets: 'Подходы', rounds: 'Раунды', holds: 'Удержания', rpe: 'RPE', hr: 'Пульс', kcal: 'Ккал'};

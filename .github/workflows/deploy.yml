@@ -91,10 +91,19 @@ jobs:
       - name: Стабильная версия
         run: npm run build
       - name: Тестовая версия → /test/
+        if: vars.TEST_URL == ''
         working-directory: .develop
         run: |
           npm ci
           CHANNEL=test OUT=../dist/test node scripts/build.js
+      # #126: когда TEST живёт на своём адресе (переменная репозитория TEST_URL), /test/ на общем
+      # адресе с основной версией больше не отдаёт приложение — только перенаправление.
+      # Без sw.js браузер снимает старый сервис-воркер /test/; страница убирает тестовый ключ и кэш.
+      - name: /test/ → перенаправление на отдельный адрес
+        if: vars.TEST_URL != ''
+        env:
+          TEST_URL: ${{ vars.TEST_URL }}
+        run: node scripts/test-redirect.mjs dist/test "$TEST_URL"
       # в version.json каждого канала — ровно тот коммит, который проверял CI
       - name: Сверка коммитов
         env:
@@ -102,9 +111,10 @@ jobs:
           T: ${{ needs.pin.outputs.test }}
         run: |
           set -euo pipefail
-          s=$(node -p "require('./dist/version.json').commit"); t=$(node -p "require('./dist/test/version.json').commit")
+          s=$(node -p "require('./dist/version.json').commit")
           [ "$s" = "${S:0:7}" ] || { echo "стабильная: собран $s, проверен ${S:0:7}"; exit 1; }
-          [ "$t" = "${T:0:7}" ] || { echo "тестовая: собран $t, проверен ${T:0:7}"; exit 1; }
+          if [ -f dist/test/version.json ]; then t=$(node -p "require('./dist/test/version.json').commit")
+            [ "$t" = "${T:0:7}" ] || { echo "тестовая: собран $t, проверен ${T:0:7}"; exit 1; }; else t='на своём адресе'; fi
           echo "version.json совпадает с проверенными коммитами: $s / $t" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

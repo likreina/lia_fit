@@ -1,0 +1,92 @@
+name: Deploy TEST
+
+# Тестовая версия (ветка develop) на отдельном адресе — Cloudflare Pages, проект strebivo-test (#126).
+# Отдельный origin: у тестовой версии своё хранилище браузера (localStorage, IndexedDB, кэш, сервис-воркер),
+# она физически не видит ключ и данные стабильной версии на GitHub Pages. Данные — в lia_fit-qa-data.
+# Стабильная версия остаётся на GitHub Pages (workflow «Deploy»).
+#
+# Нужны секреты репозитория CLOUDFLARE_API_TOKEN (права: Cloudflare Pages — Edit) и CLOUDFLARE_ACCOUNT_ID.
+# Пока их нет, публикация пропускается с пояснением в сводке, остальное не ломается.
+on:
+  push:
+    branches: [develop]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Что публиковать как TEST: тег, ветка или SHA (пусто — develop)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  pin:
+    name: Фиксация коммита
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.p.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: p
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          res() { git rev-parse --verify "$1^{commit}" 2>/dev/null || git rev-parse --verify "origin/$1^{commit}"; }
+          S=$(res "${REF:-develop}")
+          echo "sha=$S" >> "$GITHUB_OUTPUT"
+          echo "### TEST: \`$S\` (${REF:-develop})" >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    name: Проверка
+    needs: pin
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.pin.outputs.sha }}
+
+  deploy:
+    name: Публикация на Cloudflare Pages
+    needs: [pin, check]
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+      url: https://strebivo-test.pages.dev/app/
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.pin.outputs.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Сборка тестовой версии
+        run: CHANNEL=test OUT=dist-test node scripts/build.js
+      - name: Сверка коммита
+        env:
+          T: ${{ needs.pin.outputs.sha }}
+        run: |
+          t=$(node -p "require('./dist-test/version.json').commit")
+          [ "$t" = "${T:0:7}" ] || { echo "собран $t, проверен ${T:0:7}"; exit 1; }
+      - name: Публикация
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          T: ${{ needs.pin.outputs.sha }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Секреты Cloudflare не заданы — публикация пропущена (см. docs/RELEASE.md, раздел TEST)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx --yes wrangler@4 pages project create strebivo-test --production-branch=main >/dev/null 2>&1 || true
+          npx --yes wrangler@4 pages deploy dist-test --project-name=strebivo-test --branch=main --commit-hash="$T" --commit-dirty=true
+          echo "Опубликовано: https://strebivo-test.pages.dev/app/ (\`${T:0:7}\`)" >> "$GITHUB_STEP_SUMMARY"
