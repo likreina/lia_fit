@@ -57,7 +57,7 @@ jobs:
         run: npx playwright test --project=${{ matrix.project }}
         env:
           PW_ALL: '1'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: browsers-report-${{ matrix.project }}
@@ -113,14 +113,14 @@ jobs:
           if git diff --cached --quiet; then echo 'Новых эталонов нет'; exit 0; fi
           git commit -m "Визуальные эталоны снимков экрана (созданы в CI, на утверждение владельцу)"
           git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: visual-snapshots
           path: tests/e2e/visual.spec.js-snapshots/
           if-no-files-found: ignore
           retention-days: 30
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: visual-report

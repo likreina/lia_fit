@@ -54,7 +54,7 @@ jobs:
       - name: Модульные тесты с покрытием и порогами
         run: npm run test:coverage
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-${{ inputs.ref || github.sha }}
@@ -68,7 +68,7 @@ jobs:
         run: npm run test:e2e
 
       # при падении сохраняем отчёт, трассы, снимки экрана и видео
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
