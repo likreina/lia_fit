@@ -14,6 +14,10 @@ on:
         description: 'Коммит, ветка или тег для проверки (пусто — ветка запуска)'
         required: false
         default: ''
+      baselines:
+        description: 'Записать созданные эталоны снимков коммитом в рабочую ветку (не main/develop) — для просмотра в PR'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,6 +73,8 @@ jobs:
     name: Визуальные эталоны
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -91,6 +97,17 @@ jobs:
           fi
         env:
           PW_VISUAL: '1'
+      # эталоны смотрит и утверждает владелец: GitHub показывает картинки во вкладке «Files changed» PR.
+      # Только рабочие ветки (main и develop защищены), только если ref — вершина этой ветки.
+      - name: Эталоны — коммитом в рабочую ветку
+        if: inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tests/e2e/visual.spec.js-snapshots
+          if git diff --cached --quiet; then echo 'Новых эталонов нет'; exit 0; fi
+          git commit -m "Визуальные эталоны снимков экрана (созданы в CI, на утверждение владельцу)"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

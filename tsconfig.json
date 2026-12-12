@@ -8,7 +8,9 @@
     "module": "es2022",
     "moduleResolution": "bundler",
     "lib": ["es2023", "dom"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // TypeScript 7 включает strict по умолчанию; строгие проверки JSDoc — отдельная задача
+    "strict": false
   },
   "files": ["assets/js/core.js", "assets/js/session.js", "assets/js/program.js", "assets/js/catalog.js"]
 }
