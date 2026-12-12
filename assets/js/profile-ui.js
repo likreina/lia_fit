@@ -1,6 +1,6 @@
 // Профиль: данные анкеты одним экраном, правка анкеты и настройки сводок.
 // Вход не нужен: без ключа GitHub изменения хранятся на этом устройстве.
-import {esc, fmt, num} from './core.js';
+import {esc, fmt, num, legacyFixes} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
 import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
@@ -21,6 +21,13 @@ export function initProfile(ctx) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'pf_edit') openOnboard(true);
+    else if (b.id === 'pf_fix') {
+      // R-05: исправления по залам — только после явного согласия, исходные значения остаются в записи
+      const [L, n] = legacyFixes(C.W());
+      if (!n || !confirm(`Уточнить ${n} старых записей: упражнения в залах HM, DDX, BF и болгарские с общим весом до 12.12.2026 (это Смит)? Исходные значения сохранятся в записи.`)) return;
+      const ch = L.filter((w, i) => w !== C.W()[i]);
+      C.change({t: 'ups', list: ch}); C.flash(`Уточнено записей: ${n}`);
+    }
     else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.flash('Цель на неделю сохранена'); }
     else if (b.dataset.spt) toggleSport(b.dataset.spt);
     else if (b.dataset.spx) setSport(b.dataset.spx, {exp: b.dataset.v});
@@ -76,7 +83,9 @@ export function renderProfile() {
   const wd = [...W].map(w => w.date).sort(), progs = P.programs || [];
   const wg = +P.wgoal || 3;
   const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
+  const nFix = C.canWrite() ? legacyFixes(W)[1] : 0;
   C.setHTML($('#pf_body'), `
+  ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
   <section class="panel pfcard" aria-labelledby="pf_h">
     <div class="pfhd"><span class="pfav" aria-hidden="true">${esc((name || '☺').slice(0, 1).toUpperCase())}</span>
       <div><h3 id="pf_h">${esc(name || 'Без имени')}</h3><p class="note">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p></div>

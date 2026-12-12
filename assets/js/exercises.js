@@ -379,9 +379,11 @@ export function paramsOfText(text) {
   const t = low(text), p = {};
   if (/(одн(ой|а)|1)\s+гантел/.test(t)) p.nd = 1;
   else if (/(дв(умя|е)|2)\s+гантел|гантел\S*\s+(в\s+)?обеих|по\s+гантел\S*\s+в\s+кажд/.test(t)) p.nd = 2;
-  if (/поддерж|опор\S*\s+(рук|о\s+)|держ\S*\s+за/.test(t)) p.sp = 1;
-  else if (/без\s+(поддерж|опор)/.test(t)) p.sp = 0;
-  if (/степ|платформ|возвыш|с\s+подставк|дефицит/.test(t)) p.st = 1;
+  // R-04: сначала отрицания — «без поддержки» содержит «поддерж», «без степа» содержит «степ»
+  if (/без\s+(поддерж|опор)/.test(t)) p.sp = 0;
+  else if (/поддерж|опор\S*\s+(рук|о\s+)|держ\S*\s+за/.test(t)) p.sp = 1;
+  if (/без\s+(степ|платформ|возвыш|подставк)|с\s+пола\b/.test(t)) p.st = 0;
+  else if (/степ|платформ|возвыш|с\s+подставк|дефицит/.test(t)) p.st = 1;
   if (/глубок|полн\S*\s+амплитуд/.test(t)) p.rom = 'deep';
   else if (/неполн\S*\s+амплитуд|частичн/.test(t)) p.rom = 'partial';
   if (/обратн\S*\s+хват/.test(t)) p.grip = 'reverse';
@@ -434,10 +436,21 @@ const armPair = fid => ['bulgarian', 'lunge', 'reverse_lunge', 'walking_lunge', 
 export const sameFamily = (a, b) => resolve(a).fid === resolve(b).fid;
 // Ключ сопоставимости: веса сравниваются напрямую, только если совпадают семейство, вариант,
 // тренажёр, число снарядов, опора, степ, амплитуда, хват и помощь резинки (раздел 10.2).
-export function compKey(it) {
-  const r = resolve(it), p = r.p;
-  return [r.fid, r.vid, it?.mc || '', p.nd ?? '', p.sp ?? '', p.st ?? '', p.rom || '', p.grip || '', p.band || '', p.stance || '', p.focus || ''].join('|');
+// R-03: дополнительно — зал (если тренажёр не указан: в разных залах это разные машины), формат
+// записи веса (общий / на руку / на ногу), явное число сторон и помощь гравитрона (вес на гравитроне —
+// противовес, а не отягощение: 30 и 20 кг помощи — разные ряды, а не «регресс»).
+// Неизвестное число гантелей ('?') не равно подтверждённому: такие записи с ними не сравниваются.
+// Отсутствие степа и опоры в записи = «без» (0) — так же, как явный 0 из «без степа».
+const MACH = new Set(['mc', 'lever', 'cb', 'p45', 'sm', 'gravitron']);
+export function compKey(it, gym = it?.gym) {
+  const r = resolve(it), p = r.p, n = it?.n || '', w0 = it?.wt || (/на ногу/.test(n) ? 'leg' : /на (каждую )?руку/.test(n) ? 'arm' : ''), wt = w0 === 'total' ? '' : w0;
+  const where = MACH.has(r.vid) && !it?.mc ? 'g:' + (gym || '?') : '';
+  const nd = p.nd ?? (r.amb.includes('nd') ? '?' : '');
+  const as = r.vid === 'gravitron' ? 'as:' + (+it?.w || 0) : '';
+  return [r.fid, r.vid, it?.mc || '', where, wt, it?.sd === 1 || it?.sd === 2 ? 'sd' + it.sd : '', nd, p.sp ?? 0, p.st ?? 0, p.rom || '', p.grip || '', p.band || '', p.stance || '', p.focus || '', as].join('|');
 }
+// вес на гравитроне — помощь (противовес): меньше помощи — сложнее
+export const isAssistW = it => resolve(it).vid === 'gravitron';
 // Подпись условий варианта: «две гантели, со степа, с опорой рукой»
 export function condText(it) {
   const r = resolve(it), p = r.p, out = [];
@@ -462,6 +475,7 @@ export function changeKind(a, b) {
     if (A.fid === 'pullup' && assistOf(a) > assistOf(b)) return 'easier';
     return 'variant';
   }
+  if (A.vid === 'gravitron' && (+a.w || 0) !== (+b.w || 0)) return (+b.w || 0) < (+a.w || 0) ? 'harder' : 'easier';
   const d = harder(B.p) - harder(A.p);
   if (d > 0) return 'harder';
   if (d < 0) return 'easier';

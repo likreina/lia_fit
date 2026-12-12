@@ -6,7 +6,10 @@ name: Deploy TEST
 # Стабильная версия остаётся на GitHub Pages (workflow «Deploy»).
 #
 # Нужны секреты репозитория CLOUDFLARE_API_TOKEN (права: Cloudflare Pages — Edit) и CLOUDFLARE_ACCOUNT_ID.
-# Пока их нет, публикация пропускается с пояснением в сводке, остальное не ломается.
+# R-11: без секретов публикация ПАДАЕТ (зелёная проверка без публикации вводила в заблуждение). Исключение —
+# PR из форка: GitHub не передаёт ему секреты, там публикация пропускается с пояснением.
+# После публикации version.json проверяется снаружи — по адресу публикации и на test.strebivo.com:
+# коммит должен совпасть с проверенным SHA, иначе workflow падает.
 # PR в develop — превью-сборка на своём адресе pr-<номер>.strebivo-test.pages.dev.
 # PR с меткой «test» публикуется прямо на test.strebivo.com — так этап принимают в TEST до слияния.
 on:
@@ -105,11 +108,14 @@ jobs:
           T: ${{ needs.pin.outputs.sha }}
           PR: ${{ github.event.pull_request.number }}
           ON_TEST: ${{ contains(github.event.pull_request.labels.*.name, 'test') }}
+          FORK: ${{ github.event.pull_request.head.repo.full_name != '' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
-          set -o pipefail
+          set -euo pipefail
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "Секреты Cloudflare не заданы — публикация пропущена (см. docs/RELEASE.md, раздел TEST)." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            if [ "$FORK" = true ]; then
+              echo "PR из форка: секреты не передаются, публикация пропущена." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            M="Секреты Cloudflare (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID) не заданы — TEST не опубликован. См. docs/RELEASE.md, раздел TEST."
+            echo "::error::$M"; echo "$M" >> "$GITHUB_STEP_SUMMARY"; exit 1
           fi
           B=main; [ -n "$PR" ] && [ "$ON_TEST" != true ] && B="pr-$PR"
           # проект создаётся при первой публикации; ошибку создания показываем, а не глушим
@@ -121,8 +127,23 @@ jobs:
           [ -n "$U" ] || { echo "Cloudflare не вернул адрес публикации"; exit 1; }
           [ "$B" = main ] || U=$(echo "$U" | sed -E "s#https://[a-z0-9]+\.#https://$B.#")
           echo "url=$U/app/" >> "$GITHUB_OUTPUT"
+          echo "base=$U" >> "$GITHUB_OUTPUT"
           echo "Адрес публикации: $U/app/"
           echo "Опубликовано: $U/app/ (\`${T:0:7}\`, ветка Cloudflare $B)" >> "$GITHUB_STEP_SUMMARY"
+      # R-11: проверка снаружи — опубликованный version.json содержит проверенный коммит
+      - name: Проверка опубликованной версии
+        if: steps.pub.outputs.base != ''
+        env:
+          U: ${{ steps.pub.outputs.base }}
+          T: ${{ needs.pin.outputs.sha }}
+        run: |
+          set -uo pipefail
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            c=$(curl -fsS -H 'Cache-Control: no-cache' "$U/version.json?t=$(date +%s)" | node -pe 'JSON.parse(require("fs").readFileSync(0)).commit' 2>/dev/null || true)
+            [ "$c" = "${T:0:7}" ] && { echo "$U/version.json: $c — совпадает"; echo "Снаружи: $U/version.json → \`$c\`" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+            echo "попытка $i: '$c', ждём ${T:0:7}"; sleep 15
+          done
+          echo "::error::$U/version.json не содержит ${T:0:7}"; exit 1
       # Свой домен: test.strebivo.com (зона strebivo.com в том же аккаунте Cloudflare).
       # Нужны права токена Pages:Edit и Zone DNS:Edit; без них шаг не падает, а подсказывает.
       - name: Домен test.strebivo.com
@@ -149,3 +170,15 @@ jobs:
           if [ -n "$NOTE" ]; then M="Домен $D: не хватило прав токена ($NOTE). Workers & Pages → strebivo-test → Custom domains → $D."
           else M="Домен: https://$D/app/ (сертификат выпускается до 15 минут после первой привязки)"; fi
           echo "$M"; echo "$M" >> "$GITHUB_STEP_SUMMARY"
+      - name: Проверка test.strebivo.com
+        if: steps.pub.outputs.url != '' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'test'))
+        env:
+          T: ${{ needs.pin.outputs.sha }}
+        run: |
+          set -uo pipefail
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            c=$(curl -fsS -H 'Cache-Control: no-cache' "https://test.strebivo.com/version.json?t=$(date +%s)" | node -pe 'JSON.parse(require("fs").readFileSync(0)).commit' 2>/dev/null || true)
+            [ "$c" = "${T:0:7}" ] && { echo "test.strebivo.com: $c"; echo "Снаружи: https://test.strebivo.com/version.json → \`$c\`" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+            echo "попытка $i: '$c', ждём ${T:0:7}"; sleep 20
+          done
+          echo "::error::https://test.strebivo.com/version.json не содержит ${T:0:7}"; exit 1

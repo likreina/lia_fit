@@ -1,4 +1,4 @@
-import {test, expect, withToken, DATA} from './fixtures.js';
+import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
 const lastDate = DATA.workouts.map(w => w.date).sort().pop();
 // день после последней тренировки в дневнике — сегодня ещё не тренировалась
 const dayAfter = new Date(new Date(lastDate + 'T10:00:00').getTime() + 864e5);
@@ -197,7 +197,7 @@ test('поиск зала по стране и городу (OpenStreetMap)', as
   await page.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({json: [{display_name: 'Казань, Татарстан, Россия', boundingbox: ['55.6', '55.9', '48.8', '49.3']}]}));
   await page.route('https://overpass-api.de/**', r => r.fulfill({json: {elements: [{tags: {name: 'Фитнес Лайт', 'addr:street': 'улица Баумана', 'addr:housenumber': '1'}}, {tags: {name: 'Атлет'}}]}}));
   await page.goto('/app/');
-  await page.locator('#add').click();
+  await addBtn(page).click();
   await page.locator('#fgp [data-pg=""]').click();
   await page.locator('#fgf summary').click();
   await page.locator('#gf_cc').selectOption('ru');
@@ -220,7 +220,7 @@ test('поиск зала: подсказки городов по мере вв�
     {name: 'Минск', display_name: 'Минск, Гомельская область', address: {state: 'Гомельская область'}, boundingbox: ['52.1', '52.2', '30.1', '30.2']}]}));
   await page.route('https://overpass-api.de/**', r => r.fulfill({json: {elements: [{tags: {name: 'Адреналин', 'addr:street': 'улица Алешко', 'addr:housenumber': '1'}}, {tags: {name: 'Адреналин', 'addr:street': 'проспект Победителей', 'addr:housenumber': '9'}}]}}));
   await page.goto('/app/');
-  await page.locator('#add').click();
+  await addBtn(page).click();
   await page.locator('#fgp [data-pg=""]').click();
   await page.locator('#fgf summary').click();
   await page.locator('#gf_cc').selectOption('by');

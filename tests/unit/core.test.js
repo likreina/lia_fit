@@ -2,7 +2,7 @@ import {test, describe} from 'node:test';
 import assert from 'node:assert/strict';
 import {
   esc, num, fmt, dShort, dLong, e1, raz, sr, wtOf, wTxt, recsOf, lastTxt, badge,
-  groups, csv, b64e, b64d, migrate, up, applyOps,
+  groups, csv, b64e, b64d, migrate, legacyFixes, up, applyOps,
 } from '../../assets/js/core.js';
 
 const item = (o = {}) => ({ex: 'Жим', m: false, s: 3, r: 10, w: 20, v: '', l: '', n: '', wt: 'total', ...o});
@@ -79,7 +79,8 @@ describe('расчёты силы', () => {
       wo('2026-01-05', [item({w: 25})]),
     ];
     const G = groups(W);
-    assert.deepEqual(G.map(g => g.key), ['Жим', 'Планка']);
+    // R-01: группа — семейство упражнения; у неизвестных названий семейство — само название
+    assert.deepEqual(G.map(g => g.ex), ['Жим', 'Планка']);
     const press = G[0];
     assert.deepEqual(press.rows.map(r => r.date), ['2026-01-01', '2026-01-05', '2026-01-10']);
     assert.deepEqual(press.gyms, ['HM', 'DDX']);
@@ -106,17 +107,24 @@ describe('данные и синхронизация', () => {
       wo('2026-01-02', [item({ex: 'Молитва на пресс'})], 'DDX'),
       wo('2026-01-03', [item({ex: 'Жим одной ногой'})], 'BF'),
     ];
+    // R-05: общая миграция — только переименования справочника; правила по залам — отдельно, с согласия
     const [out, changed] = migrate(W);
     assert.equal(changed, true);
-    assert.deepEqual(out.map(w => w.items[0].ex),
-      ['Присед в Смите', 'Молитва на пресс, блочный тренажёр', 'Жим одной ногой, тренажёр 45° с блинами']);
-    assert.equal(out[1].items[0].m, true);
+    assert.deepEqual(out.map(w => w.items[0].ex), ['Присед в Смите', 'Молитва на пресс', 'Жим одной ногой']);
+    assert.deepEqual(out[0].items[0].orig, {ex: 'Присед в Смите узкие ноги'}, 'исходное название сохранено');
+    const [fx, n] = legacyFixes(out);
+    assert.equal(n, 2);
+    assert.deepEqual(fx.map(w => w.items[0].ex), ['Присед в Смите', 'Молитва на пресс, блочный тренажёр', 'Жим одной ногой, тренажёр 45° с блинами']);
+    assert.equal(fx[1].items[0].m, true);
+    assert.equal(fx[1].items[0].orig.ex, 'Молитва на пресс');
     assert.equal(W[0].items[0].ex, 'Присед в Смите узкие ноги', 'исходные данные не мутируются');
   });
-  test('migrate переименовывает «Зал 1» в HM, правила по залу работают после переименования', () => {
+  test('уточнение по залам: «Зал 1» → HM, правила по залу работают после переименования; общая миграция зал не трогает', () => {
     const W = [wo('2026-01-01', [item({ex: 'Молитва на пресс'})], 'Зал 1'), wo('2026-01-02', [item()], 'DDX')];
-    const [out, changed] = migrate(W);
-    assert.equal(changed, true);
+    assert.equal(migrate(W)[1], false);
+    const [out, changed] = legacyFixes(W);
+    assert.ok(changed > 0);
+    assert.equal(out[0].gym0, 'Зал 1');
     assert.equal(out[0].gym, 'HM');
     assert.equal(out[0].items[0].ex, 'Молитва на пресс, кроссовер');
     assert.equal(out[1], W[1], 'другие залы не меняются');
@@ -245,7 +253,7 @@ describe('тип веса в гантельных упражнениях', () =>
   });
   test('в groups у строки есть индекс записи в тренировке', () => {
     const G = groups([wo('2026-01-01', [item({ex: 'А'}), item({ex: 'Б'})])]);
-    assert.equal(G.find(g => g.key === 'Б').rows[0].ii, 1);
+    assert.equal(G.find(g => g.ex === 'Б').rows[0].ii, 1);
   });
 });
 
@@ -307,14 +315,15 @@ test('архив: виден в истории, но не участвует в 
   assert.equal(h.arch, true);
 });
 
-import {migrate as mig2, wTxt as wTxt2} from '../../assets/js/core.js';
-test('болгарские: гантель — на руку (на ногу вдвое больше), прежний «общий» вес — это Смит с упором', () => {
-  const [L, ch] = mig2([{id: 'a', date: '2026-11-01', gym: 'BF', items: [{ex: 'Болгарские выпады', s: 3, r: 10, w: 5, wt: 'leg'}, {ex: 'Болгарские выпады', s: 3, r: 10, w: 20, wt: 'total'}]}]);
-  assert.equal(ch, true);
+import {migrate as mig2, legacyFixes as fix2, wTxt as wTxt2} from '../../assets/js/core.js';
+test('болгарские: гантель — на руку (на ногу вдвое больше), прежний «общий» вес — это Смит с упором (только по согласию)', () => {
+  const [L, ch] = fix2([{id: 'a', date: '2026-11-01', gym: 'BF', items: [{ex: 'Болгарские выпады', s: 3, r: 10, w: 5, wt: 'leg'}, {ex: 'Болгарские выпады', s: 3, r: 10, w: 20, wt: 'total'}]}]);
+  assert.equal(ch, 2);
   assert.deepEqual(L[0].items.map(i => [i.ex, i.wt]), [['Болгарские выпады', 'arm'], ['Болгарские в Смите', 'total']]);
   // число гантелей не указано — вес не удваивается (повторный аудит 1А/1Б, раздел 16)
   assert.equal(wTxt2(L[0].items[0]), '5 кг на руку');
   assert.equal(wTxt2({...L[0].items[0], nd: 2}), '5 кг × 2 гантели = 10 кг');
   assert.equal(wTxt2(L[0].items[1]), '20 кг');
+  assert.equal(fix2(L)[1], 0, 'повтор ничего не меняет');
   assert.equal(mig2(L)[1], false);
 });

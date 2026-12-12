@@ -228,16 +228,22 @@ function stepHTML(e, i, step) {
 }
 // Компактная форма варианта (раздел 8): варианты того же упражнения и условия, влияющие на расчёт.
 // «Изменить вариант» не делает замену; «Заменить упражнение» — другое основное упражнение.
+const ROM = new Set(['squat', 'front_squat', 'plie_squat', 'hack_squat', 'leg_press', 'bulgarian', 'lunge', 'reverse_lunge', 'split_squat', 'step_up', 'romanian_dl', 'single_leg_rdl', 'stiff_leg_dl', 'hip_thrust', 'glute_bridge', 'calf_raise', 'pushup', 'dip', 'bench_press', 'incline_press', 'chest_fly']);
+const GRIP = new Set(['pullup', 'lat_pulldown', 'seated_row', 'bent_row', 'tbar_row', 'australian_row', 'biceps_curl', 'bench_press', 'upright_row']);
 const ARMPAIR = new Set(['bulgarian', 'lunge', 'reverse_lunge', 'walking_lunge', 'lateral_lunge', 'curtsy_lunge', 'step_up', 'single_leg_rdl', 'romanian_dl', 'squat', 'shrug']);
 function varHTML(e, i) {
   const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p;
   const chip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cv="${v}" aria-pressed="${on}">${t}</button>`;
+  const schip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cs="${v}" aria-pressed="${on}">${t}</button>`;
   const names = vs.flatMap(v => v.names.slice(0, 1).map(n => ({n, on: resolve({ex: n}).vid === r.vid && n === e.ex})));
   const rows = [
     names.length > 1 ? `<div class="lvvr"><span>Вариант</span><div class="chips">${names.map(x => `<button type="button" class="chip" data-vex="${esc(x.n)}" aria-pressed="${x.on}">${esc(x.n)}</button>`).join('')}</div></div>` : '',
-    r.vid === 'db' && wtOfE(e) === 'arm' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, 'Одна', p.nd === 1)}${chip('nd', 2, 'Две', p.nd === 2)}</div></div>` : '',
+    r.vid === 'db' && wtOfE(e) === 'arm' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, 'Одна', p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, 'Две', p.nd === 2)}</div></div>` : '',
     uni ? `<div class="lvvr"><span>Степ</span><div class="chips">${chip('st', 0, 'Без степа', !p.st)}${chip('st', 1, 'Со степа', !!p.st)}</div></div>` : '',
-    uni ? `<div class="lvvr"><span>Опора рукой</span><div class="chips">${chip('sp', 0, 'Без опоры', p.sp !== 1)}${chip('sp', 1, 'С опорой', p.sp === 1)}</div></div>` : ''].filter(Boolean);
+    uni ? `<div class="lvvr"><span>Опора рукой</span><div class="chips">${chip('sp', 0, 'Без опоры', p.sp !== 1)}${chip('sp', 1, 'С опорой', p.sp === 1)}</div></div>` : '',
+    // R-08: амплитуда и хват — тоже условия варианта (входят в ключ сопоставимости)
+    ROM.has(r.fid) ? `<div class="lvvr"><span>Амплитуда</span><div class="chips">${schip('rom', '', 'Обычная', !p.rom)}${schip('rom', 'deep', 'Полная', p.rom === 'deep')}${schip('rom', 'partial', 'Неполная', p.rom === 'partial')}</div></div>` : '',
+    GRIP.has(r.fid) ? `<div class="lvvr"><span>Хват</span><div class="chips">${schip('grip', '', 'Обычный', !p.grip)}${schip('grip', 'wide', 'Широкий', p.grip === 'wide')}${schip('grip', 'neutral', 'Параллельный', p.grip === 'neutral')}${schip('grip', 'reverse', 'Обратный', p.grip === 'reverse')}</div></div>` : ''].filter(Boolean);
   if (!rows.length) return `<div class="lvvar" id="lvvar-${i}" hidden><p class="note">У этого упражнения нет вариантов в справочнике. Чтобы сделать другое упражнение, выбери «Заменить упражнение».</p></div>`;
   return `<div class="lvvar" id="lvvar-${i}" hidden role="group" aria-label="Вариант: ${esc(e.ex)}">${rows.join('')}
     <p class="note">Уже сделанные подходы сохранятся с прежними условиями.</p></div>`;
@@ -587,14 +593,16 @@ export function initLive(ctx) {
       return;
     }
     if (b.dataset.cond != null) {
-      const key = b.dataset.cond, v = +b.dataset.cv, cur = resolve(ex).p[key] ?? (key === 'nd' ? null : 0);
+      const key = b.dataset.cond, str = b.dataset.cs != null, v = str ? b.dataset.cs || null : +b.dataset.cv, cur = resolve(ex).p[key] ?? (key === 'nd' ? null : str ? null : 0);
+      if (str && cur === v) return;
       if (cur === v && key === 'nd' && ex.nd === v) return;
-      const at = setCond(S.list, i, key, key === 'nd' ? v : v || null);
+      // R-04: «без степа» / «без опоры» хранится явным 0 — иначе старый текст снова включит условие
+      const at = setCond(S.list, i, key, v);
       if (key === 'nd') S.list[at].nd = v;
       if (key === 'sp' && v === 1 && resolve(S.list[at]).vid === 'db') S.list[at].nd = 1;
       save(); render();
       $('#lv_say').textContent = at !== i ? 'Новые условия — для оставшихся подходов, сделанные сохранены' : 'Условия варианта изменены';
-      focusIn(at, `[data-cond="${key}"][data-cv="${v}"]`);
+      focusIn(at, str ? `[data-cond="${key}"][data-cs="${v || ''}"]` : `[data-cond="${key}"][data-cv="${v}"]`);
       return;
     }
     if (b.dataset.vex != null || b.dataset.ret != null) {
