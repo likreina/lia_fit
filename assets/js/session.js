@@ -5,6 +5,7 @@
 // (там же, где «Другие тренировки»). Эти записи и есть сессии: старые читаются как есть,
 // новые получают поля sport, kind, blocks, rpe, src. Всё считается на устройстве — дневник шифруется.
 import {ndOf, sidesOf, fmt} from './core.js';
+import {isAssistW} from './exercises.js';
 export const SCHEMA = 3;
 
 // Реестр видов спорта (контракт Sport Registry, docs/architecture/SPORTS.md).
@@ -112,7 +113,7 @@ export function fromWorkout(w) {
     id: w.id, date: w.date, sport: 'strength', kind: 'gym', place: w.gym || '', src: w.src || 'manual',
     dur: w.sec > 0 ? w.sec : w.dur > 0 ? w.dur * 60 : w.min > 0 ? w.min * 60 : null, kcal: w.kcal || null, hr: w.hr || null, rpe: w.rpe || null, plan: w.plan || null,
     // вес подхода — внешний (вес одной гантели × число гантелей), k — стороны (на каждую ногу/руку) для тоннажа
-    blocks: items.map(it => { const n = ndOf(it), k = sidesOf(it);
+    blocks: items.map(it => { const n = isAssistW(it) ? 0 : ndOf(it), k = sidesOf(it);
       return it.sets?.length
         ? {kind: 'sets', ex: it.ex, sets: it.sets.map(s => ({w: (+s.w || 0) * n, r: +s.r || 0, ...(k > 1 ? {k} : {})}))}
         : {kind: 'sets', ex: it.ex, sets: Array.from({length: Math.max(1, +it.s || 1)}, () => ({w: (+it.w || 0) * n, r: +it.r || 0, ...(k > 1 ? {k} : {})}))}; }),
