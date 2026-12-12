@@ -1,6 +1,6 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
-import {repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
+import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
 import {GH,getRemote,putRemote} from './github.js';
 import {CATALOG} from './catalog.js';
 import {parseQuick} from './quick.js';
@@ -38,7 +38,7 @@ import {progression,digest,insightOf} from './summary.js';
 import {printReport} from './report.js';
 import {plan,ageAt,dayTotals} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
-import {catalogOf,MNAME,profileOf,muscleTonnage,fmtTon} from './muscles.js';
+import {catalogOf,MNAME,profileOf,fmtTon} from './muscles.js';
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
@@ -659,7 +659,7 @@ $('#thm2').onclick=()=>{$('#thm').click();$('#mnp').hidePopover?.()};
 /* ---------- тренажёры ---------- */
 const mcMap=()=>Object.fromEntries(MC.map(m=>[m.id,m]));
 // тоннаж одной тренировки — единый алгоритм для журнала, «Поделиться» и отчётов
-const wTon=w=>muscleTonnage([w],B,M,'','',mcMap()).total;
+const wTon=workoutTon;
 const mcOf=r=>{const v=r.querySelector('.mcs')?.value;return v&&v!=='__add'?v:''};
 const exMt=ex=>catalogOf(ex)?.mt||(knownM.get(ex)?'stack':'');
 function fillMc(r,pick){
@@ -761,14 +761,14 @@ function sumHTML(d){const per=`${dShort(d.from)} — ${dShort(d.to)}`,setT=x=>x.
   if(!d.workouts)return `<section class="panel jres" aria-labelledby="jsh"><div class="jresh"><div><p class="ovpk">Сводка за период</p><h3 id="jsh">${esc(per)}</h3></div><button type="button" class="ghost sm" data-jsumx aria-label="Закрыть сводку">✕</button></div><p class="note">За эти даты тренировок нет.</p></section>`;
   return `<section class="panel jres" aria-labelledby="jsh"><div class="jresh"><div><p class="ovpk">Сводка за период</p><h3 id="jsh">${esc(per)}</h3></div>
     <span class="acts"><button type="button" class="ghost sm" data-jsumpdf>⬇ PDF</button><button type="button" class="ghost sm" data-jsumx aria-label="Закрыть сводку">✕</button></span></div>
-    <dl class="jresk"><div><dt>Тренировок</dt><dd>${d.workouts}</dd></div><div><dt>Тоннаж</dt><dd>${esc(fmtTon(d.tonnage))}</dd></div>
+    <dl class="jresk"><div><dt>Тренировок</dt><dd>${d.workouts}</dd></div><div><dt>Тоннаж</dt><dd>${esc(d.tonnage?fmtTon(d.tonnage):'—')}</dd></div>
       <div><dt>Сила в среднем</dt><dd class="${d.avgPct>0?'up':d.avgPct<0?'down':''}">${d.avgPct!=null?pctS(d.avgPct):'—'}${d.avgN?`<small> ${d.avgN} из ${d.avgOf} упр.</small>`:''}</dd></div>
       ${d.weight?`<div><dt>Вес</dt><dd>${esc(fmt(d.weight.from))} → ${esc(fmt(d.weight.to))}<small> кг</small></dd></div>`:''}</dl>
     ${d.all.length?`<details class="jresd" open><summary>Рост по упражнениям (${d.all.length})</summary><ul class="jresl">${d.all.map(x=>`<li><span>${esc(x.ex)}<small class="pgsub">${esc(setT(x.first))} → ${esc(setT(x.last))}</small></span><b class="${x.pct>0?'up':x.pct<0?'down':''}">${pctS(x.pct)}</b></li>`).join('')}</ul><p class="note">${esc('Сила — по расчётному максимуму (≈1ПМ, формула Бжицки): вес и повторы приводятся к одному числу, поэтому 4 × 60 кг и 12 × 45 кг сравнимы. Было — лучший подход первых тренировок периода, стало — последних.')}</p></details>`:'<p class="note">Чтобы увидеть рост, упражнение должно встретиться в периоде хотя бы дважды.</p>'}
   </section>`}
 function sumPDF(d){const setT=x=>x.w>0?`${fmt(x.w)} кг × ${x.r}`:repT(x.r,x.ex);
   printReport({title:'Сводка за период',sub:`${dLong(d.from)} — ${dLong(d.to)}`,lang:document.documentElement.lang||'ru',dateTxt:dLong(today()),
-    kpis:[['Тренировок',String(d.workouts),''],['Тоннаж',fmtTon(d.tonnage),''],['Сила в среднем',d.avgPct!=null?pctS(d.avgPct):'—',d.avgN?`по ≈1ПМ, ${d.avgN} из ${d.avgOf} сопоставимы`:'по ≈1ПМ',d.avgPct>0?'up':d.avgPct<0?'down':''],...(d.weight?[['Вес',`${fmt(d.weight.from)} → ${fmt(d.weight.to)} кг`,'']]:[])],
+    kpis:[['Тренировок',String(d.workouts),''],['Тоннаж',d.tonnage?fmtTon(d.tonnage):'—',''],['Сила в среднем',d.avgPct!=null?pctS(d.avgPct):'—',d.avgN?`по ≈1ПМ, ${d.avgN} из ${d.avgOf} сопоставимы`:'по ≈1ПМ',d.avgPct>0?'up':d.avgPct<0?'down':''],...(d.weight?[['Вес',`${fmt(d.weight.from)} → ${fmt(d.weight.to)} кг`,'']]:[])],
     tables:d.all.length?[{h:'По упражнениям',cols:[['Упражнение'],['Было','n'],['Стало','n'],['Сила','n']],rows:d.all.map(x=>[esc(x.ex),esc(setT(x.first)),esc(setT(x.last)),`<span class="${x.pct>=0?'up':'down'}">${pctS(x.pct)}</span>`])}]:[],
     notes:'Сила — по расчётному максимуму (≈1ПМ, формула Бжицки): вес и повторы приводятся к одному числу, поэтому 4 × 60 кг и 12 × 45 кг сравнимы. Было — лучший подход первых тренировок периода, стало — последних.'})}
 function showSum(){const [from,to]=sumRange();jSum=digest(W,B,M,MC,from,to);setHTML($('#jsumout'),sumHTML(jSum));$('#jsumout').scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'})}

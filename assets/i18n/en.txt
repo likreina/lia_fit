@@ -2866,3 +2866,21 @@ The diary works offline
 Progress shows after a repeat result
 Variations · in your diary
 Summary: {0}
+Sleep, energy, muscle soreness, stress
+Sleep
+Energy
+Stress
+Fair
+Low
+High
+Very sore
+A little
+No soreness
+High
+Moderate
+Low
+{0} today
+Sets completed
+Sets completed:
+Coach’s requirements
+Completed sets count up to the planned total. To meet the requirements, match the reps, weight and exercise variation.

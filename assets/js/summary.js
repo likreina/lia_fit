@@ -1,8 +1,9 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
 import {compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
+const canSuggest = r => r.w > 0 && r.r > 0 && !r.wu && !r.asW && !r.amb && !isAssistW(r) && !ndAmb(r);
 const DAY = 864e5;
 export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -29,7 +30,7 @@ export function staleMuscles(W, overrides, today) {
 // если в последних двух тренировках с тем же весом сделан верх диапазона (≥12 повторов) — добавить вес;
 // если повторов меньше — добавить повтор.
 export function progression(rows) {
-  const L = rows.filter(r => r.w > 0 && r.r > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const L = rows.filter(canSuggest).sort((a, b) => (a.date < b.date ? -1 : 1));
   if (L.length < 2) return null;
   const a = L[L.length - 2], b = L[L.length - 1];
   if (b.w !== a.w) return null; // вес только что меняли — закрепить
@@ -46,7 +47,7 @@ export function progression(rows) {
 // 2) Таких подходов нет — пересчёт через расчётный 1ПМ (подходы до 10 повторов), с округлением вниз до шага.
 // why — откуда взялась цифра, src — подход, от которого считали.
 export function loadFor(rows, r, step = 2.5, today = null) {
-  const L = rows.filter(x => x.w > 0 && x.r > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const L = rows.filter(canSuggest).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   if (!L.length || !(r > 0)) return null;
   const last = L[L.length - 1].date, ref = today || last, recent = L.filter(x => daysBetween(x.date, ref) <= 90);
   const pool = recent.length ? recent : L, st = step > 0 ? step : 2.5, down = w => Math.floor(w / st + 1e-9) * st;
@@ -58,7 +59,8 @@ export function loadFor(rows, r, step = 2.5, today = null) {
     const w = easy ? +(best.w + st).toFixed(3) : best.w;
     return {w, r, src: {w: best.w, r: best.r, date: best.date}, kind: easy ? 'up' : 'best'};
   }
-  const st1 = pool.filter(x => x.r <= 10), base = st1.length ? st1 : pool;
+  const base = pool.filter(x => e1s(x.w, x.r) != null);
+  if (!base.length) return null;
   const top = base.reduce((m, x) => (e1(x.w, x.r) > e1(m.w, m.r) ? x : m), base[0]);
   const w = down(e1(top.w, top.r) * (37 - Math.min(r, 36)) / 36);
   return w > 0 ? {w, r, src: {w: top.w, r: top.r, date: top.date}, kind: 'e1', e1: e1(top.w, top.r)} : null;
@@ -93,10 +95,10 @@ export function periodStats(W, B, overrides, machines, today, len) {
   const from = addDays(today, -(len - 1)), pFrom = addDays(from, -len), pTo = addDays(from, -1);
   const inP = (w, a, b) => w.date >= a && w.date <= b;
   const cur = W.filter(w => inP(w, from, today)), prev = W.filter(w => inP(w, pFrom, pTo));
-  const t = muscleTonnage(W, B, overrides, from, today, machines), pt = muscleTonnage(W, B, overrides, pFrom, pTo, machines);
+  const t = muscleTonnage(W, B, overrides, from, today, machines);
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
   const missed = MUSCLES.filter(([k]) => !(t.per[k] > 0)).map(([k]) => k);
-  return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: t.total, prevTonnage: pt.total,
+  return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: cur.reduce((a, w) => a + workoutTon(w), 0), prevTonnage: prev.reduce((a, w) => a + workoutTon(w), 0),
     prs, missed, per: t.per};
 }
 

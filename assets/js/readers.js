@@ -148,7 +148,7 @@ export async function readImage(file, onStep) {
 // Любой поддерживаемый файл → {rows, ocr, kind}
 export async function readProgramFile(file, onStep) {
   const name = (file.name || '').toLowerCase(), type = file.type || '';
-  if (/\.xlsx$|spreadsheetml/.test(name + type)) return {rows: await readXlsx(await file.arrayBuffer()), ocr: false, kind: 'xlsx'};
+  if (/\.xlsx$/.test(name) || /spreadsheetml/.test(type)) return {rows: await readXlsx(await file.arrayBuffer()), ocr: false, kind: 'xlsx'};
   if (/\.xls$/.test(name)) throw Object.assign(new Error('xls'), {code: 'xls'});
   if (/\.pdf$/.test(name) || type === 'application/pdf') return {...await readPdf(await file.arrayBuffer(), onStep), kind: 'pdf'};
   if (/^image\//.test(type) || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/.test(name)) return {...await readImage(file, onStep), kind: 'photo'};

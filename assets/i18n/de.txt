@@ -2866,3 +2866,21 @@ Das Tagebuch funktioniert auch offline
 Entwicklung nach einem wiederholten Ergebnis
 Varianten · im Tagebuch
 Bilanz: {0}
+Schlaf, Energie, Muskelkater, Stress
+Schlaf
+Energie
+Stress
+Mittel
+Wenig
+Viel
+Starker Muskelkater
+Leicht
+Kein Muskelkater
+Hoch
+Mittel
+Niedrig
+{0} heute
+Erledigte Sätze
+Erledigte Sätze:
+Trainervorgaben
+Es zählen Arbeitssätze bis zur geplanten Anzahl. Für die Vorgaben müssen Wiederholungen, Gewicht und Variante stimmen.

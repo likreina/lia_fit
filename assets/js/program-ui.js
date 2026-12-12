@@ -89,7 +89,7 @@ function openDraft(parsed, kind, name, edit, preview) {
       const m = it.ex ? {ex: it.ex, score: 1} : matchExercise(it.src, mine, alias);
       return {src: it.src, ex: m ? m.ex : '', sure: !!m && m.score >= 0.8, plan: it.plan.map(p => ({...p})), note: it.note || '', ss: !!it.ss, ...(it.w ? {w: it.w} : {}),
         // при правке плана строка сохраняет свой planItemId, обязательность варианта и альтернативы
-        ...(it.id ? {id: it.id} : {}), ...(it.req ? {req: true} : {}), ...(it.alt ? {alt: it.alt} : {})};
+        ...(it.id ? {id: it.id} : {}), ...Object.fromEntries(["req", "mc", "vid", "fid"].filter(k => it[k] != null).map(k => [k, it[k]])), ...(it.alt ? {alt: it.alt} : {})};
     })})),
     link: !edit, preview: preview || null,
   };
@@ -196,7 +196,7 @@ function draftProgram() {
     days: d.days.filter(x => x.items.length).map((x, i) => ({name: x.name.trim() || `День ${i + 1}`, items: x.items.filter(it => it.ex || it.src).map(it => ({
       src: it.src || it.ex, ex: it.ex || it.src, plan: cellsOf(it, d.weeks).map(p => p ? {s: p.s, r: p.r, raw: p.raw, ...(p.sets ? {sets: p.sets} : {})} : {s: 3, r: 10, raw: '3×10'}),
       ...(it.note ? {note: it.note} : {}), ...(it.ss ? {ss: true} : {}), ...(it.w ? {w: it.w} : {}),
-      ...(it.id ? {id: it.id} : {}), ...(it.req ? {req: true} : {}), ...(it.alt ? {alt: it.alt} : {})}))})),
+      ...(it.id ? {id: it.id} : {}), ...Object.fromEntries(["req", "mc", "vid", "fid"].filter(k => it[k] != null).map(k => [k, it[k]])), ...(it.alt ? {alt: it.alt} : {})}))})),
   };
 }
 
@@ -289,7 +289,7 @@ function programPDF(p) {
     tables: [{h: 'Результаты упражнений', cols: [['Упражнение'], ['Первый результат', 'n'], ['Последний результат', 'n'], ['Итог']],
       rows: M.items.map(i => [`${esc(i.name)}<small>${esc(i.head)}</small>`, esc(i.first), i.single ? '—' : esc(i.last), c(i.cls, i.verdict)])},
     {h: 'История вариантов', cols: [['Упражнение'], ['Вариант'], ['Тренировок', 'n'], ['Было → стало', 'n'], ['Динамика']],
-      rows: M.items.filter(i => !i.single).flatMap(i => i.vars.map(v => [esc(i.name), `${esc(v.name)}${v.sub ? `<small>замена: ${esc(v.ex)}</small>` : ''}`, String(v.n), v.n > 1 ? `${esc(v.first)} → ${esc(v.last)}` : esc(v.first), c(v.cls, v.change)]))},
+      rows: M.items.filter(i => i.history).flatMap(i => i.vars.map(v => [esc(i.name), `${esc(v.name)}${v.sub ? `<small>замена: ${esc(v.ex)}</small>` : ''}`, String(v.n), v.n > 1 ? `${esc(v.first)} → ${esc(v.last)}` : esc(v.first), c(v.cls, v.change)]))},
     ...(M.subs.length ? [{h: 'Замены', cols: [['Назначено'], ['Выполнялось'], ['Тренировок', 'n'], ['Возврат']], rows: M.subs.map(x => [esc(x.orig), esc(x.sub), String(x.n), x.back ? 'вернулась к исходному' : '—'])}] : [])],
     notes: PERIOD_NOTE,
   });
@@ -304,16 +304,16 @@ function factHTML(p, W) {
   const F = planFact(p, W);
   if (!F.sessions.length) return '<p class="note">План и факт появятся после первой тренировки по программе.</p>';
   return `<section class="pgfact" aria-labelledby="pgfh"><h3 id="pgfh">План и факт</h3>
-    <p class="note">Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)} %)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
+    <p class="note">Выполненный объём: <b>${F.volume} из ${F.setsPlan}</b>${F.volumePct != null ? ` (${Math.round(F.volumePct * 100)} %)` : ''} · Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)} %)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
     ${[...F.sessions].reverse().map(s => `<article class="panel pfs" aria-label="${esc(dLong(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}">
       <div class="pfsh"><div><h4>${esc(dLong(s.date))}</h4><p class="note">Неделя ${s.w} · ${esc(dayName(p, s.d))}</p></div><span class="pfst ${SS[s.status][1]}">${SS[s.status][0]}</span></div>
       <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}"><div class="pfn"><b>${esc(r.ex)}</b>${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${r.sets.dev ? `<small class="pgsub">${r.sets.dev} подх. с меньшим весом</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
         <span class="pfm" title="${ST[r.st][1]}"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></span>
         <dl class="pfpf"><div><dt>План</dt><dd>${esc(plTxt(r.plan))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
           <div><dt>Подходы</dt><dd>${r.sets.done} / ${r.sets.plan}</dd></div></dl></li>`).join('')}</ul>
-      <p class="pftot"><span>Всего подходов</span><b class="${s.setsDone >= s.setsPlan ? 'up' : ''}">${s.setsDone} / ${s.setsPlan}</b></p>
+      <p class="pftot"><span>Условия тренера</span><b class="${s.setsDone >= s.setsPlan ? 'up' : ''}">${s.setsDone} / ${s.setsPlan}</b></p>
       ${s.extra.length ? `<p class="note">Сверх плана: ${esc(s.extra.join(', '))}</p>` : ''}</article>`).join('')}
-    <p class="note">Каждый плановый подход сравнивается с фактическим: засчитан, если повторов не меньше плана (и вес не меньше, если тренер его указал). Подходы разных вариантов одного упражнения и подтверждённых замен складываются.</p></section>`;
+    <p class="note">Объём учитывает рабочие подходы в пределах плана. В соблюдение условий входят подходы с нужными повторами, весом и вариантом упражнения.</p></section>`;
 }
 
 /* ---------- отрисовка вкладки ---------- */
@@ -329,7 +329,7 @@ function reportBody(M, pid) {
       <span class="pgrxn"><b>${esc(i.name)}</b><small>${esc(i.head)}</small></span>
       <span class="pgrxv"><span class="pgrxfl">${i.single ? `<span><small>Первый результат</small>${esc(i.first)}</span>` : `<span><small>Первый</small>${esc(i.first)}</span><span aria-hidden="true">→</span><span><small>Последний</small>${esc(i.last)}</span>`}</span>
       <span class="pgrxt ${i.cls}">${esc(i.verdict)}</span></span></summary>
-      ${i.single ? '' : `<ol class="pgvh" aria-label="История вариантов: ${esc(i.name)}">${i.vars.map(v => `<li><p class="pgvhn"><b>${esc(v.name)}</b>${v.sub ? ` <small class="pgsub">замена: ${esc(v.ex)}</small>` : ''}<small>${esc(v.nTxt)}</small></p>
+      ${!i.history ? '' : `<ol class="pgvh" aria-label="История вариантов: ${esc(i.name)}">${i.vars.map(v => `<li><p class="pgvhn"><b>${esc(v.name)}</b>${v.sub ? ` <small class="pgsub">замена: ${esc(v.ex)}</small>` : ''}<small>${esc(v.nTxt)}</small></p>
         <p class="pgvhr"><span>${v.n > 1 ? `${esc(v.first)} → ${esc(v.last)}` : esc(v.first)}</span><b class="${v.cls}">${esc(v.change)}</b></p>${v.note ? `<p class="note">${esc(v.note)}</p>` : ''}</li>`).join('')}</ol>`}
     </details></li>`).join('')}</ul>`;
   const subs = M.subs.length ? `<h4 class="pgrxh">Замены</h4><ul class="pgsubs">${M.subs.map(x => `<li><b>${esc(x.orig)}</b><span>Использовалась замена: ${esc(x.sub)} · ${x.n} ${plural(x.n, 'тренировка', 'тренировки', 'тренировок')}${x.back ? ' · возврат к исходному упражнению' : ''}</span></li>`).join('')}</ul>` : '';
@@ -377,7 +377,8 @@ export function renderProgram() {
       <div class="pgprog" role="img" aria-label="Пройдено ${pr.done} из ${pr.all}"><b>${pc(pr.pct)}</b><span class="fbar"><i style="width:${(pr.pct * 100).toFixed(0)}%"></i></span><small>${pr.done} из ${pr.all} тренировок</small></div>
       <dl class="pgkpi"><div><dt>Пройдено тренировок</dt><dd>${pr.done} / ${pr.all}</dd><small>${pc(pr.pct)} программы${pr.skipped ? ` · пропущено ${pr.skipped}` : ''}</small></div>
         <div><dt>Выполнение упражнений</dt><dd>${F.n ? `${F.ok} / ${F.n}` : '—'}</dd><small>${F.n ? `${pc(F.pct)} по плану` : 'после первой тренировки'}</small></div>
-        <div><dt>Подходы по плану</dt><dd>${F.setsPlan ? `${F.setsDone} / ${F.setsPlan}` : '—'}</dd><small>${F.setsPlan ? pc(F.setsPct) : 'после первой тренировки'}</small></div></dl>
+        <div><dt>Выполненный объём</dt><dd>${F.setsPlan ? `${F.volume} / ${F.setsPlan}` : '—'}</dd><small>${F.setsPlan ? pc(F.volumePct) : 'после первой тренировки'}</small></div>
+        <div><dt>Условия тренера</dt><dd>${F.setsPlan ? `${F.setsDone} / ${F.setsPlan}` : '—'}</dd><small>${F.setsPlan ? pc(F.setsPct) : 'после первой тренировки'}</small></div></dl>
       <div class="seg pgtabs" role="tablist" aria-label="Программа">${[['next', 'Следующая'], ['cal', 'Календарь'], ['res', 'Результаты']].map(([k, t]) => `<button type="button" role="tab" data-pgtab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div></section>`;
     if (tab === 'next') html += `<section class="panel pgnext" aria-labelledby="pgnh"><p class="ovpk">${s ? `Неделя ${s.w} · ${esc(dayName(p, s.d))}` : 'Программа'}</p><h3 id="pgnh">${s ? 'Следующая тренировка' : 'Все тренировки программы сделаны'}</h3>
       ${s ? `<ol class="pglist">${items.map(it => `<li><span class="pgex">${esc(it.ex)}${riskBadge(it.ex)}<small>${it.w != null && it.prev ? `≈ ${esc(fmt(it.w))} кг${it.prev.r !== it.r && it.prev.w > 0 ? ` (прошлый раз ${esc(fmt(it.prev.w))} × ${it.prev.r})` : ''}` : it.prev ? 'без веса' : 'впервые — подбери вес'}</small></span><b>${esc(it.plan)}</b></li>`).join('')}</ol>

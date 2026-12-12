@@ -117,6 +117,8 @@ export const sidesOf=it=>{if(it.sd===1||it.sd===2)return it.sd;const t=wtOf(it),
 // тоннаж записи: подходы × повторы × внешний вес × стороны (по каждому подходу, если они записаны отдельно)
 // F-02: вес на гравитроне — помощь (противовес), а не поднятый вес: в тоннаж не входит
 export const tonOf=it=>{if(isAssistW(it))return 0;const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
+// Силовой тоннаж учитывает только внешнее отягощение.
+export const workoutTon=w=>(w.items||[]).reduce((sum,i)=>sum+tonOf(i),0);
 // старое имя: нагрузка на ногу в болгарских — то же, что внешний вес
 export const legFromArms=r=>ndOf(r)===2&&r.w>0?r.w*2:null;
 export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const n=ndOf(r);return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+WTL[wtOf(r)]};
