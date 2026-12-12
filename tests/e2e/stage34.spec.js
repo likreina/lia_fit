@@ -79,7 +79,11 @@ test.describe('профиль, сводка, программы', () => {
     await page.addInitScript(() => { if (!localStorage.getItem('lia_cycle')) localStorage.setItem('lia_cycle', JSON.stringify({on: true, len: 28, plen: 5, periods: [{start: '2026-11-20'}]})); });
     await page.goto('/app/');
     const ln = page.locator('#ovtoday .cyline');
-    await ln.getByRole('button', {name: 'плохо'}).click();
+    // самочувствие — отдельная карточка на «Сегодня», отметка сохраняется и переживает перезагрузку
+    await page.locator('.wmood [data-wmood="1"]').click();
+    await expect(page.locator('.wmood .wmst')).toContainText('Сохранено: плохо');
+    await page.reload();
+    await expect(page.locator('.wmood [data-wmood="1"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(ln).toContainText('Самочувствие: плохо');
     await expect(ln).toContainText('лёгкая тренировка или отдых');
     await page.goto('/app/#cycle');
@@ -175,12 +179,13 @@ test('программа: название и тренер меняются, п�
   await withToken(page);
   await page.clock.setFixedTime(new Date(lastDate + 'T20:00:00'));
   await page.goto('/app/#program');
+  await page.locator('.pgmenu > summary').click();
   await page.locator('[data-pname="pg-test"]').click();
   await page.locator('#pn_name').fill('Осень с тренером');
   await page.locator('#pn_coach').fill('Анна');
   await page.locator('#pnform button[type=submit]').click();
   await expect.poll(() => repo.data.profile.programs.find(p => p.id === 'pg-test')).toMatchObject({name: 'Осень с тренером', coach: 'Анна'});
-  await expect(page.locator('.pgres .pgcoach').first()).toContainText('Тренер: Анна');
+  await expect(page.locator('.pghead .pgcoach')).toContainText('Тренер: Анна');
   // в этот день тренировка уже есть — «на сегодня» её не предлагаем
   await page.goto('/app/');
   await expect(page.locator('#ovtoday .ovplan')).toContainText('Сегодняшняя тренировка сделана');
@@ -233,11 +238,12 @@ test('программа: план и факт по каждой сделанн�
   repo.data.profile = {wgoal: 3, pseed: 2, mode: 'program', programs: [testProgram('active')]};
   await withToken(page);
   await page.goto('/app/#program');
-  const pf = page.locator('details.pgfact');
-  await expect(pf.locator('summary')).toContainText(/по плану \d+ из \d+ упражнений/);
-  await pf.locator('summary').click();
+  await page.locator('[data-pgtab=res]').click();
+  const pf = page.locator('.pgfact');
+  await expect(pf.locator('.note').first()).toContainText(/Подходов по плану: \d+ из \d+.*упражнений: \d+ из \d+/);
   await expect(pf.locator('.pfs')).toHaveCount(3);
-  await expect(pf.locator('.pft tbody tr').first()).toBeVisible();
+  await expect(pf.locator('.pfs .pfst').first()).toHaveText(/Выполнена|Частично/);
+  await expect(pf.locator('.pftot').first()).toContainText('Всего подходов');
 });
 
 test('программа → активная тренировка: план и прошлый раз напротив подходов, типы подходов, отметка в программе', async ({page, repo, errors}) => {
@@ -384,7 +390,7 @@ test('черновики и идущая тренировка — у каждо�
   await expect(page.locator('#pfbtn')).toContainText('Тестовый');
   await expect(page.locator('#splash')).toHaveCount(0);
   await expect(page.locator('#onbv')).toBeVisible();
-  await page.locator('#onb_later').click();
+  await page.locator('#onb_later1').click();
   await expect(page.locator('#lvmini')).toBeHidden();
   await expect(page.locator('.tdraft li')).toHaveCount(0);
   // вернулись — тренировка на месте

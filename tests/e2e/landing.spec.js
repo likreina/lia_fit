@@ -5,7 +5,7 @@ test.describe('лендинг', () => {
   test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои цели. Твой прогресс.');
+    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои правила.');
     const cta = page.locator('.hero-copy a.primary');
     await expect(cta).toHaveAttribute('href', 'app/');
     for (const img of await page.locator('.shots img').all()) {
@@ -14,6 +14,16 @@ test.describe('лендинг', () => {
     }
     const {sw, w} = await page.evaluate(() => ({sw: document.documentElement.scrollWidth, w: innerWidth}));
     expect(sw).toBeLessThanOrEqual(w);
+  });
+
+  test('карточки видов спорта открывают демо этого вида', async ({page, repo, errors}) => {
+    await page.goto('/');
+    const run = page.locator('#sports a.spc', {hasText: 'Бег'});
+    await expect(run).toHaveAttribute('href', 'app/?demo&sport=run');
+    await run.click();
+    await expect(page.locator('#ctxs')).toHaveValue('run');
+    await expect(page.locator('#ovtoday')).toContainText('бег');
+    await expect(page.locator('#bento .trep')).toBeHidden();
   });
 
   test('axe: нет нарушений WCAG 2.2 AA', async ({page, repo, errors}) => {
@@ -67,12 +77,12 @@ test.describe('перенаправления', () => {
     if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
     await page.locator('a.mi', {hasText: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои цели. Твой прогресс.');
+    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои правила.');
   });
 });
 
 test.describe('лендинг на других языках', () => {
-  for (const [lang, browser, h1] of [['en', 'en-GB', 'Your sport. Your goals. Your progress.'], ['de', 'de-DE', null]]) {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'Your sport. Your rules.'], ['de', 'de-DE', null]]) {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -109,6 +119,6 @@ test.describe('лендинг на других языках', () => {
     await expect(page).toHaveURL(/\/de\/\?home$/);
     await page.locator('#langsel').selectOption('ru');
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои цели. Твой прогресс.');
+    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои правила.');
   });
 });

@@ -111,9 +111,6 @@ details p{color:var(--mute);padding:0 0 20px;max-width:62ch}
 /* лиса и «Для кого» */
 .eyebrow{display:flex;align-items:center;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.foxtip{display:flex;gap:20px;align-items:center;margin-top:28px;padding:20px 24px;border-radius:var(--rl);background:color-mix(in oklab,var(--acc) 10%,var(--card));border:1px solid var(--line)}
-.foxtip img{flex:none;width:96px;height:96px}
-.foxtip p{color:var(--mute)}.foxtip b{color:var(--ink)}
 @media(max-width:1000px){.grid3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.foxtip{flex-direction:column;text-align:center}}
 
@@ -174,7 +171,6 @@ main{counter-reset:sec}
 summary{font:500 clamp(17px,1.8vw,22px)/1.3 var(--display);letter-spacing:-.02em;min-height:76px}
 summary::after{transition:transform .45s var(--ease),background-color .3s,color .3s}
 details[open] summary::after{background:var(--acc);color:var(--on-acc);border-color:transparent}
-.foxtip{background:var(--card);border:0;box-shadow:var(--sh1)}
 /* финал — единственный большой рыжий блок */
 .final{color:var(--on-acc);background:var(--acc);border-radius:clamp(24px,4vw,48px);margin:0 max(2vw,8px)}
 .final h2{font-size:clamp(34px,6vw,84px);max-width:none;color:var(--on-acc)}
@@ -322,3 +318,10 @@ body{font-family:Inter,system-ui,sans-serif;font-size:16px;color:#111}
   .more li{padding:6px 12px;font-size:14px}
   summary{min-height:56px}
 }
+/* карточки видов спорта — ссылки на демо выбранного вида */
+.spc{display:flex;flex-direction:column;gap:0;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.spc:hover{border-color:var(--acc);transform:translateY(-2px)}
+.spc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.spc p{flex:1}
+.spgo{margin-top:12px;font-size:14px;font-weight:600;color:var(--acc)}
+#sports .lead{margin:0 0 16px;color:var(--mute)}

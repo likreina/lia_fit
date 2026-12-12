@@ -20,7 +20,7 @@ export function initProfile(ctx) {
   root.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.id === 'pf_edit') openOnboard();
+    if (b.id === 'pf_edit') openOnboard(true);
     else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.flash('Цель на неделю сохранена'); }
     else if (b.dataset.spt) toggleSport(b.dataset.spt);
     else if (b.dataset.spx) setSport(b.dataset.spx, {exp: b.dataset.v});

@@ -87,14 +87,15 @@ test('резервная копия .json: добавляет только но�
   await expect(page.locator('.tpreg').first()).toBeAttached();
 });
 
-test('бренд: знак в меню, в заставке — значок, лиса только в подсказках', async ({page, repo, errors}) => {
+test('бренд: знак в меню, в заставке — значок, маскота нет, условия в справке', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/');
   await expect(page.locator('.tabs .sbrand img, header h1 .hlogo').filter({visible: true}).first()).toBeVisible();
   await expect(page.locator('#splash img')).toHaveAttribute('src', /icon\.svg/);
   if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
   await page.locator('#helpopen').click();
-  await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и перенос', 'Частые вопросы']);
+  await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и перенос', 'Ответственность и условия', 'Частые вопросы']);
+  await expect(page.locator('#helpv img[src*=fox]')).toHaveCount(0);
   // поиск по справке
   await page.locator('#hq').fill('штрихкод');
   await expect(page.locator('#helpv .hsec:visible')).toHaveCount(1);

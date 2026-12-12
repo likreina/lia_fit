@@ -12,12 +12,22 @@ const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 &
 
 /* ================= цикл ================= */
 export const loadCycle = () => { try { return normCycle(JSON.parse(ls.get('lia_cycle') || 'null')); } catch (e) { return normCycle(null); } };
-const saveCycle = c => { ls.set('lia_cycle', JSON.stringify(c)); touchLocal(); renderCycle(); C.onLocal(); };
+// запись проверяется: подтверждение показываем, только если данные действительно сохранились
+const saveCycle = c => { const j = JSON.stringify(c); ls.set('lia_cycle', j); const ok = ls.get('lia_cycle') === j; if (ok) touchLocal(); renderCycle(); C.onLocal(); if (!ok) C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
+// Самочувствие — общий дневник для любого вида спорта, не только для цикла: хранится по дням рядом с циклом
+// (только на устройстве и в зашифрованной копии). Отметка не зависит от того, была ли тренировка.
+export function moodTodayHTML(td, cyc) {
+  const c = loadCycle(), d = c.days[td] || {}, md = d.mood, mn = MOODS.find(m => m[0] === md)?.[2];
+  return `<section class="panel wmood bwide" aria-labelledby="wmh"><h3 id="wmh">Как ты себя чувствуешь сегодня?</h3>
+    <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, ic, n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}"><span aria-hidden="true">${ic}</span>${esc(n)}</button>`).join('')}</div>
+    <p class="note wmst" role="status">${md ? `Сохранено: ${esc(mn)}${d.sym?.length ? ` · симптомов: ${d.sym.length}` : ''}.${cyc ? ' <a href="#cycle">Симптомы и заметка</a>' : ''}` : 'Отметка учитывается в итогах недели — даже в день без тренировки.'}</p></section>`;
+}
+const SYM_GR = [['Боль', ['cramps', 'head', 'breast', 'back']], ['Тело', ['bloat', 'acne', 'tired', 'sleep']], ['Настроение и аппетит', ['mood', 'sweet']]];
 let cyMonth = null, cySel = null;
 const WD = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 const MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 
-// Для «Обзора»: строка про день цикла (если включено)
+// Для «Сегодня»: строка про день цикла (если включено)
 export function cycleLine(today) {
   const c = loadCycle();
   if (!c.on) return '';
@@ -31,8 +41,8 @@ export function cycleLine(today) {
   const moodTip = md === '1' ? 'Самочувствие плохое: сегодня лучше лёгкая тренировка или отдых.'
     : md === '2' ? 'Самочувствие так себе: держи привычные веса, без рекордов.'
     : md && t.lvl === 'push' ? 'Самочувствие хорошее — можно прибавлять.' : '';
-  const ask = md ? `<span class="cymd">Самочувствие: <b>${esc(mn)}</b></span>`
-    : `<span class="cymq" role="group" aria-label="Как самочувствие сегодня?"><span>Как самочувствие?</span>${MOODS.map(([k, , n]) => `<button type="button" class="chip" data-cymq="${k}">${n}</button>`).join('')}</span>`;
+  // отметка самочувствия — отдельная карточка «Как ты себя чувствуешь» на «Сегодня», здесь только итог
+  const ask = md ? `<span class="cymd">Самочувствие: <b>${esc(mn)}</b></span>` : '';
   return `<div class="cyline cy-${t.lvl}"><p><b>День ${p.day} цикла · ${esc(t.title)}</b> ${esc(moodTip || t.tips[0])}</p>
     <p class="cylr">${ask}<a href="#cycle">Подробнее</a><button type="button" class="link" data-cyhide>Скрыть</button></p></div>`;
 }
@@ -50,10 +60,20 @@ export function cycleLoadHTML() {
     ${tbl('По фазам цикла', P)}${tbl('По самочувствию в день тренировки', M)}
     <p class="note">Сила — расчётный максимум в процентах от твоего лучшего результата в этом же упражнении (подходы до 10 повторов). Объём — вес × повторы × подходы. Это наблюдение по твоим записям, а не правило.</p></section>`;
 }
+// «Прогресс»: история самочувствия за 4 недели — точки по дням, без привязки к тренировкам и циклу
+export function moodHistHTML(to) {
+  const c = loadCycle(), days = [];
+  for (let i = 27; i >= 0; i--) days.push(addDays(to, -i));
+  const marks = days.map(d => c.days[d]?.mood || ''), n = marks.filter(Boolean).length;
+  if (!n) return '';
+  const m = moodCount(c, days[0], to);
+  return `<section class="panel wmhist" aria-labelledby="wmhh"><h3 id="wmhh">Самочувствие: 4 недели</h3>
+    <ol class="wmdots" aria-label="Отметки по дням">${days.map((d, i) => { const k = marks[i], nm = MOODS.find(x => x[0] === k)?.[2]; return `<li class="wm${k || 0}" title="${esc(dShort(d))}${nm ? ': ' + esc(nm) : ''}"><span class="sr">${esc(dShort(d))}: ${nm ? esc(nm) : 'нет отметки'}</span></li>`; }).join('')}</ol>
+    <p class="note">${esc(MOODS.filter(([k]) => m[k]).map(([k, , nm]) => `${nm} — ${m[k]} ${plural(m[k], 'день', 'дня', 'дней')}`).join(', '))}. Отмечено ${n} из 28 дней.</p></section>`;
+}
 // Итоги недели: самочувствие по дням
 export function moodWeek(from, to) {
   const c = loadCycle();
-  if (!c.on) return '';
   const m = moodCount(c, from, to), parts = MOODS.filter(([k]) => m[k]).map(([k, , n]) => `${n} — ${m[k]} ${plural(m[k], 'день', 'дня', 'дней')}`);
   return parts.length ? `<p class="trmood"><span class="trl">Самочувствие</span> ${esc(parts.join(', '))}</p>` : '';
 }
@@ -89,7 +109,7 @@ function renderCycle() {
   C.setHTML($('#cy_day'), `<h3>${esc(dLong(cySel))}${cySel === td ? ' · сегодня' : ''}</h3>
     <div class="cydgrid"><div class="f"><span class="lb">Выделения</span><div class="seg" role="group" aria-label="Выделения">${FLOW.map(([k, n]) => `<button type="button" data-cyflow="${k}" aria-pressed="${String(e.flow ?? (inP ? '' : '0')) === k}">${n}</button>`).join('')}</div></div>
     <div class="f"><span class="lb">Самочувствие</span><div class="seg" role="group" aria-label="Самочувствие">${MOODS.map(([k, ic, n]) => `<button type="button" data-cymood="${k}" aria-pressed="${String(e.mood || '') === k}" aria-label="${n}">${n}</button>`).join('')}</div></div></div>
-    <div class="f"><span class="lb">Симптомы</span><div class="chips" role="group" aria-label="Симптомы">${SYMPTOMS.map(([k, n]) => `<button type="button" class="chip" data-cysym="${k}" aria-pressed="${(e.sym || []).includes(k)}">${n}</button>`).join('')}</div></div>
+    <div class="f cysyms"><span class="lb">Симптомы</span>${SYM_GR.map(([h, ks]) => `<div class="cysg"><span class="note">${h}</span><div class="chips" role="group" aria-label="${h}">${SYMPTOMS.filter(([k]) => ks.includes(k)).map(([k, n]) => `<button type="button" class="chip" data-cysym="${k}" aria-pressed="${(e.sym || []).includes(k)}">${n}</button>`).join('')}</div></div>`).join('')}</div>
     <p class="cysaved" id="cy_saved" role="status"></p>
     <label class="f">Заметка<input id="cy_note" value="${esc(e.note || '')}" autocomplete="off" placeholder="как прошла тренировка, самочувствие…"></label>`);
   // история
@@ -119,9 +139,9 @@ function onCycleClick(e) {
     if (b.dataset.cymood) d.mood = d.mood === b.dataset.cymood ? '' : b.dataset.cymood;
     if (b.dataset.cysym) { const s = new Set(d.sym || []); s.has(b.dataset.cysym) ? s.delete(b.dataset.cysym) : s.add(b.dataset.cysym); d.sym = [...s]; }
     x.days[cySel] = d;
-    saveCycle(x);
+    const ok = saveCycle(x);
     const sv = $('#cy_saved');
-    if (sv) sv.textContent = `Сохранено: ${dLong(cySel)}`;
+    if (sv && ok) sv.textContent = `Сохранено: ${dLong(cySel)}`;
   }
 }
 
@@ -192,9 +212,10 @@ export function initWellness(ctx) {
   $('#tab-cycle').addEventListener('click', onCycleClick);
   // «Сегодня»: самочувствие одной кнопкой и «Скрыть»
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-cymq],[data-cyhide]');
+    const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood]');
     if (!b) return;
     const x = loadCycle(), td = C.today();
+    if (b.dataset.wmood) { const d = {...(x.days[td] || {})}; d.mood = d.mood === b.dataset.wmood ? '' : b.dataset.wmood; x.days[td] = d; if (saveCycle(x)) { C.flash(d.mood ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
     if (b.dataset.cymq) { x.days[td] = {...(x.days[td] || {}), mood: b.dataset.cymq}; saveCycle(x); C.flash('Самочувствие сохранено'); }
     else { x.on = false; saveCycle(x); C.flash('Цикл скрыт. Вернуть можно в «Профиль → Цикл»', {label: 'Вернуть', fn: () => { const y = loadCycle(); y.on = true; saveCycle(y); }}); }
       });

@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1, e1k, repProgress} from './core.js';
+import {e1, e1k, e1s, E1_MAX, repProgress, extW, ndOf, tonOf} from './core.js';
 import {CATALOG} from './catalog.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
@@ -235,7 +235,12 @@ export function slots(p) {
 }
 export const doneSet = p => new Set((p.done || []).map(x => slotKey(x.w, x.d)));
 export function nextSlot(p) { const s = doneSet(p); return slots(p).find(x => !s.has(slotKey(x.w, x.d))) || null; }
-export function progressOf(p) { const all = slots(p).length, n = doneSet(p).size; return {done: n, all, pct: all ? n / all : 0}; }
+// Пройдено тренировок: пропущенная тренировка освобождает очередь, но выполненной не считается
+export function progressOf(p) {
+  const all = slots(p).length, D = p.done || [], skipped = new Set(D.filter(x => x.skip).map(x => slotKey(x.w, x.d))), done = new Set(D.filter(x => !x.skip).map(x => slotKey(x.w, x.d)));
+  for (const k of done) skipped.delete(k);
+  return {done: done.size, skipped: skipped.size, passed: done.size + skipped.size, all, pct: all ? done.size / all : 0};
+}
 export const planAt = (it, w) => it.plan[w - 1] || it.plan[it.plan.length - 1] || {s: 3, r: 10, raw: '3×10'};
 
 const rowsOf = (W, ex) => W.flatMap(w => (w.items || []).filter(i => i.ex === ex).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id})))
@@ -289,70 +294,111 @@ export function linkHistory(p, W) {
   return links;
 }
 
-// Какие записи тренировки относятся к строкам дня программы: сначала точное название,
-// потом замены (it.alt) — каждая запись достаётся одной строке
-export function matchDay(day, w) {
-  const items = w.items || [], used = new Set(), pick = new Map();
-  const take = (k, ok) => { const j = items.findIndex((i, ix) => !used.has(ix) && ok(i.ex)); if (j >= 0) { used.add(j); pick.set(k, j); } };
-  day.items.forEach((it, k) => take(k, ex => ex === (it.ex || it.src)));
-  day.items.forEach((it, k) => { if (!pick.has(k) && it.alt?.length) take(k, ex => it.alt.includes(ex)); });
-  // замена во время тренировки: в записи помечено, вместо чего (it.was)
-  day.items.forEach((it, k) => { if (!pick.has(k)) { const j = items.findIndex((i, ix) => !used.has(ix) && i.was && normName(i.was) === normName(it.ex || it.src)); if (j >= 0) { used.add(j); pick.set(k, j); } } });
+// Какие записи тренировки относятся к строкам дня программы. Ищем сразу всё, что относится к строке:
+// само упражнение, разрешённые варианты (alt) и подтверждённые замены (запись помечена «вместо» — was).
+// Одна строка плана может собрать несколько записей (1 подход на тренажёре + 3 подхода второго варианта).
+// Если одно упражнение стоит в дне дважды, записи делятся по порядку — по одной на строку.
+export function matchDayAll(day, w) {
+  const items = w.items || [], used = new Set(), pick = new Map(day.items.map((_, k) => [k, []]));
+  const nm = it => normName(it.ex || it.src);
+  const fits = (it, i) => { const n = normName(i.ex), x = nm(it); return n === x || normName(it.src || '') === n || (it.alt || []).some(a => normName(a) === n) || (!!i.was && normName(i.was) === x); };
+  const dup = new Map(); for (const it of day.items) dup.set(nm(it), (dup.get(nm(it)) || 0) + 1);
+  // сначала точные совпадения, потом варианты и замены — чтобы чужая строка не забрала точное
+  for (const pass of [0, 1]) day.items.forEach((it, k) => {
+    const many = dup.get(nm(it)) === 1;
+    items.forEach((i, j) => {
+      if (used.has(j) || (!many && pick.get(k).length)) return;
+      const exact = normName(i.ex) === nm(it);
+      if (pass === 0 ? exact : fits(it, i)) { used.add(j); pick.get(k).push(j); }
+    });
+  });
   return pick;
 }
+// совместимость: первая запись каждой строки
+export function matchDay(day, w) { const m = new Map(); for (const [k, js] of matchDayAll(day, w)) if (js.length) m.set(k, js[0]); return m; }
 
-// Первая и последняя тренировка: в каждой — лучший подход (с весом — по расчётному максимуму, без веса — по повторам).
-// Рост — последняя против первой; тоннаж — тоже первая тренировка против последней. Ничего не отбрасывается по числу повторов.
+// Подходы записи по одному: [{w, r}] — внешний вес (с учётом числа гантелей)
+export const setsOfRec = i => (i.sets?.length ? i.sets.map(x => ({w: (+x.w || 0) * ndOf(i), r: +x.r || 0})) : Array.from({length: Math.max(0, +i.s || 0)}, () => ({w: extW(i) || 0, r: +i.r || 0})));
+// Каждый плановый подход сравнивается с фактическим: засчитан, если повторов не меньше плана
+// (и вес не меньше планового, если тренер его поставил). Засчитанных — не больше, чем в плане.
+export function setsDone(pl, recs, planW) {
+  const all = recs.flatMap(setsOfRec), free = all.map(() => true);
+  // пирамида от тренера: каждый плановый подход ищет свой фактический (повторы и вес не меньше)
+  const want = pl.sets?.length ? pl.sets : Array.from({length: pl.s || all.length}, () => ({w: planW > 0 ? planW : 0, r: pl.r || 0}));
+  let done = 0;
+  for (const q of want) {
+    const j = all.findIndex((x, ix) => free[ix] && (!q.r || x.r >= q.r) && (!(q.w > 0) || !(x.w > 0) || x.w >= q.w - 1e-9));
+    if (j >= 0) { free[j] = false; done++; }
+  }
+  return {done, plan: want.length, total: all.length};
+}
+
+// Первая и последняя тренировка: в каждой — лучший подход. Сила — по той же формуле и тем же правилам,
+// что во всём приложении (≈1ПМ только по подходам до E1_MAX повторов). Если подходов до E1_MAX нет —
+// сравниваем вес на одинаковое число повторов, иначе прирост силы не считается (несопоставимо).
+// Вес — внешний (вес одной гантели × число гантелей); тоннаж — с учётом сторон.
 export function sessProgress(rows) {
-  const wt = rows.some(r => r.w > 0), use = rows.filter(r => r.r > 0 && (!wt || r.w > 0)), D = new Map();
+  const R = rows.map(r => ({...r, w: extW(r) ?? r.w, w1: r.w}));
+  const wt = R.some(r => r.w > 0), use = R.filter(r => r.r > 0 && (!wt || r.w > 0)), D = new Map();
   for (const r of use) {
-    const v = wt ? e1(r.w, r.r) : r.r, t = (r.s || 1) * r.r * (wt ? r.w * ((r.wt === 'arm' || r.wt === 'leg') ? 2 : 1) : 1), c = D.get(r.date);
-    if (!c) D.set(r.date, {best: {...r, v}, ton: t}); else { c.ton += t; if (v > c.best.v || (v === c.best.v && r.w > c.best.w)) c.best = {...r, v}; }
+    const v = wt ? (e1s(r.w, r.r) || 0) : r.r, t = wt ? tonOf({...r, w: r.w1}) : (r.s || 1) * r.r, c = D.get(r.date);
+    if (!c) D.set(r.date, {best: {...r, v}, top: r, ton: t}); else { c.ton += t; if (v > c.best.v || (v === c.best.v && r.w > c.best.w)) c.best = {...r, v}; if (r.w > c.top.w || (r.w === c.top.w && r.r > c.top.r)) c.top = r; }
   }
   const s = [...D.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(x => x[1]);
   if (s.length < 2) return null;
   const A = s[0], Z = s[s.length - 1];
-  return {pct: Z.best.v / A.best.v - 1, first: A.best, last: Z.best, dw: wt ? Math.round((Z.best.w - A.best.w) * 100) / 100 : null,
-    e1a: wt ? A.best.v : null, e1z: wt ? Z.best.v : null, ton: A.ton > 0 ? Z.ton / A.ton - 1 : null};
+  let pct = null, first = A.best, last = Z.best;
+  if (!wt) pct = A.best.v > 0 ? Z.best.v / A.best.v - 1 : null;
+  else if (A.best.v > 0 && Z.best.v > 0) pct = Z.best.v / A.best.v - 1;
+  else { first = A.top; last = Z.top; pct = first.r === last.r && first.w > 0 ? last.w / first.w - 1 : null; }
+  return {pct, first, last, dw: wt ? Math.round((last.w - first.w) * 100) / 100 : null,
+    e1a: wt && A.best.v > 0 ? A.best.v : null, e1z: wt && Z.best.v > 0 ? Z.best.v : null, ton: A.ton > 0 ? Z.ton / A.ton - 1 : null};
 }
-// Итоги программы: по каждому упражнению — первый и последний раз за время программы.
-// Замены считаются в той же строке; рост силы — по варианту, который делался чаще всего
-// (сравнивать скорпион с жимом ногами бессмысленно)
+const varOf = r => [r.ex, (r.v || '').trim().toLowerCase(), r.mc || ''].join('|');
+const varName = r => [r.ex, r.v].filter(Boolean).join(', ');
+// Итоги программы: по каждой строке плана — все подтверждённые варианты и замены.
+// Три уровня: выполнение (все варианты), прогресс (только один и тот же вариант и тренажёр —
+// последний, который делался), смена варианта (первый результат против последнего, без «прироста силы»).
 export function programResults(p, W) {
-  const byId = new Map(W.map(w => [w.id, w])), real = (p.done || []).filter(x => x.wid && byId.has(x.wid));
+  const byId = new Map(W.map(w => [w.id, w])), real = (p.done || []).filter(x => !x.skip && x.wid && byId.has(x.wid));
   const ws = [...new Set(real.map(x => byId.get(x.wid)))].sort((a, b) => (a.date < b.date ? -1 : 1));
   let ton = 0;
-  for (const w of ws) for (const it of w.items || []) if (it.w > 0) ton += it.s * it.r * it.w * ((it.wt === 'leg' || it.wt === 'arm') ? 2 : 1);
+  for (const w of ws) for (const it of w.items || []) ton += tonOf(it);
   const order = [...new Set(p.days.flatMap(d => d.items.map(i => i.ex || i.src)))], rowsBy = new Map(order.map(k => [k, []]));
   const srcOf = new Map();
   for (const d of p.days) for (const i of d.items) if (!srcOf.has(i.ex || i.src)) srcOf.set(i.ex || i.src, i.src || i.ex);
   for (const x of real) {
     const w = byId.get(x.wid), day = p.days[x.d];
     if (!day) continue;
-    for (const [k, j] of matchDay(day, w)) rowsBy.get(day.items[k].ex || day.items[k].src).push({...w.items[j], date: w.date, gym: w.gym, wid: w.id});
+    for (const [k, js] of matchDayAll(day, w)) for (const j of js) rowsBy.get(day.items[k].ex || day.items[k].src).push({...w.items[j], date: w.date, gym: w.gym, wid: w.id});
   }
   const items = order.map(ex => {
     const all = rowsBy.get(ex).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     if (!all.length) return {ex, src: srcOf.get(ex), n: 0};
-    // основной вариант — тот, что делался чаще (при равенстве — последний); разовая замена его не сбивает
     const cnt = new Map();
     for (const r of all) cnt.set(r.ex, (cnt.get(r.ex) || 0) + 1);
-    const lastEx = [...cnt.keys()].reduce((m, k) => (cnt.get(k) >= cnt.get(m) ? k : m)), vr = all.filter(r => r.ex === lastEx);
-    // строки с весом 0 (гриф не учтён) не мешают сравнивать силу
+    // прогресс — по последнему варианту (тот же снаряд/тренажёр и та же техника); старые варианты не выпадают — они в «первом результате»
+    const lastR = all[all.length - 1], key = varOf(lastR), vr = all.filter(r => varOf(r) === key);
     const wr = vr.filter(r => r.w > 0), rows = wr.length >= 2 ? wr : vr;
-    const rp = sessProgress(rows), first = rp ? rp.first : rows[0], last = rp ? rp.last : rows[rows.length - 1];
-    const best = rows.reduce((m, r) => (e1(r.w, r.r) || 0) > (e1(m.w, m.r) || 0) ? r : m, rows[0]);
+    const rp = new Set(rows.map(r => r.date)).size >= 2 ? sessProgress(rows) : null;
+    const top = list => { const by = new Map(); for (const r of list) { const d = by.get(r.date); if (!d || (extW(r) || 0) > (extW(d) || 0) || ((extW(r) || 0) === (extW(d) || 0) && r.r > d.r)) by.set(r.date, r); } return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1)); };
+    const T = top(all), f0 = T[0], l0 = T[T.length - 1], fv = varOf(f0) !== varOf(l0);
+    const cut = r => ({w: extW(r), w1: r.w, r: r.r, s: r.s, date: r.date, wt: r.wt, nd: ndOf(r), ex: r.ex, v: r.v || '', name: varName(r)});
+    const first = rp ? rp.first : rows[0], last = rp ? rp.last : rows[rows.length - 1];
+    const best = rows.reduce((m, r) => (e1s(extW(r), r.r) || 0) > (e1s(extW(m), m.r) || 0) ? r : m, rows[0]);
     const subs = [...new Set(all.map(r => r.ex))].filter(n => n !== ex), subN = Object.fromEntries([...cnt].filter(([k]) => k !== ex));
-    return {ex, src: srcOf.get(ex), n: all.length, used: lastEx, subs, subN, first: {w: first.w, r: first.r, s: first.s, date: first.date, wt: first.wt}, last: {w: last.w, r: last.r, s: last.s, date: last.date, wt: last.wt},
-      best: {w: best.w, r: best.r}, dw: rp ? rp.dw : null, pct: rp ? rp.pct : null, e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: rp?.ton ?? null, same: !!rp, nv: rows.length};
+    return {ex, src: srcOf.get(ex), n: all.length, used: lastR.ex, subs, subN, first: cut(first), last: cut(last),
+      best: {w: extW(best), r: best.r}, dw: rp ? rp.dw : null, pct: rp ? rp.pct : null, e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: rp?.ton ?? null, same: !!rp, nv: rows.length,
+      // смена варианта: первый результат программы против последнего — вес и техника, без вывода о силе
+      vchg: fv ? {from: cut(f0), to: cut(l0), dw: f0.w > 0 && l0.w > 0 ? extW(l0) / extW(f0) - 1 : null} : null};
   });
   const withPct = items.filter(i => i.pct != null && i.nv >= 2);
   const avg = withPct.length ? withPct.reduce((s, i) => s + i.pct, 0) / withPct.length : null;
   const withTon = items.filter(i => i.ton != null && i.nv >= 2);
   const avgTon = withTon.length ? withTon.reduce((s, i) => s + i.ton, 0) / withTon.length : null;
-  const top = [...withPct].sort((x, y) => y.pct - x.pct).slice(0, 3).map(i => i.used || i.ex);
-  return {sessions: ws.length, planned: slots(p).length, skipped: (p.done || []).filter(x => x.skip).length, from: ws[0]?.date || null, to: ws[ws.length - 1]?.date || null,
-    tonnage: Math.round(ton), avgPct: avg, avgTon, top, items};
+  const top3 = [...withPct].sort((x, y) => y.pct - x.pct).slice(0, 3).map(i => i.used || i.ex);
+  return {sessions: ws.length, planned: slots(p).length, skipped: progressOf(p).skipped, from: ws[0]?.date || null, to: ws[ws.length - 1]?.date || null,
+    tonnage: Math.round(ton), avgPct: avg, avgTon, top: top3, items};
 }
 
 // С какой даты, скорее всего, уже идёт программа: самая ранняя дата, начиная с которой
@@ -368,29 +414,32 @@ export function suggestStart(p, W) {
 }
 
 // План и факт: по каждой сделанной тренировке программы — что было в плане и что сделано на самом деле.
-// st: 'ok' — сделано не меньше плана, 'under' — меньше подходов или повторов, 'miss' — упражнения не было.
+// Строка собирает все записи: само упражнение, варианты и подтверждённые замены (matchDayAll).
+// Каждый плановый подход сравнивается с фактическим (setsDone).
+// st: 'ok' — все плановые подходы сделаны, 'under' — часть, 'miss' — упражнения не было.
+// Тренировка: 'done' — всё по плану, 'part' — частично. Пропущенные слоты — отдельно (skipped).
 export function planFact(p, W) {
   const byId = new Map(W.map(w => [w.id, w]));
   const out = [];
   for (const x of [...(p.done || [])].filter(x => !x.skip && x.wid).sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1))) {
     const w = byId.get(x.wid), day = p.days[x.d];
     if (!w || !day) continue;
-    const left = [...(w.items || [])];
-    const rows = day.items.map(it => {
-      const pl = planAt(it, x.w), name = normName(it.ex || it.src);
-      let hit = left.filter(i => normName(i.ex) === name);
-      // нет такого упражнения — ищем замену: запись помечена «вместо» (was) или это вариант из программы (alt)
-      const sub = !hit.length;
-      if (sub) hit = left.filter(i => (i.was && normName(i.was) === name) || (it.alt || []).some(a => normName(a) === normName(i.ex)));
-      for (const h of hit) left.splice(left.indexOf(h), 1);
-      if (!hit.length) return {ex: it.ex || it.src, plan: pl, fact: null, st: 'miss'};
-      const s = hit.reduce((n, i) => n + (i.s || 0), 0), r = Math.max(...hit.map(i => i.r || 0)), wt = Math.max(...hit.map(i => i.w || 0));
-      const st = s >= (pl.s || 0) && (!pl.r || r >= pl.r) ? 'ok' : 'under';
-      return {ex: it.ex || it.src, plan: pl, fact: {s, r, w: wt, ...(sub ? {sub: hit[0].ex} : {})}, st};
+    const M = matchDayAll(day, w), used = new Set([...M.values()].flat());
+    const rows = day.items.map((it, k) => {
+      const pl = planAt(it, x.w), hit = M.get(k).map(j => w.items[j]), name = it.ex || it.src;
+      if (!hit.length) return {ex: name, plan: pl, fact: null, parts: [], sets: {done: 0, plan: pl.s || 0, total: 0}, st: 'miss'};
+      const sd = setsDone(pl, hit, it.w);
+      const s = hit.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(...hit.map(i => i.r || 0)), wt = Math.max(...hit.map(i => extW(i) || 0));
+      const subs = hit.filter(i => normName(i.ex) !== normName(name));
+      const parts = hit.map(i => ({ex: i.ex, v: i.v || '', s: setsOfRec(i).length, r: i.r, w: extW(i), sets: i.sets || null, sub: normName(i.ex) !== normName(name)}));
+      const st = sd.done >= sd.plan ? 'ok' : 'under';
+      return {ex: name, plan: pl, fact: {s, r, w: wt, ...(subs.length ? {sub: subs[0].ex} : {})}, parts, sets: sd, st};
     });
-    out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: left.map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
-      ok: rows.filter(r => r.st === 'ok').length, n: rows.length});
+    const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.done, 0), ok = rows.filter(r => r.st === 'ok').length;
+    out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: (w.items || []).filter((_, j) => !used.has(j)).map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
+      ok, n: rows.length, setsDone: sdn, setsPlan: sp, status: ok === rows.length ? 'done' : 'part'});
   }
   const n = out.reduce((a, s) => a + s.n, 0), ok = out.reduce((a, s) => a + s.ok, 0);
-  return {sessions: out, n, ok, pct: n ? ok / n : null};
+  const sp = out.reduce((a, s) => a + s.setsPlan, 0), sd = out.reduce((a, s) => a + s.setsDone, 0);
+  return {sessions: out, n, ok, pct: n ? ok / n : null, setsDone: sd, setsPlan: sp, setsPct: sp ? sd / sp : null};
 }

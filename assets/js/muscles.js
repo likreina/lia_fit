@@ -1,7 +1,7 @@
 // Тоннаж по мышцам: каждое упражнение раскладывается на мышцы в процентах.
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
-import {wtOf, fmt, bandOf, bandHelp} from './core.js';
+import {wtOf, fmt, bandOf, bandHelp, ndOf, sidesOf} from './core.js';
 import {CATALOG} from './catalog.js';
 import {realLoad} from './machines.js';
 
@@ -118,13 +118,13 @@ export function bodyWeightAt(B, date) {
 export function itemTonnage(it, prof, bwKg, mach) {
   const s = it.s || 0, r = it.r || 0;
   if (!s || !r || !prof) return 0;
-  const sides = (wtOf(it) !== 'total' || prof.uni) && !prof.assisted ? 2 : 1;
+  const sides = prof.assisted ? 1 : prof.uni ? 2 : sidesOf(it);
   // гравитрон: вес на табло помогает, реальная нагрузка = вес тела − помощь
   // резинка: помощь — середина диапазона выбранного цвета
   const help = prof.band ? (bandOf(it) ? bandHelp(bandOf(it)) : it.w || 0) : it.w || 0;
   const load = prof.assisted ? (bwKg ? Math.max(0, bwKg - help) : 0)
     : mach && (it.w > 0 || mach.base > 0) ? realLoad(it.w || 0, mach)
-    : it.w > 0 ? it.w : (prof.bw > 0 && bwKg ? prof.bw * bwKg : 0);
+      : it.w > 0 ? it.w * ndOf(it) : (prof.bw > 0 && bwKg ? prof.bw * bwKg : 0);
   return s * r * load * sides;
 }
 

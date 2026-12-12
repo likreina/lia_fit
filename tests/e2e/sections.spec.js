@@ -23,8 +23,8 @@ test('программа из текста: вопросы → создать �
   if (await page.locator('#pg_link').isVisible()) await page.locator('#pg_link').uncheck();
   await page.locator('#pgform button[type=submit]').click();
   await expect(page.locator('#pgv')).toBeHidden();
-  await expect(page.locator('#pgnh')).toContainText('неделя 1');
-  await expect(page.locator('#pgnh')).toContainText('День 1');
+  await expect(page.locator('.pgnext .ovpk')).toContainText('Неделя 1');
+  await expect(page.locator('.pgnext .ovpk')).toContainText('День 1');
   await expect.poll(() => repo.data.profile?.programs?.length).toBe(1);
   await page.locator('[data-pgo]').click();
   // тренировка по программе сразу открывается в режиме «Тренировка идёт»
@@ -32,7 +32,7 @@ test('программа из текста: вопросы → создать �
   await page.locator('#lv_list [data-ok="0"]').first().click();
   await page.locator('#lv_done').click();
   await page.goto('/app/#program');
-  await expect(page.locator('#pgnh')).toContainText('День 2');
+  await expect(page.locator('.pgnext .ovpk')).toContainText('День 2');
   await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(1);
 });
 
@@ -107,6 +107,10 @@ test('анкета при первом входе: исходные данные
   await expect(page.locator('#onb_start')).toContainText('первый замер');
   await page.locator('#onbv').evaluate(e => Promise.all(e.getAnimations({subtree: true}).filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished)));
   expect((await axe(page)).violations).toEqual([]);
+  // шаг 1 — вид спорта (силовые выбраны по умолчанию), шаг 2 — анкета
+  await expect(page.locator('#onb_next')).toHaveText('Продолжить · 1');
+  await page.locator('#onb_next').click();
+  await expect(page.locator('#onb_s2')).toBeVisible();
   await page.locator('#onbform button[type=submit]').click();
   await expect(page.locator('#onb_err')).toContainText('пол');
   await page.locator('#onb_name').fill('Алекс');
