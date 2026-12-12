@@ -124,6 +124,13 @@ async function shoot(page, repo, info, scheme, sc) {
   // ссылка «Перейти к содержимому» видна только при фокусе с клавиатуры, но в длинный снимок области
   // попадает как фиксированный элемент — в снимках её не показываем
   const opts = {animations: 'disabled', maxDiffPixelRatio: 0.01, mask: [page.locator('.appver')], style: '.skip{display:none!important}'};
+  if (sc.area === '.pgres' || sc.area === '.pgfact') {
+    // После раскрытия истории браузер прокручивает страницу к summary.
+    // Снимаем всю страницу от начала, чтобы фиксированная навигация оставалась на своём месте.
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+    await expect(page.locator('.skip')).not.toBeFocused();
+    await page.addStyleTag({content: opts.style});
+  }
   await expect(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
   if (sc.viewport) await sc.check(page);
   if (sc.area) await expect(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
