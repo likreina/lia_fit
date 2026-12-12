@@ -17,7 +17,7 @@ import {findGyms,gymFinderHTML,suggestCities} from './gymfind.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
 import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initHelp,openHelp} from './help.js';
-import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK} from './session.js';
+import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
 import {initWellness,renderWellness,cycleLine,moodWeek,moodTodayHTML,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
 import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
@@ -609,7 +609,7 @@ try{const r=ls.get(KEY);W=r?JSON.parse(r):SEED0}catch(e){W=SEED0}
 try{const r=ls.get(KEY+'_body');B=r?JSON.parse(r):BSEED0}catch(e){B=BSEED0}
 try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
 try{MC=JSON.parse(ls.get(KEY+'_mc')||'[]')||[]}catch(e){MC=[]}
-try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food||[];WA=x.water||{}}catch(e){}
+try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food||[];WA=x.water||{};if(PR.acts!=null)PR={...PR,acts:cleanActs(PR.acts).acts}}catch(e){}
 setGymNames(PR.gymNames)
 const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC));ls.set(KEY+'_nut',JSON.stringify({profile:PR,food:FD,water:WA}))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
 function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
@@ -655,7 +655,9 @@ async function vaultSync(){if(!tok||vBusy||syncing)return;vBusy=true;
     else if(r?.failed)console.warn('vault: не удалось расшифровать — другой ключ')}
   catch(e){console.warn('vault',e)}finally{vBusy=false}}
 setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
-const setNut=n=>{PR=n.profile||{};setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
+// повреждённые записи «другой тренировки» пропускаются только при показе: в GitHub они остаются как были (#123)
+let badNote='';
+const setNut=n=>{PR=n.profile||{};if(PR.acts!=null){const c=cleanActs(PR.acts);if(c.bad){PR={...PR,acts:c.acts};const t=`Пропущено повреждённых блоков в других тренировках: ${c.bad}. В дневнике ничего не изменено.`;if(t!==badNote){badNote=t;setTimeout(()=>flash(t),0)}}}setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
 function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);savePend();cache();render();
   // несколько правок подряд (подходы, галочки) уходят одним сохранением
   setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}

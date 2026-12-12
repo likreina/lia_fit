@@ -128,3 +128,27 @@ test('время: 1:99, ноль, пусто и минуты > 59 в ч:мм:с�
   assert.equal(fmtDur(1530, 'run'), '25:30'); assert.equal(fmtDur(5076, 'bike'), '1:24:36'); assert.equal(fmtDur(4500, 'strength'), '1 ч 15 мин');
   assert.equal(fromAct({id: 'a', date: '2026-11-01', type: 'run', min: 26, sec: 1530}).dur, 1530);
 });
+
+// #123: повреждённые записи «другой тренировки» не ломают загрузку и расчёты
+test('cleanActs пропускает повреждённые блоки и не меняет исходные данные', async () => {
+  const {cleanActs, totals, fromAct} = await import('../../assets/js/session.js');
+  const raw = [
+    {id: 'a', date: '2026-11-18', type: 'run', min: 30, blocks: [{kind: 'intervals'}]},
+    {id: 'b', date: '2026-11-19', type: 'mixed', min: 40, blocks: [{kind: 'sets'}, null, {kind: 'nope'}, {kind: 'intervals', items: [{m: 1000, s: 300}]}]},
+    {id: 'c', date: '2026-11-20', type: 'yoga', min: 25, blocks: 'не список'},
+    {id: 'd', date: '2026-11-21', type: 'run', min: 20, km: 3},
+    null,
+  ];
+  const before = JSON.stringify(raw);
+  const {acts, bad} = cleanActs(raw);
+  assert.equal(JSON.stringify(raw), before);
+  assert.equal(bad, 1 + 3 + 1 + 1);
+  assert.deepEqual(acts.map(a => a.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(acts[0].blocks, []);
+  assert.equal(acts[1].blocks.length, 1);
+  assert.equal(acts[3], raw[3]); // целая запись не копируется
+  assert.equal(totals(fromAct(acts[1])).m, 1000);
+  assert.deepEqual(cleanActs(undefined), {acts: [], bad: 0});
+  // и без чистки расчёт не падает на блоке без списка
+  assert.equal(totals({blocks: [{kind: 'intervals'}, {kind: 'holds'}, {kind: 'sets'}]}).m, 0);
+});

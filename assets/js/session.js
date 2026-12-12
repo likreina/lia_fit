@@ -119,6 +119,34 @@ export function fromAct(a) {
 // все сессии дневника, новые сверху
 export const sessionsOf = (W = [], acts = []) => [...W.filter(w => !w.arch).map(fromWorkout), ...acts.map(fromAct)].sort((a, b) => b.date.localeCompare(a.date));
 
+// Блок цел, если у него есть всё, без чего его нельзя показать и посчитать
+function blockOk(b) {
+  if (!b || typeof b !== 'object' || !BLOCKS[b.kind]) return false;
+  if (b.kind === 'sets') return !!(b.ex && Array.isArray(b.sets) && b.sets.every(x => x && x.w >= 0 && x.r >= 0));
+  if (b.kind === 'intervals') return Array.isArray(b.items) && b.items.length > 0 && b.items.every(x => x && (x.m > 0 || x.s > 0) && !(x.m < 0) && !(x.s < 0));
+  if (b.kind === 'rounds') return b.n > 0 && (b.work > 0 || b.mode === 'circuit') && !(b.rest < 0);
+  if (b.kind === 'holds') return Array.isArray(b.items) && b.items.length > 0 && b.items.every(x => x && x.s > 0);
+  if (b.kind === 'attempts') return !!(b.ex && Array.isArray(b.items) && b.items.every(x => x && x.w >= 0 && typeof x.ok === 'boolean'));
+  return true;
+}
+// Повреждённые записи «другой тренировки» (#123): при чтении блоки без обязательных полей
+// пропускаются, чтобы одна испорченная запись не ломала загрузку всего дневника.
+// Возвращает новый список и число пропущенных блоков; исходные данные не меняются.
+export function cleanActs(acts) {
+  if (!Array.isArray(acts)) return {acts: [], bad: acts == null ? 0 : 1};
+  let bad = 0;
+  const out = [];
+  for (const a of acts) {
+    if (!a || typeof a !== 'object' || typeof a.date !== 'string') { bad++; continue; }
+    if (a.blocks == null) { out.push(a); continue; }
+    const L = Array.isArray(a.blocks) ? a.blocks : [];
+    const ok = L.filter(blockOk);
+    bad += Array.isArray(a.blocks) ? L.length - ok.length : 1;
+    out.push(ok.length === L.length && Array.isArray(a.blocks) ? a : {...a, blocks: ok});
+  }
+  return {acts: out, bad};
+}
+
 // Проверка структуры: пустой список — всё в порядке
 export function validate(s) {
   const e = [];
@@ -128,15 +156,7 @@ export function validate(s) {
   if (s.rpe != null && !(s.rpe >= 1 && s.rpe <= 10)) e.push('rpe');
   if (s.hr != null && !(s.hr >= 30 && s.hr <= 240)) e.push('hr');
   if (s.src && !SOURCES.includes(s.src)) e.push('src');
-  for (const [i, b] of (s.blocks || []).entries()) {
-    const bad = () => e.push(`blocks.${i}`);
-    if (!BLOCKS[b.kind]) { bad(); continue; }
-    if (b.kind === 'sets' && !(b.ex && Array.isArray(b.sets) && b.sets.every(x => x.w >= 0 && x.r >= 0))) bad();
-    if (b.kind === 'intervals' && !(Array.isArray(b.items) && b.items.length && b.items.every(x => (x.m > 0 || x.s > 0) && !(x.m < 0) && !(x.s < 0)))) bad();
-    if (b.kind === 'rounds' && !(b.n > 0 && (b.work > 0 || b.mode === 'circuit') && !(b.rest < 0))) bad();
-    if (b.kind === 'holds' && !(Array.isArray(b.items) && b.items.length && b.items.every(x => x.s > 0))) bad();
-    if (b.kind === 'attempts' && !(b.ex && Array.isArray(b.items) && b.items.every(x => x.w >= 0 && typeof x.ok === 'boolean'))) bad();
-  }
+  for (const [i, b] of (s.blocks || []).entries()) if (!blockOk(b)) e.push(`blocks.${i}`);
   return e;
 }
 
@@ -144,10 +164,10 @@ export function validate(s) {
 export function totals(s) {
   let m = 0, sInt = 0, ton = 0, sets = 0, rounds = 0, hold = 0;
   for (const b of s.blocks || []) {
-    if (b.kind === 'intervals') for (const x of b.items) { m += x.m || 0; sInt += x.s || 0; }
-    if (b.kind === 'sets') for (const x of b.sets) { sets++; ton += (x.w || 0) * (x.r || 0) * (x.k || 1); }
+    if (b.kind === 'intervals') for (const x of b.items || []) { m += x?.m || 0; sInt += x?.s || 0; }
+    if (b.kind === 'sets') for (const x of b.sets || []) { sets++; ton += (x.w || 0) * (x.r || 0) * (x.k || 1); }
     if (b.kind === 'rounds') { rounds += b.n; }
-    if (b.kind === 'holds') for (const x of b.items) hold += x.s || 0;
+    if (b.kind === 'holds') for (const x of b.items || []) hold += x?.s || 0;
   }
   const roundSec = (s.blocks || []).filter(b => b.kind === 'rounds').reduce((a, b) => a + (b.dur > 0 ? b.dur
     : b.mode === 'amrap' || b.mode === 'fortime' ? b.work || 0 : b.mode === 'circuit' ? 0 : b.n * (b.work || 0) + Math.max(0, b.n - 1) * (b.rest || 0)), 0);
