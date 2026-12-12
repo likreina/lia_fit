@@ -41,6 +41,20 @@ export const test = base.extend({
     await use(errors);
     expect(errors, 'ошибки JavaScript на странице').toEqual([]);
   },
+  // при падении — коротко, что было на экране: отчёты с артефактами доступны не всегда, а лог прогона — всегда
+  diag: [async ({page}, use, info) => {
+    await use();
+    if (info.status === info.expectedStatus || page.isClosed()) return;
+    const s = await page.evaluate(() => {
+      const vis = el => el && el.getClientRects().length > 0;
+      const a = document.activeElement, top = [...document.querySelectorAll('.ov.on')].pop();
+      const panel = top || [...document.querySelectorAll('[id^="tab-"]')].find(vis) || document.body;
+      return {hash: location.hash, w: innerWidth, h: innerHeight, scrollY: Math.round(scrollY),
+        active: a ? a.tagName + (a.id ? '#' + a.id : '') : '', overlay: top?.id || '',
+        text: panel.innerText.replace(/\s+/g, ' ').slice(0, 1200)};
+    }).catch(e => ({error: String(e)}));
+    console.log(`[diag] ${info.title} (${info.project.name}):`, JSON.stringify(s));
+  }, {auto: true}],
 });
 
 export {expect};
