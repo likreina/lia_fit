@@ -459,7 +459,15 @@ export function initLive(ctx) {
     else S.gym = e.target.value;
     $('#lv_err').textContent = ''; save(); render();
   });
-  $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); addEx($('#lv_q').value); });
+  // Safari при открытых подсказках (datalist) по Enter только выбирает подсказку и форму не отправляет —
+  // упражнение добавлялось лишь со второго нажатия. Если отправки не было, отправляем сами.
+  let qSent = false;
+  $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); qSent = true; addEx($('#lv_q').value); });
+  $('#lv_q').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    qSent = false;
+    setTimeout(() => { if (!qSent && $('#lv_q').value.trim()) $('#lv_qf').requestSubmit(); }, 0);
+  });
   $('#lv_q').addEventListener('keydown', e => { if (e.key === 'Escape' && replaceAt >= 0) { e.stopPropagation(); resetReplace(); } });
   $('#lv_list').addEventListener('submit', e => {
     e.preventDefault();
