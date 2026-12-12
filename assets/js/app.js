@@ -635,7 +635,7 @@ function renderPfMenu(){const cur=profile(),list=[['main',mainName()||'Мой д
     if(t.dataset.pfnew!=null){const n=(prompt('Как назвать новый профиль? У него будет свой пустой дневник.')||'').trim();if(!n)return;switchProfile(addProfile(n));return}
     if(t.dataset.pf===profile()){pfp.hidePopover?.();return}
     switchProfile(t.dataset.pf)})}
-if(isTest){const t=document.createElement('button');t.type='button';t.className='ptag';t.textContent='🧪 Тестовый профиль';t.title='Нажми, чтобы вернуться в свой дневник';t.onclick=()=>switchProfile('main');$('#sub').before(t)}
+if(isTest){const t=document.createElement('button');t.type='button';t.className='ptag';t.innerHTML='<span aria-hidden="true">🧪</span><span class="ptx">Тестовый профиль</span>';t.title='Нажми, чтобы вернуться в свой дневник';t.onclick=()=>switchProfile('main');$('#sub').before(t)}
 const mnp=$('#mnp');
 if(mnp.showPopover){mnp.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const r=$('#mnb').getBoundingClientRect();
     mnp.style.top=Math.round(r.bottom+8)+'px';mnp.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';$('#mnb').setAttribute('aria-expanded','true')});
