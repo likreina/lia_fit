@@ -88,15 +88,20 @@ jobs:
       - name: Снимки экранов
         # пока эталонов в репозитории нет, прогон их создаёт (проверки контраста и вёрстки
         # всё равно выполняются) и выкладывает артефактом; после утверждения владельцем
-        # эталоны коммитятся, и дальше снимки сравниваются с ними
+        # эталоны коммитятся, и дальше снимки сравниваются с ними.
+        # С baselines=true изменившиеся эталоны пересоздаются (например, после обновления браузера)
+        # и уходят владельцу на утверждение коммитом в рабочую ветку.
         run: |
-          if ls tests/e2e/visual.spec.js-snapshots/*.png >/dev/null 2>&1; then
+          if [ "$UPDATE" = 'true' ]; then
+            npx playwright test visual --project=desktop --project=mobile --update-snapshots=changed
+          elif ls tests/e2e/visual.spec.js-snapshots/*.png >/dev/null 2>&1; then
             npx playwright test visual --project=desktop --project=mobile
           else
             npx playwright test visual --project=desktop --project=mobile --update-snapshots=all
           fi
         env:
           PW_VISUAL: '1'
+          UPDATE: ${{ inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop' }}
       # эталоны смотрит и утверждает владелец: GitHub показывает картинки во вкладке «Files changed» PR.
       # Только рабочие ветки (main и develop защищены), только если ref — вершина этой ветки.
       - name: Эталоны — коммитом в рабочую ветку
