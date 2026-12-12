@@ -7,11 +7,14 @@ name: Deploy TEST
 #
 # Нужны секреты репозитория CLOUDFLARE_API_TOKEN (права: Cloudflare Pages — Edit) и CLOUDFLARE_ACCOUNT_ID.
 # Пока их нет, публикация пропускается с пояснением в сводке, остальное не ломается.
+# PR в develop — превью-сборка на своём адресе pr-<номер>.strebivo-test.pages.dev (приёмка до слияния).
 on:
   push:
     branches: [develop]
     paths-ignore:
       - '**.md'
+  pull_request:
+    branches: [develop]
   workflow_dispatch:
     inputs:
       ref:
@@ -23,8 +26,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-test
-  cancel-in-progress: false
+  group: deploy-test-${{ github.event.pull_request.number || 'develop' }}
+  cancel-in-progress: true
 
 jobs:
   pin:
@@ -38,7 +41,7 @@ jobs:
           fetch-depth: 0
       - id: p
         env:
-          REF: ${{ inputs.ref }}
+          REF: ${{ inputs.ref || github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           res() { git rev-parse --verify "$1^{commit}" 2>/dev/null || git rev-parse --verify "origin/$1^{commit}"; }
@@ -59,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: test
-      url: https://strebivo-test.pages.dev/app/
+      url: ${{ steps.pub.outputs.url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -78,15 +81,47 @@ jobs:
           t=$(node -p "require('./dist-test/version.json').commit")
           [ "$t" = "${T:0:7}" ] || { echo "собран $t, проверен ${T:0:7}"; exit 1; }
       - name: Публикация
+        id: pub
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           T: ${{ needs.pin.outputs.sha }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "Секреты Cloudflare не заданы — публикация пропущена (см. docs/RELEASE.md, раздел TEST)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          B=main; [ -n "$PR" ] && B="pr-$PR"
           npx --yes wrangler@4 pages project create strebivo-test --production-branch=main >/dev/null 2>&1 || true
-          npx --yes wrangler@4 pages deploy dist-test --project-name=strebivo-test --branch=main --commit-hash="$T" --commit-dirty=true
-          echo "Опубликовано: https://strebivo-test.pages.dev/app/ (\`${T:0:7}\`)" >> "$GITHUB_STEP_SUMMARY"
+          npx --yes wrangler@4 pages deploy dist-test --project-name=strebivo-test --branch="$B" --commit-hash="$T" --commit-dirty=true | tee deploy.log
+          U=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | tail -1)
+          [ "$B" = main ] || U=$(echo "$U" | sed -E "s#https://[a-z0-9]+\.#https://$B.#")
+          echo "url=$U/app/" >> "$GITHUB_OUTPUT"
+          echo "Опубликовано: $U/app/ (\`${T:0:7}\`, ветка Cloudflare $B)" >> "$GITHUB_STEP_SUMMARY"
+      # Свой домен: test.strebivo.com (зона strebivo.com в том же аккаунте Cloudflare).
+      # Нужны права токена Pages:Edit и Zone DNS:Edit; без них шаг не падает, а подсказывает.
+      - name: Домен test.strebivo.com
+        if: steps.pub.outputs.url != '' && github.event_name != 'pull_request'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D: test.strebivo.com
+        run: |
+          api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          P=https://api.cloudflare.com/client/v4/accounts/$ACC/pages/projects/strebivo-test/domains
+          if ! api "$P/$D" | grep -q '"success":true'; then
+            api -X POST "$P" -d "{\"name\":\"$D\"}" | grep -q '"success":true' || NOTE="привязка к проекту"
+          fi
+          Z=$(api "https://api.cloudflare.com/client/v4/zones?name=strebivo.com" | node -pe 'JSON.parse(require("fs").readFileSync(0)).result?.[0]?.id||""')
+          if [ -n "$Z" ]; then
+            R="https://api.cloudflare.com/client/v4/zones/$Z/dns_records"
+            api "$R?name=$D" | grep -q "\"name\":\"$D\"" || api -X POST "$R" \
+              -d "{\"type\":\"CNAME\",\"name\":\"test\",\"content\":\"strebivo-test.pages.dev\",\"proxied\":true}" \
+              | grep -q '"success":true' || NOTE="${NOTE:+$NOTE, }DNS-запись"
+          else NOTE="${NOTE:+$NOTE, }DNS-запись (нет доступа к зоне)"; fi
+          if [ -n "$NOTE" ]; then
+            echo "Домен $D: не хватило прав токена ($NOTE). Workers & Pages → strebivo-test → Custom domains → $D." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Домен: https://$D/app/ (сертификат выпускается до 15 минут после первой привязки)" >> "$GITHUB_STEP_SUMMARY"
+          fi

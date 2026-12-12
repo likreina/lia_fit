@@ -26,23 +26,26 @@
 
 Пока тестовая версия лежит в `/test/` на том же адресе, что и основная (`likreina.github.io`), у них общее
 хранилище браузера, и изоляция держится только на коде (префикс `t:` у ключей). Отдельный адрес снимает
-это ограничение: workflow «Deploy TEST» публикует ветку `develop` на `https://strebivo-test.pages.dev/`
-(Cloudflare Pages, бесплатный тариф). Данные тестовой версии — в `lia_fit-qa-data`, со своим ключом.
+это ограничение: workflow «Deploy TEST» публикует ветку `develop` в проект Cloudflare Pages `strebivo-test`
+(бесплатный тариф) с адресом **`https://test.strebivo.com/app/`** (запасной — `https://strebivo-test.pages.dev/app/`).
+Каждый PR в `develop` получает превью `https://pr-<номер>.strebivo-test.pages.dev/app/` — приёмка до слияния.
+Данные тестовой версии — в `lia_fit-qa-data`, со своим ключом. Основная версия остаётся на GitHub Pages.
 
 Что сделать владельцу один раз:
 
-1. Зарегистрироваться на cloudflare.com (бесплатно), в разделе Workers & Pages ничего создавать не нужно —
-   проект `strebivo-test` создаст сам workflow.
-2. Профиль → API Tokens → Create Token → шаблон «Edit Cloudflare Workers» или свой токен с правом
-   Account · Cloudflare Pages · Edit. Скопировать токен. Account ID — на главной странице аккаунта справа.
-3. GitHub → Settings → Secrets and variables → Actions → New repository secret:
+1. cloudflare.com → My Profile → API Tokens → Create Token → «Create Custom Token» с правами
+   Account · Cloudflare Pages · Edit и Zone · DNS · Edit (зона `strebivo.com`). Account ID — на главной
+   странице аккаунта справа. Проект `strebivo-test` и DNS-запись `test` workflow создаст сам.
+2. GitHub → Settings → Secrets and variables → Actions → New repository secret:
    `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`. В чат ключи не присылать.
-4. Actions → Deploy TEST → Run workflow (ветка `develop`). Адрес — в сводке прогона.
-5. Проверить TEST, затем Settings → Secrets and variables → Actions → Variables → `TEST_URL` =
-   `https://strebivo-test.pages.dev/`. После следующей публикации основной версии `/test/` на GitHub Pages
+3. Если у токена нет права DNS · Edit, в сводке прогона будет подсказка; тогда домен привязывается вручную:
+   Workers & Pages → `strebivo-test` → Custom domains → Set up a custom domain → `test.strebivo.com`
+   (DNS-запись Cloudflare создаст сам, сертификат — до 15 минут).
+4. Проверить TEST, затем Settings → Secrets and variables → Actions → Variables → `TEST_URL` =
+   `https://test.strebivo.com/`. После следующей публикации основной версии `/test/` на GitHub Pages
    перестаёт отдавать приложение: там остаётся перенаправление, которое убирает тестовый ключ и кэш
    с общего адреса.
-6. На новом адресе ключ к `lia_fit-qa-data` вводится заново (хранилище браузера другое) — тот же
+5. На новом адресе ключ к `lia_fit-qa-data` вводится заново (хранилище браузера другое) — тот же
    fine-grained PAT, только для тестового репозитория. Основной ключ дневника туда не вводить.
 
 Без секретов workflow проходит проверки и пропускает публикацию с пояснением — ничего не ломается.
