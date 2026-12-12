@@ -2859,3 +2859,7 @@ Version {0} · Build {1}{2}
 Testversion.
 Einträge werden getrennt vom Haupttagebuch gespeichert.
 Hauptversion
+Trainieren. Analysieren. Fortschritte machen.
+Analyse der Muskelbelastung
+Übungsbibliothek mit Technikbeschreibungen
+Das Tagebuch funktioniert auch offline

@@ -2,13 +2,26 @@ name: Deploy
 
 # Стабильная версия — ветка main (корень сайта), тестовая — ветка develop (подпапка /test/).
 # Обе собираются в один сайт GitHub Pages при каждом обновлении любой из веток.
-# Дневник живёт в приватном likreina/lia_fit-data; тестовая версия пишет только в data-test.json.
+#
+# D-02: оба коммита фиксируются в самом начале (job «pin»), дальше тесты и сборка работают
+# только с этими SHA. Если ветка сдвинется во время CI, артефакт не изменится: в version.json,
+# в сводке CI и в сборке — один и тот же коммит.
+# D-03: откат — Actions → Deploy → Run workflow, поле stable_ref (тег, ветка или SHA стабильной версии).
 on:
   push:
     branches: [main, develop]
     paths-ignore:
       - '**.md'
   workflow_dispatch:
+    inputs:
+      stable_ref:
+        description: 'Что публиковать как стабильную версию: тег, ветка или SHA (пусто — main)'
+        required: false
+        default: ''
+      test_ref:
+        description: 'Что публиковать в /test/: тег, ветка или SHA (пусто — develop)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -20,20 +33,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test:
+  pin:
+    name: Фиксация коммитов
+    runs-on: ubuntu-latest
+    outputs:
+      stable: ${{ steps.p.outputs.stable }}
+      test: ${{ steps.p.outputs.test }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: p
+        env:
+          STABLE_REF: ${{ inputs.stable_ref }}
+          TEST_REF: ${{ inputs.test_ref }}
+        run: |
+          set -euo pipefail
+          res() { git rev-parse --verify "$1^{commit}" 2>/dev/null || git rev-parse --verify "origin/$1^{commit}"; }
+          S=$(res "${STABLE_REF:-main}")
+          T=$(res "${TEST_REF:-develop}")
+          echo "stable=$S" >> "$GITHUB_OUTPUT"
+          echo "test=$T" >> "$GITHUB_OUTPUT"
+          { echo "### Публикуемые коммиты"; echo "- стабильная: \`$S\` (${STABLE_REF:-main})"; echo "- тестовая /test/: \`$T\` (${TEST_REF:-develop})"; } >> "$GITHUB_STEP_SUMMARY"
+
+  test-stable:
+    name: Проверка стабильной
+    needs: pin
     uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.pin.outputs.stable }}
+
+  test-test:
+    name: Проверка тестовой
+    needs: pin
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.pin.outputs.test }}
 
   build:
     name: Сборка
-    needs: test
+    needs: [pin, test-stable, test-test]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ needs.pin.outputs.stable }}
       - uses: actions/checkout@v5
         with:
-          ref: develop
+          ref: ${{ needs.pin.outputs.test }}
           path: .develop
       - uses: actions/setup-node@v5
         with:
@@ -41,13 +88,24 @@ jobs:
           cache: npm
       # сборке нужен esbuild из devDependencies
       - run: npm ci
-      - name: Стабильная версия (main)
+      - name: Стабильная версия
         run: npm run build
-      - name: Тестовая версия (develop) → /test/
+      - name: Тестовая версия → /test/
         working-directory: .develop
         run: |
           npm ci
           CHANNEL=test OUT=../dist/test node scripts/build.js
+      # в version.json каждого канала — ровно тот коммит, который проверял CI
+      - name: Сверка коммитов
+        env:
+          S: ${{ needs.pin.outputs.stable }}
+          T: ${{ needs.pin.outputs.test }}
+        run: |
+          set -euo pipefail
+          s=$(node -p "require('./dist/version.json').commit"); t=$(node -p "require('./dist/test/version.json').commit")
+          [ "$s" = "${S:0:7}" ] || { echo "стабильная: собран $s, проверен ${S:0:7}"; exit 1; }
+          [ "$t" = "${T:0:7}" ] || { echo "тестовая: собран $t, проверен ${T:0:7}"; exit 1; }
+          echo "version.json совпадает с проверенными коммитами: $s / $t" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

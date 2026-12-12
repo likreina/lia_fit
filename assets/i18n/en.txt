@@ -2859,3 +2859,7 @@ Version {0} · build {1}{2}
 Test version.
 Entries are stored separately from your main diary.
 Main version
+Train. Analyze. Progress.
+Muscle load analysis
+Exercise library with technique descriptions
+The diary works offline

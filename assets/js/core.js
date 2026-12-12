@@ -1,3 +1,4 @@
+import {resolve, compKey} from './exercises.js';
 // Чистая логика дневника: форматирование, статистика, миграции данных,
 // операции над состоянием. Без DOM — покрыто модульными тестами (tests/unit).
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +9,9 @@ export function setLocale(loc){DEC=/^(en|zh|ar|he|ja|ko)/.test(loc)?'.':',';DFMT
 export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',DEC);
 // год показываем, только если дата не из текущего года (история за прошлые годы)
 const otherY=iso=>+iso.slice(0,4)!==new Date().getFullYear();
-export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7)+(otherY(iso)?'.'+iso.slice(2,4):'');
+// результат безопасен для разметки: дата может прийти из поля ввода или файла (CodeQL js/xss-through-dom);
+// у настоящей даты экранировать нечего, поэтому и в тексте вывод не меняется
+export const dShort=iso=>esc(iso.slice(8,10)+'.'+iso.slice(5,7)+(otherY(iso)?'.'+iso.slice(2,4):''));
 // подпись оси времени: на длинных отрезках (больше года) — «мар 21», иначе дата
 export const dAxis=(iso,spanDays)=>spanDays>370?(DMON?DMON.format(new Date(iso.slice(0,10)+'T00:00:00Z')):['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][+iso.slice(5,7)-1]+' '+iso.slice(2,4)):dShort(iso);
 // «с июля 2021» / «since July 2021» — начало дневника в шапке
@@ -81,12 +84,15 @@ export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2
 // nd — сколько гантелей (снарядов) держишь: при «вес на руку» вписан вес одной гантели.
 // Внешний вес подхода = вес одной × число гантелей. Стороны — сколько раз подход делается
 // (на каждую ногу / руку): они входят в тоннаж, но не в рабочий вес и не в ≈1ПМ.
-// Болгарские выпады без пометки — с двумя гантелями; с опорой рукой («поддержка», «опора») — с одной.
-export const UNI_RE=/болгарск|выпад|одной рук|одной ног|одноруч|на одной|пистолет|зашагиван|кикбэк|в наклоне$/i;
-const ONE_RE=/поддерж|опор|одной гантел/i;
-export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;return /^Болгарские выпады/.test(it.ex||'')&&!ONE_RE.test([it.ex,it.v,it.n].join(' '))?2:1};
+// Число гантелей — только явное: из записи (nd) или из текста («две гантели», «одной гантелью»;
+// опора рукой — одна гантель). Если неизвестно, вес не удваивается: записано 5 кг — считаем 5 кг,
+// а запись помечается «уточнить» (ndAmb) — повторный аудит 1А/1Б, раздел 16.
+// Стороны — отдельно от формата веса: одностороннее упражнение (болгарские, выпады, жим одной ногой)
+// делается на обе стороны и в Смите с общим весом тоже (раздел 11.2). Явное sd в записи важнее.
+export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;const n=resolve(it).p.nd;return n===1||n===2?n:1};
+export const ndAmb=it=>!!it&&wtOf(it)==='arm'&&it.nd!==1&&it.nd!==2&&resolve(it).amb.includes('nd');
 export const extW=it=>it&&it.w>0?it.w*ndOf(it):(it?.w??null);
-export const sidesOf=it=>{const t=wtOf(it);if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!UNI_RE.test(it.ex||'')?1:2;return 1};
+export const sidesOf=it=>{if(it.sd===1||it.sd===2)return it.sd;const t=wtOf(it),u=resolve(it).uni;if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!u?1:2;return u?2:1};
 // тоннаж записи: подходы × повторы × внешний вес × стороны (по каждому подходу, если они записаны отдельно)
 export const tonOf=it=>{const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
 // старое имя: нагрузка на ногу в болгарских — то же, что внешний вес
@@ -164,7 +170,8 @@ export function prsOf(W,w){
   const res=[];
   for(const it0 of w.items||[]){
     if(it0.wu)continue;const it=asExt(it0);
-    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it0.ex&&!i.wu).map(asExt));
+    // рекорд — только среди сопоставимых: тот же вариант, тренажёр, число гантелей, степ, опора (EX-10)
+    const ck=compKey(it0),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it0.ex&&!i.wu&&compKey(i)===ck).map(asExt));
     if(!prev.length)continue;
     if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо

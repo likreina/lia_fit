@@ -4,13 +4,14 @@ test.describe('справочник', () => {
   test('показывает все упражнения, сделанные выделены', async ({page, repo, errors}) => {
     await page.goto('/app/#library');
     await expect(page.locator('#tab-library')).toBeVisible();
-    await expect(page.locator('#lcount')).toContainText(/^1[4-9]\d упражнени/);
+    await expect(page.locator('#lcount')).toContainText(/^\d+ упражнени\S* · 1[4-9]\d вариант/);
     await expect(page.locator('#llist .lcard')).toHaveCount(24);
     while (await page.locator('#llist [data-lmore]').count()) await page.locator('#llist [data-lmore]').click();
-    expect(await page.locator('#llist .lcard').count()).toBeGreaterThan(140);
+    // карточки — семейства упражнений (варианты внутри карточки)
+    expect(await page.locator('#llist .lcard').count()).toBeGreaterThan(70);
     const done = await page.locator('#llist .lcard.done').count();
     const names = new Set(DATA.workouts.flatMap(w => w.items.map(i => i.ex)));
-    expect(done).toBeGreaterThan(30);
+    expect(done).toBeGreaterThan(20);
     expect(done).toBeLessThanOrEqual(names.size);
   });
 

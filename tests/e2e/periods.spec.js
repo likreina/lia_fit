@@ -38,7 +38,7 @@ test('мышцы и обзор: свои даты', async ({page, repo, errors})
 test('сохранение: правки подряд уходят одной записью, повторная — без скачивания дневника', async ({page, repo, errors}) => {
   await withToken(page);
   const gets = [];
-  page.on('request', r => { if (r.url().includes('api.github.com') && r.method() === 'GET') gets.push(r.url()); });
+  page.on('request', r => { if (new URL(r.url()).hostname === 'api.github.com' && r.method() === 'GET') gets.push(r.url()); });
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
   const g0 = gets.length, p0 = repo.puts.length;

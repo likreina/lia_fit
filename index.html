@@ -61,7 +61,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <h1>Твой спорт. Твои правила.</h1>
+      <h1>Тренируйся. Анализируй. Прогрессируй.</h1>
       <p class="lead">Тренировки, питание и спортивная аналитика в одном приложении</p>
       <div class="cta">
         <a class="btn primary" href="app/">Попробовать бесплатно</a>
@@ -104,7 +104,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <section class="band alt" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Всё для твоего прогресса</h2>
+      <h2 id="f-h" class="rv">Возможности</h2>
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
@@ -135,15 +135,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
         </article>
       </div>
       <ul class="more rv" aria-label="А ещё">
-        <li>Мышечная нагрузка на схеме тела</li><li>Справочник 156 упражнений: техника текстом, у 12 — иллюстрации</li><li>Экспорт в Excel</li><li>Записи без сети ждут на устройстве</li>
+        <li>Анализ мышечной нагрузки</li><li>Библиотека упражнений с описанием техники</li><li>Экспорт в Excel</li><li>Дневник доступен без интернета</li>
       </ul>
-    </div>
-  </section>
-
-  <section class="band" id="scen" aria-labelledby="s-h">
-    <div class="wrap">
-      <h2 id="s-h" class="rv">Всё необходимое для тренировок</h2>
-      <div class="scen">
+      <div class="scen" id="scen">
         <article class="card rv sc">
           <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Ягодичный мост</p>
             <table class="sct"><thead><tr><th>Подход</th><th>Прошлый</th><th>План</th><th>Кг</th><th>Повт.</th><th></th></tr></thead><tbody><tr class="ok"><th>Р</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
@@ -242,11 +236,14 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserve
 import {initI18n, LANGS, getLang} from './assets/js/i18n.js';
 await initI18n();
 const s = document.getElementById('langsel');
-s.innerHTML = LANGS.map(([k, n]) => `<option value="${k}"${k === getLang() ? ' selected' : ''}>${n}</option>`).join('');
+// список языков — через DOM, без HTML-строк; переход — только на язык из списка (CodeQL js/xss-through-dom)
+for (const [k, n] of LANGS) s.add(new Option(n, k, false, k === getLang()));
 s.onchange = () => {
-  try { localStorage.setItem('lia_lang', s.value); } catch (e) { /* приватный режим */ }
+  const lang = LANGS.find(([k]) => k === s.value)?.[0];
+  if (!lang) return;
+  try { localStorage.setItem('lia_lang', lang); } catch (e) { /* приватный режим */ }
   const st = document.documentElement.dataset.staticLang;
-  location.href = (st ? '../' : '') + (s.value === 'ru' ? '' : s.value + '/') + location.search;
+  location.href = (st ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
 };
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {

@@ -1,11 +1,18 @@
 name: Браузеры
 
 # Полный прогон в Firefox, WebKit (Safari) и на iPhone, iPad, Galaxy.
-# Раз в неделю и вручную (Actions → Браузеры → Run workflow); перед релизом этапа — обязательно.
+# Раз в неделю и вручную (Actions → Браузеры → Run workflow).
+# Перед релизом этапа — обязательно, на том самом коммите, который выпускается
+# (поле ref: ветка, тег или SHA). Без зелёного полного прогона релиз не делается.
 on:
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Коммит, ветка или тег для проверки (пусто — ветка запуска)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -17,6 +24,12 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Проверяемый коммит
+        run: |
+          echo "Коммит: $(git rev-parse HEAD)"
+          echo "Проверяемый коммит: \`$(git rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
