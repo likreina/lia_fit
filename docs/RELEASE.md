@@ -28,7 +28,8 @@
 хранилище браузера, и изоляция держится только на коде (префикс `t:` у ключей). Отдельный адрес снимает
 это ограничение: workflow «Deploy TEST» публикует ветку `develop` в проект Cloudflare Pages `strebivo-test`
 (бесплатный тариф) с адресом **`https://test.strebivo.com/app/`** (запасной — `https://strebivo-test.pages.dev/app/`).
-Каждый PR в `develop` получает превью `https://pr-<номер>.strebivo-test.pages.dev/app/` — приёмка до слияния.
+Каждый PR в `develop` получает превью `https://pr-<номер>.strebivo-test.pages.dev/app/`; PR с меткой `test`
+публикуется прямо на `test.strebivo.com` — так этап принимают в TEST до слияния (метку держим на одном PR).
 Данные тестовой версии — в `lia_fit-qa-data`, со своим ключом. Основная версия остаётся на GitHub Pages.
 
 Что сделать владельцу один раз:
