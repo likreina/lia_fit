@@ -4,6 +4,7 @@ name: Браузеры
 # Раз в неделю и вручную (Actions → Браузеры → Run workflow).
 # Перед релизом этапа — обязательно, на том самом коммите, который выпускается
 # (поле ref: ветка, тег или SHA). Без зелёного полного прогона релиз не делается.
+# Каждая из 8 конфигураций — отдельная параллельная задача: весь прогон ~10 минут, а не 40.
 on:
   schedule:
     - cron: '17 3 * * 1'
@@ -19,9 +20,21 @@ permissions:
 
 jobs:
   e2e:
-    name: Все браузеры
+    name: ${{ matrix.project }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {project: desktop, browser: chromium}
+          - {project: mobile, browser: chromium}
+          - {project: galaxy, browser: chromium}
+          - {project: firefox, browser: firefox}
+          - {project: webkit, browser: webkit}
+          - {project: iphone-se, browser: webkit}
+          - {project: iphone-15, browser: webkit}
+          - {project: ipad, browser: webkit}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -29,21 +42,44 @@ jobs:
       - name: Проверяемый коммит
         run: |
           echo "Коммит: $(git rev-parse HEAD)"
-          echo "Проверяемый коммит: \`$(git rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ matrix.project }}: \`$(git rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - name: E2E во всех браузерах
-        run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: E2E — ${{ matrix.project }}
+        run: npx playwright test --project=${{ matrix.project }}
         env:
           PW_ALL: '1'
-      # снимки экранов: недостающие эталоны создаются и выкладываются артефактом —
-      # их кладут в tests/e2e/visual.spec.js-snapshots/, дальше каждое расхождение — падение
-      - name: Визуальные эталоны
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: browsers-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # снимки экранов: недостающие эталоны создаются и выкладываются артефактом —
+  # их кладут в tests/e2e/visual.spec.js-snapshots/, дальше каждое расхождение — падение
+  visual:
+    name: Визуальные эталоны
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Снимки экранов
         run: npx playwright test visual --project=desktop --project=mobile --update-snapshots=missing
         env:
           PW_VISUAL: '1'
@@ -55,9 +91,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
-          name: browsers-report
+          name: visual-report
           path: |
             playwright-report/
             test-results/
