@@ -6,7 +6,8 @@ import {GH,getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {parseQuick} from './quick.js';
-import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK,saveVideo,getVideo,deleteVideo} from './photos.js';
+import {initPhotos,renderPhotos} from './photos-ui.js';
+import {initTechnique,openTQ} from './technique-ui.js';
 import {initProgram,renderProgram,overviewProgram,progDone,progressPrograms,programExercises} from './program-ui.js';
 import {initLive,startLive,openLive,liveActive,liveDrafts,resumeDraft,dropDraft,restoreDraft} from './live-ui.js';
 import {shareWorkout} from './share.js';
@@ -1252,61 +1253,6 @@ function startToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;
 
 
 /* ---------- фото прогресса (только на устройстве) ---------- */
-let phPose='front',phSel=[],phURLs=[];
-$('#ph_pose').innerHTML=POSES.map(([k,n])=>`<button type="button" data-php="${k}" aria-pressed="${k==='front'}">${n}</button>`).join('');
-$('#ph_filter').innerHTML=POSES.map(([k,n])=>`<button type="button" class="chip" data-phf="${k}" aria-pressed="${k==='front'}">${n}</button>`).join('');
-$('#ph_d').value=today();
-const near=(date,k)=>{const L=B.filter(m=>m[k]!=null).sort((a,b)=>Math.abs(Date.parse(a.date)-Date.parse(date))-Math.abs(Date.parse(b.date)-Date.parse(date)));return L[0]&&Math.abs(Date.parse(L[0].date)-Date.parse(date))<=10*864e5?L[0]:null};
-async function renderPhotos(){
-  if(!photosOK()){$('#ph_list').innerHTML='<p class="empty">Этот браузер не умеет хранить фото.</p>';return}
-  for(const b of $('#ph_filter').children)b.setAttribute('aria-pressed',b.dataset.phf===phPose);
-  const all=await listPhotos(),L=all.filter(p=>p.pose===phPose);$('#ph_filter').hidden=!all.length;
-  phURLs.forEach(u=>URL.revokeObjectURL(u));phURLs=[];
-  phSel=phSel.filter(id=>L.some(p=>p.id===id));
-  $('#ph_hint').textContent=L.length>1?'Выбери два фото, чтобы сравнить.':L.length?'Добавь ещё одно фото в этом ракурсе, чтобы сравнивать.':'';
-  $('#ph_list').innerHTML=L.length?L.map(p=>{const u=URL.createObjectURL(p.blob);phURLs.push(u);const on=phSel.includes(p.id);
-    return `<figure class="phc${on?' on':''}"><button type="button" class="phpick" data-phs="${p.id}" aria-pressed="${on}" aria-label="Выбрать фото от ${esc(dLong(p.date))} для сравнения"><img src="${u}" alt="Фото от ${esc(dLong(p.date))}" loading="lazy" width="${p.w}" height="${p.h}"></button><figcaption>${esc(dLong(p.date))}<button type="button" class="ghost sm" data-phdel="${p.id}" aria-label="Удалить фото от ${esc(dLong(p.date))}">✕</button></figcaption></figure>`}).join(''):'<p class="empty">Фото пока нет</p>';
-  const cmp=$('#ph_cmp');
-  if(phSel.length===2){const [a,b]=phSel.map(id=>L.find(p=>p.id===id)).sort((x,y)=>x.date<y.date?-1:1),ua=URL.createObjectURL(a.blob),ub=URL.createObjectURL(b.blob);phURLs.push(ua,ub);
-    const diff=k=>{const x=near(a.date,k),y=near(b.date,k);return x&&y&&x.date!==y.date?y[k]-x[k]:null},dw=diff('w'),dwa=diff('waist'),dh=diff('hips');
-    const ch=[[dw,'вес','кг'],[dwa,'талия','см'],[dh,'бёдра','см']].filter(x=>x[0]!=null).map(([v,n,u])=>`${n} ${v>0?'+':v<0?'−':''}${fmt(Math.abs(Math.round(v*10)/10))} ${u}`);
-    cmp.hidden=false;cmp.innerHTML=`<h4>${esc(dLong(a.date))} → ${esc(dLong(b.date))} · ${daysBetweenUI(a.date,b.date)} ${plural(daysBetweenUI(a.date,b.date),'день','дня','дней')}</h4>
-      <div class="phslide" style="--x:50%;aspect-ratio:${b.w}/${b.h}"><img src="${ua}" alt="До: ${esc(dLong(a.date))}"><img class="phtop" src="${ub}" alt="После: ${esc(dLong(b.date))}"><span class="phline" aria-hidden="true"></span></div>
-      <label class="phrange"><span class="sr">Граница между фото</span><input type="range" min="0" max="100" value="50" id="ph_rng"></label>
-      <p class="note">${ch.length?`По замерам рядом с этими датами: ${esc(ch.join(', '))}.`:'Замеров рядом с этими датами нет — добавь их на этой вкладке, чтобы видеть изменения в цифрах.'}</p>`}
-  else{cmp.hidden=true;cmp.innerHTML=''}
-}
-const daysBetweenUI=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-$('#ph_pose').addEventListener('click',e=>{const b=e.target.closest('[data-php]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)});
-$('#ph_filter').addEventListener('click',e=>{const b=e.target.closest('[data-phf]');if(!b)return;phPose=b.dataset.phf;phSel=[];renderPhotos()});
-$('#ph_list').addEventListener('click',async e=>{const s=e.target.closest('[data-phs]'),d=e.target.closest('[data-phdel]');
-  if(s){const id=s.dataset.phs;phSel=phSel.includes(id)?phSel.filter(x=>x!==id):[...phSel,id].slice(-2);renderPhotos()}
-  else if(d){await deletePhoto(d.dataset.phdel);flash('Фото удалено');renderPhotos()}});
-$('#ph_cmp').addEventListener('input',e=>{if(e.target.id==='ph_rng')e.target.closest('.phcmp').querySelector('.phslide').style.setProperty('--x',e.target.value+'%')});
-$('#phform').addEventListener('submit',async e=>{e.preventDefault();const f=$('#ph_f').files[0],date=$('#ph_d').value,pose=document.querySelector('[data-php][aria-pressed=true]').dataset.php;
-  $('#ph_err').textContent='';if(!f){$('#ph_err').textContent='Выбери фото';return}if(!date){$('#ph_err').textContent='Укажи дату';return}
-  try{await addPhoto(f,date,pose);$('#ph_f').value='';phPose=pose;flash('Фото сохранено на этом устройстве');renderPhotos()}
-  catch(err){$('#ph_err').textContent='Не получилось сохранить фото — возможно, в браузере закончилось место.'}});
-
-/* камера с подсказкой позы: прошлое фото того же ракурса полупрозрачно поверх видео, таймер, вибрация */
-{let stream=null,facing='user',gURL='',cdT=0;
- const stopCam=()=>{clearInterval(cdT);$('#cam_cd').textContent='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;if(gURL){URL.revokeObjectURL(gURL);gURL=''}};
- const startCam=async()=>{stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1440},height:{ideal:1920}},audio:false});$('#cam_v').srcObject=stream;await $('#cam_v').play()}catch(e){closeOv($('#camv'));$('#ph_err').textContent='Нет доступа к камере — разреши её в настройках браузера или выбери файл.'}};
- const pose=()=>document.querySelector('[data-php][aria-pressed=true]').dataset.php;
- const snap=async()=>{const v=$('#cam_v');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0);
-   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
-   const date=$('#ph_d').value||today(),p=pose();closeOv($('#camv'));
-   try{await addPhoto(blob,date,p);phPose=p;flash('Фото сохранено на этом устройстве');renderPhotos()}catch(err){$('#ph_err').textContent='Не получилось сохранить фото — возможно, в браузере закончилось место.'}};
- if(navigator.mediaDevices?.getUserMedia&&photosOK()){$('#ph_cam').hidden=false;
-  $('#ph_cam').onclick=async()=>{$('#ph_err').textContent='';const L=(await listPhotos()).filter(x=>x.pose===pose()),last=L[L.length-1];
-    const g=$('#cam_g');if(last){gURL=URL.createObjectURL(last.blob);g.src=gURL;g.hidden=false;$('#cam_n').textContent=`Подсказка — фото от ${dLong(last.date)}. Совмести силуэт: тот же свет, то же расстояние.`}else{g.hidden=true;$('#cam_n').textContent='Это первое фото в этом ракурсе: встань ровно, руки вдоль тела. Сетка поможет держать камеру прямо.'}
-    g.style.opacity=$('#cam_op').value/100;$('#camv').classList.toggle('mirror',facing==='user');openOv($('#camv'));startCam()};
-  $('#cam_op').addEventListener('input',e=>{$('#cam_g').style.opacity=e.target.value/100});
-  $('#cam_flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('#camv').classList.toggle('mirror',facing==='user');startCam()};
-  $('#cam_now').onclick=snap;
-  $('#cam_go').onclick=()=>{clearInterval(cdT);let n=5;$('#cam_cd').textContent=n;cdT=setInterval(()=>{n--;if(n>0){$('#cam_cd').textContent=n;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}else{clearInterval(cdT);$('#cam_cd').textContent='';snap()}},1000)};
-  new MutationObserver(()=>{if(!$('#camv').classList.contains('on'))stopCam()}).observe($('#camv'),{attributes:true,attributeFilter:['class']})}}
-
 /* ---------- правка одной записи упражнения (без всей тренировки) ---------- */
 let ieRef=null;
 function openIE(wid,ii,ex){const w=W.find(x=>x.id===wid);if(!w)return;
@@ -1332,28 +1278,6 @@ $('#ieform').addEventListener('submit',e=>{e.preventDefault();const w=W.find(x=>
   const it=w.items[ieRef.ii],items=[...w.items];
   items[ieRef.ii]={...it,s:Math.round(s),r:Math.round(r),w:wv,wt:$('#ie_wt [aria-pressed=true]').dataset.iwt==='total'?'total':limbOf(it.ex)||$('#ie_wt').dataset.lw||'arm',l:$('#ie_l').value.trim(),v:'',n:$('#ie_n').value.trim()};{const x=items[ieRef.ii],nb=$('#ie_nd [aria-pressed=true]');if(x.wt==='arm'&&nb&&!$('#ie_ndf').hidden){x.nd=nb.dataset.ind==='2'?2:1}else delete x.nd}
   change({t:'up',w:{...w,items}});closeOv($('#iev'));flash('Запись обновлена')});
-
-/* ---------- техника упражнения: памятка, YouTube, своё видео на устройстве ---------- */
-let tqEx=null,tqURL=null;
-async function renderTQVideo(){const box=$('#tqvideo');if(tqURL){URL.revokeObjectURL(tqURL);tqURL=null}
-  let v=null;try{v=await getVideo(tqEx)}catch(e){}
-  if(v){tqURL=URL.createObjectURL(v.blob);box.innerHTML=`<video src="${tqURL}" controls playsinline preload="metadata" aria-label="Моё видео техники: ${esc(tqEx)}"></video><div class="tqva"><span class="note">Добавлено ${esc(dLong(v.date.slice(0,10)))} · ${Math.round(v.size/1048576)} МБ</span><button type="button" class="ghost sm" id="tq_del">Удалить видео</button></div>`;$('#tq_lbl').firstChild.textContent='Заменить видео'}
-  else{box.innerHTML='';$('#tq_lbl').firstChild.textContent='Добавить видео'}}
-// памятки техники (~65 КБ) грузятся при первом открытии
-async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl,illOf}=await import('./technique.js');if(tqEx!==ex)return;const t=techniqueOf(ex),p=profileOf(ex,M),c=catalogOf(ex),ill=illOf(ex,c?.n);
-  $('#tqvt').textContent=ex;
-  {const f=$('#tqill');f.hidden=!ill;if(ill){f.querySelector('a').href=ill;const im=f.querySelector('img');im.src=ill;im.alt=`${ex}: исходное и конечное положение, работающие мышцы и ключевые подсказки`}}
-  $('#tqbody').innerHTML=p?bodyMap(Object.fromEntries(Object.entries(p.m).map(([k,v])=>[k,v/100])),new Set(),`Работающие мышцы: ${Object.entries(p.m).map(([k,v])=>`${MNAME[k]} ${v}%`).join(', ')}`):'';
-  $('#tqinfo').innerHTML=`${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
-    ${p?`<dl class="lroles">${musRoles(p.m).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>esc(MNAME[k]||k)).join(', ')}</dd></div>`).join('')}</dl>`:''}
-    ${t?`<h3>Как делать</h3><ol class="tqc">${t.cues.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h3>Частые ошибки</h3><ul class="tqm">${t.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note">Для этого упражнения памятки пока нет — посмотри технику на YouTube.</p>'}`;
-  $('#tqyt').href=youtubeUrl(ex);$('#tq_err').textContent='';renderTQVideo();openOv($('#tqv'));$('#tqvt').focus({preventScroll:true})}
-$('#tq_lbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#tq_f').click()}});
-$('#tq_f').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(!/^video\//.test(f.type)){$('#tq_err').textContent='Это не видео';return}
-  if(f.size>300*1048576){$('#tq_err').textContent='Видео больше 300 МБ — обрежь его или сними короче';return}
-  try{await saveVideo(tqEx,f);flash('Видео сохранено на этом устройстве');renderTQVideo()}catch(err){$('#tq_err').textContent='Не получилось сохранить — возможно, в браузере закончилось место.'}});
-$('#tqvideo').addEventListener('click',async e=>{if(e.target.id==='tq_del'){await deleteVideo(tqEx);flash('Видео удалено');renderTQVideo()}});
 
 /* ---------- шаблоны тренировок ---------- */
 function renderTemplates(){const L=PR.templates||[];
@@ -1386,7 +1310,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!/^[\w.-]+$/.test(j.version+j.build))return;const t=`Версия ${j.version} · сборка ${j.build}${/^[0-9a-f]{7}$/.test(j.commit||'')?' · '+j.commit:''}`;for(const el of document.querySelectorAll('.appver')){el.textContent=t;el.hidden=false}}).catch(()=>{});
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
 const ctx={openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initHelp(ctx);initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:()=>fDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,fDay).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+initProgram(ctx);initHelp(ctx);initPhotos(ctx);initTechnique({...ctx,M:()=>M,musRoles});initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:()=>fDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,fDay).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
