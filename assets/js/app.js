@@ -666,7 +666,7 @@ function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,pr
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>20000)sync()});
 $('#impl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#imp').click()}};
-const openSync=()=>{$('#tk').value=tok;openOv($('#sv'));$('#tk').focus({preventScroll:true})};
+const openSync=()=>{$('#tk').value=tok;for(const e of document.querySelectorAll('.ghrepo'))e.textContent=GH.r;openOv($('#sv'));$('#tk').focus({preventScroll:true})};
 $('#st').onclick=openSync;
 $('#tkc').onclick=()=>closeOv($('#sv'));
 $('#tkdel').onclick=()=>{tok='';ls.del('lia_tok');closeOv($('#sv'));sync()};
