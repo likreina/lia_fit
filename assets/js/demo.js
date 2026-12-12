@@ -62,6 +62,15 @@ export function demoData(lang = 'ru', end = new Date()) {
     const sec = items.reduce((a, x) => a + x.s, 0) + (n - 1) * 20;
     acts.push({id: 'a-' + date + '-swim', date, type: 'swim', sport: 'swim', min: Math.round(sec / 60), sec, lvl: 'mid', pool: 25, blocks: [{kind: 'intervals', items}], rpe: 5});
   }
+  // велосипед и кроссфит: несколько простых записей (время, дистанция, интенсивность) — для ссылок с лендинга
+  for (let k = 0; k < 4; k++) {
+    const d = dd(k, 10, 4), date = iso(d), km = 18 + k * 3, sec = Math.round(km * (150 - k * 3));
+    acts.push({id: 'a-' + date + '-bike', date, type: 'bike', sport: 'bike', min: Math.round(sec / 60), sec, lvl: 'mid', km, blocks: [{kind: 'intervals', items: [{m: km * 1000, s: sec}]}], rpe: 5});
+  }
+  for (let k = 0; k < 4; k++) {
+    const d = dd(k, 9, 6), date = iso(d);
+    acts.push({id: 'a-' + date + '-crossfit', date, type: 'crossfit', sport: 'crossfit', min: 20, sec: 1200, lvl: 'high', blocks: [], rpe: 8});
+  }
   // питание за 21 день: завтрак, обед, ужин, перекус — по справочнику продуктов
   const food = [], water = {}, steps = {}, F = FOOD[lang] || FOOD.en;
   for (let i = -1; i < 21; i++) {
@@ -75,10 +84,19 @@ export function demoData(lang = 'ru', end = new Date()) {
   const day = (n, L) => ({name: n, items: L.map(([ex, s, r]) => ({src: ex, ex, plan: [1, 2, 3, 4].map(() => ({s, r, raw: `${s}×${r}`}))}))});
   const pStart = new Date(last); pStart.setDate(pStart.getDate() - 13);
   const programs = [{id: 'pg-demo', name, src: 'text', start: iso(pStart), created: iso(pStart), weeks: 4, status: 'active',
-    days: [day('A', [['Присед со штангой', 4, 8], ['Румынская тяга', 3, 10], ['Ягодичный мост', 3, 12]]), day('B', [['Тяга верхнего блока', 3, 12], ['Тяга гантели в наклоне', 3, 10], ['Планка', 3, 60]])],
-    done: workouts.filter(w => w.date >= iso(pStart)).slice(0, 3).map((w, i) => ({w: 1 + (i >> 1), d: i % 2, wid: w.id, date: w.date}))}];
+    days: [day('A', PLAN.slice(0, 4).map(([ex, , , r]) => [ex, 3, r])), day('B', PLAN.slice(4).map(([ex, , , r]) => [ex, 3, r]))],
+    done: []}];
+  // отмечаем сделанными тренировки, похожие на дни программы: день — по совпавшим упражнениям, неделя — по порядку
+  { const P = programs[0], used = new Set();
+    for (const w of workouts.filter(x => x.date >= iso(pStart))) {
+      const names = new Set((w.items || []).map(i => i.ex)), sc = P.days.map(d => d.items.filter(i => names.has(i.ex)).length), d = sc.indexOf(Math.max(...sc));
+      if (!sc[d]) continue;
+      let wk = 1; while (used.has(wk + ':' + d)) wk++;
+      if (wk > P.weeks || P.done.length >= 3) break;
+      used.add(wk + ':' + d); P.done.push({w: wk, d, wid: w.id, date: w.date});
+    } }
   const profile = {wgoal: 3, sex: 'f', by: 1994, h: 168, w: wLast, act: 1.55, goal: 'lose', rate: .25, f: 'mifflin', exp: 'y1', mode: 'self', onb: iso(start),
-    sports: [{id: 'strength', exp: 'y1', freq: 3, coach: false}, {id: 'run', exp: 'y1', freq: 2, coach: false, goal: '5 км за 27:00'}, {id: 'swim', exp: 'new', freq: 1, coach: false, goal: '1 км без остановки'}],
+    sports: [{id: 'strength', exp: 'y1', freq: 3, coach: false}, {id: 'run', exp: 'y1', freq: 2, coach: false, goal: '5 км за 27:00'}, {id: 'swim', exp: 'new', freq: 1, coach: false, goal: '1 км без остановки'}, {id: 'bike', exp: 'new', freq: 1, coach: false}, {id: 'crossfit', exp: 'new', freq: 1, coach: false}],
     goals: [{id: 'g-1', ex: 'Ягодичный мост', w: 70, r: 10}, {id: 'g-2', ex: 'Присед со штангой', w: 50, r: 8}, {id: 'g-3', ex: 'Румынская тяга', w: 55, r: 10}],
     acts, programs, steps, favEx: ['Ягодичный мост', 'Присед со штангой'],
     recipes: [{id: 'r-demo1', name: F[8][0], serv: 2, yieldG: 0, items: F[8][1]}]};

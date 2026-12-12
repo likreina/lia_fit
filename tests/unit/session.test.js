@@ -1,3 +1,4 @@
+import {tonOf} from '../../assets/js/core.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPORTS, KIND_SPORT, fromWorkout, fromAct, sessionsOf, validate, totals, load, healthType, parseTime, mmss, pace, unitsFor, toKg, fromKg, fromM} from '../../assets/js/session.js';
@@ -63,7 +64,8 @@ test('старая копия: силовые и «Другие трениров
   const run = S.find(s => s.id === 'a1');
   assert.equal(run.sport, 'run'); assert.equal(totals(run).m, 5000); assert.equal(run.dur, 1800); assert.equal(run.note, 'парк'); assert.equal(run.hr, 150);
   assert.equal(S.find(s => s.id === 'a2').sport, 'yoga');
-  const ton = d.workouts.reduce((a, w) => a + (w.items || []).reduce((b, i) => b + (i.s || 0) * (i.r || 0) * (i.w || 0), 0), 0);
+  // тоннаж — единый: внешний вес × стороны (core.tonOf)
+  const ton = d.workouts.reduce((a, w) => a + (w.items || []).reduce((b, i) => b + ((i.s || 0) && (i.r || 0) ? tonOf({...i, s: i.s}) : 0), 0), 0);
   assert.equal(S.filter(s => s.sport === 'strength').reduce((a, s) => a + totals(s).ton, 0), ton);
 });
 

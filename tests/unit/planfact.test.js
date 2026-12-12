@@ -22,5 +22,5 @@ test('planFact: выполнено, меньше плана, пропущено,
 });
 
 test('planFact: пустая программа', () => {
-  assert.deepEqual(planFact({weeks: 1, days: [], done: []}, []), {sessions: [], n: 0, ok: 0, pct: null});
+  assert.deepEqual(planFact({weeks: 1, days: [], done: []}, []), {sessions: [], n: 0, ok: 0, pct: null, setsDone: 0, setsPlan: 0, setsPct: null});
 });

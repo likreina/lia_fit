@@ -30,7 +30,7 @@ export const prTxt=p=>p.kind==='reps'?repT(p.r,p.ex):`${fmt(p.w)} кг × ${p.r}
 // Для упражнений без веса — по повторам.
 export function repProgress(rows,k=3){
   const wt=rows.some(r=>r.w>0),all=rows.filter(r=>r.r>0&&(!wt||r.w>0)),st=wt?all.filter(r=>r.r<=E1_MAX):all,use=st.length>=2?st:all,D=new Map();
-  for(const r of use){const v=wt?e1(r.w,r.r):r.r,t=(r.s||1)*r.r*(wt?r.w:1),c=D.get(r.date);
+  for(const r of use){const v=wt?e1(r.w,r.r):r.r,t=wt?tonOf(r.w1!=null?{...r,w:r.w1}:r):(r.s||1)*r.r,c=D.get(r.date);
     if(!c)D.set(r.date,{best:{...r,v},ton:t});else{c.ton+=t;if(v>c.best.v)c.best={...r,v}}}
   const s=[...D.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(x=>x[1]);
   if(s.length<2)return null;
@@ -48,7 +48,7 @@ export function groups(W){
   for(const w of W)for(const it of (w.items||[])){
     if(!it.ex)continue;const k=keyOf(it);
     if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:null,rows:[]});
-    g.get(k).rows.push({...it,date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it),...(w.arch?{arch:true}:{})});
+    g.get(k).rows.push({...asExt(it),date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it),...(w.arch?{arch:true}:{})});
   }
   for(const x of g.values()){
     x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.gyms=[...new Set(x.rows.map(r=>r.gym).filter(Boolean))];
@@ -76,16 +76,30 @@ export const BANDS=[['orange','Оранжевая / жёлтая',2,15,'#f29b30'
 const BAND_RE={orange:/оранж|жёлт|желт|orange|yellow/i,red:/красн|\bred\b/i,purple:/фиолет|purple/i,green:/зелён|зелен|green/i,blue:/син|чёрн|черн|blue|black/i};
 export const bandOf=it=>{const t=String(it?.band||it?.l||'');if(BANDS.some(b=>b[0]===t))return t;for(const [k,re] of Object.entries(BAND_RE))if(re.test(t))return k;return null};
 export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2:0};
-// выпады на одну ногу с гантелями в обеих руках: вписан вес одной гантели, нагрузка на ногу — вдвое больше
-export const legFromArms=r=>wtOf(r)==='arm'&&r.w>0&&/^Болгарские выпады/.test(r.ex||'')?r.w*2:null;
-export const wTxt=r=>{if(r.w==null)return '';const l=legFromArms(r);return fmt(r.w)+' кг'+WTL[wtOf(r)]+(l?` (на ногу ${fmt(l)} кг)`:'')};
-export function recsOf(rows){const m=new Map();for(const r of rows){if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
+// ---- Единый учёт веса. В записи хранится то, что вписано (it.w), — исходные значения не меняются.
+// nd — сколько гантелей (снарядов) держишь: при «вес на руку» вписан вес одной гантели.
+// Внешний вес подхода = вес одной × число гантелей. Стороны — сколько раз подход делается
+// (на каждую ногу / руку): они входят в тоннаж, но не в рабочий вес и не в ≈1ПМ.
+// Болгарские выпады без пометки — с двумя гантелями; с опорой рукой («поддержка», «опора») — с одной.
+export const UNI_RE=/болгарск|выпад|одной рук|одной ног|одноруч|на одной|пистолет|зашагиван|кикбэк|в наклоне$/i;
+const ONE_RE=/поддерж|опор|одной гантел/i;
+export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;return /^Болгарские выпады/.test(it.ex||'')&&!ONE_RE.test([it.ex,it.v,it.n].join(' '))?2:1};
+export const extW=it=>it&&it.w>0?it.w*ndOf(it):(it?.w??null);
+export const sidesOf=it=>{const t=wtOf(it);if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!UNI_RE.test(it.ex||'')?1:2;return 1};
+// тоннаж записи: подходы × повторы × внешний вес × стороны (по каждому подходу, если они записаны отдельно)
+export const tonOf=it=>{const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
+// старое имя: нагрузка на ногу в болгарских — то же, что внешний вес
+export const legFromArms=r=>ndOf(r)===2&&r.w>0?r.w*2:null;
+export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const n=ndOf(r);return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+WTL[wtOf(r)]};
+// строки истории → строки с внешним весом (w) и вписанным (w1): все расчёты силы — по внешнему весу
+export const asExt=r=>{const w=extW(r);return w===r.w?r:{...r,w1:r.w,w}};
+export function recsOf(rows){const m=new Map();for(const r0 of rows){const r=asExt(r0);if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
 export const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
 export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>0.001?'up':c<-0.001?'down':'flat'}">${c>0?'+':''}${Math.round(c*100)}%</span>`;
 export function csv(W){
   const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const L=[['Дата','Зал','Упражнение','Тренажёр','Подходы','Повторы','Вес кг','Вес считается','≈1ПМ','Уровень','Заметка'].join(';')];
-  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:'на руку'}[wtOf(it)],fmt(e1(it.w,it.r)&&Math.round(e1(it.w,it.r)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
+  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:ndOf(it)===2?'2 гантели':'на руку'}[wtOf(it)],fmt(e1(extW(it),it.r)&&Math.round(e1(extW(it),it.r)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
   return '﻿'+L.join('\r\n');
 }
 export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
@@ -147,9 +161,9 @@ export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;retur
 // больше, чем в любой более ранней тренировке с этим упражнением
 export function prsOf(W,w){
   const res=[];
-  for(const it of w.items||[]){
-    if(it.wu)continue;
-    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it.ex&&!i.wu));
+  for(const it0 of w.items||[]){
+    if(it0.wu)continue;const it=asExt(it0);
+    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it0.ex&&!i.wu).map(asExt));
     if(!prev.length)continue;
     if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо

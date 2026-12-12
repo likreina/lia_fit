@@ -6,15 +6,17 @@ import {actKcal} from './activity-ui.js';
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const km = m => `${fmt(Math.round(m / 10) / 100)} км`;
-const hm = sec => { const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` : `${m} мин`; };
+// 0 и «нет данных» различаем: если длительность не записана, показываем «—», а не «0 мин»
+const hm = sec => { if (!(sec > 0)) return '—'; const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` : `${m} мин`; };
 const dl = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
 
 export function sportProgressHTML(W, P, today, kg, f = 'all') {
   const acts = P.acts || [];
-  const S = sessionsOf(W, acts), from = addDays(today, -27);
+  // f — спортивный контекст из шапки: 'all', 'strength' или вид спорта. Показываем только его.
+  const S0 = sessionsOf(W, acts), S = f === 'all' ? S0 : S0.filter(s => s.sport === f), from = addDays(today, -27);
   const kcalOf = s => s.legacy === 'workout' ? s.kcal : actKcal(acts.find(a => a.id === s.id) || {}, kg);
   const o = overall(S, from, today, kcalOf);
-  const ids = [...new Set([...mySports(P).map(s => s.id), ...S.map(s => s.sport)])].filter(id => id !== 'strength');
+  const ids = [...new Set([...mySports(P).map(s => s.id), ...S.map(s => s.sport)])].filter(id => id !== 'strength' && (f === 'all' || id === f));
   const card = id => {
     const sp = sportOf(id), st = sportStats(S, id, from, today), rec = sportRecords(S, id), my = mySports(P).find(s => s.id === id);
     const swim = id === 'swim', g = parseGoal(my?.goal), gp = goalProgress(S, id, g), D = m => swim ? `${fmt(m)} м` : km(m);
@@ -33,12 +35,14 @@ export function sportProgressHTML(W, P, today, kg, f = 'all') {
       ${recs ? `<p class="ovl">Рекорды</p><ul class="sprec">${recs}</ul>` : ''}${goal}</section>`;
   };
   const by = Object.entries(o.by).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...by.map(x => x[1]));
-  const chips = [['all', 'Общий'], ['strength', 'Силовые'], ...ids.map(id => [id, sportOf(id).n])];
-  const nav = `<div class="chips spf" role="group" aria-label="Вид спорта">${chips.map(([k, l]) => k === 'strength' ? `<a class="chip" href="#growth">${esc(l)}</a>` : `<button type="button" class="chip" data-spf="${k}" aria-pressed="${k === f}">${esc(l)}</button>`).join('')}</div>`;
-  const shown = f === 'all' ? ids : ids.filter(id => id === f);
-  return nav + (f === 'all' ? `<section class="panel spall" aria-labelledby="spall_h"><h3 id="spall_h">Все тренировки за 4 недели</h3>
-    <dl class="trk">${dl('Тренировок', String(o.n))}${dl('Активное время', esc(hm(o.sec)))}${o.kcal ? dl('Расход', `${fmt(o.kcal)}<small> ккал</small>`) : ''}${o.hr ? dl('Пульс в среднем', String(o.hr)) : ''}${o.load ? dl('Нагрузка', String(o.load)) : ''}</dl>
-    ${by.length ? `<p class="ovl">Активность по видам спорта</p><ul class="spbars">${by.map(([k, n]) => `<li><span>${esc(sportOf(k).n)}</span><i style="--w:${(n / mx * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n}</b></li>`).join('')}</ul>` : '<p class="note">За 4 недели тренировок нет.</p>'}
-    ${o.load ? '<p class="note">Нагрузка — минуты × RPE (насколько тяжело по шкале 1–10). Считается по тренировкам, где RPE отмечен.</p>' : ''}</section>` : '')
-    + (shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : f === 'all' ? '<p class="note">Другие виды спорта появятся здесь, когда добавишь их в профиле или запишешь тренировку.</p>' : '');
+  // пустые карточки не показываем: вид без записей за 4 недели и без цели — только в списке «Активность»
+  const shown = ids.filter(id => sportStats(S, id, from, today).n || mySports(P).find(x => x.id === id)?.goal || f === id);
+  const title = f === 'all' ? 'Все тренировки за 4 недели' : `${sportOf(f).n}: 4 недели`;
+  // выбран один вид спорта — его карточка и есть сводка, общий блок не дублируем
+  if (f !== 'all' && f !== 'strength') return shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : '<p class="note">За 4 недели тренировок этого вида нет.</p>';
+  return `<section class="panel spall" aria-labelledby="spall_h"><h3 id="spall_h">${esc(title)}</h3>
+    <dl class="trk">${dl('Тренировок', String(o.n))}${dl('Активное время', o.sec > 0 ? esc(hm(o.sec)) : '<span title="Длительность не записана">—</span>')}${o.kcal ? dl('Расход', `${fmt(o.kcal)}<small> ккал</small>`) : ''}${o.hr ? dl('Пульс в среднем', String(o.hr)) : ''}${o.load ? dl('Нагрузка', String(o.load)) : ''}</dl>
+    ${f === 'all' && by.length > 1 ? `<p class="ovl">Активность по видам спорта</p><ul class="spbars">${by.map(([k, n]) => `<li><span>${esc(sportOf(k).n)}</span><i style="--w:${(n / mx * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n}</b></li>`).join('')}</ul>` : !o.n ? '<p class="note">За 4 недели тренировок нет.</p>' : ''}
+    ${o.load ? '<p class="note">Нагрузка — минуты × RPE (насколько тяжело по шкале 1–10). Считается по тренировкам, где RPE отмечен.</p>' : ''}</section>`
+    + (shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : '');
 }

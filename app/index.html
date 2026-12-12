@@ -156,6 +156,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <button type="button" class="ghost sm" id="ftoday">Сегодня</button>
     </div>
   </div>
+  <div class="panel fsum" id="fsum"></div>
+  <button type="button" class="primary faddm" id="faddm">+ Добавить еду</button>
+  <div class="fmeals" id="fmeals"></div>
+  <div class="panel fwater" id="fwater"></div>
   <details class="panel fgoal" id="fgoal">
     <summary><span>Цель и норма калорий</span><small id="fgsum"></small></summary>
     <form id="pform" class="pform" novalidate>
@@ -173,11 +177,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     </form>
     <div id="presult"></div>
   </details>
-  <div class="fgrid">
-    <div class="panel fsum" id="fsum"></div>
-    <div class="panel fwater" id="fwater"></div>
-  </div>
-  <div class="fmeals" id="fmeals"></div>
 
   <div class="panel fper">
     <div class="mhead"><h3>Итоги питания</h3>
@@ -253,7 +252,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-program" style="padding-top:20px" hidden><div class="wrap">
   <div class="mhead"><h2>Программа тренировок</h2><button type="button" class="qhelp" data-help="program" aria-label="Справка: программа тренера">?</button>
-    <div class="chips pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" class="chip" data-pmode="self" aria-pressed="true">Занимаюсь самостоятельно</button><button type="button" class="chip" data-pmode="program" aria-pressed="false">По программе тренера</button></div>
+    <div class="seg pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" data-pmode="self" aria-pressed="true">Сама по себе</button><button type="button" data-pmode="program" aria-pressed="false">По программе</button></div>
   </div>
   <p class="note" id="pg_modehint"></p>
   <div id="pg_body"></div>
@@ -286,7 +285,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <form class="panel cyset" id="cy_set"><h3>Настройки</h3>
       <label class="f">Обычная длина цикла, дней<input id="cy_len" inputmode="numeric" placeholder="28"></label>
       <label class="f">Месячные длятся, дней<input id="cy_plen" inputmode="numeric" placeholder="5"></label>
-      <label class="fdonly"><input type="checkbox" id="cy_on"> Показывать день цикла в «Обзоре»</label>
+      <label class="fdonly swl"><input type="checkbox" role="switch" class="sw" id="cy_on"> Показывать день цикла на экране «Сегодня»</label>
       <p class="note">Пока записано меньше двух циклов, прогноз строится по этим цифрам, потом — по твоей истории.</p>
     </form>
   </div>
@@ -366,7 +365,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="pfgrid" id="pf_body"></div>
 </div></section>
 </main>
-<footer class="band appfoot"><div class="wrap"><p class="note">STREBIVO носит информационный характер и не заменяет врача и тренера. Ответственность за свои тренировки и здоровье несёшь ты: при заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</p></div></footer>
+<footer class="band appfoot"><div class="wrap"><p class="note">STREBIVO не заменяет врача и тренера. <button type="button" class="lnk" data-help="terms">Подробнее</button></p></div></footer>
 
 <div class="ov" id="lv" role="dialog" aria-modal="true" aria-labelledby="lv_h">
   <div class="dlg lvd">
@@ -555,6 +554,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <label class="f">Подходы<input id="ie_s" inputmode="numeric"></label>
     <label class="f">Повторов<input id="ie_r" inputmode="numeric"></label>
     <div class="f iewide"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес" id="ie_wt"><button type="button" data-iwt="one" aria-pressed="false">на 1 руку/ногу</button><button type="button" data-iwt="total" aria-pressed="true">общий</button></div></div>
+    <div class="f iewide" id="ie_ndf" hidden><span class="lb">Гантелей в руках</span><div class="seg" role="group" aria-label="Сколько гантелей" id="ie_nd"><button type="button" data-ind="1" aria-pressed="false">одна</button><button type="button" data-ind="2" aria-pressed="false">две</button></div><p class="note">При двух гантелях внешний вес — вес одной × 2. Записанное значение не меняется.</p></div>
     <label class="f iewide">Уровень / резинка<input id="ie_l"></label>
     <label class="f iewide">Заметка<input id="ie_n"></label>
   </div>
@@ -600,7 +600,16 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </form></div>
 <div class="ov" id="onbv" role="dialog" aria-modal="true" aria-labelledby="onbvt"><form class="dlg onbdlg" id="onbform" novalidate>
   <h2 id="onbvt" tabindex="-1">Давай познакомимся</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <div class="foxsay"><img src="../assets/img/fox.svg" width="72" height="72" alt=""><p>Я Лиса, буду рядом в дневнике. Расскажи немного о себе — так советы будут точнее.</p></div>
+  <div id="onb_s1" class="onbs1">
+    <p class="onbstep"><span>Шаг 1 из 2</span><i aria-hidden="true"><b style="width:50%"></b></i></p>
+    <h3 class="onbq">Каким спортом ты занимаешься?</h3>
+    <p class="note">Выбери одно или несколько направлений — приложение покажет нужные поля, показатели и разделы.</p>
+    <div class="onbspg" role="group" aria-label="Виды спорта" id="onb_sp"></div>
+    <div class="dfoot"><button type="button" class="ghost" id="onb_later1">Позже</button><span class="acts"><button type="button" class="primary" id="onb_next">Продолжить</button></span></div>
+  </div>
+  <div id="onb_s2">
+  <p class="onbstep"><span>Шаг 2 из 2</span><i aria-hidden="true"><b style="width:100%"></b></i> <button type="button" class="lnk" id="onb_back">Виды спорта</button></p>
+  <p class="onblead">Расскажи немного о себе — так нормы и подсказки будут точнее.</p>
   <p class="note">Анкета задаёт исходные данные: от них считаются нормы калорий, изменения веса и замеров. Всё можно поменять потом в меню «⋯ → Анкета».</p>
   <fieldset class="onbs"><legend>О тебе</legend><div class="onbg">
     <label class="f">Имя<input id="onb_name" autocomplete="given-name" maxlength="40" aria-describedby="onb_nn"><small class="note" id="onb_nn">Только на этом устройстве</small></label>
@@ -619,7 +628,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <fieldset class="onbs"><legend>Цель и тренировки</legend><div class="onbg">
     <div class="f wfull"><span class="lb" id="onb_goall">Цель</span><div class="chips onbch" role="group" aria-labelledby="onb_goall" id="onb_goal"></div></div>
     <label class="f wfull">Активность<select id="onb_act"></select></label>
-    <div class="f wfull"><span class="lb" id="onb_spl">Чем занимаешься <small>можно несколько</small></span><div class="chips onbch" role="group" aria-labelledby="onb_spl" id="onb_sp"></div></div>
     <div class="f wfull"><span class="lb" id="onb_expl">Опыт тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_expl" id="onb_exp"></div></div>
     <div class="f wfull"><span class="lb" id="onb_wgl">Тренировок в неделю — цель</span><div class="chips onbch" role="group" aria-labelledby="onb_wgl" id="onb_wg"></div></div>
     <div class="f wfull"><span class="lb" id="onb_model">Как тренируешься</span><div class="chips onbch" role="group" aria-labelledby="onb_model" id="onb_mode"></div></div>
@@ -627,9 +635,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <label class="fdonly onbok"><input type="checkbox" id="onb_ok"> Понимаю: сайт носит информационный характер, ответственность за тренировки на мне, а при заболеваниях, после операций и при беременности нужна консультация врача.</label>
   <p class="note flag" id="onb_err" role="alert"></p>
   <div class="dfoot"><button type="button" class="ghost" id="onb_later">Позже</button><span class="acts"><button class="primary" type="submit">Сохранить</button></span></div>
+  </div>
 </form></div>
 <datalist id="pgexlist"></datalist>
-<div class="discb" id="discb" role="region" aria-label="Важно" hidden><p><b>Важно.</b> STREBIVO — информационный сайт. За свои тренировки и здоровье отвечаешь ты; при заболеваниях, после операций и при беременности сначала посоветуйся с врачом.</p><button type="button" class="primary sm" id="discok">Понятно</button></div>
+<div class="discb" id="discb" role="region" aria-label="Важно" hidden><p>STREBIVO не заменяет врача и тренера. <button type="button" class="lnk" data-help="terms">Подробнее</button></p><button type="button" class="ghost sm" id="discok">Понятно</button></div>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
 <script type="module" src="../assets/js/app.js"></script>
