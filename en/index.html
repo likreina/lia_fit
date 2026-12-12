@@ -59,11 +59,11 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <h1>Your sport. Your goals. Your progress.</h1>
+      <h1>Your sport. Your rules.</h1>
       <p class="lead">Workouts, nutrition and sports analytics in one app</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Try the app</a>
-        <a class="btn ghost" href="../app/?demo">See the demo</a>
+        <a class="btn primary" href="../app/">Try it free</a>
+        <a class="btn ghost" href="../app/?demo">View the demo</a>
       </div>
       <ul class="bens"><li>Different sports</li><li>On any device</li><li>Nothing to install</li></ul>
     </div>
@@ -88,33 +88,21 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band" id="sports" aria-labelledby="sp-h">
     <div class="wrap">
       <h2 id="sp-h" class="rv">Choose your sport</h2>
+      <p class="lead rv">Pick a sport — the demo opens straight on its logs and stats.</p>
       <div class="spg">
-        <article class="card rv"><h3>Strength</h3><p>Sets, working weights, records and estimated max for every exercise.</p></article>
-        <article class="card rv"><h3>Running and walking</h3><p>Distance, time and pace, splits and intervals.</p></article>
-        <article class="card rv"><h3>Swimming</h3><p>Splits, 25 or 50 m pool, pace per 100 m.</p></article>
-        <article class="card rv"><h3>Cycling</h3><p>Distance, time and intensity.</p></article>
-        <article class="card rv"><h3>CrossFit and HIIT</h3><p>AMRAP, EMOM, For Time, Tabata and circuits.</p></article>
-        <article class="card rv"><h3>Yoga and Pilates</h3><p>Poses and holds in seconds.</p></article>
-        <article class="card rv"><h3>Mixed workout</h3><p>Running, strength, intervals and stretching — in one entry.</p></article>
-      </div>
-      <p class="note rv">Combat, racket, team and winter sports can be logged too: time, intensity and calories burned.</p>
-    </div>
-  </section>
-
-  <section class="band" id="pain" aria-labelledby="p-h">
-    <div class="wrap">
-      <h2 id="p-h" class="rv">All your sport in one app</h2>
-      <div class="grid3">
-        <article class="card rv"><h3>Notes get lost</h3><p>Weights in your notes, the plan in a chat with your coach, food in another app. A month later you can't remember what you lifted last time.</p></article>
-        <article class="card rv"><h3>Hard to tell if you're progressing</h3><p>Pace, distance, working weights and results change. Track the trend without manual maths.</p></article>
-        <article class="card rv"><h3>The scale stalls while your body changes</h3><p>The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.</p></article>
+        <a class="card rv spc" href="../app/?demo&amp;sport=strength"><h3>Strength</h3><p>Sets, working weights, records and estimated max for every exercise. Your coach's programme with plan vs actual.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=run"><h3>Running</h3><p>Distance, time and pace, splits and intervals, best pace and a distance goal.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=swim"><h3>Swimming</h3><p>Splits, 25 or 50 m pool, pace per 100 m.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=bike"><h3>Cycling</h3><p>Workout logging: distance, time and intensity.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=crossfit"><h3>CrossFit</h3><p>AMRAP, EMOM, For Time, Tabata and circuits.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=all"><h3>Other sports</h3><p>Yoga, combat, racket, team and winter sports: time, intensity and calories.</p><span class="spgo">Open demo →</span></a>
       </div>
     </div>
   </section>
 
   <section class="band alt" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Tools for your sports progress</h2>
+      <h2 id="f-h" class="rv">Everything for your progress</h2>
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
@@ -125,34 +113,34 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
               <path class="fcl" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14" pathLength="1"></path>
             </svg>
           </figure>
-          <h3>Progress for each exercise</h3>
-          <p>Strength gains, records and volume are calculated for you — fairly, even when the weight or rep scheme changes. Track strength gains and get load suggestions.</p>
+          <h3>Sports analytics</h3>
+          <p>Track your results. Analyse your training results and personal records for every sport and exercise.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
-          <h3>Log workouts in seconds</h3>
-          <p>Say "squat three by ten forty" and the sets are logged. A hint shows your last result, and there's a rest timer.</p>
+          <h3>Workouts and programmes</h3>
+          <p>Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's programme from Excel, PDF or a photo.</p>
         </article>
         <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"></path><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="M9 12l2 2 4-4M9 17h6"></path></svg></div>
-          <h3>Your training plan, always at hand</h3>
-          <p>Upload a plan from Excel, PDF or a photo — the diary shows today's workout and sums up the cycle.</p>
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></div>
+          <h3>Recovery</h3>
+          <p>A daily wellbeing diary — with or without training. Health conditions are flagged in the library; for women there is a cycle calendar.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
-          <h3>Workouts and nutrition in one app</h3>
+          <h3>Nutrition</h3>
           <p>A calorie target for your goal, macros and water. Find foods by name or barcode.</p>
         </article>
       </div>
       <ul class="more rv" aria-label="And also">
-        <li>Muscle load on a body map</li><li>156 exercises: technique in text, 12 illustrated</li><li>Different sports</li><li>Wellbeing and recovery</li><li>Export to Excel</li><li>Offline entries wait on your device</li>
+        <li>Muscle load on a body map</li><li>156 exercises: technique in text, 12 illustrated</li><li>Export to Excel</li><li>Offline entries wait on your device</li>
       </ul>
     </div>
   </section>
 
   <section class="band" id="scen" aria-labelledby="s-h">
     <div class="wrap">
-      <h2 id="s-h" class="rv">Three scenarios — one diary</h2>
+      <h2 id="s-h" class="rv">Everything you need to train</h2>
       <div class="scen">
         <article class="card rv sc">
           <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Hip thrust</p>
@@ -184,7 +172,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="grid3">
         <article class="card rv"><h3>Weight &amp; measurements</h3><p>Waist, hips, weight and your own measurement points on charts — next to your strength gains for the same period.</p></article>
         <article class="card rv"><h3>Before / after photos</h3><p>Compare any two dates with a slider. Photos stay on your device and are never uploaded.</p></article>
-        <article class="card rv"><h3>One period, all numbers</h3><p>Compare changes in strength, weight and measurements over the same period — without spreadsheets or manual maths.</p></article>
+        <article class="card rv"><h3>Your achievement history</h3><p>Compare changes in strength, weight and measurements over the same period — without spreadsheets or manual maths.</p></article>
       </div>
     </div>
   </section>
@@ -195,9 +183,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="grid3">
         <article class="card rv"><h3>You train with a coach</h3><p>Your plan is already in the diary: today's workout, last time's weights, results for every exercise and a report for your coach.</p></article>
         <article class="card rv"><h3>You train on your own</h3><p>An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.</p></article>
-        <article class="card rv"><h3>Working on your fitness</h3><p>Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.</p></article>
+        <article class="card rv"><h3>Working on your fitness</h3><p>Weight, measurements and photos next to nutrition and strength. Compare periods with each other.</p></article>
       </div>
-      <div class="foxtip rv"><img src="../assets/img/fox.svg" width="96" height="96" alt=""><p><b>Help at every step.</b> Short hints when something's unclear, and a summary after each workout. Plain, friendly language.</p></div>
     </div>
   </section>
 
@@ -205,7 +192,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="h-h" class="rv">How to start</h2>
       <ol class="steps">
-        <li class="rv"><b>Open the diary</b><span>Tap “Try the app” on your phone or computer. Nothing to install, and on iPhone you can add it to the Home Screen.</span></li>
+        <li class="rv"><b>Open the diary</b><span>Tap “Try it free” on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.</span></li>
         <li class="rv"><b>Log your first workout</b><span>Or upload your plan and check the automatically built schedule.</span></li>
         <li class="rv"><b>See your progress</b><span>After a couple of workouts you'll see charts, records and growth percentages for every exercise.</span></li>
       </ol>
@@ -225,9 +212,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
-      <h2 id="c-h">Start with today’s workout</h2>
-      <a class="btn primary" href="../app/">Try the app</a>
-      <a class="btn ghost" href="../app/?demo">See the demo</a>
+      <h2 id="c-h">Start your journey with STREBIVO</h2>
+      <a class="btn primary" href="../app/">Try it free</a>
+      <a class="btn ghost" href="../app/?demo">View the demo</a>
     </div>
   </section>
 </main>

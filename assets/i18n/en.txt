@@ -2737,3 +2737,121 @@ seconds of hold
 — actual:
 ← Journal
 Theme
++ Add food
+2 dumbbells
+: {0} (from the Health section)
+STREBIVO does not replace a doctor or a coach.
+STREBIVO is for information only and does not replace a doctor or a coach.
+{0} kg × 2 dumbbells = {1} kg
+{0} → {1} · variant changed
+{0}. Logged {1} of 28 days.
+{0}: partly done
+· variant changed
+· skipped {0}
+· strength not comparable
+· symptoms: {0}
+Pain
+Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's programme from Excel, PDF or a photo.
+Exercise variant
+Weight, measurements and photos next to nutrition and strength. Compare periods with each other.
+Recovery
+Total sets
+Everything for your progress
+Everything you need to train
+Pick a sport — the demo opens straight on its logs and stats.
+Pick one or more — the app will show the right fields, stats and sections.
+Pick at least one sport
+Done
+Exercises completed
+Distance, time and pace, splits and intervals, best pace and a distance goal.
+Duration not recorded
+Daily goal{0}
+A daily wellbeing diary — with or without training. Health conditions are flagged in the library; for women there is a cycle calendar.
+Add: {0}
+Add your first meal to see your calorie and macro history.
+No workouts of this sport in 4 weeks.
+Set a goal — tap ⚙ to see your target and what is left.
+Log: {0}
+Workout logging: distance, time and intensity.
+External weight change
+Changed
+Your achievement history
+Yoga, combat, racket, team and winter sports: time, intensity and calories.
+How do you feel today?
+Which sports do you do?
+Calendar
+You can rest or log any activity — mark how you feel below.
+You can sum it up — in the ⋯ menu.
+Tap “Try it free” on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.
+Mood and appetite
+Start your journey with STREBIVO
+Not directly comparable
+Could not save: the browser does not allow storing data (private mode?)
+No entries
+You are responsible for your training and your health.
+Responsibility and terms
+Open demo →
+Mark removed
+The mark counts in your weekly summary — even on a day without training.
+Marks by day
+Track your results. Analyse your training results and personal records for every sport and exercise.
+First result
+Plan vs actual will appear after your first programme workout.
+Hints on the Today screen follow the programme: after each workout the next one is suggested.
+Hints on the Today screen are based on your past workouts. You can upload a coach's programme below — the mode switches automatically.
+Weight hints and ⚠ / ⛔ marks on exercises are guidance based on your logs and health notes, not a prescription.
+Planned sets:
+Sets to plan
+Sets, working weights, records and estimated max for every exercise. Your coach's programme with plan vs actual.
+No nutrition data yet
+Show cycle day on the Today screen
+Showing:
+Try it free
+Latest result
+Warnings appear where they matter: on exercises risky for your health notes and in the Health section.
+With medical conditions, after surgery or injury, or during pregnancy — see a doctor first.
+Strength gain
+Continue · {0}
+Done {0} of {1}
+Workouts done
+Skip workout
+Tell us a bit about yourself — targets and hints will be more accurate.
+Results
+On my own
+Wellbeing today
+Wellbeing: 4 weeks
+No entries yet today: {0}
+Workout planned for today
+No workout planned for today
+Symptoms and note
+Next
+Next workout
+View the demo
+Saved: {0}{1}.{2}
+Sports analytics
+Your sport. Your rules.
+Today's workout is logged
+Workouts and programmes
+Delete programme
+Already did this workout?
+Programme options
+Partly
+To assess strength gain, you need at least one more session in the new variant.
+Step 1 of 2
+Step 2 of 2
+variant changed — strength not comparable
+instead of “{0}” from the programme
+done in {0} variants
+substitute: {0}
+not recommended
+no mark
+caution
+recalculated from last time {0}×{1}{2}
+partly
+✓ done · ◐ partly · ✕ skipped · ● next
+Protein
+Dumbbells in hand
+How many dumbbells
+one
+two
+With two dumbbells the external weight is one dumbbell × 2. The recorded value stays the same.

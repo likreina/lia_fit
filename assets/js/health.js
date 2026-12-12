@@ -140,7 +140,7 @@ export function riskBadge(ex) {
   const a = assess(ex, ids);
   if (!a.level) return '';
   const why = [...new Set(a.reasons.map(r => r.c.n))].join('; ');
-  return ` <span class="risk ${a.level}" title="${esc((a.level === 'avoid' ? 'Может быть опасно: ' : 'С осторожностью: ') + why)}">${a.level === 'avoid' ? '⛔' : '⚠'}<span class="sr">${a.level === 'avoid' ? 'может быть опасно' : 'с осторожностью'}: ${esc(why)}</span></span>`;
+  return ` <span class="risk ${a.level}" title="${esc((a.level === 'avoid' ? 'Может быть опасно: ' : 'С осторожностью: ') + why)}"><span aria-hidden="true">${a.level === 'avoid' ? '⛔' : '⚠'}</span> ${a.level === 'avoid' ? 'не рекомендуется' : 'осторожно'}<span class="sr">: ${esc(why)} (из раздела «Здоровье»)</span></span>`;
 }
 // То же развёрнуто, для карточки упражнения: что именно и откуда (раздел «Особенности здоровья»)
 export function riskNote(ex) {

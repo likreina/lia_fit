@@ -19,11 +19,14 @@ export function initOnboard(ctx) {
   C = ctx;
   $('#onbform').addEventListener('click', e => {
     const sp = e.target.closest('[data-osp]');
-    if (sp) { sp.setAttribute('aria-pressed', sp.getAttribute('aria-pressed') !== 'true'); return; }
+    if (sp) { sp.setAttribute('aria-pressed', sp.getAttribute('aria-pressed') !== 'true'); spCount(); return; }
     const b = e.target.closest('[data-osex],[data-ogoal],[data-oexp],[data-omode],[data-owg]');
     if (!b) return;
     for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b);
   });
+  $('#onb_next').onclick = () => { if (!document.querySelector('[data-osp][aria-pressed=true]')) { $('#onb_next').textContent = 'Выбери хотя бы один вид'; return; } step(2); };
+  $('#onb_back').onclick = () => step(1);
+  $('#onb_later1').onclick = () => $('#onb_later').click();
   $('#onb_later').onclick = () => { ls.set('lia_onb', 'later'); C.closeOv($('#onbv')); };
   // анкету закрыли без согласия — вернуть плашку с предупреждением
   new MutationObserver(() => { if (!$('#onbv').classList.contains('on') && !ls.get('lia_disc')) $('#discb').hidden = false; })
@@ -39,7 +42,7 @@ export function maybeOnboard() {
   openOnboard();
 }
 
-export function openOnboard() {
+export function openOnboard(edit) {
   const P = C.PR(), B = [...C.B()].sort((a, b) => (a.date < b.date ? -1 : 1)), first = B[0], last = B[B.length - 1];
   $('#onb_name').value = userName();
   $('#onb_sex').innerHTML = seg('sex', [['f', 'Женский'], ['m', 'Мужской']], P.sex || '');
@@ -48,7 +51,9 @@ export function openOnboard() {
   $('#onb_act').innerHTML = ACTIVITY.map(([v, n, d]) => `<option value="${v}"${+P.act === v ? ' selected' : ''}>${esc(n)}: ${esc(d)}</option>`).join('');
   if (!P.act) $('#onb_act').value = '1.375';
   const mine = new Set(mySports(P).map(s => s.id));
-  $('#onb_sp').innerHTML = SPORTS.map(s => `<button type="button" class="chip" data-osp="${s.id}" aria-pressed="${mine.has(s.id)}">${esc(s.n)}</button>`).join('');
+  // первый вход: сначала выбор спорта (шаг 1), потом анкета (шаг 2); при правке анкеты — сразу шаг 2
+  $('#onb_sp').innerHTML = SPORTS.filter(s => s.id !== 'multi').map(s => `<button type="button" class="onbsp" data-osp="${s.id}" aria-pressed="${mine.has(s.id)}"><span>${esc(s.n)}</span><i aria-hidden="true">✓</i></button>`).join('');
+  spCount();
   $('#onb_exp').innerHTML = seg('exp', EXP, P.exp || '');
   $('#onb_mode').innerHTML = seg('mode', MODES, P.mode || 'self');
   $('#onb_wg').innerHTML = seg('wg', [1, 2, 3, 4, 5, 6, 7].map(n => [String(n), String(n)]), String(P.wgoal || 3));
@@ -63,7 +68,13 @@ export function openOnboard() {
   // в анкете есть своё согласие — плашку на это время прячем
   $('#discb').hidden = true;
   C.openOv($('#onbv'));
-  $('#onb_name').focus({preventScroll: true});
+  step(edit || P.onb ? 2 : 1);
+}
+
+function spCount() { const n = document.querySelectorAll('[data-osp][aria-pressed=true]').length; $('#onb_next').textContent = n ? `Продолжить · ${n}` : 'Продолжить'; }
+function step(n) {
+  $('#onb_s1').hidden = n !== 1; $('#onb_s2').hidden = n !== 2;
+  (n === 1 ? $('#onb_sp [data-osp]') : $('#onb_name'))?.focus({preventScroll: true});
 }
 
 function save() {

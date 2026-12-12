@@ -78,7 +78,7 @@ test('точка графика открывает эту тренировку �
   await page.locator('#list .ex').first().click();
   const svg = page.locator('#ch');
   await expect(svg.locator('circle').first()).toBeAttached();
-  if (await page.locator('#discb').isVisible()) await page.locator('#discb button').first().click();
+  if (await page.locator('#discb').isVisible()) await page.locator('#discok').click();
   await svg.scrollIntoViewIfNeeded();
   const c = svg.locator('circle').last(), box = await c.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -101,9 +101,10 @@ test('подтягивания с резинкой: цвет резинки вы
   await expect.poll(() => repo.data.workouts.flatMap(w => w.items).find(i => i.ex === 'Подтягивания с резинкой')?.l || '').toContain('Красная');
 });
 
-test('лиса после тренировки показывает итог дня, а не «тренировка записана»', async ({page, repo, errors}) => {
+test('после тренировки «Сегодня» показывает итог дня, а не «тренировка записана»', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-09-16T20:00:00'));
   await page.goto('/app/');
-  await expect(page.locator('#ovtoday .ovfox .bub b')).toHaveText(/^Сегодня поднято [\d\s,]+ (т|кг)$/);
-  await expect(page.locator('#ovtoday .ovfox')).not.toContainText('записана');
+  await expect(page.locator('#ovtoday .ovday b')).toHaveText(/^Сегодня поднято [\d\s,]+ (т|кг)$/);
+  await expect(page.locator('#ovtoday .ovday')).not.toContainText('записана');
+  await expect(page.locator('#ovtoday img')).toHaveCount(0);
 });

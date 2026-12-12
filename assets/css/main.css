@@ -215,7 +215,7 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;borde
 @media(max-width:900px){.back{display:inline-flex}.main{grid-template-columns:minmax(0,1fr)}.main>.panel:first-child{position:static}.list{max-height:330px}.bgrid{grid-template-columns:minmax(0,1fr)}.bkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .wfull{grid-column:1/-1}.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
-  body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   html{scroll-padding-top:76px}
   /* компактная шапка: статистика только на «Прогрессе» */
   header.band{padding-top:12px;padding-bottom:16px}
@@ -385,7 +385,7 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
   header #sub{margin-top:8px}#sub .hdates{display:none}.hchip{min-height:26px;font-size:13px;padding:2px 10px}
   header h1{font-size:22px;line-height:44px}
   header p{margin-top:0}
-  html:not([data-tab=progress]) #sub>:not(.hname){display:none}
+  html:not([data-tab=progress]) #sub>:not(.hname):not(.ctxs){display:none}
   .hact{position:absolute;top:12px;right:16px;order:0;flex-basis:auto;margin:0;gap:6px}
   /* статус — точка; текст остаётся для экранного диктора и во всплывающей подсказке */
   .hact .st{width:44px;min-height:44px;padding:0;font-size:0;line-height:0;margin:0;display:grid;place-items:center;border-radius:var(--r);flex:none}
@@ -629,7 +629,7 @@ p.adapt{background:none;padding:0}
 /* ---------- отказ от ответственности ---------- */
 .discb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:min(640px,calc(100% - 32px));display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2)}
 .discb p{margin:0;font-size:14px;line-height:1.45}
-@media(max-width:700px){.discb{bottom:calc(150px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch}}
+@media(max-width:700px){.discb{bottom:calc(76px + env(safe-area-inset-bottom));padding:8px 12px;gap:10px}.discb p{font-size:13px}}
 .appfoot{padding-top:0}.appfoot .note{max-width:820px}
 .warnbox{border-color:color-mix(in oklab,#d97706 40%,var(--line));background:color-mix(in oklab,#f59e0b 8%,var(--card));line-height:1.5;margin-bottom:16px}
 .disc{line-height:1.5}
@@ -944,9 +944,6 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .help b{display:block;margin-bottom:2px}
 /* бренд: знак в шапке и лиса-подсказчица */
 header h1 .hlogo{display:inline-block;width:42px;height:42px;vertical-align:-8px;margin-inline-end:12px;border-radius:var(--r);box-shadow:0 0 0 1px rgb(255 255 255/.12),0 8px 22px -8px rgb(198 255 61/.5)}
-.foxsay{display:flex;gap:12px;align-items:center;margin:4px 0 14px;padding:10px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--accent,#c6ff3d) 10%,transparent)}
-.foxsay img{flex:none;width:64px;height:64px}
-.foxsay p{margin:0;line-height:1.4}
 @media (max-width:640px){header h1 .hlogo{width:24px;height:24px;margin-inline-end:8px}}
 .nox .bxth,.nox .bxtd{display:none}
 .bmore{margin:8px 0 4px}.bmore summary{cursor:pointer;font-weight:600;padding:6px 0}
@@ -1081,7 +1078,6 @@ header .ghost,header .icon{color:var(--ink);border-color:var(--line);background:
 /* кнопки: главное действие — рыжая «таблетка», при наведении становится графитовой */
 .primary{background:var(--acc);color:var(--on-acc);border-radius:var(--rs);box-shadow:var(--shb);transition:background-color .25s,color .25s,transform .3s var(--ease)}
 @media(hover:hover){.primary:hover{background:var(--acc2)}}
-.foxsay{background:var(--fox-soft)}
 /* навигация: подписи капсом, рыжий индикатор */
 .tabs a{font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 @media(max-width:700px){.tabs a{font-size:11.5px;letter-spacing:0;text-transform:none}header h1{font-size:22px;letter-spacing:-.04em}header h1 .hlogo{width:32px;height:32px;vertical-align:-5px;margin-inline-end:8px}}
@@ -1168,7 +1164,7 @@ body:not(#_) .mtodo .ovl{font:600 12px/1.35 var(--text);letter-spacing:.1em;text
 body:not(#_) .mtodo .ovbal .ovl{margin-top:18px}
 .mext td{vertical-align:middle}.mext .lnk{margin:0;padding:0}
 /* пока данные не отрисованы, подвал не должен «прыгать» вниз (CLS): main сразу занимает экран */
-main{min-height:100svh}
+main{min-height:50svh}
 #sub{min-height:36px}
 /* регулярность: календарь на всю ширину + итоги справа */
 .hmrow{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;margin-top:8px}
@@ -1357,6 +1353,7 @@ body:has(.lvmini:not([hidden])) #add{display:none}
 .row:first-child .mv[data-mv="-1"],.row:last-child .mv[data-mv="1"]{visibility:hidden}
 .lvmini{z-index:31}
 @media(min-width:701px){body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top));bottom:auto}}
+@media(max-width:700px){body:has(#discb:not([hidden])) .lvmini{bottom:calc(140px + env(safe-area-inset-bottom))}}
 @media(max-width:700px){.lvtop{top:-22px;padding-top:10px}}
 @media(max-width:420px){.lvs th{font-size:11px;padding:0 2px}.lvs td{padding:0 2px}.lvs tbody th{width:28px}.lvs td:last-child{width:48px}.lvmv .ic{min-width:36px}.lvh h3{font-size:16px}.lvrest{gap:6px}.lvrest>span{flex-basis:100%}}
 /* Аудит 7: план и факт */
@@ -1654,10 +1651,11 @@ body:not(#_) .rcard .rcb{width:100%;text-align:start}
 body:not(#_) :is(.fdsh,.hmst dt,.kl,.lgh,.lpgn,.mch span,.mstat span,.ovpk,.pbl,.pfp .pfh,.band .mexh,.band .sub,.band h4,.jres details>summary,.jresk dt,.mtodo .ovl,.pgres details>summary,th),
 body:not(#_) .tscroll td[data-l]::before{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;line-height:1.35;color:var(--mute)}
 body:not(#_) .ovpk,body:not(#_) .kl{font-size:13px}
-/* панель — это раздел страницы: линия сверху и воздух, без коробки; плашки внутри остаются единственным уровнем */
-body:not(#_) .panel{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:24px 0}
-body:not(#_) .panel .panel{border-top:0;padding:0}
-@media(max-width:600px){body:not(#_) .panel{padding:20px 0}}
+/* панель — карточка: фон карточки отличается от фона страницы, тонкая линия, скругление 8 px.
+   Внутренний отступ 16 px (20 на компьютере), между карточками 12 px. Вложенная панель — без второй рамки. */
+body:not(#_) .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);box-shadow:none;padding:20px;margin-bottom:12px}
+body:not(#_) .panel .panel{border:0;padding:0;background:none;margin:0}
+@media(max-width:600px){body:not(#_) .panel{padding:16px}}
 /* модальные окна и всплывающие формы — по-прежнему на карточке */
 body:not(#_) dialog .panel,body:not(#_) .ov .panel{background:var(--card);border:1px solid var(--line);padding:20px}
 /* телефон: таблицы-истории — строки через линию, подписи в строку («Талия 67,5»), без карточек */
@@ -1774,8 +1772,8 @@ html.pdemo #st{display:none}
   body:not(#_) header .wrap>div:first-child{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;flex:1}
   body:not(#_) header h1{padding:0;font-size:20px;line-height:44px;white-space:nowrap;flex:none}
   body:not(#_) header h1 .hlogo{width:26px;height:26px}
-  body:not(#_) header #sub{margin:0;min-width:0}
-  body:not(#_) #sub>:not(.hname){display:none}
+  body:not(#_) header #sub{margin:0;min-width:0;flex-wrap:nowrap}
+  body:not(#_) #sub>:not(.hname):not(.ctxs){display:none}
   body:not(#_) .hname{min-height:36px}
   body:not(#_) .hact{position:static;flex:none;gap:4px}
 }
@@ -1793,7 +1791,7 @@ body:not(#_) .qacts>.qmain{grid-column:1/-1;justify-content:center;background:va
 @media(min-width:901px){body:not(#_) .qacts{grid-template-columns:repeat(4,minmax(0,1fr))}body:not(#_) .qacts>.qmain{grid-column:auto}}
 /* плавающий «+» не дублирует главную кнопку «Сегодня» и не перекрывает контент */
 @media(max-width:700px){
-  body:not(#_) main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  body:not(#_) main{padding-bottom:88px}
   /* нижнее меню: пять равных колонок */
   body:not(#_) .tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
   body:not(#_) .tabs .wrap>.sbrand,body:not(#_) .tabs .wrap>.sfoot{display:none}
@@ -1867,3 +1865,123 @@ body:not(#_) #lbar[hidden]{display:none}
 body:not(#_) .spf a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink);text-decoration:none;font:500 14px var(--text)}
 body:not(#_) .jsp .chip,body:not(#_) .spf .chip{white-space:nowrap}
 @media(max-width:360px){body:not(#_) #thm{display:none}body:not(#_) .mthm{display:flex!important}}
+
+/* ---- Программа: шапка с меню, три показателя, вкладки, план и факт карточками (аудит 4) ---- */
+.pgmode{display:flex;width:100%;max-width:380px}
+.pghead .pghr{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pghead h3{margin:0;font-size:20px}
+.pgmenu{position:relative;flex:none}
+.pgmenu>summary{list-style:none;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:var(--rs);font-size:20px;cursor:pointer}
+.pgmenu>summary::-webkit-details-marker{display:none}
+.pgmenup{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(260px,calc(100vw - 32px));padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px -12px rgb(0 0 0/.3);display:grid}
+.pgmenup button{justify-content:flex-start;text-align:left;min-height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:15px;border-radius:var(--rs)}
+.pgmenup button:hover{background:var(--card2)}
+.pgmenup .dng{color:var(--err)}
+.pgprog{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;margin:14px 0 4px}
+.pgprog b{font-size:22px}.pgprog small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.pgprog .fbar{height:6px}
+.pgkpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px}
+.pgkpi>div{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--card2)}
+.pgkpi dt{font-size:13px;color:var(--mute)}.pgkpi dd{margin:4px 0 2px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.pgkpi small{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.pgkpi{grid-template-columns:1fr 1fr}.pgkpi>div:last-child{grid-column:1/-1}}
+.pgtabs{margin-top:4px}
+.pgnext .pglist li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.pgnext .pglist li:last-child{border-bottom:0}
+.pgnext .pgex{display:grid;gap:2px}.pgnext .pgex small{color:var(--mute);font-size:13px}
+.pggo{width:100%;min-height:48px;margin-top:12px}
+button.txt{background:none;border:0;color:var(--mute);min-height:44px;width:100%;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.pglinkd{margin-top:4px}.pglinkd>summary{color:var(--mute);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.pglink{display:flex;flex-wrap:wrap;gap:8px}
+.warn{color:#b45309}:root[data-theme=dark] .warn{color:#f0b35a}
+.pgskip{color:var(--mute)}
+.pgfact h3{margin:8px 0 4px}
+.pfs{display:grid;gap:8px}
+.pfsh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.pfsh h4{margin:0;font-size:17px}.pfsh .note{margin:2px 0 0}
+.pfst{font-size:13px;font-weight:600;padding:3px 8px;border-radius:var(--rs);border:1px solid currentColor}
+.pfl{list-style:none;margin:0;padding:0}
+.pfl>li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.pfn{display:grid;gap:2px}.pfn small{color:var(--mute)}
+.pfm{font-size:18px;line-height:1}.pf-ok .pfm{color:var(--up)}.pf-under .pfm{color:#b45309}.pf-miss .pfm{color:var(--mute)}
+.pfpf{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr auto;gap:8px;margin:0}
+.pfpf dt{font-size:12px;color:var(--mute)}.pfpf dd{margin:2px 0 0;font-variant-numeric:tabular-nums;display:grid;gap:2px}
+.pfp small{color:var(--mute)}
+.pftot{display:flex;justify-content:space-between;margin:0;padding-top:12px;border-top:1px solid var(--line);font-weight:600}
+.pgvch td{padding-top:0}
+.pgvc{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:6px 0}
+.pgvc dt{font-size:12px;color:var(--mute)}.pgvc dd{margin:2px 0 0;display:grid}.pgvc dd small{color:var(--mute);font-size:12px}
+
+/* ---- iPhone: шапка не заезжает под системную строку, контент при прокрутке не виден под ней (аудит 4) ---- */
+@media(max-width:700px){body:not(#_)>header.band{padding-top:calc(8px + env(safe-area-inset-top))}}
+@media(max-width:700px){
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
+  /* меню «Ещё» на телефоне — нижняя панель, а не выпадашка за край экрана */
+  body:not(#_) .morel{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;top:auto;min-width:0;z-index:45;box-shadow:0 -8px 32px -12px rgb(0 0 0/.35)}
+  /* «+» не перекрывает последнюю запись: под списком журнала оставляем место под кнопку */
+  body:not(#_) #tab-journal .wrap{padding-bottom:84px}
+}
+
+/* ---- Дневник питания: сначала записать еду, норма — одним блоком (аудит 4) ---- */
+body:not(#_) .fsum{display:grid;gap:8px;margin-bottom:12px}
+.fsh{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 -6px}
+.fgear{min-width:40px;min-height:40px;font-size:18px}
+body:not(#_) .faddm{width:100%;min-height:48px;margin:0 0 12px}
+body:not(#_) .fmeals{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 16px;margin-bottom:12px}
+body:not(#_) .fmeal{border:0;border-bottom:1px solid var(--line);padding:10px 0;margin:0;background:none}
+body:not(#_) .fmeal:last-child{border-bottom:0}
+.fmh{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px}
+.fmh h3{margin:0;font-size:16px}.fmh .note{font-size:13px}
+.fmh .ic{min-width:40px;min-height:40px;font-size:20px}
+body:not(#_) .fmeal ul{margin:6px 0 0}
+body:not(#_) .fwater{margin-bottom:12px}
+.fempty{display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 8px;border:1px dashed var(--line);border-radius:var(--r)}
+.fempty .note{margin:0}
+.ovday{margin:4px 0 0;font-size:15px}.onblead{margin:0 0 8px}
+
+/* ---- Спортивный контекст: силовые блоки скрыты, когда выбран другой вид спорта (аудит 4) ---- */
+body[data-gym="0"] .str{display:none!important}
+.ctxs{position:relative;padding:0}
+.ctxs select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;min-height:36px;padding:0 26px 0 12px;cursor:pointer}
+.ctxs::after{content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.ovsport .spall,.ovsport .spcard{margin-bottom:12px}
+
+/* ---- Первый вход: шаг 1 — выбор спорта карточками (аудит 4) ---- */
+.onbstep{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;color:var(--mute)}
+.onbstep i{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.onbstep i b{display:block;height:100%;background:var(--acc)}
+.onbq{margin:0 0 4px;font-size:22px}
+.onbspg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.onbsp{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 14px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);color:var(--ink);font:500 15px var(--text)}
+.onbsp i{opacity:0;color:var(--acc);font-style:normal}
+.onbsp[aria-pressed=true]{border-color:var(--acc);background:color-mix(in oklab,var(--acc) 10%,var(--card))}
+.onbsp[aria-pressed=true] i{opacity:1}
+.ctxs select{max-width:44vw;text-overflow:ellipsis}
+
+/* ---------- А4: самочувствие (общий дневник) и переключатель ---------- */
+body:not(#_) .wmood h3{margin:0 0 12px}
+body:not(#_) .wmoods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+body:not(#_) .wmoods button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border:1px solid var(--line);border-radius:var(--rl);background:var(--card2);color:var(--ink);font-size:13px;box-shadow:none}
+body:not(#_) .wmoods button span{font-size:20px;line-height:1}
+body:not(#_) .wmoods button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));font-weight:600}
+body:not(#_) .wmst{margin:8px 0 0}
+body:not(#_) .wmdots{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+body:not(#_) .wmdots li{aspect-ratio:1;border-radius:4px;background:var(--card2);border:1px solid var(--line)}
+body:not(#_) .wmdots .wm4{background:var(--ok);border-color:transparent}
+body:not(#_) .wmdots .wm3{background:color-mix(in srgb,var(--ok) 55%,var(--card));border-color:transparent}
+body:not(#_) .wmdots .wm2{background:color-mix(in srgb,var(--mute) 45%,var(--card));border-color:transparent}
+body:not(#_) .wmdots .wm1{background:var(--err);border-color:transparent}
+body:not(#_) .swl{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+body:not(#_) input.sw{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+body:not(#_) input.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgb(0 0 0/.3)}
+body:not(#_) input.sw:checked{background:var(--acc)}
+body:not(#_) input.sw:checked::after{transform:translateX(18px)}
+body:not(#_) input.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body:not(#_) .cyday [data-cysym]{min-height:36px}
+body:not(#_) .cysaved:not(:empty){color:var(--ok);font-weight:600}
+body:not(#_) .cysaved:not(:empty)::before{content:"✓ "}
+body:not(#_) .cysg{margin:0 0 8px}
+body:not(#_) .cysg>.note{display:block;margin:0 0 4px;font-size:13px}
+body:not(#_) .risk{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:600;vertical-align:middle;white-space:nowrap}
+body:not(#_) .risk.avoid{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+body:not(#_) .risk.care{color:var(--ink);background:color-mix(in srgb,#f0b400 18%,transparent)}
+/* пока видна плашка «не заменяет врача», «+» стоит над ней, а не под ней */
+@media(max-width:700px){body:not(#_):has(#discb:not([hidden])) #add{bottom:calc(76px + var(--disch,64px) + 8px + env(safe-area-inset-bottom))}}
+details:not([open]) > .morel{display:none}

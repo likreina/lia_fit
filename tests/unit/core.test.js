@@ -312,7 +312,7 @@ test('болгарские: гантель — на руку (на ногу вд
   const [L, ch] = mig2([{id: 'a', date: '2026-11-01', gym: 'BF', items: [{ex: 'Болгарские выпады', s: 3, r: 10, w: 5, wt: 'leg'}, {ex: 'Болгарские выпады', s: 3, r: 10, w: 20, wt: 'total'}]}]);
   assert.equal(ch, true);
   assert.deepEqual(L[0].items.map(i => [i.ex, i.wt]), [['Болгарские выпады', 'arm'], ['Болгарские в Смите', 'total']]);
-  assert.equal(wTxt2(L[0].items[0]), '5 кг на руку (на ногу 10 кг)');
+  assert.equal(wTxt2(L[0].items[0]), '5 кг × 2 гантели = 10 кг');
   assert.equal(wTxt2(L[0].items[1]), '20 кг');
   assert.equal(mig2(L)[1], false);
 });

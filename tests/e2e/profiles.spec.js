@@ -23,7 +23,7 @@ test('кнопка профиля в шапке: открыть профиль, 
   await expect(page.locator('#splash')).toHaveCount(0);
   // у нового профиля свой пустой дневник — сначала анкета
   await expect(page.locator('#onbv')).toBeVisible();
-  await page.locator('#onb_later').click();
+  await page.locator('#onb_later1').click();
   expect(await page.evaluate(() => localStorage.getItem('lia_profile'))).toMatch(/^p-/);
 
   await page.locator('#pfbtn').click();

@@ -2737,3 +2737,121 @@ Sekunden Halten
 — Ist:
 ← Journal
 Design
++ Essen hinzufügen
+2 Kurzhanteln
+: {0} (aus dem Bereich „Gesundheit“)
+STREBIVO ersetzt weder Arzt noch Trainer.
+STREBIVO dient nur der Information und ersetzt weder Arzt noch Trainer.
+{0} kg × 2 Kurzhanteln = {1} kg
+{0} → {1} · Variante geändert
+{0}. Erfasst an {1} von 28 Tagen.
+{0}: teilweise erledigt
+· Variante geändert
+· ausgelassen {0}
+· Kraft nicht vergleichbar
+· Symptome: {0}
+Schmerzen
+Schnelles Erfassen: per Sprache oder mit wenigen Tipps, das letzte Ergebnis daneben, Pausentimer. Der Trainingsplan deines Coachs aus Excel, PDF oder Foto.
+Übungsvariante
+Gewicht, Maße und Fotos neben Ernährung und Kraft. Vergleiche Zeiträume miteinander.
+Erholung
+Sätze gesamt
+Alles für deinen Fortschritt
+Alles, was du zum Trainieren brauchst
+Wähle eine Sportart — die Demo öffnet direkt deren Einträge und Kennzahlen.
+Wähle eine oder mehrere — die App zeigt passende Felder, Kennzahlen und Bereiche.
+Wähle mindestens eine Sportart
+Erledigt
+Erledigte Übungen
+Distanz, Zeit und Pace, Abschnitte und Intervalle, beste Pace und Distanzziel.
+Dauer nicht erfasst
+Tagesziel{0}
+Ein tägliches Befindlichkeitstagebuch — mit und ohne Training. Gesundheitliche Besonderheiten werden im Katalog markiert, für Frauen gibt es einen Zykluskalender.
+Hinzufügen: {0}
+Füge deine erste Mahlzeit hinzu, um den Verlauf von Kalorien und Makros zu sehen.
+In 4 Wochen keine Trainings dieser Sportart.
+Lege ein Ziel fest — tippe auf ⚙, um Bedarf und Rest zu sehen.
+Erfassen: {0}
+Trainingserfassung: Distanz, Zeit und Intensität.
+Änderung des Zusatzgewichts
+Geändert
+Deine Erfolgsgeschichte
+Yoga, Kampfsport, Rückschlag-, Mannschafts- und Wintersport: Zeit, Intensität und Kalorien.
+Wie fühlst du dich heute?
+Welche Sportarten machst du?
+Kalender
+Du kannst dich erholen oder eine beliebige Aktivität erfassen — dein Befinden trägst du unten ein.
+Du kannst Bilanz ziehen — im Menü ⋯.
+Tippe auf „Kostenlos testen“ am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.
+Stimmung und Appetit
+Starte deinen Weg mit STREBIVO
+Nicht direkt vergleichbar
+Speichern fehlgeschlagen: Der Browser erlaubt kein Speichern (privater Modus?)
+Keine Einträge
+Für dein Training und deine Gesundheit bist du selbst verantwortlich.
+Verantwortung und Bedingungen
+Demo öffnen →
+Markierung entfernt
+Die Markierung zählt in der Wochenbilanz — auch an Tagen ohne Training.
+Markierungen nach Tagen
+Verfolge deine Ergebnisse. Analysiere Trainingsergebnisse und persönliche Rekorde für jede Sportart und Übung.
+Erstes Ergebnis
+Plan und Ist erscheinen nach dem ersten Training nach Plan.
+Hinweise auf dem Bildschirm „Heute“ folgen dem Plan: Nach jedem Training wird das nächste vorgeschlagen.
+Hinweise auf dem Bildschirm „Heute“ basieren auf deinen bisherigen Trainings. Einen Trainerplan kannst du unten hochladen — der Modus wechselt automatisch.
+Gewichtshinweise und die Markierungen ⚠ / ⛔ an Übungen sind Orientierung anhand deiner Einträge und Gesundheitsangaben, keine Verordnung.
+Geplante Sätze:
+Sätze nach Plan
+Sätze, Arbeitsgewichte, Rekorde und geschätztes Maximum je Übung. Trainerplan mit Plan und Ist.
+Noch keine Ernährungsdaten
+Zyklustag auf dem Bildschirm „Heute“ anzeigen
+Anzeige:
+Kostenlos testen
+Letztes Ergebnis
+Warnungen erscheinen dort, wo sie nötig sind: bei Übungen mit Risiko für deine Gesundheitsangaben und im Bereich „Gesundheit“.
+Bei Erkrankungen, nach Operationen und Verletzungen oder in der Schwangerschaft — zuerst ärztlichen Rat einholen.
+Kraftzuwachs
+Weiter · {0}
+Erledigt {0} von {1}
+Erledigte Trainings
+Training auslassen
+Erzähl ein wenig über dich — so werden Bedarf und Hinweise genauer.
+Ergebnisse
+Selbstständig
+Befinden heute
+Befinden: 4 Wochen
+Heute noch keine Einträge: {0}
+Heute steht ein Training an
+Heute ist kein Training geplant
+Symptome und Notiz
+Nächstes
+Nächstes Training
+Demo ansehen
+Gespeichert: {0}{1}.{2}
+Sportanalyse
+Dein Sport. Deine Regeln.
+Das heutige Training ist erfasst
+Trainings und Pläne
+Plan löschen
+Dieses Training schon gemacht?
+Plan verwalten
+Teilweise
+Um den Kraftzuwachs zu beurteilen, braucht es noch mindestens eine Einheit in der neuen Variante.
+Schritt 1 von 2
+Schritt 2 von 2
+Variante geändert — Kraft nicht vergleichbar
+statt „{0}“ aus dem Plan
+in {0} Varianten erledigt
+Ersatz: {0}
+nicht empfohlen
+keine Markierung
+Vorsicht
+umgerechnet vom letzten Mal {0}×{1}{2}
+teilweise
+✓ erledigt · ◐ teilweise · ✕ ausgelassen · ● nächstes
+Eiweiß
+Kurzhanteln in der Hand
+Wie viele Kurzhanteln
+eine
+zwei
+Bei zwei Kurzhanteln ist das Zusatzgewicht eine Hantel × 2. Der erfasste Wert bleibt unverändert.
