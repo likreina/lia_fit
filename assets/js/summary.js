@@ -138,9 +138,9 @@ export function digest(W, B, overrides, machines, from, to) {
   const names = new Map();
   for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
   const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;
-    return rp && rp.pct != null ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last, weighted: rp.weighted} : null; }).filter(Boolean);
+    return rp && rp.pct != null ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last, weighted: rp.weighted, by: rp.by} : null; }).filter(Boolean);
   // «сила в среднем» — только по силовым упражнениям с весом (≈1ПМ), повторы без веса — отдельно
-  const sx = ex.filter(x => x.weighted), avg = sx.length ? sx.reduce((s, x) => s + x.pct, 0) / sx.length : null;
+  const sx = ex.filter(x => x.by === 'e1'), avg = sx.length ? sx.reduce((s, x) => s + x.pct, 0) / sx.length : null;
   const bw = (B || []).filter(m => m.w > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
   const w0 = bw.filter(m => m.date <= from).pop() || bw.find(m => m.date >= from && m.date <= to), w1 = bw.filter(m => m.date <= to).pop();
   return {from, to, len, workouts: st.workouts, prevWorkouts: st.prevWorkouts, tonnage: st.tonnage, prevTonnage: st.prevTonnage,
