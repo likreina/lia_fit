@@ -1,11 +1,11 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test.describe('быстрая запись', () => {
   test('текст разбирается в строки тренировки и сохраняется', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#qin').fill('присед глубокий 3х10 40; мост 3 по 12 60 кг; фронтальный присед 4 по 6 30');
     await page.locator('#qadd').click();
     await expect(page.locator('#qmsg')).toContainText('Добавлено');
@@ -22,7 +22,7 @@ test.describe('быстрая запись', () => {
 
   test('непонятое не теряется и подсказывает формат', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#qin').fill('ерунда какая-то');
     await page.locator('#qin').press('Enter');
     await expect(page.locator('#qmsg')).toContainText('Не удалось разобрать');
@@ -31,12 +31,12 @@ test.describe('быстрая запись', () => {
 
   test('черновик восстанавливается, если закрыть окно посреди тренировки', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#qin').fill('мост 3 по 12 60');
     await page.locator('#qadd').click();
     await page.keyboard.press('Escape');
     await page.reload();
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await expect(page.locator('#qmsg')).toContainText('черновик');
     await expect(page.locator('#rows .row select.exs').first()).toHaveValue('Ягодичный мост');
     await expect(page.locator('#rows .row .fw').first()).toHaveValue('60');
@@ -46,7 +46,7 @@ test.describe('быстрая запись', () => {
     await withToken(page);
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#qin').fill('мост 3 по 12 200 кг');
     await page.locator('#qadd').click();
     await page.locator('#form button[type=submit]').click();

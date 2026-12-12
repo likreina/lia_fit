@@ -65,7 +65,7 @@ test('черновик записи в другой вкладке не даёт
   const other = await context.newPage();
   await other.goto('/test/app/');
   // во второй вкладке открыта форма записи — несохранённый черновик
-  await other.locator('#add').click();
+  await other.locator('#add').click(); // компьютер: «+» в шапке есть на любом экране
   await expect(other.locator('.ov.on').first()).toBeVisible();
   await release(page, 2);
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

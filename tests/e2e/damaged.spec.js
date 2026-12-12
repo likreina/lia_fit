@@ -1,7 +1,7 @@
 // Повреждённые записи в дневнике (#123): запись «другой тренировки» с блоком без обязательных полей
 // не должна ломать загрузку всего дневника. Такие блоки пропускаются при показе и расчётах,
 // в файле ничего не меняется, а человек видит понятное сообщение.
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 const BAD = [
   {id: 'b1', date: '2026-11-18', type: 'run', min: 30, blocks: [{kind: 'intervals'}]},
@@ -31,7 +31,7 @@ test('при следующих синхронизациях повреждён�
   await page.goto('/app/#body');
   await expect(page.locator('#st')).toContainText('Сохранено');
   // новая запись: дневник целиком уходит в GitHub
-  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
   await page.locator('#b_d').fill('2030-02-01');
   await page.locator('#b_w').fill('61,4');
   await page.locator('#bform button[type=submit]').click();

@@ -5,7 +5,7 @@ test.describe('справочник', () => {
     await page.goto('/app/#library');
     await expect(page.locator('#tab-library')).toBeVisible();
     await expect(page.locator('#lcount')).toContainText(/^\d+ упражнени\S* · 1[4-9]\d вариант/);
-    await expect(page.locator('#llist .lcard')).toHaveCount(24);
+    await expect(page.locator('#llist .lcard')).toHaveCount(12);
     while (await page.locator('#llist [data-lmore]').count()) await page.locator('#llist [data-lmore]').click();
     // карточки — семейства упражнений (варианты внутри карточки)
     expect(await page.locator('#llist .lcard').count()).toBeGreaterThan(70);

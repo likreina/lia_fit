@@ -1,5 +1,5 @@
 // Сохранение в GitHub при сбоях: локальные данные не теряются, повтор не создаёт дублей.
-import {test, expect, withToken, DATA} from './fixtures.js';
+import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
 
 // Следующие n записей (PUT) отвечают ошибкой status; чтение работает как обычно
 async function failPuts(page, status, n = Infinity) {
@@ -13,7 +13,7 @@ async function failPuts(page, status, n = Infinity) {
 }
 
 async function addWorkout(page, date) {
-  await page.locator('#add').click();
+  await addBtn(page).click();
   await page.locator('#fd').fill(date);
   const row = page.locator('#rows .row').first();
   await row.locator('select.exs').selectOption('__new');

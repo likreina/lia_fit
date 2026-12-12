@@ -47,3 +47,7 @@ export {expect};
 
 export const withToken = (page, token = 'test-token') =>
   page.addInitScript(t => localStorage.setItem('lia_tok', t), token);
+
+// Кнопка «записать тренировку»: на телефоне на «Сегодня» плавающей «+» нет (V-02) — там своя кнопка
+// «Записать прошлую тренировку»; на других экранах и на компьютере — #add.
+export const addBtn = page => page.locator('#add:visible, #bento [data-qa="w"]:visible').first();

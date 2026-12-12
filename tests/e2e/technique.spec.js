@@ -16,6 +16,7 @@ test.describe('техника упражнений', () => {
   });
 
   test('иллюстрация техники: есть у упражнения из набора, загружается; у остальных скрыта', async ({page, repo, errors}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'}); // без плавной прокрутки: нажатие не «уезжает» с кнопки
     await page.goto('/app/#library');
     if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lq').fill('присед со штангой');
