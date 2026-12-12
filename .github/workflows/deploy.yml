@@ -118,7 +118,7 @@ jobs:
             [ "$t" = "${T:0:7}" ] || { echo "тестовая: собран $t, проверен ${T:0:7}"; exit 1; }; else t='на своём адресе'; fi
           echo "version.json совпадает с проверенными коммитами: $s / $t" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
