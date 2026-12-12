@@ -12,3 +12,23 @@ for (const [ex, wt] of [['Болгарские выпады', 'arm'], ['Подт
     await expect(row.locator('td').nth(4)).toHaveText('—');
   });
 }
+
+test('Восстановление старой копии и повторная загрузка сохраняют исходный вес и назначение', async ({page, repo, errors}) => {
+  const item = {ex: 'Болгарские выпады', wt: 'arm', w: 5, r: 8, s: 3};
+  const workout = {id: 'legacy', date: '2026-10-01', gym: 'A', dur: 25, items: [item]};
+  const assignment = {ex: item.ex, src: 'Болгарские выпады', plan: [{s: 3, r: 8, raw: '3×8'}]};
+  const program = {id: 'p1', name: 'Тест', weeks: 1, days: [{name: 'A', items: [assignment]}], done: [], status: 'done'};
+  const backup = {v: 2, workouts: [workout], body: [], profile: {programs: [program], pseed: 2, wgoal: 3}};
+  await withToken(page);
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  await page.locator('#imp').setInputFiles({name: 'synthetic.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))});
+  await expect.poll(() => repo.data.workouts.map(w => w.id)).toEqual(['legacy']);
+  await page.reload();
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  expect(repo.data.workouts).toEqual([workout]);
+  expect(repo.data.profile.programs[0].days[0].items[0]).toMatchObject(assignment);
+  await page.goto('/app/#growth');
+  await page.locator('#list .ex', {hasText: item.ex}).first().click();
+  await expect(page.locator('#detail')).toContainText('неуточнённым числом гантелей');
+});
