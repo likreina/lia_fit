@@ -5,10 +5,12 @@
 // после выпуска браузер мог взять новую страницу, но старые стили и скрипты — и всё
 // «разъезжалось». Поэтому ко всем ссылкам на assets/ (в HTML, манифесте и import'ах JS)
 // добавляется ?v=<хеш содержимого assets/>: новый выпуск — новые адреса.
-import {cp, mkdir, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {cp, mkdir, readdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import {execSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {build} from 'esbuild';
+import {swSource} from './sw.mjs';
 
 import {check as textCheck} from './text-check.mjs';
 
@@ -16,6 +18,8 @@ import {check as textCheck} from './text-check.mjs';
 {const h = textCheck(); if (h.length) { console.error('Запрещённые обороты:\n' + h.join('\n')); process.exit(1); }}
 
 const out = process.env.OUT || 'dist';
+// CHANNEL=test — тестовая версия (ветка develop) для подпапки /test/: свой кэш, тестовый профиль данных, не индексируется
+const test = process.env.CHANNEL === 'test';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
 const files = ['index.html', 'en', 'de', 'app', 'assets', 'robots.txt', 'sitemap.xml'];
 
@@ -46,14 +50,22 @@ await rm(tmp, {recursive: true});
 for (const f of await readdir('assets/css')) await build({entryPoints: [`assets/css/${f}`], minify: true, charset: 'utf8', outfile: `${out}/assets/css/${f}`,
   allowOverwrite: true, logLevel: 'warning'});
 
+// Версия сборки — из всех входных файлов: страницы, assets, словари, brand.json, package.json и сам
+// скрипт сборки. Любая правка, которая меняет результат, меняет версию (и кэш у пользователей).
 const hash = createHash('sha256');
-for (const f of await walk('assets')) hash.update(f).update(await readFile(f));
-hash.update(await readFile('brand.json'));
+for (const f of files) for (const p of (await stat(f)).isDirectory() ? await walk(f) : [f]) hash.update(p).update(await readFile(p));
+for (const f of ['brand.json', 'package.json', 'scripts/build.js', 'scripts/sw.mjs']) hash.update(f).update(await readFile(f));
 const v = hash.digest('hex').slice(0, 10);
+// version.json: номер версии продукта, сборка, коммит и дата — показываются в профиле и справке
+const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+// коммит — той папки, что собирается (тестовая версия собирается из своей копии develop)
+let commit = '';
+try { commit = execSync('git rev-parse HEAD', {stdio: ['ignore', 'pipe', 'ignore']}).toString().trim(); } catch (e) { commit = process.env.GITHUB_SHA || ''; }
+await writeFile(`${out}/version.json`, JSON.stringify({version: pkg.version, build: v, commit: commit.slice(0, 7), channel: test ? 'test' : 'stable', date: new Date().toISOString().slice(0, 10)}) + '\n');
 
 const rules = [
   // HTML: href/src/srcset на assets/ и ../assets/ (кроме абсолютных адресов)
-  [/\.html$/, s => s.replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
+  [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test" ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
     .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
   // JS-модули: import ... from './x.js'
   // JS-модули: import … from './x.js', import("./x.js") — в исходниках и в сжатом бандле
@@ -78,24 +90,5 @@ const shell = ['./', 'index.html', 'app/', 'app/index.html', 'app/manifest.webma
   ...(await walk(join(out, 'assets'))).map(f => f.slice(out.length + 1).split('\\').join('/'))
     // картинки лендинга, словари других языков и pdf.js не нужны сразу — кэшируются при первом обращении
     .filter(f => !/^assets\/(img|i18n|vendor\/pdfjs)\//.test(f)).map(f => `${f}?v=${v}`)];
-await writeFile(`${out}/sw.js`, `// Сгенерировано scripts/build.js — версия ${v}
-const C = 'lia-${v}', FILES = ${JSON.stringify(shell)};
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (e.request.mode === 'navigate') {
-    // страницы — сначала сеть (свежая версия), без сети — из кэша
-    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match(u.pathname.includes('/app/') ? 'app/' : './'))));
-    return;
-  }
-  // файлы с версией в адресе не меняются — сначала кэш; загруженные по требованию тоже кладём в кэш
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
-    if (res.ok && u.searchParams.get('v') === '${v}') { const cp = res.clone(); caches.open(C).then(c => c.put(e.request, cp)); }
-    return res;
-  })));
-});
-`);
-console.log(`Сайт собран в ${out}/: ${files.join(', ')} · версия файлов ${v} (${n} файлов со ссылками)`);
+await writeFile(`${out}/sw.js`, swSource(v, shell, {test}));
+console.log(`${test ? 'Тестовая версия' : 'Сайт'} собран${test ? 'а' : ''} в ${out}/: ${files.join(', ')} · версия файлов ${v} (${n} файлов со ссылками)`);

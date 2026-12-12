@@ -2855,3 +2855,7 @@ How many dumbbells
 one
 two
 With two dumbbells the external weight is one dumbbell × 2. The recorded value stays the same.
+Version {0} · build {1}{2}
+Test version.
+Entries are stored separately from your main diary.
+Main version

@@ -114,9 +114,9 @@ function renderCycle() {
     <label class="f">Заметка<input id="cy_note" value="${esc(e.note || '')}" autocomplete="off" placeholder="как прошла тренировка, самочувствие…"></label>`);
   // история
   const P = c.periods;
-  C.setHTML($('#cy_hist'), P.length ? `<ul class="cyhist">${[...P].reverse().slice(0, 12).map((x, i, arr) => {
+  C.setHTML($('#cy_hist'), P.length ? `<ul class="cyhist">${[...P].reverse().slice(0, 12).map((x, i) => {
     const prev = P[P.length - 2 - i], len = prev ? daysBetween(prev.start, x.start) : null;
-    return `<li><span>${esc(dLong(x.start))}${x.start.slice(0, 4) !== C.today().slice(0, 4) ? ' ' + x.start.slice(0, 4) : ''}</span><span class="note">${x.end ? `${daysBetween(x.start, x.end) + 1} ${plural(daysBetween(x.start, x.end) + 1, 'день', 'дня', 'дней')}` : ''}</span><b>${len ? `цикл ${len} ${plural(len, 'день', 'дня', 'дней')}` : ''}</b><button type="button" class="ghost sm" data-cydel="${esc(x.start)}" aria-label="Удалить запись от ${esc(dLong(x.start))}">✕</button></li>`; void arr; }).join('')}</ul>` : '<p class="note">Пока пусто.</p>');
+    return `<li><span>${esc(dLong(x.start))}${x.start.slice(0, 4) !== C.today().slice(0, 4) ? ' ' + x.start.slice(0, 4) : ''}</span><span class="note">${x.end ? `${daysBetween(x.start, x.end) + 1} ${plural(daysBetween(x.start, x.end) + 1, 'день', 'дня', 'дней')}` : ''}</span><b>${len ? `цикл ${len} ${plural(len, 'день', 'дня', 'дней')}` : ''}</b><button type="button" class="ghost sm" data-cydel="${esc(x.start)}" aria-label="Удалить запись от ${esc(dLong(x.start))}">✕</button></li>`; }).join('')}</ul>` : '<p class="note">Пока пусто.</p>');
   $('#cy_len').value = c.len || ''; $('#cy_plen').value = c.plen || ''; $('#cy_on').checked = !!c.on;
 }
 

@@ -11,7 +11,10 @@ const SHARED = new Set(['lia_tok', 'lia_lang', 'lia_theme', 'lia_profile', 'lia_
 const ls0 = k => { try { return get0.call(localStorage, k); } catch (e) { return null; } };
 export function customProfiles() { try { const a = JSON.parse(ls0('lia_profiles') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^p-[a-z0-9]+$/.test(x.id) && x.name) : []; } catch (e) { return []; } }
 let cur = 'main';
-{ const v = ls0('lia_profile'); cur = v === 'test' || customProfiles().some(x => x.id === v) ? v : 'main'; }
+// Тестовая версия сайта (/test/, ветка develop) всегда работает в тестовом профиле: data-test.json
+// и свои ключи на устройстве — настоящий дневник она не читает и не меняет.
+export const isTestBuild = document.documentElement.dataset.channel === 'test';
+{ const v = ls0('lia_profile'); cur = isTestBuild ? 'test' : v === 'test' || customProfiles().some(x => x.id === v) ? v : 'main'; }
 // «Посмотреть на примере» (app/?demo): выдуманный дневник только в памяти вкладки — без ключа, анкеты и записи.
 // Настоящие данные на устройстве не читаются и не меняются; общими остаются только язык и тема.
 export const isDemo = new URLSearchParams(location.search).has('demo');

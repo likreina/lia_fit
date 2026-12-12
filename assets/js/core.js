@@ -72,6 +72,7 @@ export const sr=r=>isHold(r.ex)?`${r.s} × ${secT(r.r)}`:`${r.s}×${r.r}`;
 export const wtOf=it=>it.wt||(/на ногу/.test(it.n||'')?'leg':/на каждую руку|на руку/.test(it.n||'')?'arm':(it.ex==='Болгарские выпады'&&it.w>0)?'arm':'total');
 export const WTL={total:'',leg:' на ногу',arm:' на руку'};
 // Резинки для подтягиваний: помощь в кг (диапазон производителя), в расчётах — середина диапазона
+/** @type {Array<[string, string, number, number, string]>} резинки: код, название, кг от, кг до, цвет */
 export const BANDS=[['orange','Оранжевая / жёлтая',2,15,'#f29b30'],['red','Красная',5,22,'#d8413a'],['purple','Фиолетовая',12,36,'#7b4bb3'],['green','Зелёная',17,54,'#2f9a57'],['blue','Синяя / чёрная',23,77,'#2c4f9e']];
 const BAND_RE={orange:/оранж|жёлт|желт|orange|yellow/i,red:/красн|\bred\b/i,purple:/фиолет|purple/i,green:/зелён|зелен|green/i,blue:/син|чёрн|черн|blue|black/i};
 export const bandOf=it=>{const t=String(it?.band||it?.l||'');if(BANDS.some(b=>b[0]===t))return t;for(const [k,re] of Object.entries(BAND_RE))if(re.test(t))return k;return null};

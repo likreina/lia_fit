@@ -1,4 +1,4 @@
-import {test, expect, DATA, withToken} from './fixtures.js';
+import {test, expect, withToken} from './fixtures.js';
 
 test.describe('вкладка «Мышцы»', () => {
   test('показывает тоннаж по мышцам за период и график по неделям', async ({page, repo, errors}) => {
