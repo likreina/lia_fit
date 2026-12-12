@@ -108,3 +108,38 @@ test('после тренировки «Сегодня» показывает и
   await expect(page.locator('#ovtoday .ovday')).not.toContainText('записана');
   await expect(page.locator('#ovtoday img')).toHaveCount(0);
 });
+
+test('V-05: пустой дневник — следующий шаг без нулевых сводок, графиков и формы целей', async ({page, repo, errors}) => {
+  repo.data = null;
+  await withToken(page);
+  await page.goto('/app/');
+  await expect(page.locator('#ovtoday .ovempty')).toBeVisible();
+  await expect(page.locator('#bento .trep, #bento .kpi, #bento .spark, #ovgf, #bento .brecs')).toHaveCount(0);
+});
+
+test('V-02: на «Сегодня» плавающая «+» не закрывает оценки самочувствия', async ({page, repo, errors}, info) => {
+  test.skip(info.project.name !== 'mobile', 'нижняя панель и «+» — только на телефоне');
+  await withToken(page);
+  for (const width of [320, 360, 390, 412, 430]) {
+    await page.setViewportSize({width, height: 740});
+    await page.goto('/app/');
+    await expect(page.locator('#add')).toBeHidden();
+    const moods = page.locator('.wmood [data-wmood]');
+    const n = await moods.count();
+    expect(n).toBeGreaterThanOrEqual(4);
+    for (let k = 0; k < n; k++) {
+      const b = moods.nth(k);
+      // как пользователь: прокрутить к кнопке; панель снизу, «+» и плашка не должны её закрывать
+      await b.evaluate(e => e.scrollIntoView({block: 'center', behavior: 'instant'}));
+      const r = await b.boundingBox();
+      // точка в центре кнопки — сама кнопка, а не панель или «+» поверх неё
+      const hit = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e?.closest('.wmood'); }, [r.x + r.width / 2, r.y + r.height / 2]);
+      expect(hit, `ширина ${width}, кнопка ${k + 1}`).toBe(true);
+    }
+  }
+  // открытая клавиатура: пока поле в фокусе, нижняя панель не закрывает ввод
+  await page.evaluate(() => { document.getElementById('ovgadd').open = true; });
+  await page.locator('#og_w').focus();
+  await expect(page.locator('nav.tabs')).toBeHidden();
+  await page.locator('body').click({position: {x: 5, y: 5}});
+});

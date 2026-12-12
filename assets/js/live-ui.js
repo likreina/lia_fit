@@ -3,13 +3,16 @@
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
 import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf} from './core.js';
+import {compKey, resolve, condText, variantsOf} from './exercises.js';
+import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
+export {liveItems};
 import {progression, loadFor} from './summary.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
 import {profile} from './profiles.js';
 
-const KEY = 'lia_live', RKEY = 'lia_rest', AKEY = 'lia_restauto', SKEY = 'lia_steps', IDB_KEY = () => 'live:' + profile();
+const KEY = 'lia_live', RKEY = 'lia_rest', AKEY = 'lia_restauto', SKEY = 'lia_steps', IDB_KEY = () => (document.documentElement.dataset.channel === 'test' ? 'live:T:' : 'live:') + profile(); // тестовая сборка — свой ключ (D-01)
 const $ = s => document.querySelector(s);
 const ls = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -97,7 +100,8 @@ const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'}
 function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).filter(i => i.ex === ex && !i.wu).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id}))); }
 function hist(e) {
   const all = rowsOf(e.ex), gym = S?.gym || '';
-  const same = all.filter(r => (!gym || r.gym === gym) && (!e.mc || (r.mc || '') === e.mc) && (r.v || '') === (e.v || ''));
+  // сопоставимо — тот же вариант и условия (тренажёр, число гантелей, степ, опора, резинка) и тот же зал
+  const ck = compKey(e), same = all.filter(r => (!gym || r.gym === gym) && compKey(r) === ck && (r.v || '') === (e.v || ''));
   return {rows: same.length ? same : all, exact: !!same.length || !all.length};
 }
 function lastWorkout(rows) {
@@ -149,7 +153,9 @@ function setsFor(e, it) {
 function exEntry(ex, it = null) {
   const last = rowsOf(ex).pop();
   const e = {ex, wt: it?.wt || (last ? wtOf(last) : catalogOf(ex)?.wt || 'total'), mc: it?.mc || last?.mc || '', v: it?.v || '', l: it?.l ?? last?.l ?? '',
-    m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq), plan: it?.plan || null, rec: null, ...(it?.src ? {src: it.src} : {})};
+    m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq), plan: it?.plan || null, rec: null, ...(it?.src ? {src: it.src} : {}),
+    // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
+    ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
   // подсказка всегда собираемая: вверх до шага (16 при шаге 2,5 → 17,5), чтобы не было «Не собрать»
   if (e.rec && e.rec.w > 0) { const st = stepOf(e), w = Math.ceil(e.rec.w / st - 1e-9) * st; e.rec = {...e.rec, w: +(w > 0 ? w : st).toFixed(3)}; }
@@ -198,7 +204,7 @@ export function restoreDraft(x) { DR = [x, ...DR].slice(0, 5); save(); C.onLocal
 
 /* ---------- отрисовка ---------- */
 function recordTxt(e) {
-  const tr = e.plan?.r || e.sets.find(s => s.k !== 'w')?.r;
+  const tr = Number(e.plan?.r || e.sets.find(s => s.k !== 'w')?.r); // число: в разметку не попадёт строка из данных
   if (!(tr > 0)) return '';
   let best = 0;
   for (const r of hist(e).rows) if (r.w > 0 && r.r >= tr) best = Math.max(best, r.w);
@@ -220,11 +226,35 @@ function stepHTML(e, i, step) {
     <form class="lvstf" data-stf="${i}" hidden><label class="sr" for="lvstin-${i}">Свой шаг, кг</label><input id="lvstin-${i}" inputmode="decimal" placeholder="напр. 4,5" value="${other ? esc(fmt(step)) : ''}"><button type="submit" class="ghost sm">ОК</button></form>
     <button type="button" class="link lvhelp" data-help="step">Какой шаг у какого снаряда</button></div>`;
 }
+// Компактная форма варианта (раздел 8): варианты того же упражнения и условия, влияющие на расчёт.
+// «Изменить вариант» не делает замену; «Заменить упражнение» — другое основное упражнение.
+const ROM = new Set(['squat', 'front_squat', 'plie_squat', 'hack_squat', 'leg_press', 'bulgarian', 'lunge', 'reverse_lunge', 'split_squat', 'step_up', 'romanian_dl', 'single_leg_rdl', 'stiff_leg_dl', 'hip_thrust', 'glute_bridge', 'calf_raise', 'pushup', 'dip', 'bench_press', 'incline_press', 'chest_fly']);
+const GRIP = new Set(['pullup', 'lat_pulldown', 'seated_row', 'bent_row', 'tbar_row', 'australian_row', 'biceps_curl', 'bench_press', 'upright_row']);
+const ARMPAIR = new Set(['bulgarian', 'lunge', 'reverse_lunge', 'walking_lunge', 'lateral_lunge', 'curtsy_lunge', 'step_up', 'single_leg_rdl', 'romanian_dl', 'squat', 'shrug']);
+function varHTML(e, i) {
+  const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p;
+  const chip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cv="${v}" aria-pressed="${on}">${t}</button>`;
+  const schip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cs="${v}" aria-pressed="${on}">${t}</button>`;
+  const names = vs.flatMap(v => v.names.slice(0, 1).map(n => ({n, on: resolve({ex: n}).vid === r.vid && n === e.ex})));
+  const rows = [
+    names.length > 1 ? `<div class="lvvr"><span>Вариант</span><div class="chips">${names.map(x => `<button type="button" class="chip" data-vex="${esc(x.n)}" aria-pressed="${x.on}">${esc(x.n)}</button>`).join('')}</div></div>` : '',
+    r.vid === 'db' && wtOfE(e) === 'arm' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, 'Одна', p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, 'Две', p.nd === 2)}</div></div>` : '',
+    uni ? `<div class="lvvr"><span>Степ</span><div class="chips">${chip('st', 0, 'Без степа', !p.st)}${chip('st', 1, 'Со степа', !!p.st)}</div></div>` : '',
+    uni ? `<div class="lvvr"><span>Опора рукой</span><div class="chips">${chip('sp', 0, 'Без опоры', p.sp !== 1)}${chip('sp', 1, 'С опорой', p.sp === 1)}</div></div>` : '',
+    // R-08: амплитуда и хват — тоже условия варианта (входят в ключ сопоставимости)
+    ROM.has(r.fid) ? `<div class="lvvr"><span>Амплитуда</span><div class="chips">${schip('rom', '', 'Обычная', !p.rom)}${schip('rom', 'deep', 'Полная', p.rom === 'deep')}${schip('rom', 'partial', 'Неполная', p.rom === 'partial')}</div></div>` : '',
+    GRIP.has(r.fid) ? `<div class="lvvr"><span>Хват</span><div class="chips">${schip('grip', '', 'Обычный', !p.grip)}${schip('grip', 'wide', 'Широкий', p.grip === 'wide')}${schip('grip', 'neutral', 'Параллельный', p.grip === 'neutral')}${schip('grip', 'reverse', 'Обратный', p.grip === 'reverse')}</div></div>` : ''].filter(Boolean);
+  if (!rows.length) return `<div class="lvvar" id="lvvar-${i}" hidden><p class="note">У этого упражнения нет вариантов в справочнике. Чтобы сделать другое упражнение, выбери «Заменить упражнение».</p></div>`;
+  return `<div class="lvvar" id="lvvar-${i}" hidden role="group" aria-label="Вариант: ${esc(e.ex)}">${rows.join('')}
+    <p class="note">Уже сделанные подходы сохранятся с прежними условиями.</p></div>`;
+}
 function exHTML(e, i) {
   const h = hist(e), lw = lastWorkout(h.rows), prev = h.exact ? flatSets(lw) : [], pl = planTxt(e), rec = recordTxt(e), step = stepOf(e), free = ['bw', 'rb'].includes(catalogOf(e.ex)?.eq);
   const pset = planSets(e.plan) || (e.plan ? Array.from({length: e.plan.s || 0}, () => ({w: e.plan.w ?? null, r: e.plan.r})) : []);
   const tech = C.hasTech ? C.hasTech(e.ex) : false, sub = [S.gym, e.mc && C.mcName ? C.mcName(e.mc) : '', e.v].filter(Boolean).join(' · ');
-  const wt = wtOfE(e);
+  const wt = wtOfE(e), r0 = resolve(e), cond = condText({...e, v: ''}).replace(/^./, c => c.toUpperCase());
+  // число гантелей влияет на вес, а в записи его нет — просим уточнить, сами не удваиваем (DATA-03)
+  const amb = wt === 'arm' && r0.vid === 'db' && e.nd !== 1 && e.nd !== 2 && ARMPAIR.has(r0.fid);
   let wn = 0;
   return `<li class="lvx" data-i="${i}">
     <div class="lvh"><h3>${esc(e.ex)}</h3><span class="lvmv">
@@ -233,11 +263,17 @@ function exHTML(e, i) {
     <div class="lvmenu" id="lvmenu-${i}" hidden>
       <button type="button" class="ghost sm" data-up="${i}" ${i ? '' : 'disabled'}>Выше</button>
       <button type="button" class="ghost sm" data-down="${i}" ${i < S.list.length - 1 ? '' : 'disabled'}>Ниже</button>
-      <button type="button" class="ghost sm" data-rep="${i}">Заменить</button>
+      <button type="button" class="ghost sm" data-var="${i}" aria-expanded="false" aria-controls="lvvar-${i}">Изменить вариант</button>
+      <button type="button" class="ghost sm" data-rep="${i}">Заменить упражнение</button>
       <button type="button" class="ghost sm" data-xdel="${i}">Убрать</button></div>
-    ${sub ? `<p class="lvsub">${esc(sub)}</p>` : ''}
-    ${e.was || e.src ? `<p class="lvwas">Замена: вместо «${esc(e.was || e.src)}» из программы</p>` : ''}
-    ${catalogOf(e.ex)?.band ? `<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${BANDS.map(([k, n, lo, hi, c]) => `<button type="button" class="chip" data-band="${k}" aria-pressed="${bandOf(e) === k}" title="${esc(n)}: помощь ${lo}–${hi} кг"><i style="background:${c}"></i>${esc(n.split(' ')[0])}</button>`).join('')}</div>` : ''}
+    ${varHTML(e, i)}
+    ${sub || cond ? `<p class="lvsub">${esc([sub, cond].filter(Boolean).join(' · '))}</p>` : ''}
+    ${amb ? `<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Уточни: одна или две гантели?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>` : ''}
+    ${e.was ? `<p class="lvwas">Замена: вместо «${esc(e.was)}» из программы <button type="button" class="link" data-ret="${i}">Вернуться к «${esc(e.was)}»</button></p>`
+      : e.src && e.src !== e.ex ? `<p class="lvwas">Другой вариант: по программе «${esc(e.src)}» <button type="button" class="link" data-ret="${i}">Вернуться к варианту программы</button></p>` : ''}
+    ${catalogOf(e.ex)?.band ? `<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands || []).length
+      ? C.PR().bands.map(x => `<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band === x.id}" title="${esc(x.n)}: ${x.lo ? esc(fmt(x.lo)) + '–' : 'до '}${esc(fmt(x.hi))} кг">${esc(x.n)}</button>`).join('')
+      : BANDS.map(([k, n, lo, hi, c]) => `<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band || bandOf(e)) === k}" title="${esc(n)}: помощь ${lo}–${hi} кг"><i style="background:${c}"></i>${esc(n.split(' ')[0])}</button>`).join('')}</div>` : ''}
     ${pl || rec ? `<dl class="lvinfo">${pl}${rec}</dl>` : ''}
     <p class="note lvnote">${lw ? (h.exact ? '' : `Справочно: ${esc(dShort(lw.date))}${lw.gym && lw.gym !== S.gym ? ` · ${esc(gymName(lw.gym))}` : ''} — ${esc(flatSets(lw).map(sx).join(', '))}. Это другой зал или тренажёр, поэтому веса не подставлены.`) : 'Первый раз — запиши, как получится.'}</p>
     ${free ? '' : `<div class="lvtool"><button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}">Шаг ${esc(fmt(step))} кг</button></div>${stepHTML(e, i, step)}`}
@@ -249,10 +285,11 @@ function exHTML(e, i) {
       const extra = sp ? `<small class="lvsnap">Не собрать: <button type="button" class="link" data-snap="${sp[0]}" data-k="${k}">${esc(fmt(sp[0]))}</button> или <button type="button" class="link" data-snap="${sp[1]}" data-k="${k}">${esc(fmt(sp[1]))}</button>?</small>`
         : back ? `<small class="lvcap"><button type="button" class="link" data-back="${k}">Вернуть подсказку: ${esc(fmt(e.rec.w))} кг</button>${cap ? ` · ${esc(cap)}` : ''}</small>`
         : cap ? `<small class="lvcap">${esc(cap)}</small>` : '';
-      return `<tr class="${s.done ? 'done' : ''} st-${s.k || 'n'}"><th scope="row"><button type="button" class="lvst" data-st="${k}" aria-label="Подход ${k + 1}: ${SET_T[s.k || 'n']}. Сменить тип">${lab}</button></th>
+      const sk = Object.hasOwn(SET_T, s.k) ? s.k : 'n';
+      return `<tr class="${s.done ? 'done' : ''} st-${sk}"><th scope="row"><button type="button" class="lvst" data-st="${k}" aria-label="Подход ${k + 1}: ${esc(SET_T[sk])}. Сменить тип">${lab}</button></th>
       <td class="lvwc"><div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" aria-label="Вес −${esc(fmt(step))} кг, подход ${k + 1}">−</button><input inputmode="decimal" data-f="w" data-k="${k}" value="${esc(s.w === '' ? '' : fmt(s.w))}" placeholder="${esc(pv?.w > 0 ? fmt(pv.w) : '')}" aria-label="Вес, подход ${k + 1}, ${esc(e.ex)}"><button type="button" class="lvpm" data-wd="1" data-k="${k}" aria-label="Вес +${esc(fmt(step))} кг, подход ${k + 1}">+</button></div></td>
       <td class="lvrc"><input inputmode="numeric" data-f="r" data-k="${k}" value="${esc(s.r)}" placeholder="${esc(pv?.r || '')}" aria-label="Повторы, подход ${k + 1}, ${esc(e.ex)}"></td>
-      <td><button type="button" class="lvok" data-ok="${k}" aria-pressed="${s.done}" aria-label="Подход ${k + 1} сделан">✓</button></td></tr>${extra ? `<tr class="lvcr"><td></td><td colspan="3">${extra}</td></tr>` : ''}`;
+      <td><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="Подход ${k + 1} сделан">✓</button></td></tr>${extra ? `<tr class="lvcr"><td></td><td colspan="3">${extra}</td></tr>` : ''}`;
     }).join('')}
     </tbody></table>
     <div class="lvsa"><button type="button" class="ghost sm" data-sadd="${i}">+ Подход</button>${e.sets.length > 1 ? `<button type="button" class="ghost sm" data-sdel="${i}">− Подход</button>` : ''}<button type="button" class="ghost sm" data-all="${i}">Отметить все подходы</button><button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">Ввести все подходы сразу</button></div>
@@ -324,22 +361,6 @@ export function openLive() {
 }
 function minimize() { C.closeOv($('#lv')); setTimeout(renderTimer, 260); }
 
-// Подходы → строки записи: подряд одинаковые (вес, повторы, тип) складываются в «3×10»
-export function liveItems(list) {
-  const items = [];
-  for (const e of list) {
-    let cur = null;
-    for (const s of e.sets.filter(x => x.done && num(x.r) > 0)) {
-      const w = num(s.w) || 0, r = Math.round(num(s.r)), k = s.k || 'n';
-      if (cur && cur.w === w && cur.r === r && cur._k === k) cur.s++;
-      else {
-        cur = {ex: e.ex, m: e.m, s: 1, r, w, wt: e.wt, ...(e.mc ? {mc: e.mc} : {}), ...(e.was ? {was: e.was} : {}), l: e.l || '', v: e.v || '', n: '', _k: k, ...(k === 'w' ? {wu: true} : k === 'd' ? {dr: true} : {})};
-        items.push(cur);
-      }
-    }
-  }
-  return items.map(({_k, ...it}) => it);
-}
 // Ничего не отмечено («Завершить») или «Отменить тренировку»: своё окно вместо confirm
 let endMode = 'finish';
 function asIs() { return S.list.map(e => ({...e, sets: e.sets.map(s => ({...s, done: s.done || num(s.r) > 0}))})); }
@@ -390,14 +411,11 @@ function addEx(name) {
   const all = C.names(), hit = all.find(n => n.toLowerCase() === name.toLowerCase()) || name.replace(/^./, c => c.toUpperCase());
   let at;
   if (replaceAt >= 0 && S.list[replaceAt]) {
-    const old = S.list[replaceAt], ne = exEntry(hit);
-    // замена: число подходов сохраняется, веса — от нового упражнения
-    while (ne.sets.length < old.sets.length) ne.sets.push({...ne.sets[ne.sets.length - 1]});
-    // что было по плану: «вместо: Тяга штанги → Тяга гантели» (повторная замена помнит исходное)
-    const orig = old.was || old.ex;
-    if (orig !== ne.ex && (old.plan || old.was)) { ne.was = old.was || old.src || old.ex; if (old.plan && !ne.plan) { ne.plan = old.plan; ne.rec = recFor(ne); } }
-    S.list[replaceAt] = ne; at = replaceAt;
-    $('#lv_say').textContent = `${old.ex} заменено на ${hit}`;
+    const ne = exEntry(hit), oldName = S.list[replaceAt].ex, ownPlan = !!ne.plan;
+    const {at: k, kept} = replaceEntry(S.list, replaceAt, ne);
+    if (!ownPlan && ne.plan) ne.rec = recFor(ne);
+    at = k;
+    $('#lv_say').textContent = kept ? `${oldName}: ${kept} подх. сохранено, дальше — ${hit}` : `${oldName} заменено на ${hit}`;
   } else { S.list.push(exEntry(hit)); at = S.list.length - 1; $('#lv_say').textContent = `Добавлено: ${hit}`; }
   resetReplace();
   save(); render();
@@ -447,7 +465,15 @@ export function initLive(ctx) {
     else S.gym = e.target.value;
     $('#lv_err').textContent = ''; save(); render();
   });
-  $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); addEx($('#lv_q').value); });
+  // Safari при открытых подсказках (datalist) по Enter только выбирает подсказку и форму не отправляет —
+  // упражнение добавлялось лишь со второго нажатия. Если отправки не было, отправляем сами.
+  let qSent = false;
+  $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); qSent = true; addEx($('#lv_q').value); });
+  $('#lv_q').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    qSent = false;
+    setTimeout(() => { if (!qSent && $('#lv_q').value.trim()) $('#lv_qf').requestSubmit(); }, 0);
+  });
   $('#lv_q').addEventListener('keydown', e => { if (e.key === 'Escape' && replaceAt >= 0) { e.stopPropagation(); resetReplace(); } });
   $('#lv_list').addEventListener('submit', e => {
     e.preventDefault();
@@ -511,10 +537,13 @@ export function initLive(ctx) {
       return;
     }
     if (b.dataset.band) {
-      const B = BANDS.find(x => x[0] === b.dataset.band);
-      ex.l = bandOf(ex) === B[0] ? '' : `${B[1]} резинка (${B[2]}–${B[3]} кг)`;
-      save(); render(); $('#lv_list').children[i]?.querySelector(`[data-band="${B[0]}"]`)?.focus();
-      $('#lv_say').textContent = ex.l ? `Резинка: ${B[1]}` : 'Резинка не выбрана'; return;
+      // своя резинка (из профиля) или цвет по умолчанию; сделанные подходы остаются с прежней резинкой
+      const own = (C.PR().bands || []).find(x => x.id === b.dataset.band), B = own ? null : BANDS.find(x => x[0] === b.dataset.band);
+      const key = own ? own.id : B[0], off = (ex.band || bandOf(ex)) === key;
+      const at = setCond(S.list, i, 'band', off ? null : key), e2 = S.list[at];
+      e2.l = off ? '' : own ? `${own.n} (${own.lo ? fmt(own.lo) + '–' : 'до '}${fmt(own.hi)} кг)` : `${B[1]} резинка (${B[2]}–${B[3]} кг)`;
+      save(); render(); $('#lv_list').children[at]?.querySelector(`[data-band="${key}"]`)?.focus();
+      $('#lv_say').textContent = e2.l ? `Резинка: ${own ? own.n : B[1]}${at !== i ? ' · сделанные подходы сохранены' : ''}` : 'Резинка не выбрана'; return;
     }
     if (b.dataset.tech != null) { C.openTech && C.openTech(ex.ex); return; }
     if (b.dataset.wd != null) {
@@ -556,6 +585,39 @@ export function initLive(ctx) {
       save(); render();
       $('#lv_say').textContent = n ? `Отмечено подходов: ${n}` : 'Нечего отмечать — впиши повторы';
       if (n && restAuto()) startRest();
+      return;
+    }
+    if (b.dataset.var != null) {
+      const pn = li.querySelector('.lvvar'), open = pn.hidden; pn.hidden = !open; b.setAttribute('aria-expanded', open);
+      if (open) li.querySelector('.lvmenu').hidden = true;
+      return;
+    }
+    if (b.dataset.cond != null) {
+      const key = b.dataset.cond, str = b.dataset.cs != null, v = str ? b.dataset.cs || null : +b.dataset.cv, cur = resolve(ex).p[key] ?? (key === 'nd' ? null : str ? null : 0);
+      if (str && cur === v) return;
+      if (cur === v && key === 'nd' && ex.nd === v) return;
+      // R-04: «без степа» / «без опоры» хранится явным 0 — иначе старый текст снова включит условие
+      const at = setCond(S.list, i, key, v);
+      if (key === 'nd') S.list[at].nd = v;
+      if (key === 'sp' && v === 1 && resolve(S.list[at]).vid === 'db') S.list[at].nd = 1;
+      save(); render();
+      $('#lv_say').textContent = at !== i ? 'Новые условия — для оставшихся подходов, сделанные сохранены' : 'Условия варианта изменены';
+      focusIn(at, str ? `[data-cond="${key}"][data-cs="${v || ''}"]` : `[data-cond="${key}"][data-cv="${v}"]`);
+      return;
+    }
+    if (b.dataset.vex != null || b.dataset.ret != null) {
+      const name = b.dataset.vex ?? (ex.was || ex.src);
+      if (!name || name === ex.ex) return;
+      // условия переносятся, если имеют смысл для нового варианта: степ и опора — всегда, число гантелей — только для гантелей
+      const keep = {}, nv = resolve({ex: name});
+      for (const k of ['st', 'sp', 'rom']) if (ex[k] != null) keep[k] = ex[k];
+      if (nv.vid === 'db' && (ex.nd === 1 || ex.nd === 2)) keep.nd = ex.nd;
+      const ne = exEntry(name, Object.keys(keep).length ? keep : null), ownPlan = !!ne.plan;
+      const {at, kept} = replaceEntry(S.list, i, ne);
+      if (!ownPlan && ne.plan) ne.rec = recFor(ne);
+      save(); render();
+      $('#lv_say').textContent = `${b.dataset.ret != null ? 'Возврат' : 'Вариант'}: ${name}${kept ? ` · ${kept} подх. сохранено` : ''}`;
+      focusIn(at, '[data-more]');
       return;
     }
     if (b.dataset.rep != null) {

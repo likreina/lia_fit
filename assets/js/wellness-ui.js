@@ -1,7 +1,8 @@
 // Вкладки «Цикл», «БАДы и витамины», «Здоровье»: всё хранится только на этом устройстве
 // (localStorage) — data.json публичный, а это чувствительные данные.
 import {esc, dLong, dShort, MONTHS} from './core.js';
-import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPeriod, endPeriod, addDays, daysBetween, phaseOf, cycleLoad, moodCount} from './cycle.js';
+import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPeriod, endPeriod, addDays, daysBetween, phaseOf, cycleLoad} from './cycle.js';
+import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js';
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
 import {touchLocal} from './vault.js';
 
@@ -14,13 +15,25 @@ const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 &
 export const loadCycle = () => { try { return normCycle(JSON.parse(ls.get('lia_cycle') || 'null')); } catch (e) { return normCycle(null); } };
 // запись проверяется: подтверждение показываем, только если данные действительно сохранились
 const saveCycle = c => { const j = JSON.stringify(c); ls.set('lia_cycle', j); const ok = ls.get('lia_cycle') === j; if (ok) touchLocal(); renderCycle(); C.onLocal(); if (!ok) C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
-// Самочувствие — общий дневник для любого вида спорта, не только для цикла: хранится по дням рядом с циклом
-// (только на устройстве и в зашифрованной копии). Отметка не зависит от того, была ли тренировка.
+// Самочувствие — отдельная сущность для любого вида спорта (wellness.js), не часть цикла.
+// При первом открытии старые отметки переносятся из lia_cycle. Только на устройстве и в зашифрованной копии.
+export const loadWell = () => {
+  const raw = ls.get(WELL_KEY);
+  if (raw) { try { return normWell(JSON.parse(raw)); } catch (e) { return normWell(null); } }
+  const w = migrateWell(loadCycle(), null); delete w.migrated;
+  if (Object.keys(w.days).length) ls.set(WELL_KEY, JSON.stringify(w));
+  return w;
+};
+const saveWell = w => { const j = JSON.stringify(normWell(w)); ls.set(WELL_KEY, j); const ok = ls.get(WELL_KEY) === j; if (ok) touchLocal(); C.onLocal(); if (!ok) C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
+const setWell = (iso, patch) => { const w = loadWell(), d = {...(w.days[iso] || {}), ...patch}; for (const k of Object.keys(d)) if (!d[k]) delete d[k]; w.days[iso] = d; return saveWell(w); };
+// Отметка не зависит от того, была ли тренировка
 export function moodTodayHTML(td, cyc) {
-  const c = loadCycle(), d = c.days[td] || {}, md = d.mood, mn = MOODS.find(m => m[0] === md)?.[2];
+  const d = loadWell().days[td] || {}, c = loadCycle(), md = d.mood, mn = MOODS.find(m => m[0] === md)?.[2];
   return `<section class="panel wmood bwide" aria-labelledby="wmh"><h3 id="wmh">Как ты себя чувствуешь сегодня?</h3>
     <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, ic, n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}"><span aria-hidden="true">${ic}</span>${esc(n)}</button>`).join('')}</div>
-    <p class="note wmst" role="status">${md ? `Сохранено: ${esc(mn)}${d.sym?.length ? ` · симптомов: ${d.sym.length}` : ''}.${cyc ? ' <a href="#cycle">Симптомы и заметка</a>' : ''}` : 'Отметка учитывается в итогах недели — даже в день без тренировки.'}</p></section>`;
+    <details class="wmore"${SCALES.some(([k]) => d[k]) ? ' open' : ''}><summary>Сон, энергия, мышцы, стресс</summary>
+      ${SCALES.map(([k, n, L]) => `<div class="wsc"><span>${esc(n)}</span><div class="chips" role="group" aria-label="${esc(n)} сегодня">${L.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="${d[k] === String(i + 1)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}</details>
+    <p class="note wmst" role="status">${md ? `Сохранено: ${esc(mn)}${c.days[td]?.sym?.length ? ` · симптомов: ${c.days[td].sym.length}` : ''}.${cyc ? ' <a href="#cycle">Симптомы и заметка</a>' : ''}` : 'Отметка учитывается в итогах недели — даже в день без тренировки.'}</p></section>`;
 }
 const SYM_GR = [['Боль', ['cramps', 'head', 'breast', 'back']], ['Тело', ['bloat', 'acne', 'tired', 'sleep']], ['Настроение и аппетит', ['mood', 'sweet']]];
 let cyMonth = null, cySel = null;
@@ -37,7 +50,7 @@ export function cycleLine(today) {
   const t = p.phase?.train;
   if (!p.phase) return '';
   // самочувствие сегодня: не отмечено — спросить; плохое — совет мягче, чем по фазе
-  const md = c.days[today]?.mood, mn = MOODS.find(m => m[0] === md)?.[2];
+  const md = loadWell().days[today]?.mood, mn = MOODS.find(m => m[0] === md)?.[2];
   const moodTip = md === '1' ? 'Самочувствие плохое: сегодня лучше лёгкая тренировка или отдых.'
     : md === '2' ? 'Самочувствие так себе: держи привычные веса, без рекордов.'
     : md && t.lvl === 'push' ? 'Самочувствие хорошее — можно прибавлять.' : '';
@@ -50,7 +63,7 @@ export function cycleLine(today) {
 export function cycleLoadHTML() {
   const c = loadCycle();
   if (!c.on || !c.periods.length) return '';
-  const r = cycleLoad(c, C.WC()), rows = a => a.filter(x => x.n);
+  const r = cycleLoad(c, C.WC(), loadWell()), rows = a => a.filter(x => x.n);
   const P = rows(r.phases), M = rows(r.moods);
   if (!P.length && !M.length) return '';
   const mx = Math.max(1, ...[...P, ...M].map(x => x.ton || 0));
@@ -62,7 +75,7 @@ export function cycleLoadHTML() {
 }
 // «Прогресс»: история самочувствия за 4 недели — точки по дням, без привязки к тренировкам и циклу
 export function moodHistHTML(to) {
-  const c = loadCycle(), days = [];
+  const c = loadWell(), days = [];
   for (let i = 27; i >= 0; i--) days.push(addDays(to, -i));
   const marks = days.map(d => c.days[d]?.mood || ''), n = marks.filter(Boolean).length;
   if (!n) return '';
@@ -73,7 +86,7 @@ export function moodHistHTML(to) {
 }
 // Итоги недели: самочувствие по дням
 export function moodWeek(from, to) {
-  const c = loadCycle();
+  const c = loadWell();
   const m = moodCount(c, from, to), parts = MOODS.filter(([k]) => m[k]).map(([k, , n]) => `${n} — ${m[k]} ${plural(m[k], 'день', 'дня', 'дней')}`);
   return parts.length ? `<p class="trmood"><span class="trl">Самочувствие</span> ${esc(parts.join(', '))}</p>` : '';
 }
@@ -98,17 +111,18 @@ function renderCycle() {
   const [y, m] = cyMonth.split('-').map(Number), first = `${cyMonth}-01`, dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   $('#cy_month').textContent = `${MON[m - 1]} ${y}`;
+  const WD_ = loadWell();
   let g = WD.map(w => `<span class="cywd" aria-hidden="true">${w}</span>`).join('') + '<span></span>'.repeat(lead);
   for (let d = 1; d <= dim; d++) {
-    const iso = addDays(first, d - 1), k = dayKind(c, iso, td), e = c.days[iso];
-    g += `<button type="button" class="cyd ${k || ''}${iso === td ? ' td' : ''}" data-cyd="${iso}" aria-pressed="${iso === cySel}" aria-label="${d} ${MONTHS[m - 1]}${k ? ', ' + {period: 'месячные', pred: 'ожидаются месячные', fertile: 'фертильное окно', ovul: 'овуляция'}[k] : ''}${e ? ', есть запись' : ''}">${d}${e && (e.sym?.length || e.mood || e.note) ? '<i aria-hidden="true"></i>' : ''}</button>`;
+    const iso = addDays(first, d - 1), k = dayKind(c, iso, td), e = c.days[iso], wm = WD_.days[iso]?.mood;
+    g += `<button type="button" class="cyd ${k || ''}${iso === td ? ' td' : ''}" data-cyd="${iso}" aria-pressed="${iso === cySel}" aria-label="${d} ${MONTHS[m - 1]}${k ? ', ' + {period: 'месячные', pred: 'ожидаются месячные', fertile: 'фертильное окно', ovul: 'овуляция'}[k] : ''}${e ? ', есть запись' : ''}">${d}${(e && (e.sym?.length || e.note)) || wm ? '<i aria-hidden="true"></i>' : ''}</button>`;
   }
   C.setHTML($('#cy_cal'), g);
   // день
   const e = c.days[cySel] || {}, inP = dayKind(c, cySel, td) === 'period';
   C.setHTML($('#cy_day'), `<h3>${esc(dLong(cySel))}${cySel === td ? ' · сегодня' : ''}</h3>
     <div class="cydgrid"><div class="f"><span class="lb">Выделения</span><div class="seg" role="group" aria-label="Выделения">${FLOW.map(([k, n]) => `<button type="button" data-cyflow="${k}" aria-pressed="${String(e.flow ?? (inP ? '' : '0')) === k}">${n}</button>`).join('')}</div></div>
-    <div class="f"><span class="lb">Самочувствие</span><div class="seg" role="group" aria-label="Самочувствие">${MOODS.map(([k, ic, n]) => `<button type="button" data-cymood="${k}" aria-pressed="${String(e.mood || '') === k}" aria-label="${n}">${n}</button>`).join('')}</div></div></div>
+    <div class="f"><span class="lb">Самочувствие</span><div class="seg" role="group" aria-label="Самочувствие">${MOODS.map(([k, ic, n]) => `<button type="button" data-cymood="${k}" aria-pressed="${String(WD_.days[cySel]?.mood || '') === k}" aria-label="${n}">${n}</button>`).join('')}</div></div></div>
     <div class="f cysyms"><span class="lb">Симптомы</span>${SYM_GR.map(([h, ks]) => `<div class="cysg"><span class="note">${h}</span><div class="chips" role="group" aria-label="${h}">${SYMPTOMS.filter(([k]) => ks.includes(k)).map(([k, n]) => `<button type="button" class="chip" data-cysym="${k}" aria-pressed="${(e.sym || []).includes(k)}">${n}</button>`).join('')}</div></div>`).join('')}</div>
     <p class="cysaved" id="cy_saved" role="status"></p>
     <label class="f">Заметка<input id="cy_note" value="${esc(e.note || '')}" autocomplete="off" placeholder="как прошла тренировка, самочувствие…"></label>`);
@@ -136,7 +150,7 @@ function onCycleClick(e) {
       // отметка выделений в день без месячных — начало новых месячных
       if (+d.flow > 0 && dayKind(x, cySel, td) !== 'period') Object.assign(x, startPeriod(x, cySel));
     }
-    if (b.dataset.cymood) d.mood = d.mood === b.dataset.cymood ? '' : b.dataset.cymood;
+    if (b.dataset.cymood) { const cur = loadWell().days[cySel]?.mood; if (setWell(cySel, {mood: cur === b.dataset.cymood ? '' : b.dataset.cymood})) { renderCycle(); const sv = $('#cy_saved'); if (sv) sv.textContent = `Сохранено: ${dLong(cySel)}`; } return; }
     if (b.dataset.cysym) { const s = new Set(d.sym || []); s.has(b.dataset.cysym) ? s.delete(b.dataset.cysym) : s.add(b.dataset.cysym); d.sym = [...s]; }
     x.days[cySel] = d;
     const ok = saveCycle(x);
@@ -212,11 +226,12 @@ export function initWellness(ctx) {
   $('#tab-cycle').addEventListener('click', onCycleClick);
   // «Сегодня»: самочувствие одной кнопкой и «Скрыть»
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood]');
+    const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood],[data-wsc]');
     if (!b) return;
     const x = loadCycle(), td = C.today();
-    if (b.dataset.wmood) { const d = {...(x.days[td] || {})}; d.mood = d.mood === b.dataset.wmood ? '' : b.dataset.wmood; x.days[td] = d; if (saveCycle(x)) { C.flash(d.mood ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
-    if (b.dataset.cymq) { x.days[td] = {...(x.days[td] || {}), mood: b.dataset.cymq}; saveCycle(x); C.flash('Самочувствие сохранено'); }
+    if (b.dataset.wmood) { const cur = loadWell().days[td]?.mood, v = cur === b.dataset.wmood ? '' : b.dataset.wmood; if (setWell(td, {mood: v})) { C.flash(v ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
+    if (b.dataset.wsc) { const k = b.dataset.wsc, cur = loadWell().days[td]?.[k], v = cur === b.dataset.v ? '' : b.dataset.v; if (setWell(td, {[k]: v})) { C.flash(v ? 'Сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
+    if (b.dataset.cymq) { if (setWell(td, {mood: b.dataset.cymq})) { renderCycle(); C.flash('Самочувствие сохранено'); } }
     else { x.on = false; saveCycle(x); C.flash('Цикл скрыт. Вернуть можно в «Профиль → Цикл»', {label: 'Вернуть', fn: () => { const y = loadCycle(); y.on = true; saveCycle(y); }}); }
       });
   $('#cy_prev').onclick = () => { const [y, m] = cyMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 2, 1)); cyMonth = d.toISOString().slice(0, 7); renderCycle(); };

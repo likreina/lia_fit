@@ -7,13 +7,18 @@ import {pickLang} from './i18n.js';
 
 const S = Storage.prototype, get0 = S.getItem, set0 = S.setItem, del0 = S.removeItem;
 // Свои профили (создаются в меню профиля в шапке): id «p-…», свой файл data-<id>.json и приставка «<id>:».
-const SHARED = new Set(['lia_tok', 'lia_lang', 'lia_theme', 'lia_profile', 'lia_profiles', 'lia_gymcache']);
+const SHARED0 = ['lia_tok', 'lia_lang', 'lia_theme', 'lia_profile', 'lia_profiles', 'lia_gymcache'];
 const ls0 = k => { try { return get0.call(localStorage, k); } catch (e) { return null; } };
-export function customProfiles() { try { const a = JSON.parse(ls0('lia_profiles') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^p-[a-z0-9]+$/.test(x.id) && x.name) : []; } catch (e) { return []; } }
+export function customProfiles() { if (document.documentElement.dataset.channel === 'test') return []; try { const a = JSON.parse(ls0('lia_profiles') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^p-[a-z0-9]+$/.test(x.id) && x.name) : []; } catch (e) { return []; } }
 let cur = 'main';
-// Тестовая версия сайта (/test/, ветка develop) всегда работает в тестовом профиле: data-test.json
+// Тестовая версия сайта (/test/, ветка develop) всегда работает в тестовом профиле: репозиторий lia_fit-qa-data
 // и свои ключи на устройстве — настоящий дневник она не читает и не меняет.
 export const isTestBuild = document.documentElement.dataset.channel === 'test';
+// D-01: в тестовой сборке общими остаются только язык и тема. Ключ GitHub, выбранный профиль и
+// кэш — свои (с приставкой «t:»), данные — в отдельном репозитории lia_fit-qa-data: даже с ключом
+// от настоящего дневника тестовая версия его не прочитает и не изменит (другой репозиторий и файл).
+const SHARED = new Set(isTestBuild ? ['lia_lang', 'lia_theme'] : SHARED0);
+if (isTestBuild) { GH.r = 'lia_fit-qa-data'; GH.test = true; }
 { const v = ls0('lia_profile'); cur = isTestBuild ? 'test' : v === 'test' || customProfiles().some(x => x.id === v) ? v : 'main'; }
 // «Посмотреть на примере» (app/?demo): выдуманный дневник только в памяти вкладки — без ключа, анкеты и записи.
 // Настоящие данные на устройстве не читаются и не меняются; общими остаются только язык и тема.
@@ -35,7 +40,7 @@ export const profile = () => cur;
 
 if (!isMain && !isDemo) {
   const pre = isTest ? 't:' : cur + ':';
-  GH.p = isTest ? 'data-test.json' : `data-${cur}.json`;
+  GH.p = isTestBuild ? 'data.json' : isTest ? 'data-test.json' : `data-${cur}.json`;
   const map = function (k) { return this === localStorage && typeof k === 'string' && k.startsWith('lia_') && !SHARED.has(k) ? pre + k : k; };
   S.getItem = function (k) { return get0.call(this, map.call(this, k)); };
   S.setItem = function (k, v) { return set0.call(this, map.call(this, k), v); };
@@ -52,6 +57,7 @@ export function addProfile(name) {
   return id;
 }
 export function switchProfile(p) {
+  if (isTestBuild) return; // в тестовой версии профиль один — тестовый
   try { set0.call(localStorage, 'lia_profile', p); } catch (e) { /* приватный режим */ }
   if (isDemo) { location.href = location.pathname; return; }
   location.hash = '';

@@ -1,5 +1,5 @@
 {
-  // Проверка типов расчётных модулей по JSDoc (без перехода на TypeScript): npm run typecheck
+  // Проверка типов расчётных модулей и справочников по JSDoc (без перехода на TypeScript): npm run typecheck
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -8,7 +8,9 @@
     "module": "es2022",
     "moduleResolution": "bundler",
     "lib": ["es2023", "dom"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // TypeScript 7 включает strict по умолчанию; строгие проверки JSDoc — отдельная задача
+    "strict": false
   },
-  "files": ["assets/js/core.js", "assets/js/session.js", "assets/js/program.js", "assets/js/catalog.js"]
+  "files": ["assets/js/core.js", "assets/js/session.js", "assets/js/program.js", "assets/js/catalog.js", "assets/js/exercises.js", "assets/js/live-core.js", "assets/js/summary.js", "assets/js/muscles.js", "assets/js/machines.js"]
 }

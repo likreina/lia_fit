@@ -2,6 +2,7 @@
 // (выбор в справочнике, тепловая карта нагрузки). Контуры заданы точками левой
 // половины тела и сглаживаются; правая половина — зеркальное отражение.
 import {MNAME} from './muscles.js';
+import {esc} from './core.js';
 
 // Замкнутая сглаженная кривая через точки (Catmull-Rom → кубические Безье)
 function smooth(pts) {
@@ -66,7 +67,7 @@ function side(map, values, selected) {
 
 // values: мышца → интенсивность 0…1 (тепловая карта), selected: Set выбранных мышц
 export function bodyMap(values = {}, selected = new Set(), label = 'Схема мышц') {
-  return `<svg class="body" viewBox="0 0 430 480" role="img" aria-label="${label}">
+  return `<svg class="body" viewBox="0 0 430 480" role="img" aria-label="${esc(label)}">
     <g>${silhouette()}${side(FRONT, values, selected)}<text x="100" y="474" text-anchor="middle">Спереди</text></g>
     <g transform="translate(230 0)">${silhouette()}${side(BACK, values, selected)}<text x="100" y="474" text-anchor="middle">Сзади</text></g>
   </svg>`;

@@ -74,6 +74,7 @@ for (const e of CATALOG) for (const n of [e.n, ...(e.a || [])]) if (!INDEX.has(n
 export const catalogOf = ex => INDEX.get(norm(ex)) || null;
 
 // Для новых упражнений — угадываем по словам в названии (порядок важен)
+/** @type {[RegExp, string][]} */
 const RULES = [
   [/болгар|выпад/i, 'lunge'], [/зашаг|step/i, 'stepup'],
   [/присед.*глубок/i, 'deepsquat'], [/присед|гакк|squat/i, 'squat'],

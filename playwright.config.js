@@ -18,6 +18,9 @@ export default defineConfig({
     timezoneId: 'Europe/Moscow',
     // сервис-воркер мешает подмене GitHub API; офлайн-режим проверяется отдельным тестом
     serviceWorkers: 'block',
+    // без анимаций и плавной прокрутки: в WebKit на маленьком экране нажатие во время прокрутки
+    // попадало не туда (iPhone SE 320×568). Ветка с анимациями — отдельный тест в motion.spec.js
+    reducedMotion: 'reduce',
   },
   projects: [
     {name: 'desktop', use: {...devices['Desktop Chrome']}},

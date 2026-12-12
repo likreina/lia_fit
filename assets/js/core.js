@@ -1,3 +1,4 @@
+import {resolve, compKey, isAssistW, famName} from './exercises.js';
 // Чистая логика дневника: форматирование, статистика, миграции данных,
 // операции над состоянием. Без DOM — покрыто модульными тестами (tests/unit).
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +9,9 @@ export function setLocale(loc){DEC=/^(en|zh|ar|he|ja|ko)/.test(loc)?'.':',';DFMT
 export const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',DEC);
 // год показываем, только если дата не из текущего года (история за прошлые годы)
 const otherY=iso=>+iso.slice(0,4)!==new Date().getFullYear();
-export const dShort=iso=>iso.slice(8,10)+'.'+iso.slice(5,7)+(otherY(iso)?'.'+iso.slice(2,4):'');
+// результат безопасен для разметки: дата может прийти из поля ввода или файла (CodeQL js/xss-through-dom);
+// у настоящей даты экранировать нечего, поэтому и в тексте вывод не меняется
+export const dShort=iso=>esc(iso.slice(8,10)+'.'+iso.slice(5,7)+(otherY(iso)?'.'+iso.slice(2,4):''));
 // подпись оси времени: на длинных отрезках (больше года) — «мар 21», иначе дата
 export const dAxis=(iso,spanDays)=>spanDays>370?(DMON?DMON.format(new Date(iso.slice(0,10)+'T00:00:00Z')):['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][+iso.slice(5,7)-1]+' '+iso.slice(2,4)):dShort(iso);
 // «с июля 2021» / «since July 2021» — начало дневника в шапке
@@ -29,38 +32,53 @@ export const prTxt=p=>p.kind==='reps'?repT(p.r,p.ex):`${fmt(p.w)} кг × ${p.r}
 // Берётся лучший подход из первых k тренировок и из последних k. Рядом — тоннаж за тренировку.
 // Для упражнений без веса — по повторам.
 export function repProgress(rows,k=3){
-  const wt=rows.some(r=>r.w>0),all=rows.filter(r=>r.r>0&&(!wt||r.w>0)),st=wt?all.filter(r=>r.r<=E1_MAX):all,use=st.length>=2?st:all,D=new Map();
-  for(const r of use){const v=wt?e1(r.w,r.r):r.r,t=wt?tonOf(r.w1!=null?{...r,w:r.w1}:r):(r.s||1)*r.r,c=D.get(r.date);
+  // R-02: ≈1ПМ — только по подходам до 10 повторов (как везде). Если таких меньше двух тренировок,
+  // длинные подходы сравниваются по рабочему весу (без пересчёта в 1ПМ) — kind:'w'
+  const wt=rows.some(r=>r.w>0),all=rows.filter(r=>r.r>0&&(!wt||r.w>0)),st=wt?all.filter(r=>r.r<=E1_MAX):all,useE=!wt||new Set(st.map(r=>r.date)).size>=2,use=useE?st:all,D=new Map();
+  for(const r of use){const v=wt?(useE?e1(r.w,r.r):r.w):r.r,t=wt?tonOf(r.w1!=null?{...r,w:r.w1}:r):(r.s||1)*r.r,c=D.get(r.date);
     if(!c)D.set(r.date,{best:{...r,v},ton:t});else{c.ton+=t;if(v>c.best.v)c.best={...r,v}}}
   const s=[...D.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(x=>x[1]);
   if(s.length<2)return null;
   const q=Math.max(1,Math.min(k,Math.floor(s.length/2))),mx=a=>a.reduce((m,x)=>x.best.v>m.v?x.best:m,a[0].best),av=a=>a.reduce((t,x)=>t+x.ton,0)/a.length;
   const A=mx(s.slice(0,q)),Z=mx(s.slice(-q)),ta=av(s.slice(0,q)),tz=av(s.slice(-q));
-  return {pct:Z.v/A.v-1,first:A,last:Z,dw:wt?Math.round((Z.w-A.w)*100)/100:null,e1a:wt?A.v:null,e1z:wt?Z.v:null,ton:ta>0?tz/ta-1:null,tonA:ta,tonZ:tz,weighted:wt,n:s.length};
+  return {pct:Z.v/A.v-1,first:A,last:Z,dw:wt?Math.round((Z.w-A.w)*100)/100:null,e1a:wt&&useE?A.v:null,e1z:wt&&useE?Z.v:null,by:wt?(useE?'e1':'w'):'r',ton:ta>0?tz/ta-1:null,tonA:ta,tonZ:tz,weighted:wt,n:s.length};
 }
 // Тренировка на сегодня уже сделана — похвала по полу из анкеты
 export const doneToday=sex=>sex==='m'?'Ты уже потренировался сегодня — молодец! 💪':sex==='f'?'Ты уже потренировалась сегодня — умница! 💪':'Сегодняшняя тренировка сделана — так держать! 💪';
 export const keyOf=it=>it.ex;
 // Текущий дневник без архивной истории
 export const live=W=>W.filter(w=>!w.arch);
+// R-01: основная группа — семейство упражнения (fid): синонимы и варианты одного упражнения — в одной
+// карточке. Рост, лучший результат и рекорды считаются только внутри одного ряда сопоставимости
+// (compKey: вариант, тренажёр или зал, число гантелей, степ, опора, помощь) — по ряду последней записи.
+// Переход 10 кг × 8 без степа → 8 кг × 8 со степа — это два ряда, а не «−20 % силы».
+// Неуточнённый вес (неизвестно число гантелей) в расчёты не входит; вес на гравитроне — помощь.
 export function groups(W){
   const g=new Map();
   for(const w of W)for(const it of (w.items||[])){
-    if(!it.ex)continue;const k=keyOf(it);
-    if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:null,rows:[]});
-    g.get(k).rows.push({...asExt(it),date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it),...(w.arch?{arch:true}:{})});
+    if(!it.ex)continue;const k=resolve(it).fid;
+    if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:null,rows:[],names:new Set()});
+    const x=g.get(k);x.names.add(it.ex);
+    x.rows.push({...asExt(it),date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it),ck:compKey(it,w.gym),amb:ndAmb(it),asW:isAssistW(it),...(w.arch?{arch:true}:{})});
   }
   for(const x of g.values()){
     x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.gyms=[...new Set(x.rows.map(r=>r.gym).filter(Boolean))];
+    // название карточки: одно название — оно; несколько синонимов/вариантов — название семейства
+    x.ex=x.names.size>1?(famName(x.key)||x.rows[x.rows.length-1].ex):x.ex;
     // архивные записи (w.arch) видны в истории, но не участвуют в рекордах и динамике
     // разминочные подходы (wu) видны в истории, но не влияют на рекорды и прогресс
-    const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).filter(r=>!r.wu);x.arch=!x.rows.some(r=>!r.arch);
-    const wr=cur.filter(r=>r.w>0);x.weighted=x.rows.some(r=>r.w>0);
+    const calc=r=>r.asW?{...r,w:0}:r;
+    const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).filter(r=>!r.wu&&!r.amb).map(calc);x.arch=!x.rows.some(r=>!r.arch);
+    // ряды сопоставимости, свежий — первым
+    const S=new Map();for(const r of cur){if(!S.has(r.ck))S.set(r.ck,[]);S.get(r.ck).push(r)}
+    x.series=[...S.entries()].map(([ck,rows])=>({ck,rows,last:rows[rows.length-1].date})).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:0);
+    const main=x.series[0]?.rows||[];
+    const wr=main.filter(r=>r.w>0);x.weighted=x.rows.some(r=>r.w>0&&!r.asW);
     x.first=wr[0];x.last=wr[wr.length-1]||x.rows.filter(r=>r.w>0).pop();
     x.best=wr.reduce((m,r)=>Math.max(m,e1s(r.w,r.r)||0),0);
-    const rp=repProgress(cur);x.chg=rp?rp.pct:null;
+    const rp=repProgress(main);x.chg=rp?rp.pct:null;
   }
-  return [...g.values()].sort((a,b)=>a.key.localeCompare(b.key,'ru'));
+  return [...g.values()].sort((a,b)=>a.ex.localeCompare(b.ex,'ru'));
 }
 export const raz=n=>(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'раза':'раз';
 // Статические упражнения (планка, вис, стульчик, вакуум): в поле «повторы» — секунды удержания
@@ -81,49 +99,60 @@ export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2
 // nd — сколько гантелей (снарядов) держишь: при «вес на руку» вписан вес одной гантели.
 // Внешний вес подхода = вес одной × число гантелей. Стороны — сколько раз подход делается
 // (на каждую ногу / руку): они входят в тоннаж, но не в рабочий вес и не в ≈1ПМ.
-// Болгарские выпады без пометки — с двумя гантелями; с опорой рукой («поддержка», «опора») — с одной.
-export const UNI_RE=/болгарск|выпад|одной рук|одной ног|одноруч|на одной|пистолет|зашагиван|кикбэк|в наклоне$/i;
-const ONE_RE=/поддерж|опор|одной гантел/i;
-export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;return /^Болгарские выпады/.test(it.ex||'')&&!ONE_RE.test([it.ex,it.v,it.n].join(' '))?2:1};
+// Число гантелей — только явное: из записи (nd) или из текста («две гантели», «одной гантелью»;
+// опора рукой — одна гантель). Если неизвестно, вес не удваивается: записано 5 кг — считаем 5 кг,
+// а запись помечается «уточнить» (ndAmb) — повторный аудит 1А/1Б, раздел 16.
+// Стороны — отдельно от формата веса: одностороннее упражнение (болгарские, выпады, жим одной ногой)
+// делается на обе стороны и в Смите с общим весом тоже (раздел 11.2). Явное sd в записи важнее.
+export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;const n=resolve(it).p.nd;return n===1||n===2?n:1};
+export const ndAmb=it=>!!it&&wtOf(it)==='arm'&&it.nd!==1&&it.nd!==2&&resolve(it).amb.includes('nd');
 export const extW=it=>it&&it.w>0?it.w*ndOf(it):(it?.w??null);
-export const sidesOf=it=>{const t=wtOf(it);if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!UNI_RE.test(it.ex||'')?1:2;return 1};
+export const sidesOf=it=>{if(it.sd===1||it.sd===2)return it.sd;const t=wtOf(it),u=resolve(it).uni;if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!u?1:2;return u?2:1};
 // тоннаж записи: подходы × повторы × внешний вес × стороны (по каждому подходу, если они записаны отдельно)
 export const tonOf=it=>{const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
 // старое имя: нагрузка на ногу в болгарских — то же, что внешний вес
 export const legFromArms=r=>ndOf(r)===2&&r.w>0?r.w*2:null;
 export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const n=ndOf(r);return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+WTL[wtOf(r)]};
 // строки истории → строки с внешним весом (w) и вписанным (w1): все расчёты силы — по внешнему весу
-export const asExt=r=>{const w=extW(r);return w===r.w?r:{...r,w1:r.w,w}};
+export const asExt=r=>{if(r&&r.w1!=null)return r;const w=extW(r);return w===r.w?r:{...r,w1:r.w,w}};
 export function recsOf(rows){const m=new Map();for(const r0 of rows){const r=asExt(r0);if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
 export const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
 export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>0.001?'up':c<-0.001?'down':'flat'}">${c>0?'+':''}${Math.round(c*100)}%</span>`;
 export function csv(W){
   const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const L=[['Дата','Зал','Упражнение','Тренажёр','Подходы','Повторы','Вес кг','Вес считается','≈1ПМ','Уровень','Заметка'].join(';')];
-  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:ndOf(it)===2?'2 гантели':'на руку'}[wtOf(it)],fmt(e1(extW(it),it.r)&&Math.round(e1(extW(it),it.r)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
+  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:ndOf(it)===2?'2 гантели':'на руку'}[wtOf(it)],fmt(e1s(extW(it),it.r)&&Math.round(e1s(extW(it),it.r)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
   return '﻿'+L.join('\r\n');
 }
 export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
 export const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+// Переименования прежних названий справочника самого приложения (не догадки о том, что делал человек)
 export const REN={'Присед в Смите узкие ноги':'Присед в Смите','Отведения на ягодицы, тренажёр':'Разведения на ягодицы, тренажёр','Отведения на ягодицы, рычажный тренажёр':'Разведения на ягодицы, рычажный тренажёр'};
-// Переименования залов: «Зал 1» — это HM
-export const GREN={'Зал 1':'HM'};
 // Полные названия залов: в записях хранится короткий код (HM, BF…), название и адрес — в анкете
 // (profile.gymNames, закрытый дневник). Показываем название, если оно задано.
 let GN={};
 export const setGymNames=m=>{GN=m&&typeof m==='object'?m:{}};
 export const gymName=g=>g?(GN[g]||g):'';
-export function migrate(list){let ch=false;const out=list.map(w=>{const gym=GREN[w.gym]||w.gym;let wc=gym!==w.gym;const items=(w.items||[]).map(it=>{let ex=REN[it.ex]||it.ex,m=it.m,v=it.v;
+// R-05: общая миграция — только безопасные для любого пользователя переименования названий
+// справочника. Оборудование, формат веса, зал и число гантелей она не меняет. Исходное название
+// сохраняется в it.orig; повторный запуск ничего не меняет (идемпотентна).
+export const MIG_V=2;
+export function migrate(list){let ch=false;const out=list.map(w=>{let wc=false;const items=(w.items||[]).map(it=>{const ex=REN[it.ex];
+    if(!ex)return it;wc=true;return {...it,ex,orig:it.orig||{ex:it.ex}}});
+  if(wc){ch=true;return {...w,items}}return w});return [out,ch]}
+// Исправления старых записей одного дневника (залы HM, DDX, BF, «Зал 1», болгарские до 12.12.2026) —
+// не догадка для всех, а уточнение, которое человек подтверждает сам (кнопка в «Профиле»).
+// Каждая изменённая запись хранит исходные значения в it.orig, повтор ничего не меняет.
+const GREN={'Зал 1':'HM'};
+export function legacyFixes(list){let n=0;const out=list.map(w=>{const gym=GREN[w.gym]||w.gym;let wc=gym!==w.gym;const items=(w.items||[]).map(it=>{let ex=it.ex,m=it.m,v=it.v,wt=it.wt;
     if(ex==='Молитва на пресс'&&/рычаж/.test(v||'')){ex='Молитва на пресс, рычажный тренажёр';v='';m=true}
-    let wt=it.wt;
     if(ex==='Молитва на пресс'){if(gym==='HM'){ex='Молитва на пресс, кроссовер';m=false}else if(gym==='DDX'){ex='Молитва на пресс, блочный тренажёр';m=true}}
     if(ex==='Жим одной ногой'){if(gym==='DDX')ex='Жим одной ногой, блочный тренажёр';else if(gym==='BF')ex='Жим одной ногой, тренажёр 45° с блинами'}
     if(ex==='Нижний блок (тренажёр)'&&gym==='DDX'){ex='Нижний блок, блочный тренажёр на обе руки';wt='total'}
-    // болгарские с гантелями: вписан вес одной гантели (на руку), на ногу приходится вдвое больше;
-    // «общий» вес до 12.12.2026 писали только для Смита с упором — это «Болгарские в Смите», вес верный
-    if(ex==='Болгарские выпады'){if(wt==='total'&&it.w>0&&w.date<'2026-12-12'){ex='Болгарские в Смите'}else if(wt==='leg'||(!wt&&it.w>0))wt='arm'}
-    if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;return {...it,ex,m,v,wt}}return it});
-  if(wc){ch=true;return {...w,gym,items}}return w});return [out,ch]}
+    // болгарские: «общий» вес до 12.12.2026 в этом дневнике писали только для Смита с упором
+    if(ex==='Болгарские выпады'){if(wt==='total'&&it.w>0&&w.date<'2026-12-12')ex='Болгарские в Смите';else if(wt==='leg')wt='arm'}
+    if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;n++;return {...it,ex,m,v,wt,orig:it.orig||{ex:it.ex,m:it.m,v:it.v,wt:it.wt}}}return it});
+  if(wc){if(gym!==w.gym)n++;return {...w,gym,...(gym!==w.gym?{gym0:w.gym}:{}),items}}return w});return [out,n]}
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
 // Операции над состоянием {workouts, body, muscles?}; muscles — своя разметка мышц по упражнениям
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
@@ -163,8 +192,12 @@ export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;retur
 export function prsOf(W,w){
   const res=[];
   for(const it0 of w.items||[]){
-    if(it0.wu)continue;const it=asExt(it0);
-    const prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>i.ex===it0.ex&&!i.wu).map(asExt));
+    // R-01/R-03: неуточнённый вес (неизвестно число гантелей) рекордом не считается и с ним не сравнивают;
+    // вес на гравитроне — помощь, а не отягощение: рекорд там — повторы при той же помощи
+    if(it0.wu||ndAmb(it0))continue;const asW=isAssistW(it0),it=asW?{...it0,w:0}:asExt(it0);
+    // рекорд — только среди сопоставимых: тот же ключ (семейство, вариант, тренажёр/зал, число гантелей,
+    // степ, опора, помощь), а не то же название — синонимы одного варианта сравниваются вместе (EX-10)
+    const ck=compKey(it0,w.gym),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>!i.wu&&!ndAmb(i)&&compKey(i,x.gym)===ck).map(i=>asW?{...i,w:0}:asExt(i)));
     if(!prev.length)continue;
     if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо

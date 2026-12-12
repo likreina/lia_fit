@@ -2751,7 +2751,7 @@ STREBIVO dient nur der Information und ersetzt weder Arzt noch Trainer.
 · Kraft nicht vergleichbar
 · Symptome: {0}
 Schmerzen
-Schnelles Erfassen: per Sprache oder mit wenigen Tipps, das letzte Ergebnis daneben, Pausentimer. Der Trainingsplan deines Coachs aus Excel, PDF oder Foto.
+Schnelles Erfassen: per Sprache oder mit wenigen Tipps, das letzte Ergebnis daneben, Pausentimer. Der Krafttrainingsplan deines Coachs aus Excel, PDF oder Foto.
 Übungsvariante
 Gewicht, Maße und Fotos neben Ernährung und Kraft. Vergleiche Zeiträume miteinander.
 Erholung
@@ -2859,3 +2859,10 @@ Version {0} · Build {1}{2}
 Testversion.
 Einträge werden getrennt vom Haupttagebuch gespeichert.
 Hauptversion
+Trainieren. Analysieren. Fortschritte machen.
+Analyse der Muskelbelastung
+Übungsbibliothek mit Technikbeschreibungen
+Das Tagebuch funktioniert auch offline
+Entwicklung nach einem wiederholten Ergebnis
+Varianten · im Tagebuch
+Bilanz: {0}

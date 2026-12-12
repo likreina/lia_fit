@@ -1,4 +1,4 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test.describe('телефон', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'только мобильная раскладка'));
@@ -24,12 +24,12 @@ test.describe('телефон', () => {
     await page.goto('/app/#body');
     await expect(page.locator('#add')).toHaveAccessibleName('Записать замер');
     await expect(page.locator('#badd')).toBeHidden();
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await expect(page.locator('#bv')).toBeVisible();
     await page.keyboard.press('Escape');
     await page.locator('.tabs a[data-grp=train]').click();
     await expect(page.locator('#add')).toHaveAccessibleName('Записать тренировку');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await expect(page.locator('#ov')).toBeVisible();
   });
 

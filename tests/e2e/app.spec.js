@@ -1,10 +1,10 @@
-import {test, expect, DATA, withToken} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn} from './fixtures.js';
 
 test.describe('просмотр', () => {
   test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page).toHaveTitle('STREBIVO');
-    await expect(page.locator('#bento .kpi').first()).toBeVisible();
+    await expect(page.locator('#bento .kpi, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
     await expect(page.locator('#st')).toContainText('Только просмотр');
     await page.goto('/app/#growth');
     await expect(page.locator('#list .ex').first()).toBeVisible();
@@ -48,12 +48,14 @@ test.describe('просмотр', () => {
     repo.status = 500;
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('GitHub не отвечает');
-    await expect(page.locator('#bento .kpi').first()).toBeVisible();
+    await expect(page.locator('#bento .kpi, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
   });
 
   test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await page.locator('#thm').click();
+    // на телефоне до 440px кнопка темы живёт в меню «⋯»
+    if (await page.locator('#thm').isVisible()) await page.locator('#thm').click();
+    else { await page.locator('#mnb').click(); await page.locator('#thm2').click(); }
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -66,7 +68,7 @@ test.describe('запись', () => {
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Сохранено');
 
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#fd').fill('2030-01-15');
     await page.locator('#fgp button', {hasText: 'Новый зал'}).click();
     await page.locator('#fg').fill('Тестовый зал');
@@ -93,7 +95,7 @@ test.describe('запись', () => {
   test('форма тренировки валидирует обязательные поля', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await expect(page.locator('#st')).toContainText('Сохранено');
     const before = repo.puts.length;
     const row = page.locator('#rows .row').first();
@@ -108,7 +110,7 @@ test.describe('запись', () => {
     await page.goto('/app/#body');
     await expect(page.locator('#st')).toContainText('Сохранено');
     // на телефоне замер записывает плавающая кнопка
-    await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+    await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
     await page.locator('#b_d').fill('2030-02-01');
     await page.locator('#b_w').fill('61,4');
     await page.locator('#bform button[type=submit]').click();

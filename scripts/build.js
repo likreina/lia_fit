@@ -59,7 +59,7 @@ const v = hash.digest('hex').slice(0, 10);
 // version.json: номер версии продукта, сборка, коммит и дата — показываются в профиле и справке
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 // коммит — той папки, что собирается (тестовая версия собирается из своей копии develop)
-let commit = '';
+let commit;
 try { commit = execSync('git rev-parse HEAD', {stdio: ['ignore', 'pipe', 'ignore']}).toString().trim(); } catch (e) { commit = process.env.GITHUB_SHA || ''; }
 await writeFile(`${out}/version.json`, JSON.stringify({version: pkg.version, build: v, commit: commit.slice(0, 7), channel: test ? 'test' : 'stable', date: new Date().toISOString().slice(0, 10)}) + '\n');
 
@@ -91,4 +91,6 @@ const shell = ['./', 'index.html', 'app/', 'app/index.html', 'app/manifest.webma
     // картинки лендинга, словари других языков и pdf.js не нужны сразу — кэшируются при первом обращении
     .filter(f => !/^assets\/(img|i18n|vendor\/pdfjs)\//.test(f)).map(f => `${f}?v=${v}`)];
 await writeFile(`${out}/sw.js`, swSource(v, shell, {test}));
+// Отдельный адрес тестовой версии (Cloudflare Pages, #126): заголовки — не индексировать, не встраивать
+if (test) await writeFile(`${out}/_headers`, '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n');
 console.log(`${test ? 'Тестовая версия' : 'Сайт'} собран${test ? 'а' : ''} в ${out}/: ${files.join(', ')} · версия файлов ${v} (${n} файлов со ссылками)`);

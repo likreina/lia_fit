@@ -141,13 +141,13 @@ export function phaseAt(c, iso) {
 // и сила — расчётный максимум в процентах от лучшего результата в этом упражнении.
 // Только тренировки, на дату которых известна фаза (или отмечено самочувствие).
 export const PHASES = [['menses', 'месячные'], ['follicular', 'фолликулярная'], ['ovulation', 'овуляция'], ['luteal', 'лютеиновая']];
-export function cycleLoad(c, W) {
+export function cycleLoad(c, W, well = null) {
   const best = new Map(), e1 = (w, r) => e1s(w, r) || 0;
   for (const w of W) for (const i of w.items || []) { const v = e1(extW(i), i.r); if (v > (best.get(i.ex) || 0)) best.set(i.ex, v); }
   const acc = () => ({n: 0, ton: 0, str: 0, sn: 0});
   const byP = Object.fromEntries(PHASES.map(([k]) => [k, acc()])), byM = Object.fromEntries(MOODS.map(([k]) => [k, acc()]));
   for (const w of W) {
-    const ph = phaseAt(c, w.date), md = c.days?.[w.date]?.mood;
+    const ph = phaseAt(c, w.date), md = (well || c).days?.[w.date]?.mood;
     if (!ph && !md) continue;
     let ton = 0, s = 0, sn = 0;
     for (const i of w.items || []) {

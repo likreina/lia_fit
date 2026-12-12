@@ -1,13 +1,16 @@
 // Контрольные сценарии повторного аудита: учёт веса, замены в программе, подходы, длительность
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {extW, tonOf, ndOf, groups} from '../../assets/js/core.js';
+import {extW, tonOf, ndOf, ndAmb, groups} from '../../assets/js/core.js';
 import {planFact, programResults, progressOf, sessProgress} from '../../assets/js/program.js';
 import {fromWorkout, totals} from '../../assets/js/session.js';
 
 test('болгарские: 2 гантели по 5 кг — 10 кг внешнего веса, 4×12 на обе ноги — 960 кг', () => {
-  const it = {ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm'};
+  const it = {ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm', nd: 2};
   assert.equal(ndOf(it), 2); assert.equal(extW(it), 10); assert.equal(tonOf(it), 960);
+  // число гантелей не указано — вес не удваивается, запись просит уточнения (повторный аудит, DATA-03)
+  const unk = {ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm'};
+  assert.equal(extW(unk), 5); assert.equal(ndAmb(unk), true); assert.equal(ndAmb(it), false);
   // с опорой рукой — одна гантель
   const one = {ex: 'Болгарские выпады', v: 'со степом и поддержкой', s: 4, r: 6, w: 20, wt: 'arm'};
   assert.equal(extW(one), 20);
@@ -24,8 +27,8 @@ test('болгарские: 2 гантели по 5 кг — 10 кг внешн�
 test('переход на 20 кг: виден новый результат и смена варианта, без «Сила 0%»', () => {
   const P = {weeks: 4, days: [{name: 'A', items: [{ex: 'Болгарские выпады', plan: [{s: 4, r: 12, raw: '4×12'}]}]}],
     done: [{w: 1, d: 0, wid: 'a'}, {w: 2, d: 0, wid: 'b'}, {w: 3, d: 0, wid: 'c'}]};
-  const W = [{id: 'a', date: '2026-11-01', items: [{ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm'}]},
-    {id: 'b', date: '2026-11-08', items: [{ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm'}]},
+  const W = [{id: 'a', date: '2026-11-01', items: [{ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm', nd: 2}]},
+    {id: 'b', date: '2026-11-08', items: [{ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm', nd: 2}]},
     {id: 'c', date: '2026-12-10', items: [{ex: 'Болгарские выпады', v: 'со степом и поддержкой', s: 4, r: 6, w: 20, wt: 'arm'}]}];
   const it = programResults(P, W).items[0];
   assert.equal(it.n, 3);
@@ -40,7 +43,7 @@ test('ягодичный мост: 1 подход на тренажёре + 3 п
     done: [{w: 1, d: 0, wid: 'a', date: '2026-12-10'}]};
   const W = [{id: 'a', date: '2026-12-10', items: [{ex: 'Ягодичный мост в тренажёре', s: 1, r: 15, w: 40}, {ex: 'Ягодичный мост со штангой', was: 'Ягодичный мост', s: 3, r: 15, w: 60}]}];
   const F = planFact(P, W), r = F.sessions[0].rows[0];
-  assert.deepEqual(r.sets, {done: 4, plan: 4, total: 4});
+  assert.deepEqual(r.sets, {done: 4, dev: 0, nodata: 0, plan: 4, total: 4});
   assert.equal(r.st, 'ok'); assert.equal(r.parts.length, 2);
   assert.deepEqual(F.sessions[0].extra, []);
   assert.equal(F.sessions[0].status, 'done');
@@ -65,7 +68,7 @@ test('пропущенная тренировка не считается вып
 test('длительность старых силовых тренировок (dur в минутах) учитывается', () => {
   assert.equal(fromWorkout({id: 'x', date: '2026-12-01', dur: 90, items: []}).dur, 5400);
   assert.equal(fromWorkout({id: 'x', date: '2026-12-01', items: []}).dur, null);
-  const s = fromWorkout({id: 'y', date: '2026-12-01', items: [{ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm'}]});
+  const s = fromWorkout({id: 'y', date: '2026-12-01', items: [{ex: 'Болгарские выпады', s: 4, r: 12, w: 5, wt: 'arm', nd: 2}]});
   assert.equal(totals(s).ton, 960);
 });
 

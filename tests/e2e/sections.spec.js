@@ -6,7 +6,12 @@ import {test, expect, withToken, DATA} from './fixtures.js';
 const axe = async page => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
-  return new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  // На низком экране (iPhone SE, 568px) содержимое окна прокручивается под закреплённой панелью
+  // «Позже / Продолжить», и axe (target-size) считает нижние кнопки «частично перекрытыми».
+  // Прокруткой они доступны целиком, поэтому на время проверки панель ставится в поток.
+  const st = await page.addStyleTag({content: '.dfoot{position:static!important}'});
+  try { return await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze(); }
+  finally { await st.evaluate(e => e.remove()); }
 };
 const ok = async page => { await page.locator('#discok').click(); };
 

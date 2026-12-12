@@ -1,5 +1,6 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
 import {e1, prsOf, repProgress} from './core.js';
+import {compKey, condText} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
 const DAY = 864e5;
@@ -130,13 +131,18 @@ export function digest(W, B, overrides, machines, from, to) {
   const st = periodStats(W, B, overrides, machines, to, len);
   const cur = W.filter(w => w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
   const by = new Map();
-  for (const w of cur) for (const it of w.items || []) { const a = by.get(it.ex) || []; a.push({...it, date: w.date}); by.set(it.ex, a); }
-  const ex = [...by.entries()].map(([name, rows]) => { const rp = repProgress(rows, 1); return rp ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last} : null; }).filter(Boolean);
-  const avg = ex.length ? ex.reduce((s, x) => s + x.pct, 0) / ex.length : null;
+  // сравниваются только сопоставимые записи: тот же вариант, тренажёр, число гантелей, степ, опора (раздел 10.2)
+  for (const w of cur) for (const it of w.items || []) { if (it.wu) continue; const k = compKey(it), a = by.get(k) || []; a.push({...it, date: w.date}); by.set(k, a); }
+  const names = new Map();
+  for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
+  const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;
+    return rp ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last, weighted: rp.weighted} : null; }).filter(Boolean);
+  // «сила в среднем» — только по силовым упражнениям с весом (≈1ПМ), повторы без веса — отдельно
+  const sx = ex.filter(x => x.weighted), avg = sx.length ? sx.reduce((s, x) => s + x.pct, 0) / sx.length : null;
   const bw = (B || []).filter(m => m.w > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
   const w0 = bw.filter(m => m.date <= from).pop() || bw.find(m => m.date >= from && m.date <= to), w1 = bw.filter(m => m.date <= to).pop();
   return {from, to, len, workouts: st.workouts, prevWorkouts: st.prevWorkouts, tonnage: st.tonnage, prevTonnage: st.prevTonnage,
-    prs: st.prs, avgPct: avg, all: [...ex].sort((a, b) => b.pct - a.pct), up: [...ex].sort((a, b) => b.pct - a.pct).slice(0, 5), down: ex.filter(x => x.pct < -0.05).sort((a, b) => a.pct - b.pct).slice(0, 3),
+    prs: st.prs, avgPct: avg, avgN: sx.length, avgOf: by.size, all: [...ex].sort((a, b) => b.pct - a.pct), up: [...ex].sort((a, b) => b.pct - a.pct).slice(0, 5), down: ex.filter(x => x.pct < -0.05).sort((a, b) => a.pct - b.pct).slice(0, 3),
     weight: w0 && w1 && w1.date > w0.date ? {from: w0.w, to: w1.w} : null, imbalance: imbalance(st.per)};
 }
 
