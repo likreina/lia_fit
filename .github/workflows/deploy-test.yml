@@ -106,6 +106,7 @@ jobs:
           [ -n "$U" ] || { echo "Cloudflare не вернул адрес публикации"; exit 1; }
           [ "$B" = main ] || U=$(echo "$U" | sed -E "s#https://[a-z0-9]+\.#https://$B.#")
           echo "url=$U/app/" >> "$GITHUB_OUTPUT"
+          echo "Адрес публикации: $U/app/"
           echo "Опубликовано: $U/app/ (\`${T:0:7}\`, ветка Cloudflare $B)" >> "$GITHUB_STEP_SUMMARY"
       # Свой домен: test.strebivo.com (зона strebivo.com в том же аккаунте Cloudflare).
       # Нужны права токена Pages:Edit и Zone DNS:Edit; без них шаг не падает, а подсказывает.
@@ -128,8 +129,6 @@ jobs:
               -d "{\"type\":\"CNAME\",\"name\":\"test\",\"content\":\"strebivo-test.pages.dev\",\"proxied\":true}" \
               | grep -q '"success":true' || NOTE="${NOTE:+$NOTE, }DNS-запись"
           else NOTE="${NOTE:+$NOTE, }DNS-запись (нет доступа к зоне)"; fi
-          if [ -n "$NOTE" ]; then
-            echo "Домен $D: не хватило прав токена ($NOTE). Workers & Pages → strebivo-test → Custom domains → $D." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Домен: https://$D/app/ (сертификат выпускается до 15 минут после первой привязки)" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          if [ -n "$NOTE" ]; then M="Домен $D: не хватило прав токена ($NOTE). Workers & Pages → strebivo-test → Custom domains → $D."
+          else M="Домен: https://$D/app/ (сертификат выпускается до 15 минут после первой привязки)"; fi
+          echo "$M"; echo "$M" >> "$GITHUB_STEP_SUMMARY"
