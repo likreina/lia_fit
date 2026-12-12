@@ -454,7 +454,10 @@ function variantResult(rows) {
   let kind = null;
   if (rp && rp.pct != null) kind = rp.e1a ? 'strength' : use.some(r => r.w > 0) ? 'weight' : 'reps';
   else if (rp && T.length >= 2 && extW(T[0]) === extW(T[T.length - 1])) kind = 'reps';
-  const reps = rp && T.length >= 2 && (extW(T[0]) || 0) === (extW(T[T.length - 1]) || 0) && T[0].r > 0 ? T[T.length - 1].r / T[0].r - 1 : null;
+  // F-01: число гантелей неизвестно во всех записях — при том же весе видно изменение повторов (факт), без процента силы
+  const amb = !known.length && T.length >= 2 && T[0].w === T[T.length - 1].w && T[0].r > 0;
+  if (amb) kind = 'reps';
+  const reps = amb || (rp && T.length >= 2 && (extW(T[0]) || 0) === (extW(T[T.length - 1]) || 0) && T[0].r > 0) ? T[T.length - 1].r / T[0].r - 1 : null;
   return {n: dates, first: cut(rp ? rp.first : T[0]), last: cut(rp ? rp.last : T[T.length - 1]), pct: rp?.pct ?? null, dw: rp?.dw ?? null,
     e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: asW ? null : rp?.ton ?? null, reps, kind};
 }
