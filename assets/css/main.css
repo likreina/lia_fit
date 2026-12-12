@@ -1916,8 +1916,8 @@ button.txt{background:none;border:0;color:var(--mute);min-height:44px;width:100%
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
   /* меню «Ещё» на телефоне — нижняя панель, а не выпадашка за край экрана */
   body:not(#_) .morel{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;top:auto;min-width:0;z-index:45;box-shadow:0 -8px 32px -12px rgb(0 0 0/.35)}
-  /* «+» не перекрывает журнал: там своя кнопка «Начать тренировку» в шапке раздела */
-  body:has(#tab-journal:not([hidden])) #add{display:none}
+  /* «+» не перекрывает последнюю запись: под списком журнала оставляем место под кнопку */
+  body:not(#_) #tab-journal .wrap{padding-bottom:84px}
 }
 
 /* ---- Дневник питания: сначала записать еду, норма — одним блоком (аудит 4) ---- */
@@ -1982,3 +1982,6 @@ body:not(#_) .cysg>.note{display:block;margin:0 0 4px;font-size:13px}
 body:not(#_) .risk{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:600;vertical-align:middle;white-space:nowrap}
 body:not(#_) .risk.avoid{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
 body:not(#_) .risk.care{color:var(--ink);background:color-mix(in srgb,#f0b400 18%,transparent)}
+/* пока видна плашка «не заменяет врача», «+» стоит над ней, а не под ней */
+@media(max-width:700px){body:not(#_):has(#discb:not([hidden])) #add{bottom:calc(140px + env(safe-area-inset-bottom))}}
+details:not([open]) > .morel{display:none}

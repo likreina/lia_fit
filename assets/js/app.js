@@ -92,7 +92,7 @@ const CTXK='lia_ctx';
 // ссылка с лендинга: app/?demo&sport=run — сразу в нужный вид спорта
 {const q=new URLSearchParams(location.search).get('sport');if(q&&/^[a-z]+$/.test(q))try{localStorage.setItem(CTXK,q==='cycle'?'bike':q)}catch(e){}}
 const ctxList=()=>mySports(PR).map(s=>s.id);
-function ctxSport(){const L=ctxList();if(L.length<=1)return L[0]||'strength';const v=ls.get(CTXK);return v==='all'||L.includes(v)?v:L[0]}
+function ctxSport(){const L=ctxList();if(L.length<=1)return L[0]||'strength';const v=ls.get(CTXK);return v==='all'||L.includes(v)?v:'all'}
 const ctxIsSport=()=>{const c=ctxSport();return c!=='strength'&&c!=='all'};
 const gymInCtx=()=>{const c=ctxSport();return c==='strength'||(c==='all'&&ctxList().includes('strength'))};
 function applyCtx(){const b=document.body,c=ctxSport(),was=b.dataset.ctx;b.dataset.ctx=c;b.dataset.gym=gymInCtx()?'1':'0';

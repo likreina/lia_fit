@@ -42,7 +42,7 @@ export function maybeOnboard() {
   openOnboard();
 }
 
-export function openOnboard() {
+export function openOnboard(edit) {
   const P = C.PR(), B = [...C.B()].sort((a, b) => (a.date < b.date ? -1 : 1)), first = B[0], last = B[B.length - 1];
   $('#onb_name').value = userName();
   $('#onb_sex').innerHTML = seg('sex', [['f', 'Женский'], ['m', 'Мужской']], P.sex || '');
@@ -68,7 +68,7 @@ export function openOnboard() {
   // в анкете есть своё согласие — плашку на это время прячем
   $('#discb').hidden = true;
   C.openOv($('#onbv'));
-  step(P.onb ? 2 : 1);
+  step(edit || P.onb ? 2 : 1);
 }
 
 function spCount() { const n = document.querySelectorAll('[data-osp][aria-pressed=true]').length; $('#onb_next').textContent = n ? `Продолжить · ${n}` : 'Продолжить'; }
