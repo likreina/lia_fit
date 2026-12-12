@@ -40,7 +40,7 @@ jobs:
       stable: ${{ steps.p.outputs.stable }}
       test: ${{ steps.p.outputs.test }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: p
@@ -75,10 +75,10 @@ jobs:
     needs: [pin, test-stable, test-test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.pin.outputs.stable }}
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.pin.outputs.test }}
           path: .develop
