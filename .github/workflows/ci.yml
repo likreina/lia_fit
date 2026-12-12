@@ -7,6 +7,10 @@ on:
     branches: [develop, main]
   workflow_call:
 
+# только чтение: тестам и поиску секретов запись в репозиторий не нужна
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-ci-${{ github.ref }}
   cancel-in-progress: true
