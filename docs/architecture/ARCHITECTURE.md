@@ -1,7 +1,7 @@
 # Архитектура STREBIVO
 
 Статический сайт без бэкенда: ванильный JavaScript (ES-модули), сборка esbuild в `dist/`, публикация на GitHub Pages.
-Данные — в приватном репозитории через GitHub Contents API (см. [DATA_MODEL.md](DATA_MODEL.md)).
+Данные — в приватном репозитории через GitHub Contents API (см. [DATA_MODEL.md](DATA_MODEL.md)). Виды спорта — реестр с контрактом (см. [SPORTS.md](SPORTS.md)).
 
 ## Слои сейчас
 

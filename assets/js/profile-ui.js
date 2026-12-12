@@ -3,7 +3,7 @@
 import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
-import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss} from './session.js';
+import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
 
 let C = null;
 const spOpen = new Set(); // раскрытые карточки видов спорта не схлопываются после правки
@@ -140,7 +140,7 @@ function sportsHTML(P) {
     <div class="chips" role="group" aria-label="Виды спорта">${SPORTS.map(s => `<button type="button" class="chip" data-spt="${s.id}" aria-pressed="${on.has(s.id)}">${esc(s.n)}</button>`).join('')}</div>
     <ul class="pfspl">${L.map(s => { const n = (SPORTS.find(x => x.id === s.id) || {n: s.id}).n, sp = SPORTS.find(x => x.id === s.id) || {}, g = parseGoal(s.goal);
       const sub = [(EXP.find(x => String(x[0]) === String(s.exp)) || [])[1], s.freq ? `${s.freq} ${s.freq === 1 ? 'раз' : s.freq < 5 ? 'раза' : 'раз'} в неделю` : '', s.coach ? 'с тренером' : ''].filter(Boolean).join(' · ');
-      const unit = s.id === 'swim' ? 'm' : 'km', gt = s.goal ? (g ? (g.s ? 'time' : 'dist') : 'text') : 'time';
+      const unit = sportOf(s.id).du === 'm' ? 'm' : 'km', gt = s.goal ? (g ? (g.s ? 'time' : 'dist') : 'text') : 'time';
       return `<li><details class="pfsp" data-sp="${esc(s.id)}"${spOpen.has(s.id) ? ' open' : ''}><summary><span><b>${esc(n)}</b><small>${esc(sub || 'настроить')}${s.goal ? ` · цель: ${esc(s.goal)}` : ''}</small></span></summary>
       <p class="ovl">Опыт</p>${seg('spx', s.id, EXP, s.exp, 'Опыт: ' + n)}
       <p class="ovl">Тренировок в неделю</p>${seg('spf', s.id, [1, 2, 3, 4, 5, 6, 7].map(x => [x, String(x)]), s.freq, 'Тренировок в неделю: ' + n)}

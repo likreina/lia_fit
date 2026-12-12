@@ -1,7 +1,7 @@
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
-import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports} from './session.js';
+import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
 
 let C = null, aEdit = null;
 const $ = s => document.querySelector(s);
@@ -139,16 +139,16 @@ function fillTypes() {
   $('#a_type').innerHTML = grp.map(([s, L]) => `<optgroup label="${esc(s.n)}">${L.map(a => `<option value="${a.k}">${esc(a.n)}</option>`).join('')}</optgroup>`).join('');
   if (cur && ACTS.some(a => a.k === cur)) $('#a_type').value = cur;
 }
-const segSport = sp => ['run', 'bike', 'winter', 'swim'].includes(sp);
-const segRow = (sp, x = {}) => `<div class="aseg"><label class="f">${sp === 'swim' ? 'Метров' : 'Км'}<input class="a_sm" inputmode="decimal" value="${x.m ? esc(fmt(sp === 'swim' ? x.m : x.m / 1000)) : ''}" placeholder="${sp === 'swim' ? '100' : '1'}"></label><label class="f">Время<input class="a_ss" inputmode="numeric" value="${x.s ? mmss(x.s) : ''}" placeholder="мм:сс"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать отрезок">✕</button></div>`;
+const segSport = sp => hasField(sp, 'segments');
+const segRow = (sp, x = {}) => `<div class="aseg"><label class="f">${sportOf(sp).du === 'm' ? 'Метров' : 'Км'}<input class="a_sm" inputmode="decimal" value="${x.m ? esc(fmt(sp === 'swim' ? x.m : x.m / 1000)) : ''}" placeholder="${sp === 'swim' ? '100' : '1'}"></label><label class="f">Время<input class="a_ss" inputmode="numeric" value="${x.s ? mmss(x.s) : ''}" placeholder="мм:сс"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать отрезок">✕</button></div>`;
 const holdRow = (x = {}) => `<div class="aseg"><label class="f">Поза или упражнение<input class="a_hn" maxlength="40" value="${esc(x.name || '')}" placeholder="Планка"></label><label class="f">Секунд<input class="a_hs" inputmode="numeric" value="${x.s || ''}" placeholder="60"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать позу">✕</button></div>`;
 function renderBlk(a = {}) {
   const k = $('#a_type').value, sp = KIND_SPORT[k] || 'other', b = (a.blocks || [])[0];
   let h = '';
   if (segSport(sp)) {
     const items = b?.kind === 'intervals' ? b.items : a.km ? [{m: a.km * 1000, s: (a.min || 0) * 60}] : [{}];
-    h = `<fieldset class="ablk"><legend>${sp === 'swim' ? 'Отрезки' : 'Дистанция и время'}</legend>
-      ${sp === 'swim' ? `<div class="arow"><div class="f"><span class="lb" id="a_pooll">Бассейн</span><div class="chips" id="a_pool" role="group" aria-labelledby="a_pooll">${[25, 50].map(n => `<button type="button" class="chip" data-pool="${n}" aria-pressed="${n === (a.pool || 25)}">${n} м</button>`).join('')}</div></div>
+    h = `<fieldset class="ablk"><legend>${sportOf(sp).du === 'm' ? 'Отрезки' : 'Дистанция и время'}</legend>
+      ${hasField(sp, 'pool') ? `<div class="arow"><div class="f"><span class="lb" id="a_pooll">Бассейн</span><div class="chips" id="a_pool" role="group" aria-labelledby="a_pooll">${[25, 50].map(n => `<button type="button" class="chip" data-pool="${n}" aria-pressed="${n === (a.pool || 25)}">${n} м</button>`).join('')}</div></div>
         <label class="f">Стиль<select id="a_style">${SWIM.map(([v, n]) => `<option value="${v}"${(b?.items?.[0]?.style || 'free') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>` : ''}
       <div id="a_segs">${items.map(x => segRow(sp, x)).join('')}</div>
       <button type="button" class="link" data-segadd>+ Отрезок</button><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
@@ -248,10 +248,10 @@ function collectBlk() {
       const v = num(r.querySelector('.a_sm').value), t = r.querySelector('.a_ss').value.trim(), sec = t ? parseTime(t) : null;
       if (!v && !t) continue;
       if (t && !sec) return {err: 'Неверное время: минуты или мм:сс, секунды от 00 до 59, например 25:30', el: r.querySelector('.a_ss')};
-      const m = v > 0 ? Math.round(sp === 'swim' ? v : v * 1000) : 0;
+      const m = v > 0 ? Math.round(sportOf(sp).du === 'm' ? v : v * 1000) : 0;
       items.push({m, s: sec || 0, ...(style ? {style} : {})});
     }
-    return {blocks: items.length ? [{kind: 'intervals', items}] : [], pool: sp === 'swim' ? +(document.querySelector('[data-pool][aria-pressed=true]')?.dataset.pool || 25) : undefined};
+    return {blocks: items.length ? [{kind: 'intervals', items}] : [], pool: hasField(sp, 'pool') ? +(document.querySelector('[data-pool][aria-pressed=true]')?.dataset.pool || 25) : undefined};
   }
   if (sp === 'combat') {
     const n = Math.round(num($('#a_rn').value) || 0), work = parseTime($('#a_rw').value), rest = $('#a_rr').value.trim() ? parseTime($('#a_rr').value) : 0;
@@ -274,7 +274,7 @@ function sumBlk() {
   const t = totals({sport: sp, blocks: c.blocks});
   if (k0 === 'mixed') { out.textContent = `${c.blocks.length} ${c.blocks.length === 1 ? 'блок' : c.blocks.length < 5 ? 'блока' : 'блоков'} · итого ${fmtDur(t.dur, sp)}`; return; }
   if (WOD_KINDS.includes(k0)) { out.textContent = wodText(c.blocks[0]); return; }
-  out.textContent = segSport(sp) ? [t.m ? `Итого ${sp === 'swim' ? `${fmt(t.m)} м` : `${fmt(Math.round(t.m / 10) / 100)} км`}` : '', t.dur ? `за ${mmss(t.dur)}` : '', t.pace ? `темп ${mmss(t.pace)} ${sp === 'swim' ? 'на 100 м' : 'мин/км'}` : ''].filter(Boolean).join(' · ')
+  out.textContent = segSport(sp) ? [t.m ? `Итого ${fmtDist(t.m, sp)}` : '', t.dur ? `за ${mmss(t.dur)}` : '', t.pace ? `темп ${mmss(t.pace)} ${sp === 'swim' ? 'на 100 м' : 'мин/км'}` : ''].filter(Boolean).join(' · ')
     : sp === 'combat' ? `Итого ${mmss(t.dur)} с отдыхом` : `Итого ${mmss(t.hold)} в удержаниях`;
 }
 function syncDist() { renderBlk(); syncName(); }
@@ -309,7 +309,7 @@ function saveAct() {
   const a = {id: aEdit || 'a-' + date + '-' + Date.now().toString(36), date, type, sport, min, sec, lvl: document.querySelector('[data-alvl][aria-pressed=true]')?.dataset.alvl || 'mid'};
   if (c.blocks.length) a.blocks = c.blocks;
   if (c.pool) a.pool = c.pool;
-  if (bt.m > 0 && sport !== 'swim') km = bt.m / 1000;
+  if (bt.m > 0 && sportOf(sport).du !== 'm') km = bt.m / 1000;
   if (km > 0 && actOf(type).dist) a.km = Math.round(km * 100) / 100;
   const rpe = +(document.querySelector('[data-arpe][aria-pressed=true]')?.dataset.arpe || 0); if (rpe) a.rpe = rpe;
   const n = $('#a_note').value.trim().slice(0, 120); if (n) a.n = n;
@@ -375,7 +375,7 @@ function detail(a) {
   if (!a.blocks?.length) return '';
   const s = fromAct(a), t = totals(s);
   if (a.blocks.length > 1) return ' · ' + a.blocks.map(b => `${b.label || BLOCKS_N[b.kind] || ''}${b.dur ? ' ' + mmss(b.dur) : ''}`).join(' → ');
-  if (t.m) return ` · ${s.sport === 'swim' ? `${fmt(t.m)} м${a.pool ? ` (бассейн ${a.pool} м)` : ''}` : `${fmt(Math.round(t.m / 10) / 100)} км`}${t.pace ? ` · темп ${mmss(t.pace)}${s.sport === 'swim' ? ' на 100 м' : ' мин/км'}` : ''}`;
+  if (t.m) return ` · ${fmtDist(t.m, s.sport)}${a.pool && hasField(s.sport, 'pool') ? ` (бассейн ${a.pool} м)` : ''}${t.pace ? ` · темп ${mmss(t.pace)}${s.sport === 'swim' ? ' на 100 м' : ' мин/км'}` : ''}`;
   if (a.blocks[0].mode) return ' · ' + wodText(a.blocks[0]);
   if (t.rounds) { const r = a.blocks[0]; return ` · ${r.n} × ${mmss(r.work)}${r.rest ? `, отдых ${mmss(r.rest)}` : ''}`; }
   if (t.hold) return ` · удержания ${mmss(t.hold)}`;
