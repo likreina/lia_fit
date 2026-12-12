@@ -38,8 +38,16 @@ test('системная кнопка «Назад» закрывает окно
   await expect(page).toHaveURL(/#journal$/);
 });
 
-test('поделиться тренировкой: текст с упражнениями копируется', async ({page, repo, errors, context}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('поделиться тренировкой: текст с упражнениями копируется', async ({page, repo, errors, context, browserName}) => {
+  // разрешения буфера обмена есть только в Chromium; в Firefox и WebKit буфер подменяется,
+  // проверяется то, что приложение туда записало
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  else await page.addInitScript(() => {
+    let buf = '';
+    Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
+      writeText: async t => { buf = String(t); }, readText: async () => buf,
+    }});
+  });
   await page.addInitScript(() => { delete Navigator.prototype.share; });
   await page.goto('/app/#journal');
   await page.locator('#wk article .xmore summary').first().click();

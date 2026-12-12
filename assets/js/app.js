@@ -700,8 +700,8 @@ const SV='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 const setThm=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;$('#thm').innerHTML=THI[t];$('#thm').setAttribute('aria-label','Тема: '+THN[t]+'. Переключить');$('#thm').title='Тема: '+THN[t]};
 setThm(ls.get('lia_theme')||'');
 $('#thm').onclick=()=>{const c=document.documentElement.dataset.theme||'';const n=THM[(THM.indexOf(c)+1)%3];n?ls.set('lia_theme',n):ls.del('lia_theme');
-$('#thm2').onclick=()=>{$('#thm').click();$('#mnp').hidePopover?.()};
   const go=()=>setThm(n);document.startViewTransition&&!RM()?document.startViewTransition(go):go();flash('Тема: '+THN[n])};
+$('#thm2').onclick=()=>{$('#thm').click();$('#mnp').hidePopover?.()};
 
 /* ---------- мышцы ---------- */
 let mPer='28',mSel=null,mvEx=null,mMode='load',mpF='',mpT='';

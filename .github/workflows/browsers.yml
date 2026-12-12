@@ -80,7 +80,15 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Снимки экранов
-        run: npx playwright test visual --project=desktop --project=mobile --update-snapshots=missing
+        # пока эталонов в репозитории нет, прогон их создаёт (проверки контраста и вёрстки
+        # всё равно выполняются) и выкладывает артефактом; после утверждения владельцем
+        # эталоны коммитятся, и дальше снимки сравниваются с ними
+        run: |
+          if ls tests/e2e/visual.spec.js-snapshots/*.png >/dev/null 2>&1; then
+            npx playwright test visual --project=desktop --project=mobile
+          else
+            npx playwright test visual --project=desktop --project=mobile --update-snapshots=all
+          fi
         env:
           PW_VISUAL: '1'
       - uses: actions/upload-artifact@v4

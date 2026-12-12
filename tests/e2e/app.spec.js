@@ -53,7 +53,9 @@ test.describe('просмотр', () => {
 
   test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await page.locator('#thm').click();
+    // на телефоне до 440px кнопка темы живёт в меню «⋯»
+    if (await page.locator('#thm').isVisible()) await page.locator('#thm').click();
+    else { await page.locator('#mnb').click(); await page.locator('#thm2').click(); }
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

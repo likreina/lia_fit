@@ -1785,7 +1785,15 @@ html.pdemo #st{display:none}
   body:not(#_) .hname{min-height:36px}
   body:not(#_) .hact{position:static;flex:none;gap:4px}
 }
-@media(max-width:400px){body:not(#_) .hname .hn,body:not(#_) .hname svg{display:none}body:not(#_) .hname{padding:3px 6px}}
+/* на телефоне профиль — только аватар (имя остаётся для экранного диктора и в меню профиля),
+   чтобы переключатель вида спорта не обрезался до «В…» */
+@media(max-width:700px){
+  body:not(#_) .hname{padding:3px 6px;white-space:nowrap;flex:none}
+  body:not(#_) .hname .hn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body:not(#_) .hname svg{display:none}
+  body:not(#_) #sub .ctxs{min-width:0;flex:0 1 auto}
+  body:not(#_) .ctxs select{max-width:100%;padding:0 24px 0 10px;white-space:nowrap;overflow:hidden}
+}
 /* приветствие — маленькое, не занимает экран */
 body:not(#_) .btoday .ovfox{align-items:center;gap:10px;margin:8px 0 12px}
 body:not(#_) .btoday .ovfox img{width:48px;height:48px;margin:0}
@@ -1872,7 +1880,8 @@ body:not(#_) #lbar>select{flex:1 1 140px;min-height:44px}
 body:not(#_) #lbar[hidden]{display:none}
 body:not(#_) .spf a.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink);text-decoration:none;font:500 14px var(--text)}
 body:not(#_) .jsp .chip,body:not(#_) .spf .chip{white-space:nowrap}
-@media(max-width:360px){body:not(#_) #thm{display:none}body:not(#_) .mthm{display:flex!important}}
+/* тема уходит в меню «⋯» на телефонах до 440px: место нужно переключателю вида спорта */
+@media(max-width:440px){body:not(#_) #thm{display:none}body:not(#_) .mthm{display:flex!important}}
 
 /* ---- Программа: шапка с меню, три показателя, вкладки, план и факт карточками (аудит 4) ---- */
 .pgmode{display:flex;width:100%;max-width:380px}
