@@ -1,0 +1,94 @@
+// Сохранение в GitHub при сбоях: локальные данные не теряются, повтор не создаёт дублей.
+import {test, expect, withToken, DATA} from './fixtures.js';
+
+// Следующие n записей (PUT) отвечают ошибкой status; чтение работает как обычно
+async function failPuts(page, status, n = Infinity) {
+  const st = {left: n, hits: 0};
+  await page.route('https://api.github.com/**', r => {
+    if (r.request().method() !== 'PUT' || st.left <= 0) return r.fallback();
+    st.left--; st.hits++;
+    return r.fulfill({status, json: {message: 'mock ' + status}});
+  });
+  return st;
+}
+
+async function addWorkout(page, date) {
+  await page.locator('#add').click();
+  await page.locator('#fd').fill(date);
+  const row = page.locator('#rows .row').first();
+  await row.locator('select.exs').selectOption('__new');
+  await row.locator('.exn').fill('Упражнение для сбоя');
+  await row.locator('.fw').fill('20');
+  await row.locator('.fs').fill('3');
+  await row.locator('.fr').fill('8');
+  await page.locator('#form button[type=submit]').click();
+  await expect(page.locator('#wk article').first()).toContainText('Упражнение для сбоя');
+}
+
+const pending = page => page.evaluate(() => JSON.parse(localStorage.getItem('lia_pend') || '[]').length);
+const count = (repo, date) => repo.data.workouts.filter(w => w.date === date).length;
+
+for (const [status, text] of [[500, 'GitHub не отвечает'], [429, 'GitHub не отвечает'], [401, 'Ключ доступа не подошёл'], [403, 'Ключ доступа не подошёл']]) {
+  test(`ошибка ${status} при записи: тренировка остаётся на устройстве, после повтора — одна запись`, async ({page, repo, errors}) => {
+    await withToken(page);
+    await page.goto('/app/');
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    const st = await failPuts(page, status);
+    await addWorkout(page, '2030-02-01');
+    await expect(page.locator('#st')).toContainText(text);
+    expect(st.hits).toBeGreaterThan(0);
+    expect(await pending(page)).toBeGreaterThan(0);
+    expect(count(repo, '2030-02-01')).toBe(0);
+    // после перезагрузки запись не пропала
+    await page.reload();
+    await expect(page.locator('#wk article').first()).toContainText('Упражнение для сбоя');
+    // сбой прошёл — сеть «вернулась»
+    st.left = 0;
+    await page.evaluate(() => dispatchEvent(new Event('online')));
+    await expect.poll(() => count(repo, '2030-02-01')).toBe(1);
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    expect(await pending(page)).toBe(0);
+    expect(repo.data.workouts).toHaveLength(DATA.workouts.length + 1);
+  });
+}
+
+test('конфликт 409: дневник скачивается заново, запись одна', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  const st = await failPuts(page, 409, 1);
+  await addWorkout(page, '2030-02-02');
+  await expect.poll(() => count(repo, '2030-02-02')).toBe(1);
+  expect(st.hits).toBe(1);
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  expect(repo.data.workouts).toHaveLength(DATA.workouts.length + 1);
+});
+
+test('нет доступа к lia_fit-data: старое публичное место не читается, данные на устройстве', async ({page, repo, errors}) => {
+  const urls = [];
+  page.on('request', q => { if (q.url().startsWith('https://api.github.com/')) urls.push(q.url()); });
+  await withToken(page);
+  repo.status = 404;
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('lia_fit-data');
+  expect(urls.length).toBeGreaterThan(0);
+  expect(urls.every(u => u.includes('/repos/likreina/lia_fit-data/'))).toBe(true);
+});
+
+test('без сети: запись ждёт, при появлении сети уходит один раз', async ({page, context, repo, errors}) => {
+  await withToken(page);
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  const before = repo.puts.length;
+  // подменённые запросы Playwright отдаёт и без сети — обрываем их сами, пока сети «нет»
+  let offline = true;
+  await page.route('https://api.github.com/**', r => offline ? r.abort('internetdisconnected') : r.fallback());
+  await context.setOffline(true);
+  await addWorkout(page, '2030-02-03');
+  await expect(page.locator('#st')).toContainText('Нет интернета');
+  expect(repo.puts.length).toBe(before);
+  offline = false;
+  await context.setOffline(false);
+  await expect.poll(() => count(repo, '2030-02-03')).toBe(1);
+  expect(repo.data.workouts).toHaveLength(DATA.workouts.length + 1);
+});

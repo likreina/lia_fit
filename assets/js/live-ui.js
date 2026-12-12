@@ -131,7 +131,7 @@ function whyTxt(s) {
 function planSets(plan) {
   if (!plan) return null;
   if (Array.isArray(plan.sets) && plan.sets.length) return plan.sets.map(x => ({w: x.w ?? plan.w ?? null, r: x.r || plan.r}));
-  const m = String(plan.raw || '').match(/^\s*\d{1,2}(?:\s*[\/\-–,]\s*\d{1,2}){1,9}\s*$/);
+  const m = String(plan.raw || '').match(/^\s*\d{1,2}(?:\s*[/\-–,]\s*\d{1,2}){1,9}\s*$/);
   if (m && !/^\s*\d\s*[×x*]/.test(plan.raw)) { const rs = plan.raw.match(/\d+/g).map(Number); return rs.map(r => ({w: plan.w ?? null, r})); }
   return null;
 }

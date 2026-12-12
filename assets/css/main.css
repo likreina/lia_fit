@@ -30,7 +30,7 @@ header h1{background:linear-gradient(92deg,#fff 0%,#f4ffe0 45%,#d8ff7a 80%,#ffb3
 header h1 .hlogo{-webkit-background-clip:border-box}
 #sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .hchip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px;border-radius:var(--rs);background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.1);color:#cfd6ca;font-size:14px;line-height:1.2}
-.hname{color:#fff;font-weight:600;padding-inline-start:4px;cursor:pointer;font:inherit;font-weight:600}
+.hname{color:#fff;padding-inline-start:4px;cursor:pointer;font:inherit;font-weight:600}
 .hname:hover{background:rgb(255 255 255/.12)}.hname svg{opacity:.7}
 .pfp .pfh{margin:4px 12px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .pfp .pfi[aria-current=true]{background:var(--soft);font-weight:600}.pfp .mi b{margin-inline-start:auto;color:var(--acc-ink,var(--acc))}.pfp .mi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

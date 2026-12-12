@@ -56,6 +56,8 @@ export const SOURCES = ['manual', 'watch', 'import', 'coach'];
 
 // ---------- единицы ----------
 // Хранится всегда стандарт; показ — по настройке (metric / imperial), по умолчанию — по языку и стране.
+/** @typedef {[string, number]} Unit подпись и множитель к стандарту (кг, м) */
+/** @type {Record<'metric'|'imperial', {w: Unit, d: Unit, short: Unit, pace: string}>} */
 export const UNITS = {
   metric: {w: ['кг', 1], d: ['км', 1000], short: ['м', 1], pace: 'мин/км'},
   imperial: {w: ['lb', 0.45359237], d: ['mi', 1609.344], short: ['yd', 0.9144], pace: 'мин/миля'},

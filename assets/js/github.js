@@ -4,7 +4,7 @@
 // (публичный lia_fit), а изменения копятся на устройстве и уйдут, когда доступ появится.
 import {b64e,b64d} from './core.js';
 
-export const GH={o:'likreina',r:'lia_fit-data',p:'data.json',branch:'main',old:'lia_fit'};
+export const GH={o:'likreina',r:'lia_fit-data',p:'data.json',branch:'main'};
 export const api=(r=GH.r)=>`https://api.github.com/repos/${GH.o}/${r}/contents/${GH.p}`;
 
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:null;
@@ -16,13 +16,10 @@ function parse(j){const d=JSON.parse(b64d(j.content));
   const mu=d.muscles&&typeof d.muscles==='object'&&!Array.isArray(d.muscles)?d.muscles:null;
   return {workouts:d.workouts,body:Array.isArray(d.body)?d.body:null,muscles:mu,machines:Array.isArray(d.machines)?d.machines:null,
     profile:obj(d.profile),food:Array.isArray(d.food)?d.food:null,water:obj(d.water)}}
-// legacy:true — данные из старого публичного места: показать можно, записывать нельзя (у ключа нет доступа к lia_fit-data)
+// Данные читаются только из приватного lia_fit-data; запасного публичного места нет.
 export async function getRemote(tok){if(GH.demo)return {data:structuredClone(GH.demo),sha:'demo',legacy:false};const h={Accept:'application/vnd.github+json'};if(tok)h.Authorization='Bearer '+tok;
   const r=await fetch(api()+'?ref='+GH.branch,{headers:h,cache:'no-store'});
   if(r.ok){const j=await r.json();return {data:parse(j),sha:j.sha,legacy:false}}
-  if(r.status!==404&&r.status!==401&&r.status!==403)fail(r);
-  const o=await fetch(api(GH.old)+'?ref='+GH.branch,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'}).catch(()=>null);
-  if(o&&o.ok)return {data:parse(await o.json()),sha:null,legacy:true};
   if(r.status!==404)fail(r);
   return {data:null,sha:null,legacy:false}}
 

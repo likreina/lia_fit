@@ -1,7 +1,7 @@
 // «Прогресс» для нескольких видов спорта: общие показатели за 4 недели и карточка каждого вида
 // (дистанция, лучший темп, раунды, рекорды, цель). Кто занимается только в зале — блока нет.
 import {esc, fmt, dLong} from './core.js';
-import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, onlyGym, mmss} from './session.js';
+import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, mmss} from './session.js';
 import {actKcal} from './activity-ui.js';
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

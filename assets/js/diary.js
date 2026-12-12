@@ -5,7 +5,7 @@ import {parseSet} from './quick.js';
 const MONTHS = {янв: 1, фев: 2, мар: 3, апр: 4, мая: 5, май: 5, июн: 6, июл: 7, авг: 8, сен: 9, окт: 10, ноя: 11, дек: 12,
   jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12};
 const pad = n => String(n).padStart(2, '0');
-const clean = s => String(s ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+const clean = s => String(s ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Дата в начале строки → {date: 'YYYY-MM-DD' | '????-MM-DD', rest, noYear}
 export function dateAt(text) {

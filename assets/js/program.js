@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1, e1k, e1s, E1_MAX, repProgress, extW, ndOf, tonOf} from './core.js';
+import {e1, e1k, e1s, extW, ndOf, tonOf} from './core.js';
 import {CATALOG} from './catalog.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
@@ -103,6 +103,7 @@ function withWeights(it) {
 export function parseProgram(rows, opts = {}) {
   const ocr = !!opts.ocr;
   const days = [], notes = [];
+  /** @type {any} */
   let cur = null, title = '', blockWeeks = 0, setsMode = false, digitRows = [];
   const newDay = () => { cur = {name: title || '', items: [], digit: 0}; days.push(cur); title = ''; return cur; };
   const lines = rows.map(r => (Array.isArray(r) ? r : [r]).map(clean).filter(c => c !== ''));
@@ -138,7 +139,7 @@ export function parseProgram(rows, opts = {}) {
       }
     }
     const wh = weekHeader(cells);
-    if (wh) { blockWeeks = wh; if (!cur || cur.items.length || title) newDay(); else if (title) cur.name = title; continue; }
+    if (wh) { blockWeeks = wh; if (!cur || cur.items.length) newDay(); else if (title) cur.name = title; continue; }
     const dm = text.match(DAY_RE) || text.match(WEEKDAYS);
     const {sets, firstAt, pre} = setsOf(cells, ocr);
     if (!sets.length) {
@@ -216,6 +217,7 @@ export function nameScore(src, cand) {
 export function matchExercise(src, mine = [], alias = {}) {
   const k = normName(src);
   if (alias[k]) return {ex: alias[k], score: 1};
+  /** @type {any} */
   let best = null;
   const consider = (ex, label, bonus) => {
     const sc = nameScore(src, label) + bonus;
@@ -283,7 +285,8 @@ export function linkHistory(p, W) {
     const ds = new Set(done.map(x => slotKey(x.w, x.d)));
     const week = slots(p).find(s => !ds.has(slotKey(s.w, s.d)))?.w;
     if (!week) break;
-    let best = null;
+    /** @type {any} */
+  let best = null;
     p.days.forEach((day, d) => {
       if (ds.has(slotKey(week, d))) return;
       const sc = daySimilarity(day, w);
@@ -405,6 +408,7 @@ export function programResults(p, W) {
 // каждая тренировка похожа на один из дней программы (для «отметить уже сделанные»)
 export function suggestStart(p, W) {
   const ws = [...W].sort((a, b) => (a.date < b.date ? 1 : -1));
+  /** @type {any} */
   let best = null;
   for (let k = 0; k < Math.min(ws.length, p.days.length * p.weeks); k++) {
     const d = ws[k].date, total = W.filter(w => w.date >= d).length;

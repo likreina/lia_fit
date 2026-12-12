@@ -2855,3 +2855,7 @@ Wie viele Kurzhanteln
 eine
 zwei
 Bei zwei Kurzhanteln ist das Zusatzgewicht eine Hantel × 2. Der erfasste Wert bleibt unverändert.
+Version {0} · Build {1}{2}
+Testversion.
+Einträge werden getrennt vom Haupttagebuch gespeichert.
+Hauptversion

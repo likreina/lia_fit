@@ -1,0 +1,51 @@
+name: Браузеры
+
+# Полный прогон в Firefox, WebKit (Safari) и на iPhone, iPad, Galaxy.
+# Раз в неделю и вручную (Actions → Браузеры → Run workflow); перед релизом этапа — обязательно.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Все браузеры
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: E2E во всех браузерах
+        run: npm run test:e2e
+        env:
+          PW_ALL: '1'
+      # снимки экранов: недостающие эталоны создаются и выкладываются артефактом —
+      # их кладут в tests/e2e/visual.spec.js-snapshots/, дальше каждое расхождение — падение
+      - name: Визуальные эталоны
+        if: always()
+        run: npx playwright test visual --project=desktop --project=mobile --update-snapshots=missing
+        env:
+          PW_VISUAL: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-snapshots
+          path: tests/e2e/visual.spec.js-snapshots/
+          if-no-files-found: ignore
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browsers-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

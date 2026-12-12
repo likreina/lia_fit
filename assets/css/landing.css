@@ -106,7 +106,7 @@ details p{color:var(--mute);padding:0 0 20px;max-width:62ch}
 
 /* язык */
 .nav .lang{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid color-mix(in oklab,currentColor 25%,transparent);background:transparent;color:inherit;font:500 14px/1 var(--text);max-width:130px}
-.nav .lang option{color:#111}
+.nav .lang option{color:var(--ink);background:var(--card)}
 
 /* лиса и «Для кого» */
 .eyebrow{display:flex;align-items:center;gap:10px}
@@ -267,7 +267,7 @@ h3{font-weight:700}
 @media(max-width:1000px){.scen{grid-template-columns:minmax(0,1fr)}.scv{min-height:0}}
 
 /* ---------- аудит: первый экран, ритм секций, быстрые анимации ---------- */
-body{font-family:Inter,system-ui,sans-serif;font-size:16px;color:#111}
+body{font-family:Inter,system-ui,sans-serif;font-size:16px;color:var(--ink)}
 .hero-in{grid-template-columns:minmax(0,1fr);padding-top:clamp(24px,5vw,64px)}
 .hero-copy{display:block}
 .hero h1{font-size:clamp(32px,8.6vw,38px);line-height:1.05;max-width:16ch;margin:0 0 16px}
