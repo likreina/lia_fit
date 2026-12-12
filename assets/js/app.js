@@ -100,7 +100,7 @@ function applyCtx(){const b=document.body,c=ctxSport(),was=b.dataset.ctx;b.datas
   if(was!==c){const k=c==='strength'||c==='all'?'ex':'sp';const x=document.querySelector(`#tab-library [data-lsp=${k}]`);if(x&&x.getAttribute('aria-pressed')!=='true')x.click()}}
 function ctxSwitch(){const L=ctxList();if(L.length<2)return '';const c=ctxSport();
   return `<label class="hchip ctxs"><span class="sr">Вид спорта</span><select id="ctxs" aria-label="Вид спорта">${L.map(id=>`<option value="${esc(id)}"${id===c?' selected':''}>${esc(sportOf(id).n)}</option>`).join('')}<option value="all"${c==='all'?' selected':''}>Все виды</option></select></label>`}
-document.addEventListener('change',e=>{if(e.target.id!=='ctxs')return;ls.set(CTXK,e.target.value);jSp=e.target.value;jAll=false;render();showTab();flash('Показываю: '+(e.target.value==='all'?'все виды спорта':sportOf(e.target.value).n))});
+document.addEventListener('change',e=>{if(e.target.id!=='ctxs')return;const v=['all',...ctxList()].find(x=>x===e.target.value);if(!v)return;ls.set(CTXK,v);jSp=v;jAll=false;render();showTab();flash('Показываю: '+(e.target.value==='all'?'все виды спорта':sportOf(e.target.value).n))});
 function render(){
   const G=groups(W);
   const sorted=[...W].sort((a,b)=>a.date<b.date?1:-1);
@@ -1313,7 +1313,7 @@ $('#ieform').addEventListener('submit',e=>{e.preventDefault();const w=W.find(x=>
   if(!s||!r){$('#ie_err').textContent=`Укажи ${!s&&!r?'подходы и повторы':!s?'подходы':'повторы'}`;(!s?$('#ie_s'):$('#ie_r')).focus();return}
   if(wv!=null&&(wv<0||wv>500)){$('#ie_err').textContent='Проверь вес';$('#ie_w').focus();return}
   const it=w.items[ieRef.ii],items=[...w.items];
-  items[ieRef.ii]={...it,s:Math.round(s),r:Math.round(r),w:wv,wt:$('#ie_wt [aria-pressed=true]').dataset.iwt==='total'?'total':limbOf(it.ex)||$('#ie_wt').dataset.lw||'arm',l:$('#ie_l').value.trim(),v:'',n:$('#ie_n').value.trim()};{const x=items[ieRef.ii],nb=$('#ie_nd [aria-pressed=true]');if(x.wt==='arm'&&nb&&!$('#ie_ndf').hidden){x.nd=+nb.dataset.ind}else delete x.nd}
+  items[ieRef.ii]={...it,s:Math.round(s),r:Math.round(r),w:wv,wt:$('#ie_wt [aria-pressed=true]').dataset.iwt==='total'?'total':limbOf(it.ex)||$('#ie_wt').dataset.lw||'arm',l:$('#ie_l').value.trim(),v:'',n:$('#ie_n').value.trim()};{const x=items[ieRef.ii],nb=$('#ie_nd [aria-pressed=true]');if(x.wt==='arm'&&nb&&!$('#ie_ndf').hidden){x.nd=nb.dataset.ind==='2'?2:1}else delete x.nd}
   change({t:'up',w:{...w,items}});closeOv($('#iev'));flash('Запись обновлена')});
 
 /* ---------- техника упражнения: памятка, YouTube, своё видео на устройстве ---------- */
@@ -1352,7 +1352,10 @@ initProgram(ctx);initHelp(ctx);initLive({...ctx,names:()=>qNames(),ton:wTon,hasT
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
-if(!ls.get('lia_disc')){$('#discb').hidden=false;$('#discok').onclick=()=>{ls.set('lia_disc','1');$('#discb').hidden=true}}
+if(!ls.get('lia_disc')){const db=$('#discb');db.hidden=false;
+  // «+» и мини-тренировка поднимаются ровно на высоту плашки (на узких экранах она в две-три строки)
+  const setH=()=>document.documentElement.style.setProperty('--disch',db.offsetHeight+'px');setH();try{new ResizeObserver(setH).observe(db)}catch(e){}
+  $('#discok').onclick=()=>{ls.set('lia_disc','1');db.hidden=true}}
 sync();
 render();
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)

@@ -1983,5 +1983,5 @@ body:not(#_) .risk{display:inline-flex;align-items:center;gap:2px;margin-left:6p
 body:not(#_) .risk.avoid{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
 body:not(#_) .risk.care{color:var(--ink);background:color-mix(in srgb,#f0b400 18%,transparent)}
 /* пока видна плашка «не заменяет врача», «+» стоит над ней, а не под ней */
-@media(max-width:700px){body:not(#_):has(#discb:not([hidden])) #add{bottom:calc(140px + env(safe-area-inset-bottom))}}
+@media(max-width:700px){body:not(#_):has(#discb:not([hidden])) #add{bottom:calc(76px + var(--disch,64px) + 8px + env(safe-area-inset-bottom))}}
 details:not([open]) > .morel{display:none}
