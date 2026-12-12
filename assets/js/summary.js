@@ -1,5 +1,5 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {e1, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
 import {compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
@@ -120,8 +120,9 @@ export function imbalance(per) {
 // Прогресс к цели упражнения: лучшая расчётная сила против целевой
 export function goalProgress(W, g) {
   const rows = W.flatMap(w => (w.items || []).filter(i => i.ex === g.ex && i.w > 0));
-  const best = Math.max(0, ...rows.map(i => e1(i.w, i.r) || 0)), target = e1(g.w, g.r || 1);
-  return {best, target, pct: target ? Math.min(1, best / target) : 0, done: best >= target - 1e-9};
+  const best = Math.max(0, ...rows.map(i => e1Rec(i) || 0)), target = e1s(g.w, g.r || 1);
+  if (!best || !target) return {best: best || null, target, pct: null, done: false};
+  return {best, target, pct: Math.min(1, best / target), done: best >= target - 1e-9};
 }
 
 // Сводка за период (раз в N недель): тренировки, тоннаж к прошлому периоду, рост силы
