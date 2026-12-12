@@ -1,13 +1,14 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
-import {ndOf,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,doneToday,MEAS_MAIN,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,prsOf,live} from './core.js';
+import {repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,doneToday,MEAS_MAIN,MEAS_EXTRA,MEAS_KEYS,niceTicks,plural,prsOf,live} from './core.js';
 import {GH,getRemote,putRemote} from './github.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {parseQuick} from './quick.js';
 import {initPhotos,renderPhotos} from './photos-ui.js';
 import {initTechnique,openTQ} from './technique-ui.js';
+import {initItemEdit,openIE} from './item-edit-ui.js';
 import {initProgram,renderProgram,overviewProgram,progDone,progressPrograms,programExercises} from './program-ui.js';
 import {initLive,startLive,openLive,liveActive,liveDrafts,resumeDraft,dropDraft,restoreDraft} from './live-ui.js';
 import {shareWorkout} from './share.js';
@@ -1253,32 +1254,6 @@ function startToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;
 
 
 /* ---------- фото прогресса (только на устройстве) ---------- */
-/* ---------- правка одной записи упражнения (без всей тренировки) ---------- */
-let ieRef=null;
-function openIE(wid,ii,ex){const w=W.find(x=>x.id===wid);if(!w)return;
-  // индекс мог сдвинуться, если тренировку меняли — ищем запись по названию
-  if((w.items||[])[ii]?.ex!==ex)ii=(w.items||[]).findIndex(i=>i.ex===ex);if(ii<0)return;
-  const it=w.items[ii];ieRef={wid,ii};
-  $('#ievt').textContent=it.ex;$('#iesub').textContent=`${dLong(w.date)} · ${gymName(w.gym)}`;
-  $('#ie_w').value=it.w!=null?fmt(it.w):'';$('#ie_s').value=it.s??'';$('#ie_r').value=it.r??'';$('#ie_l').value=it.l||'';$('#ie_n').value=[it.v,it.n].filter(Boolean).join(' · ');
-  const wt=wtOf(it);$('#ie_wt').innerHTML=wtSeg(it.ex,wt,'data-iwt');$('#ie_wt').dataset.lw=wt==='total'?'':wt;{const n=ndOf(it);$('#ie_ndf').hidden=wt!=='arm';for(const x of $('#ie_nd').children)x.setAttribute('aria-pressed',+x.dataset.ind===n)}
-  $('#ie_err').textContent='';openOv($('#iev'));(mob.matches?$('#ievt'):$('#ie_w')).focus({preventScroll:true})}
-$('#ie_wt').addEventListener('click',e=>{const b=e.target.closest('[data-iwt]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);$('#ie_ndf').hidden=b.dataset.iwt==='total'||(limbOf(ieRef&&W.find(w=>w.id===ieRef.wid)?.items?.[ieRef.ii]?.ex||'')||$('#ie_wt').dataset.lw||'arm')!=='arm'});
-$('#ie_nd').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)});
-$('#ie_cancel').onclick=()=>closeOv($('#iev'));
-$('#ie_all').onclick=()=>{const w=W.find(x=>x.id===ieRef?.wid);closeOv($('#iev'));if(w)setTimeout(()=>openEd(w,false),RM()?0:240)};
-$('#ie_del').onclick=()=>{const w=W.find(x=>x.id===ieRef.wid);if(!w)return;const it=w.items[ieRef.ii];
-  const items=w.items.filter((_,i)=>i!==ieRef.ii);
-  change(items.length?{t:'up',w:{...w,items}}:{t:'del',id:w.id});closeOv($('#iev'));
-  flash(`«${it.ex}» от ${dShort(w.date)} удалено`,{label: 'Вернуть',fn:()=>change({t:'up',w})})};
-$('#ieform').addEventListener('submit',e=>{e.preventDefault();const w=W.find(x=>x.id===ieRef?.wid);if(!w)return;
-  const s=num($('#ie_s').value),r=num($('#ie_r').value),wv=num($('#ie_w').value);
-  if(!s||!r){$('#ie_err').textContent=`Укажи ${!s&&!r?'подходы и повторы':!s?'подходы':'повторы'}`;(!s?$('#ie_s'):$('#ie_r')).focus();return}
-  if(wv!=null&&(wv<0||wv>500)){$('#ie_err').textContent='Проверь вес';$('#ie_w').focus();return}
-  const it=w.items[ieRef.ii],items=[...w.items];
-  items[ieRef.ii]={...it,s:Math.round(s),r:Math.round(r),w:wv,wt:$('#ie_wt [aria-pressed=true]').dataset.iwt==='total'?'total':limbOf(it.ex)||$('#ie_wt').dataset.lw||'arm',l:$('#ie_l').value.trim(),v:'',n:$('#ie_n').value.trim()};{const x=items[ieRef.ii],nb=$('#ie_nd [aria-pressed=true]');if(x.wt==='arm'&&nb&&!$('#ie_ndf').hidden){x.nd=nb.dataset.ind==='2'?2:1}else delete x.nd}
-  change({t:'up',w:{...w,items}});closeOv($('#iev'));flash('Запись обновлена')});
-
 /* ---------- шаблоны тренировок ---------- */
 function renderTemplates(){const L=PR.templates||[];
   setHTML($('#tpls'),L.length?`<span class="tplh">Шаблоны:</span>${L.map(t=>`<span class="tpl"><button type="button" class="chip" data-tgo="${esc(t.id)}" title="Начать по шаблону">▶ ${esc(t.name)}</button>${canWrite?`<button type="button" class="ghost sm tplx" data-tdel="${esc(t.id)}" aria-label="Удалить шаблон ${esc(t.name)}">✕</button>`:''}</span>`).join('')}`:'')}
@@ -1310,7 +1285,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!/^[\w.-]+$/.test(j.version+j.build))return;const t=`Версия ${j.version} · сборка ${j.build}${/^[0-9a-f]{7}$/.test(j.commit||'')?' · '+j.commit:''}`;for(const el of document.querySelectorAll('.appver')){el.textContent=t;el.hidden=false}}).catch(()=>{});
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
 const ctx={openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initHelp(ctx);initPhotos(ctx);initTechnique({...ctx,M:()=>M,musRoles});initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:()=>fDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,fDay).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+initProgram(ctx);initHelp(ctx);initPhotos(ctx);initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:()=>fDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,fDay).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
