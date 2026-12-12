@@ -1,0 +1,138 @@
+// Питание: дневник еды по приёмам пищи, вода, норма калорий и БЖУ, график за период, окно продукта.
+import {esc,num,fmt,dShort,dLong,niceTicks,plural} from './core.js';
+import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,MEALS,FOODS,adaptiveTDEE,dayTotals,entryTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
+import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
+import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
+import {actKcal} from './activity-ui.js';
+import {locale} from './i18n.js';
+
+const $=s=>document.querySelector(s);
+const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+let C=null,fDay=null,fPer=7,fEdit=null;
+export const foodDay=()=>fDay;
+// расход за день: ккал с часов у силовых + кардио и активности (часы или оценка по MET)
+function burnOn(d){const kg=num(C.PR().w)||C.lastBW();return C.W().filter(w=>w.date===d).reduce((s,w)=>s+(w.kcal>0?w.kcal:0),0)+(C.PR().acts||[]).filter(a=>a.date===d).reduce((s,a)=>s+(actKcal(a,kg)||0),0)}
+export function renderFood(){if(!C)return;renderRecipes();renderPicks();
+  $('#fday').value=fDay;const P=C.nutPlan(),t=dayTotals(C.FD(),fDay),burn=burnOn(fDay),addB=C.ls.get('lia_addburn')==='1',target=P.target?P.target+(addB?burn:0):null;
+  const bar=(v,max,cls='')=>`<span class="fbar ${cls}" aria-hidden="true"><i style="width:${Math.min(100,max?v/max*100:0).toFixed(1)}%"></i></span>`;
+  const left=target?target-t.kcal:null;
+  C.setHTML($('#fsum'),`<div class="fsh"><span class="note">Дневная цель${P.target&&GOALS[C.PR().goal]?' · '+esc(GOALS[C.PR().goal]):''}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${C.kc(t.kcal)}</b><span class="note">${target?`из ${C.kc(target)} ккал`:'ккал'}</span></div>
+    ${target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}">${left>=0?`Осталось ${C.kc(left)} ккал`:`Больше нормы на ${C.kc(-left)} ккал`}</p>`:'<p class="note">Задай цель — нажми ⚙, чтобы видеть норму и остаток.</p>'}
+    ${burn?`<p class="fburn">Расход на тренировках: <b>${C.kc(burn)} ккал</b> <label class="fdonly"><input type="checkbox" id="fburn" ${addB?'checked':''}> добавлять к норме</label></p>`:''}
+    ${t.u?`<p class="note flag fnod">⚠ БЖУ нет данных у ${t.u} ${plural(t.u,'продукта','продуктов','продуктов')} — белки, жиры и углеводы ниже занижены.</p>`:''}
+    <div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`);
+  const wn=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(fDay)),wf=C.WA()[fDay]||0;
+  C.setHTML($('#fwater'),`<div class="wrow"><span class="wl">Вода</span><b>${(wf/1000).toLocaleString(locale(),{maximumFractionDigits:2})}${wn?` / ${(wn/1000).toLocaleString(locale(),{maximumFractionDigits:2})}`:''} л</b><span class="wbtns"><button type="button" class="ghost" data-wa="-250" ${wf?'':'disabled'} aria-label="Убрать 250 мл">−</button><button type="button" data-wa="250">+250 мл</button><button type="button" data-wa="500">+500</button></span></div>
+    ${wn?bar(wf,wn,'water'):''}<p class="note wnote">Норма — 30 мл на кг веса${C.trainedOn(fDay)?' + 500 мл в день тренировки':''}.</p>`);
+  C.setHTML($('#fmeals'),MEALS.map(([k,n])=>{const L=C.FD().filter(e=>e.date===fDay&&e.meal===k),sum=L.reduce((s,e)=>s+entryTotals(e).kcal,0);
+    return `<section class="fmeal"><div class="fmh"><h3>${n}</h3><span class="note">${sum?C.kc(sum)+' ккал':'Нет записей'}</span><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map(e=>{const x=entryTotals(e);return `<li><button type="button" class="lnk" data-fe="${esc(e.id)}">${esc(e.name||'Без названия')}</button><span>${e.g?esc(fmt(e.g))+' г · ':''}${C.kc(x.kcal)} ккал${x.u?' · <small class="fnod">БЖУ нет данных</small>':''}</span></li>`}).join('')}</ul>`:''}</section>`}).join(''));
+  // итоги периода
+  for(const b of $('#fperb').children)b.setAttribute('aria-pressed',+b.dataset.fp===fPer);
+  const from=addDays(fDay,-(fPer-1)),S=periodSummary(C.FD(),C.WA(),from,fDay,target),wc=weightChange(C.B(),from,fDay);
+  const wdays=S.days.filter(d=>{const n=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(d.d));return n&&d.water>=n}).length;
+  $('#fch').closest('.fig').hidden=!S.logged;
+  C.setHTML($('#fpsum'),S.logged?`<div class="fpgrid">
+    <div><span>В среднем в день</span><b>${C.kc(S.avg)} ккал</b><small>учтено дней: ${S.logged} из ${fPer}</small></div>
+    ${S.balance!=null?`<div><span>${S.balance<0?'Дефицит':'Профицит'} за период</span><b>${C.kc(Math.abs(S.balance))} ккал</b><small>≈ ${fmt(Math.round(Math.abs(S.fatKg)*100)/100)} кг жира ${S.balance<0?'сожжено':'набрано'}</small></div>`:''}
+    <div><span>Вес по замерам</span><b>${wc?`${wc.kg>0?'+':wc.kg<0?'−':''}${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг`:'—'}</b><small>${wc?`${esc(dShort(wc.from.date))} → ${esc(dShort(wc.to.date))}`:'нужно 2 замера в периоде'}</small></div>
+    <div><span>Норма воды</span><b>${wdays} из ${fPer} дн.</b><small>дней, когда выпито достаточно</small></div>
+  </div><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь первый приём пищи, чтобы увидеть историю калорий и БЖУ.</p></div>');
+  kcalChart($('#fch'),S.days,target);
+  // цель и норма
+  renderGoal(P);
+}
+function kcalChart(svg,days,target){
+  const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+    const L=44,R=6,T=14,Bm=26,n=days.length,mx=Math.max(target||0,...days.map(d=>d.kcal),100);
+    const yt=niceTicks(0,mx*1.05,5),y=v=>T+(1-v/yt.hi)*(H-T-Bm),bw=(Wd-L-R)/n,gap=Math.max(2,bw*.3);
+    const an=!svg.dataset.drawn;svg.dataset.drawn=1;let s='';
+    for(const v of yt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(C.kc(v))}</text>`}
+    const step=Math.ceil(n/(Wd<520?6:10));
+    days.forEach((d,i)=>{const x=L+i*bw+gap/2,w=bw-gap;
+      if(d.kcal>0)s+=`<rect class="${an?'bar':''}" style="--i:${i}" x="${x}" y="${y(d.kcal)}" width="${w}" height="${y(0)-y(d.kcal)}" rx="${Math.min(5,w/3)}" fill="${target&&d.kcal>target*1.05?'var(--down)':'var(--acc)'}" opacity="${d.d===fDay?1:.75}"/>`;
+      if((n-1-i)%step===0)s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(dShort(d.d))}</text>`});
+    if(target)s+=`<line x1="${L}" x2="${Wd-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".55"/><text x="${Wd-R}" y="${y(target)-6}" text-anchor="end" font-size="12" fill="var(--mute)">норма ${esc(C.kc(target))}</text>`;
+    svg.innerHTML=s+'<g class="hov"></g>';
+    C.tipify(svg,days.map((d,i)=>({x:L+i*bw+bw/2,ys:[{y:y(d.kcal),c:'var(--acc)'}],html:`<b>${esc(dLong(d.d))}</b><br>${d.logged?esc(C.kc(d.kcal))+' ккал':'нет записей'}`})),T,H-Bm)};
+  svg._draw=draw;if(svg._ro)svg._ro.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);
+}
+let pFilled=false;
+function renderGoal(P){
+  if(!pFilled||!$('#fgoal').open){pFilled=true;
+    for(const b of document.querySelectorAll('[data-sex]'))b.setAttribute('aria-pressed',b.dataset.sex===(C.PR().sex||'f'));
+    for(const b of document.querySelectorAll('[data-goal]'))b.setAttribute('aria-pressed',b.dataset.goal===(C.PR().goal||'keep'));
+    $('#p_by').value=C.PR().by||'';$('#p_h').value=C.PR().h?fmt(C.PR().h):'';$('#p_w').value=C.PR().w?fmt(C.PR().w):'';$('#p_bf').value=C.PR().bf?fmt(C.PR().bf):'';
+    $('#p_act').value=String(C.PR().act||1.375);$('#p_rate').value=String(C.PR().rate||.5);$('#p_f').value=C.PR().f||'mifflin';$('#p_rate').disabled=(C.PR().goal||'keep')==='keep'}
+  const bw=C.lastBW();$('#p_wsrc').textContent=bw?`Если вес не указан, берётся последний замер — ${fmt(bw)} кг.`:'';$('#p_w').placeholder=bw?fmt(bw):'60';
+  $('#fgsum').textContent=P.target?`${GOALS[C.PR().goal||'keep']} · ${C.kc(P.target)} ккал`:'не задано';
+  if(!P.formula){C.setHTML($('#presult'),'<p class="note">Укажи год рождения, рост и вес (или сделай замер на вкладке «Тело»).</p>');return}
+  C.setHTML($('#presult'),`<div class="ptwrap"><table class="ptab"><caption class="sr">Основной обмен по формулам</caption><thead><tr><th>Формула</th><th class="n">Обмен</th><th class="n">С активностью</th></tr></thead><tbody>
+    ${Object.entries(FORMULAS).map(([k,n])=>`<tr class="${k===P.formula?'on':''}"><td>${esc(n)}${k===P.formula?' <span class="tag">основная</span>':''}</td><td class="n">${P.all[k]!=null?C.kc(P.all[k])+' ккал':'—'}</td><td class="n">${P.all[k]!=null?C.kc(P.all[k]*(+C.PR().act||1.375))+' ккал':'—'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="fpgrid ptarget">
+      <div><span>Норма для цели</span><b>${C.kc(P.target)} ккал</b><small>${P.delta?`${P.delta<0?'дефицит':'профицит'} ${C.kc(Math.abs(P.delta))} ккал в день`:'без дефицита'}</small></div>
+      <div><span>Белки / жиры / углеводы</span><b>${Math.round(P.protein)} / ${Math.round(P.fat)} / ${Math.round(P.carbs)} г</b><small>белок ${C.PR().goal==='lose'?'2':'1,8'} г, жиры 0,9 г на кг</small></div>
+      ${P.weeksPerKg?`<div><span>Темп</span><b>1 кг за ${fmt(Math.round(P.weeksPerKg*10)/10)} нед.</b><small>${fmt(+C.PR().rate||.5)} кг × ${C.kc(KCAL_PER_KG_FAT)} ккал / 7 дней</small></div>`:''}
+    </div>${P.warn.map(w=>`<p class="note flag">⚠ ${esc(w)}</p>`).join('')}
+    ${(()=>{const A=adaptiveTDEE(C.FD(),C.B(),C.today());return A.ok?`<div class="adapt"><h4>Реальный расход по твоим данным</h4><p><b>≈ ${C.kc(A.tdee)} ккал в день</b> — за 3 недели: в среднем ${C.kc(A.avg)} ккал, вес ${A.slopeWeek>0?'+':A.slopeWeek<0?'−':''}${fmt(Math.abs(Math.round(A.slopeWeek*100)/100))} кг в неделю (${A.logged} дн. с записями, ${A.weighIns} замера).</p><p class="note">Формула даёт ${C.kc(P.tdee)} ккал. Для цели по реальному расходу: <b>${C.kc(A.tdee+P.delta)} ккал</b>. Считай всё съеденное — пропуски занижают расход.</p></div>`:`<p class="note adapt">Реальный расход по весу и еде появится, когда будет ${esc(A.need)} (сейчас: ${A.logged} дн. с записями, ${A.weighIns} замера).</p>`})()}
+    <p class="note">Формулы дают оценку: реальный расход отличается на 10–15 %. Через 2–3 недели сверь итоги с изменением веса и поправь активность.</p>`);
+}
+const myFoods=()=>[...recipeFoods(),...myFoods0()];
+export const myFoods0=()=>{const m=new Map();for(const e of [...C.FD()].sort((a,b)=>a.date<b.date?1:-1))if(e.name&&e.k100!=null&&!m.has(e.name.toLowerCase()))m.set(e.name.toLowerCase(),[e.name,e.k100,e.p100??null,e.f100??null,e.c100??null,true]);return [...m.values()]};
+const fdBtn=x=>`<button type="button" role="option" class="fdo" data-fo='${esc(JSON.stringify(x.slice(0,5)).replace(/'/g,'&#39;'))}'>${esc(x[0])}<small>${C.kc(x[1])} ккал · ${x[2]==null||x[3]==null||x[4]==null?'БЖУ: нет данных':`Б ${fmt(x[2])} г · Ж ${fmt(x[3])} г · У ${fmt(x[4])} г`}${x[5]?' · моё':''}</small></button>`;
+let offT=0,offAC=null;
+function fdSug(){const raw=$('#fd_q').value.trim(),q=raw.toLowerCase().replace(/ё/g,'е');clearTimeout(offT);offAC?.abort();$('#fd_off').textContent='';if(!q){$('#fd_sug').innerHTML='';return}
+  const L=isBarcode(raw)?[]:[...myFoods(),...FOODS].filter((x,i,a)=>x[0].toLowerCase().replace(/ё/g,'е').includes(q)&&a.findIndex(y=>y[0]===x[0])===i).slice(0,8);
+  $('#fd_sug').innerHTML=L.map(fdBtn).join('');
+  if(raw.length<3)return;
+  offT=setTimeout(async()=>{offAC=new AbortController();$('#fd_off').textContent='Ищу товары производителей…';
+    try{const R=await searchOFF(raw,offAC.signal);if($('#fd_q').value.trim()!==raw)return;
+      $('#fd_off').textContent=R.length?'':isBarcode(raw)?'Товар с таким штрихкодом не найден — введи значения с упаковки.':L.length?'':'Ничего не нашлось — попробуй короче или введи значения с упаковки.';
+      if(R.length)$('#fd_sug').insertAdjacentHTML('beforeend',`<p class="fdsh">Товары производителей</p>${R.map(fdBtn).join('')}`)}
+    catch(e){if(e.name!=='AbortError')$('#fd_off').textContent='База производителей сейчас недоступна — проверь интернет или введи значения вручную.'}},500)}
+export function fdTot(){const only=$('#fd_only').checked;$('.fdkcal').hidden=!only;$('.fdnums').hidden=only;
+  const e=fdEntry();$('#fd_tot').textContent=e?(()=>{const x=entryTotals(e);return `${C.kc(x.kcal)} ккал${only?'':` · Б ${Math.round(x.p)} г · Ж ${Math.round(x.f)} г · У ${Math.round(x.c)} г`}`})():''}
+function fdEntry(){const name=$('#fd_q').value.trim(),meal=$('#fd_meal').value;
+  if($('#fd_only').checked){const k=num($('#fd_kc').value);return k>0?{name,meal,kcal:k}:null}
+  const g=num($('#fd_g').value),k=num($('#fd_k').value);return g>0&&k!=null?{name,meal,g,k100:k,p100:num($('#fd_p').value),f100:num($('#fd_f').value),c100:num($('#fd_c').value)}:null}
+export function openFD(meal,e){fEdit=e||null;$('#fdvt').textContent=e?'Изменить запись':'Добавить еду';$('#fd_meal').value=e?.meal||meal||'snack';
+  $('#fd_q').value=e?.name||'';$('#fd_g').value=e?.g?fmt(e.g):'';$('#fd_k').value=e?.k100!=null?fmt(e.k100):'';$('#fd_p').value=e?.p100!=null?fmt(e.p100):'';$('#fd_f').value=e?.f100!=null?fmt(e.f100):'';$('#fd_c').value=e?.c100!=null?fmt(e.c100):'';
+  $('#fd_only').checked=!!(e&&e.k100==null);$('#fd_kc').value=e?.kcal?fmt(e.kcal):'';$('#fd_del').hidden=!e;$('#fd_err').textContent='';$('#fd_sug').innerHTML='';fdTot();
+  C.openOv($('#fdv'));(C.mob.matches?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
+export function initFood(ctx){C=ctx;fDay=C.today();
+$('#fsum').addEventListener('change',e=>{if(e.target.id==='fburn'){C.ls.set('lia_addburn',e.target.checked?'1':'0');renderFood()}});
+{$('#p_act').innerHTML=ACTIVITY.map(([v,n,d])=>`<option value="${v}">${esc(n)}: ${esc(d)}</option>`).join('');
+ $('#p_f').innerHTML=Object.entries(FORMULAS).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+ $('#p_goal').innerHTML=Object.entries(GOALS).map(([k,n])=>`<button type="button" data-goal="${k}" aria-pressed="false">${esc(n)}</button>`).join('');
+ $('#fd_meal').innerHTML=MEALS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}
+$('#pform').addEventListener('click',e=>{const b=e.target.closest('[data-sex],[data-goal]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);
+  if(b.dataset.goal)$('#p_rate').disabled=b.dataset.goal==='keep'});
+$('#pform').addEventListener('submit',e=>{e.preventDefault();
+  const p={sex:document.querySelector('[data-sex][aria-pressed=true]').dataset.sex,goal:document.querySelector('[data-goal][aria-pressed=true]').dataset.goal,
+    by:num($('#p_by').value),h:num($('#p_h').value),w:num($('#p_w').value),bf:num($('#p_bf').value),act:+$('#p_act').value,rate:+$('#p_rate').value,f:$('#p_f').value};
+  if(p.by&&(p.by<1920||p.by>+C.today().slice(0,4)-10)){C.flash('Проверь год рождения');$('#p_by').focus();return}
+  C.change({t:'prof',p});pFilled=false;C.flash('Цель сохранена')});
+$('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
+$('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});
+$('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
+$('#fwater').addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(!b)return;C.change({t:'wat',date:fDay,ml:Math.max(0,(C.WA()[fDay]||0)+ +b.dataset.wa)})});
+/* окно продукта */
+$('#faddm').onclick=()=>{const h=new Date().getHours();openFD(h<11?'breakfast':h<16?'lunch':h<21?'dinner':'snack')};
+$('#fsum').addEventListener('click',e=>{if(e.target.closest('#fgear')){const g=$('#fgoal');g.open=true;g.scrollIntoView({block:'start',behavior:'smooth'})}});
+$('#fmeals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fadd)openFD(b.dataset.fadd);else if(b.dataset.fe)openFD(null,C.FD().find(x=>x.id===b.dataset.fe))});
+$('#fd_q').addEventListener('input',()=>{fdSug();fdTot()});
+if(canScan()){$('#fd_scan').hidden=false;$('#fd_scan').onclick=async()=>{const v=$('#fd_video');if(!v.hidden){v.hidden=true;return}v.hidden=false;$('#fd_off').textContent='Наведи камеру на штрихкод…';
+  try{const code=await scanBarcode(v);v.hidden=true;if(code){$('#fd_q').value=code;fdSug()}else $('#fd_off').textContent=''}catch(e){v.hidden=true;$('#fd_off').textContent='Камера недоступна — введи штрихкод цифрами.'}}}
+$('#fd_sug').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;const x=JSON.parse(b.dataset.fo);
+  $('#fd_q').value=x[0];$('#fd_k').value=fmt(x[1]);$('#fd_p').value=fmt(x[2]);$('#fd_f').value=fmt(x[3]);$('#fd_c').value=fmt(x[4]);$('#fd_only').checked=false;$('#fd_sug').innerHTML='';
+  if(!$('#fd_g').value)$('#fd_g').value='100';fdTot();$('#fd_g').focus();$('#fd_g').select()});
+for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEventListener('input',fdTot);
+$('#fd_only').addEventListener('change',fdTot);
+$('#fd_cancel').onclick=()=>C.closeOv($('#fdv'));
+new MutationObserver(()=>{if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});
+$('#fd_del').onclick=()=>{const e=fEdit;C.change({t:'fdel',id:e.id});C.closeOv($('#fdv'));C.flash('Запись удалена',{label: 'Вернуть',fn:()=>C.change({t:'fup',e})})};
+$('#fdform').addEventListener('submit',ev=>{ev.preventDefault();const e=fdEntry();
+  if(!e){$('#fd_err').textContent=$('#fd_only').checked?'Укажи калории порции':'Укажи граммы и калории на 100 г (или выбери продукт из списка)';return}
+  if(!e.name&&!$('#fd_only').checked){$('#fd_err').textContent='Напиши, что это за продукт';$('#fd_q').focus();return}
+  const id=fEdit?.id||('f-'+fDay+'-'+Date.now().toString(36));C.change({t:'fup',e:{...e,id,date:fEdit?.date||fDay}});C.closeOv($('#fdv'));C.flash(fEdit?'Запись обновлена':'Добавлено')});
+
+}
