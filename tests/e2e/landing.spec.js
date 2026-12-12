@@ -122,3 +122,22 @@ test.describe('лендинг на других языках', () => {
     await expect(page.locator('h1')).toHaveText('Твой спорт. Твои правила.');
   });
 });
+
+// Регрессия: в тёмной теме текст лендинга был #111 на #101010 (жёсткий цвет перекрывал тему)
+for (const scheme of ['dark', 'light']) {
+  test(`лендинг: заголовки читаются в ${scheme === 'dark' ? 'тёмной' : 'светлой'} теме`, async ({page}) => {
+    await page.emulateMedia({colorScheme: scheme});
+    await page.goto('/');
+    const low = await page.evaluate(() => {
+      const c = document.createElement('canvas').getContext('2d');
+      const rgb = s => { c.fillStyle = '#000'; c.fillStyle = s; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = s => { const [r, g, b] = rgb(s).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const bg = el => { for (; el; el = el.parentElement) { const b = getComputedStyle(el).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; } return '#fff'; };
+      return [...document.querySelectorAll('main h2, main h3')].filter(el => el.offsetParent).map(el => {
+        const a = lum(getComputedStyle(el).color), b = lum(bg(el));
+        return [(Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), el.textContent.trim().slice(0, 30)];
+      }).filter(([r]) => r < 4.5);
+    });
+    expect(low).toEqual([]);
+  });
+}

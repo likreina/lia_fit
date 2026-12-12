@@ -1,0 +1,22 @@
+name: Требование
+description: Новая функция или изменение поведения
+labels: [feature, needs-owner-review]
+body:
+  - type: textarea
+    id: need
+    attributes: {label: Зачем это нужно, description: Кому и в какой ситуации}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: Что должно получиться}
+    validations: {required: true}
+  - type: textarea
+    id: accept
+    attributes: {label: Критерии приёмки, placeholder: "- [ ] …"}
+    validations: {required: true}
+  - type: dropdown
+    id: area
+    attributes: {label: Раздел, multiple: true, options: [training, programs, nutrition, progress, landing]}
+  - type: dropdown
+    id: prio
+    attributes: {label: Приоритет, options: [P0, P1, P2, P3]}

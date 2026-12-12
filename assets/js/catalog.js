@@ -13,6 +13,8 @@ export const EQ = {
   cb: 'Блок / кроссовер', bw: 'Свой вес', kb: 'Гиря', rb: 'Резинка',
 };
 
+/** @typedef {{n: string, eq: string, m: Record<string, number>, a?: string[], mt?: string, [k: string]: any}} CatalogEx */
+/** @type {(n: string, eq: string, m: Record<string, number>, o?: object) => CatalogEx} */
 const E = (n, eq, m, o = {}) => ({n, eq, m, ...o});
 
 export const CATALOG = [

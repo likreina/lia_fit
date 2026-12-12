@@ -1,9 +1,11 @@
 name: Deploy
 
-# Продакшен — ветка main. Дневник живёт в приватном likreina/lia_fit-data и читается через GitHub API.
+# Стабильная версия — ветка main (корень сайта), тестовая — ветка develop (подпапка /test/).
+# Обе собираются в один сайт GitHub Pages при каждом обновлении любой из веток.
+# Дневник живёт в приватном likreina/lia_fit-data; тестовая версия пишет только в data-test.json.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths-ignore:
       - '**.md'
   workflow_dispatch:
@@ -27,13 +29,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+          path: .develop
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       # сборке нужен esbuild из devDependencies
       - run: npm ci
-      - run: npm run build
+      - name: Стабильная версия (main)
+        run: npm run build
+      - name: Тестовая версия (develop) → /test/
+        working-directory: .develop
+        run: |
+          npm ci
+          CHANNEL=test OUT=../dist/test node scripts/build.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

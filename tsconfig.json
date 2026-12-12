@@ -1,0 +1,14 @@
+{
+  // Проверка типов расчётных модулей по JSDoc (без перехода на TypeScript): npm run typecheck
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2022",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom"],
+    "skipLibCheck": true
+  },
+  "files": ["assets/js/core.js", "assets/js/session.js", "assets/js/program.js", "assets/js/catalog.js"]
+}

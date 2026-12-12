@@ -1,7 +1,7 @@
 // Тоннаж по мышцам: каждое упражнение раскладывается на мышцы в процентах.
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
-import {wtOf, fmt, bandOf, bandHelp, ndOf, sidesOf} from './core.js';
+import {fmt, bandOf, bandHelp, ndOf, sidesOf} from './core.js';
 import {CATALOG} from './catalog.js';
 import {realLoad} from './machines.js';
 

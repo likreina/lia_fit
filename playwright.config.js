@@ -10,7 +10,10 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', {open: 'never'}]] : 'list',
   use: {
     baseURL: `http://localhost:${port}/`,
-    trace: 'off',
+    // диагностика упавших тестов: трасса, снимок экрана и видео сохраняются только при падении
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
     locale: 'ru-RU',
     timezoneId: 'Europe/Moscow',
     // сервис-воркер мешает подмене GitHub API; офлайн-режим проверяется отдельным тестом
@@ -19,10 +22,20 @@ export default defineConfig({
   projects: [
     {name: 'desktop', use: {...devices['Desktop Chrome']}},
     {name: 'mobile', use: {...devices['Pixel 7']}},
+    // остальные браузеры и устройства — отдельный прогон «Браузеры» (PW_ALL=1)
+    ...(process.env.PW_ALL ? [
+      {name: 'firefox', use: {...devices['Desktop Firefox']}},
+      {name: 'webkit', use: {...devices['Desktop Safari']}},
+      {name: 'iphone-se', use: {...devices['iPhone SE']}},
+      {name: 'iphone-15', use: {...devices['iPhone 15']}},
+      {name: 'ipad', use: {...devices['iPad (gen 7)']}},
+      {name: 'galaxy', use: {...devices['Galaxy S9+']}},
+    ] : []),
   ],
   webServer: {
     // тестируем собранный сайт — ровно то, что публикуется
-    command: `node scripts/build.js && node scripts/serve.js dist`,
+    // и тестовую версию в /test/ — как в деплое
+    command: `node scripts/build.js && CHANNEL=test OUT=dist/test node scripts/build.js && node scripts/serve.js dist`,
     env: {PORT: String(port)},
     url: `http://localhost:${port}/`,
     reuseExistingServer: false,

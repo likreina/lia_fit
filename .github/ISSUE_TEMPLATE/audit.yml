@@ -1,0 +1,21 @@
+name: Замечание аудита
+description: Пункт из аудита или отчёта QA
+labels: [audit, needs-qa]
+body:
+  - type: input
+    id: src
+    attributes: {label: Источник, description: Аудит, дата, пункт}
+    validations: {required: true}
+  - type: textarea
+    id: finding
+    attributes: {label: Замечание}
+    validations: {required: true}
+  - type: textarea
+    id: check
+    attributes: {label: Как проверить исправление}
+    validations: {required: true}
+  - type: dropdown
+    id: prio
+    attributes: {label: Приоритет, options: [P0, P1, P2, P3]}
+  - type: markdown
+    attributes: {value: "Перед созданием проверь, что такое замечание ещё не заведено."}
