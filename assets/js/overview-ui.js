@@ -1,0 +1,145 @@
+// «Сегодня»: показатели, что сегодня, кольца, регулярность, рекорды, цели; переключатель периода.
+import {MNAME,MUSCLES,fmtTon,muscleTonnage} from './muscles.js';
+import {cycleLine,moodTodayHTML,moodWeek} from './wellness-ui.js';
+import {dLong,dShort,doneToday,esc,fmt,gymName,live,num,plural,prTxt,prsOf} from './core.js';
+import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
+import {digest,goalProgress,imbalance,periodStats,progression,staleMuscles,streak,suggestWorkout} from './summary.js';
+import {dropDraft,liveActive,liveDrafts,restoreDraft,resumeDraft} from './live-ui.js';
+import {locale} from './i18n.js';
+import {newAct,stepGoal} from './activity-ui.js';
+import {overviewProgram} from './program-ui.js';
+import {sportOf} from './session.js';
+import {sportProgressHTML} from './sport-ui.js';
+
+const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const $=s=>document.querySelector(s);
+let C=null;
+/* ---------- обзор (бенто): показатели, что сегодня, кольца, регулярность, рекорды, цели ---------- */
+let oPer=7,opF='',opT='';
+// мини-график: values — числа (null пропускается), aria-hidden: цифры есть рядом текстом
+function spark(vals,cls=''){const v=vals.map(x=>x==null?null:+x),ok=v.filter(x=>x!=null);if(ok.length<2)return '';
+  const W0=120,H0=40,lo=Math.min(...ok),hi=Math.max(...ok),span=hi-lo||1,n=v.length;
+  const pts=v.map((x,i)=>x==null?null:[i*(W0/(n-1)),H0-4-(x-lo)/span*(H0-10)]).filter(Boolean);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),last=pts[pts.length-1];
+  return `<svg class="spark ${cls}" viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${last[0]} ${H0}L${pts[0][0]} ${H0}Z" class="sa"/><path d="${d}" class="sl"/><circle cx="${last[0]}" cy="${last[1]}" r="3" class="sd"/></svg>`}
+const delta=(cur,prev,inv=false)=>{if(!prev||cur==null)return '';const d=cur/prev-1,good=inv?d<0:d>0,cls=Math.abs(d)<.005?'flat':good?'up':'down';
+  return `<span class="kd ${cls}">${d>0?'↑':d<0?'↓':'→'} ${Math.abs(Math.round(d*100))}%</span>`};
+function ring(pct,cls,r){const c=2*Math.PI*r,p=Math.max(0,Math.min(1,pct));return `<circle class="rb" cx="60" cy="60" r="${r}"/><circle class="rf ${cls}" cx="60" cy="60" r="${r}" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 60 60)"/>`}
+// Приветствие на «Сегодня» по ситуации дня (без маскота)
+const FOXT=['','Сегодня по плану тренировка','Тренировка на сегодня записана'];
+function foxHello(done,plan){
+  // после тренировки — итог дня (поднятый тоннаж), а не повтор уведомления «записана»
+  const kg=done?done.reduce((a,w)=>a+(C.wTon(w)||0),0):0,t=done?(kg>=1000?`Сегодня поднято ${fmt(Math.round(kg/100)/10)} т`:kg>0?`Сегодня поднято ${fmt(Math.round(kg))} кг`:FOXT[2]):plan?FOXT[1]:FOXT[0];
+  // без маскота: одна строка статуса дня
+  return done||plan?`<p class="ovday"><b>${esc(t)}</b></p>`:''}
+export function renderOverview(){if(!C)return;
+  const td=C.today(),MM=C.mcMap(),goal=+C.PR().wgoal||3,ACT=(C.PR().acts||[]).filter(a=>a.date),WA_=[...C.W().filter(w=>!w.arch),...ACT],sk=streak(WA_,goal,td);
+  // период: неделя, месяц или свои даты; сравнение — с таким же отрезком прямо перед ним
+  const oc=oPer==='custom',oEnd=oc?(opT&&opT<td?opT:td):td,oLen=oc?Math.max(1,Math.min(731,Math.round((new Date(oEnd)-new Date(opF||addDays(oEnd,-29)))/864e5)+1)):oPer,S=periodStats(C.W(),C.B(),C.M(),MM,oEnd,oLen),first=C.W().reduce((m,w)=>!m||w.date<m?w.date:m,'');
+  {const pF=addDays(S.from,-oLen),pT=addDays(S.from,-1);S.workouts+=ACT.filter(a=>a.date>=S.from&&a.date<=oEnd).length;S.prevWorkouts+=ACT.filter(a=>a.date>=pF&&a.date<=pT).length}
+  if(oc&&(!first||addDays(S.from,-oLen)<first)){S.prevWorkouts=0;S.prevTonnage=0}
+  const wkStart=weekStartLocal(td),thisWeek=WA_.filter(w=>w.date>=wkStart&&w.date<=td).length;
+  const P=C.nutPlan(),F=periodSummary(C.FD(),C.WA(),S.from,oEnd,P.target||null),Fp=periodSummary(C.FD(),C.WA(),addDays(S.from,-oLen),addDays(S.from,-1),P.target||null),wc=weightChange(C.B(),S.from,oEnd);
+  // недельный тоннаж за 8 недель — для мини-графика
+  const weeks=[...Array(8)].map((_,i)=>addDays(wkStart,-7*(7-i)));
+  const wTon=weeks.map(a=>muscleTonnage(C.W(),C.B(),C.M(),a,addDays(a,6),MM).total);
+  const days14=[...Array(14)].map((_,i)=>addDays(td,i-13)),kcal14=days14.map(d=>{const t=dayTotals(C.FD(),d);return t.n?t.kcal:null});
+  const bw=C.B().filter(m=>m.w>0).sort((a,b)=>a.date<b.date?-1:1),lastW=bw.length?bw[bw.length-1]:null;
+  // кольца за выбранный период: неделя — тренировки с понедельника к цели, месяц — за 30 дней к цели × 30/7;
+  // дни с нормой белка и воды — за те же 7 или 30 дней
+  const mon=oPer!==7,rN=oLen,dN=[...Array(rN)].map((_,i)=>addDays(oEnd,i-rN+1));
+  const rDone=mon?S.workouts:thisWeek,rGoal=mon?Math.round(goal*oLen/7):goal;
+  const protDays=P.protein?dN.filter(d=>dayTotals(C.FD(),d).p>=P.protein*.9).length:0;
+  const waterDays=dN.filter(d=>{const n=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(d));return n&&(C.WA()[d]||0)>=n}).length;
+  // показываем только то, что человек ведёт: еду или воду за последние 30 дней
+  const d30=addDays(td,-29),foodOn=C.FD().some(f=>f.date>=d30&&f.date<=td),waterOn=Object.entries(C.WA()).some(([d,v])=>d>=d30&&d<=td&&v>0);
+  const showProt=!!P.protein&&foodOn,showWater=waterOn;
+  // регулярность: год (52 недели) × 7 дней, яркость — тоннаж дня; сверху месяцы, слева дни недели
+  const HW=52,hmStart=addDays(wkStart,-7*(HW-1)),dayT={};
+  for(const w of C.W())if(w.date>=hmStart&&w.date<=td)dayT[w.date]=(dayT[w.date]||0)+muscleTonnage([w],C.B(),C.M(),'','',MM).total+1;
+  // другие виды спорта: день отмечен, яркость — как у средней силовой (минуты × 40)
+  for(const a of ACT)if(a.date>=hmStart&&a.date<=td)dayT[a.date]=(dayT[a.date]||0)+Math.round((a.sec||a.min*60||1800)/60*40)+1;
+  const hmMax=Math.max(1,...Object.values(dayT)),HL=26,HT=16,MS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  let hm='',hmN=0,bestWk=0,lastMon='';const wkCnt=[];
+  for(let c=0;c<HW;c++){let n=0;const d0=addDays(hmStart,c*7);
+    if(d0.slice(5,7)!==lastMon&&c<HW-1){lastMon=d0.slice(5,7);hm+=`<text x="${HL+c*15}" y="10" font-size="10" fill="var(--mute)">${MS[+lastMon-1]}</text>`}
+    for(let r=0;r<7;r++){const d=addDays(hmStart,c*7+r);if(d>td)continue;const v=dayT[d]||0;if(v){hmN++;n++}
+      hm+=`<rect x="${HL+c*15}" y="${HT+r*15}" width="12" height="12" rx="1" class="${v?'on':''}" style="--v:${(v/hmMax).toFixed(2)}"><title>${esc(dLong(d))}${v?` — тренировка, ${esc(fmtTon(v-1))}`:''}</title></rect>`}
+    wkCnt.push(n);bestWk=Math.max(bestWk,n)}
+  hm+=['Пн','Ср','Пт'].map((t,k)=>`<text x="0" y="${HT+k*30+10}" font-size="10" fill="var(--mute)">${t}</text>`).join('');
+  const fw=wkCnt.findIndex(n=>n>0),activeW=fw<0?0:HW-fw,avgW=activeW?Math.round(hmN/activeW*10)/10:0;
+  const WL=live(C.W()),allRecs=WL.flatMap(w=>prsOf(WL,w).map(p=>({...p,date:w.date}))).sort((a,b)=>a.date<b.date?1:-1),recs=allRecs.slice(0,6);
+  const recsP=allRecs.filter(r=>r.date>=S.from&&r.date<=oEnd),dg=S.workouts?digest(C.W(),C.B(),C.M(),C.MC(),S.from,oEnd):null,bestG=dg?.all?.length?dg.all.reduce((a,x)=>x.pct>a.pct?x:a):null,tT=dayTotals(C.FD(),td);
+  const st=staleMuscles(WL,C.M(),td),sg=suggestWorkout(WL,C.M(),td),old=st.filter(x=>x.days!=null&&x.days>=4).slice(0,4),fresh=st.filter(x=>x.days!=null&&x.days<=1).map(x=>MNAME[x.k].toLowerCase());
+  const sw=sg?.workout,tips=sw?(sw.items||[]).map(it=>{const rows=WL.flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=progression(rows);return p?{ex:it.ex,p}:null}).filter(Boolean).slice(0,3):[];
+  const imb=imbalance(S.per),goals=(C.PR().goals||[]).map(g=>({...g,...goalProgress(WL,g)}));
+  const per=oc?`${dShort(S.from)} — ${dShort(oEnd)}`:oPer===7?'7 дней':'30 дней';
+  const STP=C.PR().steps||{},stOn=Object.entries(STP).some(([d,v])=>d>=d30&&d<=td&&v>0),stV=dN.map(d=>STP[d]).filter(v=>v>0),stAvg=stV.length?stV.reduce((x,y)=>x+y,0)/stV.length:null,stToday=STP[td]||0,st14=days14.map(d=>STP[d]||null);
+  $('#bento').classList.toggle('k3',!foodOn);
+  C.setHTML($('#bento'),`
+  <section class="panel btoday thero bwide" id="ovtoday" aria-labelledby="ovth"><h3 id="ovth">Сегодня <span class="ovdate">${esc(new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))}</span></h3>
+    ${foxHello((d=>d.length?d:null)(C.W().filter(w=>w.date===td)),!!sw||overviewProgram()!=null)}
+    ${C.PR().sex==='f'?cycleLine(td):''}
+    ${(()=>{const pg=C.ctxIsSport()?null:overviewProgram();return pg!=null?pg:C.W().some(w=>w.date===td)&&!C.ctxIsSport()?`<div class="ovplan ovdone"><p class="ovpt">${esc(doneToday(C.PR().sex))}</p><p class="note">Отдыхай и восстанавливайся — следующую тренировку подскажу завтра.</p></div>`:!C.W().length?`<div class="ovplan ovempty"><p class="ovpt">Начни с первой тренировки</p><p class="note">Запиши, что делала или делал сегодня, или загрузи программу тренера — дневник сам посчитает прогресс.</p><div class="qrow">${C.canWrite()?`<button type="button" class="primary" data-qa="w">Записать первую тренировку</button>`:''}<a class="btn ghost" href="#program">Загрузить программу</a><a class="btn ghost" href="./?demo">Посмотреть пример</a></div></div>`:(sw&&!C.ctxIsSport()?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(gymName(sw.gym))} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
+      ${tips.length?`<ul class="ovtips">${tips.map(t=>`<li><b>${esc(t.ex)}</b>: ${esc(fmt(t.p.w))} кг × ${t.p.r}<small> — ${esc(t.p.why)}</small></li>`).join('')}</ul>`:''}
+      ${C.canWrite()?`<div class="qrow">${liveActive()?`<button type="button" class="primary" data-qa="live">Продолжить тренировку</button>`:`<button type="button" class="primary" data-ovday="${esc(sw.id)}">Начать тренировку дня</button>`}<button type="button" class="ghost" data-ovform="${esc(sw.id)}">Записать формой</button></div>`:''}</div>`:`<div class="ovplan ovrest"><p class="ovpt">${C.ctxIsSport()?`Сегодня ещё нет записей: ${esc(sportOf(C.ctxSport()).n.toLowerCase())}`:'Сегодня тренировка не запланирована'}</p><p class="note">Можно отдохнуть или записать любую активность — самочувствие отметь ниже.</p></div>`)})()}
+</section>
+  <nav class="qacts bwide" aria-label="Быстрые действия">${C.canWrite()?`${C.ctxIsSport()&&!liveActive()?`<button type="button" class="primary qmain" data-qa="sport"><span>Записать: ${esc(sportOf(C.ctxSport()).n.toLowerCase())}</span></button>`:`<button type="button" class="primary qmain" data-qa="live"><span>${liveActive()?'Продолжить тренировку':'Начать тренировку'}</span></button>`}<button type="button" data-qa="w"><span>Записать прошлую тренировку</span></button>`:''}<a href="#food"><span>Добавить еду</span></a><a href="#body"><span>Записать замер</span></a><a href="#steps"><span>Записать шаги</span></a></nav>
+${C.ctxIsSport()?`<div class="bwide ovsport">${sportProgressHTML(C.W(),C.PR(),td,C.lastBW(),C.ctxSport())}</div>`:''}
+${C.canWrite()?moodTodayHTML(td,C.PR().sex==='f'):''}
+${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
+`:''}${foodOn||P.target?`  <section class="panel tfood bwide" aria-labelledby="tfh"><h3 id="tfh">Питание сегодня</h3><p class="tfk"><b>${tT.n?C.kc(tT.kcal):'0'}</b>${P.target?`<span> / ${C.kc(P.target)}</span>`:''}</p>${P.target?`<span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,Math.round((tT.kcal||0)/P.target*100))}%"></i></span>`:''}
+    <dl class="tfm"><div><dt>Белки</dt><dd>${Math.round(tT.p||0)}${P.protein?`<small> / ${Math.round(P.protein)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Жиры</dt><dd>${Math.round(tT.f||0)}${P.fat?`<small> / ${Math.round(P.fat)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Углеводы</dt><dd>${Math.round(tT.c||0)}${P.carbs?`<small> / ${Math.round(P.carbs)} г</small>`:'<small> г</small>'}</dd></div></dl>${tT.n?'':`<a class="ks" href="#food">Добавить первый приём пищи</a>`}</section>`:''}
+  <div class="bhd"><h2 class="sr">Обзор</h2><div class="chips seg2 seg2-2" role="group" aria-label="Период показателей"><button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button><button type="button" class="chip" data-op="custom" aria-pressed="${oc}">Свои даты</button></div>${oc?`<span class="pbd"><input type="date" id="op_f" value="${esc(S.from)}" max="${td}" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="op_t" value="${esc(oEnd)}" max="${td}" aria-label="Конец периода"></span>`:''}</div>
+  <section class="panel trep bwide str" aria-labelledby="trh"><h3 id="trh">${oPer===7?'Твоя неделя в цифрах':oPer===30?'Твой месяц в цифрах':'Период в цифрах'}</h3>
+    <dl class="trk"><div><dt>Тренировки</dt><dd>${rDone}<small> / ${rGoal}</small></dd></div><div><dt>Тоннаж</dt><dd>${esc(fmtTon(S.tonnage))}</dd></div><div><dt>Рекорды</dt><dd>${recsP.length}</dd></div><div><dt>Лучший рост</dt><dd class="${bestG&&bestG.pct>0?'up':''}">${bestG&&bestG.pct>0?esc(C.pctT(bestG.pct)):'—'}</dd>${bestG&&bestG.pct>0?`<small class="trx">${esc(bestG.ex)}</small>`:''}</div></dl>
+    ${recsP.length?`<p class="trmain"><span class="trl">Главное</span> Новый рекорд: <b>${esc(recsP[0].ex)}</b> — ${esc(prTxt(recsP[0]))}</p>`:bestG&&bestG.pct>0?`<p class="trmain"><span class="trl">Главное</span> Сильнее всего выросло: <b>${esc(bestG.ex)}</b></p>`:rDone>=rGoal&&rDone?`<p class="trmain"><span class="trl">Главное</span> Цель по тренировкам выполнена</p>`:S.workouts?'':'<p class="note">За этот период тренировок нет.</p>'}${moodWeek(S.from,oEnd)}</section>
+  <div class="kpis">
+  <section class="kpi panel" aria-label="Тренировки"><span class="kl">Тренировки за ${per}</span><b class="kv">${S.workouts}</b>${delta(S.workouts,S.prevWorkouts)}<span class="ks">${sk?`<span class="fx-fire">Серия ${sk} ${plural(sk,'неделя','недели','недель')}</span>`:oc&&!S.prevWorkouts?'':`было ${S.prevWorkouts}`}</span></section>
+  <section class="kpi panel kring" aria-labelledby="orh"><span class="kl" id="orh">${showProt||showWater?(mon?'Кольца месяца':'Кольца недели'):(mon?'Цель на месяц':'Цель на неделю')}</span>
+    <div class="rings"><svg viewBox="0 0 120 120" role="img" aria-label="Тренировки ${rDone} из ${rGoal}${showProt?`, белок ${protDays} из ${rN} дней`:''}${showWater?`, вода ${waterDays} из ${rN} дней`:''}">${ring(rDone/rGoal,'r1',52)}${showProt?ring(protDays/rN,'r2',40):''}${showWater?ring(waterDays/rN,'r3',showProt?28:40):''}</svg>
+    <ul class="rleg"><li><i class="r1"></i><span>Тренировки</span><b>${rDone} / ${rGoal}</b></li>${showProt?`<li><i class="r2"></i><span>Белок</span><b>${protDays} / ${rN}</b></li>`:''}${showWater?`<li><i class="r3"></i><span>Вода</span><b>${waterDays} / ${rN}</b></li>`:''}</ul></div>
+    <a class="ks" href="#profile">${goal} ${plural(goal,'тренировка','тренировки','тренировок')} в неделю · изменить</a></section>
+  <section class="kpi panel str" aria-label="Тоннаж"><span class="kl">Тоннаж за ${per}</span><b class="kv">${esc(fmtTon(S.tonnage))}</b>${delta(S.tonnage,S.prevTonnage)}${spark(wTon)}</section>
+${foodOn?`  <section class="kpi panel" aria-label="Калории"><span class="kl">Калории в день</span><b class="kv">${F.logged?C.kc(F.avg):'—'}</b>${F.logged&&Fp.logged?delta(F.avg,Fp.avg):''}<span class="ks">${P.target?`норма ${C.kc(P.target)}`:'задай цель в «Питании»'}</span>${spark(kcal14,'s2')}</section>`:''}
+  <section class="kpi panel" aria-label="Вес"><span class="kl">Вес</span><b class="kv">${lastW?esc(fmt(lastW.w)):'—'}<small> кг</small></b>${wc?`<span class="kd ${wc.kg<0?'up':wc.kg>0?'down':'flat'}">${wc.kg>0?'↑':wc.kg<0?'↓':'→'} ${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг</span>`:''}${spark(bw.slice(-10).map(m=>m.w),'s3')}</section>
+${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Шаги в день</span><b class="kv">${stAvg?esc(Math.round(stAvg).toLocaleString('ru-RU')):'—'}</b><span class="ks">цель ${esc(stepGoal(C.PR()).toLocaleString('ru-RU'))}${stToday?` · сегодня ${esc(stToday.toLocaleString('ru-RU'))}`:''}</span>${spark(st14,'s2')}</section>`:''}
+  </div>
+
+  <section class="panel brecs bwide str" aria-labelledby="oph"><h3 id="oph">Рекорды</h3>${recs.length?`<ol class="recl">${recs.map(r=>`<li><span class="rd">${esc(dShort(r.date))}</span><span class="rn">${esc(r.ex)}</span><b>${esc(prTxt(r))}</b></li>`).join('')}</ol>`:'<p class="empty">Рекордов пока нет — всё впереди</p>'}</section>
+
+  <section class="panel bgoals ovgoals bwide str" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3>${goals.length?`<ul class="gll">${goals.map(g=>{const p=Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${esc(g.r)}</span></p><span class="gp" title="по расчётной силе">${g.done?'✓':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${C.canWrite()?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}">✎</button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></span></li>`}).join('')}</ul><p class="note gnote">% — сколько пройдено до цели по расчётной силе (≈1ПМ).</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
+    ${C.canWrite()?`<details class="ovgadd" id="ovgadd"${goals.length?'':' open'}><summary>+ Добавить цель</summary><form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${C.exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">Добавить</button></form></details>`:''}</section>
+`);
+  // главная кнопка уже есть в «Что сегодня» — не дублируем её в быстрых действиях
+  if($('#ovtoday .qrow .primary,#ovtoday [data-pgstart]'))$('#bento .qacts [data-qa="live"]')?.remove();
+  C.setHTML($('#mhint'),`<section class="panel mtodo str" aria-label="Что подтянуть">
+    ${old.length?`<p class="ovl">Давно не было нагрузки</p><ul class="ovstale">${old.map(x=>`<li><span>${esc(MNAME[x.k])}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:'<p class="ovl">Все мышцы получали нагрузку в последние 3 дня.</p>'}
+    ${fresh.length?`<p class="note">Восстанавливаются: ${esc(fresh.join(', '))}.</p>`:''}
+    ${imb.length?`<div class="ovbal"><p class="ovl">Баланс за ${per}</p>${imb.map(t=>`<p class="ovimb">⚖ ${esc(t)}.</p>`).join('')}${S.missed.length&&S.missed.length<MUSCLES.length?`<p class="note">Без нагрузки: ${esc(S.missed.map(k=>MNAME[k].toLowerCase()).join(', '))}.</p>`:''}</div>`:''}</section>`);
+  C.setHTML($('#jheat'),`<section class="panel bheat jheat" aria-labelledby="ohh"><h3 id="ohh">Регулярность</h3><p class="note">${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год</p><p class="hmleg" aria-label="Цвет клетки — тоннаж за день: светлее — меньше, темнее — больше"><span>меньше</span>${[.15,.4,.7,1].map(v=>`<i style="--v:${v}"></i>`).join('')}<span>больше</span></p>
+    <div class="hmrow"><div class="hmwrap" tabindex="0" role="group" aria-label="Календарь тренировок, листается вбок"><svg class="hm" viewBox="0 0 ${HL+HW*15} ${HT+7*15}" role="img" aria-label="Календарь тренировок за год: ${hmN} тренировочных дней">${hm}</svg></div>
+    <dl class="hmst"><div><dt>В среднем</dt><dd>${esc(fmt(avgW))}<small> в неделю</small></dd></div><div><dt>Лучшая неделя</dt><dd>${bestWk}<small> ${plural(bestWk,'тренировка','тренировки','тренировок')}</small></dd></div><div><dt>Серия</dt><dd>${sk}<small> ${plural(sk,'неделя','недели','недель')} с целью</small></dd></div></dl></div></section>`);
+  {const hw=document.querySelector('#jheat .hmwrap');if(hw)requestAnimationFrame(()=>{hw.scrollLeft=hw.scrollWidth})}
+}
+const weekStartLocal=iso=>{const d=new Date(iso+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
+let gEdit=null;
+export function initOverview(ctx){C=ctx;
+$('#bento').addEventListener('change',e=>{if(e.target.id==='op_f'||e.target.id==='op_t'){opF=$('#op_f').value;opT=$('#op_t').value;renderOverview()}});
+$('#bento').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.op){oPer=b.dataset.op==='custom'?'custom':+b.dataset.op;renderOverview()}
+  else if(b.dataset.ovday)C.liveToday(b.dataset.ovday);
+  else if(b.dataset.ovform)C.startToday(b.dataset.ovform);
+  else if(b.dataset.qa==='w')C.pickSport('past');
+  else if(b.dataset.qa==='live')C.pickSport('start');
+  else if(b.dataset.qa==='sport')newAct(C.ctxSport());
+  else if(b.dataset.drs!=null)resumeDraft(+b.dataset.drs);
+  else if(b.dataset.drd!=null){const x=dropDraft(+b.dataset.drd);C.flash('Черновик удалён',x?{label:'Вернуть',fn:()=>restoreDraft(x)}:undefined)}
+  else if(b.dataset.wg){C.change({t:'prof',p:{wgoal:Math.max(1,Math.min(7,(+C.PR().wgoal||3)+ +b.dataset.wg))}})}
+  else if(b.dataset.ged){const g=(C.PR().goals||[]).find(x=>x.id===b.dataset.ged);if(!g)return;gEdit=g.id;$('#ovgadd').open=true;$('#og_ex').value=g.ex;$('#og_w').value=fmt(g.w);$('#og_r').value=g.r;$('#og_w').focus();C.flash('Измени цель и нажми «Добавить»')}
+  else if(b.dataset.gdel){C.change({t:'prof',p:{goals:(C.PR().goals||[]).filter(g=>g.id!==b.dataset.gdel)}})}});
+$('#bento').addEventListener('submit',e=>{if(e.target.id!=='ovgf')return;e.preventDefault();const w=num($('#og_w').value),r=Math.round(num($('#og_r').value)||1);
+  if(!(w>0)){C.flash('Укажи целевой вес');$('#og_w').focus();return}
+  const ng={id:gEdit||'g-'+Date.now().toString(36),ex:$('#og_ex').value,w,r},had=gEdit&&(C.PR().goals||[]).some(g=>g.id===gEdit);gEdit=null;
+  C.change({t:'prof',p:{goals:had?C.PR().goals.map(g=>g.id===ng.id?ng:g):[...(C.PR().goals||[]),ng]}});C.flash(had?'Цель изменена':'Цель добавлена')});
+}
