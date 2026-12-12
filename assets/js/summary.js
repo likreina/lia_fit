@@ -1,6 +1,6 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {e1, prsOf, repProgress} from './core.js';
-import {compKey, condText} from './exercises.js';
+import {e1, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
 const DAY = 864e5;
@@ -132,11 +132,13 @@ export function digest(W, B, overrides, machines, from, to) {
   const cur = W.filter(w => w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
   const by = new Map();
   // сравниваются только сопоставимые записи: тот же вариант, тренажёр, число гантелей, степ, опора (раздел 10.2)
-  for (const w of cur) for (const it of w.items || []) { if (it.wu) continue; const k = compKey(it), a = by.get(k) || []; a.push({...it, date: w.date}); by.set(k, a); }
+  // F-01: ключ — с залом; вес — внешний (2 гантели × вес); неизвестное число гантелей в силу не входит;
+  // противовес гравитрона — не вес (сравниваются повторы)
+  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
   const names = new Map();
   for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
   const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;
-    return rp ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last, weighted: rp.weighted} : null; }).filter(Boolean);
+    return rp && rp.pct != null ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last, weighted: rp.weighted} : null; }).filter(Boolean);
   // «сила в среднем» — только по силовым упражнениям с весом (≈1ПМ), повторы без веса — отдельно
   const sx = ex.filter(x => x.weighted), avg = sx.length ? sx.reduce((s, x) => s + x.pct, 0) / sx.length : null;
   const bw = (B || []).filter(m => m.w > 0).sort((a, b) => (a.date < b.date ? -1 : 1));

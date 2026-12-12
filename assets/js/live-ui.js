@@ -597,7 +597,8 @@ export function initLive(ctx) {
       if (str && cur === v) return;
       if (cur === v && key === 'nd' && ex.nd === v) return;
       // R-04: «без степа» / «без опоры» хранится явным 0 — иначе старый текст снова включит условие
-      const at = setCond(S.list, i, key, v);
+      // F-04: «Обычная»/«Обычный» хранится явным 'norm' — иначе название снова включит условие
+      const at = setCond(S.list, i, key, v == null && (key === 'rom' || key === 'grip') ? 'norm' : v);
       if (key === 'nd') S.list[at].nd = v;
       if (key === 'sp' && v === 1 && resolve(S.list[at]).vid === 'db') S.list[at].nd = 1;
       save(); render();

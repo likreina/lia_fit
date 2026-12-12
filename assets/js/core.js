@@ -36,12 +36,16 @@ export function repProgress(rows,k=3){
   // длинные подходы сравниваются по рабочему весу (без пересчёта в 1ПМ) — kind:'w'
   const wt=rows.some(r=>r.w>0),all=rows.filter(r=>r.r>0&&(!wt||r.w>0)),st=wt?all.filter(r=>r.r<=E1_MAX):all,useE=!wt||new Set(st.map(r=>r.date)).size>=2,use=useE?st:all,D=new Map();
   for(const r of use){const v=wt?(useE?e1(r.w,r.r):r.w):r.r,t=wt?tonOf(r.w1!=null?{...r,w:r.w1}:r):(r.s||1)*r.r,c=D.get(r.date);
-    if(!c)D.set(r.date,{best:{...r,v},ton:t});else{c.ton+=t;if(v>c.best.v)c.best={...r,v}}}
+    if(!c)D.set(r.date,{best:{...r,v},ton:t,all:[r]});else{c.ton+=t;c.all.push(r);if(v>c.best.v)c.best={...r,v}}}
   const s=[...D.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(x=>x[1]);
   if(s.length<2)return null;
   const q=Math.max(1,Math.min(k,Math.floor(s.length/2))),mx=a=>a.reduce((m,x)=>x.best.v>m.v?x.best:m,a[0].best),av=a=>a.reduce((t,x)=>t+x.ton,0)/a.length;
-  const A=mx(s.slice(0,q)),Z=mx(s.slice(-q)),ta=av(s.slice(0,q)),tz=av(s.slice(-q));
-  return {pct:Z.v/A.v-1,first:A,last:Z,dw:wt?Math.round((Z.w-A.w)*100)/100:null,e1a:wt&&useE?A.v:null,e1z:wt&&useE?Z.v:null,by:wt?(useE?'e1':'w'):'r',ton:ta>0?tz/ta-1:null,tonA:ta,tonZ:tz,weighted:wt,n:s.length};
+  let A=mx(s.slice(0,q)),Z=mx(s.slice(-q)),pct=Z.v/A.v-1;const ta=av(s.slice(0,q)),tz=av(s.slice(-q));
+  // F-03: длинные подходы (без ≈1ПМ) сравниваются только на одинаковое число повторов: 20×15 → 30×11 — не «+50 %».
+  // Пара — наибольшее общее число повторов в первых и последних тренировках; нет пары — процента нет.
+  if(wt&&!useE){const top=a=>{const m=new Map();for(const x of a)for(const r of [x.best,...(x.all||[])])if(!m.has(r.r)||r.w>m.get(r.r).w)m.set(r.r,r);return m},a=top(s.slice(0,q)),z=top(s.slice(-q)),rr=[...a.keys()].filter(r=>z.has(r)).sort((x,y)=>y-x)[0];
+    if(rr!=null){A={...a.get(rr),v:a.get(rr).w};Z={...z.get(rr),v:z.get(rr).w};pct=A.w>0?Z.w/A.w-1:null}else pct=null}
+  return {pct,first:A,last:Z,dw:wt?Math.round((Z.w-A.w)*100)/100:null,e1a:wt&&useE?A.v:null,e1z:wt&&useE?Z.v:null,by:wt?(useE?'e1':'w'):'r',ton:ta>0?tz/ta-1:null,tonA:ta,tonZ:tz,weighted:wt,n:s.length};
 }
 // Тренировка на сегодня уже сделана — похвала по полу из анкеты
 export const doneToday=sex=>sex==='m'?'Ты уже потренировался сегодня — молодец! 💪':sex==='f'?'Ты уже потренировалась сегодня — умница! 💪':'Сегодняшняя тренировка сделана — так держать! 💪';
@@ -106,10 +110,13 @@ export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2
 // делается на обе стороны и в Смите с общим весом тоже (раздел 11.2). Явное sd в записи важнее.
 export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;const n=resolve(it).p.nd;return n===1||n===2?n:1};
 export const ndAmb=it=>!!it&&wtOf(it)==='arm'&&it.nd!==1&&it.nd!==2&&resolve(it).amb.includes('nd');
+// ≈1ПМ записи: внешний вес; не считается по противовесу гравитрона и при неизвестном числе гантелей (F-01, F-02)
+export const e1Rec=it=>it&&!isAssistW(it)&&!ndAmb(it)?e1s(extW(it),it.r):null;
 export const extW=it=>it&&it.w>0?it.w*ndOf(it):(it?.w??null);
 export const sidesOf=it=>{if(it.sd===1||it.sd===2)return it.sd;const t=wtOf(it),u=resolve(it).uni;if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!u?1:2;return u?2:1};
 // тоннаж записи: подходы × повторы × внешний вес × стороны (по каждому подходу, если они записаны отдельно)
-export const tonOf=it=>{const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
+// F-02: вес на гравитроне — помощь (противовес), а не поднятый вес: в тоннаж не входит
+export const tonOf=it=>{if(isAssistW(it))return 0;const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
 // старое имя: нагрузка на ногу в болгарских — то же, что внешний вес
 export const legFromArms=r=>ndOf(r)===2&&r.w>0?r.w*2:null;
 export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const n=ndOf(r);return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+WTL[wtOf(r)]};
@@ -121,7 +128,7 @@ export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>
 export function csv(W){
   const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const L=[['Дата','Зал','Упражнение','Тренажёр','Подходы','Повторы','Вес кг','Вес считается','≈1ПМ','Уровень','Заметка'].join(';')];
-  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:ndOf(it)===2?'2 гантели':'на руку'}[wtOf(it)],fmt(e1s(extW(it),it.r)&&Math.round(e1s(extW(it),it.r)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
+  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),{total:'общий',leg:'на ногу',arm:ndOf(it)===2?'2 гантели':'на руку'}[wtOf(it)],fmt(e1Rec(it)&&Math.round(e1Rec(it)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
   return '﻿'+L.join('\r\n');
 }
 export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};
