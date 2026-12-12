@@ -82,6 +82,21 @@ jobs:
         run: |
           t=$(node -p "require('./dist-test/version.json').commit")
           [ "$t" = "${T:0:7}" ] || { echo "собран $t, проверен ${T:0:7}"; exit 1; }
+      # Готовая сборка TEST (лендинг, приложение, ресурсы, version.json) — артефактом на 14 дней.
+      # В папке только то, что собрано из репозитория: данных пользователей и ключей там нет; проверяем на всякий случай.
+      - name: Проверка сборки на ключи и личные данные
+        run: |
+          if grep -rlE 'github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{30,}|BEGIN (RSA |EC )?PRIVATE KEY' dist-test; then
+            echo "В сборке найден ключ — артефакт не сохраняется"; exit 1; fi
+          if find dist-test -name 'data.json' -o -name '*.xlsx' | grep -q .; then echo "В сборке файл с данными"; exit 1; fi
+      - name: Артефакт STREBIVO-QA-build
+        uses: actions/upload-artifact@v4
+        with:
+          name: STREBIVO-QA-build
+          path: dist-test/
+          retention-days: 14
+          include-hidden-files: false
+          if-no-files-found: error
       - name: Публикация
         id: pub
         env:
