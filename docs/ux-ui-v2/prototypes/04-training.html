@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STREBIVO — тренировочный модуль</title>
+<link rel="stylesheet" href="../../../tests/preview/fonts.css">
+
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#E9E9E9,#070707);--pgink:light-dark(#111,#EDEDED);--pgmute:light-dark(#5C5C5C,#A3A3A3);--pgline:light-dark(#D3D3D3,#2C2C2C);--pgcard:light-dark(#fff,#151515)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--pgink);font:16px/24px Inter,system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:24px;padding:16px 24px 48px;max-width:1880px;margin:0 auto;align-items:start}
+@media (max-width:1400px){.wrap{grid-template-columns:280px minmax(0,1fr)}.side.r{grid-column:1/-1}}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);padding:16px}}
+h1.pt{font-size:28px;line-height:36px;margin:0 0 8px;font-weight:700}
+.side p,.side li{font-size:14px;line-height:20px;color:var(--pgmute)}
+.side h3{font-size:16px;line-height:24px;margin:16px 0 8px}
+.side ul{margin:0;padding-left:18px}.side li{margin-bottom:8px}.side li b{color:var(--pgink);font-weight:600}
+.ctl{display:grid;gap:16px;background:var(--pgcard);border:1px solid var(--pgline);border-radius:8px;padding:16px;margin-top:16px}
+.ctl .g{display:grid;gap:8px}.ctl .g>span{font-size:14px;color:var(--pgmute)}
+.seg2{display:flex;flex-wrap:wrap;border:1px solid var(--pgline);border-radius:6px;overflow:hidden}
+.seg2 button{flex:1 1 auto;border:0;background:none;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--pgink);min-height:44px;padding:0 8px;cursor:pointer}
+.seg2 button+button{border-left:1px solid var(--pgline)}.seg2 button.on{background:var(--pgink);color:var(--pg)}
+.scrl{display:grid;gap:0;border:1px solid var(--pgline);border-radius:6px;overflow:hidden}
+.scrl button{border:0;border-top:1px solid var(--pgline);background:none;color:var(--pgink);text-align:left;min-height:44px;padding:8px 12px;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;display:flex;gap:8px}
+.scrl button:first-child{border-top:0}.scrl button i{font-style:normal;color:var(--pgmute);width:20px;flex:none}
+.scrl button.on{background:var(--pgink);color:var(--pg)}.scrl button.on i{color:var(--pg)}
+select.ps{min-height:44px;border:1px solid var(--pgline);border-radius:6px;background:var(--pgcard);color:var(--pgink);font:500 14px Inter,system-ui,sans-serif;padding:0 8px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap0{font-size:14px;color:var(--pgmute);text-align:center}
+.dev{position:relative;border:1px solid var(--pgline);border-radius:8px;overflow:hidden;background:#000;flex:none;transform-origin:top left}
+.st{display:inline-block;font-size:14px;font-weight:600;border-radius:6px;padding:0 4px;margin-left:4px;box-shadow:inset 0 0 0 1px var(--pgline)}
+.st.new{box-shadow:inset 0 0 0 1px #8A4B00;color:light-dark(#8A4B00,#F5B547)}
+/* STREBIVO DS 2.0 — общий слой для всех прототипов. Значения только из tokens.css и DESIGN.md:
+   отступы 4·8·16·24·32·48·64; радиусы --r 6 (кнопки, поля, чипы, плашки), --rl 8 (карточки, листы, окна), круг — только метки, кольца и бегунок переключателя;
+   шрифт 14/20 · 16/24 · 20/28 · 28/36 (компьютер 32/40) · 40/44; цель касания 44 × 44. */
+.app{--bg:#F5F5F5;--card:#FFFFFF;--card2:#F7F7F7;--ink:#111111;--mute:#5C5C5C;--line:#E3E3E3;--soft:#F4F4F4;
+ --acc:#D62D20;--acc2:#B8241A;--acc-ink:#C42A1E;--on-acc:#FFFFFF;--accsoft:rgba(214,45,32,.07);
+ --ok:#1F7A3A;--ok-soft:#E7F4EC;--warn:#8A4B00;--warn-soft:#FBF0DD;--err:#B42318;--err-soft:#FCEBE9;
+ --d1:#111111;--d2:#2F6FB5;--d3:#C77700;--d4:#7A4BB0;--scrim:rgba(0,0,0,.4);
+ --s0:4px;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;
+ --r:6px;--rl:8px;--tap:44px;--bar:64px;
+ background:var(--bg);color:var(--ink);font:400 16px/24px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.app.dk{--bg:#101010;--card:#191919;--card2:#252525;--ink:#F5F5F5;--mute:#AAAAAA;--line:#343434;--soft:#1A1A1A;
+ --acc2:#E5463A;--acc-ink:#F0473A;--accsoft:rgba(240,71,58,.12);--ok:#48B68A;--ok-soft:#12291D;--warn:#F5B547;--warn-soft:#33260E;--err:#DC7272;--err-soft:#341818;
+ --d1:#F5F5F5;--d2:#6FA8E8;--d3:#F0A23A;--d4:#B590E6;--scrim:rgba(0,0,0,.6)}
+.app *,.app *::before,.app *::after{box-sizing:border-box;min-width:0}
+:where(.app) :is(button,a,input,select){font:inherit;color:inherit}
+:where(.app) button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:where(.app) a{text-decoration:none}
+.app :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app h1,.app h2,.app h3,.app p{margin:0}
+/* шрифт */
+.t-h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.01em}
+.t-h2{font-size:20px;line-height:28px;font-weight:600}
+.t-big{font-size:40px;line-height:44px;font-weight:600}
+.t-b{font-size:16px;line-height:24px}
+.t-s,.sub{font-size:14px;line-height:20px;color:var(--mute)}
+.lbl{font-size:14px;line-height:20px;color:var(--mute)}
+@container (min-width:900px){.t-h1{font-size:32px;line-height:40px}}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:16px;height:16px}
+.row{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+.col{display:grid;gap:var(--s2)}
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;padding:0 var(--s3);border-radius:var(--r);font-weight:600;font-size:16px;line-height:24px;white-space:nowrap}
+.btn.p{background:var(--acc);color:var(--on-acc)}
+.btn.p:active,.btn.p.pr{background:var(--acc2)}
+.btn.s{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.s:active,.btn.s.pr{background:var(--soft)}
+.btn.sm{min-height:44px;padding:0 var(--s2)}
+.btn.w{width:100%}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.lnk{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap);text-decoration:underline;text-underline-offset:3px;font-size:16px}
+.lnk.sm{font-size:14px}
+.lnk.d{color:var(--err)}
+.ib{width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);flex:none}
+.ib.b{box-shadow:inset 0 0 0 1px var(--line)}
+.ib:active{background:var(--soft)}
+/* чип: зона касания 44, видимая плашка 36 (рисуется ::before) */
+.chip{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:var(--s0);min-height:var(--tap);min-width:var(--tap);padding:0 var(--s2);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none}
+.chip::before{content:"";position:absolute;inset:var(--s0) 0;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);z-index:-1}
+.chip.on{color:var(--bg)}
+.chip.on::before{background:var(--ink);box-shadow:none}
+.chip[disabled]{opacity:.4}
+.chips{display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;padding:0 var(--s2);margin:0 calc(-1 * var(--s2))}
+.chips::-webkit-scrollbar{display:none}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.seg button{min-height:var(--tap);padding:0 var(--s2);font-size:14px;font-weight:500}
+.seg button+button{box-shadow:inset 1px 0 0 var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+/* переключатель: зона 44 × 52, дорожка 24 × 40 */
+.sw{position:relative;width:52px;height:var(--tap);flex:none}
+.sw::before{content:"";position:absolute;left:6px;top:10px;width:40px;height:24px;border-radius:12px;background:var(--line)}
+.sw::after{content:"";position:absolute;left:10px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--card);transition:transform .15s}
+.sw[aria-checked=true]::before{background:var(--ink)}
+.sw[aria-checked=true]::after{transform:translateX(16px);background:var(--bg)}
+/* поля */
+.fld{display:grid;gap:var(--s0)}
+.fld label{font-size:14px;line-height:20px;color:var(--mute)}
+.fld input,.fld .sel{height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);font-size:16px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.fld input::placeholder{color:var(--mute)}
+.fld.f input,.fld input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
+.fld.e input{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}
+.fld .msg{font-size:14px;line-height:20px;display:flex;gap:var(--s0);align-items:center;color:var(--mute)}
+.fld.e .msg{color:var(--err)}
+.fld.x input{opacity:.45}
+.srch{display:flex;align-items:center;gap:var(--s1);height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);color:var(--mute)}
+.srch input{border:0;background:none;outline:0;height:100%;flex:1;font-size:16px;color:var(--ink)}
+.srch:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.app .srch input:focus-visible{outline:0}
+/* степпер */
+.stp .f{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;height:52px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.stp .f button{font-size:20px}
+.stp .v{display:flex;align-items:center;justify-content:center;border-inline:1px solid var(--line);font-size:20px;font-weight:600}
+.stp.g .v{color:var(--mute);font-weight:400}
+.stp.fo .f{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stp.x{opacity:.45}
+/* шапка раздела */
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s1)}
+.hdr .d{font-size:14px;line-height:20px;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:var(--s0);min-height:56px}
+.bar .tt{flex:1;font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* карточки и строки */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rl)}
+.card.pad{padding:var(--s2)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:56px;padding:var(--s1) var(--s2);border-top:1px solid var(--line);width:100%;text-align:left}
+.li:first-child{border-top:0}
+.li .v{color:var(--mute);font-size:14px;white-space:nowrap}
+.li b{font-weight:600}
+.empty{text-align:center;padding:var(--s3) var(--s2)}
+.empty .ei{width:48px;height:48px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;margin-bottom:var(--s1)}
+/* показатели */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:var(--s2)}
+.stats>div{padding:0 var(--s1);border-left:1px solid var(--line)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats b{display:block;font-size:20px;line-height:28px;font-weight:600}
+.dl{font-size:14px;font-weight:600}
+.dl.up{color:var(--ok)}.dl.dn{color:var(--mute)}
+.na{color:var(--mute);font-weight:400}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:20px;color:var(--mute)}
+.ring svg{width:72px;height:72px}
+.ring b{color:var(--ink);font-weight:600}
+/* справочные плашки (не нажимаются — 32; нажимаемые — зона 44) */
+.ti{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:0 var(--s1);border-radius:var(--r);font-size:14px;line-height:20px;white-space:nowrap}
+.ti b{font-weight:600}
+.ti.prev{color:var(--mute);padding-left:0}.ti.pr{box-shadow:inset 0 0 0 1px var(--ink)}.ti.plan{background:var(--ink);color:var(--bg)}
+button.ti{position:relative;isolation:isolate;min-height:var(--tap)}
+.ti.rec::before{content:"";position:absolute;inset:6px 0;border:1px dashed var(--mute);border-radius:var(--r);z-index:-1}
+.ti.rec b{text-decoration:underline;text-underline-offset:3px}
+/* метки подходов */
+.dt{display:inline-flex;align-items:center;gap:var(--s0);min-height:var(--tap);padding:0 var(--s1);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:600}
+.dt i{font-style:normal;font-size:14px;line-height:20px;font-weight:700}
+.dt.dn{background:var(--ink);color:var(--bg);box-shadow:none}.dt.cu{box-shadow:inset 0 0 0 2px var(--ink)}.dt.pl{color:var(--mute)}
+.scale{display:grid;gap:var(--s1)}
+.scale button{min-height:var(--tap);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500}
+.scale button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+/* уведомления */
+.bn{display:flex;gap:var(--s1);align-items:flex-start;padding:var(--s1) var(--s2);border-radius:var(--r);font-size:14px;line-height:20px}
+.bn>svg{margin-top:2px}
+.bn b{font-weight:600}
+.bn.i{background:var(--card2);border:1px solid var(--line)}
+.bn.w{background:var(--warn-soft)}.bn.w>svg{color:var(--warn)}
+.bn.e{background:var(--err-soft)}.bn.e>svg{color:var(--err)}
+.bn.o{background:var(--ok-soft)}.bn.o>svg{color:var(--ok)}
+.tip{border:1px dashed var(--mute);border-radius:var(--rl);padding:var(--s2);font-size:14px;line-height:20px}
+.toast{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);background:var(--ink);color:var(--bg);border-radius:var(--rl);padding:0 0 0 var(--s2);font-size:14px;line-height:20px;min-height:48px}
+.toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);min-width:var(--tap);flex:none;padding:0 var(--s2)}
+/* состояние сохранения: 4 состояния + только просмотр */
+.sync{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:6px var(--s1);border-radius:var(--r);font-size:14px;line-height:20px}
+button.sync{min-height:var(--tap)}
+.sync.sdev{box-shadow:inset 0 0 0 1px var(--line)}
+.sync.spend{background:var(--card2);box-shadow:inset 0 0 0 1px var(--mute)}
+.sync.sok{color:var(--ink)}.sync.sok svg{color:var(--ok)}
+.sync.serr{background:var(--err-soft)}.sync.serr svg{color:var(--err)}
+.sync.sro{color:var(--mute)}
+/* график с выбором точки */
+.pt{cursor:pointer}
+.ptsel{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.tipbox{display:inline-grid;gap:0;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:var(--s0) var(--s1);font-size:14px;line-height:20px}
+.tipbox a,.tipbox button{color:var(--bg);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);display:inline-flex;align-items:center;font-weight:600}
+/* таблица */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{font-weight:500;color:var(--mute);text-align:left;padding:0 var(--s1) var(--s1)}
+.tbl td{padding:var(--s1);border-top:1px solid var(--line)}
+.tbl :is(td,th):first-child{padding-left:0}.tbl :is(td,th):last-child{padding-right:0}
+.tbl .n{text-align:right}
+.tbl tr.h td{background:var(--accsoft)}
+/* график */
+.chart svg{display:block;width:100%;max-width:440px;height:auto}
+.chart text{font:400 14px Inter,system-ui,sans-serif;fill:var(--mute)}
+.leg{display:flex;gap:var(--s2);flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:var(--s1)}
+.leg span{display:inline-flex;align-items:center;gap:var(--s0)}
+.leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* лист и диалог */
+.scrim{background:var(--scrim)}
+.sheet{background:var(--card);border-radius:var(--rl) var(--rl) 0 0;padding:var(--s1) var(--s2) var(--s2)}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:0 auto var(--s2)}
+.sheet .it{display:block;width:100%;text-align:left;padding:var(--s1) 0;border-top:1px solid var(--line);min-height:56px}
+.sheet .it b{display:block;font-weight:600}.sheet .it span{font-size:14px;line-height:20px;color:var(--mute)}
+.dlg{background:var(--card);border-radius:var(--rl);padding:var(--s3);border:1px solid var(--line)}
+/* меню «⋯» */
+.menu{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s0) 0;min-width:200px}
+.menu button{display:flex;align-items:center;width:100%;min-height:var(--tap);padding:0 var(--s2);text-align:left}
+.menu button:hover{background:var(--soft)}
+/* навигация */
+.bnav{display:flex;border-top:1px solid var(--line);background:var(--bg);height:var(--bar)}
+.bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:20px;color:var(--mute);font-weight:500;min-width:var(--tap)}
+.bnav .on{color:var(--ink);font-weight:600}.bnav .on svg{color:var(--acc-ink)}
+.snav a,.snav button{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s2);border-radius:var(--r);color:var(--mute);font-weight:500;width:100%;text-align:left}
+.snav .on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}.snav .on svg{color:var(--acc-ink)}
+/* панель действия и таймер */
+.foot{border-top:1px solid var(--line);padding:var(--s1) 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1)}
+.rbar{height:4px;background:var(--soft)}.rbar i{display:block;height:100%;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
+
+/* ===== оболочка ===== */
+.app{position:relative;height:100%;width:100%;overflow:hidden;display:flex}
+.app.xph{flex-direction:column}
+.main{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.pad{padding:var(--s2) var(--s2) var(--s4)}
+.xdt .pad{padding:var(--s3) var(--s4) var(--s5)}
+.cnt{max-width:1040px;margin:0 auto}
+.cnt.nar{max-width:760px}
+.sh{padding:var(--s2) var(--s2) 0}.xdt .sh{padding:var(--s3) var(--s4) 0}
+.sh .top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s1)}
+.sh .acts{display:flex;align-items:center;margin-right:calc(-1 * var(--s1))}
+.sh .chips{margin-top:var(--s1)}
+.xdt .sh .chips{margin-left:0;padding-left:0}
+.bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:0 var(--s1);border-bottom:1px solid var(--line)}
+.xdt .bar{padding:0 var(--s3)}
+.bar .in{flex:1;display:flex;align-items:center;gap:0;min-height:56px}
+.bar .tt{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 var(--s0)}
+.snv{width:248px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:var(--s2);gap:2px;background:var(--bg)}
+.snv .brand{display:flex;align-items:center;gap:var(--s1);font-weight:700;min-height:48px;margin-bottom:var(--s2);padding:0 var(--s1)}
+.snv .brand i{width:32px;height:32px;border-radius:var(--r);background:var(--acc)}
+.snv .sub{display:grid;margin:2px 0 var(--s1) 40px}
+.snv .sub button{min-height:var(--tap);text-align:left;padding:0 var(--s1);border-radius:var(--r);color:var(--mute);font-size:14px}
+.snv .sub button.on{color:var(--ink);font-weight:600;background:none;box-shadow:inset 2px 0 0 var(--acc)}
+.snv .sp{flex:1}
+.botbar{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:var(--s1) var(--s2);display:flex;gap:var(--s1)}
+.botbar .btn{flex:1}
+.xdt .botbar{padding:var(--s2) var(--s4);justify-content:flex-end}.xdt .botbar .btn{flex:none;min-width:200px}
+.ovl{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ovl .scrim{position:absolute;inset:0}
+.ovl .sheet{position:relative;width:100%;max-height:88%;overflow:auto}
+.xdt .ovl{align-items:center}.xdt .ovl .sheet{max-width:560px;border-radius:var(--rl);padding:var(--s3)}.xdt .ovl .grab{display:none}
+.ovl .dlg{position:relative;width:calc(100% - 32px);max-width:420px;margin-bottom:auto;margin-top:auto}
+.sheet h3{font-size:20px;line-height:28px;margin:0 0 var(--s1)}
+.toastw{position:absolute;left:var(--s2);right:var(--s2);bottom:80px;z-index:9;display:flex;justify-content:center}
+.toastw .toast{width:100%;max-width:420px}
+/* ===== содержимое ===== */
+.app.xph .bnav button{flex:1 1 auto;padding:0 var(--s0);white-space:nowrap}
+.tags .ti,.ti.wr{white-space:normal;height:auto;padding-top:6px;padding-bottom:6px}
+.btn.w{white-space:normal;text-align:center}
+.xph .calcard{margin:0 calc(-1 * var(--s2));border-radius:0;border-left:0;border-right:0;padding:var(--s1) 0}
+.xph .calcard .calh{padding:0 var(--s1)}
+.xph .calg{gap:0}
+.stack{display:grid;gap:var(--s1)}
+.xdt .stack{grid-template-columns:1fr 1fr}.xdt .stack.v{grid-template-columns:1fr}
+.col{display:grid;gap:var(--s2)}
+.g2{display:grid;gap:var(--s2)}
+.xdt .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.xdt .g2.side{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+.grp{font-size:14px;line-height:20px;color:var(--mute);margin:var(--s2) 0 var(--s1);font-weight:500;display:flex;justify-content:space-between;gap:var(--s1)}
+.ti.ok{background:var(--ok-soft)}.ti.ok svg{color:var(--ok)}
+.ti.w{background:var(--warn-soft)}.ti.w svg{color:var(--warn)}
+.ti.e{background:var(--err-soft)}.ti.e svg{color:var(--err)}
+.ti.n{box-shadow:inset 0 0 0 1px var(--line)}
+.ti.fu{box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:var(--s0)}
+.wrow{display:flex;align-items:center;gap:var(--s2);width:100%;text-align:left;padding:var(--s1) var(--s2);min-height:64px;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:0}
+.wrow .ico{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.wrow .bd{flex:1;display:grid;gap:2px}
+.wrow .bd b{font-weight:600}
+.wrow.sel{background:var(--accsoft);box-shadow:inset 3px 0 0 var(--acc)}
+.meta{font-size:14px;line-height:20px;color:var(--mute)}
+.mono{font:14px/20px ui-monospace,Menlo,monospace;color:var(--mute)}
+/* упражнение программы */
+.pex{padding:var(--s2);border-top:1px solid var(--line);display:grid;gap:var(--s1)}
+.pex:first-child{border-top:0}
+.pex .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s1)}
+.pex .hd b{font-weight:600;padding-top:10px}
+.asg{display:flex;gap:var(--s1);align-items:flex-start;font-size:14px;line-height:20px}
+.asg>svg{margin-top:2px;flex:none}
+.asg .k{color:var(--mute)}
+.chg{border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 var(--r) var(--r) 0;padding:var(--s1) var(--s2);font-size:14px;line-height:20px;display:grid;gap:var(--s0)}
+.chg.i{border-left-color:var(--ink);background:var(--card2)}
+.chg b{font-weight:600}
+/* подходы */
+.sets{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.sets td{padding:var(--s0) var(--s1) var(--s0) 0;border-top:1px solid var(--line);height:36px}
+.sets tr:first-child td{border-top:0}
+.sets .n{color:var(--mute);width:28px}.sets .v{font-weight:600}.sets .r{text-align:right;color:var(--mute)}
+/* прогресс-полоса программы */
+.pbar{display:flex;gap:2px;height:8px;margin:var(--s1) 0}
+.pbar i{flex:1;background:var(--soft);border-radius:2px}
+.pbar i.d{background:var(--ink)}.pbar i.p{background:var(--mute)}.pbar i.s{background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 6px)}.pbar i.nx{background:var(--acc)}
+/* календарь */
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s1)}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.calg .wd{font-size:14px;color:var(--mute);text-align:center;padding:var(--s0) 0}
+.calg button,.calg .x{min-height:52px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;gap:4px;font-size:14px;line-height:20px;position:relative}
+.xdt .calg button,.xdt .calg .x{min-height:96px;align-items:stretch;padding:6px}
+.calg button.out{color:var(--mute);opacity:.5}
+.calg button.today .dn{box-shadow:inset 0 0 0 2px var(--ink);border-radius:50%}
+.calg .dn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;align-self:center}
+.calg button.sel{background:var(--ink);color:var(--bg)}
+.calg button.sel .dot{outline:1px solid var(--bg)}
+.calg .dots{display:flex;gap:3px;justify-content:center}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.calg .lbls{display:none;font-size:14px;line-height:20px;text-align:left}
+.xdt .calg .dots{display:none}.xdt .calg .lbls{display:grid;gap:2px}
+.calg .lbls span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--c);padding-left:4px}
+.calg .fut{box-shadow:inset 0 0 0 1px var(--warn);border-style:dashed}
+.calg .futd{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--warn)}
+/* расписание программы */
+.sg{display:grid;grid-template-columns:72px repeat(var(--nd),minmax(0,1fr));gap:var(--s0);align-items:stretch}
+.sg .h{font-size:14px;color:var(--mute);display:flex;align-items:center}
+.sg button{min-height:56px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:20px;gap:0}
+.sg button.d{background:var(--ink);color:var(--bg);box-shadow:none}
+.sg button.p{background:var(--card2);box-shadow:inset 0 0 0 1px var(--mute)}
+.sg button.s{background:repeating-linear-gradient(45deg,var(--soft) 0 4px,transparent 4px 8px);color:var(--mute)}
+.sg button.nx{box-shadow:inset 0 0 0 2px var(--acc);font-weight:600}
+.sg button small{font-size:14px;opacity:.8}
+/* план и факт */
+.pfr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s0) var(--s2);padding:var(--s1) var(--s2);border-top:1px solid var(--line)}
+.pfr:first-child{border-top:0}
+.pfr .pl,.pfr .fa{font-size:14px;line-height:20px}
+.pfr .pl{color:var(--mute)}
+.pfr .st2{grid-row:1/3;grid-column:2;align-self:center}
+.xdt .pfr{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr) 150px;align-items:center}
+.xdt .pfr .st2{grid-row:auto;grid-column:auto}
+.pfh{display:none}.xdt .pfh{display:grid;font-size:14px;color:var(--mute);border-top:0}
+/* итоги */
+.big{font-size:28px;line-height:36px;font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s1)}
+.xdt .kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi>div{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s2)}
+.kpi .lbl{display:block}
+.rrow{display:grid;gap:var(--s0);padding:var(--s2);border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow .ln{display:flex;justify-content:space-between;gap:var(--s2);align-items:baseline}
+.arrow{font-weight:600;white-space:nowrap}
+.vh{display:grid;gap:var(--s1);margin-top:var(--s1);padding-left:var(--s2);border-left:2px solid var(--line)}
+/* импорт */
+.src{display:flex;gap:var(--s2);align-items:center;width:100%;text-align:left;padding:var(--s2);min-height:80px}
+.src .ei{width:48px;height:48px;border-radius:var(--rl);background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.drop{border:2px dashed var(--line);border-radius:var(--rl);padding:var(--s5) var(--s3);text-align:center;display:none}
+.xdt .drop{display:block}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink)}
+textarea.ta{width:100%;min-height:160px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:16px/24px Inter,system-ui,sans-serif;padding:var(--s1) var(--s2);resize:vertical}
+/* проверка */
+.rv{display:grid;gap:var(--s1);padding:var(--s2);border-top:1px solid var(--line);width:100%;text-align:left}
+.rv:first-child{border-top:0}
+.rv .wk{display:flex;flex-wrap:wrap;gap:var(--s0)}
+.rv .wk span{font-size:14px;line-height:20px;padding:2px var(--s1);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line)}
+.rv .wk span.u{box-shadow:inset 0 0 0 1px var(--warn);background:var(--warn-soft);border-style:dashed}
+.rv.hl{background:var(--accsoft)}
+.srcimg{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s2);font:14px/28px ui-monospace,Menlo,monospace;color:var(--mute);display:none}
+.xdt .srcimg{display:block;position:sticky;top:var(--s3)}
+.srcimg div{border-radius:4px;padding:0 4px}.srcimg div.hl{background:var(--accsoft);color:var(--ink)}
+.diff{display:inline-flex;gap:var(--s0);align-items:center;font-size:14px}
+.diff s{color:var(--mute)}
+.fld .sel{color:var(--ink)}
+.addrow{display:flex;gap:var(--s1);align-items:center}
+.setin{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:var(--s1);align-items:center}
+.setin input{height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s1);font-size:16px;width:100%;color:var(--ink)}
+.setin input.ch{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.setin input.bad{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}
+.fut{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <aside class="side l">
+  <h1 class="pt">Блок 2. Тренировочный модуль</h1>
+  <p>12 экранов на согласованной витрине компонентов. Выбери экран и состояние; внутри всё нажимается: строки открывают карточки, «⋯» — меню, чипы — фильтры, кнопки — листы и формы.</p>
+  <div class="ctl">
+   <div class="g"><span>Экран</span><div class="scrl" id="scrlist"></div></div>
+   <div class="g"><span>Состояние</span><select class="ps" id="state" aria-label="Состояние экрана"></select></div>
+   <div class="g"><span>Устройство</span><div class="seg2" data-c="dev"><button data-v="p390" class="on">Телефон 390</button><button data-v="p320">320</button><button data-v="desk">Компьютер 1280</button></div></div>
+   <div class="g"><span>Тема</span><div class="seg2" data-c="theme"><button data-v="l" class="on">Светлая</button><button data-v="d">Тёмная</button></div></div>
+  </div>
+ </aside>
+ <div class="stage"><div class="cap0" id="cap"></div><div id="devw"><div class="dev" id="dev"></div></div></div>
+ <aside class="side r" id="notes"></aside>
+</div>
+<script>
+{
+const I={chk:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',right:'<path d="M9 6l6 6-6 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+ err:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',bar:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/>',
+ prog:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M5 3v4h4M19 21v-4h-4"/>',book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ ruler:'<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',steps:'<path d="M8 4c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM16 10c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5z"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/>',cloudoff:'<path d="M7 18h10M17.6 10a6 6 0 0 0-9-3.4M6.1 9.6A4.2 4.2 0 0 0 7 18M4 4l16 16"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',scan:'<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 12h10"/>',star:'<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10 8.5l4 6"/>',moon:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+ run:'<circle cx="14" cy="4.5" r="1.5"/><path d="M6 20l4-5 3 2 1-5 3 3h3M10 9l3-2 2 3"/>',kbd:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+I.swapx='<path d="M7 7h11l-3-3M17 17H6l3 3"/>';I.neq='<path d="M5 9h14M5 15h14M16 5L8 19"/>';I.half='<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>';
+I.file='<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>';I.cam='<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/>';I.txt='<path d="M4 6h16M4 11h16M4 16h10"/>';I.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/>';I.trash='<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>';I.flag='<path d="M5 21V4h12l-2 4 2 4H5"/>';I.dumb=I.bar;
+const tag=(k,t,i)=>`<span class="ti ${k}">${i?ic(i,'s'):''}${t}</span>`;
+
+const T={ok:()=>tag('ok','по плану','chk'),under:()=>tag('w','меньше плана','half'),miss:()=>tag('e','не сделано','close'),sub:()=>tag('n','замена','swapx'),var:()=>tag('n','другой вариант','neq'),viol:()=>tag('w','не по условию','warn'),extra:()=>tag('n','сверх плана','plus'),rec:()=>tag('pr','рекорд','cup'),fut:(n)=>`<span class="ti fu">${ic('clock','s')}Будущее · ${n} · вне объёма</span>`};
+/* ---------- данные (вымышленные) ---------- */
+const P={name:'Сила и форма',coach:'Тренер',weeks:6,nd:3,start:'2 нояб',days:['A · Ноги и ягодицы','B · Верх тела','C · Всё тело']};
+const A=[
+ {ex:'Ягодичный мост со штангой',plan:'4 × 10–12',cond:['штанга','полная амплитуда'],prev:'70 × 12 · 9 дек',sug:'72,5 кг'},
+ {ex:'Выпады с гантелями',plan:'3 × 10 на ногу',cond:['гантели 2 шт.'],prev:'12 × 10 · 2 дек',sug:'12 кг'},
+ {ex:'Жим ногами',plan:'3 × 12',cond:['тренажёр Hammer, зал «Север»'],prev:'130 × 12 · 9 дек',sug:'130 кг'},
+ {ex:'Подтягивания в гравитроне',plan:'3 × 8',cond:[],prev:'помощь 35 кг × 8 · 9 дек',sug:'помощь 30 кг'},
+ {ex:'Планка',plan:'3 × 45 с',cond:[],prev:'50 с · 9 дек',sug:null}];
+const WK=[
+ {id:'w1',d:'Сб 12 дек',n:'Ноги и ягодицы',t:'s',meta:'52 мин · 14 подходов · 3,1 т',prog:'Н4 · A',tags:['part','rec']},
+ {id:'w2',d:'Чт 10 дек',n:'Бег 8 км',t:'r',meta:'46 мин · 8,1 км · 5:41 /км',tags:[]},
+ {id:'w3',d:'Ср 9 дек',n:'Верх тела',t:'s',meta:'48 мин · 15 подходов · 2,4 т',prog:'Н3 · C',tags:[]},
+ {id:'w4',d:'Пн 7 дек',n:'Всё тело',t:'s',meta:'55 мин · 16 подходов · 3,4 т',prog:'Н3 · B',tags:['rec']},
+ {id:'w5',d:'Сб 5 дек',n:'Йога',t:'o',meta:'40 мин',tags:[]},
+ {id:'w6',d:'Чт 3 дек',n:'Ноги и ягодицы',t:'s',meta:'50 мин · 15 подходов · 3,0 т',prog:'Н3 · A',tags:['sub']},
+ {id:'w7',d:'Вт 1 дек',n:'Бег 5 км',t:'r',meta:'29 мин · 5,0 км · 5:48 /км',tags:[]},
+ {id:'w8',d:'Пн 30 нояб',n:'Верх тела',t:'s',meta:'47 мин · 15 подходов · 2,3 т',prog:'Н2 · C',tags:[]},
+ {id:'w9',d:'Сб 28 нояб',n:'Всё тело',t:'s',meta:'52 мин · 16 подходов · 3,2 т',prog:'Н2 · B',tags:[]}];
+const TY={s:['bar','Силовые','var(--d1)'],r:['run','Бег','var(--d2)'],o:['heart','Другое','var(--d4)']};
+/* ---------- состояние ---------- */
+const S={scr:'jlist',st:null,dev:'p390',theme:'l',sheet:null,toast:null,stack:[],sel:null,day:12,filt:'all',only:false,wkf:'all',open:{}};
+const DEV={p390:[390,844,'xph'],p320:[320,568,'xph'],desk:[1280,820,'xdt']};
+const ph=()=>DEV[S.dev][2]==='xph';
+/* ---------- шапки ---------- */
+const secHead=(sub,acts='')=>`<header class="sh"><div class="top"><h1 class="t-h1">${ph()?'Тренировки':sub==='journal'?'Журнал':'Программы'}</h1><div class="acts">${acts}${ph()?`<button class="ib" aria-label="Профиль">${ic('user')}</button>`:''}</div></div>${ph()?`<div class="chips" role="tablist">${[['journal','Журнал'],['program','Программы'],['library','Упражнения']].map(([k,n])=>`<button class="chip ${k===sub?'on':''}" data-go="${k==='journal'?'jlist':k==='program'?'prog':''}">${n}</button>`).join('')}</div>`:''}</header>`;
+const detBar=(t,menu)=>`<div class="bar"><div class="in"><button class="ib" data-a="back" aria-label="Назад">${ic('back')}</button><span class="tt">${t}</span>${menu?`<button class="ib" data-sheet="${menu}" aria-label="Ещё">${ic('more')}</button>`:''}</div></div>`;
+const fullBar=(t,act)=>`<div class="bar"><div class="in"><button class="ib" data-a="close" aria-label="Закрыть">${ic('close')}</button><span class="tt">${t}</span>${act||''}</div></div>`;
+/* ---------- 1. журнал: список ---------- */
+function jlist(st){
+ const live=st==='live',empty=st==='empty',none=st==='none',per=st==='period';
+ const head=secHead('journal',`<button class="ib" data-sheet="jmenu" aria-label="Ещё">${ic('more')}</button>`);
+ const viewSw=`<div class="row" style="justify-content:space-between;margin-top:var(--s1)"><div class="seg"><button class="on">Список</button><button data-go="jcal">Календарь</button></div><button class="chip" data-sheet="period">${per?'1 нояб – 13 дек':'Всё время'} ${ic('down','s')}</button></div>`;
+ const types=`<div class="chips" style="margin-top:var(--s1)">${[['all','Все'],['s','Силовые'],['r','Бег'],['o','Другое']].map(([k,n])=>`<button class="chip ${(none?'r':S.filt)===k?'on':''}" data-filt="${k}">${n}</button>`).join('')}</div>`;
+ if(empty)return head+`<div class="pad"><div class="cnt nar col"><div class="card empty"><div class="ei">${ic('list')}</div><b>Тренировок пока нет</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Начни тренировку, запиши прошедшую или загрузи журнал из файла.</p><div class="col" style="gap:var(--s1)"><button class="btn p w">Начать тренировку</button><button class="btn s w" data-go="wrec:empty">Записать прошедшую</button><button class="lnk sm">Загрузить из файла или текста</button></div></div></div></div>`;
+ const liveC=live?`<div class="card pad" style="border-color:var(--ink)"><div class="meta">${ic('clock','s')} Идёт тренировка · 23:02</div><b>Ноги и ягодицы</b><div class="meta" style="margin-bottom:var(--s2)">6 из 15 подходов</div><button class="btn p w">Продолжить тренировку</button></div>`:'';
+ const acts=live?'':`<div class="stack"><button class="btn p">Начать тренировку</button><button class="btn s" data-go="wrec:empty">Записать прошедшую</button></div><div class="row"><span class="meta">Шаблоны:</span><button class="chip">Ноги</button><button class="chip">Верх</button></div>`;
+ const sum=per?`<div class="card stats"><div><div class="lbl">Тренировок</div><b>13</b><span class="lbl">за период</span></div><div><div class="lbl">Время</div><b>10 ч 50 м</b></div><div><div class="lbl">Объём</div><b>24,6 т</b><span class="lbl">силовые</span></div></div>`:'';
+ let list=WK.filter(w=>none?false:S.filt==='all'||w.t===S.filt);
+ const rows=ws=>ws.map(w=>`<button class="wrow ${S.sel===w.id&&!ph()?'sel':''}" data-go="wdet:${w.t==='r'?'run':w.tags.includes('sub')?'changed':'prog'}" data-sel="${w.id}"><span class="ico" style="color:${TY[w.t][2]}">${ic(TY[w.t][0])}</span><span class="bd"><b>${w.n}</b><span class="meta">${w.d} · ${w.meta}</span>${w.prog||w.tags.length?`<span class="tags">${w.prog?tag('plan','Программа · '+w.prog,'clip'):''}${w.tags.includes('rec')?T.rec():''}${w.tags.includes('part')?tag('w','частично','half'):''}${w.tags.includes('sub')?T.sub():''}</span>`:''}</span>${ic('right','s')}</button>`).join('');
+ const g1=list.filter(w=>['w1','w2','w3','w4'].includes(w.id)),g2=list.filter(w=>!['w1','w2','w3','w4'].includes(w.id));
+ const body=list.length?`${g1.length?`<div class="grp"><span>7–13 декабря</span><span>${g1.length} · 3 ч 21 мин</span></div><div class="card">${rows(g1)}</div>`:''}${g2.length?`<div class="grp"><span>30 нояб – 6 дек</span><span>${g2.length} · 3 ч 01 мин</span></div><div class="card">${rows(g2)}</div>`:''}<div style="text-align:center;margin-top:var(--s2)"><button class="btn s sm">Показать ещё</button></div>`
+  :`<div class="card empty"><b>Нет тренировок с этим фильтром</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Бега за выбранный период не было.</p><button class="btn s sm" data-filt="all">Сбросить фильтр</button></div>`;
+ const listCol=`${liveC}${acts}${viewSw}${types}${sum}${body}`;
+ if(!ph())return head+`<div class="pad"><div class="cnt"><div class="g2 side"><div class="col">${listCol}</div><div class="card pad" style="position:sticky;top:var(--s3)">${S.sel?miniDetail():`<div class="empty"><div class="ei">${ic('list')}</div><p class="t-s">Выбери тренировку — карточка откроется здесь, список останется на месте.</p></div>`}</div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${listCol}</div></div>`}
+const miniDetail=()=>`<div class="meta">Сб 12 декабря · 52 мин</div><b class="t-h2">Ноги и ягодицы</b><div class="tags" style="margin:var(--s1) 0">${tag('plan','Программа · Н4 · A','clip')}${tag('w','частично · 14 из 15','half')}</div>${A.slice(0,3).map(a=>`<div class="li" style="padding:var(--s1) 0"><span>${a.ex}</span><span class="v">${a.prev.split(' · ')[0]}</span></div>`).join('')}<button class="btn s w" data-go="wdet:prog" style="margin-top:var(--s2)">Открыть полностью</button>`;
+/* ---------- 2. журнал: календарь ---------- */
+function jcal(st){
+ const empty=st==='empty',fut=st==='future';
+ const W={1:['r'],3:['s'],5:['o'],7:['s'],9:['s'],10:['r'],12:['s','r']};
+ const NM={s:'Ноги и ягодицы',r:'Бег 8 км',o:'Йога'};
+ const FUT=fut?{14:1,16:1,18:1}:{};
+ const sel=st==='day'?12:empty?null:S.day;
+ const days=[];for(let i=0;i<1;i++)days.push({n:30,out:1});for(let d=1;d<=31;d++)days.push({n:d});for(let i=1;i<=3;i++)days.push({n:i,out:1});
+ const head=secHead('journal',`<button class="ib" data-sheet="jmenu" aria-label="Ещё">${ic('more')}</button>`);
+ const grid=`<div class="calh"><button class="ib" aria-label="Предыдущий месяц">${ic('back')}</button><b>${empty?'Август 2026':'Декабрь 2026'}</b><button class="ib" aria-label="Следующий месяц">${ic('right')}</button></div><div class="calg">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="wd">${d}</div>`).join('')}${days.map(d=>{const w=!empty&&!d.out?W[d.n]||[]:[];const f=!d.out&&FUT[d.n];return `<button class="${d.out?'out':''} ${!d.out&&d.n===13?'today':''} ${!d.out&&sel===d.n?'sel':''} ${f?'fut':''}" ${d.out?'tabindex="-1"':`data-day="${d.n}"`} aria-label="${d.n} декабря${w.length?', тренировок: '+w.length:''}"><span class="dn">${d.n}</span><span class="dots">${w.map(t=>`<i class="dot" style="background:${TY[t][2]}"></i>`).join('')}${f?'<i class="futd"></i>':''}</span><span class="lbls">${w.map(t=>`<span style="--c:${TY[t][2]}">${NM[t]}</span>`).join('')}${f?`<span style="--c:var(--warn);color:var(--warn)">План: день ${'ABC'[(d.n/2)%3|0]}</span>`:''}</span></button>`}).join('')}</div><div class="leg">${Object.values(TY).map(([,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}${fut?`<span><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>запланировано</span>`:''}</div>`;
+ const dayW=sel&&W[sel]?W[sel]:[];
+ const panel=empty?`<div class="card empty"><b>В августе тренировок не было</b><p class="t-s">Листай месяцы стрелками или вернись к сегодняшнему дню.</p><button class="btn s sm">К сегодня</button></div>`:sel?`<div class="grp"><span>${sel} декабря</span><span>${dayW.length?dayW.length+' '+(dayW.length>1?'тренировки':'тренировка'):'нет тренировок'}</span></div>${dayW.length?`<div class="card">${dayW.map(t=>`<button class="wrow" data-go="wdet:${t==='r'?'run':'prog'}"><span class="ico" style="color:${TY[t][2]}">${ic(TY[t][0])}</span><span class="bd"><b>${NM[t]}</b><span class="meta">${t==='s'?'52 мин · 14 подходов':'46 мин · 8,1 км'}</span></span>${ic('right','s')}</button>`).join('')}</div>`:`<div class="card empty"><p class="t-s">В этот день тренировок нет.</p><button class="btn s sm" data-go="wrec:empty">Записать на ${sel} декабря</button></div>`}`:'';
+ const futN=fut?`<div class="bn w">${ic('clock','s')}<div>${T.fut('Н9')} Запланированные дни показываются, только если у программы будет расписание по датам. Сейчас программа идёт по порядку дней без дат.</div></div>`:'';
+ const sw=`<div class="row" style="justify-content:space-between;margin-top:var(--s1)"><div class="seg"><button data-go="jlist">Список</button><button class="on">Календарь</button></div><div class="chips" style="margin:0;padding:0"><button class="chip on">Все</button><button class="chip">Силовые</button><button class="chip">Бег</button></div></div>`;
+ if(!ph())return head+`<div class="pad"><div class="cnt"><div class="col">${sw}${futN}<div class="g2 side"><div class="card pad">${grid}</div><div>${panel}</div></div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${sw}${futN}<div class="card pad calcard">${grid}</div>${panel}</div></div>`}
+/* ---------- 3. карточка тренировки ---------- */
+function wdet(st){
+ const prog=st==='prog'||st==='changed',run=st==='run',free=st==='free';
+ if(run){return detBar('Бег 8 км','wmenu')+`<div class="pad"><div class="cnt nar col"><div class="meta">Чт 10 декабря · 07:10–07:56 · данные с часов</div><div class="card stats"><div><div class="lbl">Дистанция</div><b>8,1 км</b></div><div><div class="lbl">Время</div><b>46:02</b></div><div><div class="lbl">Темп</div><b>5:41</b><span class="lbl">/км</span></div></div><div class="card stats"><div><div class="lbl">Пульс ср.</div><b>148</b></div><div><div class="lbl">Пульс макс.</div><b>171</b></div><div><div class="lbl">Калории</div><b class="na">—</b><span class="lbl">часы не прислали</span></div></div><div class="card pad"><b>По сравнению с прошлым бегом 8 км</b><p class="t-s">Быстрее на 0:12 /км · 1 ноября. Сравнение — только с той же дистанцией.</p></div><div class="card pad"><b>Заметка</b><p class="t-s">Лёгкий темп, в парке.</p></div></div></div>`}
+ const exs=[
+  {n:A[0].ex,tags:st==='changed'?[T.rec(),T.var()]:[T.rec()],chg:st==='changed'?`<div class="chg i"><span><b>Другой вариант: упор на пол вместо скамьи.</b> Тренер опору не задавал — назначение выполнено, это не нарушение.</span><span>Сравнение — только с таким же вариантом; здесь он первый, поэтому «к прошлому» пусто.</span></div>`:'',sets:[['Р','20 × 12',''],['1','70 × 12','='],['2','72,5 × 12','+2,5 кг'],['3','72,5 × 11',''],['4','72,5 × 10','']],note:''},
+  st==='changed'?{n:'Болгарские выпады',tags:[T.sub()],chg:`<div class="chg"><span><b>Замена.</b> По программе — «Выпады с гантелями» (3 × 10 на ногу, гантели 2 шт.).</span><span>Результат записан отдельно и с выпадами не сравнивается.</span></div>`,sets:[['1','10 × 10',''],['2','10 × 10',''],['3','10 × 9','']]}
+   :{n:A[1].ex,tags:[],sets:[['1','12 × 10','='],['2','12 × 10',''],['3','12 × 9','']]},
+  st==='changed'?{n:'Жим ногами',tags:[T.viol()],chg:`<div class="chg"><span><b>Другой вариант: тренажёр зала «Юг».</b> Условие тренера — Hammer, зал «Север».</span><span>Сравнение с прошлым не показываем: тренажёры разные.</span></div>`,sets:[['1','110 × 12',''],['2','110 × 12',''],['3','110 × 12','']]}
+   :{n:A[2].ex,tags:[],sets:[['1','130 × 12','='],['2','130 × 12',''],['3','130 × 12','']]},
+  st==='changed'?{n:'Жим гантелей сидя',tags:[tag('w','гантелей: ?','warn')],chg:`<div class="chg"><span><b>Не указано, одна гантель или две.</b> Результат сохранён и виден в истории, но в рекорды и проценты не входит.</span><button class="lnk sm" data-sheet="nd">Указать</button></div>`,sets:[['1','14 × 10',''],['2','14 × 10','']]}
+   :{n:A[3].ex,tags:[],sets:[['1','помощь 30 × 8','−5 кг помощи'],['2','помощь 30 × 8',''],['3','помощь 30 × 7','']]},
+ ];
+ const exHTML=exs.map(e=>`<div class="card"><div class="pex"><div class="hd"><b>${e.n}</b><button class="ib" data-sheet="wexm" aria-label="Ещё">${ic('more')}</button></div>${e.tags.length?`<div class="tags">${e.tags.join('')}</div>`:''}${e.chg||''}<table class="sets">${e.sets.map(s=>`<tr><td class="n">${s[0]}</td><td class="v">${s[1]}</td><td class="r">${s[2]}</td></tr>`).join('')}</table></div></div>`).join('');
+ const legend=`<p class="t-s">Справа — изменение к прошлому разу, только если вариант тот же. «Р» — разминка.</p>`;
+ const top=`<div class="meta">Сб 12 декабря · 18:40–19:32 · зал «Север»</div><div class="card stats"><div><div class="lbl">Время</div><b>52 мин</b></div><div><div class="lbl">Подходы</div><b>${free?'14':'14 из 15'}</b></div><div><div class="lbl">Объём</div><b>3,1 т</b></div></div>`;
+ const pcard=free?`<div class="card pad"><b>Без программы</b><p class="t-s" style="margin-bottom:var(--s1)">Тренировка записана самостоятельно.</p><button class="lnk sm" data-sheet="linkprog">Отметить как тренировку программы</button></div>`
+  :`<button class="card pad" data-go="pf:part" style="text-align:left;display:grid;gap:var(--s0)"><span class="meta">${ic('clip','s')} Программа «${P.name}» · неделя 4 · день A</span><b>Частично: 14 из 15 подходов</b><span class="t-s">${st==='changed'?'1 замена · 1 другой вариант · ':''}Открыть «План и факт» ›</span></button>`;
+ if(!ph())return detBar('Ноги и ягодицы','wmenu')+`<div class="pad"><div class="cnt"><div class="g2 side"><div class="col">${exHTML}${legend}</div><div class="col" style="position:sticky;top:80px">${top}${pcard}<div class="card pad"><b>Заметка</b><p class="t-s">Колено в порядке, мост — тяжело на последнем.</p></div></div></div></div></div>`;
+ return detBar('Ноги и ягодицы','wmenu')+`<div class="pad"><div class="col">${top}${pcard}${exHTML}${legend}<div class="card pad"><b>Заметка</b><p class="t-s">Колено в порядке, мост — тяжело на последнем.</p></div></div></div>`}
+/* ---------- 4–5. запись и правка ---------- */
+function form(mode,st){
+ const edit=mode==='edit',empty=st==='empty',quick=st==='quick',bad=st==='invalid',chg=st==='changed'||st==='affects',noch=st==='nochange',saving=false,err=st==='lerr',loc=st==='local',syn=st==='synced',off=st==='offline';
+ const save=`<button class="btn ${edit&&noch?'s':'p'} sm" ${edit&&noch||saving?'disabled':''} data-a="save">${saving?'Сохраняю…':'Сохранить'}</button>`;
+ const syncChip=loc?`<span class="sync spend">${ic('clock','s')}Ждёт отправки</span>`:syn?`<span class="sync sok">${ic('ok','s')}Синхронизировано</span>`:off?`<span class="sync spend">${ic('cloudoff','s')}Нет сети</span>`:'';
+ const head=fullBar(edit?'Изменить тренировку':'Прошедшая тренировка',(syncChip||'')+save);
+ const banners=[
+  err?`<div class="bn e" role="alert">${ic('err','s')}<div><b>Не удалось сохранить на устройстве.</b> Память браузера заполнена или включён приватный режим. Введённое осталось в форме — не закрывай её; освободи место или скачай резервную копию в профиле и нажми «Сохранить» ещё раз.</div></div>`:'',
+  loc?`<div class="bn o" role="status">${ic('phone','s')}<div><b>Сохранено на устройстве.</b> Ожидает синхронизации — отправится в облако автоматически, ничего делать не нужно.</div></div>`:'',
+  syn?`<div class="bn o" role="status">${ic('ok','s')}<div><b>Синхронизировано</b> в 10:42 — запись есть на всех устройствах.</div></div>`:'',
+  off?`<div class="bn i" role="status">${ic('cloudoff','s')}<div><b>Нет сети — запись не потеряна.</b> Она сохранена на устройстве и отправится, когда появится связь. Сейчас ожидают синхронизации: 2 записи.</div></div>`:'',
+  bad?`<div class="bn e" role="alert">${ic('err','s')}<div><b>Проверь 2 поля.</b> Дата позже сегодняшней; вес «7О» — не число.</div></div>`:'',
+  edit&&st==='affects'?`<div class="bn w">${ic('warn','s')}<div><b>Тренировка отмечена в программе: неделя 4 · день A.</b> С датой 1 ноября она окажется раньше начала программы (2 ноября) и выпадет из «План и факт». Отметку можно снять или оставить.</div></div>`:'',
+  edit&&chg?`<div class="bn i">${ic('info','s')}<div>Изменения пересчитают рекорды, прогресс и итоги программы. Изменённые поля отмечены.</div></div>`:'',
+  edit&&noch?`<div class="bn i">${ic('info','s')}<div>Изменений нет — «Сохранить» станет доступна после правки.</div></div>`:'' ].join('');
+ const date=`<div class="fld ${bad?'e':''}"><label for="fd">Дата</label><input id="fd" type="${bad?'text':'date'}" value="${bad?'14.12.2026':edit&&st==='affects'?'2026-11-01':empty&&!edit?'':'2026-12-12'}" ${edit&&st==='affects'?'style="border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)"':''}>${bad?`<span class="msg">${ic('err','s')}Дата позже сегодняшней</span>`:''}</div>`;
+ const top=`<div class="g2">${date}<div class="fld"><label>Вид</label><button class="sel" data-sheet="sport">${empty?'Силовая':'Силовая'} ${ic('down','s')}</button></div><div class="fld"><label>Зал</label><button class="sel" data-sheet="gym">${empty?'Выбрать':'«Север»'} ${ic('down','s')}</button></div><div class="fld"><label for="fm">Длительность, мин</label><input id="fm" inputmode="numeric" value="${empty?'':'52'}" placeholder="по желанию"></div></div>`;
+ const progLink=empty?`<button class="card pad" data-sheet="linkprog" style="text-align:left;display:flex;gap:var(--s2);align-items:center"><span style="flex:1"><b>Это тренировка программы?</b><span class="t-s" style="display:block">Следующая по плану: неделя 4 · день A. Отметка подставит упражнения.</span></span>${ic('right','s')}</button>`
+  :`<div class="card pad row" style="justify-content:space-between;flex-wrap:nowrap"><span>${tag('plan','Программа · Н4 · A','clip')}</span><button class="lnk sm" data-sheet="linkprog">Изменить</button></div>`;
+ const quickBox=quick?`<div class="card pad col"><b>Быстрая запись — текстом или голосом</b><textarea class="ta" aria-label="Текст тренировки">мост 70х12 72,5х12 72,5х11
+выпады гантели 12 3х10
+жим ногами 130 3 по 12
+скручивания 3х20</textarea><div class="bn i">${ic('info','s')}<div><b>Распознано 4 упражнения.</b> «скручивания» — пара под вопросом: выбери из справочника или оставь как новое.</div></div><button class="btn s w">Добавить в тренировку</button></div>`:'';
+ const setRows=(sets,ch)=>sets.map((s,i)=>`<div class="setin"><span class="meta">${s[0]}</span><input inputmode="decimal" aria-label="Вес" value="${s[1]}" class="${ch&&i===2?'ch':''}${bad&&i===1?'bad':''}"><input inputmode="numeric" aria-label="Повторы" value="${s[2]}"><button class="ib" aria-label="Удалить подход">${ic('close','s')}</button></div>`).join('');
+ const exs=empty?'':`<div class="card pad col"><div class="hd row" style="justify-content:space-between;flex-wrap:nowrap"><b>${A[0].ex}</b><button class="ib" data-sheet="wexm" aria-label="Ещё">${ic('more')}</button></div><div class="setin meta"><span></span><span>Вес, кг</span><span>Повторы</span><span></span></div>${setRows([['1','70','12'],['2',bad?'7О':'72,5','12'],['3',chg?'72,5':'72,5','11']],chg)}${chg?`<span class="diff">${ic('edit','s')} Подход 3: <s>70</s> → 72,5 кг</span>`:''}<button class="lnk sm">+ Подход</button></div><div class="card pad col"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${A[1].ex}</b><button class="ib" data-sheet="wexm" aria-label="Ещё">${ic('more')}</button></div>${setRows([['1','12','10'],['2','12','10']])}<button class="lnk sm">+ Подход</button></div>`;
+ const add=`<div class="row"><button class="btn s" data-sheet="addex" style="flex:1">${ic('plus','s')}Упражнение</button>${quick||edit?'':`<button class="btn s" data-st="quick" style="flex:1">${ic('txt','s')}Текстом</button>`}</div>`;
+ const extra=`<details class="card pad"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><b>Пульс и данные с часов (по желанию)</b></summary><div class="g2" style="margin-top:var(--s1)"><div class="fld"><label>Пульс ср.</label><input inputmode="numeric"></div><div class="fld"><label>Пульс макс.</label><input inputmode="numeric"></div></div></details>`;
+ const del=edit?`<div style="text-align:center"><button class="lnk d" data-sheet="delw">Удалить тренировку</button></div>`:'';
+ const emptyEx=empty?`<div class="card empty"><p class="t-s" style="margin-bottom:var(--s2)">Добавь упражнения или отметь, что это тренировка программы — упражнения подставятся.</p></div>`:'';
+ return head+`<div class="pad"><div class="cnt nar col">${banners}${top}${progLink}${quickBox}${emptyEx}${exs}${add}${extra}${del}</div></div>`}
+/* ---------- 6. программы ---------- */
+function prog(st){
+ const none=st==='none',fin=st==='finished',chg=st==='changed',sk=st==='skip';
+ const head=secHead('program',none?'':`<button class="ib" data-sheet="pmenu" aria-label="Ещё">${ic('more')}</button>`);
+ if(none)return head+`<div class="pad"><div class="cnt nar col"><div class="card empty"><div class="ei">${ic('clip')}</div><b>Программы пока нет</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Загрузи программу тренера — из Excel, PDF, фото или текста сообщения. Упражнения сопоставятся со справочником, план по неделям сохранится как есть.</p><button class="btn p w" data-go="imp:choose">Загрузить программу</button><div style="height:var(--s1)"></div><button class="btn s w">Составить вручную</button></div><button class="li card" data-go="hist:list" style="border:1px solid var(--line);border-radius:var(--rl)"><span>Прошлые программы</span><span class="v">2 ›</span></button></div></div>`;
+ const segs=Array.from({length:18},(_,i)=>i<10?(i===5?'s':i===9?'p':'d'):i===10?'nx':'').map(c=>`<i class="${fin?'d':c}"></i>`).join('');
+ const hcard=`<div class="card pad"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><b class="t-h2">${P.name}</b><div class="meta">Тренер: ${P.coach} · с ${P.start}</div></div>${fin?`<span class="ti ok wr">${ic('chk','s')}все сделаны</span>`:''}</div><div class="pbar" aria-hidden="true">${segs}</div><div class="meta">${fin?'18 из 18 тренировок · 1 пропущена':'Неделя 4 из 6 · сделано 10 из 18 · 1 пропущена'}</div><div class="leg"><span><i style="background:var(--ink)"></i>сделано</span><span><i style="background:var(--mute)"></i>частично</span><span><i style="background:var(--line)"></i>пропущено</span><span><i style="background:var(--acc)"></i>следующая</span></div></div>`;
+ const tabs=`<div class="seg" role="tablist" style="width:100%"><button class="on">Следующая</button><button data-go="sched:inprog">Расписание</button><button data-go="res:interim">Результаты</button></div>`;
+ if(fin)return head+`<div class="pad"><div class="cnt nar col">${hcard}<div class="card pad col"><b>Все тренировки программы сделаны</b><p class="t-s">Подведи итоги — программа уйдёт в «Прошлые программы», а результаты останутся.</p><button class="btn p w" data-sheet="finish">Завершить и подвести итоги</button><button class="btn s w" data-go="res:final">Посмотреть итоги до завершения</button></div></div></div>`;
+ const items=A.map((a,i)=>{const isSub=chg&&i===1,isVar=chg&&i===2;
+  return `<div class="pex"><div class="hd"><b>${i+1}. ${isSub?'Болгарские выпады':a.ex}</b><button class="ib" data-sheet="${isSub||isVar?'exmc':'exm'}" aria-label="Действия с упражнением">${ic('more')}</button></div>
+  <div class="asg">${ic('clip','s')}<span><span class="k">Назначено${isSub?` — «${a.ex}»`:''}:</span> <b>${a.plan}</b>${a.cond.length?' · '+a.cond.join(' · '):''}</span></div>
+  ${isSub?`<div class="chg"><span><b>Замена в этой тренировке.</b> Назначение не изменилось; результат пойдёт в итоги отдельной строкой «замена».</span><button class="lnk sm" data-toast="Вернули назначенное упражнение">Вернуть назначенное</button></div>`:''}
+  ${isVar?`<div class="chg"><span><b>Другой вариант: тренажёр зала «Юг».</b> Не по условию тренера — результат сохранится, но сравниваться будет только с этим тренажёром.</span><button class="lnk sm" data-toast="Вернули вариант по условию">Вернуть по условию</button></div>`:''}
+  <div class="tags">${isSub?`<span class="ti prev">${ic('clock','s')}Прошлый раз: впервые — подбери вес</span>`:isVar?`<span class="ti prev">${ic('clock','s')}Прошлый раз на этом тренажёре: нет</span>`:`<span class="ti prev">${ic('clock','s')}Прошлый раз: <b>${a.prev}</b></span>`}${a.sug&&!isSub&&!isVar?`<span class="ti n">${ic('bulb','s')}Совет: <b>${a.sug}</b></span>`:''}</div></div>`}).join('');
+ const next=`<div class="card"><div class="pad" style="padding-bottom:0"><div class="meta">Следующая · неделя 4</div><b class="t-h2">День ${P.days[0]}</b><div class="meta">5 упражнений · 16 подходов · ≈ 55 мин</div></div>${sk?`<div class="pad" style="padding-bottom:0"><div class="bn i">${ic('info','s')}<div><b>Неделя 3 · день C пропущена 9 дек.</b> Программа идёт дальше по порядку; пропуск виден в расписании и итогах.</div></div></div>`:''}${items}<div class="pad col" style="gap:var(--s1)"><button class="btn p w">Начать тренировку</button><div class="row" style="justify-content:space-between"><button class="lnk sm" data-sheet="already">Уже сделала эту тренировку?</button><button class="lnk sm" data-sheet="skip">Пропустить</button></div></div></div>`;
+ const cond=`<details class="card pad"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><b>Условия и пояснения тренера (3)</b></summary><ul class="t-s" style="margin:var(--s1) 0 0;padding-left:var(--s2)"><li>Отдых между подходами 1,5–2 мин.</li><li>Мост — пауза 1 с вверху.</li><li>Вес повышать, когда все подходы сделаны на верхней границе повторов.</li></ul><button class="lnk sm">Открыть исходный файл</button></details>`;
+ if(!ph())return head+`<div class="pad"><div class="cnt"><div class="g2 side"><div class="col">${tabs}${next}</div><div class="col" style="position:sticky;top:var(--s3)">${hcard}${cond}<button class="li card" data-go="hist:list" style="border:1px solid var(--line)"><span>Прошлые программы</span><span class="v">2 ›</span></button></div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${hcard}${tabs}${next}${cond}<button class="li card" data-go="hist:list" style="border:1px solid var(--line)"><span>Прошлые программы</span><span class="v">2 ›</span></button></div></div>`}
+/* ---------- 7. импорт ---------- */
+function imp(st){
+ const head=fullBar('Загрузить программу');
+ const srcs=`<div class="drop"><div class="ei" style="margin:0 auto var(--s1);width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:var(--rl);background:var(--soft)">${ic('file')}</div><b>Перетащи файл сюда</b><p class="t-s">Excel (.xlsx), CSV, PDF, фото или скан</p><button class="btn s sm" style="margin-top:var(--s1)">Выбрать файл</button></div>
+ <div class="card">${[['file','Файл','Excel (.xlsx), CSV или PDF','reading'],['cam','Фото или скан','Распознаётся прямо на устройстве — файл никуда не отправляется','ocr'],['txt','Текст из сообщения','Вставь программу из мессенджера или письма','text']].map(([i,n,d,s])=>`<button class="src li" data-st="${s}"><span class="ei">${ic(i)}</span><span style="flex:1"><b style="display:block">${n}</b><span class="t-s">${d}</span></span>${ic('right','s')}</button>`).join('')}</div>`;
+ const B={
+  choose:`<p class="t-s">Таблица по неделям, PDF от тренера или фото листа. После чтения ты проверишь всё, что распознано, — ничего не сохранится без проверки.</p>${srcs}`,
+  reading:`<div class="card pad col"><b>Читаю файл «Программа_зима.pdf»…</b><div class="prog"><i style="width:66%"></i></div><span class="meta">Страница 2 из 3</span><button class="btn s sm" data-st="choose">Отменить</button></div>`,
+  ocr:`<div class="card pad col"><b>Распознаю фото…</b><div class="prog"><i style="width:64%"></i></div><span class="meta">64 % · распознавание идёт на устройстве, первый раз загружается модуль (~10 МБ)</span><button class="btn s sm" data-st="choose">Отменить</button></div><div class="tip">Лучше всего читается ровный снимок при хорошем свете, лист целиком в кадре.</div>`,
+  text:`<div class="fld"><label for="tx">Текст программы</label><textarea id="tx" class="ta">Неделя 1
+День A: мост со штангой 4х10-12, выпады с гантелями 3х10 на ногу, жим ногами 3х12
+День B: тяга верхнего блока 4х10, жим гантелей сидя 3х10…</textarea></div>`,
+  errxls:`<div class="bn e" role="alert">${ic('err','s')}<div><b>Старый формат .xls не читается.</b> Открой таблицу и сохрани как .xlsx — или сфотографируй лист.</div></div>${srcs}`,
+  errempty:`<div class="bn e" role="alert">${ic('err','s')}<div><b>В файле не нашлось упражнений.</b> Возможно, это картинка внутри PDF — попробуй загрузить её как фото, или вставь текст.</div></div>${srcs}`};
+ const foot=st==='text'?`<div class="botbar"><button class="btn p" data-go="rev:check">Распознать</button></div>`:'';
+ return head+`<div class="pad"><div class="cnt nar col">${B[st]||B.choose}</div></div>`+foot+(st==='reading'||st==='ocr'?'':'')}
+/* ---------- 8. проверка распознанного ---------- */
+const RV=[
+ {src:'Ягод. мост штанга 4х10-12',ex:'Ягодичный мост со штангой',m:'ok',wk:['4×10','4×10','4×12','4×12','4×12','4×12'],cond:['штанга']},
+ {src:'Выпады гант 3х10 н/н',ex:'Выпады с гантелями',m:'ok',wk:['3×10','3×10','3×10','3×12','3×12','3×12'],cond:['гантели 2 шт.','на ногу']},
+ {src:'Жим ног 3х12 Hammer',ex:'Жим ногами',m:'ok',wk:['3×12','3×12','3×12','4×12','4×12','4×1?'],u:[5],cond:['тренажёр Hammer']},
+ {src:'Гравитрон 3х8',ex:'Подтягивания в гравитроне',m:'q',alt:['Подтягивания в гравитроне','Тяга верхнего блока'],wk:['3×8','3×8','3×8','3×8','3×1O','3×10'],u:[4],cond:[]},
+ {src:'Хип-трасты на скамье 1 нога',ex:'Хип-трасты на одной ноге',m:'no',wk:['2×12','2×12','2×12','3×12','3×12','3×12'],cond:['одна нога']},
+ {src:'Планка 3х45с',ex:'Планка',m:'ok',wk:['3×45 с','3×45 с','3×50 с','3×50 с','3×60 с','3×60 с'],cond:[]}];
+function rev(st){
+ const photo=st==='photo',ok=st==='ok',only=st==='only'||S.only,start=st==='start';
+ const head=fullBar('Проверка программы',`<button class="btn p sm" data-sheet="${ok||start?'saved':'saveq'}">Сохранить</button>`);
+ if(start)return head+`<div class="pad"><div class="cnt nar col"><div class="bn o">${ic('ok','s')}<div><b>Программа сохранена.</b></div></div><div class="card pad col"><b>Похоже, программа уже идёт со 2 ноября</b><p class="t-s">В журнале 3 тренировки с тех пор совпадают с днями программы: неделя 1 · A, B, C. Отметить их сделанными?</p><div class="card">${['Пн 2 нояб · Ноги и ягодицы → Н1 · A','Ср 4 нояб · Верх тела → Н1 · B','Пт 6 нояб · Всё тело → Н1 · C'].map(t=>`<button class="ck li" role="checkbox" aria-checked="true" style="padding:var(--s1) var(--s2)"><i>${ic('chk','s')}</i>${t}</button>`).join('')}</div><button class="btn p w">Отметить 3 тренировки</button><button class="btn s w">Начать программу с нуля</button></div></div></div>`;
+ const issues=ok?0:photo?5:2;
+ const fields=`<div class="g2"><div class="fld"><label for="pn">Название</label><input id="pn" value="${P.name}"></div><div class="fld"><label for="pc">Тренер</label><input id="pc" value="${P.coach}"></div></div>`;
+ const sum=`<div class="card stats"><div><div class="lbl">Дней</div><b>3</b><span class="lbl">в неделе</span></div><div><div class="lbl">Недель</div><b>6</b></div><div><div class="lbl">Упражнений</div><b>15</b></div></div>`;
+ const warn=issues?`<div class="bn w">${ic('warn','s')}<div><b>Проверь ${issues} ${issues>4?'мест':'места'}:</b> ${photo?'фото нечёткое — 4 ячейки распознаны неуверенно, 1 упражнение без пары.':'1 упражнение — пара под вопросом, 1 ячейка распознана неуверенно.'}<div class="row" style="margin-top:var(--s1)"><button class="chip ${only?'on':''}" data-only>Только требующие проверки</button></div></div></div>`:`<div class="bn o">${ic('ok','s')}<div><b>Всё распознано уверенно.</b> Проверь названия дней и условия — и сохраняй.</div></div>`;
+ const mt={ok:tag('ok','есть в справочнике','chk'),q:tag('w','пара под вопросом','warn'),no:tag('n','нет в справочнике — будет новое','plus')};
+ const rows=RV.map((r,i)=>{const u=photo?(i%2?[1,3]:[2]):ok?[]:r.u||[];const m=ok&&r.m==='q'?'ok':r.m;const need=u.length||m!=='ok';if(only&&!need)return '';
+  return `<button class="rv ${i===2&&!ph()?'hl':''}" data-sheet="revitem"><span class="mono">«${r.src}»</span><span class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${r.ex}</b>${ic('edit','s')}</span><span class="tags">${mt[m]}${r.cond.map(c=>tag('plan',c,'clip')).join('')}</span><span class="wk">${r.wk.map((w,k)=>`<span class="${u.includes(k)?'u':''}" title="Неделя ${k+1}">Н${k+1} ${w}</span>`).join('')}</span>${u.length?`<span class="meta">${ic('warn','s')} Ячейки, выделенные пунктиром, распознаны неуверенно — проверь число.</span>`:''}</button>`}).join('');
+ const day=`<div class="grp"><span>День A · Ноги и ягодицы</span><button class="lnk sm">Переименовать</button></div><div class="card">${rows||`<div class="empty"><p class="t-s">В этом дне всё распознано уверенно.</p></div>`}</div><div class="grp"><span>День B · Верх тела</span><span>5 упражнений</span></div><div class="grp"><span>День C · Всё тело</span><span>4 упражнения</span></div>`;
+ const notes=`<details class="card pad"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><b>Пояснения из файла (3)</b></summary><p class="t-s">Отдых 1,5–2 мин · мост — пауза 1 с вверху · вес повышать на верхней границе повторов.</p></details>`;
+ const srcImg=`<div class="srcimg" aria-label="Исходный файл"><b style="color:var(--ink)">Программа_зима.pdf · стр. 1</b>${['НЕДЕЛЯ 1–6   ДЕНЬ A','Ягод. мост штанга 4х10-12','Выпады гант 3х10 н/н','Жим ног 3х12 Hammer','Гравитрон 3х8 / 3х10','Хип-трасты на скамье 1 нога','Планка 3х45с'].map((t,i)=>`<div class="${i===3?'hl':''}">${t}</div>`).join('')}<button class="lnk sm">Открыть файл целиком</button></div>`;
+ const body=`${warn}${fields}${sum}${day}${notes}`;
+ if(!ph())return head+`<div class="pad"><div class="cnt"><div class="g2" style="grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr)">${srcImg}<div class="col">${body}</div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${body}<button class="btn s w">Открыть исходный файл</button></div></div>`}
+/* ---------- 9. расписание ---------- */
+function sched(st){
+ const fin=st==='finished',gaps=st==='gaps',fut=st==='future';
+ const cell=(w,d)=>{const k=w*3+d;let c='',t='';
+  if(fin){c=k===5?'s':'d';t=c==='s'?'пропуск':['2 нояб','4 нояб','6 нояб'][d]}
+  else if(k<10){c=(k===5||(gaps&&(k===7||k===8)))?'s':k===9?'p':'d';t=c==='s'?'пропуск':c==='p'?'частично':['пн','ср','пт'][d]+' '+(2+k*2)}
+  else if(k===10){c='nx';t='далее'}
+  return `<button class="${c}" data-sheet="slot" aria-label="Неделя ${w+1}, день ${'ABC'[d]}: ${t||'впереди'}">${'ABC'[d]}${t?`<small>${t}</small>`:''}</button>`};
+ const grid=`<div class="sg" style="--nd:3"><span></span>${['A · Ноги','B · Верх','C · Всё тело'].map(n=>`<span class="h" style="justify-content:center">${n}</span>`).join('')}${Array.from({length:6},(_,w)=>`<span class="h">Неделя ${w+1}</span>${[0,1,2].map(d=>cell(w,d)).join('')}`).join('')}</div><div class="leg"><span><i style="background:var(--ink)"></i>сделано</span><span><i style="background:var(--mute)"></i>частично</span><span><i style="background:var(--line)"></i>пропущено</span><span><i style="box-shadow:inset 0 0 0 2px var(--acc)"></i>следующая</span></div>`;
+ const tabs=`<div class="seg" style="width:100%"><button data-go="prog:active">Следующая</button><button class="on">Расписание</button><button data-go="res:interim">Результаты</button></div>`;
+ const info=gaps?`<div class="bn w">${ic('warn','s')}<div><b>3 пропуска за 2 недели.</b> Программа не сдвигается сама: следующая — по порядку. Пропуски видны здесь и в итогах.</div></div>`:fin?`<div class="bn o">${ic('ok','s')}<div><b>Все 18 тренировок пройдены</b> (1 пропущена). Подведи итоги на вкладке «Результаты».</div></div>`:`<p class="t-s">Программа идёт по порядку дней, без привязки к датам: под каждым сделанным днём — когда он был. Нажми клетку — откроется тренировка или план дня.</p>`;
+ const futB=fut?`<div class="card pad col" style="border-style:dashed;border-color:var(--warn)">${T.fut('Н9')}<b>Расписание по дням недели</b><p class="t-s">Закрепить дни за днями недели (A — пн, B — ср, C — пт), чтобы видеть план в календаре журнала и на «Сегодня». Сейчас в данных программы дат нет — это отдельная функциональная задача, здесь только место под неё.</p><div class="row">${['Пн · A','Ср · B','Пт · C'].map(t=>`<span class="ti fu">${t}</span>`).join('')}</div></div>`:'';
+ const head=secHead('program',`<button class="ib" data-sheet="pmenu" aria-label="Ещё">${ic('more')}</button>`);
+ return head+`<div class="pad"><div class="cnt ${ph()?'':'nar'} col">${tabs}${info}<div class="card pad">${grid}</div>${futB}</div></div>`}
+/* ---------- 10. план и факт ---------- */
+function pf(st){
+ const empty=st==='empty',allok=st==='ok';
+ const head=detBar('План и факт','');
+ if(empty)return head+`<div class="pad"><div class="cnt nar"><div class="card empty"><div class="ei">${ic('clip')}</div><b>По программе ещё не было тренировок</b><p class="t-s" style="margin-top:var(--s0)">После первой тренировки здесь появится сравнение плана и сделанного.</p></div></div></div>`;
+ const R=(ex,pl,fa,stt,extra='')=>`<div class="pfr"><span><b style="font-weight:600">${ex}</b>${extra}</span><span class="pl">План: ${pl}</span><span class="fa">${fa}</span><span class="st2">${stt}</span></div>`;
+ const hdr=`<div class="pfr pfh"><span>Упражнение</span><span>План</span><span>Факт</span><span>Итог</span></div>`;
+ const w4=`<div class="card"><div class="pad" style="padding-bottom:var(--s1)"><div class="row" style="justify-content:space-between"><b>Неделя 4 · день A · Сб 12 дек</b>${allok?tag('ok','всё по плану','chk'):tag('w','частично · 14 из 16','half')}</div><button class="lnk sm" data-go="wdet:prog">Открыть тренировку</button></div>${hdr}
+  ${R(A[0].ex,'4 × 10–12','72,5×12 · 72,5×12 · 72,5×11 · 72,5×10',allok?T.ok():T.ok()+' '+T.var(),allok?'':'<br><span class="meta">упор на пол — в рамках назначения</span>')}
+  ${allok?R(A[1].ex,'3 × 10 на ногу','12×10 · 12×10 · 12×10',T.ok()):R(A[1].ex,'3 × 10 на ногу','<span class="meta">Болгарские выпады:</span> 10×10 · 10×10 · 10×9',T.sub(),'<br><span class="meta">назначение сохранено</span>')}
+  ${allok?R(A[2].ex,'3 × 12','130×12 · 130×12 · 130×12',T.ok()):R(A[2].ex,'3 × 12 · Hammer','110×12 · 110×12 · 110×12 <span class="meta">(тренажёр зала «Юг»)</span>',T.viol(),'<br><span class="meta">не по условию</span>')}
+  ${allok?R(A[3].ex,'3 × 8','помощь 30×8 · 30×8 · 30×8',T.ok()):R(A[3].ex,'3 × 8','помощь 30×8 · 30×8 · 30×6',T.under(),'<br><span class="meta">2 подхода из 3 по плану</span>')}
+  ${allok?R('Планка','3 × 45 с','45 с · 45 с · 50 с',T.ok()):R('Планка','3 × 45 с','—',T.miss())}
+  ${allok?'':`<div class="pad" style="padding-top:var(--s1)"><span class="meta">Сверх плана: </span>${T.extra()} <span class="t-s">Скручивания 3 × 20</span></div>`}</div>`;
+ const w3c=`<div class="card"><div class="pad row" style="justify-content:space-between"><b>Неделя 3 · день C</b>${tag('e','пропущена 9 дек','close')}</div></div>`;
+ const w3a=`<div class="card"><div class="pad" style="padding-bottom:var(--s1)"><div class="row" style="justify-content:space-between"><b>Неделя 3 · день A · Чт 3 дек</b>${tag('ok','всё по плану','chk')}</div></div>${hdr}${R(A[0].ex,'4 × 10–12','70×12 · 70×12 · 70×12 · 70×11',T.ok())}${R('Хип-трасты на одной ноге','2 × 12','<span class="meta">в журнале нет пары — проверь название</span>',tag('w','нет пары','warn'),'<br><button class="lnk sm" data-sheet="pair">Выбрать запись</button>')}</div>`;
+ const filt=`<div class="chips">${['Все недели','Неделя 4','Неделя 3','Неделя 2','Неделя 1'].map((t,i)=>`<button class="chip ${i===0?'on':''}">${t}</button>`).join('')}</div><div class="row"><button class="chip ${S.dev&&st==='dev'?'on':''}" data-st="dev">Только отклонения</button></div>`;
+ const totals=`<div class="card stats"><div><div class="lbl">Выполненный объём</div><b>142 / 168</b><span class="lbl">подходов · 85 %</span></div><div><div class="lbl">Тренировок</div><b>10 / 11</b><span class="lbl">1 пропущена</span></div><div><div class="lbl">Отклонений</div><b>4</b><span class="lbl">список ниже</span></div></div>`;
+ const leg=`<p class="t-s">Статусы различаются иконкой и словом, не только цветом. Другой вариант — нарушение, только если изменён обязательный параметр назначения (статус «не по условию»); иначе это выполнение назначения, а результат сравнивается только с таким же вариантом. Замена засчитывается в объём, но идёт отдельной строкой.</p>`;
+ const devOnly=st==='dev';
+ return head+`<div class="pad"><div class="cnt col"><div class="meta">${ic('clip','s')} «${P.name}» · ${P.coach}</div>${totals}${filt}${w4}${devOnly?'':w3c+w3a}${leg}</div></div>`}
+/* ---------- 11. результаты ---------- */
+function res(st){
+ const fin=st==='final',few=st==='few',amb=true;
+ const head=st==='interim'||st==='few'?secHead('program',`<button class="ib" data-sheet="pmenu" aria-label="Ещё">${ic('more')}</button>`):detBar('Итоги программы','');
+ const tabs=st==='interim'||st==='few'?`<div class="seg" style="width:100%"><button data-go="prog:active">Следующая</button><button data-go="sched:inprog">Расписание</button><button class="on">Результаты</button></div>`:'';
+ if(few)return head+`<div class="pad"><div class="cnt nar col">${tabs}<div class="card empty"><div class="ei">${ic('prog')}</div><b>Сделана 1 тренировка</b><p class="t-s" style="margin-top:var(--s0)">Изменения появятся после второй тренировки с тем же упражнением и вариантом. Сейчас видны только первые результаты.</p></div><div class="card">${A.slice(0,3).map(a=>`<div class="rrow"><div class="ln"><b>${a.ex}</b><span class="meta">первый результат</span></div><span>${a.prev.split(' · ')[0]}</span></div>`).join('')}</div></div></div>`;
+ const kpi=`<div class="kpi"><div><span class="lbl">Тренировок</span><span class="big">${fin?'17':'10'}</span><span class="lbl">из ${fin?'18':'11 прошедших'} · 1 пропущена</span></div><div><span class="lbl">Выполненный объём</span><span class="big">${fin?'91 %':'85 %'}</span><span class="lbl">${fin?'262 из 288':'142 из 168'} подходов</span></div><div><span class="lbl">Силовой прогресс</span><span class="big">+${fin?'9':'7'} %</span><span class="lbl">по ≈1ПМ · ${fin?'5 из 7':'4 из 6'} упражнений</span></div><div><span class="lbl">Освоено вариантов</span><span class="big">1</span><span class="lbl">гравитрон: меньше помощи</span></div></div>`;
+ const how=`<div class="tip"><b>Как считается.</b> Процент — только внутри одного варианта: то же упражнение, оборудование, число гантелей и условия. Замены и другие варианты показаны отдельно и в среднее не входят. Записи без числа гантелей видны в истории, но не в процентах.</div>`;
+ const row=(n,first,last,res,extra='',key='')=>`<div class="rrow"><div class="ln"><b>${n}</b>${res}</div><span class="t-s">${first} <span class="arrow">→ ${last}</span></span>${extra}${key&&S.open[key]?`<div class="vh">${VH[key]}</div>`:''}${key?`<button class="lnk sm" data-open="${key}">${S.open[key]?'Скрыть историю вариантов':'История вариантов'}</button>`:''}</div>`;
+ const up=t=>`<span class="dl up">↑ ${t}</span>`;
+ const VH={lunge:`<span class="t-s"><b>Выпады с гантелями</b> · 5 нояб – 12 дек · 4 тренировки · 10 × 10 → 12 × 10</span><span class="t-s"><b>Болгарские выпады</b> (замена) · 26 нояб, 3 дек · 2 тренировки · 10 × 10 → 10 × 10</span>`,press:`<span class="t-s"><b>Hammer, зал «Север»</b> · 4 тренировки · 120 × 12 → 130 × 12 · +8 %</span><span class="t-s"><b>Тренажёр зала «Юг»</b> · 12 дек · 1 тренировка · 110 × 12</span>`};
+ const rows=`<div class="card">
+  ${row(A[0].ex,'60 × 12 (5 нояб)','72,5 × 12 (12 дек)',up('+12 %'),'<span class="meta">≈1ПМ · 4 тренировки · один вариант</span>')}
+  ${row(A[1].ex,'10 × 10','12 × 10',up('+20 % веса'),`<span class="meta">${ic('swapx','s')} Замена «Болгарские выпады» в 2 тренировках — отдельно: 10 × 10 → 10 × 10. Вернулась к назначенному.</span>`,'lunge')}
+  ${row('Жим ногами','120 × 12','130 × 12',up('+8 %'),`<span class="meta">${ic('neq','s')} Вариант Hammer, зал «Север». Тренажёр зала «Юг» — 1 тренировка, сравнивать не с чем, в процент не входит.</span>`,'press')}
+  ${row(A[3].ex,'помощь 40 × 8','помощь 30 × 8','<span class="dl">освоен вариант</span>','<span class="meta">Меньше помощи — более сложный вариант. Процент силы для гравитрона не считается.</span>')}
+  ${row('Жим гантелей сидя','14 × 10','14 × 10','<span class="dl dn">без изменений</span>',`<span class="meta">${ic('warn','s')} В 2 записях не указано число гантелей — они видны в истории, но в проценты не входят.</span>`)}
+  ${row('Планка','45 с','60 с',up('+15 с'))}</div>`;
+ const top3=`<div class="card pad"><b>Больше всего выросли</b><ol class="t-s" style="margin:var(--s1) 0 0;padding-left:var(--s2)"><li>Ягодичный мост со штангой · +12 %</li><li>Жим ногами · +8 %</li><li>Тяга верхнего блока · +6 %</li></ol></div>`;
+ const finTop=fin?`<div class="bn o">${ic('cup','s')}<div><b>Программа пройдена</b> · 2 нояб – 12 дек · тренер ${P.coach}</div></div>`:`<div class="bn i">${ic('info','s')}<div><b>Промежуточные итоги</b> · неделя 4 из 6. Финальные — после «Завершить и подвести итоги».</div></div>`;
+ const share=fin?`<div class="stack v"><button class="btn s">Поделиться с тренером</button><button class="btn s">Скачать</button></div>`:'';
+ if(!ph())return head+`<div class="pad"><div class="cnt col">${tabs}${finTop}${kpi}<div class="g2 side"><div class="col"><b class="t-h2">Упражнения</b>${rows}</div><div class="col">${top3}${how}${share}</div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${tabs}${finTop}${kpi}${how}<b class="t-h2">Упражнения</b>${rows}${top3}${share}</div></div>`}
+/* ---------- 12. история программ ---------- */
+function hist(st){
+ const head=detBar('Прошлые программы','');
+ if(st==='empty')return head+`<div class="pad"><div class="cnt nar"><div class="card empty"><div class="ei">${ic('clip')}</div><b>Завершённых программ пока нет</b><p class="t-s" style="margin-top:var(--s0)">Когда подведёшь итоги программы, она появится здесь вместе с результатами.</p></div></div></div>`;
+ const L=[['Сила и форма','Тренер','2 нояб – 12 дек 2026','17 из 18','+9 %','5 из 7'],['База: техника','Тренер','1 сент – 25 окт 2026','22 из 24','+14 %','6 из 8'],['Летняя форма','без тренера','3 июня – 28 июля 2026','12 из 16','—','мало сопоставимых данных']];
+ const cards=L.map((r,i)=>`<div class="card pad col" style="gap:var(--s1)"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><b class="t-h2">${r[0]}</b><div class="meta">${r[1]} · ${r[2]}</div></div><button class="ib" data-sheet="hmenu" aria-label="Ещё">${ic('more')}</button></div><div class="stats" style="padding:0"><div><div class="lbl">Тренировок</div><b>${r[3]}</b></div><div><div class="lbl">Сила</div><b class="${r[4]==='—'?'na':''}">${r[4]}</b><span class="lbl">${r[5]}</span></div><div><div class="lbl">Выполнение</div><b>${['91 %','92 %','75 %'][i]}</b></div></div><button class="btn s sm" data-go="res:final">Смотреть итоги</button></div>`).join('');
+ return head+`<div class="pad"><div class="cnt col"><p class="t-s">Итоги каждой программы сохраняются как были на момент завершения. Сравнение программ между собой — только по выполнению; силу сравнивать нельзя, если упражнения разные.</p><div class="${ph()?'col':'g2'}" style="${ph()?'':'grid-template-columns:repeat(3,minmax(0,1fr))'}">${cards}</div></div></div>`}
+/* ---------- листы ---------- */
+const sh=(t,body)=>`<h3>${t}</h3>${body}`;
+const it=(b,s,attr='',d)=>`<button class="it" ${attr}><b style="${d?'color:var(--err)':''}">${b}</b>${s?`<span>${s}</span>`:''}</button>`;
+const SH={
+ jmenu:()=>sh('Журнал',it('Загрузить из файла или текста','Excel, CSV, резервная копия')+it('Скачать в Excel','Все тренировки и замеры')+it('Шаблоны','Сохранённые наборы упражнений')),
+ period:()=>sh('Период и сводка',`<div class="row" style="margin-bottom:var(--s2)">${['Неделя','Месяц','3 месяца','Всё время'].map((t,i)=>`<button class="chip ${i===3?'on':''}">${t}</button>`).join('')}</div><div class="g2"><div class="fld"><label>С даты</label><input type="date" value="2026-11-01"></div><div class="fld"><label>По дату</label><input type="date" value="2026-12-13"></div></div><div style="height:var(--s2)"></div><button class="btn p w" data-st2="jlist:period">Показать сводку</button>`),
+ wmenu:()=>sh('Тренировка',it('Изменить','Даты, подходы, упражнения','data-go="wedit:changed"')+it('Повторить','Начать новую с этими упражнениями')+it('Сохранить как шаблон','')+it('Удалить','','data-sheet="delw"',1)),
+ wexm:()=>sh('Упражнение',it('Изменить вариант','То же упражнение, другие условия','data-sheet="var"')+it('Заменить упражнение','Назначение тренера сохранится','data-sheet="sub"')+it('История упражнения','Все тренировки с этим упражнением')),
+ exm:()=>sh('Ягодичный мост со штангой',`<div class="asg" style="margin-bottom:var(--s1)">${ic('clip','s')}<span><span class="k">Назначено:</span> <b>4 × 10–12</b> · штанга · полная амплитуда</span></div>`+it('Изменить вариант','Только в этой тренировке; назначение не меняется','data-sheet="var"')+it('Заменить упражнение','Только в этой тренировке; назначение сохранится','data-sheet="sub"')+it('Изменить план программы','Меняет назначение во всех будущих тренировках — отдельное действие','data-sheet="planedit"')+it('Техника и история','')),
+ exmc:()=>sh('Упражнение изменено',`<div class="chg" style="margin-bottom:var(--s1)"><span><b>Назначено:</b> Выпады с гантелями · 3 × 10 на ногу · гантели 2 шт.</span><span><b>Сейчас:</b> Болгарские выпады — замена в этой тренировке</span></div>`+it('Вернуть назначенное','Выпады с гантелями','data-toast="Вернули назначенное упражнение"')+it('Заменить на другое','','data-sheet="sub"')+it('Изменить вариант','','data-sheet="var"')),
+ var:()=>sh('Вариант упражнения',`<p class="t-s" style="margin-bottom:var(--s2)">Ягодичный мост. Отмечено, что требует тренер. Другой вариант — не ошибка: результат сохранится и будет сравниваться только с таким же вариантом.</p>${[['Оборудование',[['Штанга',1,1],['Тренажёр для моста',0,0],['Гантель',0,0]]],['Амплитуда',[['Полная',1,1],['Частичная',0,0]]],['Опора',[['Скамья',1,0],['Пол',0,0]]]].map(([g,o])=>`<div class="lbl" style="margin-top:var(--s1)">${g}</div><div class="row">${o.map(([t,on,req])=>`<button class="chip ${on?'on':''}">${t}${req?' · тренер':''}</button>`).join('')}</div>`).join('')}<div class="bn i" style="margin-top:var(--s2)">${ic('info','s')}<div>Параметры без пометки «· тренер» можно менять — это не нарушение назначения. Например, опора «Пол» вместо скамьи.</div></div><div class="bn w" style="margin-top:var(--s1)">${ic('warn','s')}<div>Если сменить отмеченный параметр — например, «Тренажёр для моста» вместо штанги — это <b>не по условию тренера</b>, и прошлый результат 70 × 12 не будет подсказкой.</div></div><div style="height:var(--s2)"></div><button class="btn p w" data-close>Применить в этой тренировке</button>`),
+ sub:()=>sh('Заменить упражнение',`<div class="chg i" style="margin-bottom:var(--s2)"><span><b>Назначено тренером:</b> Выпады с гантелями · 3 × 10 на ногу. Назначение не изменится — замена будет видна в «План и факт» и итогах отдельной строкой.</span></div><label class="srch">${ic('search','s')}<input placeholder="Найти упражнение" aria-label="Найти упражнение"></label><div class="lbl" style="margin:var(--s2) 0 var(--s0)">Похожие по мышцам</div><div class="card">${['Болгарские выпады','Степ-ап на платформу','Выпады в Смите'].map(t=>`<button class="li" data-toast="Замена: ${t} — только в этой тренировке">${t}<span class="v">ягодицы · ноги</span></button>`).join('')}</div>`),
+ planedit:()=>sh('Изменить план программы?',`<p class="t-s">Это меняет назначение для всех будущих тренировок, а не одну тренировку. Сделанные тренировки и их сравнение с прежним планом не меняются.</p><div style="height:var(--s2)"></div><button class="btn s w" data-close>Открыть редактор плана</button>`),
+ already:()=>sh('Уже сделала эту тренировку?',`<p class="t-s" style="margin-bottom:var(--s1)">Выбери запись из журнала — она будет отмечена как неделя 4 · день A.</p><div class="card">${['Сб 12 дек · Ноги и ягодицы · похоже на 80 %','Чт 10 дек · Бег 8 км · не похоже'].map((t,i)=>`<button class="li" data-toast="Тренировка отмечена в программе">${t}${i?'':` ${tag('ok','подходит','chk')}`}</button>`).join('')}</div>`),
+ skip:()=>sh('Пропустить тренировку?',`<p class="t-s">Неделя 4 · день A отметится как пропущенная, следующей станет день B. Отметку можно снять в расписании.</p><div style="height:var(--s2)"></div><button class="btn s w" data-toast="Тренировка пропущена">Пропустить</button>`),
+ pmenu:()=>sh('Программа',it('Изменить план','Упражнения, подходы по неделям, условия')+it('Открыть исходный файл','Программа_зима.pdf')+it('Пояснения тренера','3 пункта')+it('Завершить и подвести итоги','','data-sheet="finish"')+it('Загрузить новую программу','Текущая уйдёт в прошлые','data-go="imp:choose"')+it('Удалить программу','Тренировки в журнале останутся','data-sheet="delp"',1)),
+ finish:()=>sh('Завершить программу и подвести итоги?',`<p class="t-s">Итоги зафиксируются как есть: 17 из 18 тренировок. Программа уйдёт в «Прошлые программы», тренировки останутся в журнале.</p><div style="height:var(--s2)"></div><button class="btn p w" data-go="res:final">Завершить и подвести итоги</button>`),
+ delp:()=>sh('Удалить программу?',`<p class="t-s">Удалятся план и отметки выполнения. Тренировки в журнале останутся. Это нельзя отменить.</p><div style="height:var(--s2)"></div><button class="btn s w" data-close>Оставить</button><div style="text-align:center"><button class="lnk d" data-close>Удалить программу</button></div>`),
+ delw:()=>sh('Удалить тренировку?',`<p class="t-s">Ноги и ягодицы, 12 декабря. Пересчитаются рекорды, прогресс и итоги программы (неделя 4 · день A станет несделанной).</p><div style="height:var(--s2)"></div><button class="btn s w" data-close>Оставить</button><div style="text-align:center"><button class="lnk d" data-close>Удалить тренировку</button></div>`),
+ slot:()=>sh('Неделя 3 · день A',`<p class="t-s">Сделано Чт 3 дек · всё по плану · 15 из 15 подходов.</p><div style="height:var(--s2)"></div><button class="btn s w" data-go="wdet:prog">Открыть тренировку</button><div style="text-align:center"><button class="lnk sm" data-close>Снять отметку</button></div>`),
+ linkprog:()=>sh('Тренировка программы',`<div class="card">${['Неделя 4 · день A — следующая','Неделя 3 · день C — пропущена','Не относится к программе'].map((t,i)=>`<button class="li" data-close>${t}${i===0?tag('ok','подставит упражнения','chk'):''}</button>`).join('')}</div>`),
+ revitem:()=>sh('Жим ногами',`<div class="mono" style="margin-bottom:var(--s2)">В файле: «Жим ног 3х12 Hammer»</div><div class="fld"><label>Упражнение в справочнике</label><button class="sel">Жим ногами ${tag('ok','совпадает','chk')}</button></div><div class="lbl" style="margin:var(--s2) 0 var(--s0)">План по неделям</div><div class="g2" style="grid-template-columns:repeat(3,1fr)">${['3×12','3×12','3×12','4×12','4×12','4×1?'].map((w,i)=>`<div class="fld ${i===5?'e':''}"><label>Неделя ${i+1}</label><input value="${w}">${i===5?`<span class="msg">${ic('warn','s')}неуверенно</span>`:''}</div>`).join('')}</div><div class="lbl" style="margin:var(--s2) 0 var(--s0)">Условия тренера</div><div class="row"><button class="chip on">тренажёр Hammer</button><button class="chip">+ Условие</button></div><div style="height:var(--s2)"></div><button class="btn p w" data-close>Готово</button><div style="text-align:center"><button class="lnk d sm" data-close>Убрать из программы</button></div>`),
+ saveq:()=>sh('Сохранить с непроверенными местами?',`<p class="t-s">2 места не проверены. Их можно поправить позже в «Изменить план». Неуверенные числа сохранятся как распознаны.</p><div style="height:var(--s2)"></div><button class="btn p w" data-only>Показать, что проверить</button><div style="text-align:center"><button class="lnk sm" data-st2="rev:start">Всё равно сохранить</button></div>`),
+ saved:()=>sh('Программа сохранена',`<button class="btn p w" data-st2="rev:start">Дальше</button>`),
+ nd:()=>sh('Сколько гантелей?',`<div class="row"><button class="chip">Одна</button><button class="chip">Две</button></div><p class="t-s" style="margin-top:var(--s1)">После уточнения запись войдёт в рекорды и прогресс.</p>`),
+ pair:()=>sh('Запись для «Хип-трасты на одной ноге»',`<div class="card">${['Ягодичный мост на одной ноге · 3 дек','Ягодичный мост со штангой · 3 дек'].map(t=>`<button class="li" data-close>${t}</button>`).join('')}</div>`),
+ hmenu:()=>sh('Программа',it('Сделать текущей','Продолжить с места остановки')+it('Скачать итоги','')+it('Удалить','Тренировки в журнале останутся','',1)),
+ sport:()=>sh('Вид тренировки',`<div class="card">${['Силовая','Бег','Плавание','Йога','Другое'].map(t=>`<button class="li" data-close>${t}</button>`).join('')}</div>`),
+ gym:()=>sh('Зал',`<label class="srch">${ic('search','s')}<input placeholder="Найти зал" aria-label="Найти зал"></label><div class="card" style="margin-top:var(--s1)">${['«Север» · последний','«Юг»','Дома'].map(t=>`<button class="li" data-close>${t}</button>`).join('')}</div>`),
+ addex:()=>sh('Добавить упражнение',`<label class="srch">${ic('search','s')}<input placeholder="Найти упражнение" aria-label="Найти упражнение"></label><div class="lbl" style="margin:var(--s2) 0 var(--s0)">Недавние</div><div class="card">${['Ягодичный мост со штангой','Жим ногами','Тяга верхнего блока'].map(t=>`<button class="li" data-close>${t}</button>`).join('')}</div>`)};
+/* ---------- экраны: описание ---------- */
+const SCR=[
+ {id:'jlist',n:'Журнал — список',k:'root',st:[['normal','Обычный'],['live','Идёт тренировка'],['period','Период и сводка'],['none','Фильтр без результатов'],['empty','Пусто — новый пользователь']],f:jlist,
+  notes:[['Компоновка','Сверху — две равные кнопки «Начать тренировку» (единственная красная) и «Записать прошедшую», под ними шаблоны. Дальше переключатель «Список · Календарь», период и вид спорта. Тренировки сгруппированы по неделям с итогом недели.'],['Строка','Иконка вида, название, дата и 2–3 показателя. Плашки: «Программа · Н4 · A», «рекорд», «частично», «замена» — иконка + слово.'],['Компьютер','Список слева, карточка справа; список не перерисовывается и не прыгает.'],['Есть сейчас','Журнал, период и сводка, шаблоны, загрузка из файла, выгрузка в Excel, «Регулярность». Предложение: «Регулярность» перенести в «Прогресс → Общий», в журнале её заменяет календарь.']]},
+ {id:'jcal',n:'Журнал — календарь',k:'root',st:[['month','Месяц'],['day','Выбран день с 2 тренировками'],['empty','Пустой месяц'],['future','Будущее: план по датам (Н9)']],f:jcal,
+  notes:[['Телефон','Сетка месяца: в дне — точки по видам спорта (цвет + легенда), сегодня — обводка, выбранный день — заливка. Под сеткой — тренировки выбранного дня; пустой день предлагает записать тренировку на эту дату.'],['Компьютер','В клетке — названия тренировок с цветной полоской; список дня справа.'],['Данные','Только записанные тренировки — новых данных не нужно. Плановые дни появятся, только если у программы будет расписание по датам (Н9, будущее).']]},
+ {id:'wdet',n:'Карточка тренировки',k:'detail',st:[['prog','Силовая по программе'],['changed','Замена, вариант, нет числа гантелей'],['free','Без программы'],['run','Бег с данными часов']],f:wdet,
+  notes:[['Компоновка','Шапка «‹ Название ⋯». Дата, время, зал; три показателя; карточка программы ведёт в «План и факт». Упражнения — подходы с разминкой «Р» и колонкой «к прошлому».'],['Сопоставимость','Колонка «к прошлому» — только при том же варианте. Замена и другой вариант — жёлтая плашка с объяснением, сравнения нет. Нет числа гантелей — запись видна, но не в рекордах и процентах, рядом «Указать».'],['Меню «⋯»','Изменить · Повторить · Сохранить как шаблон · Удалить (с подтверждением и пересчётом).'],['Компьютер','Упражнения слева, сводка и программа справа, закреплены.']]},
+ {id:'wrec',n:'Запись прошедшей тренировки',k:'full',st:[['empty','Пустая'],['filled','Заполнена'],['quick','Быстрая запись текстом'],['invalid','Ошибки ввода'],['local','Сохранено на устройстве, ждёт синхронизации'],['synced','Синхронизировано'],['offline','Нет сети — запись на устройстве'],['lerr','Ошибка сохранения на устройстве']],f:s=>form('rec',s),
+  notes:[['Компоновка','Полноэкранная форма: «✕ · Прошедшая тренировка · Сохранить». Дата — системное поле; вид и зал — свой выбор с поиском (из своих данных). «Это тренировка программы?» подставляет упражнения дня.'],['Ввод','Подходы — пары полей «вес · повторы» 44 px, цифровая клавиатура. Ошибка — у поля текстом и сверху сводкой.'],['Сохранение','Четыре состояния: «Сохранено на устройстве», «Ожидает синхронизации», «Синхронизировано» и ошибка сохранения на устройстве. Нет сети — не ошибка: запись на устройстве и уйдёт позже (так работает очередь изменений сейчас).'],['Есть сейчас','Форма записи, «Заполнить как в тренировке», быстрая запись текстом или голосом, пульс и длительность с часов, привязка к программе.']]},
+ {id:'wedit',n:'Правка сохранённой тренировки',k:'full',st:[['nochange','Без изменений'],['changed','Есть изменения'],['affects','Затрагивает программу'],['offline','Нет сети — правка на устройстве'],['lerr','Ошибка сохранения на устройстве']],f:s=>form('edit',s),
+  notes:[['Отличия от записи','Заголовок «Изменить тренировку»; «Сохранить» недоступна, пока нет изменений; изменённые поля отмечены и подписаны «было → стало».'],['Последствия','Сверху — что пересчитается. Если правка выводит тренировку из программы (дата раньше начала) — предупреждение до сохранения.'],['Удаление','Внизу ссылкой, с подтверждением и перечнем последствий.'],['Выход','С изменениями — «Выйти без сохранения?» (правило блока 1).']]},
+ {id:'prog',n:'Программы тренера',k:'root',st:[['active','Активная программа'],['changed','Замена и другой вариант'],['skip','После пропуска'],['finished','Все тренировки сделаны'],['none','Программы нет']],f:prog,
+  notes:[['Исходное назначение','У каждого упражнения строка «Назначено: 4 × 10–12 · штанга · полная амплитуда» с иконкой планшета — всегда видна и не меняется действиями в тренировке.'],['Изменения — слоем','Замена и другой вариант — жёлтая плашка под назначением: что сейчас, что будет с результатом, кнопка «Вернуть назначенное». Изменить само назначение можно только отдельным действием «Изменить план программы».'],['Условия','Обязательные параметры — те, что задал тренер, — помечены «· тренер». Сменить их — «не по условию», с предупреждением до применения. Любой другой вариант — не нарушение: назначение выполнено, сравнение только с таким же вариантом.'],['Прошлый результат','Только того же варианта: после замены — «впервые — подбери вес», на другом тренажёре — «нет».'],['Компьютер','Следующая тренировка слева, программа и условия справа.']]},
+ {id:'imp',n:'Импорт программы',k:'full',st:[['choose','Выбор источника'],['reading','Чтение PDF'],['ocr','Распознавание фото'],['text','Текст из сообщения'],['errxls','Ошибка: старый .xls'],['errempty','Ошибка: ничего не найдено']],f:imp,
+  notes:[['Компоновка','Три источника крупными строками: файл, фото или скан, текст. На компьютере сверху — зона «Перетащи файл сюда».'],['Доверие','У фото — «распознаётся на устройстве, файл никуда не отправляется» (так работает сейчас). Ничего не сохраняется без проверки.'],['Ошибки','Конкретная причина и следующий шаг: пересохранить как .xlsx, загрузить как фото, вставить текст.'],['Есть сейчас','Excel, CSV, PDF, фото и текст уже читаются; меняется только оформление.']]},
+ {id:'rev',n:'Проверка распознанного',k:'full',st:[['check','Есть вопросы'],['ok','Всё распознано'],['photo','Фото: много неуверенных'],['only','Только требующие проверки'],['start','После сохранения: отметить сделанные']],f:rev,
+  notes:[['Строка упражнения','Исходный текст из файла моноширинным шрифтом → распознанное название → статус сопоставления: «есть в справочнике», «пара под вопросом», «нет в справочнике — будет новое». Ниже — план по неделям; неуверенные ячейки — пунктиром с жёлтым фоном.'],['Правка','Нажатие строки — лист: выбор упражнения, план по неделям, условия тренера, «Убрать из программы».'],['Компьютер','Исходный файл слева, распознанное справа; выбранная строка подсвечена в обоих.'],['Сохранение','Можно сохранить с непроверенными местами — после явного вопроса. Затем предложение отметить уже сделанные тренировки (есть сейчас).']]},
+ {id:'sched',n:'Расписание',k:'root',st:[['inprog','Программа идёт'],['gaps','С пропусками'],['finished','Пройдена'],['future','Будущее: по дням недели (Н9)']],f:sched,
+  notes:[['Что это','Вкладка программы: недели × дни. Сделано — заливка и дата, частично — серый, пропуск — штриховка, следующая — красная обводка. Цвет дублируется подписью.'],['Без дат','Сейчас программа идёт по порядку, без привязки к календарю — так и показываем. Привязка к дням недели — будущая задача Н9, показана пунктиром.'],['Клетка','Открывает тренировку или план дня; у сделанной — «Снять отметку».']]},
+ {id:'pf',n:'План и факт',k:'detail',st:[['part','С отклонениями'],['ok','Всё по плану'],['dev','Только отклонения'],['empty','Тренировок ещё не было']],f:pf,
+  notes:[['Сверху','Выполненный объём: подходы из назначенных, тренировки, число отклонений по видам.'],['Строка','Упражнение · план · факт по подходам · статус: «по плану», «меньше плана», «не сделано», «замена», «другой вариант», «сверх плана», «нет пары» — иконка + слово.'],['Правило','Замена и другой вариант засчитываются в объём, но не в «по плану» и не в сравнение силы. Пропущенный день — отдельной строкой.'],['Компьютер','Таблица: упражнение | план | факт | итог.']]},
+ {id:'res',n:'Результаты программы',k:'root',st:[['interim','Промежуточные'],['final','Итоговые'],['few','После первой тренировки']],f:res,
+  notes:[['Сверху','4 показателя: тренировки, выполненный объём, силовой прогресс с «по N из M упражнений», освоенные варианты.'],['Как считается','Плашка с правилом: процент — только внутри одного варианта; замены и другие варианты отдельно; без числа гантелей — не в процентах.'],['Строка','Первый → последний результат, прирост; замены и смены варианта — подписью; «История вариантов» раскрывается.'],['Есть сейчас','Все эти расчёты уже есть (итоги, варианты, замены, ≈1ПМ). Экран их не меняет.']]},
+ {id:'hist',n:'История программ',k:'detail',st:[['list','Несколько программ'],['empty','Пусто']],f:hist,
+  notes:[['Карточка','Название, тренер, даты, три показателя, «Смотреть итоги»; «⋯» — сделать текущей, скачать, удалить.'],['Сравнение','Между программами — только выполнение; силу не сравниваем, если упражнения разные — сказано прямо.']]}];
+/* ---------- рендер ---------- */
+function navHTML(){if(ph())return `<nav class="bnav" aria-label="Разделы">${[['home','Сегодня'],['bar','Тренировки'],['food','Питание'],['prog','Прогресс']].map(([i,n],k)=>`<button class="${k===1?'on':''}">${ic(i)}${n}</button>`).join('')}</nav>`;
+ const cur=SCR.find(x=>x.id===S.scr),sub=['prog','sched','res','hist','imp','rev'].includes(S.scr)?'program':'journal';
+ return `<nav class="snv snav"><div class="brand"><i></i>STREBIVO</div>${[['home','Сегодня'],['bar','Тренировки'],['food','Питание'],['prog','Прогресс'],['user','Профиль']].map(([i,n],k)=>`<button class="${k===1?'on':''}">${ic(i)}${n}</button>${k===1?`<div class="sub">${[['journal','Журнал','jlist'],['program','Программы','prog'],['library','Упражнения','']].map(([k2,n2,g])=>`<button class="${k2===sub?'on':''}" ${g?`data-go="${g}"`:''}>${n2}</button>`).join('')}</div>`:''}`).join('')}<div class="sp"></div></nav>`}
+function render(){
+ const [w,h,c]=DEV[S.dev];const d=$('#dev');d.style.width=w+'px';d.style.height=h+'px';
+ const avail=Math.min(document.querySelector('.stage').clientWidth,1280),sc=Math.min(1,avail/w);d.style.transform=sc<1?`scale(${sc})`:'';$('#devw').style.width=(w*sc)+'px';$('#devw').style.height=(h*sc)+'px';
+ const s=SCR.find(x=>x.id===S.scr);if(!S.st||!s.st.some(x=>x[0]===S.st))S.st=s.st[0][0];
+ const body=s.f(S.st);
+ const full=s.k==='full';
+ const ovl=S.sheet&&SH[S.sheet]?`<div class="ovl"><div class="scrim scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${SH[S.sheet]()}</div></div>`:'';
+ const toast=S.toast?`<div class="toastw" style="bottom:${ph()&&!full?80:24}px"><div class="toast" role="status"><span>${S.toast}</span><button data-untoast>Ок</button></div></div>`:'';
+ d.innerHTML=`<div class="app ${c} ${S.theme==='d'?'dk':''}">${ph()?`<div class="main"><div class="scr" data-scr>${body.split('<div class="botbar">')[0]}</div>${body.includes('<div class="botbar">')?'<div class="botbar">'+body.split('<div class="botbar">')[1]:''}</div>${full?'':navHTML()}`:`${navHTML()}<div class="main"><div class="scr" data-scr>${body.split('<div class="botbar">')[0]}</div>${body.includes('<div class="botbar">')?'<div class="botbar">'+body.split('<div class="botbar">')[1]:''}</div>`}${toast}${ovl}</div>`;
+ $('#scrlist').innerHTML=SCR.map((x,i)=>`<button class="${x.id===S.scr?'on':''}" data-scr="${x.id}"><i>${i+1}</i>${x.n}</button>`).join('');
+ $('#state').innerHTML=s.st.map(([k,n])=>`<option value="${k}" ${k===S.st?'selected':''}>${n}</option>`).join('');
+ $('#cap').textContent=`${s.n} · ${s.st.find(x=>x[0]===S.st)[1]} · ${{root:'раздел',detail:'вложенный экран',full:'полноэкранная форма'}[s.k]}`;
+ $('#notes').innerHTML=`<h3 style="margin-top:0">${s.n}</h3><ul>${s.notes.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ul><h3>Общие правила блока</h3><ul><li><b>Назначение тренера неизменно</b> в тренировке: замена и вариант — слой поверх, с «Вернуть».</li><li><b>Другой вариант ≠ нарушение.</b> «Не по условию» — только если изменён обязательный параметр, заданный тренером.</li><li><b>Сохранение</b>: «Сохранено на устройстве» → «Ожидает синхронизации» → «Синхронизировано»; нет сети — запись не теряется; ошибка — только когда не удалось сохранить на устройстве.</li><li><b>Сравнение — только внутри варианта</b> (упражнение, оборудование, число гантелей, условия). Иначе — факт без процента.</li><li><b>Статусы</b> — иконка + слово, цвет вторичен.</li><li><b>Будущее</b> помечено <span class="st new">Будущее · Н9</span>; Н9 и Н10 не входят в объём редизайна.</li></ul>`;
+ document.querySelectorAll('[data-c]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.c]===b.dataset.v)));
+}
+function go(t){const [scr,st]=t.split(':');if(!scr)return;S.stack.push([S.scr,S.st]);S.scr=scr;S.st=st||null;S.sheet=null;S.sel=null;render();const e=document.querySelector('#dev [data-scr]');e&&(e.scrollTop=0)}
+let tt;
+$('#dev').addEventListener('click',e=>{const b=e.target.closest('button,[data-close],summary');if(!b||b.tagName==='SUMMARY')return;
+ if(b.dataset.sel&&!ph()&&S.scr==='jlist'){S.sel=b.dataset.sel;render();return}
+ if(b.dataset.go!==undefined){e.preventDefault();return go(b.dataset.go)}
+ if(b.dataset.sheet){S.sheet=b.dataset.sheet;return render()}
+ if(b.dataset.st){S.st=b.dataset.st;S.sheet=null;return render()}
+ if(b.dataset.st2){const [a,c]=b.dataset.st2.split(':');S.scr=a;S.st=c;S.sheet=null;return render()}
+ if(b.hasAttribute('data-only')){S.only=!S.only;S.st=S.only?'only':'check';S.sheet=null;return render()}
+ if(b.dataset.open){S.open[b.dataset.open]=!S.open[b.dataset.open];return render()}
+ if(b.dataset.filt){S.filt=b.dataset.filt;if(S.st==='none')S.st='normal';return render()}
+ if(b.dataset.day){S.day=+b.dataset.day;if(S.st==='day')S.st='month';return render()}
+ if(b.dataset.toast){S.sheet=null;S.toast=b.dataset.toast;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;render()},3000);return}
+ if(b.hasAttribute('data-untoast')){S.toast=null;return render()}
+ if(b.hasAttribute('data-close')){S.sheet=null;return render()}
+ if(b.dataset.a==='back'||b.dataset.a==='close'){const p=S.stack.pop();if(p){S.scr=p[0];S.st=p[1]}else{S.scr=SCR.find(x=>x.id===S.scr).k==='full'||S.scr==='wdet'||S.scr==='pf'||S.scr==='hist'?(['wdet','wrec','wedit'].includes(S.scr)?'jlist':'prog'):S.scr}S.sheet=null;return render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render()}});
+$('#scrlist').addEventListener('click',e=>{const b=e.target.closest('[data-scr]');if(!b)return;S.scr=b.dataset.scr;S.st=null;S.stack=[];S.sheet=null;S.sel=null;render()});
+$('#state').onchange=e=>{S.st=e.target.value;S.sheet=null;render()};
+document.querySelectorAll('[data-c]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.c]=b.dataset.v;render()}));
+window.addEventListener('resize',render);
+render();
+}
+</script>
+</body>
+</html>

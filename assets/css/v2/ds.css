@@ -1,0 +1,125 @@
+.ds {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--body);
+  line-height: var(--s3);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ds *, .ds *::before, .ds *::after { box-sizing: border-box; min-width: 0; }
+.ds :is(h1,h2,p) { margin: 0; }
+.ds h1 { font-size: var(--title); line-height: var(--leading); }
+.ds h2 { font-size: var(--section); line-height: 1.4; font-weight: 600; }
+.ds .caption, .ds small { font-size: var(--caption); line-height: var(--section); color: var(--mute); }
+.ds .stack, .ds .card, .ds .columns { display: grid; gap: var(--s2); align-content: start; }
+.ds .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.ds .row, .ds .header { display: flex; align-items: center; gap: var(--s1); justify-content: space-between; min-height: var(--row); }
+.ds .page { max-width: 1200px; margin: auto; padding: var(--s2) var(--s2) var(--s6); }
+@media (min-width: 768px) {
+  .ds .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .ds .page { padding: var(--s3) var(--s3) var(--s6); }
+}
+.ds .card, .ds dialog { background: var(--card); border-radius: var(--rl); padding: var(--s2); }
+.ds :is(button,input,select,a) {
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--body);
+  line-height: inherit;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  max-width: 100%;
+}
+.ds :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ds button, .ds a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s1);
+  padding: 0 var(--s2);
+  border: 1px solid var(--ink);
+  border-radius: var(--r);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ds .primary { background: var(--acc); color: var(--on-acc); border: none; min-height: var(--control); }
+.ds .primary:active { background: var(--acc2); }
+.ds :disabled { opacity: .4; cursor: not-allowed; }
+.ds .link, .ds .danger, .ds .icon { padding: 0; border: none; }
+.ds .link, .ds .danger { text-decoration: underline; }
+.ds .danger, .ds .error { color: var(--err); }
+.ds .chip, .ds .mark {
+  border: none;
+  position: relative;
+  isolation: isolate;
+  font-size: var(--caption);
+  line-height: var(--section);
+  font-weight: 500;
+}
+.ds .chip::before, .ds .mark::before {
+  content: "";
+  position: absolute;
+  inset: var(--s0) 0;
+  border: 1px solid var(--mute);
+  border-radius: var(--r);
+  z-index: -1;
+}
+.ds .mark { padding: 0; }
+.ds .mark::before { inset: var(--s0); border-radius: var(--round); }
+.ds [aria-pressed=true]:is(.chip,.mark) { color: var(--bg); }
+.ds [aria-pressed=true]:is(.chip,.mark)::before, .ds .segment [aria-pressed=true] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.ds [role=switch] { position: relative; width: var(--step); flex: none; padding: 0; border: none; }
+.ds [role=switch]::before {
+  content: "";
+  width: var(--track);
+  height: var(--s3);
+  background: var(--mute);
+  border-radius: var(--s2);
+}
+.ds [role=switch]::after {
+  content: "";
+  position: absolute;
+  left: calc((var(--step) - var(--track)) / 2 + var(--s0));
+  width: var(--s2);
+  height: var(--s2);
+  border-radius: var(--round);
+  background: var(--card);
+}
+.ds [aria-checked=true]::before { background: var(--ink); }
+.ds [aria-checked=true]::after { transform: translateX(var(--s2)); }
+.ds input, .ds select, .ds .choice {
+  width: 100%;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 var(--s2);
+  min-height: var(--control);
+  border: 1px solid var(--mute);
+  border-radius: var(--r);
+}
+.ds input::placeholder { color: var(--mute); opacity: 1; }
+.ds [aria-invalid=true] { border-color: var(--err); }
+.ds .stepper { display: grid; grid-template-columns: var(--step) 1fr var(--step); gap: var(--s1); }
+.ds .stepper :is(button,input) { min-height: var(--step); font-size: var(--section); text-align: center; padding: 0; }
+.ds .stat { font-size: var(--number); line-height: var(--tap); font-weight: 600; }
+.ds .ring { width: 76px; height: 76px; color: var(--acc); transform: rotate(-90deg); }
+.ds .tag, .ds .notice { padding: var(--s0) var(--s1); background: var(--card2); border-radius: var(--r); }
+.ds .notice { padding: var(--s2); }
+.ds .tip { border: 1px dashed var(--mute); }
+.ds .ok { color: var(--ok); background: var(--ok-soft); }
+.ds .warning { color: var(--warn); background: var(--warn-soft); }
+.ds .notice.error { background: var(--err-soft); }
+.ds .empty { text-align: center; padding: var(--s3) 0; }
+.ds table { border-collapse: collapse; width: 100%; }
+.ds :is(th,td) { text-align: end; padding: var(--s1) 0; border-bottom: 1px solid var(--line); }
+.ds :is(th,td):first-child { text-align: start; }
+.ds .bar { height: var(--s1); background: var(--d2); border-radius: var(--r); }
+.ds dialog { width: min(28rem, calc(100% - var(--s4))); border: 1px solid var(--line); color: var(--ink); }
+.ds dialog::backdrop { background: var(--scrim); }
+.ds .sheet { margin-bottom: 0; padding-bottom: max(var(--s2), env(safe-area-inset-bottom)); }
+.ds .actions { padding-bottom: env(safe-area-inset-bottom); }
