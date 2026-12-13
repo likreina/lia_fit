@@ -31,7 +31,7 @@ export function mountControls(root) {
     event.preventDefault();
     const fields = [...(event.target.form || root).querySelectorAll('input[enterkeyhint]:enabled')];
     const next = fields[fields.indexOf(event.target) + 1];
-    if (event.target.enterKeyHint === 'next' && next) next.focus();
+    if (event.target.getAttribute('enterkeyhint') === 'next' && next) next.focus();
     else event.target.blur();
   }, options);
   return () => controller.abort();

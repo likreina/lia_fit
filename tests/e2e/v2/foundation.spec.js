@@ -3,9 +3,11 @@ import AxeBuilder from '@axe-core/playwright';
 
 const sizes = [[320,568],[390,844],[768,1024],[1280,800],[1920,1080]];
 for (const [width,height] of sizes) for (const theme of ['light','dark']) for (const lang of ['ru','en','de']) {
-  test(`Фундамент · ${width}×${height} · ${lang} · ${theme}`, async ({page}, info) => {
-    // Распределяем матрицу между Chromium с сенсорным вводом и настольным.
-    test.skip((width < 768 ? 'mobile' : 'desktop') !== info.project.name);
+  test(`Фундамент · ${width}×${height} · ${lang} · ${theme}`, async ({page,browserName}, info) => {
+    // Firefox и WebKit проходят все размеры. В Chromium разделяем мобильный и настольный ввод.
+    if (browserName === 'chromium') {
+      test.skip((width < 768 ? 'mobile' : 'desktop') !== info.project.name);
+    }
     await page.setViewportSize({width,height});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -39,7 +41,7 @@ for (const [width,height] of sizes) for (const theme of ['light','dark']) for (c
       return problems;
     });
     expect(violations).toEqual([]);
-    if (process.env.UX_SHOTS) await page.screenshot({path: `${process.env.UX_SHOTS}/${width}-${theme}-${lang}.png`, fullPage:true, scale:'css'});
+    if (process.env.UX_SHOTS) await page.screenshot({path: `${process.env.UX_SHOTS}/${info.project.name}/${width}-${theme}-${lang}.png`, fullPage:true, scale:'css'});
     if (width === 320 || width === 1280) {
       const {violations} = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
       expect(violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
@@ -60,6 +62,7 @@ test('Подсказки, Enter, отмена, подтверждение, фо�
   await expect(reps).toBeFocused();
   await reps.fill('8');
   await reps.press('Enter');
+  await expect(reps).not.toBeFocused();
   await expect(page.locator('#result')).toBeHidden();
   await page.locator('#check').click();
   await expect(page.locator('#result')).toHaveClass('notice ok');

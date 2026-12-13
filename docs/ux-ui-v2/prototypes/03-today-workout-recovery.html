@@ -382,7 +382,18 @@ const LS=[
 const RS=[['full','Есть отметки, цикл включён'],['nocyc','Цикл не отслеживается'],['few','Мало данных'],['none','Отметок нет']];
 
 let st={screen:'today',ts:'plan',ls:'work',rs:'full',w:390,theme:'light',mode:'focus',sheet:null,sel:null,rest:0,restMax:90,mood:null,fix:false,resumeOpen:true,focusF:null};
-try{const o=JSON.parse(localStorage.getItem('stv-proto3')||'{}');for(const k of ['screen','ts','ls','rs','w','theme','mode'])if(o[k]!=null)st[k]=o[k]}catch(e){}
+// Восстанавливаем только значения, доступные в элементах управления.
+const choices={
+ screen:['today','live','recov'], w:['c',320,390,430,768,1280],
+ theme:['light','dark'], mode:['focus','table'],
+ ts:TS.map(([v])=>v), ls:LS.map(([v])=>v), rs:RS.map(([v])=>v)
+};
+try{
+ const saved=JSON.parse(localStorage.getItem('stv-proto3')||'{}');
+ for(const [key,values] of Object.entries(choices)){
+  if(values.includes(saved?.[key]))st[key]=saved[key];
+ }
+}catch(e){}
 const save=()=>{try{localStorage.setItem('stv-proto3',JSON.stringify(st))}catch(e){}};
 
 /* ---------------- данные упражнений по состояниям ---------------- */
@@ -606,8 +617,21 @@ function fit(){
  $('#wlab').textContent=(st.w==='c'?'320 × 568 (iPhone SE 1)':W+' px')+(k<1?' · уменьшено до '+Math.round(k*100)+' %':'');
 }
 function was(){
- const img=st.screen==='recov'?null:`img/${st.screen==='today'?'today':'live'}-${st.theme}.jpg`;
- $('#was').innerHTML=img?`<img src="${img}" alt="Скриншот текущей версии" width="390" height="844">`:`<div class="none">Отдельного экрана сейчас нет. История настроения выводится внизу «Прогресс → Общий» (только при наличии отметок), сила по фазам цикла и самочувствию — в «Профиль → Цикл». В демо-дневнике оба блока пусты.</div>`;
+ const container=$('#was');
+ if(st.screen==='recov'){
+  const note=document.createElement('div');
+  note.className='none';
+  note.textContent='Отдельного экрана сейчас нет. История настроения выводится внизу «Прогресс → Общий» (только при наличии отметок), сила по фазам цикла и самочувствию — в «Профиль → Цикл». В демо-дневнике оба блока пусты.';
+  container.replaceChildren(note);
+  return;
+ }
+ const image=document.createElement('img');
+ const screen=st.screen==='live'?'live':'today';
+ const theme=st.theme==='dark'?'dark':'light';
+ image.src=`../../../tests/e2e/visual.spec.js-snapshots/${screen}-${theme}-mobile-linux.png`;
+ image.alt='Скриншот текущей версии';
+ image.width=390;
+ container.replaceChildren(image);
 }
 let keep=0;
 function render(){
@@ -626,7 +650,7 @@ $('#c-state').addEventListener('change',ev=>{const k=st.screen==='today'?'ts':st
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.closest('#frame')||!t.dataset.in)return;const si=selSet();if(si<0)return;E.sets[si][6]=0;t.classList.remove('gh');const k=+t.dataset.in;const v=parseFloat(String(t.value).replace(',','.'));if(!isNaN(v)&&k<2)E.sets[si][k+1]=v});
 document.addEventListener('click',ev=>{
  const c=ev.target.closest('.ctl [data-k][data-v]');
- if(c){const k=c.dataset.k;let v=c.dataset.v;if(k==='w'&&v!=='c')v=+v;st[k]=v;st.sheet=null;if(k==='screen'){resetState()}render();return}
+ if(c){const k=c.dataset.k;let v=c.dataset.v;if(k==='w'&&v!=='c')v=+v;if(!Object.hasOwn(choices,k)||!choices[k].includes(v))return;st[k]=v;st.sheet=null;if(k==='screen'){resetState()}render();return}
  const a=ev.target.closest('[data-act]');
  if(!a||!a.closest('#frame'))return;
  if(a.classList.contains('sheet-bg')&&ev.target.closest('[data-stop]'))return;
