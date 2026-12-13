@@ -1,9 +1,10 @@
-import {test, expect, withToken, DATA} from './fixtures.js';
+import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
+import {wellnessDays} from '../fixtures/wellness.js';
 const lastDate = DATA.workouts.map(w => w.date).sort().pop();
 // день после последней тренировки в дневнике — сегодня ещё не тренировалась
 const dayAfter = new Date(new Date(lastDate + 'T10:00:00').getTime() + 864e5);
 // выдуманная программа тренера на тренировках тестового дневника: 2 недели × 2 дня,
-// сделано 3 из 4, в одной тренировке разведения на ягодицы заменены на рычажный тренажёр
+// сделано 3 из 4, в одной тренировке разведения на ягодицы — на рычажном тренажёре (это смена варианта, не замена)
 const I = (src, ex, plan, alt) => ({src, ex, plan: plan.split(' ').map(x => { const [a, b] = x.split('*').map(Number); return {s: a, r: b, raw: `${a}×${b}`}; }), ...(alt ? {alt} : {})});
 const testProgram = status => ({
   id: 'pg-test', name: 'Программа тренера', src: 'pdf', start: '2026-11-23', weeks: 2, status, created: '2026-11-22',
@@ -54,8 +55,8 @@ test.describe('профиль, сводка, программы', () => {
     await withToken(page);
     await page.clock.setFixedTime(dayAfter);
     await page.goto('/app/#program');
-    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('3 из 4');
-    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('замены:');
+    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('3 / 4');
+    await expect(page.locator('.pgres', {hasText: 'Итоги программы'})).toContainText('Разведения на ягодицы, тренажёрПо программе · 2 варианта');
     await page.goto('/app/#journal');
     await expect(page.locator('#jres .pgres, #jres .gprog, #jres details, #jres section').first()).toBeVisible();
     await expect(page.locator('#jres')).toContainText('Программа тренера');
@@ -110,14 +111,17 @@ test.describe('профиль, сводка, программы', () => {
 test('личные данные: зашифрованы в data.json и появляются на втором устройстве с тем же ключом', async ({page, repo, browser, errors}) => {
   repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
   await withToken(page, 'tok-123');
-  await page.addInitScript(() => {
+  await page.addInitScript(days => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('lia_cycle', JSON.stringify({on: true, len: 28, plen: 5, periods: [{start: '2026-11-19'}]}));
+    localStorage.setItem('lia_well', JSON.stringify({v: 1, days}));
     localStorage.setItem('lia_name', 'Тестовая');
-  });
+  }, wellnessDays);
   await page.goto('/app/');
   await expect.poll(() => repo.data.profile.vault?.c || '').not.toBe('');
   const raw = JSON.stringify(repo.data);
+  expect(raw).not.toContain('Тест самочувствия');
+  expect(raw).not.toContain('lia_well');
   expect(raw).not.toContain('2026-11-19');
   expect(raw).not.toContain('Тестовая');
   // второе устройство: пустой браузер, тот же ключ
@@ -131,6 +135,7 @@ test('личные данные: зашифрованы в data.json и появ
   await p2.addInitScript(() => { localStorage.setItem('lia_tok', 'tok-123'); localStorage.setItem('lia_onb', 'later'); });
   await p2.goto('/app/');
   await expect.poll(() => p2.evaluate(() => localStorage.getItem('lia_cycle') || '')).toContain('2026-11-19');
+  await expect.poll(() => p2.evaluate(() => JSON.parse(localStorage.lia_well || '{}').days)).toEqual(wellnessDays);
   await expect(p2.locator('#sub')).toContainText('Тестовая');
   await ctx2.close();
 });
@@ -197,7 +202,7 @@ test('поиск зала по стране и городу (OpenStreetMap)', as
   await page.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({json: [{display_name: 'Казань, Татарстан, Россия', boundingbox: ['55.6', '55.9', '48.8', '49.3']}]}));
   await page.route('https://overpass-api.de/**', r => r.fulfill({json: {elements: [{tags: {name: 'Фитнес Лайт', 'addr:street': 'улица Баумана', 'addr:housenumber': '1'}}, {tags: {name: 'Атлет'}}]}}));
   await page.goto('/app/');
-  await page.locator('#add').click();
+  await addBtn(page).click();
   await page.locator('#fgp [data-pg=""]').click();
   await page.locator('#fgf summary').click();
   await page.locator('#gf_cc').selectOption('ru');
@@ -220,7 +225,7 @@ test('поиск зала: подсказки городов по мере вв�
     {name: 'Минск', display_name: 'Минск, Гомельская область', address: {state: 'Гомельская область'}, boundingbox: ['52.1', '52.2', '30.1', '30.2']}]}));
   await page.route('https://overpass-api.de/**', r => r.fulfill({json: {elements: [{tags: {name: 'Адреналин', 'addr:street': 'улица Алешко', 'addr:housenumber': '1'}}, {tags: {name: 'Адреналин', 'addr:street': 'проспект Победителей', 'addr:housenumber': '9'}}]}}));
   await page.goto('/app/');
-  await page.locator('#add').click();
+  await addBtn(page).click();
   await page.locator('#fgp [data-pg=""]').click();
   await page.locator('#fgf summary').click();
   await page.locator('#gf_cc').selectOption('by');
@@ -304,7 +309,7 @@ test('активная тренировка: замена видна, ввод �
   await page.locator('#lv_q').fill('Тяга гантели в наклоне');
   await page.locator('#lv_q').press('Enter');
   await expect(ex.locator('h3')).toHaveText('Тяга гантели в наклоне');
-  await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы$/);
+  await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы/);
   await expect(ex.locator('.lvs thead th').nth(1)).toHaveText('кг на руку');
   // шаг веса — явная кнопка с выбором
   await ex.locator('[data-stp]').click();

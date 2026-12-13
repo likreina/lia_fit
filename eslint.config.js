@@ -21,6 +21,8 @@ export default [
     rules: {
       'no-unused-vars': ['error', {args: 'none', caughtErrors: 'none', varsIgnorePattern: '^_', ignoreRestSiblings: true}],
       'no-empty': ['error', {allowEmptyCatch: true}],
+      // правило из рекомендаций ESLint 10 — включено заранее, чтобы обновление ESLint проходило без правок
+      'no-useless-assignment': 'error',
     },
   },
 ];

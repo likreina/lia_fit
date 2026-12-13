@@ -1,11 +1,10 @@
 // «Прогресс» для нескольких видов спорта: общие показатели за 4 недели и карточка каждого вида
 // (дистанция, лучший темп, раунды, рекорды, цель). Кто занимается только в зале — блока нет.
 import {esc, fmt, dLong} from './core.js';
-import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, mmss} from './session.js';
+import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, mmss, METRICS, fmtDist, paceUnit} from './session.js';
 import {actKcal} from './activity-ui.js';
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const km = m => `${fmt(Math.round(m / 10) / 100)} км`;
 // 0 и «нет данных» различаем: если длительность не записана, показываем «—», а не «0 мин»
 const hm = sec => { if (!(sec > 0)) return '—'; const m = Math.round(sec / 60); return m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` : `${m} мин`; };
 const dl = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
@@ -19,14 +18,15 @@ export function sportProgressHTML(W, P, today, kg, f = 'all') {
   const ids = [...new Set([...mySports(P).map(s => s.id), ...S.map(s => s.sport)])].filter(id => id !== 'strength' && (f === 'all' || id === f));
   const card = id => {
     const sp = sportOf(id), st = sportStats(S, id, from, today), rec = sportRecords(S, id), my = mySports(P).find(s => s.id === id);
-    const swim = id === 'swim', g = parseGoal(my?.goal), gp = goalProgress(S, id, g), D = m => swim ? `${fmt(m)} м` : km(m);
-    const rows = [dl('Тренировок', String(st.n)), st.sec ? dl('Время', esc(hm(st.sec))) : '',
-      st.m ? dl('Дистанция', esc(swim ? `${fmt(st.m)} м` : km(st.m))) : '',
-      st.bestPace ? dl(swim ? 'Лучший темп на 100 м' : 'Лучший темп', esc(mmss(st.bestPace) + (swim ? '' : ' мин/км'))) : '',
-      st.rounds ? dl('Раундов', String(st.rounds)) : '', st.hold ? dl('В удержаниях', esc(mmss(st.hold))) : ''].join('');
-    const recs = [rec.dist ? `<li>Самая длинная: <b>${esc(swim ? `${fmt(rec.dist.m)} м` : km(rec.dist.m))}</b> · ${esc(dLong(rec.dist.date))}</li>` : '',
-      rec.pace ? `<li>Лучший темп: <b>${esc(mmss(rec.pace.v))}${swim ? ' на 100 м' : ' мин/км'}</b> · ${esc(dLong(rec.pace.date))}</li>` : '',
-      rec.rounds ? `<li>Больше всего раундов: <b>${rec.rounds.n}</b> · ${esc(dLong(rec.rounds.date))}</li>` : ''].join('');
+    // строки карточки — по показателям вида спорта из реестра (sp.metrics), без проверок id на экране
+    const g = parseGoal(my?.goal), gp = goalProgress(S, id, g), D = m => fmtDist(m, id), has = k => (sp.metrics || ['n', 'time']).includes(k);
+    const val = {n: st.n ? String(st.n) : '', time: st.sec ? esc(hm(st.sec)) : '', dist: st.m ? esc(D(st.m)) : '',
+      pace: st.bestPace ? esc(mmss(st.bestPace) + (sp.du === 'm' ? '' : ' мин/км')) : '', rounds: st.rounds ? String(st.rounds) : '', hold: st.hold ? esc(mmss(st.hold)) : ''};
+    const label = k => k === 'pace' && sp.du === 'm' ? 'Лучший темп на 100 м' : METRICS[k];
+    const rows = Object.keys(METRICS).filter(k => has(k) && (val[k] || k === 'n')).map(k => dl(label(k), val[k] || '0')).join('');
+    const recs = [has('dist') && rec.dist ? `<li>Самая длинная: <b>${esc(D(rec.dist.m))}</b> · ${esc(dLong(rec.dist.date))}</li>` : '',
+      has('pace') && rec.pace ? `<li>Лучший темп: <b>${esc(mmss(rec.pace.v))}${paceUnit(id)}</b> · ${esc(dLong(rec.pace.date))}</li>` : '',
+      has('rounds') && rec.rounds ? `<li>Больше всего раундов: <b>${rec.rounds.n}</b> · ${esc(dLong(rec.rounds.date))}</li>` : ''].join('');
     const goal = my?.goal ? `<p class="spgoal"><span class="trl">Цель</span> ${esc(my.goal)}${gp ? gp.done ? ' — <b class="up">выполнена</b>'
       : [g.s && gp.fact ? ` — факт: <b>${esc(mmss(gp.fact))}</b> на ${esc(D(g.m))}` : '', g.s && gp.est ? ` — оценка по темпу: ≈ ${esc(mmss(gp.est))} <small>(не засчитывается)</small>` : '',
         !g.s && gp.longestOne ? ` — без остановки пока ${esc(D(gp.longestOne))}` : ''].join('') : ''}</p>` : '';

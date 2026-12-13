@@ -1,4 +1,4 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test.describe('карточка упражнения', () => {
   test('«Изменить» в таблице правит только эту запись, не всю тренировку', async ({page, repo, errors}) => {
@@ -6,7 +6,8 @@ test.describe('карточка упражнения', () => {
     await page.goto('/app/#growth');
     await expect(page.locator('#st')).toContainText('Сохранено');
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
-    const btn = page.locator('#detail [data-ie]').first();
+    // R-01: в карточке семейства — вся история (и «Ягодичный мост (тренажёр)»); правим именно «Ягодичный мост»
+    const btn = page.locator('#detail [data-ie][data-iex="Ягодичный мост"]').first();
     const wid = await btn.getAttribute('data-ie');
     const before = structuredClone(repo.data.workouts.find(w => w.id === wid));
     await btn.click();
@@ -46,7 +47,7 @@ test.describe('карточка упражнения', () => {
 
   test('новое упражнение из справочника с гантелями — вес «на руку» по умолчанию', async ({page, repo, errors}) => {
     await page.goto('/app/#growth');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#rows .row select.exs').first().selectOption('Жим Арнольда');
     const one = page.locator('#rows .row [data-wt=one]').first();
     await expect(one).toHaveAttribute('aria-pressed', 'true');

@@ -1,11 +1,11 @@
-import {test, expect, DATA, withToken} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn} from './fixtures.js';
 
 const newest = [...DATA.workouts].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-const gymOf = g => (g === 'Зал 1' ? 'HM' : g);
+// R-05: залы больше не переименовываются сами — только кнопкой исправления в профиле
+const gymOf = g => g;
 
 test.describe('залы', () => {
-  test('«Зал 1» показывается как HM и пересохраняется в GitHub', async ({page, repo, errors}) => {
-    // свои данные со старым названием: рабочий data.json сайт уже перенёс на HM
+  test('R-05: «Зал 1» не переименовывается сам — исправление в профиле после подтверждения', async ({page, repo, errors}) => {
     const legacy = structuredClone(DATA);
     for (const w of legacy.workouts) if (w.gym === 'HM' || w.gym === 'Зал 1') w.gym = 'Зал 1';
     const n = legacy.workouts.filter(w => w.gym === 'Зал 1').length;
@@ -13,17 +13,24 @@ test.describe('залы', () => {
     repo.data = legacy;
     await withToken(page);
     await page.goto('/app/#growth');
-    await expect(page.locator('#gyms option', {hasText: 'HM'})).toHaveCount(1);
-    await expect(page.locator('#gyms option', {hasText: 'Зал 1'})).toHaveCount(0);
-    await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    // автоматически ничего не меняется
+    await expect(page.locator('#gyms option', {hasText: 'Зал 1'})).toHaveCount(1);
+    expect(repo.data.workouts.filter(w => w.gym === 'Зал 1').length).toBe(n);
+    // явное действие: профиль → «Старые записи можно уточнить» → подтверждение
+    await page.goto('/app/#profile');
+    page.once('dialog', d => d.accept());
+    await page.locator('#pf_fix').click();
+    await expect.poll(() => repo.data.workouts.filter(w => w.gym === 'HM').length).toBe(n);
     expect(repo.data.workouts.some(w => w.gym === 'Зал 1')).toBe(false);
-    expect(repo.data.workouts.filter(w => w.gym === 'HM').length).toBe(n);
+    // исходное значение сохранено
+    expect(repo.data.workouts.find(w => w.gym === 'HM').gym0).toBe('Зал 1');
   });
 
   test('в форме — кнопки с залами, по умолчанию выбран последний', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     const chips = page.locator('#fgp button');
     const names = (await chips.allTextContents()).slice(0, -1);
     expect(new Set(names)).toEqual(new Set(DATA.workouts.map(w => gymOf(w.gym))));
@@ -36,7 +43,7 @@ test.describe('залы', () => {
     await withToken(page);
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     const other = (await page.locator('#fgp button[aria-pressed=false]:not(.add)').first().textContent()).trim();
     await page.locator('#fgp button', {hasText: other}).click();
     await expect(page.locator('#fgp button', {hasText: other})).toHaveAttribute('aria-pressed', 'true');
@@ -51,7 +58,7 @@ test.describe('залы', () => {
   test('новый зал: поле появляется, пустое название не сохраняется', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#fgp button', {hasText: 'Новый зал'}).click();
     await expect(page.locator('#fg')).toBeFocused();
     const row = page.locator('#rows .row').first();
@@ -61,7 +68,7 @@ test.describe('залы', () => {
     await page.locator('#fg').fill('Зал у дома');
     await page.locator('#form button[type=submit]').click();
     await expect.poll(() => repo.data.workouts.some(w => w.gym === 'Зал у дома')).toBe(true);
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await expect(page.locator('#fgp button', {hasText: 'Зал у дома'})).toHaveAttribute('aria-pressed', 'true');
   });
 });

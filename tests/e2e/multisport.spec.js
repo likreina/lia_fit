@@ -1,4 +1,4 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test('виды спорта: выбор в профиле, запись бега отрезками, плавания и бокса', async ({page, repo, errors}) => {
   repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
@@ -19,7 +19,7 @@ test('виды спорта: выбор в профиле, запись бега
 
   // запись: сначала выбор вида
   await page.goto('/app/');
-  await page.locator('#add').click();
+  await addBtn(page).click();
   await expect(page.locator('#spkv')).toBeVisible();
   await page.locator('[data-spk="run"]').click();
   await page.locator('#spk_past').click();
@@ -70,7 +70,7 @@ test('виды спорта: выбор в профиле, запись бега
 test('только силовые: «Записать тренировку» открывает силовую сразу', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/');
-  await page.locator('#add').click();
+  await addBtn(page).click();
   await expect(page.locator('#dt')).toBeVisible();
   await expect(page.locator('#spkv')).toBeHidden();
 });

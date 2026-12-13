@@ -1,4 +1,4 @@
-import {test, expect} from './fixtures.js';
+import {test, expect, addBtn} from './fixtures.js';
 import {devices} from '@playwright/test';
 
 // Экраны iOS, Android, Huawei и планшеты: ничего не выходит за ширину, нижняя панель не перекрывает содержимое.
@@ -31,7 +31,7 @@ for (const [name, dev] of LIST) {
 
     test('окно тренировки помещается на экран', async ({page, repo, errors}) => {
       await page.goto('/app/');
-      await page.locator('#add').click();
+      await addBtn(page).click();
       await expect(page.locator('#ov .dlg')).toBeVisible();
       const b = await page.locator('#ov .dlg').boundingBox(), vw = page.viewportSize().width;
       expect(b.x).toBeGreaterThanOrEqual(-1);

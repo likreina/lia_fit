@@ -108,3 +108,43 @@ test('после тренировки «Сегодня» показывает и
   await expect(page.locator('#ovtoday .ovday')).not.toContainText('записана');
   await expect(page.locator('#ovtoday img')).toHaveCount(0);
 });
+
+test('V-05: пустой дневник — следующий шаг без нулевых сводок, графиков и формы целей', async ({page, repo, errors}) => {
+  repo.data = null;
+  await withToken(page);
+  await page.goto('/app/');
+  await expect(page.locator('#ovtoday .ovempty')).toBeVisible();
+  await expect(page.locator('#bento .trep, #bento .kpi, #bento .spark, #ovgf, #bento .brecs')).toHaveCount(0);
+});
+
+test('V-02: на «Сегодня» плавающая «+» не закрывает оценки самочувствия', async ({page, repo, errors}, info) => {
+  test.skip(info.project.name !== 'mobile', 'нижняя панель и «+» — только на телефоне');
+  await withToken(page);
+  for (const width of [320, 360, 390, 412, 430]) {
+    await page.setViewportSize({width, height: 740});
+    await page.goto('/app/');
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    await expect(page.locator('#splash')).toBeHidden();
+    await expect(page.locator('#add')).toBeHidden();
+    const moods = page.locator('.wmood [data-wmood]');
+    const n = await moods.count();
+    expect(n).toBeGreaterThanOrEqual(4);
+    for (let k = 0; k < n; k++) {
+      const b = moods.nth(k);
+      // как пользователь: прокрутить к кнопке; панель снизу, «+» и плашка не должны её закрывать
+      // Координаты и hit-test одной и той же кнопки за один кадр.
+      const hit = await b.evaluate(e => {
+        e.scrollIntoView({block: 'center', behavior: 'instant'});
+        const r = e.getBoundingClientRect();
+        const target = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return e.contains(target) ? 'ok' : target?.outerHTML.slice(0, 160);
+      });
+      expect(hit, `ширина ${width}, кнопка ${k + 1}`).toBe('ok');
+    }
+  }
+  // открытая клавиатура: пока поле в фокусе, нижняя панель не закрывает ввод
+  await page.evaluate(() => { document.getElementById('ovgadd').open = true; });
+  await page.locator('#og_w').focus();
+  await expect(page.locator('nav.tabs')).toBeHidden();
+  await page.locator('body').click({position: {x: 5, y: 5}});
+});

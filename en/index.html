@@ -59,7 +59,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <h1>Your sport. Your rules.</h1>
+      <h1>Train. Analyze. Progress.</h1>
       <p class="lead">Workouts, nutrition and sports analytics in one app</p>
       <div class="cta">
         <a class="btn primary" href="../app/">Try it free</a>
@@ -102,7 +102,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <section class="band alt" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Everything for your progress</h2>
+      <h2 id="f-h" class="rv">Features</h2>
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
@@ -119,7 +119,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
           <h3>Workouts and programmes</h3>
-          <p>Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's programme from Excel, PDF or a photo.</p>
+          <p>Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's strength programme from Excel, PDF or a photo.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></div>
@@ -133,15 +133,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
         </article>
       </div>
       <ul class="more rv" aria-label="And also">
-        <li>Muscle load on a body map</li><li>156 exercises: technique in text, 12 illustrated</li><li>Export to Excel</li><li>Offline entries wait on your device</li>
+        <li>Muscle load analysis</li><li>Exercise library with technique descriptions</li><li>Export to Excel</li><li>The diary works offline</li>
       </ul>
-    </div>
-  </section>
-
-  <section class="band" id="scen" aria-labelledby="s-h">
-    <div class="wrap">
-      <h2 id="s-h" class="rv">Everything you need to train</h2>
-      <div class="scen">
+      <div class="scen" id="scen">
         <article class="card rv sc">
           <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Hip thrust</p>
             <table class="sct"><thead><tr><th>Set</th><th>Previous</th><th>Plan</th><th>Kg</th><th>Reps</th><th></th></tr></thead><tbody><tr class="ok"><th>W</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
@@ -240,11 +234,14 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserve
 import {initI18n, LANGS, getLang} from '../assets/js/i18n.js';
 await initI18n();
 const s = document.getElementById('langsel');
-s.innerHTML = LANGS.map(([k, n]) => `<option value="${k}"${k === getLang() ? ' selected' : ''}>${n}</option>`).join('');
+// список языков — через DOM, без HTML-строк; переход — только на язык из списка (CodeQL js/xss-through-dom)
+for (const [k, n] of LANGS) s.add(new Option(n, k, false, k === getLang()));
 s.onchange = () => {
-  try { localStorage.setItem('lia_lang', s.value); } catch (e) { /* приватный режим */ }
+  const lang = LANGS.find(([k]) => k === s.value)?.[0];
+  if (!lang) return;
+  try { localStorage.setItem('lia_lang', lang); } catch (e) { /* приватный режим */ }
   const st = document.documentElement.dataset.staticLang;
-  location.href = (st ? '../' : '') + (s.value === 'ru' ? '' : s.value + '/') + location.search;
+  location.href = (st ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
 };
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {

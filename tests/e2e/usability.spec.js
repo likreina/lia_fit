@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import {test, expect, DATA, withToken} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn} from './fixtures.js';
 
 const lastOf = ex => {
   for (const w of [...DATA.workouts].sort((a, b) => (a.date < b.date ? 1 : -1)))
@@ -73,7 +73,7 @@ test.describe('доступность', () => {
   test('axe: нет нарушений в окне новой тренировки', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await expect(page.locator('#fgp button[aria-pressed=true]')).toBeVisible();
     // axe не считает контраст под полупрозрачным фоном окна — проверяем выбранный зал явно
     const {color, bg} = await page.locator('#fgp button[aria-pressed=true]').evaluate(b => {
@@ -100,7 +100,7 @@ test.describe('форма тренировки', () => {
   test('поля пустые, а при выборе упражнения подставляется прошлый раз', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     const row = page.locator('#rows .row').first();
     for (const c of ['.fw', '.fs', '.fr']) {
       await expect(row.locator(c)).toHaveValue('');
@@ -116,7 +116,7 @@ test.describe('форма тренировки', () => {
   test('незаполненное поле подсвечивается и получает фокус', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     const row = page.locator('#rows .row').first();
     await row.locator('select.exs').selectOption('__new');
     await row.locator('.exn').fill('Новое');
@@ -171,13 +171,14 @@ test('сайт можно установить на экран «Домой»: �
 
 test.describe('окна удерживают фокус', () => {
   for (const [name, open, dlg] of [
-    ['новая тренировка', p => p.locator('#add').click(), '#ov'],
+    ['новая тренировка', p => addBtn(p).click(), '#ov'],
     ['синхронизация', p => p.locator('#st').click(), '#sv'],
   ]) {
     test(`Tab и Shift+Tab не выходят из окна «${name}», после закрытия фокус возвращается`, async ({page, repo, errors}) => {
       await page.goto('/app/');
       await expect(page.locator('#st')).not.toBeEmpty();
-      const opener = name === 'синхронизация' ? '#st' : '#add';
+      // кнопка, которой открыли окно: на телефоне на «Сегодня» это «Записать прошлую тренировку» (V-02)
+      const opener = name === 'синхронизация' ? page.locator('#st') : page.locator(await addBtn(page).evaluate(e => e.id ? '#' + e.id : '#bento [data-qa="w"]'));
       await open(page);
       await expect(page.locator(dlg)).toBeVisible();
       for (const key of ['Tab', 'Shift+Tab']) {
@@ -189,14 +190,14 @@ test.describe('окна удерживают фокус', () => {
       await expect(page.locator('header')).toHaveJSProperty('inert', true);
       await page.keyboard.press('Escape');
       await expect(page.locator(dlg)).toBeHidden();
-      await expect(page.locator(opener)).toBeFocused();
+      await expect(opener).toBeFocused();
       await expect(page.locator('header')).toHaveJSProperty('inert', false);
     });
   }
 
   test('замер: окно на вкладке «Тело» тоже удерживает фокус', async ({page, repo, errors}) => {
     await page.goto('/app/#body');
-    await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+    await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
     await expect(page.locator('#bv')).toBeVisible();
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press('Tab');
@@ -215,9 +216,11 @@ test('обзор: показатели с изменением, кольца н�
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
   await page.goto('/app/');
   // еда не ведётся — карточки калорий нет, колец белка и воды тоже
-  await expect(page.locator('#bento .kpi')).toHaveCount(4);
-  await expect(page.locator('#bento .kpi').nth(1)).toContainText('Цель на неделю');
-  await expect(page.locator('#bento .kpi').nth(2)).toContainText('Тоннаж');
+  // V-05: тренировки и тоннаж — только в сводке периода, повторных карточек нет
+  await expect(page.locator('#bento .kpi')).toHaveCount(2);
+  await expect(page.locator('#bento .kpi').nth(0)).toContainText('Цель на неделю');
+  await expect(page.locator('#bento .kpi', {hasText: 'Тоннаж'})).toHaveCount(0);
+  await expect(page.locator('#bento .trep .trk .kd').first()).toBeVisible();
   await expect(page.locator('#bento .rleg li')).toHaveCount(1);
   await expect(page.locator('#orh')).toHaveText('Цель на неделю');
   await expect(page.locator('#bento .kpi .spark').first()).toBeVisible();

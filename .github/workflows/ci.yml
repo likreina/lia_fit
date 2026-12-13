@@ -6,14 +6,21 @@ on:
   pull_request:
     branches: [develop, main]
   workflow_call:
+    inputs:
+      ref:
+        description: 'SHA, который проверяется (Deploy передаёт зафиксированный коммит)'
+        type: string
+        required: false
+        default: ''
 
 # только чтение: тестам и поиску секретов запись в репозиторий не нужна
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-ci-${{ github.ref }}-${{ inputs.ref || '' }}
+  # из Deploy (inputs.ref задан) проверки не отменяются: две проверки одного SHA выполнятся по очереди
+  cancel-in-progress: ${{ inputs.ref == '' }}
 
 jobs:
   test:
@@ -22,6 +29,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Проверяемый коммит
+        run: echo "CI проверяет $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v5
         with:
@@ -39,8 +51,15 @@ jobs:
       - name: Словари переводов
         run: node scripts/i18n-check.mjs
 
-      - name: Модульные тесты с покрытием
+      - name: Модульные тесты с покрытием и порогами
         run: npm run test:coverage
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ inputs.ref || github.sha }}
+          path: coverage/lcov.info
+          retention-days: 14
 
       - name: Установка браузера
         run: npx playwright install --with-deps chromium

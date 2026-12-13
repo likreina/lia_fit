@@ -5,7 +5,7 @@ test.describe('лендинг', () => {
   test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои правила.');
+    await expect(page.locator('h1')).toHaveText('Тренируйся. Анализируй. Прогрессируй.');
     const cta = page.locator('.hero-copy a.primary');
     await expect(cta).toHaveAttribute('href', 'app/');
     for (const img of await page.locator('.shots img').all()) {
@@ -77,12 +77,12 @@ test.describe('перенаправления', () => {
     if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
     await page.locator('a.mi', {hasText: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои правила.');
+    await expect(page.locator('h1')).toHaveText('Тренируйся. Анализируй. Прогрессируй.');
   });
 });
 
 test.describe('лендинг на других языках', () => {
-  for (const [lang, browser, h1] of [['en', 'en-GB', 'Your sport. Your rules.'], ['de', 'de-DE', null]]) {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'Train. Analyze. Progress.'], ['de', 'de-DE', null]]) {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -97,8 +97,15 @@ test.describe('лендинг на других языках', () => {
       if (h1) await expect(p.locator('h1')).toHaveText(h1);
       expect(await text()).toBe(live);
       // переводы без JavaScript: в исходном HTML нет русского текста (кроме подписи переключателя языка)
-      const html = await (await p.request.get(`/${lang}/`)).text();
-      const body = html.replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->|Язык · Language/g, '');
+      // исходный HTML разбирает сам браузер (DOMParser), а не регулярное выражение: скрипты и комментарии убираются как узлы
+      const body = await p.evaluate(async url => {
+        const d = new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html');
+        for (const n of d.querySelectorAll('script')) n.remove();
+        const it = d.createNodeIterator(d, NodeFilter.SHOW_COMMENT), cm = [];
+        for (let n = it.nextNode(); n; n = it.nextNode()) cm.push(n);
+        for (const n of cm) n.remove();
+        return d.documentElement.outerHTML.split('Язык · Language').join('');
+      }, `/${lang}/`);
       expect(body.match(/[А-Яа-яЁё][^<>"]*/g)).toBeNull();
       for (const l of ['ru', 'en', 'de', 'x-default']) await expect(p.locator(`link[rel=alternate][hreflang="${l}"]`)).toHaveCount(1);
       await expect(p.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/${lang}/$`));
@@ -119,7 +126,7 @@ test.describe('лендинг на других языках', () => {
     await expect(page).toHaveURL(/\/de\/\?home$/);
     await page.locator('#langsel').selectOption('ru');
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Твой спорт. Твои правила.');
+    await expect(page.locator('h1')).toHaveText('Тренируйся. Анализируй. Прогрессируй.');
   });
 });
 

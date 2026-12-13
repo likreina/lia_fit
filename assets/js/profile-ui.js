@@ -1,9 +1,9 @@
 // Профиль: данные анкеты одним экраном, правка анкеты и настройки сводок.
 // Вход не нужен: без ключа GitHub изменения хранятся на этом устройстве.
-import {esc, fmt, num} from './core.js';
+import {esc, fmt, num, legacyFixes} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
-import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss} from './session.js';
+import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
 
 let C = null;
 const spOpen = new Set(); // раскрытые карточки видов спорта не схлопываются после правки
@@ -21,13 +21,30 @@ export function initProfile(ctx) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'pf_edit') openOnboard(true);
+    else if (b.id === 'pf_fix') {
+      // R-05: исправления по залам — только после явного согласия, исходные значения остаются в записи
+      const [L, n] = legacyFixes(C.W());
+      if (!n || !confirm(`Уточнить ${n} старых записей: упражнения в залах HM, DDX, BF и болгарские с общим весом до 12.12.2026 (это Смит)? Исходные значения сохранятся в записи.`)) return;
+      const ch = L.filter((w, i) => w !== C.W()[i]);
+      C.change({t: 'ups', list: ch}); C.flash(`Уточнено записей: ${n}`);
+    }
     else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.flash('Цель на неделю сохранена'); }
     else if (b.dataset.spt) toggleSport(b.dataset.spt);
     else if (b.dataset.spx) setSport(b.dataset.spx, {exp: b.dataset.v});
     else if (b.dataset.spf) setSport(b.dataset.spf, {freq: +b.dataset.v});
     else if (b.dataset.spc) setSport(b.dataset.spc, {coach: b.dataset.v === '1'});
+    else if (b.dataset.bdel) { const L = (C.PR().bands || []).filter(x => x.id !== b.dataset.bdel); C.change({t: 'prof', p: {bands: L}}); C.flash('Резинка удалена'); }
   });
   root.addEventListener('submit', e => {
+    if (e.target.id === 'pf_bandf') {
+      e.preventDefault(); const f = e.target, v = k => f.querySelector(`[name=${k}]`).value.trim();
+      const lo = num(v('lo')), hi = num(v('hi')), n = v('n').slice(0, 40), err = f.querySelector('.ferr');
+      if (!n) { err.textContent = 'Назови резинку, например «Резинка № 1»'; f.querySelector('[name=n]').focus(); return; }
+      if (!(hi > 0) || (lo > 0 && lo > hi)) { err.textContent = 'Сопротивление — от и до, в килограммах (как на упаковке)'; f.querySelector('[name=lo]').focus(); return; }
+      err.textContent = '';
+      const L = [...(C.PR().bands || []), {id: 'b' + Date.now().toString(36), n, brand: v('brand').slice(0, 40), color: v('color').slice(0, 20), lo: lo > 0 ? lo : 0, hi, use: v('use')}];
+      C.change({t: 'prof', p: {bands: L}}); C.flash('Резинка добавлена'); return;
+    }
     if (e.target.id === 'pf_gymf') {
       e.preventDefault(); const m = {};
       e.target.querySelectorAll('[data-gymn]').forEach(i => { const v = i.value.trim().slice(0, 60); if (v && v !== i.dataset.gymn) m[i.dataset.gymn] = v; });
@@ -36,7 +53,7 @@ export function initProfile(ctx) {
     const f = e.target.closest('[data-spgoal]'); if (!f) return;
     e.preventDefault();
     const t = f.querySelector('[data-gt]')?.value || 'text', err = f.querySelector('[data-gerr]');
-    let goal = '';
+    let goal;
     if (t === 'text') goal = f.querySelector('[data-gx]').value.trim().slice(0, 80);
     else {
       const v = num(f.querySelector('[data-gm]').value), u = f.querySelector('[data-gu]').value, ts = f.querySelector('[data-gs]').value.trim();
@@ -66,7 +83,9 @@ export function renderProfile() {
   const wd = [...W].map(w => w.date).sort(), progs = P.programs || [];
   const wg = +P.wgoal || 3;
   const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
+  const nFix = C.canWrite() ? legacyFixes(W)[1] : 0;
   C.setHTML($('#pf_body'), `
+  ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
   <section class="panel pfcard" aria-labelledby="pf_h">
     <div class="pfhd"><span class="pfav" aria-hidden="true">${esc((name || '☺').slice(0, 1).toUpperCase())}</span>
       <div><h3 id="pf_h">${esc(name || 'Без имени')}</h3><p class="note">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p></div>
@@ -86,6 +105,7 @@ export function renderProfile() {
   </section>
   ${sportsHTML(P)}
   ${gymsHTML(P)}
+  ${bandsHTML(P)}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>
     <p class="note">Итоги программы — в разделе «Тренировки → Журнал», там же сводка за любой период.</p>
     <p class="ovl" id="pf_wgl">Тренировок в неделю — цель</p>
@@ -129,18 +149,36 @@ function sportsHTML(P) {
     <div class="chips" role="group" aria-label="Виды спорта">${SPORTS.map(s => `<button type="button" class="chip" data-spt="${s.id}" aria-pressed="${on.has(s.id)}">${esc(s.n)}</button>`).join('')}</div>
     <ul class="pfspl">${L.map(s => { const n = (SPORTS.find(x => x.id === s.id) || {n: s.id}).n, sp = SPORTS.find(x => x.id === s.id) || {}, g = parseGoal(s.goal);
       const sub = [(EXP.find(x => String(x[0]) === String(s.exp)) || [])[1], s.freq ? `${s.freq} ${s.freq === 1 ? 'раз' : s.freq < 5 ? 'раза' : 'раз'} в неделю` : '', s.coach ? 'с тренером' : ''].filter(Boolean).join(' · ');
-      const unit = s.id === 'swim' ? 'm' : 'km', gt = s.goal ? (g ? (g.s ? 'time' : 'dist') : 'text') : 'time';
+      const unit = sportOf(s.id).du === 'm' ? 'm' : 'km', gt = s.goal ? (g ? (g.s ? 'time' : 'dist') : 'text') : 'time';
       return `<li><details class="pfsp" data-sp="${esc(s.id)}"${spOpen.has(s.id) ? ' open' : ''}><summary><span><b>${esc(n)}</b><small>${esc(sub || 'настроить')}${s.goal ? ` · цель: ${esc(s.goal)}` : ''}</small></span></summary>
       <p class="ovl">Опыт</p>${seg('spx', s.id, EXP, s.exp, 'Опыт: ' + n)}
       <p class="ovl">Тренировок в неделю</p>${seg('spf', s.id, [1, 2, 3, 4, 5, 6, 7].map(x => [x, String(x)]), s.freq, 'Тренировок в неделю: ' + n)}
       <p class="ovl">Тренер</p>${seg('spc', s.id, [['0', 'Без тренера'], ['1', 'Есть тренер']], s.coach ? '1' : '0', 'Тренер: ' + n)}
       <form class="pfspg" data-spgoal="${s.id}"><p class="ovl">Цель</p>
-        ${sp.dist ? `<div class="pfgrow"><label class="f">Тип<select data-gt><option value="time"${gt === 'time' ? ' selected' : ''}>Дистанция за время</option><option value="dist"${gt === 'dist' ? ' selected' : ''}>Дистанция без остановки</option><option value="text"${gt === 'text' ? ' selected' : ''}>Своими словами</option></select></label>
+        ${sp.goal === 'dist' ? `<div class="pfgrow"><label class="f">Тип<select data-gt><option value="time"${gt === 'time' ? ' selected' : ''}>Дистанция за время</option><option value="dist"${gt === 'dist' ? ' selected' : ''}>Дистанция без остановки</option><option value="text"${gt === 'text' ? ' selected' : ''}>Своими словами</option></select></label>
         <label class="f">Дистанция<input data-gm inputmode="decimal" value="${g ? esc(fmt(unit === 'm' ? g.m : g.m / 1000)) : ''}" placeholder="${unit === 'm' ? '2000' : '5'}"></label>
         <label class="f">Единицы<select data-gu><option value="km"${unit === 'km' ? ' selected' : ''}>км</option><option value="m"${unit === 'm' ? ' selected' : ''}>м</option></select></label>
         <label class="f" data-gtw>Время<input data-gs autocomplete="off" value="${g && g.s ? esc(mmss(g.s)) : ''}" placeholder="25:00"></label></div>` : ''}
-        <label class="f" data-gtx${sp.dist && gt !== 'text' ? ' hidden' : ''}>${sp.dist ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || !sp.dist ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
+        <label class="f" data-gtx${sp.goal === 'dist' && gt !== 'text' ? ' hidden' : ''}>${sp.goal === 'dist' ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || !sp.goal === 'dist' ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
         <p class="note flag" data-gerr role="alert"></p><button type="submit">Сохранить цель</button></form>
     </details></li>`; }).join('')}</ul>
   </section>`;
+}
+
+// ---------- свои резинки (аудит 1А.2, раздел 3.2): цвет у производителей разный, поэтому сопротивление
+// указывает сама спортсменка; в подтягиваниях переход на более слабую резинку — уменьшение помощи ----------
+const BUSE = [['foot', 'Под стопу'], ['knee', 'Под колено']];
+function bandsHTML(P) {
+  const L = P.bands || [];
+  return `<details class="panel pfbands"${L.length ? ' open' : ''}><summary><h3 id="pf_bh">Мои резинки</h3><small class="note">${L.length ? `${L.length}` : 'для подтягиваний и отжиманий с помощью'}</small></summary>
+    ${L.length ? `<ul class="pfbl">${L.map(b => `<li><span><b>${esc(b.n)}</b><small>${esc([b.brand, b.color, `${b.lo ? fmt(b.lo) + '–' : 'до '}${fmt(b.hi)} кг`, (BUSE.find(u => u[0] === b.use) || [])[1]].filter(Boolean).join(' · '))}</small></span><button type="button" class="ghost sm" data-bdel="${esc(b.id)}" aria-label="Удалить ${esc(b.n)}">Удалить</button></li>`).join('')}</ul>` : '<p class="note">Цвет резинки у разных производителей значит разное. Добавь свои — в отчёте программы будет видно, как уменьшалась помощь.</p>'}
+    <form id="pf_bandf" class="pfbf" novalidate>
+      <label class="f"><span>Название</span><input name="n" placeholder="Резинка № 1" maxlength="40"></label>
+      <label class="f"><span>Производитель</span><input name="brand" maxlength="40"></label>
+      <label class="f"><span>Цвет</span><input name="color" placeholder="зелёный" maxlength="20"></label>
+      <label class="f"><span>Сопротивление от, кг</span><input name="lo" inputmode="decimal" placeholder="17"></label>
+      <label class="f"><span>до, кг</span><input name="hi" inputmode="decimal" placeholder="54"></label>
+      <label class="f"><span>Как используешь</span><select name="use"><option value="">—</option>${BUSE.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
+      <p class="ferr" role="alert"></p>
+      <button type="submit" class="ghost">Добавить резинку</button></form></details>`;
 }

@@ -1,7 +1,7 @@
 # Архитектура STREBIVO
 
-Статический сайт без бэкенда: ванильный JavaScript (ES-модули), сборка esbuild в `dist/`, публикация на GitHub Pages.
-Данные — в приватном репозитории через GitHub Contents API (см. [DATA_MODEL.md](DATA_MODEL.md)).
+Статический сайт без бэкенда: ванильный JavaScript (ES-модули), сборка esbuild в `dist/`, STABLE на GitHub Pages и TEST на Cloudflare Pages.
+Данные — в приватном репозитории через GitHub Contents API (см. [DATA_MODEL.md](DATA_MODEL.md)). Виды спорта — реестр с контрактом (см. [SPORTS.md](SPORTS.md)).
 
 ## Слои сейчас
 
@@ -62,6 +62,6 @@
 и пишет `dist/version.json` (`version` из `package.json`, `build`, `commit`, `date`). Сервис-воркер кэширует оболочку этой версии,
 удаляет только свои старые кэши (`lia-*`) и не активируется посреди идущей тренировки — новая версия включается после неё.
 
-Тестовая версия собирается с `CHANNEL=test` в подпапку `test/`: `<html data-channel="test">`, `noindex`, кэш `liat-*`.
-`profiles.js` по `data-channel` включает тестовый профиль (файл `data-test.json`, ключи `t:lia_*`), стабильный
+Тестовая версия собирается с `CHANNEL=test` на отдельном домене `test.strebivo.com`: `<html data-channel="test">`, `noindex`, кэш `liat-*`.
+`profiles.js` по `data-channel` включает тестовый профиль (репозиторий `lia_fit-qa-data`, все ключи `t:lia_*`, включая ключ GitHub; язык и тема локальны для домена), стабильный
 сервис-воркер не перехватывает запросы к `test/`.

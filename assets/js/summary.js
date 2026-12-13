@@ -1,7 +1,9 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {e1, prsOf, repProgress} from './core.js';
+import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {resolve, compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
+const canSuggest = r => r.w > 0 && r.r > 0 && !r.wu && !r.asW && !r.amb && !isAssistW(r) && !ndAmb(r);
 const DAY = 864e5;
 export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -28,7 +30,7 @@ export function staleMuscles(W, overrides, today) {
 // если в последних двух тренировках с тем же весом сделан верх диапазона (≥12 повторов) — добавить вес;
 // если повторов меньше — добавить повтор.
 export function progression(rows) {
-  const L = rows.filter(r => r.w > 0 && r.r > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const L = rows.filter(canSuggest).sort((a, b) => (a.date < b.date ? -1 : 1));
   if (L.length < 2) return null;
   const a = L[L.length - 2], b = L[L.length - 1];
   if (b.w !== a.w) return null; // вес только что меняли — закрепить
@@ -45,7 +47,7 @@ export function progression(rows) {
 // 2) Таких подходов нет — пересчёт через расчётный 1ПМ (подходы до 10 повторов), с округлением вниз до шага.
 // why — откуда взялась цифра, src — подход, от которого считали.
 export function loadFor(rows, r, step = 2.5, today = null) {
-  const L = rows.filter(x => x.w > 0 && x.r > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const L = rows.filter(canSuggest).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   if (!L.length || !(r > 0)) return null;
   const last = L[L.length - 1].date, ref = today || last, recent = L.filter(x => daysBetween(x.date, ref) <= 90);
   const pool = recent.length ? recent : L, st = step > 0 ? step : 2.5, down = w => Math.floor(w / st + 1e-9) * st;
@@ -57,7 +59,8 @@ export function loadFor(rows, r, step = 2.5, today = null) {
     const w = easy ? +(best.w + st).toFixed(3) : best.w;
     return {w, r, src: {w: best.w, r: best.r, date: best.date}, kind: easy ? 'up' : 'best'};
   }
-  const st1 = pool.filter(x => x.r <= 10), base = st1.length ? st1 : pool;
+  const base = pool.filter(x => e1s(x.w, x.r) != null);
+  if (!base.length) return null;
   const top = base.reduce((m, x) => (e1(x.w, x.r) > e1(m.w, m.r) ? x : m), base[0]);
   const w = down(e1(top.w, top.r) * (37 - Math.min(r, 36)) / 36);
   return w > 0 ? {w, r, src: {w: top.w, r: top.r, date: top.date}, kind: 'e1', e1: e1(top.w, top.r)} : null;
@@ -92,10 +95,10 @@ export function periodStats(W, B, overrides, machines, today, len) {
   const from = addDays(today, -(len - 1)), pFrom = addDays(from, -len), pTo = addDays(from, -1);
   const inP = (w, a, b) => w.date >= a && w.date <= b;
   const cur = W.filter(w => inP(w, from, today)), prev = W.filter(w => inP(w, pFrom, pTo));
-  const t = muscleTonnage(W, B, overrides, from, today, machines), pt = muscleTonnage(W, B, overrides, pFrom, pTo, machines);
+  const t = muscleTonnage(W, B, overrides, from, today, machines);
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
   const missed = MUSCLES.filter(([k]) => !(t.per[k] > 0)).map(([k]) => k);
-  return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: t.total, prevTonnage: pt.total,
+  return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: cur.reduce((a, w) => a + workoutTon(w), 0), prevTonnage: prev.reduce((a, w) => a + workoutTon(w), 0),
     prs, missed, per: t.per};
 }
 
@@ -116,11 +119,26 @@ export function imbalance(per) {
   return res;
 }
 
-// Прогресс к цели упражнения: лучшая расчётная сила против целевой
+// Факт — вес и повторы в одном подходе. Процент — только оценка.
 export function goalProgress(W, g) {
-  const rows = W.flatMap(w => (w.items || []).filter(i => i.ex === g.ex && i.w > 0));
-  const best = Math.max(0, ...rows.map(i => e1(i.w, i.r) || 0)), target = e1(g.w, g.r || 1);
-  return {best, target, pct: target ? Math.min(1, best / target) : 0, done: best >= target - 1e-9};
+  const reps = g.r || 1, target = e1s(g.w, reps), goal = resolve(g);
+  let best = 0, weight = 0;
+  for (const w of W) for (const i of w.items || []) {
+    if (w.arch || i.wu || i.ex !== g.ex || isAssistW(i)) continue;
+    const v = resolve(i);
+    if (goal.fid !== v.fid || goal.vid !== v.vid || (g.mc && g.mc !== i.mc) || (g.gym && g.gym !== w.gym)) continue;
+    if (['st', 'sp', 'grip', 'rom', 'band', 'nd'].some(k => goal.p[k] != null && goal.p[k] !== v.p[k])) continue;
+    for (const set of i.sets?.length ? i.sets : [i]) {
+      if (set.wu || set.k === 'w') continue;
+      const row = set === i ? i : {...i, ...set};
+      if (!(row.w > 0) || ndAmb(row)) continue;
+      if (row.r >= reps) weight = Math.max(weight, extW(row));
+      best = Math.max(best, e1Rec(row) || 0);
+    }
+  }
+  const done = g.w > 0 && weight >= g.w, by = target && best ? 'e1' : weight ? 'weight' : null;
+  const pct = by === 'e1' ? best / target : by === 'weight' ? weight / g.w : null;
+  return {best: best || null, target, pct: pct == null ? null : Math.min(1, pct), by, done};
 }
 
 // Сводка за период (раз в N недель): тренировки, тоннаж к прошлому периоду, рост силы
@@ -130,13 +148,20 @@ export function digest(W, B, overrides, machines, from, to) {
   const st = periodStats(W, B, overrides, machines, to, len);
   const cur = W.filter(w => w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
   const by = new Map();
-  for (const w of cur) for (const it of w.items || []) { const a = by.get(it.ex) || []; a.push({...it, date: w.date}); by.set(it.ex, a); }
-  const ex = [...by.entries()].map(([name, rows]) => { const rp = repProgress(rows, 1); return rp ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last} : null; }).filter(Boolean);
-  const avg = ex.length ? ex.reduce((s, x) => s + x.pct, 0) / ex.length : null;
+  // сравниваются только сопоставимые записи: тот же вариант, тренажёр, число гантелей, степ, опора (раздел 10.2)
+  // F-01: ключ — с залом; вес — внешний (2 гантели × вес); неизвестное число гантелей в силу не входит;
+  // противовес гравитрона — не вес (сравниваются повторы)
+  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
+  const names = new Map();
+  for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
+  const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;
+    return rp && rp.pct != null ? {ex: name, n: rows.length, pct: rp.pct, first: rp.first, last: rp.last, weighted: rp.weighted, by: rp.by} : null; }).filter(Boolean);
+  // «сила в среднем» — только по силовым упражнениям с весом (≈1ПМ), повторы без веса — отдельно
+  const sx = ex.filter(x => x.by === 'e1'), avg = sx.length ? sx.reduce((s, x) => s + x.pct, 0) / sx.length : null;
   const bw = (B || []).filter(m => m.w > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
   const w0 = bw.filter(m => m.date <= from).pop() || bw.find(m => m.date >= from && m.date <= to), w1 = bw.filter(m => m.date <= to).pop();
   return {from, to, len, workouts: st.workouts, prevWorkouts: st.prevWorkouts, tonnage: st.tonnage, prevTonnage: st.prevTonnage,
-    prs: st.prs, avgPct: avg, all: [...ex].sort((a, b) => b.pct - a.pct), up: [...ex].sort((a, b) => b.pct - a.pct).slice(0, 5), down: ex.filter(x => x.pct < -0.05).sort((a, b) => a.pct - b.pct).slice(0, 3),
+    prs: st.prs, avgPct: avg, avgN: sx.length, avgOf: by.size, all: [...ex].sort((a, b) => b.pct - a.pct), up: [...ex].sort((a, b) => b.pct - a.pct).slice(0, 5), down: ex.filter(x => x.pct < -0.05).sort((a, b) => a.pct - b.pct).slice(0, 3),
     weight: w0 && w1 && w1.date > w0.date ? {from: w0.w, to: w1.w} : null, imbalance: imbalance(st.per)};
 }
 

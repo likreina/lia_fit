@@ -1,11 +1,11 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test('тренажёр: выбор фирмы подставляет сопротивление, потом подставляется сам', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
-  await page.locator('#add').click();
-  await page.locator('#fgp button', {hasText: 'HM'}).click();
+  await addBtn(page).click();
+  await page.locator('#fgp button', {hasText: 'Зал 1'}).click();
   const row = page.locator('#rows .row').first();
   await row.locator('select.exs').selectOption('Нижний блок');
   await expect(row.locator('.mcf')).toBeVisible();
@@ -25,12 +25,12 @@ test('тренажёр: выбор фирмы подставляет сопро�
   await page.locator('#form button[type=submit]').click();
   await expect.poll(() => repo.data.machines?.length).toBe(1);
   const mc = repo.data.machines[0];
-  expect(mc).toMatchObject({gym: 'HM', brand: 'Matrix', mt: 'cable', k: .5});
+  expect(mc).toMatchObject({gym: 'Зал 1', brand: 'Matrix', mt: 'cable', k: .5});
   await expect.poll(() => repo.data.workouts.some(w => w.items.some(i => i.mc === mc.id))).toBe(true);
 
   // в следующий раз тренажёр подставляется сам
-  await page.locator('#add').click();
-  await page.locator('#fgp button', {hasText: 'HM'}).click();
+  await addBtn(page).click();
+  await page.locator('#fgp button', {hasText: 'Зал 1'}).click();
   const row2 = page.locator('#rows .row').first();
   await row2.locator('select.exs').selectOption('Нижний блок');
   await expect(row2.locator('.mcs')).toHaveValue(mc.id);

@@ -24,7 +24,7 @@ test('выгрузка в Excel: все листы с оформленной ш�
   assert.ok(j.getRow(2).getCell(1).value instanceof Date, 'даты — настоящие даты Excel');
   assert.equal(j.getColumn('date').numFmt, 'dd.mm.yyyy');
   const ex = wb.getWorksheet('Упражнения');
-  assert.ok([...Array(ex.rowCount - 1)].some((_, i) => ex.getRow(i + 2).getCell('ex').value === 'Ягодичный мост'));
+  assert.ok([...Array(ex.rowCount - 1)].some((_, i) => ex.getRow(i + 2).getCell('ex').value.startsWith('Ягодичный мост')));
   assert.equal(wb.getWorksheet('Питание').getRow(2).getCell('k').value, 220);
   // файл читается обратно
   const buf = await wb.xlsx.writeBuffer();

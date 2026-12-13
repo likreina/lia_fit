@@ -1,7 +1,7 @@
 // Личные данные (имя, цикл, БАДы, ограничения по здоровью) синхронизируются между устройствами
 // через data.json, но только в зашифрованном виде: AES-GCM, ключ выводится из ключа GitHub (PBKDF2).
 // data.json публичный — без ключа там видна лишь «каша» из символов.
-const KEYS = ['lia_name', 'lia_cycle', 'lia_supps', 'lia_health', 'lia_disc'];
+const KEYS = ['lia_name', 'lia_cycle', 'lia_well', 'lia_supps', 'lia_health', 'lia_disc'];
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* приватный режим */ } },
   del: k => { try { localStorage.removeItem(k); } catch (e) { /* приватный режим */ } }};

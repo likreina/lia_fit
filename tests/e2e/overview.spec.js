@@ -1,4 +1,4 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test.describe('обзор', () => {
   test('«Что сегодня»: давно не тренированные мышцы и тренировка, которую можно повторить', async ({page, repo, errors}) => {
@@ -26,7 +26,8 @@ test.describe('обзор', () => {
     await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await expect(page.locator('#bento .kpi').first()).toContainText('Тренировки за 7 дней');
+    await expect(page.locator('#bento .trep h3')).toHaveText('Твоя неделя в цифрах');
+    await expect(page.locator('#bento .trep .trk > div').first()).toContainText('Тренировки');
     await page.locator('#bento [data-op="30"]').click();
     await expect(page.locator('#bento [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#bento .rleg li').first()).toContainText('/ 13');
@@ -54,7 +55,7 @@ test.describe('обзор', () => {
 
   test('в форме — совет прогрессии', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await page.locator('#add').click();
+    await addBtn(page).click();
     await page.locator('#rows .row select.exs').first().selectOption('Боковые отведения');
     await expect(page.locator('#rows .row .hint').first()).toContainText('Прошлый раз');
   });

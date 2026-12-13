@@ -1,0 +1,73 @@
+// Тело: вес и замеры, «до и после» за период, мини-графики, таблица замеров и окно замера.
+import {esc,num,fmt,dShort,dLong,dAxis,plural,MEAS_MAIN,MEAS_EXTRA,MEAS_KEYS} from './core.js';
+import {digest} from './summary.js';
+import {periodSummary} from './nutrition.js';
+
+const $=s=>document.querySelector(s);
+const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+let C=null,bEdit=null,bPer=(()=>{try{return localStorage.getItem('lia_bper')||'365'}catch(e){return '365'}})(),bpF='',bpT='';
+// мини-график для карточки замера: без осей, линия + мягкая заливка, точки начала и конца
+function sparkSVG(pts){const n=pts.length;if(n<2)return '<svg class="mspark" viewBox="0 0 200 56" aria-hidden="true"><line x1="0" x2="200" y1="28" y2="28" stroke="var(--line)" stroke-dasharray="4 5"/></svg>';
+  const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}
+  const X=(p,k)=>6+k/(n-1)*188,Y=v=>6+(1-(v-lo)/(hi-lo))*44,d=pts.map((p,k)=>(k?'L':'M')+X(p,k).toFixed(1)+' '+Y(p.v).toFixed(1)).join('');
+  return `<svg class="mspark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L194 56L6 56Z" fill="var(--acc)" opacity=".10"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+/* «До и после» за выбранный период: тело, сила, тренировки и питание рядом */
+function renderBA(L,pf,pt){const P=L.filter(m=>m.date>=pf&&m.date<=pt),el=$('#bba');
+  const rows=[...MEAS_MAIN.map(([k,t,u])=>[k,t,u]),...MEAS_EXTRA.map(([k,t])=>[k,t,'см'])].map(([k,t,u])=>{const a=P.filter(m=>m[k]!=null);return a.length>1&&a[0].date!==a[a.length-1].date?{t,u,from:a[0][k],to:a[a.length-1][k],fd:a[0].date,td:a[a.length-1].date}:null}).filter(Boolean);
+  if(!rows.length){el.hidden=true;C.setHTML(el,'');return}
+  const f=rows.reduce((m,r)=>r.fd<m?r.fd:m,rows[0].fd),t=rows.reduce((m,r)=>r.td>m?r.td:m,rows[0].td),dg=digest(C.W(),C.B(),C.M(),C.MC(),f,t),FS=periodSummary(C.FD(),C.WA(),f,t,null);
+  const d=v=>{const x=Math.round(v*10)/10;return `${x>0?'+':x<0?'−':''}${fmt(Math.abs(x))}`};
+  el.hidden=false;
+  C.setHTML(el,`<h3 id="bbah">До и после <span class="note">${esc(dShort(f))} → ${esc(dShort(t))}</span></h3>
+    <div class="bbag"><div><p class="ovl">Тело</p><ul class="bbal">${rows.map(r=>`<li><span>${esc(r.t)}</span><span class="n">${esc(fmt(r.from))} → <b>${esc(fmt(r.to))}</b> ${esc(r.u)}</span><b class="n ${r.to<r.from?'up':r.to>r.from?'down':''}">${esc(d(r.to-r.from))}</b></li>`).join('')}</ul></div>
+    <div><p class="ovl">За это время</p><ul class="bbal"><li><span>Тренировок</span><b class="n">${dg.workouts}</b></li>
+      <li><span>Сила в среднем</span><b class="n ${dg.avgPct>0?'up':dg.avgPct<0?'down':''}">${dg.avgPct!=null?esc(C.pctT(dg.avgPct)):'—'}${dg.avgN?`<small> · ${dg.avgN} из ${dg.avgOf}</small>`:''}</b></li>
+      ${FS.logged?`<li><span>Калории в день</span><b class="n">${esc(C.kc(FS.avg))}</b></li>`:''}</ul>
+      <p class="note">Зелёным — изменения в сторону уменьшения объёмов и роста силы. Что считать хорошим, зависит от твоей цели.</p></div></div>`)}
+export function renderBody(){if(!C)return;
+  const L=[...C.B()].sort((a,b)=>a.date<b.date?-1:1);
+  const ser=k=>L.filter(m=>m[k]!=null).map(m=>({d:m.date,v:m[k]}));
+  const chg=(a,u)=>{const f=a[0],l=a[a.length-1],d=Math.round((l.v-f.v)*10)/10;return `<small class="${d<0?'up':d>0?'down':'flat'}">${d>0?'+':d<0?'−':''}${esc(fmt(Math.abs(d)))} ${u}</small>`};
+  // период сравнения: 3 месяца / год / всё время / свои даты — и график, и «было → стало» считаются внутри него
+  const td=C.today(),[pf,pt]=bPer==='custom'?[bpF||'0000',bpT||td]:[bPer==='all'?'0000':addDays(td,-+bPer),td];
+  const inP=a=>a.filter(p=>p.d>=pf&&p.d<=pt);
+  for(const b of document.querySelectorAll('#bper [data-bp]'))b.setAttribute('aria-pressed',String(b.dataset.bp===bPer));
+  $('#bpd').hidden=bPer!=='custom';if(bPer==='custom'){$('#bp_f').value=bpF||'';$('#bp_t').value=bpT||''}
+  $('#bper').hidden=!L.length;
+  const wAll=ser('w'),wP=inP(wAll);
+  C.setHTML($('#bwnow'),!wAll.length?'<span class="note">Взвешиваний пока нет</span>':!wP.length?`<span class="note">За выбранный период взвешиваний нет — последнее ${esc(fmt(wAll[wAll.length-1].v))} кг, ${esc(dLong(wAll[wAll.length-1].d))}</span>`:`<b>${esc(fmt(wP[wP.length-1].v))}<span> кг</span></b>${wP.length>1?chg(wP,'кг')+` <span class="note">с ${esc(dLong(wP[0].d))} (${esc(fmt(wP[0].v))} кг)</span>`:''}`);
+  C.lineChart($('#bw'),[{c:'var(--acc)',pts:wP,lab:true,wd:3}],'кг');
+  renderBA(L,pf,pt);
+  // замеры: карточка на каждый, у кого есть значения в периоде
+  const MS=[['waist','Талия'],['hips','Бёдра'],['thigh','Одно бедро'],...MEAS_EXTRA].map(([k,t])=>({k,t,pts:inP(ser(k))})).filter(x=>x.pts.length);
+  const anyM=[['waist'],['hips'],['thigh'],...MEAS_EXTRA].some(([k])=>L.some(m=>m[k]!=null));
+  $('#bmp').hidden=!anyM;
+  C.setHTML($('#bmc'),MS.length?MS.map(x=>{const a=x.pts,l=a[a.length-1];return `<div class="mcard" data-mk="${x.k}"><div class="mch"><span>${esc(x.t)}</span><b>${esc(fmt(l.v))}<small> см</small></b></div>${sparkSVG(a)}<div class="mcf">${a.length>1?chg(a,'см'):''}<span>${a.length>1?`${esc(dAxis(a[0].d,0))} (${esc(fmt(a[0].v))}) → ${esc(dAxis(l.d,0))}`:esc(dLong(l.d))} · ${a.length} ${plural(a.length,'замер','замера','замеров')}</span></div></div>`}).join(''):'<p class="empty">За выбранный период замеров нет — выбери период побольше</p>');
+  const ext=m=>MEAS_EXTRA.filter(([k])=>m[k]!=null).map(([k,t])=>`${t.toLowerCase()} ${fmt(m[k])}`).join(', ');
+  const v=x=>x==null?'—':esc(fmt(x));
+  $('#btb').closest('table').classList.toggle('nox',!L.some(m=>ext(m)));
+  const has=k=>L.some(m=>m[k]!=null),cols=[['w','Вес, кг'],['waist','Талия'],['hips','Бёдра'],['thigh','Бедро']].filter(([k])=>has(k)||!L.length),xt=L.some(m=>ext(m));
+  $('#btb').closest('table').querySelector('thead').innerHTML=`<tr><th>Дата</th>${cols.map(([,t])=>`<th class="n">${t}</th>`).join('')}${xt?'<th class="bxth">Другие</th>':''}<th>Заметка</th><th><span class="sr">Действия</span></th></tr>`;
+  const nc=cols.length+3+(xt?1:0);
+  let yPrev='';$('#btb').innerHTML=L.length?[...L].reverse().map(m=>(m.date.slice(0,4)!==yPrev?`<tr class="yr"><th colspan="${nc}" scope="rowgroup">${esc(yPrev=m.date.slice(0,4))}</th></tr>`:'')+`<tr><td class="d">${esc(m.date.slice(8,10))}.${esc(m.date.slice(5,7))}</td>${cols.map(([k])=>`<td class="n">${v(m[k])}</td>`).join('')}${xt?`<td class="note bxtd">${esc(ext(m))}</td>`:''}<td class="note">${esc(m.n||'')}</td><td class="acts2">${C.canWrite()?`<button type="button" data-be="${esc(m.id)}">Изменить</button><button type="button" class="ghost" data-bd="${esc(m.id)}">Удалить</button>`:''}</td></tr>`).join(''):`<tr><td colspan="${nc}" class="empty">Замеров пока нет</td></tr>`;
+}
+export function openB(m){bEdit=m?m.id:null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
+  $('#b_d').value=m?m.date:C.today();for(const [id,k] of [['b_w','w'],['b_a','waist'],['b_h','hips'],['b_t','thigh']])$('#'+id).value=m&&m[k]!=null?fmt(m[k]):'';
+  for(const [k] of MEAS_EXTRA)$('#bx_'+k).value=m&&m[k]!=null?fmt(m[k]):'';$('#bmore').open=!!m&&MEAS_EXTRA.some(([k])=>m[k]!=null);
+  $('#b_n').value=m?.n||'';$('#berr').textContent='';C.openOv($('#bv'));(C.mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
+export function initBody(ctx){C=ctx;
+$('#bper').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b)return;bPer=b.dataset.bp;try{localStorage.setItem('lia_bper',bPer)}catch(x){}delete $('#bw').dataset.drawn;renderBody()});
+for(const id of ['bp_f','bp_t'])$('#'+id).addEventListener('change',()=>{bpF=$('#bp_f').value;bpT=$('#bp_t').value;delete $('#bw').dataset.drawn;renderBody()});
+$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см<input id="bx_${k}" inputmode="decimal"></label>`).join('');
+$('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>C.closeOv($('#bv'));
+$('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.be)openB(C.B().find(m=>m.id===t.dataset.be));
+  else if(t.dataset.bd){const m=C.B().find(x=>x.id===t.dataset.bd);if(!m)return;C.change({t:'bdel',id:m.id});
+    C.flash(`Замер ${dShort(m.date)} удалён`,{label: 'Вернуть',fn:()=>{C.change({t:'bup',m});C.flash('Замер восстановлен')}})}});
+$('#bform').addEventListener('submit',e=>{e.preventDefault();const date=$('#b_d').value;
+  const m={date,w:num($('#b_w').value),waist:num($('#b_a').value),hips:num($('#b_h').value),thigh:num($('#b_t').value),n:$('#b_n').value.trim()};for(const [k] of MEAS_EXTRA){const x=num($('#bx_'+k).value);if(x!=null)m[k]=x}
+  if(!date){$('#berr').textContent='Укажи дату';return}
+  if(MEAS_KEYS.every(k=>m[k]==null)){$('#berr').textContent='Заполни хотя бы вес или один замер';return}
+  m.id=bEdit||('m-'+date+'-'+Date.now().toString(36));for(const k of ['w','waist','hips','thigh'])if(m[k]==null)m[k]=null;
+  C.change({t:'bup',m});C.closeOv($('#bv'));C.flash(bEdit?'Замер обновлён':'Замер записан')});
+}

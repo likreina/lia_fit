@@ -1,39 +1,118 @@
 name: Браузеры
 
 # Полный прогон в Firefox, WebKit (Safari) и на iPhone, iPad, Galaxy.
-# Раз в неделю и вручную (Actions → Браузеры → Run workflow); перед релизом этапа — обязательно.
+# Раз в неделю и вручную (Actions → Браузеры → Run workflow).
+# Перед релизом этапа — обязательно, на том самом коммите, который выпускается
+# (поле ref: ветка, тег или SHA). Без зелёного полного прогона релиз не делается.
+# Каждая из 8 конфигураций — отдельная параллельная задача: весь прогон ~10 минут, а не 40.
 on:
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Коммит, ветка или тег для проверки (пусто — ветка запуска)'
+        required: false
+        default: ''
+      baselines:
+        description: 'Записать созданные эталоны снимков коммитом в рабочую ветку (не main/develop) — для просмотра в PR'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   e2e:
-    name: Все браузеры
+    name: ${{ matrix.project }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {project: desktop, browser: chromium}
+          - {project: mobile, browser: chromium}
+          - {project: galaxy, browser: chromium}
+          - {project: firefox, browser: firefox}
+          - {project: webkit, browser: webkit}
+          - {project: iphone-se, browser: webkit}
+          - {project: iphone-15, browser: webkit}
+          - {project: ipad, browser: webkit}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Проверяемый коммит
+        run: |
+          echo "Коммит: $(git rev-parse HEAD)"
+          echo "${{ matrix.project }}: \`$(git rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - name: E2E во всех браузерах
-        run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: E2E — ${{ matrix.project }}
+        run: npx playwright test --project=${{ matrix.project }}
         env:
           PW_ALL: '1'
-      # снимки экранов: недостающие эталоны создаются и выкладываются артефактом —
-      # их кладут в tests/e2e/visual.spec.js-snapshots/, дальше каждое расхождение — падение
-      - name: Визуальные эталоны
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: npx playwright test visual --project=desktop --project=mobile --update-snapshots=missing
+        with:
+          name: browsers-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # снимки экранов: недостающие эталоны создаются и выкладываются артефактом —
+  # их кладут в tests/e2e/visual.spec.js-snapshots/, дальше каждое расхождение — падение
+  visual:
+    name: Визуальные эталоны
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Снимки экранов
+        # пока эталонов в репозитории нет, прогон их создаёт (проверки контраста и вёрстки
+        # всё равно выполняются) и выкладывает артефактом; после утверждения владельцем
+        # эталоны коммитятся, и дальше снимки сравниваются с ними.
+        # С baselines=true изменившиеся эталоны пересоздаются (например, после обновления браузера)
+        # и уходят владельцу на утверждение коммитом в рабочую ветку.
+        run: |
+          if [ "$UPDATE" = 'true' ]; then
+            npx playwright test visual --project=desktop --project=mobile --update-snapshots=changed
+          elif ls tests/e2e/visual.spec.js-snapshots/*.png >/dev/null 2>&1; then
+            npx playwright test visual --project=desktop --project=mobile
+          else
+            npx playwright test visual --project=desktop --project=mobile --update-snapshots=all
+          fi
         env:
           PW_VISUAL: '1'
+          UPDATE: ${{ inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop' }}
+      # эталоны смотрит и утверждает владелец: GitHub показывает картинки во вкладке «Files changed» PR.
+      # Только рабочие ветки (main и develop защищены), только если ref — вершина этой ветки.
+      - name: Эталоны — коммитом в рабочую ветку
+        if: inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tests/e2e/visual.spec.js-snapshots
+          if git diff --cached --quiet; then echo 'Новых эталонов нет'; exit 0; fi
+          git commit -m "Визуальные эталоны снимков экрана (созданы в CI, на утверждение владельцу)"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -42,9 +121,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
-          name: browsers-report
+          name: visual-report
           path: |
             playwright-report/
             test-results/

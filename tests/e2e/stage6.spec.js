@@ -1,5 +1,5 @@
 // Этап 6: тестовый профиль, продукты производителей (Open Food Facts)
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, addBtn} from './fixtures.js';
 
 test('тестовый профиль: свой файл data-test.json, свои данные на устройстве, возврат в свой дневник', async ({page, repo, errors}) => {
   const test = {data: null, puts: 0};
@@ -56,7 +56,7 @@ test('замеры: дополнительные поля, график «Дру
   await withToken(page);
   await page.goto('/app/#body');
   await expect(page.locator('#bmc [data-mk=calf]')).toHaveCount(0);
-  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : page.locator('#add')).click();
+  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
   await page.locator('#b_d').fill('2021-01-05');
   await page.locator('#b_a').fill('66');
   await page.locator('#bmore summary').click();
@@ -89,9 +89,13 @@ test('резервная копия .json: добавляет только но�
 
 test('бренд: знак в меню, в заставке — значок, маскота нет, условия в справке', async ({page, repo, errors}) => {
   await withToken(page);
+  // Заставка удаляется таймером. Проверяем её до запуска таймера даже на медленном CI.
+  await page.clock.install({time: new Date('2026-12-10T09:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-10T09:01:00Z'));
   await page.goto('/app/');
   await expect(page.locator('.tabs .sbrand img, header h1 .hlogo').filter({visible: true}).first()).toBeVisible();
   await expect(page.locator('#splash img')).toHaveAttribute('src', /icon\.svg/);
+  await page.clock.resume();
   if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
   await page.locator('#helpopen').click();
   await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и перенос', 'Ответственность и условия', 'Частые вопросы']);

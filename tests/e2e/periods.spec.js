@@ -1,4 +1,5 @@
 import {test, expect, withToken, DATA} from './fixtures.js';
+import {resolve} from '../../assets/js/exercises.js';
 
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
 test('рост силы за свои даты — в списке только упражнения из этого периода', async ({page, repo, errors}) => {
@@ -11,8 +12,8 @@ test('рост силы за свои даты — в списке только 
   await page.locator('#gp_t').fill('2026-09-17');
   await page.locator('#gp_t').dispatchEvent('change');
   await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(0);
-  await expect(page.locator('#list .ex .nm', {hasText: /^Верхний блок, параллельный хват$/})).toHaveCount(1);
-  const n = new Set(DATA.workouts.filter(w => w.date >= '2026-09-15' && w.date <= '2026-09-17').flatMap(w => w.items.map(i => i.ex))).size;
+  await expect(page.locator('#list .ex .nm', {hasText: /^Вертикальная тяга$/})).toHaveCount(1); // R-01: синонимы — одна строка семейства
+  const n = new Set(DATA.workouts.filter(w => w.date >= '2026-09-15' && w.date <= '2026-09-17').flatMap(w => w.items.map(i => resolve(i).fid))).size;
   await expect(page.locator('#list .ex')).toHaveCount(n);
   // выбор запоминается
   await page.reload();
@@ -32,13 +33,13 @@ test('мышцы и обзор: свои даты', async ({page, repo, errors})
   await page.locator('#op_f').fill('2026-10-01');
   await page.locator('#op_t').fill('2026-10-31');
   await page.locator('#op_t').dispatchEvent('change');
-  await expect(page.locator('#bento .kl').first()).toContainText('01.10 — 31.10');
+  await expect(page.locator('#bento .trep h3')).toContainText('01.10 — 31.10');
 });
 
 test('сохранение: правки подряд уходят одной записью, повторная — без скачивания дневника', async ({page, repo, errors}) => {
   await withToken(page);
   const gets = [];
-  page.on('request', r => { if (r.url().includes('api.github.com') && r.method() === 'GET') gets.push(r.url()); });
+  page.on('request', r => { if (new URL(r.url()).hostname === 'api.github.com' && r.method() === 'GET') gets.push(r.url()); });
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
   const g0 = gets.length, p0 = repo.puts.length;
