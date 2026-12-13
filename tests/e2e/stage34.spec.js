@@ -1,4 +1,5 @@
 import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
+import {wellnessDays} from '../fixtures/wellness.js';
 const lastDate = DATA.workouts.map(w => w.date).sort().pop();
 // день после последней тренировки в дневнике — сегодня ещё не тренировалась
 const dayAfter = new Date(new Date(lastDate + 'T10:00:00').getTime() + 864e5);
@@ -110,14 +111,17 @@ test.describe('профиль, сводка, программы', () => {
 test('личные данные: зашифрованы в data.json и появляются на втором устройстве с тем же ключом', async ({page, repo, browser, errors}) => {
   repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
   await withToken(page, 'tok-123');
-  await page.addInitScript(() => {
+  await page.addInitScript(days => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
     localStorage.setItem('lia_cycle', JSON.stringify({on: true, len: 28, plen: 5, periods: [{start: '2026-11-19'}]}));
+    localStorage.setItem('lia_well', JSON.stringify({v: 1, days}));
     localStorage.setItem('lia_name', 'Тестовая');
-  });
+  }, wellnessDays);
   await page.goto('/app/');
   await expect.poll(() => repo.data.profile.vault?.c || '').not.toBe('');
   const raw = JSON.stringify(repo.data);
+  expect(raw).not.toContain('Тест самочувствия');
+  expect(raw).not.toContain('lia_well');
   expect(raw).not.toContain('2026-11-19');
   expect(raw).not.toContain('Тестовая');
   // второе устройство: пустой браузер, тот же ключ
@@ -131,6 +135,7 @@ test('личные данные: зашифрованы в data.json и появ
   await p2.addInitScript(() => { localStorage.setItem('lia_tok', 'tok-123'); localStorage.setItem('lia_onb', 'later'); });
   await p2.goto('/app/');
   await expect.poll(() => p2.evaluate(() => localStorage.getItem('lia_cycle') || '')).toContain('2026-11-19');
+  await expect.poll(() => p2.evaluate(() => JSON.parse(localStorage.lia_well || '{}').days)).toEqual(wellnessDays);
   await expect(p2.locator('#sub')).toContainText('Тестовая');
   await ctx2.close();
 });
