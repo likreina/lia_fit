@@ -1,8 +1,8 @@
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {groups, wtOf, e1Rec, prsOf, MEAS_EXTRA} from './core.js';
-import {MUSCLES, profileOf, muscleTonnage, itemTonnage, bodyWeightAt, weekStart} from './muscles.js';
+import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA} from './core.js';
+import {MUSCLES, profileOf, muscleTonnage, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
 
@@ -56,12 +56,11 @@ export function buildWorkbook(ExcelJS, data) {
   let band = false, prev = null;
   for (const w of [...sorted].reverse()) {
     if (w.date !== prev) { band = !band; prev = w.date; }
-    const bw = bodyWeightAt(B, w.date);
     for (const it of w.items || []) {
       const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
       const isPr = prSet.has(w.id + '|' + it.ex);
       const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
-        wt: WT[wtOf(it)], t: p ? Math.round(itemTonnage(it, p, bw, MM[it.mc])) || null : null, e: r1(e1Rec(it)),
+        wt: WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(e1Rec(it)),
         pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
       if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
       if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
@@ -73,9 +72,9 @@ export function buildWorkbook(ExcelJS, data) {
   const tw = sheet(wb, 'Тренировки', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['День', 'dow', 6], ['Зал', 'gym', 10], ['Упражнений', 'n', 12],
     ['Подходов', 's', 10], ['Тоннаж, кг', 't', 12, '#,##0'], ['Рекордов', 'pr', 10], ['Упражнения', 'list', 70]]);
   for (const w of [...sorted].reverse()) {
-    const t = muscleTonnage([w], B, M, '', '', MM).total;
+    const t = workoutTon(w);
     tw.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', n: (w.items || []).length,
-      s: (w.items || []).reduce((s, i) => s + (i.s || 0), 0), t: Math.round(t), pr: prsOf(W, w).length,
+      s: (w.items || []).reduce((s, i) => s + (i.s || 0), 0), t: Math.round(t) || null, pr: prsOf(W, w).length,
       list: (w.items || []).map(i => i.ex).join(', ')});
   }
   finish(tw, ['n', 's', 't', 'pr']);
@@ -88,8 +87,8 @@ export function buildWorkbook(ExcelJS, data) {
   const keys = Object.keys(weeks).sort();
   let prevT = null;
   const wRows = keys.map(k => {
-    const L = weeks[k], t = Math.round(muscleTonnage(L, B, M, '', '', MM).total);
-    const r = {wk: D(k), n: L.length, t, d: prevT ? t / prevT - 1 : null, pr: L.reduce((s, w) => s + prsOf(W, w).length, 0), gyms: [...new Set(L.map(w => w.gym))].join(', ')};
+    const L = weeks[k], t = Math.round(L.reduce((a, w) => a + workoutTon(w), 0)) || null;
+    const r = {wk: D(k), n: L.length, t, d: prevT && t ? t / prevT - 1 : null, pr: L.reduce((s, w) => s + prsOf(W, w).length, 0), gyms: [...new Set(L.map(w => w.gym))].join(', ')};
     prevT = t;
     return r;
   });
@@ -102,9 +101,9 @@ export function buildWorkbook(ExcelJS, data) {
   const ex = sheet(wb, 'Упражнения', [['Упражнение', 'ex', 38], ['Раз', 'n', 7], ['Первая', 'a', 12, 'dd.mm.yyyy'], ['Последняя', 'b', 12, 'dd.mm.yyyy'],
     ['Лучший вес, кг', 'bw', 14, '0.##'], ['Лучшая сила ≈1ПМ', 'be', 16, '0.0'], ['Рост силы', 'chg', 11, '+0%;-0%;0%'], ['Последний раз', 'last', 26], ['Залы', 'gyms', 16]]);
   for (const g of groups(W)) {
-    const wr = g.rows.filter(r => r.w > 0), last = g.rows[g.rows.length - 1];
+    const wr = g.rows.filter(r => r.w > 0 && !r.asW && !r.amb), last = g.rows[g.rows.length - 1];
     const row = ex.addRow({ex: g.ex, n: g.rows.length, a: D(g.rows[0].date), b: D(last.date), bw: wr.length ? Math.max(...wr.map(r => r.w)) : null,
-      be: g.best ? r1(g.best) : null, chg: g.chg, last: `${last.s}×${last.r}${last.w != null ? ' · ' + last.w + ' кг' : ''}`, gyms: g.gyms.join(', ')});
+      be: g.best ? r1(g.best) : null, chg: g.chg, last: `${last.s}×${last.r}${last.w != null ? (last.asW ? ' · помощь ' : ' · ') + last.w + ' кг' : ''}`, gyms: g.gyms.join(', ')});
     if (typeof g.chg === 'number') row.getCell('chg').font = {color: {argb: g.chg >= 0 ? 'FF166534' : 'FFB42318'}, bold: true};
   }
   finish(ex, ['n', 'bw', 'be', 'chg']);
@@ -148,7 +147,7 @@ export function buildWorkbook(ExcelJS, data) {
       ps.addRow({p: p.name, ex: 'Сводка', t: M.tiles.map(([l, v, sm]) => `${l}: ${v}${sm ? ` (${sm})` : ''}`).join(' · ')}).font = {bold: true};
       for (const i of M.items) {
         ps.addRow({p: p.name, ex: i.name, v: i.head, a: i.first, z: i.last, t: i.verdict}).font = {bold: true};
-        if (!i.single) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (замена: ${v.ex})` : v.name, n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: v.change});
+        if (i.history) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (замена: ${v.ex})` : v.name, n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: v.change});
       }
       for (const x of M.subs) ps.addRow({p: p.name, ex: x.orig, v: `Замена: ${x.sub}`, n: x.n, t: x.back ? 'возврат к исходному упражнению' : ''});
     }

@@ -1523,7 +1523,7 @@ h1,h2,h3,h4,p,dd,dt,li,td,th,label,legend,summary{overflow-wrap:break-word}
 .cysaved{min-height:1.4em;margin:8px 0 0;color:var(--muted,#666);font-size:14px}
 .gcyc table.cyload{width:100%;border-collapse:collapse;margin:8px 0 16px}
 .cyload caption{text-align:left;font-weight:600;padding:8px 0}
-.cyload th,.cyload td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line,#e5e5e5);text-align:left;font-weight:400}
+.cyload th,.cyload td{overflow-wrap:anywhere;padding:6px 8px 6px 0;border-bottom:1px solid var(--line,#e5e5e5);text-align:left;font-weight:400}
 .cyload .n{text-align:right;font-variant-numeric:tabular-nums}
 .cybar{display:inline-block;height:8px;width:calc(var(--v)*64px);background:currentColor;opacity:.6;vertical-align:middle;margin-right:8px}
 .trmood{margin:8px 0 0}
@@ -2105,7 +2105,8 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .jsp .chip,.spf .chip{white-space:nowrap}
 @media(max-width:440px){#thm{display:none}}
 @media(max-width:440px){.mthm{display:flex!important}}
-.pgrx details>summary{display:grid;gap:8px;padding:14px 0;cursor:pointer;list-style:none;font:inherit;letter-spacing:0;text-transform:none;color:var(--ink)}
+.pgrx details>summary{cursor:pointer}
+.pgrx details>summary,.pgrx .pgsingle{display:grid;gap:8px;padding:14px 0;list-style:none;font:inherit;letter-spacing:0;text-transform:none;color:var(--ink)}
 @media(max-width:700px){body>header.band{padding-top:calc(8px + env(safe-area-inset-top))}}
 @media(max-width:700px){
   .morel{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;top:auto;min-width:0;z-index:45;box-shadow:0 -8px 32px -12px rgb(0 0 0/.35)}

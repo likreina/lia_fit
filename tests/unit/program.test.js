@@ -119,3 +119,16 @@ test('пирамида тренера: вес и повторы каждого �
   assert.deepEqual(p2.sets, [{w: 30, r: 12}, {w: 35, r: 10}, {w: 40, r: 8}]);
   assert.equal(p2.rs, undefined);
 });
+
+test('B-02: после OCR вес не теряется и не становится ещё одной неделей', () => {
+  for (const rows of [
+    ['Упражнение Подходы Повторы Вес', 'Присед в Смите 3 10 20', 'Ягодичный мост 4 12 25'],
+    ['Присед в Смите 3x10 20 кг', 'Ягодичный мост 4х12 25 кг'],
+  ]) {
+    const result = parseProgram(['День 1', ...rows], {ocr: true});
+    assert.equal(result.weeks, 1);
+    assert.equal(result.days.length, 1);
+    assert.deepEqual(result.days[0].items.map(i => [i.src, i.plan[0].s, i.plan[0].r, i.w]),
+      [['Присед в Смите', 3, 10, 20], ['Ягодичный мост', 4, 12, 25]]);
+  }
+});

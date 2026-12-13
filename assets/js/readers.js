@@ -5,8 +5,8 @@ import {loadExcelJS} from './export.js';
 import {rowsFromText} from './program.js';
 
 const here = p => new URL(p + new URL(import.meta.url).search, import.meta.url).href;
-// Tesseract (~10 МБ с языками) не храним в репозитории — берём с CDN с закреплённой версией
-export const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const ocrDir = new URL('../vendor/ocr', import.meta.url).href;
+const TESSERACT_URL = here('../vendor/ocr/tesseract.min.js');
 
 const cellText = v => {
   if (v == null) return '';
@@ -108,7 +108,7 @@ function loadTesseract() {
 export function prepare(src, scale) {
   const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
   // крупнее — точнее, но площадь холста ограничена (в iOS ~16 млн пикселей)
-  const k = scale || Math.max(1, Math.min(3, Math.sqrt(15.5e6 / (w * h))));
+  const k = scale || Math.min(3, Math.max(1, 1250 / w), Math.sqrt(15.5e6 / (w * h)));
   const c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
   const g = c.getContext('2d', {willReadFrequently: true});
@@ -123,16 +123,35 @@ export function prepare(src, scale) {
   for (; hi > 0 && (acc += hist[hi]) < n * 0.02; hi--);
   const span = Math.max(1, hi - lo);
   for (let i = 0; i < px.length; i += 4) { const v = (px[i] - lo) * 255 / span; px[i] = px[i + 1] = px[i + 2] = v > 150 ? 255 : 0; }
+  // Длинные линии сетки мешают выделению строк. Короткие штрихи букв и цифр сохраняем.
+  const cols = new Uint32Array(c.width), rows = new Uint32Array(c.height);
+  for (let y = 0, i = 0; y < c.height; y++) for (let x = 0; x < c.width; x++, i += 4) {
+    if (px[i] === 0) { cols[x]++; rows[y]++; }
+  }
+  const borders = Array.from(cols, v => v > c.height * 0.58);
+  if (borders.some(Boolean) && rows.some(v => v > c.width * 0.65)) {
+    for (let y = 0, i = 0; y < c.height; y++) for (let x = 0; x < c.width; x++, i += 4) {
+      if (borders[x] || rows[y] > c.width * 0.65) px[i] = px[i + 1] = px[i + 2] = 255;
+    }
+  }
   g.putImageData(d, 0, 0);
   return c;
 }
 
 async function ocrCanvas(canvas, onStep) {
-  const T = await loadTesseract();
-  const worker = await T.createWorker('rus+eng', 1, {
-    logger: m => { if (onStep && m.status === 'recognizing text') onStep(`Распознаю текст… ${Math.round(m.progress * 100)}%`); },
-  });
-  try { const {data} = await worker.recognize(canvas); return data.text; } finally { await worker.terminate(); }
+  let worker;
+  try {
+    const T = await loadTesseract();
+    // При ошибке языковой модели Tesseract 7 вызывает errorHandler, но может не завершить createWorker.
+    worker = await new Promise((resolve, reject) => T.createWorker('rus+eng', 1, {
+      errorHandler: reject,
+      workerPath: ocrDir + '/worker.min.js', workerBlobURL: false, corePath: ocrDir, langPath: ocrDir,
+      logger: m => { if (onStep && m.status === 'recognizing text') onStep(`Распознаю текст… ${Math.round(m.progress * 100)}%`); },
+    }).then(resolve, reject));
+    const {data} = await worker.recognize(canvas);
+    return data.text;
+  } catch { throw new Error('ocr'); }
+  finally { if (worker) await worker.terminate(); }
 }
 
 export async function readImage(file, onStep) {
@@ -148,7 +167,7 @@ export async function readImage(file, onStep) {
 // Любой поддерживаемый файл → {rows, ocr, kind}
 export async function readProgramFile(file, onStep) {
   const name = (file.name || '').toLowerCase(), type = file.type || '';
-  if (/\.xlsx$|spreadsheetml/.test(name + type)) return {rows: await readXlsx(await file.arrayBuffer()), ocr: false, kind: 'xlsx'};
+  if (/\.xlsx$/.test(name) || /spreadsheetml/.test(type)) return {rows: await readXlsx(await file.arrayBuffer()), ocr: false, kind: 'xlsx'};
   if (/\.xls$/.test(name)) throw Object.assign(new Error('xls'), {code: 'xls'});
   if (/\.pdf$/.test(name) || type === 'application/pdf') return {...await readPdf(await file.arrayBuffer(), onStep), kind: 'pdf'};
   if (/^image\//.test(type) || /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/.test(name)) return {...await readImage(file, onStep), kind: 'photo'};

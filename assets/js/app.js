@@ -1,6 +1,6 @@
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
-import {repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
+import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
 import {GH,getRemote,putRemote} from './github.js';
 import {CATALOG} from './catalog.js';
 import {parseQuick} from './quick.js';
@@ -24,11 +24,11 @@ import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initHelp,openHelp} from './help.js';
 import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
-import {initWellness,renderWellness,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
+import {initWellness,renderWellness,cycleLoadHTML,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
 import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
-import {initI18n,LANGS,getLang,setLang,locale} from './i18n.js';
+import {initI18n,LANGS,getLang,setLang,locale,tr} from './i18n.js';
 import {watchDates} from './datefield.js';
 import {resolve as resolveEx,condText} from './exercises.js';
 watchDates();
@@ -38,7 +38,7 @@ import {progression,digest,insightOf} from './summary.js';
 import {printReport} from './report.js';
 import {plan,ageAt,dayTotals} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
-import {catalogOf,MNAME,profileOf,muscleTonnage,fmtTon} from './muscles.js';
+import {catalogOf,MNAME,profileOf,fmtTon} from './muscles.js';
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
@@ -135,7 +135,7 @@ function render(){
   if(sel&&!shownG.some(g=>g.key===sel)&&shownG.length&&only)sel=shownG[0].key;
   const exB=g=>{const l=g.rows[g.rows.length-1];return `<button type="button" class="ex${PX&&inPX(g)?' inprog':''}" data-k="${esc(g.key)}" aria-current="${g.key===sel}"><span class="nm">${esc(g.ex)}</span><span class="mt">${g.rows.length} ${raz(g.rows.length)} · ${esc(lastTxt(l))}</span><span class="bd">${badge(g.chg)}</span></button>`};
   setHTML($('#list'),shownG.length?(PX&&inP.length?`<p class="lgh">Программа «${esc(PX.name)}»</p>`:'')+inP.map(exB).join('')+(only?'':(PX&&inP.length&&oth.length?'<p class="lgh">Другие упражнения</p>':'')+oth.map(exB).join('')):`<div class="empty">${only?'Упражнения программы пока не делались':'Ничего не нашлось'}</div>`);
-  setHTML($('#gprog'),progressPrograms());setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today()));
+  setHTML($('#gprog'),progressPrograms());if(document.documentElement.dataset.tab==='sports')renderSports();
   renderDetail(G.find(g=>g.key===sel));
   const jf=$('#jf').value,jt=$('#jt').value,filt=!!(jf||jt);
   // общий журнал: силовые и все остальные виды спорта, фильтр по виду
@@ -459,7 +459,10 @@ const GROUPS=[['today',[['progress','Сегодня']]],
   ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['body','Вес и замеры'],['steps','Шаги']]],
   ['profile',[['profile','Профиль'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
+// Самочувствие и фазы показываем только в «Прогресс → Общий», с актуальными отметками.
+function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today())+cycleLoadHTML(live(W)));}
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
+  if(t==='sports')renderSports();else setHTML($('#spt'),'');
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
   if(t==='body')for(const sv of [$('#bw')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   if(t==='body')renderPhotos();
@@ -659,7 +662,7 @@ $('#thm2').onclick=()=>{$('#thm').click();$('#mnp').hidePopover?.()};
 /* ---------- тренажёры ---------- */
 const mcMap=()=>Object.fromEntries(MC.map(m=>[m.id,m]));
 // тоннаж одной тренировки — единый алгоритм для журнала, «Поделиться» и отчётов
-const wTon=w=>muscleTonnage([w],B,M,'','',mcMap()).total;
+const wTon=workoutTon;
 const mcOf=r=>{const v=r.querySelector('.mcs')?.value;return v&&v!=='__add'?v:''};
 const exMt=ex=>catalogOf(ex)?.mt||(knownM.get(ex)?'stack':'');
 function fillMc(r,pick){
@@ -755,22 +758,23 @@ $('#form').addEventListener('input',saveDraft);$('#form').addEventListener('chan
 
 /* Сводка по запросу: за период из фильтра журнала (по умолчанию — последние 4 недели) */
 const pctS=p=>`${p>=0?'+':'−'}${Math.round(Math.abs(p)*100)} %`;
+const strengthNote='Расчётный максимум (≈1ПМ, формула Бжицки) используем для 1–10 повторов, например 4 × 60 кг и 8 × 50 кг. Для 11 и более повторов сравниваем рабочий вес при одинаковом числе повторов. Было — лучший подход первых тренировок периода, стало — последних.';
 let jSum=null;
 function sumRange(){const to=$('#jt').value||today(),from=$('#jf').value||addDays(to,-27);return from<=to?[from,to]:[to,from]}
 function sumHTML(d){const per=`${dShort(d.from)} — ${dShort(d.to)}`,setT=x=>x.w>0?`${fmt(x.w)} кг × ${x.r}`:repT(x.r,x.ex);
   if(!d.workouts)return `<section class="panel jres" aria-labelledby="jsh"><div class="jresh"><div><p class="ovpk">Сводка за период</p><h3 id="jsh">${esc(per)}</h3></div><button type="button" class="ghost sm" data-jsumx aria-label="Закрыть сводку">✕</button></div><p class="note">За эти даты тренировок нет.</p></section>`;
   return `<section class="panel jres" aria-labelledby="jsh"><div class="jresh"><div><p class="ovpk">Сводка за период</p><h3 id="jsh">${esc(per)}</h3></div>
     <span class="acts"><button type="button" class="ghost sm" data-jsumpdf>⬇ PDF</button><button type="button" class="ghost sm" data-jsumx aria-label="Закрыть сводку">✕</button></span></div>
-    <dl class="jresk"><div><dt>Тренировок</dt><dd>${d.workouts}</dd></div><div><dt>Тоннаж</dt><dd>${esc(fmtTon(d.tonnage))}</dd></div>
+    <dl class="jresk"><div><dt>Тренировок</dt><dd>${d.workouts}</dd></div><div><dt>Тоннаж</dt><dd>${esc(d.tonnage?fmtTon(d.tonnage):'—')}</dd></div>
       <div><dt>Сила в среднем</dt><dd class="${d.avgPct>0?'up':d.avgPct<0?'down':''}">${d.avgPct!=null?pctS(d.avgPct):'—'}${d.avgN?`<small> ${d.avgN} из ${d.avgOf} упр.</small>`:''}</dd></div>
       ${d.weight?`<div><dt>Вес</dt><dd>${esc(fmt(d.weight.from))} → ${esc(fmt(d.weight.to))}<small> кг</small></dd></div>`:''}</dl>
-    ${d.all.length?`<details class="jresd" open><summary>Рост по упражнениям (${d.all.length})</summary><ul class="jresl">${d.all.map(x=>`<li><span>${esc(x.ex)}<small class="pgsub">${esc(setT(x.first))} → ${esc(setT(x.last))}</small></span><b class="${x.pct>0?'up':x.pct<0?'down':''}">${pctS(x.pct)}</b></li>`).join('')}</ul><p class="note">${esc('Сила — по расчётному максимуму (≈1ПМ, формула Бжицки): вес и повторы приводятся к одному числу, поэтому 4 × 60 кг и 12 × 45 кг сравнимы. Было — лучший подход первых тренировок периода, стало — последних.')}</p></details>`:'<p class="note">Чтобы увидеть рост, упражнение должно встретиться в периоде хотя бы дважды.</p>'}
+    ${d.all.length?`<details class="jresd" open><summary>Рост по упражнениям (${d.all.length})</summary><ul class="jresl">${d.all.map(x=>`<li><span>${esc(x.ex)}<small class="pgsub">${esc(setT(x.first))} → ${esc(setT(x.last))}</small></span><b class="${x.pct>0?'up':x.pct<0?'down':''}">${pctS(x.pct)}</b></li>`).join('')}</ul><p class="note">${esc(strengthNote)}</p></details>`:'<p class="note">Чтобы увидеть рост, упражнение должно встретиться в периоде хотя бы дважды.</p>'}
   </section>`}
 function sumPDF(d){const setT=x=>x.w>0?`${fmt(x.w)} кг × ${x.r}`:repT(x.r,x.ex);
   printReport({title:'Сводка за период',sub:`${dLong(d.from)} — ${dLong(d.to)}`,lang:document.documentElement.lang||'ru',dateTxt:dLong(today()),
-    kpis:[['Тренировок',String(d.workouts),''],['Тоннаж',fmtTon(d.tonnage),''],['Сила в среднем',d.avgPct!=null?pctS(d.avgPct):'—',d.avgN?`по ≈1ПМ, ${d.avgN} из ${d.avgOf} сопоставимы`:'по ≈1ПМ',d.avgPct>0?'up':d.avgPct<0?'down':''],...(d.weight?[['Вес',`${fmt(d.weight.from)} → ${fmt(d.weight.to)} кг`,'']]:[])],
+    kpis:[['Тренировок',String(d.workouts),''],['Тоннаж',d.tonnage?fmtTon(d.tonnage):'—',''],['Сила в среднем',d.avgPct!=null?pctS(d.avgPct):'—',d.avgN?`по ≈1ПМ, ${d.avgN} из ${d.avgOf} сопоставимы`:'по ≈1ПМ',d.avgPct>0?'up':d.avgPct<0?'down':''],...(d.weight?[['Вес',`${fmt(d.weight.from)} → ${fmt(d.weight.to)} кг`,'']]:[])],
     tables:d.all.length?[{h:'По упражнениям',cols:[['Упражнение'],['Было','n'],['Стало','n'],['Сила','n']],rows:d.all.map(x=>[esc(x.ex),esc(setT(x.first)),esc(setT(x.last)),`<span class="${x.pct>=0?'up':'down'}">${pctS(x.pct)}</span>`])}]:[],
-    notes:'Сила — по расчётному максимуму (≈1ПМ, формула Бжицки): вес и повторы приводятся к одному числу, поэтому 4 × 60 кг и 12 × 45 кг сравнимы. Было — лучший подход первых тренировок периода, стало — последних.'})}
+    notes:esc(tr(strengthNote))})}
 function showSum(){const [from,to]=sumRange();jSum=digest(W,B,M,MC,from,to);setHTML($('#jsumout'),sumHTML(jSum));$('#jsumout').scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'})}
 $('#jsum').onclick=showSum;
 $('#jsumout').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

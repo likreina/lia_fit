@@ -1571,8 +1571,8 @@ Coach's name (optional)
 For example, "First program"
 Steps today
 e.g. 8500
-Strength — by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so 4 × 60 kg and 12 × 45 kg are comparable and periodization doesn't skew the result. Before — best set of the first workout, after — of the last. Tonnage — weight × reps × sets per workout, first vs last.
-Strength — by estimated max (≈1RM, Brzycki formula): weight and reps are reduced to one number, so 4 × 60 kg and 12 × 45 kg are comparable. Before — best set of the period's first workouts, after — of the last ones.
+We estimate 1RM (Brzycki formula) for 1–10 reps, for example 4 × 60 kg and 8 × 50 kg. For 11 or more reps we compare working weights at the same rep count. Before — best set of the first workout, after — of the last. Tonnage — weight × reps × sets per workout, first vs last.
+We estimate 1RM (Brzycki formula) for 1–10 reps, for example 4 × 60 kg and 8 × 50 kg. For 11 or more reps we compare working weights at the same rep count. Before — best set of the period's first workouts, after — of the last ones.
 Nothing to compare yet: each exercise has been done once — comparisons appear from week 2 of the program.
 Total tonnage
 Tonnage per workout
@@ -2866,3 +2866,30 @@ The diary works offline
 Progress shows after a repeat result
 Variations · in your diary
 Summary: {0}
+Sleep, energy, muscle soreness, stress
+Sleep
+Energy
+Stress
+Fair
+Low
+High
+Very sore
+A little
+No soreness
+High
+Moderate
+Low
+{0} today
+Sets completed
+Sets completed:
+Coach’s requirements
+Completed sets count up to the planned total. To meet the requirements, match the reps, weight and exercise variation.
+Workouts {0} of {1}
+Protein {0} of {1} days
+Water {0} of {1} days
+Goal reached
+by working weight
+✓ means both weight and reps were achieved in one set. ≈ indicates an estimated 1RM for up to 10 reps. Longer sets show the percentage of target weight if enough reps were completed.
+Well-being and training
+Not enough data. Log workouts on marked days. Strength estimates require a known external load and 1 to 10 reps.
+✓ — goal met. ≈ — estimated 1RM. % alone — weight.

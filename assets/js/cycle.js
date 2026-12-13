@@ -1,7 +1,7 @@
 // Трекер цикла — по желанию и только на этом устройстве (localStorage, не уходит в data.json).
 // Прогноз — приблизительная модель по средней длине цикла; ориентир, а не медицинский прогноз
 // и не способ контрацепции.
-import {tonOf, extW, e1s} from './core.js';
+import {tonOf, e1Rec} from './core.js';
 const DAY = 864e5;
 const addD = (iso, n) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);
 const diff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
@@ -142,17 +142,17 @@ export function phaseAt(c, iso) {
 // Только тренировки, на дату которых известна фаза (или отмечено самочувствие).
 export const PHASES = [['menses', 'месячные'], ['follicular', 'фолликулярная'], ['ovulation', 'овуляция'], ['luteal', 'лютеиновая']];
 export function cycleLoad(c, W, well = null) {
-  const best = new Map(), e1 = (w, r) => e1s(w, r) || 0;
-  for (const w of W) for (const i of w.items || []) { const v = e1(extW(i), i.r); if (v > (best.get(i.ex) || 0)) best.set(i.ex, v); }
+  const best = new Map();
+  for (const w of W) for (const i of w.items || []) { const v = e1Rec(i); if (v > (best.get(i.ex) || 0)) best.set(i.ex, v); }
   const acc = () => ({n: 0, ton: 0, str: 0, sn: 0});
   const byP = Object.fromEntries(PHASES.map(([k]) => [k, acc()])), byM = Object.fromEntries(MOODS.map(([k]) => [k, acc()]));
   for (const w of W) {
-    const ph = phaseAt(c, w.date), md = (well || c).days?.[w.date]?.mood;
+    const ph = c.on ? phaseAt(c, w.date) : null, md = (well || c).days?.[w.date]?.mood;
     if (!ph && !md) continue;
     let ton = 0, s = 0, sn = 0;
     for (const i of w.items || []) {
       ton += tonOf(i);
-      const v = e1(extW(i), i.r), b = best.get(i.ex);
+      const v = e1Rec(i), b = best.get(i.ex);
       if (v && b) { s += v / b; sn++; }
     }
     for (const g of [ph && byP[ph], md && byM[md]].filter(Boolean)) { g.n++; g.ton += ton; if (sn) { g.str += s / sn; g.sn++; } }

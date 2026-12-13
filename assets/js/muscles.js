@@ -2,6 +2,7 @@
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
 import {fmt, bandOf, bandHelp, ndOf, sidesOf} from './core.js';
+import {isAssistW} from './exercises.js';
 import {CATALOG} from './catalog.js';
 import {realLoad} from './machines.js';
 
@@ -140,6 +141,7 @@ export function muscleTonnage(W, B, overrides = {}, from = '', to = '', machines
     for (const it of w.items || []) {
       const prof = profileOf(it.ex, overrides);
       if (!prof) { unknown.add(it.ex); continue; }
+      if (isAssistW(it)) continue;
       const t = itemTonnage(it, prof, bw, machines[it.mc]);
       if (!t) continue;
       total += t;
@@ -175,7 +177,7 @@ export function weeklyMuscle(W, B, overrides, muscle, to, n = 12, machines = {})
     for (const it of w.items || []) {
       const prof = profileOf(it.ex, overrides);
       const pct = prof?.m[muscle];
-      if (pct) v[k] += itemTonnage(it, prof, bw, machines[it.mc]) * pct / 100;
+      if (pct && !isAssistW(it)) v[k] += itemTonnage(it, prof, bw, machines[it.mc]) * pct / 100;
     }
   }
   return weeks.map(d => ({d, v: v[d]}));

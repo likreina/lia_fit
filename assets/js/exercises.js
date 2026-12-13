@@ -381,14 +381,16 @@ export function paramsOfText(text) {
   else if (/(дв(умя|е)|2)\s+гантел|гантел\S*\s+(в\s+)?обеих|по\s+гантел\S*\s+в\s+кажд/.test(t)) p.nd = 2;
   // R-04: сначала отрицания — «без поддержки» содержит «поддерж», «без степа» содержит «степ»
   if (/без\s+(поддерж|опор)/.test(t)) p.sp = 0;
-  else if (/поддерж|опор\S*\s+(рук|о\s+)|держ\S*\s+за/.test(t)) p.sp = 1;
-  if (/без\s+(степ|платформ|возвыш|подставк)|с\s+пола\b/.test(t)) p.st = 0;
+  else if (/поддерж|с\s+опорой|опор\S*\s+(рук|о\s+)|держ\S*\s+за/.test(t)) p.sp = 1;
+  if (/без\s+(степ|платформ|возвыш|подставк)|с\s+пола(?![а-я])/.test(t)) p.st = 0;
   else if (/степ|платформ|возвыш|с\s+подставк|дефицит/.test(t)) p.st = 1;
-  if (/глубок|полн\S*\s+амплитуд/.test(t)) p.rom = 'deep';
-  else if (/неполн\S*\s+амплитуд|частичн/.test(t)) p.rom = 'partial';
+  if (/неполн\S*\s+амплитуд|частичн/.test(t)) p.rom = 'partial';
+  else if (/глубок|полн\S*\s+амплитуд/.test(t)) p.rom = 'deep';
+  else if (/обычн\S*\s+амплитуд/.test(t)) p.rom = 'norm';
   if (/обратн\S*\s+хват/.test(t)) p.grip = 'reverse';
   else if (/параллельн\S*\s+хват|нейтральн\S*\s+хват/.test(t)) p.grip = 'neutral';
   else if (/широк\S*\s+хват/.test(t)) p.grip = 'wide';
+  else if (/обычн\S*\s+хват/.test(t)) p.grip = 'norm';
   return p;
 }
 
@@ -415,8 +417,12 @@ export function resolve(it) {
   for (const k of ['rom', 'grip']) if (it?.[k] === 'norm') delete p[k]; else if (it?.[k]) p[k] = it[k];
   const bd = bandKey(it);
   if (bd) p.band = bd;
-  // опора одной рукой — во второй руке может быть только одна гантель (это не догадка, а условие)
-  if (p.nd == null && p.sp === 1 && vid === 'db') p.nd = 1;
+  // Обычное условие совпадает с базовым. В reqOf явное требование тренера сохраняется.
+  for (const k of ['rom', 'grip']) if (p[k] === 'norm') delete p[k];
+  // «С опорой» в старой заметке не уточняет число гантелей. В форме опора рукой записывает nd явно.
+  // EX-03 — прежнее обозначение варианта болгарских выпадов со степа и поддержкой рукой.
+  const supportedStep = fid === 'bulgarian' && p.st === 1 && /поддержкой/.test(low(it?.v || ''));
+  if (p.nd == null && p.sp === 1 && vid === 'db' && (it?.sp === 1 || /опор\S*\s+рук/.test(t) || supportedStep)) p.nd = 1;
   const amb = [];
   if (it?.wt === 'arm' && it?.w > 0 && p.nd == null && vid === 'db' && armPair(fid)) amb.push('nd');
   return {fid, vid: vid || 'any', vn, p, known, amb, uni: !!FAMILIES[fid]?.uni};

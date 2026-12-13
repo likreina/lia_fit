@@ -10,12 +10,13 @@ export const SCALES = [
   ['stress', 'Стресс', ['высокий', 'средний', 'низкий']],
 ];
 const OK = new Set(['1', '2', '3']);
+const MOOD_VALUES = new Set([...OK, '4']);
 export function normWell(x) {
   const days = {};
   for (const [iso, d] of Object.entries(x?.days || {})) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !d || typeof d !== 'object') continue;
     const o = {};
-    if (OK.has(String(d.mood))) o.mood = String(d.mood);
+    if (MOOD_VALUES.has(String(d.mood))) o.mood = String(d.mood);
     for (const [k] of SCALES) if (OK.has(String(d[k]))) o[k] = String(d[k]);
     if (typeof d.note === 'string' && d.note.trim()) o.note = d.note.slice(0, 300);
     if (Object.keys(o).length) days[iso] = o;
@@ -26,7 +27,7 @@ export function normWell(x) {
 // Уже записанное в новом хранилище важнее. Цикл не трогаем: старая копия остаётся до следующей правки.
 export function migrateWell(cycle, well) {
   const w = normWell(well), days = {...w.days};
-  for (const [iso, d] of Object.entries(cycle?.days || {})) if (d && OK.has(String(d.mood)) && !days[iso]?.mood) days[iso] = {...(days[iso] || {}), mood: String(d.mood)};
+  for (const [iso, d] of Object.entries(cycle?.days || {})) if (d && MOOD_VALUES.has(String(d.mood)) && !days[iso]?.mood) days[iso] = {...(days[iso] || {}), mood: String(d.mood)};
   return {v: 1, days, migrated: true};
 }
 export function moodCount(well, from, to) {

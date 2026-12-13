@@ -92,3 +92,50 @@ test('без сети: запись ждёт, при появлении сети
   await expect.poll(() => count(repo, '2030-02-03')).toBe(1);
   expect(repo.data.workouts).toHaveLength(DATA.workouts.length + 1);
 });
+
+test('R-13: два устройства, очередь, конфликт версий и повторная авторизация', async ({page, repo, browser, errors}) => {
+  const other = await browser.newContext({serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'ru-RU'});
+  try {
+    const b = await other.newPage();
+    let conflicts = 0, expired = false;
+    const mock = async route => {
+      const req = route.request();
+      if (expired && req.headers().authorization !== 'Bearer renewed-test') return route.fulfill({status: 401, json: {}});
+      if (req.method() === 'GET') return route.fulfill({json: {sha: repo.sha, content: Buffer.from(JSON.stringify(repo.data)).toString('base64')}});
+      const body = req.postDataJSON();
+      if (body.sha !== repo.sha) { conflicts++; return route.fulfill({status: 409, json: {}}); }
+      repo.data = JSON.parse(Buffer.from(body.content, 'base64').toString());
+      repo.sha += 'x';
+      await route.fulfill({json: {content: {sha: repo.sha}}});
+    };
+    await b.addInitScript(() => localStorage.setItem('lia_onb', 'later'));
+    for (const p of [page, b]) {
+      await p.route('https://api.github.com/**', mock);
+      await withToken(p);
+      await p.goto('/app/');
+      await expect(p.locator('#st')).toContainText('Сохранено');
+    }
+    // Обе вкладки получили одну версию. Вторая пишет до получения изменений первой.
+    await addWorkout(page, '2030-03-01');
+    await expect.poll(() => count(repo, '2030-03-01')).toBe(1);
+    await addWorkout(b, '2030-03-02');
+    await expect.poll(() => count(repo, '2030-03-02')).toBe(1);
+    expect(conflicts).toBeGreaterThan(0);
+    expired = true;
+    await addWorkout(page, '2030-03-03');
+    await expect(page.locator('#st')).toContainText('Ключ доступа не подошёл');
+    expect(await pending(page)).toBeGreaterThan(0);
+    await page.locator('#st').dispatchEvent('click');
+    await page.locator('#tk').fill('renewed-test');
+    await page.locator('#sform').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    expect(await pending(page)).toBe(0);
+    expired = false;
+    await b.reload();
+    await expect(b.locator('#st')).toContainText('Сохранено');
+    for (const date of ['2030-03-01', '2030-03-02', '2030-03-03']) {
+      expect(count(repo, date)).toBe(1);
+      for (const p of [page, b]) await expect.poll(() => p.evaluate(d => JSON.parse(localStorage.lia_fit_v1).filter(w => w.date === d).length, date)).toBe(1);
+    }
+  } finally { await other.close(); }
+});

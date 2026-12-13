@@ -124,7 +124,35 @@ async function shoot(page, repo, info, scheme, sc) {
   // ссылка «Перейти к содержимому» видна только при фокусе с клавиатуры, но в длинный снимок области
   // попадает как фиксированный элемент — в снимках её не показываем
   const opts = {animations: 'disabled', maxDiffPixelRatio: 0.01, mask: [page.locator('.appver')], style: '.skip{display:none!important}'};
-  await expect(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
+  if (sc.area === '.pgres' || sc.area === '.pgfact') {
+    // После раскрытия истории браузер прокручивает страницу к summary.
+    // Снимаем всю страницу от начала, чтобы фиксированная навигация оставалась на своём месте.
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+    await expect(page.locator('.skip')).not.toBeFocused();
+    await page.addStyleTag({content: opts.style});
+  }
+  const report = sc.name === 'program-report' && info.project.name === 'mobile';
+  const nav = page.locator('nav.tabs');
+  if (report) {
+    await expect(nav).toBeVisible();
+    const tile = page.locator('.pgres .pgtiles > div').filter({hasText: 'Условия тренера'});
+    await tile.evaluate(e => e.scrollIntoView({block: 'center', behavior: 'instant'}));
+    await expect.poll(() => tile.evaluate(e => {
+      const r = e.getBoundingClientRect(), bar = document.querySelector('nav.tabs').getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= bar.top && bar.bottom <= innerHeight + 1 &&
+        e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) &&
+        document.querySelector('nav.tabs').contains(document.elementFromPoint(bar.x + bar.width / 2, bar.y + bar.height / 2));
+    })).toBe(true);
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+  }
+  // Только на длинном снимке fixed-панель попадает в середину отчёта.
+  const style = report && await page.addStyleTag({content: 'nav.tabs{visibility:hidden!important}'});
+  try {
+    await expect(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
+  } finally {
+    if (style) await style.evaluate(e => e.remove());
+  }
+  if (report) await expect(nav).toBeVisible();
   if (sc.viewport) await sc.check(page);
   if (sc.area) await expect(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
   expect(await lowContrast(page), 'низкий контраст текста').toEqual([]);

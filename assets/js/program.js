@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1, e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf} from './core.js';
+import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf} from './core.js';
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW} from './exercises.js';
 
@@ -108,9 +108,16 @@ export function parseProgram(rows, opts = {}) {
   let cur = null, title = '', blockWeeks = 0, setsMode = false, digitRows = [];
   const newDay = () => { cur = {name: title || '', items: [], digit: 0}; days.push(cur); title = ''; return cur; };
   const lines = rows.map(r => (Array.isArray(r) ? r : [r]).map(clean).filter(c => c !== ''));
-  for (const cells of lines) {
+  let weightTable = false;
+  for (let cells of lines) {
     if (!cells.length) continue;
-    const text = cells.join(' ');
+    let text = cells.join(' ');
+    if (ocr && /подход\S*\s+повтор\S*\s+вес/i.test(text)) { weightTable = true; continue; }
+    // Не принимаем произвольные числа за схему без заголовка таблицы.
+    if (ocr && weightTable) {
+      const m = text.match(/^(.+?[а-яёa-z])\s+(\d{1,2})\s+(\d{1,2})\s+(\d+(?:[.,]\d+)?)\s*(?:кг|kg)?$/i);
+      if (m) { cells = [m[1], `${m[2]}×${m[3]}`, m[4] + ' кг']; text = cells.join(' '); }
+    }
     // таблица «подход = столбец»: заголовок «№ | Упражнение | Подход | 1 | 2 | 3 | 4»
     if (/упражнени|exercise/i.test(text) && /подход|сет|set/i.test(text) && !SET_RE.test(text)) {
       SET_RE.lastIndex = 0; setsMode = true; newDay(); continue;
@@ -148,8 +155,9 @@ export function parseProgram(rows, opts = {}) {
       else if (text.length > 24 && /[а-яa-z]{4}/i.test(text) && !/^[|[\]\s\d]+$/.test(text)) notes.push(text);
       continue;
     }
-    // фото: в строке должно быть хотя бы 3 подхода (иначе это мусор распознавания)
-    if (ocr && sets.length < 3) continue;
+    // Одну неделю принимаем только с явным «3×10» после названия упражнения.
+    // Для неуверенного распознавания цифр оставляем прежнюю защиту от шума.
+    if (ocr && sets.length < 3 && !/[а-яёa-z]{3}.*\s\d{1,2}\s*[xх×*]\s*\d{1,2}(?:\s+\d+(?:[.,]\d+)?\s*(?:кг|kg))?\s*$/i.test(text)) continue;
     const name = nameFrom(cells, firstAt, pre);
     if (!name) continue;
     if (!cur) newDay();
@@ -249,8 +257,11 @@ export const planAt = (it, w) => it.plan[w - 1] || it.plan[it.plan.length - 1] |
 // Вес под новое число повторов — через расчётный максимум (≈1ПМ, Бжицки), с шагом 0,5 кг
 export function weightFor(last, r) {
   if (!last || !(last.w > 0) || !r) return last ? last.w ?? null : null;
-  if (last.r === r) return last.w;
-  const w = e1(last.w, last.r) / e1k(r);
+  if (ndAmb(last)) return null;
+  if (last.r === r || isAssistW(last)) return last.w;
+  const max = e1s(last.w, last.r);
+  if (max == null) return null;
+  const w = max / e1k(r);
   return Math.max(0.5, Math.round(w * 2) / 2);
 }
 
@@ -261,7 +272,7 @@ export function weightFor(last, r) {
 export function planWorkout(p, slot, W, gym = null) {
   const day = p.days[slot.d];
   return day.items.map((it, k) => {
-    const pl = planAt(it, slot.w), ex = it.ex || it.src, P = resolve(it), strict = !!it.req || specific(it);
+    const pl = planAt(it, slot.w), ex = it.ex || it.src, P = resolve(it), strict = Object.keys(reqOf(it)).length > 0;
     // R-06: у конкретного назначения берём только записи, где выполнены обязательные условия тренера
     const fam = W.flatMap(w => (w.items || []).filter(i => !i.wu && resolve(i).fid === P.fid && (!strict || !reqMiss(it, i).length)).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id})))
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -288,9 +299,12 @@ export function planWorkout(p, slot, W, gym = null) {
 const EQ_RE = /гантел|штанг|смит|тренаж|блок|кроссовер|гир|рычажн|хаммер|45|резин|гравитрон/i;
 export function reqOf(it) {
   const q = {};
-  if (!it.req && !specific(it)) return q;
-  const t = [it.src, it.ex].filter(Boolean).join(' '), P = resolve({ex: it.ex, src: it.src, fid: it.fid, vid: it.vid}), x = paramsOfText(t);
-  if (it.vid || EQ_RE.test(t)) { if (P.vid !== 'any') q.vid = P.vid; }
+  const t = EQ_RE.test(it.src || '') ? it.src : it.ex || '';
+  const x = {...paramsOfText(it.ex), ...paramsOfText(it.src)};
+  if (it.vid || EQ_RE.test(t)) {
+    const P = resolve({ex: t, fid: resolve(it).fid, vid: it.vid});
+    if (P.vid && P.vid !== 'any') q.vid = P.vid === 'mc' && it.mc ? resolve(it).vid : P.vid;
+  }
   if (it.mc) q.mc = it.mc;
   for (const k of ['nd', 'sp', 'st', 'rom', 'grip']) if (x[k] != null) q[k] = x[k];
   if (it.req && typeof it.req === 'object') Object.assign(q, it.req);
@@ -301,7 +315,7 @@ export function reqMiss(it, r) {
   const q = reqOf(it), R = resolve(r), out = [];
   if (q.vid && R.vid !== q.vid) out.push('vid');
   if (q.mc && String(r.mc || '') !== String(q.mc)) out.push('mc');
-  for (const k of ['nd', 'rom', 'grip']) if (q[k] != null && (R.p[k] ?? null) !== q[k]) out.push(k);
+  for (const k of ['nd', 'rom', 'grip']) if (q[k] != null && (R.p[k] ?? (k === 'nd' ? null : 'norm')) !== q[k]) out.push(k);
   for (const k of ['sp', 'st']) if (q[k] != null && (R.p[k] ?? 0) !== q[k]) out.push(k);
   return out;
 }
@@ -394,18 +408,18 @@ function maxMatch(nq, nx, ok) {
 // варианта упражнения (opts.cmp — функция записи → сопоставим ли вес), иначе — только повторы.
 export function setsDone(pl, recs, planW, opts = {}) {
   const work = recs.filter(r => !r.wu), wu = recs.filter(r => r.wu).reduce((n, r) => n + setsOfRec(r).length, 0);
-  const all = work.flatMap(r => { const c = opts.cmp ? opts.cmp(r) : true; return setsOfRec(r).map(x => ({...x, c})); });
+  const all = work.flatMap(r => { const c = opts.cmp ? opts.cmp(r) : true, valid = !opts.conditions || opts.conditions(r); return setsOfRec(r).map(x => ({...x, c, valid})); });
   const want = pl.sets?.length ? pl.sets : Array.from({length: pl.s || all.length}, () => ({w: planW > 0 ? planW : 0, r: pl.r || 0}));
   const repsOk = (q, x) => !q.r || x.r >= q.r;
   // R-06: вес тренера засчитывается только на сопоставимом варианте (тот же тренажёр и условия);
   // подход на другом тренажёре с теми же килограммами — не выполнение плана, а отклонение
-  const full = (q, x) => repsOk(q, x) && (!(q.w > 0) || (x.c && x.w > 0 && x.w >= q.w - 1e-9));
+  const full = (q, x) => x.valid && repsOk(q, x) && (!(q.w > 0) || (x.c && x.w > 0 && x.w >= q.w - 1e-9));
   const g1 = maxMatch(want.length, all.length, (q, x) => full(want[q], all[x]));
   const used = new Set(g1.filter(x => x >= 0)), rest = want.map((q, i) => g1[i] < 0 ? i : -1).filter(i => i >= 0);
   const free = all.map((x, i) => i).filter(i => !used.has(i));
   const g2 = maxMatch(rest.length, free.length, (q, x) => repsOk(want[rest[q]], all[free[x]]));
   let dev = 0, nodata = 0;
-  g2.forEach(x => { if (x < 0) return; if (all[free[x]].w > 0) dev++; else nodata++; });
+  g2.forEach(x => { if (x < 0) return; const a = all[free[x]]; if (!a.valid) return; if (a.w > 0) dev++; else nodata++; });
   return {done: used.size, dev, nodata, plan: want.length, total: all.length, ...(wu ? {wu} : {})};
 }
 
@@ -438,7 +452,7 @@ const varName = r => { const c = condText(r); return c ? `${r.ex}, ${c}` : [r.ex
 const SPEC_RE = /гантел|штанг|смит|тренаж|блок|кроссовер|гир|рычажн|хаммер|45|степ|резин|гравитрон|хват/i;
 export const specific = it => SPEC_RE.test(it.src || it.ex || '');
 // лучший подход каждой тренировки: больше внешний вес, при равном — больше повторов
-const topByDate = list => { const by = new Map(); for (const r of list) { const d = by.get(r.date); if (!d || (extW(r) || 0) > (extW(d) || 0) || ((extW(r) || 0) === (extW(d) || 0) && r.r > d.r)) by.set(r.date, r); } return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1)); };
+const topBySession = list => { const by = new Map(); for (const r of list) { const id = r.wid || r.date, d = by.get(id); if (!d || (extW(r) || 0) > (extW(d) || 0) || ((extW(r) || 0) === (extW(d) || 0) && r.r > d.r)) by.set(id, r); } return [...by.values()].sort((a, b) => a.date.localeCompare(b.date)); };
 // строки из sessProgress уже несут внешний вес (w) и вписанный (w1) — второй раз не умножаем
 // гравитрон: вес — помощь (aw), поднятого веса нет (w: 0) — F-02
 const cut = r => { const a = isAssistW(r); return {w: a ? 0 : r.w1 != null ? r.w : extW(r), aw: a ? (r.aw ?? r.w) : null, w1: a ? 0 : r.w1 ?? r.w, r: r.r, s: r.s, date: r.date, wt: r.wt, nd: ndOf(r), ex: r.ex, v: r.v || '', name: varName(r), cond: condText(r)}; };
@@ -449,7 +463,7 @@ const cut = r => { const a = isAssistW(r); return {w: a ? 0 : r.w1 != null ? r.w
 function variantResult(rows) {
   const asW = rows.some(isAssistW), known = rows.filter(r => !ndAmb(r)),
     calc = (known.length ? known : []).map(r => asW ? {...r, aw: r.w, w: 0, sets: r.sets?.map(x => ({...x, w: 0}))} : r);
-  const dates = new Set(rows.map(r => r.date)).size, T = topByDate(calc.length ? calc : rows), wr = calc.filter(r => r.w > 0), use = wr.length >= 2 ? wr : calc;
+  const dates = new Set(rows.map(r => r.wid || r.date)).size, T = topBySession(calc.length ? calc : rows), wr = calc.filter(r => r.w > 0), use = wr.length >= 2 ? wr : calc;
   const rp = new Set(use.map(r => r.date)).size >= 2 ? sessProgress(use) : null;
   let kind = null;
   if (rp && rp.pct != null) kind = rp.e1a ? 'strength' : use.some(r => r.w > 0) ? 'weight' : 'reps';
@@ -495,7 +509,7 @@ export function programResults(p, W, opts = {}) {
     // переходы: по датам, когда менялся вариант (первый лучший подход дня)
     // R-08: «освоен новый вариант» — только впервые достигнутый более сложный вариант (амплитуда, без опоры,
     // меньше помощи); простая смена способа выполнения и возврат к уже бывшему варианту не считаются
-    const T = topByDate(all), steps = [], seen = new Set(T.length ? [compKey(T[0])] : []);
+    const T = topBySession(all), steps = [], seen = new Set(T.length ? [compKey(T[0])] : []);
     let mastered = 0;
     for (let q = 1; q < T.length; q++) if (compKey(T[q]) !== compKey(T[q - 1])) {
       const kind = stepKind(T[q - 1], T[q], bands), key = compKey(T[q]);
@@ -505,7 +519,7 @@ export function programResults(p, W, opts = {}) {
     }
     // замены — только другое основное упражнение; считаем тренировки, а не записи
     const subD = new Map();
-    for (const r of all) if (changeKind(pl, r) === 'sub') { if (!subD.has(r.ex)) subD.set(r.ex, new Set()); subD.get(r.ex).add(r.date); }
+    for (const r of all) if (changeKind(pl, r) === 'sub') { if (!subD.has(r.ex)) subD.set(r.ex, new Set()); subD.get(r.ex).add(r.wid || r.date); }
     const subs = [...subD.keys()], subN = Object.fromEntries([...subD].map(([k, v]) => [k, v.size]));
     const lastR = all[all.length - 1], back = subs.length > 0 && changeKind(pl, lastR) !== 'sub';
     // основной результат строки: вариант с наибольшим числом тренировок (при равенстве — последний)
@@ -513,7 +527,7 @@ export function programResults(p, W, opts = {}) {
     const cmp = vars.filter(v => v.kind === 'strength').sort((a, b) => b.n - a.n || (a.to < b.to ? 1 : -1))[0] || null;
     const f0 = T[0], l0 = T[T.length - 1], fv = compKey(f0) !== compKey(l0);
     const best = all.reduce((m, r) => (e1Rec(r) || 0) > (e1Rec(m) || 0) ? r : m, all[0]);
-    return {ex, key, src: srcOf.get(key), n: all.length, sets: all.reduce((n, r) => n + setsOfRec(r).length, 0), sessions: new Set(all.map(r => r.date)).size, used: lastR.ex, mastered, subs, subN, back, vars, steps,
+    return {ex, key, src: srcOf.get(key), n: all.length, sets: all.reduce((n, r) => n + setsOfRec(r).length, 0), sessions: new Set(all.map(r => r.wid || r.date)).size, used: lastR.ex, mastered, subs, subN, back, vars, steps,
       // краткий итог строки: первый и последний результат программы; прирост — только если вариант не менялся
       first: fv ? cut(f0) : main.first, last: fv ? cut(l0) : main.last, best: {w: extW(best), r: best.r},
       dw: fv ? null : main.dw, pct: fv ? null : main.pct, e1a: fv ? null : main.e1a, e1z: fv ? null : main.e1z, ton: fv ? null : main.ton,
@@ -561,7 +575,8 @@ export function planFact(p, W) {
       const pl = planAt(it, x.w), hit = M.get(k).map(j => w.items[j]), name = it.ex || it.src;
       if (!hit.length) return {ex: name, plan: pl, fact: null, parts: [], sets: {done: 0, dev: 0, nodata: 0, plan: pl.s || 0, total: 0}, st: 'miss'};
       // вес тренера сравнивается только с тем же вариантом (тот же снаряд или тренажёр)
-      const P = resolve(it), sd = setsDone(pl, hit, it.w, {cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && (!it.mc || !r.mc || String(r.mc) === String(it.mc)) && !reqMiss(it, r).length; }});
+      const req = reqOf(it), strict = Object.keys(req).length > 0;
+      const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !reqMiss(it, r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
       const work = hit.filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
       // замена — только другое основное упражнение; другой вариант того же упражнения — не замена (раздел 5)
       const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' ? 'var' : ''; };
@@ -569,17 +584,18 @@ export function planFact(p, W) {
       const parts = hit.map(i => ({ex: i.ex, v: i.v || '', s: setsOfRec(i).length, r: i.r, w: extW(i), sets: i.sets || null, sub: kind(i) === 'sub', var: kind(i) === 'var', ...(i.wu ? {wu: true} : {})}));
       // тренер указал конкретный вариант (оборудование в названии или «обязательно») — другой вариант фиксируется как отклонение
       // R-06: отклонение — любое невыполненное обязательное условие («без степа» сделано со степом, другой тренажёр)
-      const strict = !!it.req || specific(it), miss = strict ? [...new Set(hit.filter(i => !i.wu && changeKind(it, i) !== 'sub').flatMap(i => reqMiss(it, i)))] : [], offVar = miss.length > 0;
-      const st = sd.done >= sd.plan ? (offVar ? 'dev' : 'ok') : sd.done + sd.dev + sd.nodata >= sd.plan ? (sd.dev ? 'dev' : 'nodata') : 'under';
+      const miss = strict ? [...new Set(hit.filter(i => !i.wu).flatMap(i => reqMiss(it, i)))] : [], offVar = miss.length > 0;
+      const st = sd.done >= sd.plan ? 'ok' : offVar && sd.total >= sd.plan ? 'dev' : sd.done + sd.dev + sd.nodata >= sd.plan ? (sd.dev ? 'dev' : 'nodata') : 'under';
       return {ex: name, plan: pl, fact: {s, r, w: wt, ...(subs.length ? {sub: subs[0].ex} : {}), ...(vars.length ? {var: vars[0].ex} : {})}, parts, sets: sd, st, ...(offVar ? {offVar: true, miss} : {})};
     });
     const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.done, 0), ok = rows.filter(r => r.st === 'ok').length;
     out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: (w.items || []).filter((_, j) => !used.has(j)).map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
-      ok, n: rows.length, setsDone: sdn, setsPlan: sp, status: ok === rows.length ? 'done' : 'part'});
+      ok, n: rows.length, volume: rows.reduce((sum, r) => sum + Math.min(r.sets.total, r.sets.plan), 0), setsDone: sdn, setsPlan: sp, status: ok === rows.length ? 'done' : 'part'});
   }
   const n = out.reduce((a, s) => a + s.n, 0), ok = out.reduce((a, s) => a + s.ok, 0);
   const sp = out.reduce((a, s) => a + s.setsPlan, 0), sd = out.reduce((a, s) => a + s.setsDone, 0);
-  return {sessions: out, n, ok, pct: n ? ok / n : null, setsDone: sd, setsPlan: sp, setsPct: sp ? sd / sp : null};
+  const volume = out.reduce((a, s) => a + s.volume, 0);
+  return {sessions: out, volume, volumePct: sp ? volume / sp : null, n, ok, pct: n ? ok / n : null, setsDone: sd, setsPlan: sp, setsPct: sp ? sd / sp : null};
 }
 
 // ---------- Отчёт по программе: одна модель для экрана, PDF и Excel (раздел 12, UI-02) ----------
@@ -601,8 +617,9 @@ function varChange(v) {
 export function reportModel(r, F = null) {
   const rows = r.items.filter(i => i.n);
   const tiles = [
-    ['Тренировки', `${r.sessions} / ${r.planned}`, r.skipped ? `пропущено ${r.skipped}` : '', ''],
-    ['Подходы по плану', F?.setsPct != null ? `${Math.round(F.setsPct * 100)} %` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
+    ['Тренировки', `${r.sessions} / ${r.planned}`, [r.skipped ? `пропущено ${r.skipped}` : '', F?.sessions?.some(s => s.status === 'part') ? 'Частично' : ''].filter(Boolean).join(' · '), ''],
+    ['Выполненный объём', F?.volumePct != null ? `${Math.round(F.volumePct * 100)} %` : '—', F?.setsPlan ? `${F.volume} из ${F.setsPlan}` : '', ''],
+    ['Условия тренера', F?.setsPct != null ? `${Math.round(F.setsPct * 100)} %` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
     ['Силовой прогресс', r.avgPct != null ? pctS(r.avgPct) : '—', r.avgOf ? `${r.avgN} из ${r.avgOf} ${plur(r.avgOf, 'упражнения', 'упражнений', 'упражнений')} сопоставимы` : '', r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''],
     ['Освоены новые варианты', String(r.newVars || 0), '', '']];
   const items = rows.map(i => {
@@ -610,12 +627,12 @@ export function reportModel(r, F = null) {
     const head = subN ? 'Исходное назначение' : nv > 1 ? `По программе · ${nv} ${plur(nv, 'вариант', 'варианта', 'вариантов')}` : `По программе · ${trn(i.sessions)}`;
     const kinds = [...new Set(i.steps.filter(x => x.kind !== 'sub').map(x => STEP_TXT[x.kind]))];
     let verdict, cls = '';
-    if (i.vchg && i.pct == null) verdict = [...kinds, 'Прямое сравнение силы недоступно'].join('. ');
-    else if (i.sessions < 2) verdict = 'Динамика — после повторного результата';
+    if (i.sessions < 2) verdict = 'Динамика — после повторного результата';
+    else if (i.vchg && i.pct == null) verdict = [...kinds, 'Прямое сравнение силы недоступно'].join('. ');
     else { const c = varChange({n: i.nv, kind: i.kind, pct: i.pct, first: i.first, last: i.last}); verdict = c.txt; cls = c.cls; }
     // V-06: одна запись — одна строка «Первый результат», без повтора последнего значения и пояснений
-    const single = i.sessions < 2 && nv < 2 && !subN;
-    return {ex: i.ex, name: i.ex, head, single, first: resTxt(i.first), last: single ? '' : resTxt(i.last), verdict, cls,
+    const single = i.sessions < 2, history = !single || nv > 1 || subN > 0;
+    return {ex: i.ex, name: i.ex, head, single, history, first: resTxt(i.first), last: single ? '' : resTxt(i.last), verdict, cls,
       subs: i.subs.map(s => ({name: s, n: i.subN[s]})), back: i.back,
       vars: i.vars.map(v => { const c = varChange(v); return {name: v.cond ? v.cond.replace(/^./, ch => ch.toUpperCase()) : v.ex, ex: v.ex, sub: v.sub, n: v.n, nTxt: trn(v.n),
         first: resTxt(v.first), last: v.n > 1 ? resTxt(v.last) : '', change: c.txt, cls: c.cls, note: ''}; })};
