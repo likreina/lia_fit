@@ -108,9 +108,16 @@ export function parseProgram(rows, opts = {}) {
   let cur = null, title = '', blockWeeks = 0, setsMode = false, digitRows = [];
   const newDay = () => { cur = {name: title || '', items: [], digit: 0}; days.push(cur); title = ''; return cur; };
   const lines = rows.map(r => (Array.isArray(r) ? r : [r]).map(clean).filter(c => c !== ''));
-  for (const cells of lines) {
+  let weightTable = false;
+  for (let cells of lines) {
     if (!cells.length) continue;
-    const text = cells.join(' ');
+    let text = cells.join(' ');
+    if (ocr && /подход\S*\s+повтор\S*\s+вес/i.test(text)) { weightTable = true; continue; }
+    // Не принимаем произвольные числа за схему без заголовка таблицы.
+    if (ocr && weightTable) {
+      const m = text.match(/^(.+?[а-яёa-z])\s+(\d{1,2})\s+(\d{1,2})\s+(\d+(?:[.,]\d+)?)\s*(?:кг|kg)?$/i);
+      if (m) { cells = [m[1], `${m[2]}×${m[3]}`, m[4] + ' кг']; text = cells.join(' '); }
+    }
     // таблица «подход = столбец»: заголовок «№ | Упражнение | Подход | 1 | 2 | 3 | 4»
     if (/упражнени|exercise/i.test(text) && /подход|сет|set/i.test(text) && !SET_RE.test(text)) {
       SET_RE.lastIndex = 0; setsMode = true; newDay(); continue;
@@ -150,7 +157,7 @@ export function parseProgram(rows, opts = {}) {
     }
     // Одну неделю принимаем только с явным «3×10» после названия упражнения.
     // Для неуверенного распознавания цифр оставляем прежнюю защиту от шума.
-    if (ocr && sets.length < 3 && !/[а-яёa-z]{3}.*\s\d{1,2}\s*[xх×*]\s*\d{1,2}\s*$/i.test(text)) continue;
+    if (ocr && sets.length < 3 && !/[а-яёa-z]{3}.*\s\d{1,2}\s*[xх×*]\s*\d{1,2}(?:\s+\d+(?:[.,]\d+)?\s*(?:кг|kg))?\s*$/i.test(text)) continue;
     const name = nameFrom(cells, firstAt, pre);
     if (!name) continue;
     if (!cur) newDay();

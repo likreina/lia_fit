@@ -123,6 +123,8 @@ test('V-02: на «Сегодня» плавающая «+» не закрыва
   for (const width of [320, 360, 390, 412, 430]) {
     await page.setViewportSize({width, height: 740});
     await page.goto('/app/');
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    await expect(page.locator('#splash')).toBeHidden();
     await expect(page.locator('#add')).toBeHidden();
     const moods = page.locator('.wmood [data-wmood]');
     const n = await moods.count();
@@ -130,11 +132,14 @@ test('V-02: на «Сегодня» плавающая «+» не закрыва
     for (let k = 0; k < n; k++) {
       const b = moods.nth(k);
       // как пользователь: прокрутить к кнопке; панель снизу, «+» и плашка не должны её закрывать
-      await b.evaluate(e => e.scrollIntoView({block: 'center', behavior: 'instant'}));
-      const r = await b.boundingBox();
-      // точка в центре кнопки — сама кнопка, а не панель или «+» поверх неё
-      const hit = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e?.closest('.wmood'); }, [r.x + r.width / 2, r.y + r.height / 2]);
-      expect(hit, `ширина ${width}, кнопка ${k + 1}`).toBe(true);
+      // Координаты и hit-test одной и той же кнопки за один кадр.
+      const hit = await b.evaluate(e => {
+        e.scrollIntoView({block: 'center', behavior: 'instant'});
+        const r = e.getBoundingClientRect();
+        const target = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return e.contains(target) ? 'ok' : target?.outerHTML.slice(0, 160);
+      });
+      expect(hit, `ширина ${width}, кнопка ${k + 1}`).toBe('ok');
     }
   }
   // открытая клавиатура: пока поле в фокусе, нижняя панель не закрывает ввод

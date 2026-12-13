@@ -62,15 +62,17 @@ export function cycleLine(today) {
 // «Прогресс»: тренировки по фазам цикла и по самочувствию (если цикл включён)
 export function cycleLoadHTML() {
   const c = loadCycle();
-  if (!c.on || !c.periods.length) return '';
-  const r = cycleLoad(c, C.WC(), loadWell()), rows = a => a.filter(x => x.n);
-  const P = rows(r.phases), M = rows(r.moods);
-  if (!P.length && !M.length) return '';
+  const well = loadWell();
+  if (!c.on && !Object.values(well.days).some(d => d.mood)) return '';
+  const r = cycleLoad(c, C.WC(), well), rows = a => a.filter(x => x.n);
+  const P = c.on ? rows(r.phases) : [], M = rows(r.moods);
+  const missing = (c.on && !P.length) || !M.length || [...P, ...M].some(x => x.str == null);
   const mx = Math.max(1, ...[...P, ...M].map(x => x.ton || 0));
   const tr = x => `<tr><th scope="row">${esc(x.name)}</th><td class="n">${x.n}</td><td class="n">${x.str != null ? Math.round(x.str * 100) + ' %' : '—'}</td><td><span class="cybar" style="--v:${((x.ton || 0) / mx).toFixed(2)}" aria-hidden="true"></span><span class="cybv">${x.ton ? (x.ton / 1000).toFixed(1).replace('.', ',') + ' т' : '—'}</span></td></tr>`;
   const tbl = (h, a) => a.length ? `<table class="cyload"><caption>${h}</caption><thead><tr><th scope="col"></th><th scope="col" class="n">Тренировок</th><th scope="col" class="n">Сила</th><th scope="col">Объём за тренировку</th></tr></thead><tbody>${a.map(tr).join('')}</tbody></table>` : '';
-  return `<section class="panel gcyc" aria-labelledby="gcyh"><h3 id="gcyh">Цикл, самочувствие и тренировки</h3>
+  return `<section class="panel gcyc" aria-labelledby="gcyh"><h3 id="gcyh">${c.on ? 'Цикл, самочувствие и тренировки' : 'Самочувствие и тренировки'}</h3>
     ${tbl('По фазам цикла', P)}${tbl('По самочувствию в день тренировки', M)}
+    ${missing ? '<p class="note">Недостаточно данных. Нужны тренировки в отмеченные дни. Для оценки силы нужен известный внешний вес и от 1 до 10 повторов.</p>' : ''}
     <p class="note">Сила — расчётный максимум в процентах от твоего лучшего результата в этом же упражнении (подходы до 10 повторов). Объём — вес × повторы × подходы. Это наблюдение по твоим записям, а не правило.</p></section>`;
 }
 // «Прогресс»: история самочувствия за 4 недели — точки по дням, без привязки к тренировкам и циклу

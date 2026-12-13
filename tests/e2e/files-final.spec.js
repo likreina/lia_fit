@@ -21,19 +21,7 @@ test('R-10: импорт XLSX, PDF и фото программы с насто�
   };
   await check('plan.xlsx', 'application/octet-stream', await wb.xlsx.writeBuffer());
   await check('plan.pdf', 'application/pdf', pdf);
-  // Локальные пакеты из lock-файла вместо сетевой зависимости от CDN.
-  await page.route('**/ocr-test/*', route => {
-    const file = new URL(route.request().url()).pathname.split('/').pop();
-    const lang = file.slice(0, 3);
-    const path = /^(rus|eng)\.traineddata\.gz$/.test(file) ? '@tesseract.js-data/' + lang + '/4.0.0_best_int/' + file :
-      file.startsWith('tesseract-core') ? 'tesseract.js-core/' + file : 'tesseract.js/dist/' + file;
-    return route.fulfill({path: 'node_modules/' + path});
-  });
-  await page.addScriptTag({url: '/ocr-test/tesseract.min.js'});
   const image = await page.evaluate(rows => {
-    const dir = location.origin + '/ocr-test';
-    const create = window.Tesseract.createWorker;
-    window.Tesseract.createWorker = (l, o, opts) => create(l, o, {...opts, workerPath: dir + '/worker.min.js', corePath: dir, langPath: dir, workerBlobURL: false});
     const c = document.createElement('canvas');
     c.width = 640; c.height = 180;
     const ctx = c.getContext('2d');
@@ -44,3 +32,34 @@ test('R-10: импорт XLSX, PDF и фото программы с насто�
   }, lines);
   await check('plan.png', 'image/png', Buffer.from(image, 'base64'));
 });
+
+test('B-02: кириллица, сетка, вес и наклонный JPEG через пользовательский импорт', async ({page, repo, errors}, info) => {
+  test.skip(info.project.name !== 'desktop', 'реальный OCR в Chromium');
+  test.setTimeout(90000);
+  await withToken(page);
+  await page.goto('/app/#program');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  for (const file of ['ocr-table.png', 'ocr-text.png', 'ocr-camera.jpg']) {
+    await page.locator('#pg_file').setInputFiles('tests/fixtures/' + file);
+    await expect(page.locator('#pgv'), file).toBeVisible({timeout: 20000});
+    const exercises = page.locator('#pgform .pg_ex'), sets = page.locator('#pgform .pg_c[data-w="0"]');
+    await expect(exercises).toHaveCount(2);
+    await expect(exercises.nth(0)).toHaveAccessibleName(/Присед в Смите/);
+    await expect(exercises.nth(1)).toHaveAccessibleName(/Ягодичный мост/);
+    await expect(sets.nth(0)).toHaveValue(/^3\D+10$/);
+    await expect(sets.nth(1)).toHaveValue(/^4\D+12$/);
+    await page.locator('#pg_cancel').click();
+    await expect(page.locator('#pgv')).toBeHidden();
+  }
+});
+
+for (const asset of ['tesseract.min.js*', 'rus.traineddata.gz']) {
+  test('B-02: понятная ошибка загрузки ' + asset, async ({page, repo, errors}) => {
+    await page.route('**/vendor/ocr/' + asset, route => route.abort());
+    await withToken(page);
+    await page.goto('/app/#program');
+    await expect(page.locator('#st')).toContainText('Сохранено');
+    await page.locator('#pg_file').setInputFiles('tests/fixtures/ocr-text.png');
+    await expect(page.locator('#pg_st')).toContainText('проверь интернет или загрузи PDF / Excel');
+  });
+}

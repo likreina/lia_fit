@@ -147,7 +147,7 @@ export function cycleLoad(c, W, well = null) {
   const acc = () => ({n: 0, ton: 0, str: 0, sn: 0});
   const byP = Object.fromEntries(PHASES.map(([k]) => [k, acc()])), byM = Object.fromEntries(MOODS.map(([k]) => [k, acc()]));
   for (const w of W) {
-    const ph = phaseAt(c, w.date), md = (well || c).days?.[w.date]?.mood;
+    const ph = c.on ? phaseAt(c, w.date) : null, md = (well || c).days?.[w.date]?.mood;
     if (!ph && !md) continue;
     let ton = 0, s = 0, sn = 0;
     for (const i of w.items || []) {

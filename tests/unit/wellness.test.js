@@ -12,3 +12,8 @@ test('самочувствие отдельно от цикла: перенос 
   assert.deepEqual(moodCount(w, '2026-12-01', '2026-12-31'), {3: 1, 1: 1});
   assert.deepEqual(normWell({days: {'x': {mood: '3'}, '2026-12-05': {mood: '9', sore: '2'}}}).days, {'2026-12-05': {sore: '2'}});
 });
+test('B-03: четвёртая оценка «отлично» доступна только настроению', () => {
+  const days = {'2026-12-07': {mood: '4', sleep: '4'}};
+  assert.deepEqual(normWell({days}).days, {'2026-12-07': {mood: '4'}});
+  assert.deepEqual(migrateWell({days}, null).days, {'2026-12-07': {mood: '4'}});
+});

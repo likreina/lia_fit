@@ -16,3 +16,14 @@ for (const colorScheme of ['light', 'dark']) {
     }
   });
 }
+
+test('B-01: оценка не заменяет факт', async ({page, repo, errors}) => {
+  const goals = ['Жим лёжа', 'Присед со штангой', 'Ягодичный мост'].map((ex, i) => ({id: 'g' + i, ex, w: 50, r: i ? 12 : 8}));
+  repo.data.profile.goals = goals;
+  repo.data.workouts = [{id: 'w', date: '2026-12-01', gym: 'A',
+    items: goals.map(({ex}, i) => ({ex, s: 1, w: [75, 45, 55][i], r: i ? 12 : 5}))}];
+  await withToken(page);
+  await page.goto('/app/');
+  await expect(page.locator('#bento .ovgoals .gp')).toHaveText(['≈100%', '90%', '✓']);
+  await expect(page.locator('#bento .ovgoals .done')).toHaveCount(1);
+});

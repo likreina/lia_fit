@@ -417,8 +417,12 @@ export function resolve(it) {
   for (const k of ['rom', 'grip']) if (it?.[k] === 'norm') delete p[k]; else if (it?.[k]) p[k] = it[k];
   const bd = bandKey(it);
   if (bd) p.band = bd;
-  // опора одной рукой — во второй руке может быть только одна гантель (это не догадка, а условие)
-  if (p.nd == null && p.sp === 1 && vid === 'db') p.nd = 1;
+  // Обычное условие совпадает с базовым. В reqOf явное требование тренера сохраняется.
+  for (const k of ['rom', 'grip']) if (p[k] === 'norm') delete p[k];
+  // «С опорой» в старой заметке не уточняет число гантелей. В форме опора рукой записывает nd явно.
+  // EX-03 — прежнее обозначение варианта болгарских выпадов со степа и поддержкой рукой.
+  const supportedStep = fid === 'bulgarian' && p.st === 1 && /поддержкой/.test(low(it?.v || ''));
+  if (p.nd == null && p.sp === 1 && vid === 'db' && (it?.sp === 1 || /опор\S*\s+рук/.test(t) || supportedStep)) p.nd = 1;
   const amb = [];
   if (it?.wt === 'arm' && it?.w > 0 && p.nd == null && vid === 'db' && armPair(fid)) amb.push('nd');
   return {fid, vid: vid || 'any', vn, p, known, amb, uni: !!FAMILIES[fid]?.uni};

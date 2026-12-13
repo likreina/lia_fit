@@ -1,6 +1,6 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
-import {compKey, condText, isAssistW} from './exercises.js';
+import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {resolve, compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
 const canSuggest = r => r.w > 0 && r.r > 0 && !r.wu && !r.asW && !r.amb && !isAssistW(r) && !ndAmb(r);
@@ -119,12 +119,26 @@ export function imbalance(per) {
   return res;
 }
 
-// Прогресс к цели упражнения: лучшая расчётная сила против целевой
+// Факт — вес и повторы в одном подходе. Процент — только оценка.
 export function goalProgress(W, g) {
-  const rows = W.flatMap(w => (w.items || []).filter(i => i.ex === g.ex && i.w > 0));
-  const best = Math.max(0, ...rows.map(i => e1Rec(i) || 0)), target = e1s(g.w, g.r || 1);
-  if (!best || !target) return {best: best || null, target, pct: null, done: false};
-  return {best, target, pct: Math.min(1, best / target), done: best >= target - 1e-9};
+  const reps = g.r || 1, target = e1s(g.w, reps), goal = resolve(g);
+  let best = 0, weight = 0;
+  for (const w of W) for (const i of w.items || []) {
+    if (w.arch || i.wu || i.ex !== g.ex || isAssistW(i)) continue;
+    const v = resolve(i);
+    if (goal.fid !== v.fid || goal.vid !== v.vid || (g.mc && g.mc !== i.mc) || (g.gym && g.gym !== w.gym)) continue;
+    if (['st', 'sp', 'grip', 'rom', 'band', 'nd'].some(k => goal.p[k] != null && goal.p[k] !== v.p[k])) continue;
+    for (const set of i.sets?.length ? i.sets : [i]) {
+      if (set.wu || set.k === 'w') continue;
+      const row = set === i ? i : {...i, ...set};
+      if (!(row.w > 0) || ndAmb(row)) continue;
+      if (row.r >= reps) weight = Math.max(weight, extW(row));
+      best = Math.max(best, e1Rec(row) || 0);
+    }
+  }
+  const done = g.w > 0 && weight >= g.w, by = target && best ? 'e1' : weight ? 'weight' : null;
+  const pct = by === 'e1' ? best / target : by === 'weight' ? weight / g.w : null;
+  return {best: best || null, target, pct: pct == null ? null : Math.min(1, pct), by, done};
 }
 
 // Сводка за период (раз в N недель): тренировки, тоннаж к прошлому периоду, рост силы

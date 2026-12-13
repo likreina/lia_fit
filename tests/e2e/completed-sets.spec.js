@@ -1,6 +1,7 @@
 import {test, expect, withToken} from './fixtures.js';
 
 test('F-04: обычная амплитуда после последнего подхода не меняет выполненный присед', async ({page, repo, errors}) => {
+  repo.data.workouts = [];
   await page.addInitScript(() => {
     const cur = {t0: Date.now(), title: 'Тест', gym: 'A', list: [
       {ex: 'Присед в Смите глубокий', sets: [{w: 40, r: 8, done: true, k: 'n'}]},
@@ -19,4 +20,8 @@ test('F-04: обычная амплитуда после последнего п
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(1).locator('.lvok')).toHaveAttribute('aria-pressed', 'false');
   await expect(rows.nth(1).locator('[data-cond="rom"][data-cs=""]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#lv_done').click();
+  await expect(page.locator('#lv')).toBeHidden();
+  await expect.poll(() => repo.data.workouts.find(w => w.items.some(i => i.ex === 'Присед в Смите глубокий'))?.items)
+    .toMatchObject([{ex: 'Присед в Смите глубокий', w: 40, r: 8}]);
 });

@@ -1571,8 +1571,8 @@ Name des Trainers (optional)
 Zum Beispiel „Erstes Programm“
 Schritte heute
 z. B. 8500
-Kraft — nach geschätztem Maximum (≈1RM, Brzycki-Formel): Gewicht und Wiederholungen werden auf eine Zahl gebracht, daher sind 4 × 60 kg und 12 × 45 kg vergleichbar und die Periodisierung verfälscht nichts. Vorher — bester Satz des ersten Trainings, nachher — des letzten. Tonnage — Gewicht × Wiederholungen × Sätze pro Training, erstes gegen letztes.
-Kraft — nach geschätztem Maximum (≈1RM, Brzycki-Formel): Gewicht und Wiederholungen werden auf eine Zahl gebracht, daher sind 4 × 60 kg und 12 × 45 kg vergleichbar. Vorher — bester Satz der ersten Trainings im Zeitraum, nachher — der letzten.
+Wir schätzen das 1RM (Brzycki-Formel) für 1–10 Wiederholungen, etwa 4 × 60 kg und 8 × 50 kg. Ab 11 Wiederholungen vergleichen wir Arbeitsgewichte bei gleicher Wiederholungszahl. Vorher — bester Satz des ersten Trainings, nachher — des letzten. Tonnage — Gewicht × Wiederholungen × Sätze pro Training, erstes gegen letztes.
+Wir schätzen das 1RM (Brzycki-Formel) für 1–10 Wiederholungen, etwa 4 × 60 kg und 8 × 50 kg. Ab 11 Wiederholungen vergleichen wir Arbeitsgewichte bei gleicher Wiederholungszahl. Vorher — bester Satz der ersten Trainings im Zeitraum, nachher — der letzten.
 Noch nichts zu vergleichen: jede Übung wurde einmal gemacht — Vergleiche gibt es ab Woche 2 des Programms.
 Tonnage gesamt
 Tonnage pro Training
@@ -2884,3 +2884,11 @@ Erledigte Sätze
 Erledigte Sätze:
 Trainervorgaben
 Es zählen Arbeitssätze bis zur geplanten Anzahl. Für die Vorgaben müssen Wiederholungen, Gewicht und Variante stimmen.
+Trainings {0} von {1}
+Eiweiß an {0} von {1} Tagen
+Wasser an {0} von {1} Tagen
+Ziel erreicht
+nach Arbeitsgewicht
+✓ bedeutet, dass Gewicht und Wiederholungen in einem Satz erreicht wurden. ≈ steht für das geschätzte 1RM bis 10 Wiederholungen. Bei längeren Sätzen wird der Anteil am Zielgewicht bei ausreichenden Wiederholungen angezeigt.
+Befinden und Training
+Zu wenig Daten. Trage Training an markierten Tagen ein. Die Kraftschätzung erfordert ein bekanntes externes Gewicht und 1 bis 10 Wiederholungen.
