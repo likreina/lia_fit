@@ -20,6 +20,9 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   ${test ? '' : "if (u.href.startsWith(self.registration.scope + 'test/')) return; // тестовая версия — у неё свой сервис-воркер"}
+  // Стенд доступен только в превью. Обходим и кэш навигации, и кэш версионных ресурсов.
+  const ui = new URL('ui/', self.registration.scope).pathname;
+  if (u.pathname === ui.slice(0, -1) || u.pathname.startsWith(ui)) return;
   if (e.request.mode === 'navigate') {
     // страницы — сначала сеть (свежая версия), без сети — из кэша
     e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })

@@ -31,7 +31,14 @@
       <form id="sample" class="card" novalidate>
         <div class="header">
           <h2 data-label="set"></h2>
-          <button type="button" class="icon" data-dialog="help" aria-haspopup="dialog" aria-labelledby="hint">•••</button>
+          <button type="button" class="icon mobile-help" data-dialog="help" aria-haspopup="dialog" aria-labelledby="hint">•••</button>
+          <div class="desktop-menu">
+            <button type="button" class="icon" aria-haspopup="menu" aria-controls="actions" aria-expanded="false" data-name="more">•••</button>
+            <div class="menu" role="menu" id="actions" data-name="more" hidden>
+              <button type="button" role="menuitem" tabindex="-1" data-dialog="help" data-label="help"></button>
+              <button type="button" role="menuitem" tabindex="-1" data-dialog="confirm" class="danger" data-label="reset"></button>
+            </div>
+          </div>
         </div>
         <div class="wrap" data-exclusive>
           <button type="button" class="chip" aria-pressed="true" data-label="work"></button>
@@ -72,6 +79,7 @@
           <button class="chip" aria-pressed="true" data-label="normal"></button>
           <button class="chip" aria-pressed="false" data-label="zero"></button>
           <button class="chip" aria-pressed="false" data-label="none"></button>
+          <button class="chip" aria-pressed="false" data-label="few"></button>
           <button class="chip" aria-pressed="false" data-label="noGoal"></button>
         </div>
         <div class="wrap" id="metric" role="status"></div>

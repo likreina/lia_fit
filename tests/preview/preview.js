@@ -1,4 +1,4 @@
-import {mountControls, renderMetric} from './components.js';
+import {mountControls, renderMetric, localizeDecimal} from './components.js';
 
 // Подписи только для автономного стенда. Не загружаем приложение и его хранилища.
 const labels = {
@@ -29,6 +29,10 @@ const labels = {
   normal: ['С целью', 'With goal', 'Mit Ziel'],
   zero: ['Ноль', 'Zero', 'Null'],
   none: ['Нет данных', 'No data', 'Keine Daten'],
+  more: ['Действия', 'Actions', 'Aktionen'],
+  few: ['Мало данных', 'Limited data', 'Wenig Daten'],
+  noRecords: ['За эту неделю ещё нет записей в дневнике.', 'There are no diary entries for this week yet.', 'Für diese Woche gibt es noch keine Einträge.'],
+  incomplete: ['Дневник загружен только за часть недели. Дождись синхронизации остальных дней.', 'Only part of the week has loaded. Wait for the remaining days to sync.', 'Die Woche ist nur teilweise geladen. Warte auf die Synchronisierung der übrigen Tage.'],
   noGoal: ['Без цели', 'No goal', 'Ohne Ziel'],
   goal: ['Задать цель', 'Set a goal', 'Ziel festlegen'],
   history: ['Прошлая тренировка', 'Last workout', 'Letztes Training'],
@@ -55,7 +59,7 @@ function metric() {
   setGoal.onclick = () => $('[data-label=normal]').click();
   renderMetric($('#metric'), {
     value: {normal: 3, zero: 0, noGoal: 3}[state],
-    goal: state === 'noGoal' ? null : 4, missing: t('none'), setGoal
+    goal: state === 'noGoal' ? null : 4, missing: t(state === 'few' ? 'incomplete' : 'noRecords'), setGoal
   });
 }
 function updatePoint() {
@@ -71,6 +75,7 @@ function translate(lang) {
   index = ['ru','en','de'].indexOf(lang);
   if (index < 0) index = 0;
   html.lang = ['ru','en','de'][index];
+  localizeDecimal($('#weight'));
   document.querySelectorAll('button[lang]').forEach(el => el.setAttribute('aria-pressed', String(el.lang === html.lang)));
   document.querySelectorAll('[data-label]').forEach(el => el.textContent = t(el.dataset.label));
   document.querySelectorAll('[data-name]').forEach(el => el.setAttribute('aria-label', t(el.dataset.name)));

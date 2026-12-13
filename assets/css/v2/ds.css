@@ -45,7 +45,7 @@
   cursor: pointer;
 }
 .ds .primary { background: var(--acc); color: var(--on-acc); border: none; min-height: var(--control); }
-.ds .primary:active { background: var(--acc2); }
+.ds .primary:active { background: var(--acc-pressed); }
 .ds :disabled { opacity: .4; cursor: not-allowed; }
 .ds .link, .ds .danger, .ds .icon { padding: 0; border: none; }
 .ds .link, .ds .danger { text-decoration: underline; }
@@ -121,5 +121,27 @@
 .ds .bar { height: var(--s1); background: var(--d2); border-radius: var(--r); }
 .ds dialog { width: min(28rem, calc(100% - var(--s4))); border: 1px solid var(--line); color: var(--ink); }
 .ds dialog::backdrop { background: var(--scrim); }
-.ds .sheet { margin-bottom: 0; padding-bottom: max(var(--s2), env(safe-area-inset-bottom)); }
+@media (max-width: 1023px) {
+  .ds .sheet { margin-bottom: 0; padding-bottom: max(var(--s2), env(safe-area-inset-bottom)); }
+  .ds .desktop-menu { display: none; }
+}
+@media (min-width: 1024px) {
+  .ds .mobile-help { display: none; }
+  .ds .sheet { margin: auto; }
+}
+.ds .desktop-menu { position: relative; }
+.ds .menu {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  top: calc(100% + var(--s1));
+  width: 14rem;
+  padding: var(--s1);
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: var(--rl);
+}
+.ds .menu:not([hidden]) { display: grid; gap: var(--s1); }
+.ds .menu button { justify-content: start; border: none; }
+.ds .menu button:hover { background: var(--soft); }
 .ds .actions { padding-bottom: env(safe-area-inset-bottom); }

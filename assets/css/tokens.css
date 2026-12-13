@@ -24,6 +24,7 @@
 
 /* UX/UI 2.0. Локальная область сохраняет fallback --warn в старой тренировке. */
 .ds {
+  --acc-pressed: #b8241a;
   --warn: light-dark(#8a4b00, #f5b547);
   --ok-soft: light-dark(#e7f4ec, #12291d);
   --warn-soft: light-dark(#fbf0dd, #33260e);
