@@ -135,7 +135,7 @@ function render(){
   if(sel&&!shownG.some(g=>g.key===sel)&&shownG.length&&only)sel=shownG[0].key;
   const exB=g=>{const l=g.rows[g.rows.length-1];return `<button type="button" class="ex${PX&&inPX(g)?' inprog':''}" data-k="${esc(g.key)}" aria-current="${g.key===sel}"><span class="nm">${esc(g.ex)}</span><span class="mt">${g.rows.length} ${raz(g.rows.length)} · ${esc(lastTxt(l))}</span><span class="bd">${badge(g.chg)}</span></button>`};
   setHTML($('#list'),shownG.length?(PX&&inP.length?`<p class="lgh">Программа «${esc(PX.name)}»</p>`:'')+inP.map(exB).join('')+(only?'':(PX&&inP.length&&oth.length?'<p class="lgh">Другие упражнения</p>':'')+oth.map(exB).join('')):`<div class="empty">${only?'Упражнения программы пока не делались':'Ничего не нашлось'}</div>`);
-  setHTML($('#gprog'),progressPrograms());setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today())+cycleLoadHTML());
+  setHTML($('#gprog'),progressPrograms());if(document.documentElement.dataset.tab==='sports')renderSports();
   renderDetail(G.find(g=>g.key===sel));
   const jf=$('#jf').value,jt=$('#jt').value,filt=!!(jf||jt);
   // общий журнал: силовые и все остальные виды спорта, фильтр по виду
@@ -459,7 +459,10 @@ const GROUPS=[['today',[['progress','Сегодня']]],
   ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['body','Вес и замеры'],['steps','Шаги']]],
   ['profile',[['profile','Профиль'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
+// Самочувствие и фазы показываем только в «Прогресс → Общий», с актуальными отметками.
+function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today())+cycleLoadHTML(live(W)));}
 function showTab(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
+  if(t==='sports')renderSports();else setHTML($('#spt'),'');
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
   if(t==='body')for(const sv of [$('#bw')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   if(t==='body')renderPhotos();

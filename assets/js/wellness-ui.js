@@ -59,12 +59,12 @@ export function cycleLine(today) {
   return `<div class="cyline cy-${t.lvl}"><p><b>День ${p.day} цикла · ${esc(t.title)}</b> ${esc(moodTip || t.tips[0])}</p>
     <p class="cylr">${ask}<a href="#cycle">Подробнее</a><button type="button" class="link" data-cyhide>Скрыть</button></p></div>`;
 }
-// «Прогресс»: тренировки по фазам цикла и по самочувствию (если цикл включён)
-export function cycleLoadHTML() {
+// «Прогресс»: самочувствие независимо от цикла, фазы только при включённом цикле
+export function cycleLoadHTML(workouts) {
   const c = loadCycle();
   const well = loadWell();
   if (!c.on && !Object.values(well.days).some(d => d.mood)) return '';
-  const r = cycleLoad(c, C.WC(), well), rows = a => a.filter(x => x.n);
+  const r = cycleLoad(c, workouts, well), rows = a => a.filter(x => x.n);
   const P = c.on ? rows(r.phases) : [], M = rows(r.moods);
   const missing = (c.on && !P.length) || !M.length || [...P, ...M].some(x => x.str == null);
   const mx = Math.max(1, ...[...P, ...M].map(x => x.ton || 0));

@@ -2892,3 +2892,4 @@ nach Arbeitsgewicht
 ✓ bedeutet, dass Gewicht und Wiederholungen in einem Satz erreicht wurden. ≈ steht für das geschätzte 1RM bis 10 Wiederholungen. Bei längeren Sätzen wird der Anteil am Zielgewicht bei ausreichenden Wiederholungen angezeigt.
 Befinden und Training
 Zu wenig Daten. Trage Training an markierten Tagen ein. Die Kraftschätzung erfordert ein bekanntes externes Gewicht und 1 bis 10 Wiederholungen.
+✓ — Ziel erreicht. ≈ — nach 1RM. % allein — Gewicht.

@@ -2892,3 +2892,4 @@ by working weight
 ✓ means both weight and reps were achieved in one set. ≈ indicates an estimated 1RM for up to 10 reps. Longer sets show the percentage of target weight if enough reps were completed.
 Well-being and training
 Not enough data. Log workouts on marked days. Strength estimates require a known external load and 1 to 10 reps.
+✓ — goal met. ≈ — estimated 1RM. % alone — weight.

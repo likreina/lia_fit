@@ -23,6 +23,10 @@ for (const on of [false, true]) {
     await expect(mood.locator('tbody tr td:nth-child(3)')).toHaveText(['—', '—', '—', '100 %']);
     await expect(section).toContainText('Недостаточно данных');
     expect(await mood.evaluate(e => e.getBoundingClientRect().right <= innerWidth)).toBe(true);
+    await page.evaluate(() => { location.hash = 'growth'; });
+    await expect(section).toHaveCount(0);
+    await page.evaluate(() => { location.hash = 'sports'; });
+    await expect(mood).toBeVisible();
   });
 }
 
@@ -37,8 +41,9 @@ for (const [lang, label, note] of [
     await page.addInitScript(l => { localStorage.lia_lang = l; window.open = () => null; }, lang);
     await withToken(page);
     await page.goto('/app/');
+    await expect(page.locator('#st')).toContainText({ru: 'Сохранено', en: 'Saved', de: 'Gespeichert'}[lang], {timeout: 15000});
     await expect(page.locator('#bento .rings svg')).toHaveAccessibleName(label);
-    await page.goto('/app/#journal');
+    await page.evaluate(() => { location.hash = 'journal'; });
     await page.locator('.jfilt summary').click();
     await page.locator('#jsum').click();
     await expect(page.locator('#jsumout')).toContainText(note);
