@@ -250,8 +250,22 @@ html[data-tab=progress] #today-date { line-height:20px; }
 }
 
 @media (max-width:360px) {
-  /* Keep the units with their value at the full caption size on short phones. */
+  /* Reserve both 44px actions and give the date space to wrap normally.
+     The sport selector still occupies its own full row. */
+  html[data-tab=progress]:has(#ovtoday[data-today-state=self]) #sectionHead:not(.compact,.nested) {
+    padding-block:var(--s0);
+    padding-inline-end:var(--s1);
+  }
+  html[data-tab=progress]:has(#ovtoday[data-today-state=self]) #sectionHead:not(.compact,.nested) .sectionRow {
+    gap:var(--s0);
+  }
+  html[data-tab=progress]:has(#ovtoday[data-today-state=self]) #sectionHead:not(.compact,.nested) .sectionHeading {
+    flex-basis:0;
+  }
+  /* Give both captions room at full size; keep ordinary wrapping available. */
   #bento .today-main:has(> #ovtoday[data-today-state=self]) > .today-summary:has(> :nth-child(2):last-child .today-ring-food) {
-    grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+    padding-inline:var(--s1);
+    column-gap:var(--s0);
+    grid-template-columns:minmax(0,5fr) minmax(0,7fr);
   }
 }
