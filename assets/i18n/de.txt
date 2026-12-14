@@ -2916,3 +2916,5 @@ Setze ein Wochenziel
 Wie viele Trainings du planst
 Lade den Plan deines Trainers hoch
 Wenn du einem Trainingsplan folgst
+Essen
+Messung

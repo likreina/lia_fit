@@ -110,10 +110,16 @@ export function renderOverview(){if(!C)return;
     ${running?'':foxHello(workoutsToday.length?workoutsToday:null,!!sw||title==='planned')}
     ${C.PR().sex==='f'?cycleLine(td):''}
     ${hero}
+    ${can&&!running?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
   </section>
-  <nav class="qacts bwide" aria-label="Быстрые действия">${can?'<button type="button" data-qa="w"><span>Записать прошлую тренировку</span></button>':''}<a href="#food"><span>Добавить еду</span></a><a href="#body"><span>Записать замер</span></a><a href="#steps"><span>Записать шаги</span></a></nav>
-${C.ctxIsSport()?`<div class="bwide ovsport">${sportProgressHTML(C.W(),C.PR(),td,C.lastBW(),C.ctxSport())}</div>`:''}
-${C.canWrite()?moodTodayHTML(td,C.PR().sex==='f'):''}
+  ${can?moodTodayHTML(td,C.PR().sex==='f'):''}
+  <nav class="qacts today-quick bwide" aria-label="Быстрые действия">
+    <a href="${can?'#food?form=food':'#food'}"><span>Еда</span></a>
+    <a href="#food?view=water"><span>Вода</span></a>
+    <a href="${can?'#body?form=measure':'#body'}"><span>Замер</span></a>
+    <a href="#steps"><span>Шаги</span></a>
+  </nav>
+${sport?`<div class="bwide ovsport">${sportProgressHTML(C.W(),C.PR(),td,C.lastBW(),C.ctxSport())}</div>`:''}
 ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
 `:''}${foodOn||P.target?`  <section class="panel tfood bwide" aria-labelledby="tfh"><h3 id="tfh">Питание сегодня</h3><p class="tfk"><b>${tT.n?C.kc(tT.kcal):'0'}</b>${P.target?`<span> / ${C.kc(P.target)}</span>`:''}</p>${P.target?`<span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,Math.round((tT.kcal||0)/P.target*100))}%"></i></span>`:''}
     <dl class="tfm"><div><dt>Белки</dt><dd>${Math.round(tT.p||0)}${P.protein?`<small> / ${Math.round(P.protein)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Жиры</dt><dd>${Math.round(tT.f||0)}${P.fat?`<small> / ${Math.round(P.fat)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Углеводы</dt><dd>${Math.round(tT.c||0)}${P.carbs?`<small> / ${Math.round(P.carbs)} г</small>`:'<small> г</small>'}</dd></div></dl>${tT.n?'':`<a class="ks" href="#food">Добавить первый приём пищи</a>`}</section>`:''}

@@ -189,7 +189,10 @@ export function createShell(app) {
           el.dataset.card===history.state?.opener && !el.disabled && el.getClientRects().length);
         (opener || title).focus({preventScroll:true});
       }
-      if (t==='growth' && p.has('exercise') && innerWidth<900) $('#detail').scrollIntoView({block:'start'});
+      if(t==='food'&&p.get('view')==='water'){
+        const water=$('#fwater');water.focus({preventScroll:true});water.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      else if (t==='growth' && p.has('exercise') && innerWidth<900) $('#detail').scrollIntoView({block:'start'});
       else if (!first || y) viewport().scrollTo({top:y,behavior:'instant'});
       if (t==='growth' && prev.includes('exercise=')&&!p.has('exercise'))
         $('#list [aria-current=true]')?.focus({preventScroll:true});
@@ -227,7 +230,9 @@ export function createShell(app) {
     const next=p.size?url(p):location.hash;
     const direct=next===location.hash && (p.has('exercise')&&ov.id==='tqv'||p.has('sync')&&ov.id==='sv'||p.has('recipe')&&ov.id==='rdv'||p.has('form')&&['ov','bv','fdv'].includes(ov.id));
     const state={ov:ov.id,y:position()};
-    if(direct&&history.state?.ov===ov.id) replaceEntry(state,next);
+    // Внутренний переход по ссылке на форму уже создал запись. При возврате
+    // нужен экран, откуда перешли; искусственный родитель нужен только внешней ссылке.
+    if(direct&&(history.state?.ov===ov.id||(stack.length===1&&history.state?.from))) replaceEntry(state,next);
     else {
       if(direct) {
         const parent=new URLSearchParams(p);

@@ -145,3 +145,7 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 .today-first-steps li > :is(span,a) { display:grid; align-content:center; min-height:44px; min-width:0; color:inherit; overflow-wrap:anywhere; }
 .today-first-steps a:hover { text-decoration:underline; }
 .today-first-steps small { color:var(--mute); }
+
+#bento .today-quick { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#bento .today-quick > a { justify-content:center; min-height:72px; padding:var(--s1); text-align:center; overflow-wrap:anywhere; }
+#ovtoday .today-past { min-height:44px; }

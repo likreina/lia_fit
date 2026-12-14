@@ -2916,3 +2916,5 @@ Set a weekly goal
 How many workouts you plan to do
 Upload your coach’s programme
 If you follow a training programme
+Food
+Measurement

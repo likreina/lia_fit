@@ -77,3 +77,27 @@ for(const [lang,label] of [['ru','Начать тренировку'],['en','Sta
     }
   });
 }
+
+test('UX-03: быстрые действия идут за самочувствием и открывают нужный экран',async({page,repo,errors})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/app/?demo#progress');
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const quick=page.locator('#bento .today-quick');
+  const order=await page.locator('#bento').evaluate(el=>[...el.children].map(node=>node.className));
+  expect(order.findIndex(x=>x.includes('wmood'))).toBeLessThan(order.findIndex(x=>x.includes('today-quick')));
+  await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги']);
+  for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(72);
+  await quick.locator('a',{hasText:'Еда'}).click();
+  await expect(page.locator('#fdv')).toBeVisible();
+  await page.goBack();
+  await expect(quick).toBeVisible();
+  await quick.locator('a',{hasText:'Вода'}).click();
+  await expect(page.locator('#fwater')).toBeFocused();
+  await page.goBack();
+  await quick.locator('a',{hasText:'Замер'}).click();
+  await expect(page.locator('#bv')).toBeVisible();
+  await page.goBack();
+  await quick.locator('a',{hasText:'Шаги'}).click();
+  await expect(page.locator('#sform2')).toBeVisible();
+  expect(repo.puts).toHaveLength(0);
+});

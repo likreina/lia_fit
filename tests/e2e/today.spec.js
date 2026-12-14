@@ -13,7 +13,7 @@ test('сегодня: главная карточка сверху, быстры
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
   await page.locator('[data-op="30"]').click();
   await expect(page.locator('.trep h3')).toHaveText('Твой месяц в цифрах');
-  await page.locator('.qacts button[data-qa="w"]').click();
+  await page.locator('#ovtoday button[data-qa="w"]').click();
   await expect(page.locator('#dt')).toBeVisible();
 });
 
