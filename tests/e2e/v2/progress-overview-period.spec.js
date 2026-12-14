@@ -23,11 +23,11 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(page.locator('#ctxs')).toHaveValue('all');
     await page.locator('#dock a[data-grp=progress]').click();
     const view=page.locator('#overview-analytics'), toolbar=view.locator('.pvo-toolbar'), periods=toolbar.getByRole('group',{name:language[lang].period});
-    const sport=toolbar.locator('#overview-sport'), range=view.locator('.pvo-metrics-range'), results=view.locator('#spt .spall');
+    const sport=toolbar.locator('#overview-sport-button'), range=view.locator('.pvo-metrics-range'), results=view.locator('#spt .spall');
     const numbers=results.locator('.pvo-metrics dd');
     await expect(resultTitle()).toHaveText(language[lang].summary);
     await expect(periods).toHaveCount(1);await expect(sport).toHaveCount(1);
-    await expect(sport.locator('option')).toHaveCount(4);
+    await expect(sport).toHaveAttribute('data-sport','all');
     await expect(range).toHaveAttribute('data-from','2026-12-08');await expect(range).toHaveAttribute('data-to','2026-12-14');
     await expect(numbers.nth(0)).toHaveText('3');await expect(numbers.nth(2)).toHaveText('2');
     await expect(numbers.nth(1)).toContainText(/1.*27/);
@@ -48,7 +48,9 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(periods.locator('[data-op="30"]')).toBeFocused();
     await expect(range).toHaveAttribute('data-from','2026-11-15');
     await expect(numbers.nth(0)).toHaveText('5');await expect(numbers.nth(2)).toHaveText('4');
-    await sport.selectOption('run');
+    await sport.click();
+    await expect(page.locator('#overviewSportSheet [data-pvo-choice]')).toHaveCount(4);
+    await page.locator('#overviewSportSheet [data-pvo-choice=run]').click();
     await expect(sport).toBeFocused();
     await expect(numbers.nth(0)).toHaveText('2');await expect(numbers.nth(2)).toHaveText('2');
     await expect(numbers.nth(1)).toContainText('45');
@@ -68,7 +70,7 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await page.locator('#dock a[data-grp=today]').click();
     await expect(page.locator('#ovtoday')).toBeVisible();await expect(page.locator('#ctxs')).toHaveValue('all');
     await page.goBack();
-    await expect(sport).toHaveValue('run');await expect(range).toHaveAttribute('data-to','2026-12-09');
+    await expect(sport).toHaveAttribute('data-sport','run');await expect(range).toHaveAttribute('data-to','2026-12-09');
     const direction=await page.locator('#overview-analytics').evaluate(e=>{
       const [a,b]=[e.querySelector('.pvo-toolbar'),e.querySelector('.spall')];
       return a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top&&!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);

@@ -14,11 +14,12 @@ import {overviewProgram} from './program-ui.js';
 import {sportOf} from './session.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
 import {overviewControls, overviewPeriodLength, overviewSportOptions, revealOverviewFilter} from './v2/progress-overview.js';
+import {overviewSportSheet} from './v2/progress-sport-sheet.js';
 
 
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const $=s=>document.querySelector(s);
-let C=null, syncTodayPlan;
+let C=null, syncTodayPlan, syncOverviewSport;
 const todayPrefsKey='lia_today_visibility';
 const todayIcons={
   apple:'<path d="M12 7c-2-2-7-1.5-7 4 0 4 3 9 5 9 1 0 1.3-.6 2-.6s1 .6 2 .6c2 0 5-5 5-9 0-5.5-5-6-7-4zM12 7c0-2 1-4 3-4"/>',
@@ -214,6 +215,7 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
 `}`);
   const overviewRail=$('#overview-analytics .pvo-filter-rail');
   if(overviewRail && filterScroll!=null) overviewRail.scrollLeft=filterScroll;
+  syncOverviewSport?.(f,overviewSports);
   C.setHTML($('#mhint'),`<section class="panel mtodo str" aria-label="Что подтянуть">
     ${old.length?`<p class="ovl">Давно не было нагрузки</p><ul class="ovstale">${old.map(x=>`<li><span>${esc(MNAME[x.k])}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:'<p class="ovl">Все мышцы получали нагрузку в последние 3 дня.</p>'}
     ${fresh.length?`<p class="note">Восстанавливаются: ${esc(fresh.join(', '))}.</p>`:''}
@@ -226,6 +228,7 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
 const weekStartLocal=iso=>{const d=new Date(iso+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
 let gEdit=null;
 export function initOverview(ctx){C=ctx;syncTodayPlan=todayPlanSheet();
+syncOverviewSport=overviewSportSheet($('#overview-analytics'),id=>{oSport=id;renderOverview()});
 $('#todayMore').onclick=showTodayPrefs;
 $('#today-prefs-form').addEventListener('submit',e=>{
   e.preventDefault();

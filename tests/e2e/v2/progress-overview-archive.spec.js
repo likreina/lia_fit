@@ -55,7 +55,7 @@ for(const [width,height,lang,theme] of cases){
     await expect(primary.locator('dt')).toHaveText(words.slice(0,3));
     await expect(primary.locator('dd')).toHaveText(['2',/52/,'2']);
     await expect(view.locator('.pvo-extra-metrics dd')).toHaveText([/240/,'120']);
-    const sport=toolbar.locator('#overview-sport');
+    const sport=toolbar.locator('#overview-sport-button');
     await expect(sport).toBeVisible();
     if(width<=390){
       const rail=toolbar.locator('.pvo-filter-rail');
@@ -86,11 +86,15 @@ for(const [width,height,lang,theme] of cases){
       expect(await page.evaluate(()=>scrollX)).toBe(0);
       // Changing the native filter redraws the toolbar: the chosen value,
       // focus and local reveal survive; no jump back to the first chips.
-      await sport.selectOption('run');
+      const choose=async id=>{
+        await page.keyboard.press('Enter');
+        await page.locator('#overviewSportSheet [data-pvo-choice="'+id+'"]').click();
+      };
+      await choose('run');
       await expect(sport).toBeFocused();
-      await expect(sport).toHaveValue('run');
+      await expect(sport).toHaveAttribute('data-sport','run');
       await expect.poll(()=>canHit(sport)).toBe(true);
-      await sport.selectOption('all');
+      await choose('all');
       await page.keyboard.press('Shift+Tab');await expect(custom).toBeFocused();
       await expect.poll(()=>canHit(custom)).toBe(true);
       await page.keyboard.press('Enter');
