@@ -112,6 +112,7 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
   let address={view:'list',month:'',day:''};
   /** @type {CalendarAddress|null} */
   let lastCalendar=null;
+  let focusDate='';
   /** @type {WeakMap<HTMLElement,string>} */
   const markupCache=new WeakMap();
   /** @param {HTMLElement} node @param {string} markup */
@@ -139,10 +140,21 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
     transition({month:date.slice(0,7),day:date,workout:null},
       ()=>dayButton(date));
   }
+  const dayButtons=()=>[...grid.querySelectorAll('button[data-date]')].filter(b=>b instanceof HTMLButtonElement);
   /** @param {string} date */
   function dayButton(date){
-    return [...grid.querySelectorAll('button[data-date]')].find(b=>b instanceof HTMLButtonElement&&b.dataset.date===date);
+    return dayButtons().find(b=>b.dataset.date===date);
   }
+  /** @param {string} preferred */
+  function tabStop(preferred){
+    const cells=dayButtons();
+    const stop=cells.find(cell=>cell.dataset.date===preferred)||cells[0];
+    focusDate=stop?.dataset.date||'';
+    for(const cell of cells)cell.tabIndex=cell===stop?0:-1;
+  }
+  grid.addEventListener('focusin',event=>{
+    if(event.target instanceof HTMLButtonElement&&event.target.dataset.date)tabStop(event.target.dataset.date);
+  });
   switcher.addEventListener('click',event=>{
     const b=event.target instanceof Element&&event.target.closest('button[data-journal-view]');
     if(!(b instanceof HTMLButtonElement))return;
@@ -164,17 +176,18 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
   });
   grid.addEventListener('keydown',event=>{
     const current=event.target;
-    if(!(current instanceof HTMLButtonElement)||!current.dataset.date||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(!(current instanceof HTMLButtonElement)||!current.dataset.date||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
     const keys={ArrowRight:1,ArrowLeft:-1,ArrowDown:7,ArrowUp:-7};
-    const cells=[...grid.querySelectorAll('button[data-date]')].filter(b=>b instanceof HTMLButtonElement);
-    const ix=cells.indexOf(current),delta=keys[/** @type {keyof typeof keys} */ (event.key)];
-    let next=Number.isInteger(delta)?cells[ix+delta]:null;
-    if(event.key==='Home'||event.key==='End'){
-      const row=current.closest('tr');
-      const rowDays=row?[...row.querySelectorAll('button')]:[];
-      next=event.key==='Home'?rowDays[0]:rowDays.at(-1);
-    }
-    if(next){event.preventDefault();next.focus();}
+    const delta=keys[/** @type {keyof typeof keys} */ (event.key)];
+    const rowEdge=event.key==='Home'||event.key==='End';
+    if(!rowEdge&&!Number.isInteger(delta))return;
+    event.preventDefault();
+    // Neighboring dates in archive 04 are padding. Leave the route/selection
+    // unchanged and use the explicit month buttons to leave this month.
+    const cells=dayButtons(),ix=cells.indexOf(current);
+    const rowDays=rowEdge?cells.filter(cell=>cell.closest('tr')===current.closest('tr')):[];
+    const next=rowEdge?(event.key==='Home'?rowDays[0]:rowDays.at(-1)):cells[ix+delta];
+    next?.focus();
   });
   day.addEventListener('click',event=>{
     const current=event.target instanceof Element&&event.target.closest('button[data-calendar-action]');
@@ -205,7 +218,7 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
    */
   function render(records,{filtered=false,ready=true}={}){
     const [tab,query]=location.hash.slice(1).split('?'),params=new URLSearchParams(tab==='journal'?query:'');
-    const activeToday=today();
+    const activeToday=today(),previousAddress=address;
     address=journalCalendarAddress(params,activeToday);
     const inCalendar=address.view==='calendar',lang=getLang(),text=labels[lang==='ru'||lang==='de'?lang:'en'];
     switcher.setAttribute('aria-label',text.view);
@@ -227,6 +240,8 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
     const dayName=value=>dayFmt.format(calendarDate(value)||new Date(0));
     const weekdayLabels=Array.from({length:7},(_,ix)=>capitalize(weekdayFmt.format(new Date(Date.UTC(2026,0,5+ix)))));
     const month=address.month;
+    const resetFocus=previousAddress.view!=='calendar'||previousAddress.month!==month||previousAddress.day!==address.day;
+    const preferredDate=resetFocus?address.day:focusDate||address.day;
     const projection=projectJournalMonth(month,records.filter(record=>record.date.startsWith(month+'-')&&calendarDate(record.date)));
     const rows=projection.weeks.flat();
     const daySelected=rows.find(x=>x.inMonth&&x.date===address.day);
@@ -239,6 +254,7 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
       <h3 aria-live="polite">${esc(monthName(month))}</h3>
       <button type="button" data-calendar-action="next" aria-label="${text.next}"${!adjacentJournalMonth(month,1)?' disabled':''}>${chevron}</button>
       </div>${gridHtml}<ul class="journal-calendar-legend" role="list">${['strength','run','other'].map(kind=>`<li data-calendar-kind="${kind}">${text[/** @type {'strength'|'run'|'other'} */ (kind)]}</li>`).join('')}</ul>`);
+    tabStop(preferredDate);
     const containsRecords=rows.some(x=>x.records.length);
     const noRecords=!ready?text.loading:!containsRecords&&filtered?text.filtered:!containsRecords?text.none:daySelected&& !daySelected.records.length?text.noDay:'';
     const returnToday=ready&&!containsRecords&&month!==activeToday.slice(0,7)?
