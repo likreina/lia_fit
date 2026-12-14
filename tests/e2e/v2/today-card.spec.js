@@ -33,18 +33,22 @@ test('UX-03: текущая тренировка важнее плана и от
   expect(repo.puts).toHaveLength(0);
 });
 
-test('UX-03: план раскрывается, и у дня один старт',async({page,repo,errors})=>{
+test('UX-03: план открывается в отдельном листе, и у дня один старт',async({page,repo,errors})=>{
   repo.data.profile={mode:'program',programs:[plan]};
   await withToken(page);
   await page.clock.setFixedTime(dated);
   await page.goto('/app/#progress');
   await expect(hero(page)).toHaveAttribute('data-today-state','planned');
   await expect(hero(page).locator('.primary')).toHaveCount(1);
-  const workout=hero(page).locator('.today-plan');
-  await expect(workout.locator('li')).toBeHidden();
-  await workout.locator('summary').click();
+  const open=hero(page).locator('.today-plan-open'), workout=page.locator('#todayPlanSheet');
+  await expect(workout).toBeHidden();
+  await expect(page.locator('#splash')).toBeHidden();
+  await open.click();
   await expect(workout.locator('li')).toContainText('3×8');
-  await expect(workout.locator('summary')).toBeFocused();
+  await expect(workout.locator('h2')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(workout).toBeHidden();
+  await expect(open).toBeFocused();
   await hero(page).locator('[data-pgstart]').click();
   await expect(page.locator('#lv')).toBeVisible();
   await expect(page.locator('#lv_list')).toContainText('Жим');
