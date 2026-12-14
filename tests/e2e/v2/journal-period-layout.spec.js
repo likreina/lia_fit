@@ -8,8 +8,14 @@ for(const lang of ['ru','en','de']){
     await page.goto('/app/?demo#journal?startDate=2026-12-01');
     const filter=page.locator('.journalToolbar .jfilt');
     const container=width===320?page.locator('#journalPeriodSheet'):filter;
-    if(width===320)await expect(container).toHaveJSProperty('open',true);
-    else await expect(filter).toHaveAttribute('open','');
+    if(width===320){
+      await expect(page.locator('#splash')).toHaveCount(0);
+      await expect(container).toHaveJSProperty('open',false);
+      const trigger=filter.locator('summary');
+      if(info.project.use.hasTouch)await trigger.tap();
+      else await trigger.click();
+      await expect(container).toHaveJSProperty('open',true);
+    }else await expect(filter).toHaveAttribute('open','');
     await expect(container.locator('#jf')).toHaveValue('2026-12-01');
     const geometry=await container.evaluate(el=>{
       const rect=node=>node.getBoundingClientRect();

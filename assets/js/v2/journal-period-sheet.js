@@ -9,13 +9,6 @@ export function mountJournalPeriodSheet(toolbar) {
   const output=document.querySelector('#jsumout');
   if(!(period instanceof HTMLDetailsElement&&trigger instanceof HTMLElement&&panel instanceof HTMLElement&&output instanceof HTMLElement))return;
   const phone=matchMedia('(max-width:599px)');
-  const entry=location.hash;
-  const [entryTab,entryQuery]=entry.slice(1).split('?');
-  const entryParams=new URLSearchParams(entryQuery);
-  // Explicit Calendar links use their date range as state, not as a request
-  // to open filters in front of the selected calendar day.
-  let initialRange=phone.matches&&entryTab==='journal'&&entryParams.get('view')!=='calendar'&&
-    !entryParams.has('workout')&&!entryParams.has('form')&&(entryParams.has('startDate')||entryParams.has('endDate'));
   const sheet=document.createElement('dialog');
   sheet.id='journalPeriodSheet';
   sheet.className='ds';
@@ -29,7 +22,7 @@ export function mountJournalPeriodSheet(toolbar) {
   document.body.append(sheet);
   const title=sheet.querySelector('h2'), controls=sheet.querySelector('.journal-period-controls');
   const closeButton=sheet.querySelector('.journal-period-close');
-  let backdrop=false;
+  let backdrop=false,desktopRequested=false;
 
   function close(focus=true){
     if(!sheet.open)return;
@@ -57,15 +50,19 @@ export function mountJournalPeriodSheet(toolbar) {
       period.dataset.periodSheet='';
       trigger.setAttribute('aria-haspopup','dialog');
       trigger.setAttribute('aria-controls',sheet.id);
-      if(period.open&&trigger.getClientRects().length)open(field);
+      // A range restored by the router can open the inline desktop filter,
+      // but only an explicit opening may carry it over into a mobile dialog.
+      if(desktopRequested&&period.open&&trigger.getClientRects().length)open(field);
       else {
         period.open=false;
         trigger.setAttribute('aria-expanded',String(sheet.open));
       }
+      desktopRequested=false;
       return;
     }
     if(sheet.open){
       close(false);
+      desktopRequested=true;
       period.open=true;
       (field||trigger).focus({preventScroll:true});
     }
@@ -73,9 +70,8 @@ export function mountJournalPeriodSheet(toolbar) {
     for(const attr of ['aria-haspopup','aria-controls','aria-expanded'])trigger.removeAttribute(attr);
   }
   trigger.addEventListener('click',event=>{
-    if(!phone.matches)return;
+    if(!phone.matches){desktopRequested=!period.open;return}
     event.preventDefault();
-    initialRange=false;
     open();
   });
   closeButton.addEventListener('click',()=>close());
@@ -111,21 +107,8 @@ export function mountJournalPeriodSheet(toolbar) {
     if(phone.matches&&event.target.closest('[data-jsumx]'))trigger.focus({preventScroll:true});
   });
   period.addEventListener('toggle',()=>{
-    if(!phone.matches||!period.open)return;
-    period.open=false;
-    if(!initialRange)return;
-    initialRange=false;
-    // Preserve the old initial deep-link affordance, not a new modal when
-    // history returns to a workout's list row or when another route is active.
-    const reveal=()=>{if(location.hash===entry)open()};
-    const splash=document.querySelector('#splash');
-    if(!splash?.parentNode){reveal();return;}
-    const observer=new MutationObserver(()=>{
-      if(splash.isConnected)return;
-      observer.disconnect();
-      reveal();
-    });
-    observer.observe(splash.parentNode,{childList:true});
+    if(phone.matches&&period.open)period.open=false;
+    else if(!phone.matches&&!period.open)desktopRequested=false;
   });
   phone.addEventListener('change',responsive);
   addEventListener('hashchange',()=>{
