@@ -102,3 +102,27 @@ html { scroll-padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 16
 @media(max-height:420px) {
   #sectionHead { position:relative; }
 }
+
+/* У вложенного экрана своя шапка. Чипы остаются в боковой панели
+   компьютера; на телефоне кнопка профиля относится к корневой шапке. */
+@media(max-width:1023px) {
+  #sectionHead.nested #subnav { display:none; }
+}
+@media(max-width:599px) {
+  #appView:has(#sectionHead.nested) header.band [data-grp=profile] { visibility:hidden; }
+  :is(#ov,#bv,#fdv) > form.dlg > .x {
+    inset-inline-start:max(8px,env(safe-area-inset-left));
+    inset-inline-end:auto;
+    min-width:44px;
+    min-height:44px;
+  }
+  :is(#ov,#bv,#fdv) > form.dlg > h2:first-child {
+    padding-inline-start:44px;
+    padding-inline-end:0;
+  }
+}
+
+/* Плавающий «+» уступает место тренировке, но замеры должны оставаться доступны. */
+@media(max-width:700px) {
+  html[data-tab=body]:has(.lvmini:not([hidden])) #badd { display:inline-flex; min-height:44px; }
+}

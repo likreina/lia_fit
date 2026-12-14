@@ -320,7 +320,7 @@ function render() {
   renderTimer();
 }
 
-function renderTimer() {
+export function renderTimer() {
   if (!S) { $('#lvmini').hidden = true; return; }
   const el = Math.floor(activeSec()), rest = S.restEnd ? Math.ceil((S.restEnd - Date.now()) / 1000) : 0;
   $('#lv_time').textContent = mmss(el);
@@ -360,7 +360,7 @@ export function openLive() {
   renderTimer();
   $('#lv_h').focus({preventScroll: true});
 }
-function minimize() { C.closeOv($('#lv')); setTimeout(renderTimer, 260); }
+function minimize() { C.dismiss($('#lv')); }
 
 // Ничего не отмечено («Завершить») или «Отменить тренировку»: своё окно вместо confirm
 let endMode = 'finish';

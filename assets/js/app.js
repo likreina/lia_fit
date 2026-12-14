@@ -14,7 +14,7 @@ import {initBody,renderBody,openB} from './body-ui.js';
 import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
 import {initProgram,renderProgram,progDone,progressPrograms,programExercises} from './program-ui.js';
-import {initLive,startLive,openLive,liveActive} from './live-ui.js';
+import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer} from './live-ui.js';
 import {shareWorkout} from './share.js';
 import {initRecipes,initPicks} from './recipes-ui.js';
 import {initProfile,renderProfile} from './profile-ui.js';
@@ -43,7 +43,7 @@ import {catalogOf,MNAME,profileOf,fmtTon} from './muscles.js';
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
-const focusStack=[];
+const overlayFocus=new WeakMap();
 // Пока окно открыто, остальная страница inert: Tab не уходит под окно, экранный диктор не читает фон
 function trap(ov){
   const split=ov?.id==='tqv'&&document.documentElement.dataset.tab==='library'&&innerWidth>=1024;
@@ -52,12 +52,31 @@ function trap(ov){
   document.documentElement.classList.toggle('lock',!!ov);
   $('header').inert=!!ov;for(const el of document.body.children)if(!/^(SCRIPT|DATALIST)$/.test(el.tagName)&&!['msg','leave'].includes(el.id))el.inert=!!ov&&el!==ov}
 // системная кнопка «Назад» (Android) и свайп назад (iOS) закрывают верхнее окно, а не уводят со страницы
-function openOv(ov){if(ov.classList.contains('on')&&!ov.classList.contains('out')){shell.refreshCard(ov);return}if(ov.classList.contains('out')){clearTimeout(ov._ct);ov.classList.remove('on','out');focusStack.pop()}focusStack.push(document.activeElement);ov.classList.add('on');document.documentElement.classList.add('lock');trap(ov);shell.open(ov)}
+function openOv(ov){
+  if(ov.classList.contains('on')&&!ov.classList.contains('out')){shell.refreshCard(ov);return}
+  if(ov.classList.contains('out')){
+    clearTimeout(ov._ct);ov.classList.remove('out');
+  }else overlayFocus.set(ov,document.activeElement);
+  ov.classList.add('on');trap(ov);shell.open(ov)
+}
 // now — закрыть без анимации и не возвращать фокус (дальше фокус уходит в другое место)
-function closeOv(ov,fromBack,now){if(!ov.classList.contains('on'))return;
+function closeOv(ov,fromBack,now){
+  if(!ov.classList.contains('on')||ov.classList.contains('out'))return;
+  const wasTop=shell.topOverlay()===ov;
   shell.closed(ov,fromBack);
-  const done=()=>{ov.classList.remove('on','out');const other=document.querySelector('.ov.on');trap(other);if(!other)document.documentElement.classList.remove('lock');const lf=focusStack.pop();if(!now)lf&&lf.isConnected&&lf.focus&&lf.focus({preventScroll:true})};
-  if(RM()||now){done();return}ov.classList.add('out');ov._ct=setTimeout(done,230)}
+  const done=()=>{
+    ov.classList.remove('on','out');
+    if(ov.id==='lv') refreshLiveTimer();
+    const next=shell.topOverlay(), opener=overlayFocus.get(ov);
+    overlayFocus.delete(ov);
+    trap(next);
+    if(!now&&wasTop&&opener?.isConnected&&(!next||next.contains(opener))) {
+      opener.focus?.({preventScroll:true});
+    }
+  };
+  if(RM()||now){done();return}
+  ov.classList.add('out');ov._ct=setTimeout(done,230)
+}
 // экранная клавиатура: iOS не уменьшает окно, поэтому высоту клавиатуры берём из visualViewport —
 // нижний лист поднимается над клавиатурой, его кнопки (сохранить, «Завершить») остаются видны
 {const vv=window.visualViewport,de=document.documentElement;if(vv){const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));de.style.setProperty('--kb',kb+'px');de.style.setProperty('--vvh',Math.round(vv.height)+'px');de.classList.toggle('kbopen',kb>80)};vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd()}}
@@ -66,7 +85,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches?.('input,
   setTimeout(()=>{const vv=window.visualViewport,r=t.getBoundingClientRect();if(vv&&(r.bottom>vv.height-12||r.top<0))t.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})},320)});
 for(const ov of document.querySelectorAll('.ov')){
   ov.addEventListener('pointerdown',e=>{if(e.target===ov)shell.dismiss(ov)});
-  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();shell.dismiss(ov);return}
+  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!shell.dismissTransient())shell.dismiss(ov);return}
     if(e.key!=='Tab'||ov.getAttribute('aria-modal')==='false')return;  // по кругу: с последнего элемента — на первый и обратно
     const f=[...ov.querySelectorAll('button,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent&&x.tabIndex>=0);
     if(!f.length)return;const first=f[0],last=f[f.length-1];

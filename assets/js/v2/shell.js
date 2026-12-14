@@ -26,6 +26,31 @@ export function createShell(app) {
   const viewport=()=>mobile.matches?$('#appView'):window;
   const position=()=>mobile.matches?$('#appView').scrollTop:window.scrollY;
   history.scrollRestoration = 'manual';
+  // Отказ от перехода возвращает текущую запись, не обрезая «Вперёд».
+  let step = Number.isInteger(history.state?.shellStep) ? history.state.shellStep : 0;
+  let traversal = null, entry = null, closing = null;
+  function replaceEntry(state, next = location.href) {
+    const value = {...state,shellStep:step};
+    history.replaceState(value,'',next);
+    entry = value;
+  }
+  function pushEntry(state, next = location.href) {
+    const value = {...state,shellStep:++step};
+    history.pushState(value,'',next);
+    entry = value;
+  }
+  function keepCurrent(destination, action, fallback) {
+    const delta = Number.isInteger(destination?.shellStep) ? step-destination.shellStep : 0;
+    if(delta) {
+      traversal = {step,action,resume:()=>history.go(-delta)};
+      history.go(delta);
+    } else {
+      // Запись могла появиться до загрузки этой версии каркаса.
+      pushEntry(entry,address||location.pathname+location.search);
+      action(fallback);
+    }
+  }
+  replaceEntry(history.state);
 
   function layout(t,group) {
     activeGroup = group;
@@ -34,7 +59,7 @@ export function createShell(app) {
     else $('#sfoot').before(profile);
     if (desktop.matches) active.after(sub);
     else head.append(sub);
-    const p = params(), nested = t==='other'||(t==='journal'&&p.has('workout'))||(t==='growth'&&p.has('exercise'));
+    const p = params(), nested = t==='other'||(t==='journal'&&p.has('workout')&&!$('#workoutCard').hidden)||(t==='growth'&&p.has('exercise'));
     head.classList.toggle('nested',nested);
     if(!nested) {
       $('#routeMenu').hidden=true;
@@ -50,7 +75,7 @@ export function createShell(app) {
   for (const mq of [mobile,desktop]) mq.addEventListener('change',()=>layout(tab(),activeGroup));
   function remember() {
     if (!stack.length && address===location.hash)
-      history.replaceState({...history.state,y:position()},'');
+      replaceEntry({...history.state,y:position()});
   }
   function filters() {
     if (restoring || (stack.length&&!splitCard()) || !fields[tab()]) return;
@@ -66,16 +91,16 @@ export function createShell(app) {
     if (tab()==='growth') for(const [k,v] of Object.entries(app.period())) set(k,v);
     if (tab()==='library') for(const [k,v] of Object.entries(libraryFilters())) set(k,v);
     address = url(p);
-    history.replaceState({...history.state,y:position()},'',address);
+    replaceEntry({...history.state,y:position()},address);
   }
   function detail(key,value) {
     filters();
     remember();
     const p = params();
-    if(key==='workout') history.replaceState({...history.state,opener:value},'');
+    if(key==='workout') replaceEntry({...history.state,opener:value});
     p.set(key,value);
     address = url(p);
-    history.pushState({child:true,y:0},'',address);
+    pushEntry({child:true,y:0},address);
     layout(tab(),activeGroup);
   }
   function journalCard() {
@@ -92,6 +117,7 @@ export function createShell(app) {
       btn.textContent=tr('Открыть тренировку');
       el.append(btn);
     }
+    const changed=target.hidden!==!card;
     target.hidden = !card;
     target.replaceChildren();
     if (card) {
@@ -100,6 +126,7 @@ export function createShell(app) {
       copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
       target.append(copy);
     }
+    if(changed&&activeGroup&&tab()==='journal') layout('journal',activeGroup);
   }
   function back() {
     const p = params();
@@ -107,7 +134,7 @@ export function createShell(app) {
     if (history.state?.child || (tab()==='other'&&history.state?.from)) history.back();
     else {
       p.delete('workout'); p.delete('exercise');
-      history.replaceState({},'',tab()==='other'?'#journal':url(p));
+      replaceEntry({},tab()==='other'?'#journal':url(p));
       route();
     }
     return true;
@@ -116,7 +143,8 @@ export function createShell(app) {
     const prev = address;
     const y = history.state?.y || 0;
     address=location.hash;
-    if(!first&&!history.state)history.replaceState({from:prev||'#progress'},'');
+    if(!first&&!Number.isInteger(history.state?.shellStep)){step++;replaceEntry({from:prev||'#progress'});}
+    else if(Number.isInteger(history.state?.shellStep)){step=history.state.shellStep;entry=history.state;}
     restoring=true;
     app.showTab();
     const t=tab(), p=params();
@@ -142,6 +170,8 @@ export function createShell(app) {
     }
     if(fields[t]) app.render();
     else journalCard();
+    // Адрес карточки сохраняем: журнал может ещё загружаться. До появления
+    // найденной карточки layout показывает обычный заголовок списка.
     layout(t,activeGroup);
     restoring=false;
     if (t==='library' && p.get('exercise') && !$('#tqv').classList.contains('on')) showTechnique(p.get('exercise'));
@@ -176,7 +206,7 @@ export function createShell(app) {
     const p=params();
     p.set('exercise',technique);
     address=url(p);
-    history.replaceState(history.state,'',address);
+    replaceEntry(history.state,address);
   }
   function showTechnique(name) {
     technique=name.slice(0,180);
@@ -185,7 +215,8 @@ export function createShell(app) {
   function open(ov) {
     remember();
     stack.push(ov);
-    if (ov.querySelector('form:not([role=search])')) initial.set(ov,snapshot(ov));
+    // Активная тренировка сама сохраняет черновик. Её сворачивание ничего не отменяет.
+    if (ov.id!=='lv'&&ov.querySelector('form:not([role=search])')) initial.set(ov,snapshot(ov));
     const p=params();
     if(ov.id==='tqv'&&tab()==='library'&&technique) p.set('exercise',technique);
     if(ov.id==='sv'&&tab()==='profile') p.set('sync','1');
@@ -196,14 +227,14 @@ export function createShell(app) {
     const next=p.size?url(p):location.hash;
     const direct=next===location.hash && (p.has('exercise')&&ov.id==='tqv'||p.has('sync')&&ov.id==='sv'||p.has('recipe')&&ov.id==='rdv'||p.has('form')&&['ov','bv','fdv'].includes(ov.id));
     const state={ov:ov.id,y:position()};
-    if(direct&&history.state?.ov===ov.id) history.replaceState(state,'',next);
+    if(direct&&history.state?.ov===ov.id) replaceEntry(state,next);
     else {
       if(direct) {
         const parent=new URLSearchParams(p);
         parent.delete(({rdv:'recipe',tqv:'exercise',sv:'sync'})[ov.id]||'form');
-        history.replaceState({y:position()},'',url(parent));
+        replaceEntry({y:position()},url(parent));
       }
-      history.pushState(state,'',next);
+      pushEntry(state,next);
     }
     address=next;
   }
@@ -219,7 +250,7 @@ export function createShell(app) {
     if(ov.id==='rdv') p.delete('recipe');
     if(['ov','fdv','bv'].includes(ov.id)) p.delete('form');
     address=p.size||location.hash?url(p):'';
-    history.replaceState({y:position(),ov:stack.at(-1)?.id},'',address||location.pathname+location.search);
+    replaceEntry({y:position(),ov:stack.at(-1)?.id},address||location.pathname+location.search);
   }
   function dirty(ov) {return initial.has(ov)&&initial.get(ov)!==snapshot(ov)}
   function confirmExit(action) {
@@ -235,11 +266,22 @@ export function createShell(app) {
   function dismiss(ov) {
     const finish=()=>{
       initial.delete(ov);
-      if(history.state?.ov===ov.id && !(ov.id==='tqv'&&tab()!=='library')) history.back();
-      else app.closeOv(ov);
+      if(history.state?.ov===ov.id && !(ov.id==='tqv'&&tab()!=='library')) {
+        if(closing===ov) return;
+        closing=ov;
+        history.back();
+      } else app.closeOv(ov);
     };
     if(dirty(ov)) confirmExit(()=>{if(ov.id==='ov') app.clearDraft();finish()});
     else finish();
+  }
+  function dismissTransient() {
+    if(!$('#routeMenu').hidden){$('#routeMore').click();return true;}
+    const popover=$('#mnp:popover-open');
+    if(popover){popover.hidePopover();$('#mnb').focus();return true;}
+    const disclosure=$('details:is(.xmore,.lvset)[open]');
+    if(disclosure){disclosure.open=false;disclosure.querySelector('summary').focus();return true;}
+    return false;
   }
   function status({text,pending,local,bad,demo,connected}) {
     const state=demo?'demo':pending?'pending':bad?'error':text.endsWith('…')?'busy':connected?'synced':'local';
@@ -295,33 +337,59 @@ export function createShell(app) {
     };
     addEventListener('scroll',scroll,{passive:true});
     $('#appView').addEventListener('scroll',scroll,{passive:true});
-    addEventListener('popstate',()=>{
-      const ov=stack.at(-1);
+    addEventListener('popstate',e=>{
+      if(traversal) {
+        if(e.state?.shellStep!==traversal.step) return;
+        const {action,resume}=traversal;
+        traversal=null;
+        entry=e.state;
+        action(resume);
+        return;
+      }
+      const ov=stack.at(-1), field=document.activeElement;
+      // Подтверждённое закрытие по кнопке не является новым системным «Назад».
+      const explicit=closing && closing===ov;
+      closing=null;
+      // Н8: верхний слой, затем клавиатура, затем предыдущий экран.
+      if(!explicit&&leave.open) {
+        keepCurrent(e.state,()=>leave.close('stay'));
+        return;
+      }
+      if(!explicit&&(!$('#routeMenu').hidden||$('#mnp:popover-open,details:is(.xmore,.lvset)[open]'))) {
+        keepCurrent(e.state,dismissTransient);
+        return;
+      }
+      if(!explicit&&document.documentElement.classList.contains('kbopen')&&field.matches('input,textarea')){
+        keepCurrent(e.state,()=>field.blur());
+        return;
+      }
+      if(!explicit&&ov&&dirty(ov)) {
+        keepCurrent(e.state,resume=>confirmExit(()=>{
+          if(ov.id==='ov') app.clearDraft();
+          initial.delete(ov);
+          (resume||(()=>history.back()))();
+        }));
+        return;
+      }
+      if(!ov&&address!==location.hash&&dirtyPage()) {
+        const to=location.hash;
+        keepCurrent(e.state,resume=>confirmExit(()=>{
+          discardPage();
+          if(resume) resume();
+          else location.hash=to;
+        }));
+        return;
+      }
+      if(Number.isInteger(e.state?.shellStep)){step=e.state.shellStep;entry=e.state;}
       if(ov) {
-        if(dirty(ov)||leave.open) {
-          history.pushState({ov:ov.id},'',address);
-          if(leave.open) leave.close('stay'); else dismiss(ov);
-          return;
-        }
         app.closeOv(ov,true);
         if((address.split('?')[0]||'#progress')!==(location.hash.split('?')[0]||'#progress'))route();
         else address=location.hash;
         return;
       }
-      if(document.documentElement.classList.contains('kbopen')&&document.activeElement.matches('input,textarea')){
-        history.pushState({y:position()},'',address||location.pathname+location.search);
-        document.activeElement.blur();
-        return;
-      }
-      if(address!==location.hash&&dirtyPage()){
-        const to=location.hash;
-        history.pushState({y:position()},'',address||location.pathname+location.search);
-        confirmExit(()=>{discardPage();location.hash=to});
-        return;
-      }
       if(address!==location.hash) route();
     });
-    addEventListener('hashchange',()=>{if(address!==location.hash) route()});
+    addEventListener('hashchange',()=>{if(!traversal&&address!==location.hash) route()});
     addEventListener('beforeunload',e=>{
       if(stack.some(dirty)||dirtyPage()){e.preventDefault();e.returnValue=true}
     });
@@ -368,5 +436,5 @@ export function createShell(app) {
       }
     });
   }
-  return {layout,detail,back,open,refreshCard,closed,dismiss,status,start,journalCard,technique:showTechnique};
+  return {layout,detail,back,open,refreshCard,closed,dismiss,status,start,journalCard,dismissTransient,topOverlay:()=>stack.at(-1),technique:showTechnique};
 }
