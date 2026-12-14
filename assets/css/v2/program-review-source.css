@@ -1,0 +1,52 @@
+/* Post-parse review only; existing week editors and form actions remain untouched. */
+#pgv .ux09-review-grid, #pgv .ux09-review-grid :is(#pg_more,#pg_days) { min-width:0; }
+#pgv .ux09-source-pane {
+  margin-block:12px;
+  padding:8px 12px;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  background:var(--card);
+  color:var(--ink);
+}
+#pgv .ux09-source-pane > summary { min-height:44px; padding-block:8px; cursor:pointer; font-weight:600; }
+#pgv .ux09-source-pane .note { margin:0 0 8px; }
+#pgv .ux09-original { min-height:44px; margin-bottom:8px; text-decoration:underline; }
+#pgv .ux09-source-scroll { max-height:min(45dvh,320px); overflow:auto; overscroll-behavior:contain; }
+#pgv .ux09-source-scroll h4 { margin:8px 0 4px; font-size:var(--caption); font-weight:600; }
+#pgv .ux09-source-scroll ol { list-style:none; padding:0; margin:0 0 8px; }
+#pgv .ux09-source-row {
+  width:100%;
+  min-height:44px;
+  margin:0 0 2px;
+  padding:4px 8px;
+  border:1px solid transparent;
+  border-radius:var(--r);
+  color:var(--ink);
+  background:var(--card);
+  cursor:pointer;
+  font-family:monospace;
+  font-size:var(--caption);
+  font-weight:400;
+  text-align:start;
+  justify-content:flex-start;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#pgv .ux09-source-row[aria-current=true], #pgv .ux09-source-row:hover { background:var(--card2); border-color:var(--ink); }
+#pgv .ux09-source-row:focus-visible, #pgv .ux09-source-pane summary:focus-visible, #pgv .ux09-original:focus-visible {
+  outline:2px solid var(--ink);
+  outline-offset:-2px;
+}
+#pgv .ux09-review-grid tr[data-ux09-current] > td { background:var(--card2); }
+#pgv .ux09-review-grid tr[data-ux09-current] > td:first-child { border-inline-start:2px solid var(--ink); }
+#pgv .ux09-review-grid.ux09-has-source .pgsrc { font-family:monospace; overflow-wrap:anywhere; }
+@media (min-width:1024px) {
+  #pgv .ux09-review-grid.ux09-has-source {
+    display:grid;
+    grid-template-columns:minmax(220px,.8fr) minmax(0,1.8fr);
+    align-items:start;
+    gap:16px;
+  }
+  #pgv .ux09-review-grid .ux09-source-pane { margin-block-start:14px; }
+  #pgv .ux09-review-grid.ux09-has-source .pgsrc { min-width:124px; }
+}
