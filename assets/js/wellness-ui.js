@@ -7,6 +7,7 @@ import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess,
 import {touchLocal} from './vault.js';
 import {recoveryFacts} from './v2/recovery-facts.js';
 import {fillRecoveryEmpty,recoveryHTML,recoveryLinkHTML} from './v2/recovery-view.js';
+import {bindSupplementEntry,supplementEmptyHTML} from './v2/supplement-entry.js';
 export {recoveryLinkHTML};
 
 let C = null;
@@ -215,23 +216,26 @@ const saveSupps = x => {
   if (ls.get('lia_supps') !== json) { C.flash('Не удалось сохранить на устройстве'); return false; }
   touchLocal(); renderSupps(); return true;
 };
-let spEdit = null;
+let spEdit = null,supplementEntry;
 const activeOn = (s, d) => (!s.start || s.start <= d) && (!s.end || s.end >= d);
 
 function renderSupps() {
   const td = C.today(), S = loadSupps(), act = S.list.filter(s => activeOn(s, td)), log = S.log[td] || {};
   const doses = act.flatMap(s => (s.times?.length ? s.times : ['am']).map(t => ({s, t})));
   const taken = doses.filter(x => (log[x.s.id] || []).includes(x.t)).length;
-  C.setHTML($('#sp_today'), doses.length ? `<p class="note">${taken} из ${doses.length} отмечено</p><ul class="sptoday">${doses.map(({s, t}) => {
+  const todayBox=$('#sp_today'),active=todayBox.contains(document.activeElement)?document.activeElement.dataset:null;
+  todayBox.closest('.spgrid').hidden=!S.list.length;
+  C.setHTML(todayBox, doses.length ? `<p class="note">${taken} из ${doses.length} отмечено</p><ul class="sptoday">${doses.map(({s, t}) => {
     const on = (log[s.id] || []).includes(t);
     return `<li><button type="button" class="spchk" data-spk="${esc(s.id)}" data-spt2="${t}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small>${TIMES[t]}${s.food ? ' · ' + FOOD[s.food] : ''}</small></span></button></li>`; }).join('')}</ul>`
-    : '<p class="note">На сегодня ничего нет. Добавь то, что назначил врач, — и отмечай приём.</p>');
+    : '<p class="note">На сегодня ничего нет.</p>');
+  if(active?.spk)[...todayBox.querySelectorAll('[data-spk]')].find(b=>b.dataset.spk===active.spk&&b.dataset.spt2===active.spt2)?.focus({preventScroll:true});
   const d7 = [...Array(7)].map((_, i) => addDays(td, i - 6));
   C.setHTML($('#sp_list'), S.list.length ? `<ul class="splist">${S.list.map(s => {
     const need = d7.filter(d => activeOn(s, d)).length * (s.times?.length || 1), got = d7.reduce((n, d) => n + ((S.log[d] || {})[s.id] || []).length, 0);
     const over = s.end && s.end < td;
-    return `<li class="${over ? 'over' : ''}"><div><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small class="note">${(s.times || []).map(t => TIMES[t]).join(', ')}${s.food ? ' · ' + FOOD[s.food] : ''}${s.start || s.end ? ` · ${s.start ? 'с ' + esc(dShort(s.start)) : ''}${s.end ? ' по ' + esc(dShort(s.end)) : ''}` : ''}${over ? ' · курс закончен' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></div>
-      <span class="sp7" title="за 7 дней">${need ? `${got} / ${need}` : ''}</span><span class="acts"><button type="button" class="ghost sm" data-spe="${esc(s.id)}">Изменить</button><button type="button" class="ghost sm" data-spd="${esc(s.id)}" aria-label="Удалить ${esc(s.name)}">✕</button></span></li>`; }).join('')}</ul>` : '<p class="note">Список пуст.</p>');
+    return `<li class="${over ? 'over' : ''}"><button type="button" class="ux-supp-row ghost" data-spe="${esc(s.id)}"><b translate="no">${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small class="note">${(s.times || []).map(t => TIMES[t]).join(', ')}${s.food ? ' · ' + FOOD[s.food] : ''}${s.start || s.end ? ` · ${s.start ? 'с ' + esc(dShort(s.start)) : ''}${s.end ? ' по ' + esc(dShort(s.end)) : ''}` : ''}${over ? ' · курс закончен' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></button>
+      <span class="sp7" title="за 7 дней">${need ? `${got} / ${need}` : ''}</span><span class="acts"><button type="button" class="ghost sm" data-spd="${esc(s.id)}" aria-label="Удалить ${esc(s.name)}">✕</button></span></li>`; }).join('')}</ul>` : supplementEmptyHTML());
 }
 
 function spFill(s) {
@@ -240,7 +244,7 @@ function spFill(s) {
   $('#sp_n').value = s?.name || ''; $('#sp_d').value = s?.dose || ''; $('#sp_food').value = s?.food || '';
   $('#sp_s').value = s?.start || ''; $('#sp_e').value = s?.end || ''; $('#sp_note').value = s?.note || '';
   for (const b of document.querySelectorAll('[data-spt]')) b.setAttribute('aria-pressed', s ? (s.times || []).includes(b.dataset.spt) : b.dataset.spt === 'am');
-  $('#sp_cancel').hidden = !s; $('#sp_err').textContent = '';
+  $('#sp_err').textContent = '';
 }
 
 /* ================= здоровье ================= */
@@ -330,7 +334,7 @@ export function initWellness(ctx) {
   // БАДы
   $('#splist').innerHTML = SP_SUG.map(n => `<option value="${esc(n)}">`).join('');
   $('#sp_t').addEventListener('click', e => { const b = e.target.closest('[data-spt]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
-  $('#sp_cancel').onclick = () => spFill(null);
+  supplementEntry=bindSupplementEntry($('#tab-supps'),spFill);
   $('#sp_form').addEventListener('submit', e => {
     e.preventDefault();
     const name = $('#sp_n').value.trim(), times = [...document.querySelectorAll('[data-spt][aria-pressed=true]')].map(b => b.dataset.spt);
@@ -341,7 +345,7 @@ export function initWellness(ctx) {
     const S = loadSupps(), item = {id: spEdit || 's-' + Date.now().toString(36), name, dose: $('#sp_d').value.trim(), times, food: $('#sp_food').value, start: s, end: en, note: $('#sp_note').value.trim()};
     S.list = spEdit ? S.list.map(x => (x.id === spEdit ? item : x)) : [...S.list, item];
     if (!saveSupps(S)) return;
-    C.localReceipt(spEdit ? 'Сохранено' : 'Добавлено в список'); spFill(null);
+    const receipt=spEdit?'Сохранено':'Добавлено в список';supplementEntry.close();C.localReceipt(receipt);
   });
   $('#tab-supps').addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -351,8 +355,14 @@ export function initWellness(ctx) {
       // храним отметки за 120 дней
       for (const d of Object.keys(S.log)) if (d < addDays(td, -120)) delete S.log[d];
       saveSupps(S); }
-    else if (b.dataset.spe) { spFill(S.list.find(x => x.id === b.dataset.spe)); $('#sp_n').focus(); }
-    else if (b.dataset.spd) { const x = S.list.find(q => q.id === b.dataset.spd); S.list = S.list.filter(q => q.id !== b.dataset.spd); saveSupps(S); C.flash('Удалено', {label: 'Вернуть', fn: () => { const y = loadSupps(); y.list.push(x); saveSupps(y); }}); }
+    else if (b.dataset.spe) { const x=S.list.find(item=>item.id===b.dataset.spe);if(x)supplementEntry.open(x,b); }
+    else if (b.dataset.spd) {
+      const x=S.list.find(item=>item.id===b.dataset.spd);if(!x)return;
+      S.list=S.list.filter(item=>item.id!==x.id);
+      if(!saveSupps(S))return;
+      supplementEntry.focusAdd();
+      C.flash('Удалено',{label:'Вернуть',fn:()=>{const y=loadSupps();y.list.push(x);saveSupps(y);}});
+    }
   });
   // здоровье
   $('#hl_form').addEventListener('change', () => {

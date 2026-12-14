@@ -82,6 +82,7 @@ test('БАДы: предупреждение, добавление и отмет
   await page.goto('/app/#supps');
   await ok(page);
   await expect(page.locator('#tab-supps .warnbox')).toContainText('врач');
+  await page.locator('#sp_list [data-supp-add]').click();
   await page.locator('#sp_n').fill('Витамин D');
   await page.locator('#sp_d').fill('2000 МЕ');
   await page.locator('#sp_form button[type=submit]').click();
