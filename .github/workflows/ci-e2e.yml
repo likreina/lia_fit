@@ -1,0 +1,64 @@
+name: CI E2E
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Полный SHA, переданный обычным CI либо зафиксированный публикацией'
+        type: string
+        required: true
+      project:
+        description: 'Один из двух обязательных проектов Playwright: desktop или mobile'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    name: Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Проверяемый коммит
+        env:
+          EXPECTED_SHA: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          actual=$(git rev-parse HEAD)
+          printf 'E2E проверяет %s\n' "$actual" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$actual" = "$EXPECTED_SHA"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Установка браузера
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E-тесты
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          set -euo pipefail
+          case "$PROJECT" in desktop|mobile) ;; *) exit 1 ;; esac
+          npm run test:e2e -- --project="$PROJECT"
+
+      # Оба отчёта остаются доступны при падении обоих проектов.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-${{ inputs.project }}-${{ inputs.ref }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
