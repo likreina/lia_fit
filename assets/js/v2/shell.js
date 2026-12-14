@@ -364,7 +364,14 @@ export function createShell(app) {
   }
   function open(ov) {
     remember();
-    if(ov.id==='lv') liveOrigin=stack.length ? null : {step,address};
+    if(ov.id==='lv') {
+      liveOrigin=stack.length ? null : {step,address};
+      if(liveOrigin&&tab()==='journal'&&!params().has('workout')&&position()>0) {
+        const view=viewport(), alerts=$('#shellAlerts').getBoundingClientRect();
+        if(alerts.bottom<=(view===window?0:view.getBoundingClientRect().top))
+          liveOrigin.journalScroll={view,width:innerWidth,y:position(),alertsHeight:alerts.height};
+      }
+    }
     stack.push(ov);
     // Активная тренировка сама сохраняет черновик. Её сворачивание ничего не отменяет.
     if (ov.id!=='lv'&&ov.querySelector('form:not([role=search])')) initial.set(ov,overlaySnapshot(ov));
@@ -405,6 +412,13 @@ export function createShell(app) {
       const p=params();
       // Preserve the same journal and its filters; don't add a duplicate entry.
       if(tab()==='journal'&&!p.has('workout')){
+        const scroll=origin.journalScroll;
+        // Applying the saved workout can show an alert before this route is
+        // restored. Restore the same visual offset once, not its stale raw y.
+        if(scroll&&history.state?.y===scroll.y&&viewport()===scroll.view&&innerWidth===scroll.width) {
+          const shift=$('#shellAlerts').getBoundingClientRect().height-scroll.alertsHeight;
+          if(shift) replaceEntry({...history.state,y:Math.max(0,scroll.y+shift)});
+        }
         route();
         return;
       }
