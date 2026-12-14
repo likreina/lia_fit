@@ -73,7 +73,7 @@
 
 | UX11-OVERVIEW-KPI-CONTRACT · P2 | Wellness | DONE | Оригинал 05, только Node и синтетика | 3 показателя: текущий helper даёт count/seconds/distinct days. Сравнение, длительность с неполными данными и знаменатель требуют отдельного решения; продуктовая карточка не подключена. |
 
-| 174-EXACT-NEW-CI · P1 | CI + Dot | IN PROGRESS | Exact a988f13, 22:42: CI `49373104513`, Deploy `49373104568` | CodeQL и Lighthouse PASS, CI/Deploy E2E в работе, `/version.json` пока a3f7dac/da4f8285ac/test. Новый manual workflow не найден. Без слияния. |
+| 174-EXACT-NEW-CI · P1 | CI + Dot | BLOCKED | Exact a988f13, CI `49373104513`, Deploy `49373104568` | Deploy E2E 668 PASS /184 skip /2 hard FAIL: RU 320 CTA мимо видимой зоны и hit-test в desktop и Pixel на обоих повторах. Публикация пропущена/старый TEST. CI ещё отдельно, CodeQL/Lighthouse ранее PASS. |
 | 174-PROFILE-KEYBOARD-P3 · P3 | Matrix + Shell peer | DONE | `cea9b37`, TEST `05067e3314`; отдельная локальная копия, не включено в текущий PR | RED DE390 и 3/3 GREEN DE/RU390, DE768; независимо проверены scope и совпадение теста. Вертикальная прокрутка и навигация не меняются; физическое касание не проверено. |
 
 | 174-TODAY-PLAN-VIS · P2 | Today | DONE | Exact a988f13 и оригинал 03, синтетика 390 RU/light | Функционально CTA доступна; карточка выше архивной ~60px, рамка двойная, вторичное действие вместо центра сбоку. Отличие оформления, не дефект данных. |
@@ -84,9 +84,12 @@
 | UX05-JOURNAL-NAV-CONTRACT · P2 | Shell | DONE | Вне приложения, архив 04, Q10 сохранён, один синтетический контракт | PASS UTC и UTC−11. Старые записи вне видимого набора, точный типизированный ID, одна запись history, фильтр/фокус/позиция и безопасный missing ID. DOM/браузер и интеграция не проверялись. |
 
 | UX03-PLAN-SHEET-PROOF · P2 | Today | DONE | Автономный оригинал 03, только искусственные упражнения, без app или хранения | 2/2 Chromium 390/1280: телефонный лист и desktop 440, клавиатура, Esc, закрытие, 1 синтетический сигнал, 0 записей. Не подключено. |
-| 174-CONTRAST-HOVER · P2 | Wellness | IN PROGRESS | Локальный Chromium exact current и c81ea97, синтетика, без правок | Проверить настоящий hover/фокус и порог контраста фактического текста; отличить унаследованное от новой CSS. |
-| UX04-TIMER-CONTRACT · P2 | Shell | IN PROGRESS | Новый локальный handoff по оригиналу 03/04 и exact source, без app/браузера | Совместимость таймера и сворачивания без перезапуска; отметить имеющееся покрытие, не дублировать. |
+| 174-CONTRAST-HOVER · P2 | Wellness | DONE | Точный desktop Chromium RU dark 1280, текущий a988f13 tree и c81ea97 | Actual hover 3,99:1 < 4,5:1 в обеих версиях; нормальное и focus 4,93:1. Унаследовано, отдельное исправление не публикуется. |
+| UX04-TIMER-CONTRACT · P2 | Shell | DONE | Только локальные заметки и JSON, без app/браузера | Один точный сценарий pause70→minimize→resume→natural expiry/focus, покрытие показано. Потенциальный возврат фокуса по естественному завершению не подтверждён в браузере. |
 | 174-NUTRITION-DOCK · P2 | Matrix | IN PROGRESS | Один точный локальный DE390 DEMO, после короткого браузерного слота Wellness | Реальная прокрутка, доступность нижних действий, без фиктивных касаний и без вывода по всей визуальной матрице. |
+
+| 174-CTA-CI-PARITY · P1 | Today + CI artifact + Shell env | IN PROGRESS | Только exact a988f13, изолированная репродукция Today self 320; плановый c81 вне | Найти причину отличия локальных 57 PASS от двух повторяемых GitHub FAIL, не смягчать проверку и не запускать тот же ref без данных. |
+| 174-DARK-CTA-LOCAL · P2 | Wellness | IN PROGRESS | Отдельный child c81ea97; scoped planned hover CSS только, не текущий PR | Фактический hover в dark ≥4,5:1, заметный эффект, light/focus/touch неизменны; 0 внешних записей. |
 
 ## Правила диспетчеризации
 
