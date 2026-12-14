@@ -1,0 +1,47 @@
+/* UX-11: a single responsive filter before the saved progress metrics. */
+#overview-analytics > .pvo-toolbar,
+#overview-analytics > #spt,
+#overview-analytics > .pvo-detail-heading {
+  --pvo-caption:var(--caption,14px);
+  grid-column:1/-1;
+  min-width:0;
+}
+.pvo-toolbar,
+.pvo-periods,
+.pvo-dates {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s1,8px);
+  min-width:0;
+}
+.pvo-toolbar { padding-block-end:var(--s1,8px); }
+.pvo-periods > button, .pvo-toolbar select, .pvo-toolbar input { min-height:var(--tap,44px); min-width:var(--tap,44px); }
+.pvo-periods > button[aria-pressed=true] {
+  color:var(--bg);
+  background:var(--ink);
+  border-color:var(--ink);
+}
+.pvo-toolbar :is(button,select,input):focus-visible {
+  outline:2px solid var(--acc);
+  outline-offset:2px;
+}
+.pvo-sport {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:var(--s0,4px) var(--s1,8px);
+  min-width:0;
+  max-width:100%;
+}
+.pvo-toolbar :is(select,input) {
+  width:auto;
+  max-width:100%;
+  min-width:0;
+}
+#overview-analytics .pvo-metrics > div { min-width:0; overflow-wrap:anywhere; }
+#overview-analytics .pvo-metrics-range { color:var(--mute); }
+#overview-analytics .pvo-detail-heading { color:var(--mute); font-size:var(--pvo-caption); }
+@media (max-width:599px) {
+  .pvo-toolbar { align-items:start; flex-direction:column; }
+}

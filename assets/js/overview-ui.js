@@ -13,6 +13,7 @@ import {newAct,stepGoal} from './activity-ui.js';
 import {overviewProgram} from './program-ui.js';
 import {sportOf} from './session.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
+import {overviewControls, overviewSportOptions} from './v2/progress-overview.js';
 
 
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -41,7 +42,7 @@ function showTodayPrefs(){
   $('#todayPrefsTitle').focus({preventScroll:true});
 }
 /* ---------- обзор (бенто): показатели, что сегодня, кольца, регулярность, рекорды, цели ---------- */
-let oPer=7,opF='',opT='',moodEdit=null;
+let oPer=7,opF='',opT='',oSport=null,moodEdit=null;
 // мини-график: values — числа (null пропускается), aria-hidden: цифры есть рядом текстом
 function spark(vals,cls=''){const v=vals.map(x=>x==null?null:+x),ok=v.filter(x=>x!=null);if(ok.length<2)return '';
   const W0=120,H0=40,lo=Math.min(...ok),hi=Math.max(...ok),span=hi-lo||1,n=v.length;
@@ -183,10 +184,17 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
 `);
   syncTodayPlan?.($('#bento'),program?.preview);
   if(focusMood&&mood&&!canEditMood) $('#bento [data-qa="edit-mood"]')?.focus({preventScroll:true});
-  C.setHTML($('#overview-analytics'),`
-${noData?'':`  <div class="bhd"><h2 class="sr">Обзор</h2><div class="chips seg2 seg2-2" role="group" aria-label="Период показателей"><button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button><button type="button" class="chip" data-op="custom" aria-pressed="${oc}">Свои даты</button></div>${oc?`<span class="pbd"><input type="date" id="op_f" value="${esc(S.from)}" max="${td}" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="op_t" value="${esc(oEnd)}" max="${td}" aria-label="Конец периода"></span>`:''}</div>
+  // Only the Overview consumes this local sport filter; Today and the route context stay independent.
+  const overviewSports=overviewSportOptions(WL,ACT,C.ctxList());
+  const f=oSport==='all'||overviewSports.includes(oSport)?oSport:overviewSports.length>1?C.ctxSport():'all';
+  const strengthDetails=f==='all'||f==='strength';
+  const progressWorkouts=f==='strength'?S.workouts-ACT.filter(a=>a.date>=S.from&&a.date<=oEnd).length:S.workouts;
+  const progressPrevious=f==='strength'?S.prevWorkouts-ACT.filter(a=>a.date>=addDays(S.from,-oLen)&&a.date<S.from).length:S.prevWorkouts;
+  C.setHTML($('#overview-analytics'),`${noData?'<section class="panel bwide"><h3>Здесь появится прогресс</h3><p class="note">Итоги появятся после первой тренировки.</p><button type="button" data-qa="w">Записать тренировку</button></section>':overviewControls({period:oPer,from:S.from,to:oEnd,today:td,sport:f,sports:overviewSports})}
+    <div id="spt">${C.progressSports({from:S.from,to:oEnd},f,!noData)}</div>
+${noData||!strengthDetails?'':`<p class="pvo-detail-heading">Подробности дневника</p>
   <section class="panel trep bwide str" aria-labelledby="trh"><h3 id="trh">${oPer===7?'Твоя неделя в цифрах':oPer===30?'Твой месяц в цифрах':`Итоги: ${per}`}</h3>
-    <dl class="trk"><div><dt>Тренировки</dt><dd>${S.workouts}</dd><dd class="trs">${delta(S.workouts,S.prevWorkouts)}${sk?`<small class="trx fx-fire">Серия ${sk} ${plural(sk,'неделя','недели','недель')}</small>`:''}</dd></div><div><dt>Тоннаж</dt><dd>${S.tonnage?esc(fmtTon(S.tonnage)):'—'}</dd><dd class="trs">${S.tonnage?delta(S.tonnage,S.prevTonnage):''}</dd></div><div><dt>Рекорды</dt><dd>${recsP.length}</dd></div><div><dt>Лучший рост</dt><dd class="${bestG&&bestG.pct>0?'up':''}">${bestG&&bestG.pct>0?esc(C.pctT(bestG.pct)):'—'}</dd>${bestG&&bestG.pct>0?`<dd class="trs"><small class="trx">${esc(bestG.ex)}</small></dd>`:''}</div></dl>
+    <dl class="trk"><div><dt>Тренировки</dt><dd>${progressWorkouts}</dd><dd class="trs">${delta(progressWorkouts,Math.max(0,progressPrevious))}${sk?`<small class="trx fx-fire">Серия ${sk} ${plural(sk,'неделя','недели','недель')}</small>`:''}</dd></div><div><dt>Тоннаж</dt><dd>${S.tonnage?esc(fmtTon(S.tonnage)):'—'}</dd><dd class="trs">${S.tonnage?delta(S.tonnage,S.prevTonnage):''}</dd></div><div><dt>Рекорды</dt><dd>${recsP.length}</dd></div><div><dt>Лучший рост</dt><dd class="${bestG&&bestG.pct>0?'up':''}">${bestG&&bestG.pct>0?esc(C.pctT(bestG.pct)):'—'}</dd>${bestG&&bestG.pct>0?`<dd class="trs"><small class="trx">${esc(bestG.ex)}</small></dd>`:''}</div></dl>
     ${recsP.length?`<p class="trmain"><span class="trl">Главное</span> Новый рекорд: <b>${esc(recsP[0].ex)}</b> — ${esc(prTxt(recsP[0]))}</p>`:bestG&&bestG.pct>0?`<p class="trmain"><span class="trl">Главное</span> Сильнее всего выросло: <b>${esc(bestG.ex)}</b></p>`:rDone>=rGoal&&rDone?`<p class="trmain"><span class="trl">Главное</span> Цель по тренировкам выполнена</p>`:S.workouts?'':'<p class="note">За этот период тренировок нет.</p>'}${showMood?moodWeek(S.from,oEnd):''}</section>
   <div class="kpis">
   <section class="kpi panel kring" aria-labelledby="orh"><span class="kl" id="orh">${showProt||showWater?(mon?'Кольца месяца':'Кольца недели'):(mon?'Цель на месяц':'Цель на неделю')}</span>
@@ -207,7 +215,7 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
     ${old.length?`<p class="ovl">Давно не было нагрузки</p><ul class="ovstale">${old.map(x=>`<li><span>${esc(MNAME[x.k])}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:'<p class="ovl">Все мышцы получали нагрузку в последние 3 дня.</p>'}
     ${fresh.length?`<p class="note">Восстанавливаются: ${esc(fresh.join(', '))}.</p>`:''}
     ${imb.length?`<div class="ovbal"><p class="ovl">Баланс за ${per}</p>${imb.map(t=>`<p class="ovimb">⚖ ${esc(t)}.</p>`).join('')}${S.missed.length&&S.missed.length<MUSCLES.length?`<p class="note">Без нагрузки: ${esc(S.missed.map(k=>MNAME[k].toLowerCase()).join(', '))}.</p>`:''}</div>`:''}</section>`);
-  C.setHTML($('#jheat'),`<section class="panel bheat jheat" aria-labelledby="ohh"><h3 id="ohh">Регулярность</h3><p class="note">${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год</p><p class="hmleg" aria-label="Цвет клетки — тоннаж за день: светлее — меньше, темнее — больше"><span>меньше</span>${[.15,.4,.7,1].map(v=>`<i style="--v:${v}"></i>`).join('')}<span>больше</span></p>
+  C.setHTML($('#jheat'),noData?'':`<section class="panel bheat jheat" aria-labelledby="ohh"><h3 id="ohh">Регулярность</h3><p class="note">Все виды · ${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год</p><p class="hmleg" aria-label="Цвет клетки — тоннаж за день: светлее — меньше, темнее — больше"><span>меньше</span>${[.15,.4,.7,1].map(v=>`<i style="--v:${v}"></i>`).join('')}<span>больше</span></p>
     <div class="hmrow"><div class="hmwrap" tabindex="0" role="group" aria-label="Календарь тренировок, листается вбок"><svg class="hm" viewBox="0 0 ${HL+HW*15} ${HT+7*15}" role="img" aria-label="Календарь тренировок за год: ${hmN} тренировочных дней">${hm}</svg></div>
     <dl class="hmst"><div><dt>В среднем</dt><dd>${esc(fmt(avgW))}<small> в неделю</small></dd></div><div><dt>Лучшая неделя</dt><dd>${bestWk}<small> ${plural(bestWk,'тренировка','тренировки','тренировок')}</small></dd></div><div><dt>Серия</dt><dd>${sk}<small> ${plural(sk,'неделя','недели','недель')} с целью</small></dd></div></dl></div></section>`);
   {const hw=document.querySelector('#jheat .hmwrap');if(hw)requestAnimationFrame(()=>{hw.scrollLeft=hw.scrollWidth})}
@@ -231,9 +239,16 @@ $('#today-prefs-form').addEventListener('submit',e=>{
   renderOverview();
 });
 
-$('#overview-analytics').addEventListener('change',e=>{if(e.target.id==='op_f'||e.target.id==='op_t'){opF=$('#op_f').value;opT=$('#op_t').value;renderOverview()}});
+$('#overview-analytics').addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='op_f'||id==='op_t'){opF=$('#op_f').value;opT=$('#op_t').value}
+  else if(id==='overview-sport')oSport=e.target.value;
+  else return;
+  renderOverview();
+  $('#'+id)?.focus({preventScroll:true});
+});
 const onOverviewClick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.op){oPer=b.dataset.op==='custom'?'custom':+b.dataset.op;renderOverview()}
+  if(b.dataset.op){const p=b.dataset.op;oPer=p==='custom'?'custom':+p;renderOverview();$('#overview-analytics [data-op="'+p+'"]')?.focus({preventScroll:true})}
   else if(b.dataset.ovday)C.liveToday(b.dataset.ovday);
   else if(b.dataset.ovform)C.startToday(b.dataset.ovform);
   else if(b.dataset.qa==='w')C.pickSport('past');
