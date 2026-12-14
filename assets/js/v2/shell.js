@@ -417,12 +417,12 @@ export function createShell(app) {
   }
   function status({text,pending,local,bad,demo,connected}) {
     const state=demo?'demo':pending?'pending':bad?'error':text.endsWith('…')?'busy':connected?'synced':'local';
-    const indicator=$('#st'), view=mobile.matches?viewport():null;
+    const indicator=$('#st'), view=viewport();
     let anchor=null;
     // These two status surfaces are in flow. Preserve the visible content only
-    // when the surface that can resize is already above the phone's scrollport.
-    if(view?.scrollTop>0&&indicator.dataset.sync!==state) {
-      const top=view.getBoundingClientRect().top;
+    // when the surface that can resize is already above the active scrollport.
+    if(position()>0&&indicator.dataset.sync!==state) {
+      const top=view===window?0:view.getBoundingClientRect().top;
       if($('#shellAlerts').getBoundingClientRect().bottom<=top) {
         anchor=tab()==='profile'&&$('#syncPanel').getBoundingClientRect().bottom<=top
           ? $('#pf_body') : $('#main');
@@ -435,7 +435,7 @@ export function createShell(app) {
     if(anchor) {
       // Read after layout; engines which already anchor the content report no shift.
       const moved=anchor.getBoundingClientRect().top-before;
-      if(moved) view.scrollTop+=moved;
+      if(moved) view.scrollTo({top:position()+moved,behavior:'instant'});
     }
   }
   // Встроенные формы живут внутри раздела. Снимок остаётся только в памяти страницы.
