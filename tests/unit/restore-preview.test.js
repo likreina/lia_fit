@@ -5,14 +5,23 @@ import {applyOps} from '../../assets/js/core.js';
 
 const item={date:'2026-01-05',items:[{ex:'Жим',s:2,r:8,w:40}]};
 const parse=x=>parseBackup(JSON.stringify(x));
-test('UX-21 · старая копия сохраняет разделы вне файла и прежние правила для одинаковой даты',()=>{
+test('UX-21 · старая копия сохраняет разделы вне файла и две отдельные тренировки одной даты',()=>{
   const {op,local}=parse([item,item]);
   assert.deepEqual(local,[]);
   const before={workouts:[{...item,id:'old'}],body:[{date:item.date,w:60}],profile:{wgoal:4},food:[]};
   const next=applyOps(before,[op]);
-  assert.deepEqual(next,{...before,workouts:[0,1].map(()=>({...item,id:'w-'+item.date}))});
+  assert.deepEqual(next,{...before,workouts:[{...item,id:'w-'+item.date},{...item,id:'w-'+item.date+'-2'}]});
   assert.equal(before.workouts[0].id,'old');
 });
+test('UX-21 · исторические идентификаторы не вытесняют ссылки и не смешивают тренировки',()=>{
+  const oldId='w-'+item.date, explicit={...item,id:oldId};
+  const list=parse([item,explicit,{...item,items:[{ex:'Тяга',s:3,r:8,w:32}]}]).op.list;
+  assert.deepEqual(list.map(x=>x.id),[oldId+'-2',oldId,oldId+'-3']);
+  const next=applyOps({workouts:list},[{t:'del',id:oldId+'-2'}]);
+  assert.deepEqual(next.workouts.map(w=>w.id),[oldId,oldId+'-3']);
+  assert.throws(()=>parse([explicit,explicit]),/Invalid backup/);
+});
+
 test('UX-21 · пустые разделы v2 заменяют соответствующие записи, ключи профиля не импортируются',()=>{
   const {op,local}=parse({v:2,workouts:[],body:[],water:{},local:{cycle:{days:{}},lia_tok:'stub',lia_profile:'other'}});
   assert.deepEqual(local,[['lia_cycle',{days:{}}]]);
@@ -93,12 +102,12 @@ test('UX-21 · целая копия всех сохраняемых разде�
     acts:[{id:'a-test',date:d,sport:'run',type:'run',blocks:[{kind:'intervals',items:[{m:400,s:120}]}]}],
     recipes:[{id:'r-test',name:'Тестовый рецепт',serv:1.5,yieldG:40,items:[food]}],
     goals:[{id:'g-test',ex:'Жим',w:42.5,r:8}],
-    sports:[{id:'run'}],favEx:['Жим'],steps:{[d]:4000},gymNames:{A:'Тестовый зал'},alias:{press:'Жим'},
+    sports:[{id:'run',freq:3,coach:false,goal:'5 км'}],onb:d,bands:[{id:'b-test',n:'Тестовая',lo:7,hi:11}],favEx:['Жим'],steps:{[d]:4000},gymNames:{A:'Тестовый зал'},alias:{press:'Жим'},
     extraData:{legacy:[1,null,'x']},
   };
-  const data={v:2,workouts:[{...item,id:'w-test'}],body:[{id:'m-test',date:d,w:60.7,waist:66}],profile,food:[food],water:{[d]:750},
+  const data={v:2,workouts:[{...item,id:'w-test',dur:42,items:[{...item.items[0],sd:1,sp:1,st:0,band:'b-test',pi:'pi-test'}]}],body:[{id:'m-test',date:d,w:60.7,waist:66}],profile,food:[food],water:{[d]:750},
     muscles:{'Жим':{m:{chest:50,triceps:50},bw:0}},machines:[{id:'machine-test',gym:'A',brand:'Тест',step:2.5}],
-    local:{well:{days:{[d]:{mood:'4',sleep:3,note:'Тест'}}},cycle:{periods:[{start:d,end:'2026-01-09'}],days:{}},
+    local:{well:{days:{[d]:{mood:'4',sleep:3,note:'Тест'}}},cycle:{on:true,len:28,plen:5,periods:[{start:d,end:'2026-01-09'}],days:{[d]:{flow:'2',sym:['cramps']}}},
       supps:{list:[{id:'s-test',times:['am'],start:d}],log:{[d]:{'s-test':['am']}}},health:{ids:['test-unknown'],other:'Тест'}}};
   const {op,local}=parse(data);
   const {workouts,body,muscles,machines,food:entries,water}=data;

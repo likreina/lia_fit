@@ -141,6 +141,16 @@ for(const [group,examples] of [
     ['неверный день цикла',{...copyOf(),local:{cycle:{periods:[{start:'2026-02-30'}]}}}],
     ['пустой объект журнала добавок',{...copyOf(),local:{supps:{list:[],log:null}}}],
     ['неверная шкала самочувствия',{...copyOf(),local:{well:{days:{[replacement.date]:{stress:4}}}}}]
+  ]],
+  ['поля потребителей профиля, упражнений и локальных записей',[
+    ['резинки не список',{...copyOf(),profile:{bands:{length:1}}}],
+    ['анкета не дата',{...copyOf(),profile:{onb:20261201}}],
+    ['симптомы не список',{...copyOf(),local:{cycle:{days:{[replacement.date]:{sym:{}}}}}}],
+    ['нераспознанное время приёма',{...copyOf(),local:{supps:{list:[{id:'stub',times:['no-such-time']}]}}}],
+    ['дублирующийся ID',{...copyOf(),workouts:[replacement,{...replacement,date:'2026-12-13'}]}],
+    ['неверные условия варианта',{...copyOf(),workouts:[{...replacement,items:[{...replacement.items[0],sp:'1'}]}]}],
+    ['неверные метаданные замера',{...copyOf(),machines:[{id:'stub',base:{kg:40}}]}],
+    ['неверные метаданные профиля',{...copyOf(),profile:{sports:[{id:'run',coach:'yes'}]}}]
   ]]
 ]){
   test('UX-21 · восстановление программы отклонено до предпросмотра: '+group,async({page,repo,baseURL,errors})=>{
@@ -193,6 +203,8 @@ test('UX-21 · корректная программа: одна замена и
   backup.food=[{id:'qa-contract-food',date:replacement.date,name:'Тестовое блюдо',meal:'breakfast',g:100,k100:200}];
   backup.water={[replacement.date]:450};
   backup.profile.steps={[replacement.date]:3200};
+  backup.profile.bands=[{id:'qa-band',n:'Тестовая резинка',brand:'Тест',color:'зелёная',lo:7,hi:11,use:'foot'}];
+  backup.profile.onb='2026-12-01';
   backup.profile.recipes=[{id:'qa-contract-recipe',name:'Тестовый рецепт',serv:2,items:[{name:'Тестовый ингредиент',g:100,k100:200}]}];
   backup.local={well:{days:{[replacement.date]:{mood:'4',stress:'2'}}},cycle:{periods:[],days:{}},supps:{list:[],log:{}},health:{ids:[]}};
   await choose(page,backup);
