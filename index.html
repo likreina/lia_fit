@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-static-lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -39,7 +39,12 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/landing.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"ru","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://likreina.github.io/lia_fit/#organization","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","logo":"https://likreina.github.io/lia_fit/assets/icons/icon-512.png"},
+{"@type":"WebSite","@id":"https://likreina.github.io/lia_fit/#website","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","inLanguage":["ru","en","de"],"publisher":{"@id":"https://likreina.github.io/lia_fit/#organization"}},
+{"@type":"WebPage","@id":"https://likreina.github.io/lia_fit/#webpage","url":"https://likreina.github.io/lia_fit/","name":"STREBIVO — тренировки, питание и спортивная аналитика","inLanguage":"ru","isPartOf":{"@id":"https://likreina.github.io/lia_fit/#website"},"about":{"@id":"https://likreina.github.io/lia_fit/#app"}},
+{"@type":"WebApplication","@id":"https://likreina.github.io/lia_fit/#app","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","applicationCategory":"HealthApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","publisher":{"@id":"https://likreina.github.io/lia_fit/#organization"}}
+]}
 </script>
 </head>
 <body>
@@ -243,7 +248,7 @@ s.onchange = () => {
   if (!lang) return;
   try { localStorage.setItem('lia_lang', lang); } catch (e) { /* приватный режим */ }
   const st = document.documentElement.dataset.staticLang;
-  location.href = (st ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
+  location.href = (st && st !== 'ru' ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
 };
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {

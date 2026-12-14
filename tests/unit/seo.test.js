@@ -1,0 +1,114 @@
+// SEO-04: в поиск попадают только публичные страницы лендинга, языковые версии связаны,
+// тестовая версия и личные экраны закрыты от индексации (docs/seo/README.md).
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync, readFileSync, existsSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {SEO, headInfo, checkAlternates, robotsTxt, sitemapXml, notFoundHtml, verificationMeta} from '../../scripts/seo.mjs';
+
+const S = SEO.site;
+const page = (url, langs = {ru: S, en: S + 'en/', de: S + 'de/', 'x-default': S}) => ({url, alternates: langs});
+
+test('адрес сайта один: seo.json совпадает с canonical русской страницы', () => {
+  assert.match(S, /^https:\/\/[^/]+\/(.+\/)?$/);
+  assert.equal(headInfo(readFileSync('index.html', 'utf8')).canonical, S);
+});
+
+test('разбор <head>: noindex, canonical, hreflang — при любом порядке атрибутов', () => {
+  const h = headInfo('<head><meta content="noindex, follow" name="robots"><link href="https://x/a/" rel="canonical">' +
+    '<link rel="alternate" href="https://x/a/" hreflang="ru"><link hreflang="en" rel="alternate" href="https://x/a/en/"></head>');
+  assert.deepEqual(h, {noindex: true, canonical: 'https://x/a/', alternates: {ru: 'https://x/a/', en: 'https://x/a/en/'}});
+  assert.equal(headInfo('<meta name="description" content="noindex в тексте">').noindex, false);
+});
+
+test('hreflang: взаимные ссылки проходят, односторонние и битые — ошибка', () => {
+  const ok = [page(S), page(S + 'en/'), page(S + 'de/')];
+  assert.deepEqual(checkAlternates(ok), []);
+  // de не знает про en
+  const bad = [page(S), page(S + 'en/'), page(S + 'de/', {ru: S, de: S + 'de/', 'x-default': S})];
+  assert.ok(checkAlternates(bad).some(e => e.includes('hreflang="en"')));
+  // ссылка на страницу, которой нет среди индексируемых
+  assert.ok(checkAlternates([page(S, {ru: S, fr: S + 'fr/', 'x-default': S})]).some(e => e.includes('/fr/')));
+  // без x-default
+  assert.ok(checkAlternates([page(S, {ru: S})]).some(e => e.includes('x-default')));
+});
+
+test('robots.txt: в основной версии — Sitemap и Clean-param, в тестовой — без Sitemap и без Disallow', () => {
+  const prod = robotsTxt({site: S, test: false});
+  assert.match(prod, new RegExp(`^Sitemap: ${S}sitemap\\.xml$`, 'm'));
+  assert.match(prod, new RegExp(`^Clean-param: home&demo&sport ${new URL(S).pathname}$`, 'm'));
+  assert.doesNotMatch(prod, /^Disallow/m);
+  const t = robotsTxt({site: S, test: true});
+  assert.doesNotMatch(t, /^(Sitemap|Disallow)/m);
+  assert.match(t, /^Allow: \/$/m);
+});
+
+test('sitemap.xml экранирует адреса', () => {
+  assert.match(sitemapXml([page('https://x/?a=1&b=2', {})]), /<loc>https:\/\/x\/\?a=1&amp;b=2<\/loc>/);
+});
+
+test('страница 404: noindex, три языка, ссылки абсолютные', () => {
+  const h = notFoundHtml({home: S});
+  assert.ok(headInfo(h).noindex);
+  for (const u of [S, S + 'en/', S + 'de/']) assert.ok(h.includes(`href="${u}"`), u);
+  assert.match(h, /lang="en"/);
+  assert.match(h, /lang="de"/);
+  assert.doesNotMatch(h, /<(link|script)\b/, 'без внешних файлов: страница открывается на любой глубине адреса');
+});
+
+// Сборка обоих каналов: то, что реально публикуется
+const stable = mkdtempSync(join(tmpdir(), 'lia-seo-')), testOut = mkdtempSync(join(tmpdir(), 'lia-seo-t-'));
+execFileSync(process.execPath, ['scripts/build.js'], {env: {...process.env, OUT: stable}});
+execFileSync(process.execPath, ['scripts/build.js'], {env: {...process.env, OUT: testOut, CHANNEL: 'test'}});
+test.after(() => { rmSync(stable, {recursive: true, force: true}); rmSync(testOut, {recursive: true, force: true}); });
+const read = (dir, f) => readFileSync(join(dir, f), 'utf8');
+
+test('основная версия: в sitemap ровно лендинг на трёх языках, дневник закрыт noindex', () => {
+  const xml = read(stable, 'sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual(locs, [S, S + 'de/', S + 'en/']);
+  assert.doesNotMatch(xml, /\/app\/|\/test\/|\/ui\/|404/);
+  for (const f of ['index.html', 'en/index.html', 'de/index.html']) {
+    const h = headInfo(read(stable, f));
+    assert.equal(h.noindex, false, f);
+    assert.equal(h.alternates['x-default'], S, f);
+  }
+  assert.ok(headInfo(read(stable, 'app/index.html')).noindex, 'app/ — личный экран');
+  assert.ok(headInfo(read(stable, '404.html')).noindex);
+  assert.match(read(stable, 'robots.txt'), new RegExp(`Sitemap: ${S}sitemap.xml`));
+  assert.ok(!existsSync(join(stable, '_headers')), 'заголовки noindex тестовой версии не попадают в основную');
+});
+
+test('тестовая версия: noindex на всех страницах и в заголовках, sitemap нет', () => {
+  for (const f of ['index.html', 'en/index.html', 'de/index.html', 'app/index.html', '404.html']) assert.ok(headInfo(read(testOut, f)).noindex, f);
+  assert.match(read(testOut, '_headers'), /X-Robots-Tag: noindex, nofollow/);
+  assert.ok(!existsSync(join(testOut, 'sitemap.xml')));
+  assert.doesNotMatch(read(testOut, 'robots.txt'), /^Sitemap/m);
+  // 404 ведёт на главную своего адреса, а не на основную версию
+  assert.match(read(testOut, '404.html'), /href="\/"/);
+});
+
+test('JSON-LD: корректный JSON, только подтверждённые сведения — без цен, оценок и отзывов', () => {
+  for (const f of ['index.html', 'en/index.html', 'de/index.html']) {
+    const h = read(stable, f), lang = f.split('/')[0].replace('index.html', 'ru'), url = lang === 'ru' ? S : S + lang + '/';
+    const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    assert.equal(blocks.length, 1, f);
+    const g = blocks[0]['@graph'];
+    assert.deepEqual(g.map(n => n['@type']), ['Organization', 'WebSite', 'WebPage', 'WebApplication'], f);
+    const wp = g.find(n => n['@type'] === 'WebPage');
+    assert.equal(wp.url, url, f);
+    assert.equal(wp.inLanguage, lang, f);
+    assert.equal(wp.name, h.match(/<title>([^<]+)<\/title>/)[1], f);
+    assert.doesNotMatch(JSON.stringify(g), /offers|aggregateRating|review|price|ratingValue|userInteractionCount/i, f);
+    for (const n of g) for (const k of ['url', 'logo']) if (n[k]) assert.ok(n[k].startsWith(S), `${f}: ${n[k]}`);
+  }
+});
+
+test('коды подтверждения Search Console и Вебмастера: meta-теги, неверный код — ошибка сборки', () => {
+  assert.equal(verificationMeta({}), '');
+  assert.equal(verificationMeta({google: 'abcDEF_123-xyz', yandex: '0123456789abcdef'}),
+    '<meta name="google-site-verification" content="abcDEF_123-xyz">\n<meta name="yandex-verification" content="0123456789abcdef">');
+  assert.throws(() => verificationMeta({google: '"><script>'}), /неверный код/);
+});

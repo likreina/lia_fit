@@ -8,9 +8,10 @@
 import {cp, mkdir, readdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {execSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {join} from 'node:path';
+import {join, relative} from 'node:path';
 import {build} from 'esbuild';
 import {swSource} from './sw.mjs';
+import {seoFiles, verificationMeta} from './seo.mjs';
 
 import {check as textCheck} from './text-check.mjs';
 
@@ -21,7 +22,8 @@ const out = process.env.OUT || 'dist';
 // CHANNEL=test — тестовая версия (ветка develop) для подпапки /test/: свой кэш, тестовый профиль данных, не индексируется
 const test = process.env.CHANNEL === 'test';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
-const files = ['index.html', 'en', 'de', 'app', 'assets', 'robots.txt', 'sitemap.xml'];
+// robots.txt, sitemap.xml и 404.html создаёт scripts/seo.mjs — из того, что реально собрано
+const files = ['index.html', 'en', 'de', 'app', 'assets'];
 
 async function walk(dir) {
   const res = [];
@@ -75,7 +77,7 @@ if (preview) {
 // скрипт сборки. Любая правка, которая меняет результат, меняет версию (и кэш у пользователей).
 const hash = createHash('sha256');
 for (const f of files) for (const p of (await stat(f)).isDirectory() ? await walk(f) : [f]) hash.update(p).update(await readFile(p));
-for (const f of ['brand.json', 'package.json', 'package-lock.json', 'scripts/build.js', 'scripts/sw.mjs']) hash.update(f).update(await readFile(f));
+for (const f of ['brand.json', 'seo.json', 'package.json', 'package-lock.json', 'scripts/build.js', 'scripts/sw.mjs', 'scripts/seo.mjs']) hash.update(f).update(await readFile(f));
 if (preview) for (const p of await walk('tests/preview')) hash.update(p).update(await readFile(p));
 const v = hash.digest('hex').slice(0, 10);
 // version.json: номер версии продукта, сборка, коммит и дата — показываются в профиле и справке
@@ -89,6 +91,10 @@ const rules = [
   // HTML: href/src/srcset на assets/ и ../assets/ (кроме абсолютных адресов)
   [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test" ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
     .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
+  // Дневник — личный экран, а не страница для поиска: noindex (в тестовой версии noindex уже у всех страниц)
+  ...(test ? [] : [[/^app[\\/]index\.html$/, s => s.replace(/<head>/, '<head>\n<meta name="robots" content="noindex">')]]),
+  // подтверждение прав в Google Search Console и Яндекс Вебмастере — на главной основной версии (seo.json)
+  ...(test || !verificationMeta() ? [] : [[/^index\.html$/, s => s.replace(/<head>/, '<head>\n' + verificationMeta())]]),
   // JS-модули: import ... from './x.js'
   // JS-модули: import … from './x.js', import("./x.js") — в исходниках и в сжатом бандле
   [/\.js$/, s => s.replace(/((?:from\s*|import\s*\(\s*)(["'])\.\/[^"'?]+\.js)\2/g, `$1?v=${v}$2`)],
@@ -101,11 +107,13 @@ const swaps = Object.keys(brand.base).filter(l => brand.name[l] && brand.name[l]
 if (swaps.length) rules.push([/\.(html|js|txt|webmanifest|json|xml)$/, s => swaps.reduce((t, [a, b]) => t.split(a).join(b), s)]);
 let n = 0;
 for (const f of await walk(out)) {
-  const rs = rules.filter(([re]) => re.test(f));
+  const rs = rules.filter(([re]) => re.test(relative(out, f)));
   if (!rs.length) continue;
   const src = await readFile(f, 'utf8'), res = rs.reduce((t, r) => r[1](t), src);
   if (res !== src) { await writeFile(f, res); n++; }
 }
+// Для поисковых роботов: robots.txt, sitemap.xml (только основная версия) и 404.html — по собранным страницам
+for (const [f, body] of Object.entries(await seoFiles(out, {test}))) await writeFile(join(out, f), body);
 // Офлайн-режим: сервис-воркер кэширует оболочку сайта этой версии. Запросы к GitHub API
 // (другой домен) он не трогает — данные всегда идут в сеть, а без сети копятся на устройстве.
 const shell = ['./', 'index.html', 'app/', 'app/index.html', 'app/manifest.webmanifest',

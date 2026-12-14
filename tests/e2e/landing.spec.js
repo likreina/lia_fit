@@ -86,6 +86,11 @@ test.describe('лендинг на других языках', () => {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      // живой перевод русской страницы — как в scripts/prerender.cjs: метку закреплённого языка снимаем на лету
+      await c.route(u => new URL(u).pathname === '/', async r => {
+        const res = await r.fetch();
+        await r.fulfill({response: res, body: (await res.text()).replace(' data-static-lang="ru"', '')});
+      });
       const p = await c.newPage();
       const text = () => p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); return m.innerText.replace(/\s+/g, ' ').trim(); });
       await p.goto('/?home');
@@ -113,6 +118,27 @@ test.describe('лендинг на других языках', () => {
       for (const img of await p.locator('.shots img').all()) {
         await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
       }
+      await c.close();
+    });
+  }
+
+  // SEO-01: Googlebot рендерит страницы с en-US. Русский адрес должен оставаться русским при любом языке браузера,
+  // иначе поисковик видит по нему английский текст — дубль /en/, а русская версия выпадает из выдачи.
+  for (const locale of ['en-US', 'de-DE']) {
+    test(`русская страница не переводится сама при языке браузера ${locale}`, async ({browser: b}) => {
+      const c = await b.newContext({locale});
+      await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+      const p = await c.newPage();
+      await p.goto('/');
+      await expect(p).toHaveURL(/\/$/);
+      await p.waitForLoadState('networkidle');
+      await expect(p.locator('html')).toHaveAttribute('lang', 'ru');
+      await expect(p.locator('h1')).toHaveText('Тренируйся. Анализируй. Прогрессируй.');
+      await expect(p).toHaveTitle(/тренировки, питание/);
+      await expect(p.locator('.shots img').first()).toHaveAttribute('src', /app-desktop-light\.webp/);
+      // перейти на свой язык можно в один шаг — переключателем
+      await p.locator('#langsel').selectOption(locale.slice(0, 2));
+      await expect(p).toHaveURL(new RegExp(`/${locale.slice(0, 2)}/$`));
       await c.close();
     });
   }

@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://likreina.github.io/lia_fit/sitemap.xml

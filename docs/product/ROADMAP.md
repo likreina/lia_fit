@@ -26,7 +26,7 @@
 
 ## Карта эпиков
 
-Группы ниже задают границы ответственности и собирают подзадачи из разных разделов. Это **22 группы планирования**, из них одна ручная приёмка. Каждый исходный ID расположен один раз. Связи между группами отражены в критериях Backlog. Для TD-01 используется существующая карточка №124. Остальные пункты D1 ведутся в №157. Два родительских эпика объединяют девять дочерних Issues. Остальные группы ведутся самостоятельными списками.
+Группы ниже задают границы ответственности и собирают подзадачи из разных разделов. Это **22 группы планирования**, из них одна ручная приёмка, и группа SEO, добавленная 14 декабря 2026. Каждый исходный ID расположен один раз. Связи между группами отражены в критериях Backlog. Для TD-01 используется существующая карточка №124. Остальные пункты D1 ведутся в №157. Два родительских эпика объединяют девять дочерних Issues. Остальные группы ведутся самостоятельными списками.
 
 | Код | Эпик или контрольный список | Подзадачи | Всего |
 |---|---|---|---|
@@ -52,6 +52,7 @@
 | [B1](https://github.com/likreina/lia_fit/issues/160) | Продукт и права | [COM-01](https://github.com/likreina/lia_fit/issues/160), [COM-02](https://github.com/likreina/lia_fit/issues/160), [COM-08](https://github.com/likreina/lia_fit/issues/160), [COM-13](https://github.com/likreina/lia_fit/issues/160) | 4 |
 | [B2](https://github.com/likreina/lia_fit/issues/161) | Аккаунты и данные | [COM-03](https://github.com/likreina/lia_fit/issues/161), [COM-04](https://github.com/likreina/lia_fit/issues/161), [COM-05](https://github.com/likreina/lia_fit/issues/161), [COM-06](https://github.com/likreina/lia_fit/issues/161), [COM-07](https://github.com/likreina/lia_fit/issues/161) | 5 |
 | [B3](https://github.com/likreina/lia_fit/issues/162) | Проверка и запуск | [COM-09](https://github.com/likreina/lia_fit/issues/162), [COM-10](https://github.com/likreina/lia_fit/issues/162), [COM-11](https://github.com/likreina/lia_fit/issues/162), [COM-12](https://github.com/likreina/lia_fit/issues/162), [COM-14](https://github.com/likreina/lia_fit/issues/162) | 5 |
+| [SEO](https://github.com/likreina/lia_fit/issues/168) | Поисковая видимость | [SEO-01](https://github.com/likreina/lia_fit/issues/168), [SEO-02](https://github.com/likreina/lia_fit/issues/168), [SEO-03](https://github.com/likreina/lia_fit/issues/168), [SEO-04](https://github.com/likreina/lia_fit/issues/169), [SEO-05](https://github.com/likreina/lia_fit/issues/168), [SEO-06](https://github.com/likreina/lia_fit/issues/168), [SEO-07](https://github.com/likreina/lia_fit/issues/170), [SEO-08](https://github.com/likreina/lia_fit/issues/168), [SEO-09](https://github.com/likreina/lia_fit/issues/168), [SEO-10](https://github.com/likreina/lia_fit/issues/168), [SEO-11](https://github.com/likreina/lia_fit/issues/168) | 11 |
 
 
 ## UX/UI 2.0 · реализация
@@ -99,4 +100,5 @@
 
 - Согласовать методику TR-01, сравнимость TR-04, достаточность данных WL-01 и расписание. Оставить прежние шкалы до решения WL-02.
 - Согласовать пилот мультиспорта и общую схему синхронизации параметров. До автоматизации переходов утвердить полномочия и правила PM-06.
+- SEO: переезд на strebivo.com и план переноса данных (SEO-07), подключение Search Console и Вебмастера (SEO-06), новые страницы (SEO-09) и счётчики (SEO-10) — решения владельца, [№168](https://github.com/likreina/lia_fit/issues/168).
 - Коммерческие решения отложены. Отдельное разрешение потребуется до подключения платных услуг или привлечения участников.

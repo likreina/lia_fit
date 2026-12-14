@@ -7,7 +7,8 @@ const {chromium} = require('@playwright/test');
 const {spawn} = require('node:child_process');
 const fs = require('node:fs');
 
-const SITE = 'https://likreina.github.io/lia_fit/';
+// адрес сайта — один на проект (seo.json)
+const SITE = require('../seo.json').site;
 const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', browser: 'de-DE'}};
 
 (async () => {
@@ -19,6 +20,12 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
     const c = await b.newContext({locale: browser, reducedMotion: 'reduce'});
     // язык — из настроек браузера (lia_lang не задаём: иначе корень сам уведёт на /en/)
     const p = await c.newPage();
+    // Русская страница закреплена за своим языком (data-static-lang="ru": её не переводит язык браузера,
+    // иначе Googlebot с en-US видит английский текст по русскому адресу). Для перевода снимаем метку на лету.
+    await p.route(u => new URL(u).pathname === '/', async r => {
+      const res = await r.fetch();
+      await r.fulfill({response: res, body: (await res.text()).replace(' data-static-lang="ru"', '')});
+    });
     await p.goto(`http://localhost:${port}/?home`);
     await p.waitForFunction(() => !document.documentElement.classList.contains('i18n-wait'));
     await p.waitForTimeout(300);
@@ -36,7 +43,12 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
       set('meta[property="og:url"]', 'content', SITE + lang + '/');
       set('meta[property="og:locale"]', 'content', locale);
       const ld = d.querySelector('script[type="application/ld+json"]');
-      if (ld) { const j = JSON.parse(ld.textContent); j.inLanguage = lang; j.url = SITE + lang + '/'; j.name = d.querySelector('meta[property="og:site_name"]').content; ld.textContent = JSON.stringify(j); }
+      // JSON-LD: страница своя на каждом языке, организация, сайт и приложение — общие
+      if (ld) {
+        const j = JSON.parse(ld.textContent), url = SITE + lang + '/';
+        for (const n of j['@graph']) if (n['@type'] === 'WebPage') Object.assign(n, {'@id': url + '#webpage', url, name: d.title, inLanguage: lang});
+        ld.textContent = JSON.stringify(j);
+      }
       return '<!DOCTYPE html>\n' + h.outerHTML + '\n';
     }, {lang, locale, SITE});
     // пути: страница лежит на уровень глубже

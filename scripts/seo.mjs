@@ -1,0 +1,159 @@
+// Файлы для поисковых роботов: robots.txt, sitemap.xml и страница 404. Создаёт scripts/build.js.
+//
+// Sitemap не пишется руками: в него попадают только собранные страницы, которые можно индексировать —
+// без noindex и с canonical на самих себя. Языковые версии берутся из hreflang в <head>
+// и проверяются на взаимность: если en ссылается на de, а de на en — нет, сборка падает.
+// Адрес сайта — один на весь проект, в seo.json (переезд на свой домен — правка этого файла,
+// canonical и hreflang в index.html и перегенерация en/de: docs/seo/README.md).
+import {readFile, readdir} from 'node:fs/promises';
+import {join, relative, sep} from 'node:path';
+
+export const SEO = JSON.parse(await readFile(new URL('../seo.json', import.meta.url), 'utf8'));
+
+// Атрибуты тега: <link rel="alternate" hreflang="en" href="…"> → {rel, hreflang, href}
+const attrs = tag => Object.fromEntries([...tag.matchAll(/([a-z:-]+)\s*=\s*"([^"]*)"/gi)].map(m => [m[1].toLowerCase(), m[2]]));
+const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map(m => attrs(m[0]));
+
+/** Что видит робот в <head>: запрет индексации, canonical и языковые версии. */
+export function headInfo(html) {
+  const robots = tags(html, 'meta').filter(a => (a.name || '').toLowerCase() === 'robots').map(a => a.content || '').join(',');
+  const links = tags(html, 'link');
+  const canonical = links.find(a => a.rel === 'canonical')?.href || null;
+  const alternates = Object.fromEntries(links.filter(a => a.rel === 'alternate' && a.hreflang).map(a => [a.hreflang, a.href]));
+  return {noindex: /noindex/i.test(robots), canonical, alternates};
+}
+
+async function walk(dir) {
+  const res = [];
+  for (const e of await readdir(dir, {withFileTypes: true})) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) res.push(...await walk(p)); else res.push(p);
+  }
+  return res.sort();
+}
+
+/**
+ * Страницы для sitemap: собранные HTML без noindex, у которых canonical указывает на них же.
+ * @param {string} out папка сборки
+ * @param {string} site адрес сайта с «/» в конце
+ */
+export async function indexablePages(out, site) {
+  const pages = [];
+  for (const f of await walk(out)) {
+    if (!f.endsWith('.html')) continue;
+    const rel = relative(out, f).split(sep).join('/');
+    const url = site + rel.replace(/(^|\/)index\.html$/, '$1');
+    const info = headInfo(await readFile(f, 'utf8'));
+    if (info.noindex || info.canonical !== url) continue;
+    pages.push({url, alternates: info.alternates});
+  }
+  // главная — первой
+  return pages.sort((a, b) => a.url.localeCompare(b.url));
+}
+
+/** Проверка hreflang: версии ссылаются друг на друга и на себя, есть x-default, все адреса — в sitemap. */
+export function checkAlternates(pages) {
+  const byUrl = new Map(pages.map(p => [p.url, p]));
+  const errors = [];
+  for (const p of pages) {
+    const alt = p.alternates, langs = Object.keys(alt);
+    if (!langs.length) continue;
+    if (!Object.values(alt).includes(p.url)) errors.push(`${p.url}: среди hreflang нет ссылки на себя`);
+    if (!alt['x-default']) errors.push(`${p.url}: нет hreflang="x-default"`);
+    for (const [l, u] of Object.entries(alt)) {
+      const other = byUrl.get(u);
+      if (!other) { errors.push(`${p.url}: hreflang="${l}" ведёт на ${u} — страницы нет среди индексируемых`); continue; }
+      for (const [l2, u2] of Object.entries(alt)) if (other.alternates[l2] !== u2) errors.push(`${u}: hreflang="${l2}" не совпадает с ${p.url}`);
+    }
+  }
+  return [...new Set(errors)];
+}
+
+const xml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function sitemapXml(pages) {
+  const urls = pages.map(p => {
+    const alt = Object.entries(p.alternates).map(([l, u]) => `\n    <xhtml:link rel="alternate" hreflang="${xml(l)}" href="${xml(u)}"/>`).join('');
+    return `  <url><loc>${xml(p.url)}</loc>${alt}</url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+/**
+ * robots.txt. Служебные адреса не закрываются Disallow: робот должен прочитать их noindex,
+ * иначе страница может попасть в выдачу по внешним ссылкам — без описания.
+ * Clean-param — для Яндекса: ?home, ?demo и ?sport не создают отдельных страниц.
+ * Файл действует, только если лежит в корне домена (на likreina.github.io/lia_fit/ его не читают).
+ */
+export function robotsTxt({site, test}) {
+  const head = '# STREBIVO: правила для поисковых роботов. Файл создаёт scripts/build.js — не правь вручную.\n';
+  if (test) return head + '# Тестовая версия: каждая страница отдаёт noindex (заголовок X-Robots-Tag и meta).\n# Disallow не ставим: иначе робот не увидит noindex.\nUser-agent: *\nAllow: /\n';
+  const path = new URL(site).pathname;
+  return head + `User-agent: *\nAllow: /\nClean-param: home&demo&sport ${path}\n\nSitemap: ${site}sitemap.xml\n`;
+}
+
+/**
+ * Страница 404: настоящий статус 404 и noindex, ссылки на главную на трёх языках.
+ * Открывается по любому несуществующему адресу на любой глубине, поэтому без внешних файлов и с абсолютными ссылками.
+ */
+export function notFoundHtml({home}) {
+  const a = (href, text) => `<a href="${xml(href)}">${text}</a>`;
+  return `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Страница не найдена · Page not found · Seite nicht gefunden — STREBIVO</title>
+<style>
+/* значения — из assets/css/tokens.css (--bg, --ink, --mute, --acc-ink): страница не грузит внешних файлов */
+:root{color-scheme:light dark;--fg:light-dark(#111,#f5f5f5);--mut:light-dark(#5c5c5c,#aaa);--bg:light-dark(#f5f5f5,#101010);--acc:light-dark(#c42a1e,#f0473a)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:48px 24px}
+h1{font-size:32px;line-height:1.2;margin:0 0 24px}
+p{margin:0 0 12px;color:var(--mut)}
+p[lang]{margin-top:24px}
+a{color:var(--acc);font-weight:600;display:inline-block;min-height:44px;line-height:44px}
+</style>
+</head>
+<body>
+<main>
+<h1>404 · STREBIVO</h1>
+<p>Такой страницы нет. Возможно, адрес изменился.</p>
+${a(home, 'На главную')}
+<p lang="en">This page does not exist. The address may have changed.</p>
+${a(home + 'en/', 'Go to the home page')}
+<p lang="de">Diese Seite gibt es nicht. Vielleicht hat sich die Adresse geändert.</p>
+${a(home + 'de/', 'Zur Startseite')}
+</main>
+</body>
+</html>
+`;
+}
+
+/**
+ * Коды подтверждения прав в Google Search Console и Яндекс Вебмастере (seo.json → verification) —
+ * meta-теги для главной основной версии. Код — только буквы, цифры, «-» и «_».
+ */
+export function verificationMeta(v = SEO.verification || {}) {
+  const names = {google: 'google-site-verification', yandex: 'yandex-verification'};
+  return Object.entries(names).filter(([k]) => v[k]).map(([k, name]) => {
+    if (!/^[A-Za-z0-9_-]{8,100}$/.test(v[k])) throw new Error(`seo.json: неверный код подтверждения ${k}`);
+    return `<meta name="${name}" content="${v[k]}">`;
+  }).join('\n');
+}
+
+/**
+ * Все файлы для роботов одной сборки.
+ * @returns {Promise<Record<string, string>>} путь в папке сборки → содержимое
+ */
+export async function seoFiles(out, {test, site = SEO.site}) {
+  const files = {'robots.txt': robotsTxt({site, test}), '404.html': notFoundHtml({home: test ? '/' : site})};
+  if (test) return files;
+  const pages = await indexablePages(out, site);
+  if (!pages.length) throw new Error('sitemap: нет ни одной индексируемой страницы (canonical на себя и без noindex)');
+  const errors = checkAlternates(pages);
+  if (errors.length) throw new Error('hreflang:\n' + errors.join('\n'));
+  files['sitemap.xml'] = sitemapXml(pages);
+  return files;
+}
