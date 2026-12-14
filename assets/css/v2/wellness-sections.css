@@ -145,8 +145,10 @@
 #recoveryView table[aria-labelledby=rx-phase-strength] tbody th { white-space:nowrap; }
 @media (max-width:399px) {
   #recoveryView .rx-phase-card { padding-inline:var(--s1); }
-  #recoveryView .rx-phase-card table tr > :first-child { width:45%; }
-  #recoveryView .rx-phase-card table tr > :nth-child(2) { width:23%; padding-inline-end:0; }
+  /* Let the unbroken phase names and count header size their columns in fallback fonts. */
+  #recoveryView table[aria-labelledby=rx-phase-strength] { table-layout:auto; }
+  #recoveryView table[aria-labelledby=rx-phase-strength] tr > :is(:first-child,:nth-child(2)) { width:auto; }
+  #recoveryView table[aria-labelledby=rx-phase-strength] tr > :nth-child(2) { padding-inline-end:0; }
 }
 
 
