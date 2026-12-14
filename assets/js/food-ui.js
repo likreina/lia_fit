@@ -104,11 +104,66 @@ export function fdTot(){const only=$('#fd_only').checked;$('.fdkcal').hidden=!on
 function fdEntry(){const name=$('#fd_q').value.trim(),meal=$('#fd_meal').value;
   if($('#fd_only').checked){const k=num($('#fd_kc').value);return k>0?{name,meal,kcal:k}:null}
   const g=num($('#fd_g').value),k=num($('#fd_k').value);return g>0&&k!=null?{name,meal,g,k100:k,p100:num($('#fd_p').value),f100:num($('#fd_f').value),c100:num($('#fd_c').value)}:null}
-export function openFD(meal,e){fEdit=e||null;$('#fdvt').textContent=e?'Изменить запись':'Добавить еду';$('#fd_meal').value=e?.meal||meal||'snack';
+const editCopy={
+  ru:{portion:'Порция, г',untitled:'Без названия',meal:'Приём пищи',meals:['Завтрак','Обед','Ужин','Перекус'],
+    energy:'Калории порции',badPortion:'Укажи граммы порции',badEnergy:'Укажи калории порции'},
+  en:{portion:'Portion, g',untitled:'Untitled entry',meal:'Meal',meals:['Breakfast','Lunch','Dinner','Snack'],
+    energy:'Calories per portion',badPortion:'Enter the portion in grams',badEnergy:'Enter the calories per portion'},
+  de:{portion:'Portion, g',untitled:'Eintrag ohne Namen',meal:'Mahlzeit',meals:['Frühstück','Mittagessen','Abendessen','Zwischenmahlzeit'],
+    energy:'Kalorien pro Portion',badPortion:'Gib die Portion in Gramm ein',badEnergy:'Gib die Kalorien pro Portion ein'},
+};
+const editText=()=>editCopy[locale().slice(0,2)]||editCopy.ru;
+function setupFoodEditor(){
+  const form=$('#fdform'),heading=$('#fdvt'),meal=$('#fd_meal'),portion=$('#fd_g'),calories=$('#fd_kc');
+  const amountLabel=document.createElement('span'),energyLabel=document.createElement('span');
+  portion.before(amountLabel);portion.parentElement.firstChild.remove();
+  calories.before(energyLabel);calories.parentElement.firstChild.remove();
+  const title=document.createElement('span');title.translate=false;
+  const cancel=$('#fd_cancel'),remove=$('#fd_del'),save=form.querySelector('[type=submit]'),footer=remove.parentElement;
+  const actions=document.createElement('div');actions.className='fd-edit-meal';actions.hidden=true;
+  const label=document.createElement('p');label.id='fd-edit-meal-title';label.className='f';
+  const group=document.createElement('div');group.className='fd-edit-segments';group.setAttribute('role','group');group.setAttribute('aria-labelledby',label.id);
+  actions.append(label,group);$('#fd_tot').before(actions);
+  for(const [k] of MEALS){
+    const b=document.createElement('button');b.type='button';b.dataset.fdEditMeal=k;group.append(b);
+  }
+  const selectMeal=()=>{
+    for(const b of group.children)b.setAttribute('aria-pressed',String(b.dataset.fdEditMeal===meal.value));
+  };
+  group.addEventListener('click',ev=>{
+    const button=ev.target.closest('[data-fd-edit-meal]');if(!button)return;
+    meal.value=button.dataset.fdEditMeal;selectMeal();
+  });
+  meal.addEventListener('change',selectMeal);
+  form.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter'||ev.isComposing||!ev.target.matches('#fd_g,#fd_kc'))return;
+    ev.preventDefault();ev.target.blur();
+  });
+  return e=>{
+    const copy=editText();
+    form.classList.toggle('fd-is-edit',!!e);
+    $('#fdv').classList.toggle('ds',!!e);
+    actions.hidden=!e;
+    if(e){
+      save.after(cancel);footer.append(remove);
+      title.textContent=e.name||copy.untitled;heading.replaceChildren(title);
+      label.textContent=copy.meal;
+      for(const [i,b] of [...group.children].entries())b.textContent=copy.meals[i];
+      selectMeal();
+    }else{
+      save.before(cancel);footer.prepend(remove);heading.textContent='Добавить еду';
+    }
+    amountLabel.textContent=e?copy.portion:'Граммы';
+    energyLabel.textContent=e?copy.energy:'Калории порции';
+  };
+}
+let showFoodEditor;
+export function openFD(meal,e){fEdit=e||null;$('#fd_meal').value=e?.meal||meal||'snack';
+  clearTimeout(offT);offAC?.abort();$('#fd_off').textContent='';
   $('#fd_q').value=e?.name||'';$('#fd_g').value=e?.g?fmt(e.g):'';$('#fd_k').value=e?.k100!=null?fmt(e.k100):'';$('#fd_p').value=e?.p100!=null?fmt(e.p100):'';$('#fd_f').value=e?.f100!=null?fmt(e.f100):'';$('#fd_c').value=e?.c100!=null?fmt(e.c100):'';
-  $('#fd_only').checked=!!(e&&e.k100==null);$('#fd_kc').value=e?.kcal?fmt(e.kcal):'';$('#fd_del').hidden=!e;$('#fd_err').textContent='';$('#fd_sug').innerHTML='';fdTot();
-  C.openOv($('#fdv'));(C.mob.matches?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
-export function initFood(ctx){C=ctx;fDay=C.today();
+  $('#fd_only').checked=!!(e&&e.k100==null);$('#fd_kc').value=e?.kcal!=null?fmt(e.kcal):'';$('#fd_del').hidden=!e;$('#fd_err').textContent='';$('#fd_sug').innerHTML='';showFoodEditor(e);fdTot();
+  C.openOv($('#fdv'));(e||C.mob.matches?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
+export function initFood(ctx){C=ctx;fDay=C.today();showFoodEditor=setupFoodEditor();
 const head=$('#tab-food .fhead'),week=document.createElement('div');
 week.id='uxFoodWeek';week.className='ds ux-food-week';week.setAttribute('role','group');week.setAttribute('aria-label',text('Дни недели'));
 head.after(week);
@@ -155,10 +210,30 @@ for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEven
 $('#fd_only').addEventListener('change',fdTot);
 $('#fd_cancel').onclick=()=>C.dismiss($('#fdv'));
 new MutationObserver(()=>{if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});
-$('#fd_del').onclick=()=>{const e=fEdit;C.change({t:'fdel',id:e.id});C.closeOv($('#fdv'));C.flash('Запись удалена',{label: 'Вернуть',fn:()=>C.change({t:'fup',e})})};
-$('#fdform').addEventListener('submit',ev=>{ev.preventDefault();const e=fdEntry();
-  if(!e){$('#fd_err').textContent=$('#fd_only').checked?'Укажи калории порции':'Укажи граммы и калории на 100 г (или выбери продукт из списка)';return}
-  if(!e.name&&!$('#fd_only').checked){$('#fd_err').textContent='Напиши, что это за продукт';$('#fd_q').focus();return}
-  const id=fEdit?.id||('f-'+fDay+'-'+Date.now().toString(36));if(!C.record({t:'fup',e:{...e,id,date:fEdit?.date||fDay}},$('#fd_err')))return;C.closeOv($('#fdv'));C.receipt(fEdit?'Запись обновлена':'Добавлено')});
+$('#fd_del').onclick=()=>{
+  const e=fEdit;
+  if(!C.record({t:'fdel',id:e.id},$('#fd_err')))return;
+  C.closeOv($('#fdv'));C.receipt('Запись удалена',{label:'Вернуть',fn:()=>{
+    if(C.record({t:'fup',e},$('#fd_err')))C.receipt('Запись обновлена');
+    else C.receipt('Не удалось сохранить на устройстве');
+  }});
+};
+$('#fdform').addEventListener('submit',ev=>{ev.preventDefault();
+  const only=$('#fd_only').checked;
+  if(fEdit){
+    // The compact editor changes only fields it displays; legacy recipes and precision stay intact.
+    const input=$(only?'#fd_kc':'#fd_g'),value=num(input.value),key=only?'kcal':'g';
+    // An imported true zero is a record, not an empty field. Keep it when only the meal changes.
+    if(!(value>0)&&!(only&&value===0&&fEdit.kcal===0)){$('#fd_err').textContent=editText()[only?'badEnergy':'badPortion'];input.focus();return;}
+    const next={...fEdit,meal:$('#fd_meal').value,[key]:input.value===fmt(fEdit[key])?fEdit[key]:value};
+    if(!C.record({t:'fup',e:next},$('#fd_err')))return;
+  }else{
+    const e=fdEntry();
+    if(!e){$('#fd_err').textContent=only?'Укажи калории порции':'Укажи граммы и калории на 100 г (или выбери продукт из списка)';return}
+    if(!e.name&&!only){$('#fd_err').textContent='Напиши, что это за продукт';$('#fd_q').focus();return}
+    if(!C.record({t:'fup',e:{...e,id:'f-'+fDay+'-'+Date.now().toString(36),date:fDay}},$('#fd_err')))return;
+  }
+  C.closeOv($('#fdv'));C.receipt(fEdit?'Запись обновлена':'Добавлено');
+});
 
 }
