@@ -51,7 +51,7 @@ for(const [width,height,lang,theme,keyword,count,equipment,family] of [
       await expect(card.getByText('Hip Thrust am Gerät',{exact:true})).toBeVisible();
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const open=card.locator(`[data-ltq="${main}"]`);
+    const open=card.locator(`[data-library-open="${main}"]`);
     await query.press('ArrowDown');await expect(open).toBeFocused();
     expect((await open.boundingBox()).height).toBeGreaterThanOrEqual(44);
     if(process.env.DOT_UX19_EVIDENCE)await page.screenshot({path:info.outputPath(`ux19-family-${width}-${lang}-${theme}.png`)});

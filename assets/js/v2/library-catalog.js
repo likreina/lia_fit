@@ -11,15 +11,15 @@ const catalog=new Map(CATALOG.map(c=>[c.n,c]));
 const labels={
   ru:{variants:n=>n%10===1&&n%100!==11?'вариант':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'варианта':'вариантов',
     families:n=>n%10===1&&n%100!==11?'семейство':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'семейства':'семейств',
-    logged:'в дневнике',muscles:'на',picker:'Варианты выполнения',none:'Ничего не найдено — проверь название или сбрось фильтры.',
+    logged:'в дневнике',muscles:'на',picker:'Варианты выполнения',choose:'Выбери упражнение, чтобы посмотреть технику.',none:'Ничего не найдено — проверь название или сбрось фильтры.',
     family:'Семейство',variant:'Вариант',conditions:'Условия',atEntry:'Выбираются при записи подхода',
     used:(n,date)=>`В дневнике ${n} ${raz(n)}, последний ${date}`,addFavorite:'В избранное',removeFavorite:'Убрать из избранного'},
   en:{variants:n=>n===1?'variant':'variants',families:n=>n===1?'family':'families',logged:'in the diary',muscles:'muscles',
-    picker:'Exercise variants',none:'No results. Check the name or reset the filters.',
+    picker:'Exercise variants',choose:'Choose an exercise to see its technique.',none:'No results. Check the name or reset the filters.',
     family:'Family',variant:'Variant',conditions:'Conditions',atEntry:'Chosen when logging a set',
     used:(n,date)=>`In the diary: ${n} ${n===1?'session':'sessions'}, last ${date}`,addFavorite:'Add to favourites',removeFavorite:'Remove from favourites'},
   de:{variants:n=>n===1?'Variante':'Varianten',families:n=>n===1?'Familie':'Familien',logged:'im Tagebuch',muscles:'Muskeln',
-    picker:'Übungsvarianten',none:'Keine Ergebnisse. Prüfe den Namen oder setze die Filter zurück.',
+    picker:'Übungsvarianten',choose:'Wähle eine Übung, um ihre Technik zu sehen.',none:'Keine Ergebnisse. Prüfe den Namen oder setze die Filter zurück.',
     family:'Familie',variant:'Variante',conditions:'Bedingungen',atEntry:'Werden beim Eintragen des Satzes gewählt',
     used:(n,date)=>`Im Tagebuch: ${n} ${n===1?'Training':'Trainings'}, zuletzt ${date}`,addFavorite:'Zu Favoriten hinzufügen',removeFavorite:'Aus Favoriten entfernen'},
 };
