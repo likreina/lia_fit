@@ -21,11 +21,17 @@ for (const [name, dev] of LIST) {
         await expect(page.locator('#tab-' + t)).toBeVisible();
         const r = await page.evaluate(() => {
           const tabs = document.querySelector('nav.tabs').getBoundingClientRect();
-          const fixedBottom = getComputedStyle(document.querySelector('nav.tabs')).position === 'fixed';
-          return {sw: document.documentElement.scrollWidth, w: innerWidth, pad: parseFloat(getComputedStyle(document.body).paddingBottom), tabsH: tabs.height, fixedBottom};
+          const view = document.querySelector('#appView');
+          const content = view.getBoundingClientRect();
+          return {sw: document.documentElement.scrollWidth, w: innerWidth, overflow: view.scrollWidth - view.clientWidth,
+            gap: innerWidth < 600 ? tabs.top - content.bottom : content.left - tabs.right,
+            edge: innerWidth < 600 ? innerHeight - tabs.bottom : tabs.left, height: tabs.height};
         });
         expect(r.sw, `${t}: ширина`).toBeLessThanOrEqual(r.w);
-        if (r.fixedBottom) expect(r.pad, `${t}: отступ под нижней панелью`).toBeGreaterThanOrEqual(r.tabsH);
+        expect(r.overflow, t).toBeLessThanOrEqual(1);
+        expect(r.gap, `${t}: меню не перекрывает содержимое`).toBeGreaterThanOrEqual(-1);
+        expect(Math.abs(r.edge), `${t}: панель у края экрана`).toBeLessThanOrEqual(1);
+        expect(r.height, t).toBeGreaterThanOrEqual(44);
       }
     });
 

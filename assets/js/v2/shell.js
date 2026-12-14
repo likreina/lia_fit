@@ -262,7 +262,7 @@ export function createShell(app) {
   }
   function start() {
     document.addEventListener('focusin',event=>{
-      const form=event.target.closest('main form:not([role=search])');
+      const form=event.target.closest('main form:not([role=search],#hl_form,#cy_set)');
       if(form&&!edited.has(form))edited.set(form,snapshot(form));
     });
     document.addEventListener('submit',e=>{
@@ -294,7 +294,7 @@ export function createShell(app) {
           return;
         }
         app.closeOv(ov,true);
-        if(address.split('?')[0]!==location.hash.split('?')[0])route();
+        if((address.split('?')[0]||'#progress')!==(location.hash.split('?')[0]||'#progress'))route();
         else address=location.hash;
         return;
       }
@@ -318,7 +318,7 @@ export function createShell(app) {
     document.addEventListener('keydown',e=>{
       if(e.defaultPrevented||e.isComposing||e.key!=='Enter'||!e.target.matches('input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=file])'))return;
       const form=e.target.closest('form:not([role=search])');
-      if(!form||e.target.list||e.target.matches('[aria-expanded=true]'))return;
+      if(!form||form.closest('#lv')||e.target.list||e.target.matches('[aria-expanded=true]'))return;
       e.preventDefault();
       const fields=[...form.querySelectorAll('input:enabled:not([type=hidden],[type=checkbox],[type=radio],[type=file],[type=submit])')].filter(el=>el.getClientRects().length);
       const next=fields[fields.indexOf(e.target)+1];
