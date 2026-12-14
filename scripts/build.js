@@ -61,14 +61,22 @@ await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js'], bundle: tru
 await rm(`${out}/assets/js`, {recursive: true});
 await cp(tmp, `${out}/assets/js`, {recursive: true});
 await rm(tmp, {recursive: true});
-for (const f of await readdir('assets/css')) await build({entryPoints: [`assets/css/${f}`], minify: true, charset: 'utf8', outfile: `${out}/assets/css/${f}`,
+for (const f of await walk('assets/css')) if (f.endsWith('.css')) await build({entryPoints: [f], minify: true, charset: 'utf8', outfile: join(out, f),
   allowOverwrite: true, logLevel: 'warning'});
+
+// Контрольная форма только в превью PR и локальной матрице. В оболочку SW не входит.
+const preview = test && (process.env.GITHUB_EVENT_NAME === 'pull_request' || process.env.UX_PREVIEW === '1');
+if (preview) {
+  await cp('tests/preview', join(out, 'ui'), {recursive: true});
+  await cp('assets/js/v2/components.js', join(out, 'ui/components.js'));
+}
 
 // Версия сборки — из всех входных файлов: страницы, assets, словари, brand.json, package.json и сам
 // скрипт сборки. Любая правка, которая меняет результат, меняет версию (и кэш у пользователей).
 const hash = createHash('sha256');
 for (const f of files) for (const p of (await stat(f)).isDirectory() ? await walk(f) : [f]) hash.update(p).update(await readFile(p));
 for (const f of ['brand.json', 'package.json', 'package-lock.json', 'scripts/build.js', 'scripts/sw.mjs']) hash.update(f).update(await readFile(f));
+if (preview) for (const p of await walk('tests/preview')) hash.update(p).update(await readFile(p));
 const v = hash.digest('hex').slice(0, 10);
 // version.json: номер версии продукта, сборка, коммит и дата — показываются в профиле и справке
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));

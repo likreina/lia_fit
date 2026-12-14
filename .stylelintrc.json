@@ -13,5 +13,29 @@
     "custom-property-no-missing-var-function": true,
     "keyframe-declaration-no-important": true,
     "no-invalid-double-slash-comments": true
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "assets/css/v2/**/*.css"
+      ],
+      "rules": {
+        "color-no-hex": true,
+        "color-named": "never",
+        "function-disallowed-list": [
+          "/^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|.*gradient|drop-shadow)$/i"
+        ],
+        "property-disallowed-list": [
+          "box-shadow",
+          "text-shadow",
+          "font"
+        ],
+        "declaration-property-value-allowed-list": {
+          "/^(?:font-size|border(?:-.*)?-radius)$/": [
+            "/^var\\(--[a-z0-9-]+\\)$/"
+          ]
+        }
+      }
+    }
+  ]
 }

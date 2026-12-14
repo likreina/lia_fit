@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STREBIVO — остальные разделы</title>
+<link rel="stylesheet" href="../../../tests/preview/fonts.css">
+
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#E9E9E9,#070707);--pgink:light-dark(#111,#EDEDED);--pgmute:light-dark(#5C5C5C,#A3A3A3);--pgline:light-dark(#D3D3D3,#2C2C2C);--pgcard:light-dark(#fff,#151515)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--pgink);font:16px/24px Inter,system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:24px;padding:16px 24px 48px;max-width:1880px;margin:0 auto;align-items:start}
+@media (max-width:1400px){.wrap{grid-template-columns:280px minmax(0,1fr)}.side.r{grid-column:1/-1}}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);padding:16px}}
+h1.pt{font-size:28px;line-height:36px;margin:0 0 8px;font-weight:700}
+.side p,.side li{font-size:14px;line-height:20px;color:var(--pgmute)}
+.side h3{font-size:16px;line-height:24px;margin:16px 0 8px}
+.side ul{margin:0;padding-left:18px}.side li{margin-bottom:8px}.side li b{color:var(--pgink);font-weight:600}
+.side a{color:var(--pgink)}
+.ctl{display:grid;gap:16px;background:var(--pgcard);border:1px solid var(--pgline);border-radius:8px;padding:16px;margin-top:16px}
+.ctl .g{display:grid;gap:8px}.ctl .g>span{font-size:14px;color:var(--pgmute)}
+.seg2{display:flex;flex-wrap:wrap;border:1px solid var(--pgline);border-radius:6px;overflow:hidden}
+.seg2 button{flex:1 1 auto;border:0;background:none;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--pgink);min-height:44px;padding:0 8px;cursor:pointer}
+.seg2 button+button{border-left:1px solid var(--pgline)}.seg2 button.on{background:var(--pgink);color:var(--pg)}
+.scrl{display:grid;border:1px solid var(--pgline);border-radius:6px;overflow:hidden}
+.scrl .gh{font-size:14px;color:var(--pgmute);padding:8px 12px 4px;border-top:1px solid var(--pgline)}
+.scrl .gh:first-child{border-top:0}
+.scrl button{border:0;background:none;color:var(--pgink);text-align:left;min-height:44px;padding:8px 12px;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;display:flex;gap:8px}
+.scrl button i{font-style:normal;color:var(--pgmute);width:24px;flex:none}
+.scrl button.on{background:var(--pgink);color:var(--pg)}.scrl button.on i{color:var(--pg)}
+select.ps{min-height:44px;border:1px solid var(--pgline);border-radius:6px;background:var(--pgcard);color:var(--pgink);font:500 14px Inter,system-ui,sans-serif;padding:0 8px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap0{font-size:14px;color:var(--pgmute);text-align:center}
+.dev{position:relative;border:1px solid var(--pgline);border-radius:8px;overflow:hidden;background:#000;flex:none;transform-origin:top left}
+.st{display:inline-block;font-size:14px;font-weight:600;border-radius:6px;padding:0 4px;margin-left:4px;box-shadow:inset 0 0 0 1px var(--pgline)}
+.st.new{box-shadow:inset 0 0 0 1px #8A4B00;color:light-dark(#8A4B00,#F5B547)}
+
+/* STREBIVO DS 2.0 — общий слой для всех прототипов. Значения только из tokens.css и DESIGN.md:
+   отступы 4·8·16·24·32·48·64; радиусы --r 6 (кнопки, поля, чипы, плашки), --rl 8 (карточки, листы, окна), круг — только метки, кольца и бегунок переключателя;
+   шрифт 14/20 · 16/24 · 20/28 · 28/36 (компьютер 32/40) · 40/44; цель касания 44 × 44. */
+.app{--bg:#F5F5F5;--card:#FFFFFF;--card2:#F7F7F7;--ink:#111111;--mute:#5C5C5C;--line:#E3E3E3;--soft:#F4F4F4;
+ --acc:#D62D20;--acc2:#B8241A;--acc-ink:#C42A1E;--on-acc:#FFFFFF;--accsoft:rgba(214,45,32,.07);
+ --ok:#1F7A3A;--ok-soft:#E7F4EC;--warn:#8A4B00;--warn-soft:#FBF0DD;--err:#B42318;--err-soft:#FCEBE9;
+ --d1:#111111;--d2:#2F6FB5;--d3:#C77700;--d4:#7A4BB0;--scrim:rgba(0,0,0,.4);
+ --s0:4px;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;
+ --r:6px;--rl:8px;--tap:44px;--bar:64px;
+ background:var(--bg);color:var(--ink);font:400 16px/24px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.app.dk{--bg:#101010;--card:#191919;--card2:#252525;--ink:#F5F5F5;--mute:#AAAAAA;--line:#343434;--soft:#1A1A1A;
+ --acc2:#E5463A;--acc-ink:#F0473A;--accsoft:rgba(240,71,58,.12);--ok:#48B68A;--ok-soft:#12291D;--warn:#F5B547;--warn-soft:#33260E;--err:#DC7272;--err-soft:#341818;
+ --d1:#F5F5F5;--d2:#6FA8E8;--d3:#F0A23A;--d4:#B590E6;--scrim:rgba(0,0,0,.6)}
+.app *,.app *::before,.app *::after{box-sizing:border-box;min-width:0}
+:where(.app) :is(button,a,input,select){font:inherit;color:inherit}
+:where(.app) button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:where(.app) a{text-decoration:none}
+.app :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app h1,.app h2,.app h3,.app p{margin:0}
+/* шрифт */
+.t-h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.01em}
+.t-h2{font-size:20px;line-height:28px;font-weight:600}
+.t-big{font-size:40px;line-height:44px;font-weight:600}
+.t-b{font-size:16px;line-height:24px}
+.t-s,.sub{font-size:14px;line-height:20px;color:var(--mute)}
+.lbl{font-size:14px;line-height:20px;color:var(--mute)}
+@container (min-width:900px){.t-h1{font-size:32px;line-height:40px}}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:16px;height:16px}
+.row{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+.col{display:grid;gap:var(--s2)}
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;padding:0 var(--s3);border-radius:var(--r);font-weight:600;font-size:16px;line-height:24px;white-space:nowrap}
+.btn.p{background:var(--acc);color:var(--on-acc)}
+.btn.p:active,.btn.p.pr{background:var(--acc2)}
+.btn.s{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.s:active,.btn.s.pr{background:var(--soft)}
+.btn.sm{min-height:44px;padding:0 var(--s2)}
+.btn.w{width:100%}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.lnk{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap);text-decoration:underline;text-underline-offset:3px;font-size:16px}
+.lnk.sm{font-size:14px}
+.lnk.d{color:var(--err)}
+.ib{width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);flex:none}
+.ib.b{box-shadow:inset 0 0 0 1px var(--line)}
+.ib:active{background:var(--soft)}
+/* чип: зона касания 44, видимая плашка 36 (рисуется ::before) */
+.chip{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:var(--s0);min-height:var(--tap);min-width:var(--tap);padding:0 var(--s2);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none}
+.chip::before{content:"";position:absolute;inset:var(--s0) 0;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);z-index:-1}
+.chip.on{color:var(--bg)}
+.chip.on::before{background:var(--ink);box-shadow:none}
+.chip[disabled]{opacity:.4}
+.chips{display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;padding:0 var(--s2);margin:0 calc(-1 * var(--s2))}
+.chips::-webkit-scrollbar{display:none}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.seg button{min-height:var(--tap);padding:0 var(--s2);font-size:14px;font-weight:500}
+.seg button+button{box-shadow:inset 1px 0 0 var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+/* переключатель: зона 44 × 52, дорожка 24 × 40 */
+.sw{position:relative;width:52px;height:var(--tap);flex:none}
+.sw::before{content:"";position:absolute;left:6px;top:10px;width:40px;height:24px;border-radius:12px;background:var(--line)}
+.sw::after{content:"";position:absolute;left:10px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--card);transition:transform .15s}
+.sw[aria-checked=true]::before{background:var(--ink)}
+.sw[aria-checked=true]::after{transform:translateX(16px);background:var(--bg)}
+/* поля */
+.fld{display:grid;gap:var(--s0)}
+.fld label{font-size:14px;line-height:20px;color:var(--mute)}
+.fld input,.fld .sel{height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);font-size:16px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.fld input::placeholder{color:var(--mute)}
+.fld.f input,.fld input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
+.fld.e input{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}
+.fld .msg{font-size:14px;line-height:20px;display:flex;gap:var(--s0);align-items:center;color:var(--mute)}
+.fld.e .msg{color:var(--err)}
+.fld.x input{opacity:.45}
+.srch{display:flex;align-items:center;gap:var(--s1);height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);color:var(--mute)}
+.srch input{border:0;background:none;outline:0;height:100%;flex:1;font-size:16px;color:var(--ink)}
+.srch:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.app .srch input:focus-visible{outline:0}
+/* степпер */
+.stp .f{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;height:52px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.stp .f button{font-size:20px}
+.stp .v{display:flex;align-items:center;justify-content:center;border-inline:1px solid var(--line);font-size:20px;font-weight:600}
+.stp.g .v{color:var(--mute);font-weight:400}
+.stp.fo .f{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stp.x{opacity:.45}
+/* шапка раздела */
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s1)}
+.hdr .d{font-size:14px;line-height:20px;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:var(--s0);min-height:56px}
+.bar .tt{flex:1;font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* карточки и строки */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rl)}
+.card.pad{padding:var(--s2)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:56px;padding:var(--s1) var(--s2);border-top:1px solid var(--line);width:100%;text-align:left}
+.li:first-child{border-top:0}
+.li .v{color:var(--mute);font-size:14px;white-space:nowrap}
+.li b{font-weight:600}
+.empty{text-align:center;padding:var(--s3) var(--s2)}
+.empty .ei{width:48px;height:48px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;margin-bottom:var(--s1)}
+/* показатели */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:var(--s2)}
+.stats>div{padding:0 var(--s1);border-left:1px solid var(--line)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats b{display:block;font-size:20px;line-height:28px;font-weight:600}
+.dl{font-size:14px;font-weight:600}
+.dl.up{color:var(--ok)}.dl.dn{color:var(--mute)}
+.na{color:var(--mute);font-weight:400}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:20px;color:var(--mute)}
+.ring svg{width:72px;height:72px}
+.ring b{color:var(--ink);font-weight:600}
+/* справочные плашки (не нажимаются — 32; нажимаемые — зона 44) */
+.ti{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:0 var(--s1);border-radius:var(--r);font-size:14px;line-height:20px;white-space:nowrap}
+.ti b{font-weight:600}
+.ti.prev{color:var(--mute);padding-left:0}.ti.pr{box-shadow:inset 0 0 0 1px var(--ink)}.ti.plan{background:var(--ink);color:var(--bg)}
+button.ti{position:relative;isolation:isolate;min-height:var(--tap)}
+.ti.rec::before{content:"";position:absolute;inset:6px 0;border:1px dashed var(--mute);border-radius:var(--r);z-index:-1}
+.ti.rec b{text-decoration:underline;text-underline-offset:3px}
+/* метки подходов */
+.dt{display:inline-flex;align-items:center;gap:var(--s0);min-height:var(--tap);padding:0 var(--s1);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:600}
+.dt i{font-style:normal;font-size:14px;line-height:20px;font-weight:700}
+.dt.dn{background:var(--ink);color:var(--bg);box-shadow:none}.dt.cu{box-shadow:inset 0 0 0 2px var(--ink)}.dt.pl{color:var(--mute)}
+.scale{display:grid;gap:var(--s1)}
+.scale button{min-height:var(--tap);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500}
+.scale button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+/* уведомления */
+.bn{display:flex;gap:var(--s1);align-items:flex-start;padding:var(--s1) var(--s2);border-radius:var(--r);font-size:14px;line-height:20px}
+.bn>svg{margin-top:2px}
+.bn b{font-weight:600}
+.bn.i{background:var(--card2);border:1px solid var(--line)}
+.bn.w{background:var(--warn-soft)}.bn.w>svg{color:var(--warn)}
+.bn.e{background:var(--err-soft)}.bn.e>svg{color:var(--err)}
+.bn.o{background:var(--ok-soft)}.bn.o>svg{color:var(--ok)}
+.tip{border:1px dashed var(--mute);border-radius:var(--rl);padding:var(--s2);font-size:14px;line-height:20px}
+.toast{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);background:var(--ink);color:var(--bg);border-radius:var(--rl);padding:0 0 0 var(--s2);font-size:14px;line-height:20px;min-height:48px}
+.toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);min-width:var(--tap);flex:none;padding:0 var(--s2)}
+/* состояние сохранения: 4 состояния + только просмотр */
+.sync{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:6px var(--s1);border-radius:var(--r);font-size:14px;line-height:20px}
+button.sync{min-height:var(--tap)}
+.sync.sdev{box-shadow:inset 0 0 0 1px var(--line)}
+.sync.spend{background:var(--card2);box-shadow:inset 0 0 0 1px var(--mute)}
+.sync.sok{color:var(--ink)}.sync.sok svg{color:var(--ok)}
+.sync.serr{background:var(--err-soft)}.sync.serr svg{color:var(--err)}
+.sync.sro{color:var(--mute)}
+/* график с выбором точки */
+.pt{cursor:pointer}
+.ptsel{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.tipbox{display:inline-grid;gap:0;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:var(--s0) var(--s1);font-size:14px;line-height:20px}
+.tipbox a,.tipbox button{color:var(--bg);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);display:inline-flex;align-items:center;font-weight:600}
+/* таблица */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{font-weight:500;color:var(--mute);text-align:left;padding:0 var(--s1) var(--s1)}
+.tbl td{padding:var(--s1);border-top:1px solid var(--line)}
+.tbl :is(td,th):first-child{padding-left:0}.tbl :is(td,th):last-child{padding-right:0}
+.tbl .n{text-align:right}
+.tbl tr.h td{background:var(--accsoft)}
+/* график */
+.chart svg{display:block;width:100%;max-width:440px;height:auto}
+.chart text{font:400 14px Inter,system-ui,sans-serif;fill:var(--mute)}
+.leg{display:flex;gap:var(--s2);flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:var(--s1)}
+.leg span{display:inline-flex;align-items:center;gap:var(--s0)}
+.leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* лист и диалог */
+.scrim{background:var(--scrim)}
+.sheet{background:var(--card);border-radius:var(--rl) var(--rl) 0 0;padding:var(--s1) var(--s2) var(--s2)}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:0 auto var(--s2)}
+.sheet .it{display:block;width:100%;text-align:left;padding:var(--s1) 0;border-top:1px solid var(--line);min-height:56px}
+.sheet .it b{display:block;font-weight:600}.sheet .it span{font-size:14px;line-height:20px;color:var(--mute)}
+.dlg{background:var(--card);border-radius:var(--rl);padding:var(--s3);border:1px solid var(--line)}
+/* меню «⋯» */
+.menu{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s0) 0;min-width:200px}
+.menu button{display:flex;align-items:center;width:100%;min-height:var(--tap);padding:0 var(--s2);text-align:left}
+.menu button:hover{background:var(--soft)}
+/* навигация */
+.bnav{display:flex;border-top:1px solid var(--line);background:var(--bg);height:var(--bar)}
+.bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:20px;color:var(--mute);font-weight:500;min-width:var(--tap)}
+.bnav .on{color:var(--ink);font-weight:600}.bnav .on svg{color:var(--acc-ink)}
+.snav a,.snav button{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s2);border-radius:var(--r);color:var(--mute);font-weight:500;width:100%;text-align:left}
+.snav .on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}.snav .on svg{color:var(--acc-ink)}
+/* панель действия и таймер */
+.foot{border-top:1px solid var(--line);padding:var(--s1) 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1)}
+.rbar{height:4px;background:var(--soft)}.rbar i{display:block;height:100%;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
+
+/* ===== оболочка приложения (общая для прототипов блоков 3–4) ===== */
+.app{position:relative;height:100%;width:100%;overflow:hidden;display:flex}
+.app.xph{flex-direction:column}
+.main{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.pad{padding:var(--s2) var(--s2) var(--s4)}
+.xtb .pad{padding:var(--s3) var(--s3) var(--s4)}
+.xdt .pad{padding:var(--s3) var(--s4) var(--s5)}
+.cnt{max-width:1040px;margin:0 auto}.cnt.nar{max-width:760px}
+.sh{padding:var(--s2) var(--s2) 0}.xtb .sh{padding:var(--s3) var(--s3) 0}.xdt .sh{padding:var(--s3) var(--s4) 0}
+.sh .top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s1)}
+.sh .acts{display:flex;align-items:center;margin-right:calc(-1 * var(--s1));flex:none}
+.sh h1{overflow-wrap:anywhere;hyphens:auto}
+.sh .chips{margin-top:var(--s1)}
+.xtb .sh .chips,.xdt .sh .chips{margin-left:0;padding-left:0}
+.bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:0 var(--s1);border-bottom:1px solid var(--line)}
+.xtb .bar,.xdt .bar{padding:0 var(--s3)}
+.bar .in{flex:1;display:flex;align-items:center;gap:var(--s0);min-height:56px}
+.bar .tt{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 var(--s0)}
+.app.xph .bnav button{flex:1 1 auto;padding:0 var(--s0);white-space:nowrap}
+.rail{width:104px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:var(--s2) 0;gap:var(--s1);background:var(--bg)}
+.rail button{width:96px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:20px;color:var(--mute);font-weight:500;border-radius:var(--r);overflow-wrap:anywhere;text-align:center}
+.rail button.on{color:var(--ink);font-weight:600}.rail button.on svg{color:var(--acc-ink)}
+.rail .logo{width:40px;height:40px;border-radius:var(--r);background:var(--acc);margin-bottom:var(--s2)}
+.rail .sp{flex:1}
+.snv{width:248px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:var(--s2);gap:2px;background:var(--bg);overflow-y:auto}
+.snv .brand{display:flex;align-items:center;gap:var(--s1);font-weight:700;min-height:48px;margin-bottom:var(--s2);padding:0 var(--s1)}
+.snv .brand i{width:32px;height:32px;border-radius:var(--r);background:var(--acc)}
+.snv .sub{display:grid;margin:2px 0 var(--s1) 40px}
+.snv .sub button{min-height:var(--tap);text-align:left;padding:0 var(--s1);border-radius:var(--r);color:var(--mute);font-size:14px;width:100%}
+.snv .sub button.on{color:var(--ink);font-weight:600;background:none;box-shadow:inset 2px 0 0 var(--acc)}
+.snv .sp{flex:1}
+.snv .ft{border-top:1px solid var(--line);padding-top:var(--s1)}
+.botbar{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:var(--s1) var(--s2);display:flex;gap:var(--s1)}
+.botbar .btn{flex:1}
+.xtb .botbar,.xdt .botbar{padding:var(--s2) var(--s4);justify-content:flex-end}.xtb .botbar .btn,.xdt .botbar .btn{flex:none;min-width:200px}
+.ovl{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ovl .scrim{position:absolute;inset:0}
+.ovl .sheet{position:relative;width:100%;max-height:88%;overflow:auto}
+.xtb .ovl,.xdt .ovl{align-items:center}.xtb .ovl .sheet,.xdt .ovl .sheet{max-width:560px;border-radius:var(--rl);padding:var(--s3)}.xtb .ovl .grab,.xdt .ovl .grab{display:none}
+.sheet h3{font-size:20px;line-height:28px;margin:0 0 var(--s1)}
+.toastw{position:absolute;left:var(--s2);right:var(--s2);z-index:9;display:flex;justify-content:center}
+.toastw .toast{width:100%;max-width:420px}
+/* содержимое */
+.col{display:grid;gap:var(--s2)}
+.g2{display:grid;gap:var(--s2)}
+.xtb .g2,.xdt .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.xdt .g2.side{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+.g3{display:grid;gap:var(--s2)}.xtb .g3{grid-template-columns:1fr 1fr}.xdt .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grp{font-size:14px;line-height:20px;color:var(--mute);margin:var(--s2) 0 var(--s1);font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:var(--s1)}
+.ti.ok{background:var(--ok-soft)}.ti.ok svg{color:var(--ok)}
+.ti.w{background:var(--warn-soft)}.ti.w svg{color:var(--warn)}
+.ti.e{background:var(--err-soft)}.ti.e svg{color:var(--err)}
+.ti.n{box-shadow:inset 0 0 0 1px var(--line)}
+.ti.fu{box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:var(--s0)}
+.tags .ti,.ti.wr{white-space:normal;height:auto;padding-top:6px;padding-bottom:6px}
+.btn.w{white-space:normal;text-align:center}
+.stack{display:grid;gap:var(--s1)}.xtb .stack,.xdt .stack{grid-template-columns:1fr 1fr}.stack.v{grid-template-columns:1fr!important}
+.wrow{display:flex;align-items:center;gap:var(--s2);width:100%;text-align:left;padding:var(--s1) var(--s2);min-height:64px;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:0}
+.wrow .ico{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.wrow .bd{flex:1;display:grid;gap:2px}.wrow .bd b{font-weight:600}
+.wrow .rt{text-align:right;display:grid;gap:2px;flex:none}
+.wrow.sel{background:var(--accsoft);box-shadow:inset 3px 0 0 var(--acc)}
+.meta{font-size:14px;line-height:20px;color:var(--mute)}
+.mono{font:14px/20px ui-monospace,Menlo,monospace;color:var(--mute)}
+.big{font-size:28px;line-height:36px;font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s1)}
+.xtb .kpi,.xdt .kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi>div{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s2);display:grid;align-content:start}
+.fbar{display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--s2));padding:0 var(--s2)}
+.fbar::-webkit-scrollbar{display:none}
+.xtb .fbar,.xdt .fbar{margin:0;padding:0;flex-wrap:wrap}
+.chg{border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 var(--r) var(--r) 0;padding:var(--s1) var(--s2);font-size:14px;line-height:20px;display:grid;gap:var(--s0)}
+.chg.i{border-left-color:var(--ink);background:var(--card2)}
+.chg b{font-weight:600}
+.sets{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.sets td,.sets th{padding:var(--s0) var(--s1) var(--s0) 0;border-top:1px solid var(--line);height:36px;text-align:left}
+.sets th{color:var(--mute);font-weight:500;border-top:0}
+.sets .r{text-align:right}
+.sets tr.hl td{background:var(--accsoft)}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);width:100%;text-align:left;min-height:56px;padding:var(--s1) var(--s2);border-top:1px solid var(--line)}
+.drow:first-child{border-top:0}
+.drow .v{font-weight:600;white-space:nowrap}
+.how{border:1px dashed var(--mute);border-radius:var(--rl);padding:var(--s2);font-size:14px;line-height:20px;display:grid;gap:var(--s1)}
+.how b{font-weight:600}
+.hbar{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.hbar i{display:block;height:100%;background:var(--ink)}
+.ph-img{background:repeating-linear-gradient(45deg,var(--soft) 0 8px,var(--card2) 8px 16px);border-radius:var(--rl);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;text-align:center;padding:var(--s2)}
+.chart{position:relative}
+.chart svg{max-width:none;width:100%}
+.ckbox{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);width:100%;text-align:left}
+.ckbox i{width:24px;height:24px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--mute);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ckbox[aria-checked=true] i{background:var(--ink);box-shadow:none;color:var(--bg)}
+
+.drow>span:first-child{flex:1;min-width:0}.drow>span:last-child{flex:none;max-width:50%}
+.tblw{overflow-x:auto;margin:0 calc(-1 * var(--s2));padding:0 var(--s2)}
+
+.fam{display:flex;align-items:center;gap:var(--s2);width:100%;text-align:left;padding:var(--s1) var(--s2);min-height:72px;border-top:1px solid var(--line)}
+.fam:first-child{border-top:0}
+.fam .th{width:56px;height:56px;border-radius:var(--rl);flex:none}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s2);width:100%;text-align:left;padding:var(--s1) var(--s2);min-height:56px;border-top:1px solid var(--line);align-items:center}
+.vrow:first-child{border-top:0}.vrow.on{box-shadow:inset 3px 0 0 var(--acc);background:var(--accsoft)}
+.lvl{display:flex;gap:var(--s0);align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.lvl b{color:var(--ink);font-weight:600}
+.mbar{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:var(--s1);align-items:center;font-size:14px;min-height:32px}
+.meal{border-top:1px solid var(--line);padding:var(--s1) var(--s2)}
+.meal:first-child{border-top:0}
+.meal .hd{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.fi{display:flex;justify-content:space-between;gap:var(--s2);width:100%;text-align:left;min-height:48px;align-items:center;font-size:14px;line-height:20px}
+.macro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.macro .hbar{margin-top:var(--s0)}
+.water{display:flex;gap:var(--s1);flex-wrap:wrap}
+.water button{width:44px;height:44px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center}
+.water button.on{background:var(--d2);color:#fff;box-shadow:none}
+.days{display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--s2));padding:0 var(--s2)}
+.days{gap:4px!important}
+.days button{flex:1 0 44px;min-height:56px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:20px}
+.days button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.days button small{font-size:14px;opacity:.7}
+.days button i{width:6px;height:6px;border-radius:50%;background:var(--mute);margin-top:2px}
+.days button.on i{background:var(--bg)}
+.botbar:has(.kb){padding:0;border:0}.kb{width:100%;height:250px;background:light-dark(#D1D4DA,#2B2B2B);display:grid;place-items:center;color:var(--mute);font-size:14px;flex:none;border-top:1px solid var(--line)}
+.app.dk .kb{background:#2B2B2B}
+.qchips{display:flex;gap:var(--s1);flex-wrap:wrap}
+.step{display:flex;gap:var(--s1);align-items:center;font-size:14px;color:var(--mute);margin-bottom:var(--s2)}
+.step i{flex:1;height:4px;border-radius:2px;background:var(--soft)}.step i.on{background:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s1)}
+.xtb .pick,.xdt .pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:72px;border-radius:var(--rl);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s0);padding:var(--s1) var(--s2);text-align:left;font-weight:500;background:var(--card)}
+.pick button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.pick button small{font-size:14px;color:var(--mute);font-weight:400;line-height:20px}
+/* лендинг */
+.page .scr{background:var(--bg)}
+.lw{max-width:1120px;margin:0 auto;padding:0 var(--s2)}
+.xdt .lw{padding:0 var(--s5)}
+.lnav{display:flex;justify-content:space-between;align-items:center;min-height:64px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.lnav .brand{display:flex;gap:var(--s1);align-items:center;font-weight:700}
+.lnav .brand i{width:28px;height:28px;border-radius:var(--r);background:var(--acc)}
+.hero{display:grid;gap:var(--s4);padding:var(--s5) 0}
+.xdt .hero{grid-template-columns:1.1fr .9fr;align-items:center;padding:var(--s6) 0}
+.hero h1{font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.01em;overflow-wrap:break-word}
+.xph .hero h1{hyphens:auto}
+.xtb .hero h1{font-size:40px;line-height:44px}
+.xdt .hero h1{font-size:56px;line-height:60px}
+.hero p{font-size:20px;line-height:28px;color:var(--mute);margin:var(--s2) 0 var(--s3)}
+.lsec{padding:var(--s5) 0;border-top:1px solid var(--line)}
+.lsec h2{font-size:28px;line-height:36px;font-weight:700;margin-bottom:var(--s1)}
+.xdt .lsec h2{font-size:32px;line-height:40px}
+.lsec>p,.lsec .lead{color:var(--mute);max-width:64ch;margin-bottom:var(--s3)}
+.feat{display:grid;gap:var(--s2)}
+.xdt .feat{grid-template-columns:repeat(3,minmax(0,1fr))}.xtb .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feat>div{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s3);display:grid;gap:var(--s1);align-content:start}
+.shot{border-radius:24px;border:8px solid var(--ink);background:var(--bg);overflow:hidden;width:240px;flex:none}
+.shot .in{padding:var(--s2);display:grid;gap:var(--s1);font-size:14px;line-height:20px}
+.shots{display:flex;gap:var(--s3);overflow-x:auto;padding-bottom:var(--s2);scrollbar-width:thin}
+.lfoot{padding:var(--s5) 0;border-top:1px solid var(--line);display:grid;gap:var(--s2)}
+.faq details{border-top:1px solid var(--line)}.faq summary{min-height:56px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.faq p{color:var(--mute);padding-bottom:var(--s2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <aside class="side l">
+  <h1 class="pt">Блок 4. Остальные разделы</h1>
+  <p>Справочник, питание, профиль и данные, онбординг, лендинг — на витрине 2.0. Внутри всё нажимается; клавиатура показана там, где сценарий про ввод.</p>
+  <div class="ctl">
+   <div class="g"><span>Экран</span><div class="scrl" id="scrlist"></div></div>
+   <div class="g"><span>Состояние</span><select class="ps" id="state" aria-label="Состояние экрана"></select></div>
+   <div class="g"><span>Устройство</span><div class="seg2" data-c="dev"><button data-v="p390">Телефон</button><button data-v="p320">320 × 568</button><button data-v="tab">Планшет</button><button data-v="desk">Компьютер</button></div></div>
+   <div class="g"><span>Тема</span><div class="seg2" data-c="theme"><button data-v="l">Светлая</button><button data-v="d">Тёмная</button></div></div>
+   <div class="g"><span>Язык подписей</span><div class="seg2" data-c="lang"><button data-v="ru">RU</button><button data-v="en">EN</button><button data-v="de">DE</button></div></div>
+  </div>
+ </aside>
+ <div class="stage"><div class="cap0" id="cap"></div><div id="devw"><div class="dev" id="dev"></div></div></div>
+ <aside class="side r" id="notes"></aside>
+</div>
+<script>
+{
+const I={chk:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',right:'<path d="M9 6l6 6-6 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+ err:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',bar:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/>',
+ prog:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M5 3v4h4M19 21v-4h-4"/>',book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ ruler:'<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',steps:'<path d="M8 4c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM16 10c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5z"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/>',cloudoff:'<path d="M7 18h10M17.6 10a6 6 0 0 0-9-3.4M6.1 9.6A4.2 4.2 0 0 0 7 18M4 4l16 16"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',scan:'<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 12h10"/>',star:'<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10 8.5l4 6"/>',moon:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+ run:'<circle cx="14" cy="4.5" r="1.5"/><path d="M6 20l4-5 3 2 1-5 3 3h3M10 9l3-2 2 3"/>',kbd:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+
+/* Общая оболочка прототипов STREBIVO 2.0: устройства, тема, язык, навигация A, листы, графики с выбором точки. */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(k,t,i)=>`<span class="ti ${k}">${i?ic(i,'s'):''}${t}</span>`;
+const S={scr:null,st:null,dev:'p390',theme:'l',lang:'ru',sheet:null,toast:null,stack:[],open:{},pt:{},v:{}};
+const DEV={p390:[390,844,'xph'],p320:[320,568,'xph'],tab:[768,1024,'xtb'],desk:[1280,820,'xdt']};
+const ph=()=>DEV[S.dev][2]==='xph',tb=()=>DEV[S.dev][2]==='xtb',dt=()=>DEV[S.dev][2]==='xdt';
+const SECS=[
+ {id:'today',n:'Сегодня',i:'home',subs:[]},
+ {id:'train',n:'Тренировки',i:'bar',subs:[['journal','Журнал'],['program','Программы'],['library','Упражнения']]},
+ {id:'food',n:'Питание',i:'food',subs:[['diary','Дневник'],['recipes','Рецепты']]},
+ {id:'progress',n:'Прогресс',i:'prog',subs:[['general','Общий'],['strength','Силовые'],['muscles','Мышцы'],['recovery','Восстановление'],['body','Вес и замеры'],['steps','Шаги']]},
+ {id:'profile',n:'Профиль',i:'user',subs:[['me','Профиль'],['health','Здоровье'],['supps','Добавки'],['cycle','Цикл']]}];
+const SUBN=Object.fromEntries(SECS.flatMap(s=>s.subs));
+/* ---------- шапки ---------- */
+function secHead(sec,sub,acts=''){const s=SECS.find(x=>x.id===sec);const title=dt()&&s.subs.length>1?SUBN[sub]:s.n;
+ const over=dt()&&s.subs.length>1?`<div class="t-s">${s.n}</div>`:'';
+ const chips=!dt()&&s.subs.length>1?`<div class="chips" role="tablist">${s.subs.map(([k,n])=>`<button class="chip ${k===sub?'on':''}" role="tab" aria-selected="${k===sub}" ${GO[k]?`data-go="${GO[k]}"`:''}>${n}</button>`).join('')}</div>`:'';
+ const av=ph()&&sec!=='profile'?`<button class="ib" aria-label="Профиль" data-go="${GO.me||''}">${ic('user')}</button>`:'';
+ return `<header class="sh"><div class="top"><div>${over}<h1 class="t-h1">${title}</h1></div><div class="acts">${acts}${av}</div></div>${chips}</header>`}
+const detBar=(t,acts='')=>`<div class="bar"><div class="in"><button class="ib" data-a="back" aria-label="Назад">${ic('back')}</button><span class="tt">${t}</span>${acts}</div></div>`;
+const fullBar=(t,act='')=>`<div class="bar"><div class="in"><button class="ib" data-a="back" aria-label="Закрыть">${ic('close')}</button><span class="tt">${t}</span>${act}</div></div>`;
+let GO={};
+/* ---------- графики ---------- */
+function lineChart(id,pts,o={}){
+ const W=340,H=o.h||150,L=40,B=24,T=12,R=12;const vals=pts.map(p=>p.v).filter(v=>v!=null);
+ if(vals.length<2)return `<div class="how"><b>${o.empty||'Графику нужно хотя бы 2 точки.'}</b><span>Сейчас: ${vals.length}. Линию не рисуем, чтобы не показывать изменение, которого нет.</span></div>`;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(o.ref!=null){mn=Math.min(mn,o.ref);mx=Math.max(mx,o.ref)}const pad=(mx-mn)*.15||1;mn-=pad;mx+=pad;
+ const x=i=>L+(W-L-R)*(pts.length===1?0.5:i/(pts.length-1)),y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+ const fmt=o.fmt||(v=>String(v).replace('.',','));
+ let seg=[],segs=[];pts.forEach((p,i)=>{if(p.v==null){if(seg.length)segs.push(seg);seg=[]}else seg.push([x(i),y(p.v)])});if(seg.length)segs.push(seg);
+ const gaps=[];for(let i=1;i<pts.length-1;i++)if(pts[i].v==null){let a=i-1,b=i+1;while(b<pts.length&&pts[b].v==null)b++;if(pts[a]&&pts[a].v!=null&&pts[b]&&pts[b].v!=null&&!gaps.some(g=>g[0]===a))gaps.push([a,b])}
+ const sel=S.pt[id]!=null?S.pt[id]:pts.map((p,i)=>p.v!=null?i:-1).filter(i=>i>=0).pop();const sp=pts[sel];
+ const ticks=[mx-pad,(mx+mn)/2,mn+pad];
+ const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'График')}"><g stroke="var(--line)">${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}</g>${ticks.map(t=>`<text x="0" y="${y(t)+5}">${fmt(Math.round(t*10)/10)}</text>`).join('')}
+  <text x="${L}" y="${H-4}">${pts[0].d}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${pts[pts.length-1].d}</text>
+  ${o.ref!=null?`<line x1="${L}" x2="${W-R}" y1="${y(o.ref)}" y2="${y(o.ref)}" stroke="var(--acc)" stroke-dasharray="4 4"/><text x="${W-R}" y="${y(o.ref)-6}" text-anchor="end" fill="var(--acc-ink)">${o.refl||'цель'}</text>`:''}
+  ${gaps.map(([a,b])=>`<line x1="${x(a)}" y1="${y(pts[a].v)}" x2="${x(b)}" y2="${y(pts[b].v)}" stroke="var(--mute)" stroke-dasharray="2 4"/>`).join('')}
+  ${segs.map(s=>s.length>1?`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${s.map(p=>p.join(',')).join(' ')}"/>`:'').join('')}
+  ${sp&&sp.v!=null?`<line x1="${x(sel)}" x2="${x(sel)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-width="1"/>`:''}
+  ${pts.map((p,i)=>p.v==null?'':`<circle cx="${x(i)}" cy="${y(p.v)}" r="${i===sel?6:4}" class="${i===sel?'ptsel':''}" fill="${p.rec?'var(--acc)':'var(--ink)'}"/><circle cx="${x(i)}" cy="${y(p.v)}" r="22" fill="transparent" class="pt" data-pt="${id}:${i}"><title>${p.d}: ${fmt(p.v)}</title></circle>`).join('')}</svg>`;
+ const tip=sp?`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:var(--s1)"><button class="ib b" data-ptstep="${id}:-1:${pts.length}" aria-label="Предыдущая точка">${ic('back','s')}</button><div class="tipbox" role="status" aria-live="polite"><b>${sp.v==null?'нет данных':fmt(sp.v)+(o.unit||'')}</b><span>${sp.d}${sp.note?' · '+sp.note:''}</span>${sp.go?`<button data-go="${sp.go}">Открыть тренировку</button>`:''}</div><button class="ib b" data-ptstep="${id}:1:${pts.length}" aria-label="Следующая точка">${ic('right','s')}</button></div>`:'';
+ return `<div class="chart">${svg}${tip}</div>`}
+function barChart(id,items,o={}){const W=340,H=o.h||140,B=24,T=16,L=8;const mx=Math.max(...items.map(i=>i.v||0))||1;const bw=(W-L*2)/items.length;
+ const sel=S.pt[id]!=null?S.pt[id]:items.length-1,si=items[sel];
+ const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'Диаграмма')}">${items.map((it,i)=>{const h=(H-T-B)*((it.v||0)/mx),x=L+i*bw+bw*.18,w=bw*.64;return `${it.v==null?`<text x="${x+w/2}" y="${H-B-4}" text-anchor="middle">—</text>`:`<rect x="${x}" y="${H-B-h}" width="${w}" height="${Math.max(h,1)}" rx="2" fill="${i===sel?'var(--acc)':it.c||'var(--ink)'}"/>`}<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${it.l}</text><rect x="${L+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" class="pt" data-pt="${id}:${i}"><title>${it.l}: ${it.v==null?'нет данных':it.v}</title></rect>`}).join('')}</svg>`;
+ return `<div class="chart">${svg}<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:var(--s1)"><button class="ib b" data-ptstep="${id}:-1:${items.length}" aria-label="Предыдущий столбец">${ic('back','s')}</button><div class="tipbox" role="status"><b>${si.v==null?'нет данных':(o.fmt?o.fmt(si.v):si.v)+(o.unit||'')}</b><span>${si.full||si.l}${si.note?' · '+si.note:''}</span></div><button class="ib b" data-ptstep="${id}:1:${items.length}" aria-label="Следующий столбец">${ic('right','s')}</button></div></div>`}
+/* ---------- навигация ---------- */
+function navHTML(sec,sub){
+ if(ph())return `<nav class="bnav" aria-label="Разделы">${SECS.filter(s=>s.id!=='profile').map(s=>`<button class="${s.id===sec?'on':''}" aria-current="${s.id===sec?'page':'false'}" ${GO[s.id]?`data-go="${GO[s.id]}"`:''}>${ic(s.i)}${s.n}</button>`).join('')}</nav>`;
+ if(tb())return `<nav class="rail" aria-label="Разделы"><div class="logo"></div>${SECS.filter(s=>s.id!=='profile').map(s=>`<button class="${s.id===sec?'on':''}" ${GO[s.id]?`data-go="${GO[s.id]}"`:''}>${ic(s.i)}${s.n}</button>`).join('')}<div class="sp"></div><button class="${sec==='profile'?'on':''}" ${GO.me?`data-go="${GO.me}"`:''}>${ic('user')}${SECS[4].n}</button></nav>`;
+ return `<nav class="snv snav" aria-label="Разделы"><div class="brand"><i></i>STREBIVO</div>${SECS.map(s=>`<button class="${s.id===sec?'on':''}" ${GO[s.id]?`data-go="${GO[s.id]}"`:''}>${ic(s.i)}${s.n}</button>${s.id===sec&&s.subs.length>1?`<div class="sub">${s.subs.map(([k,n])=>`<button class="${k===sub?'on':''}" ${GO[k]?`data-go="${GO[k]}"`:''}>${n}</button>`).join('')}</div>`:''}`).join('')}<div class="sp"></div><div class="ft"><span class="sync sok">${ic('ok','s')}Синхронизировано · 10:42</span></div></nav>`}
+/* ---------- язык ---------- */
+const BASEDICT={en:{'Сегодня':'Today','Тренировки':'Workouts','Питание':'Nutrition','Прогресс':'Progress','Профиль':'Profile','Журнал':'Log','Программы':'Programs','Упражнения':'Exercises','Дневник':'Food diary','Рецепты':'Recipes','Общий':'Overview','Силовые':'Strength','Мышцы':'Muscles','Восстановление':'Recovery','Вес и замеры':'Weight & measurements','Шаги':'Steps','Здоровье':'Health','Добавки':'Supplements','Цикл':'Cycle','Сохранить':'Save','Отмена':'Cancel','Готово':'Done','Все':'All','Месяц':'Month','Неделя':'Week','3 месяца':'3 months','Год':'Year','Всё время':'All time'},
+ de:{'Сегодня':'Heute','Тренировки':'Training','Питание':'Ernährung','Прогресс':'Fortschritt','Профиль':'Profil','Журнал':'Trainingstagebuch','Программы':'Trainingsprogramme','Упражнения':'Übungen','Дневник':'Ernährungstagebuch','Рецепты':'Rezepte','Общий':'Übersicht','Силовые':'Kraftleistung','Мышцы':'Muskelbelastung','Восстановление':'Regeneration','Вес и замеры':'Gewicht und Körpermaße','Шаги':'Schritte','Здоровье':'Gesundheit','Добавки':'Nahrungsergänzung','Цикл':'Zyklus','Сохранить':'Speichern','Отмена':'Abbrechen','Готово':'Fertig','Все':'Alle','Месяц':'Monat','Неделя':'Woche','3 месяца':'3 Monate','Год':'Jahr','Всё время':'Gesamter Zeitraum'}};
+let DICT=BASEDICT;
+const tr=h=>{const D=DICT[S.lang];if(!D)return h;return h.replace(/>(\s*)([^<>]+?)(\s*)</g,(m,a,t,b)=>D[t]?`>${a}${D[t]}${b}<`:m).replace(/(placeholder|aria-label)="([^"]+)"/g,(m,k,t)=>D[t]?`${k}="${D[t]}"`:m)};
+/* ---------- рендер ---------- */
+let SCR=[],SH={},COMMON=[],TITLE='';
+function render(){
+ const [w,h,c]=DEV[S.dev];const d=$('#dev');d.style.width=w+'px';d.style.height=h+'px';
+ const avail=Math.min(document.querySelector('.stage').clientWidth,1280),sc=Math.min(1,avail/w);d.style.transform=sc<1?`scale(${sc})`:'';$('#devw').style.width=(w*sc)+'px';$('#devw').style.height=(h*sc)+'px';
+ const s=SCR.find(x=>x.id===S.scr);if(!S.st||!s.st.some(x=>x[0]===S.st))S.st=s.st[0][0];
+ let body=s.f(S.st);const parts=body.split('<div class="botbar">');const bb=parts[1]?'<div class="botbar">'+parts[1]:'';body=parts[0];
+ const ovl=S.sheet&&SH[S.sheet]?`<div class="ovl"><div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${SH[S.sheet]()}</div></div>`:'';
+ const navOn=s.k==='root'||s.k==='detail';
+ const toast=S.toast?`<div class="toastw" style="bottom:${ph()&&navOn?80:24}px"><div class="toast" role="status"><span>${S.toast}</span><button data-untoast>Ок</button></div></div>`:'';
+ let html;
+ if(s.k==='page')html=`<div class="app ${c} ${S.theme==='d'?'dk':''} page" lang="${S.lang}"><div class="main"><div class="scr" data-scr>${body}</div></div>${ovl}</div>`;
+ else html=`<div class="app ${c} ${S.theme==='d'?'dk':''}" lang="${S.lang}">${ph()?`<div class="main"><div class="scr" data-scr>${body}</div>${bb}</div>${navOn?navHTML(s.sec,s.sub):''}`:`${s.k==='full'&&s.nonav?'':navHTML(s.sec,s.sub)}<div class="main"><div class="scr" data-scr>${body}</div>${bb}</div>`}${toast}${ovl}</div>`;
+ d.innerHTML=tr(html);d.querySelectorAll('.days').forEach(x=>x.scrollLeft=x.scrollWidth);
+ let lastG='';$('#scrlist').innerHTML=SCR.map((x,i)=>{const g=x.g!==lastG?`<div class="gh">${x.g}</div>`:'';lastG=x.g;return g+`<button class="${x.id===S.scr?'on':''}" data-scr="${x.id}"><i>${i+1}</i>${x.n}</button>`}).join('');
+ $('#state').innerHTML=s.st.map(([k,n])=>`<option value="${k}" ${k===S.st?'selected':''}>${n}</option>`).join('');
+ $('#cap').textContent=`${s.n} · ${s.st.find(x=>x[0]===S.st)[1]} · ${{root:'раздел',detail:'вложенный экран',full:'полноэкранный',page:'страница сайта'}[s.k]}`;
+ $('#notes').innerHTML=`<h3 style="margin-top:0">${s.n}</h3><ul>${s.notes.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ul><h3>Общие правила</h3><ul>${COMMON.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ul>`;
+ document.querySelectorAll('[data-c]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.c]===b.dataset.v)));
+}
+function go(t){const [scr,st]=t.split(':');if(!scr||!SCR.some(x=>x.id===scr))return;S.stack.push([S.scr,S.st]);S.scr=scr;S.st=st||null;S.sheet=null;render();const e=document.querySelector('#dev [data-scr]');e&&(e.scrollTop=0)}
+let tt;
+function boot(){
+ S.scr=S.scr||SCR[0].id;
+ $('#dev').addEventListener('click',e=>{const b=e.target.closest('button,[data-close],[data-pt],a[data-go]');if(!b)return;
+  if(b.dataset.pt){const [id,i]=b.dataset.pt.split(':');S.pt[id]=+i;return render()}
+  if(b.dataset.ptstep){const [id,dlt,n]=b.dataset.ptstep.split(':');const cur=S.pt[id]!=null?S.pt[id]:+n-1;S.pt[id]=Math.max(0,Math.min(+n-1,cur+ +dlt));return render()}
+  if(b.dataset.go!==undefined){e.preventDefault();return go(b.dataset.go)}
+  if(b.dataset.sheet){S.sheet=b.dataset.sheet;return render()}
+  if(b.dataset.st){S.st=b.dataset.st;S.sheet=null;return render()}
+  if(b.dataset.set){const [k,v]=b.dataset.set.split('=');S.v[k]=v;S.sheet=b.hasAttribute('data-keep')?S.sheet:null;S.pt={};return render()}
+  if(b.dataset.open){S.open[b.dataset.open]=!S.open[b.dataset.open];return render()}
+  if(b.dataset.toast){S.sheet=null;S.toast=b.dataset.toast;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;render()},3000);return}
+  if(b.hasAttribute('data-untoast')){S.toast=null;return render()}
+  if(b.hasAttribute('data-close')){S.sheet=null;return render()}
+  if(b.dataset.a==='back'){const p=S.stack.pop();if(p){S.scr=p[0];S.st=p[1]}else{const s=SCR.find(x=>x.id===S.scr);if(s.up)S.scr=s.up}S.sheet=null;return render()}
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render()}});
+ $('#scrlist').addEventListener('click',e=>{const b=e.target.closest('[data-scr]');if(!b)return;S.scr=b.dataset.scr;S.st=null;S.stack=[];S.sheet=null;S.pt={};render()});
+ $('#state').onchange=e=>{S.st=e.target.value;S.sheet=null;S.pt={};render()};
+ document.querySelectorAll('[data-c]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.c]=b.dataset.v;render()}));
+ window.addEventListener('resize',render);
+ render()}
+
+GO={library:'lib',journal:'',program:'',diary:'diary',recipes:'recipes',food:'diary',me:'prof',profile:'prof',health:'health',supps:'supps',cycle:'cycle',progress:'',today:'',train:'lib'};
+Object.assign(BASEDICT.en,{'Добавить в тренировку':'Add to workout','Техника':'Technique','История':'History','Варианты':'Variants','Найти упражнение':'Search exercises','Найти продукт':'Search food','Завтрак':'Breakfast','Обед':'Lunch','Ужин':'Dinner','Перекус':'Snack','Вода':'Water','Добавить':'Add','Настройки':'Settings','Данные и синхронизация':'Data & sync','Резервная копия':'Backup','Начать':'Get started','Продолжить':'Continue','Пропустить':'Skip','Открыть приложение':'Open the app','Посмотреть пример':'See an example'});
+Object.assign(BASEDICT.de,{'Добавить в тренировку':'Zum Training hinzufügen','Техника':'Ausführung','История':'Verlauf','Варианты':'Varianten','Найти упражнение':'Übung suchen','Найти продукт':'Lebensmittel suchen','Завтрак':'Frühstück','Обед':'Mittagessen','Ужин':'Abendessen','Перекус':'Zwischenmahlzeit','Вода':'Wasser','Добавить':'Hinzufügen','Настройки':'Einstellungen','Данные и синхронизация':'Daten und Synchronisierung','Резервная копия':'Sicherungskopie','Начать':'Loslegen','Продолжить':'Weiter','Пропустить':'Überspringen','Открыть приложение':'App öffnen','Посмотреть пример':'Beispiel ansehen'});
+const sh=(t,b)=>`<h3>${t}</h3>${b}`;
+const it=(b,s,a='',d)=>`<button class="it" ${a}><b style="${d?'color:var(--err)':''}">${b}</b>${s?`<span>${s}</span>`:''}</button>`;
+const sw=(t,on,s)=>`<div class="li"><span>${t}${s?`<br><span class="meta">${s}</span>`:''}</span><button class="sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
+const how=(t,rows)=>`<details class="how"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><b>${ic('info','s')} ${t}</b></summary>${rows.map(r=>`<span>${r}</span>`).join('')}</details>`;
+/* ================= СПРАВОЧНИК ================= */
+const FAM=[['Ягодичный мост',4,'Ягодицы','штанга · тренажёр · гантель · свой вес',1],['Присед',6,'Ноги','штанга · Смит · гантель · свой вес',1],['Румынская тяга',3,'Задняя поверхность бедра','штанга · гантели',1],['Выпады',5,'Ноги','гантели · штанга · Смит',1],['Тяга верхнего блока',3,'Спина','блок',1],['Подтягивания',3,'Спина','свой вес · гравитрон · резинка',1],['Жим лёжа',4,'Грудь','штанга · гантели · Смит',0],['Отведение бедра',2,'Ягодицы','тренажёр · резинка',0],['Планка',3,'Кор','свой вес',1],['Face pull',1,'Плечи','блок',0]];
+function lib(st){
+ const srch=st==='search',none=st==='none',filt=st==='filters';
+ const head=secHead('train','library',`<button class="ib" data-go="custom:new" aria-label="Своё упражнение">${ic('plus')}</button>`);
+ const search=`<label class="srch">${ic('search','s')}<input placeholder="Найти упражнение" aria-label="Найти упражнение" value="${srch?'мост':none?'бабочка тренажёр':''}"></label>`;
+ const chips=`<div class="fbar">${[['Все',!filt],['Ягодицы',filt],['Ноги'],['Спина'],['Грудь'],['Плечи'],['Руки'],['Кор']].map(([t,on])=>`<button class="chip ${on?'on':''}">${t}</button>`).join('')}</div><div class="fbar"><button class="chip ${filt?'on':''}" data-sheet="eq">${ic('filter','s')}Оборудование${filt?' · 2':''}</button><button class="chip">${ic('star','s')}Избранное</button><button class="chip ${filt?'on':''}">Есть в дневнике</button></div>`;
+ let L=FAM;if(srch)L=[FAM[0]];if(filt)L=[FAM[0],FAM[7]];if(none)L=[];
+ const list=L.length?`<div class="card">${L.map((f,i)=>`<button class="fam ${!ph()&&i===0?'wrow sel':''}" data-go="excard:tech"><span class="ph-img th" aria-hidden="true"></span><span style="flex:1;display:grid;gap:2px"><b style="font-weight:600">${f[0]}</b><span class="meta">${f[1]} ${f[1]===1?'вариант':f[1]<5?'варианта':'вариантов'} · ${f[2]}</span><span class="meta">${f[3]}${f[4]?' · ✓ в дневнике':''}</span></span>${ic('right','s')}</button>`).join('')}</div>${srch?`<p class="t-s">Ищем по названию, другим названиям и вариантам: «мост» находит семейство «Ягодичный мост» со всеми вариантами, а не 4 отдельных упражнения.</p>`:''}`
+  :`<div class="card empty"><b>Ничего не нашлось</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">«бабочка тренажёр» — возможно, это «Сведение в тренажёре». Или добавь своё упражнение.</p><button class="btn s sm">Сведение в тренажёре</button><div style="height:var(--s1)"></div><button class="btn s sm" data-go="custom:new">Добавить своё</button></div>`;
+ const cnt=`<div class="meta">${L.length?`${srch?'1 семейство · 4 варианта':filt?'2 семейства':'86 семейств · 214 вариантов'}`:''}</div>`;
+ if(dt())return head+`<div class="pad"><div class="cnt"><div class="g2 side" style="grid-template-columns:minmax(320px,1fr) minmax(0,1.5fr)"><div class="col">${search}${chips}${cnt}${list}</div><div class="card pad">${exCard('tech',1)}</div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${search}${chips}${cnt}${list}</div></div>`}
+function exCard(st,inline){
+ const tab=st==='muscles'?'m':st==='history'||st==='nohist'?'h':'t',nohist=st==='nohist',caut=st==='caution';
+ const lv=`<div class="lvl"><span>Семейство</span><b>Ягодичный мост</b><span>›</span><span>вариант</span><b>${S.v.vr||'со штангой'}</b><span>›</span><span>условия</span><b>скамья, полная амплитуда</b></div>`;
+ const V=[['со штангой','штанга · скамья','8 тренировок'],['в тренажёре','рычажный тренажёр','3 тренировки'],['с гантелью','гантель на бёдрах','—'],['на одной ноге','свой вес','4 тренировки']];
+ const vars=`<div><div class="grp"><span>Варианты</span><span>4</span></div><div class="card">${V.map(v=>`<button class="vrow ${(S.v.vr||'со штангой')===v[0]?'on':''}" data-set="vr=${v[0]}"><span><b style="font-weight:600">${v[0]}</b><br><span class="meta">${v[1]}</span></span><span class="meta">${v[2]}</span></button>`).join('')}</div><p class="t-s" style="margin-top:var(--s1)">Условия варианта — опора, амплитуда, хват, тренажёр и зал, число гантелей — выбираются при записи подхода и не создают новое упражнение.</p></div>`;
+ const tabs=`<div class="seg" style="width:100%" role="tablist"><button class="${tab==='t'?'on':''}" data-st="tech">Техника</button><button class="${tab==='m'?'on':''}" data-st="muscles">Мышцы</button><button class="${tab==='h'?'on':''}" data-st="history">История</button></div>`;
+ const tech=`<div class="ph-img" style="height:200px">Иллюстрация: исходное и конечное положение<br>(схема, одна на вариант)</div><div class="card pad col" style="gap:var(--s1)"><b>Как делать</b><ol class="t-s" style="margin:0;padding-left:var(--s2)"><li>Лопатки на скамье, штанга на тазу, стопы под коленями.</li><li>Поднимай таз до прямой линии от плеч до колен.</li><li>Пауза 1 секунда вверху, опускай под контролем.</li></ol></div><div class="card pad col" style="gap:var(--s1)"><b>Частые ошибки</b><ul class="t-s" style="margin:0;padding-left:var(--s2)"><li>Прогиб в пояснице вместо разгибания таза.</li><li>Колени заваливаются внутрь.</li></ul></div><button class="card pad row" data-sheet="video" style="justify-content:space-between;flex-wrap:nowrap;text-align:left"><span><b style="font-weight:600">${ic('video','s')} Своё видео техники</b><br><span class="meta">Хранится только на этом устройстве</span></span>${ic('right','s')}</button>`;
+ const mus=`<div class="card pad col">${[['Основные',[['Ягодичные',60]]],['Вспомогательные',[['Задняя поверхность бедра',20],['Квадрицепсы',10]]],['Стабилизаторы',[['Мышцы кора',10]]]].map(([g,ms])=>`<div class="lbl">${g}</div>${ms.map(([n,p])=>`<div class="mbar"><span>${n}</span><span class="hbar"><i style="width:${p}%;background:var(--acc)"></i></span><span class="meta" style="text-align:right">${p} %</span></div>`).join('')}`).join('')}<p class="t-s">Доли — приблизительная оценка по типовой биомеханике; от них считается мышечная нагрузка.</p><button class="btn s sm" data-sheet="shares">Поправить доли</button></div>`;
+ const hist=nohist?`<div class="card empty"><b>Ещё нет в дневнике</b><p class="t-s">После первой тренировки здесь появятся рабочий вес, рекорды и история этого варианта.</p></div>`:`<div class="card stats"><div><div class="lbl">Рабочий вес</div><b>72,5 кг</b><span class="lbl">× 12 · 12 дек</span></div><div><div class="lbl">Рекорд ≈1ПМ</div><b>101 кг</b></div><div><div class="lbl">Тренировок</div><b>8</b><span class="lbl">этот вариант</span></div></div><div class="card">${[['12 дек','72,5 × 12, 72,5 × 12, 72,5 × 11'],['9 дек','70 × 12 ×4'],['3 дек','70 × 12 ×3']].map(r=>`<button class="drow" data-toast="Открывается тренировка (блок 2)"><span><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[1]}</span></span>${ic('right','s')}</button>`).join('')}</div><button class="btn s w" data-toast="Открывается «Прогресс упражнения» (блок 3)">Весь прогресс и рекорды</button>`;
+ const c=caut?`<div class="bn w">${ic('warn','s')}<div><b>С осторожностью при диастазе прямых мышц живота</b> — из твоих данных о здоровье. Это не запрет; если сомневаешься, спроси врача или тренера.</div></div>`:'';
+ const body=`${lv}${c}${vars}${tabs}${tab==='t'?tech:tab==='m'?mus:hist}`;
+ const add=`<button class="btn p w" data-sheet="addto">Добавить в тренировку</button>`;
+ if(inline)return `<b class="t-h2">Ягодичный мост</b><div class="col" style="margin-top:var(--s1)">${body}${add}</div>`;
+ return detBar('Ягодичный мост',`<button class="ib" data-toast="Добавлено в избранное" aria-label="В избранное">${ic('star')}</button><button class="ib" data-sheet="exm" aria-label="Ещё">${ic('more')}</button>`)+`<div class="pad"><div class="cnt nar col">${body}</div></div><div class="botbar"><button class="btn p" data-sheet="addto">Добавить в тренировку</button></div>`}
+function excard(st){return exCard(st)}
+function custom(st){
+ const dup=st==='dup',asvar=st==='variant';
+ const head=fullBar('Своё упражнение',`<button class="btn p sm" data-toast="Сохранено на устройстве · ждёт синхронизации">Сохранить</button>`);
+ return head+`<div class="pad"><div class="cnt nar col"><div class="bn i">${ic('info','s')}<div><b>Эскиз на будущее · Н14 · после редизайна.</b> В UX/UI 2.0 не реализуется. Свободное название упражнения при записи тренировки сохраняется как сейчас.</div></div>
+ <div class="fld"><label for="cn">Название</label><input id="cn" value="${dup||asvar?'Мостик на одной ноге':''}" placeholder="Например, Мостик на одной ноге"></div>
+ ${dup?`<div class="bn w">${ic('warn','s')}<div><b>Похоже на «Ягодичный мост · на одной ноге».</b> Если это то же движение — выбери вариант, чтобы история и рекорды не разделились.<div class="row" style="margin-top:var(--s1)"><button class="btn s sm" data-st="variant">Это этот вариант</button><button class="lnk sm" data-st="new">Нет, другое</button></div></div></div>`:''}
+ <div class="card pad col"><b>Это вариант существующего упражнения?</b><div class="seg" style="width:100%"><button class="${asvar?'on':''}" data-st="variant">Да, вариант</button><button class="${asvar?'':'on'}" data-st="new">Новое семейство</button></div>${asvar?`<div class="fld"><label>Семейство</label><button class="sel">Ягодичный мост ${ic('down','s')}</button></div><p class="t-s">Будет вариантом «Ягодичного моста» — со своей историей; поиск «мост» найдёт его в семействе.</p>`:`<p class="t-s">Новое семейство — только если такого движения в справочнике нет.</p>`}</div>
+ <div class="g2"><div class="fld"><label>Оборудование</label><button class="sel" data-sheet="eq">Свой вес ${ic('down','s')}</button></div><div class="fld"><label>Как записывается вес</label><button class="sel">Общий вес ${ic('down','s')}</button></div></div>
+ ${sw('На одну сторону',true,'Тоннаж считается ×2')}
+ <div class="card pad col"><b>Мышцы</b><div class="mbar"><span>Ягодичные</span><span class="hbar"><i style="width:70%;background:var(--acc)"></i></span><span class="meta">70 %</span></div><div class="mbar"><span>Задняя поверхность бедра</span><span class="hbar"><i style="width:30%;background:var(--acc)"></i></span><span class="meta">30 %</span></div><button class="lnk sm" data-sheet="shares">Изменить доли</button></div>
+ <div class="tip">Своё упражнение как отдельная карточка с привязкой к семейству — новая возможность <b>Н14</b>. Сейчас своё название можно ввести при записи, а доли мышц — поправить.</div></div></div>`}
+/* ================= ПИТАНИЕ ================= */
+function diary(st){
+ const empty=st==='empty',nonorm=st==='nonorm',over=st==='over';
+ const head=secHead('food','diary',`<button class="ib" data-sheet="fmenu" aria-label="Ещё">${ic('more')}</button>`);
+ const days=`<div class="days">${['Пн 7','Вт 8','Ср 9','Чт 10','Пт 11','Сб 12','Вс 13'].map((d,i)=>`<button class="${i===6?'on':''}" aria-label="${d}"><small>${d.split(' ')[0]}</small>${d.split(' ')[1]}${[0,1,2,4,5].includes(i)?'<i></i>':''}</button>`).join('')}</div>`;
+ const kc=empty?0:over?2150:449,norm=1802;
+ const sum=nonorm?`<div class="card pad col"><span class="lbl">Сегодня</span><span class="big">${kc} ккал</span><div class="bn i">${ic('info','s')}<div>Нормы нет — показываем сумму. <button class="lnk sm" data-go="fgoal">Задать цель</button></div></div></div>`
+  :`<div class="card pad col"><div class="row" style="justify-content:space-between;align-items:flex-end"><span><span class="lbl">${over?'Больше нормы на':'Осталось'}</span><span class="big" style="display:block">${over?'348':norm-kc} ккал</span></span><span class="meta">${kc} из ${norm}</span></div><div class="hbar"><i style="width:${Math.min(100,kc/norm*100)}%;background:${over?'var(--warn)':'var(--ink)'}"></i></div>${over?`<span class="t-s">${ic('warn','s')} Профицит 348 ккал — факт дня, без оценок.</span>`:''}<div class="macro">${[['Белки',empty?0:28,110],['Жиры',empty?0:14,60],['Углеводы',empty?0:52,200]].map(([n,v,t])=>`<div><span class="meta">${n}</span><b style="display:block">${v} / ${t} г</b><span class="hbar"><i style="width:${v/t*100}%"></i></span></div>`).join('')}</div></div>`;
+ const meals=`<div class="card">${[['Завтрак',empty?[]:[['Овсянка на молоке','60 г · 220 ккал'],['Банан','1 шт · 105 ккал'],['Кофе с молоком','200 мл · 124 ккал']]],['Обед',over?[['Паста с курицей','350 г · 980 ккал']]:[]],['Ужин',over?[['Сырники','4 шт · 600 ккал']]:[]],['Перекус',[]]].map(([m,items])=>`<div class="meal"><div class="hd"><b>${m}</b><span class="row" style="gap:0"><span class="meta">${items.length?items.reduce((s,x)=>s+parseInt(x[1].split('· ')[1]),0)+' ккал':''}</span><button class="ib" data-go="fadd:recent" aria-label="Добавить в ${m}">${ic('plus')}</button></span></div>${items.map(x=>`<button class="fi" data-sheet="fedit"><span>${x[0]}</span><span class="meta">${x[1]}</span></button>`).join('')}</div>`).join('')}</div>`;
+ const water=`<div class="card pad col"><div class="row" style="justify-content:space-between"><b>Вода</b><span class="meta">${empty?'0':'1 000'} из 2 000 мл</span></div><div class="water">${Array.from({length:8},(_,i)=>`<button class="${!empty&&i<4?'on':''}" aria-label="Стакан ${i+1}">${ic('drop','s')}</button>`).join('')}</div><span class="meta">Стакан — 250 мл · нажми, чтобы отметить или снять</span></div>`;
+ const emptyB=empty?`<div class="card empty"><b>За воскресенье ничего не записано</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Это не ноль калорий — просто записей нет.</p><button class="btn p w" data-go="fadd:recent">Добавить еду</button></div>`:'';
+ const main=`${days}${sum}${emptyB}${empty?'':meals}${water}`;
+ if(dt())return head+`<div class="pad"><div class="cnt"><div class="g2 side"><div class="col">${days}${emptyB}${empty?'':meals}</div><div class="col">${sum}${water}<button class="li card" data-go="fhist" style="border:1px solid var(--line)"><span>История питания</span>${ic('right','s')}</button></div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${main}<button class="li card" data-go="fhist" style="border:1px solid var(--line)"><span>История питания</span>${ic('right','s')}</button></div></div>`}
+function fadd(st){
+ const kb=st==='typing',scan=st==='scan',nf=st==='notfound',off=st==='offline';
+ const head=fullBar('Завтрак · добавить');
+ const tabs=`<div class="fbar">${['Недавние','Мои','Рецепты'].map((t,i)=>`<button class="chip ${i===0&&!kb&&!nf&&!off?'on':''}">${t}</button>`).join('')}</div>`;
+ const search=`<div class="row" style="flex-wrap:nowrap"><label class="srch" style="flex:1">${ic('search','s')}<input placeholder="Найти продукт" aria-label="Найти продукт" value="${kb?'греч':nf||off?'гранола домашняя':''}" enterkeyhint="search" ${kb?'autofocus':''}></label><button class="ib b" data-st="scan" aria-label="Сканировать штрихкод">${ic('scan')}</button></div>`;
+ if(scan)return head+`<div class="pad"><div class="cnt nar col"><div class="ph-img" style="height:300px;background:#111;color:#bbb">Камера · наведи на штрихкод</div><p class="t-s">Ищем товар по штрихкоду в открытой базе продуктов. Камера не включается без твоего разрешения.</p><button class="btn s w" data-st="recent">Ввести вручную</button></div></div>`;
+ const R=kb?[['Гречка отварная','на 100 г · 110 ккал','мои'],['Гречневая крупа','на 100 г · 313 ккал','база'],['Гречка с курицей','рецепт · 480 ккал на порцию','рецепт']]:[['Овсянка на молоке','60 г · 220 ккал','вчера'],['Банан','1 шт · 105 ккал','вчера'],['Творог 5 %','150 г · 182 ккал','2 дня назад'],['Кофе с молоком','200 мл · 124 ккал','каждый день']];
+ const list=nf?`<div class="card empty"><b>Не нашли «гранола домашняя»</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Запиши калории порции сами — или собери рецепт из продуктов.</p><button class="btn s w" data-sheet="quick">Записать калории вручную</button><div style="height:var(--s1)"></div><button class="btn s w" data-toast="Открывается «Новый рецепт»">Новый рецепт</button></div>`
+  :off?`<div class="bn i">${ic('cloudoff','s')}<div><b>Нет сети — ищем только в своих продуктах и рецептах.</b> Поиск по базе производителей заработает, когда появится связь.</div></div><div class="card empty"><p class="t-s">В своих продуктах «гранола домашняя» нет.</p><button class="btn s sm" data-sheet="quick">Записать калории вручную</button></div>`
+  :`<div class="card">${R.map(r=>`<button class="fi" style="padding:0 var(--s2);border-top:1px solid var(--line);min-height:56px" data-sheet="portion"><span><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[1]}</span></span><span class="meta">${r[2]}</span></button>`).join('')}</div>`;
+ const quick=`<button class="lnk sm" data-sheet="quick">Быстро: только калории</button>`;
+ return head+`<div class="pad"><div class="cnt nar col">${search}${kb?'':tabs}${list}${nf||off?'':quick}</div></div>${kb&&!dt()?'<div class="botbar"><div class="kb">Системная клавиатура · Enter — «Найти»</div></div>':''}`}
+function recipes(st){
+ const det=st==='detail',mine=st==='mine';
+ if(det)return detBar('Гречка с курицей',`<button class="ib" data-sheet="rmenu" aria-label="Ещё">${ic('more')}</button>`)+`<div class="pad"><div class="cnt nar col"><div class="ph-img" style="height:180px">Фото блюда</div><div class="card stats"><div><div class="lbl">Ккал</div><b>480</b><span class="lbl">на порцию</span></div><div><div class="lbl">Б / Ж / У</div><b>38 / 12 / 52</b></div><div><div class="lbl">Время</div><b>25 мин</b></div></div><div class="bn o">${ic('ok','s')}<div><b>Помещается в остаток</b> — сегодня осталось 1 353 ккал.</div></div><div class="card pad col"><b>Ингредиенты · 2 порции</b>${[['Гречка','120 г'],['Куриное филе','300 г'],['Лук','1 шт'],['Масло','10 г']].map(r=>`<div class="fi" style="min-height:40px"><span>${r[0]}</span><span class="meta">${r[1]}</span></div>`).join('')}</div><div class="card pad col"><b>Как готовить</b><ol class="t-s" style="margin:0;padding-left:var(--s2)"><li>Отвари гречку.</li><li>Обжарь курицу с луком.</li><li>Смешай и прогрей 2 минуты.</li></ol></div></div></div><div class="botbar"><button class="btn p" data-sheet="portion">В дневник</button></div>`;
+ const head=secHead('food','recipes',`<button class="ib" data-toast="Открывается «Новый рецепт»" aria-label="Новый рецепт">${ic('plus')}</button>`);
+ const f=`<label class="srch">${ic('search','s')}<input placeholder="Найти рецепт" aria-label="Найти рецепт"></label><div class="fbar"><button class="chip ${mine?'':'on'}" data-st="all">Подборка</button><button class="chip ${mine?'on':''}" data-st="mine">Мои рецепты</button><button class="chip">Помещается в остаток</button><button class="chip">Много белка</button><button class="chip">До 20 минут</button><button class="chip">Без мяса и рыбы</button></div>`;
+ const L=mine?[['Гранола домашняя','на 100 г · 450 ккал','мой']]:[['Гречка с курицей','480 ккал · 25 мин','много белка'],['Сырники с ягодами','390 ккал · 20 мин',''],['Салат с тунцом','320 ккал · 10 мин','помещается'],['Чечевичный суп','280 ккал · 40 мин','без мяса']];
+ const list=`<div class="${ph()?'card':'g3'}">${L.map(r=>ph()?`<button class="fam" data-st="detail"><span class="ph-img th"></span><span style="flex:1"><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[1]}</span></span>${r[2]?tag('n',r[2]):''}</button>`:`<button class="card" data-st="detail" style="text-align:left;overflow:hidden"><span class="ph-img" style="height:140px;border-radius:0;border:0;display:flex">Фото</span><span style="display:grid;padding:var(--s2);gap:2px"><b style="font-weight:600">${r[0]}</b><span class="meta">${r[1]}</span></span></button>`).join('')}</div>`;
+ return head+`<div class="pad"><div class="cnt col">${f}${list}</div></div>`}
+function fhist(st){
+ const few=st==='few';
+ const head=detBar('История питания');
+ const B=[['пн',1750],['вт',1910],['ср',null],['чт',1620],['пт',2150],['сб',1840],['вс',449]];
+ return head+`<div class="pad"><div class="cnt nar col"><div class="fbar">${['Неделя','Месяц','3 месяца'].map((p,i)=>`<button class="chip ${i===0?'on':''}">${p}</button>`).join('')}</div><div class="card stats"><div><div class="lbl">В среднем в день</div><b>${few?'—':'1 818'}</b><span class="lbl">${few?'нужно 3 дня с записями':'по 6 дням с записями'}</span></div><div><div class="lbl">Норма</div><b>1 802</b></div><div><div class="lbl">Вес по замерам</div><b class="na">—</b><span class="lbl">нужно 2 замера в периоде</span></div></div><div class="card pad">${barChart('fh',B.map(([l,v])=>({l,v,full:l+(v==null?' · нет записей':l==='вс'?' · день не закончен':''),note:v==null?'не ноль':''})),{unit:' ккал',fmt:v=>v.toLocaleString('ru')})}<p class="t-s" style="margin-top:var(--s1)">Среда — нет записей: столбца нет, в среднее не входит. Сегодняшний день — неполный.</p></div><div class="card pad col"><b>Белки / жиры / углеводы в среднем</b><div class="macro">${[['Белки','96 г'],['Жиры','58 г'],['Углеводы','204 г']].map(r=>`<div><span class="meta">${r[0]}</span><b style="display:block">${r[1]}</b></div>`).join('')}</div></div></div></div>`}
+function fgoal(st){
+ const head=fullBar('Цель питания',`<button class="btn p sm" data-toast="Цель сохранена · сохранено на устройстве">Сохранить</button>`);
+ return head+`<div class="pad"><div class="cnt nar col"><div class="seg" style="width:100%"><button class="${st==='lose'?'on':''}" data-st="lose">Снизить вес</button><button class="${st==='keep'?'on':''}" data-st="keep">Удержать</button><button class="${st==='gain'?'on':''}" data-st="gain">Набрать</button></div>${st==='keep'?'':`<div class="fld"><label>Темп, кг в неделю</label><button class="sel">0,5 ${ic('down','s')}</button></div>`}<div class="card pad col"><b>Норма для цели</b><span class="big">${st==='lose'?'1 802':st==='keep'?'2 300':'2 550'} ккал</span><span class="t-s">Основной обмен по формулам 1 410 ккал × активность 1,55 ${st==='keep'?'':st==='lose'?'− дефицит 500':'+ профицит 250'}</span><button class="lnk sm" data-sheet="formula">Как считается</button></div><div class="bn i">${ic('info','s')}<div>Для нормы нужны рост, вес, возраст и пол из профиля — <b>заполнены</b>. Без них можно вести дневник, но без нормы.</div></div><div class="card"><div class="li"><span>Норма воды</span><span class="v">2 000 мл</span></div><div class="li"><span>Б / Ж / У</span><span class="v">110 / 60 / 200 г</span></div></div></div></div>`}
+/* ================= ПРОФИЛЬ ================= */
+function prof(st){
+ const empty=st==='empty';
+ const head=secHead('profile','me',`<button class="ib" data-go="settings:main" aria-label="Настройки">${ic('gear')}</button>`);
+ const card=empty?`<div class="card empty"><div class="ei">${ic('user')}</div><b>Анкета ещё не заполнена</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Всё необязательно. Рост, вес и возраст нужны только для нормы калорий.</p><button class="btn s w">Заполнить анкету</button></div>`:`<div class="card pad row" style="flex-wrap:nowrap;gap:var(--s2)"><span class="ph-img" style="width:56px;height:56px;border-radius:50%;padding:0">А</span><span style="flex:1"><b class="t-h2">Профиль</b><br><span class="meta">32 года · 168 см · 61,1 кг</span></span><button class="lnk sm">Изменить</button></div>`;
+ const pref=`<div><div class="grp"><span>Как тренируюсь</span><button class="lnk sm">Изменить</button></div><div class="card">${[['Виды спорта','Силовые, бег, йога'],['Опыт','До года'],['Как тренируюсь','По программе тренера · Тренер'],['Тренировок в неделю','3'],['Залы','«Север», «Юг»']].map(r=>`<div class="li"><span>${r[0]}</span><span class="v" style="white-space:normal;text-align:right">${empty?'—':r[1]}</span></div>`).join('')}</div></div>`;
+ const goals=`<div><div class="grp"><span>Цели</span></div><div class="card">${[['Цель своими словами',empty?'—':'Сильнее ягодицы и спина'],['Цель питания',empty?'не задана':'Снизить вес · 0,5 кг в неделю']].map(r=>`<div class="li"><span>${r[0]}</span><span class="v" style="white-space:normal;text-align:right">${r[1]}</span></div>`).join('')}</div></div>`;
+ const links=`<div class="card">${[['settings:main','gear','Настройки','Язык, единицы, тема, таймер, «Сегодня»'],['data:synced','cloud','Данные и синхронизация','Синхронизировано · 10:42'],['data:backup','download','Резервная копия и экспорт','Последняя копия 1 дек']].map(r=>`<button class="li" data-go="${r[0]}"><span class="row" style="flex-wrap:nowrap">${ic(r[1])}<span><b style="font-weight:600">${r[2]}</b><br><span class="meta">${r[3]}</span></span></span>${ic('right','s')}</button>`).join('')}</div>`;
+ const disc=`<p class="t-s">STREBIVO не заменяет врача и тренера.</p>`;
+ if(!ph())return head+`<div class="pad"><div class="cnt"><div class="g2">${`<div class="col">${card}${pref}${goals}</div>`}<div class="col">${links}${disc}</div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${card}${links}${pref}${goals}${disc}</div></div>`}
+function settings(st){
+ const head=detBar('Настройки');
+ return head+`<div class="pad"><div class="cnt nar col">
+ <div><div class="grp"><span>Язык и единицы</span></div><div class="card"><button class="li" data-sheet="lang"><span>Язык</span><span class="v">Русский ›</span></button><div class="li"><span>Единицы<br><span class="meta">кг, см, км; фунты и мили — Н15</span></span><span class="v">метрические</span></div></div></div>
+ <div><div class="grp"><span>Оформление</span></div><div class="card pad"><div class="seg" style="width:100%"><button>Светлая</button><button>Тёмная</button><button class="on">Как в системе</button></div></div></div>
+ <div><div class="grp"><span>Тренировка</span></div><div class="card">${sw('Автозапуск таймера отдыха',false,'После «Подход готов»')}<button class="li"><span>Отдых по умолчанию</span><span class="v">1:30 ›</span></button><button class="li"><span>Резинки</span><span class="v">3 ›</span></button><button class="li"><span>Названия залов</span><span class="v">2 ›</span></button></div></div>
+ <div><div class="grp"><span>Режим дневника</span></div><div class="card pad col"><div class="seg" style="width:100%" role="radiogroup" aria-label="Режим дневника"><button role="radio" aria-checked="true" class="on">Тренировки и питание</button><button role="radio" aria-checked="false">Только питание и замеры</button></div><p class="t-s">Во втором режиме тренировочные разделы скрыты. Записанные тренировки остаются, начатая тренировка показывается на «Сегодня».</p></div></div>
+ <div><div class="grp"><span>«Сегодня»</span><span class="ti fu">Н1</span></div><div class="card"><button class="li"><span>Питание и вода</span><span class="v">Авто ›</span></button>${sw('Самочувствие',true)}</div></div>
+ <div><div class="grp"><span>Восстановление</span></div><div class="card">${sw('Отмечать самочувствие',true,'Настроение и 4 шкалы')}${sw('Отслеживать цикл',true,'Фазы в «Восстановлении»')}</div></div>
+ </div></div>`}
+function health(st){
+ const empty=st==='empty';
+ return secHead('profile','health')+`<div class="pad"><div class="cnt nar col"><p class="t-s">Отметь, что есть, — в справочнике у упражнений появятся пометки «с осторожностью» или «может быть опасно». Данные шифруются при синхронизации.</p><div class="card">${['Диастаз прямых мышц живота','Остеохондроз','Артроз коленного сустава','Гипертония','Беременность','Операция на плече'].map((c,i)=>`<button class="ckbox li" role="checkbox" aria-checked="${!empty&&i===0}"><i>${!empty&&i===0?ic('chk','s'):''}</i>${c}</button>`).join('')}</div><button class="lnk sm">Ещё 12 состояний</button>${empty?'':`<div class="bn w">${ic('warn','s')}<div><b>3 упражнения с пометкой</b> из-за диастаза: скручивания, планка, подъём ног. <button class="lnk sm">Показать</button></div></div>`}<p class="t-s">STREBIVO не заменяет врача: пометки — подсказка, а не диагноз и не запрет.</p></div></div>`}
+function supps(st){
+ const empty=st==='empty';
+ return secHead('profile','supps',`<button class="ib" data-sheet="supp" aria-label="Добавить">${ic('plus')}</button>`)+`<div class="pad"><div class="cnt nar col">${empty?`<div class="card empty"><b>Добавок нет</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Запиши, что принимаешь, — чтобы видеть рядом с самочувствием.</p><button class="btn s sm" data-sheet="supp">Добавить</button></div>`:`<div class="card">${[['Витамин D','2000 МЕ · утром'],['Магний','400 мг · вечером'],['Креатин','5 г · каждый день']].map(r=>`<button class="li" data-sheet="supp"><span><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[1]}</span></span>${ic('right','s')}</button>`).join('')}</div>`}<p class="t-s">Список — для себя. Мы не советуем дозировки.</p></div></div>`}
+function cycle(st){
+ const off=st==='off';
+ return secHead('profile','cycle')+`<div class="pad"><div class="cnt nar col"><div class="card">${sw('Отслеживать цикл',!off,'Фазы видны в «Восстановлении»')}</div>${off?`<p class="t-s">Отслеживание выключено. История самочувствия и восстановление работают без него.</p>`:`<div class="card pad col"><b>Текущий цикл</b><span class="t-s">День 9 · фолликулярная фаза (оценка)</span><span class="t-s">${ic('bulb','s')} <i>Подсказка фазы: время прогрессии</i></span><button class="btn s w" data-toast="Отмечено · сохранено на устройстве">Отметить начало месячных</button></div><div class="card pad col"><b>Сегодня</b><div class="row">${['нет','боль в пояснице','вздутие','головная боль'].map((t,i)=>`<button class="chip ${i===0?'on':''}">${t}</button>`).join('')}</div></div><div class="card pad col"><b>Статистика</b><span class="t-s">Сила по фазам и настроение — в «Прогресс → Восстановление».</span><button class="lnk sm" data-toast="Открывается «Восстановление» (блок 3)">Открыть</button></div>`}<p class="t-s">Данные о цикле шифруются при синхронизации.</p></div></div>`}
+function data(st){
+ const S0={synced:['ok','ok','Синхронизировано','10:42 · все записи в облаке'],pending:['pend','clock','Ожидает синхронизации','3 изменения на устройстве · отправятся автоматически'],offline:['pend','cloudoff','Нет сети','5 изменений сохранены на устройстве · отправятся при связи'],ro:['ro','lock','Только просмотр','Ключ записи не подключён · новые записи остаются на этом устройстве'],key:['err','err','Ключ доступа не подошёл','Изменения на устройстве не потеряны · проверь ключ'],lerr:['err','err','Не удалось сохранить на устройстве','Память браузера заполнена или приватный режим'],backup:['ok','ok','Синхронизировано','10:42'],del:['ok','ok','Синхронизировано','10:42'],delpend:['pend','clock','Ожидает синхронизации','3 изменения на устройстве · ещё не в облаке']}[st];
+ const head=detBar('Данные и синхронизация');
+ const status=`<div class="card pad col"><span class="sync s${S0[0]}">${ic(S0[1],'s')}${S0[2]}</span><span class="t-s">${S0[3]}</span>${st==='ro'?`<button class="btn p w">Подключить запись</button>`:st==='key'?`<button class="btn p w">Проверить ключ</button>`:st==='lerr'?`<div class="bn e">${ic('err','s')}<div><b>Последнее изменение не сохранено.</b> Освободи место в браузере или выйди из приватного режима. Скачай резервную копию — в ней всё, что уже сохранено.</div></div><button class="btn p w">Скачать резервную копию</button>`:st==='pending'||st==='offline'?`<button class="btn s w">Отправить сейчас</button>`:''}</div>`;
+ const legend=`<div class="card pad col"><b>Что значат состояния</b>${[['dev','phone','Сохранено на устройстве','запись есть на этом телефоне или компьютере'],['pend','clock','Ожидает синхронизации','ещё не в облаке; уйдёт сама'],['ok','ok','Синхронизировано','есть на всех устройствах'],['err','err','Ошибка сохранения','только если не удалось сохранить на устройстве']].map(r=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="sync s${r[0]}">${ic(r[1],'s')}</span><span class="t-s"><b style="color:var(--ink);font-weight:600">${r[2]}</b> — ${r[3]}</span></div>`).join('')}<span class="t-s">Нет сети — не ошибка: записи не теряются.</span></div>`;
+ const where=`<div class="card"><div class="li"><span>Тренировки, питание, замеры<br><span class="meta">на устройстве и в твоём хранилище GitHub</span></span>${ic('cloud','s')}</div><div class="li"><span>Имя, здоровье, цикл, самочувствие, добавки<br><span class="meta">шифруются ключом перед отправкой</span></span>${ic('lock','s')}</div><div class="li"><span>Фото «До и после», видео техники<br><span class="meta">только на этом устройстве</span></span>${ic('phone','s')}</div></div>`;
+ const backup=`<div><div class="grp"><span>Резервная копия, импорт и экспорт</span></div><div class="card"><button class="li" data-toast="Резервная копия скачана"><span>${ic('download','s')} Скачать резервную копию</span><span class="v">1 дек ›</span></button><button class="li" data-sheet="restore"><span>${ic('upload','s')} Загрузить копию</span>${ic('right','s')}</button><button class="li" data-toast="Скачивается Excel"><span>${ic('download','s')} Скачать журнал в Excel</span>${ic('right','s')}</button><button class="li" data-toast="Открывается импорт журнала (блок 2)"><span>${ic('upload','s')} Загрузить журнал из файла или текста</span>${ic('right','s')}</button></div></div>`;
+ const prof2=`<div><div class="grp"><span>Дневники на этом устройстве</span></div><div class="card"><button class="li"><span>Профиль · основной</span><span class="v">сейчас</span></button><button class="li"><span>+ Ещё один дневник</span>${ic('right','s')}</button></div></div>`;
+ const danger=`<div><div class="grp"><span>Удаление</span></div><div class="card"><button class="li" data-sheet="delall"><span style="color:var(--err)">Удалить данные с этого устройства</span>${ic('right','s')}</button><div class="li"><span class="meta">Удаление из облака — только в твоём хранилище GitHub; из приложения — Н16</span></div></div></div>`;
+ const del=st==='delpend'?`<div class="bn w">${ic('warn','s')}<div>Есть неотправленные изменения. Открой «Удалить данные с этого устройства» — там отдельное предупреждение.</div></div>`:st==='del'?`<div class="bn w">${ic('warn','s')}<div>Открой «Удалить данные с этого устройства», чтобы увидеть двойное подтверждение.</div></div>`:'';
+ const body=`${status}${del}${legend}${where}${backup}${prof2}${danger}`;
+ if(!ph())return head+`<div class="pad"><div class="cnt"><div class="g2"><div class="col">${status}${del}${legend}${where}</div><div class="col">${backup}${prof2}${danger}</div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${body}</div></div>`}
+/* ================= ОНБОРДИНГ ================= */
+function onb(st){
+ const step={hello:0,sports:1,exp:2,prefs:3,coach:4,food:4,imp:4,done:5}[st];
+ const prog=step&&step<5?`<div class="step"><span>Шаг ${step} из 4</span>${[1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`:'';
+ const skip=`<button class="lnk sm" data-st="done">Пропустить</button>`;
+ const head=`<div class="bar"><div class="in">${step>0&&step<5?`<button class="ib" data-st="${['hello','hello','sports','exp','prefs'][step]}" aria-label="Назад">${ic('back')}</button>`:'<span style="width:44px"></span>'}<span class="tt">${step===0||step===5?'':'Знакомство'}</span>${step>0&&step<5?skip:''}</div></div>`;
+ const P={
+ hello:`<div class="col" style="text-align:center;padding-top:var(--s4)"><div class="ph-img" style="width:96px;height:96px;margin:0 auto;border-radius:24px;background:var(--acc);border:0"></div><h1 class="t-h1">STREBIVO</h1><p class="t-s" style="font-size:16px;line-height:24px">Дневник тренировок, питания и восстановления. Для силовых, бега, плавания и других видов спорта.</p><div class="card pad col" style="text-align:left;gap:var(--s1)">${[['phone','Работает без интернета — записи на устройстве'],['lock','Личное шифруется перед отправкой'],['download','Всё выгружается в Excel и резервную копию']].map(r=>`<span class="row" style="flex-wrap:nowrap">${ic(r[0])}<span class="t-s">${r[1]}</span></span>`).join('')}</div></div><div class="botbar" style="flex-direction:column"><button class="btn p" data-st="sports">Начать</button><button class="btn s" data-toast="Открывается пример с вымышленными данными">Посмотреть пример</button><button class="lnk sm" data-st="imp" style="align-self:center">У меня уже есть данные</button></div>`,
+ sports:`${prog}<h1 class="t-h1">Чем занимаешься?</h1><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Можно несколько. Это определит, что будет на «Сегодня» и в «Прогрессе».</p><div class="pick">${[['bar','Силовые',1],['run','Бег',1],['drop','Плавание'],['heart','Йога, пилатес'],['bar','Кроссфит, HIIT'],['run','Велоспорт'],['heart','Единоборства'],['user','Другое']].map(([i,n,on])=>`<button class="${on&&S.v.path!=='food'?'on':''}" aria-pressed="${!!on}">${ic(i)}${n}</button>`).join('')}<button class="${S.v.path==='food'?'on':''}" style="grid-column:1/-1" data-set="path=food">${ic('food')}Без тренировок — только питание и замеры<small>Режим «только питание» · Н7</small></button></div><div class="botbar"><button class="btn p" data-st="${S.v.path==='food'?'food':'exp'}">Продолжить</button></div>`,
+ exp:`${prog}<h1 class="t-h1">Как тренируешься?</h1><div class="lbl" style="margin:var(--s2) 0 var(--s1)">Опыт</div><div class="pick">${[['Только начинаю','Подскажем технику и стартовый вес','new'],['До года','',''],['Больше 3 лет','Без подсказок для новичков','pro']].map(([n,s,k])=>`<button class="${(S.v.path||'new')===k?'on':''}" data-set="path=${k||'mid'}" data-keep>${n}${s?`<small>${s}</small>`:''}</button>`).join('')}</div><div class="lbl" style="margin:var(--s2) 0 var(--s1)">Способ</div><div class="pick"><button class="${S.v.path==='coach'?'on':''}" data-set="path=coach" data-keep>По программе тренера<small>Загрузим её следующим шагом</small></button><button class="${S.v.path!=='coach'?'on':''}">Самостоятельно</button></div><div class="botbar"><button class="btn p" data-st="${S.v.path==='coach'?'coach':'prefs'}">Продолжить</button></div>`,
+ prefs:`${prog}<h1 class="t-h1">Немного о целях</h1><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Всё необязательно — можно заполнить позже в профиле.</p><div class="fld"><label>Тренировок в неделю</label><div class="seg" style="width:100%">${[1,2,3,4,5].map(n=>`<button class="${n===3?'on':''}">${n}</button>`).join('')}</div></div><div class="fld" style="margin-top:var(--s2)"><label for="og">Цель своими словами</label><input id="og" placeholder="Например, подтянуться 5 раз"></div><div class="card" style="margin-top:var(--s2)">${sw('Считать калории',false,'Нужны рост, вес и возраст — спросим только если включишь')}</div><div class="botbar"><button class="btn p" data-st="done">Готово</button></div>`,
+ coach:`${prog}<h1 class="t-h1">Программа тренера</h1><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Загрузи таблицу, PDF, фото или текст — проверишь всё, что распознано, прежде чем сохранить.</p><div class="card">${[['file','Файл','Excel, CSV или PDF'],['cam','Фото или скан','распознаётся на устройстве'],['txt','Текст из сообщения','']].map(r=>`<button class="li" data-toast="Открывается импорт программы (блок 2)"><span class="row" style="flex-wrap:nowrap">${ic(r[0]||'file')}<span><b style="font-weight:600">${r[1]}</b><br><span class="meta">${r[2]}</span></span></span>${ic('right','s')}</button>`).join('')}</div><div class="botbar"><button class="btn s" data-st="prefs">Загружу позже</button></div>`,
+ food:`${prog}<h1 class="t-h1">Питание и замеры</h1><p class="t-s" style="margin:var(--s0) 0 var(--s2)">На «Сегодня» будут приёмы пищи, вода и вес; тренировочных блоков не будет — «Тренировка» останется в быстрых действиях.</p><div class="g2"><div class="fld"><label>Рост, см</label><input inputmode="numeric" placeholder="необязательно"></div><div class="fld"><label>Вес, кг</label><input inputmode="decimal" placeholder="необязательно"></div></div><p class="t-s" style="margin-top:var(--s1)">Без них дневник работает, но без нормы калорий.</p><div class="botbar"><button class="btn p" data-st="done">Готово</button></div>`,
+ imp:`${prog}<h1 class="t-h1">Перенести данные</h1><div class="card">${[['download','Резервная копия STREBIVO','Всё как было: тренировки, питание, замеры'],['cloud','Подключить запись GitHub','Данные подтянутся с другого устройства'],['file','Журнал из Excel или текста','Тренировки из другого приложения']].map(r=>`<button class="li" data-toast="Открывается ${r[1]}"><span class="row" style="flex-wrap:nowrap">${ic(r[0])}<span><b style="font-weight:600">${r[1]}</b><br><span class="meta">${r[2]}</span></span></span>${ic('right','s')}</button>`).join('')}</div><p class="t-s">Перед восстановлением покажем, что будет добавлено, и спросим, как поступить с совпадениями.</p><div class="botbar"><button class="btn s" data-st="sports">Начать с нуля</button></div>`,
+ done:`<div class="col" style="padding-top:var(--s4)"><div class="ei" style="width:64px;height:64px;border-radius:50%;background:var(--ok-soft);display:flex;align-items:center;justify-content:center;color:var(--ok)">${ic('chk')}</div><h1 class="t-h1">Готово</h1><p class="t-s">Дальше — «Сегодня». Пока записей нет, там будут три первых шага, без пустых колец и нулей.</p><div class="card">${(S.v.path==='food'?[['Добавь первый приём пищи'],['Отметь воду'],['Запиши вес']]:S.v.path==='coach'?[['Загрузи программу тренера'],['Начни первую тренировку'],['Отметь самочувствие']]:[['Начни первую тренировку'],['Или запиши прошедшую'],['Отметь самочувствие']]).map((r,i)=>`<div class="li"><span>${i+1}. ${r[0]}</span>${ic('right','s')}</div>`).join('')}</div></div><div class="botbar"><button class="btn p" data-toast="Открывается «Сегодня» — состояние «Новый пользователь»">Перейти на «Сегодня»</button></div>`};
+ const [pb,pf]=P[st].split('<div class="botbar">');return head+`<div class="pad"><div class="cnt nar">${pb}</div></div>`+(pf?'<div class="botbar">'+pf:'')}
+/* ================= ЛЕНДИНГ ================= */
+function land(st){
+ const shot=(t,rows)=>`<div class="shot" aria-label="Снимок экрана: ${t}"><div class="in"><b>${t}</b>${rows.map(r=>`<div class="card" style="padding:var(--s1)">${r}</div>`).join('')}</div></div>`;
+ return `<div class="lnav"><div class="lw" style="width:100%;display:flex;justify-content:space-between;align-items:center"><span class="brand"><i></i>STREBIVO</span><span class="row">${dt()?'<button class="lnk sm">Возможности</button><button class="lnk sm">Данные</button><button class="lnk sm">Вопросы</button>':''}<button class="btn p sm">${ph()?'Открыть':'Открыть приложение'}</button></span></div></div>
+ <div class="lw"><section class="hero"><div><h1>Тренировки, питание и восстановление — в одном дневнике</h1><p>Для силовых, бега, плавания и других видов спорта. С программой тренера, честной аналитикой и данными, которые остаются твоими.</p><div class="row"><button class="btn p">Открыть приложение</button><button class="btn s">Посмотреть пример</button></div><p class="t-s" style="font-size:14px;margin-top:var(--s2)">Пример открывается на вымышленных данных и ничего не сохраняет.</p></div><div class="row" style="justify-content:center">${shot('Сегодня',['<b>Ягодицы и спина</b><br>4 упражнения · ≈ 50 мин','Тренировки 2/3 · Питание 25 %','Самочувствие: хорошо'])}</div></section>
+ <section class="lsec"><h2>Любой спорт — свои показатели</h2><p class="lead">Подходы и рабочие веса для силовых. Дистанция, время и темп для бега и велосипеда. Темп на 100 м и бассейн для плавания. Раунды для кроссфита и единоборств. Время и удержание для йоги.</p><div class="row">${['Силовые','Бег','Плавание','Велоспорт','Кроссфит','HIIT','Йога','Пилатес','Единоборства','Ракеточные','Командные','Зимние'].map(s=>`<span class="ti n">${s}</span>`).join('')}</div></section>
+ <section class="lsec"><h2>Возможности</h2><div class="feat">${[['bar','Дневник тренировок','Разминка, рабочие подходы и дроп-сеты; запись во время тренировки и после.'],['clip','Программы тренера','Загрузка из Excel, PDF, фото или текста. План и факт по каждому занятию; назначение тренера не теряется при заменах.'],['prog','Честная аналитика','Рабочий вес отдельно от расчётной силы. Несопоставимые варианты не смешиваются. Мало данных — так и пишем.'],['food','Питание','Норма под цель, белки, жиры, углеводы и вода. Поиск по названию и штрихкоду, свои рецепты.'],['heart','Восстановление','Самочувствие, сон, энергия; связь с тренировками — с числом наблюдений и без «из-за».'],['book','Справочник упражнений','Семейства и варианты, техника, мышцы, история и рекорды.']].map(f=>`<div>${ic(f[0])}<b>${f[1]}</b><span class="t-s">${f[2]}</span></div>`).join('')}</div></section>
+ <section class="lsec"><h2>Как это выглядит</h2><p class="lead">Снимки экранов приложения. Данные на них вымышленные.</p><div class="shots">${shot('Тренировка',['<b>Ягодичный мост</b><br>Подход 2 из 4','Тренер: 4 × 10–12','Прошлый раз: 70 × 12'])}${shot('План и факт',['Неделя 4 · день A','Мост — по плану','Выпады — замена'])}${shot('Прогресс',['Рабочий вес 72,5 кг','≈1ПМ 101 кг · оценка','по 5 из 8 упражнений'])}${shot('Питание',['Осталось 1 353 ккал','Б 28 · Ж 14 · У 52','Вода 1 000 / 2 000'])}</div></section>
+ <section class="lsec"><h2>Твои данные</h2><div class="feat">${[['phone','На устройстве','Дневник работает без интернета. Нет сети — записи не теряются и отправятся позже.'],['lock','Личное — в шифре','Имя, здоровье, цикл и самочувствие шифруются перед отправкой в хранилище.'],['download','Выгрузка в любой момент','Excel и резервная копия — одним нажатием. Фото и видео остаются только на устройстве.']].map(f=>`<div>${ic(f[0])}<b>${f[1]}</b><span class="t-s">${f[2]}</span></div>`).join('')}</div></section>
+ <section class="lsec faq"><h2>Вопросы</h2>${[['Нужен ли интернет?','Нет: записи сохраняются на устройстве и синхронизируются, когда появится связь.'],['Можно ли перенести программу тренера?','Да: из Excel, CSV, PDF, фото или текста — с проверкой перед сохранением.'],['Это замена тренеру или врачу?','Нет. STREBIVO — дневник и аналитика; решения о нагрузке и здоровье — за тобой и специалистами.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</section>
+ <section class="lfoot"><h2 class="t-h1">Начни с первой записи</h2><div class="row"><button class="btn p">Открыть приложение</button><button class="btn s">Посмотреть пример</button></div><p class="t-s">© STREBIVO · <button class="lnk sm">Конфиденциальность</button></p></section></div>`}
+/* ---------- листы ---------- */
+SH={
+ eq:()=>sh('Оборудование',`<div class="card">${['Штанга','Гантели','Смит','Тренажёр','Рычажный тренажёр','Блок / кроссовер','Свой вес','Гиря','Резинка'].map((e,i)=>`<button class="ckbox li" role="checkbox" aria-checked="${i===3||i===8}"><i>${i===3||i===8?ic('chk','s'):''}</i>${e}</button>`).join('')}</div><div style="height:var(--s2)"></div><button class="btn p w" data-st="filters">Показать: 2 семейства</button>`),
+ addto:()=>sh('Добавить в тренировку',`<div class="fld"><label>Вариант</label><button class="sel">со штангой ${ic('down','s')}</button></div><div class="card" style="margin-top:var(--s2)">${[['В текущую тренировку','Ноги и ягодицы · идёт 23 мин'],['Начать новую с этим упражнением',''],['В шаблон','Ноги · Верх']].map(r=>`<button class="li" data-toast="Добавлено: Ягодичный мост · со штангой"><span>${r[0]}${r[1]?`<br><span class="meta">${r[1]}</span>`:''}</span>${ic('right','s')}</button>`).join('')}</div>`),
+ exm:()=>sh('Упражнение',it('Поправить доли мышц','','data-sheet="shares"')+it('Добавить видео техники','Только на этом устройстве','data-sheet="video"')+it('Другие названия','Мостик, Hip thrust')),
+ shares:()=>sh('Доли мышц',`<p class="t-s" style="margin-bottom:var(--s1)">Сумма — 100 %. Изменения влияют только на твою мышечную нагрузку.</p>${[['Ягодичные',60],['Задняя поверхность бедра',20],['Квадрицепсы',10],['Мышцы кора',10]].map(([n,v])=>`<div class="fld" style="margin-bottom:var(--s1)"><label>${n}, %</label><input inputmode="numeric" value="${v}"></div>`).join('')}<button class="btn p w" data-toast="Доли сохранены">Сохранить</button><div style="text-align:center"><button class="lnk sm" data-close>Вернуть как в справочнике</button></div>`),
+ video:()=>sh('Видео техники',`<div class="ph-img" style="height:160px">Видео не добавлено</div><p class="t-s" style="margin:var(--s1) 0">Хранится только на этом устройстве, не синхронизируется.</p><button class="btn s w">Добавить видео</button>`),
+ fmenu:()=>sh('Питание',it('Цель питания','Норма, темп, вода','data-go="fgoal:lose"')+it('История питания','','data-go="fhist:normal"')+it('Мои продукты','')),
+ portion:()=>sh('Гречка отварная',`<div class="fld"><label for="pg">Порция, г</label><input id="pg" inputmode="decimal" value="150" enterkeyhint="done"></div><div class="qchips" style="margin-top:var(--s1)">${['50 г','100 г','150 г','200 г','1 порция'].map((c,i)=>`<button class="chip ${i===2?'on':''}">${c}</button>`).join('')}</div><div class="card stats" style="margin-top:var(--s2)"><div><div class="lbl">Ккал</div><b>165</b></div><div><div class="lbl">Б / Ж / У</div><b>6 / 2 / 32</b></div><div><div class="lbl">Приём</div><b>Завтрак</b></div></div><p class="t-s" style="margin-top:var(--s1)">Enter закрывает клавиатуру и не добавляет — добавляет только кнопка.</p><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Добавлено в завтрак · сохранено на устройстве">Добавить</button>`),
+ quick:()=>sh('Только калории',`<div class="fld"><label>Что это</label><input placeholder="Например, гранола"></div><div class="g2" style="margin-top:var(--s2)"><div class="fld"><label>Ккал порции</label><input inputmode="numeric"></div><div class="fld"><label>Белки, г (необязательно)</label><input inputmode="decimal"></div></div><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Добавлено">Добавить</button>`),
+ fedit:()=>sh('Овсянка на молоке',`<div class="fld"><label>Порция, г</label><input inputmode="decimal" value="60"></div><div class="fld" style="margin-top:var(--s2)"><label>Приём пищи</label><div class="seg" style="width:100%"><button class="on">Завтрак</button><button>Обед</button><button>Ужин</button><button>Перекус</button></div></div><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Запись обновлена">Сохранить</button><div style="text-align:center"><button class="lnk d" data-toast="Запись удалена · Вернуть">Удалить</button></div>`),
+ formula:()=>sh('Как считается норма',`<p class="t-s">Основной обмен — по выбранной формуле: Миффлин — Сан Жеор, Харрис — Бенедикт (пересмотр 1984) или Кэтч — Макардл (нужен % жира); × коэффициент активности; ± дефицит или профицит по темпу. Это оценка.</p>`),
+ rmenu:()=>sh('Рецепт',it('Изменить','')+it('Поделиться','')+it('Удалить','','',1)),
+ lang:()=>sh('Язык',`<div class="card">${['Русский','English','Deutsch'].map((l,i)=>`<button class="li" data-close>${l}${i===0?ic('chk','s'):''}</button>`).join('')}</div>`),
+ supp:()=>sh('Добавка',`<div class="fld"><label>Название</label><input value="Витамин D"></div><div class="g2" style="margin-top:var(--s2)"><div class="fld"><label>Сколько</label><input value="2000 МЕ"></div><div class="fld"><label>Когда</label><input value="утром"></div></div><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Сохранено">Сохранить</button>`),
+ restore:()=>sh('Загрузить копию',`<div class="bn i">${ic('info','s')}<div>В копии от 1 декабря: <b>142 тренировки, 310 записей еды, 24 замера</b>. Из них 9 тренировок уже есть в дневнике.</div></div><div class="card" style="margin-top:var(--s2)">${['Пропустить совпадающие — оставить записанное','Заменить записанные на загружаемые','Добавить как отдельные тренировки'].map((t,i)=>`<button class="ckbox li" role="radio" aria-checked="${i===0}"><i>${i===0?ic('chk','s'):''}</i>${t}</button>`).join('')}</div><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Загружено: 133 тренировки · сохранено на устройстве">Загрузить</button>`),
+ delall:()=>sh('Удалить данные с этого устройства?',`<p class="t-s">Удалятся тренировки, питание, замеры, фото и настройки на этом устройстве. <b>Облачный дневник не удаляется</b>: если запись подключена, данные вернутся при следующем входе. Фото и видео не восстановятся — их нет в облаке.</p>${S.st==='delpend'?`<div class="bn e" style="margin-top:var(--s2)">${ic('err','s')}<div><b>3 изменения ещё не отправлены в облако.</b> После удаления они пропадут. Дождись синхронизации или скачай копию — в ней они есть.</div></div>`:''}<div class="bn w" style="margin:var(--s2) 0">${ic('warn','s')}<div>Сначала скачай резервную копию — последняя была 1 декабря.</div></div><button class="btn p w" data-toast="Резервная копия скачана">Скачать копию</button><div class="fld" style="margin-top:var(--s2)"><label>Чтобы удалить, напиши «УДАЛИТЬ»</label><input></div><div style="text-align:center;margin-top:var(--s1)"><button class="lnk d" aria-disabled="true" style="opacity:.5">Удалить с устройства</button></div><p class="t-s" style="text-align:center">Кнопка станет активной после ввода слова.</p>`)};
+COMMON=[['Навигация A','4 раздела внизу, профиль — в шапке; на планшете и компьютере — в боковом меню'],['Сохранение','«Сохранено на устройстве» → «Ожидает синхронизации» → «Синхронизировано»; нет сети — не ошибка; ошибка — только локальная'],['Клавиатура','числа — системная цифровая; Enter закрывает клавиатуру, не отправляет; кнопка действия над клавиатурой'],['Свои компоненты выбора','для своих данных с поиском (упражнение, продукт, зал); дата и числа — системные'],['Ничего лишнего','обязательных полей нет, кроме того, без чего экран не работает'],['Новое','Н7 режим «только питание»; Н14 своё упражнение с семейством; Н15 фунты и мили; Н16 удаление из облака в приложении']];
+SCR=[
+ {g:'Справочник',id:'lib',n:'Список упражнений',k:'root',sec:'train',sub:'library',st:[['normal','Все'],['search','Поиск «мост»'],['filters','Фильтры'],['none','Ничего не нашлось']],f:lib,notes:[['Три уровня','Строка списка — семейство («Ягодичный мост · 4 варианта»), а не 4 разных упражнения. Варианты — внутри карточки; условия (опора, хват, тренажёр) — при записи.'],['Поиск','По названию, другим названиям и вариантам; пустой результат предлагает похожее и «Добавить своё».'],['Фильтры','Мышцы — чипами; оборудование — лист; избранное; «есть в дневнике».'],['Компьютер','Список и карточка рядом.']]},
+ {g:'Справочник',id:'excard',n:'Карточка упражнения',k:'detail',sec:'train',sub:'library',up:'lib',st:[['tech','Техника'],['muscles','Мышцы'],['history','История и рекорды'],['nohist','Ещё нет в дневнике'],['caution','С пометкой здоровья']],f:excard,notes:[['Сверху','Путь «семейство › вариант › условия» и список вариантов с числом тренировок; выбор варианта меняет историю и рекорды ниже.'],['Вкладки','Техника (иллюстрация, шаги, ошибки, своё видео) · Мышцы (основные, вспомогательные, стабилизаторы, доли) · История (рабочий вес, рекорд, тренировки → блок 3).'],['Действие','«Добавить в тренировку» — в текущую, новую или шаблон, с выбором варианта.'],['Здоровье','Пометка из профиля — подсказка, не запрет.']]},
+ {g:'Справочник',id:'custom',n:'Своё упражнение',k:'full',sec:'train',sub:'library',up:'lib',st:[['new','Новое'],['dup','Похоже на существующее'],['variant','Как вариант семейства']],f:custom,notes:[['Против дублей','Первый вопрос — «это вариант существующего?»; похожее название — предупреждение с выбором варианта.'],['Статус','Q15: полноценные пользовательские упражнения с семействами, вариантами и проверкой дублей — отдельная функциональная задача после редизайна (Н14). В 2.0 сохраняется существующее свободное название. Экран — эскиз для будущей задачи, разработчикам в объём 2.0 не брать.']]},
+ {g:'Питание',id:'diary',n:'Дневник питания',k:'root',sec:'food',sub:'diary',st:[['normal','Обычный день'],['over','Больше нормы'],['nonorm','Без нормы'],['empty','Пустой день']],f:diary,notes:[['Сверху','Дни недели с точкой у дней с записями; «Осталось N ккал» и Б/Ж/У от нормы.'],['Приёмы','Завтрак, обед, ужин, перекус: «+» у каждого, запись нажимается для правки.'],['Вода','Стаканы по 250 мл, отметить и снять одним нажатием.'],['Пусто','«Ничего не записано» — не ноль калорий.']]},
+ {g:'Питание',id:'fadd',n:'Добавление продукта',k:'full',sec:'food',sub:'diary',up:'diary',st:[['recent','Недавние'],['typing','Ввод с клавиатурой'],['scan','Штрихкод'],['notfound','Не нашлось'],['offline','Нет сети']],f:fadd,notes:[['Быстро','Поиск в фокусе сразу; недавние — сверху; штрихкод; «только калории».'],['Клавиатура','Поле поиска закреплено, результаты над клавиатурой; Enter — «Найти».'],['Порция','Лист: граммы с цифровой клавиатурой и быстрыми чипами, расчёт КБЖУ на лету; Enter не добавляет.'],['Без сети','Ищем в своих продуктах и рецептах, объясняем почему.']]},
+ {g:'Питание',id:'recipes',n:'Рецепты',k:'root',sec:'food',sub:'recipes',st:[['all','Подборка'],['mine','Мои рецепты'],['detail','Рецепт']],f:recipes,notes:[['Есть сейчас','Подборка, свои рецепты, фильтры «помещается в остаток», «много белка», «до 20 минут», «без мяса и рыбы».'],['Рецепт','КБЖУ на порцию, «помещается в остаток», ингредиенты, шаги, «В дневник».']]},
+ {g:'Питание',id:'fhist',n:'История питания',k:'detail',sec:'food',sub:'diary',up:'diary',st:[['normal','Неделя'],['few','Мало дней']],f:fhist,notes:[['Факты','Среднее — по дням с записями, с числом дней; день без записей — «нет данных», сегодня — неполный.']]},
+ {g:'Питание',id:'fgoal',n:'Цель питания',k:'full',sec:'food',sub:'diary',up:'diary',st:[['lose','Снизить'],['keep','Удержать'],['gain','Набрать']],f:fgoal,notes:[['Есть сейчас','Цель, темп, основной обмен по формулам, норма воды, Б/Ж/У.'],['Прозрачность','Видно, из чего сложилась норма; «Как считается» — формулы.']]},
+ {g:'Профиль',id:'prof',n:'Профиль',k:'root',sec:'profile',sub:'me',st:[['normal','Заполнен'],['empty','Анкета пуста']],f:prof,notes:[['Состав','Анкета, «как тренируюсь», цели, ссылки: настройки, данные и синхронизация, резервная копия.'],['Статус данных','Видно прямо в профиле — «Синхронизировано · 10:42».']]},
+ {g:'Профиль',id:'settings',n:'Настройки',k:'detail',sec:'profile',sub:'me',up:'prof',st:[['main','Все настройки']],f:settings,notes:[['Группы','Язык и единицы · оформление (светлая, тёмная, как в системе) · тренировка · «Сегодня» (Н1) · восстановление.'],['Единицы','Сейчас метрические; фунты и мили — Н15.'],['Режим дневника','Q14: отдельная явная настройка пользователя (выбор в онбординге или здесь). Пустой список видов спорта не считается признаком режима. Если для настройки нужно новое поле в данных — отдельная задача в Backlog, не часть редизайна.']]},
+ {g:'Профиль',id:'health',n:'Здоровье',k:'root',sec:'profile',sub:'health',st:[['normal','Есть отметка'],['empty','Пусто']],f:health,notes:[['Есть сейчас','Список состояний и пометки у упражнений; шифрование при синхронизации.']]},
+ {g:'Профиль',id:'supps',n:'Добавки',k:'root',sec:'profile',sub:'supps',st:[['normal','Список'],['empty','Пусто']],f:supps,notes:[['Просто список','Без советов по дозировкам.']]},
+ {g:'Профиль',id:'cycle',n:'Цикл',k:'root',sec:'profile',sub:'cycle',st:[['on','Отслеживается'],['off','Выключен']],f:cycle,notes:[['Связь','Статистика — в «Восстановлении», не дублируется здесь.']]},
+ {g:'Профиль',id:'data',n:'Данные и синхронизация',k:'detail',sec:'profile',sub:'me',up:'prof',st:[['synced','Синхронизировано'],['pending','Ожидает синхронизации'],['offline','Нет сети'],['ro','Только просмотр'],['key','Ключ не подошёл'],['lerr','Ошибка на устройстве'],['backup','Резервная копия'],['del','Удаление'],['delpend','Удаление при неотправленных']],f:data,notes:[['Состояния','Карточка состояния сверху и легенда четырёх состояний. Нет сети и неверный ключ — изменения на устройстве, не потеряны.'],['Где что хранится','Тренировки и питание — устройство и хранилище; личное — в шифре; фото и видео — только на устройстве.'],['Защита истории','Восстановление показывает, что добавится, и спрашивает про совпадения.'],['Удаление (Q16)','Объяснить последствия → предложить резервную копию → подтверждение словом «УДАЛИТЬ». Удаляются только данные устройства, облачный дневник не трогается. При неотправленных изменениях — отдельное предупреждение красной плашкой.'],['Индикатор (Q13)','Значок в шапке — только когда есть неотправленные изменения; уведомление — после фактического сохранения; подробности — на этом экране в профиле.'],['Есть сейчас','Очередь изменений, синхронизация, шифрование личного, резервная копия, Excel, несколько дневников на устройстве.']]},
+ {g:'Онбординг',id:'onb',n:'Онбординг',k:'full',nonav:1,sec:'today',st:[['hello','Знакомство'],['sports','Виды спорта'],['exp','Опыт и способ'],['prefs','Предпочтения'],['coach','С программой тренера'],['food','Только питание и замеры'],['imp','Импорт данных'],['done','Готово → пустая «Сегодня»']],f:onb,notes:[['Пути','Новичок · опытный · с программой тренера · только питание · перенос данных — выбираются ответами, а не отдельными анкетами.'],['Обязательно','Только вид спорта; остальное «Пропустить». Рост, вес и возраст — лишь если включить подсчёт калорий.'],['После','«Сегодня» в состоянии «Новый пользователь»: три шага по выбранному пути, без колец и нулей.'],['Есть сейчас','Анкета: виды спорта, опыт, «по программе тренера / самостоятельно». Новое: «только питание» — Н7.'],['Только питание','Q14: выбор включает явную настройку «Режим дневника», её можно сменить в «Настройках». Не выводится из того, что виды спорта не выбраны.']]},
+ {g:'Сайт',id:'land',n:'Лендинг',k:'page',st:[['page','Страница целиком']],f:land,notes:[['Позиционирование','Один дневник тренировок, питания и восстановления для любого спорта; честная аналитика; данные остаются твоими.'],['Только правда','Возможности — те, что уже есть; без отзывов, числа пользователей и сравнений. Снимки помечены «данные вымышленные».'],['Данные','Без интернета, шифрование личного, выгрузка — как работает сейчас.'],['Переход','«Открыть приложение» и «Посмотреть пример» — в шапке, на первом экране и в конце.']]}];
+boot();
+}
+</script>
+</body>
+</html>

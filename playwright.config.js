@@ -38,7 +38,7 @@ export default defineConfig({
   webServer: {
     // тестируем собранный сайт — ровно то, что публикуется
     // и тестовую версию в /test/ — как в деплое
-    command: `node scripts/build.js && CHANNEL=test OUT=dist/test node scripts/build.js && node scripts/serve.js dist`,
+    command: `node scripts/build.js && UX_PREVIEW=1 CHANNEL=test OUT=dist/test node scripts/build.js && node scripts/serve.js dist`,
     env: {PORT: String(port)},
     url: `http://localhost:${port}/`,
     reuseExistingServer: false,
