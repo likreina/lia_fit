@@ -30,7 +30,7 @@ test('программа из текста: вопросы → создать �
   await page.locator('#pgform button[type=submit]').click();
   await expect(page.locator('#pgv')).toBeHidden();
   await expect(page.locator('.pgnext .ovpk')).toContainText('Неделя 1');
-  await expect(page.locator('.pgnext .ovpk')).toContainText('День 1');
+  await expect(page.locator('.pgnext h3')).toHaveText('День 1');
   await expect.poll(() => repo.data.profile?.programs?.length).toBe(1);
   await page.locator('[data-pgo]').click();
   // тренировка по программе сразу открывается в режиме «Тренировка идёт»
@@ -38,7 +38,7 @@ test('программа из текста: вопросы → создать �
   await page.locator('#lv_set_action').click();
   await confirmLiveWorkout(page);
   await page.goto('/app/#program');
-  await expect(page.locator('.pgnext .ovpk')).toContainText('День 2');
+  await expect(page.locator('.pgnext h3')).toHaveText('День 2');
   await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(1);
 });
 

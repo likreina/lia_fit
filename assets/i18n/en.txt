@@ -2949,3 +2949,7 @@ Empty workout
 No workouts logged today
 Choose a workout on the left to open it here.
 Now: {0}
+
+# UX-08 program queue
+Prescribed
+{0} of {1} workouts

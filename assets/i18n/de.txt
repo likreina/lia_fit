@@ -2949,3 +2949,7 @@ Leeres Training
 Heute keine Trainings eingetragen
 Wähle links ein Training aus. Es öffnet sich hier.
 Jetzt: {0}
+
+# UX-08 program queue
+Vorgegeben
+{0} von {1} Trainings
