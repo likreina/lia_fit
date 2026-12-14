@@ -4,6 +4,7 @@ import {esc, fmt, dLong} from './core.js';
 import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, mmss, METRICS, fmtDist, paceUnit} from './session.js';
 import {actKcal} from './activity-ui.js';
 import {t, tr} from './i18n.js';
+import {overviewMetrics} from './v2/progress-overview.js';
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 // 0 и «нет данных» различаем: если длительность не записана, показываем «—», а не «0 мин»
@@ -43,9 +44,13 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null) {
   const title = period ? 'Итоги периода' : f === 'all' ? 'Все тренировки за 4 недели' : `${sportOf(f).n}: 4 недели`;
   // выбран один вид спорта — его карточка и есть сводка, общий блок не дублируем
   if (!period && f !== 'all' && f !== 'strength') return shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : '<p class="note">За 4 недели тренировок этого вида нет.</p>';
+  const additional = [o.kcal ? dl('Расход', `${fmt(o.kcal)}<small> ккал</small>`) : '',
+    o.hr ? dl('Пульс в среднем', String(o.hr)) : '', o.load ? dl('Нагрузка', String(o.load)) : ''].join('');
   return `<section class="panel spall" aria-labelledby="spall_h"><h3 id="spall_h">${esc(title)}</h3>
     ${period ? `<p class="pvo-metrics-range" data-from="${esc(from)}" data-to="${esc(to)}">${esc(dLong(from))} — ${esc(dLong(to))}</p>` : ''}
-    <dl class="trk${period ? ' pvo-metrics' : ''}">${dl('Тренировок', String(o.n))}${dl('Активное время', o.sec > 0 ? esc(hm(o.sec)) : '<span title="Длительность не записана">—</span>')}${period ? dl('Активных дней', String(o.days)) : ''}${o.kcal ? dl('Расход', `${fmt(o.kcal)}<small> ккал</small>`) : ''}${o.hr ? dl('Пульс в среднем', String(o.hr)) : ''}${o.load ? dl('Нагрузка', String(o.load)) : ''}</dl>
+    ${period
+    ? `${overviewMetrics(o,o.sec > 0 ? hm(o.sec) : null)}${additional ? `<dl class="trk pvo-extra-metrics">${additional}</dl>` : ''}`
+    : `<dl class="trk">${dl('Тренировок', String(o.n))}${dl('Активное время', o.sec > 0 ? esc(hm(o.sec)) : '<span title="Длительность не записана">—</span>')}${additional}</dl>`}
     ${f === 'all' && by.length > 1 ? `<p class="ovl">Активность по видам спорта</p><ul class="spbars">${by.map(([k, n]) => `<li><span>${esc(sportOf(k).n)}</span><i style="--w:${(n / mx * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n}</b></li>`).join('')}</ul>` : !o.n ? `<p class="note">${esc(tr(empty))}</p>` : ''}
     ${o.load ? '<p class="note">Нагрузка — минуты × RPE (насколько тяжело по шкале 1–10). Считается по тренировкам, где RPE отмечен.</p>' : ''}</section>`
     + (shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : '');

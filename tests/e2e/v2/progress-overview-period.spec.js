@@ -34,8 +34,12 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     if (lang==='de') await expect(results.locator('.pvo-metrics')).not.toContainText(/[А-Яа-яЁё]/);
     if (env.DOT_QA_CAPTURE) await page.screenshot({path:info.outputPath('overview-week.png'),scale:'css'});
     const mobileGeometry=await toolbar.evaluate(n=>{
-      const v=n.getBoundingClientRect(), controls=n.querySelectorAll('button,select');
-      return [...controls].every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=v.left-1&&r.right<=v.right+1;});
+      const v=n.getBoundingClientRect(),rail=n.querySelector('.pvo-filter-rail').getBoundingClientRect();
+      const controls=n.querySelectorAll('button,select');
+      return rail.left>=v.left-1&&rail.right<=v.right+1&&[...controls].every(e=>{
+        const r=e.getBoundingClientRect();
+        return r.width>=44&&r.height>=44;
+      });
     });
     expect(mobileGeometry).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);

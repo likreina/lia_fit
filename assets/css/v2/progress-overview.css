@@ -3,10 +3,12 @@
 #overview-analytics > #spt,
 #overview-analytics > .pvo-detail-heading {
   --pvo-caption:var(--caption,14px);
+  --pvo-value:var(--section,20px);
   grid-column:1/-1;
   min-width:0;
 }
 .pvo-toolbar,
+.pvo-filter-rail,
 .pvo-periods,
 .pvo-dates {
   display:flex;
@@ -16,6 +18,8 @@
   min-width:0;
 }
 .pvo-toolbar { padding-block-end:var(--s1,8px); }
+.pvo-filter-rail { max-width:100%; }
+.pvo-filter-rail > .pvo-sport { flex:none; }
 .pvo-periods > button, .pvo-toolbar select, .pvo-toolbar input { min-height:var(--tap,44px); min-width:var(--tap,44px); }
 .pvo-periods > button[aria-pressed=true] {
   color:var(--bg);
@@ -39,9 +43,46 @@
   max-width:100%;
   min-width:0;
 }
-#overview-analytics .pvo-metrics > div { min-width:0; overflow-wrap:anywhere; }
+/* Archive 05: exactly three adjacent facts with separators, not three cards
+   that wrap according to the shared analytics grid's minimum width. */
+#overview-analytics .pvo-metrics {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:var(--s2,16px) 0 0;
+}
+#overview-analytics .pvo-metrics > div {
+  min-width:0;
+  padding-inline:var(--s1,8px);
+  overflow-wrap:anywhere;
+}
+#overview-analytics .pvo-metrics > div + div { border-inline-start:1px solid var(--line); }
+#overview-analytics .pvo-metrics > div:first-child { padding-inline-start:0; }
+#overview-analytics .pvo-metrics > div:last-child { padding-inline-end:0; }
+#overview-analytics .pvo-metrics dt { color:var(--mute); font-size:var(--pvo-caption); }
+#overview-analytics .pvo-metrics dd {
+  margin:0;
+  font-size:var(--pvo-value);
+  line-height:28px;
+  font-weight:600;
+}
+#overview-analytics .pvo-extra-metrics {
+  grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));
+}
 #overview-analytics .pvo-metrics-range { color:var(--mute); }
 #overview-analytics .pvo-detail-heading { color:var(--mute); font-size:var(--pvo-caption); }
 @media (max-width:599px) {
   .pvo-toolbar { align-items:start; flex-direction:column; }
+  .pvo-filter-rail {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overscroll-behavior-inline:contain;
+    scrollbar-width:thin;
+    scroll-padding-inline:4px;
+    padding:4px;
+  }
+  .pvo-filter-rail > .pvo-periods, .pvo-filter-rail > .pvo-sport {
+    flex:none;
+    flex-wrap:nowrap;
+  }
+  .pvo-periods button, .pvo-sport { white-space:nowrap; }
 }
