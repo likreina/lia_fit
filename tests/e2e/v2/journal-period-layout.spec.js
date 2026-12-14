@@ -7,13 +7,16 @@ for(const lang of ['ru','en','de']){
     await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
     await page.goto('/app/?demo#journal?startDate=2026-12-01');
     const filter=page.locator('.journalToolbar .jfilt');
-    await expect(filter).toHaveAttribute('open','');
-    await expect(filter.locator('#jf')).toHaveValue('2026-12-01');
-    const geometry=await filter.evaluate(el=>{
+    const container=width===320?page.locator('#journalPeriodSheet'):filter;
+    if(width===320)await expect(container).toHaveJSProperty('open',true);
+    else await expect(filter).toHaveAttribute('open','');
+    await expect(container.locator('#jf')).toHaveValue('2026-12-01');
+    const geometry=await container.evaluate(el=>{
       const rect=node=>node.getBoundingClientRect();
       const panel=rect(el.querySelector('.jsumbox'));
-      const summary=rect(el.querySelector('summary'));
-      const more=rect(el.parentElement.querySelector('.jhead summary'));
+      const owner=document.querySelector('.journalToolbar .jfilt');
+      const summary=rect(owner.querySelector('summary'));
+      const more=rect(owner.parentElement.querySelector('.jhead summary'));
       return {
         panel:panel.width,
         summaryClear:summary.right<=more.left,
@@ -31,10 +34,10 @@ for(const lang of ['ru','en','de']){
       expect(field.contained).toBe(true);
       expect(field.width).toBeGreaterThanOrEqual(44);
     }
-    await filter.locator('#jt').fill('2026-12-14');
-    await expect(filter.locator('#jt')).toHaveValue('2026-12-14');
-    await filter.locator('#jr').click();
-    await expect(filter.locator('#jf')).toHaveValue('');
-    await expect(filter.locator('#jt')).toHaveValue('');
+    await container.locator('#jt').fill('2026-12-14');
+    await expect(container.locator('#jt')).toHaveValue('2026-12-14');
+    await container.locator('#jr').click();
+    await expect(container.locator('#jf')).toHaveValue('');
+    await expect(container.locator('#jt')).toHaveValue('');
   });
 }

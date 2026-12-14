@@ -4,6 +4,8 @@ import {esc} from '../core.js';
 import {getLang,locale} from '../i18n.js';
 import {projectJournalMonth} from './journal-calendar-model.js';
 import {renderJournalCalendarGrid} from './journal-calendar-view.js';
+import {mountJournalToolbarOrder} from './journal-toolbar.js';
+import {mountJournalPeriodSheet} from './journal-period-sheet.js';
 
 /** @typedef {{key:string,date:string,sport:string,title:string,meta?:string}} CalendarEntry */
 /** @typedef {{view:'list'|'calendar',month:string,day:string}} CalendarAddress */
@@ -104,6 +106,8 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
   day.className='journal-calendar-facts ds';
   day.setAttribute('aria-live','polite');
   toolbar.before(switcher);
+  mountJournalToolbarOrder(toolbar);
+  mountJournalPeriodSheet(toolbar);
   wk.after(grid);
   detail.before(day);
   grid.hidden=day.hidden=true;
