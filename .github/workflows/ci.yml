@@ -23,19 +23,24 @@ concurrency:
   cancel-in-progress: ${{ inputs.ref == '' }}
 
 jobs:
-  test:
-    name: Тесты
+  quality:
+    name: Линт, типы, переводы и модульные тесты
     runs-on: ubuntu-latest
-    # На интеграционном PR полный E2E-прогон не укладывается в 15 минут.
-    # Лимиты обычных PR и сборок защищённых веток остаются прежними.
-    timeout-minutes: ${{ github.event_name == 'pull_request' && github.head_ref == 'dot/ux-v2-integration' && github.event.pull_request.number == 174 && 25 || 15 }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
 
       - name: Проверяемый коммит
-        run: echo "CI проверяет $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+        run: |
+          set -euo pipefail
+          actual=$(git rev-parse HEAD)
+          printf 'CI проверяет %s\n' "$actual" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$actual" = "$EXPECTED_SHA"
 
       - uses: actions/setup-node@v5
         with:
@@ -63,21 +68,51 @@ jobs:
           path: coverage/lcov.info
           retention-days: 14
 
-      - name: Установка браузера
-        run: npx playwright install --with-deps chromium
+      # Если обычный Playwright-прогон меняет набор проектов, не оставляем новый проект без проверки.
+      - name: Полнота разделения E2E
+        run: |
+          set -euo pipefail
+          npm run --silent test:e2e -- --list --reporter=json > "$RUNNER_TEMP/ci-playwright-projects.json"
+          node -e '
+            const names = require(process.argv[1]).config.projects.map(({name}) => name).sort();
+            if (JSON.stringify(names) !== JSON.stringify(["desktop", "mobile"])) {
+              throw new Error("Ожидались обязательные E2E desktop и mobile; найдены: " + names.join(", "));
+            }
+          ' "$RUNNER_TEMP/ci-playwright-projects.json"
 
-      - name: E2E-тесты
-        run: npm run test:e2e
+  e2e-desktop:
+    name: E2E desktop
+    uses: ./.github/workflows/ci-e2e.yml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+      project: desktop
 
-      # при падении сохраняем отчёт, трассы, снимки экрана и видео
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
+  e2e-mobile:
+    name: E2E mobile
+    uses: ./.github/workflows/ci-e2e.yml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+      project: mobile
+
+  test:
+    # Постоянное имя обязательной проверки защищённых веток.
+    name: Тесты
+    needs: [quality, e2e-desktop, e2e-mobile]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Все обязательные тесты прошли
+        env:
+          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+          QUALITY: ${{ needs.quality.result }}
+          DESKTOP: ${{ needs.e2e-desktop.result }}
+          MOBILE: ${{ needs.e2e-mobile.result }}
+        run: |
+          set -euo pipefail
+          printf 'SHA: %s\nПроверки кода: %s\nE2E desktop: %s\nE2E mobile: %s\n' \
+            "$EXPECTED_SHA" "$QUALITY" "$DESKTOP" "$MOBILE" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$QUALITY" = success && "$DESKTOP" = success && "$MOBILE" = success ]]
 
   secrets:
     name: Поиск секретов
@@ -86,7 +121,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+      - name: Проверяемый коммит
+        env:
+          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+        run: |
+          set -euo pipefail
+          actual=$(git rev-parse HEAD)
+          printf 'Поиск секретов проверяет %s\n' "$actual" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$actual" = "$EXPECTED_SHA"
       # Gitleaks ищет ключи и пароли во всей истории; бинарник ставим напрямую — без лицензии GitHub Action
       - name: Gitleaks
         run: |

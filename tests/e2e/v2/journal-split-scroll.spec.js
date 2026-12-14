@@ -45,6 +45,8 @@ test.describe('Desktop journal input',()=>{
     await expect(detail.locator('#workoutDetailTitle')).toBeFocused();
     await expect.poll(()=>scrollTop(list)).toBe(pos);
     await expect(detail).toHaveCSS('overflow-y','auto');
+    // Archive 04 places the workout action with the desktop summary at the top.
+    await expect(detail.locator('[data-cp="qa-split-27"]')).toBeInViewport({ratio:1});
     const header=detail.locator('.workout-detail-head');
     const headerY=(await header.boundingBox()).y;
     const paneBox=await detail.boundingBox();
@@ -65,8 +67,14 @@ test.describe('Desktop journal input',()=>{
     await expect(detail.locator('#workoutDetailTitle')).toHaveText('QA Training 27');
     await expect.poll(()=>scrollTop(list)).toBe(pos);
     await expect.poll(()=>scrollTop(detail)).toBe(detailPos);
-    await scrollEnd(detail);
-    await expect(detail.locator('[data-cp="qa-split-27"]')).toBeInViewport({ratio:1});
+    const lastExercise=detail.locator('.journal-training-exercise').last();
+    await expect(lastExercise.locator('h3')).toHaveText('QA exercise 37');
+    await page.mouse.move(paneBox.x+paneBox.width/2,paneBox.y+100);
+    await page.mouse.wheel(0,12000);
+    await expect(lastExercise).toBeInViewport({ratio:1});
+    await expect(lastExercise.locator('td')).toHaveText(/3×8 · 40 кг/);
+    expect(await scrollTop(list)).toBe(pos);
+    expect(await windowTop(page)).toEqual(outer);
     expect(repo.puts).toHaveLength(0);
   });
 

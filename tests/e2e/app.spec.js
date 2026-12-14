@@ -32,7 +32,14 @@ test.describe('просмотр', () => {
     await expect(page.locator('#tab-program')).toBeVisible();
     await page.locator('.tabs a[data-grp=progress]').click();
     await expect(page.locator('#tab-sports')).toBeVisible();
-    await expect(page.locator('#subw a')).toHaveText(['Общий', 'Силовые', 'Мышцы', 'Вес и замеры', 'Шаги']);
+    await expect(page.locator('#subw a')).toHaveText(['Общий', 'Силовые', 'Мышцы', 'Восстановление', 'Вес и замеры', 'Шаги']);
+    const recovery = page.locator('#subw a[href="#recovery"]');
+    await recovery.click();
+    await expect(page).toHaveURL(/#recovery$/);
+    await expect(page.locator('#tab-recovery')).toBeVisible();
+    await expect(recovery).toHaveAttribute('aria-current', 'page');
+    await page.goBack();
+    await expect(page.locator('#tab-sports')).toBeVisible();
     await page.locator('#subw a', {hasText: 'Вес и замеры'}).click();
     await expect(page.locator('#tab-body')).toBeVisible();
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length);
@@ -113,16 +120,19 @@ test.describe('запись', () => {
   });
 
   test('замер тела добавляется на вкладке «Тело»', async ({page, repo, errors}) => {
+    const day='2026-12-10';
+    // The archive scopes the visible table to the selected period, which ends today.
+    await page.clock.setFixedTime(new Date(day+'T12:00:00Z'));
     await withToken(page);
     await page.goto('/app/#body');
     await expect(page.locator('#st')).toContainText('Сохранено');
     // на телефоне замер записывает плавающая кнопка
     await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
-    await page.locator('#b_d').fill('2030-02-01');
+    await page.locator('#b_d').fill(day);
     await page.locator('#b_w').fill('61,4');
     await page.locator('#bform button[type=submit]').click();
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length + 1);
-    await expect.poll(() => repo.data.body.some(m => m.date === '2030-02-01' && m.w === 61.4)).toBe(true);
+    await expect.poll(() => repo.data.body.some(m => m.date === day && m.w === 61.4)).toBe(true);
   });
 
   test('неверный ключ — понятное сообщение, данные остаются на устройстве', async ({page, repo, errors}) => {

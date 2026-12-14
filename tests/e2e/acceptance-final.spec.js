@@ -26,9 +26,15 @@ for (const on of [false, true]) {
     const section=page.locator('#recoveryView');
     await expect(section).toBeVisible();
     await expect(section.getByRole('heading',{name:'Сила по фазам цикла'})).toHaveCount(on?1:0);
-    const mood=section.getByRole('table').first();
-    await expect(mood.locator('tbody tr td:first-of-type')).toHaveText(['3','3','3','3']);
-    await expect(mood.locator('tbody tr td:nth-of-type(2)')).toHaveText(['— · Мало данных','— · Мало данных','— · Мало данных','100 %']);
+    const mood=section.getByRole('table',{name:'Сила в дни с разной оценкой',exact:true});
+    // Archive 05 presents result before observations; check both facts by named mood.
+    for(const [label,result] of [['отлично','—'],['хорошо','—'],['так себе','—'],['плохо','100 %']]){
+      const row=mood.getByRole('row',{name:new RegExp('^'+label+'\\s')});
+      const cells=row.getByRole('cell');
+      await expect(cells).toHaveCount(2);
+      await expect(cells.first()).toHaveText(result);
+      await expect(cells.last()).toHaveText(result==='—'?/^3\s*Мало данных$/:/^3$/);
+    }
     expect(await mood.evaluate(e=>e.getBoundingClientRect().right<=innerWidth)).toBe(true);
     await page.evaluate(()=>{location.hash='growth';});
     await expect(section).toBeHidden();

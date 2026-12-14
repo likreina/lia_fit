@@ -60,7 +60,9 @@ export function createShell(app) {
       // Сводка и кнопка показа всех записей остаются в обычном потоке страницы.
       const below=$('#jall').hidden?24:72;
       const live=$('#lvmini').hidden?0:$('#lvmini').offsetHeight;
-      const h=Math.max(160,Math.floor(innerHeight-top-below-live))+'px';
+      // Две строки списка помещаются хотя бы при 128 px. Больший жёсткий
+      // минимум обрезает последний элемент у короткого окна с открытым фильтром.
+      const h=Math.max(128,Math.floor(innerHeight-top-below-live))+'px';
       if(journalSplit.style.getPropertyValue('--journal-pane-height')!==h)
         journalSplit.style.setProperty('--journal-pane-height',h);
     });

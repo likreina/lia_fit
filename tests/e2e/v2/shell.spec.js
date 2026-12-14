@@ -51,13 +51,33 @@ test('UX-02 · из карточки журнала обратно к дате �
   const position=desktop?()=>list.evaluate(el=>el.scrollTop):pageTop;
   await expect(list).toHaveCSS('overflow-y',desktop?'auto':'visible');
   const card=list.locator('[data-card]').last();
-  await card.scrollIntoViewIfNeeded();
+  await expect(card).toBeAttached();
+  if(desktop){
+    // A real wheel targets the list; scrollIntoViewIfNeeded can move every
+    // ancestor and therefore cannot establish independent pane scrolling.
+    await expect.poll(pageTop).toBe(0);
+    await expect.poll(()=>list.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(0);
+    const r=await list.boundingBox();
+    await page.mouse.move(r.x+r.width/2,r.y+Math.min(r.height/2,80));
+    await page.mouse.wheel(0,await list.evaluate(el=>el.scrollHeight));
+  }else await card.scrollIntoViewIfNeeded();
   await expect(card).toBeInViewport({ratio:1});
   const y=await position(), id=await card.getAttribute('data-card');
   expect(y).toBeGreaterThan(0);
-  if(desktop) await expect.poll(pageTop).toBe(0);
-  else expect(await list.evaluate(el=>el.scrollTop)).toBe(0);
-  await card.click();
+  if(desktop){
+    await expect.poll(pageTop).toBe(0);
+    // Use the already visible row's real hit point, without a second automation
+    // auto-scroll changing the position just before the route saves it.
+    expect(await card.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    })).toBe(true);
+    const r=await card.boundingBox();
+    await page.mouse.click(r.x+r.width/2,r.y+r.height/2);
+  }else{
+    expect(await list.evaluate(el=>el.scrollTop)).toBe(0);
+    await card.click();
+  }
   const detail=page.locator('#workoutCard');
   await expect(detail).toBeVisible();
   await expect(detail).toHaveAttribute('data-workout',id);
@@ -68,6 +88,7 @@ test('UX-02 · из карточки журнала обратно к дате �
   await expect(card).toBeFocused();
   await expect(page.locator('#jf')).toHaveValue('2020-01-01');
   await expect.poll(position).toBeCloseTo(y,0);
+  if(desktop) await expect.poll(pageTop).toBe(0);
   await page.locator('[data-grp=train]').click();
   await expect.poll(position).toBe(0);
 });
