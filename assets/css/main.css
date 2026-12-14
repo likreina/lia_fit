@@ -2108,3 +2108,33 @@ input.dloc.dset:not(:focus)::-webkit-datetime-edit{color:transparent}
     #bento #ovtoday[data-today-state=self] .today-self { box-shadow:none; }
   }
 }
+
+/* UX20 hydration in the nutrition diary (archive 06). */
+#fwater .ux-water-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--s1); }
+#fwater .ux-water-head h3 { margin:0; font-size:var(--body); }
+#fwater .ux-water-head output { color:var(--mute); font-size:var(--caption); }
+#fwater .ux-water-glasses, #fwater .ux-water-shortcuts { display:flex; flex-wrap:wrap; gap:var(--s1); margin-block-start:var(--s1); }
+#fwater .ux-water-glasses button {
+  display:grid;
+  place-items:center;
+  width:var(--tap);
+  min-height:var(--tap);
+  padding:0;
+  color:var(--ink);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  box-shadow:none;
+}
+#fwater .ux-water-glasses button[aria-pressed=true] { color:var(--d2); border-color:var(--d2); }
+#fwater .ux-water-glasses button[aria-pressed=true] svg { fill:currentcolor; }
+#fwater .ux-water-glasses button[aria-pressed=mixed] { color:var(--d2); border-color:var(--d2); border-style:dashed; }
+#fwater .ux-water-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(var(--tap),1fr)); }
+#fwater .ux-water-shortcuts button {
+  min-width:var(--tap);
+  min-height:var(--tap);
+  padding-inline:var(--s0);
+  font-size:var(--caption);
+}
+#fwater #ux-water-hint { margin-block-start:var(--s1); }
+#fwater #ux-water-error:empty { display:none; }

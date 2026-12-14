@@ -4,8 +4,8 @@ import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,MEALS,FOODS,adaptiveTDEE,dayTota
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
 import {actKcal} from './activity-ui.js';
-import {locale} from './i18n.js';
 import {foodWeekHTML} from './v2/food-week.js';
+import {foodWaterHTML} from './v2/food-water.js';
 import {wellnessText as text} from './v2/wellness-copy.js';
 
 const $=s=>document.querySelector(s);
@@ -30,9 +30,17 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     ${burn?`<p class="fburn">Расход на тренировках: <b>${C.kc(burn)} ккал</b> <label class="fdonly"><input type="checkbox" id="fburn" ${addB?'checked':''}> добавлять к норме</label></p>`:''}
     ${t.u?`<p class="note flag fnod">⚠ БЖУ нет данных у ${t.u} ${plural(t.u,'продукта','продуктов','продуктов')} — белки, жиры и углеводы ниже занижены.</p>`:''}
     ${t.n?`<div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`:''}`);
-  const wn=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(fDay)),water=C.WA()[fDay],wf=water??0;
-  C.setHTML($('#fwater'),`<div class="wrow"><span class="wl">Вода</span><b>${water==null?text('Вода не записана'):`${(wf/1000).toLocaleString(locale(),{maximumFractionDigits:2})}${wn?` / ${(wn/1000).toLocaleString(locale(),{maximumFractionDigits:2})}`:''} л`}</b><span class="wbtns"><button type="button" class="ghost" data-wa="-250" ${wf?'':'disabled'} aria-label="Убрать 250 мл">−</button><button type="button" data-wa="250">+250 мл</button><button type="button" data-wa="500">+500</button></span></div>
-    ${wn&&water!=null?bar(wf,wn,'water'):''}<p class="note wnote">Норма — 30 мл на кг веса${C.trainedOn(fDay)?' + 500 мл в день тренировки':''}.</p>`);
+  const waterCard=$('#fwater'),waterFocus=waterCard.contains(document.activeElement)?document.activeElement.dataset:null;
+  const waterTarget=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(fDay));
+  if(waterCard.dataset.waterDay!==fDay){
+    const error=$('#ux-water-error');if(error)error.textContent='';
+    waterCard.dataset.waterDay=fDay;
+  }
+  if(C.setHTML(waterCard,foodWaterHTML(C.WA()[fDay],waterTarget))&&(waterFocus?.waterGlass||waterFocus?.wa)){
+    const glass=waterFocus.waterGlass,step=waterFocus.wa;
+    const candidate=glass?waterCard.querySelector(`[data-water-glass="${glass}"]`):waterCard.querySelector(`[data-wa="${step}"]:not(:disabled)`);
+    (candidate||waterCard.querySelector('button[aria-pressed="false"],button[aria-pressed="mixed"]')||waterCard).focus({preventScroll:true});
+  }
   C.setHTML($('#fmeals'),MEALS.map(([k,n])=>{const L=C.FD().filter(e=>e.date===fDay&&e.meal===k),sum=L.reduce((s,e)=>s+entryTotals(e).kcal,0);
     return `<section class="fmeal"><div class="fmh"><h3>${n}</h3><span class="note">${L.length?C.kc(sum)+' ккал':text('Нет записей')}</span><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map(e=>{const x=entryTotals(e);return `<li><button type="button" class="lnk" data-fe="${esc(e.id)}">${esc(e.name||'Без названия')}</button><span>${e.g?esc(fmt(e.g))+' г · ':''}${C.kc(x.kcal)} ккал${x.u?' · <small class="fnod">БЖУ нет данных</small>':''}</span></li>`}).join('')}</ul>`:''}</section>`}).join(''));
   // итоги периода
@@ -195,7 +203,13 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();
 $('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
 $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});
 $('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
-$('#fwater').addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(!b)return;C.change({t:'wat',date:fDay,ml:Math.max(0,(C.WA()[fDay]||0)+ +b.dataset.wa)})});
+$('#fwater').classList.add('ds');
+$('#fwater').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-wa],button[data-water-delta]');if(!button)return;
+  const delta=Number(button.dataset.wa??button.dataset.waterDelta),ml=Math.max(0,(C.WA()[fDay]||0)+delta);
+  if(![-250,250,500].includes(delta))return;
+  C.record({t:'wat',date:fDay,ml},$('#ux-water-error'));
+});
 /* окно продукта */
 $('#faddm').onclick=()=>{const h=new Date().getHours();openFD(h<11?'breakfast':h<16?'lunch':h<21?'dinner':'snack')};
 $('#fsum').addEventListener('click',e=>{if(e.target.closest('#fgear')){const g=$('#fgoal');g.open=true;g.scrollIntoView({block:'start',behavior:'smooth'})}});
