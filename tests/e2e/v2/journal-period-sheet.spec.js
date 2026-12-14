@@ -28,8 +28,9 @@ for(const [width,height,lang,theme,label] of [
     const start=sheet.locator('#jf'), end=sheet.locator('#jt'), apply=sheet.locator('#jsum'), reset=sheet.locator('#jr');
     const output=page.locator('#jsumout');
     const original=await nav(page);
+    const activate=control=>info.project.use.hasTouch?control.tap():control.click();
 
-    await opener.tap();
+    await activate(opener);
     await expect(sheet).toBeVisible();
     await expect(sheet).toHaveAccessibleName(label);
     await expect(title).toBeFocused();
@@ -64,23 +65,23 @@ for(const [width,height,lang,theme,label] of [
     expect(await nav(page)).toEqual({...original,params:{startDate:begin,endDate:finish}});
     await expect(output.locator('.jres')).toHaveCount(0);
 
-    await opener.tap();
+    await activate(opener);
     await expect(start).toHaveValue(begin);
     await expect(end).toHaveValue(finish);
-    await reset.tap();
+    await activate(reset);
     await expect(start).toHaveValue('');
     await expect(end).toHaveValue('');
     expect(await nav(page)).toEqual(original);
     await expect(sheet).toBeVisible();
-    await close.tap();
+    await activate(close);
     await expect(opener).toBeFocused();
     await expect(sheet).toBeHidden();
 
-    await opener.tap();
+    await activate(opener);
     await start.fill(begin);
     await end.fill(finish);
     await page.screenshot({path:info.outputPath('journal-period-sheet.png'),scale:'css'});
-    await apply.tap();
+    await activate(apply);
     await expect(sheet).toBeHidden();
     const result=output.locator('.jres');
     await expect(result).toBeVisible();
@@ -88,11 +89,11 @@ for(const [width,height,lang,theme,label] of [
     await expect(result.locator('h3')).toBeFocused();
     expect(await nav(page)).toEqual({...original,params:{startDate:begin,endDate:finish}});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-    await result.locator('[data-jsumx]').tap();
+    await activate(result.locator('[data-jsumx]'));
     await expect(result).toHaveCount(0);
     await expect(opener).toBeFocused();
     const row=page.locator('#wk [data-card="'+work.id+'"]');
-    await row.tap();
+    await activate(row);
     await expect(page.locator('#workoutCard')).toBeVisible();
     await page.goBack();
     await expect(row).toBeFocused();
