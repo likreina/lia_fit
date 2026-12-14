@@ -33,6 +33,7 @@ import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
 import {createJournalCalendar,journalCalendarAddress} from './v2/journal-calendar-ui.js';
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
+import {renderJournalStrengthDetail} from './v2/journal-workout-detail.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale,tr} from './i18n.js';
 import {watchDates} from './datefield.js';
@@ -153,23 +154,9 @@ const journalKey=w=>w._act?'activity:'+w.id:String(w.id);
 const journalPresentation=(w,can,machines,weight)=>w._act?actCard(w,can,weight):strengthJournal(w,machines,can);
 function strengthJournal(w, machines, can) {
   const items=w.items||[], named=String(w.title||w.name||'').trim(), title=named||tr('Тренировка');
-  const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), gym=gymName(w.gym);
-  const facts=[
-    ['Упражнения',items.length?String(items.length):''],
-    ['Время',dur],
-    ['Ккал',w.kcal>0?fmt(w.kcal):''],
-    ['Пульс ср.',w.hr>0?fmt(w.hr):''],
-  ];
+  const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), date=dLong(w.date);
   const stats=[items.length?tr(items.length+' упр.'):'',dur,w.arch?tr('архив'):''].filter(Boolean);
-  const id=esc(w.id), date=dLong(w.date);
-  return {title,named:Boolean(named),date,stats,body:()=>`<article class="panel wkc work-detail${w.arch?' arch':''}" data-id="${id}">
-    ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}
-    ${gym?'<p class="note">'+esc(gym)+'</p>':''}
-    ${w.arch?'<span class="tag tarch" title="Архив: видно в истории, но не учитывается в советах, рекордах и целях">архив</span>':''}
-    ${w.preg?'<span class="tag tpreg" title="Тренировка во время беременности">🤰 беременность</span>':''}
-    <dl class="journal-facts">${facts.filter(([,value])=>value).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
-    ${items.length?`<ul class="journal-sets">${items.map(it=>`<li><span>${esc(it.ex)}${it.was?`<small class="jwas">вместо: ${esc(it.was)}</small>`:''}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}${it.mc&&machines[it.mc]&&it.w!=null?`<br><small>реально ${esc(fmt(realLoad(it.w,machines[it.mc])))} кг</small>`:''}</span></li>`).join('')}</ul>`:''}
-    ${can?`<div class="acts"><button type="button" data-ed="${id}">Изменить</button><button type="button" data-cp="${id}">Повторить</button><details class="xmore"><summary aria-label="Ещё действия с тренировкой от ${esc(date)}">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" data-share="${id}">Поделиться</button><button type="button" data-tpl="${id}">Сохранить как шаблон</button><button type="button" data-del="${id}">Удалить</button></div></details></div>`:''}</article>`};
+  return {title,named:Boolean(named),date,stats,body:()=>renderJournalStrengthDetail(w,machines,can,named)};
 }
 function renderJournalRows(records, can, machines, weight) {
   journalEntries=new Map();

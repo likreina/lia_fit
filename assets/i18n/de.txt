@@ -2949,3 +2949,21 @@ Leeres Training
 Heute keine Trainings eingetragen
 Wähle links ein Training aus. Es öffnet sich hier.
 Jetzt: {0}
+Ersatzübung
+Andere Variante
+Unterstützung
+Aufwärmsatz
+Dropsatz
+Es ist nicht angegeben, ob eine oder zwei Kurzhanteln verwendet wurden.
+Klimmzugmaschine mit Unterstützung
+Multipresse
+voller Bewegungsumfang
+verkürzter Bewegungsumfang
+ohne Abstützen
+auf einer Stufe
+mit Handstütze
+zwei Kurzhanteln
+eine Kurzhantel
+Untergriff
+Neutralgriff
+breiter Griff

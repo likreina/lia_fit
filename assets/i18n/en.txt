@@ -2949,3 +2949,21 @@ Empty workout
 No workouts logged today
 Choose a workout on the left to open it here.
 Now: {0}
+Substitution
+Different variation
+Assistance
+Warm-up
+Drop set
+It is not specified whether one dumbbell or two were used.
+Assisted pull-up machine
+Smith machine
+full range of motion
+partial range of motion
+without support
+on a step
+with hand support
+two dumbbells
+one dumbbell
+underhand grip
+neutral grip
+wide grip
