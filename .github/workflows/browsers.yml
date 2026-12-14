@@ -88,6 +88,9 @@ jobs:
     env:
       EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
       PW_BROWSER: ${{ matrix.browser }}
+      BROWSER_REPORT_PROFILE: ${{ matrix.project }}
+      BROWSER_EXTRA_STEP_ID: firefox-home
+      BROWSER_EXTRA_STEP_NAME: Firefox home
     # Official Playwright 1.65.2 on Ubuntu 26.04, pinned amd64 OCI manifest.
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-resolute@sha256:7efa750043c4c7d28ffaa86ab3325fff0437ec179bfa5362ea7e7ef8348f4ff8
@@ -107,11 +110,13 @@ jobs:
           - {project: ipad, browser: webkit}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: checkout
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
       - &trust-mounted-worktree
         name: Доверять только рабочей папке контейнера
+        id: workspace
         shell: bash
         run: |
           # checkout's safe.directory lives in its temporary HOME, not in later steps.
@@ -120,12 +125,15 @@ jobs:
           [[ "$workspace" == "$(pwd -P)" && "$workspace" != / ]]
           printf 'GIT_CONFIG_COUNT=1\nGIT_CONFIG_KEY_0=safe.directory\nGIT_CONFIG_VALUE_0=%s\n' "$workspace" >> "${GITHUB_ENV:?}"
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        id: node
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+        id: npm
       - name: Подготовить закрытую домашнюю папку Firefox
+        id: firefox-home
         if: matrix.browser == 'firefox'
         shell: bash
         run: |
@@ -140,12 +148,14 @@ jobs:
       # The verifier is part of the workflow, not the historical test target.
       - &verify-browser-runtime
         name: Явный checkout и версии браузера
+        id: runtime
         shell: bash
         run: |
           node --input-type=module <<'VERIFY_BROWSER'
           import assert from 'node:assert/strict';
           import {execFileSync} from 'node:child_process';
-          import {appendFileSync, readFileSync} from 'node:fs';
+          import {appendFileSync, readFileSync, realpathSync} from 'node:fs';
+          import {join} from 'node:path';
           import {chromium, firefox, webkit} from 'playwright';
 
           const env = process.env;
@@ -156,7 +166,13 @@ jobs:
           assert.match(env.EXPECTED_SHA ?? '', /^[a-f0-9]{40}$/);
           assert.equal(sha, env.EXPECTED_SHA, 'browser job checked out a different SHA');
           assert.equal(process.versions.node, env.NODE_VERSION, 'unexpected Node version');
-          assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, '/ms-playwright', 'use the browsers in the pinned image');
+          if (env.PW_VISUAL_NATIVE === '1') {
+            assert.equal(env.PW_BROWSER, 'chromium');
+            assert.match(readFileSync('/etc/os-release','utf8'), /^VERSION_ID="24\.04"$/m);
+            assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, join(realpathSync(env.RUNNER_TEMP),'strebivo-visual-browsers'));
+          } else {
+            assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, '/ms-playwright', 'use the browsers in the pinned image');
+          }
 
           const read = path => JSON.parse(readFileSync(path,'utf8'));
           const lock = read('package-lock.json');
@@ -181,10 +197,88 @@ jobs:
           }
           VERIFY_BROWSER
       - name: E2E — ${{ matrix.project }}
-        run: npx --no-install playwright test --project="$PW_PROJECT"
+        id: suite
+        shell: bash
+        run: |
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="${RUNNER_TEMP:?}/strebivo-browser-result.json"
+          npx --no-install playwright test --project="$PW_PROJECT" --reporter=list,html,json
         env:
           PW_ALL: '1'
           PW_PROJECT: ${{ matrix.project }}
+          PLAYWRIGHT_HTML_OPEN: never
+      - &browser-run-summary
+        name: Сводка результатов и файлов
+        if: always()
+        shell: bash
+        env:
+          CHECKOUT_PHASE: ${{ steps.checkout.outcome }}
+          WORKSPACE_PHASE: ${{ steps.workspace.outcome }}
+          NODE_PHASE: ${{ steps.node.outcome }}
+          NPM_PHASE: ${{ steps.npm.outcome }}
+          VISUAL_INSTALL_PHASE: ${{ steps.install_visual.outcome }}
+          RUNTIME_PHASE: ${{ steps.runtime.outcome }}
+          TEST_PHASE: ${{ steps.suite.outcome }}
+          EXTRA_PHASE: ${{ steps[env.BROWSER_EXTRA_STEP_ID].outcome }}
+        run: |
+          node --input-type=module <<'REPORT_BROWSER'
+          import {appendFileSync, existsSync, readFileSync, statSync} from 'node:fs';
+          import {join} from 'node:path';
+          const env = process.env, file = join(env.RUNNER_TEMP, 'strebivo-browser-result.json');
+          const sha = /^[a-f0-9]{40}$/.test(env.EXPECTED_SHA ?? '') ? env.EXPECTED_SHA : 'unknown';
+          const phases = [
+            ['checkout', env.CHECKOUT_PHASE], ['Git workspace', env.WORKSPACE_PHASE],
+            ['Node', env.NODE_PHASE], ['npm ci', env.NPM_PHASE], ['visual Chromium install', env.VISUAL_INSTALL_PHASE],
+            ['browser launch + exact SHA', env.RUNTIME_PHASE], ['Playwright', env.TEST_PHASE],
+            [env.BROWSER_EXTRA_STEP_NAME, env.EXTRA_PHASE],
+          ].filter(([, state]) => ['success','failure','skipped','cancelled'].includes(state));
+          const md = [
+            `### Браузеры · ${env.BROWSER_REPORT_PROFILE} · \`${sha}\``,
+            '',
+            '| Этап | Статус |', '|---|---|',
+            ...phases.map(([phase, state]) => `| ${phase} | ${state} |`),
+            '',
+          ];
+          const classification = report => {
+            const files = new Map();
+            let retries = 0, unknown = 0;
+            const visit = suite => {
+              for (const spec of suite.specs ?? []) for (const test of spec.tests ?? []) {
+                if ((test.results?.length ?? 0) > 1) retries++;
+                const status = test.status;
+                if (!['expected','skipped','unexpected','flaky'].includes(status)) unknown++;
+                if (status !== 'unexpected' && status !== 'flaky') continue;
+                const name = String(spec.file ?? suite.file ?? '(file unknown)').replace(/[^a-z0-9./_()-]/gi, '_').slice(0,180);
+                if (!files.has(name)) files.set(name,{unexpected:0,flaky:0});
+                files.get(name)[status]++;
+              }
+              for (const child of suite.suites ?? []) visit(child);
+            };
+            for (const suite of report.suites ?? []) visit(suite);
+            return {files,retries,unknown};
+          };
+          if (existsSync(file)) {
+            try {
+              if (statSync(file).size > 32 * 1024 * 1024) throw new Error('report exceeds diagnostic bound');
+              const report = JSON.parse(readFileSync(file,'utf8')), s = report.stats;
+              if (!s || !['expected','unexpected','flaky','skipped'].every(k => Number.isSafeInteger(s[k]) && s[k] >= 0) ||
+                  !Number.isFinite(s.duration) || s.duration < 0) throw new Error('invalid report stats');
+              const {files,retries,unknown} = classification(report);
+              md.push(`Итого: ${s.expected + s.unexpected + s.flaky + s.skipped}; ожидаемо: ${s.expected}; сбой: ${s.unexpected}; flaky: ${s.flaky}; пропущено: ${s.skipped}; повторов (тестов): ${retries}; общих ошибок: ${report.errors?.length ?? 0}; длительность: ${(s.duration / 1000).toFixed(1)} с.`);
+              if (unknown) md.push(`Неопределённый статус тестов: ${unknown}.`);
+              if (files.size) {
+                const ranked = [...files].sort((a,b) => b[1].unexpected-a[1].unexpected || b[1].flaky-a[1].flaky || a[0].localeCompare(b[0]));
+                md.push('', '| Файл | Сбой | Flaky |', '|---|---:|---:|',
+                  ...ranked.slice(0,20).map(([name,n]) => `| \`${name}\` | ${n.unexpected} | ${n.flaky} |`));
+                if (ranked.length > 20) md.push(`Показано 20 из ${ranked.length} файлов; остальное в HTML-отчёте.`);
+              }
+            } catch {
+              md.push('Структурированный отчёт неполный или недоступен; см. журнал Playwright. Нули не подставляются.');
+            }
+          } else {
+            md.push('Playwright не оставил отчёт; запуск тестов не подтверждён по сводке. См. статусы и журнал.');
+          }
+          appendFileSync(env.GITHUB_STEP_SUMMARY, md.join('\n') + '\n');
+          REPORT_BROWSER
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -203,27 +297,45 @@ jobs:
     env:
       EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
       PW_BROWSER: chromium
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.2-resolute@sha256:7efa750043c4c7d28ffaa86ab3325fff0437ec179bfa5362ea7e7ef8348f4ff8
-      options: --shm-size=1g
+      PW_VISUAL_NATIVE: '1'
+      BROWSER_REPORT_PROFILE: visual
+      BROWSER_EXTRA_STEP_ID: baselines
+      BROWSER_EXTRA_STEP_NAME: read-only snapshots
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: checkout
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
       - *trust-mounted-worktree
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        id: node
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+        id: npm
+      # Compare against the approved original runner, not the functional container's fonts.
+      - name: Установить Chromium в среде исходных эталонов
+        id: install_visual
+        shell: bash
+        run: |
+          visual_path="$(realpath -- "${RUNNER_TEMP:?}")/strebivo-visual-browsers"
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$visual_path" >> "${GITHUB_ENV:?}"
+          PLAYWRIGHT_BROWSERS_PATH="$visual_path" npx --no-install playwright install --with-deps chromium
       - *verify-browser-runtime
       - name: Сравнение без обновления эталонов
+        id: suite
+        shell: bash
         env:
           PW_VISUAL: '1'
-        run: npx --no-install playwright test visual --project=desktop --project=mobile --update-snapshots=none
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="${RUNNER_TEMP:?}/strebivo-browser-result.json"
+          npx --no-install playwright test visual --project=desktop --project=mobile --update-snapshots=none --reporter=list,html,json
       - name: Проверить, что эталоны не изменились
+        id: baselines
         if: always()
         shell: bash
         run: |
@@ -233,6 +345,7 @@ jobs:
             echo "::error::Визуальный запуск не должен менять эталоны"
             exit 1
           fi
+      - *browser-run-summary
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
