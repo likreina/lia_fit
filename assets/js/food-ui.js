@@ -4,6 +4,7 @@ import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,MEALS,FOODS,adaptiveTDEE,dayTota
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
 import {actKcal} from './activity-ui.js';
+import {locale} from './i18n.js';
 import {foodWeekHTML} from './v2/food-week.js';
 import {foodWaterHTML} from './v2/food-water.js';
 import {wellnessText as text} from './v2/wellness-copy.js';

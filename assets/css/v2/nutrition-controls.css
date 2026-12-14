@@ -13,7 +13,6 @@
   background:var(--card);
   border:1px solid var(--line);
   border-radius:var(--r);
-  box-shadow:none;
 }
 #fwater .ux-water-glasses button[aria-pressed=true] { color:var(--d2); border-color:var(--d2); }
 #fwater .ux-water-glasses button[aria-pressed=true] svg { fill:currentcolor; }
