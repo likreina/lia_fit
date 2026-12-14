@@ -126,3 +126,22 @@ html { scroll-padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 16
 @media(max-width:700px) {
   html[data-tab=body]:has(.lvmini:not([hidden])) #badd { display:inline-flex; min-height:44px; }
 }
+
+/* UX-03: у активной тренировки на «Сегодня» есть своя карточка, второй кнопки в доке нет. */
+html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvmini { display:none; }
+#ovtoday .today-running { border:1px solid var(--line); background:var(--card); }
+#ovtoday .today-running-dot { display:inline-block; width:8px; height:8px; border-radius:var(--round); background:var(--acc); margin-inline-end:6px; }
+#today-running-time { font-variant-numeric:tabular-nums; margin-inline-start:4px; white-space:nowrap; }
+#ovtoday .today-plan > summary { min-height:44px; padding-block:8px; cursor:pointer; overflow-wrap:anywhere; }
+#ovtoday .today-day-action, #ovtoday .ovpgo { min-height:44px; }
+@media(max-width:599px) {
+  #ovtoday .today-day-action, #ovtoday .ovpgo { width:100%; }
+}
+#ovtoday > .ovdate { margin:0 0 var(--s2); }
+#ovtoday .today-first { background:var(--card); border:1px solid var(--line); }
+.today-first-steps { counter-reset:today-step; list-style:none; padding:0; margin:0 0 var(--s3); }
+.today-first-steps li { display:flex; align-items:center; gap:var(--s2); padding-block:var(--s1); border-bottom:1px solid var(--line); counter-increment:today-step; }
+.today-first-steps li::before { content:counter(today-step); display:grid; place-items:center; flex:0 0 28px; height:28px; border-radius:var(--round); border:1px solid var(--line); }
+.today-first-steps li > :is(span,a) { display:grid; align-content:center; min-height:44px; min-width:0; color:inherit; overflow-wrap:anywhere; }
+.today-first-steps a:hover { text-decoration:underline; }
+.today-first-steps small { color:var(--mute); }

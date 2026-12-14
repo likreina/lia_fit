@@ -1,12 +1,13 @@
 import {test, expect, withToken} from './fixtures.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
-  await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
+  await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
   await page.goto('/app/');
   const first = page.locator('#bento > *').first();
   await expect(first).toHaveId('ovtoday');
-  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(await page.locator('#ovtoday [data-pgstart],#ovtoday [data-ovday]').count() ? 4 : 5);
-  await expect(page.locator('#bento button', {hasText: /^Начать тренировку/})).toHaveCount(1);
+  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(4);
+  await expect(page.locator('.qacts .primary')).toHaveCount(0);
+  await expect(page.locator('#ovtoday[data-today-state=done]')).toBeVisible();
   await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
   await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
@@ -102,7 +103,7 @@ test('подтягивания с резинкой: цвет резинки вы
 });
 
 test('после тренировки «Сегодня» показывает итог дня, а не «тренировка записана»', async ({page, repo, errors}) => {
-  await page.clock.setFixedTime(new Date('2026-09-16T20:00:00'));
+  await page.clock.setFixedTime(new Date('2026-09-16T20:00:00+03:00'));
   await page.goto('/app/');
   await expect(page.locator('#ovtoday .ovday b')).toHaveText(/^Сегодня поднято [\d\s,]+ (т|кг)$/);
   await expect(page.locator('#ovtoday .ovday')).not.toContainText('записана');

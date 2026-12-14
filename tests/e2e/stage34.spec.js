@@ -182,7 +182,7 @@ test('другие тренировки: запись со справочник�
 test('программа: название и тренер меняются, план на сегодня скрыт после тренировки', async ({page, repo, errors}) => {
   repo.data.profile = {wgoal: 3, pseed: 2, mode: 'program', programs: [testProgram('active')]};
   await withToken(page);
-  await page.clock.setFixedTime(new Date(lastDate + 'T20:00:00'));
+  await page.clock.setFixedTime(new Date(lastDate + 'T20:00:00+03:00'));
   await page.goto('/app/#program');
   await page.locator('.pgmenu > summary').click();
   await page.locator('[data-pname="pg-test"]').click();

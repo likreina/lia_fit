@@ -80,6 +80,12 @@ export function snapPair(w, step) {
   return Math.abs(q - Math.round(q)) < 1e-6 ? null : [+lo.toFixed(3), +hi.toFixed(3)];
 }
 export const liveActive = () => !!S;
+export function liveOverview() {
+  if(!S) return null;
+  const sets=S.list.flatMap(ex=>ex.sets);
+  return {title:S.title||'Тренировка',elapsed:mmss(activeSec()),
+    done:sets.filter(set=>set.done).length,total:sets.length};
+}
 export const liveDrafts = () => DR.map(d => ({title: d.title || 'Тренировка', saved: d.saved, n: d.list.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0)}));
 
 // Сохранение в обе копии; если не записалась ни одна — предупреждаем, что данные живут только в памяти
@@ -324,6 +330,12 @@ export function renderTimer() {
   if (!S) { $('#lvmini').hidden = true; return; }
   const el = Math.floor(activeSec()), rest = S.restEnd ? Math.ceil((S.restEnd - Date.now()) / 1000) : 0;
   $('#lv_time').textContent = mmss(el);
+  const todayTime=$('#today-running-time'), todaySets=$('#today-running-sets');
+  if(todayTime&&todaySets&&!document.querySelector('#tab-progress')?.hidden){
+    const card=liveOverview(), progress=t('{0} из {1} подходов',card.done,card.total);
+    if(todayTime.textContent!==card.elapsed) todayTime.textContent=card.elapsed;
+    if(todaySets.textContent!==progress) todaySets.textContent=progress;
+  }
   const rb = $('#lv_rest'), paused = S.restPause > 0, left = paused ? S.restPause : rest;
   rb.hidden = !(left > 0);
   $('#lv_rbtn').hidden = left > 0;

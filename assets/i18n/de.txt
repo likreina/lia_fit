@@ -2909,3 +2909,10 @@ Demo. Diese Änderung geht beim Neuladen verloren.
 Fortsetzen
 Pause beendet
 Nächster Satz
+Weiteres Training
+So fängst du an
+Auch ein früheres Training aus der Erinnerung
+Setze ein Wochenziel
+Wie viele Trainings du planst
+Lade den Plan deines Trainers hoch
+Wenn du einem Trainingsplan folgst

@@ -4,7 +4,7 @@ import {cycleLine,moodTodayHTML,moodWeek} from './wellness-ui.js';
 import {dLong,dShort,doneToday,esc,fmt,gymName,live,num,plural,prTxt,prsOf} from './core.js';
 import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
 import {digest,goalProgress,imbalance,periodStats,progression,staleMuscles,streak,suggestWorkout} from './summary.js';
-import {dropDraft,liveActive,liveDrafts,restoreDraft,resumeDraft} from './live-ui.js';
+import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft} from './live-ui.js';
 import {locale,t} from './i18n.js';
 import {newAct,stepGoal} from './activity-ui.js';
 import {overviewProgram} from './program-ui.js';
@@ -74,18 +74,44 @@ export function renderOverview(){if(!C)return;
   const imb=imbalance(S.per),goals=(C.PR().goals||[]).map(g=>({...g,...goalProgress(WL,g)}));
   const per=oc?`${dShort(S.from)} — ${dShort(oEnd)}`:oPer===7?'7 дней':'30 дней';
   const STP=C.PR().steps||{},stOn=Object.entries(STP).some(([d,v])=>d>=d30&&d<=td&&v>0),stV=dN.map(d=>STP[d]).filter(v=>v>0),stAvg=stV.length?stV.reduce((x,y)=>x+y,0)/stV.length:null,stToday=STP[td]||0,st14=days14.map(d=>STP[d]||null);
-  // V-05: пустой дневник — только следующий шаг, без нулевых сводок, графиков и формы целей
+  // V-05: пустой дневник не показывает вымышленные нулевые сводки.
   const noData=!C.W().length&&!ACT.length;
+  const workoutsToday=C.W().filter(w=>w.date===td&&!w.arch);
+  const sport=C.ctxIsSport(), can=C.canWrite(), running=liveOverview();
+  const program=running||sport?null:overviewProgram();
+  const title=running?'live':program?.state||(workoutsToday.length&&!sport?'done':
+    sw&&!sport?'self':noData&&!sport?'new':'unplanned');
+  const action=(label,attrs)=>can?`<button type="button" class="primary today-day-action" ${attrs}>${esc(label)}</button>`:'';
+  const start=()=>sport?action(t('Записать: {0}',sportLabel()),'data-qa="sport"'):action('Начать тренировку','data-qa="live"');
+  const hero=running?`<div class="ovplan today-running">
+      <p class="ovpk"><span class="today-running-dot" aria-hidden="true"></span>Тренировка идёт <span id="today-running-time">${esc(running.elapsed)}</span></p>
+      <p class="ovpt">${esc(running.title)}</p>
+      <p class="note" id="today-running-sets">${esc(t('{0} из {1} подходов',running.done,running.total))}</p>
+      ${action('Продолжить тренировку','data-qa="live"')}
+    </div>`:program?program.html:title==='done'?`<div class="ovplan ovdone"><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
+      <p class="note">Отдыхай и восстанавливайся — следующую тренировку подскажу завтра.</p>
+      ${can?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`:
+    title==='new'?`<div class="ovplan ovempty today-first"><p class="ovpt">С чего начать</p>
+      <ol class="today-first-steps">
+        <li><span><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></span></li>
+        <li><a href="#profile"><b>Задай цель на неделю</b><small>Сколько тренировок ты планируешь</small></a></li>
+        <li><a href="#program"><b>Загрузи программу тренера</b><small>Если занимаешься по программе</small></a></li>
+      </ol>
+      ${start()}
+    </div>`:
+    title==='self'?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(gymName(sw.gym))} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
+      ${tips.length?`<ul class="ovtips">${tips.map(tip=>`<li><b>${esc(tip.ex)}</b>: ${esc(fmt(tip.p.w))} кг × ${tip.p.r}<small> — ${esc(tip.p.why)}</small></li>`).join('')}</ul>`:''}
+      ${can?`<div class="qrow">${action('Начать тренировку дня',`data-ovday="${esc(sw.id)}"`)}<button type="button" class="ghost" data-ovform="${esc(sw.id)}">Записать формой</button></div>`:''}</div>`:
+    `<div class="ovplan ovrest"><p class="ovpt">${sport?esc(t('Сегодня ещё нет записей: {0}',sportLabel())):'Сегодня тренировка не запланирована'}</p>
+      <p class="note">Можно отдохнуть или записать любую активность — самочувствие отметь ниже.</p>${start()}</div>`;
   $('#bento').classList.toggle('k3',!foodOn);
   C.setHTML($('#bento'),`
-  <section class="panel btoday thero bwide" id="ovtoday" aria-labelledby="ovth"><h3 id="ovth">Сегодня <span class="ovdate">${esc(new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))}</span></h3>
-    ${foxHello((d=>d.length?d:null)(C.W().filter(w=>w.date===td)),!!sw||overviewProgram()!=null)}
+  <section class="panel btoday thero bwide" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3><p class="ovdate">${esc(new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))}</p>
+    ${running?'':foxHello(workoutsToday.length?workoutsToday:null,!!sw||title==='planned')}
     ${C.PR().sex==='f'?cycleLine(td):''}
-    ${(()=>{const pg=C.ctxIsSport()?null:overviewProgram();return pg!=null?pg:C.W().some(w=>w.date===td)&&!C.ctxIsSport()?`<div class="ovplan ovdone"><p class="ovpt">${esc(doneToday(C.PR().sex))}</p><p class="note">Отдыхай и восстанавливайся — следующую тренировку подскажу завтра.</p></div>`:!C.W().length?`<div class="ovplan ovempty"><p class="ovpt">Начни с первой тренировки</p><p class="note">Запиши, что делала или делал сегодня, или загрузи программу тренера — дневник сам посчитает прогресс.</p><div class="qrow">${C.canWrite()?`<button type="button" class="primary" data-qa="w">Записать первую тренировку</button>`:''}<a class="btn ghost" href="#program">Загрузить программу</a><a class="btn ghost" href="./?demo">Посмотреть пример</a></div></div>`:(sw&&!C.ctxIsSport()?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(gymName(sw.gym))} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
-      ${tips.length?`<ul class="ovtips">${tips.map(t=>`<li><b>${esc(t.ex)}</b>: ${esc(fmt(t.p.w))} кг × ${t.p.r}<small> — ${esc(t.p.why)}</small></li>`).join('')}</ul>`:''}
-      ${C.canWrite()?`<div class="qrow">${liveActive()?`<button type="button" class="primary" data-qa="live">Продолжить тренировку</button>`:`<button type="button" class="primary" data-ovday="${esc(sw.id)}">Начать тренировку дня</button>`}<button type="button" class="ghost" data-ovform="${esc(sw.id)}">Записать формой</button></div>`:''}</div>`:`<div class="ovplan ovrest"><p class="ovpt">${C.ctxIsSport()?`Сегодня ещё нет записей: ${esc(sportLabel())}`:'Сегодня тренировка не запланирована'}</p><p class="note">Можно отдохнуть или записать любую активность — самочувствие отметь ниже.</p></div>`)})()}
-</section>
-  <nav class="qacts bwide" aria-label="Быстрые действия">${C.canWrite()?`${C.ctxIsSport()&&!liveActive()?`<button type="button" class="primary qmain" data-qa="sport"><span>Записать: ${esc(sportLabel())}</span></button>`:`<button type="button" class="primary qmain" data-qa="live"><span>${liveActive()?'Продолжить тренировку':'Начать тренировку'}</span></button>`}<button type="button" data-qa="w"><span>Записать прошлую тренировку</span></button>`:''}<a href="#food"><span>Добавить еду</span></a><a href="#body"><span>Записать замер</span></a><a href="#steps"><span>Записать шаги</span></a></nav>
+    ${hero}
+  </section>
+  <nav class="qacts bwide" aria-label="Быстрые действия">${can?'<button type="button" data-qa="w"><span>Записать прошлую тренировку</span></button>':''}<a href="#food"><span>Добавить еду</span></a><a href="#body"><span>Записать замер</span></a><a href="#steps"><span>Записать шаги</span></a></nav>
 ${C.ctxIsSport()?`<div class="bwide ovsport">${sportProgressHTML(C.W(),C.PR(),td,C.lastBW(),C.ctxSport())}</div>`:''}
 ${C.canWrite()?moodTodayHTML(td,C.PR().sex==='f'):''}
 ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
@@ -110,8 +136,6 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
   <section class="panel bgoals ovgoals bwide str" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3>${goals.length?`<ul class="gll">${goals.map(g=>{const p=g.done?100:Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${esc(g.r)}</span></p><span class="gp" title="${g.done?'Цель достигнута':g.by==='weight'?'по рабочему весу':'по расчётной силе'}">${g.done?'✓':g.pct==null?'—':g.by==='e1'?'≈'+p+'%':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${C.canWrite()?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}">✎</button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}">✕</button></span></li>`}).join('')}</ul><p class="note gnote" title="✓ — вес и повторы выполнены в одном подходе. ≈ — оценка по 1ПМ до 10 повторов. Для длинных подходов показан процент рабочего веса при достаточных повторах.">✓ — цель достигнута. ≈ — по 1ПМ. % без ≈ — по весу.</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
     ${C.canWrite()?`<details class="ovgadd" id="ovgadd"${goals.length?'':' open'}><summary>+ Добавить цель</summary><form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${C.exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">Добавить</button></form></details>`:''}</section>
 `}`);
-  // главная кнопка уже есть в «Что сегодня» — не дублируем её в быстрых действиях
-  if($('#ovtoday .qrow .primary,#ovtoday [data-pgstart]'))$('#bento .qacts [data-qa="live"]')?.remove();
   C.setHTML($('#mhint'),`<section class="panel mtodo str" aria-label="Что подтянуть">
     ${old.length?`<p class="ovl">Давно не было нагрузки</p><ul class="ovstale">${old.map(x=>`<li><span>${esc(MNAME[x.k])}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:'<p class="ovl">Все мышцы получали нагрузку в последние 3 дня.</p>'}
     ${fresh.length?`<p class="note">Восстанавливаются: ${esc(fresh.join(', '))}.</p>`:''}

@@ -2909,3 +2909,10 @@ Demo. This change will disappear on reload.
 Resume
 Rest finished
 Next set
+Another workout
+Where to start
+A past workout from memory is fine
+Set a weekly goal
+How many workouts you plan to do
+Upload your coach’s programme
+If you follow a training programme
