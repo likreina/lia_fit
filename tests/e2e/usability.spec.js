@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction} from './fixtures.js';
+import {showWorkoutTable} from './v2/ux04-test-tools.js';
 
 const lastOf = ex => {
   for (const w of [...DATA.workouts].sort((a, b) => (a.date < b.date ? 1 : -1)))
@@ -23,7 +24,7 @@ test.describe('доступность', () => {
     await startJournalWorkout(page);
     await page.locator('#lv_q').fill('Ягодичный мост');
     await page.locator('#lv_q').press('Enter');
-    await page.locator('#lv_list [data-ok="0"]').first().click();
+    await page.locator('#lv_set_action').click();
     const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
@@ -65,7 +66,8 @@ test.describe('доступность', () => {
     await startJournalWorkout(page);
     await page.locator('#lv_q').fill('Ягодичный мост');
     await page.locator('#lv_q').press('Enter');
-    await page.locator('#lv_list [data-st="0"]').click();
+    const table=await showWorkoutTable(page);
+    await table.locator('[data-st="0"]').click();
     const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });

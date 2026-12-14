@@ -91,7 +91,7 @@ export function createShell(app) {
   history.scrollRestoration = 'manual';
   // Отказ от перехода возвращает текущую запись, не обрезая «Вперёд».
   let step = Number.isInteger(history.state?.shellStep) ? history.state.shellStep : 0;
-  let traversal = null, entry = null, closing = null;
+  let traversal = null, entry = null, closing = null, liveOrigin = null;
   function replaceEntry(state, next = location.href) {
     const value = {...state,shellStep:step};
     history.replaceState(value,'',next);
@@ -342,6 +342,7 @@ export function createShell(app) {
   }
   function open(ov) {
     remember();
+    if(ov.id==='lv') liveOrigin=stack.length ? null : {step,address};
     stack.push(ov);
     // Активная тренировка сама сохраняет черновик. Её сворачивание ничего не отменяет.
     if (ov.id!=='lv'&&ov.querySelector('form:not([role=search])')) initial.set(ov,overlaySnapshot(ov));
@@ -368,7 +369,31 @@ export function createShell(app) {
     }
     address=next;
   }
+  function finishLiveRoute(){
+    const origin=liveOrigin, [live,end]=stack;
+    // Only consume entries this shell actually pushed for this workout.
+    if(traversal||!origin||stack.length!==2||live.id!=='lv'||end.id!=='lvend'||
+      history.state?.ov!=='lvend'||history.state.shellStep!==origin.step+2||
+      step!==origin.step+2||location.hash!==origin.address)return false;
+    app.closeOv(end,true,true);
+    app.closeOv(live,true,true);
+    traversal={step:origin.step,action:()=>{
+      step=origin.step;
+      address=location.hash;
+      const p=params();
+      // Preserve the same journal and its filters; don't add a duplicate entry.
+      if(tab()==='journal'&&!p.has('workout')){
+        route();
+        return;
+      }
+      pushEntry({from:address||'#progress'},'#journal');
+      route();
+    }};
+    history.go(-2);
+    return true;
+  }
   function closed(ov,fromBack) {
+    if(ov.id==='lv')liveOrigin=null;
     initial.delete(ov);
     const index=stack.lastIndexOf(ov);
     if(index>=0) stack.splice(index,1);
@@ -616,5 +641,5 @@ export function createShell(app) {
       }
     });
   }
-  return {layout,detail,back,open,refreshCard,closed,dismiss,status,start,journalCard,dismissTransient,topOverlay:()=>stack.at(-1),technique:showTechnique};
+  return {layout,detail,back,open,refreshCard,closed,dismiss,finishLiveRoute,status,start,journalCard,dismissTransient,topOverlay:()=>stack.at(-1),technique:showTechnique};
 }
