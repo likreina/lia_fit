@@ -28,7 +28,7 @@ test.describe('просмотр', () => {
     await expect(page).toHaveURL(/#journal$/);
     await expect(page.locator('#tab-journal')).toBeVisible();
     await expect(page.locator('#wk article').first()).toBeVisible();
-    await page.locator('#subw a', {hasText: 'Планы'}).click();
+    await page.locator('#subw a', {hasText: 'Программы'}).click();
     await expect(page.locator('#tab-program')).toBeVisible();
     await page.locator('.tabs a[data-grp=progress]').click();
     await expect(page.locator('#tab-sports')).toBeVisible();

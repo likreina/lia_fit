@@ -14,7 +14,7 @@ export function openIE(wid,ii,ex){const w=C.W().find(x=>x.id===wid);if(!w)return
 export function initItemEdit(ctx){C=ctx;
 $('#ie_wt').addEventListener('click',e=>{const b=e.target.closest('[data-iwt]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);$('#ie_ndf').hidden=b.dataset.iwt==='total'||(C.limbOf(ieRef&&C.W().find(w=>w.id===ieRef.wid)?.items?.[ieRef.ii]?.ex||'')||$('#ie_wt').dataset.lw||'arm')!=='arm'});
 $('#ie_nd').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)});
-$('#ie_cancel').onclick=()=>C.closeOv($('#iev'));
+$('#ie_cancel').onclick=()=>C.dismiss($('#iev'));
 $('#ie_all').onclick=()=>{const w=C.W().find(x=>x.id===ieRef?.wid);C.closeOv($('#iev'));if(w)setTimeout(()=>C.openEd(w,false),C.RM()?0:240)};
 $('#ie_del').onclick=()=>{const w=C.W().find(x=>x.id===ieRef.wid);if(!w)return;const it=w.items[ieRef.ii];
   const items=w.items.filter((_,i)=>i!==ieRef.ii);

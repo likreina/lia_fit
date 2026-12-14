@@ -54,7 +54,7 @@ export function initProgram(ctx) {
   $('#pgform').addEventListener('input', onDraftInput);
   $('#pgform').addEventListener('click', onDraftClick);
   $('#pgform').addEventListener('submit', onDraftSubmit);
-  $('#pg_cancel').onclick = () => C.closeOv($('#pgv'));
+  $('#pg_cancel').onclick = () => C.dismiss($('#pgv'));
 }
 
 function status(t, bad) { const el = $('#pg_st'); el.textContent = t; el.classList.toggle('flag', !!bad); }

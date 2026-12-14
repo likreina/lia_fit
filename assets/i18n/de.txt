@@ -2893,3 +2893,15 @@ nach Arbeitsgewicht
 Befinden und Training
 Zu wenig Daten. Trage Training an markierten Tagen ein. Die Kraftschätzung erfordert ein bekanntes externes Gewicht und 1 bis 10 Wiederholungen.
 ✓ — Ziel erreicht. ≈ — nach 1RM. % allein — Gewicht.
+Ohne Speichern verlassen?
+Bleiben
+Verlassen
+Daten und Synchronisierung
+Synchronisierung einrichten
+Training öffnen
+Training
+Synchronisiert
+Auf diesem Gerät gespeichert
+Speichern auf diesem Gerät fehlgeschlagen
+Synchronisierung ausstehend
+Zurück

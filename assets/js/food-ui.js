@@ -127,7 +127,7 @@ $('#fd_sug').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');
   if(!$('#fd_g').value)$('#fd_g').value='100';fdTot();$('#fd_g').focus();$('#fd_g').select()});
 for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEventListener('input',fdTot);
 $('#fd_only').addEventListener('change',fdTot);
-$('#fd_cancel').onclick=()=>C.closeOv($('#fdv'));
+$('#fd_cancel').onclick=()=>C.dismiss($('#fdv'));
 new MutationObserver(()=>{if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});
 $('#fd_del').onclick=()=>{const e=fEdit;C.change({t:'fdel',id:e.id});C.closeOv($('#fdv'));C.flash('Запись удалена',{label: 'Вернуть',fn:()=>C.change({t:'fup',e})})};
 $('#fdform').addEventListener('submit',ev=>{ev.preventDefault();const e=fdEntry();

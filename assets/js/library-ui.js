@@ -67,3 +67,15 @@ $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.ladd)C.openEd(null,false,b.dataset.ladd);
   else if(b.dataset.ltq)C.openTQ(b.dataset.ltq)});
 }
+
+export function libraryFilters() {
+  return {muscles:[...lSel].join(','),sports:$('#llist').hidden?'1':'',limit:lLim>12?String(lLim):''};
+}
+export function restoreLibrary(params) {
+  lSel.clear();
+  for (const key of (params.get('muscles')||'').split(',')) if (MUSCLES.some(m=>m[0]===key)) lSel.add(key);
+  const sports=params.has('sports');
+  if (sports!==$('#llist').hidden) $(sports?'[data-lsp=sp]':'[data-lsp=ex]').click();
+  renderLibrary();
+  lLim=Math.min(1200,Math.max(12,Number(params.get('limit'))||12));
+}

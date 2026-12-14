@@ -95,7 +95,7 @@ $('#mdetail').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#mrows').addEventListener('input',mvSum);
 $('#mrows').addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const i=b.parentElement.querySelector('input');
   i.value=Math.max(0,Math.min(100,(num(i.value)||0)+ +b.dataset.ms))||'';mvSum()});
-$('#mcancel').onclick=()=>C.closeOv($('#mv'));
+$('#mcancel').onclick=()=>C.dismiss($('#mv'));
 $('#mreset').onclick=()=>{C.change({t:'mus',ex:mvEx,map:null});C.closeOv($('#mv'));C.flash('Мышцы сброшены к стандартной разметке')};
 $('#mform').addEventListener('submit',e=>{e.preventDefault();const m=mvMap(),bw=num($('#mbw').value);
   if(!validMap(m)){$('#merr').textContent='Сумма процентов должна быть ровно 100 %';return}
