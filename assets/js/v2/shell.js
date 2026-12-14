@@ -72,6 +72,7 @@ export function createShell(app) {
     filters();
     remember();
     const p = params();
+    if(key==='workout') history.replaceState({...history.state,opener:value},'');
     p.set(key,value);
     address = url(p);
     history.pushState({child:true,y:0},'',address);
@@ -151,7 +152,13 @@ export function createShell(app) {
     if (p.get('form')==='workout'&&!$('#ov').classList.contains('on')) app.openEd(null);
     requestAnimationFrame(()=>{
       if (stack.length) return;
-      if (!first) title.focus({preventScroll:true});
+      if (!first || y) head.classList.toggle('compact',y>60);
+      if (!first) {
+        const returning=t==='journal'&&!p.has('workout')&&prev.startsWith('#journal?')&&new URLSearchParams(prev.split('?')[1]).has('workout');
+        const opener=returning && [...document.querySelectorAll('#wk [data-card]')].find(el=>
+          el.dataset.card===history.state?.opener && !el.disabled && el.getClientRects().length);
+        (opener || title).focus({preventScroll:true});
+      }
       if (t==='growth' && p.has('exercise') && innerWidth<900) $('#detail').scrollIntoView({block:'start'});
       else if (!first || y) viewport().scrollTo({top:y,behavior:'instant'});
       if (t==='growth' && prev.includes('exercise=')&&!p.has('exercise'))
@@ -266,7 +273,7 @@ export function createShell(app) {
       if(form&&!edited.has(form))edited.set(form,snapshot(form));
     });
     document.addEventListener('submit',e=>{
-      if(edited.has(e.target)&&!e.target.querySelector('[aria-invalid=true]')) edited.delete(e.target);
+      if(edited.has(e.target)&&!e.target.querySelector('[aria-invalid=true],#s_err:not(:empty),#a_err:not(:empty)')) edited.delete(e.target);
     });
     document.addEventListener('reset',e=>edited.delete(e.target));
     route(true);
@@ -276,8 +283,11 @@ export function createShell(app) {
       else back();
     };
     mountControls($('.sectionRow'));
-    $('#routeHelp').onclick=()=>$('#helpopen').click();
-    $('#routeTheme').onclick=()=>$('#thm').click();
+    // После обработчика меню фокус уже на видимой кнопке «⋯».
+    $('#routeMenu').addEventListener('click',e=>{
+      if(e.target.closest('#routeHelp')) $('#helpopen').click();
+      if(e.target.closest('#routeTheme')) $('#thm').click();
+    });
     $('#syncSettings').onclick=()=>$('#st').click();
     const scroll=()=>{
       head.classList.toggle('compact',position()>60);
@@ -316,6 +326,13 @@ export function createShell(app) {
       if(stack.some(dirty)||dirtyPage()){e.preventDefault();e.returnValue=true}
     });
     document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!e.repeat&&
+        !stack.length&&!leave.open&&!$('details.xmore[open],:popover-open')&&
+        tab()==='journal'&&!$('#workoutCard').hidden){
+        e.preventDefault();
+        $('#routeBack').click();
+        return;
+      }
       if(e.defaultPrevented||e.isComposing||e.key!=='Enter'||!e.target.matches('input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=file])'))return;
       const form=e.target.closest('form:not([role=search])');
       if(!form||form.closest('#lv')||e.target.list||e.target.matches('[aria-expanded=true]'))return;
@@ -330,7 +347,7 @@ export function createShell(app) {
     document.addEventListener('click',e=>{
       if(e.target.closest('#lreset,[data-lm],[data-bm],[data-lsp],[data-lmore],#jr,#jall,[data-jsp],[data-gp],[data-pmore],[data-pm],[data-pfit],[data-ptag],[data-ptime],[data-pno],#fprev,#fnext,#ftoday,[data-fp]')) filters();
       const card=e.target.closest('[data-card]');
-      if(card){detail('workout',card.dataset.card);journalCard();title.focus({preventScroll:true});if(!desktop.matches)head.scrollIntoView();return}
+      if(card){detail('workout',card.dataset.card);journalCard();title.focus({preventScroll:true});viewport().scrollTo({top:0,behavior:'instant'});return}
       const a=e.target.closest('a[href^="#"]');
       if(!a || e.defaultPrevented || e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
       if(splitCard()){

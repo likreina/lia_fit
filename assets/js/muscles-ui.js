@@ -100,5 +100,5 @@ $('#mreset').onclick=()=>{C.change({t:'mus',ex:mvEx,map:null});C.closeOv($('#mv'
 $('#mform').addEventListener('submit',e=>{e.preventDefault();const m=mvMap(),bw=num($('#mbw').value);
   if(!validMap(m)){$('#merr').textContent='Сумма процентов должна быть ровно 100 %';return}
   if(bw!=null&&(bw<0||bw>150)){$('#merr').textContent='Доля веса тела — от 0 до 150 %';$('#mbw').focus();return}
-  C.change({t:'mus',ex:mvEx,map:{m,bw:bw?bw/100:0}});C.closeOv($('#mv'));C.flash(`Мышцы для «${mvEx}» сохранены`)});
+  C.change({t:'mus',ex:mvEx,map:{m,bw:bw?bw/100:0}});C.closeOv($('#mv'));C.receipt(`Мышцы для «${mvEx}» сохранены`)});
 }

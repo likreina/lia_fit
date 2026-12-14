@@ -2905,3 +2905,7 @@ Auf diesem Gerät gespeichert
 Speichern auf diesem Gerät fehlgeschlagen
 Synchronisierung ausstehend
 Zurück
+Demo. Diese Änderung geht beim Neuladen verloren.
+Fortsetzen
+Pause beendet
+Nächster Satz

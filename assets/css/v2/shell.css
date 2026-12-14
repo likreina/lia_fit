@@ -35,6 +35,7 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
 #subw a { white-space:nowrap; flex:none; padding:0 12px; border:1px solid var(--line); border-radius:var(--r); color:var(--ink); background:var(--card); font-size:var(--caption); text-decoration:none; min-height:44px; }
 #subw a[aria-current=page] { color:var(--bg); background:var(--ink); }
 #subw a:focus-visible { outline-offset:-4px; }
+#wk [data-card], #sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
 #workoutCard[hidden] { display:none; }
 #workoutCard article { margin:0; }
 #leave { margin:auto; padding:var(--s3); max-width:min(400px,92vw); border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
@@ -56,7 +57,7 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
   header.band .ctxs { min-width:0; }
   header.band h1 { max-width:30px; overflow:hidden; }
   header.band h1 .hlogo { flex:none; }
-  html:has(main :is(input,textarea,select):focus) #dock .lvmini { visibility:hidden; }
+  html:has(main :is(input,textarea,select):focus) #dock .lvmini { display:none; }
   .ov:has(> form.dlg) { padding:0; align-items:stretch; }
   .ov > form.dlg { width:100%; max-width:none; border-radius:var(--shell-square); max-height:var(--vvh,100dvh); padding-top:max(16px,env(safe-area-inset-top)); padding-bottom:max(16px,env(safe-area-inset-bottom)); }
   .ov > form.dlg > h2:first-child { padding-inline-end:44px; }
@@ -94,4 +95,9 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
 main > .band { padding-top:0; }
 #sectionHead:has(#subnav:not([hidden])) { padding-bottom:0; }
 html { scroll-padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 16px); }
-body:has(.lvmini:not([hidden])) main :focus { scroll-margin-bottom:72px; }
+@media(min-width:600px) {
+  body:has(.lvmini:not([hidden])) main :focus { scroll-margin-bottom:72px; }
+}
+@media(max-height:420px) {
+  #sectionHead { position:relative; }
+}

@@ -257,7 +257,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.cp)openEd(W.find(w=>w.id===t.dataset.cp),true);
   else if(t.dataset.share){const w=W.find(x=>x.id===t.dataset.share);if(w)shareWorkout(w,W,flash,wTon(w))}
   else if(t.dataset.tpl){const w=W.find(x=>x.id===t.dataset.tpl);if(w){const name=(w.items||[]).slice(0,2).map(i=>i.ex.split(',')[0]).join(' + ')+((w.items||[]).length>2?' и др.':'');
-    change({t:'prof',p:{templates:[...(PR.templates||[]),{id:'t-'+Date.now().toString(36),name,gym:w.gym,items:(w.items||[]).map(({ex,m,s,r,w:wv,wt,mc,l})=>({ex,m,s,r,w:wv,wt,mc,l,v:'',n:''}))}]}});flash(`Шаблон «${name}» сохранён`)}}
+    change({t:'prof',p:{templates:[...(PR.templates||[]),{id:'t-'+Date.now().toString(36),name,gym:w.gym,items:(w.items||[]).map(({ex,m,s,r,w:wv,wt,mc,l})=>({ex,m,s,r,w:wv,wt,mc,l,v:'',n:''}))}]}});receipt(`Шаблон «${name}» сохранён`)}}
   else if(t.dataset.tgo){const tp=(PR.templates||[]).find(x=>x.id===t.dataset.tgo);if(tp){openEd({id:'',date:today(),gym:tp.gym,items:tp.items},true);$('#dt').textContent='По шаблону';$('#qmsg').textContent=`Шаблон «${tp.name}». Проверь веса и нажми «Сохранить».`}}
   else if(t.dataset.tdel){const L=PR.templates||[],x=L.find(q=>q.id===t.dataset.tdel);change({t:'prof',p:{templates:L.filter(q=>q.id!==t.dataset.tdel)}});if(x)flash('Шаблон удалён',{label:'Вернуть',fn:()=>change({t:'prof',p:{templates:[...(PR.templates||[]),x]}})})}
   else if(t.dataset.del){
@@ -437,9 +437,9 @@ $('#form').addEventListener('submit',async e=>{
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
     const id=editId||('w-'+date+'-'+Date.now().toString(36));
   const wasEdit=!!editId,nw=watchOf({...(editId?W.find(x=>x.id===editId)||{}:{}),id,date,gym,items}),hook=saveHook;
-  if(!change({t:'up',w:nw},true)){$('#ferr').textContent='Не удалось сохранить на устройстве';return}
+  if(!record({t:'up',w:nw},$('#ferr')))return;
   saveHook=null;ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';if(hook)hook(nw);
-  if(!isDemo&&$('#st').dataset.s!=='bad')flash(wasEdit?'Тренировка обновлена':'Тренировка записана 💪');
+  receipt(wasEdit?'Тренировка обновлена':'Тренировка записана 💪');
   const prs=prsOf(live(W),nw);
 
   for(const p of prs.slice(0,3))flash(`🏆 Рекорд: ${p.ex} — ${prTxt(p)}`);
@@ -581,7 +581,7 @@ async function sync(){
     if(tok&&rem&&pend.length){const n0=pend.length,next=applyOps(structuredClone(rem.state),pend);
       try{const ns=await putRemote(tok,next,rem.sha);
         if(ns){rem={sha:ns,state:next};pend=pend.slice(n0);savePend();cache();lastSync=Date.now();
-          setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
+          localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
       catch(e){if(e.status!==409&&e.status!==422)throw e}
       if(!done)rem=null}
     for(let k=0;!done&&k<3;k++){
@@ -597,9 +597,9 @@ async function sync(){
       rem=nsha?{sha:nsha,state:structuredClone(next)}:null;
       const later=pend.slice(n0),cur=later.length?applyOps(next,later):next;
       W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);pend=later;savePend();cache();render();lastSync=Date.now();
-      setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break}
+      localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break}
   }catch(e){
-    setSt(e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
+    setSt(localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
   syncing=false;if(again){again=false;sync()}else{vaultSync();setTimeout(()=>maybeOnboard(),300)}
 }
 // Личные данные между устройствами — зашифрованным «сейфом» в анкете (см. vault.js)
@@ -614,13 +614,27 @@ setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
 // повреждённые записи «другой тренировки» пропускаются только при показе: в GitHub они остаются как были (#123)
 let badNote='';
 const setNut=n=>{PR=n.profile||{};if(PR.acts!=null){const c=cleanActs(PR.acts);if(c.bad){PR={...PR,acts:c.acts};const t=`Пропущено повреждённых блоков в других тренировках: ${c.bad}. В дневнике ничего не изменено.`;if(t!==badNote){badNote=t;setTimeout(()=>flash(t),0)}}}setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
+const demoNotice=()=>tr('Демо. Изменение исчезнет после перезагрузки.');
+let localFailed=false;
+function receipt(message,action){
+  if(localFailed) return flash(tr('Не удалось сохранить на устройстве'));
+  localReceipt(message,action);
+}
+function localReceipt(message,action){
+  flash(isDemo?demoNotice():message,action);
+}
+function record(op,error){
+  if(change(op,true)) return true;
+  error.textContent=tr('Не удалось сохранить на устройстве');
+  return false;
+}
 function change(op,requireLocal=false){
   // Если форма остаётся открытой для повторной попытки, операция ещё не должна быть применена.
   if(requireLocal&&!ls.set('lia_pend',JSON.stringify([...pend,op]))){
     setSt('Не удалось сохранить на устройстве',true);
     return false;
   }
-  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||savePend();cache();render();
+  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||savePend();localFailed=!local;cache();render();
   // несколько правок подряд (подходы, галочки) уходят одним сохранением
   setSt(local?'Сохраняю…':'Не удалось сохранить на устройстве',!local);clearTimeout(syncT);syncT=setTimeout(sync,600);return true}
 addEventListener('online',()=>sync());
@@ -713,7 +727,7 @@ $('#mcform').addEventListener('submit',e=>{e.preventDefault();const gym=$('#fg')
   const m={id:mcEdit?.id||('mc-'+Date.now().toString(36)),gym,mt:$('#mct').value,brand:$('#mcb').value,model:$('#mcm').value.trim(),k:+$('#mck').value,base};
   change({t:'mc',m});closeOv($('#mcv'));
   if(mcRow&&mcRow.isConnected)fillMc(mcRow,m.id);
-  flash(mcEdit?'Тренажёр обновлён':`Тренажёр сохранён для зала ${gymName(gym)}`)});
+  receipt(mcEdit?'Тренажёр обновлён':`Тренажёр сохранён для зала ${gymName(gym)}`)});
 
 /* ---------- питание ---------- */
 const kc=v=>Math.round(v).toLocaleString(locale());
@@ -835,7 +849,7 @@ fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
 // переход к прогрессу упражнения (из справочника и мышц)
 const goGrowth=ex=>{sel=ex;$('#q').value='';gymF='Все';location.hash='growth';render()};
-const ctx={dismiss:ov=>shell.dismiss(ov),openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
+const ctx={record,receipt,localReceipt,demoNotice:isDemo?demoNotice():null,dismiss:ov=>shell.dismiss(ov),openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
 initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 const shell=createShell({

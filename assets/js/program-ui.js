@@ -47,7 +47,7 @@ export function initProgram(ctx) {
   $('#tab-program').addEventListener('click', onClick);
   $('#pnform').addEventListener('submit', e => { e.preventDefault(); const name = $('#pn_name').value.trim().slice(0, 60), coach = $('#pn_coach').value.trim().slice(0, 60);
     if (!name) { $('#pn_err').textContent = 'Введи название'; $('#pn_name').focus(); return; }
-    upd(pnId, x => { const y = {...x, name}; if (coach) y.coach = coach; else delete y.coach; return y; }); C.closeOv($('#pnv')); C.flash('Сохранено'); });
+    upd(pnId, x => { const y = {...x, name}; if (coach) y.coach = coach; else delete y.coach; return y; }); C.closeOv($('#pnv')); C.receipt('Сохранено'); });
   $('#jres')?.addEventListener('click', e => { const b = e.target.closest('[data-ppdf]'); if (!b) return; const x = progs().find(q => q.id === b.dataset.ppdf); if (x) programPDF(x); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-pgstart]'); if (b) startNext(); });
   // окно проверки
@@ -211,7 +211,7 @@ function onDraftSubmit(e) {
   if (draft.id) {
     const old = list.find(x => x.id === draft.id) || {};
     saveProgs(list.map(x => (x.id === draft.id ? {...old, ...p, done: (old.done || []).filter(s => s.w <= p.weeks && s.d < p.days.length)} : x)), {alias});
-    C.flash('Программа обновлена');
+    C.receipt('Программа обновлена');
   } else {
     const np = {...p, status: 'active', created: C.today(), done: []};
     if (draft.link) np.done = linkHistory(np, C.WC());

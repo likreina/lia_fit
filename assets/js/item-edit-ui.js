@@ -26,5 +26,5 @@ $('#ieform').addEventListener('submit',e=>{e.preventDefault();const w=C.W().find
   if(wv!=null&&(wv<0||wv>500)){$('#ie_err').textContent='Проверь вес';$('#ie_w').focus();return}
   const it=w.items[ieRef.ii],items=[...w.items];
   items[ieRef.ii]={...it,s:Math.round(s),r:Math.round(r),w:wv,wt:$('#ie_wt [aria-pressed=true]').dataset.iwt==='total'?'total':C.limbOf(it.ex)||$('#ie_wt').dataset.lw||'arm',l:$('#ie_l').value.trim(),v:'',n:$('#ie_n').value.trim()};{const x=items[ieRef.ii],nb=$('#ie_nd [aria-pressed=true]');if(x.wt==='arm'&&nb&&!$('#ie_ndf').hidden){x.nd=nb.dataset.ind==='2'?2:1}else delete x.nd}
-  C.change({t:'up',w:{...w,items}});C.closeOv($('#iev'));C.flash('Запись обновлена')});
+  C.change({t:'up',w:{...w,items}});C.closeOv($('#iev'));C.receipt('Запись обновлена')});
 }

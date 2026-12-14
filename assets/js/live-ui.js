@@ -10,6 +10,7 @@ import {progression, loadFor} from './summary.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
+import {tr,t} from './i18n.js';
 import {profile} from './profiles.js';
 
 const KEY = 'lia_live', RKEY = 'lia_rest', AKEY = 'lia_restauto', SKEY = 'lia_steps', IDB_KEY = () => (document.documentElement.dataset.channel === 'test' ? 'live:T:' : 'live:') + profile(); // тестовая сборка — свой ключ (D-01)
@@ -329,26 +330,26 @@ function renderTimer() {
   if (left > 0) {
     $('#lv_rsel').hidden = true;
     $('#lv_rv').textContent = mmss(left);
-    $('#lv_rl2').textContent = paused ? 'Пауза' : 'Отдых';
-    $('#lv_rpause').textContent = paused ? 'Продолжить' : 'Пауза';
+    $('#lv_rl2').textContent = paused ? tr('Пауза') : tr('Отдых');
+    $('#lv_rpause').textContent = paused ? tr('Продолжить') : tr('Пауза');
     $('#lv_rbar').style.width = Math.max(0, Math.min(100, left / (S.restFor || restLen()) * 100)) + '%';
   }
   if (S.restEnd && rest <= 0) {
     S.restEnd = 0; save(); rb.hidden = true;
-    $('#lv_say').textContent = 'Отдых закончился — следующий подход';
+    $('#lv_say').textContent = tr('Отдых закончился — следующий подход');
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { /* без вибрации */ }
-    if (!$('#lv').classList.contains('on')) C.flash('Отдых закончился — следующий подход');
+    if (!$('#lv').classList.contains('on')) C.flash(tr('Отдых закончился — следующий подход'));
     // системное уведомление, если вкладка свёрнута и уведомления разрешены (в мобильной сборке — нативные)
-    try { if (document.visibilityState === 'hidden' && window.Notification?.permission === 'granted') new Notification('Отдых закончился', {body: 'Следующий подход', tag: 'lia-rest'}); } catch (e) { /* нет уведомлений */ }
+    try { if (document.visibilityState === 'hidden' && window.Notification?.permission === 'granted') new Notification(tr('Отдых закончился'), {body: tr('Следующий подход'), tag: 'lia-rest'}); } catch (e) { /* нет уведомлений */ }
   }
   const mini = $('#lvmini'), open = $('#lv').classList.contains('on');
   mini.hidden = open;
-  if (!open) $('#lvm_t').textContent = paused ? `Пауза ${mmss(left)}` : rest > 0 ? `Отдых ${mmss(rest)}` : mmss(el);
+  if (!open) $('#lvm_t').textContent = paused ? t('Пауза {0}',mmss(left)) : rest > 0 ? `${tr('Отдых')} ${mmss(rest)}` : mmss(el);
 }
 
 function startRest(sec) {
   S.restPause = 0; S.restFor = sec || restLen(); S.restEnd = Date.now() + S.restFor * 1000; save(); renderTimer();
-  $('#lv_say').textContent = `Отдых ${mmss(S.restFor)}`;
+  $('#lv_say').textContent = `${tr('Отдых')} ${mmss(S.restFor)}`;
 }
 
 export function openLive() {
@@ -394,13 +395,13 @@ function finish() {
   const date = S.day || C.today(), id = 'w-' + date + '-' + Date.now().toString(36), mins = Math.max(1, Math.round(activeSec() / 60));
   const kc = num($('#lv_kc').value), hr = num($('#lv_hr').value), hm = num($('#lv_hm').value);
   const w = {id, date, gym: S.gym, items, dur: mins, ...(kc > 0 ? {kcal: Math.round(kc)} : {}), ...(hr > 0 ? {hr: Math.round(hr)} : {}), ...(hm > 0 ? {hrmax: Math.round(hm)} : {})};
-  try { C.change({t: 'up', w}); }
+  try { if (!C.record({t: 'up', w}, $('#lv_err'))) return; }
   catch (e) { $('#lv_err').textContent = 'Не получилось записать тренировку. Черновик сохранён — попробуй ещё раз.'; return; }
   const prog = S.prog, prs = prsOf(liveW(C.W()), w);
   stop();
   if (prog && C.progDone) C.progDone(prog, w);
   location.hash = 'journal';
-  C.flash(`Тренировка записана 💪 · ${mins} мин`, {label: 'Поделиться', fn: () => shareWorkout(w, C.W(), C.flash, C.ton ? C.ton(w) : 0)});
+  C.receipt(`Тренировка записана 💪 · ${mins} мин`, {label: 'Поделиться', fn: () => shareWorkout(w, C.W(), C.flash, C.ton ? C.ton(w) : 0)});
   for (const p of prs.slice(0, 3)) C.flash(`🏆 Рекорд: ${p.ex} — ${prTxt(p)}`);
 }
 function stop() { S = null; for (const id of ['#lv_kc', '#lv_hr', '#lv_hm']) $(id).value = ''; save(); letSleep(); C.closeOv($('#lv')); renderTimer(); C.onLocal(); }
@@ -646,9 +647,9 @@ export function initLive(ctx) {
       else S.restEnd = Math.max(Date.now() + 1000, S.restEnd + +b.dataset.rd * 1000);
       S.restFor = Math.max(S.restFor, S.restPause || Math.ceil((S.restEnd - Date.now()) / 1000));
     } else if (b.dataset.rpause != null) {
-      if (S.restPause > 0) { S.restEnd = Date.now() + S.restPause * 1000; S.restPause = 0; $('#lv_say').textContent = 'Отдых продолжается'; }
-      else { S.restPause = Math.max(1, Math.ceil((S.restEnd - Date.now()) / 1000)); S.restEnd = 0; $('#lv_say').textContent = 'Отдых на паузе'; }
-    } else if (b.dataset.rskip != null) { S.restEnd = 0; S.restPause = 0; $('#lv_say').textContent = 'Отдых остановлен'; setTimeout(() => $('#lv_rbtn').focus(), 0); }
+      if (S.restPause > 0) { S.restEnd = Date.now() + S.restPause * 1000; S.restPause = 0; $('#lv_say').textContent = tr('Отдых продолжается'); }
+      else { S.restPause = Math.max(1, Math.ceil((S.restEnd - Date.now()) / 1000)); S.restEnd = 0; $('#lv_say').textContent = tr('Отдых на паузе'); }
+    } else if (b.dataset.rskip != null) { S.restEnd = 0; S.restPause = 0; $('#lv_say').textContent = tr('Отдых остановлен'); setTimeout(() => $('#lv_rbtn').focus(), 0); }
     save(); renderTimer();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });

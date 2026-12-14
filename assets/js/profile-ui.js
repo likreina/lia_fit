@@ -9,7 +9,7 @@ let C = null;
 const spOpen = new Set(); // раскрытые карточки видов спорта не схлопываются после правки
 const $ = s => document.querySelector(s);
 const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const lss = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* нет доступа */ } };
+const lss = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const dD = iso => iso ? iso.split('-').reverse().join('.') : '';
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 
@@ -28,7 +28,7 @@ export function initProfile(ctx) {
       const ch = L.filter((w, i) => w !== C.W()[i]);
       C.change({t: 'ups', list: ch}); C.flash(`Уточнено записей: ${n}`);
     }
-    else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.flash('Цель на неделю сохранена'); }
+    else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.receipt('Цель на неделю сохранена'); }
     else if (b.dataset.spt) toggleSport(b.dataset.spt);
     else if (b.dataset.spx) setSport(b.dataset.spx, {exp: b.dataset.v});
     else if (b.dataset.spf) setSport(b.dataset.spf, {freq: +b.dataset.v});
@@ -43,12 +43,12 @@ export function initProfile(ctx) {
       if (!(hi > 0) || (lo > 0 && lo > hi)) { err.textContent = 'Сопротивление — от и до, в килограммах (как на упаковке)'; f.querySelector('[name=lo]').focus(); return; }
       err.textContent = '';
       const L = [...(C.PR().bands || []), {id: 'b' + Date.now().toString(36), n, brand: v('brand').slice(0, 40), color: v('color').slice(0, 20), lo: lo > 0 ? lo : 0, hi, use: v('use')}];
-      C.change({t: 'prof', p: {bands: L}}); C.flash('Резинка добавлена'); return;
+      C.change({t: 'prof', p: {bands: L}}); C.receipt('Резинка добавлена'); return;
     }
     if (e.target.id === 'pf_gymf') {
       e.preventDefault(); const m = {};
       e.target.querySelectorAll('[data-gymn]').forEach(i => { const v = i.value.trim().slice(0, 60); if (v && v !== i.dataset.gymn) m[i.dataset.gymn] = v; });
-      C.change({t: 'prof', p: {gymNames: m}}); C.flash('Названия залов сохранены'); return;
+      C.change({t: 'prof', p: {gymNames: m}}); C.receipt('Названия залов сохранены'); return;
     }
     const f = e.target.closest('[data-spgoal]'); if (!f) return;
     e.preventDefault();
@@ -63,14 +63,15 @@ export function initProfile(ctx) {
       const d = `${fmt(v)} ${u === 'm' ? 'м' : 'км'}`;
       goal = t === 'time' ? `${d} за ${mmss(sec)}` : `${d} без остановки`;
     }
-    err.textContent = ''; setSport(f.dataset.spgoal, {goal}); C.flash('Цель сохранена');
+    err.textContent = ''; setSport(f.dataset.spgoal, {goal}); C.receipt('Цель сохранена');
   });
   // те же ключи, что в тренировке и питании: переключатели синхронны
   root.addEventListener('change', e => {
     const t = e.target;
     if (t.matches('[data-gt]')) { const f = t.closest('form'), tx = t.value === 'text'; f.querySelector('[data-gtx]').hidden = !tx; f.querySelector('[data-gtw]').hidden = t.value !== 'time'; for (const x of f.querySelectorAll('[data-gm],[data-gu]')) x.closest('.f').hidden = tx; return; }
     if (t.id === 'pf_rest') { lss('lia_restauto', t.checked ? '1' : '0'); C.flash(t.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'); }
-    else if (t.id === 'pf_burn') { lss('lia_addburn', t.checked ? '1' : '0'); C.flash('Сохранено'); }
+    else if (t.id === 'pf_burn') { if (lss('lia_addburn', t.checked ? '1' : '0')) C.localReceipt('Сохранено');
+      else { t.checked = !t.checked; C.flash('Не удалось сохранить на устройстве'); } }
   });
   renderProfile();
 }

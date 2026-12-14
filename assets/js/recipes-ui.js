@@ -95,7 +95,7 @@ export function initRecipes(ctx) {
     }
     const nr = {...r, id: edit?.id || 'r-' + Date.now().toString(36)};
     C.change({t: 'prof', p: {recipes: edit ? recipes().map(x => (x.id === nr.id ? nr : x)) : [...recipes(), nr]}});
-    C.closeOv($('#rcv')); C.flash(edit ? 'Рецепт обновлён' : 'Рецепт сохранён — он есть в поиске продуктов');
+    C.closeOv($('#rcv')); C.receipt(edit ? 'Рецепт обновлён' : 'Рецепт сохранён — он есть в поиске продуктов');
   });
 }
 
@@ -171,13 +171,13 @@ export function initPicks() {
   $('#rd_add').onclick = () => {
     const r = pick, t = r.T, g = Math.round(t.g * pScale), meal = $('#rd_meal').value;
     C.change({t: 'fup', e: {id: 'f-' + C.fDay() + '-' + Date.now().toString(36), date: C.fDay(), meal, name: r.n, g, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100}});
-    C.closeOv($('#rdv')); C.flash(`Добавлено: ${r.n} — ${kc(t.kcal * pScale)} ккал`);
+    C.closeOv($('#rdv')); C.receipt(`Добавлено: ${r.n} — ${kc(t.kcal * pScale)} ккал`);
   };
   $('#rd_save').onclick = () => {
     const r = pick;
     if (recipes().some(x => x.name === r.n)) { C.flash('Этот рецепт уже есть в «Моих рецептах»'); return; }
     C.change({t: 'prof', p: {recipes: [...recipes(), {id: 'r-' + Date.now().toString(36), name: r.n, serv: 1, yieldG: 0, items: r.items}]}});
-    C.flash('Сохранено в «Мои рецепты» — можно менять продукты и граммы');
+    C.receipt('Сохранено в «Мои рецепты» — можно менять продукты и граммы');
   };
   $('#rd_close').onclick = () => C.dismiss($('#rdv'));
 }

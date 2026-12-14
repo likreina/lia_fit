@@ -63,11 +63,11 @@ $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>C.dismiss($('#bv'))
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.be)openB(C.B().find(m=>m.id===t.dataset.be));
   else if(t.dataset.bd){const m=C.B().find(x=>x.id===t.dataset.bd);if(!m)return;C.change({t:'bdel',id:m.id});
-    C.flash(`Замер ${dShort(m.date)} удалён`,{label: 'Вернуть',fn:()=>{C.change({t:'bup',m});C.flash('Замер восстановлен')}})}});
+    C.flash(`Замер ${dShort(m.date)} удалён`,{label: 'Вернуть',fn:()=>{C.change({t:'bup',m});C.receipt('Замер восстановлен')}})}});
 $('#bform').addEventListener('submit',e=>{e.preventDefault();const date=$('#b_d').value;
   const m={date,w:num($('#b_w').value),waist:num($('#b_a').value),hips:num($('#b_h').value),thigh:num($('#b_t').value),n:$('#b_n').value.trim()};for(const [k] of MEAS_EXTRA){const x=num($('#bx_'+k).value);if(x!=null)m[k]=x}
   if(!date){$('#berr').textContent='Укажи дату';return}
   if(MEAS_KEYS.every(k=>m[k]==null)){$('#berr').textContent='Заполни хотя бы вес или один замер';return}
   m.id=bEdit||('m-'+date+'-'+Date.now().toString(36));for(const k of ['w','waist','hips','thigh'])if(m[k]==null)m[k]=null;
-  C.change({t:'bup',m});C.closeOv($('#bv'));C.flash(bEdit?'Замер обновлён':'Замер записан')});
+  if(!C.record({t:'bup',m},$('#berr')))return;C.closeOv($('#bv'));C.receipt(bEdit?'Замер обновлён':'Замер записан')});
 }
