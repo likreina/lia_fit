@@ -1,0 +1,111 @@
+@import "./recovery-empty-card.css";
+
+/* UX-20: diary controls, facts and history keep their original handlers. */
+#tab-food .ux-nutrition { display:grid; gap:16px; }
+#tab-food .ux-nutrition > *, #tab-food .ux-food-log { min-width:0; }
+#tab-food .ux-nutrition :is(.fhead,.fsum,.fmeals,.fwater,.fgoal,.fper,.faddm) { margin:0; }
+#tab-food .ux-food-log { display:grid; align-content:start; gap:8px; }
+#tab-food .ux-food-week {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(44px,1fr));
+  gap:4px;
+  overflow-x:auto;
+  padding:4px 0;
+  scrollbar-width:thin;
+}
+#tab-food .ux-food-week button {
+  display:grid;
+  min-width:44px;
+  min-height:52px;
+  gap:0;
+  padding:2px 0;
+  border-color:var(--line);
+  background:var(--card);
+  line-height:var(--section);
+}
+#tab-food .ux-food-week button small { font-weight:400; }
+#tab-food .ux-food-week button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+#tab-food .ux-food-week button[aria-pressed=true] small { color:var(--bg); }
+#tab-food .ux-food-week button:focus-visible { outline-offset:-3px; }
+.ux-food-mark { width:4px; height:4px; justify-self:center; border-radius:var(--round); background:currentcolor; }
+#tab-food .fper #fperb { display:flex; flex-wrap:wrap; gap:4px; }
+#tab-food .fper #fperb button { min-width:44px; min-height:44px; }
+
+@media (min-width:1024px) {
+  #tab-food .ux-nutrition {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"head head" "week sum" "meals sum" "meals water" "meals period" "goal goal";
+    align-items:start;
+  }
+  #tab-food .fhead { grid-area:head; }
+  #tab-food .ux-food-week { grid-area:week; }
+  #tab-food .ux-food-log { grid-area:meals; }
+  #tab-food .fsum { grid-area:sum; }
+  #tab-food .fwater { grid-area:water; }
+  #tab-food .fper { grid-area:period; }
+  #tab-food .fgoal { grid-area:goal; }
+}
+
+/* UX-15: no measurements and no selected-period measurements are not zeros. */
+#tab-body .ux-body-empty { max-width:760px; margin:16px auto; padding:24px 16px; text-align:center; }
+#tab-body .ux-body-empty h3 { margin:0 0 4px; }
+#tab-body .ux-body-empty button { width:100%; min-height:44px; margin-top:16px; }
+#tab-body #bper { flex-wrap:wrap; overflow:visible; margin-inline:0; padding-inline:0; }
+#tab-body #bper .chips { flex:1 1 100%; flex-wrap:wrap; gap:4px; }
+#tab-body #bper button { min-width:44px; min-height:44px; }
+#tab-body .tscroll:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+#tab-body .tscroll :is(td,th) { overflow-wrap:anywhere; }
+#tab-body .tscroll .acts2 button { min-width:44px; min-height:44px; }
+
+/* UX-17: the historical lines are presentation only, no writes. */
+#recoveryView { display:grid; gap:var(--s2); }
+#recoveryView .rx-period, #recoveryView .rx-day {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  text-align:center;
+  gap:var(--s1);
+}
+#recoveryView :is(.rx-period,.rx-day) button {
+  min-width:var(--tap);
+  min-height:var(--tap);
+  padding:0 var(--s1);
+  font-size:var(--section);
+}
+#recoveryView .rx-grid { display:grid; gap:var(--s2); }
+@media (min-width:1024px) {
+  #recoveryView .rx-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+}
+.rx-card {
+  min-width:0;
+  padding:var(--s2);
+  border:1px solid var(--line);
+  border-radius:var(--rl);
+  background:var(--card);
+}
+#recoveryView .rx-card h3 { margin:0 0 var(--s1); font-size:var(--body); font-weight:700; }
+.rx-bars {
+  --rx-bar-radius:2px;
+  display:grid;
+  grid-template-columns:repeat(28,minmax(0,1fr));
+  gap:2px;
+  align-items:end;
+  height:72px;
+  margin:var(--s1) 0 var(--s2);
+}
+.rx-bars span { display:grid; grid-template-rows:1fr 6px; align-items:end; height:100%; }
+.rx-bars i { display:block; height:8px; border-radius:var(--rx-bar-radius); background:var(--ink); }
+.rx-bars em { height:3px; margin:1px; border-radius:var(--round); background:var(--acc-ink); }
+.rx-bars [data-level=missing] { border:1px dashed var(--line); background:transparent; }
+.rx-bars [data-level="1"] { height:25%; }
+.rx-bars [data-level="2"] { height:50%; }
+.rx-bars [data-level="3"] { height:75%; }
+.rx-bars [data-level="4"] { height:100%; }
+.rx-bars [data-selected] { outline:1px solid var(--acc-ink); outline-offset:1px; }
+.rx-scales .rx-bars { height:36px; }
+.rx-scales .rx-bars [data-level="3"] { height:100%; }
+.rx-table { overflow-x:auto; }
+#recoveryView .rx-table :is(th,td) { padding-inline:var(--s1); overflow-wrap:anywhere; }
+.rx-table table { min-width:0; }
+.rx-link, #recoveryView .rx-method summary { display:inline-flex; align-items:center; min-width:44px; min-height:44px; }
+.rx-link { color:var(--ink); text-underline-offset:3px; }

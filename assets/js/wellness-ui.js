@@ -5,6 +5,9 @@ import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPer
 import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js';
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
 import {touchLocal} from './vault.js';
+import {recoveryFacts} from './v2/recovery-facts.js';
+import {fillRecoveryEmpty,recoveryHTML,recoveryLinkHTML} from './v2/recovery-view.js';
+export {recoveryLinkHTML};
 
 let C = null;
 const $ = s => document.querySelector(s);
@@ -169,6 +172,10 @@ function renderCycle() {
   C.setHTML($('#cy_hist'), P.length ? `<ul class="cyhist">${[...P].reverse().slice(0, 12).map((x, i) => {
     const prev = P[P.length - 2 - i], len = prev ? daysBetween(prev.start, x.start) : null;
     return `<li><span>${esc(dLong(x.start))}${x.start.slice(0, 4) !== C.today().slice(0, 4) ? ' ' + x.start.slice(0, 4) : ''}</span><span class="note">${x.end ? `${daysBetween(x.start, x.end) + 1} ${plural(daysBetween(x.start, x.end) + 1, 'день', 'дня', 'дней')}` : ''}</span><b>${len ? `цикл ${len} ${plural(len, 'день', 'дня', 'дней')}` : ''}</b><button type="button" class="ghost sm" data-cydel="${esc(x.start)}" aria-label="Удалить запись от ${esc(dLong(x.start))}">✕</button></li>`; }).join('')}</ul>` : '<p class="note">Пока пусто.</p>');
+  const host=$('#cy_now');
+  const related=$('#cyRecoveryLink');
+  if(related)related.remove();
+  host.insertAdjacentHTML('afterend',`<div id="cyRecoveryLink">${recoveryLinkHTML()}</div>`);
   $('#cy_len').value = c.len || ''; $('#cy_plen').value = c.plen || ''; $('#cy_on').checked = !!c.on;
 }
 
@@ -264,8 +271,46 @@ function renderHealth() {
 }
 
 /* ================= запуск ================= */
+
+let recoveryEnd=null,recoveryDay=null,recoveryFactsLast=null;
+const readRecoveryWell=()=>{
+  const raw=ls.get(WELL_KEY);
+  if(!raw)return migrateWell(loadCycle(),null); // Read-only legacy projection, no migration write in the view.
+  try{return normWell(JSON.parse(raw));}catch{return normWell(null);}
+};
+function renderRecovery(focusKey){
+  const root=$('#recoveryView');if(!root)return;
+  const latest=C.today(),to=recoveryEnd&&recoveryEnd<=latest?recoveryEnd:latest;
+  const facts=recoveryFacts(readRecoveryWell(),loadCycle(),C.WC(),to);
+  recoveryFactsLast=facts;
+  if(!recoveryDay||!facts.days.some(row=>row.date===recoveryDay))recoveryDay=to;
+  C.setHTML(root,recoveryHTML(facts,recoveryDay,latest));fillRecoveryEmpty(root);
+  if(focusKey){
+    const button=root.querySelector(focusKey);
+    (button&&!button.disabled?button:button?.closest('[role=group]')?.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
+  }
+}
+function bindRecovery(){
+  const root=$('#recoveryView');if(!root)return;
+  root.classList.add('ds');
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-rx-step],button[data-rx-day]');
+    if(!button||!recoveryFactsLast)return;
+    if(button.dataset.rxStep){
+      const to=addDays(recoveryFactsLast.to,Number(button.dataset.rxStep)),latest=C.today();
+      recoveryEnd=to>=latest?null:to;recoveryDay=null;
+      renderRecovery('[data-rx-step="'+button.dataset.rxStep+'"]');
+    }else{
+      const pos=recoveryFactsLast.days.findIndex(row=>row.date===recoveryDay)+Number(button.dataset.rxDay);
+      const next=recoveryFactsLast.days[pos];if(!next)return;
+      recoveryDay=next.date;renderRecovery('[data-rx-day="'+button.dataset.rxDay+'"]');
+    }
+  });
+}
+
 export function initWellness(ctx) {
   C = ctx;
+  bindRecovery();
   $('#tab-cycle').addEventListener('click', onCycleClick);
   // «Сегодня»: самочувствие одной кнопкой и «Скрыть»
   document.addEventListener('click', e => {
@@ -323,5 +368,6 @@ export function renderWellness(tab) {
   if (!tab || tab === 'cycle') renderCycle();
   if (!tab || tab === 'supps') renderSupps();
   if (!tab || tab === 'health') renderHealth();
+  if (tab==='recovery'||(!tab&&document.documentElement.dataset.tab==='recovery'))renderRecovery();
 }
 void phaseOf;

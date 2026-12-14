@@ -80,7 +80,7 @@ export function todaySummaryHTML({week,food,foodVisible,target,mood,canWrite,kc,
     <div class="today-stat-value">${target?meter(100*food.kcal/target,'food'):''}<b>${esc(target?Math.round(100*food.kcal/target)+'%':kc(food.kcal)+' ккал')}</b></div>
     ${target?`<a href="#food?day=${esc(today)}">${esc(food.kcal<=target?t('Осталось {0} ккал',kc(target-food.kcal)):t('Больше нормы на {0} ккал',kc(food.kcal-target)))}</a>`:''}
   </section>`:'';
-  const feeling=mood?`<section class="today-stat" aria-labelledby="today-stat-mood"><span id="today-stat-mood">Самочувствие</span>
+  const feeling=mood?`<section class="today-stat" aria-labelledby="today-stat-mood"><a id="today-stat-mood" href="#recovery">Самочувствие</a>
     <div class="today-stat-value"><b data-today-mood>${esc(mood)}</b></div>
     ${canWrite?'<button type="button" class="lnk" data-qa="edit-mood">Изменить</button>':''}
   </section>`:'';

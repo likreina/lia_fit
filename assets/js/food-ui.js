@@ -5,6 +5,8 @@ import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
 import {actKcal} from './activity-ui.js';
 import {locale} from './i18n.js';
+import {foodWeekHTML} from './v2/food-week.js';
+import {wellnessText as text} from './v2/wellness-copy.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -18,16 +20,21 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
   $('#fday').value=fDay;const P=C.nutPlan(),t=dayTotals(C.FD(),fDay),burn=burnOn(fDay),addB=C.ls.get('lia_addburn')==='1',target=targetFor(P.target,burn);
   const bar=(v,max,cls='')=>`<span class="fbar ${cls}" aria-hidden="true"><i style="width:${Math.min(100,max?v/max*100:0).toFixed(1)}%"></i></span>`;
   const left=target?target-t.kcal:null;
-  C.setHTML($('#fsum'),`<div class="fsh"><span class="note">Дневная цель${P.target&&GOALS[C.PR().goal]?' · '+esc(GOALS[C.PR().goal]):''}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${C.kc(t.kcal)}</b><span class="note">${target?`из ${C.kc(target)} ккал`:'ккал'}</span></div>
-    ${target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}">${left>=0?`Осталось ${C.kc(left)} ккал`:`Больше нормы на ${C.kc(-left)} ккал`}</p>`:'<p class="note">Задай цель — нажми ⚙, чтобы видеть норму и остаток.</p>'}
+  const week=$('#uxFoodWeek');
+  if(week){const focus=week.contains(document.activeElement)?document.activeElement.dataset.foodDate:null;
+    C.setHTML(week,foodWeekHTML(fDay,C.FD()));
+    if(focus) [...week.querySelectorAll('[data-food-date]')].find(el=>el.dataset.foodDate===focus)?.focus({preventScroll:true});}
+  $('#fsum').dataset.state=t.n?(target?'logged':'no-target'):'empty';
+  C.setHTML($('#fsum'),`<div class="fsh"><span class="note">Дневная цель${P.target&&GOALS[C.PR().goal]?' · '+esc(GOALS[C.PR().goal]):''}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${t.n?C.kc(t.kcal):'—'}</b><span class="note">${target?`из ${C.kc(target)} ккал`:'ккал'}</span></div>
+    ${!t.n?`<p class="fleft"><b>${text('За этот день ничего не записано')}</b></p><p class="note">${text('Это не ноль калорий — просто записей нет.')}</p>`:target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}">${left>=0?`Осталось ${C.kc(left)} ккал`:`Больше нормы на ${C.kc(-left)} ккал`}</p>`:'<p class="note">Задай цель — нажми ⚙, чтобы видеть норму и остаток.</p>'}
     ${burn?`<p class="fburn">Расход на тренировках: <b>${C.kc(burn)} ккал</b> <label class="fdonly"><input type="checkbox" id="fburn" ${addB?'checked':''}> добавлять к норме</label></p>`:''}
     ${t.u?`<p class="note flag fnod">⚠ БЖУ нет данных у ${t.u} ${plural(t.u,'продукта','продуктов','продуктов')} — белки, жиры и углеводы ниже занижены.</p>`:''}
-    <div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`);
-  const wn=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(fDay)),wf=C.WA()[fDay]||0;
-  C.setHTML($('#fwater'),`<div class="wrow"><span class="wl">Вода</span><b>${(wf/1000).toLocaleString(locale(),{maximumFractionDigits:2})}${wn?` / ${(wn/1000).toLocaleString(locale(),{maximumFractionDigits:2})}`:''} л</b><span class="wbtns"><button type="button" class="ghost" data-wa="-250" ${wf?'':'disabled'} aria-label="Убрать 250 мл">−</button><button type="button" data-wa="250">+250 мл</button><button type="button" data-wa="500">+500</button></span></div>
-    ${wn?bar(wf,wn,'water'):''}<p class="note wnote">Норма — 30 мл на кг веса${C.trainedOn(fDay)?' + 500 мл в день тренировки':''}.</p>`);
+    ${t.n?`<div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`:''}`);
+  const wn=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(fDay)),water=C.WA()[fDay],wf=water??0;
+  C.setHTML($('#fwater'),`<div class="wrow"><span class="wl">Вода</span><b>${water==null?text('Вода не записана'):`${(wf/1000).toLocaleString(locale(),{maximumFractionDigits:2})}${wn?` / ${(wn/1000).toLocaleString(locale(),{maximumFractionDigits:2})}`:''} л`}</b><span class="wbtns"><button type="button" class="ghost" data-wa="-250" ${wf?'':'disabled'} aria-label="Убрать 250 мл">−</button><button type="button" data-wa="250">+250 мл</button><button type="button" data-wa="500">+500</button></span></div>
+    ${wn&&water!=null?bar(wf,wn,'water'):''}<p class="note wnote">Норма — 30 мл на кг веса${C.trainedOn(fDay)?' + 500 мл в день тренировки':''}.</p>`);
   C.setHTML($('#fmeals'),MEALS.map(([k,n])=>{const L=C.FD().filter(e=>e.date===fDay&&e.meal===k),sum=L.reduce((s,e)=>s+entryTotals(e).kcal,0);
-    return `<section class="fmeal"><div class="fmh"><h3>${n}</h3><span class="note">${sum?C.kc(sum)+' ккал':'Нет записей'}</span><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map(e=>{const x=entryTotals(e);return `<li><button type="button" class="lnk" data-fe="${esc(e.id)}">${esc(e.name||'Без названия')}</button><span>${e.g?esc(fmt(e.g))+' г · ':''}${C.kc(x.kcal)} ккал${x.u?' · <small class="fnod">БЖУ нет данных</small>':''}</span></li>`}).join('')}</ul>`:''}</section>`}).join(''));
+    return `<section class="fmeal"><div class="fmh"><h3>${n}</h3><span class="note">${L.length?C.kc(sum)+' ккал':text('Нет записей')}</span><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map(e=>{const x=entryTotals(e);return `<li><button type="button" class="lnk" data-fe="${esc(e.id)}">${esc(e.name||'Без названия')}</button><span>${e.g?esc(fmt(e.g))+' г · ':''}${C.kc(x.kcal)} ккал${x.u?' · <small class="fnod">БЖУ нет данных</small>':''}</span></li>`}).join('')}</ul>`:''}</section>`}).join(''));
   // итоги периода
   for(const b of $('#fperb').children)b.setAttribute('aria-pressed',+b.dataset.fp===fPer);
   const from=addDays(fDay,-(fPer-1)),S=periodSummary(C.FD(),C.WA(),from,fDay,target),wc=weightChange(C.B(),from,fDay);
@@ -35,7 +42,7 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
   $('#fch').closest('.fig').hidden=!S.logged;
   C.setHTML($('#fpsum'),S.logged?`<div class="fpgrid">
     <div><span>В среднем в день</span><b>${C.kc(S.avg)} ккал</b><small>учтено дней: ${S.logged} из ${fPer}</small></div>
-    ${S.balance!=null?`<div><span>${S.balance<0?'Дефицит':'Профицит'} за период</span><b>${C.kc(Math.abs(S.balance))} ккал</b><small>≈ ${fmt(Math.round(Math.abs(S.fatKg)*100)/100)} кг жира ${S.balance<0?'сожжено':'набрано'}</small></div>`:''}
+    ${S.balance!=null?`<div><span>${S.balance===0?'Баланс':S.balance<0?'Дефицит':'Профицит'} за период</span><b>${C.kc(Math.abs(S.balance))} ккал</b>${S.balance!==0?`<small>≈ ${fmt(Math.round(Math.abs(S.fatKg)*100)/100)} кг жира ${S.balance<0?'сожжено':'набрано'}</small>`:''}</div>`:''}
     <div><span>Вес по замерам</span><b>${wc?`${wc.kg>0?'+':wc.kg<0?'−':''}${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг`:'—'}</b><small>${wc?`${esc(dShort(wc.from.date))} → ${esc(dShort(wc.to.date))}`:'нужно 2 замера в периоде'}</small></div>
     <div><span>Норма воды</span><b>${wdays} из ${fPer} дн.</b><small>дней, когда выпито достаточно</small></div>
   </div><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь первый приём пищи, чтобы увидеть историю калорий и БЖУ.</p></div>');
@@ -46,11 +53,12 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
 function kcalChart(svg,days,target){
   const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
     const L=44,R=6,T=14,Bm=26,n=days.length,mx=Math.max(target||0,...days.map(d=>d.kcal),100);
-    const yt=niceTicks(0,mx*1.05,5),y=v=>T+(1-v/yt.hi)*(H-T-Bm),bw=(Wd-L-R)/n,gap=Math.max(2,bw*.3);
+    const yt=niceTicks(0,mx*1.05,5),y=v=>T+(1-v/yt.hi)*(H-T-Bm),bw=(Wd-L-R)/n,gap=bw<4?bw*.3:Math.max(2,bw*.3);
     const an=!svg.dataset.drawn;svg.dataset.drawn=1;let s='';
     for(const v of yt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(C.kc(v))}</text>`}
     const step=Math.ceil(n/(Wd<520?6:10));
     days.forEach((d,i)=>{const x=L+i*bw+gap/2,w=bw-gap;
+      if(d.logged&&d.kcal===0)s+=`<path d="M${x},${y(0)}h${w}" stroke="var(--ink)" stroke-width="2"/>`;
       if(d.kcal>0)s+=`<rect class="${an?'bar':''}" style="--i:${i}" x="${x}" y="${y(d.kcal)}" width="${w}" height="${y(0)-y(d.kcal)}" rx="${Math.min(5,w/3)}" fill="${target&&d.kcal>target*1.05?'var(--down)':'var(--acc)'}" opacity="${d.d===fDay?1:.75}"/>`;
       if((n-1-i)%step===0)s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(dShort(d.d))}</text>`});
     if(target)s+=`<line x1="${L}" x2="${Wd-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".55"/><text x="${Wd-R}" y="${y(target)-6}" text-anchor="end" font-size="12" fill="var(--mute)">норма ${esc(C.kc(target))}</text>`;
@@ -101,6 +109,22 @@ export function openFD(meal,e){fEdit=e||null;$('#fdvt').textContent=e?'Изме�
   $('#fd_only').checked=!!(e&&e.k100==null);$('#fd_kc').value=e?.kcal?fmt(e.kcal):'';$('#fd_del').hidden=!e;$('#fd_err').textContent='';$('#fd_sug').innerHTML='';fdTot();
   C.openOv($('#fdv'));(C.mob.matches?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
 export function initFood(ctx){C=ctx;fDay=C.today();
+const head=$('#tab-food .fhead'),week=document.createElement('div');
+week.id='uxFoodWeek';week.className='ds ux-food-week';week.setAttribute('role','group');week.setAttribute('aria-label',text('Дни недели'));
+head.after(week);
+const meals=document.createElement('div');meals.className='ux-food-log';
+$('#faddm').before(meals);meals.append($('#faddm'),$('#fmeals'));
+head.parentElement.classList.add('ux-nutrition');
+week.addEventListener('click',e=>{const button=e.target.closest('button[data-food-date]');if(!button)return;fDay=button.dataset.foodDate;renderFood()});
+week.addEventListener('focusin',e=>{const chip=e.target.closest('button[data-food-date]');if(!chip)return;requestAnimationFrame(()=>{
+  if(document.activeElement!==chip||!chip.matches(':focus-visible')||week.scrollWidth<=week.clientWidth)return;
+  const left=week.getBoundingClientRect().left+week.clientLeft,right=left+week.clientWidth,b=chip.getBoundingClientRect();
+  const delta=b.left<left?b.left-left:b.right>right?b.right-right:0;if(delta)week.scrollBy({left:delta,behavior:'instant'});
+})});
+const history=$('#tab-food .fper'),periods=$('#fperb');
+history.classList.add('ux-food-history');
+periods.querySelector('[data-fp="7"]').textContent=text('Неделя');periods.querySelector('[data-fp="30"]').textContent=text('Месяц');
+const quarter=document.createElement('button');quarter.type='button';quarter.className='chip';quarter.dataset.fp='91';quarter.textContent=text('3 месяца');periods.append(quarter);
 $('#fsum').addEventListener('change',e=>{if(e.target.id==='fburn'){C.ls.set('lia_addburn',e.target.checked?'1':'0');renderFood();C.onLocal()}});
 {$('#p_act').innerHTML=ACTIVITY.map(([v,n,d])=>`<option value="${v}">${esc(n)}: ${esc(d)}</option>`).join('');
  $('#p_f').innerHTML=Object.entries(FORMULAS).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');

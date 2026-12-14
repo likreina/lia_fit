@@ -28,7 +28,7 @@ import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initHelp,openHelp} from './help.js';
 import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
-import {initWellness,renderWellness,cycleLoadHTML,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
+import {initWellness,renderWellness,recoveryLinkHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
 import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
@@ -245,7 +245,8 @@ function render(){
   renderProgram();
   renderProfile();
   renderActivity(lastBW());
-  renderWellness(document.documentElement.dataset.tab==='health'?'health':'none');
+  const wellnessTab=document.documentElement.dataset.tab;
+  renderWellness(wellnessTab==='health'||wellnessTab==='recovery'?wellnessTab:'none');
   renderOverview();
 }
 let knownM=new Map();
@@ -544,11 +545,11 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Программы'],['library','Упражнения'],['other','Новая тренировка']]],
   ['food',[['food','Дневник'],['recipes','Рецепты']]],
-  ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['body','Вес и замеры'],['steps','Шаги']]],
+  ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['recovery','Восстановление'],['body','Вес и замеры'],['steps','Шаги']]],
   ['profile',[['profile','Профиль'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
-// Самочувствие и фазы показываем только в «Прогресс → Общий», с актуальными отметками.
-function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today())+cycleLoadHTML(live(W)));}
+// Факты самочувствия открываются в отдельном подразделе.
+function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+recoveryLinkHTML());}
 function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(h)?h:'progress',prev=document.documentElement.dataset.tab;document.documentElement.dataset.tab=t;addLabel();
   if(t==='sports')renderSports();else setHTML($('#spt'),'');
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
@@ -556,7 +557,7 @@ function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(
   if(t==='body')renderPhotos();
   if(t==='food'){const c=$('#fch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   if(t==='muscles'){const c=$('#mch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
-  if(['cycle','supps','health'].includes(t))renderWellness(t);
+  if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);
   if(t==='profile')renderProfile();
   const gymC=gymInCtx(),[g,all]=grpOf(t),subs=all.filter(([k])=>(k!=='cycle'||PR.sex==='f'||t==='cycle')&&k!=='other'&&(gymC||!['program','growth','muscles'].includes(k)||k===t));
   for(const a of document.querySelectorAll('a[data-grp]')){const on=a.dataset.grp===g;a.setAttribute('aria-current',on?'page':'false');if(on)a.setAttribute('href','#'+t)}
@@ -685,7 +686,7 @@ async function sync(){
 let vBusy=false,vTimer=0;
 async function vaultSync(){if(!tok||vBusy||syncing)return;vBusy=true;
   try{const r=await reconcile(tok,PR.vault);
-    if(r?.pulled){render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}
+    if(r?.pulled){render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}
     else if(r?.push)change({t:'prof',p:{vault:r.push}});
     else if(r?.failed)console.warn('vault: не удалось расшифровать — другой ключ')}
   catch(e){console.warn('vault',e)}finally{vBusy=false}}
