@@ -2,8 +2,8 @@ import {test,expect} from './fixtures.js';
 
 const workout=i=>({id:'w'+i,date:'2026-12-0'+i,gym:'A',items:[{ex:'Test '+i,r:10,s:2,w:10}]});
 const copy={v:2,workouts:[workout(3),workout(4)],body:[],food:[]};
-const programCopy=done=>({...copy,profile:{programs:[{
-  id:'p',name:'Test',status:'active',weeks:2,start:'2026-12-01',done,
+const programCopy=(done,start='2026-12-01')=>({...copy,profile:{programs:[{
+  id:'p',name:'Test',status:'active',weeks:2,start,done,
   days:[{name:'A',items:[{id:'a',ex:'Test 3',src:'Test 3',plan:[{s:2,r:10,raw:'2×10'}]}]}]
 }]}});
 const snapshot=page=>page.evaluate(()=>({...localStorage}));
@@ -104,7 +104,7 @@ for(const withProgram of [false,true])test('UX-21 · одна замена, од
   await expect.poll(()=>repo.data.workouts.map(w=>w.id)).toEqual(['w3','w4']);
   expect((await log(page)).filter(([,ops])=>Array.isArray(ops)&&ops.includes('all'))).toEqual([['lia_pend',['all']]]);
   expect(repo.puts).toHaveLength(1);
-  if(withProgram)expect(repo.data.profile.programs[0].done).toEqual([]);
+  if(withProgram)expect(repo.data.profile.programs[0]).toMatchObject({done:[],start:'2026-12-01'});
   await page.reload();
   await expect(page.locator('#wk [data-id="w3"]')).toBeVisible();
   await expect(page.locator('#wk [data-id="w1"]')).toHaveCount(0);
@@ -128,12 +128,15 @@ test('UX-21 · отказ записи очереди возвращает сн�
   await expect(page.locator('#wk [data-id="w1"]')).toBeVisible();
 });
 
-for(const pending of [false,true]){
-  test('UX-21 · P1 · done — объект вместо массива, очередь '+(pending?'с правкой':'пустая'),async({page,repo,errors})=>{
+for(const [scenario,invalidCopy] of [
+  ['done — объект вместо массива',programCopy({})],
+  ['start — число вместо даты',programCopy([],20261201)]
+])for(const pending of [false,true]){
+  test('UX-21 · P1 · '+scenario+', очередь '+(pending?'с правкой':'пустая'),async({page,repo,errors})=>{
     await page.setViewportSize({width:320,height:568});
     await setup(page,repo,{pending});
     const before=await snapshot(page);
-    await selectFile(page,programCopy({}));
+    await selectFile(page,invalidCopy);
     await expect(page.locator('#msg')).toContainText('Не удалось прочитать');
     await expect(page.locator('#restore')).toBeHidden();
     await expect(page.locator('#msg')).not.toContainText('Копия загружена');

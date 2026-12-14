@@ -44,3 +44,14 @@ test('UX-21 · несовместимые коллекции расчётов и
     {profile:{programs:[{days:[{items:[{plan:[{sets:{}}]}]}]}]}}
   ])assert.throws(()=>parse({workouts:[item],...part}),/Invalid backup/);
 });
+test('UX-21 · даты всех программ проверяются до восстановления без преобразования чисел',()=>{
+  const program={status:'active',days:[],done:[]};
+  const backup=fields=>({v:2,workouts:[item],profile:{programs:[program,{...program,status:'paused',...fields}]}});
+  for(const value of [20261201,0,1764547200000,false,{},['2026-12-01'],'2026-02-29','20261201']){
+    assert.throws(()=>parse(backup({start:value})),/Invalid backup/);
+    assert.throws(()=>parse(backup({done:[{w:1,d:0,date:value}]})),/Invalid backup/);
+  }
+  for(const start of [undefined,null,'','2024-02-29']){
+    assert.equal(parse(backup({start})).op.profile.programs[1].start,start);
+  }
+});

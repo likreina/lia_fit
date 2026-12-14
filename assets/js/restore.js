@@ -5,12 +5,15 @@ const dated = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v
   !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
 const localKeys = ['cycle','well','supps','health'];
 
-// Эти массивы читаются в расчётах и при отрисовке уже после записи all.
+// Эти поля читаются в расчётах и при отрисовке уже после записи all.
 // Проверяем все программы, включая неактивные. В старой копии done может отсутствовать.
 const strings = value => Array.isArray(value) && value.every(x=>typeof x==='string');
 const setsOk = item => item.sets==null || records(item.sets);
+// В старых программах дата может отсутствовать. Числа, включая 0, отклоняем.
+const optionalDate = value => value==null || value==='' || dated(value);
 function programOk(program) {
-  if ('done' in program && !records(program.done)) return false;
+  if (!optionalDate(program.start)) return false;
+  if ('done' in program && (!records(program.done) || program.done.some(entry=>!optionalDate(entry.date)))) return false;
   if (!records(program.days)) return false;
   for (const day of program.days) {
     if (!records(day.items)) return false;
