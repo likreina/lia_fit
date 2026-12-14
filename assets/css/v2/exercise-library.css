@@ -1,0 +1,20 @@
+/* Archive 06: the catalog is a single list of families, with readable variant rows. */
+#tab-library #llist { grid-template-columns:minmax(0,1fr); gap:0; }
+#tab-library .ux19-family-equipment { display:flex; flex-wrap:wrap; gap:4px 8px; margin:0; }
+#tab-library .ux19-family-equipment > span:not(:last-child)::after { content:" ·"; }
+#tab-library #llist .ux19-variant-count { white-space:normal; overflow-wrap:anywhere; }
+#tab-library #llist .ux19-variant-equipment { white-space:normal; overflow-wrap:anywhere; }
+#tab-library #llist .lvars > summary { display:list-item; min-height:44px; padding-block:10px; }
+#tab-library #llist :is([data-ltq],[data-lgo],[data-ladd],[data-lfav],[data-lmore]) { min-height:44px; min-width:44px; }
+#tab-library #llist :is(.lf,.lva) { flex-wrap:wrap; max-width:100%; }
+#tab-library #llist :is(button,summary):focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+#tab-library #llist .lvars li { align-items:flex-start; }
+#tab-library #llist .lvars .lvn { align-items:start; }
+#tab-library #llist .lvars .lva { align-items:center; }
+html[data-tab=library] #tqv .ux19-path { display:flex; flex-wrap:wrap; gap:8px 16px; margin:0 0 12px; }
+html[data-tab=library] #tqv .ux19-path > div { min-width:0; }
+html[data-tab=library] #tqv .ux19-path dt { color:var(--mute); }
+html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
+@media(max-width:599px) {
+  #tab-library #llist .lvars .lvn, #tab-library #llist .lvars .lva { flex-basis:100%; }
+}

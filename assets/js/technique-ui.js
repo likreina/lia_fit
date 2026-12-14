@@ -1,6 +1,7 @@
 // Техника упражнения: памятка (грузится при первом открытии), YouTube, своё видео на устройстве.
 import {esc,dLong} from './core.js';
 import {EQ} from './catalog.js';
+import {libraryPathHTML} from './v2/library-catalog.js';
 import {bodyMap} from './bodymap.js';
 import {catalogOf,MNAME,profileOf} from './muscles.js';
 import {saveVideo,getVideo,deleteVideo} from './photos.js';
@@ -17,7 +18,7 @@ export async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl,illOf}=aw
   $('#tqvt').textContent=ex;
   {const f=$('#tqill');f.hidden=!ill;if(ill){f.querySelector('a').href=ill;const im=f.querySelector('img');im.src=ill;im.alt=`${ex}: исходное и конечное положение, работающие мышцы и ключевые подсказки`}}
   $('#tqbody').innerHTML=p?bodyMap(Object.fromEntries(Object.entries(p.m).map(([k,v])=>[k,v/100])),new Set(),`Работающие мышцы: ${Object.entries(p.m).map(([k,v])=>`${MNAME[k]} ${v}%`).join(', ')}`):'';
-  $('#tqinfo').innerHTML=`${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
+  $('#tqinfo').innerHTML=`${document.documentElement.dataset.tab==='library'?libraryPathHTML(c?.n||ex):''}${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
     ${p?`<dl class="lroles">${C.musRoles(p.m).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>esc(MNAME[k]||k)).join(', ')}</dd></div>`).join('')}</dl>`:''}
     ${t?`<h3>Как делать</h3><ol class="tqc">${t.cues.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h3>Частые ошибки</h3><ul class="tqm">${t.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note">Для этого упражнения памятки пока нет — посмотри технику на YouTube.</p>'}`;
   $('#tqyt').href=youtubeUrl(ex);$('#tq_err').textContent='';renderTQVideo();C.openOv($('#tqv'));$('#tqvt').focus({preventScroll:true})}
