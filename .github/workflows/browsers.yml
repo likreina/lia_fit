@@ -110,6 +110,15 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
+      - &trust-mounted-worktree
+        name: Доверять только рабочей папке контейнера
+        shell: bash
+        run: |
+          # checkout's safe.directory lives in its temporary HOME, not in later steps.
+          # Trust this one runner-owned mount for git calls in this job (including build).
+          workspace="$(realpath -- "${GITHUB_WORKSPACE:?}")"
+          [[ "$workspace" == "$(pwd -P)" && "$workspace" != / ]]
+          printf 'GIT_CONFIG_COUNT=1\nGIT_CONFIG_KEY_0=safe.directory\nGIT_CONFIG_VALUE_0=%s\n' "$workspace" >> "${GITHUB_ENV:?}"
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -190,6 +199,7 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
+      - *trust-mounted-worktree
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: ${{ env.NODE_VERSION }}
