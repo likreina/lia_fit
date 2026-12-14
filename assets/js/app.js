@@ -431,20 +431,21 @@ const watchFields=[['#fdur','dur'],['#fkc','kcal'],['#fhr','hr'],['#fhm','hrmax'
 function watchOf(w){for(const [id,k] of watchFields){const v=num($(id).value);if(v>0)w[k]=Math.round(v);else delete w[k]}return w}
 const editFormShape=()=>JSON.stringify([$('#fg').value,...watchFields.map(([id])=>$(id).value)]);
 const editRowShape=row=>JSON.stringify([
-  ...['.exs','.exn','.fw','.fs','.fr','.fl','.mcs'].map(s=>row.querySelector(s).value),
+  ...['.exs','.exn','.fs','.fl','.mcs'].map(s=>row.querySelector(s).value),
   ...[...row.querySelectorAll('[data-wt]')].map(b=>b.getAttribute('aria-pressed')),row.dataset.lw,
 ]);
+const editRowValues=row=>({w:row.querySelector('.fw').value,r:row.querySelector('.fr').value,n:row.querySelector('.fn').value});
 function snapshotEdit(w){
   const rows=[...$('#rows').children].map((row,i)=>{
     const input=row.querySelector('.fn'),legacyNote=input.value;
     // У сохранённого варианта и заметки разные поля. Не предлагаем править вариант как текст заметки.
     input.value=w.items[i]?.n??'';
-    return {row,shape:editRowShape(row),note:input.value,legacyNote};
+    return {row,shape:editRowShape(row),values:editRowValues(row),legacyNote};
   });
   return {id:w.id,date:w.date,shape:editFormShape(),items:JSON.stringify(w.items),rows,
     byRow:new Map(rows.map(item=>[item.row,item]))};
 }
-function metadataIntent(){
+function boundedEditIntent(){
   if(!editSnapshot||editSnapshot.id!==editId||editSnapshot.shape!==editFormShape())return null;
   const rows=[...$('#rows').children];
   if(rows.length!==editSnapshot.rows.length||!rows.every((row,i)=>{
@@ -452,27 +453,55 @@ function metadataIntent(){
     const old=editSnapshot.rows[i];
     return row===old.row&&editRowShape(row)===old.shape;
   }))return null;
-  const notes=new Map();
+  const edits=new Map();
   rows.forEach((row,i)=>{
-    const value=row.querySelector('.fn').value;
-    if(value!==editSnapshot.rows[i].note)notes.set(i,value.trim());
+    const values=editRowValues(row),original=editSnapshot.rows[i].values;
+    const raw=Object.fromEntries(Object.entries(values).filter(([key,value])=>value!==original[key]));
+    if(Object.keys(raw).length)edits.set(i,raw);
   });
-  return notes;
+  return edits;
 }
-function metadataUpdate(date,notes){
+function rejectBoundedField(row,selector,message){
+  const input=row.querySelector(selector);
+  $('#ferr').textContent=message;
+  input.closest('.stp').setAttribute('aria-invalid','true');
+  input.focus();
+  return null;
+}
+function applyBoundedEdit(date,edits){
   if(!date){$('#ferr').textContent='Укажи дату';$('#fd').focus();return null}
   const current=W.find(w=>w.id===editId),changedDate=date!==editSnapshot.date;
   // Сверяем только известный этой вкладке снимок. Формат фоновой очереди не меняем.
   if(!current||(changedDate&&current.date!==editSnapshot.date&&current.date!==date)||
-      (notes.size&&JSON.stringify(current.items)!==editSnapshot.items)){
+      (edits.size&&JSON.stringify(current.items)!==editSnapshot.items)){
     $('#ferr').textContent=tr('Запись изменилась. Закрой форму и открой тренировку заново.');
     return null;
   }
-  const changedNotes=[...notes].filter(([i,n])=>current.items[i].n!==n);
-  if((!changedDate||date===current.date)&&!changedNotes.length){closeOv($('#ov'));return null}
+  const changes=new Map();
+  for(const [i,raw] of edits){
+    const item=current.items[i],row=editSnapshot.rows[i].row,delta={};
+    if('n' in raw&&raw.n.trim()!==item.n)delta.n=raw.n.trim();
+    if('w' in raw){
+      const input=raw.w.trim(),w=num(input);
+      if(input&&w==null)return rejectBoundedField(row,'.fw',tr('Проверь вес'));
+      if(w!==item.w)delta.w=w;
+    }
+    if('r' in raw){
+      const r=Math.round(num(raw.r.trim())??0);
+      if(r<=0)return rejectBoundedField(row,'.fr',tr('Проверь поля:')+' '+tr('Повторы'));
+      if(r!==item.r)delta.r=r;
+    }
+    // При фактах по подходам сводка и аналитика используют sets, а не верхние w/r.
+    if(('w' in delta||'r' in delta)&&item.sets!=null&&(!Array.isArray(item.sets)||item.sets.length>0))
+      return rejectBoundedField(row,'w' in delta?'.fw':'.fr',tr('Вес и повторы здесь нельзя изменить: у упражнения сохранены отдельные подходы.'));
+    if('w' in delta&&wtOf(item)!==wtOf({...item,w:delta.w}))
+      return rejectBoundedField(row,'.fw',tr('Вес здесь нельзя изменить: в старой записи не указан способ его учёта.'));
+    if(Object.keys(delta).length)changes.set(i,delta);
+  }
+  if((!changedDate||date===current.date)&&!changes.size){closeOv($('#ov'));return null}
   const next={...current};
   if(changedDate)next.date=date;
-  if(changedNotes.length)next.items=current.items.map((it,i)=>notes.has(i)?{...it,n:notes.get(i)}:it);
+  if(changes.size)next.items=current.items.map((item,i)=>changes.has(i)?{...item,...changes.get(i)}:item);
   return next;
 }
 function openEd(w,copy,pre,hook,calendar=null){
@@ -600,7 +629,7 @@ function workoutFromFields(date,gym){
       return null}
     const note=r.querySelector('.fn').value,previous=editSnapshot?.byRow.get(r);
     // Структурные изменения по-прежнему проходят через существующую форму.
-    const n=(previous&&note===previous.note?previous.legacyNote:note).trim();
+    const n=(previous&&note===previous.values.n?previous.legacyNote:note).trim();
     return {ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
       wt:readWt(r,ex),...(mcOf(r)?{mc:mcOf(r)}:{}),l:r.querySelector('.fl').value.trim(),v:'',n}
   }).filter(Boolean);
@@ -614,8 +643,8 @@ function workoutFromFields(date,gym){
 $('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
   const editor=$('#ov');
   if(!editor.classList.contains('on')||editor.classList.contains('out'))return;
-  const date=$('#fd').value,notes=metadataIntent();
-  const nw=notes?metadataUpdate(date,notes):workoutFromFields(date,$('#fg').value.trim());
+  const date=$('#fd').value,edits=boundedEditIntent();
+  const nw=edits?applyBoundedEdit(date,edits):workoutFromFields(date,$('#fg').value.trim());
   if(!nw)return;
   if(calendarForm&&readManualDraft()?.raw!==calendarForm.expected){$('#ferr').textContent=draftChanged();return}
   const id=nw.id,wasEdit=!!editId,hook=saveHook;
@@ -627,7 +656,7 @@ $('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
     // Keep the selected calendar URL instead of the legacy unconditional #journal.
     closeOv($('#ov'),false,true);
     requestAnimationFrame(()=>journalCalendar.focusEntry(id));
-  }else{if(!notes)ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';}
+  }else{if(!edits)ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';}
   if(hook)hook(nw);
   receipt(wasEdit?'Тренировка обновлена':'Тренировка записана 💪');
   const prs=prsOf(live(W),nw);

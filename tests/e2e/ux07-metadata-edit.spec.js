@@ -13,14 +13,16 @@ const workout={
     {ex:'Болгарские выпады',m:false,w:10,r:10,s:3,wt:'arm',nd:2,st:1,sp:0,sd:2,was:'Выпады с гантелями',pi:'qa-plan-line-3',n:'QA-3',futureItem:{rest:[0,false,null]}},
     {ex:'Болгарские выпады',m:false,w:20,r:10,s:3,wt:'arm',nd:1,st:0,sp:1,pi:'qa-plan-line-3',v:'С опорой',n:'QA-duplicate',futureItem:{flag:false,number:0}},
     {ex:'Подтягивания с резинкой',m:false,w:0,r:8,s:1,wt:'total',band:'purple',dr:true,l:'Фиолетовая резинка',n:'QA-4'},
+    {ex:'Ягодичный мост',m:false,w:40,r:10,s:2,wt:'total',pi:'qa-plan-pyramid',
+      sets:[{w:40,r:10,source:{valid:false}},{w:45,r:6,extension:[null,0]}],n:'QA grouped facts'},
   ],
 };
 const storageWorkout=page=>page.evaluate(id=>{
   const key=document.documentElement.dataset.channel==='test'?'t:lia_fit_v1':'lia_fit_v1';
   return JSON.parse(localStorage.getItem(key)||'[]').find(w=>w.id===id);
 },id);
-async function openWorkout(page,repo,lang='ru') {
-  repo.data.workouts=[structuredClone(workout)];
+async function openWorkout(page,repo,lang='ru',initial=workout) {
+  repo.data.workouts=[structuredClone(initial)];
   repo.data.profile={sports:[{id:'strength'}]};
   await page.clock.setFixedTime(new Date('2026-12-13T12:00:00+03:00'));
   await page.addInitScript(lang=>{
@@ -38,7 +40,7 @@ async function openWorkout(page,repo,lang='ru') {
   await page.goto('/test/app/#journal');
   await expect(page.locator('#splash')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-channel','test');
-  await expect.poll(()=>storageWorkout(page)).toEqual(workout);
+  await expect.poll(()=>storageWorkout(page)).toEqual(initial);
   await expect(page.locator('#st')).toContainText({ru:'Сохранено',en:'Saved',de:'Gespeichert'}[lang]);
   await page.locator('#wk [data-card="'+id+'"]').press('Enter');
   const desktop=await page.locator('#workoutDetailActions #routeMore').isVisible();
@@ -158,7 +160,78 @@ test('UX-07 · explicit weight editing still records an intentional change',asyn
   expect(repo.data.workouts[0].date).toBe(date);
   expect(repo.data.workouts[0].items[0].w).toBe(32.5);
   expect(repo.data.workouts[0].futureWorkout).toEqual(workout.futureWorkout);
+  const next=structuredClone(workout);
+  next.items[0].w=32.5;
+  await assertExactlyStored(page,repo,next);
 });
+
+test('UX-07 · numeric correction changes only the second same-name row',async({page,repo,errors})=>{
+  await openWorkout(page,repo);
+  const rows=page.locator('#rows .row'), selected=rows.nth(3);
+  await expect(rows.nth(2).locator('.fn')).toHaveValue('QA-3');
+  await expect(selected.locator('.fn')).toHaveValue('QA-duplicate');
+  await selected.locator('.fw').fill('0');
+  await selected.locator('.fr').fill('11');
+  const next=structuredClone(workout);
+  next.items[3].w=0;
+  next.items[3].r=11;
+  await save(page);
+  await assertExactlyStored(page,repo,next);
+});
+
+for(const [lang,selector,value,message] of [
+  ['ru','.fw','47,5','Вес и повторы здесь нельзя изменить: у упражнения сохранены отдельные подходы.'],
+  ['de','.fr','11','Gewicht und Wiederholungen lassen sich hier nicht ändern, weil für diese Übung einzelne Sätze erfasst wurden.'],
+])test('UX-07 · numeric correction refuses to overwrite stored individual sets · '+lang,async({page,repo,errors})=>{
+  await openWorkout(page,repo,lang);
+  const before=await localState(page), field=page.locator('#rows .row').last().locator(selector);
+  await field.fill(value);
+  await save(page);
+  await expect(page.locator('#ferr')).toHaveText(message);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(value);
+  expect(await localState(page)).toEqual(before);
+  expect(await storageWorkout(page)).toEqual(workout);
+  expect(repo.data.workouts).toEqual([workout]);
+  expect(repo.puts).toHaveLength(0);
+});
+
+test('UX-07 · numeric correction never changes an inferred weight type implicitly',async({page,repo,errors})=>{
+  const old=structuredClone(workout);
+  delete old.items[3].wt;
+  await openWorkout(page,repo,'ru',old);
+  const before=await localState(page), field=page.locator('#rows .row').nth(3).locator('.fw');
+  await field.fill('0');
+  await save(page);
+  await expect(page.locator('#ferr')).toHaveText('Вес здесь нельзя изменить: в старой записи не указан способ его учёта.');
+  await expect(field).toBeFocused();
+  expect(await localState(page)).toEqual(before);
+  expect(await storageWorkout(page)).toEqual(old);
+  expect(repo.data.workouts).toEqual([old]);
+  expect(repo.puts).toHaveLength(0);
+});
+
+test('UX-07 · numeric correction can be cancelled without writing',async({page,repo,errors})=>{
+  const opener=await openWorkout(page,repo), before=await localState(page);
+  const row=page.locator('#rows .row').nth(3), reps=row.locator('.fr');
+  await row.locator('.fw').fill('41,5');
+  await reps.fill('9');
+  await reps.press('Escape');
+  const leave=page.locator('#leave');
+  await expect(leave).toBeVisible();
+  await leave.locator('[value=stay]').press('Enter');
+  await expect(reps).toBeFocused();
+  await expect(reps).toHaveValue('9');
+  await expect(row.locator('.fw')).toHaveValue('41,5');
+  await reps.press('Escape');
+  await leave.locator('[value=leave]').press('Enter');
+  await expect(page.locator('#ov')).toBeHidden();
+  await expect(opener).toBeFocused();
+  expect(await localState(page)).toEqual(before);
+  expect(repo.data.workouts).toEqual([workout]);
+  expect(repo.puts).toHaveLength(0);
+});
+
 
 test('UX-07 · saving the form without changes does not enqueue a full rewrite',async({page,repo,errors})=>{
   await openWorkout(page,repo);
@@ -259,4 +332,40 @@ for(const action of ['discard','retry'])test('UX-07 · nonempty local queue quot
     await expect(page.locator('#ferr')).toBeEmpty();
     await expect(page.locator('#st')).toContainText('Сохранено');
   }
+});
+
+
+test('UX-07 · numeric correction retries one exact queue operation after refusal',async({page,repo,errors})=>{
+  await openWorkout(page,repo);
+  const before=await localState(page), row=page.locator('#rows .row').nth(3), reps=row.locator('.fr');
+  await row.locator('.fw').fill('21,5');
+  await reps.fill('9');
+  await failNonemptyQueue(page);
+  await page.locator('#form button[type=submit]').press('Enter');
+  await expect(page.locator('#ferr')).toHaveText('Не удалось сохранить на устройстве');
+  expect(await page.evaluate(()=>window.qaRejectedQueueWrites)).toBe(1);
+  await expect(reps).toHaveValue('9');
+  await expect(row.locator('.fw')).toHaveValue('21,5');
+  expect(await localState(page)).toEqual(before);
+  expect(await storageWorkout(page)).toEqual(workout);
+  expect(repo.puts).toHaveLength(0);
+  const next=structuredClone(workout);
+  next.items[3].w=21.5;
+  next.items[3].r=9;
+  let finish;
+  const release=new Promise(resolve=>{finish=resolve});
+  // Hold only the matched synthetic write until its durable queue has been observed.
+  await page.route('https://api.github.com'+apiPath, async route=>{
+    if(route.request().method()==='PUT')await release;
+    await route.fallback();
+  });
+  try{
+    await page.evaluate(()=>{window.qaRejectQueue=false;});
+    await save(page);
+    await expect.poll(async()=>JSON.parse((await localState(page)).lia_pend||'[]')).toEqual([{t:'up',w:next}]);
+    expect(await storageWorkout(page)).toEqual(next);
+    expect(repo.puts).toHaveLength(0);
+  }finally{finish();}
+  await assertExactlyStored(page,repo,next);
+  expect(JSON.parse((await localState(page)).lia_pend||'[]')).toEqual([]);
 });

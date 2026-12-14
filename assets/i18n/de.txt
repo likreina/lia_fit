@@ -3010,3 +3010,5 @@ Es ist nicht angegeben, ob eine oder zwei Kurzhanteln verwendet wurden.
 Klimmzugmaschine mit Unterstützung
 Multipresse
 Der Eintrag wurde geändert. Schließe das Formular und öffne das Training erneut.
+Gewicht und Wiederholungen lassen sich hier nicht ändern, weil für diese Übung einzelne Sätze erfasst wurden.
+Das Gewicht lässt sich hier nicht ändern, weil im alten Eintrag nicht steht, wie es erfasst wurde.
