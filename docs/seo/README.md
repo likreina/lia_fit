@@ -100,7 +100,10 @@ Googlebot рендерит страницы с языком браузера `en
 | SEO-A4 | `curl -s <сайт>/robots.txt` | `Sitemap:` с адресом основной версии; нет `Disallow` |
 | SEO-A5 | `curl -s <сайт>/app/ \| grep robots` | `<meta name="robots" content="noindex">` |
 | SEO-A6 | `curl -sI <сайт>/no-such-page` | Статус 404; страница с `noindex` и ссылками на главную на трёх языках, в светлой и тёмной теме |
-| SEO-A7 | `curl -sI https://test.strebivo.com/` и любой PR-превью | `x-robots-tag: noindex, nofollow`; `robots.txt` без `Sitemap`; несуществующий адрес → 404 |
+| SEO-A7 | `curl -sI https://test.strebivo.com/` и любой PR-превью: `/`, `/en/`, `/de/`, `/app/`, `/ui/` (контрольная форма), `/sitemap.xml`, `/no-such-page` | `x-robots-tag: noindex, nofollow` и meta `noindex` у страниц; `sitemap.xml` → 404; `robots.txt` без `Sitemap`; несуществующий адрес → 404 |
 | SEO-A8 | [Проверка расширенных результатов](https://search.google.com/test/rich-results) и [валидатор Яндекса](https://webmaster.yandex.ru/tools/microtest/) для `/`, `/en/`, `/de/` | JSON-LD без ошибок: Organization, WebSite, WebPage, WebApplication; нет цен, оценок и отзывов |
 | SEO-A9 | Search Console → «Проверка URL» для `/` | Проверенная страница на русском |
 | SEO-A10 | Дневник открывается без сети, данные на месте (офлайн-режим) | Не изменился: сервис-воркер не кэширует `robots.txt`, `sitemap.xml`, `404.html` |
+| SEO-A11 | Выбрать English в переключателе, затем явно открыть `/`, `/en/`, `/de/` (адресная строка, закладка) | Каждый адрес открывается на своём языке, перенаправления нет; переключатель показывает язык страницы |
+| SEO-A12 | Отключить JavaScript, открыть `/`, `/en/`, `/de/`, перейти по ссылкам языков в подвале | Ссылки «Русский · English · Deutsch» ведут на свои версии; текущая отмечена `aria-current="page"` |
+| SEO-A13 | Установленное приложение (PWA) открывает дневник; после этого — без сети | Дневник открывается, данные на месте; установка и обновление не изменились |

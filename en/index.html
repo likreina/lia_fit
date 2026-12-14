@@ -8,12 +8,10 @@
 // ?home — показать эту страницу всё равно.
 try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|library|food|journal|body)$/.test(location.hash);
   if(!q.has('home')&&(old||localStorage.getItem('lia_tok')||localStorage.getItem('lia_fit_v1')))location.replace('../app/'+location.hash);
-  // язык выбран раньше — открыть готовую страницу на нём (/en/, /de/)
-  const H=document.documentElement,cur=H.dataset.staticLang||'ru',sl=localStorage.getItem('lia_lang');
-  if(sl&&sl!==cur&&/^(ru|en|de)$/.test(sl))location.replace((cur==='ru'?'':'../')+(sl==='ru'?'':sl+'/')+location.search);
-  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}
+  // Язык страницы задаёт её адрес (/, /en/, /de/), а не сохранённый выбор: явно открытая версия
+  // не уводит на другую (SEO-04). Выбор в переключателе запоминается для дневника.
+  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 </script>
-<style>.i18n-wait body{visibility:hidden}</style>
 <title>STREBIVO — workouts, nutrition and sports analytics</title>
 <meta name="description" content="STREBIVO — workouts, nutrition and sports analytics in one app: strength, running, swimming, CrossFit and other sports. Works on phone and computer, nothing to install.">
 <link rel="canonical" href="https://likreina.github.io/lia_fit/en/">
@@ -218,6 +216,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <span>© 2026 STREBIVO</span>
     <a href="../app/">Diary</a>
     <a href="https://github.com/likreina/lia_fit" rel="noopener">Source code</a>
+    <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
+    <a href="../" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
+    <a href="./" hreflang="en" lang="en" translate="no" data-lang-link="en" aria-current="page">English</a>
+    <a href="../de/" hreflang="de" lang="de" translate="no" data-lang-link="de">Deutsch</a>
   </div>
 </footer>
 
@@ -243,6 +245,11 @@ s.onchange = () => {
   const st = document.documentElement.dataset.staticLang;
   location.href = (st && st !== 'ru' ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
 };
+// ссылки на другие языки в подвале: запомнить выбор и сохранить параметры (?home)
+for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
+  try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
+  if (location.search) a.search = location.search;
+});
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {
   const l = getLang(), sfx = ['en', 'de'].includes(l) ? '.' + l : '', th = document.documentElement.dataset.theme;

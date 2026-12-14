@@ -105,7 +105,8 @@ test.describe('лендинг на других языках', () => {
       // исходный HTML разбирает сам браузер (DOMParser), а не регулярное выражение: скрипты и комментарии убираются как узлы
       const body = await p.evaluate(async url => {
         const d = new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html');
-        for (const n of d.querySelectorAll('script')) n.remove();
+        // скрипты и ссылки на другие языки (их подписи — на своём языке: «Русский») не проверяем
+        for (const n of d.querySelectorAll('script, a[data-lang-link]')) n.remove();
         const it = d.createNodeIterator(d, NodeFilter.SHOW_COMMENT), cm = [];
         for (let n = it.nextNode(); n; n = it.nextNode()) cm.push(n);
         for (const n of cm) n.remove();
@@ -148,11 +149,54 @@ test.describe('лендинг на других языках', () => {
     await page.locator('#langsel').selectOption('de');
     await expect(page).toHaveURL(/\/de\/\?home$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await page.goto('/?home');
-    await expect(page).toHaveURL(/\/de\/\?home$/);
+    expect(await page.evaluate(() => localStorage.getItem('lia_lang'))).toBe('de');
     await page.locator('#langsel').selectOption('ru');
     await expect(page).toHaveURL(/\/\?home$/);
     await expect(page.locator('h1')).toHaveText('Тренируйся. Анализируй. Прогрессируй.');
+  });
+
+  // SEO-04: язык задаёт адрес. Сохранённый выбор другого языка не уводит с явно открытой версии.
+  for (const saved of ['ru', 'en', 'de']) {
+    test(`сохранённый язык ${saved} не перенаправляет с /, /en/, /de/`, async ({page}) => {
+      await page.addInitScript(l => localStorage.setItem('lia_lang', l), saved);
+      for (const [path, lang] of [['/?home', 'ru'], ['/en/?home', 'en'], ['/de/?home', 'de']]) {
+        await page.goto(path);
+        await page.waitForTimeout(300);
+        expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(path);
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await expect(page.locator('#langsel')).toHaveValue(lang);
+      }
+    });
+  }
+
+  test('ссылки между языками — обычные <a href>, работают без JavaScript', async ({browser: b}) => {
+    const c = await b.newContext({javaScriptEnabled: false});
+    const p = await c.newPage();
+    const hrefs = {'/': {ru: './', en: 'en/', de: 'de/'}, '/en/': {ru: '../', en: './', de: '../de/'}, '/de/': {ru: '../', en: '../en/', de: './'}};
+    for (const [path, want] of Object.entries(hrefs)) {
+      await p.goto(path);
+      for (const [l, h] of Object.entries(want)) {
+        const a = p.locator(`footer a[hreflang="${l}"]`);
+        await expect(a).toHaveAttribute('href', h);
+        await expect(a).toHaveAttribute('lang', l);
+      }
+      await expect(p.locator('footer a[aria-current=page]')).toHaveAttribute('hreflang', path === '/' ? 'ru' : path.slice(1, 3));
+    }
+    // переход по ссылке ведёт на нужную версию
+    await p.goto('/en/');
+    await p.locator('footer a[hreflang=de]').click();
+    await expect(p).toHaveURL(/\/de\/$/);
+    await expect(p.locator('html')).toHaveAttribute('lang', 'de');
+    await p.locator('footer a[hreflang=ru]').click();
+    await expect(p.locator('html')).toHaveAttribute('lang', 'ru');
+    await c.close();
+  });
+
+  test('ссылка на язык в подвале запоминает выбор и сохраняет ?home', async ({page}) => {
+    await page.goto('/?home');
+    await page.locator('footer a[hreflang=en]').click();
+    await expect(page).toHaveURL(/\/en\/\?home$/);
+    expect(await page.evaluate(() => localStorage.getItem('lia_lang'))).toBe('en');
   });
 });
 

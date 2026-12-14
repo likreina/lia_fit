@@ -143,6 +143,9 @@ export function verificationMeta(v = SEO.verification || {}) {
   }).join('\n');
 }
 
+/** Языковые версии лендинга, без которых сборка основной версии не проходит. */
+export const REQUIRED_LANGS = ['ru', 'en', 'de', 'x-default'];
+
 /**
  * Все файлы для роботов одной сборки.
  * @returns {Promise<Record<string, string>>} путь в папке сборки → содержимое
@@ -153,6 +156,10 @@ export async function seoFiles(out, {test, site = SEO.site}) {
   const pages = await indexablePages(out, site);
   if (!pages.length) throw new Error('sitemap: нет ни одной индексируемой страницы (canonical на себя и без noindex)');
   const errors = checkAlternates(pages);
+  // главная и все языковые версии обязательны: пропавшая страница или hreflang не должны тихо выпасть из sitemap
+  const home = pages.find(p => p.url === site);
+  if (!home) errors.push(`${site}: главной нет среди индексируемых (noindex или canonical не на себя)`);
+  else for (const l of REQUIRED_LANGS) if (!home.alternates[l]) errors.push(`${site}: нет обязательной языковой версии hreflang="${l}"`);
   if (errors.length) throw new Error('hreflang:\n' + errors.join('\n'));
   files['sitemap.xml'] = sitemapXml(pages);
   return files;

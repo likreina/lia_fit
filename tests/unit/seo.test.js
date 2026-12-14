@@ -3,10 +3,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, readFileSync, existsSync, rmSync} from 'node:fs';
+import {mkdtempSync, mkdirSync, readFileSync, existsSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {SEO, headInfo, checkAlternates, robotsTxt, sitemapXml, notFoundHtml, verificationMeta} from '../../scripts/seo.mjs';
+import {SEO, headInfo, checkAlternates, robotsTxt, sitemapXml, notFoundHtml, verificationMeta, seoFiles} from '../../scripts/seo.mjs';
 
 const S = SEO.site;
 const page = (url, langs = {ru: S, en: S + 'en/', de: S + 'de/', 'x-default': S}) => ({url, alternates: langs});
@@ -111,4 +111,60 @@ test('коды подтверждения Search Console и Вебмастера
   assert.equal(verificationMeta({google: 'abcDEF_123-xyz', yandex: '0123456789abcdef'}),
     '<meta name="google-site-verification" content="abcDEF_123-xyz">\n<meta name="yandex-verification" content="0123456789abcdef">');
   assert.throws(() => verificationMeta({google: '"><script>'}), /неверный код/);
+});
+
+// Сборка основной версии останавливается, если canonical или hreflang нарушены или языковая версия пропала.
+// Папка сборки — синтетическая: три страницы с <head>, как у лендинга.
+const ALT = {ru: S, en: S + 'en/', de: S + 'de/', 'x-default': S};
+const head = ({canonical, alternates = ALT, noindex = false}) => '<!DOCTYPE html><html><head>' +
+  (noindex ? '<meta name="robots" content="noindex">' : '') + `<link rel="canonical" href="${canonical}">` +
+  Object.entries(alternates).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}">`).join('') + '</head><body></body></html>';
+function fakeBuild(pages) {
+  const d = mkdtempSync(join(tmpdir(), 'seo-'));
+  for (const [rel, html] of Object.entries(pages)) {
+    mkdirSync(join(d, rel, '..'), {recursive: true});
+    writeFileSync(join(d, rel), html);
+  }
+  return d;
+}
+const good = () => ({'index.html': head({canonical: S}), 'en/index.html': head({canonical: S + 'en/'}), 'de/index.html': head({canonical: S + 'de/'})});
+const fails = async (pages, re) => {
+  const d = fakeBuild(pages);
+  try { await assert.rejects(seoFiles(d, {test: false}), re); } finally { rmSync(d, {recursive: true, force: true}); }
+};
+
+test('сборка: верные canonical и hreflang — sitemap из трёх страниц', async () => {
+  const d = fakeBuild(good());
+  try {
+    const f = await seoFiles(d, {test: false});
+    assert.deepEqual([...f['sitemap.xml'].matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [S, S + 'de/', S + 'en/']);
+  } finally { rmSync(d, {recursive: true, force: true}); }
+});
+
+test('сборка падает: нет языковой версии (de/index.html не собран)', async () => {
+  const p = good(); delete p['de/index.html'];
+  await fails(p, /hreflang="de".*страницы нет среди индексируемых/s);
+});
+
+test('сборка падает: canonical версии указывает на другую страницу', async () => {
+  await fails({...good(), 'de/index.html': head({canonical: S})}, /de\/.*страницы нет среди индексируемых/s);
+});
+
+test('сборка падает: языковая версия закрыта noindex', async () => {
+  await fails({...good(), 'en/index.html': head({canonical: S + 'en/', noindex: true})}, /en\//);
+});
+
+test('сборка падает: hreflang одной версии пропал у всех страниц', async () => {
+  const {de, ...noDe} = ALT;
+  assert.ok(de);
+  await fails({'index.html': head({canonical: S, alternates: noDe}), 'en/index.html': head({canonical: S + 'en/', alternates: noDe})},
+    /нет обязательной языковой версии hreflang="de"/);
+});
+
+test('сборка падает: главная без canonical на себя', async () => {
+  await fails({...good(), 'index.html': head({canonical: S + 'en/'})}, /главной нет среди индексируемых/);
+});
+
+test('сборка падает: hreflang указывает на чужой адрес', async () => {
+  await fails({...good(), 'de/index.html': head({canonical: S + 'de/', alternates: {...ALT, en: 'https://example.com/en/'}})}, /hreflang/);
 });
