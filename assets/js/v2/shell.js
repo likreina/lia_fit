@@ -39,6 +39,7 @@ export function createShell(app) {
   const journalSplit=$('#journalSplit'), journalLeft=journalSplit.querySelector('.wkscroll'), journalRight=$('#workoutCard');
   const journalFilter=$('.jfilt');
   const desktopJournal=()=>desktop.matches&&tab()==='journal';
+  const calendarJournal=()=>journalSplit.dataset.journalView==='calendar';
   let journalResize=0, journalRestore=null, restoringPanes=0;
   const journalPositions=()=>desktopJournal()&&!journalRestore
     ? {journalLeft:journalLeft.scrollTop,journalRight:journalRight.scrollTop,journalFilterOpen:journalFilter.open}: {};
@@ -51,7 +52,7 @@ export function createShell(app) {
       const leftHead=head.querySelector('.sectionRow').getBoundingClientRect().top;
       // Правый заголовок начинается у левого, пока раскрытая сводка/фильтр
       // не используют общую ширину. Само содержимое обеих панелей не перемещаем.
-      const lift=!journalRight.hidden&&!journalFilter.open&&!$('#jsumout').offsetHeight
+      const lift=!calendarJournal()&&!journalRight.hidden&&!journalFilter.open&&!$('#jsumout').offsetHeight
         ? Math.max(0,splitTop-Math.max(0,leftHead)):0;
       const inset=Math.round(lift)+'px';
       if(journalSplit.style.getPropertyValue('--journal-detail-lift')!==inset)
@@ -65,10 +66,12 @@ export function createShell(app) {
     });
   }
   function locateJournalRow(id) {
-    return [...journalLeft.querySelectorAll('[data-card]')].find(row=>row.dataset.card===id);
+    const scope=calendarJournal()?$('#journalCalendarDay'):$('#wk');
+    return scope&&[...scope.querySelectorAll('[data-card]')].find(row=>row.dataset.card===id);
   }
   function revealJournalRow(row) {
-    if(!row)return;
+    // The calendar's day list is in the right column, not the scrollable left.
+    if(!row||!journalLeft.contains(row))return;
     const r=row.getBoundingClientRect(), list=journalLeft.getBoundingClientRect();
     if(r.top<list.top||r.bottom>list.bottom)
       journalLeft.scrollTop+=r.top-list.top-Math.max(0,(journalLeft.clientHeight-r.height)/2);
@@ -81,7 +84,9 @@ export function createShell(app) {
       if(!saved||saved.address!==location.hash)return;
       const row=saved.workout&&locateJournalRow(saved.workout);
       // Прямая ссылка и история могут отрисоваться раньше загруженных записей.
-      if((saved.workout&&!row) || (saved.left>0&&!journalLeft.querySelector('[data-card]')))return;
+      if(calendarJournal()){
+        if(!$('#journalCalendar:not([hidden]) .journal-calendar') || (saved.workout&&saved.right>0&&journalRight.hidden))return;
+      }else if((saved.workout&&!row) || (saved.left>0&&!journalLeft.querySelector('[data-card]')))return;
       journalRestore=null;
       if(saved.left!=null)journalLeft.scrollTop=saved.left;
       else revealJournalRow(row);
@@ -91,7 +96,7 @@ export function createShell(app) {
   history.scrollRestoration = 'manual';
   // Отказ от перехода возвращает текущую запись, не обрезая «Вперёд».
   let step = Number.isInteger(history.state?.shellStep) ? history.state.shellStep : 0;
-  let traversal = null, entry = null, closing = null;
+  let traversal = null, entry = null, closing = null, liveOrigin = null;
   function replaceEntry(state, next = location.href) {
     const value = {...state,shellStep:step};
     history.replaceState(value,'',next);
@@ -184,6 +189,22 @@ export function createShell(app) {
     address = url(p);
     replaceEntry({...history.state,y:position(),...journalPositions()},address);
   }
+  function calendar(changes) {
+    if(tab()!=='journal'||restoring||stack.length)return;
+    filters();
+    const p=params();
+    for(const key of ['view','month','day','workout']){
+      if(!(key in changes))continue;
+      const value=changes[key];
+      if(value)p.set(key,value);else p.delete(key);
+    }
+    const next=url(p);
+    if(next===address)return;
+    journalRestore=null;
+    address=next;
+    replaceEntry({...history.state,y:position(),...journalPositions()},next);
+    app.render();
+  }
   function detail(key,value) {
     filters();
     remember();
@@ -198,7 +219,7 @@ export function createShell(app) {
   function journalCard() {
     const target=$('#workoutCard'), id=tab()==='journal'&&params().get('workout');
     const selected=id&&app.journalEntry(id), body=$('#workoutDetailBody');
-    for(const row of document.querySelectorAll('#wk [data-card]'))
+    for(const row of document.querySelectorAll('#wk [data-card],#journalCalendarDay [data-card]'))
       row.setAttribute('aria-expanded',String(Boolean(selected&&row.dataset.card===id)));
     const changed=target.hidden!==!selected;
     target.hidden=!selected;
@@ -277,7 +298,7 @@ export function createShell(app) {
     }
     if(t==='library') restoreLibrary(p);
     if(t==='journal') {
-      app.journal(p.get('sport')||'all',p.has('all')||p.has('workout'));
+      app.journal(p.get('sport')||'all',p.has('all')||(p.get('view')!=='calendar'&&p.has('workout')));
       journalFilter.open=(desktopJournal()?history.state?.journalFilterOpen:null)??(p.has('startDate')||p.has('endDate'));
     }
     if(t==='growth') {
@@ -306,13 +327,14 @@ export function createShell(app) {
       if (!first || y) head.classList.toggle('compact',y>60);
       if (!first) {
         const returning=t==='journal'&&!p.has('workout')&&prev.startsWith('#journal?')&&new URLSearchParams(prev.split('?')[1]).has('workout');
-        const opener=returning && [...document.querySelectorAll('#wk [data-card]')].find(el=>
-          el.dataset.card===history.state?.opener && !el.disabled && el.getClientRects().length);
+        const row=returning&&locateJournalRow(history.state?.opener);
+        const opener=row&&!row.disabled&&row.getClientRects().length?row:null;
+        const selectedDay=returning&&calendarJournal()&&$('#journalCalendar [aria-pressed=true]');
         const activityKey=t==='journal'&&prev.split('?')[0]==='#other'&&p.get('workout')?.startsWith('activity:')?p.get('workout').slice(9):'';
         const activityAction=activityKey&&[...journalRight.querySelectorAll('[data-aed]')]
           .find(el=>el.dataset.aed===activityKey);
         const activityOpener=activityAction&&(activityAction.closest('#routeMenu')?more:activityAction);
-        (opener || activityOpener || headingFocus()).focus({preventScroll:true});
+        (opener || activityOpener || selectedDay || headingFocus()).focus({preventScroll:true});
       }
       if(t==='food'&&p.get('view')==='water'){
         const water=$('#fwater');water.focus({preventScroll:true});water.scrollIntoView({block:'center',behavior:'instant'});
@@ -342,6 +364,7 @@ export function createShell(app) {
   }
   function open(ov) {
     remember();
+    if(ov.id==='lv') liveOrigin=stack.length ? null : {step,address};
     stack.push(ov);
     // Активная тренировка сама сохраняет черновик. Её сворачивание ничего не отменяет.
     if (ov.id!=='lv'&&ov.querySelector('form:not([role=search])')) initial.set(ov,overlaySnapshot(ov));
@@ -368,7 +391,31 @@ export function createShell(app) {
     }
     address=next;
   }
+  function finishLiveRoute(){
+    const origin=liveOrigin, [live,end]=stack;
+    // Only consume entries this shell actually pushed for this workout.
+    if(traversal||!origin||stack.length!==2||live.id!=='lv'||end.id!=='lvend'||
+      history.state?.ov!=='lvend'||history.state.shellStep!==origin.step+2||
+      step!==origin.step+2||location.hash!==origin.address)return false;
+    app.closeOv(end,true,true);
+    app.closeOv(live,true,true);
+    traversal={step:origin.step,action:()=>{
+      step=origin.step;
+      address=location.hash;
+      const p=params();
+      // Preserve the same journal and its filters; don't add a duplicate entry.
+      if(tab()==='journal'&&!p.has('workout')){
+        route();
+        return;
+      }
+      pushEntry({from:address||'#progress'},'#journal');
+      route();
+    }};
+    history.go(-2);
+    return true;
+  }
   function closed(ov,fromBack) {
+    if(ov.id==='lv')liveOrigin=null;
     initial.delete(ov);
     const index=stack.lastIndexOf(ov);
     if(index>=0) stack.splice(index,1);
@@ -417,9 +464,26 @@ export function createShell(app) {
   }
   function status({text,pending,local,bad,demo,connected}) {
     const state=demo?'demo':pending?'pending':bad?'error':text.endsWith('…')?'busy':connected?'synced':'local';
-    $('#st').dataset.sync=state;
+    const indicator=$('#st'), view=viewport();
+    let anchor=null;
+    // These two status surfaces are in flow. Preserve the visible content only
+    // when the surface that can resize is already above the active scrollport.
+    if(position()>0&&indicator.dataset.sync!==state) {
+      const top=view===window?0:view.getBoundingClientRect().top;
+      if($('#shellAlerts').getBoundingClientRect().bottom<=top) {
+        anchor=tab()==='profile'&&$('#syncPanel').getBoundingClientRect().bottom<=top
+          ? $('#pf_body') : $('#main');
+      }
+    }
+    const before=anchor?.getBoundingClientRect().top;
+    indicator.dataset.sync=state;
     const note=local&&!demo ? tr('Сохранено на устройстве') : text;
     $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает синхронизации')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
+    if(anchor) {
+      // Read after layout; engines which already anchor the content report no shift.
+      const moved=anchor.getBoundingClientRect().top-before;
+      if(moved) view.scrollTo({top:position()+moved,behavior:'instant'});
+    }
   }
   // Встроенные формы живут внутри раздела. Снимок остаётся только в памяти страницы.
   const edited=new Map();
@@ -585,7 +649,7 @@ export function createShell(app) {
     });
     document.addEventListener('click',e=>{
       if(e.target.closest('#lreset,[data-lm],[data-bm],[data-lsp],[data-lmore],#jr,#jall,[data-jsp],[data-gp],[data-pmore],[data-pm],[data-pfit],[data-ptag],[data-ptime],[data-pno],#fprev,#fnext,#ftoday,[data-fp]')) filters();
-      const card=e.target.closest('#wk [data-card]');
+      const card=e.target.closest('#wk [data-card],#journalCalendarDay [data-card]');
       if(card){
         if(params().get('workout')!==card.dataset.card)detail('workout',card.dataset.card);
         journalCard();
@@ -616,5 +680,5 @@ export function createShell(app) {
       }
     });
   }
-  return {layout,detail,back,open,refreshCard,closed,dismiss,status,start,journalCard,dismissTransient,topOverlay:()=>stack.at(-1),technique:showTechnique};
+  return {layout,detail,calendar,back,open,refreshCard,closed,dismiss,finishLiveRoute,status,start,journalCard,dismissTransient,topOverlay:()=>stack.at(-1),technique:showTechnique};
 }

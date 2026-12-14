@@ -1,4 +1,5 @@
 import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
+import {confirmLiveWorkout} from './v2/ux04-test-tools.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
@@ -36,9 +37,10 @@ test('тренировка идёт: подходы с галочками, от�
   await page.locator('#lv_q').press('Enter');
   const ex = page.locator('#lv_list .lvx').first();
   await expect(ex.locator('h3')).toHaveText('Ягодичный мост');
-  // повторы и вес подставились по прошлому разу
-  await expect(ex.locator('[data-f=r]').first()).not.toHaveValue('');
-  await ex.locator('[data-ok="0"]').click();
+  // Прошлые значения видны серым и становятся фактом только по кнопке.
+  await expect(ex.locator('[data-f=r]').first()).toHaveValue('');
+  await expect(ex.locator('[data-f=r]').first()).toHaveAttribute('placeholder', /[1-9]/);
+  await page.locator('#lv_set_action').click();
   await expect(ex.locator('[data-ok="0"]')).toHaveAttribute('aria-pressed', 'true');
   // таймер отдыха по умолчанию выключен: сам не запускается, есть ручная кнопка
   await expect(page.locator('#lv_rest')).toBeHidden();
@@ -46,10 +48,11 @@ test('тренировка идёт: подходы с галочками, от�
   await page.locator('#lv_rsel [data-rs="60"]').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
   await expect(page.locator('#lv_rv')).toHaveText(/^(1:00|0:59)$/);
-  // пауза останавливает отсчёт, +30 с добавляет время, «Стоп» убирает таймер
+  // Пауза останавливает отсчёт, два +15 с добавляют 30, «Дальше» заканчивает отдых.
   await page.locator('#lv_rpause').click();
   await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
-  await page.locator('#lv_rest [data-rd="30"]').click();
+  await page.locator('#lv_rest [data-rd="15"]').click();
+  await page.locator('#lv_rest [data-rd="15"]').click();
   await expect(page.locator('#lv_rv')).toHaveText(/^1:(29|30)$/);
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();
@@ -60,7 +63,7 @@ test('тренировка идёт: подходы с галочками, от�
   await expect(page.locator('#lvmini')).toBeVisible();
   await page.locator('#lvmini').click();
   await expect(page.locator('#lv_list [data-ok="0"]').first()).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#lv_done').click();
+  await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
   await expect(page.locator('#lvmini')).toBeHidden();
   await expect(page.locator('.msg').first()).toContainText('Тренировка записана');
@@ -116,8 +119,8 @@ test('подтягивания с резинкой: цвет резинки вы
   await ex.locator('[data-band="red"]').click();
   await expect(ex.locator('[data-band="red"]')).toHaveAttribute('aria-pressed', 'true');
   await ex.locator('[data-f=r]').first().fill('8');
-  await ex.locator('[data-ok="0"]').click();
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_set_action').click();
+  await confirmLiveWorkout(page);
   await expect.poll(() => repo.data.workouts.flatMap(w => w.items).find(i => i.ex === 'Подтягивания с резинкой')?.l || '').toContain('Красная');
 });
 

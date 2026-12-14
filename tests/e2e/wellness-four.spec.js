@@ -90,17 +90,19 @@ test('B-03: миграция четырёх оценок из цикла, ист
   }, days);
   repo.data.workouts = dates.map((date, i) => ({date, id: 'w' + i, gym: 'A', items: [{ex: 'Жим лёжа', s: 1, w: 50, r: 8}]}));
   await withToken(page);
-  await page.goto('/app/#sports');
+  await page.goto('/app/#recovery');
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(await page.evaluate(() => JSON.parse(localStorage.lia_well).days)).toEqual(days);
   expect(await page.evaluate(() => JSON.parse(localStorage.lia_cycle).days)).toEqual(days);
   await page.reload();
   await expect(page.locator('#st')).toContainText('Сохранено');
-  const labels = ['плохо', 'так себе', 'хорошо', 'отлично'];
-  for (const [i, label] of labels.entries()) {
-    await expect(page.locator('#spt .wmdots li').nth(24 + i)).toContainText(label);
-    await expect(page.locator('#spt .cyload tbody tr').filter({hasText: label}).locator('td').first()).toHaveText('1');
+  const recovery=page.locator('#recoveryView'), backwards=recovery.getByRole('button',{name:'Предыдущий день'});
+  for (const [index,label] of ['отлично','хорошо','так себе','плохо'].entries()) {
+    if(index)await backwards.press('Space');
+    await expect(recovery.getByRole('status')).toContainText(label);
   }
-  await expect(page.locator('#spt .cyload')).toHaveCount(1);
-  await expect(page.locator('#spt .cyload caption')).toHaveText('По самочувствию в день тренировки');
+  await expect(recovery.getByText('Цикл не отслеживается')).toBeVisible();
+  await expect(recovery.getByText(/Отмечено дней.*4 \/ 28/)).toBeVisible();
+  await expect(recovery.getByText(/Мало данных.*4 \/ 7/)).toBeVisible();
+  await expect(recovery.getByRole('table')).toHaveCount(0);
 });

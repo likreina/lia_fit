@@ -28,9 +28,12 @@ import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initHelp,openHelp} from './help.js';
 import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
-import {initWellness,renderWellness,cycleLoadHTML,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
+import {initWellness,renderWellness,recoveryLinkHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
 import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
+import {createJournalCalendar,journalCalendarAddress} from './v2/journal-calendar-ui.js';
+import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
+import {renderJournalStrengthDetail} from './v2/journal-workout-detail.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale,tr} from './i18n.js';
 import {watchDates} from './datefield.js';
@@ -146,34 +149,21 @@ function ctxSwitch(){const L=ctxList();if(L.length<2)return '';const c=ctxSport(
 document.addEventListener('change',e=>{if(e.target.id!=='ctxs')return;const v=['all',...ctxList()].find(x=>x===e.target.value);if(!v)return;ls.set(CTXK,v);jSp=v;jAll=false;render();showTab();flash('Показываю: '+(e.target.value==='all'?'все виды спорта':sportOf(e.target.value).n))});
 // Список содержит только краткое представление. Подробная карточка строится
 // только для выбранной записи, а не клонируется из скрытой копии каждой строки.
-let journalEntries=new Map();
+let journalEntries=new Map(),calendarEntries=new Map();
+const journalKey=w=>w._act?'activity:'+w.id:String(w.id);
+const journalPresentation=(w,can,machines,weight)=>w._act?actCard(w,can,weight):strengthJournal(w,machines,can);
 function strengthJournal(w, machines, can) {
   const items=w.items||[], named=String(w.title||w.name||'').trim(), title=named||tr('Тренировка');
-  const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), gym=gymName(w.gym);
-  const facts=[
-    ['Упражнения',items.length?String(items.length):''],
-    ['Время',dur],
-    ['Ккал',w.kcal>0?fmt(w.kcal):''],
-    ['Пульс ср.',w.hr>0?fmt(w.hr):''],
-  ];
+  const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), date=dLong(w.date);
   const stats=[items.length?tr(items.length+' упр.'):'',dur,w.arch?tr('архив'):''].filter(Boolean);
-  const id=esc(w.id), date=dLong(w.date);
-  return {title,named:Boolean(named),date,stats,body:()=>`<article class="panel wkc work-detail${w.arch?' arch':''}" data-id="${id}">
-    ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}
-    ${gym?'<p class="note">'+esc(gym)+'</p>':''}
-    ${w.arch?'<span class="tag tarch" title="Архив: видно в истории, но не учитывается в советах, рекордах и целях">архив</span>':''}
-    ${w.preg?'<span class="tag tpreg" title="Тренировка во время беременности">🤰 беременность</span>':''}
-    <dl class="journal-facts">${facts.filter(([,value])=>value).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
-    ${items.length?`<ul class="journal-sets">${items.map(it=>`<li><span>${esc(it.ex)}${it.was?`<small class="jwas">вместо: ${esc(it.was)}</small>`:''}${it.v?` <span class="note">(${esc(it.v)})</span>`:''}</span><span>${esc(lastTxt(it))}${it.mc&&machines[it.mc]&&it.w!=null?`<br><small>реально ${esc(fmt(realLoad(it.w,machines[it.mc])))} кг</small>`:''}</span></li>`).join('')}</ul>`:''}
-    ${can?`<div class="acts"><button type="button" data-ed="${id}">Изменить</button><button type="button" data-cp="${id}">Повторить</button><details class="xmore"><summary aria-label="Ещё действия с тренировкой от ${esc(date)}">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" data-share="${id}">Поделиться</button><button type="button" data-tpl="${id}">Сохранить как шаблон</button><button type="button" data-del="${id}">Удалить</button></div></details></div>`:''}</article>`};
+  return {title,named:Boolean(named),date,stats,body:()=>renderJournalStrengthDetail(w,machines,can,named)};
 }
 function renderJournalRows(records, can, machines, weight) {
   journalEntries=new Map();
   const months=new Map();
   const formatter=new Intl.DateTimeFormat(locale(),{month:'long',year:'numeric',timeZone:'UTC'});
   for(const w of records) {
-    const key=w._act?'activity:'+w.id:String(w.id);
-    const e=w._act?actCard(w,can,weight):strengthJournal(w,machines,can);
+    const key=journalKey(w),e=journalPresentation(w,can,machines,weight);
     journalEntries.set(key,e);
     const month=w.date.slice(0,7);
     if(!months.has(month))months.set(month,[]);
@@ -236,6 +226,16 @@ function render(){
   $('#wk').className=$('#wk')._seen?'wk':'wk stg';if(!$('#tab-journal').hidden)$('#wk')._seen=1;
   const journal=renderJournalRows(shown,canWrite,MM,lastBW());
   setHTML($('#wk'),journal||`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
+  const [journalTab,journalQuery]=location.hash.slice(1).split('?');
+  const calendar=journalCalendarAddress(new URLSearchParams(journalTab==='journal'?journalQuery:''),today());
+  // Calendar uses the same filtered facts before the list's limit. Only
+  // present the displayed month's labels, while all eligible typed keys
+  // remain available for direct workout links.
+  calendarEntries=calendar.view==='calendar'?new Map(jl.map(w=>[journalKey(w),w])):new Map();
+  journalCalendar.render(calendar.view==='calendar'?jl.filter(w=>w.date.startsWith(calendar.month+'-')).map(w=>{
+    const key=journalKey(w),entry=journalEntries.get(key)||journalPresentation(w,canWrite,MM,lastBW());
+    return {key,date:w.date,sport:w._act?w._sp:'strength',title:entry.title,meta:entry.stats.filter(Boolean).join(' · ')};
+  }):[],{filtered:filt||jSp!=='all'});
   shell.journalCard();
   renderBody();
   renderTemplates();
@@ -245,7 +245,8 @@ function render(){
   renderProgram();
   renderProfile();
   renderActivity(lastBW());
-  renderWellness(document.documentElement.dataset.tab==='health'?'health':'none');
+  const wellnessTab=document.documentElement.dataset.tab;
+  renderWellness(wellnessTab==='health'||wellnessTab==='recovery'?wellnessTab:'none');
   renderOverview();
 }
 let knownM=new Map();
@@ -424,15 +425,16 @@ function rowHTML(it={}){
   <label class="f wide wfull">Заметка<input class="fn" placeholder="хват, ощущения…" value="${esc(note)}"></label>
   <p class="hint">${esc(known?hintFor(it.ex):'')}</p></div>`}
 function renum(){[...$('#rows').children].forEach((r,i)=>r.querySelector('.num').textContent=i+1)}
-let saveHook=null;
+let saveHook=null,calendarForm=null,calendarFormRoute=null;
 // длительность, ккал и пульс с часов: пустое поле — убрать значение
 function watchOf(w){for(const [id,k] of [['#fdur','dur'],['#fkc','kcal'],['#fhr','hr'],['#fhm','hrmax']]){const v=num($(id).value);if(v>0)w[k]=Math.round(v);else delete w[k]}return w}
-function openEd(w,copy,pre,hook){
+function openEd(w,copy,pre,hook,calendar=null){
   saveHook=hook||null;
+  calendarForm=calendar;
   editId=w&&!copy?w.id:null;
   $('#ov').dataset.mode=editId?'edit':'create';
   $('#dt').textContent=editId?'Изменить тренировку':workoutFormTitle();
-  $('#fd').value=editId?w.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $('#fd').value=editId?w.date:calendar?.date??today();
   for(const [id,k] of [['#fdur','dur'],['#fkc','kcal'],['#fhr','hr'],['#fhm','hrmax']])$(id).value=editId&&w[k]>0?w[k]:'';
   $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');renderGymPick();
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+gymName(x.gym)+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
@@ -440,8 +442,51 @@ function openEd(w,copy,pre,hook){
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();initRows();$('#ferr').textContent='';
   // на телефоне не открываем сразу клавиатуру/календарь — фокус на заголовок окна
   $('#qmsg').textContent='Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.';$('#qin').value='';
-  if(!w&&!pre&&loadDraft())$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
+  if(!w&&!pre&&(calendar?(calendar.draft&&loadDraft(calendar.draft)):loadDraft()))$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
   openOv($('#ov'));(mob.matches?$('#dt'):$('#fd')).focus({preventScroll:true});
+}
+const readManualDraft=()=>{try{return {raw:localStorage.getItem('lia_draft')}}catch{return null}};
+const draftChanged=()=>({ru:'Черновик изменился в другой вкладке. Новые данные не заменят его.',en:'The draft changed in another tab. Your new information will not replace it.',de:'Der Entwurf wurde in einem anderen Tab geändert. Neue Daten ersetzen ihn nicht.'}[getLang()]);
+function calendarDateOffer(date){
+  if(!canWrite||!date||date>today()||W.some(w=>w.date===date))return null;
+  if(jSp!=='strength'&&(jSp!=='all'||!onlyGym(PR)))return null;
+  const from=$('#jf').value,to=$('#jt').value;
+  if(from&&date<from||to&&date>to)return null;
+  if(liveActive())return {mode:'live'};
+  const stored=readManualDraft(),d=stored&&inspectJournalDraft(stored.raw);
+  if(d?.kind==='none')return {mode:'create'};
+  if(d?.kind==='draft')return {mode:'draft',date:d.draft.date};
+  return {mode:'blocked'};
+}
+function openCalendarDate(date,mode){
+  if(calendarDateOffer(date)?.mode!==mode){render();return false;}
+  if(mode==='live'){openLive();return true;}
+  const stored=readManualDraft(),d=stored&&inspectJournalDraft(stored.raw);
+  if(mode==='create'&&d?.kind!=='none'||mode==='draft'&&d?.kind!=='draft'||!stored){render();return false;}
+  if(mode!=='create'&&mode!=='draft')return false;
+  const draft=mode==='draft'?d.draft:null,original=stored.raw;
+  openEd(null,false,undefined,null,{date,draft,original,expected:original});
+  calendarFormRoute={hash:location.hash,mode,original};
+  return true;
+}
+function reopenWorkoutForm(w){
+  const [tab,query]=location.hash.slice(1).split('?'),p=new URLSearchParams(query);
+  if(tab==='journal'&&p.get('view')==='calendar'&&p.get('form')==='workout'){
+    const {day}=journalCalendarAddress(p,today()),offer=calendarDateOffer(day);
+    if(offer?.mode==='create')openCalendarDate(day,'create');
+    // Forward may reopen the same explicitly resumed draft, never a different one.
+    else if(offer?.mode==='draft'&&calendarFormRoute?.hash===location.hash&&
+      calendarFormRoute.mode==='draft'&&readManualDraft()?.raw===calendarFormRoute.original)openCalendarDate(day,'draft');
+    return;
+  }
+  openEd(w);
+}
+function clearWorkoutDraft(){
+  if(editId)return;
+  if(!calendarForm){ls.del('lia_draft');return;}
+  if(readManualDraft()?.raw!==calendarForm.expected)return;
+  if(calendarForm.original===null)ls.del('lia_draft');
+  else if(calendarForm.original!==calendarForm.expected)ls.set('lia_draft',calendarForm.original);
 }
 const mob=matchMedia('(max-width:700px)');
 const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.tab==='journal'?'Записать':document.documentElement.dataset.tab==='body'&&mob.matches?'Записать замер':'Записать тренировку'};
@@ -513,10 +558,19 @@ $('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
   if(!date){$('#ferr').textContent='Укажи дату';return}
   if(!gym){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
+  if(calendarForm&&readManualDraft()?.raw!==calendarForm.expected){$('#ferr').textContent=draftChanged();return}
     const id=editId||('w-'+date+'-'+Date.now().toString(36));
   const wasEdit=!!editId,nw=watchOf({...(editId?W.find(x=>x.id===editId)||{}:{}),id,date,gym,items}),hook=saveHook;
   if(!record({t:'up',w:nw},$('#ferr')))return;
-  saveHook=null;ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';if(hook)hook(nw);
+  saveHook=null;
+  if(calendarForm){
+    if(readManualDraft()?.raw===calendarForm.expected)ls.del('lia_draft');
+    calendarForm=null;calendarFormRoute=null;
+    // Keep the selected calendar URL instead of the legacy unconditional #journal.
+    closeOv($('#ov'),false,true);
+    requestAnimationFrame(()=>journalCalendar.focusEntry(id));
+  }else{ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';}
+  if(hook)hook(nw);
   receipt(wasEdit?'Тренировка обновлена':'Тренировка записана 💪');
   const prs=prsOf(live(W),nw);
 
@@ -544,11 +598,11 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Программы'],['library','Упражнения'],['other','Новая тренировка']]],
   ['food',[['food','Дневник'],['recipes','Рецепты']]],
-  ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['body','Вес и замеры'],['steps','Шаги']]],
+  ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['recovery','Восстановление'],['body','Вес и замеры'],['steps','Шаги']]],
   ['profile',[['profile','Профиль'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
-// Самочувствие и фазы показываем только в «Прогресс → Общий», с актуальными отметками.
-function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today())+cycleLoadHTML(live(W)));}
+// Факты самочувствия открываются в отдельном подразделе.
+function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+recoveryLinkHTML());}
 function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(h)?h:'progress',prev=document.documentElement.dataset.tab;document.documentElement.dataset.tab=t;addLabel();
   if(t==='sports')renderSports();else setHTML($('#spt'),'');
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
@@ -556,7 +610,7 @@ function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(
   if(t==='body')renderPhotos();
   if(t==='food'){const c=$('#fch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   if(t==='muscles'){const c=$('#mch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
-  if(['cycle','supps','health'].includes(t))renderWellness(t);
+  if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);
   if(t==='profile')renderProfile();
   const gymC=gymInCtx(),[g,all]=grpOf(t),subs=all.filter(([k])=>(k!=='cycle'||PR.sex==='f'||t==='cycle')&&k!=='other'&&(gymC||!['program','growth','muscles'].includes(k)||k===t));
   for(const a of document.querySelectorAll('a[data-grp]')){const on=a.dataset.grp===g;a.setAttribute('aria-current',on?'page':'false');if(on)a.setAttribute('href','#'+t)}
@@ -685,7 +739,7 @@ async function sync(){
 let vBusy=false,vTimer=0;
 async function vaultSync(){if(!tok||vBusy||syncing)return;vBusy=true;
   try{const r=await reconcile(tok,PR.vault);
-    if(r?.pulled){render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}
+    if(r?.pulled){render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}
     else if(r?.push)change({t:'prof',p:{vault:r.push}});
     else if(r?.failed)console.warn('vault: не удалось расшифровать — другой ключ')}
   catch(e){console.warn('vault',e)}finally{vBusy=false}}
@@ -836,13 +890,22 @@ $('#qin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
     try{rec.start();$('#qmic').setAttribute('aria-pressed','true');$('#qmic').classList.add('rec');$('#qmsg').textContent='Слушаю… например: «присед три по десять сорок килограмм».'}catch(e){rec=null}}}}
 
 /* ---------- черновик тренировки: не теряется, если закрыть окно посреди занятия ---------- */
-function saveDraft(){if(editId)return;const rows=[...$('#rows').children].map(r=>({sel:r.querySelector('.exs').value,exn:r.querySelector('.exn').value,
+function saveDraft(){if(editId)return;
+  if(calendarForm&&readManualDraft()?.raw!==calendarForm.expected){$('#qmsg').textContent=draftChanged();return;}
+  const rows=[...$('#rows').children].map(r=>({sel:r.querySelector('.exs').value,exn:r.querySelector('.exn').value,
   w:r.querySelector('.fw').value,s:r.querySelector('.fs').value,r:r.querySelector('.fr').value,l:r.querySelector('.fl').value,n:r.querySelector('.fn').value,
   wt:r.querySelector('[data-wt=total][aria-pressed=true]')?'total':r.querySelector('[data-wt]')?(limbOf(r.querySelector('.exs').value)||r.dataset.lw||'arm'):undefined,mc:mcOf(r)})).filter(x=>x.sel||x.w||x.s||x.r);
-  if(rows.length)ls.set('lia_draft',JSON.stringify({date:$('#fd').value,gym:$('#fg').value,rows,t:Date.now()}));else ls.del('lia_draft')}
-function loadDraft(){let d=null;try{d=JSON.parse(ls.get('lia_draft')||'null')}catch(e){}
-  if(!d||Date.now()-d.t>36*3600e3)return false;
-  $('#fd').value=d.date||$('#fd').value;if(d.gym){$('#fg').value=d.gym;renderGymPick()}
+  if(rows.length){
+    const raw=JSON.stringify({date:$('#fd').value,gym:$('#fg').value,rows,t:Date.now()});
+    if(ls.set('lia_draft',raw)&&calendarForm)calendarForm.expected=raw;
+  }else if(!calendarForm||calendarForm.original===null){
+    ls.del('lia_draft');
+    // removeItem is void and this wrapper swallows storage errors. Adopt absence only after readback.
+    if(calendarForm&&readManualDraft()?.raw===null)calendarForm.expected=null;
+  }}
+function loadDraft(explicit=null){let d=explicit;if(!explicit)try{d=JSON.parse(ls.get('lia_draft')||'null')}catch(e){}
+  if(!d||!explicit&&Date.now()-d.t>36*3600e3)return false;
+  $('#fd').value=explicit?d.date:d.date||$('#fd').value;if(d.gym){$('#fg').value=d.gym;renderGymPick()}
   $('#rows').innerHTML=d.rows.map(()=>rowHTML()).join('');renum();
   [...$('#rows').children].forEach((r,i)=>{const x=d.rows[i],sel=r.querySelector('.exs');
     if([...sel.options].some(o=>o.value===x.sel))sel.value=x.sel;if(x.sel==='__new'){r.classList.add('new');r.querySelector('.exn').value=x.exn}
@@ -923,12 +986,15 @@ fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>
 // переход к прогрессу упражнения (из справочника и мышц)
 const goGrowth=ex=>{sel=ex;$('#q').value='';gymF='Все';location.hash='growth';render()};
 const ctx={record,receipt,localReceipt,demoNotice:isDemo?demoNotice():null,dismiss:(ov,committed)=>shell.dismiss(ov,committed),openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({...ctx,names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({...ctx,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 const shell=createShell({
-  clearDraft:()=>{if(!editId)ls.del('lia_draft')},
-  showTab,render,openTQ,closeOv,openEd,openB,openFD,trap,
-  journalEntry:id=>journalEntries.get(id),
+  clearDraft:clearWorkoutDraft,
+  showTab,render,openTQ,closeOv,openEd:reopenWorkoutForm,openB,openFD,trap,
+  journalEntry:id=>{
+    const entry=journalEntries.get(id),record=calendarEntries.get(id);
+    return entry||(record?journalPresentation(record,canWrite,mcMap(),lastBW()):null);
+  },
   period:()=>({period:gPer,only:$('#gonly').checked?'1':'',start:gPer==='custom'?gpF:'',end:gPer==='custom'?gpT:''}),
   setPeriod:p=>{
     const period=p.get('period');
@@ -942,6 +1008,7 @@ const shell=createShell({
   growth:(key,gym)=>{if(key)sel=key;gymF=gym||'Все'},journal:(sp,all)=>{jSp=sp;jAll=all},
   filters:()=>({sport:jSp==='all'?'':jSp,all:jAll?'1':''}),
 });
+const journalCalendar=createJournalCalendar({today,route:shell.calendar,offerDate:calendarDateOffer,openDate:openCalendarDate});
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
 if(!ls.get('lia_disc')){const db=$('#discb');db.hidden=false;

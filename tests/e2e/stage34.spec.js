@@ -1,4 +1,5 @@
 import {test, expect, withToken, DATA, addBtn, openProfile, openProfileSwitcher, startJournalWorkout, workoutAction} from './fixtures.js';
+import {chooseWorkoutExercise,showWorkoutTable,openWorkoutExerciseMenu,confirmLiveWorkout} from './v2/ux04-test-tools.js';
 import {wellnessDays} from '../fixtures/wellness.js';
 const lastDate = DATA.workouts.map(w => w.date).sort().pop();
 // день после последней тренировки в дневнике — сегодня ещё не тренировалась
@@ -270,10 +271,11 @@ test('программа → активная тренировка: план и 
   await expect(page.locator('#lv')).toBeVisible();
   await expect(page.locator('#ov')).toBeHidden();
   await expect(page.locator('#lv_h')).toContainText('Неделя 2');
-  const ex = page.locator('#lv_list .lvx').first();
-  await expect(ex.locator('.lvs thead th')).toHaveText(['Подход', /^кг (всего|на руку|на ногу)$/, 'Повт.', 'Сделано']);
-  await expect(ex.locator('.lvinfo')).toContainText('По программе');
-  await expect(ex.locator('tr.lvcr').first()).toContainText(/по программе|собрать|подсказку/);
+  const ex=await showWorkoutTable(page);
+  await expect(ex.locator('.lvs thead')).toBeVisible();
+  await expect(ex.locator('.lvs thead th')).toHaveText(['#','Тренер / Прошлый раз',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
+  await expect(ex.locator('.lv-ref-coach')).toBeVisible();
+  await expect(ex.locator('tr[data-live-row="0"] .lv-table-plan')).toHaveText(/[1-9]/);
   await expect(ex).not.toContainText('Подставить');
   // первый подход — разминочный
   await ex.locator('[data-st="0"]').click();
@@ -284,6 +286,7 @@ test('программа → активная тренировка: план и 
   // техника открывается поверх, подходы на месте
   const tech = ex.locator('[data-tech]');
   if (await tech.count()) {
+    await openWorkoutExerciseMenu(ex);
     await tech.click();
     await expect(page.locator('#tqv')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -295,7 +298,7 @@ test('программа → активная тренировка: план и 
   await page.goto('/app/#journal');
   await startJournalWorkout(page);
   await expect(page.locator('#lv')).toBeVisible();
-  await page.locator('#lv_done').click();
+  await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
   await expect.poll(() => repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10))).toBeTruthy();
   const saved = repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10));
@@ -313,34 +316,38 @@ test('активная тренировка: замена видна, ввод �
   const ex = page.locator('#lv_list .lvx').first();
   // кнопки ↑ ↓ ✕ спрятаны в «⋯», название упражнения — во всю ширину
   await expect(ex.locator('[data-up]')).toBeHidden();
-  await ex.locator('[data-more]').click();
   await ex.locator('[data-rep]').click();
   await page.locator('#lv_q').fill('Тяга гантели в наклоне');
   await page.locator('#lv_q').press('Enter');
   await expect(ex.locator('h3')).toHaveText('Тяга гантели в наклоне');
   await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы/);
-  await expect(ex.locator('.lvs thead th').nth(1)).toHaveText('кг на руку');
+  await showWorkoutTable(page);
+  await expect(ex.locator('.lvs thead th').nth(2)).toHaveText('Вес, кг на руку');
   // шаг веса — явная кнопка с выбором
+  await openWorkoutExerciseMenu(ex);
   await ex.locator('[data-stp]').click();
   await ex.locator('[data-stv="2.5"]').click();
   await expect(ex.locator('[data-stp]')).toHaveText('Шаг 2,5 кг');
+  await openWorkoutExerciseMenu(ex);
   await ex.locator('[data-stp]').click();
   await ex.locator('[data-stother]').click();
   await ex.locator('.lvstf input').fill('4,5');
   await ex.locator('.lvstf input').press('Enter');
   await expect(ex.locator('[data-stp]')).toHaveText('Шаг 4,5 кг');
   // все подходы одной строкой
+  await openWorkoutExerciseMenu(ex);
   await ex.locator('[data-line]').click();
   await ex.locator('.lvline input').fill('3 × 10 по 14');
   await ex.locator('.lvline input').press('Enter');
   await expect(ex.locator('.lvok[aria-pressed=true]')).toHaveCount(3);
   await expect(ex.locator('[data-f=w][data-k="2"]')).toHaveValue('14');
   // второе упражнение: «Отметить все подходы»
-  const ex2 = page.locator('#lv_list .lvx').nth(1);
+  const ex2=await chooseWorkoutExercise(page,1);
   for (const inp of await ex2.locator('[data-f=r]').all()) if (!(await inp.inputValue()) && !(await inp.getAttribute('placeholder'))) await inp.fill('8');
+  await openWorkoutExerciseMenu(ex2);
   await ex2.locator('[data-all]').click();
   await expect(ex2.locator('.lvok[aria-pressed=false]')).toHaveCount(0);
-  await page.locator('#lv_done').click();
+  await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
   await expect.poll(() => repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10))?.items.find(i => i.ex === 'Тяга гантели в наклоне')?.was).toBe('Румынская тяга');
   // в журнале видно, что было вместо чего
@@ -365,9 +372,8 @@ test('активная тренировка: замена видна, ввод �
   await page.locator('#lvend [data-lve="back"]').click();
   await expect(page.locator('#lv')).toBeVisible();
   // отмена тренировки — с подтверждением и возвратом
-  await page.locator('#lv .lvset>summary').click();
   await page.locator('#lv_cancel').click();
-  await expect(page.locator('#lve_h')).toHaveText('Отменить тренировку?');
+  await expect(page.locator('#lve_h')).toHaveText('Выйти без сохранения?');
   await page.locator('#lvend [data-lve="drop"]').click();
   await expect(page.locator('#lv')).toBeHidden();
   await page.locator('.msg button', {hasText: 'Вернуть'}).click();
@@ -448,12 +454,13 @@ test('тренировка: шаг веса, «не собрать», ккал �
   await ex.locator('[data-wd="1"][data-k="0"]').click();
   await expect(w).toHaveValue('35');
   await ex.locator('[data-f=r][data-k="0"]').fill('8');
-  await ex.locator('[data-ok="0"]').click();
+  await page.locator('#lv_set_action').click();
+  await page.locator('#lv_title').click();
   await page.locator('.lvwatch summary').click();
   await page.locator('#lv_kc').fill('320');
   // тренировка началась 16-го и закончилась после полуночи — записывается 16-м
   await page.clock.fastForward('40:00');
-  await page.locator('#lv_done').click();
+  await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
   await expect.poll(() => (repo.data.workouts || []).find(w => w.kcal === 320)?.date).toBe('2026-09-16');
   const w0 = repo.data.workouts.find(x => x.kcal === 320);
