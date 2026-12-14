@@ -2949,3 +2949,54 @@ Empty workout
 No workouts logged today
 Choose a workout on the left to open it here.
 Now: {0}
+
+# UX-10 - Program report
+First
+Latest
+Exercise results
+Variation history
+Variation
+Before → after
+Progress
+Prescribed
+Performed
+Return
+Summary
+Substitutions
+substitution
+Substitution
+returned to the original
+return to the original exercise
+first result
+no change
+weight and reps differ, so a direct comparison is not available
+Direct strength comparison is not available
+Range of motion increased
+A harder variation was mastered
+Performed without assistance
+Conditions were made easier
+Execution changed
+{0} working weight
+{0} workout
+{0} workouts
+{0} workouts
+Originally prescribed
+From the program · {0} variation
+From the program · {0} variations
+From the program · {0} variations
+Variation history: {0}
+Strength progress is calculated only within the same variation: the same exercise, equipment, number of dumbbells, step, support and band assistance. Strength is based on estimated 1RM (Brzycki formula, sets of up to 10 reps). If the variation changes, the first and latest results are shown together but no strength percentage is calculated: less weight with a step means greater range of motion, not a setback.
+Strength progress
+New variations mastered
+{0} of {1} exercises are comparable
+{0} of {1} exercises are comparable
+two dumbbells
+one dumbbell
+with a step
+with hand support
+without support
+full range of motion
+partial range of motion
+underhand grip
+neutral grip
+wide grip
