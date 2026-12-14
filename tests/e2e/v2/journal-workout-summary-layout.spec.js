@@ -53,9 +53,19 @@ for(const [theme,lang] of [['light','ru'],['dark','de']]){
       }
     }
     await page.setViewportSize({width:1280,height:800});
-    const menu=page.locator('#routeMore');
+    // CSS viewport metrics can settle before the shell moves the shared menu
+    // out of the phone header and closes it for the desktop breakpoint.
+    const desktopActions=page.locator('#workoutDetailActions');
+    const menu=desktopActions.locator('#routeMore'), options=desktopActions.locator('#routeMenu');
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded','false');
     await menu.press('Enter');
-    await page.locator('[data-ed="'+record.id+'"]').press('Enter');
+    await expect(options).toBeVisible();
+    await expect(menu).toHaveAttribute('aria-expanded','true');
+    const edit=options.locator('[role=menuitem][data-ed="'+record.id+'"]');
+    await expect(edit).toBeVisible();
+    await expect(edit).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(page.locator('#ov.on')).toHaveAttribute('data-mode','edit');
     await expect(page.locator('#fd')).toHaveValue(record.date);
     await page.keyboard.press('Escape');
