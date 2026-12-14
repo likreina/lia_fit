@@ -1,0 +1,92 @@
+name: Браузеры · Draft PR Dot
+
+# Read-only counterpart to browsers.yml. Keep its browser matrix in sync.
+# On-demand runs and the separate, explicitly requested baseline workflow
+# remain in browsers.yml; this workflow never writes snapshots or deploys.
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: PR · ${{ matrix.project }}
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ux-v2-integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {project: desktop, browser: chromium}
+          - {project: mobile, browser: chromium}
+          - {project: galaxy, browser: chromium}
+          - {project: firefox, browser: firefox}
+          - {project: webkit, browser: webkit}
+          - {project: iphone-se, browser: webkit}
+          - {project: iphone-15, browser: webkit}
+          - {project: ipad, browser: webkit}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Проверяемый коммит
+        run: git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.project }}
+        env:
+          PW_ALL: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: pr-browsers-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  visual:
+    name: PR · Сравнение с эталонами
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ux-v2-integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Проверяемый коммит
+        run: git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Сравнение без обновления эталонов
+        run: npx playwright test visual --project=desktop --project=mobile --update-snapshots=none
+        env:
+          PW_VISUAL: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: pr-browsers-visual
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
