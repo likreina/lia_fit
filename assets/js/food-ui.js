@@ -5,10 +5,11 @@ import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
 import {actKcal} from './activity-ui.js';
 import {foodWeekHTML} from './v2/food-week.js';
+import {bindFoodTargetEntry,syncFoodTargetButton,dailyGoalCaption,calorieTargetCaption,calorieAmount,goalSummaryCaption} from './v2/food-target-entry.js';
 import {foodWaterHTML} from './v2/food-water.js';
 import {chooserCopy,chooserRows,chooserRowHTML,fromManufacturer} from './v2/food-chooser.js';
 import {wellnessText as text} from './v2/wellness-copy.js';
-import {locale} from './i18n.js';
+import {locale,t as translateTemplate,tr} from './i18n.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -27,11 +28,12 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     C.setHTML(week,foodWeekHTML(fDay,C.FD()));
     if(focus) [...week.querySelectorAll('[data-food-date]')].find(el=>el.dataset.foodDate===focus)?.focus({preventScroll:true});}
   $('#fsum').dataset.state=t.n?(target?'logged':'no-target'):'empty';
-  C.setHTML($('#fsum'),`<div class="fsh"><span class="note">Дневная цель${P.target&&GOALS[C.PR().goal]?' · '+esc(GOALS[C.PR().goal]):''}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${t.n?C.kc(t.kcal):'—'}</b><span class="note">${target?`из ${C.kc(target)} ккал`:'ккал'}</span></div>
-    ${!t.n?`<p class="fleft"><b>${text('За этот день ничего не записано')}</b></p><p class="note">${text('Это не ноль калорий — просто записей нет.')}</p>`:target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}">${left>=0?`Осталось ${C.kc(left)} ккал`:`Больше нормы на ${C.kc(-left)} ккал`}</p>`:'<p class="note">Задай цель — нажми ⚙, чтобы видеть норму и остаток.</p>'}
+  C.setHTML($('#fsum'),`<div class="fsh"><span class="note" translate="no">${esc(dailyGoalCaption(P.target?GOALS[C.PR().goal]:null))}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${t.n?C.kc(t.kcal):'—'}</b><span class="note" translate="no">${esc(calorieTargetCaption(target?C.kc(target):null))}</span></div>
+    ${!t.n?`<p class="fleft"><b>${text('За этот день ничего не записано')}</b></p><p class="note">${text('Это не ноль калорий — просто записей нет.')}</p>`:target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}" translate="no">${esc(translateTemplate(left>=0?'Осталось {0} ккал':'Больше нормы на {0} ккал',C.kc(Math.abs(left))))}</p>`:'<p class="note">Задай цель — нажми ⚙, чтобы видеть норму и остаток.</p>'}
     ${burn?`<p class="fburn">Расход на тренировках: <b>${C.kc(burn)} ккал</b> <label class="fdonly"><input type="checkbox" id="fburn" ${addB?'checked':''}> добавлять к норме</label></p>`:''}
     ${t.u?`<p class="note flag fnod">⚠ БЖУ нет данных у ${t.u} ${plural(t.u,'продукта','продуктов','продуктов')} — белки, жиры и углеводы ниже занижены.</p>`:''}
     ${t.n?`<div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`:''}`);
+  syncFoodTargetButton($('#fsum'),$('#fgoal'));
   const waterCard=$('#fwater'),waterFocus=waterCard.contains(document.activeElement)?document.activeElement.dataset:null;
   const waterTarget=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(fDay));
   if(waterCard.dataset.waterDay!==fDay){
@@ -84,17 +86,17 @@ function renderGoal(P){
     $('#p_by').value=C.PR().by||'';$('#p_h').value=C.PR().h?fmt(C.PR().h):'';$('#p_w').value=C.PR().w?fmt(C.PR().w):'';$('#p_bf').value=C.PR().bf?fmt(C.PR().bf):'';
     $('#p_act').value=String(C.PR().act||1.375);$('#p_rate').value=String(C.PR().rate||.5);$('#p_f').value=C.PR().f||'mifflin';$('#p_rate').disabled=(C.PR().goal||'keep')==='keep'}
   const bw=C.lastBW();$('#p_wsrc').textContent=bw?`Если вес не указан, берётся последний замер — ${fmt(bw)} кг.`:'';$('#p_w').placeholder=bw?fmt(bw):'60';
-  $('#fgsum').textContent=P.target?`${GOALS[C.PR().goal||'keep']} · ${C.kc(P.target)} ккал`:'не задано';
+  $('#fgsum').textContent=goalSummaryCaption(GOALS[C.PR().goal||'keep'],P.target?C.kc(P.target):null);
   if(!P.formula){C.setHTML($('#presult'),'<p class="note">Укажи год рождения, рост и вес (или сделай замер на вкладке «Тело»).</p>');return}
   C.setHTML($('#presult'),`<div class="ptwrap"><table class="ptab"><caption class="sr">Основной обмен по формулам</caption><thead><tr><th>Формула</th><th class="n">Обмен</th><th class="n">С активностью</th></tr></thead><tbody>
     ${Object.entries(FORMULAS).map(([k,n])=>`<tr class="${k===P.formula?'on':''}"><td>${esc(n)}${k===P.formula?' <span class="tag">основная</span>':''}</td><td class="n">${P.all[k]!=null?C.kc(P.all[k])+' ккал':'—'}</td><td class="n">${P.all[k]!=null?C.kc(P.all[k]*(+C.PR().act||1.375))+' ккал':'—'}</td></tr>`).join('')}</tbody></table></div>
     <div class="fpgrid ptarget">
-      <div><span>Норма для цели</span><b>${C.kc(P.target)} ккал</b><small>${P.delta?`${P.delta<0?'дефицит':'профицит'} ${C.kc(Math.abs(P.delta))} ккал в день`:'без дефицита'}</small></div>
+      <div><span translate="no">${esc(tr('Норма для цели'))}</span><b translate="no">${esc(calorieAmount(C.kc(P.target)))}</b><small>${P.delta?`${P.delta<0?'дефицит':'профицит'} ${C.kc(Math.abs(P.delta))} ккал в день`:'без дефицита'}</small></div>
       <div><span>Белки / жиры / углеводы</span><b>${Math.round(P.protein)} / ${Math.round(P.fat)} / ${Math.round(P.carbs)} г</b><small>белок ${C.PR().goal==='lose'?'2':'1,8'} г, жиры 0,9 г на кг</small></div>
       ${P.weeksPerKg?`<div><span>Темп</span><b>1 кг за ${fmt(Math.round(P.weeksPerKg*10)/10)} нед.</b><small>${fmt(+C.PR().rate||.5)} кг × ${C.kc(KCAL_PER_KG_FAT)} ккал / 7 дней</small></div>`:''}
     </div>${P.warn.map(w=>`<p class="note flag">⚠ ${esc(w)}</p>`).join('')}
     ${(()=>{const A=adaptiveTDEE(C.FD(),C.B(),C.today());return A.ok?`<div class="adapt"><h4>Реальный расход по твоим данным</h4><p><b>≈ ${C.kc(A.tdee)} ккал в день</b> — за 3 недели: в среднем ${C.kc(A.avg)} ккал, вес ${A.slopeWeek>0?'+':A.slopeWeek<0?'−':''}${fmt(Math.abs(Math.round(A.slopeWeek*100)/100))} кг в неделю (${A.logged} дн. с записями, ${A.weighIns} замера).</p><p class="note">Формула даёт ${C.kc(P.tdee)} ккал. Для цели по реальному расходу: <b>${C.kc(A.tdee+P.delta)} ккал</b>. Считай всё съеденное — пропуски занижают расход.</p></div>`:`<p class="note adapt">Реальный расход по весу и еде появится, когда будет ${esc(A.need)} (сейчас: ${A.logged} дн. с записями, ${A.weighIns} замера).</p>`})()}
-    <p class="note">Формулы дают оценку: реальный расход отличается на 10–15 %. Через 2–3 недели сверь итоги с изменением веса и поправь активность.</p>`);
+    <p class="note" translate="no">${esc(tr('Формулы дают оценку: реальный расход отличается на 10–15 %. Через 2–3 недели сверь итоги с изменением веса и поправь активность.'))}</p>`);
 }
 export const myFoods0=()=>{const m=new Map();for(const e of [...C.FD()].sort((a,b)=>a.date<b.date?1:-1))if(e.name&&e.k100!=null&&!m.has(e.name.toLowerCase()))m.set(e.name.toLowerCase(),[e.name,e.k100,e.p100??null,e.f100??null,e.c100??null,true]);return [...m.values()]};
 let offT=0,offAC=null,fdRequest=0,fdSource='recent';
@@ -247,7 +249,7 @@ $('#fwater').addEventListener('click',event=>{
 });
 /* окно продукта */
 $('#faddm').onclick=()=>{const h=new Date().getHours();openFD(h<11?'breakfast':h<16?'lunch':h<21?'dinner':'snack')};
-$('#fsum').addEventListener('click',e=>{if(e.target.closest('#fgear')){const g=$('#fgoal');g.open=true;g.scrollIntoView({block:'start',behavior:'smooth'})}});
+bindFoodTargetEntry($('#fsum'),$('#fgoal'));
 $('#fmeals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fadd)openFD(b.dataset.fadd);else if(b.dataset.fe)openFD(null,C.FD().find(x=>x.id===b.dataset.fe))});
 $('#fd_q').addEventListener('input',()=>{fdSug();fdTot()});
 if(canScan()){$('#fd_scan').hidden=false;$('#fd_scan').onclick=async()=>{const v=$('#fd_video');if(!v.hidden){v.hidden=true;return}v.hidden=false;$('#fd_off').textContent='Наведи камеру на штрихкод…';

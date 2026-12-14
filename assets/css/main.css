@@ -2144,3 +2144,11 @@ input.dloc.dset:not(:focus)::-webkit-datetime-edit{color:transparent}
 #fdform .fd-sources button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
 #fdform #fd_sug .fdo { min-height:56px; overflow-wrap:anywhere; white-space:normal; }
 #fdform #fd_quick { min-height:44px; margin-block-start:6px; }
+
+/* UX20 goal and pace are the first keyboard controls from the daily goal. */
+#tab-food #fgear { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; flex:none; }
+#fgoal #p_goal { display:flex; width:100%; flex-wrap:wrap; }
+#fgoal #p_goal button { flex:1 0 auto; min-width:44px; min-height:44px; padding-inline:8px; }
+@media (max-width:700px) {
+  #fgoal .ux-food-target-rate { grid-column:1/-1; }
+}
