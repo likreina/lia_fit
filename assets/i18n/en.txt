@@ -2918,3 +2918,10 @@ Upload your coach’s programme
 If you follow a training programme
 Food
 Measurement
+Customise Today
+Auto
+Always
+Could not save the Today settings.
+Nutrition is hidden from Today
+No water logged today
+Nothing has been logged today

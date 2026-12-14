@@ -101,3 +101,51 @@ test('UX-03: быстрые действия идут за самочувств�
   await expect(page.locator('#sform2')).toBeVisible();
   expect(repo.puts).toHaveLength(0);
 });
+
+test('UX-03: настройки видимости локальны и не стирают записи',async({page,repo,errors})=>{
+  await withToken(page);
+  await page.clock.setFixedTime(dated);
+  repo.data.water={'2026-12-15':1250};
+  repo.data.food=[{date:'2026-12-15',n:'QA Meal',kcal:530}];
+  const before=JSON.stringify(repo.data);
+  await page.goto('/app/#progress');
+  const panel=page.locator('#todayPrefs'), open=page.locator('#todayMore');
+  await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  await expect(page.locator('.today-water')).toContainText('1,25');
+  await open.click();
+  await expect(panel).toBeVisible();
+  for(const name of ['food','water','mood'])await panel.locator('select[name='+name+']').selectOption('hide');
+  await panel.locator('button[type=submit]').click();
+  await expect(panel).toBeHidden();
+  await expect(open).toBeFocused();
+  await expect(page.locator('#bento .tfood,#bento .today-water,#bento .wmood')).toHaveCount(0);
+  await expect(page.locator('#bento .today-quick')).toContainText('Еда');
+  await page.reload();
+  await expect(page.locator('#bento .today-hidden-note')).toBeVisible();
+  await open.click();
+  await expect(panel.locator('[name=water]')).toHaveValue('hide');
+  await panel.locator('[name=water]').selectOption('show');
+  await panel.locator('button[type=submit]').click();
+  await expect(page.locator('.today-water')).toContainText('1,25');
+  expect(repo.puts).toHaveLength(0);
+  expect(JSON.stringify(repo.data)).toBe(before);
+});
+
+test('UX-03: ошибка записи настроек не скрывает данные и не закрывает окно',async({page,repo,errors})=>{
+  await page.goto('/app/?demo#progress');
+  await page.locator('#todayMore').click();
+  const panel=page.locator('#todayPrefs');
+  await page.evaluate(()=>{
+    const original=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='lia_today_visibility') throw new DOMException('Test quota','QuotaExceededError');
+      return original.call(this,key,value);
+    };
+  });
+  await panel.locator('[name=mood]').selectOption('hide');
+  await panel.locator('button[type=submit]').click();
+  await expect(panel.locator('[role=status]')).toContainText('Не удалось сохранить');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('#bento .wmood')).toHaveCount(1);
+  expect(repo.puts).toHaveLength(0);
+});

@@ -14,6 +14,20 @@ import {sportProgressHTML} from './sport-ui.js';
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const $=s=>document.querySelector(s);
 let C=null;
+const todayPrefsKey='lia_today_visibility';
+const readTodayPrefs=()=>{
+  let raw={};
+  try { raw=JSON.parse(localStorage.getItem(todayPrefsKey)||'{}')||{}; } catch { /* defaults */ }
+  const choice=k=>['show','hide'].includes(raw[k])?raw[k]:'auto';
+  return {food:choice('food'),water:choice('water'),mood:raw.mood==='hide'?'hide':'show'};
+};
+function showTodayPrefs(){
+  const form=$('#today-prefs-form'), prefs=readTodayPrefs();
+  for(const [name,value] of Object.entries(prefs)) form.elements.namedItem(name).value=value;
+  $('#today-prefs-status').textContent='';
+  C.openOv($('#todayPrefs'));
+  $('#todayPrefsTitle').focus({preventScroll:true});
+}
 /* ---------- обзор (бенто): показатели, что сегодня, кольца, регулярность, рекорды, цели ---------- */
 let oPer=7,opF='',opT='';
 // мини-график: values — числа (null пропускается), aria-hidden: цифры есть рядом текстом
@@ -52,7 +66,11 @@ export function renderOverview(){if(!C)return;
   const waterDays=dN.filter(d=>{const n=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(d));return n&&(C.WA()[d]||0)>=n}).length;
   // показываем только то, что человек ведёт: еду или воду за последние 30 дней
   const d30=addDays(td,-29),foodOn=C.FD().some(f=>f.date>=d30&&f.date<=td),waterOn=Object.entries(C.WA()).some(([d,v])=>d>=d30&&d<=td&&v>0);
-  const showProt=!!P.protein&&foodOn,showWater=waterOn;
+  const prefs=readTodayPrefs();
+  const foodVisible=prefs.food==='show'||(prefs.food==='auto'&&(foodOn||P.target));
+  const waterVisible=prefs.water==='show'||(prefs.water==='auto'&&waterOn);
+  const showMood=prefs.mood==='show';
+  const showProt=!!P.protein&&foodOn&&foodVisible,showWater=waterOn&&waterVisible;
   // регулярность: год (52 недели) × 7 дней, яркость — тоннаж дня; сверху месяцы, слева дни недели
   const HW=52,hmStart=addDays(wkStart,-7*(HW-1)),dayT={},kgByDay={};
   for(const w of C.W())if(w.date>=hmStart&&w.date<=td){const kg=kgByDay[w.date]=(kgByDay[w.date]||0)+C.wTon(w);dayT[w.date]=kg+1}
@@ -108,31 +126,35 @@ export function renderOverview(){if(!C)return;
   C.setHTML($('#bento'),`
   <section class="panel btoday thero bwide" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3><p class="ovdate">${esc(new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'}))}</p>
     ${running?'':foxHello(workoutsToday.length?workoutsToday:null,!!sw||title==='planned')}
-    ${C.PR().sex==='f'?cycleLine(td):''}
+    ${C.PR().sex==='f'?cycleLine(td,showMood):''}
     ${hero}
     ${can&&!running?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
   </section>
-  ${can?moodTodayHTML(td,C.PR().sex==='f'):''}
+  ${can&&showMood?moodTodayHTML(td,C.PR().sex==='f'):''}
   <nav class="qacts today-quick bwide" aria-label="Быстрые действия">
     <a href="${can?'#food?form=food':'#food'}"><span>Еда</span></a>
     <a href="#food?view=water"><span>Вода</span></a>
     <a href="${can?'#body?form=measure':'#body'}"><span>Замер</span></a>
     <a href="#steps"><span>Шаги</span></a>
   </nav>
+  ${prefs.food==='hide'?'<p class="panel bwide today-hidden-note">Питание скрыто с «Сегодня» · <button type="button" class="ghost sm" data-qa="today-prefs">Настроить</button></p>':''}
+  ${waterVisible?`<section class="panel bwide today-water" aria-labelledby="today-water-title"><h3 id="today-water-title">Вода</h3>
+    <p class="note">${C.WA()[td]>0?esc(t('{0} л',(C.WA()[td]/1000).toLocaleString(locale(),{maximumFractionDigits:2}))):'Сегодня вода не записана'}</p>
+    <a href="#food?view=water" class="btn ghost sm">Вода</a></section>`:''}
 ${sport?`<div class="bwide ovsport">${sportProgressHTML(C.W(),C.PR(),td,C.lastBW(),C.ctxSport())}</div>`:''}
 ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
-`:''}${foodOn||P.target?`  <section class="panel tfood bwide" aria-labelledby="tfh"><h3 id="tfh">Питание сегодня</h3><p class="tfk"><b>${tT.n?C.kc(tT.kcal):'0'}</b>${P.target?`<span> / ${C.kc(P.target)}</span>`:''}</p>${P.target?`<span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,Math.round((tT.kcal||0)/P.target*100))}%"></i></span>`:''}
-    <dl class="tfm"><div><dt>Белки</dt><dd>${Math.round(tT.p||0)}${P.protein?`<small> / ${Math.round(P.protein)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Жиры</dt><dd>${Math.round(tT.f||0)}${P.fat?`<small> / ${Math.round(P.fat)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Углеводы</dt><dd>${Math.round(tT.c||0)}${P.carbs?`<small> / ${Math.round(P.carbs)} г</small>`:'<small> г</small>'}</dd></div></dl>${tT.n?'':`<a class="ks" href="#food">Добавить первый приём пищи</a>`}</section>`:''}
+`:''}${foodVisible?`  <section class="panel tfood bwide" aria-labelledby="tfh"><h3 id="tfh">Питание сегодня</h3>${tT.n?`<p class="tfk"><b>${C.kc(tT.kcal)}</b>${P.target?`<span> / ${C.kc(P.target)}</span>`:''}</p>${P.target?`<span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,Math.round((tT.kcal||0)/P.target*100))}%"></i></span>`:''}
+    <dl class="tfm"><div><dt>Белки</dt><dd>${Math.round(tT.p||0)}${P.protein?`<small> / ${Math.round(P.protein)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Жиры</dt><dd>${Math.round(tT.f||0)}${P.fat?`<small> / ${Math.round(P.fat)} г</small>`:'<small> г</small>'}</dd></div><div><dt>Углеводы</dt><dd>${Math.round(tT.c||0)}${P.carbs?`<small> / ${Math.round(P.carbs)} г</small>`:'<small> г</small>'}</dd></div></dl>`:'<p class="note">Сегодня ещё ничего не записано</p><a class="ks" href="#food?form=food">Добавить первый приём пищи</a>'}</section>`:''}
 ${noData?'':`  <div class="bhd"><h2 class="sr">Обзор</h2><div class="chips seg2 seg2-2" role="group" aria-label="Период показателей"><button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button><button type="button" class="chip" data-op="custom" aria-pressed="${oc}">Свои даты</button></div>${oc?`<span class="pbd"><input type="date" id="op_f" value="${esc(S.from)}" max="${td}" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="op_t" value="${esc(oEnd)}" max="${td}" aria-label="Конец периода"></span>`:''}</div>
   <section class="panel trep bwide str" aria-labelledby="trh"><h3 id="trh">${oPer===7?'Твоя неделя в цифрах':oPer===30?'Твой месяц в цифрах':`Итоги: ${per}`}</h3>
     <dl class="trk"><div><dt>Тренировки</dt><dd>${S.workouts}</dd><dd class="trs">${delta(S.workouts,S.prevWorkouts)}${sk?`<small class="trx fx-fire">Серия ${sk} ${plural(sk,'неделя','недели','недель')}</small>`:''}</dd></div><div><dt>Тоннаж</dt><dd>${S.tonnage?esc(fmtTon(S.tonnage)):'—'}</dd><dd class="trs">${S.tonnage?delta(S.tonnage,S.prevTonnage):''}</dd></div><div><dt>Рекорды</dt><dd>${recsP.length}</dd></div><div><dt>Лучший рост</dt><dd class="${bestG&&bestG.pct>0?'up':''}">${bestG&&bestG.pct>0?esc(C.pctT(bestG.pct)):'—'}</dd>${bestG&&bestG.pct>0?`<dd class="trs"><small class="trx">${esc(bestG.ex)}</small></dd>`:''}</div></dl>
-    ${recsP.length?`<p class="trmain"><span class="trl">Главное</span> Новый рекорд: <b>${esc(recsP[0].ex)}</b> — ${esc(prTxt(recsP[0]))}</p>`:bestG&&bestG.pct>0?`<p class="trmain"><span class="trl">Главное</span> Сильнее всего выросло: <b>${esc(bestG.ex)}</b></p>`:rDone>=rGoal&&rDone?`<p class="trmain"><span class="trl">Главное</span> Цель по тренировкам выполнена</p>`:S.workouts?'':'<p class="note">За этот период тренировок нет.</p>'}${moodWeek(S.from,oEnd)}</section>
+    ${recsP.length?`<p class="trmain"><span class="trl">Главное</span> Новый рекорд: <b>${esc(recsP[0].ex)}</b> — ${esc(prTxt(recsP[0]))}</p>`:bestG&&bestG.pct>0?`<p class="trmain"><span class="trl">Главное</span> Сильнее всего выросло: <b>${esc(bestG.ex)}</b></p>`:rDone>=rGoal&&rDone?`<p class="trmain"><span class="trl">Главное</span> Цель по тренировкам выполнена</p>`:S.workouts?'':'<p class="note">За этот период тренировок нет.</p>'}${showMood?moodWeek(S.from,oEnd):''}</section>
   <div class="kpis">
   <section class="kpi panel kring" aria-labelledby="orh"><span class="kl" id="orh">${showProt||showWater?(mon?'Кольца месяца':'Кольца недели'):(mon?'Цель на месяц':'Цель на неделю')}</span>
     <div class="rings"><svg viewBox="0 0 120 120" role="img" aria-label="${esc([t('Тренировки {0} из {1}',rDone,rGoal),showProt&&t('Белок {0} из {1} дней',protDays,rN),showWater&&t('Вода {0} из {1} дней',waterDays,rN)].filter(Boolean).join(', '))}">${ring(rDone/rGoal,'r1',52)}${showProt?ring(protDays/rN,'r2',40):''}${showWater?ring(waterDays/rN,'r3',showProt?28:40):''}</svg>
     <ul class="rleg"><li><i class="r1"></i><span>Тренировки</span><b>${rDone} / ${rGoal}</b></li>${showProt?`<li><i class="r2"></i><span>Белок</span><b>${protDays} / ${rN}</b></li>`:''}${showWater?`<li><i class="r3"></i><span>Вода</span><b>${waterDays} / ${rN}</b></li>`:''}</ul></div>
     <a class="ks" href="#profile">${goal} ${plural(goal,'тренировка','тренировки','тренировок')} в неделю · изменить</a></section>
-${foodOn?`  <section class="kpi panel" aria-label="Калории"><span class="kl">Калории в день</span><b class="kv">${F.logged?C.kc(F.avg):'—'}</b>${F.logged&&Fp.logged?delta(F.avg,Fp.avg):''}<span class="ks">${P.target?`норма ${C.kc(P.target)}`:'задай цель в «Питании»'}</span>${spark(kcal14,'s2')}</section>`:''}
+${foodOn&&foodVisible?`  <section class="kpi panel" aria-label="Калории"><span class="kl">Калории в день</span><b class="kv">${F.logged?C.kc(F.avg):'—'}</b>${F.logged&&Fp.logged?delta(F.avg,Fp.avg):''}<span class="ks">${P.target?`норма ${C.kc(P.target)}`:'задай цель в «Питании»'}</span>${spark(kcal14,'s2')}</section>`:''}
   <section class="kpi panel" aria-label="Вес"><span class="kl">Вес</span><b class="kv">${lastW?esc(fmt(lastW.w)):'—'}<small> кг</small></b>${wc?`<span class="kd ${wc.kg<0?'up':wc.kg>0?'down':'flat'}">${wc.kg>0?'↑':wc.kg<0?'↓':'→'} ${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг</span>`:''}${spark(bw.slice(-10).map(m=>m.w),'s3')}</section>
 ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Шаги в день</span><b class="kv">${stAvg?esc(Math.round(stAvg).toLocaleString('ru-RU')):'—'}</b><span class="ks">цель ${esc(stepGoal(C.PR()).toLocaleString('ru-RU'))}${stToday?` · сегодня ${esc(stToday.toLocaleString('ru-RU'))}`:''}</span>${spark(st14,'s2')}</section>`:''}
   </div>
@@ -154,6 +176,22 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
 const weekStartLocal=iso=>{const d=new Date(iso+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
 let gEdit=null;
 export function initOverview(ctx){C=ctx;
+$('#todayMore').onclick=showTodayPrefs;
+$('#today-prefs-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const data=new FormData(e.currentTarget), pick=name=>['show','hide'].includes(data.get(name))?data.get(name):'auto';
+  const value=JSON.stringify({food:pick('food'),water:pick('water'),mood:pick('mood')==='hide'?'hide':'show'});
+  try{
+    localStorage.setItem(todayPrefsKey,value);
+    if(localStorage.getItem(todayPrefsKey)!==value) throw new Error('storage');
+  }catch{
+    $('#today-prefs-status').textContent='Не удалось сохранить настройки «Сегодня».';
+    return;
+  }
+  C.dismiss($('#todayPrefs'),true);
+  renderOverview();
+});
+
 $('#bento').addEventListener('change',e=>{if(e.target.id==='op_f'||e.target.id==='op_t'){opF=$('#op_f').value;opT=$('#op_t').value;renderOverview()}});
 $('#bento').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.op){oPer=b.dataset.op==='custom'?'custom':+b.dataset.op;renderOverview()}
@@ -162,6 +200,7 @@ $('#bento').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   else if(b.dataset.qa==='w')C.pickSport('past');
   else if(b.dataset.qa==='live')C.pickSport('start');
   else if(b.dataset.qa==='sport')newAct(C.ctxSport());
+  else if(b.dataset.qa==='today-prefs')showTodayPrefs();
   else if(b.dataset.drs!=null)resumeDraft(+b.dataset.drs);
   else if(b.dataset.drd!=null){const x=dropDraft(+b.dataset.drd);C.flash('Черновик удалён',x?{label:'Вернуть',fn:()=>restoreDraft(x)}:undefined)}
   else if(b.dataset.wg){C.change({t:'prof',p:{wgoal:Math.max(1,Math.min(7,(+C.PR().wgoal||3)+ +b.dataset.wg))}})}

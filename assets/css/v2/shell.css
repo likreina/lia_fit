@@ -149,3 +149,13 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 #bento .today-quick { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #bento .today-quick > a { justify-content:center; min-height:72px; padding:var(--s1); text-align:center; overflow-wrap:anywhere; }
 #ovtoday .today-past { min-height:44px; }
+
+#todayMore { margin-inline-start:auto; }
+#todayPrefs .today-prefs-form { max-width:480px; }
+#todayPrefs select { min-height:44px; }
+.today-hidden-note { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s1); }
+.today-water .note { margin-block:var(--s1); }
+@media(max-width:599px) {
+  #todayPrefs { align-items:flex-end; }
+  #todayPrefs .today-prefs-form { border-radius:var(--shell-square); border-start-start-radius:var(--rl); border-start-end-radius:var(--rl); }
+}

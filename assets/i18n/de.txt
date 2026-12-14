@@ -2918,3 +2918,10 @@ Lade den Plan deines Trainers hoch
 Wenn du einem Trainingsplan folgst
 Essen
 Messung
+„Heute“ anpassen
+Automatisch
+Immer
+Die Einstellungen für „Heute“ konnten nicht gespeichert werden.
+Ernährung ist unter „Heute“ ausgeblendet
+Heute wurde kein Wasser erfasst
+Heute wurde noch nichts erfasst

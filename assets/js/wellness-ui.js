@@ -41,7 +41,7 @@ const WD = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 const MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 
 // Для «Сегодня»: строка про день цикла (если включено)
-export function cycleLine(today) {
+export function cycleLine(today, showMood = true) {
   const c = loadCycle();
   if (!c.on) return '';
   const p = predict(c, today);
@@ -50,7 +50,7 @@ export function cycleLine(today) {
   const t = p.phase?.train;
   if (!p.phase) return '';
   // самочувствие сегодня: не отмечено — спросить; плохое — совет мягче, чем по фазе
-  const md = loadWell().days[today]?.mood, mn = MOODS.find(m => m[0] === md)?.[2];
+  const md = showMood ? loadWell().days[today]?.mood : null, mn = MOODS.find(m => m[0] === md)?.[2];
   const moodTip = md === '1' ? 'Самочувствие плохое: сегодня лучше лёгкая тренировка или отдых.'
     : md === '2' ? 'Самочувствие так себе: держи привычные веса, без рекордов.'
     : md && t.lvl === 'push' ? 'Самочувствие хорошее — можно прибавлять.' : '';

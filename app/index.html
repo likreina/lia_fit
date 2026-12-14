@@ -79,6 +79,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div id="sectionHead" class="ds"><div class="sectionRow">
 <button type="button" id="routeBack" aria-label="Назад" hidden>‹</button>
 <h2 id="sectionTitle" tabindex="-1"></h2>
+<button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden>⋯</button>
 <button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden>⋯</button>
 <div id="routeMenu" class="menu" role="menu" aria-labelledby="routeMore" hidden>
   <button type="button" role="menuitem" tabindex="-1" id="routeHelp">Как пользоваться</button>
@@ -388,6 +389,18 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <h2 id="leaveTitle">Выйти без сохранения?</h2>
 <form method="dialog"><button value="stay" autofocus>Остаться</button><button value="leave" class="primary">Выйти</button></form>
 </dialog>
+
+<div class="ov" id="todayPrefs" role="dialog" aria-modal="true" aria-labelledby="todayPrefsTitle">
+  <form class="dlg today-prefs-form" id="today-prefs-form">
+    <h2 id="todayPrefsTitle" tabindex="-1">Настроить «Сегодня»</h2>
+    <button type="button" class="x" aria-label="Закрыть" data-close>✕</button>
+    <label class="f">Питание<select name="food"><option value="auto">Авто</option><option value="show">Всегда</option><option value="hide">Скрыть</option></select></label>
+    <label class="f">Вода<select name="water"><option value="auto">Авто</option><option value="show">Всегда</option><option value="hide">Скрыть</option></select></label>
+    <label class="f">Самочувствие<select name="mood"><option value="show">Показывать</option><option value="hide">Скрыть</option></select></label>
+    <p class="note" id="today-prefs-status" role="status"></p>
+    <div class="acts"><button type="button" class="ghost" data-close>Отмена</button><button class="primary" type="submit">Сохранить</button></div>
+  </form>
+</div>
 
 <div class="ov" id="lv" role="dialog" aria-modal="true" aria-labelledby="lv_h">
   <div class="dlg lvd">

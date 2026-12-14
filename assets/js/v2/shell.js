@@ -66,6 +66,7 @@ export function createShell(app) {
       $('#routeMore').setAttribute('aria-expanded','false');
     }
     $('#routeBack').hidden = $('#routeMore').hidden = !nested;
+    $('#todayMore').hidden=t!=='progress';
     title.textContent = nested ? (t==='other' ? tr('Новая тренировка') : t==='journal' ? tr('Тренировка') :
       $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : active.textContent.trim();
     sub.classList.toggle('ds',desktop.matches);
@@ -268,7 +269,7 @@ export function createShell(app) {
     if(leave.returnValue==='leave') pendingExit?.();
     pendingExit=null;
   });
-  function dismiss(ov) {
+  function dismiss(ov, committed=false) {
     const finish=()=>{
       initial.delete(ov);
       if(history.state?.ov===ov.id && !(ov.id==='tqv'&&tab()!=='library')) {
@@ -277,7 +278,7 @@ export function createShell(app) {
         history.back();
       } else app.closeOv(ov);
     };
-    if(dirty(ov)) confirmExit(()=>{if(ov.id==='ov') app.clearDraft();finish()});
+    if(!committed&&dirty(ov)) confirmExit(()=>{if(ov.id==='ov') app.clearDraft();finish()});
     else finish();
   }
   function dismissTransient() {
