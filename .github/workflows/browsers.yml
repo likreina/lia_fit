@@ -125,6 +125,18 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - name: Подготовить закрытую домашнюю папку Firefox
+        if: matrix.browser == 'firefox'
+        shell: bash
+        run: |
+          # Firefox refuses a home owned by another uid. Use an isolated home
+          # for both the real launch check and Playwright, leaving npm's cache alone.
+          runner_temp="$(realpath -- "${RUNNER_TEMP:?}")"
+          [[ -d "$runner_temp" && -w "$runner_temp" && "$runner_temp" != / ]]
+          firefox_home="$(mktemp -d -- "$runner_temp/strebivo-firefox-home.XXXXXXXX")"
+          [[ -O "$firefox_home" && -w "$firefox_home" && -x "$firefox_home" ]]
+          [[ "$(stat -c '%a' -- "$firefox_home")" == 700 ]]
+          printf 'HOME=%s\n' "$firefox_home" >> "${GITHUB_ENV:?}"
       # The verifier is part of the workflow, not the historical test target.
       - &verify-browser-runtime
         name: Явный checkout и версии браузера
