@@ -11,18 +11,56 @@ const strings = value => Array.isArray(value) && value.every(x=>typeof x==='stri
 const setsOk = item => item.sets==null || records(item.sets);
 // В старых программах дата может отсутствовать. Числа, включая 0, отклоняем.
 const optionalDate = value => value==null || value==='' || dated(value);
+const integer = (value,min,max=Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value>=min && value<=max;
+const optionalText = value => value==null || typeof value==='string';
+const textFields = (value,keys) => keys.every(key=>optionalText(value[key]));
+const nonnegative = value => value==null || (Number.isFinite(value) && value>=0);
+const repetitions = value => value==null || integer(value,0);
+// Запас для старых программ и пирамид, но не неконтролируемая длина Array.from в расчётах плана.
+const maxPlannedSets = 1000;
+const editorWeeks = 52;
+// Старый импорт таблиц мог создать более длинный план. Сохраняем его, если недели подтверждены
+// строками плана и календарь не разворачивает непропорционально большую таблицу.
+const maxCalendarCells = 100_000;
+const planSetOk = set => nonnegative(set.w) && repetitions(set.r);
+function planOk(plan) {
+  return (plan.s==null || integer(plan.s,0,maxPlannedSets)) && planSetOk(plan) && optionalText(plan.raw) &&
+    (plan.sets==null || (records(plan.sets) && plan.sets.length<=maxPlannedSets && plan.sets.every(planSetOk)));
+}
 function programOk(program) {
-  if (!optionalDate(program.start)) return false;
-  if ('done' in program && (!records(program.done) || program.done.some(entry=>!optionalDate(entry.date)))) return false;
+  if (!integer(program.weeks,1) || !textFields(program,['id','name','coach','src']) ||
+    (program.status!=null && !['active','paused','done'].includes(program.status)) ||
+    ![program.start,program.created,program.finished].every(optionalDate)) return false;
   if (!records(program.days)) return false;
+  if ('done' in program && !records(program.done)) return false;
+  const slots = new Set();
+  for (const entry of program.done || []) {
+    if (!integer(entry.w,1,program.weeks) || !integer(entry.d,0,program.days.length-1) ||
+      (entry.skip!=null && typeof entry.skip!=='boolean') || !optionalText(entry.wid) ||
+      !(entry.skip ? optionalDate(entry.date) : dated(entry.date))) return false;
+    const slot = `${entry.w}:${entry.d}`;
+    if (slots.has(slot)) return false;
+    slots.add(slot);
+  }
+  let longestPlan = 0, calendarRows = 0;
   for (const day of program.days) {
-    if (!records(day.items)) return false;
+    if (!optionalText(day.name) || !records(day.items)) return false;
+    calendarRows += day.items.length + 2; // Заголовок и отметки в календаре.
+    if (program.weeks * calendarRows > maxCalendarCells) return false;
+    const ids = new Set();
     for (const item of day.items) {
-      if (!records(item.plan) || !item.plan.every(setsOk)) return false;
+      if (!textFields(item,['id','ex','src','note','fid','vid']) || !(item.ex?.trim() || item.src?.trim()) ||
+        !nonnegative(item.w) || (item.req!=null && typeof item.req!=='boolean' && !object(item.req)) ||
+        !records(item.plan) || !item.plan.every(planOk)) return false;
       if (item.alt!=null && !strings(item.alt)) return false;
+      longestPlan = Math.max(longestPlan,item.plan.length);
+      if (item.id) {
+        if (ids.has(item.id)) return false;
+        ids.add(item.id);
+      }
     }
   }
-  return true;
+  return program.weeks<=editorWeeks || longestPlan>=program.weeks;
 }
 
 export function parseBackup(text) {
@@ -47,7 +85,13 @@ export function parseBackup(text) {
   if (profile?.favEx!=null && !strings(profile.favEx)) invalid();
   if (local.supps?.list.some(s=>s.times!=null && !strings(s.times))) invalid();
   if (profile?.steps && !object(profile.steps)) invalid();
-  if (profile?.programs && !profile.programs.every(programOk)) invalid();
+  if (profile?.programs) {
+    const ids = new Set();
+    for (const program of profile.programs) {
+      if (!programOk(program) || (program.id && ids.has(program.id))) invalid();
+      if (program.id) ids.add(program.id);
+    }
+  }
   const list = data.workouts.map(w=>({...w,id:String(w.id || 'w-'+w.date)}));
   return {op:{t:'all',list,body,muscles,machines,profile,food,water},
     local:localKeys.filter(k=>local[k]).map(k=>['lia_'+k,local[k]])};
