@@ -24,7 +24,8 @@ async function isolatedSetup(page,repo,baseURL,{pending=false}={}){
   expect(protocol).toBe('http:');
   expect(['localhost','127.0.0.1']).toContain(hostname);
   let allowReplacement=false;
-  const network={readMocks:0,replacements:0,blockedWrites:[]};
+  let allowVault=false;
+  const network={readMocks:0,replacements:0,vaultUpdates:0,blockedWrites:[]};
   // This route runs first. Only loopback GET and the existing in-memory
   // GitHub fixture are reachable. No live origin or authentication is used.
   await page.route('**/*',route=>{
@@ -35,6 +36,20 @@ async function isolatedSetup(page,repo,baseURL,{pending=false}={}){
       if(method==='PUT'&&allowReplacement&&network.replacements===0){
         network.replacements++;
         return route.fallback();
+      }
+      if(method==='PUT'&&allowVault&&network.replacements===1&&network.vaultUpdates===0){
+        const sent=JSON.parse(Buffer.from(req.postDataJSON().content,'base64').toString('utf8'));
+        const vault=sent.profile?.vault;
+        // A restore of personal notes may upload a separate encrypted vault;
+        // it must not replace any diary section a second time.
+        if(vault?.v===1&&typeof vault.c==='string'&&vault.c&&typeof vault.i==='string'&&typeof vault.s==='string'){
+          const plain=structuredClone(sent),current=structuredClone(repo.data);
+          delete plain.profile.vault;
+          if(current.profile)delete current.profile.vault;
+          expect(plain).toEqual(current);
+          network.vaultUpdates++;
+          return route.fallback();
+        }
       }
     }
     if(!['GET','HEAD','OPTIONS'].includes(method))network.blockedWrites.push({method,url:url.origin+url.pathname});
@@ -87,7 +102,7 @@ async function isolatedSetup(page,repo,baseURL,{pending=false}={}){
       }
     }).observe(document.querySelector('#msg'),{childList:true});
   });
-  return {network,originalRemote,allowReplacement:()=>{allowReplacement=true;}};
+  return {network,originalRemote,allowReplacement:({vault=false}={})=>{allowReplacement=true;allowVault=vault;}};
 }
 
 async function checkBoot(page,id,syncState){
@@ -116,6 +131,16 @@ for(const [group,examples] of [
     ['начало — число',copyOf({start:46001})],['начало — несуществующая дата',copyOf({start:'2026-02-30'})],
     ['done — объект',copyOf({done:{}})],['дата done — число',copyOf({done:[{...program.done[0],date:46001}]})],
     ['дата done — несуществующий день',copyOf({done:[{...program.done[0],date:'2026-02-30'}]})]
+  ]],
+  ['вложенные разделы полной копии',[
+    ['неверный подход',{...copyOf(),workouts:[{...replacement,items:[{ex:exercise,sets:[null]}]}]}],
+    ['неверный замер',{...copyOf(),body:[{date:replacement.date,w:{value:64}}]}],
+    ['рецепт без списка ингредиентов',{...copyOf(),profile:{recipes:[{name:'Тест',items:{}}]}}],
+    ['неверная структура шагов',{...copyOf(),profile:{steps:{[replacement.date]:{n:2400}}}}],
+    ['повреждённый блок другой тренировки',{...copyOf(),profile:{acts:[{date:replacement.date,blocks:[{kind:'holds',items:[null]}]}]}}],
+    ['неверный день цикла',{...copyOf(),local:{cycle:{periods:[{start:'2026-02-30'}]}}}],
+    ['пустой объект журнала добавок',{...copyOf(),local:{supps:{list:[],log:null}}}],
+    ['неверная шкала самочувствия',{...copyOf(),local:{well:{days:{[replacement.date]:{stress:4}}}}}]
   ]]
 ]){
   test('UX-21 · восстановление программы отклонено до предпросмотра: '+group,async({page,repo,baseURL,errors})=>{
@@ -163,7 +188,14 @@ async function checkCalendar(page){
 test('UX-21 · корректная программа: одна замена и рабочий календарь после перезагрузки',async({page,repo,baseURL,errors})=>{
   const {network,allowReplacement}=await isolatedSetup(page,repo,baseURL);
   const before=await snapshot(page);
-  await choose(page,copyOf());
+  const backup=copyOf();
+  backup.body=[{id:'qa-contract-measure',date:replacement.date,w:63.5}];
+  backup.food=[{id:'qa-contract-food',date:replacement.date,name:'Тестовое блюдо',meal:'breakfast',g:100,k100:200}];
+  backup.water={[replacement.date]:450};
+  backup.profile.steps={[replacement.date]:3200};
+  backup.profile.recipes=[{id:'qa-contract-recipe',name:'Тестовый рецепт',serv:2,items:[{name:'Тестовый ингредиент',g:100,k100:200}]}];
+  backup.local={well:{days:{[replacement.date]:{mood:'4',stress:'2'}}},cycle:{periods:[],days:{}},supps:{list:[],log:{}},health:{ids:[]}};
+  await choose(page,backup);
   await expect(page.locator('#restore')).toBeVisible();
   await expect(page.locator('#restoreCancel')).toBeFocused();
   await expect(page.locator('#restoreParts')).toContainText('Данные профиля');
@@ -174,15 +206,20 @@ test('UX-21 · корректная программа: одна замена и
   expect(await snapshot(page)).toEqual(before);
   expect(repo.puts).toHaveLength(0);
   expect(network.blockedWrites).toEqual([]);
-  allowReplacement();
+  allowReplacement({vault:true});
   await page.keyboard.press('Enter');
   await expect(page.locator('#restore')).toBeHidden();
   await checkBoot(page,replacement.id,'ok');
   await expect(journal(page,old.id)).toHaveCount(0);
-  await expect.poll(()=>repo.puts.length).toBe(1);
+  await expect.poll(()=>repo.puts.length).toBe(2);
   const operations=(await calls(page)).writes.filter(row=>row.ops?.includes('all'));
   expect(operations).toEqual([{kind:'set',key:'lia_pend',ops:['all']}]);
   expect(repo.data.profile.programs).toEqual([program]);
+  expect(repo.data.profile.recipes).toEqual(backup.profile.recipes);
+  expect(repo.data.profile.steps).toEqual(backup.profile.steps);
+  expect(repo.data.body).toEqual(backup.body);
+  expect(repo.data.food).toEqual(backup.food);
+  expect(repo.data.water).toEqual(backup.water);
   expect(repo.data.workouts.map(w=>w.id)).toEqual([replacement.id]);
   expect(await snapshot(page)).toMatchObject({[otherKey]:otherValue,'t:lia_pend':'[]'});
   await checkCalendar(page);
@@ -195,8 +232,9 @@ test('UX-21 · корректная программа: одна замена и
   if(await calendar.getAttribute('aria-selected')!=='true')await calendar.click();
   await expect(page.locator('#tab-program .pgplanw .pgplan tbody tr td')).toHaveText([exercise,'2×8','3×10']);
   expect(await snapshot(page)).toMatchObject({[otherKey]:otherValue,'t:lia_pend':'[]'});
-  expect(repo.puts).toHaveLength(1);
+  expect(repo.puts).toHaveLength(2);
   expect(network.replacements).toBe(1);
+  expect(network.vaultUpdates).toBe(1);
   expect(network.blockedWrites).toEqual([]);
   expect(errors).toEqual([]);
 });

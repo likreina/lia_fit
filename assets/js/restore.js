@@ -1,4 +1,7 @@
 // «Загрузить копию» заменяет данные через all. Импорт с добавлением в diary-ui.js независим.
+import {MEAS_KEYS} from './core.js';
+import {cleanActs} from './session.js';
+
 const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const records = value => Array.isArray(value) && value.every(object);
 const dated = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -63,35 +66,82 @@ function programOk(program) {
   return program.weeks<=editorWeeks || longestPlan>=program.weeks;
 }
 
+// Проверяем формы, которые приложение читает как массивы, словари, даты или числа.
+// Не отбрасываем неизвестные поля и не подменяем старые отсутствующие разделы.
+const fieldsNonnegative = (x,keys) => keys.every(k=>nonnegative(x[k]));
+const dateMap = (x,valueOk) => object(x) && Object.entries(x).every(([day,value])=>dated(day)&&valueOk(value));
+const optionalMap = (x,valueOk) => x==null || (object(x)&&Object.values(x).every(valueOk));
+const describedItem = x => typeof x.ex==='string' && !!x.ex.trim() &&
+  textFields(x,['n','l','v','fid','vid']) && repetitions(x.r) && nonnegative(x.w) &&
+  (x.s==null || integer(x.s,0,maxPlannedSets)) && setsOk(x) &&
+  (x.sets==null || (x.sets.length<=maxPlannedSets && x.sets.every(planSetOk)));
+const workoutOk = w => dated(w.date) && textFields(w,['id','gym','title','n']) && records(w.items) && w.items.every(describedItem);
+const foodNumbers = ['g','k100','p100','f100','c100','kcal','p','f','c'];
+const foodEntryOk = e => textFields(e,['id','name','meal','n']) && fieldsNonnegative(e,foodNumbers);
+const recipeOk = r => typeof r.name==='string' && !!r.name.trim() && textFields(r,['id','n']) &&
+  fieldsNonnegative(r,['serv','yieldG']) && records(r.items) && r.items.every(foodEntryOk);
+const measureOk = m => dated(m.date) && textFields(m,['id','n']) && fieldsNonnegative(m,MEAS_KEYS);
+const machineOk = m => textFields(m,['id','gym','brand','model','mt','n']) && fieldsNonnegative(m,['step','min','max']);
+const muscleMapOk = m => object(m) && nonnegative(m.bw) && optionalMap(m.m,nonnegative);
+const stepsOk = x => dateMap(x,value=>integer(value,0));
+function activityBlockOk(block) {
+  if (!object(block) || !fieldsNonnegative(block,['dur','n','work','rest']) || !optionalText(block.ex)) return false;
+  if (block.sets!=null && (!records(block.sets) || !block.sets.every(s=>planSetOk(s)&&nonnegative(s.k)))) return false;
+  return block.items==null || (records(block.items) && block.items.every(i=>fieldsNonnegative(i,['m','s','w','hr','r']) &&
+    (i.ok==null || typeof i.ok==='boolean')));
+}
+function profileOk(profile) {
+  for (const key of ['acts','programs','templates','recipes','goals']) if (key in profile && !records(profile[key])) return false;
+  if (profile.sports!=null && (!records(profile.sports) || !profile.sports.every(x=>textFields(x,['id','sport','name'])))) return false;
+  if (profile.favEx!=null && !strings(profile.favEx)) return false;
+  if (profile.steps!=null && !stepsOk(profile.steps)) return false;
+  if (!optionalMap(profile.gymNames,optionalText) || !optionalMap(profile.alias,optionalText)) return false;
+  if (profile.acts && (!profile.acts.every(a=>dated(a.date)&&textFields(a,['id','type','sport','place','src','n']) &&
+    fieldsNonnegative(a,['min','sec','km','kcal','hr','rpe']) &&
+    (a.blocks==null || (records(a.blocks) && a.blocks.every(activityBlockOk)))) || cleanActs(profile.acts).bad)) return false;
+  if (profile.templates && !profile.templates.every(t=>textFields(t,['id','name','gym']) && records(t.items) && t.items.every(describedItem))) return false;
+  if (profile.recipes && !profile.recipes.every(recipeOk)) return false;
+  if (profile.goals && !profile.goals.every(g=>textFields(g,['id','ex','src']) && fieldsNonnegative(g,['w','r']))) return false;
+  if (profile.programs) {
+    const ids = new Set();
+    for (const program of profile.programs) {
+      if (!programOk(program) || (program.id && ids.has(program.id))) return false;
+      if (program.id) ids.add(program.id);
+    }
+  }
+  return true;
+}
+const optionalDays = (x,valueOk=object) => !('days' in x) || dateMap(x.days,valueOk);
+const score = (value,max) => value==null || value==='' ||
+  ((typeof value==='number' || typeof value==='string') && /^[1-4]$/.test(String(value)) && Number(value)<=max);
+const wellDayOk = d => object(d) && score(d.mood,4) && ['sleep','energy','sore','stress'].every(k=>score(d[k],3)) && optionalText(d.note);
+function localOk(local) {
+  for (const key of localKeys) if (key in local && !object(local[key])) return false;
+  const {well,cycle,supps,health}=local;
+  if (well && !optionalDays(well,wellDayOk)) return false;
+  if (cycle && (!optionalDays(cycle) || !optionalDate(cycle.start) || ('periods' in cycle && (!records(cycle.periods) ||
+    !cycle.periods.every(p=>dated(p.start)&&optionalDate(p.end)&&(!p.end||p.end>=p.start)))))) return false;
+  if (health && (!strings(health.ids) || !optionalText(health.other))) return false;
+  if (supps && (!records(supps.list) || !supps.list.every(s=>textFields(s,['id','name','dose','food','note']) &&
+    optionalDate(s.start) && optionalDate(s.end) && (s.times==null || strings(s.times))) ||
+    ('log' in supps && !dateMap(supps.log,day=>object(day)&&Object.values(day).every(strings))))) return false;
+  return true;
+}
+
 export function parseBackup(text) {
   const raw = JSON.parse(text);
   const data = Array.isArray(raw) ? {workouts:raw} : raw;
   const invalid = () => { throw new Error('Invalid backup'); };
   if (!object(data) || ('v' in data && ![1,2].includes(data.v)) || ('version' in data && ![1,2].includes(data.version)) || !records(data.workouts)) invalid();
-  for (const w of data.workouts) {
-    if (!dated(w.date) || !records(w.items) || w.items.some(i=>typeof i.ex!=='string' || !i.ex.trim() || !setsOk(i))) invalid();
-  }
-  for (const key of ['body','machines','food']) {
-    if (key in data && (!records(data[key]) || (key!=='machines' && data[key].some(x=>!dated(x.date))))) invalid();
-  }
+  if (!data.workouts.every(workoutOk)) invalid();
   for (const key of ['muscles','profile','water','local']) if (key in data && !object(data[key])) invalid();
   const {body,muscles,machines,profile,food,water,local={}}=data;
-  for (const key of localKeys) if (key in local && !object(local[key])) invalid();
-  if ((local.supps && !records(local.supps.list)) || (local.health && !Array.isArray(local.health.ids))) invalid();
-  for (const key of ['well','cycle']) if (local[key]?.days && !object(local[key].days)) invalid();
-  if (water && Object.entries(water).some(([day,ml])=>!dated(day) || !Number.isFinite(ml))) invalid();
-  for (const key of ['acts','programs','templates','recipes','goals']) if (profile && key in profile && !records(profile[key])) invalid();
-  if (profile?.sports!=null && !records(profile.sports)) invalid();
-  if (profile?.favEx!=null && !strings(profile.favEx)) invalid();
-  if (local.supps?.list.some(s=>s.times!=null && !strings(s.times))) invalid();
-  if (profile?.steps && !object(profile.steps)) invalid();
-  if (profile?.programs) {
-    const ids = new Set();
-    for (const program of profile.programs) {
-      if (!programOk(program) || (program.id && ids.has(program.id))) invalid();
-      if (program.id) ids.add(program.id);
-    }
-  }
+  if ('body' in data && (!records(body) || !body.every(measureOk))) invalid();
+  if ('machines' in data && (!records(machines) || !machines.every(machineOk))) invalid();
+  if ('food' in data && (!records(food) || !food.every(e=>dated(e.date)&&foodEntryOk(e)))) invalid();
+  if (water && !dateMap(water,ml=>Number.isFinite(ml)&&ml>=0)) invalid();
+  if (muscles && !optionalMap(muscles,muscleMapOk)) invalid();
+  if ((profile && !profileOk(profile)) || !localOk(local)) invalid();
   const list = data.workouts.map(w=>({...w,id:String(w.id || 'w-'+w.date)}));
   return {op:{t:'all',list,body,muscles,machines,profile,food,water},
     local:localKeys.filter(k=>local[k]).map(k=>['lia_'+k,local[k]])};
