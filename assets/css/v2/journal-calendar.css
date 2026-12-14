@@ -211,13 +211,26 @@
   color:var(--calendar-marker,var(--d4));
 }
 .journal-calendar-empty {
-  padding:var(--s2);
+  padding:var(--s3) var(--s2);
+  text-align:center;
   background:var(--card);
   border:1px solid var(--line);
   border-radius:var(--rl);
 }
 .journal-calendar-empty p { margin-block:0; color:var(--mute); font-size:var(--caption); }
-.journal-calendar-empty button { min-width:var(--tap); min-height:var(--tap); margin-block-start:var(--s1); }
+.journal-calendar-empty button {
+  min-width:var(--tap);
+  min-height:var(--tap);
+  margin-block-start:var(--s1);
+  padding:0 var(--s2);
+  border:1px solid var(--ink);
+  border-radius:var(--r);
+  font-size:var(--body);
+  font-weight:600;
+  line-height:24px;
+  white-space:normal;
+}
+.journal-calendar-empty [data-calendar-conflict] { margin-block-start:var(--s1); }
 @media (max-width:599px) {
   /* No frame edge on a phone: each day still has at least 44px at 320. */
   #journalSplit[data-journal-view=calendar] > .wkscroll {

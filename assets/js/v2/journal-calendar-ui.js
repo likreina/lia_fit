@@ -8,19 +8,33 @@ import {renderJournalCalendarGrid} from './journal-calendar-view.js';
 /** @typedef {{key:string,date:string,sport:string,title:string,meta?:string}} CalendarEntry */
 /** @typedef {{view:'list'|'calendar',month:string,day:string}} CalendarAddress */
 /** @typedef {Record<string, string|null>} AddressPatch */
+/** @typedef {{mode:'create'|'live'|'draft'|'blocked',date?:string}} DateOffer */
+
 
 const labels={
   ru:{view:'Вид журнала',list:'Список',calendar:'Календарь',previous:'Предыдущий месяц',next:'Следующий месяц',
     today:'К сегодня',strength:'Силовые',run:'Бег',other:'Другое',none:'В этом месяце тренировок нет',
     noDay:'В этот день тренировок нет',filtered:'Нет тренировок с этим фильтром',loading:'Загрузка тренировок…',
+    recordOn:(/** @type {string} */ d)=>`Записать силовую на ${d}`, resumeLive:'Продолжить тренировку', resumeDraft:'Продолжить черновик',
+    liveNotice:'Есть незавершённая тренировка. Продолжи её, чтобы не потерять подходы.',
+    draftNotice:(/** @type {string} */ d)=>d?`Есть черновик от ${d}. Его дата не изменится.`:'Есть черновик. Его дата не изменится.',
+    blocked:'Сохранённый черновик не удалось открыть. Он не будет заменён.',
     count:(/** @type {number} */ n)=>`Тренировок: ${n}`},
   en:{view:'Journal view',list:'List',calendar:'Calendar',previous:'Previous month',next:'Next month',
     today:'Go to today',strength:'Strength',run:'Running',other:'Other',none:'No workouts this month',
     noDay:'No workouts on this day',filtered:'No workouts match these filters',loading:'Loading workouts…',
+    recordOn:(/** @type {string} */ d)=>`Log a strength workout for ${d}`, resumeLive:'Resume workout', resumeDraft:'Resume draft',
+    liveNotice:'A workout is still in progress. Resume it to keep the sets you entered.',
+    draftNotice:(/** @type {string} */ d)=>d?`A draft from ${d} is saved. Its date will stay unchanged.`:'A draft is saved. Its date will stay unchanged.',
+    blocked:'The saved draft could not be opened. It will not be replaced.',
     count:(/** @type {number} */ n)=>`${n} ${n===1?'workout':'workouts'}`},
   de:{view:'Tagebuchansicht',list:'Liste',calendar:'Kalender',previous:'Vorheriger Monat',next:'Nächster Monat',
     today:'Zu heute',strength:'Krafttraining',run:'Laufen',other:'Sonstiges',none:'Keine Trainings in diesem Monat',
     noDay:'Keine Trainings an diesem Tag',filtered:'Keine Trainings für diese Filter',loading:'Trainings werden geladen…',
+    recordOn:(/** @type {string} */ d)=>`Krafttraining für den ${d} eintragen`, resumeLive:'Training fortsetzen', resumeDraft:'Entwurf fortsetzen',
+    liveNotice:'Ein Training läuft noch. Setze es fort, damit die Sätze erhalten bleiben.',
+    draftNotice:(/** @type {string} */ d)=>d?`Ein Entwurf vom ${d} ist gespeichert. Sein Datum bleibt unverändert.`:'Ein Entwurf ist gespeichert. Sein Datum bleibt unverändert.',
+    blocked:'Der gespeicherte Entwurf konnte nicht geöffnet werden. Er wird nicht ersetzt.',
     count:(/** @type {number} */ n)=>`${n} ${n===1?'Training':'Trainings'}`},
 };
 
@@ -71,9 +85,9 @@ const capitalize=s=>s.replace(/^./u,x=>x.toLocaleUpperCase(locale()));
 /**
  * Mount into the existing shell split so Calendar never creates a rival
  * detail view, a parallel history, or its own diary writes.
- * @param {{today:()=>string, route:(patch:AddressPatch)=>void}} callbacks
+ * @param {{today:()=>string, route:(patch:AddressPatch)=>void, offerDate?:(date:string)=>DateOffer|null, openDate?:(date:string,mode:DateOffer['mode'])=>boolean}} callbacks
  */
-export function createJournalCalendar({today,route}){
+export function createJournalCalendar({today,route,offerDate,openDate}){
   const toolbar=document.querySelector('.journalToolbar'),split=document.querySelector('#journalSplit');
   const left=split?.querySelector('.wkscroll'),wk=left?.querySelector('#wk');
   const detail=split?.querySelector('#workoutCard'),more=document.querySelector('#jall');
@@ -163,8 +177,18 @@ export function createJournalCalendar({today,route}){
     if(next){event.preventDefault();next.focus();}
   });
   day.addEventListener('click',event=>{
-    const current=event.target instanceof Element&&event.target.closest('[data-calendar-action=today]');
-    if(!current)return;
+    const current=event.target instanceof Element&&event.target.closest('button[data-calendar-action]');
+    if(!(current instanceof HTMLButtonElement))return;
+    const action=current.dataset.calendarAction;
+    if(action==='create'||action==='live'||action==='draft'){
+      if(!openDate?.(address.day,action)){
+        // The diary can sync or acquire a draft while the calendar is open.
+        // If the bridge rejected a stale click, return focus to its safe state.
+        requestAnimationFrame(()=>(day.querySelector('button[data-calendar-action]:enabled')||day.querySelector('[data-calendar-conflict]'))?.focus?.({preventScroll:true}));
+      }
+      return;
+    }
+    if(action!=='today')return;
     const value=today();
     transition({month:value.slice(0,7),day:value,workout:null},()=>{
       const target=dayButton(value);
@@ -219,7 +243,15 @@ export function createJournalCalendar({today,route}){
     const noRecords=!ready?text.loading:!containsRecords&&filtered?text.filtered:!containsRecords?text.none:daySelected&& !daySelected.records.length?text.noDay:'';
     const returnToday=ready&&!containsRecords&&month!==activeToday.slice(0,7)?
       `<button type="button" data-calendar-action="today">${text.today}</button>`:'';
-    const status=noRecords?`<p>${noRecords}</p>${returnToday}`:'';
+    const offer=ready&&daySelected&&!daySelected.records.length?offerDate?.(daySelected.date):null;
+    const shortDate=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'long',timeZone:'UTC'});
+    /** @param {string} iso */
+    const formatShort=iso=>shortDate.format(calendarDate(iso)||new Date(0));
+    const action=offer?.mode==='create'?`<button type="button" data-calendar-action="create">${esc(text.recordOn(formatShort(address.day)))}</button>`:
+      offer?.mode==='live'?`<p data-calendar-conflict tabindex="-1">${text.liveNotice}</p><button type="button" data-calendar-action="live">${text.resumeLive}</button>`:
+      offer?.mode==='draft'?`<p data-calendar-conflict tabindex="-1">${esc(text.draftNotice(offer.date?formatShort(offer.date):''))}</p><button type="button" data-calendar-action="draft">${text.resumeDraft}</button>`:
+      offer?.mode==='blocked'?`<p data-calendar-conflict tabindex="-1">${text.blocked}</p>`:'';
+    const status=noRecords?`<p>${noRecords}</p>${action}${returnToday}`:'';
     day.hidden=!daySelected&&!status;
     const key=params.get('workout');
     update(day,`${daySelected?`<h3><span>${esc(dayName(daySelected.date))}</span>${daySelected.records.length?`<span>${text.count(daySelected.records.length)}</span>`:''}</h3>`:''}
@@ -234,5 +266,11 @@ export function createJournalCalendar({today,route}){
       }).join('')}</ul>`:''}`);
   }
 
-  return {render};
+  /** @param {string} key */
+  function focusEntry(key){
+    const row=[...day.querySelectorAll('button[data-card]')].find(b=>b instanceof HTMLButtonElement&&b.dataset.card===key);
+    (row||dayButton(address.day))?.focus();
+  }
+
+  return {render,focusEntry};
 }
