@@ -4,6 +4,8 @@ import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, secT} from './core.
 import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact, reportModel, ensureIds} from './program.js';
 import {readProgramFile} from './readers.js';
 import {CATALOG} from './catalog.js';
+import {catalogEntry} from './exercises.js';
+import {tr} from './i18n.js';
 import {riskBadge} from './health.js';
 import {printReport} from './report.js';
 // R-06: зал последней тренировки — вес с тренажёра без номера из другого зала в подсказку не переносится
@@ -397,6 +399,20 @@ export function renderProgram() {
   $('#pg_import').open = !p;
 }
 
+// Read-only preview of what the coach actually assigned for this slot.
+function previewForSlot(p,s,items) {
+  return {slot:[p.id,s.w,s.d],title:p.days[s.d].name||tr(dayName(p,s.d)),program:p.name,coach:p.coach||'',week:s.w,
+    rows:p.days[s.d].items.map((it,i)=>{
+      const cell=it.plan?.[s.w-1]||it.plan?.at(-1);
+      const sets=Array.isArray(cell?.sets)&&cell.sets.length&&cell.sets.every(x=>Number.isFinite(x?.w)&&Number.isFinite(x?.r))
+        ?cell.sets.map(({w,r})=>({w,r})):null;
+      const scheme=cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:'');
+      const weight=!sets&&Number.isFinite(it.w)?it.w:null;
+      const hint=!sets&&weight==null&&items[i].prev&&Number.isFinite(items[i].w)&&items[i].w>0?items[i].w:null;
+      const name=it.ex||it.src||'';
+      return {name,known:!!catalogEntry(name),scheme,sets,weight,hint};
+    })};
+}
 // Для «Обзора»: следующая тренировка по программе (в режиме «по программе тренера»)
 export function overviewProgram() {
   if (!C) return null;
@@ -408,7 +424,7 @@ export function overviewProgram() {
   if (C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a>
     ${C.canWrite()?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`};
-  return {state:'planned',html:`<div class="ovplan"><p class="ovpk">${esc(p.name)}${coachK(p)} · неделя ${s.w} из ${p.weeks}</p><details class="today-plan"><summary class="ovpt">Сегодня по плану: ${esc(dayName(p, s.d))}</summary>
+  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpk"><span translate="no">${esc(p.name)}</span>${p.coach?` · <span>${esc(tr('Тренер:'))}</span> <span translate="no">${esc(p.coach)}</span>`:''} · <span>неделя ${s.w} из ${p.weeks}</span></p><details class="today-plan"><summary class="ovpt">Сегодня по плану: ${esc(dayName(p, s.d))}</summary>
     <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.w != null && it.prev ? `<small class="ovpw">≈ ${esc(fmt(it.w))} кг</small>` : ''}</li>`).join('')}</ol></details>
     ${C.canWrite() ? '<button type="button" class="primary ovpgo" data-pgstart>Начать тренировку</button>' : ''}</div>`};
 }

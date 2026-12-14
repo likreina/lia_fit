@@ -12,11 +12,12 @@ import {locale,t} from './i18n.js';
 import {newAct,stepGoal} from './activity-ui.js';
 import {overviewProgram} from './program-ui.js';
 import {sportOf} from './session.js';
+import {todayPlanSheet} from './v2/today-plan-sheet.js';
 
 
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const $=s=>document.querySelector(s);
-let C=null;
+let C=null, syncTodayPlan;
 const todayPrefsKey='lia_today_visibility';
 const todayIcons={
   apple:'<path d="M12 7c-2-2-7-1.5-7 4 0 4 3 9 5 9 1 0 1.3-.6 2-.6s1 .6 2 .6c2 0 5-5 5-9 0-5.5-5-6-7-4zM12 7c0-2 1-4 3-4"/>',
@@ -180,6 +181,7 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
   ${todayWeekHTML(week)}
   </div>
 `);
+  syncTodayPlan?.($('#bento'),program?.preview);
   if(focusMood&&mood&&!canEditMood) $('#bento [data-qa="edit-mood"]')?.focus({preventScroll:true});
   C.setHTML($('#overview-analytics'),`
 ${noData?'':`  <div class="bhd"><h2 class="sr">Обзор</h2><div class="chips seg2 seg2-2" role="group" aria-label="Период показателей"><button type="button" class="chip" data-op="7" aria-pressed="${oPer===7}">Неделя</button><button type="button" class="chip" data-op="30" aria-pressed="${oPer===30}">Месяц</button><button type="button" class="chip" data-op="custom" aria-pressed="${oc}">Свои даты</button></div>${oc?`<span class="pbd"><input type="date" id="op_f" value="${esc(S.from)}" max="${td}" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="op_t" value="${esc(oEnd)}" max="${td}" aria-label="Конец периода"></span>`:''}</div>
@@ -212,7 +214,7 @@ ${stOn?`  <section class="kpi panel" aria-label="Шаги"><span class="kl">Ша
 }
 const weekStartLocal=iso=>{const d=new Date(iso+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
 let gEdit=null;
-export function initOverview(ctx){C=ctx;
+export function initOverview(ctx){C=ctx;syncTodayPlan=todayPlanSheet();
 $('#todayMore').onclick=showTodayPrefs;
 $('#today-prefs-form').addEventListener('submit',e=>{
   e.preventDefault();
