@@ -3,8 +3,8 @@ import {MNAME,MUSCLES,fmtTon} from './muscles.js';
 import {cycleLine,loadWell,moodTodayHTML,moodWeek} from './wellness-ui.js';
 import {MOODS} from './cycle.js';
 import {foodTargetOn} from './food-ui.js';
-import {todayMealsHTML,todaySummaryHTML,todayWeek,todayWeekHTML} from './today-summary.js';
-import {dLong,dShort,doneToday,esc,fmt,gymName,live,num,plural,prTxt,prsOf} from './core.js';
+import {todayCompletedHTML,todayMealsHTML,todaySummaryHTML,todayTrainingFacts,todayWeek,todayWeekHTML} from './today-summary.js';
+import {dLong,dShort,esc,fmt,gymName,live,num,plural,prTxt,prsOf} from './core.js';
 import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
 import {digest,goalProgress,imbalance,periodStats,progression,staleMuscles,streak,suggestWorkout} from './summary.js';
 import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft} from './live-ui.js';
@@ -18,6 +18,14 @@ const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTC
 const $=s=>document.querySelector(s);
 let C=null;
 const todayPrefsKey='lia_today_visibility';
+const todayIcons={
+  apple:'<path d="M12 7c-2-2-7-1.5-7 4 0 4 3 9 5 9 1 0 1.3-.6 2-.6s1 .6 2 .6c2 0 5-5 5-9 0-5.5-5-6-7-4zM12 7c0-2 1-4 3-4"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  ruler:'<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 8l2 2M11 5l2 2M5 11l2 2"/>',
+  steps:'<path d="M8 4c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6 17h4v3H6zM16 8c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5z"/>',
+  run:'<circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v5M6 12l3-3 4 1 3 3h3M11 15l-2-4"/>',
+};
+const todayIcon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${todayIcons[name]}</svg>`;
 const readTodayPrefs=()=>{
   let raw={};
   try { raw=JSON.parse(localStorage.getItem(todayPrefsKey)||'{}')||{}; } catch { /* defaults */ }
@@ -42,13 +50,6 @@ function spark(vals,cls=''){const v=vals.map(x=>x==null?null:+x),ok=v.filter(x=>
 const delta=(cur,prev,inv=false)=>{if(!prev||cur==null)return '';const d=cur/prev-1,good=inv?d<0:d>0,cls=Math.abs(d)<.005?'flat':good?'up':'down';
   return `<span class="kd ${cls}">${d>0?'↑':d<0?'↓':'→'} ${Math.abs(Math.round(d*100))}%</span>`};
 function ring(pct,cls,r){const c=2*Math.PI*r,p=Math.max(0,Math.min(1,pct));return `<circle class="rb" cx="60" cy="60" r="${r}"/><circle class="rf ${cls}" cx="60" cy="60" r="${r}" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 60 60)"/>`}
-// Приветствие на «Сегодня» по ситуации дня (без маскота)
-const FOXT=['','Сегодня по плану тренировка','Тренировка на сегодня записана'];
-function foxHello(done,plan){
-  // после тренировки — итог дня (поднятый тоннаж), а не повтор уведомления «записана»
-  const kg=done?done.reduce((a,w)=>a+(C.wTon(w)||0),0):0,t=done?(kg>=1000?`Сегодня поднято ${fmt(Math.round(kg/100)/10)} т`:kg>0?`Сегодня поднято ${fmt(Math.round(kg))} кг`:FOXT[2]):plan?FOXT[1]:FOXT[0];
-  // без маскота: одна строка статуса дня
-  return done||plan?`<p class="ovday"><b>${esc(t)}</b></p>`:''}
 export function renderOverview(){if(!C)return;
   const sportLabel=()=>{const n=sportOf(C.ctxSport()).n;return locale()==='ru'?n.toLowerCase():n};
   const td=C.today(),MM=C.mcMap(),goal=+C.PR().wgoal||3,ACT=(C.PR().acts||[]).filter(a=>a.date),WA_=[...C.W().filter(w=>!w.arch),...ACT],sk=streak(WA_,goal,td);
@@ -91,41 +92,54 @@ export function renderOverview(){if(!C)return;
   const fw=wkCnt.findIndex(n=>n>0),activeW=fw<0?0:HW-fw,avgW=activeW?Math.round(hmN/activeW*10)/10:0;
   const WL=live(C.W()),allRecs=WL.flatMap(w=>prsOf(WL,w).map(p=>({...p,date:w.date}))).sort((a,b)=>a.date<b.date?1:-1),recs=allRecs.slice(0,6);
   const recsP=allRecs.filter(r=>r.date>=S.from&&r.date<=oEnd),dg=S.workouts?digest(C.W(),C.B(),C.M(),C.MC(),S.from,oEnd):null,bestG=dg?.all?.length?dg.all.reduce((a,x)=>x.pct>a.pct?x:a):null,tT=dayTotals(C.FD(),td);
-  const st=staleMuscles(WL,C.M(),td),sg=suggestWorkout(WL,C.M(),td),old=st.filter(x=>x.days!=null&&x.days>=4).slice(0,4),fresh=st.filter(x=>x.days!=null&&x.days<=1).map(x=>MNAME[x.k].toLowerCase());
-  const sw=sg?.workout,tips=sw?(sw.items||[]).map(it=>{const rows=WL.flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=progression(rows);return p?{ex:it.ex,p}:null}).filter(Boolean).slice(0,3):[];
+  const pastWorkouts=WL.filter(w=>w.date<td);
+  const st=staleMuscles(WL,C.M(),td),sg=suggestWorkout(pastWorkouts,C.M(),td),old=st.filter(x=>x.days!=null&&x.days>=4).slice(0,4),fresh=st.filter(x=>x.days!=null&&x.days<=1).map(x=>MNAME[x.k].toLowerCase());
+  const sw=sg?.workout,tips=sw?(sw.items||[]).map(it=>{const rows=pastWorkouts.flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=progression(rows);return p?{ex:it.ex,p}:null}).filter(Boolean).slice(0,3):[];
   const imb=imbalance(S.per),goals=(C.PR().goals||[]).map(g=>({...g,...goalProgress(WL,g)}));
   const per=oc?`${dShort(S.from)} — ${dShort(oEnd)}`:oPer===7?'7 дней':'30 дней';
   const STP=C.PR().steps||{},stOn=Object.entries(STP).some(([d,v])=>d>=d30&&d<=td&&v>0),stV=dN.map(d=>STP[d]).filter(v=>v>0),stAvg=stV.length?stV.reduce((x,y)=>x+y,0)/stV.length:null,stToday=STP[td]||0,st14=days14.map(d=>STP[d]||null);
-  // V-05: пустой дневник не показывает вымышленные нулевые сводки.
   const noData=!C.W().length&&!ACT.length;
-  const workoutsToday=C.W().filter(w=>w.date===td&&!w.arch);
+  const noHistory=!WL.some(w=>w.date<=td)&&!ACT.some(a=>a.date<=td);
   const sport=C.ctxIsSport(), can=C.canWrite(), running=liveOverview();
-  const program=running||sport?null:overviewProgram();
-  const title=running?'live':program?.state||(workoutsToday.length&&!sport?'done':
-    sw&&!sport?'self':noData&&!sport?'new':'unplanned');
+  const {completed,latest}=todayTrainingFacts(C.W(),ACT,C.ctxSport(),td,C.wTon);
+  const program=running||sport||completed.length?null:overviewProgram();
+  // Идущая тренировка всегда первая. Список дня отражает только записи журнала.
+  const title=running?'live':completed.length>1?'multiple':completed.length===1?'done':
+    program?.state||(latest?'self':noHistory?'new':'unplanned');
   const action=(label,attrs)=>can?`<button type="button" class="primary today-day-action" ${attrs}>${esc(label)}</button>`:'';
   const start=()=>sport?action(t('Записать: {0}',sportLabel()),'data-qa="sport"'):action('Начать тренировку','data-qa="live"');
-  const hero=running?`<div class="ovplan today-running">
-      <p class="ovpk"><span class="today-running-dot" aria-hidden="true"></span>Тренировка идёт <span id="today-running-time">${esc(running.elapsed)}</span></p>
+  const hero=running?`<div class="today-running">
+      <p class="ovpk"><span class="today-running-dot" aria-hidden="true"></span><span>Тренировка идёт</span><span aria-hidden="true"> · </span><span id="today-running-time">${esc(running.elapsed)}</span></p>
       <p class="ovpt">${esc(running.title)}</p>
-      <p class="note" id="today-running-sets">${esc(t('{0} из {1} подходов',running.done,running.total))}</p>
+      <p class="note today-running-progress"><span id="today-running-sets">${esc(t('{0} из {1} подходов',running.done,running.total))}</span><span id="today-running-exercise"${running.exercise?'':' hidden'}> <span aria-hidden="true">·</span> <span data-current-live-exercise>${running.exercise?esc(t('Сейчас: {0}',running.exercise)):''}</span></span></p>
       ${action('Продолжить тренировку','data-qa="live"')}
-    </div>`:program?program.html:title==='done'?`<div class="ovplan ovdone"><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
-      <p class="note">Отдыхай и восстанавливайся — следующую тренировку подскажу завтра.</p>
-      ${can?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`:
-    title==='new'?`<div class="ovplan ovempty today-first"><p class="ovpt">С чего начать</p>
+    </div>`:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
+    program?program.html:
+    title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
+      <p class="note today-first-intro">Три шага — и здесь появится сводка недели</p>
       <ol class="today-first-steps">
-        <li><span><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></span></li>
+        <li>${can?`<button type="button" data-qa="w"><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></button>`:`<span><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></span>`}</li>
         <li><a href="#profile"><b>Задай цель на неделю</b><small>Сколько тренировок ты планируешь</small></a></li>
         <li><a href="#program"><b>Загрузи программу тренера</b><small>Если занимаешься по программе</small></a></li>
       </ol>
       ${start()}
     </div>`:
-    title==='self'?`<div class="ovsug"><p>План: как <b>${esc(dLong(sw.date))}</b> · ${esc(gymName(sw.gym))} — ${esc((sw.items||[]).slice(0,3).map(i=>i.ex).join(', '))}${(sw.items||[]).length>3?'…':''}</p>
-      ${tips.length?`<ul class="ovtips">${tips.map(tip=>`<li><b>${esc(tip.ex)}</b>: ${esc(fmt(tip.p.w))} кг × ${tip.p.r}<small> — ${esc(tip.p.why)}</small></li>`).join('')}</ul>`:''}
-      ${can?`<div class="qrow">${action('Начать тренировку дня',`data-ovday="${esc(sw.id)}"`)}<button type="button" class="ghost" data-ovform="${esc(sw.id)}">Записать формой</button></div>`:''}</div>`:
-    `<div class="ovplan ovrest"><p class="ovpt">${sport?esc(t('Сегодня ещё нет записей: {0}',sportLabel())):'Сегодня тренировка не запланирована'}</p>
-      <p class="note">Можно отдохнуть или записать любую активность — самочувствие отметь ниже.</p>${start()}</div>`;
+    title==='self'?(()=>{
+      // Повторяем только существующую силовую запись. Подсказка по нагрузке
+      // необязательна; если её нет, фактом остаётся дата последней тренировки.
+      const reference=!sport?(sw||pastWorkouts.reduce((last,w)=>!last||w.date>last.date?w:last,null)):null;
+      const names=(reference?.items||[]).map(i=>i.ex).filter(Boolean).slice(0,3);
+      const label=sport?t('Записать: {0}',sportLabel()):'Начать тренировку';
+      return `<div class="ovplan today-self"><p class="ovpk">Без программы · по твоим тренировкам</p>
+        <p class="ovpt">${esc(t('Последняя тренировка: {0}',dLong(latest.date)))}</p>
+        ${names.length?`<p class="note">${esc([reference.date===latest.date?'':dLong(reference.date),gymName(reference.gym),names.join(', ')].filter(Boolean).join(' · '))}</p>`:''}
+        ${reference&&reference===sw&&tips.length?`<ul class="ovtips">${tips.map(tip=>`<li><b>${esc(tip.ex)}</b>: ${esc(fmt(tip.p.w))} кг × ${tip.p.r}<small> — ${esc(tip.p.why)}</small></li>`).join('')}</ul>`:''}
+        ${can&&reference&&names.length?`<div class="qrow">${action('Повторить тренировку',`data-ovday="${esc(reference.id)}"`)}<button type="button" class="ghost sm" data-qa="live">Пустая тренировка</button><button type="button" class="lnk" data-ovform="${esc(reference.id)}">Записать формой</button></div>`:
+          action(label,sport?'data-qa="sport"':'data-qa="live"')}
+      </div>`;
+    })():
+    `<div class="ovplan ovrest"><p class="ovpt">${sport?esc(t('Сегодня ещё нет записей: {0}',sportLabel())):'Сегодня нет записей о тренировках'}</p>
+      ${start()}</div>`;
   const week=todayWeek(C.W(),C.PR(),C.ctxSport(),wkStart,td,allRecs,C.wTon);
   const selectedMood=showMood?loadWell().days[td]?.mood:null;
   const mood=MOODS.find(m=>m[0]===selectedMood)?.[2];
@@ -139,19 +153,18 @@ export function renderOverview(){if(!C)return;
   <div class="today-main">
   ${summary}
 
-  <section class="panel btoday thero bwide" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3>
-    ${running?'':foxHello(workoutsToday.length?workoutsToday:null,!!sw||title==='planned')}
+  <section class="panel btoday bwide ${running?'today-livecard':'thero'}" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3>
     ${C.PR().sex==='f'?cycleLine(td,showMood):''}
     ${hero}
-    ${can&&!running?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
+    ${can&&!running&&title!=='new'?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
   </section>
   ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):''}
   ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
   <nav class="qacts today-quick bwide" aria-label="Быстрые действия">
-    ${sport&&can&&C.ctxList().length>1&&prefs.food!=='hide'?`<button type="button" data-qa="sport"><span>${esc(sportOf(C.ctxSport()).n)}</span></button>`:`<a href="#food?day=${esc(td)}${can?'&amp;form=food':''}"><span>Еда</span></a>`}
-    <a href="#food?day=${esc(td)}&amp;view=water"><span>Вода</span></a>
-    <a href="${can?'#body?form=measure':'#body'}"><span>Замер</span></a>
-    <a href="#steps"><span>Шаги</span></a>
+    ${sport&&can&&C.ctxList().length>1&&prefs.food!=='hide'?`<button type="button" data-qa="sport">${todayIcon('run')}<span>${esc(sportOf(C.ctxSport()).n)}</span></button>`:`<a href="#food?day=${esc(td)}${can?'&amp;form=food':''}">${todayIcon('apple')}<span>Еда</span></a>`}
+    <a href="#food?day=${esc(td)}&amp;view=water">${todayIcon('drop')}<span>Вода</span></a>
+    <a href="${can?'#body?form=measure':'#body'}">${todayIcon('ruler')}<span>Замер</span></a>
+    <a href="#steps">${todayIcon('steps')}<span>Шаги</span></a>
   </nav>
 ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
 `:''}
@@ -224,6 +237,8 @@ const onOverviewClick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.dataset.qa==='w')C.pickSport('past');
   else if(b.dataset.qa==='live')C.pickSport('start');
   else if(b.dataset.qa==='sport')newAct(C.ctxSport());
+  else if(b.dataset.qa==='sport-start')newAct(C.ctxSport(),true);
+  else if(b.dataset.qa==='activity')newAct('other');
   else if(b.dataset.qa==='today-prefs')showTodayPrefs();
   else if(b.dataset.qa==='edit-mood'){
     const day=C.today();moodEdit={day,mood:loadWell().days[day]?.mood};renderOverview();

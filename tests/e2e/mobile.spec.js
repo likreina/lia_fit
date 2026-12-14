@@ -1,4 +1,4 @@
-import {test, expect, withToken, addBtn} from './fixtures.js';
+import {test, expect, withToken, addBtn, openProfileActions} from './fixtures.js';
 
 test.describe('телефон', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'только мобильная раскладка'));
@@ -11,6 +11,18 @@ test.describe('телефон', () => {
     for (const a of await page.locator('.tabs a').all()) await expect(a).toBeInViewport({ratio: 1});
     await expect(page.locator('.tabs a')).toHaveCount(4);
     await expect(page.locator('header a[data-grp=profile]')).toHaveAccessibleName('Профиль');
+  });
+
+  test('действия дневника открываются через профиль в шапке', async ({page, repo, errors}) => {
+    await page.goto('/app/');
+    await expect(page.locator('#ovtoday')).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Ещё действия', exact: true})).toBeHidden();
+    await openProfileActions(page);
+    await expect(page.locator('#mnp').getByRole('link', {name: 'Сайт STREBIVO'})).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mnp')).toBeHidden();
+    await expect(page.locator('#mnb')).toBeFocused();
+    await expect(page.locator('#tab-profile')).toBeVisible();
   });
 
   test('шапка компактная — не больше пятой части экрана', async ({page, repo, errors}) => {

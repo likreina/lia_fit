@@ -41,8 +41,14 @@ test('другая тренировка с HTML в названии блока, 
   ]};
   await withToken(page);
   await page.goto('/app/#journal');
-  await expect(page.locator('#wk')).toContainText('<img');
-  expect(await injected(page)).toEqual({run: false, el: 0});
+  for(const id of ['a1','a2']){
+    const opener=page.locator('#wk [data-aid='+JSON.stringify(id)+'] [data-card]');
+    await opener.click();
+    await expect(page.locator('#workoutDetailBody')).toContainText('<img');
+    expect(await injected(page)).toEqual({run: false, el: 0});
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  }
 });
 
 test('переключатель языка на лендинге ведёт только на языки из списка', async ({page}) => {

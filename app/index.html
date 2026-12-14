@@ -36,6 +36,10 @@
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="stylesheet" href="../assets/css/v2/ds.css">
 <link rel="stylesheet" href="../assets/css/v2/shell.css">
+<link rel="stylesheet" href="../assets/css/v2/section-header.css">
+<link rel="stylesheet" href="../assets/css/v2/journal.css">
+<link rel="stylesheet" href="../assets/css/v2/exercise-detail.css">
+<link rel="stylesheet" href="../assets/css/v2/full-form-header.css">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp"><img src="../assets/icons/icon.svg" alt=""><b>STREBIVO</b><q id="spq"></q><i></i></div></div>
@@ -48,46 +52,35 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </script>
 <div id="appView">
 <a class="skip" href="#main">Перейти к содержимому</a>
-<header class="band"><div class="wrap">
-  <div>
-    <h1><img class="hlogo" src="../assets/icons/icon.svg" width="30" height="30" alt="">STREBIVO</h1>
-    <p id="sub">Загружаю тренировки…</p>
-  </div>
-  <div class="hact">
+<div id="shellAlerts">
     <button id="st" class="st" type="button" title="Синхронизация данных"></button>
-    <button class="icon" id="thm" type="button" aria-label="Тема оформления">◐</button>
-    <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
-    <div class="mnp pfp" id="pfp" popover></div>
-    <div class="mnp" id="mnp" popover>
-      <button class="mi" id="bk" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i>Резервная копия</button>
-      <label class="btn mi" role="button" tabindex="0" id="impl"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
-      <hr>
-      <label class="mi mlang"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
-      <button class="mi" id="helpopen" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></i>Как пользоваться</button>
-      <button class="mi mthm" id="thm2" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></i>Тема оформления</button>
-      <a class="mi" href="../?home"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>Сайт STREBIVO</a>
-    </div>
-    <button class="primary" id="add" type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
-  </div>
-</div></header>
+</div>
 <div class="discb" id="discb" role="region" aria-label="Важно" hidden><p>STREBIVO не заменяет врача и тренера. <button type="button" class="lnk" data-help="terms">Подробнее</button></p><button type="button" class="ghost sm" id="discok">Понятно</button></div>
 
 
 
 
 <main id="main" tabindex="-1">
-<div id="sectionHead" class="ds"><div class="sectionRow">
+<header id="sectionHead" class="ds"><div class="sectionRow">
 <button type="button" id="routeBack" aria-label="Назад" hidden>‹</button>
-<span id="today-date" class="note" hidden></span>
-<h2 id="sectionTitle" tabindex="-1"></h2>
+<div class="sectionHeading">
+  <span id="today-date" class="caption" hidden></span>
+  <span id="sectionGroup" class="caption" hidden></span>
+  <h1 id="sectionTitle" tabindex="-1"></h1>
+</div>
+<button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
+<div id="sectionSport" hidden></div>
+<button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
 <button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden>⋯</button>
+<div id="profileShortcut" hidden></div>
 <button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden>⋯</button>
 <div id="routeMenu" class="menu" role="menu" aria-labelledby="routeMore" hidden>
   <button type="button" role="menuitem" tabindex="-1" id="routeHelp">Как пользоваться</button>
   <button type="button" role="menuitem" tabindex="-1" id="routeTheme">Тема оформления</button>
+  <button type="button" role="menuitem" tabindex="-1" id="routeCloseWorkout" hidden>Закрыть</button>
 </div>
 </div>
-<nav class="subnav" id="subnav" aria-label="Подразделы" hidden><div id="subw"></div></nav></div>
+<nav class="subnav" id="subnav" aria-label="Подразделы" hidden><div id="subw"></div></nav></header>
 <section class="band" id="tab-progress"><div class="wrap">
   <div class="bento" id="bento"></div>
 </div></section>
@@ -209,7 +202,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 
 <section class="band" id="tab-journal" hidden><div class="wrap">
-  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><button type="button" class="primary sm" id="jlive">Начать тренировку</button><details class="xmore"><summary class="ghost sm">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Загрузить из файла или текста</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
+  <div class="journalToolbar">
+  <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" hidden></div>
+  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><details class="xmore"><summary class="ghost sm">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" id="jlive">Начать тренировку</button><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Загрузить из файла или текста</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
   <details class="jfilt"><summary>Период и сводка</summary>
   <section class="panel jsumbox" aria-labelledby="jsh">
     <div class="phd"><div><h3 id="jsh">Сводка и фильтр по датам</h3><p class="note jsumh">Выбери даты — журнал покажет только их, а сводка посчитает итоги. Без дат — последние 4 недели.</p></div><span class="note" id="jc"></span></div>
@@ -221,9 +216,12 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     </div>
   </section>
   </details>
+  </div>
   <div id="jsumout" aria-live="polite"></div>
-  <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" hidden></div>
-  <div id="journalSplit"><div class="wkscroll"><div class="wk" id="wk"></div></div><aside id="workoutCard" hidden></aside></div>
+  <div id="journalSplit"><div class="wkscroll"><div class="wk" id="wk"></div></div><aside id="workoutCard" aria-labelledby="workoutDetailTitle" hidden>
+    <div class="workout-detail-head ds" hidden><div><span id="workoutDetailDate" class="caption"></span><h2 id="workoutDetailTitle" tabindex="-1"></h2></div><div id="workoutDetailActions"></div></div>
+    <div id="workoutDetailBody"></div>
+  </aside><p class="empty" id="workoutPlaceholder">Выбери тренировку слева — карточка откроется здесь.</p></div>
   <div class="more"><button type="button" id="jall">Показать все</button></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
@@ -344,10 +342,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
 </div></section>
 <section class="band" id="tab-other" hidden><div class="wrap">
-  <div class="mhead"><h2>Новая тренировка</h2><a class="btn ghost sm" href="#journal">← Журнал</a></div>
   <p class="note" style="margin:-4px 0 16px">Запись попадёт в общий журнал, календарь и статистику вместе с силовыми.</p>
   <div class="agrid">
-    <form class="panel aform" id="aform" aria-labelledby="afh"><h3 id="afh">Добавить тренировку</h3>
+    <form class="panel aform" id="aform" aria-labelledby="sectionTitle">
+      <p class="note flag full-form-error" id="a_err" role="alert"></p>
       <div class="alive" id="a_live" hidden><span>Тренировка идёт <b id="a_lt" role="timer">0:00</b></span><button type="button" class="primary sm" id="a_lstop">Закончить</button><button type="button" class="ghost sm" id="a_lx">Отменить</button></div>
       <label class="f">Вид<select id="a_type"></select></label>
       <label class="f" id="a_namew" hidden>Название вида спорта<input id="a_name" maxlength="40" autocomplete="off" placeholder="Например, скалолазание"></label>
@@ -357,8 +355,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div class="f"><span class="lb" id="a_rpel">Насколько тяжело по шкале 1–10 (RPE)</span><div class="chips arpe" id="a_rpe" role="group" aria-labelledby="a_rpel"></div></div>
       <div class="arow"><label class="f">ккал с часов<input id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Пульс ср.<input id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
       <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
-      <p class="note flag" id="a_err" role="alert"></p>
-      <div class="acts"><button type="submit" class="primary" id="a_save">Добавить</button><button type="button" class="ghost" id="a_cancel" hidden>Отмена</button></div>
     </form>
     <div hidden><dl id="a_sum"></dl><div id="a_list"></div></div>
   </div>
@@ -377,7 +373,21 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <section class="panel" aria-labelledby="slh" style="margin-top:16px"><h3 id="slh">История</h3><div id="s_list"></div></section>
 </div></section>
 <section class="band" id="tab-profile" hidden><div class="wrap">
-  <div class="mhead"><h2>Профиль</h2></div>
+  <div id="profileTools">
+    <div id="sub">Загружаю тренировки…</div>
+    <button class="icon" id="thm" type="button" aria-label="Тема оформления">◐</button>
+    <button class="icon" id="mnb" type="button" popovertarget="mnp" aria-label="Ещё действия" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button>
+    <div class="mnp pfp" id="pfp" popover></div>
+    <div class="mnp" id="mnp" popover>
+      <button class="mi" id="bk" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i>Резервная копия</button>
+      <label class="btn mi" role="button" tabindex="0" id="impl"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
+      <hr>
+      <label class="mi mlang"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
+      <button class="mi" id="helpopen" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></i>Как пользоваться</button>
+      <button class="mi mthm" id="thm2" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></i>Тема оформления</button>
+      <a class="mi" href="../?home"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>Сайт STREBIVO</a>
+    </div>
+  </div>
   <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
   <div class="pfgrid" id="pf_body"></div>
   <p class="note appver" hidden></p>
@@ -446,7 +456,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
-    <h2 id="dt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+    <div class="full-form-bar ds">
+      <button type="button" class="full-form-close" id="cancel" aria-label="Закрыть" data-close>×</button>
+      <h2 id="dt" tabindex="-1">Запись тренировки</h2>
+      <button class="ghost" type="submit">Сохранить</button>
+    </div>
+    <div class="full-form-content">
+    <p class="note flag full-form-error" id="ferr" role="alert"></p>
     <div class="top">
       <label class="f">Дата<input type="date" id="fd" required></label>
       <label class="f">Заполнить как в тренировке<select id="fc"></select></label>
@@ -464,10 +480,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="rows" id="rows"></div>
     <fieldset class="lvfin fwatch"><legend>Длительность и данные с часов (по желанию)</legend><label class="f">Минут<input id="fdur" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">ккал<input id="fkc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Пульс ср.<input id="fhr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="fhm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
     <p class="note">Упражнения с одинаковым названием считаются одним — прогресс общий для всех залов. Если в другом зале это другой тренажёр, дай ему своё название. Вес можно писать с запятой.</p>
-    <p class="note flag" id="ferr" role="alert"></p>
     <div class="dfoot">
       <button type="button" id="addrow">+ Упражнение</button>
-      <span class="acts" style="justify-content:flex-end"><button type="button" id="cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span>
+    </div>
     </div>
   </form>
 </div>

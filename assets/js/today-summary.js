@@ -2,8 +2,50 @@
 import {esc,prTxt} from './core.js';
 import {entryTotals,MEALS} from './nutrition.js';
 import {fmtTon} from './muscles.js';
-import {fmtDist,fmtDur,mySports,overall,sessionsOf,sportRecords,sportStats} from './session.js';
+import {fmtDist,fmtDur,mySports,overall,sessionsOf,sportOf,sportRecords,sportStats,totals} from './session.js';
 import {t} from './i18n.js';
+
+// Отдельные фактические сессии дня. Очередь программы не содержит назначенных
+// дат, поэтому не добавляем по её nextSlot() фиктивную тренировку на сегодня.
+export function todayTrainingFacts(workouts,acts,sport,day,tonOf) {
+  const selected=sessionsOf(workouts,acts).filter(s=>s.date<=day&&(sport==='all'||s.sport===sport));
+  const byWorkout=new Map(workouts.filter(w=>!w.arch&&w.date===day).map(w=>[w.id,w]));
+  const byAct=new Map(acts.filter(a=>a.date===day).map(a=>[a.id,a]));
+  const completed=selected.filter(s=>s.date===day).map(s=>{
+    const workout=s.legacy==='workout'?byWorkout.get(s.id):null;
+    const activity=!workout?byAct.get(s.id):null, m=totals(s);
+    const customName=typeof activity?.name==='string'?activity.name.trim():'';
+    const name=customName||t(sportOf(s.sport).n);
+    const ton=workout?tonOf(workout):0;
+    const where=workout&&s.id?'#journal?workout='+encodeURIComponent(s.id):
+      '#journal?'+new URLSearchParams({sport:s.sport,startDate:day,endDate:day});
+    const duration=m.dur>0?fmtDur(m.dur,m.dur<30?'':s.sport):'';
+    const details=[
+      duration,
+      workout&&m.sets>0?t('Подходы: {0}',m.sets):'',
+      ton>0?t('Объём: {0}',fmtTon(ton)):'',
+      !workout&&m.m>0?fmtDist(m.m,s.sport):''
+    ].filter(Boolean);
+    return {name,where,details};
+  });
+  return {completed,latest:selected.find(s=>s.date<day)||null};
+}
+
+export function todayCompletedHTML(completed,canWrite,moreAttrs) {
+  const single=completed.length===1;
+  const rows=completed.map(({name,where,details})=>`<li>
+    <a href="${esc(where)}" class="lnk"><b dir="auto">${esc(name)}</b></a>
+    ${details.length?`<p class="note">${details.map(esc).join(' · ')}</p>`:''}
+  </li>`).join('');
+  return `<div class="ovplan ovdone today-completed">
+    <p class="ovpt">${single?'Тренировка записана':'Тренировки сегодня'}</p>
+    <ul class="today-completed-list">${rows}</ul>
+    ${canWrite?`<div class="qrow">
+      <button type="button" class="ghost sm" ${moreAttrs}>Ещё тренировка</button>
+      <button type="button" class="ghost sm" data-qa="activity">Записать активность</button>
+    </div>`:''}
+  </div>`;
+}
 
 export function todayWeek(workouts,profile,sport,from,to,records,tonOf) {
   const sessions=sessionsOf(workouts,profile.acts);

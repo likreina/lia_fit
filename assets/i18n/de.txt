@@ -2935,3 +2935,17 @@ Ein Ziel setzen
 Fortschritt ansehen
 Weitere Einträge
 Neue Bestleistung: {0} — {1}
+Drei Schritte, dann erscheint hier deine Wochenübersicht
++ Schlaf, Energie, Muskeln, Stress
+Mehr zum Wohlbefinden
+Heutige Trainings
+Sätze: {0}
+Volumen: {0}
+Aktivität erfassen
+Ohne Plan · basierend auf deinen Trainings
+Letztes Training: {0}
+Training wiederholen
+Leeres Training
+Heute keine Trainings eingetragen
+Wähle links ein Training aus. Es öffnet sich hier.
+Jetzt: {0}

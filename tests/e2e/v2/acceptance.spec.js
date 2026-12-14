@@ -7,25 +7,40 @@ const size=async locator=>{
 };
 test('UX02-01/03 · журнал, фокус, верхний слой, история и размеры',async({page,repo,errors})=>{
   await page.goto('/app/#journal?startDate=2020-01-01');
-  const card=page.locator('#wk [data-card]').nth(4);
+  const card=page.locator('#wk [data-card]').nth(11);
+  const desktop=page.viewportSize().width>=1024;
   await size(card);
-  const pos=()=>page.evaluate(()=>scrollY+document.querySelector('#appView').scrollTop);
+  const pos=()=>page.evaluate(wide=>wide
+    ? document.querySelector('#journalSplit .wkscroll').scrollTop
+    : scrollY+document.querySelector('#appView').scrollTop,desktop);
   await card.scrollIntoViewIfNeeded();
-  await expect(page.locator('#sectionHead')).toHaveClass(/compact/);
+  await expect.poll(pos).toBeGreaterThan(60);
+  if(!desktop) await expect(page.locator('#sectionHead')).toHaveClass(/compact/);
   const y=await pos(), list=page.url();
   await card.click();
   const panel=page.locator('#workoutCard');
   await expect(panel).toBeVisible();
   const direct=page.url();
-  await size(page.locator('#routeBack'));
+  if(page.viewportSize().width<1024) await size(page.locator('#routeBack'));
+  else await expect(page.locator('#workoutDetailTitle')).toBeFocused();
   await size(page.locator('#routeMore'));
   await page.locator('#routeMore').click();
-  await size(page.locator('#routeHelp'));
-  await size(page.locator('#routeTheme'));
-  await page.locator('#routeHelp').click();
-  await expect(page.locator('#helpv')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#helpv')).toBeHidden();
+  if(desktop){
+    const edit=page.locator('#routeMenu [data-ed]');
+    await size(edit);
+    await size(page.locator('#routeMenu [data-share]'));
+    await edit.click();
+    await expect(page.locator('#ov')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#ov')).toBeHidden();
+  } else {
+    await size(page.locator('#routeHelp'));
+    await size(page.locator('#routeTheme'));
+    await page.locator('#routeHelp').click();
+    await expect(page.locator('#helpv')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#helpv')).toBeHidden();
+  }
   await expect(page.locator('#routeMore')).toBeFocused();
   await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
@@ -40,7 +55,12 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
   await expect(card).toBeFocused();
   await expect.poll(pos).toBeCloseTo(y,0);
   await card.click();
-  await page.locator('#routeBack').click();
+  if(page.viewportSize().width<1024) await page.locator('#routeBack').click();
+  else {
+    await page.locator('#routeMore').click();
+    await size(page.locator('#routeCloseWorkout'));
+    await page.locator('#routeCloseWorkout').click();
+  }
   await expect(card).toBeFocused();
   await page.goto('/app/');
   await page.goto(direct);
@@ -79,7 +99,8 @@ for(const [lang,notice] of [['ru','исчезнет'],['en','disappear'],['de','
     await page.locator('#fdform button[type=submit]').click();
     await expect(msg).toContainText(notice);
     await page.goto('/app/?demo#journal');
-    await page.locator('#wk [data-cp]').first().click();
+    await page.locator('#wk [data-card]').first().click();
+    await page.locator('#workoutDetailBody [data-cp]').click();
     await page.locator('#msg').evaluate(el=>el.replaceChildren());
     await page.locator('#form button[type=submit]').click();
     await expect(page.locator('#msg')).toContainText(notice);

@@ -1,0 +1,92 @@
+/* Прототип 02 (formScr): закрытие, одно название, сохранение. */
+#ov {
+  align-items:stretch;
+  justify-content:stretch;
+  padding:0;
+  background:var(--bg);
+}
+#ov > #form {
+  --form-header-size:calc(var(--row,56px) + env(safe-area-inset-top));
+  margin:0;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  max-height:var(--vvh,100dvh);
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:0;
+  border-radius:var(--shell-square);
+  padding:0 0 max(var(--s3,24px),env(safe-area-inset-bottom));
+  scroll-padding-block-start:calc(var(--form-header-size) + var(--s2,16px));
+}
+#ov > #form::before { display:none; }
+.full-form-bar, html[data-tab=other] #sectionHead .sectionRow {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:var(--s1);
+  min-height:var(--row);
+  color:var(--ink);
+  background:var(--bg);
+}
+.full-form-bar {
+  position:sticky;
+  inset-block-start:0;
+  z-index:3;
+  min-height:var(--form-header-size);
+  padding:env(safe-area-inset-top) max(var(--s2),env(safe-area-inset-right)) 0 max(var(--s2),env(safe-area-inset-left));
+  border-block-end:1px solid var(--line);
+}
+.full-form-bar h2,
+html[data-tab=other] #sectionHead #sectionTitle {
+  font-size:var(--section);
+  line-height:var(--s3);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.full-form-bar .full-form-close, html[data-tab=other] #routeBack {
+  min-width:var(--tap);
+  min-height:var(--tap);
+  padding:0;
+  border:none;
+  background:none;
+  color:var(--ink);
+  font-size:var(--section);
+}
+.full-form-bar button[type=submit], #sectionHead #a_save {
+  min-width:var(--tap);
+  min-height:var(--tap);
+  padding-inline:var(--s1);
+  white-space:normal;
+  font-size:var(--caption);
+}
+.full-form-bar button[aria-disabled=true], #sectionHead #a_save[aria-disabled=true] {
+  opacity:.65;
+  cursor:progress;
+}
+.full-form-content { width:min(100%,900px); margin-inline:auto; padding:var(--s2,16px); }
+.full-form-error:not(:empty) {
+  padding:var(--s1,8px) var(--s2,16px);
+  color:var(--err);
+  background:var(--err-soft,var(--card));
+  border:1px solid var(--err);
+  border-radius:var(--r);
+  margin-block-end:var(--s2,16px);
+}
+.full-form-error:empty { display:none; }
+html[data-tab=other] #dock { visibility:hidden; }
+@media (max-width:599px) {
+  html[data-tab=other] #dock { display:none; }
+}
+html:not([data-tab=other]) #a_save { display:none; }
+html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
+.full-form-content .dfoot {
+  position:static;
+  margin:16px 0 0;
+  padding:16px 0 0;
+  border-radius:var(--shell-square);
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}

@@ -1,4 +1,4 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
@@ -30,7 +30,7 @@ test('силовые показатели: вывод о прогрессе по
 
 test('тренировка идёт: подходы с галочками, отдых, свернуть, автосохранение, завершить', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await expect(page.locator('#lv')).toBeVisible();
   await page.locator('#lv_q').fill('Ягодичный мост');
   await page.locator('#lv_q').press('Enter');
@@ -95,7 +95,7 @@ test('точка графика открывает эту тренировку �
 test('подтягивания с резинкой: цвет резинки выбирается в тренировке и сохраняется', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Подтягивания с резинкой');
   await page.locator('#lv_q').press('Enter');
   const ex = page.locator('#lv_list .lvx').first();
@@ -107,12 +107,16 @@ test('подтягивания с резинкой: цвет резинки вы
   await expect.poll(() => repo.data.workouts.flatMap(w => w.items).find(i => i.ex === 'Подтягивания с резинкой')?.l || '').toContain('Красная');
 });
 
-test('после тренировки «Сегодня» показывает итог дня, а не «тренировка записана»', async ({page, repo, errors}) => {
+test('после тренировки «Сегодня» показывает единственную запись и её фактический объём', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-09-16T20:00:00+03:00'));
   await page.goto('/app/');
-  await expect(page.locator('#ovtoday .ovday b')).toHaveText(/^Сегодня поднято [\d\s,]+ (т|кг)$/);
-  await expect(page.locator('#ovtoday .ovday')).not.toContainText('записана');
-  await expect(page.locator('#ovtoday img')).toHaveCount(0);
+  const today=page.locator('#ovtoday');
+  await expect(today).toHaveAttribute('data-today-state','done');
+  const rows=today.locator('.today-completed-list > li');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.locator('.note')).toContainText('Объём: 3,4 т');
+  await expect(rows.getByRole('link')).toHaveAttribute('href','#journal?workout=w-2026-09-16');
+  await expect(today.locator('.primary, img')).toHaveCount(0);
 });
 
 test('V-05: пустой дневник — следующий шаг без нулевых сводок, графиков и формы целей', async ({page, repo, errors}) => {

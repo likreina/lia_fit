@@ -1,4 +1,4 @@
-import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
+import {test, expect, withToken, DATA, addBtn, openProfile, openProfileSwitcher, startJournalWorkout, workoutAction} from './fixtures.js';
 import {wellnessDays} from '../fixtures/wellness.js';
 const lastDate = DATA.workouts.map(w => w.date).sort().pop();
 // день после последней тренировки в дневнике — сегодня ещё не тренировалась
@@ -136,6 +136,7 @@ test('личные данные: зашифрованы в data.json и появ
   await p2.goto('/app/');
   await expect.poll(() => p2.evaluate(() => localStorage.getItem('lia_cycle') || '')).toContain('2026-11-19');
   await expect.poll(() => p2.evaluate(() => JSON.parse(localStorage.lia_well || '{}').days)).toEqual(wellnessDays);
+  await openProfile(p2);
   await expect(p2.locator('#sub')).toContainText('Тестовая');
   await ctx2.close();
 });
@@ -171,12 +172,16 @@ test('другие тренировки: запись со справочник�
   expect(JSON.stringify(repo.data.profile.acts[0])).toContain('1500');
   await expect(page.locator('#a_list')).toContainText('Плавание');
   await page.goto('/app/#journal');
-  await page.locator('#wk [data-aed]').click();
+  await page.locator('#wk [data-aid] [data-card]').click();
+  await (await workoutAction(page,'[data-aed]')).click();
   await page.locator('#a_min').fill('50');
   await page.locator('#a_save').click();
   await expect.poll(() => repo.data.profile.acts[0].min).toBe(50);
   await page.goto('/app/#journal');
-  await page.locator('#wk [data-adel]').click();
+  await page.locator('#wk [data-aid] [data-card]').click();
+  const remove=await workoutAction(page,'[data-adel]');
+  if(await remove.getAttribute('role')==='menuitem')page.once('dialog',d=>d.accept());
+  await remove.click();
   await expect.poll(() => repo.data.profile.acts.length).toBe(0);
 });
 
@@ -194,7 +199,10 @@ test('программа: название и тренер меняются, п�
   await expect(page.locator('.pghead .pgcoach')).toContainText('Тренер: Анна');
   // в этот день тренировка уже есть — «на сегодня» её не предлагаем
   await page.goto('/app/');
-  await expect(page.locator('#ovtoday .ovplan')).toContainText('Сегодняшняя тренировка сделана');
+  const recorded=repo.data.workouts.find(w=>w.date===lastDate);
+  expect(recorded).toBeTruthy();
+  await expect(page.locator('#ovtoday .ovplan')).toContainText('Тренировка записана');
+  await expect(page.locator('#ovtoday .today-completed-list a').first()).toHaveAttribute('href','#journal?workout='+encodeURIComponent(recorded.id));
   await expect(page.locator('#ovtoday [data-pgstart]')).toHaveCount(0);
 });
 
@@ -285,7 +293,7 @@ test('программа → активная тренировка: план и 
   // новая тренировка во время текущей — выбор, а не удаление
   await page.locator('#lv_min').click();
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await expect(page.locator('#lv')).toBeVisible();
   await page.locator('#lv_done').click();
   await expect(page.locator('#lv')).toBeHidden();
@@ -337,9 +345,11 @@ test('активная тренировка: замена видна, ввод �
   await expect.poll(() => repo.data.workouts.find(x => x.date === dayAfter.toISOString().slice(0, 10))?.items.find(i => i.ex === 'Тяга гантели в наклоне')?.was).toBe('Румынская тяга');
   // в журнале видно, что было вместо чего
   await page.goto('/app/#journal');
-  await expect(page.locator('#wk')).toContainText('вместо: ');
+  const workout=repo.data.workouts.find(x=>x.date===dayAfter.toISOString().slice(0,10)&&x.items.some(i=>i.ex==='Тяга гантели в наклоне'));
+  await page.locator('#wk [data-card='+JSON.stringify(workout.id)+']').click();
+  await expect(page.locator('#workoutDetailBody')).toContainText('вместо: Румынская тяга');
   // ничего не отмечено: «Завершить» всё равно нажимается и предлагает выбор
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Ягодичный мост');
   await page.locator('#lv_q').press('Enter');
   await page.locator('#lv_done').click();
@@ -362,7 +372,7 @@ test('активная тренировка: вторая тренировка �
   await withToken(page);
   await page.clock.setFixedTime(dayAfter);
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Ягодичный мост');
   await page.locator('#lv_q').press('Enter');
   await page.locator('#lv_min').click();
@@ -385,24 +395,25 @@ test('активная тренировка: вторая тренировка �
 test('черновики и идущая тренировка — у каждого профиля свои', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Ягодичный мост');
   await page.locator('#lv_q').press('Enter');
   await page.locator('#lv_min').click();
   await expect(page.locator('#lvmini')).toBeVisible();
   // в тестовом профиле чужой тренировки нет
-  await page.locator('#pfbtn').click();
-  await page.locator('#pfp .pfi', {hasText: 'Тестовый профиль'}).click();
+  await openProfileSwitcher(page);
+  await Promise.all([page.waitForEvent('load'), page.locator('#pfp .pfi', {hasText: 'Тестовый профиль'}).click()]);
   await expect(page.locator('#pfbtn')).toContainText('Тестовый');
   await expect(page.locator('#splash')).toHaveCount(0);
   await expect(page.locator('#onbv')).toBeVisible();
   await page.locator('#onb_later1').click();
+  await expect(page.locator('#tab-progress')).toBeVisible();
   await expect(page.locator('#lvmini')).toBeHidden();
   await expect(page.locator('#ovtoday[data-today-state=live]')).toHaveCount(0);
   await expect(page.locator('.tdraft li')).toHaveCount(0);
   // вернулись — тренировка на месте
-  await page.locator('#pfbtn').click();
-  await page.locator('#pfp .pfi', {hasText: 'Мой дневник'}).click();
+  await openProfileSwitcher(page);
+  await Promise.all([page.waitForEvent('load'), page.locator('#pfp .pfi', {hasText: 'Мой дневник'}).click()]);
   await expect(page.locator('#splash')).toHaveCount(0);
   const resume = page.locator('#ovtoday[data-today-state=live] [data-qa=live]');
   await expect(resume).toBeVisible();
@@ -414,7 +425,7 @@ test('тренировка: шаг веса, «не собрать», ккал �
   await withToken(page);
   await page.clock.install({time: new Date('2026-09-16T23:40:00+03:00')});
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Присед со штангой');
   await page.locator('#lv_q').press('Enter');
   const ex = page.locator('#lv_list .lvx').first();

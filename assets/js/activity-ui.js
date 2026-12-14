@@ -2,6 +2,7 @@
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
+import {saveFromHeader} from './v2/full-form-header.js';
 
 let C = null, aEdit = null;
 const $ = s => document.querySelector(s);
@@ -67,8 +68,8 @@ export function initActivity(ctx) {
   $('#a_lvl').innerHTML = LVL.map(([k, n]) => `<button type="button" class="chip" data-alvl="${k}" aria-pressed="${k === 'mid'}">${n}</button>`).join('');
   $('#a_lvl').addEventListener('click', e => { const b = e.target.closest('[data-alvl]'); if (b) for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); });
   $('#a_type').addEventListener('change', syncDist);
-  $('#aform').addEventListener('submit', e => { e.preventDefault(); saveAct(); });
-  $('#a_cancel').onclick = () => resetAct();
+  $('#aform').addEventListener('submit', e => saveFromHeader(e,saveAct));
+  $('#aform').addEventListener('strebivo:discard', resetAct);
   $('#a_lstop').onclick = () => liveStop(true);
   $('#a_lx').onclick = () => liveStop(false);
   const onAct = e => {
@@ -100,6 +101,7 @@ export function newAct(kindOrSport, start = false) {
   resetAct();
   const k = ACTS.some(a => a.k === kindOrSport) ? kindOrSport : ACTS.find(a => KIND_SPORT[a.k] === kindOrSport)?.k;
   if (k) { $('#a_type').value = k; syncDist(); }
+  $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
   if (start) { try { localStorage.setItem('lia_actlive', JSON.stringify({k: $('#a_type').value, t0: Date.now()})); } catch (e) { /* приватный режим */ } }
   liveTick();
   setTimeout(() => { $('#aform').scrollIntoView({behavior: 'smooth', block: 'start'}); $('#a_min').focus({preventScroll: true}); }, 0);
@@ -119,13 +121,29 @@ function liveStop(save) {
   if (L && save) { const sec = Math.max(1, Math.round((Date.now() - L.t0) / 1000)); if ($('#a_type').value !== L.k) { $('#a_type').value = L.k; syncDist(); } $('#a_d').value = C.today(); $('#a_min').value = mmss(sec); $('#a_min').focus(); C.flash('Время подставлено — добавь детали и нажми «Добавить»'); }
   liveTick();
 }
-// карточка «другой» тренировки для общего журнала
-export function actCard(a, i, can, kg) {
-  const t = actOf(a.type), sp = a.sport || KIND_SPORT[a.type] || 'other', k = actKcal(a, kg);
-  const meta = [fmtDur(a.sec || a.min * 60, sp), detail(a).replace(/^ · /, ''), a.km && !a.blocks ? `${fmt(a.km)} км` : '', a.rpe ? `RPE ${a.rpe}` : '', k ? `${a.kcal > 0 ? '' : '≈ '}${nf(k)} ккал` : '', a.hr ? `пульс ${a.hr}` : ''].filter(Boolean).join(' · ');
-  return `<article class="panel wkc wact" data-aid="${esc(a.id)}" style="--i:${Math.min(i, 12)}"><h3>${esc(dLong(a.date))} <span class="tag">${esc(sportOf(sp).n)}</span></h3>
-    <p class="wact-t"><b>${esc(a.name || t.n)}</b><span>${esc(meta)}</span></p>${a.n ? `<p class="note">${esc(a.n)}</p>` : ''}
-    ${can ? `<div class="acts"><button type="button" data-aed="${esc(a.id)}">Изменить</button><button type="button" data-adel="${esc(a.id)}" aria-label="Удалить: ${esc(t.n)}, ${esc(dShort(a.date))}">Удалить</button></div>` : ''}</article>`;
+// Краткие данные общего списка и ленивый рендер подробной записи.
+export function actCard(a, can, kg) {
+  const t=actOf(a.type), sp=a.sport||KIND_SPORT[a.type]||'other', session=fromAct(a), actual=totals(session);
+  const title=String(a.name||'').trim()||t.n, date=dLong(a.date), dur=fmtDur(session.dur,sp);
+  const dist=actual.m>0?fmtDist(actual.m,sp):a.km>0?`${fmt(a.km)} км`:'';
+  const stats=[dist,dur].filter(Boolean);
+  const id=esc(a.id), k=actKcal(a,kg);
+  return {title,named:true,date,stats,body:()=>{
+    const extra=detail(a).replace(/^ · /,'');
+    const facts=[
+      ['Время',dur],['Дистанция',dist],['Ккал',k?`${a.kcal>0?'':'≈ '}${nf(k)}`:''],
+      ['Пульс ср.',a.hr>0?nf(a.hr):''],['RPE',a.rpe>0?nf(a.rpe):''],
+      ['Интенсивность',LVL.find(x=>x[0]===a.lvl)?.[1]],
+    ];
+    return `<article class="panel wkc wact work-detail" data-aid="${id}">
+      <p class="note journal-mobile-date">${esc(date)}</p>
+      <p class="note">${esc(sportOf(sp).n)}</p>
+      <dl class="journal-facts">${facts.filter(([,v])=>v).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+      ${extra?`<p class="note">${esc(extra)}</p>`:''}${a.n?`<p>${esc(a.n)}</p>`:''}
+      ${session.blocks.some(b=>b.kind==='intervals'&&b.items.length>1)?`<ul class="journal-sets">${session.blocks.flatMap(b=>b.kind==='intervals'?b.items.map((it,i)=>`<li><span>${i+1}.</span><span>${esc([it.m>0?fmtDist(it.m,sp):'',it.s>0?fmtDur(it.s,sp):''].filter(Boolean).join(' · '))}</span></li>`):[]).join('')}</ul>`:''}
+      ${can?`<div class="acts"><button type="button" data-aed="${id}">Изменить</button><button type="button" data-adel="${id}" aria-label="Удалить: ${esc(t.n)}, ${esc(dShort(a.date))}">Удалить</button></div>`:''}
+    </article>`;
+  }};
 }
 
 const BLOCKS_N = {intervals: 'Кардио', sets: 'Силовые', rounds: 'Интервалы', holds: 'Растяжка'};
@@ -283,14 +301,16 @@ function resetAct() {
   aEdit = null; $('#a_d').value = C.today(); $('#a_min').value = ''; $('#a_km').value = ''; $('#a_note').value = ''; $('#a_name').value = ''; $('#a_kc').value = ''; $('#a_hr').value = ''; $('#a_err').textContent = '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === 'mid');
   for (const b of document.querySelectorAll('[data-arpe]')) b.setAttribute('aria-pressed', 'false');
-  $('#a_save').textContent = 'Добавить'; $('#a_cancel').hidden = true; renderBlk();
+  renderBlk();
+  $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
 }
 function editAct(id) {
   const a = (C.PR().acts || []).find(x => x.id === id); if (!a) return;
   aEdit = a.id; $('#a_type').value = a.type; $('#a_d').value = a.date; $('#a_min').value = a.sec > 0 ? (a.sec % 60 ? mmss(a.sec) : String(a.sec / 60)) : a.min || ''; $('#a_km').value = a.km ? fmt(a.km) : ''; $('#a_note').value = a.n || ''; $('#a_name').value = a.name || ''; $('#a_kc').value = a.kcal || ''; $('#a_hr').value = a.hr || '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === (a.lvl || 'mid'));
   for (const b of document.querySelectorAll('[data-arpe]')) b.setAttribute('aria-pressed', String(+b.dataset.arpe === a.rpe));
-  $('#a_save').textContent = 'Сохранить'; $('#a_cancel').hidden = false; renderBlk(a); syncName();
+  renderBlk(a); syncName();
+  $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
   $('#aform').scrollIntoView({behavior: 'smooth', block: 'center'}); $('#a_min').focus({preventScroll: true});
 }
 function saveAct() {
@@ -341,6 +361,7 @@ export function renderActivity(kg) {
   const wkc = C.W().filter(w => w.date >= wk && w.date <= td && w.kcal > 0).reduce((s, w) => s + w.kcal, 0);
   const kc = w7.reduce((s, a) => s + (actKcal(a, kg) || 0), 0) + wkc, mins = Math.round(w7.reduce((s, a) => s + (a.sec || a.min * 60), 0) / 60);
   $('#aform').hidden = !can;
+  $('#a_save').hidden = !can || document.documentElement.dataset.tab !== 'other';
   C.setHTML($('#a_sum'), `<div><dt>Тренировок</dt><dd>${w7.length}</dd></div>
     <div><dt>Время</dt><dd>${mins >= 60 ? `${Math.floor(mins / 60)}<small> ч</small> ${mins % 60}<small> мин</small>` : `${mins}<small> мин</small>`}</dd></div>
     <div><dt>Расход, примерно</dt><dd>${kg || kc ? nf(kc) + '<small> ккал</small>' : '—'}</dd>${wkc ? `<small class="note">в т. ч. силовые с часов: ${nf(wkc)}</small>` : ''}</div>`);

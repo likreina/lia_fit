@@ -2935,3 +2935,17 @@ Set a goal
 View progress
 Other entries
 New record: {0} — {1}
+Three steps and your weekly summary will appear here
++ Sleep, energy, muscles, stress
+More about how you feel
+Today's workouts
+Sets: {0}
+Volume: {0}
+Log activity
+No programme · based on your workouts
+Last workout: {0}
+Repeat workout
+Empty workout
+No workouts logged today
+Choose a workout on the left to open it here.
+Now: {0}

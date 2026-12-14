@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import {test, expect} from './fixtures.js';
+import {test, expect, openProfileActions} from './fixtures.js';
 
 test.describe('лендинг', () => {
   test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
@@ -74,8 +74,8 @@ test.describe('перенаправления', () => {
   test('из дневника можно открыть лендинг через меню, и он не перенаправляет обратно', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page.locator('#bento .today-summary').first()).toBeVisible();
-    if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
-    await page.locator('a.mi', {hasText: 'Сайт STREBIVO'}).click();
+    await openProfileActions(page);
+    await page.locator('#mnp').getByRole('link', {name: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
     await expect(page.locator('h1')).toHaveText('Тренируйся. Анализируй. Прогрессируй.');
   });

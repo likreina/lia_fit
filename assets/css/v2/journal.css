@@ -1,0 +1,164 @@
+/* UX-02, вариант A: одна цель касания на запись, детали только в карточке. */
+#wk, #workoutDetailBody { --journal-caption:var(--caption,14px); }
+#wk { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.journal-period > h3 {
+  margin:0 0 8px;
+  color:var(--mute);
+  font-size:var(--journal-caption);
+  font-weight:600;
+}
+.journal-rows {
+  list-style:none;
+  margin:0;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:var(--rl);
+  background:var(--card);
+}
+.journal-rows > li+li { border-block-start:1px solid var(--line); }
+.journal-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  text-align:start;
+  width:100%;
+  min-height:var(--row,56px);
+  padding:8px 16px;
+  background:none;
+  border:none;
+  color:var(--ink);
+  border-radius:var(--r);
+}
+.journal-row-text { display:grid; min-width:0; gap:4px; line-height:1.25; }
+.journal-row-text b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.journal-row .journal-meta { color:var(--mute); font-size:var(--journal-caption); overflow-wrap:anywhere; }
+.journal-row > svg { color:var(--mute); }
+.journal-row[aria-expanded=true] { background:var(--card2); }
+.journal-row[aria-expanded=true] > svg { color:var(--acc-ink); }
+.journal-row:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
+@media (hover:hover) {
+  .journal-row:hover { background:var(--soft); }
+}
+.journal-facts {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 24px;
+  margin:8px 0;
+}
+.journal-facts:empty { display:none; }
+.journal-facts dt { color:var(--mute); font-size:var(--journal-caption); }
+.journal-facts dd { margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
+#workoutDetailBody .work-detail { gap:8px; min-width:0; overflow-wrap:anywhere; transform:none; }
+#workoutDetailBody .work-detail > p { margin:0; }
+#workoutDetailBody .journal-sets { margin-block:0 8px; }
+#workoutDetailBody .journal-sets li { align-items:start; }
+#workoutDetailBody .journal-sets li > :last-child { white-space:normal; }
+@media (min-width:1024px) {
+  .journal-mobile-date { display:none; }
+}
+.journal-item { --sh2:none; }
+.journal-item:hover { transform:none; }
+@media (max-width:1023px) {
+  #tab-journal > .wrap:has(#workoutCard:not([hidden])) > :not(#journalSplit) { display:none; }
+}
+/* На компьютере левый список и карточка прокручиваются отдельно. Шапка
+   приложения, сводка и остальные части страницы остаются в обычном потоке. */
+@media (min-width:1024px) {
+  #journalSplit {
+    --journal-pane-height: min(60dvh,640px);
+  }
+  #journalSplit > :is(.wkscroll,#workoutCard) {
+    max-block-size:var(--journal-pane-height);
+    overflow:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-gutter:stable;
+  }
+  #journalSplit .wkscroll { margin-block-start:0; scroll-padding-block:8px; }
+  #journalSplit #workoutCard {
+    position:relative;
+    inset-block-start:auto;
+    min-block-size:var(--journal-pane-height);
+    scroll-padding-block-start:80px;
+  }
+  #journalSplit .workout-detail-head {
+    position:sticky;
+    inset-block-start:0;
+    z-index:2;
+    background:var(--bg);
+  }
+}
+
+/* Прототип 02: два заголовка на одной линии; активная строка отмечена
+   цветной кромкой, не изменяющей ширину или области прокрутки. */
+@media (min-width:1024px) {
+  #journalSplit {
+    --journal-detail-lift:0px;
+    --journal-date-leading:20px;
+    --journal-detail-leading:36px;
+    --journal-mark-alpha:.07;
+    --journal-mark-color:var(--acc);
+  }
+  #journalSplit #workoutCard {
+    margin-block-start:calc(-1 * var(--journal-detail-lift));
+    max-block-size:calc(var(--journal-pane-height) + var(--journal-detail-lift));
+    min-block-size:calc(var(--journal-pane-height) + var(--journal-detail-lift));
+    z-index:5;
+  }
+  #journalSplit .workout-detail-head { align-items:flex-start; }
+  #workoutDetailDate { display:block; line-height:var(--journal-date-leading); }
+  #workoutDetailTitle {
+    font-size:var(--heading);
+    line-height:var(--journal-detail-leading);
+    letter-spacing:-.01em;
+    font-weight:700;
+  }
+  #workoutDetailActions #routeMore {
+    border:none;
+    padding:0;
+    min-width:var(--tap);
+    min-height:var(--tap);
+    background:transparent;
+  }
+  #workoutDetailActions #routeMenu {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    max-block-size:min(60dvh,360px,calc(var(--journal-pane-height) + var(--journal-detail-lift) - var(--tap) - var(--s2)));
+  }
+  #workoutDetailActions #routeMenu :is([data-del],[data-adel]) { color:var(--err); }
+  #journalSplit .journal-row[aria-expanded=true] {
+    position:relative;
+    isolation:isolate;
+    background:transparent;
+  }
+  #journalSplit .journal-row[aria-expanded=true]::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    border-radius:var(--r);
+    background:var(--journal-mark-color);
+    opacity:var(--journal-mark-alpha);
+  }
+  #journalSplit .journal-row[aria-expanded=true]::after {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    border-inline-start:3px solid var(--acc);
+    border-radius:var(--r);
+    pointer-events:none;
+  }
+  #journalSplit .journal-row[aria-expanded=true] > svg { color:var(--mute); }
+  @media (prefers-color-scheme:dark) {
+    html:not([data-theme=light]) #journalSplit {
+      --journal-mark-alpha:.12;
+      --journal-mark-color:var(--acc-ink);
+    }
+  }
+  html[data-theme=dark] #journalSplit {
+    --journal-mark-alpha:.12;
+    --journal-mark-color:var(--acc-ink);
+  }
+}

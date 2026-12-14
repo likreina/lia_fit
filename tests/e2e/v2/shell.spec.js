@@ -8,7 +8,9 @@ test('UX-02 · четыре раздела, профиль и подраздел
     await expect(nav.locator('a[data-grp]')).toHaveCount(width<600?4:5);
     await expect(page.locator((width<600?'header':'.tabs')+' a[data-grp=profile]')).toBeVisible();
     await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a')).toHaveText(['Журнал','Программы','Упражнения']);
-    await expect(page.locator('#sectionTitle')).toHaveText('Тренировки');
+    await expect(page.locator('#sectionTitle')).toHaveText(width<1024?'Тренировки':'Журнал');
+    if(width<1024) await expect(page.locator('#sectionGroup')).toBeHidden();
+    else await expect(page.locator('#sectionGroup')).toHaveText('Тренировки');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if(width<600){
       const r=await nav.boundingBox();
@@ -50,7 +52,8 @@ test('UX-02 · из карточки журнала обратно к дате �
   await card.click();
   await expect(page.locator('#workoutCard')).toBeVisible();
   await expect(page).toHaveURL(/workout=/);
-  await page.locator('#routeBack').click();
+  if(page.viewportSize().width<1024) await page.locator('#routeBack').click();
+  else await page.keyboard.press('Escape');
   await expect(page.locator('#workoutCard')).toBeHidden();
   await expect(page.locator('#jf')).toHaveValue('2020-01-01');
   await expect.poll(()=>page.evaluate(()=>scrollY+document.querySelector('#appView').scrollTop)).toBeCloseTo(y,0);

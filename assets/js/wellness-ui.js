@@ -24,16 +24,52 @@ export const loadWell = () => {
   if (Object.keys(w.days).length) ls.set(WELL_KEY, JSON.stringify(w));
   return w;
 };
-const saveWell = w => { const j = JSON.stringify(normWell(w)); ls.set(WELL_KEY, j); const ok = ls.get(WELL_KEY) === j; if (ok) touchLocal(); C.onLocal(); if (!ok) C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
+const saveWell = w => { const j = JSON.stringify(normWell(w)); ls.set(WELL_KEY, j); const ok = ls.get(WELL_KEY) === j; if (ok) { touchLocal(); C.onLocal(); } else C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
 const setWell = (iso, patch) => { const w = loadWell(), d = {...(w.days[iso] || {}), ...patch}; for (const k of Object.keys(d)) if (!d[k]) delete d[k]; w.days[iso] = d; return saveWell(w); };
 // Отметка не зависит от того, была ли тренировка
 export function moodTodayHTML(td, cyc) {
-  const d = loadWell().days[td] || {}, c = loadCycle(), md = d.mood, mn = MOODS.find(m => m[0] === md)?.[2];
-  return `<section class="panel wmood bwide" aria-labelledby="wmh"><h3 id="wmh">Как ты себя чувствуешь сегодня?</h3>
-    <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, ic, n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}"><span aria-hidden="true">${ic}</span>${esc(n)}</button>`).join('')}</div>
-    <details class="wmore"${SCALES.some(([k]) => d[k]) ? ' open' : ''}><summary>Сон, энергия, мышцы, стресс</summary>
-      ${SCALES.map(([k, n, L]) => `<div class="wsc"><span>${esc(n)}</span><div class="chips" role="group" aria-label="${esc(n)} сегодня">${L.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="${d[k] === String(i + 1)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}</details>
-    <p class="note wmst" role="status">${md ? C.demoNotice || `Сохранено: ${esc(mn)}${c.days[td]?.sym?.length ? ` · симптомов: ${c.days[td].sym.length}` : ''}.${cyc ? ' <a href="#cycle">Симптомы и заметка</a>' : ''}` : 'Отметка учитывается в итогах недели — даже в день без тренировки.'}</p></section>`;
+  const md = loadWell().days[td]?.mood;
+  return `<section class="panel wmood bwide" aria-labelledby="wmh"><h3 id="wmh">Как самочувствие?</h3>
+    <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, , n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}">${esc(n)}</button>`).join('')}</div>
+    <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">+ сон, энергия, мышцы, стресс</button>
+    <dialog id="well-scales" aria-labelledby="well-title">
+      <h2 id="well-title">Подробнее о самочувствии</h2>
+      ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
+      <p role="alert" hidden>Не удалось сохранить на устройстве</p>
+      <div class="well-actions"><button type="button" data-wcancel>Отмена</button><button type="button" class="primary" data-wsave>Сохранить</button></div>
+    </dialog>
+    ${md && cyc ? '<a class="well-cycle" href="#cycle">Симптомы и заметка</a>' : ''}</section>`;
+}
+
+// Отдельный черновик подшкал: Esc и «Отмена» не меняют дневник.
+// Записываем только изменённые уровни за дату открытия, не затрагивая оценку и заметки.
+function openScales(td) {
+  const sheet = $('#well-scales'), initial = loadWell().days[td] || {};
+  const patch = {}, error = sheet.querySelector('[role="alert"]');
+  error.hidden = true;
+  for (const b of sheet.querySelectorAll('[data-wsc]')) {
+    b.setAttribute('aria-pressed', String(initial[b.dataset.wsc] === b.dataset.v));
+  }
+  sheet.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.wsc) {
+      const k = b.dataset.wsc, value = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v;
+      if (value === (initial[k] || '')) delete patch[k];
+      else patch[k] = value;
+      for (const level of b.parentElement.querySelectorAll('[data-wsc]')) {
+        level.setAttribute('aria-pressed', String(level.dataset.v === value));
+      }
+    } else if (b.hasAttribute('data-wcancel') || b.hasAttribute('data-wsave')) {
+      if (b.hasAttribute('data-wsave') && Object.keys(patch).length) {
+        if (!setWell(td, patch)) { error.hidden = false; return; }
+        C.localReceipt('Сохранено');
+      }
+      sheet.close();
+      $('.wmood .wmore')?.focus({preventScroll: true});
+    }
+  };
+  sheet.showModal();
 }
 const SYM_GR = [['Боль', ['cramps', 'head', 'breast', 'back']], ['Тело', ['bloat', 'acne', 'tired', 'sleep']], ['Настроение и аппетит', ['mood', 'sweet']]];
 let cyMonth = null, cySel = null;
@@ -233,11 +269,11 @@ export function initWellness(ctx) {
   $('#tab-cycle').addEventListener('click', onCycleClick);
   // «Сегодня»: самочувствие одной кнопкой и «Скрыть»
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood],[data-wsc]');
+    const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood],.wmood .wmore');
     if (!b) return;
     const x = loadCycle(), td = C.today();
     if (b.dataset.wmood) { const cur = loadWell().days[td]?.mood, v = cur === b.dataset.wmood ? '' : b.dataset.wmood; if (setWell(td, {mood: v})) { C.localReceipt(v ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
-    if (b.dataset.wsc) { const k = b.dataset.wsc, cur = loadWell().days[td]?.[k], v = cur === b.dataset.v ? '' : b.dataset.v; if (setWell(td, {[k]: v})) { C.localReceipt(v ? 'Сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
+    if (b.matches('.wmood .wmore')) { openScales(td); return; }
     if (b.dataset.cymq) { if (setWell(td, {mood: b.dataset.cymq})) { renderCycle(); C.localReceipt('Самочувствие сохранено'); } }
     else { x.on = false; saveCycle(x); C.flash('Цикл скрыт. Вернуть можно в «Профиль → Цикл»', {label: 'Вернуть', fn: () => { const y = loadCycle(); y.on = true; saveCycle(y); }}); }
       });

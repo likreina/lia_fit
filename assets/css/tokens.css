@@ -35,10 +35,6 @@
   --d2: light-dark(#2f6fb5, #6fa8e8);
   --d3: light-dark(#c77700, #f0a23a);
   --d4: light-dark(#7a4bb0, #b590e6);
-  --s0: 4px;
-  --s1: 8px;
-  --s2: 16px;
-  --s3: 24px;
   --s4: 32px;
   --s5: 48px;
   --s6: 64px;
@@ -47,14 +43,21 @@
   --step: 52px;
   --row: 56px;
   --bar: 64px;
-  --round: 50%;
   --track: 40px;
-  --caption: 14px;
-  --body: 16px;
   --section: 20px;
   --title: 28px;
   --number: 40px;
   --leading: 36px;
+}
+/* «Сегодня» использует только геометрию, не меняя палитру старых компонентов. */
+.ds, #bento {
+  --s0: 4px;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --round: 50%;
+  --caption: 14px;
+  --body: 16px;
 }
 @media (min-width: 1024px) {
   .ds { --title: 32px; --leading: 40px; }

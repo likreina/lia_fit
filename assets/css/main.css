@@ -1764,10 +1764,7 @@ details:not([open]) > .morel{display:none}
 .lvn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}.lvn b{overflow-wrap:anywhere}.lvn small{flex-basis:100%;color:var(--mute);font-size:12px}
 .lva{display:flex;flex-wrap:wrap;gap:6px}
 /* ---- самочувствие: сон, энергия, мышцы, стресс (аудит 1А.2, раздел 14.2) ---- */
-.wmore{margin-top:10px}
-.wmore>summary{cursor:pointer;font-size:14px;font-weight:600;padding:4px 0}
-.wsc{display:grid;gap:6px;margin-top:10px}.wsc>span{font:600 11px/1.3 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.wsc .chips{display:flex;flex-wrap:wrap;gap:6px}
+
 /* ---- новая версия сайта (D-08) ---- */
 .updbar{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
 .updbar button{background:var(--bg);color:var(--ink);border:0}
@@ -2041,12 +2038,23 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .fmeal:last-child{border-bottom:0}
 .fmeal ul{margin:6px 0 0}
 .fwater{margin-bottom:12px}
-.wmood h3{margin:0 0 12px}
-.wmoods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wmoods button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border:1px solid var(--line);border-radius:var(--rl);background:var(--card2);color:var(--ink);font-size:13px;box-shadow:none}
-.wmoods button span{font-size:20px;line-height:1}
-.wmoods button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));font-weight:600}
-.wmst{margin:8px 0 0}
+.wmood.panel{padding:16px}
+@media(max-width:360px){.wmood .wmoods{margin-inline:-8px}}
+.wmood #wmh{margin:0 0 8px;font:700 16px/1.4 var(--text);letter-spacing:normal}
+.wmoods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wmoods button{min-width:0;min-height:44px;padding:2px 0;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:500 14px/1.3 var(--text);white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+.wmoods button[aria-pressed="true"],.wsc .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.wmood .wmore,.wmood .well-cycle{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink);font:500 14px/1.4 var(--text);text-align:left;white-space:normal;text-decoration:underline;text-underline-offset:3px}
+.wmood dialog{box-sizing:border-box;max-width:100%;width:480px;max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.wmood dialog::backdrop{background:rgb(0 0 0/.5)}
+.wmood dialog h2{font:700 20px/1.3 var(--text);letter-spacing:normal;margin:0}
+.wmood .wsc{display:grid;gap:8px;margin-top:8px}
+.wmood .wsc>span{font:500 14px/1.4 var(--text);color:var(--mute)}
+.wmood .wsc .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wmood .wsc .chip{min-height:44px;min-width:0;padding:4px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.well-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.well-actions button{flex:1;min-height:44px}
+@media(max-width:767px){.wmood dialog{margin:auto 0 0;width:100%;border-radius:16px 16px 0 0}}
 .wmdots{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
 .wmdots li{aspect-ratio:1;border-radius:4px;background:var(--card2);border:1px solid var(--line)}
 .wmdots .wm4{background:var(--ok);border-color:transparent}

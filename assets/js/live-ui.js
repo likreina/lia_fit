@@ -79,12 +79,22 @@ export function snapPair(w, step) {
   const q = w / step, lo = Math.floor(q + 1e-9) * step, hi = Math.ceil(q - 1e-9) * step;
   return Math.abs(q - Math.round(q)) < 1e-6 ? null : [+lo.toFixed(3), +hi.toFixed(3)];
 }
+// Выбранный подход известен только в текущей вкладке; в сохранённом черновике нет курсора.
+const overviewSelection = new WeakMap();
+function selectOverviewExercise(target) {
+  if(!S) return;
+  const control=target.closest('[data-f], [data-ok]');
+  const index=control?.closest('.lvx')?.dataset.i;
+  const selected=S.list[index];
+  if(selected) overviewSelection.set(S,selected);
+}
 export const liveActive = () => !!S;
 export function liveOverview() {
   if(!S) return null;
-  const sets=S.list.flatMap(ex=>ex.sets);
+  const sets=S.list.flatMap(ex=>ex.sets), selected=overviewSelection.get(S);
+  const exercise=selected&&S.list.includes(selected)&&selected.sets.some(set=>!set.done)?selected.ex:'';
   return {title:S.title||'Тренировка',elapsed:mmss(activeSec()),
-    done:sets.filter(set=>set.done).length,total:sets.length};
+    done:sets.filter(set=>set.done).length,total:sets.length,exercise};
 }
 export const liveDrafts = () => DR.map(d => ({title: d.title || 'Тренировка', saved: d.saved, n: d.list.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0)}));
 
@@ -335,6 +345,13 @@ export function renderTimer() {
     const card=liveOverview(), progress=t('{0} из {1} подходов',card.done,card.total);
     if(todayTime.textContent!==card.elapsed) todayTime.textContent=card.elapsed;
     if(todaySets.textContent!==progress) todaySets.textContent=progress;
+    const detail=$('#today-running-exercise');
+    if(detail){
+      const name=card.exercise?t('Сейчас: {0}',card.exercise):'';
+      const exercise=detail.querySelector('[data-current-live-exercise]');
+      if(exercise&&exercise.textContent!==name) exercise.textContent=name;
+      detail.hidden=!name;
+    }
   }
   const rb = $('#lv_rest'), paused = S.restPause > 0, left = paused ? S.restPause : rest;
   rb.hidden = !(left > 0);
@@ -509,6 +526,7 @@ export function initLive(ctx) {
       $('#lv_prog').textContent = progTxt();
     }
   });
+  $('#lv_list').addEventListener('focusin', e => selectOverviewExercise(e.target));
   $('#lv_list').addEventListener('input', e => {
     const t = e.target, li = t.closest('.lvx');
     if (!li || !t.dataset.f) return;
@@ -524,6 +542,7 @@ export function initLive(ctx) {
     $('#lv_list').children[i]?.querySelector(`[data-snap][data-k="${k}"]`) && ($('#lv_say').textContent = 'Такой вес не собрать блинами — выбери ближайший');
   });
   $('#lv_list').addEventListener('click', e => {
+    selectOverviewExercise(e.target);
     const b = e.target.closest('button');
     if (!b) return;
     const li = b.closest('.lvx'), i = li ? +li.dataset.i : -1, ex = S.list[i];

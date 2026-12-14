@@ -47,11 +47,13 @@ for (const [date, values] of Object.entries(wellnessDays)) {
     const previous = values.mood === '4' ? '1' : '4';
     await mood(previous).click();
     await page.locator('[data-qa=edit-mood]').click();
-    await card.locator('.wmore summary').click();
+    await card.locator('.wmore').click();
     for (const k of keys) {
       await expect(card.locator('[data-wsc="' + k + '"]')).toHaveCount(3);
       await score(k).click();
     }
+    expect(await read()).toEqual({mood: previous});
+    await card.locator('[data-wsave]').click();
     const expected = Object.fromEntries(keys.map(k => [k, values[k]]));
     expect(await read()).toEqual({...expected, mood: previous});
     await page.reload();
@@ -62,6 +64,7 @@ for (const [date, values] of Object.entries(wellnessDays)) {
     await page.reload();
     await page.locator('[data-qa=edit-mood]').click();
     await expect(mood(values.mood)).toHaveAttribute('aria-pressed', 'true');
+    await card.locator('.wmore').click();
     for (const k of keys) await expect(score(k)).toHaveAttribute('aria-pressed', 'true');
     expect(await read()).toEqual({...expected, mood: values.mood});
   });

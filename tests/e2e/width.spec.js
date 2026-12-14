@@ -1,6 +1,6 @@
 // Экран не ездит вбок: на телефоне ширина страницы равна ширине экрана — на всех вкладках,
 // в окне тренировки с длинными названиями и во всплывающих окнах.
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
 
 const TABS = ['progress', 'journal', 'program', 'library', 'other', 'steps', 'food', 'supps', 'growth', 'muscles', 'body', 'profile', 'health', 'cycle'];
 const WIDTHS = [320, 360, 390, 430];
@@ -42,7 +42,7 @@ test.describe('ширина страницы равна ширине экран�
     await page.addInitScript(() => localStorage.setItem('lia_disc', '1'));
     await withToken(page);
     await page.goto('/app/#journal');
-    await page.locator('#jlive').click();
+    await startJournalWorkout(page);
     for (const n of ['Разведение гантелей лёжа на наклонной скамье', 'Жим одной ногой, тренажёр 45° с блинами', 'Присед со штангой']) {
       await page.locator('#lv_q').fill(n);
       await page.locator('#lv_q').press('Enter');

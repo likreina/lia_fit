@@ -1,3 +1,4 @@
+import {rememberExerciseOpener} from './v2/exercise-detail.js';
 // Справочник упражнений: фильтры по мышцам, оборудованию, сложности; семейства и варианты; избранное.
 import {esc,dShort,plural,raz} from './core.js';
 import {CATALOG,EQ} from './catalog.js';
@@ -65,7 +66,7 @@ $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.lfav){const n=b.dataset.lfav,F=new Set(C.PR().favEx||[]);F.has(n)?F.delete(n):F.add(n);C.change({t:'prof',p:{favEx:[...F]}});renderLibrary();return}
   if(b.dataset.lgo)C.goGrowth(b.dataset.lgo);
   else if(b.dataset.ladd)C.openEd(null,false,b.dataset.ladd);
-  else if(b.dataset.ltq)C.openTQ(b.dataset.ltq)});
+  else if(b.dataset.ltq){rememberExerciseOpener(b);C.openTQ(b.dataset.ltq)}});
 }
 
 export function libraryFilters() {
