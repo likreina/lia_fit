@@ -82,9 +82,9 @@ test.describe('профиль, сводка, программы', () => {
     const ln = page.locator('#ovtoday .cyline');
     // самочувствие — отдельная карточка на «Сегодня», отметка сохраняется и переживает перезагрузку
     await page.locator('.wmood [data-wmood="1"]').click();
-    await expect(page.locator('.wmood .wmst')).toContainText('Сохранено: плохо');
+    await expect(page.locator('[data-today-mood]')).toHaveText('плохо');
     await page.reload();
-    await expect(page.locator('.wmood [data-wmood="1"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-today-mood]')).toHaveText('плохо');
     await expect(ln).toContainText('Самочувствие: плохо');
     await expect(ln).toContainText('лёгкая тренировка или отдых');
     await page.goto('/app/#cycle');
@@ -152,7 +152,8 @@ test('шаги: запись за день, цель и плитка на гла
   await page.locator('[data-sgoal="10000"]').click();
   await expect.poll(() => repo.data.profile.stepGoal).toBe(10000);
   await page.goto('/app/');
-  await expect(page.locator('#bento .kpi[aria-label="Шаги"]')).toContainText('8');
+  await page.locator('#bento .today-quick a[href="#steps"]').click();
+  await expect(page.locator('#s_today')).toContainText('8 500');
 });
 
 test('другие тренировки: запись со справочником, правка и удаление', async ({page, repo, errors}) => {
@@ -397,13 +398,15 @@ test('черновики и идущая тренировка — у каждо�
   await expect(page.locator('#onbv')).toBeVisible();
   await page.locator('#onb_later1').click();
   await expect(page.locator('#lvmini')).toBeHidden();
+  await expect(page.locator('#ovtoday[data-today-state=live]')).toHaveCount(0);
   await expect(page.locator('.tdraft li')).toHaveCount(0);
   // вернулись — тренировка на месте
   await page.locator('#pfbtn').click();
   await page.locator('#pfp .pfi', {hasText: 'Мой дневник'}).click();
   await expect(page.locator('#splash')).toHaveCount(0);
-  await expect(page.locator('#lvmini')).toBeVisible();
-  await page.locator('#lvmini').click();
+  const resume = page.locator('#ovtoday[data-today-state=live] [data-qa=live]');
+  await expect(resume).toBeVisible();
+  await resume.click();
   await expect(page.locator('#lv_list h3').first()).toHaveText('Ягодичный мост');
 });
 

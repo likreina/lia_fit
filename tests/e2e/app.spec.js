@@ -4,7 +4,7 @@ test.describe('просмотр', () => {
   test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page).toHaveTitle('STREBIVO');
-    await expect(page.locator('#bento .kpi, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
+    await expect(page.locator('#bento .today-summary, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
     await expect(page.locator('#st')).toContainText('Только просмотр');
     await page.goto('/app/#growth');
     await expect(page.locator('#list .ex').first()).toBeVisible();
@@ -48,7 +48,7 @@ test.describe('просмотр', () => {
     repo.status = 500;
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('GitHub не отвечает');
-    await expect(page.locator('#bento .kpi, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
+    await expect(page.locator('#bento .today-summary, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
   });
 
   test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {

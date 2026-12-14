@@ -11,9 +11,9 @@ test('цель по упражнению и замер с HTML в данных �
   repo.data.profile = {wgoal: 3, pseed: 2, goals: [{id: 'g1', ex: 'Ягодичный мост', w: 80, r: XSS}]};
   repo.data.body = [{id: 'm1', date: XSS, w: 60}, {id: 'm2', date: '2026-11-01', w: 61, n: XSS}];
   await withToken(page);
-  await page.goto('/app/');
+  await page.goto('/app/#sports');
   await expect(page.locator('#st')).toContainText('Сохранено');
-  await expect(page.locator('#bento .ovgoals li')).toContainText('<img');
+  await expect(page.locator('#overview-analytics .ovgoals li')).toContainText('<img');
   await page.goto('/app/#body');
   await expect(page.locator('#btb')).toContainText('img');
   expect(await injected(page)).toEqual({run: false, el: 0});

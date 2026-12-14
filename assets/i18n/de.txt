@@ -2925,3 +2925,13 @@ Die Einstellungen für „Heute“ konnten nicht gespeichert werden.
 Ernährung ist unter „Heute“ ausgeblendet
 Heute wurde kein Wasser erfasst
 Heute wurde noch nichts erfasst
+Tagesübersicht
+Mahlzeiten
+Diese Woche
+Neue Bestleistungen diese Woche
+Diese Woche noch kein Training
+Befinden nicht weiter bearbeiten
+Ein Ziel setzen
+Fortschritt ansehen
+Weitere Einträge
+Neue Bestleistung: {0} — {1}

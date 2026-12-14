@@ -12,8 +12,10 @@ let C=null,fDay=null,fPer=7,fEdit=null;
 export const foodDay=()=>fDay;
 // расход за день: ккал с часов у силовых + кардио и активности (часы или оценка по MET)
 function burnOn(d){const kg=num(C.PR().w)||C.lastBW();return C.W().filter(w=>w.date===d).reduce((s,w)=>s+(w.kcal>0?w.kcal:0),0)+(C.PR().acts||[]).filter(a=>a.date===d).reduce((s,a)=>s+(actKcal(a,kg)||0),0)}
+const targetFor=(base,burn)=>base?base+(C.ls.get('lia_addburn')==='1'?burn:0):null;
+export const foodTargetOn=day=>targetFor(C.nutPlan().target,burnOn(day));
 export function renderFood(){if(!C)return;renderRecipes();renderPicks();
-  $('#fday').value=fDay;const P=C.nutPlan(),t=dayTotals(C.FD(),fDay),burn=burnOn(fDay),addB=C.ls.get('lia_addburn')==='1',target=P.target?P.target+(addB?burn:0):null;
+  $('#fday').value=fDay;const P=C.nutPlan(),t=dayTotals(C.FD(),fDay),burn=burnOn(fDay),addB=C.ls.get('lia_addburn')==='1',target=targetFor(P.target,burn);
   const bar=(v,max,cls='')=>`<span class="fbar ${cls}" aria-hidden="true"><i style="width:${Math.min(100,max?v/max*100:0).toFixed(1)}%"></i></span>`;
   const left=target?target-t.kcal:null;
   C.setHTML($('#fsum'),`<div class="fsh"><span class="note">Дневная цель${P.target&&GOALS[C.PR().goal]?' · '+esc(GOALS[C.PR().goal]):''}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${C.kc(t.kcal)}</b><span class="note">${target?`из ${C.kc(target)} ккал`:'ккал'}</span></div>
@@ -99,7 +101,7 @@ export function openFD(meal,e){fEdit=e||null;$('#fdvt').textContent=e?'Изме�
   $('#fd_only').checked=!!(e&&e.k100==null);$('#fd_kc').value=e?.kcal?fmt(e.kcal):'';$('#fd_del').hidden=!e;$('#fd_err').textContent='';$('#fd_sug').innerHTML='';fdTot();
   C.openOv($('#fdv'));(C.mob.matches?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
 export function initFood(ctx){C=ctx;fDay=C.today();
-$('#fsum').addEventListener('change',e=>{if(e.target.id==='fburn'){C.ls.set('lia_addburn',e.target.checked?'1':'0');renderFood()}});
+$('#fsum').addEventListener('change',e=>{if(e.target.id==='fburn'){C.ls.set('lia_addburn',e.target.checked?'1':'0');renderFood();C.onLocal()}});
 {$('#p_act').innerHTML=ACTIVITY.map(([v,n,d])=>`<option value="${v}">${esc(n)}: ${esc(d)}</option>`).join('');
  $('#p_f').innerHTML=Object.entries(FORMULAS).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
  $('#p_goal').innerHTML=Object.entries(GOALS).map(([k,n])=>`<button type="button" data-goal="${k}" aria-pressed="false">${esc(n)}</button>`).join('');

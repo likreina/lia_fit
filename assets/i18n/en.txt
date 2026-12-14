@@ -2925,3 +2925,13 @@ Could not save the Today settings.
 Nutrition is hidden from Today
 No water logged today
 Nothing has been logged today
+Day summary
+Meals
+This week
+New personal bests this week
+No workouts this week yet
+Close wellness editing
+Set a goal
+View progress
+Other entries
+New record: {0} — {1}

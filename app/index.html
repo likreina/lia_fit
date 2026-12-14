@@ -78,6 +78,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <main id="main" tabindex="-1">
 <div id="sectionHead" class="ds"><div class="sectionRow">
 <button type="button" id="routeBack" aria-label="Назад" hidden>‹</button>
+<span id="today-date" class="note" hidden></span>
 <h2 id="sectionTitle" tabindex="-1"></h2>
 <button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden>⋯</button>
 <button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden>⋯</button>
@@ -93,6 +94,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-sports" hidden><div class="wrap">
   <h2 class="tabh">Прогресс</h2>
+  <div class="bento" id="overview-analytics"></div>
+  <div id="jheat"></div>
   <div id="spt"></div>
 </div></section>
 <section class="band" id="tab-growth" hidden><div class="wrap">
@@ -222,7 +225,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" hidden></div>
   <div id="journalSplit"><div class="wkscroll"><div class="wk" id="wk"></div></div><aside id="workoutCard" hidden></aside></div>
   <div class="more"><button type="button" id="jall">Показать все</button></div>
-  <div id="jheat"></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
 </div></section>

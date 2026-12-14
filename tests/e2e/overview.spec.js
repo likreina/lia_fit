@@ -5,7 +5,7 @@ test.describe('обзор', () => {
     await page.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
     await page.goto('/app/');
     await expect(page.locator('#ovtoday h3')).toContainText('Сегодня');
-    await expect(page.locator('#ovtoday .ovdate')).toContainText('8 декабря');
+    await expect(page.locator('#today-date')).toContainText('8 декабря');
     await expect(page.locator('#mhint .ovstale li').first()).toContainText(/дн/, {useInnerText: false});
     const rep = page.locator('#ovtoday [data-ovday]');
     if (await rep.count()) {
@@ -23,14 +23,14 @@ test.describe('обзор', () => {
 
   test('итоги: цель на неделю, серия, переключение периода, цели упражнений', async ({page, repo, errors}) => {
     await withToken(page);
-    await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
-    await page.goto('/app/');
+    await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
+    await page.goto('/app/#sports');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await expect(page.locator('#bento .trep h3')).toHaveText('Твоя неделя в цифрах');
-    await expect(page.locator('#bento .trep .trk > div').first()).toContainText('Тренировки');
-    await page.locator('#bento [data-op="30"]').click();
-    await expect(page.locator('#bento [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 13');
+    await expect(page.locator('#overview-analytics .trep h3')).toHaveText('Твоя неделя в цифрах');
+    await expect(page.locator('#overview-analytics .trep .trk > div').first()).toContainText('Тренировки');
+    await page.locator('#overview-analytics [data-op="30"]').click();
+    await expect(page.locator('#overview-analytics [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#overview-analytics .rleg li').first()).toContainText('/ 13');
     await expect(page.locator('#orh')).toHaveText('Цель на месяц');
     // цель тренировок в неделю меняется в анкете
     await page.locator('a[data-grp=profile]').click();
@@ -40,17 +40,17 @@ test.describe('обзор', () => {
     await page.locator('#onb_ok').check();
     await page.locator('#onbform button[type=submit]').click();
     await expect.poll(() => repo.data.profile?.wgoal).toBe(4);
-    await page.goto('/app/');
-    await page.locator('#bento [data-op="7"]').click();
-    await expect(page.locator('#bento .rleg li').first()).toContainText('/ 4');
+    await page.goto('/app/#sports');
+    await page.locator('#overview-analytics [data-op="7"]').click();
+    await expect(page.locator('#overview-analytics .rleg li').first()).toContainText('/ 4');
     await page.locator('#og_ex').selectOption('Ягодичный мост');
     await page.locator('#og_w').fill('80');
     await page.locator('#og_r').fill('8');
     await page.locator('#ovgf button[type=submit]').click();
-    await expect(page.locator('#bento .ovgoals li')).toContainText('Ягодичный мост — 80 кг × 8');
+    await expect(page.locator('#overview-analytics .ovgoals li')).toContainText('Ягодичный мост — 80 кг × 8');
     await expect.poll(() => repo.data.profile?.goals?.length).toBe(1);
-    await page.locator('#bento [data-gdel]').click();
-    await expect(page.locator('#bento .ovgoals li')).toHaveCount(0);
+    await page.locator('#overview-analytics [data-gdel]').click();
+    await expect(page.locator('#overview-analytics .ovgoals li')).toHaveCount(0);
   });
 
   test('в форме — совет прогрессии', async ({page, repo, errors}) => {

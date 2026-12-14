@@ -66,7 +66,7 @@ export function createShell(app) {
       $('#routeMore').setAttribute('aria-expanded','false');
     }
     $('#routeBack').hidden = $('#routeMore').hidden = !nested;
-    $('#todayMore').hidden=t!=='progress';
+    $('#todayMore').hidden=$('#today-date').hidden=t!=='progress';
     title.textContent = nested ? (t==='other' ? tr('Новая тренировка') : t==='journal' ? tr('Тренировка') :
       $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : active.textContent.trim();
     sub.classList.toggle('ds',desktop.matches);

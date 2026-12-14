@@ -40,12 +40,14 @@ const SCREENS = [
   {name: 'wellness', url: '/app/', token: true, act: async p => {
     const w = p.locator('.wmood');
     await w.locator('[data-wmood]').nth(1).click();
+    await p.locator('[data-qa=edit-mood]').click();
     if (!(await w.locator('details.wmore').evaluate(d => d.open))) await w.locator('details.wmore > summary').click();
     for (const k of await w.locator('.wsc .chips').all()) await k.locator('[data-wsc]').nth(1).click();
     await p.reload(); await p.waitForLoadState('networkidle');
   }, check: async p => {
     const w = p.locator('.wmood');
     await tab(p, 'progress');
+    await p.locator('[data-qa=edit-mood]').click();
     await expect(w.locator('[data-wmood]').nth(1)).toHaveAttribute('aria-pressed', 'true');
     await expect(w.locator('details.wmore')).toHaveAttribute('open', '');
     expect(await w.locator('.wsc [data-wsc][aria-pressed=true]').count()).toBe(await w.locator('.wsc').count());

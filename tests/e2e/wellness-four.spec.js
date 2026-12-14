@@ -11,24 +11,26 @@ test('B-03: «Отлично» сохраняется после перезаг�
   await page.goto('/app/');
   const excellent = page.locator('.wmood [data-wmood="4"]');
   const stored = () => page.evaluate(d => JSON.parse(localStorage.lia_well || '{}').days?.[d]?.mood, date);
+  await page.locator('[data-qa=edit-mood]').click();
   await excellent.click();
-  await expect(page.locator('.wmood .wmst')).toContainText('Сохранено: отлично');
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
   expect(await stored()).toBe('4');
   await page.reload();
-  await expect(excellent).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
   if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#bk').click()]);
   const buffer = readFileSync(await download.path());
   expect(JSON.parse(buffer).local.well.days).toEqual(wellnessDays);
   // Изменить значение, чтобы проверка не прошла за счёт оставшейся локальной отметки.
   await page.reload();
+  await page.locator('[data-qa=edit-mood]').click();
   await page.locator('.wmood [data-wmood="2"]').click();
   expect(await stored()).toBe('2');
   await page.evaluate(() => localStorage.removeItem('lia_well'));
   await page.locator('#imp').setInputFiles({name: 'synthetic.json', mimeType: 'application/json', buffer});
   await expect.poll(stored).toBe('4');
   await page.reload();
-  await expect(excellent).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
   expect(await page.evaluate(() => JSON.parse(localStorage.lia_well).days)).toEqual(wellnessDays);
 });
 
@@ -44,6 +46,7 @@ for (const [date, values] of Object.entries(wellnessDays)) {
     await expect(card.locator('[data-wmood]')).toHaveCount(4);
     const previous = values.mood === '4' ? '1' : '4';
     await mood(previous).click();
+    await page.locator('[data-qa=edit-mood]').click();
     await card.locator('.wmore summary').click();
     for (const k of keys) {
       await expect(card.locator('[data-wsc="' + k + '"]')).toHaveCount(3);
@@ -52,10 +55,12 @@ for (const [date, values] of Object.entries(wellnessDays)) {
     const expected = Object.fromEntries(keys.map(k => [k, values[k]]));
     expect(await read()).toEqual({...expected, mood: previous});
     await page.reload();
+    await page.locator('[data-qa=edit-mood]').click();
     await expect(mood(previous)).toHaveAttribute('aria-pressed', 'true');
     await mood(values.mood).click();
     expect(await read()).toEqual({...expected, mood: values.mood});
     await page.reload();
+    await page.locator('[data-qa=edit-mood]').click();
     await expect(mood(values.mood)).toHaveAttribute('aria-pressed', 'true');
     for (const k of keys) await expect(score(k)).toHaveAttribute('aria-pressed', 'true');
     expect(await read()).toEqual({...expected, mood: values.mood});

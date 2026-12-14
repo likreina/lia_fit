@@ -3,16 +3,21 @@ import {test, expect, withToken} from './fixtures.js';
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
   await page.goto('/app/');
-  const first = page.locator('#bento > *').first();
-  await expect(first).toHaveId('ovtoday');
+  const first = page.locator('#bento .today-main > *').first();
+  await expect(first).toHaveClass(/today-summary/);
   await expect(page.locator('.qacts a, .qacts button')).toHaveCount(4);
   await expect(page.locator('.qacts .primary')).toHaveCount(0);
   await expect(page.locator('#ovtoday[data-today-state=done]')).toBeVisible();
   await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
+  await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
+  await page.locator('#bento .today-week-link').click();
+  await expect(page).toHaveURL(/#sports$/);
   await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
   await page.locator('[data-op="30"]').click();
   await expect(page.locator('.trep h3')).toHaveText('Твой месяц в цифрах');
+  await page.getByRole('link',{name:'Сегодня',exact:true}).click();
+  await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
   await page.locator('#ovtoday button[data-qa="w"]').click();
   await expect(page.locator('#dt')).toBeVisible();
 });
@@ -144,6 +149,7 @@ test('V-02: на «Сегодня» плавающая «+» не закрыва
     }
   }
   // открытая клавиатура: пока поле в фокусе, нижняя панель не закрывает ввод
+  await page.goto('/app/#sports');
   await page.evaluate(() => { document.getElementById('ovgadd').open = true; });
   await page.locator('#og_w').focus();
   await expect(page.locator('nav.tabs')).toBeHidden();

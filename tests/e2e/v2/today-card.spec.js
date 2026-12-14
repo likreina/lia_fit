@@ -83,7 +83,7 @@ test('UX-03: быстрые действия идут за самочувств�
   await page.goto('/app/?demo#progress');
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const quick=page.locator('#bento .today-quick');
-  const order=await page.locator('#bento').evaluate(el=>[...el.children].map(node=>node.className));
+  const order=await page.locator('#bento .today-main').evaluate(el=>[...el.children].map(node=>node.className));
   expect(order.findIndex(x=>x.includes('wmood'))).toBeLessThan(order.findIndex(x=>x.includes('today-quick')));
   await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги']);
   for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(72);
@@ -147,5 +147,121 @@ test('UX-03: ошибка записи настроек не скрывает д
   await expect(panel.locator('[role=status]')).toContainText('Не удалось сохранить');
   await expect(panel).toBeVisible();
   await expect(page.locator('#bento .wmood')).toHaveCount(1);
+  expect(repo.puts).toHaveLength(0);
+});
+
+test('UX-03: сводка, приёмы пищи и фиксированная неделя без дублей',async({page,repo,errors})=>{
+  const session={id:'ux03-week',date:'2026-12-14',gym:'A',min:45,items:[{ex:'Жим',w:30,s:3,r:8}]};
+  repo.data.workouts=[session];
+  repo.data.profile={wgoal:3};
+  repo.data.food=[
+    {id:'ux03-meal-1',date:'2026-12-15',name:'QA Food A',meal:'breakfast',kcal:120},
+    {id:'ux03-meal-2',date:'2026-12-15',name:'QA Food B',meal:'lunch',kcal:260}
+  ];
+  await withToken(page);
+  await page.clock.setFixedTime(dated);
+  await page.goto('/app/#progress');
+  await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  const summary=page.locator('#bento .today-summary');
+  await expect(summary.locator('.today-stat')).toHaveCount(2);
+  await expect(summary.locator('#today-stat-train + .today-stat-value .sr')).toHaveText('Тренировки 1 из 3');
+  await expect(summary.locator('#today-stat-food + .today-stat-value')).toHaveText('380 ккал');
+  await expect(page.locator('#bento .today-meals h3')).toContainText('380 ккал');
+  await expect(page.locator('#bento .today-meals dl dd')).toHaveText(['120 ккал','260 ккал']);
+  const week=page.locator('#bento .today-week');
+  await expect(week).toContainText('720 кг');
+  await expect(week).toContainText('45 мин');
+  await expect(page.locator('#bento [data-op],#bento .ovgoals,#bento .brecs')).toHaveCount(0);
+  await page.locator('#bento .today-week-link').click();
+  await expect(page).toHaveURL(/#sports$/);
+  await expect(page.locator('#overview-analytics [data-op="30"]')).toBeVisible();
+  await expect(page.locator('#overview-analytics .ovgoals')).toBeVisible();
+  await expect(page.locator('#jheat')).toBeVisible();
+  await page.locator('#overview-analytics [data-op="30"]').click();
+  await page.goBack();
+  await expect(week).toContainText('Эта неделя');
+  await expect(week).toContainText('720 кг');
+  expect(repo.puts).toHaveLength(0);
+});
+
+test('UX-03: без заданной цели нет вымышленного кольца; самочувствие можно изменить из сводки',async({page,repo,errors})=>{
+  repo.data.profile={sex:'m'};
+  repo.data.workouts=[{id:'ux03-before',date:'2026-11-01',gym:'A',items:[{ex:'Жим',w:12,s:1,r:8}]}];
+  await withToken(page);
+  await page.clock.setFixedTime(dated);
+  await page.goto('/app/#progress');
+  await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  await expect(page.locator('#today-stat-train + .today-stat-value b')).toHaveText('0');
+  await expect(page.locator('#bento .today-ring-train')).toHaveCount(0);
+  await expect(page.locator('#bento .today-summary a[href="#profile"]')).toHaveText('Задать цель');
+  await page.locator('#bento [data-wmood="4"]').click();
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
+  await expect(page.locator('#bento .wmood')).toHaveCount(0);
+  await page.locator('[data-qa=edit-mood]').click();
+  await expect(page.locator('#bento [data-wmood="4"]')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#bento [data-wmood="3"]').click();
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
+  await page.reload();
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
+  await expect(page.locator('#bento .wmood')).toHaveCount(0);
+});
+
+test('UX-03: две колонки только на широком экране, чтение сводки перед карточкой',async({page,repo,errors})=>{
+  await page.goto('/app/?demo#progress');
+  const summary=page.locator('#bento .today-summary'),hero=page.locator('#ovtoday'),aside=page.locator('#bento .today-aside');
+  await expect(summary).toBeVisible();
+  for(const width of [320,390,768,1280]){
+    await page.setViewportSize({width,height:844});
+    const [s,h,a]=await Promise.all([summary.boundingBox(),hero.boundingBox(),aside.boundingBox()]);
+    expect(s.y).toBeLessThan(h.y);
+    if(width>=900) expect(a.x).toBeGreaterThan(h.x+h.width);
+    else expect(a.y).toBeGreaterThan(h.y);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test('UX-03: авто показывает воду при известной норме без выдуманного объёма',async({page,repo,errors})=>{
+  repo.data.profile={w:70};
+  repo.data.water={};
+  await withToken(page);
+  await page.goto('/app/#progress');
+  await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  await expect(page.locator('#bento .today-water')).toContainText('Сегодня вода не записана');
+  await expect(page.locator('#bento .today-water')).not.toContainText('0 л');
+});
+
+test('UX-03: выбранный вид спорта открывается из быстрых действий',async({page,repo,errors})=>{
+  repo.data.profile={sports:[{id:'strength',freq:2},{id:'run',freq:3}]};
+  await withToken(page);
+  await page.addInitScript(()=>localStorage.setItem('lia_ctx','run'));
+  await page.goto('/app/#progress');
+  await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  await expect(page.locator('#ctxs')).toHaveValue('run');
+  await expect(page.locator('#bento .today-quick').locator('a,button')).toHaveText(['Бег','Вода','Замер','Шаги']);
+  await page.locator('#bento .today-quick [data-qa=sport]').click();
+  await expect(page.locator('#aform')).toBeVisible();
+  await expect(page.locator('#a_type')).toHaveValue('run');
+  expect(repo.puts).toHaveLength(0);
+});
+
+test('UX-03: карточка питания использует ту же дневную норму, что и дневник',async({page,repo,errors})=>{
+  const day='2026-12-15';
+  await withToken(page);
+  await page.clock.setFixedTime(dated);
+  repo.data.profile={w:70,h:170,by:1990,sex:'f'};
+  repo.data.workouts=[{id:'today-burn',date:day,gym:'A',kcal:120,items:[{ex:'Жим',w:30,s:1,r:8}]}];
+  repo.data.food=[{id:'today-intake',date:day,name:'QA Food',meal:'breakfast',kcal:380}];
+  await page.goto('/app/#progress');
+  const nutrition=page.locator('#today-stat-food').locator('..');
+  await expect(nutrition.locator('.today-ring-food')).toHaveCount(1);
+  const before=(await nutrition.locator('a').textContent()).trim();
+  await nutrition.locator('a').click();
+  const remaining=page.locator('#fsum .fleft');
+  await expect(remaining).toHaveText(before);
+  await page.locator('#fburn').check();
+  await expect(remaining).not.toHaveText(before);
+  const after=(await remaining.textContent()).trim();
+  await page.goBack();
+  await expect(nutrition.locator('a')).toHaveText(after);
   expect(repo.puts).toHaveLength(0);
 });
