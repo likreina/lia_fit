@@ -12,10 +12,31 @@ const pill=(row,key)=>`<i data-level="${row.scales[key]??'missing'}"></i>`;
 const strip=rows=>`<div class="rx-bars" aria-hidden="true">${rows}</div>`;
 const under=(key,list)=>`<p class="note"><b>${text(key)}</b> ${list}</p>`;
 const direction=(step,label,off=false)=>`<button type="button" class="ghost" data-rx-step="${step}" aria-label="${text(label)}"${off?' disabled':''}>${step<0?'‹':'›'}</button>`;
-function strengthHTML(title,rows){
-  return `<section class="rx-card"><h3>${text(title)}</h3><p class="note">${text('Предварительно')} · ${text('По всем сопоставимым тренировкам')}</p>
-  <div class="rx-table"><table><thead><tr><th scope="col"><span class="sr">${text(title)}</span></th><th scope="col">${text('Тренировок')}</th><th scope="col">${text('% от лучшего')}</th></tr></thead><tbody>
-  ${rows.map(row=>`<tr><th scope="row">${esc(text(row.name))}</th><td>${row.n}</td><td>${row.n>=RECOVERY_WORKOUTS&&row.str!=null?`${esc(fmt(Math.round(row.str*100)))} %`:'— · '+text('Мало данных')}</td></tr>`).join('')}</tbody></table></div></section>`;
+const historyLanguage={
+  ru:{legend:'Обозначения графика',height:'Высота: плохо → отлично',phase:'Фаза',relative:'% от лучшего',phases:['Менструальная','Фолликулярная','Овуляция','Лютеиновая']},
+  en:{legend:'Chart legend',height:'Height: poor → excellent',phase:'Phase',relative:'% of best result',phases:['Menstrual','Follicular','Ovulation','Luteal']},
+  de:{legend:'Diagrammlegende',height:'Höhe: schlecht → ausgezeichnet',phase:'Phase',relative:'% vom Bestwert',phases:['Menstruation','Follikelphase','Eisprung','Lutealphase']},
+};
+const historyCopy=()=>historyLanguage[locale().slice(0,2)]||historyLanguage.ru;
+const phaseKeys=['menses','follicular','ovulation','luteal'];
+function moodLegend(){
+  const copy=historyCopy();
+  return `<ul class="rx-mood-legend" aria-label="${copy.legend}">
+    <li><i class="rx-key-height" aria-hidden="true"></i>${copy.height}</li>
+    <li><i class="rx-key-missing" aria-hidden="true"></i>${text('Нет отметки — не ноль')}</li>
+    <li><i class="rx-key-training" aria-hidden="true"></i>${text('Тренировка')}</li>
+  </ul>`;
+}
+function strengthHTML(title,rows,phase=false){
+  const copy=historyCopy(),id=phase?'rx-phase-strength':'rx-mood-strength';
+  return `<section class="rx-card${phase?' rx-phase-card':''}"><h3 id="${id}">${text(title)}</h3><p class="note">${text('Предварительно')} · ${text('По всем сопоставимым тренировкам')}</p>
+  <div class="rx-table"><table aria-labelledby="${id}"><thead><tr><th scope="col">${phase?copy.phase:`<span class="sr">${text(title)}</span>`}</th><th scope="col">${phase?copy.relative:text('% от лучшего')}</th><th scope="col">${text('Тренировок')}</th></tr></thead><tbody>
+  ${rows.map(row=>{
+    const index=phase?phaseKeys.indexOf(row.k):-1,name=index>=0?copy.phases[index]:text(row.name);
+    const enough=row.n>=RECOVERY_WORKOUTS&&row.str!=null;
+    return `<tr><th scope="row">${index>=0?`<i class="rx-phase-key" data-phase="${index+1}" aria-hidden="true"></i>`:''}<span class="rx-strength-name">${esc(name)}</span></th>
+      <td>${enough?`${esc(fmt(Math.round(row.str*100)))} %`:'—'}</td><td>${row.n}${enough?'':`<small>${text('Мало данных')}</small>`}</td></tr>`;
+  }).join('')}</tbody></table></div></section>`;
 }
 export const recoveryLinkHTML=()=>`<a class="rx-link" href="#recovery">${text('Восстановление')}</a>`;
 
@@ -33,13 +54,13 @@ export function recoveryHTML(facts,selected,latest){
     `<p class="note">${text('Покажем, когда появится неделя отметок')} · ${facts.scaled} / ${RECOVERY_DAYS}</p>`;
   const button=(delta,label,off)=>`<button type="button" class="ghost" data-rx-day="${delta}" aria-label="${text(label)}"${off?' disabled':''}>${delta<0?'‹':'›'}</button>`;
   return head+`<div class="rx-grid"><section class="rx-card"><h3>${text('Настроение')}</h3>
-  ${under('Отмечено дней',`${facts.marked} / ${RECOVERY_DAYS}`)}${mood}
+  ${under('Отмечено дней',`${facts.marked} / ${RECOVERY_DAYS}`)}${mood}${moodLegend()}
   <div class="rx-day" role="group" aria-label="${text('Настроение')}">${button(-1,'Предыдущий день',position<=0)}
     <output role="status" aria-live="polite">${esc([d(row.date),selectedMood?text(selectedMood):text('Нет отметки — не ноль'),row.trained?text('Тренировка'):'',...selectedScales].filter(Boolean).join(' · '))}</output>
     ${button(1,'Следующий день',position>=facts.days.length-1)}</div></section>
   <section class="rx-card rx-scales"><h3>${text('Сон, энергия, мышцы, стресс')}</h3>${scopes}</section></div>
   ${facts.strength?strengthHTML('Сила в дни с разной оценкой',facts.strength.moods):`<section class="rx-card"><h3>${text('Сила в дни с разной оценкой')}</h3><p class="note">${text('Мало данных')} · ${facts.observations} / ${RECOVERY_MARKS}</p></section>`}
-  ${!facts.cycleOn?`<section class="rx-card"><h3>${text('Цикл не отслеживается')}</h3><p class="note">${text('История самочувствия доступна и без цикла.')}</p></section>`:facts.strength?strengthHTML('Сила по фазам цикла',facts.strength.phases):''}
+  ${!facts.cycleOn?`<section class="rx-card"><h3>${text('Цикл не отслеживается')}</h3><p class="note">${text('История самочувствия доступна и без цикла.')}</p></section>`:facts.strength?strengthHTML('Сила по фазам цикла',facts.strength.phases,true):''}
   <details class="rx-card rx-method"><summary>${text('Как считается')}</summary><p class="note">${text('Это совпадение по датам, а не причина.')}</p></details>`;
 }
 
