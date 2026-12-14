@@ -6,7 +6,9 @@ import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
 import {actKcal} from './activity-ui.js';
 import {foodWeekHTML} from './v2/food-week.js';
 import {foodWaterHTML} from './v2/food-water.js';
+import {chooserCopy,chooserRows,chooserRowHTML,fromManufacturer} from './v2/food-chooser.js';
 import {wellnessText as text} from './v2/wellness-copy.js';
+import {locale} from './i18n.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -94,19 +96,52 @@ function renderGoal(P){
     ${(()=>{const A=adaptiveTDEE(C.FD(),C.B(),C.today());return A.ok?`<div class="adapt"><h4>Реальный расход по твоим данным</h4><p><b>≈ ${C.kc(A.tdee)} ккал в день</b> — за 3 недели: в среднем ${C.kc(A.avg)} ккал, вес ${A.slopeWeek>0?'+':A.slopeWeek<0?'−':''}${fmt(Math.abs(Math.round(A.slopeWeek*100)/100))} кг в неделю (${A.logged} дн. с записями, ${A.weighIns} замера).</p><p class="note">Формула даёт ${C.kc(P.tdee)} ккал. Для цели по реальному расходу: <b>${C.kc(A.tdee+P.delta)} ккал</b>. Считай всё съеденное — пропуски занижают расход.</p></div>`:`<p class="note adapt">Реальный расход по весу и еде появится, когда будет ${esc(A.need)} (сейчас: ${A.logged} дн. с записями, ${A.weighIns} замера).</p>`})()}
     <p class="note">Формулы дают оценку: реальный расход отличается на 10–15 %. Через 2–3 недели сверь итоги с изменением веса и поправь активность.</p>`);
 }
-const myFoods=()=>[...recipeFoods(),...myFoods0()];
 export const myFoods0=()=>{const m=new Map();for(const e of [...C.FD()].sort((a,b)=>a.date<b.date?1:-1))if(e.name&&e.k100!=null&&!m.has(e.name.toLowerCase()))m.set(e.name.toLowerCase(),[e.name,e.k100,e.p100??null,e.f100??null,e.c100??null,true]);return [...m.values()]};
-const fdBtn=x=>`<button type="button" role="option" class="fdo" data-fo='${esc(JSON.stringify(x.slice(0,5)).replace(/'/g,'&#39;'))}'>${esc(x[0])}<small>${C.kc(x[1])} ккал · ${x[2]==null||x[3]==null||x[4]==null?'БЖУ: нет данных':`Б ${fmt(x[2])} г · Ж ${fmt(x[3])} г · У ${fmt(x[4])} г`}${x[5]?' · моё':''}</small></button>`;
-let offT=0,offAC=null;
-function fdSug(){const raw=$('#fd_q').value.trim(),q=raw.toLowerCase().replace(/ё/g,'е');clearTimeout(offT);offAC?.abort();$('#fd_off').textContent='';if(!q){$('#fd_sug').innerHTML='';return}
-  const L=isBarcode(raw)?[]:[...myFoods(),...FOODS].filter((x,i,a)=>x[0].toLowerCase().replace(/ё/g,'е').includes(q)&&a.findIndex(y=>y[0]===x[0])===i).slice(0,8);
-  $('#fd_sug').innerHTML=L.map(fdBtn).join('');
-  if(raw.length<3)return;
-  offT=setTimeout(async()=>{offAC=new AbortController();$('#fd_off').textContent='Ищу товары производителей…';
-    try{const R=await searchOFF(raw,offAC.signal);if($('#fd_q').value.trim()!==raw)return;
-      $('#fd_off').textContent=R.length?'':isBarcode(raw)?'Товар с таким штрихкодом не найден — введи значения с упаковки.':L.length?'':'Ничего не нашлось — попробуй короче или введи значения с упаковки.';
-      if(R.length)$('#fd_sug').insertAdjacentHTML('beforeend',`<p class="fdsh">Товары производителей</p>${R.map(fdBtn).join('')}`)}
-    catch(e){if(e.name!=='AbortError')$('#fd_off').textContent='База производителей сейчас недоступна — проверь интернет или введи значения вручную.'}},500)}
+let offT=0,offAC=null,fdRequest=0,fdSource='recent';
+const usableSearch=()=>!fEdit&&!$('#fd_only').checked&&$('#fdv').classList.contains('on')&&!$('#fdv').classList.contains('out');
+function cancelOFF(){clearTimeout(offT);offAC?.abort();offAC=null;fdRequest++}
+function fdSug(){
+  cancelOFF();
+  const t=chooserCopy(),query=$('#fd_q').value.trim(),suggestions=$('#fd_sug'),status=$('#fd_off'),tabs=$('#fd_sources');
+  const enabled=usableSearch(),offline=navigator.onLine===false;
+  tabs.hidden=!enabled||!!query||!!fEdit;
+  for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.fdSource===fdSource));
+  $('#fd_quick').hidden=!enabled||!!fEdit;
+  suggestions.textContent='';status.textContent='';
+  if(!enabled||fEdit&&!query)return;
+  const rows=chooserRows({entries:C.FD(),own:myFoods0(),recipes:recipeFoods(),catalogue:FOODS,source:fdSource,query,isBarcode:isBarcode(query)});
+  suggestions.innerHTML=rows.map(chooserRowHTML).join('');
+  if(offline){status.textContent=t.offline;return}
+  if(!query){if(!rows.length)status.textContent=t.none;return}
+  if(query.length<3){if(!rows.length)status.textContent=t.noMatch;return}
+  const request=fdRequest;
+  offT=setTimeout(async()=>{
+    if(!usableSearch()||navigator.onLine===false||request!==fdRequest)return;
+    const controller=new AbortController();offAC=controller;
+    try{
+      const found=await searchOFF(query,controller.signal);
+      if(controller.signal.aborted||request!==fdRequest||!usableSearch()||navigator.onLine===false)return;
+      if(found.length)suggestions.insertAdjacentHTML('beforeend',`<p class="fdsh">${t.products}</p>${found.map(row=>chooserRowHTML(fromManufacturer(row))).join('')}`);
+      else if(!rows.length)status.textContent=t.noMatch;
+    }catch(error){if(error.name!=='AbortError'&&request===fdRequest&&usableSearch())status.textContent=t.failure}
+  },500);
+}
+function bindFoodChooser(){
+  const t=chooserCopy(),input=$('#fd_q'),suggestions=$('#fd_sug');
+  const tabs=document.createElement('div');tabs.id='fd_sources';tabs.className='fd-sources';tabs.setAttribute('role','group');tabs.setAttribute('aria-label',t.sources);
+  for(const key of ['recent','own','recipes']){
+    const button=document.createElement('button');button.type='button';button.className='chip';button.dataset.fdSource=key;button.textContent=t[key];tabs.append(button);
+  }
+  tabs.addEventListener('click',event=>{const button=event.target.closest('[data-fd-source]');if(!button)return;fdSource=button.dataset.fdSource;fdSug()});
+  const quick=document.createElement('button');quick.type='button';quick.id='fd_quick';quick.className='lnk';quick.textContent=t.manual;
+  quick.addEventListener('click',()=>{$('#fd_only').checked=true;fdSug();fdTot();$('#fd_kc').focus()});
+  suggestions.before(tabs);suggestions.after(quick);suggestions.setAttribute('role','group');
+  input.setAttribute('enterkeyhint','search');input.placeholder=t.find;
+  input.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||event.isComposing||!usableSearch())return;event.preventDefault();fdSug();
+  });
+  for(const event of ['offline','online'])addEventListener(event,()=>{if(usableSearch())fdSug()});
+}
 export function fdTot(){const only=$('#fd_only').checked;$('.fdkcal').hidden=!only;$('.fdnums').hidden=only;
   const e=fdEntry();$('#fd_tot').textContent=e?(()=>{const x=entryTotals(e);return `${C.kc(x.kcal)} ккал${only?'':` · Б ${Math.round(x.p)} г · Ж ${Math.round(x.f)} г · У ${Math.round(x.c)} г`}`})():''}
 function fdEntry(){const name=$('#fd_q').value.trim(),meal=$('#fd_meal').value;
@@ -166,12 +201,12 @@ function setupFoodEditor(){
   };
 }
 let showFoodEditor;
-export function openFD(meal,e){fEdit=e||null;$('#fd_meal').value=e?.meal||meal||'snack';
-  clearTimeout(offT);offAC?.abort();$('#fd_off').textContent='';
+export function openFD(meal,e){fEdit=e||null;fdSource='recent';$('#fd_meal').value=e?.meal||meal||'snack';
+  cancelOFF();$('#fd_off').textContent='';
   $('#fd_q').value=e?.name||'';$('#fd_g').value=e?.g?fmt(e.g):'';$('#fd_k').value=e?.k100!=null?fmt(e.k100):'';$('#fd_p').value=e?.p100!=null?fmt(e.p100):'';$('#fd_f').value=e?.f100!=null?fmt(e.f100):'';$('#fd_c').value=e?.c100!=null?fmt(e.c100):'';
   $('#fd_only').checked=!!(e&&e.k100==null);$('#fd_kc').value=e?.kcal!=null?fmt(e.kcal):'';$('#fd_del').hidden=!e;$('#fd_err').textContent='';$('#fd_sug').innerHTML='';showFoodEditor(e);fdTot();
-  C.openOv($('#fdv'));(e||C.mob.matches?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
-export function initFood(ctx){C=ctx;fDay=C.today();showFoodEditor=setupFoodEditor();
+  C.openOv($('#fdv'));fdSug();(e?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
+export function initFood(ctx){C=ctx;fDay=C.today();showFoodEditor=setupFoodEditor();bindFoodChooser();
 const head=$('#tab-food .fhead'),week=document.createElement('div');
 week.id='uxFoodWeek';week.className='ds ux-food-week';week.setAttribute('role','group');week.setAttribute('aria-label',text('Дни недели'));
 head.after(week);
@@ -217,13 +252,20 @@ $('#fmeals').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#fd_q').addEventListener('input',()=>{fdSug();fdTot()});
 if(canScan()){$('#fd_scan').hidden=false;$('#fd_scan').onclick=async()=>{const v=$('#fd_video');if(!v.hidden){v.hidden=true;return}v.hidden=false;$('#fd_off').textContent='Наведи камеру на штрихкод…';
   try{const code=await scanBarcode(v);v.hidden=true;if(code){$('#fd_q').value=code;fdSug()}else $('#fd_off').textContent=''}catch(e){v.hidden=true;$('#fd_off').textContent='Камера недоступна — введи штрихкод цифрами.'}}}
-$('#fd_sug').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;const x=JSON.parse(b.dataset.fo);
-  $('#fd_q').value=x[0];$('#fd_k').value=fmt(x[1]);$('#fd_p').value=fmt(x[2]);$('#fd_f').value=fmt(x[3]);$('#fd_c').value=fmt(x[4]);$('#fd_only').checked=false;$('#fd_sug').innerHTML='';
-  if(!$('#fd_g').value)$('#fd_g').value='100';fdTot();$('#fd_g').focus();$('#fd_g').select()});
+$('#fd_sug').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;const row=JSON.parse(b.dataset.fo);
+  cancelOFF();$('#fd_q').value=row.name;
+  const only=row.only!=null;$('#fd_only').checked=only;
+  if(only)$('#fd_kc').value=fmt(row.only);
+  else{
+    for(const [id,key] of [['k','k'],['p','p'],['f','f'],['c','c']])$('#fd_'+id).value=fmt(row[key]);
+    $('#fd_g').value=row.g!=null?fmt(row.g):$('#fd_g').value||'100';
+  }
+  $('#fd_sug').textContent='';$('#fd_off').textContent='';$('#fd_sources').hidden=true;$('#fd_quick').hidden=true;fdTot();
+  const input=$(only?'#fd_kc':'#fd_g');input.focus();input.select();});
 for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEventListener('input',fdTot);
-$('#fd_only').addEventListener('change',fdTot);
+$('#fd_only').addEventListener('change',()=>{fdSug();fdTot()});
 $('#fd_cancel').onclick=()=>C.dismiss($('#fdv'));
-new MutationObserver(()=>{if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});
+new MutationObserver(()=>{if(!usableSearch())cancelOFF();if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});
 $('#fd_del').onclick=()=>{
   const e=fEdit;
   if(!C.record({t:'fdel',id:e.id},$('#fd_err')))return;

@@ -2138,3 +2138,9 @@ input.dloc.dset:not(:focus)::-webkit-datetime-edit{color:transparent}
 }
 #fwater #ux-water-hint { margin-block-start:var(--s1); }
 #fwater #ux-water-error:empty { display:none; }
+/* UX20 food chooser in the existing entry form. */
+#fdform .fd-sources { display:flex; flex-wrap:wrap; gap:8px; margin-block-start:12px; }
+#fdform .fd-sources button { min-width:44px; min-height:44px; }
+#fdform .fd-sources button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+#fdform #fd_sug .fdo { min-height:56px; overflow-wrap:anywhere; white-space:normal; }
+#fdform #fd_quick { min-height:44px; margin-block-start:6px; }
