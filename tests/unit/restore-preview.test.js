@@ -26,3 +26,21 @@ test('UX-21 · повреждённые и неподдерживаемые да
   }
   for(const bad of [null,{},'text',23])assert.throws(()=>parse(bad));
 });
+test('UX-21 · проверка done во всех программах, включая старые копии без done',()=>{
+  const program={status:'active',days:[{items:[{ex:'Жим',plan:[{s:2,r:8}]}]}]};
+  const backup=p=>({v:2,workouts:[item],profile:{programs:[program,p]}});
+  for(const done of [{},null,42,'done',[null],[[]],['bad']]){
+    assert.throws(()=>parse(backup({...program,done})),/Invalid backup/);
+  }
+  for(const done of [[],[{w:1,d:0,wid:'w1',date:item.date}],[{w:1,d:0,skip:true}]]){
+    const data=backup({...program,done});
+    assert.deepEqual(parse(data).op.profile,data.profile);
+  }
+});
+test('UX-21 · несовместимые коллекции расчётов и отображения',()=>{
+  for(const part of [
+    {profile:{sports:[null]}},{profile:{favEx:{}}},{local:{supps:{list:[{times:'am'}]}}},
+    {workouts:[{...item,items:[{ex:'Жим',sets:[null]}]}]},
+    {profile:{programs:[{days:[{items:[{plan:[{sets:{}}]}]}]}]}}
+  ])assert.throws(()=>parse({workouts:[item],...part}),/Invalid backup/);
+});
