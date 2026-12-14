@@ -33,8 +33,17 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
-    const controls=page.locator('#overview-analytics'), sport=controls.locator('#overview-sport');
-    await sport.selectOption('run');
+    const controls=page.locator('#overview-analytics');
+    const sport=controls.locator('#overview-sport-button');
+    const chooseSport=async key=>{
+      await sport.click();
+      const sheet=page.locator('#overviewSportSheet');
+      await expect(sheet).toBeVisible();
+      await sheet.locator('[data-pvo-choice="'+key+'"]').click();
+      await expect(sheet).toBeHidden();
+      await expect(sport).toHaveAttribute('data-sport',key);
+    };
+    await chooseSport('run');
     await controls.locator('[data-op="7"]').click();
     const run=controls.locator('section[aria-labelledby="sp_run"]');
     await run.scrollIntoViewIfNeeded();
@@ -79,11 +88,11 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
     await from.fill('2026-11-10'); await to.fill('2026-11-10');
     await expect(strip).toHaveCount(0);
     await expect(run.getByText(emptyText,{exact:true})).toBeVisible();
-    await sport.selectOption('bike');
+    await chooseSport('bike');
     await expect(run).toHaveCount(0);
     await expect(controls.locator('section[aria-labelledby="sp_bike"]')).toBeVisible();
     await controls.locator('[data-op="7"]').click();
-    await sport.selectOption('all');
+    await chooseSport('all');
     await expect(run).toBeVisible();
     await expect(strip).toHaveCount(0);
     expect(repo.puts).toEqual([]); expect(errors).toEqual([]);
@@ -100,7 +109,7 @@ test('UX-18 running summary without an unnecessary sport filter', async ({page,r
   await page.goto('/app/#sports');
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
-  await expect(page.locator('#overview-sport')).toHaveCount(0);
+  await expect(page.locator('#overview-sport, #overview-sport-button')).toHaveCount(0);
   const run=page.locator('#spt section[aria-labelledby=sp_run]');
   await expect(run.locator('.ux-run-summary-value')).toHaveText(['1','5 км','5:48']);
   expect(repo.puts).toEqual([]); expect(errors).toEqual([]);
