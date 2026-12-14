@@ -242,3 +242,30 @@
 .journal-training-sets th { color:var(--mute); width:2.5rem; font-weight:400; }
 .journal-training-sets td { color:var(--ink); font-weight:600; }
 .journal-training > .acts :is(button,summary) { min-block-size:var(--journal-detail-target); }
+
+/* Archive 04: exercise facts and summary only become neighbors where the
+   existing desktop detail pane can fit both 280px columns and a 16px gap. */
+@media (min-width:1024px) {
+  #workoutDetailBody:has(> .journal-training) { container:journal-workout / inline-size; }
+}
+@container journal-workout (min-width:576px) {
+  #workoutDetailBody .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) {
+    grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);
+    grid-template-rows:max-content 1fr;
+    align-content:start;
+  }
+  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .journal-training-summary {
+    grid-column:2;
+    grid-row:1;
+    align-self:start;
+  }
+  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .journal-training-exercises {
+    grid-column:1;
+    grid-row:1 / span 2;
+  }
+  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .acts {
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+  }
+}
