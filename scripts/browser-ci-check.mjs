@@ -1,0 +1,70 @@
+// Offline regression for historical checkout compatibility. No Actions or browsers.
+import assert from 'node:assert/strict';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {load} from 'js-yaml'; // Already pinned transitively in package-lock.json.
+
+const [target = 'HEAD^', repo = '.'] = process.argv.slice(2);
+const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], {encoding:'utf8'}).trim();
+const sha = git(repo, 'rev-parse', '--verify', target + '^{commit}');
+assert.equal(git(repo, 'ls-tree', sha, '--', 'scripts/browser-ci.mjs'), '',
+  'Choose a historical test target that lacks the verifier script');
+const lock = git(repo, 'show', sha + ':package-lock.json');
+const workflow = load(readFileSync(new URL('../.github/workflows/browsers.yml', import.meta.url), 'utf8'));
+const findVerifier = job => job.steps.find(step => step.name === 'Явный checkout и версии браузера');
+const run = findVerifier(workflow.jobs.e2e).run;
+assert.equal(run, findVerifier(workflow.jobs.visual).run, 'functional and visual jobs must share the verifier');
+assert.match(run, /^node --input-type=module <<'VERIFY_BROWSER'\n/);
+
+const prepare = workflow.jobs.prepare;
+assert.match(prepare.if, /github\.head_ref == 'dot\/browser-ci-infrastructure'/);
+assert.match(prepare.if, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
+const checkHead = prepare.steps.find(step => step.name === 'Проверить точное имя рабочей ветки').run;
+for (const [head, approved, status] of [
+  ['dot/browser-ci-infrastructure', '', 0], ['dot/ux-v2-integration', '', 0],
+  ['dot/Browser-ci-infrastructure', '', 1], ['dot/other', '', 1], ['dot/other', 'dot/other', 0],
+  ['dot/other-more', 'dot/other', 1],
+]) {
+  assert.equal(spawnSync('bash', ['-eu', '-c', checkHead], {
+    env:{...process.env, HEAD_REF:head, APPROVED_HEADS:approved},
+  }).status, status, head);
+}
+
+const cwd = mkdtempSync(join(tmpdir(), 'strebivo-browser-ci-regression-'));
+try {
+  // Real git HEAD, actual historical lockfile; fake browser only to run fully offline.
+  git(cwd, 'init', '--quiet');
+  writeFileSync(join(cwd, 'package-lock.json'), lock);
+  git(cwd, 'add', 'package-lock.json');
+  git(cwd, '-c', 'user.email=qa@example.invalid', '-c', 'user.name=QA',
+    '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'Synthetic historical target');
+  const actual = git(cwd, 'rev-parse', 'HEAD');
+  const version = workflow.env.PLAYWRIGHT_VERSION;
+  const names = ['chromium', 'firefox', 'webkit'];
+  for (const pkg of ['playwright', 'playwright-core']) mkdirSync(join(cwd, 'node_modules', pkg), {recursive:true});
+  const put = (name, value) => writeFileSync(join(cwd, 'node_modules', name), value);
+  put('playwright/package.json', JSON.stringify({type:'module',exports:'./index.js'}));
+  put('playwright/index.js', names.map(name =>
+    `export const ${name} = {launch:async () => ({version: () => '99.1',close: async () => {}})};`).join('\n'));
+  put('playwright-core/package.json', JSON.stringify({version}));
+  put('playwright-core/browsers.json',
+    JSON.stringify({browsers:names.map(name => ({name,browserVersion:'99.1',revision:'1'}))}));
+  const verify = (browser, expected) => spawnSync('bash', ['-eu', '-c', run], {
+    cwd, encoding:'utf8', env:{...process.env, EXPECTED_SHA:expected, PW_BROWSER:browser,
+      NODE_VERSION:process.versions.node, PLAYWRIGHT_VERSION:version, PLAYWRIGHT_BROWSERS_PATH:'/ms-playwright',
+      GITHUB_STEP_SUMMARY:join(cwd, 'summary.md')},
+  });
+  for (const browser of names) {
+    const result = verify(browser, actual);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, new RegExp(actual + '.*' + browser));
+  }
+  const wrong = verify('chromium', '0'.repeat(40));
+  assert.notEqual(wrong.status, 0);
+  assert.match(wrong.stderr, /checked out a different SHA/);
+  console.log(`PASS: ${sha} has no target helper; 3 offline runtime contracts, wrong SHA rejected and exact head allowlist verified.`);
+} finally {
+  rmSync(cwd, {recursive:true,force:true});
+}
