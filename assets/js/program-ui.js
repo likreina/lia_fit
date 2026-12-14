@@ -9,6 +9,7 @@ import {riskBadge} from './health.js';
 import {printReport} from './report.js';
 import {getLang, tr} from './i18n.js';
 import {localProgramReport, PERIOD_NOTE} from './program-report-copy.js';
+import {reportHistoryAction,reportHistoryId} from './v2/program-variant-disclosure.js';
 // R-06: зал последней тренировки — вес с тренажёра без номера из другого зала в подсказку не переносится
 // R-06: какие обязательные условия не выполнены — словами
 const MISS = {vid: 'другое оборудование', mc: 'другой тренажёр', nd: 'другое число гантелей', sp: 'опора рукой', st: 'степ', rom: 'амплитуда', grip: 'хват'};
@@ -327,16 +328,19 @@ function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h
 // Новый отчёт программы (раздел 12): сводка, краткий итог по каждому упражнению, раскрываемая
 // история вариантов, отдельный блок реальных замен. Те же данные — в PDF и Excel (reportModel).
 const literalName = n => catalogEntry(n) ? '' : ' translate="no"';
-function reportBody(M, pid) {
+function reportBody(M, pid, scope='program') {
   const tiles = `<dl class="pgtiles">${M.tiles.map(([l, v, sm, c]) => `<div><dt>${esc(l)}</dt><dd class="${c}">${esc(v)}</dd>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`).join('')}</dl>`;
   if (!M.items.length) return tiles + '<p class="note">По программе ещё не было тренировок.</p>';
-  const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map(i => `<li>${i.history ? '<details><summary>' : '<div class="pgsingle">'}
-      <span class="pgrxn"><b${literalName(i.name)}>${esc(i.name)}</b><small>${esc(i.head)}</small></span>
-      <span class="pgrxv"><span class="pgrxfl">${i.single ? `<span><small>${esc(tr('Первый результат'))}</small>${esc(i.first)}</span>` : `<span><small>${esc(tr('Первый'))}</small>${esc(i.first)}</span><span aria-hidden="true">→</span><span><small>${esc(tr('Последний'))}</small>${esc(i.last)}</span>`}</span>
-      <span class="pgrxt ${i.cls}">${esc(i.verdict)}</span></span>${i.history ? '</summary>' : '</div>'}
-      ${!i.history ? '' : `<ol class="pgvh" aria-label="История вариантов: ${esc(i.name)}">${i.vars.map(v => `<li><p class="pgvhn"><b${v.name === v.ex ? literalName(v.ex) : ''}>${esc(v.name)}</b>${v.sub ? ` <small class="pgsub">${esc(tr('замена'))}: <span${literalName(v.ex)}>${esc(v.ex)}</span></small>` : ''}<small>${esc(v.nTxt)}</small></p>
+  const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map((i,index) => {
+    const id=reportHistoryId(scope,pid,index);
+    return `<li>${i.history ? `<details class="pgvh-details"><summary class="pgvh-summary" aria-labelledby="${id}-name ${id}-action" aria-describedby="${id}-results" aria-controls="${id}">` : '<div class="pgsingle">'}
+      <span class="pgrxn"><b${i.history?` id="${id}-name"`:''}${literalName(i.name)}>${esc(i.name)}</b><small>${esc(i.head)}</small></span>
+      <span class="pgrxv"${i.history?` id="${id}-results"`:''}><span class="pgrxfl">${i.single ? `<span><small>${esc(tr('Первый результат'))}</small>${esc(i.first)}</span>` : `<span><small>${esc(tr('Первый'))}</small>${esc(i.first)}</span><span aria-hidden="true">→</span><span><small>${esc(tr('Последний'))}</small>${esc(i.last)}</span>`}</span>
+      <span class="pgrxt ${i.cls}">${esc(i.verdict)}</span></span>${i.history ? reportHistoryAction(id)+'</summary>' : '</div>'}
+      ${!i.history ? '' : `<ol id="${id}" class="pgvh" aria-label="История вариантов: ${esc(i.name)}">${i.vars.map(v => `<li><p class="pgvhn"><b${v.name === v.ex ? literalName(v.ex) : ''}>${esc(v.name)}</b>${v.sub ? ` <small class="pgsub">${esc(tr('замена'))}: <span${literalName(v.ex)}>${esc(v.ex)}</span></small>` : ''}<small>${esc(v.nTxt)}</small></p>
         <p class="pgvhr"><span>${v.n > 1 ? `${esc(v.first)} → ${esc(v.last)}` : esc(v.first)}</span><b class="${v.cls}">${esc(v.change)}</b></p>${v.note ? `<p class="note">${esc(v.note)}</p>` : ''}</li>`).join('')}</ol>`}
-    ${i.history ? '</details>' : ''}</li>`).join('')}</ul>`;
+    ${i.history ? '</details>' : ''}</li>`;
+  }).join('')}</ul>`;
   const subs = M.subs.length ? `<h4 class="pgrxh">Замены</h4><ul class="pgsubs">${M.subs.map(x => `<li><b${literalName(x.orig)}>${esc(x.orig)}</b><span>Использовалась замена: <span${literalName(x.sub)}>${esc(x.sub)}</span> · ${x.n} ${plural(x.n, 'тренировка', 'тренировки', 'тренировок')}${x.back ? ' · возврат к исходному упражнению' : ''}</span></li>`).join('')}</ul>` : '';
   return `${tiles}${items}${subs}<p class="note">${esc(tr(PERIOD_NOTE))}</p>`;
 }
@@ -439,8 +443,8 @@ export function progressPrograms(pdfBtn = false, pfx = 'gp') {
     const r = resOf(p), M = localProgramReport(reportModel(r, planFact(p, C.WC())));
     const head = `${esc(p.name)}`, since = p.start ? `с ${esc(dLong(p.start))}` : r.from ? `с ${esc(dLong(r.from))}` : '';
     const pdf = pdfBtn && r.sessions ? `<button type="button" class="ghost sm" data-ppdf="${esc(p.id)}">⬇ PDF</button>` : '';
-    return open ? `<section class="panel gprog" aria-labelledby="${pfx}-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Текущая программа${since ? ' · ' + since : ''}</p><h3 id="${pfx}-${esc(p.id)}" translate="no">${head}</h3>${coachL(p)}</div>${pdf}</div>${reportBody(M, p.id)}</section>`
-      : `<details class="gprog gpast"><summary><span translate="no">${head}</span><small class="note">${r.from ? `${esc(dShort(r.from))} — ${esc(dShort(r.to))} · ` : ''}${r.sessions} из ${r.planned}${r.avgPct != null ? ` · сила ${pct(r.avgPct)}` : ''}</small></summary>${reportBody(M, p.id)}${pdf ? `<p>${pdf}</p>` : ''}</details>`;
+    return open ? `<section class="panel gprog" aria-labelledby="${pfx}-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Текущая программа${since ? ' · ' + since : ''}</p><h3 id="${pfx}-${esc(p.id)}" translate="no">${head}</h3>${coachL(p)}</div>${pdf}</div>${reportBody(M, p.id, pfx)}</section>`
+      : `<details class="gprog gpast"><summary><span translate="no">${head}</span><small class="note">${r.from ? `${esc(dShort(r.from))} — ${esc(dShort(r.to))} · ` : ''}${r.sessions} из ${r.planned}${r.avgPct != null ? ` · сила ${pct(r.avgPct)}` : ''}</small></summary>${reportBody(M, p.id, pfx)}${pdf ? `<p>${pdf}</p>` : ''}</details>`;
   };
   return (cur ? one(cur, true) : '') + (past.length ? `<div class="gpasts"><h3 class="gph">Прошлые программы</h3>${past.map(p => one(p, false)).join('')}</div>` : '');
 }
