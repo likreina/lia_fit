@@ -2101,3 +2101,10 @@ input.dloc.dset:not(:focus){color:transparent}
 input.dloc.dset:not(:focus)::-webkit-datetime-edit{color:transparent}
 .dwrap:focus-within .dtxt,.dwrap:has(input:not(.dset)) .dtxt{visibility:hidden}
 }
+
+@layer ovr {
+  /* Neutralise the legacy plan-card shadow inside the compact Today card. */
+  @media (max-width:390px) {
+    #bento #ovtoday[data-today-state=self] .today-self { box-shadow:none; }
+  }
+}

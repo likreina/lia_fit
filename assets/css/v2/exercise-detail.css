@@ -64,6 +64,14 @@ html[data-tab=library] #tqv .exercise-detail-head h2 {
   html[data-tab=library] #tqv .dlg::before { display:none; }
 }
 @media(min-width:1024px) {
+  /* Reserve the same 38vw as the exercise pane in shell.css. */
+  html[data-tab=library]:has(#tqv.on) #appView > #discb:not([hidden]) {
+    --exercise-notice-gap:var(--s2,16px);
+    box-sizing:border-box;
+    inline-size:min(640px,calc(100% - 38vw - var(--exercise-notice-gap) - var(--exercise-notice-gap)));
+    margin-inline-start:max(var(--exercise-notice-gap),calc((100% - 38vw - 640px) / 2));
+    margin-inline-end:auto;
+  }
   html[data-tab=library] #tqv { background:var(--bg); backdrop-filter:none; }
   html[data-tab=library] #tqv .dlg { max-height:none; border:0; border-radius:var(--exercise-square); }
   html[data-tab=library] #tqv .exercise-detail-head { padding-block-end:var(--s1,8px); }

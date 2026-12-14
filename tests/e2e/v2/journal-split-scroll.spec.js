@@ -33,6 +33,7 @@ test.describe('Desktop journal input',()=>{
     await expect(list).toHaveCSS('overflow-y','auto');
     await expect(page.locator('#jf')).toBeHidden();
     await expect.poll(()=>list.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(600);
+    await expect(page.locator('#splash')).toBeHidden();
     const outer=await windowTop(page), bounds=await list.boundingBox();
     await page.mouse.move(bounds.x+bounds.width/2,bounds.y+Math.min(bounds.height/2,70));
     await page.mouse.wheel(0,4000);
@@ -101,6 +102,7 @@ test('UX-02 mobile · список остаётся в прокрутке стр
   expect(await page.evaluate(()=>matchMedia('(max-width:599px)').matches)).toBe(true);
   const list=listOf(page), detail=detailOf(page), last=list.locator('[data-card="qa-split-27"]');
   await expect(list).toHaveCSS('overflow-y','visible');
+  await expect(page.locator('#splash')).toBeHidden();
   await last.scrollIntoViewIfNeeded();
   expect(await scrollTop(list)).toBe(0);
   expect(await scrollTop(page.locator('#appView'))).toBeGreaterThan(600);

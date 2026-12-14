@@ -224,3 +224,34 @@ html[data-tab=progress] #today-date { line-height:20px; }
 .today-week dl > div { min-width:0; overflow-wrap:anywhere; }
 .today-week-link { display:flex; align-items:center; gap:var(--s2); color:var(--ink); }
 #overview-analytics:empty { display:none; }
+
+/* UX-03: compact self-directed Today keeps the primary action above the phone dock. */
+@media (max-width:390px) {
+  html[data-tab=progress]:has(#ovtoday[data-today-state=self]) #sectionHead:not(.compact) { padding-block:8px 4px; }
+  #bento .today-main:has(> #ovtoday[data-today-state=self]) > .today-summary { padding-block:4px; }
+  #bento .today-main:has(> #ovtoday[data-today-state=self]) > .today-summary:has(> :nth-child(2):last-child .today-ring-food) {
+    grid-template-columns:minmax(0,5fr) minmax(0,6fr);
+  }
+  #bento .today-main:has(> #ovtoday[data-today-state=self]) .today-stat a { width:100%; padding-inline:0; }
+  /* Keep the full 44px nutrition-link target in the same statistic; its
+     padding also covers the noninteractive nutrition caption. */
+  #bento .today-main:has(> #ovtoday[data-today-state=self]) .today-stat:has(.today-ring-food) > a {
+    align-content:start; margin-block-start:-20px; padding-block:20px 2px; font-size:var(--caption); line-height:18px;
+  }
+  #bento #ovtoday[data-today-state=self] { padding:8px 16px; }
+  #bento #ovtoday[data-today-state=self] .today-self {
+    padding:0; margin:0; border:0; background:none;
+  }
+  #bento #ovtoday[data-today-state=self] .today-self .ovpt {
+    margin:2px 0; font-size:var(--body); font-weight:700; line-height:22px; font-family:var(--text); letter-spacing:normal;
+  }
+  #bento #ovtoday[data-today-state=self] .today-self .note { margin:0; line-height:18px; }
+  #bento #ovtoday[data-today-state=self] .today-self .qrow { margin-block-start:6px; }
+}
+
+@media (max-width:360px) {
+  /* Keep the units with their value at the full caption size on short phones. */
+  #bento .today-main:has(> #ovtoday[data-today-state=self]) > .today-summary:has(> :nth-child(2):last-child .today-ring-food) {
+    grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  }
+}
