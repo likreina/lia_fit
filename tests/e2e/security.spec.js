@@ -26,7 +26,7 @@ test('сохранённая тренировка с HTML в типе подхо
   }, XSS);
   await withToken(page);
   await page.goto('/app/');
-  await page.locator('#lvmini').click();
+  await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
   await expect(page.locator('#lv')).toBeVisible();
   const row = page.locator('#lv_list .lvx tbody tr').first();
   await expect(row).toHaveClass(/st-n/); // неизвестный тип подхода считается рабочим
