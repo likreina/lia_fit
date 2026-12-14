@@ -514,7 +514,7 @@ const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Планы'],['library','Библиотека'],['other','Новая тренировка']]],
   ['food',[['food','Дневник питания'],['recipes','Рецепты']]],
   ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['body','Вес и замеры'],['steps','Шаги']]],
-  ['profile',[['profile','Данные профиля'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
+  ['profile',[['profile','Профиль'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
 // Самочувствие и фазы показываем только в «Прогресс → Общий», с актуальными отметками.
 function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today())+cycleLoadHTML(live(W)));}
