@@ -65,6 +65,7 @@ for(const [lang,notice] of [['ru','исчезнет'],['en','disappear'],['de','
     await expect(page.locator('#st')).toHaveAttribute('data-sync','demo');
     await expect(page.locator('#s_today .stbar')).toHaveAttribute('aria-valuenow','2468');
     await page.reload();
+    await expect(page.locator('#st')).toHaveAttribute('data-sync','demo',{timeout:20000});
     await expect(page.locator('#s_today .stbar')).toBeVisible();
     await expect(page.locator('#s_today .stbar')).not.toHaveAttribute('aria-valuenow','2468');
     await page.goto('/app/?demo#body?form=measure');
@@ -179,7 +180,12 @@ for(const lang of ['ru','en','de']) for(const theme of ['dark','light']){
       await page.setViewportSize({width,height});
       await expect(page.locator((width<600?'header':'.tabs')+' [data-grp=profile]')).toBeVisible();
       await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a').first()).toBeVisible();
-      for(const a of await page.locator('[data-grp]:visible,#subw a:visible').all())await size(a);
+      const targets=await page.locator('[data-grp]:visible,#subw a:visible').evaluateAll(nodes=>nodes.map(el=>{
+        const {width,height}=el.getBoundingClientRect();
+        return {name:el.textContent.trim(),width,height};
+      }));
+      expect(targets.length).toBeGreaterThan(5);
+      expect(targets.filter(r=>Math.min(r.width,r.height)<44)).toEqual([]);
       await field.focus();
       await clear(field);
       await page.setViewportSize({width:height,height:width});
@@ -190,9 +196,11 @@ for(const lang of ['ru','en','de']) for(const theme of ['dark','light']){
       await size(mini);
       await clear(page.locator('#s_list').locator('li:last-child, p').last());
       await mini.click();
-      await expect(page.locator('#lv_list .lvok').first()).toHaveAttribute('aria-pressed','true');
-      await expect(page.locator('#lv_list [data-f=w]').first()).toHaveValue('40');
-      await expect(page.locator('#lv_list [data-f=r]').first()).toHaveValue('8');
+      const set=await page.locator('#lv_list .lvx').first().evaluate(el=>[
+        el.querySelector('.lvok').getAttribute('aria-pressed'),
+        el.querySelector('[data-f=w]').value,el.querySelector('[data-f=r]').value,
+      ]);
+      expect(set).toEqual(['true','40','8']);
       await page.locator('#lv_min').click();
       await expect(mini).toBeVisible();
       await expect(field).toHaveValue('3456');

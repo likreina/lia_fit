@@ -35,7 +35,8 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
 #subw a { white-space:nowrap; flex:none; padding:0 12px; border:1px solid var(--line); border-radius:var(--r); color:var(--ink); background:var(--card); font-size:var(--caption); text-decoration:none; min-height:44px; }
 #subw a[aria-current=page] { color:var(--bg); background:var(--ink); }
 #subw a:focus-visible { outline-offset:-4px; }
-#wk [data-card], #sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
+#wk [data-card] { margin-top:8px; min-height:48px; min-width:44px; }
+#sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
 #workoutCard[hidden] { display:none; }
 #workoutCard article { margin:0; }
 #leave { margin:auto; padding:var(--s3); max-width:min(400px,92vw); border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
