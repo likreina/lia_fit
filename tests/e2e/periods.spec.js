@@ -4,7 +4,13 @@ import {resolve} from '../../assets/js/exercises.js';
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
 test('рост силы за свои даты — в списке только упражнения из этого периода', async ({page, repo, errors}) => {
   await page.goto('/app/#growth');
-  await expect(page.locator('h2.tabh', {hasText: 'Силовые'})).toBeVisible();
+  const heading=page.locator('#sectionTitle');
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveText(page.viewportSize().width>=1024?'Силовые':'Прогресс');
+  const current=page.locator('#subw a[href="#growth"]');
+  await expect(current).toBeVisible();
+  await expect(current).toHaveText('Силовые');
+  await expect(current).toHaveAttribute('aria-current','page');
   await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(1);
   await page.locator('#gper [data-gp=custom]').click();
   await expect(page.locator('#gpd')).toBeVisible();

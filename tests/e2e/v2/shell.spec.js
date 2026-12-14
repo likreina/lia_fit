@@ -45,20 +45,31 @@ test('UX-02 · поиск и карточка упражнения пережи�
 
 test('UX-02 · из карточки журнала обратно к дате и позиции списка',async({page,repo,errors})=>{
   await page.goto('/app/#journal?startDate=2020-01-01');
-  const card=page.locator('#wk [data-card]').nth(4);
+  const desktop=page.viewportSize().width>=1024;
+  const list=page.locator('#journalSplit .wkscroll');
+  const pageTop=()=>page.evaluate(()=>scrollY+document.querySelector('#appView').scrollTop);
+  const position=desktop?()=>list.evaluate(el=>el.scrollTop):pageTop;
+  await expect(list).toHaveCSS('overflow-y',desktop?'auto':'visible');
+  const card=list.locator('[data-card]').last();
   await card.scrollIntoViewIfNeeded();
-  const y=await page.evaluate(()=>scrollY+document.querySelector('#appView').scrollTop);
+  await expect(card).toBeInViewport({ratio:1});
+  const y=await position(), id=await card.getAttribute('data-card');
   expect(y).toBeGreaterThan(0);
+  if(desktop) await expect.poll(pageTop).toBe(0);
+  else expect(await list.evaluate(el=>el.scrollTop)).toBe(0);
   await card.click();
-  await expect(page.locator('#workoutCard')).toBeVisible();
-  await expect(page).toHaveURL(/workout=/);
-  if(page.viewportSize().width<1024) await page.locator('#routeBack').click();
-  else await page.keyboard.press('Escape');
-  await expect(page.locator('#workoutCard')).toBeHidden();
+  const detail=page.locator('#workoutCard');
+  await expect(detail).toBeVisible();
+  await expect(detail).toHaveAttribute('data-workout',id);
+  expect(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('workout')).toBe(id);
+  if(desktop) await page.keyboard.press('Escape');
+  else await page.locator('#routeBack').click();
+  await expect(detail).toBeHidden();
+  await expect(card).toBeFocused();
   await expect(page.locator('#jf')).toHaveValue('2020-01-01');
-  await expect.poll(()=>page.evaluate(()=>scrollY+document.querySelector('#appView').scrollTop)).toBeCloseTo(y,0);
+  await expect.poll(position).toBeCloseTo(y,0);
   await page.locator('[data-grp=train]').click();
-  await expect.poll(()=>page.evaluate(()=>scrollY+document.querySelector('#appView').scrollTop)).toBe(0);
+  await expect.poll(position).toBe(0);
 });
 
 test('UX-02 · отмена выхода возвращает ввод, подтверждение закрывает форму',async({page,repo,errors})=>{

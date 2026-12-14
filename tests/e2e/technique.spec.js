@@ -25,8 +25,10 @@ test.describe('техника упражнений', () => {
     await expect(img).toBeVisible();
     await expect(img).toHaveAttribute('alt', /Присед со штангой/);
     await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBe(1448);
-    await page.locator('#tqv [data-close]').click();
-    await expect(page.locator('#tqv')).toBeHidden();
+    const card = page.locator('#tqv');
+    await card.getByRole('button', {name: 'Назад', exact: true}).click();
+    await expect(card).toBeHidden();
+    await expect(page.locator('#llist [data-ltq="Присед со штангой"]')).toBeFocused();
     await page.locator('#lq').fill('гакк');
     await page.locator('#llist [data-ltq="Гакк-присед"]').click();
     await expect(page.locator('#tqvt')).toHaveText('Гакк-присед');

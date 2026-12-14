@@ -80,16 +80,30 @@ test('форма тренировки: упражнения можно меня�
 });
 
 test('точка графика открывает эту тренировку в журнале', async ({page, repo, errors}) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
   await page.goto('/app/#growth');
-  await page.locator('#list .ex').first().click();
-  const svg = page.locator('#ch');
-  await expect(svg.locator('circle').first()).toBeAttached();
-  if (await page.locator('#discb').isVisible()) await page.locator('#discok').click();
-  await svg.scrollIntoViewIfNeeded();
-  const c = svg.locator('circle').last(), box = await c.boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page).toHaveURL(/#journal$/);
-  await expect(page.locator('#wk .wkc.hl')).toHaveCount(1);
+  await page.locator('#list .ex[data-k="australian_row"]').click();
+  const svg=page.locator('#ch');
+  // Hover markers belong to the tooltip and are not workout points.
+  const point=svg.locator('g:not(.hov) > circle').last();
+  await expect(point).toBeVisible();
+  if(await page.locator('#discb').isVisible()) await page.locator('#discok').click();
+  const target='w-2026-11-24';
+  await point.scrollIntoViewIfNeeded();
+  const chartBox=await svg.boundingBox(), pointBox=await point.boundingBox();
+  // The SVG handles the click; hovering may draw a second circle over the point.
+  await svg.click({position:{x:pointBox.x+pointBox.width/2-chartBox.x,y:pointBox.y+pointBox.height/2-chartBox.y}});
+  await expect(page).toHaveURL(new RegExp('#journal[?]workout='+target+'$'));
+  const selected=page.locator('#wk [data-card="'+target+'"]');
+  await expect(page.locator('#wk [data-card][aria-expanded=true]')).toHaveCount(1);
+  await expect(selected).toHaveAttribute('aria-expanded','true');
+  const detail=page.locator('#workoutCard');
+  await expect(detail).toBeVisible();
+  await expect(detail).toHaveAttribute('data-workout',target);
+  // The fixture session contains this exact exercise and set, not a calculated chart result.
+  const actual=detail.locator('.journal-sets > li',{hasText:'Австралийские подтягивания'});
+  await expect(actual).toBeVisible();
+  await expect(actual).toContainText(/3\s*×\s*12\s*·\s*6\s*ур/);
 });
 
 test('подтягивания с резинкой: цвет резинки выбирается в тренировке и сохраняется', async ({page, repo, errors}) => {

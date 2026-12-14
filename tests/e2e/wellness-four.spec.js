@@ -1,5 +1,5 @@
 import {wellnessDays} from '../fixtures/wellness.js';
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openProfileActions} from './fixtures.js';
 import {readFileSync} from 'node:fs';
 
 test('B-03: «Отлично» сохраняется после перезагрузки и восстановления из JSON', async ({page, repo, errors}) => {
@@ -17,18 +17,29 @@ test('B-03: «Отлично» сохраняется после перезаг�
   expect(await stored()).toBe('4');
   await page.reload();
   await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
-  if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#bk').click()]);
+  await expect(page.locator('#splash')).toBeHidden();
+  await openProfileActions(page);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Резервная копия', exact: true}).click()]);
   const buffer = readFileSync(await download.path());
   expect(JSON.parse(buffer).local.well.days).toEqual(wellnessDays);
   // Изменить значение, чтобы проверка не прошла за счёт оставшейся локальной отметки.
-  await page.reload();
+  const today = page.locator('#dock [data-grp="today"]:visible');
+  await today.click();
+  await expect(page).toHaveURL(/#progress$/);
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
   await page.locator('[data-qa=edit-mood]').click();
   await page.locator('.wmood [data-wmood="2"]').click();
   expect(await stored()).toBe('2');
   await page.evaluate(() => localStorage.removeItem('lia_well'));
-  await page.locator('#imp').setInputFiles({name: 'synthetic.json', mimeType: 'application/json', buffer});
+  await openProfileActions(page);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', {name: 'Загрузить копию', exact: true}).click(),
+  ]);
+  await chooser.setFiles({name: 'synthetic.json', mimeType: 'application/json', buffer});
   await expect.poll(stored).toBe('4');
+  await today.click();
+  await expect(page).toHaveURL(/#progress$/);
   await page.reload();
   await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
   expect(await page.evaluate(() => JSON.parse(localStorage.lia_well).days)).toEqual(wellnessDays);

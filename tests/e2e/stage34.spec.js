@@ -348,6 +348,14 @@ test('активная тренировка: замена видна, ввод �
   const workout=repo.data.workouts.find(x=>x.date===dayAfter.toISOString().slice(0,10)&&x.items.some(i=>i.ex==='Тяга гантели в наклоне'));
   await page.locator('#wk [data-card='+JSON.stringify(workout.id)+']').click();
   await expect(page.locator('#workoutDetailBody')).toContainText('вместо: Румынская тяга');
+  // Карточка — вложенный экран: возвращаемся настоящим действием шапки, не нажимаем скрытое меню.
+  const back=page.locator('#routeBack');
+  if(await back.isVisible())await back.click();
+  else await (await workoutAction(page,'#routeCloseWorkout')).click();
+  await expect(page.locator('#workoutCard')).toBeHidden();
+  await expect(page.locator('#tab-journal .jhead .xmore summary')).toBeVisible();
+  const savedIds=()=>repo.data.workouts.filter(w=>w.date===workout.date).map(w=>w.id);
+  expect(savedIds()).toEqual([workout.id]);
   // ничего не отмечено: «Завершить» всё равно нажимается и предлагает выбор
   await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Ягодичный мост');
@@ -365,6 +373,7 @@ test('активная тренировка: замена видна, ввод �
   await page.locator('.msg button', {hasText: 'Вернуть'}).click();
   await expect(page.locator('#lv')).toBeVisible();
   await expect(page.locator('#lv_list h3').first()).toHaveText('Ягодичный мост');
+  expect(savedIds()).toEqual([workout.id]);
 });
 
 test('активная тренировка: вторая тренировка откладывает первую в черновики', async ({page, repo, errors}) => {

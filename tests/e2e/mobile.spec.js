@@ -1,4 +1,20 @@
-import {test, expect, withToken, addBtn, openProfileActions} from './fixtures.js';
+import {test, expect, withToken, openProfileActions} from './fixtures.js';
+
+async function accessibleHeaderAction(page, name) {
+  const action=page.locator('#sectionHead #add');
+  await expect(action).toBeVisible();
+  await expect(action).toBeInViewport({ratio:1});
+  await expect(action).toHaveAccessibleName(name);
+  const box=await action.boundingBox();
+  expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
+  expect(await action.evaluate(el=>{
+    const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    const separate=other=>{const b=other.getBoundingClientRect();return !b.width||!b.height||
+      r.right<=b.left+1||r.left>=b.right-1||r.bottom<=b.top+1||r.top>=b.bottom-1;};
+    return (hit===el||el.contains(hit))&&[...document.querySelectorAll('#sectionTitle,#profileShortcut a,nav.tabs')].every(separate);
+  })).toBe(true);
+  return {action,box};
+}
 
 test.describe('телефон', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'только мобильная раскладка'));
@@ -31,30 +47,39 @@ test.describe('телефон', () => {
     expect(h).toBeLessThan(page.viewportSize().height / 5);
   });
 
-  test('плавающая кнопка зависит от вкладки', async ({page, repo, errors}) => {
+  test('действие в шапке зависит от вкладки', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#body');
-    await expect(page.locator('#add')).toHaveAccessibleName('Записать замер');
+    const {action: measure}=await accessibleHeaderAction(page,'Записать замер');
     await expect(page.locator('#badd')).toBeHidden();
-    await addBtn(page).click();
+    await measure.click();
     await expect(page.locator('#bv')).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(page.locator('#bv')).toBeHidden();
     await page.locator('.tabs a[data-grp=train]').click();
-    await expect(page.locator('#add')).toHaveAccessibleName('Записать тренировку');
-    await addBtn(page).click();
+    await expect(page).toHaveURL(/#journal$/);
+    const {action: workout}=await accessibleHeaderAction(page,'Записать');
+    await workout.click();
     await expect(page.locator('#ov')).toBeVisible();
   });
 
-  test('при прокрутке вниз кнопка сжимается, но сохраняет подпись', async ({page, repo, errors}) => {
+  test('компактное действие в шапке при прокрутке, сохраняя имя и зону касания', async ({page, repo, errors}) => {
     await page.goto('/app/#journal');
     await expect(page.locator('#wk article').first()).toBeVisible();
-    await page.mouse.wheel(0, 800);
+    await expect(page.locator('#splash')).toHaveCount(0);
+    const {box: expanded}=await accessibleHeaderAction(page,'Записать');
+    const viewport=await page.locator('#appView').boundingBox();
+    await page.mouse.move(viewport.x+viewport.width/2, viewport.y+viewport.height/2);
+    await page.mouse.wheel(0,800);
+    await expect.poll(()=>page.locator('#appView').evaluate(el=>el.scrollTop)).toBeGreaterThan(160);
     await expect(page.locator('html')).toHaveClass(/fabmin/);
-    const box = await page.locator('#add').boundingBox();
-    expect(box.width).toBeLessThan(70);
-    await expect(page.locator('#add')).toHaveAccessibleName(/Записать тренировку/);
-    await page.mouse.wheel(0, -400);
+    const {box: compact}=await accessibleHeaderAction(page,'Записать');
+    expect(compact.width).toBeLessThan(70);
+    expect(compact.width).toBeCloseTo(expanded.width,1);
+    await page.mouse.wheel(0,-800);
     await expect(page.locator('html')).not.toHaveClass(/fabmin/);
+    const {box: restored}=await accessibleHeaderAction(page,'Записать');
+    expect(restored.width).toBeCloseTo(expanded.width,1);
   });
 
   test('из упражнения можно вернуться к списку', async ({page, repo, errors}) => {

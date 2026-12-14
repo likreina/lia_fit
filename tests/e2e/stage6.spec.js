@@ -14,26 +14,31 @@ test('тестовый профиль: свой файл data-test.json, сво�
   });
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
+  await expect(page.locator('#splash')).toBeHidden();
   await openProfileSwitcher(page);
   page.once('dialog', d => d.accept());
   await Promise.all([page.waitForEvent('load'), page.locator('#pfp [data-pf="test"]').click()]);
   await expect(page.locator('.ptag')).toBeVisible();
-  await expect.poll(() => test.puts).toBeGreaterThan(0);
+  await expect.poll(() => test.puts).toBe(1);
   expect(test.data.workouts).toEqual([]);
+  await expect(page.locator('#st')).toHaveAttribute('data-sync', 'synced');
+  await expect(page.locator('#splash')).toBeHidden();
   await openProfile(page);
   await expect(page.locator('#sub')).toBeVisible();
   await expect(page.locator('#sub')).toContainText('Тренировок пока нет');
-  const realPuts = repo.puts.length;
   // запись в тестовом профиле не трогает настоящий дневник
   await page.goto('/app/#body');
   await page.evaluate(() => localStorage.setItem('lia_name', 'Тест'));
   expect(await page.evaluate(() => localStorage.getItem('t:lia_name'))).toBe('Тест');
   await Promise.all([page.waitForEvent('load'), page.locator('.ptag').click()]);
   await expect(page.locator('.ptag')).toHaveCount(0);
+  await expect(page.locator('#st')).toHaveAttribute('data-sync', 'synced');
+  await expect(page.locator('#splash')).toBeHidden();
   await openProfile(page);
   await expect(page.locator('#sub')).toBeVisible();
   await expect(page.locator('#sub')).not.toContainText('Тренировок пока нет');
-  expect(repo.puts.length).toBe(realPuts);
+  expect(test.puts).toBe(1);
+  expect(repo.puts).toHaveLength(0);
   expect(await page.evaluate(() => localStorage.getItem('lia_name'))).not.toBe('Тест');
 });
 
@@ -87,8 +92,14 @@ test('резервная копия .json: добавляет только но�
   await expect.poll(() => repo.data.workouts.length).toBe(before + 1);
   await expect.poll(() => repo.data.body.some(m => m.id === 'm-h-1')).toBe(true);
   await expect.poll(() => (repo.data.profile.acts || []).length).toBe(1);
-  await page.locator('#jall').click().catch(() => {});
-  await expect(page.locator('.tpreg').first()).toBeAttached();
+  const entry = page.locator('#wk [data-card="w-h-1"]');
+  if (!(await entry.isVisible())) await page.locator('#jall').click();
+  await expect(entry).toBeVisible();
+  await entry.click();
+  await expect(page).toHaveURL(/workout=w-h-1/);
+  const selected = page.locator('#workoutDetailBody [data-id="w-h-1"]');
+  await expect(selected.locator('.tpreg')).toBeVisible();
+  await expect(selected.locator('.tpreg')).toContainText('беременность');
 });
 
 test('бренд: знак в меню, в заставке — значок, маскота нет, условия в справке', async ({page, repo, errors}) => {
