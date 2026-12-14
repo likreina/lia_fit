@@ -1,7 +1,12 @@
 import {test,expect,withToken} from '../fixtures.js';
 
+// The split-detail contract requires a desktop input context even when the matrix starts from a phone device.
+test.use({isMobile:false,hasTouch:false,viewport:{width:1280,height:800}});
+
 const record={id:'qa-archive-selected',title:'QA Тренировка по архиву',date:'2026-12-14',gym:'A',items:[{ex:'Присед со штангой',w:37,s:3,r:8}]};
 async function selected(page,repo,theme='light',hash='') {
+  expect(page.viewportSize()).toEqual({width:1280,height:800});
+  expect(await page.evaluate(()=>matchMedia('(min-width:1024px)').matches&&navigator.maxTouchPoints===0)).toBe(true);
   repo.data.workouts=[structuredClone(record),{...structuredClone(record),id:'qa-archive-second',title:'QA Другая тренировка',date:'2026-12-13'}];
   await page.addInitScript(t=>{
     localStorage.setItem('lia_theme',t);
@@ -17,8 +22,7 @@ const geometry=page=>page.evaluate(()=>{
 });
 
 for(const theme of ['light','dark']){
-  test('UX-02 · архивная шапка и выбранная строка '+theme,async({page,repo,errors},info)=>{
-    test.skip(info.project.name==='mobile','Мастер-деталь на компьютере');
+  test('UX-02 · архивная шапка и выбранная строка '+theme,async({page,repo,errors})=>{
     await selected(page,repo,theme);
     const title=page.locator('#workoutDetailTitle'), button=page.locator('#workoutDetailActions #routeMore');
     for(const [width,height] of [[1280,800],[1920,1080]]){
@@ -48,8 +52,7 @@ for(const theme of ['light','dark']){
   });
 }
 
-test('UX-02 · действия карточки в desktop ⋯ без дублей, Esc и возврат фокуса',async({page,repo,errors},info)=>{
-  test.skip(info.project.name==='mobile','Действия desktop');
+test('UX-02 · действия карточки в desktop ⋯ без дублей, Esc и возврат фокуса',async({page,repo,errors})=>{
   await selected(page,repo);
   const btn=page.locator('#workoutDetailActions #routeMore'), menu=page.locator('#routeMenu');
   const detail=page.locator('#workoutDetailBody');
@@ -77,8 +80,7 @@ test('UX-02 · действия карточки в desktop ⋯ без дубл�
   expect(repo.puts).toHaveLength(0);
 });
 
-test('UX-02 · удаление из ⋯ и отмена сохраняют исходную синтетику',async({page,repo,errors},info)=>{
-  test.skip(info.project.name==='mobile','Действия desktop');
+test('UX-02 · удаление из ⋯ и отмена сохраняют исходную синтетику',async({page,repo,errors})=>{
   await selected(page,repo);
   const row=page.locator('#wk [data-card="'+record.id+'"]');
   const trigger=page.locator('#workoutDetailActions #routeMore'), remove=page.locator('#routeMenu [data-del]');

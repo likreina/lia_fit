@@ -3,6 +3,7 @@
 import {esc, fmt, num, dLong, dShort} from './core.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
 import {saveFromHeader} from './v2/full-form-header.js';
+import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
 
 let C = null, aEdit = null;
 const $ = s => document.querySelector(s);
@@ -124,12 +125,12 @@ function liveStop(save) {
 // Краткие данные общего списка и ленивый рендер подробной записи.
 export function actCard(a, can, kg) {
   const t=actOf(a.type), sp=a.sport||KIND_SPORT[a.type]||'other', session=fromAct(a), actual=totals(session);
-  const title=String(a.name||'').trim()||t.n, date=dLong(a.date), dur=fmtDur(session.dur,sp);
-  const dist=actual.m>0?fmtDist(actual.m,sp):a.km>0?`${fmt(a.km)} км`:'';
+  const title=String(a.name||'').trim()||t.n, date=dLong(a.date), dur=journalDuration(session.dur,sp);
+  const dist=actual.m>0?journalDistance(actual.m,sp):a.km>0?journalKilometres(a.km):'';
   const stats=[dist,dur].filter(Boolean);
   const id=esc(a.id), k=actKcal(a,kg);
   return {title,named:true,date,stats,body:()=>{
-    const extra=detail(a).replace(/^ · /,'');
+    const extra=detail(a,{journal:true}).replace(/^ · /,'');
     const facts=[
       ['Время',dur],['Дистанция',dist],['Ккал',k?`${a.kcal>0?'':'≈ '}${nf(k)}`:''],
       ['Пульс ср.',a.hr>0?nf(a.hr):''],['RPE',a.rpe>0?nf(a.rpe):''],
@@ -140,7 +141,7 @@ export function actCard(a, can, kg) {
       <p class="note">${esc(sportOf(sp).n)}</p>
       <dl class="journal-facts">${facts.filter(([,v])=>v).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
       ${extra?`<p class="note">${esc(extra)}</p>`:''}${a.n?`<p>${esc(a.n)}</p>`:''}
-      ${session.blocks.some(b=>b.kind==='intervals'&&b.items.length>1)?`<ul class="journal-sets">${session.blocks.flatMap(b=>b.kind==='intervals'?b.items.map((it,i)=>`<li><span>${i+1}.</span><span>${esc([it.m>0?fmtDist(it.m,sp):'',it.s>0?fmtDur(it.s,sp):''].filter(Boolean).join(' · '))}</span></li>`):[]).join('')}</ul>`:''}
+      ${session.blocks.some(b=>b.kind==='intervals'&&b.items.length>1)?`<ul class="journal-sets">${session.blocks.flatMap(b=>b.kind==='intervals'?b.items.map((it,i)=>`<li><span>${i+1}.</span><span>${esc([it.m>0?journalDistance(it.m,sp):'',it.s>0?journalDuration(it.s,sp):''].filter(Boolean).join(' · '))}</span></li>`):[]).join('')}</ul>`:''}
       ${can?`<div class="acts"><button type="button" data-aed="${id}">Изменить</button><button type="button" data-adel="${id}" aria-label="Удалить: ${esc(t.n)}, ${esc(dShort(a.date))}">Удалить</button></div>`:''}
     </article>`;
   }};
@@ -311,7 +312,9 @@ function editAct(id) {
   for (const b of document.querySelectorAll('[data-arpe]')) b.setAttribute('aria-pressed', String(+b.dataset.arpe === a.rpe));
   renderBlk(a); syncName();
   $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
-  $('#aform').scrollIntoView({behavior: 'smooth', block: 'center'}); $('#a_min').focus({preventScroll: true});
+  // При открытии сохранённой записи «Закрыть» не должно смещаться во время нажатия.
+  $('#aform').scrollIntoView({behavior: 'instant', block: 'center'});
+  $('#a_min').focus({preventScroll: true});
 }
 function saveAct() {
   const c = collectBlk(), type = $('#a_type').value, sport = KIND_SPORT[type] || 'other';
@@ -394,10 +397,11 @@ export function renderActivity(kg) {
 }
 
 // что видно в списке: дистанция и темп, раунды, удержания
-function detail(a) {
+function detail(a,{journal=false}={}) {
   if (!a.blocks?.length) return '';
   const s = fromAct(a), t = totals(s);
   if (a.blocks.length > 1) return ' · ' + a.blocks.map(b => `${b.label || BLOCKS_N[b.kind] || ''}${b.dur ? ' ' + mmss(b.dur) : ''}`).join(' → ');
+  if (t.m && journal) return ' · ' + journalDistanceNote(t.m, s.sport, hasField(s.sport, 'pool') ? a.pool : null, t.pace);
   if (t.m) return ` · ${fmtDist(t.m, s.sport)}${a.pool && hasField(s.sport, 'pool') ? ` (бассейн ${a.pool} м)` : ''}${t.pace ? ` · темп ${mmss(t.pace)}${s.sport === 'swim' ? ' на 100 м' : ' мин/км'}` : ''}`;
   if (a.blocks[0].mode) return ' · ' + wodText(a.blocks[0]);
   if (t.rounds) { const r = a.blocks[0]; return ` · ${r.n} × ${mmss(r.work)}${r.rest ? `, отдых ${mmss(r.rest)}` : ''}`; }

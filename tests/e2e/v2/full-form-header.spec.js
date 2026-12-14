@@ -28,6 +28,15 @@ for(const [lang,title,save,close] of [
       expect(x.x+x.width).toBeLessThanOrEqual(action.x);
       expect(action.x+action.width).toBeLessThanOrEqual(width);
       expect(await modal.locator('#form').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      const watch=modal.locator('.fwatch');
+      const [fieldset,legend]=await Promise.all([watch.boundingBox(),watch.locator('legend').boundingBox()]);
+      expect(legend.x).toBeGreaterThanOrEqual(fieldset.x-1);
+      expect(legend.x+legend.width).toBeLessThanOrEqual(fieldset.x+fieldset.width+1);
+      const overflow=await modal.locator('.row .top2 select').evaluateAll(selects=>selects.some(select=>{
+        const box=select.getBoundingClientRect(), parent=select.parentElement.getBoundingClientRect();
+        return box.right>parent.right+1 || box.left<parent.left-1;
+      }));
+      expect(overflow).toBe(false);
     }
     await header.locator('#cancel').click();
     await expect(modal).toBeHidden();

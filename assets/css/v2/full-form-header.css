@@ -66,6 +66,15 @@ html[data-tab=other] #sectionHead #sectionTitle {
   cursor:progress;
 }
 .full-form-content { width:min(100%,900px); margin-inline:auto; padding:var(--s2,16px); }
+/* Native fieldset legends and selects can otherwise keep their intrinsic
+   width in a narrow WebKit form instead of fitting the available space. */
+.full-form-content .fwatch,
+.full-form-content .row .top2 select { min-inline-size:0; }
+.full-form-content .fwatch > legend {
+  max-inline-size:min(100%, max(1px, calc(100vw - 3 * var(--s2,16px))));
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
 .full-form-error:not(:empty) {
   padding:var(--s1,8px) var(--s2,16px);
   color:var(--err);

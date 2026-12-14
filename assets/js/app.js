@@ -1,6 +1,7 @@
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
 import {createShell} from './v2/shell.js';
+import {journalDuration} from './v2/journal-units.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
@@ -25,7 +26,7 @@ import {findGyms,gymFinderHTML,suggestCities} from './gymfind.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
 import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initHelp,openHelp} from './help.js';
-import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs,fmtDur} from './session.js';
+import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
 import {initWellness,renderWellness,cycleLoadHTML,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
 import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
@@ -148,14 +149,14 @@ document.addEventListener('change',e=>{if(e.target.id!=='ctxs')return;const v=['
 let journalEntries=new Map();
 function strengthJournal(w, machines, can) {
   const items=w.items||[], named=String(w.title||w.name||'').trim(), title=named||tr('Тренировка');
-  const dur=fmtDur(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), gym=gymName(w.gym);
+  const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), gym=gymName(w.gym);
   const facts=[
     ['Упражнения',items.length?String(items.length):''],
     ['Время',dur],
     ['Ккал',w.kcal>0?fmt(w.kcal):''],
     ['Пульс ср.',w.hr>0?fmt(w.hr):''],
   ];
-  const stats=[items.length?tr(items.length+' упр.'):'',tr(dur),w.arch?tr('архив'):''].filter(Boolean);
+  const stats=[items.length?tr(items.length+' упр.'):'',dur,w.arch?tr('архив'):''].filter(Boolean);
   const id=esc(w.id), date=dLong(w.date);
   return {title,named:Boolean(named),date,stats,body:()=>`<article class="panel wkc work-detail${w.arch?' arch':''}" data-id="${id}">
     ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}
