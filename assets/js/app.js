@@ -31,6 +31,7 @@ import {sportProgressHTML} from './sport-ui.js';
 import {initWellness,renderWellness,cycleLoadHTML,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
 import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
+import {createJournalCalendar,journalCalendarAddress} from './v2/journal-calendar-ui.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale,tr} from './i18n.js';
 import {watchDates} from './datefield.js';
@@ -146,7 +147,9 @@ function ctxSwitch(){const L=ctxList();if(L.length<2)return '';const c=ctxSport(
 document.addEventListener('change',e=>{if(e.target.id!=='ctxs')return;const v=['all',...ctxList()].find(x=>x===e.target.value);if(!v)return;ls.set(CTXK,v);jSp=v;jAll=false;render();showTab();flash('Показываю: '+(e.target.value==='all'?'все виды спорта':sportOf(e.target.value).n))});
 // Список содержит только краткое представление. Подробная карточка строится
 // только для выбранной записи, а не клонируется из скрытой копии каждой строки.
-let journalEntries=new Map();
+let journalEntries=new Map(),calendarEntries=new Map();
+const journalKey=w=>w._act?'activity:'+w.id:String(w.id);
+const journalPresentation=(w,can,machines,weight)=>w._act?actCard(w,can,weight):strengthJournal(w,machines,can);
 function strengthJournal(w, machines, can) {
   const items=w.items||[], named=String(w.title||w.name||'').trim(), title=named||tr('Тренировка');
   const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), gym=gymName(w.gym);
@@ -172,8 +175,7 @@ function renderJournalRows(records, can, machines, weight) {
   const months=new Map();
   const formatter=new Intl.DateTimeFormat(locale(),{month:'long',year:'numeric',timeZone:'UTC'});
   for(const w of records) {
-    const key=w._act?'activity:'+w.id:String(w.id);
-    const e=w._act?actCard(w,can,weight):strengthJournal(w,machines,can);
+    const key=journalKey(w),e=journalPresentation(w,can,machines,weight);
     journalEntries.set(key,e);
     const month=w.date.slice(0,7);
     if(!months.has(month))months.set(month,[]);
@@ -236,6 +238,16 @@ function render(){
   $('#wk').className=$('#wk')._seen?'wk':'wk stg';if(!$('#tab-journal').hidden)$('#wk')._seen=1;
   const journal=renderJournalRows(shown,canWrite,MM,lastBW());
   setHTML($('#wk'),journal||`<div class="empty">${filt?'За эти даты тренировок нет':'Запиши первую тренировку — кнопка «Записать тренировку».'}</div>`);
+  const [journalTab,journalQuery]=location.hash.slice(1).split('?');
+  const calendar=journalCalendarAddress(new URLSearchParams(journalTab==='journal'?journalQuery:''),today());
+  // Calendar uses the same filtered facts before the list's limit. Only
+  // present the displayed month's labels, while all eligible typed keys
+  // remain available for direct workout links.
+  calendarEntries=calendar.view==='calendar'?new Map(jl.map(w=>[journalKey(w),w])):new Map();
+  journalCalendar.render(calendar.view==='calendar'?jl.filter(w=>w.date.startsWith(calendar.month+'-')).map(w=>{
+    const key=journalKey(w),entry=journalEntries.get(key)||journalPresentation(w,canWrite,MM,lastBW());
+    return {key,date:w.date,sport:w._act?w._sp:'strength',title:entry.title,meta:entry.stats.filter(Boolean).join(' · ')};
+  }):[],{filtered:filt||jSp!=='all'});
   shell.journalCard();
   renderBody();
   renderTemplates();
@@ -928,7 +940,10 @@ initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:(
 const shell=createShell({
   clearDraft:()=>{if(!editId)ls.del('lia_draft')},
   showTab,render,openTQ,closeOv,openEd,openB,openFD,trap,
-  journalEntry:id=>journalEntries.get(id),
+  journalEntry:id=>{
+    const entry=journalEntries.get(id),record=calendarEntries.get(id);
+    return entry||(record?journalPresentation(record,canWrite,mcMap(),lastBW()):null);
+  },
   period:()=>({period:gPer,only:$('#gonly').checked?'1':'',start:gPer==='custom'?gpF:'',end:gPer==='custom'?gpT:''}),
   setPeriod:p=>{
     const period=p.get('period');
@@ -942,6 +957,7 @@ const shell=createShell({
   growth:(key,gym)=>{if(key)sel=key;gymF=gym||'Все'},journal:(sp,all)=>{jSp=sp;jAll=all},
   filters:()=>({sport:jSp==='all'?'':jSp,all:jAll?'1':''}),
 });
+const journalCalendar=createJournalCalendar({today,route:shell.calendar});
 showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
 if(!ls.get('lia_disc')){const db=$('#discb');db.hidden=false;
