@@ -162,3 +162,110 @@
     --journal-mark-color:var(--acc-ink);
   }
 }
+
+/* UX-07: archive 04 strength facts, within the existing Journal detail pane. */
+#workoutDetailBody .journal-training {
+  /* Journal is also rendered outside .ds; use the same archive token values there. */
+  --journal-detail-unit:var(--s0,4px);
+  --journal-detail-gap:var(--s1,8px);
+  --journal-detail-pad:var(--s2,16px);
+  --journal-detail-type:var(--body,16px);
+  --journal-detail-caption:var(--caption,14px);
+  --journal-detail-target:var(--tap,44px);
+  display:grid;
+  gap:var(--journal-detail-pad);
+  padding:0;
+  border:0;
+  background:none;
+}
+.journal-training-exercises, .journal-training-summary {
+  display:grid;
+  align-content:start;
+  min-inline-size:0;
+  gap:var(--journal-detail-gap);
+}
+.journal-training .journal-training-exercises {
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+#workoutDetailBody .journal-training-exercises > li {
+  display:block;
+  min-inline-size:0;
+  padding:0;
+  border:0;
+}
+.journal-training-summary:not(:has(> *)) { display:none; }
+.journal-training-summary > .note { margin:0; }
+.journal-training-summary > .tag { justify-self:start; }
+.journal-training .journal-facts, .journal-training-exercise {
+  margin:0;
+  padding:var(--journal-detail-pad);
+  border:1px solid var(--line);
+  border-radius:var(--rl);
+  background:var(--card);
+  min-inline-size:0;
+}
+.journal-training-exercise {
+  display:grid;
+  gap:var(--journal-detail-gap);
+}
+.journal-training-exercise h3 {
+  margin:0;
+  color:var(--ink);
+  font-size:var(--journal-detail-type);
+  font-weight:600;
+}
+.journal-training-annotation, .journal-training-callout {
+  display:block;
+  margin:0;
+  color:var(--mute);
+  font-size:var(--journal-detail-caption);
+}
+.journal-training-callout {
+  padding:var(--journal-detail-gap);
+  border-inline-start:3px solid var(--line);
+  background:var(--card2);
+}
+.journal-training-sets {
+  width:100%;
+  border-collapse:collapse;
+  font-size:var(--journal-detail-caption);
+}
+.journal-training-sets :is(th,td) {
+  height:36px;
+  border:0;
+  padding-block:var(--journal-detail-unit);
+  text-align:start;
+}
+.journal-training-sets tr + tr :is(th,td) { border-block-start:1px solid var(--line); }
+.journal-training-sets th { color:var(--mute); width:2.5rem; font-weight:400; }
+.journal-training-sets td { color:var(--ink); font-weight:600; }
+.journal-training > .acts :is(button,summary) { min-block-size:var(--journal-detail-target); }
+
+/* Archive 04: exercise facts and summary only become neighbors where the
+   existing desktop detail pane can fit both 280px columns and a 16px gap. */
+@media (min-width:1024px) {
+  #workoutDetailBody:has(> .journal-training) { container:journal-workout / inline-size; }
+}
+@container journal-workout (min-width:576px) {
+  #workoutDetailBody .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) {
+    grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);
+    grid-template-rows:max-content 1fr;
+    align-content:start;
+  }
+  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .journal-training-summary {
+    grid-column:2;
+    grid-row:1;
+    align-self:start;
+  }
+  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .journal-training-exercises {
+    grid-column:1;
+    grid-row:1 / span 2;
+  }
+  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .acts {
+    grid-column:2;
+    grid-row:2;
+    align-self:start;
+  }
+}
