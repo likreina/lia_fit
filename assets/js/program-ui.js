@@ -9,6 +9,7 @@ import {tr,t} from './i18n.js';
 import {riskBadge} from './health.js';
 import {printReport} from './report.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
+import {initProgramReviewSource} from './v2/program-review-source.js';
 // R-06: зал последней тренировки — вес с тренажёра без номера из другого зала в подсказку не переносится
 // R-06: какие обязательные условия не выполнены — словами
 const MISS = {vid: 'другое оборудование', mc: 'другой тренажёр', nd: 'другое число гантелей', sp: 'опора рукой', st: 'степ', rom: 'амплитуда', grip: 'хват'};
@@ -16,7 +17,7 @@ const missTxt = m => (m || []).map(k => MISS[k] || k).join(', ') || 'друго�
 const lastGym = W => W.reduce((m, w) => (!m || w.date > m.date ? w : m), null)?.gym || null;
 
 let pnId = null;
-let C = null, draft = null;
+let C = null, draft = null, renderReviewSource;
 let pgTab = 'next'; // вкладка программы: следующая / календарь / результаты
 const $ = s => document.querySelector(s);
 const progs = () => C.PR().programs || [];
@@ -31,6 +32,7 @@ const dayName = (p, d) => p.days[d]?.name || `День ${d + 1}`;
 export function initProgram(ctx) {
   C = ctx;
   wireProgramOverview($('#pg_body'),$('#pg_import'));
+  renderReviewSource=initProgramReviewSource($('#pg_days'));
   $('#pg_mode').addEventListener('click', e => {
     const b = e.target.closest('[data-pmode]');
     if (!b || !C.canWrite()) return;
@@ -98,14 +100,14 @@ function openDraft(parsed, kind, name, edit, preview) {
     link: !edit, preview: preview || null,
   };
   if (!edit) draft.start = suggestStart(draftProgram(), C.WC()) || draft.start;
-  renderDraft();
+  renderDraft(true);
   C.openOv($('#pgv'));
   $('#pgvt').focus({preventScroll: true});
 }
 
 function cellsOf(it, weeks) { return [...Array(weeks)].map((_, i) => it.plan[i] || (it.plan.length === 1 ? it.plan[0] : null)); }
 
-function renderDraft() {
+function renderDraft(resetReviewSource=false) {
   const d = draft, nItems = d.days.reduce((n, x) => n + x.items.length, 0);
   const unc = d.days.reduce((n, x) => n + x.items.reduce((m, it) => m + cellsOf(it, d.weeks).filter(p => p && p.u).length, 0), 0);
   const noEx = d.days.reduce((n, x) => n + x.items.filter(it => !it.ex).length, 0);
@@ -124,7 +126,7 @@ function renderDraft() {
     <div class="pgdh"><label class="f"><span class="sr">Название дня ${di + 1}</span><input class="pg_dn" value="${esc(day.name)}" aria-label="Название дня ${di + 1}"></label>
       <button type="button" class="ghost sm" data-pgdel-day="${di}" aria-label="Удалить ${esc(day.name)}">Удалить день</button></div>
     <div class="tscroll"><table class="pgt"><thead><tr><th>В файле</th><th>Упражнение в дневнике</th>${[...Array(d.weeks)].map((_, w) => `<th class="n">Нед. ${w + 1}</th>`).join('')}<th><span class="sr">Убрать</span></th></tr></thead><tbody>
-    ${day.items.map((it, ii) => `<tr data-ii="${ii}"><td class="pgsrc">${esc(it.src)}${it.ss ? ' <span class="tag">суперсет</span>' : ''}</td>
+    ${day.items.map((it, ii) => `<tr data-ii="${ii}"><td class="pgsrc"><span translate="no">${esc(it.src)}</span>${it.ss ? ' <span class="tag">суперсет</span>' : ''}</td>
       <td><input class="pg_ex${!it.ex ? ' warn' : !it.sure ? ' chk' : ''}" list="pgexlist" value="${esc(it.ex)}" placeholder="как в файле" aria-label="Упражнение в дневнике для «${esc(it.src)}»">${riskBadge(it.ex || it.src)}
         <label class="pgreq"><input type="checkbox" class="pg_req" ${it.req ? 'checked' : ''}> Тренер требует именно этот вариант</label></td>
       ${cellsOf(it, d.weeks).map((p, w) => `<td><input class="pg_c${p && p.u ? ' unc' : ''}${!p ? ' warn' : ''}" data-w="${w}" value="${esc(p ? p.raw : '')}" inputmode="text" aria-label="${esc(it.src)}, неделя ${w + 1}" size="5"></td>`).join('')}
@@ -133,6 +135,7 @@ function renderDraft() {
     <button type="button" class="ghost sm" data-pgadd="${di}">+ Упражнение</button></section>`).join('');
   $('#pgexlist').innerHTML = [...new Set([...C.exNames(), ...CATALOG.map(c => c.n)])].map(n => `<option value="${esc(n)}">`).join('');
   $('#pg_notes').hidden = !d.notes.length;
+  renderReviewSource?.(d,resetReviewSource);
   $('#pg_notes').innerHTML = d.notes.length ? `<summary>Пояснения из файла (${d.notes.length})</summary><ul>${d.notes.slice(0, 30).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
   linkPreview();
 }
