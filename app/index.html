@@ -70,6 +70,16 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <nav class="tabs" aria-label="Разделы"><div class="wrap"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">STREBIVO</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#sports" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><span class="ind" aria-hidden="true"></span><div class="sfoot" id="sfoot"></div></div></nav>
 
+<dialog id="restore" aria-labelledby="restoreTitle" aria-describedby="restoreWarning restoreCount restoreParts">
+  <div>
+    <h2 id="restoreTitle">Загрузить копию</h2>
+    <p id="restoreWarning">Текущий дневник будет заменён данными из копии.</p>
+    <p id="restoreCount"></p>
+    <p id="restoreParts"></p>
+    <button type="button" class="ghost" id="restoreCancel" autofocus>Отмена</button>
+    <button type="button" class="primary" id="restoreApply">Заменить дневник</button>
+  </div>
+</dialog>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
 <nav class="subnav" id="subnav" aria-label="Подразделы" hidden><div class="wrap"><div class="chips" id="subw"></div></div></nav>

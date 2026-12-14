@@ -2893,3 +2893,15 @@ nach Arbeitsgewicht
 Befinden und Training
 Zu wenig Daten. Trage Training an markierten Tagen ein. Die Kraftschätzung erfordert ein bekanntes externes Gewicht und 1 bis 10 Wiederholungen.
 ✓ — Ziel erreicht. ≈ — nach 1RM. % allein — Gewicht.
+Dein aktuelles Tagebuch wird durch die Daten aus der Sicherung ersetzt.
+Tagebuch ersetzen
+Trainings in der Sicherung: {0}
+Messungen ({0})
+Ernährungseinträge ({0})
+Geräte
+Ebenfalls ersetzt: {0}
+Andere Daten bleiben erhalten.
+Diese Änderung gilt nur in der Demo.
+Die Sicherung konnte nicht gelesen werden. Prüfe Format und Inhalt der Datei.
+Das Tagebuch konnte nicht wiederhergestellt werden. Prüfe deine Daten vor einem erneuten Versuch.
+Profildaten

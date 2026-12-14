@@ -23,6 +23,7 @@ test('Восстановление старой копии и повторная
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
   await page.locator('#imp').setInputFiles({name: 'synthetic.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))});
+  await page.locator('#restoreApply').click();
   await expect.poll(() => repo.data.workouts.map(w => w.id)).toEqual(['legacy']);
   await page.reload();
   await expect(page.locator('#st')).toContainText('Сохранено');

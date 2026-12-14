@@ -20,15 +20,16 @@ import {initProfile,renderProfile} from './profile-ui.js';
 import {initActivity,renderActivity,actCard,newAct} from './activity-ui.js';
 import {findGyms,gymFinderHTML,suggestCities} from './gymfind.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
-import {reconcile,setOnTouch,touchLocal} from './vault.js';
+import {reconcile,setOnTouch} from './vault.js';
 import {initHelp,openHelp} from './help.js';
 import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
 import {initWellness,renderWellness,cycleLoadHTML,moodHistHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
-import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
+import {parseBackup,writeReplacement} from './restore.js';
+import {riskBadge,riskNote,loadHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
-import {initI18n,LANGS,getLang,setLang,locale,tr} from './i18n.js';
+import {initI18n,LANGS,getLang,setLang,locale,tr,t as translate} from './i18n.js';
 import {watchDates} from './datefield.js';
 import {resolve as resolveEx,condText} from './exercises.js';
 watchDates();
@@ -446,18 +447,74 @@ async function exportXlsx(){flash('Готовлю таблицу…');
 $('#exp2').onclick=exportXlsx;
 // в копию попадают и данные только с устройства (цикл, БАДы, здоровье) — чтобы перенести их на новый телефон
 $('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA,local:{cycle:loadCycle(),well:loadWell(),supps:loadSupps(),health:loadHealth()}}),'application/json');
-$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const raw=JSON.parse(await f.text());const d=Array.isArray(raw)?raw:raw&&raw.workouts;const bd=raw&&Array.isArray(raw.body)?raw.body:null,mu=raw&&raw.muscles&&typeof raw.muscles==='object'?raw.muscles:null,mcs=raw&&Array.isArray(raw.machines)?raw.machines:null,nut={profile:raw?.profile,food:Array.isArray(raw?.food)?raw.food:undefined,water:raw?.water};if(!Array.isArray(d)||!d.every(w=>w&&typeof w.date==='string'&&Array.isArray(w.items)))throw 0;
-    const lc=raw&&raw.local;if(lc&&typeof lc==='object'){if(lc.cycle)ls.set('lia_cycle',JSON.stringify(lc.cycle));if(lc.well)ls.set('lia_well',JSON.stringify(lc.well));if(lc.supps)ls.set('lia_supps',JSON.stringify(lc.supps));if(lc.health)saveHealth(lc.health);touchLocal()}
-    change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd,muscles:mu,machines:mcs,...nut});renderWellness();flash('Копия загружена: '+W.length+' тренировок.')}
-  catch(err){flash('Это не похоже на файл резервной копии дневника.')}
-  e.target.value=''};
+const restore=$('#restore'), replaceButton=$('#restoreApply');
+let candidate=null, reading=false;
+function restoreFocus(cancelled){
+  const trigger=$('#impl');
+  // После отмены возвращаем пункт меню. При результате убираем меню, чтобы оно не закрыло сообщение.
+  if(!cancelled&&!$('#mnb').hidden){
+    if(mnp.hidePopover)mnp.hidePopover();
+    else mnp.hidden=true;
+    $('#mnb').focus({preventScroll:true});
+    return;
+  }
+  if(!trigger.getClientRects().length && !$('#mnb').hidden){
+    if(mnp.showPopover) mnp.showPopover();
+    else mnp.hidden=false;
+  }
+  trigger.focus({preventScroll:true});
+}
+restore.addEventListener('close',()=>{candidate=null;restoreFocus(restore.returnValue!=='apply')});
+$('#restoreCancel').onclick=()=>restore.close();
+restore.onclick=e=>{if(e.target===restore)restore.close()};
+$('#imp').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file||reading||restore.open)return;
+  reading=true;
+  try{
+    candidate=parseBackup(await file.text());
+    const {op,local}=candidate;
+    const sections=[];
+    if(op.body)sections.push(translate('Замеры ({0})',op.body.length));
+    if(op.food)sections.push(translate('Записи питания ({0})',op.food.length));
+    for(const [key,label] of [['profile','Данные профиля'],['muscles','Мышцы'],['machines','Тренажёры'],['water','Вода']]){
+      if(op[key])sections.push(tr(label));
+    }
+    const names={lia_well:'Самочувствие',lia_cycle:'Цикл',lia_supps:'Добавки и витамины',lia_health:'Здоровье'};
+    for(const [key] of local)sections.push(tr(names[key]));
+    $('#restoreCount').textContent=translate('Тренировки в копии: {0}',op.list.length);
+    $('#restoreParts').textContent=sections.length?translate('Также будут заменены: {0}',sections.join(', ')):tr('Остальные данные сохранятся.');
+    replaceButton.disabled=false;
+    restore.returnValue='';
+    restore.showModal();
+    $('#restoreCancel').focus();
+  }catch{
+    candidate=null;
+    restoreFocus();
+    flash(tr('Не удалось прочитать копию. Проверьте формат и содержимое файла.'));
+  }finally{reading=false}
+};
+replaceButton.onclick=()=>{
+  if(!restore.open||!candidate)return;
+  const {op,local}=candidate;
+  candidate=null;
+  replaceButton.disabled=true;
+  restore.close('apply');
+  try{
+    change(op,local);
+    renderWellness();
+    flash(tr(isDemo?'Изменение действует только в демо.':'Копия загружена'));
+  }catch{
+    flash(tr('Не удалось восстановить дневник. Проверьте данные перед повторной загрузкой.'));
+  }
+};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Планы'],['library','Библиотека'],['other','Новая тренировка']]],
   ['food',[['food','Дневник питания'],['recipes','Рецепты']]],
   ['progress',[['sports','Общий'],['growth','Силовые'],['muscles','Мышцы'],['body','Вес и замеры'],['steps','Шаги']]],
-  ['profile',[['profile','Профиль'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
+  ['profile',[['profile','Данные профиля'],['health','Здоровье'],['supps','Добавки и витамины'],['cycle','Цикл']]]];
 const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].some(x=>x[0]===t));
 // Самочувствие и фазы показываем только в «Прогресс → Общий», с актуальными отметками.
 function renderSports(){setHTML($('#spt'),sportProgressHTML(W,PR,today(),lastBW(),ctxList().length>1?ctxSport():'all')+moodHistHTML(today())+cycleLoadHTML(live(W)));}
@@ -565,7 +622,13 @@ try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
 try{MC=JSON.parse(ls.get(KEY+'_mc')||'[]')||[]}catch(e){MC=[]}
 try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food||[];WA=x.water||{};if(PR.acts!=null)PR={...PR,acts:cleanActs(PR.acts).acts}}catch(e){}
 setGymNames(PR.gymNames)
-const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC));ls.set(KEY+'_nut',JSON.stringify({profile:PR,food:FD,water:WA}))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
+const cacheEntries=({workouts,body,muscles,machines,profile,food,water})=>[
+  [KEY,workouts],[KEY+'_body',body],[KEY+'_mus',muscles],[KEY+'_mc',machines],[KEY+'_nut',{profile,food,water}],
+];
+function cache(){
+  for(const [key,value] of cacheEntries({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}))ls.set(key,JSON.stringify(value));
+}
+const savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
 function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok'}
 W=migrate(W)[0];
 let syncing=false,again=false,lastSync=0,rem=null,syncT=0;
@@ -608,11 +671,23 @@ async function vaultSync(){if(!tok||vBusy||syncing)return;vBusy=true;
     else if(r?.push)change({t:'prof',p:{vault:r.push}});
     else if(r?.failed)console.warn('vault: не удалось расшифровать — другой ключ')}
   catch(e){console.warn('vault',e)}finally{vBusy=false}}
-setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
+function scheduleVaultSync(){clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)}
+setOnTouch(scheduleVaultSync);
 // повреждённые записи «другой тренировки» пропускаются только при показе: в GitHub они остаются как были (#123)
 let badNote='';
 const setNut=n=>{PR=n.profile||{};if(PR.acts!=null){const c=cleanActs(PR.acts);if(c.bad){PR={...PR,acts:c.acts};const t=`Пропущено повреждённых блоков в других тренировках: ${c.bad}. В дневнике ничего не изменено.`;if(t!==badNote){badNote=t;setTimeout(()=>flash(t),0)}}}setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
-function change(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);savePend();cache();render();
+function change(op,local=[]){
+  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);
+  // Не помещать замену в рабочую очередь до успешной записи на устройстве.
+  if(op.t==='all'){
+    // Метка личных данных входит в тот же набор ключей. Планируем синхронизацию только после записи.
+    const stamp=local.length?[['lia_vts',Date.now()]]:[];
+    writeReplacement([...local,...stamp,...cacheEntries(n),['lia_pend',[...pend,op]]]);
+    if(local.length)scheduleVaultSync();
+  }
+  W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);
+  if(op.t!=='all'){savePend();cache()}
+  render();
   // несколько правок подряд (подходы, галочки) уходят одним сохранением
   setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
 addEventListener('online',()=>sync());
@@ -643,7 +718,7 @@ const mnp=$('#mnp');
 if(mnp.showPopover){mnp.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const r=$('#mnb').getBoundingClientRect();
     mnp.style.top=Math.round(r.bottom+8)+'px';mnp.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';$('#mnb').setAttribute('aria-expanded','true')});
   mnp.addEventListener('toggle',e=>{if(e.newState==='closed')$('#mnb').setAttribute('aria-expanded','false')});
-  mnp.addEventListener('click',e=>{if(e.target.closest('.mi:not(.mlang)'))setTimeout(()=>mnp.hidePopover(),0)});
+  mnp.addEventListener('click',e=>{if(e.target.closest('.mi:not(.mlang):not(#impl)'))setTimeout(()=>mnp.hidePopover(),0)});
   addEventListener('resize',()=>{try{mnp.hidePopover()}catch(e){}})}
 else{mnp.removeAttribute('popover');mnp.hidden=true;$('#mnb').onclick=()=>{mnp.hidden=!mnp.hidden;const r=$('#mnb').getBoundingClientRect();mnp.style.top=r.bottom+8+'px';mnp.style.right=Math.max(8,innerWidth-r.right)+'px';mnp.style.zIndex=40}}
 // на широком экране пункты меню «⋯» живут внизу левой панели, кнопка «⋯» скрыта
