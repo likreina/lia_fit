@@ -1,6 +1,7 @@
 // Новые разделы: программа тренера, загрузка дневника, цикл, БАДы, ограничения по здоровью
 import AxeBuilder from '@axe-core/playwright';
 import {test, expect, withToken, DATA} from './fixtures.js';
+import {confirmLiveWorkout} from './v2/ux04-test-tools.js';
 
 // контраст меряем после переходов цвета (иначе под нагрузкой axe ловит кнопку посреди анимации)
 const axe = async page => {
@@ -34,8 +35,8 @@ test('программа из текста: вопросы → создать �
   await page.locator('[data-pgo]').click();
   // тренировка по программе сразу открывается в режиме «Тренировка идёт»
   await expect(page.locator('#lv')).toBeVisible();
-  await page.locator('#lv_list [data-ok="0"]').first().click();
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_set_action').click();
+  await confirmLiveWorkout(page);
   await page.goto('/app/#program');
   await expect(page.locator('.pgnext .ovpk')).toContainText('День 2');
   await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(1);

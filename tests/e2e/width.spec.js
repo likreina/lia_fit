@@ -1,6 +1,7 @@
 // Экран не ездит вбок: на телефоне ширина страницы равна ширине экрана — на всех вкладках,
 // в окне тренировки с длинными названиями и во всплывающих окнах.
 import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
+import {chooseWorkoutExercise} from './v2/ux04-test-tools.js';
 
 const TABS = ['progress', 'journal', 'program', 'library', 'other', 'steps', 'food', 'supps', 'growth', 'muscles', 'body', 'profile', 'health', 'cycle'];
 const WIDTHS = [320, 360, 390, 430];
@@ -44,10 +45,11 @@ test.describe('ширина страницы равна ширине экран�
     await page.goto('/app/#journal');
     await startJournalWorkout(page);
     for (const n of ['Разведение гантелей лёжа на наклонной скамье', 'Жим одной ногой, тренажёр 45° с блинами', 'Присед со штангой']) {
+      if(!(await page.locator('#lv_q').isVisible()))await page.locator('[data-live-search]').click();
       await page.locator('#lv_q').fill(n);
       await page.locator('#lv_q').press('Enter');
     }
-    const ex = page.locator('#lv_list .lvx').first();
+    const ex=await chooseWorkoutExercise(page,0);
     await ex.locator('[data-f=w][data-k="0"]').fill('31,25');
     await ex.locator('[data-f=w][data-k="0"]').press('Tab');
     await ex.locator('[data-more]').click();

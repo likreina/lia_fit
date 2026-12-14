@@ -1,4 +1,5 @@
 import {test,expect,withToken} from '../fixtures.js';
+import {chooseWorkoutExercise,showWorkoutTable} from './ux04-test-tools.js';
 
 const now=new Date('2026-12-13T12:00:00+03:00');
 const day='2026-12-13';
@@ -52,11 +53,13 @@ test('UX-03: одна карточка продолжения, явный выб
   await expect(go).toBeFocused();
   expect(await identity(page)).toEqual(before);
   await go.click();
-  await page.locator('#lv_list .lvx').nth(1).locator('[data-f=r]').first().focus();
+  const second=await chooseWorkoutExercise(page,1);
+  await second.locator('[data-f=r]').first().focus();
   await page.locator('#lv_min').click();
   await expect(cursor).toContainText(/Сейчас:.*Ягодичный мост/);
   await go.click();
-  await page.locator('#lv_list .lvx').nth(1).locator('[data-ok]').first().click();
+  const table=await showWorkoutTable(page);
+  await table.locator('[data-ok]').first().click();
   await page.locator('#lv_min').click();
   await expect(cursor).toBeHidden();
   await expect(page.locator('#today-running-sets')).toHaveText('2 из 3 подходов');
