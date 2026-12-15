@@ -38,6 +38,27 @@
   color:var(--ink);
   border-radius:var(--r);
 }
+#wk .journal-row:has(> .journal-row-sport) { grid-template-columns:40px minmax(0,1fr) auto; }
+.journal-row-sport {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border-radius:var(--round);
+  background:var(--soft);
+  color:var(--d4);
+}
+.journal-row-sport[data-journal-sport-mark="strength"] { color:var(--d1); }
+.journal-row-sport[data-journal-sport-mark="run"] { color:var(--d2); }
+.journal-row-sport svg {
+  width:24px;
+  height:24px;
+  fill:none;
+  stroke:currentcolor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
 .journal-row-text { display:grid; min-width:0; gap:4px; line-height:1.25; }
 .journal-row-text b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .journal-row .journal-meta { color:var(--mute); font-size:var(--journal-caption); overflow-wrap:anywhere; }
