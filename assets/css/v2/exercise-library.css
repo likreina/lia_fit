@@ -115,3 +115,13 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 }
 #libraryDetailTabs .ux19-diary-rows small { display:block; margin-block-start:4px; }
 #libraryDetailTabs .ux19-diary-progress { min-block-size:44px; margin-block:12px; white-space:normal; }
+
+/* Archive 06 bottom action. The normal-flow footer remains inside the card's scroll area. */
+#tqv .ux19-card-cta:not([hidden]) {
+  margin-block-start:12px; padding-block:8px max(8px,env(safe-area-inset-bottom)); background:var(--bg);
+  border-block-start:1px solid var(--line);
+}
+#tqv .ux19-card-cta button { inline-size:100%; min-block-size:44px; white-space:normal; }
+@media(max-width:1023px) {
+  #tqv .ux19-card-cta:not([hidden]) { position:sticky; inset-block-end:0; }
+}

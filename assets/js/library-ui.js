@@ -4,11 +4,14 @@ import {esc,dShort} from './core.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {catalogOf,MUSCLES,MNAME,profileOf} from './muscles.js';
-import {tr} from './i18n.js';
+import {getLang,tr} from './i18n.js';
+import {liveActive,openLive} from './live-ui.js';
+import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {libraryDisplayName,libraryGroups,libraryIdentity,libraryLabels,libraryPathHTML} from './v2/library-catalog.js';
 import {riskBadge} from './health.js';
 
 const $=s=>document.querySelector(s);
+const canUseLibraryAdd=()=>C.canWrite()&&!C.demoNotice;
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const lSel=new Set();
 let C=null;
@@ -48,7 +51,7 @@ export function renderLibrary(){
   const opener=(x,n)=>`<button type="button" class="ghost ux19-family-open" data-library-open="${esc(x.n)}" aria-controls="tqv"><span translate="no">${n}</span><span class="ux19-open-chevron" aria-hidden="true">›</span></button>`;
   const favBtn=x=>`<button type="button" class="ghost ic lfav" data-lfav="${esc(x.n)}" aria-pressed="${fav.has(x.n)}" aria-label="${esc(fav.has(x.n)?labels.removeFavorite:labels.addFavorite)}: ${displayName(x)}">${fav.has(x.n)?'★':'☆'}</button>`;
   const varLi=x=>`<li><span class="lvn"><b translate="no">${displayName(x)}</b><span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.st?`<small translate="no">${used(x)}</small>`:''}</span>
-    <span class="lva">${favBtn(x)}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${x.st?`<button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:''}${C.canWrite()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</span></li>`;
+    <span class="lva">${favBtn(x)}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${x.st?`<button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:''}${canUseLibraryAdd()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</span></li>`;
   C.setHTML($('#llist'),GG.length?GG.map(g=>g.xs.length>1||g.f==='library-glute-bridge'?`<article data-library-family="${esc(g.f)}" class="lcard lfam${g.xs.some(x=>x.st)?' done':''}">
     <div class="lt"><h3>${opener(g.x,esc(libraryDisplayName(g.n)))}${riskBadge(g.x.n)}</h3><span class="tag ux19-variant-count">${g.xs.length} ${labels.variants(g.xs.length)}</span></div>
     ${g.equipment.length?`<p class="ux19-family-equipment note">${g.equipment.map(eq=>`<span>${esc(tr(EQ[eq]))}</span>`).join('')}</p>`:''}
@@ -57,15 +60,60 @@ export function renderLibrary(){
   </article>`:{...g.x,libraryFamily:g.f}).map(x=>typeof x==='string'?x:`<article data-library-family="${esc(x.libraryFamily)}" class="lcard${x.st?' done':''}">
     <div class="lt"><h3>${opener(x,displayName(x))}${riskBadge(x.n)}</h3>${favBtn(x)}<span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.wt==='arm'||x.wt==='leg'?`<span class="tag" title="Вес записывается ${x.wt==='arm'?'на одну руку':'на одну ногу'}, в тоннаже считается дважды">${x.wt==='arm'?'кг на руку':'кг на ногу'}</span>`:''}</div>
     <dl class="lroles">${musRoles(x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
-    <div class="lf">${x.st?`<span class="ldone" translate="no">${used(x)}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${C.canWrite()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
+    <div class="lf">${x.st?`<span class="ldone" translate="no">${used(x)}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canUseLibraryAdd()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join('')+(all>GG.length?`<button type="button" class="ghost lmore" data-lmore>Показать ещё (${all-GG.length})</button>`:''):`<p class="empty">${esc(labels.none)}</p>`);
   markLibrarySelection();
+}
+
+const cardAddLabel={ru:'Добавить в тренировку',en:'Add to workout',de:'Zum Training hinzufügen'};
+const addDraftCopy={
+  ru:['Сначала закончи текущую тренировку.','Продолжить тренировку','Есть незавершённый черновик. Новое упражнение пока не добавлено.','Продолжить черновик','Не удалось проверить черновик. Новая запись не открыта.'],
+  en:['Finish your current workout first.','Continue workout','An unfinished draft already exists. This exercise was not added.','Continue draft','Could not check the draft. No new workout was opened.'],
+  de:['Beende zuerst dein laufendes Training.','Training fortsetzen','Es gibt einen offenen Entwurf. Die Übung wurde noch nicht hinzugefügt.','Entwurf fortsetzen','Der Entwurf konnte nicht geprüft werden. Es wurde kein neues Training geöffnet.'],
+};
+function readAddDraft(){
+  try{
+    const raw=localStorage.getItem('lia_draft');
+    return {raw,...inspectJournalDraft(raw)};
+  }catch{return {kind:'unreadable'}}
+}
+function resumableAddDraft(d){
+  return d.kind==='draft'&&Number.isFinite(d.draft.t)&&Date.now()-d.draft.t<=36*3600e3;
+}
+function libraryAddState(){
+  if(!canUseLibraryAdd())return {kind:'view'};
+  if(liveActive())return {kind:'live'};
+  return readAddDraft();
+}
+function addFromLibrary(ex){
+  const existing=libraryAddState();
+  if(existing.kind==='view')return false;
+  if(existing.kind==='none'){C.openEd(null,false,ex);return true;}
+  const [live,continueLive,draft,continueDraft,unreadable]=addDraftCopy[getLang()]||addDraftCopy.en;
+  if(existing.kind==='live'){
+    C.flash(live,{label:continueLive,fn:()=>{
+      if(libraryAddState().kind==='live')openLive();
+    }});
+  }else if(resumableAddDraft(existing)){
+    C.flash(draft,{label:continueDraft,fn:()=>{
+      const latest=libraryAddState();
+      if(latest.raw===existing.raw&&resumableAddDraft(latest))C.openEd(null);
+      else C.flash(unreadable);
+    }});
+  }else C.flash(unreadable);
+  return false;
 }
 
 export function renderLibraryDrilldown(ex) {
   const root=$('#libraryDetailOverview'), card=$('#tqv');
   if (!root || !C) return;
   root.hidden=document.documentElement.dataset.tab!=='library';
+  let foot=card.querySelector('.ux19-card-cta');
+  if(!foot){
+    foot=document.createElement('div');foot.className='ux19-card-cta';card.querySelector('.dlg').append(foot);
+  }
+  foot.hidden=root.hidden||libraryAddState().kind!=='none';
+  C.setHTML(foot,foot.hidden?'':`<button type="button" class="primary" data-ladd="${esc(ex)}" translate="no">${esc(cardAddLabel[getLang()]||cardAddLabel.en)}</button>`);
   if(root.hidden){
     delete card.dataset.libraryFamily;
     C.setHTML(root,'');
@@ -99,6 +147,11 @@ $('#lq').addEventListener('keydown',e=>{
 $('#tab-library .lsp').addEventListener('click',e=>{const b=e.target.closest('[data-lsp]');if(!b)return;const sp=b.dataset.lsp==='sp';for(const c of $('#tab-library .lsp').children)c.setAttribute('aria-pressed',c===b);$('#lpick').hidden=sp;$('#lbar').hidden=sp;$('#lcount').hidden=sp;$('#llist').hidden=sp;$('#lsports').hidden=!sp;
   if(sp && $('#tqv.on:not(.out)')) C.dismiss($('#tqv'))});
 document.addEventListener('click',e=>{
+  const add=e.target.closest('#tqv .ux19-card-cta [data-ladd]');
+  if(add){
+    if(!addFromLibrary(add.dataset.ladd))add.parentElement.hidden=true;
+    return;
+  }
   const b=e.target.closest('#libraryDetailOverview [data-library-variant]');
   if(!b || b.getAttribute('aria-current')==='true')return;
   C.openTQ(b.dataset.libraryVariant);
@@ -107,7 +160,7 @@ $('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#
 $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lmore!==undefined){lLim+=12;renderLibrary();return}
   if(b.dataset.lfav){const n=b.dataset.lfav,F=new Set(C.PR().favEx||[]);F.has(n)?F.delete(n):F.add(n);C.change({t:'prof',p:{favEx:[...F]}});renderLibrary();return}
   if(b.dataset.lgo)C.goGrowth(b.dataset.lgo);
-  else if(b.dataset.ladd)C.openEd(null,false,b.dataset.ladd);
+  else if(b.dataset.ladd)addFromLibrary(b.dataset.ladd);
   else if(b.dataset.ltq||b.dataset.libraryOpen){
     const options=b.dataset.libraryOpen&&b.closest('.lcard').querySelector('details.lvars');
     if(options)options.open=false;
