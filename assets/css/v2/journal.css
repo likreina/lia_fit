@@ -60,6 +60,12 @@
 .journal-item { --sh2:none; }
 .journal-item:hover { transform:none; }
 @media (max-width:1023px) {
+  /* Archive 04: show the workout name in full in the narrow Journal list. */
+  #wk .journal-row { min-height:64px; }
+  #wk .journal-row-text b {
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
   #tab-journal > .wrap:has(#workoutCard:not([hidden])) > :not(#journalSplit) { display:none; }
 }
 /* На компьютере левый список и карточка прокручиваются отдельно. Шапка
