@@ -72,6 +72,7 @@ input[type=search]{padding-inline-start:40px;background:var(--card) no-repeat 13
 
 /* ---------- меню ---------- */
 .mnp{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:var(--sh2);min-width:240px}
+#mnp{top:var(--profile-actions-top,0px);max-block-size:calc(var(--vvh,100dvh) - var(--profile-actions-top,0px) - 8px);overflow-y:auto;overscroll-behavior:contain}
 .mnp .mi{display:flex;width:100%;justify-content:flex-start;gap:12px;border:0;background:none;border-radius:var(--r);min-height:44px;padding:0 12px;font-size:15px;color:var(--ink)}
 .mnp .mi i{font-style:normal;width:20px;text-align:center;color:var(--mute)}
 .mnp hr{border:0;border-top:1px solid var(--line);margin:6px 4px}

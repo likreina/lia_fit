@@ -801,13 +801,21 @@ function renderPfMenu(){const cur=profile(),list=[['main',mainName()||'Мой д
     if(t.dataset.pf===profile()){pfp.hidePopover?.();return}
     switchProfile(t.dataset.pf)})}
 if(isTest&&!isTestBuild){const t=document.createElement('button');t.type='button';t.className='ptag';t.innerHTML='<span aria-hidden="true">🧪</span><span class="ptx">Тестовый профиль</span>';t.title='Нажми, чтобы вернуться в свой дневник';t.onclick=()=>switchProfile('main');$('#sub').before(t)}
-const mnp=$('#mnp');
-if(mnp.showPopover){mnp.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const r=$('#mnb').getBoundingClientRect();
-    mnp.style.top=Math.round(r.bottom+8)+'px';mnp.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';$('#mnb').setAttribute('aria-expanded','true')});
-  mnp.addEventListener('toggle',e=>{if(e.newState==='closed')$('#mnb').setAttribute('aria-expanded','false')});
+const mnp=$('#mnp'), menuTrigger=$('#mnb');
+function positionProfileActions(){
+  const r=menuTrigger.getBoundingClientRect();
+  // Keep the full menu reachable on short, landscape viewports.
+  const available=Math.min(innerHeight,window.visualViewport?.height||innerHeight);
+  const top=Math.max(8,Math.min(Math.round(r.bottom+8),Math.floor(available)-104));
+  mnp.style.setProperty('--profile-actions-top',top+'px');
+  mnp.style.right=Math.round(Math.max(8,innerWidth-r.right))+'px';
+}
+if(mnp.showPopover){mnp.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;
+    positionProfileActions();menuTrigger.setAttribute('aria-expanded','true')});
+  mnp.addEventListener('toggle',e=>{if(e.newState==='closed')menuTrigger.setAttribute('aria-expanded','false')});
   mnp.addEventListener('click',e=>{if(e.target.closest('.mi:not(.mlang)'))setTimeout(()=>mnp.hidePopover(),0)});
   addEventListener('resize',()=>{try{mnp.hidePopover()}catch(e){}})}
-else{mnp.removeAttribute('popover');mnp.hidden=true;$('#mnb').onclick=()=>{mnp.hidden=!mnp.hidden;const r=$('#mnb').getBoundingClientRect();mnp.style.top=r.bottom+8+'px';mnp.style.right=Math.max(8,innerWidth-r.right)+'px';mnp.style.zIndex=40}}
+else{mnp.removeAttribute('popover');mnp.hidden=true;menuTrigger.onclick=()=>{mnp.hidden=!mnp.hidden;positionProfileActions();mnp.style.zIndex=40}}
 /* тема */
 const SV='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',THM=['','light','dark'],THI={'':SV+'<circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',light:SV+'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dark:SV+'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'},THN={'':'как в системе',light:'светлая',dark:'тёмная'};
 const setThm=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;$('#thm').innerHTML=THI[t];$('#thm').setAttribute('aria-label','Тема: '+THN[t]+'. Переключить');$('#thm').title='Тема: '+THN[t]};
