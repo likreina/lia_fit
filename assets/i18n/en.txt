@@ -3009,3 +3009,7 @@ Drop set
 It is not specified whether one dumbbell or two were used.
 Assisted pull-up machine
 Smith machine
+
+# UX strength chart tooltip metrics
+Working weight chart, kg
+Working weight: {0}

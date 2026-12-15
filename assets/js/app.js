@@ -293,6 +293,7 @@ function renderDetail(g){
   // график: точки — сила (≈1ПМ) каждой тренировки (без веса — повторы), линия — тренд
   // (среднее за 3 последние тренировки): видно направление, даже когда вес и повторы меняются
   const byW=g.weighted&&!pts.some(p=>p.e>0);if(byW)for(const p of pts)p.e=p.w>0?p.w:null; // только длинные подходы — график по рабочему весу, без ≈1ПМ (R-02)
+  if(byW)svg.setAttribute('aria-label',tr('График рабочего веса, кг'));
   const val=p=>g.weighted?p.e:p.r;
   const P=pts.filter(p=>g.weighted?p.w>0&&p.e>0:p.r>0);
   let best=0;P.forEach(p=>{if(p.arch)return;p.rec=val(p)>best+1e-9&&best>0;best=Math.max(best,val(p))});
@@ -315,7 +316,13 @@ function renderDetail(g){
       if(i%step===0||i===P.length-1&&step===1){s+=`<text x="${cx}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(dShort(p.date))}</text>`;if(!small)s+=`<text x="${cx}" y="${H-B+34}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(p.lab.length>9?p.lab.slice(0,8)+'…':p.lab)}</text>`}
     });
     svg.innerHTML=s+'<g class="hov"></g>';
-    tipify(svg,P.map((p,i)=>({x:x(i),ys:[{y:y(val(p)),c:'var(--plum)'}],html:`<b>${esc(dLong(p.date))}</b>${p.rec?' · рекорд':''}${p.arch?' · архив':''}<br>${esc(p.lab)}${p.w>0?' · '+esc(fmt(p.w))+' кг'+esc(WTL[p.wt]||''):''}${g.weighted?`<br>≈1ПМ ${esc(fmt(Math.round(p.e*10)/10))} кг`:''}<br><span>тренд ${esc(fmt(Math.round(p.tr*10)/10))}${g.weighted?' кг':''}</span>`})),T,H-B);
+    tipify(svg,P.map((p,i)=>{
+      const weight=p.w>0?fmt(p.w)+' кг'+(WTL[p.wt]||''):'';
+      const fact=weight?(byW?`<br>${esc(tr('Рабочий вес: '+weight))}`:` · ${esc(weight)}`):'';
+      // In fallback mode p.e is the chart ordinate in actual kg, not an estimate.
+      const estimate=g.weighted&&!byW?`<br>≈1ПМ ${esc(fmt(Math.round(p.e*10)/10))} кг`:'';
+      return {x:x(i),ys:[{y:y(val(p)),c:'var(--plum)'}],html:`<b>${esc(dLong(p.date))}</b>${p.rec?' · рекорд':''}${p.arch?' · архив':''}<br>${esc(p.lab)}${fact}${estimate}<br><span>тренд ${esc(fmt(Math.round(p.tr*10)/10))}${g.weighted?' кг':''}</span>`};
+    }),T,H-B);
   };
   // точка графика → эта тренировка в журнале
   svg.onclick=e=>{if(!P.length)return;const r=svg.getBoundingClientRect(),mx=e.clientX-r.left,Wd=svg.clientWidth,L=Wd<520?34:44,R=14;

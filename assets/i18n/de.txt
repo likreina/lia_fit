@@ -3009,3 +3009,7 @@ Dropsatz
 Es ist nicht angegeben, ob eine oder zwei Kurzhanteln verwendet wurden.
 Klimmzugmaschine mit Unterstützung
 Multipresse
+
+# UX strength chart tooltip metrics
+Diagramm des Arbeitsgewichts, kg
+Arbeitsgewicht: {0}
