@@ -42,7 +42,7 @@ for (const [lang, label, note] of [
     await withToken(page);
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText({ru: 'Сохранено', en: 'Saved', de: 'Gespeichert'}[lang], {timeout: 15000});
-    await expect(page.locator('#bento .rings svg')).toHaveAccessibleName(label);
+    await expect(page.locator('#today-stat-train + .today-stat-value .sr')).toHaveText(label);
     await page.evaluate(() => { location.hash = 'journal'; });
     await page.locator('.jfilt summary').click();
     await page.locator('#jsum').click();

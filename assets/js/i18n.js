@@ -36,7 +36,9 @@ function compile(dict) {
     const names = [];
     const src = '^' + esc(k).replace(/\\\{(\d)\\\}/g, (_, n) => { names.push(+n); return '(.+?)'; }) + '$';
     // «слабые» шаблоны (мало постоянного текста: «с {0}») ловят что угодно — пробуем их последними
-    return {re: new RegExp(src, 's'), names, v, key: k, weak: k.replace(/\{\d\}/g, '').replace(/[\s.,:;·—–-]/g, '').length < 3};
+    // This literal must appear in any match. Keep placeholder-only patterns on the same RegExp path.
+    const literal = k.split(/\{\d\}/g).reduce((longest, part) => part.length > longest.length ? part : longest, '');
+    return {re: new RegExp(src, 's'), names, v, key: k, literal, weak: k.replace(/\{\d\}/g, '').replace(/[\s.,:;·—–-]/g, '').length < 3};
   }).sort((a, b) => b.key.length - a.key.length);
 }
 
@@ -121,7 +123,7 @@ export function tr(s) {
   if (ex != null) return fill(ex, []);
   const viaRe = weak => {
     for (const r of RE) {
-      if (r.weak !== weak) continue;
+      if (r.weak !== weak || (r.literal && !s.includes(r.literal))) continue;
       const m = s.match(r.re);
       if (m) { const parts = r.names.map((_, i) => tr(m[i + 1].trim())); return fill(r.v, parts); }
     }

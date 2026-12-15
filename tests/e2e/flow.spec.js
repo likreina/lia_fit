@@ -82,7 +82,7 @@ test('R-13: самочувствие без цикла, работа без се
   await page.goto('/app/');
   const mood = page.locator('.wmood [data-wmood]').nth(1);
   await mood.click();
-  await expect(mood).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
   await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
   await page.goto('/app/#profile');
   await expect(page.locator('#subw a', {hasText: 'Цикл'})).toHaveCount(0);
@@ -90,12 +90,12 @@ test('R-13: самочувствие без цикла, работа без се
   repo.status = 500;
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('GitHub не отвечает');
-  await expect(page.locator('.wmood [data-wmood]').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
   // сеть вернулась, повторный вход (ключ введён заново) — данные на месте
   repo.status = null;
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/token|tok/i.test(k)) localStorage.removeItem(k); });
   await withToken(page);
   await page.goto('/app/');
   await expect(page.locator('#st')).not.toContainText('GitHub не отвечает');
-  await expect(page.locator('.wmood [data-wmood]').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
 });

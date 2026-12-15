@@ -4,7 +4,13 @@ import {resolve} from '../../assets/js/exercises.js';
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
 test('рост силы за свои даты — в списке только упражнения из этого периода', async ({page, repo, errors}) => {
   await page.goto('/app/#growth');
-  await expect(page.locator('h2.tabh', {hasText: 'Силовые'})).toBeVisible();
+  const heading=page.locator('#sectionTitle');
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveText(page.viewportSize().width>=1024?'Силовые':'Прогресс');
+  const current=page.locator('#subw a[href="#growth"]');
+  await expect(current).toBeVisible();
+  await expect(current).toHaveText('Силовые');
+  await expect(current).toHaveAttribute('aria-current','page');
   await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(1);
   await page.locator('#gper [data-gp=custom]').click();
   await expect(page.locator('#gpd')).toBeVisible();
@@ -28,19 +34,19 @@ test('мышцы и обзор: свои даты', async ({page, repo, errors})
   await page.locator('#mp_t').fill('2026-10-31');
   await page.locator('#mp_t').dispatchEvent('change');
   await expect(page.locator('#msum')).toContainText('период 01.10 — 31.10');
-  await page.goto('/app/');
-  await page.locator('#bento [data-op=custom]').click();
+  await page.goto('/app/#sports');
+  await page.locator('#overview-analytics [data-op=custom]').click();
   await page.locator('#op_f').fill('2026-10-01');
   await page.locator('#op_t').fill('2026-10-31');
   await page.locator('#op_t').dispatchEvent('change');
-  await expect(page.locator('#bento .trep h3')).toContainText('01.10 — 31.10');
+  await expect(page.locator('#overview-analytics .trep h3')).toContainText('01.10 — 31.10');
 });
 
 test('сохранение: правки подряд уходят одной записью, повторная — без скачивания дневника', async ({page, repo, errors}) => {
   await withToken(page);
   const gets = [];
   page.on('request', r => { if (new URL(r.url()).hostname === 'api.github.com' && r.method() === 'GET') gets.push(r.url()); });
-  await page.goto('/app/');
+  await page.goto('/app/#sports');
   await expect(page.locator('#st')).toContainText('Сохранено');
   const g0 = gets.length, p0 = repo.puts.length;
   // две правки подряд в одном тике — от скорости машины не зависит

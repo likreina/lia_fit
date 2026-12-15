@@ -14,7 +14,7 @@ export function initDiary(ctx) {
   C = ctx;
   const open = () => { st = null; step(1); $('#dj_text').value = ''; status(''); C.openOv($('#djv')); $('#djvt').focus({preventScroll: true}); };
   $('#djopen2').onclick = open;
-  $('#dj_cancel').onclick = () => C.closeOv($('#djv'));
+  $('#dj_cancel').onclick = () => C.dismiss($('#djv'));
   $('#dj_back').onclick = () => step(1);
   $('#dj_lbl').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#dj_file').click(); } });
   $('#dj_file').addEventListener('change', async e => {

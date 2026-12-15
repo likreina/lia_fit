@@ -12,8 +12,10 @@ let C=null,fDay=null,fPer=7,fEdit=null;
 export const foodDay=()=>fDay;
 // расход за день: ккал с часов у силовых + кардио и активности (часы или оценка по MET)
 function burnOn(d){const kg=num(C.PR().w)||C.lastBW();return C.W().filter(w=>w.date===d).reduce((s,w)=>s+(w.kcal>0?w.kcal:0),0)+(C.PR().acts||[]).filter(a=>a.date===d).reduce((s,a)=>s+(actKcal(a,kg)||0),0)}
+const targetFor=(base,burn)=>base?base+(C.ls.get('lia_addburn')==='1'?burn:0):null;
+export const foodTargetOn=day=>targetFor(C.nutPlan().target,burnOn(day));
 export function renderFood(){if(!C)return;renderRecipes();renderPicks();
-  $('#fday').value=fDay;const P=C.nutPlan(),t=dayTotals(C.FD(),fDay),burn=burnOn(fDay),addB=C.ls.get('lia_addburn')==='1',target=P.target?P.target+(addB?burn:0):null;
+  $('#fday').value=fDay;const P=C.nutPlan(),t=dayTotals(C.FD(),fDay),burn=burnOn(fDay),addB=C.ls.get('lia_addburn')==='1',target=targetFor(P.target,burn);
   const bar=(v,max,cls='')=>`<span class="fbar ${cls}" aria-hidden="true"><i style="width:${Math.min(100,max?v/max*100:0).toFixed(1)}%"></i></span>`;
   const left=target?target-t.kcal:null;
   C.setHTML($('#fsum'),`<div class="fsh"><span class="note">Дневная цель${P.target&&GOALS[C.PR().goal]?' · '+esc(GOALS[C.PR().goal]):''}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${C.kc(t.kcal)}</b><span class="note">${target?`из ${C.kc(target)} ккал`:'ккал'}</span></div>
@@ -99,7 +101,7 @@ export function openFD(meal,e){fEdit=e||null;$('#fdvt').textContent=e?'Изме�
   $('#fd_only').checked=!!(e&&e.k100==null);$('#fd_kc').value=e?.kcal?fmt(e.kcal):'';$('#fd_del').hidden=!e;$('#fd_err').textContent='';$('#fd_sug').innerHTML='';fdTot();
   C.openOv($('#fdv'));(C.mob.matches?$('#fdvt'):$('#fd_q')).focus({preventScroll:true})}
 export function initFood(ctx){C=ctx;fDay=C.today();
-$('#fsum').addEventListener('change',e=>{if(e.target.id==='fburn'){C.ls.set('lia_addburn',e.target.checked?'1':'0');renderFood()}});
+$('#fsum').addEventListener('change',e=>{if(e.target.id==='fburn'){C.ls.set('lia_addburn',e.target.checked?'1':'0');renderFood();C.onLocal()}});
 {$('#p_act').innerHTML=ACTIVITY.map(([v,n,d])=>`<option value="${v}">${esc(n)}: ${esc(d)}</option>`).join('');
  $('#p_f').innerHTML=Object.entries(FORMULAS).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
  $('#p_goal').innerHTML=Object.entries(GOALS).map(([k,n])=>`<button type="button" data-goal="${k}" aria-pressed="false">${esc(n)}</button>`).join('');
@@ -110,7 +112,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();
   const p={sex:document.querySelector('[data-sex][aria-pressed=true]').dataset.sex,goal:document.querySelector('[data-goal][aria-pressed=true]').dataset.goal,
     by:num($('#p_by').value),h:num($('#p_h').value),w:num($('#p_w').value),bf:num($('#p_bf').value),act:+$('#p_act').value,rate:+$('#p_rate').value,f:$('#p_f').value};
   if(p.by&&(p.by<1920||p.by>+C.today().slice(0,4)-10)){C.flash('Проверь год рождения');$('#p_by').focus();return}
-  C.change({t:'prof',p});pFilled=false;C.flash('Цель сохранена')});
+  C.change({t:'prof',p});pFilled=false;C.receipt('Цель сохранена')});
 $('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
 $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});
 $('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
@@ -127,12 +129,12 @@ $('#fd_sug').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');
   if(!$('#fd_g').value)$('#fd_g').value='100';fdTot();$('#fd_g').focus();$('#fd_g').select()});
 for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEventListener('input',fdTot);
 $('#fd_only').addEventListener('change',fdTot);
-$('#fd_cancel').onclick=()=>C.closeOv($('#fdv'));
+$('#fd_cancel').onclick=()=>C.dismiss($('#fdv'));
 new MutationObserver(()=>{if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});
 $('#fd_del').onclick=()=>{const e=fEdit;C.change({t:'fdel',id:e.id});C.closeOv($('#fdv'));C.flash('Запись удалена',{label: 'Вернуть',fn:()=>C.change({t:'fup',e})})};
 $('#fdform').addEventListener('submit',ev=>{ev.preventDefault();const e=fdEntry();
   if(!e){$('#fd_err').textContent=$('#fd_only').checked?'Укажи калории порции':'Укажи граммы и калории на 100 г (или выбери продукт из списка)';return}
   if(!e.name&&!$('#fd_only').checked){$('#fd_err').textContent='Напиши, что это за продукт';$('#fd_q').focus();return}
-  const id=fEdit?.id||('f-'+fDay+'-'+Date.now().toString(36));C.change({t:'fup',e:{...e,id,date:fEdit?.date||fDay}});C.closeOv($('#fdv'));C.flash(fEdit?'Запись обновлена':'Добавлено')});
+  const id=fEdit?.id||('f-'+fDay+'-'+Date.now().toString(36));if(!C.record({t:'fup',e:{...e,id,date:fEdit?.date||fDay}},$('#fd_err')))return;C.closeOv($('#fdv'));C.receipt(fEdit?'Запись обновлена':'Добавлено')});
 
 }

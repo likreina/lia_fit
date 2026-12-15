@@ -11,9 +11,9 @@ test('цель по упражнению и замер с HTML в данных �
   repo.data.profile = {wgoal: 3, pseed: 2, goals: [{id: 'g1', ex: 'Ягодичный мост', w: 80, r: XSS}]};
   repo.data.body = [{id: 'm1', date: XSS, w: 60}, {id: 'm2', date: '2026-11-01', w: 61, n: XSS}];
   await withToken(page);
-  await page.goto('/app/');
+  await page.goto('/app/#sports');
   await expect(page.locator('#st')).toContainText('Сохранено');
-  await expect(page.locator('#bento .ovgoals li')).toContainText('<img');
+  await expect(page.locator('#overview-analytics .ovgoals li')).toContainText('<img');
   await page.goto('/app/#body');
   await expect(page.locator('#btb')).toContainText('img');
   expect(await injected(page)).toEqual({run: false, el: 0});
@@ -26,7 +26,7 @@ test('сохранённая тренировка с HTML в типе подхо
   }, XSS);
   await withToken(page);
   await page.goto('/app/');
-  await page.locator('#lvmini').click();
+  await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
   await expect(page.locator('#lv')).toBeVisible();
   const row = page.locator('#lv_list .lvx tbody tr').first();
   await expect(row).toHaveClass(/st-n/); // неизвестный тип подхода считается рабочим
@@ -41,8 +41,14 @@ test('другая тренировка с HTML в названии блока, 
   ]};
   await withToken(page);
   await page.goto('/app/#journal');
-  await expect(page.locator('#wk')).toContainText('<img');
-  expect(await injected(page)).toEqual({run: false, el: 0});
+  for(const id of ['a1','a2']){
+    const opener=page.locator('#wk [data-aid='+JSON.stringify(id)+'] [data-card]');
+    await opener.click();
+    await expect(page.locator('#workoutDetailBody')).toContainText('<img');
+    expect(await injected(page)).toEqual({run: false, el: 0});
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  }
 });
 
 test('переключатель языка на лендинге ведёт только на языки из списка', async ({page}) => {

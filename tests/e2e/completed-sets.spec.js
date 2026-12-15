@@ -10,7 +10,7 @@ test('F-04: обычная амплитуда после последнего п
   });
   await withToken(page);
   await page.goto('/app/');
-  await page.locator('#lvmini').click();
+  await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
   const rows = page.locator('#lv_list .lvx');
   const first = rows.first();
   await first.locator('[data-more]').click();

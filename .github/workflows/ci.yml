@@ -92,7 +92,9 @@ jobs:
     needs: trust-ref
     name: Линт, типы, переводы и модульные тесты
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # На интеграционном PR полный E2E-прогон не укладывается в 15 минут.
+    # Лимиты обычных PR и сборок защищённых веток остаются прежними.
+    timeout-minutes: ${{ github.event_name == 'pull_request' && github.head_ref == 'dot/ux-v2-integration' && github.event.pull_request.number == 174 && 25 || 15 }}
     steps:
       - uses: actions/checkout@v5
         if: github.event_name != 'pull_request' || inputs.lane == ''

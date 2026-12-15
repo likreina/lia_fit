@@ -76,16 +76,6 @@ input[type=search]{padding-inline-start:40px;background:var(--card) no-repeat 13
 .mnp .mi i{font-style:normal;width:20px;text-align:center;color:var(--mute)}
 .mnp hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 
-/* ---------- вкладки ---------- */
-.tabs{position:sticky;top:0;z-index:5;background:color-mix(in oklab,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
-.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;position:relative}
-.tabs a{flex:none;display:inline-flex;align-items:center;min-height:54px;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:500;transition:color .2s}
-.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
-.tabs a:focus-visible{outline-offset:-6px;border-radius:var(--r)}
-.tabs .ti,.tabs .tshort{display:none}
-
-.tabs .ind{position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:3px 3px 0 0;background:var(--acc);pointer-events:none}
-.tabs.ready .ind{transition:transform .35s var(--ease),width .35s var(--ease)}
 
 /* ---------- прогресс ---------- */
 .main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
@@ -219,20 +209,14 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;borde
 @media(max-width:900px){.back{display:inline-flex}.main{grid-template-columns:minmax(0,1fr)}.main>.panel:first-child{position:static}.list{max-height:330px}.bgrid{grid-template-columns:minmax(0,1fr)}.bkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .wfull{grid-column:1/-1}.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
-  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+
   html{scroll-padding-top:76px}
   /* компактная шапка: статистика только на «Прогрессе» */
   header.band{padding-top:12px;padding-bottom:16px}
   header h1{font-size:26px;letter-spacing:-.01em}
   header p{font-size:13px;margin-top:4px}
   html:not([data-tab=progress]) .stats{display:none!important}
-  /* вкладки — нижняя панель */
-  .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:7;padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line);background:color-mix(in oklab,var(--bg) 90%,transparent)}
-  .tabs .wrap{gap:0;overflow:visible;max-width:none}
-  .tabs a{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:6px 4px;font-size:12px;line-height:1.1;text-align:center}
-  .tabs .ti{display:block}.tabs .tlong{display:none}.tabs .tshort{display:inline}
-  .tabs a[aria-current=page] .ti{color:var(--acc-ink)}
-  .tabs .ind{top:0;bottom:auto;border-radius:0 0 3px 3px}
+
   /* на «Теле» плавающая кнопка записывает замер */
   html[data-tab=body] #badd{display:none}
   .fabmin #add{width:56px;padding:0;border-radius:50%}
@@ -264,7 +248,7 @@ button,.btn,.chip,.ex,.seg button,.mnp .mi,.wkc{transition:background-color .18s
   .ghost:hover,.chip:hover,.ex:hover,.mnp .mi:hover,.seg button:hover:not([aria-pressed=true]){background:var(--soft)}
   header .ghost:hover,header .icon:hover{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.28)}
   .primary:hover{filter:brightness(1.06);box-shadow:0 1px 0 rgb(255 255 255/.25) inset,0 10px 22px -8px var(--acc)}
-  .tabs a:hover{color:var(--ink)}
+
   .tscroll tbody tr:hover td{background:var(--soft)}
   .stp button:hover{background:color-mix(in oklab,var(--soft) 60%,var(--line))}
 }
@@ -592,9 +576,9 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 
 /* ---------- устройства: вырезы, закругления, панели браузеров (iOS, Android, Huawei) ---------- */
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
-.tabs{padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+
 @supports(height:100dvh){.dlg{max-height:calc(100dvh - 32px)}}
-@media(max-width:700px){.tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}#add{right:max(16px,env(safe-area-inset-right))}}
+@media(max-width:700px){#add{right:max(16px,env(safe-area-inset-right))}}
 input,select,textarea{font-size:16px} /* iOS не увеличивает страницу при фокусе на поле, если шрифт ≥ 16 px */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
@@ -622,18 +606,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 p.adapt{background:none;padding:0}
 
 /* ---------- подразделы ---------- */
-.subnav{position:sticky;top:55px;z-index:4;padding:10px max(5vw,16px);background:color-mix(in oklab,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.subnav .chips{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.subnav a.chip{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
-.subnav a.chip[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-@media(hover:hover){.subnav a.chip:not([aria-current]):hover{background:var(--soft)}}
-.subnav:not([hidden])~.band{padding-top:6px!important}
-@media(max-width:700px){.subnav{top:0;padding:8px 16px}.subnav a.chip{padding:0 14px;font-size:14px}}
 
 /* ---------- отказ от ответственности ---------- */
-.discb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:min(640px,calc(100% - 32px));display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2)}
+.discb{margin:8px auto;width:min(640px,calc(100% - 32px));display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2)}
 .discb p{margin:0;font-size:14px;line-height:1.45}
-@media(max-width:700px){.discb{bottom:calc(76px + env(safe-area-inset-bottom));padding:8px 12px;gap:10px}.discb p{font-size:13px}}
+@media(max-width:700px){.discb{padding:8px 12px;gap:10px}.discb p{font-size:13px}}
 .appfoot{padding-top:0}.appfoot .note{max-width:820px}
 .warnbox{border-color:color-mix(in oklab,#d97706 40%,var(--line));background:color-mix(in oklab,#f59e0b 8%,var(--card));line-height:1.5;margin-bottom:16px}
 .disc{line-height:1.5}
@@ -977,21 +954,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @media print{body::before,body::after{display:none}}
 
 /* верхние вкладки на компьютере: иконка + подпись, наведение — мягкая подложка */
-@media (min-width:701px){
-  .tabs a{gap:9px;padding:0 14px;margin:6px 0;min-height:42px;border-radius:var(--r)}
-  .tabs .ti{display:block;width:19px;height:19px;opacity:.75}
-  .tabs a[aria-current=page] .ti{opacity:1;color:var(--acc-ink)}
-  .tabs .ind{bottom:-6px}
-}
-@media (hover:hover) and (min-width:701px){.tabs a:not([aria-current=page]):hover{color:var(--ink);background:color-mix(in oklab,var(--ink) 6%,transparent)}}
-
 /* подразделы — сегментный переключатель вместо крупных «таблеток» */
-.subnav{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:14px;padding-bottom:4px;position:static}
-.subnav .chips{display:inline-flex;gap:2px;padding:4px;border-radius:var(--r);background:color-mix(in oklab,var(--card) 70%,transparent);border:1px solid var(--line);box-shadow:var(--sh1)}
-.subnav a.chip{min-height:36px;padding:0 16px;border:0;border-radius:var(--r);font-size:14px;color:var(--mute);background:transparent}
-.subnav a.chip[aria-current=page]{background:var(--ink);color:var(--bg);box-shadow:0 2px 8px -2px var(--shc)}
-@media(hover:hover){.subnav a.chip:not([aria-current]):hover{background:var(--soft);color:var(--ink)}}
-@media(max-width:700px){.subnav{padding:10px 16px 2px}.subnav .chips{display:flex;width:max-content;max-width:100%}.subnav a.chip{padding:0 12px}}
 
 /* рыжие акценты лисы */
 .ovfox{display:flex;gap:12px;align-items:flex-end;margin:0 0 14px}
@@ -1089,10 +1052,9 @@ header .ghost,header .icon{color:var(--ink);border-color:var(--line);background:
 .primary{background:var(--acc);color:var(--on-acc);border-radius:var(--rs);box-shadow:var(--shb);transition:background-color .25s,color .25s,transform .3s var(--ease)}
 @media(hover:hover){.primary:hover{background:var(--acc2)}}
 /* навигация: подписи капсом, рыжий индикатор */
-.tabs a{font-size:13px;letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:700px){.tabs a{font-size:11.5px;letter-spacing:0;text-transform:none}header h1{font-size:22px;letter-spacing:-.04em}header h1 .hlogo{width:32px;height:32px;vertical-align:-5px;margin-inline-end:8px}}
-.tabs a[aria-current=page]{font-weight:600}
-.subnav a.chip{font-size:14px}
+
+@media(max-width:700px){header h1{font-size:22px;letter-spacing:-.04em}header h1 .hlogo{width:32px;height:32px;vertical-align:-5px;margin-inline-end:8px}}
+
 /* карточки: чуть больше воздуха и скругления, без стекла */
 .panel{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:var(--rl)}
 .kl,.ovpk,.pfp .pfh{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--mute)}
@@ -1230,20 +1192,18 @@ main{min-height:50svh}
 .sbrand{display:none}
 header h1{font:700 clamp(20px,2vw,26px)/1.1 var(--display);letter-spacing:-.02em}
 header h1 .hlogo{width:30px;height:30px;vertical-align:-7px;margin-inline-end:10px;box-shadow:none;border-radius:var(--r)}
-.tabs a{text-transform:none;letter-spacing:0;font-size:15px}
+
 @media(min-width:1100px){
-  body{padding-inline-start:248px}
-  .tabs .wrap{flex-direction:column;align-items:stretch;gap:2px;overflow:visible;max-width:none}
+
   .sbrand{display:flex;align-items:center;gap:10px;padding:6px 12px 22px;font:700 17px var(--display);letter-spacing:-.02em;color:var(--ink)}
   .sbrand img{border-radius:var(--r)}
-  .tabs .ti{display:block;width:20px;height:20px;opacity:.8}
-  .tabs .ind{display:none}
+
   header h1 .hlogo{display:none}
-  .subnav{padding-top:16px}
+
 }
 @media(min-width:1100px){header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#sub{margin-top:0}}
 /* узкие телефоны (320–380): подписи вкладок помещаются, в шапке — только значок, подразделы явно прокручиваются */
-.subnav .chips.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+
 /* поиск и зал — одним рядом: не больше двух уровней фильтров */
 .frow{display:flex;gap:8px;margin:12px 0}.frow input{flex:1 1 auto;min-width:0;margin:0}.frow select{flex:0 0 auto;width:auto;max-width:48%;margin:0}
 .frow select[hidden]{display:none}
@@ -1308,19 +1268,17 @@ header h1 .hlogo{width:30px;height:30px;vertical-align:-7px;margin-inline-end:10
 .lvs .lvwc{min-width:140px}.lvs .lvrc{width:64px}
 .lvrest>span{flex:1;font-weight:600}.lvrest b{font:700 22px var(--display);color:var(--acc-ink);font-variant-numeric:tabular-nums;margin-inline-start:4px}
 .lvrb{position:absolute;inset:0 0 auto;height:3px;background:var(--line)}.lvrb i{display:block;height:100%;background:var(--acc);transition:width 1s linear}
-.lvmini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:var(--rs);background:var(--ink);color:var(--bg);border:0;box-shadow:0 10px 28px -8px rgb(0 0 0/.45);font-weight:600;width:auto;max-width:calc(100% - 32px);white-space:nowrap}
+.lvmini{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:var(--rs);background:var(--ink);color:var(--bg);border:0;box-shadow:0 10px 28px -8px rgb(0 0 0/.45);font-weight:600;width:auto;max-width:calc(100% - 32px);white-space:nowrap}
 .lvmini b{font-variant-numeric:tabular-nums}
 .lvdot{width:10px;height:10px;border-radius:50%;background:#e5486e}
 @media(prefers-reduced-motion:no-preference){.lvdot{animation:lvp 1.6s ease-in-out infinite}.lvok[aria-pressed=true]{animation:lvc .3s var(--spring,ease-out)}}
 @keyframes lvp{50%{opacity:.35}}
 @keyframes lvc{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:none}}
-@media(max-width:700px){.lvmini{bottom:calc(84px + env(safe-area-inset-bottom))}.lvfoot{margin:0 -16px;padding-inline:16px}.lvtop{top:-16px}}
+@media(max-width:700px){.lvfoot{margin:0 -16px;padding-inline:16px}.lvtop{top:-16px}}
 body:has(.lvmini:not([hidden])) #add{display:none}
 .row .mv{min-height:44px;width:36px;padding:0;color:var(--mute);border-color:transparent}
 .row:first-child .mv[data-mv="-1"],.row:last-child .mv[data-mv="1"]{visibility:hidden}
 .lvmini{z-index:31}
-@media(min-width:701px){body:has(#discb:not([hidden])) .lvmini{top:calc(12px + env(safe-area-inset-top));bottom:auto}}
-@media(max-width:700px){body:has(#discb:not([hidden])) .lvmini{bottom:calc(140px + env(safe-area-inset-bottom))}}
 @media(max-width:700px){.lvtop{top:-22px;padding-top:10px}}
 @media(max-width:420px){.lvs th{font-size:11px;padding:0 2px}.lvs td{padding:0 2px}.lvs tbody th{width:28px}.lvs td:last-child{width:48px}.lvmv .ic{min-width:36px}.lvh h3{font-size:16px}.lvrest{gap:6px}.lvrest>span{flex-basis:100%}}
 /* Аудит 7: план и факт */
@@ -1428,8 +1386,7 @@ dl.rdk div{display:flex;flex-direction:column-reverse}
 /* низ левой панели: резервная копия, язык, справка */
 .sfoot{display:none}
 @media(min-width:1100px){
-  .tabs .sfoot{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
-  .tabs .wrap{min-height:100%}
+
   .sfoot hr{display:none}
   .sfoot .mlang select{margin-inline-start:auto;min-height:34px;font-size:13px;max-width:120px}
 }
@@ -1566,7 +1523,7 @@ body::before{display:none}
 .tfox .x{position:absolute;top:4px;inset-inline-end:4px;width:40px;height:40px;min-height:40px;padding:0;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}
 .tfox .x:hover{color:var(--ink)}
 .ovfox .bub{box-shadow:none}
-.subnav .chips{justify-content:flex-start}
+
 /* справка */
 .hsearch{margin:8px 0 16px}
 .hsec{border-top:1px solid var(--line)}
@@ -1804,17 +1761,15 @@ details:not([open]) > .morel{display:none}
 .pgreq input{width:auto;margin:0}
 /* ---- библиотека: основное упражнение и варианты (аудит 1А.2, раздел 3) ---- */
 .lvars{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.lvars>summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.lvars>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;padding:12px 0}
 .lvars ul{list-style:none;margin:6px 0 0;padding:0}
 .lvars li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
 .lvars li:first-child{border-top:0}
 .lvn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}.lvn b{overflow-wrap:anywhere}.lvn small{flex-basis:100%;color:var(--mute);font-size:12px}
-.lva{display:flex;flex-wrap:wrap;gap:6px}
+.lva{display:flex;flex-wrap:wrap;gap:8px}
+.lcard :is(.lf,.lva)>button.sm{min-width:44px;min-height:44px}
 /* ---- самочувствие: сон, энергия, мышцы, стресс (аудит 1А.2, раздел 14.2) ---- */
-.wmore{margin-top:10px}
-.wmore>summary{cursor:pointer;font-size:14px;font-weight:600;padding:4px 0}
-.wsc{display:grid;gap:6px;margin-top:10px}.wsc>span{font:600 11px/1.3 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.wsc .chips{display:flex;flex-wrap:wrap;gap:6px}
+
 /* ---- новая версия сайта (D-08) ---- */
 .updbar{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
 .updbar button{background:var(--bg);color:var(--ink);border:0}
@@ -1824,7 +1779,6 @@ details:not([open]) > .morel{display:none}
 @layer ovr {
 /* пункт темы в меню: в одном слое с правилом для узких экранов, иначе важное правило base перебьёт ovr */
 .mthm{display:none!important}
-
 
 main h2,.band h2{font:400 clamp(26px,2.8vw,34px)/1.1 var(--display);letter-spacing:-.035em;margin:4px 0 16px;text-align:start;color:var(--ink)}
 .dlg>h2,dialog h2{font:400 24px/1.15 var(--display);letter-spacing:-.03em;margin:0 0 14px}
@@ -1870,32 +1824,9 @@ main h2,.band h2{font:400 clamp(26px,2.8vw,34px)/1.1 var(--display);letter-spaci
   .tscroll tr.yr th{display:block;background:none;padding:0;font:400 18px var(--display);color:var(--mute)}
 }
 header.band{padding-top:18px;padding-bottom:16px}
-@media(min-width:1100px){
-  .tabs{position:fixed;inset:0 auto 0 0;width:248px;padding:18px 14px calc(18px + env(safe-area-inset-bottom));border:0;border-inline-end:1px solid var(--line);
-    background:var(--card2);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:8;overflow-y:auto}
-}
-@media(min-width:1100px){
-  .tabs a{margin:0;min-height:46px;padding:0 14px;gap:12px;border-radius:var(--r);font-size:15px;font-weight:500;color:var(--mute)}
-}
-@media(min-width:1100px){
-  .tabs a[aria-current=page]{background:var(--fox-soft);color:var(--acc-ink);font-weight:700}
-}
-@media(min-width:1100px){
-  .tabs a[aria-current=page] .ti{color:var(--acc-ink);opacity:1}
-}
 @media(min-width:1100px){header .wrap{align-items:center}}
-@media(max-width:380px){.tabs a{font-size:10.5px;letter-spacing:-.01em;padding-inline:2px}}
 @media(max-width:360px){header h1{font-size:17px!important}}
 @media(max-width:360px){header h1 .hlogo{margin-inline-end:6px}}
-@media(min-width:1100px){
-  .tabs .sfoot .mi{display:flex;margin:0;box-shadow:none;justify-content:flex-start;align-items:center;gap:12px;min-height:40px;padding:0 14px;border-radius:var(--r);font-size:14px;color:var(--mute);background:none;border:0;text-decoration:none;cursor:pointer;width:100%;text-align:start;font-weight:500}
-}
-@media(min-width:1100px){
-  .tabs .sfoot .mi:hover{background:var(--soft);color:var(--ink)}
-}
-@media(min-width:1100px){
-  .tabs .sfoot .mi i{font-style:normal;width:20px;text-align:center;flex:none}
-}
 .jres,.gprog.panel{padding:20px}
 @media(max-width:600px){.jres,.gprog.panel{padding:16px}}
 .jresh h3,.gprog h3{font:500 clamp(17px,1.6vw,20px)/1.2 var(--display);letter-spacing:-.025em;margin:0 0 6px}
@@ -2056,22 +1987,9 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 @media(max-width:700px){
   main{padding-bottom:88px}
 }
-@media(max-width:700px){
-  .tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-}
-@media(max-width:700px){
-  .tabs .wrap>.sbrand,.tabs .wrap>.sfoot{display:none}
-}
-@media(max-width:700px){
-  .tabs a{min-width:0;padding:6px 2px;font-size:11px;letter-spacing:-.01em}
-}
-@media(max-width:700px){
-  .tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-}
 .demobar .wrap{padding-inline:16px}
 @media(min-width:901px){.qacts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
 #ovtoday{padding-bottom:12px}
-@media(max-width:360px){.tabs a{font-size:10px;letter-spacing:-.02em}}
 .lvmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
 .lvgym select{min-height:36px;padding:4px 28px 4px 10px;font-size:14px;border-radius:var(--rs);width:auto;max-width:60vw}
 .lvtop .acts{display:flex;gap:4px;align-items:flex-start}
@@ -2111,7 +2029,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 @media(max-width:440px){.mthm{display:flex!important}}
 .pgrx details>summary{cursor:pointer}
 .pgrx details>summary,.pgrx .pgsingle{display:grid;gap:8px;padding:14px 0;list-style:none;font:inherit;letter-spacing:0;text-transform:none;color:var(--ink)}
-@media(max-width:700px){body>header.band{padding-top:calc(8px + env(safe-area-inset-top))}}
+@media(max-width:700px){#appView>header.band{padding-top:calc(8px + env(safe-area-inset-top))}}
 @media(max-width:700px){
   .morel{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;top:auto;min-width:0;z-index:45;box-shadow:0 -8px 32px -12px rgb(0 0 0/.35)}
 }
@@ -2125,12 +2043,23 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .fmeal:last-child{border-bottom:0}
 .fmeal ul{margin:6px 0 0}
 .fwater{margin-bottom:12px}
-.wmood h3{margin:0 0 12px}
-.wmoods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wmoods button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border:1px solid var(--line);border-radius:var(--rl);background:var(--card2);color:var(--ink);font-size:13px;box-shadow:none}
-.wmoods button span{font-size:20px;line-height:1}
-.wmoods button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));font-weight:600}
-.wmst{margin:8px 0 0}
+.wmood.panel{padding:16px}
+@media(max-width:360px){.wmood .wmoods{margin-inline:-8px}}
+.wmood #wmh{margin:0 0 8px;font:700 16px/1.4 var(--text);letter-spacing:normal}
+.wmoods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wmoods button{min-width:0;min-height:44px;padding:2px 0;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:500 14px/1.3 var(--text);white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+.wmoods button[aria-pressed="true"],.wsc .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.wmood .wmore,.wmood .well-cycle{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink);font:500 14px/1.4 var(--text);text-align:left;white-space:normal;text-decoration:underline;text-underline-offset:3px}
+.wmood dialog{box-sizing:border-box;max-width:100%;width:480px;max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.wmood dialog::backdrop{background:rgb(0 0 0/.5)}
+.wmood dialog h2{font:700 20px/1.3 var(--text);letter-spacing:normal;margin:0}
+.wmood .wsc{display:grid;gap:8px;margin-top:8px}
+.wmood .wsc>span{font:500 14px/1.4 var(--text);color:var(--mute)}
+.wmood .wsc .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wmood .wsc .chip{min-height:44px;min-width:0;padding:4px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.well-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.well-actions button{flex:1;min-height:44px}
+@media(max-width:767px){.wmood dialog{margin:auto 0 0;width:100%;border-radius:16px 16px 0 0}}
 .wmdots{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
 .wmdots li{aspect-ratio:1;border-radius:4px;background:var(--card2);border:1px solid var(--line)}
 .wmdots .wm4{background:var(--ok);border-color:transparent}
@@ -2151,17 +2080,21 @@ input.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .risk{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:12px;font-weight:600;vertical-align:middle;white-space:nowrap}
 .risk.avoid{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
 .risk.care{color:var(--ink);background:color-mix(in srgb,#f0b400 18%,transparent)}
-@media(max-width:700px){body:has(#discb:not([hidden])) #add{bottom:calc(76px + var(--disch,64px) + 8px + env(safe-area-inset-bottom))}}
 /* V-02: у «Сегодня», планов и библиотеки свои главные кнопки — плавающая «+» там не нужна и
    перекрывала оценку самочувствия. Где «+» осталась, под ней резервируется место; при открытой клавиатуре
    нижняя панель и «+» убираются, чтобы не закрывать поле ввода. */
 @media(max-width:700px){
   html:is([data-tab=progress],[data-tab=program],[data-tab=library]) #add{display:none}
-  html:is([data-tab=journal],[data-tab=sports],[data-tab=growth],[data-tab=muscles],[data-tab=body],[data-tab=steps]) body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+
   /* панель и «+» возвращаются с задержкой: иначе при нажатии на кнопку под ними (поле теряет фокус)
      они появляются раньше, чем палец отпущен, и нажатие уходит в панель */
-  :is(.tabs,#add){transition:visibility 0s .4s}
-  html:has(main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select):focus) :is(.tabs,#add){visibility:hidden;transition:none}
+  #add{transition:visibility 0s .4s}
+  html:has(main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select):focus) #add{visibility:hidden;transition:none}
+}
+/* На планшете это боковая панель: фокус поля скрывает только телефонный док. */
+@media(max-width:599px){
+  .tabs{transition:visibility 0s .4s}
+  html:has(main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select):focus) .tabs{visibility:hidden;transition:none}
 }
 /* V-03: виды спорта в журнале — одна строка с прокруткой, кнопки не сжимаются и не обрезаются */
 .jsp{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 4px;scroll-padding-inline:16px}
@@ -2177,4 +2110,11 @@ input.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input.dloc.dset:not(:focus){color:transparent}
 input.dloc.dset:not(:focus)::-webkit-datetime-edit{color:transparent}
 .dwrap:focus-within .dtxt,.dwrap:has(input:not(.dset)) .dtxt{visibility:hidden}
+}
+
+@layer ovr {
+  /* Neutralise the legacy plan-card shadow inside the compact Today card. */
+  @media (max-width:390px) {
+    #bento #ovtoday[data-today-state=self] .today-self { box-shadow:none; }
+  }
 }

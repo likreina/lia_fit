@@ -2893,3 +2893,59 @@ nach Arbeitsgewicht
 Befinden und Training
 Zu wenig Daten. Trage Training an markierten Tagen ein. Die Kraftschätzung erfordert ein bekanntes externes Gewicht und 1 bis 10 Wiederholungen.
 ✓ — Ziel erreicht. ≈ — nach 1RM. % allein — Gewicht.
+Ohne Speichern verlassen?
+Bleiben
+Verlassen
+Daten und Synchronisierung
+Synchronisierung einrichten
+Training öffnen
+Training
+Synchronisiert
+Auf diesem Gerät gespeichert
+Speichern auf diesem Gerät fehlgeschlagen
+Synchronisierung ausstehend
+Zurück
+Demo. Diese Änderung geht beim Neuladen verloren.
+Fortsetzen
+Pause beendet
+Nächster Satz
+Weiteres Training
+So fängst du an
+Auch ein früheres Training aus der Erinnerung
+Setze ein Wochenziel
+Wie viele Trainings du planst
+Lade den Plan deines Trainers hoch
+Wenn du einem Trainingsplan folgst
+Essen
+Messung
+„Heute“ anpassen
+Automatisch
+Immer
+Die Einstellungen für „Heute“ konnten nicht gespeichert werden.
+Ernährung ist unter „Heute“ ausgeblendet
+Heute wurde kein Wasser erfasst
+Heute wurde noch nichts erfasst
+Tagesübersicht
+Mahlzeiten
+Diese Woche
+Neue Bestleistungen diese Woche
+Diese Woche noch kein Training
+Befinden nicht weiter bearbeiten
+Ein Ziel setzen
+Fortschritt ansehen
+Weitere Einträge
+Neue Bestleistung: {0} — {1}
+Drei Schritte, dann erscheint hier deine Wochenübersicht
++ Schlaf, Energie, Muskeln, Stress
+Mehr zum Wohlbefinden
+Heutige Trainings
+Sätze: {0}
+Volumen: {0}
+Aktivität erfassen
+Ohne Plan · basierend auf deinen Trainings
+Letztes Training: {0}
+Training wiederholen
+Leeres Training
+Heute keine Trainings eingetragen
+Wähle links ein Training aus. Es öffnet sich hier.
+Jetzt: {0}

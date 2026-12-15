@@ -4,7 +4,7 @@
 // Новые эталоны создаёт только workflow «Браузеры» (--update-snapshots=missing): существующие не
 // перезаписываются, любое расхождение — падение теста. Обновить эталон — осознанно, отдельным коммитом.
 // Локально и в обычном CI тест пропускается: включается переменной PW_VISUAL=1.
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openProfileActions} from './fixtures.js';
 
 test.skip(!process.env.PW_VISUAL, 'визуальные снимки — только в прогоне «Браузеры»');
 test.use({reducedMotion: 'reduce'});
@@ -40,22 +40,26 @@ const SCREENS = [
   {name: 'wellness', url: '/app/', token: true, act: async p => {
     const w = p.locator('.wmood');
     await w.locator('[data-wmood]').nth(1).click();
-    if (!(await w.locator('details.wmore').evaluate(d => d.open))) await w.locator('details.wmore > summary').click();
+    await p.locator('[data-qa=edit-mood]').click();
+    await w.locator('.wmore').click();
     for (const k of await w.locator('.wsc .chips').all()) await k.locator('[data-wsc]').nth(1).click();
+    await w.locator('[data-wsave]').click();
     await p.reload(); await p.waitForLoadState('networkidle');
   }, check: async p => {
     const w = p.locator('.wmood');
     await tab(p, 'progress');
+    await p.locator('[data-qa=edit-mood]').click();
     await expect(w.locator('[data-wmood]').nth(1)).toHaveAttribute('aria-pressed', 'true');
-    await expect(w.locator('details.wmore')).toHaveAttribute('open', '');
+    await w.locator('.wmore').click();
+    await expect(w.locator('#well-scales')).toBeVisible();
     expect(await w.locator('.wsc [data-wsc][aria-pressed=true]').count()).toBe(await w.locator('.wsc').count());
   }, area: '.wmood'},
   // тренировка с заполненными подходами: «Повторить» открывает форму с подходами прошлой тренировки
-  {name: 'workout-form', url: D + '#journal', act: p => p.locator('#wk [data-cp]').first().click(),
+  {name: 'workout-form', url: D + '#journal', act: async p => { await p.locator('#wk article:not(.wact) [data-card]').first().click(); await p.locator('#workoutDetailBody [data-cp]').click(); },
     check: async p => { await expect(p.locator('#ov')).toBeVisible(); await expect(p.locator('#rows input').filter({visible: true}).first()).not.toHaveValue(''); }, area: '#ov .dlg'},
   // меню «Ещё» есть только на телефоне
   // всплывающее меню закрывается при изменении размера окна — снимаем видимую часть экрана, не всю страницу
-  {name: 'menu', url: D, mobile: true, viewport: true, act: p => p.locator('#mnb').click(),
+  {name: 'menu', url: D, mobile: true, viewport: true, act: openProfileActions,
     check: async p => { await expect(p.locator('#mnb')).toHaveAttribute('aria-expanded', 'true'); await expect(p.locator('#mnp')).toBeVisible(); await expect(p.locator('#mnp .mi').first()).toBeVisible(); }},
   {name: 'live', url: D, act: async p => { await p.locator('[data-qa=live]').first().click(); if (await p.locator('#spk_start').isVisible()) await p.locator('#spk_start').click(); }, check: p => expect(p.locator('#lv')).toBeVisible(), area: '#lv'},
   {name: 'empty', url: '/app/', check: p => expect(p.locator('#ovtoday .ovempty')).toBeVisible()},
@@ -148,13 +152,14 @@ async function shoot(page, repo, info, scheme, sc) {
   // Только на длинном снимке fixed-панель попадает в середину отчёта.
   const style = report && await page.addStyleTag({content: 'nav.tabs{visibility:hidden!important}'});
   try {
-    await expect(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
+    // Несовпадение по-прежнему проваливает тест. Снимаем и область содержимого для разбора причины.
+    await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
   } finally {
     if (style) await style.evaluate(e => e.remove());
   }
   if (report) await expect(nav).toBeVisible();
   if (sc.viewport) await sc.check(page);
-  if (sc.area) await expect(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
+  if (sc.area) await expect.soft(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
   expect(await lowContrast(page), 'низкий контраст текста').toEqual([]);
 }
 

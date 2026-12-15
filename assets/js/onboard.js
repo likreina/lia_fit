@@ -103,7 +103,7 @@ function save() {
     C.change({t: 'bup', m: {id: 'm-' + date + '-' + Date.now().toString(36), date, ...m, n: 'анкета'}});
   }
   C.closeOv($('#onbv'));
-  C.flash(was ? 'Анкета сохранена' : 'Готово! Исходные данные сохранены');
+  C.receipt(was ? 'Анкета сохранена' : 'Готово! Исходные данные сохранены');
   if (p.mode === 'program' && !C.W().length) location.hash = 'program';
   C.afterProfile && C.afterProfile();
 }

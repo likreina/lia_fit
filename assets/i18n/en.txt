@@ -2893,3 +2893,59 @@ by working weight
 Well-being and training
 Not enough data. Log workouts on marked days. Strength estimates require a known external load and 1 to 10 reps.
 ✓ — goal met. ≈ — estimated 1RM. % alone — weight.
+Leave without saving?
+Stay
+Leave
+Data and sync
+Sync settings
+Open workout
+Workout
+Synced
+Saved on this device
+Could not save on this device
+Waiting to sync
+Back
+Demo. This change will disappear on reload.
+Resume
+Rest finished
+Next set
+Another workout
+Where to start
+A past workout from memory is fine
+Set a weekly goal
+How many workouts you plan to do
+Upload your coach’s programme
+If you follow a training programme
+Food
+Measurement
+Customise Today
+Auto
+Always
+Could not save the Today settings.
+Nutrition is hidden from Today
+No water logged today
+Nothing has been logged today
+Day summary
+Meals
+This week
+New personal bests this week
+No workouts this week yet
+Close wellness editing
+Set a goal
+View progress
+Other entries
+New record: {0} — {1}
+Three steps and your weekly summary will appear here
++ Sleep, energy, muscles, stress
+More about how you feel
+Today's workouts
+Sets: {0}
+Volume: {0}
+Log activity
+No programme · based on your workouts
+Last workout: {0}
+Repeat workout
+Empty workout
+No workouts logged today
+Choose a workout on the left to open it here.
+Now: {0}

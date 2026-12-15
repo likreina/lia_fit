@@ -1,10 +1,10 @@
-import {test, expect, DATA, withToken, addBtn} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn, openProfile, openProfileActions} from './fixtures.js';
 
 test.describe('просмотр', () => {
   test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page).toHaveTitle('STREBIVO');
-    await expect(page.locator('#bento .kpi, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
+    await expect(page.locator('#bento .today-summary, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
     await expect(page.locator('#st')).toContainText('Только просмотр');
     await page.goto('/app/#growth');
     await expect(page.locator('#list .ex').first()).toBeVisible();
@@ -27,8 +27,8 @@ test.describe('просмотр', () => {
     await page.locator('.tabs a[data-grp=train]').click();
     await expect(page).toHaveURL(/#journal$/);
     await expect(page.locator('#tab-journal')).toBeVisible();
-    await expect(page.locator('#wk article').first()).toBeVisible();
-    await page.locator('#subw a', {hasText: 'Планы'}).click();
+    await expect(page.locator('#wk [data-card]').first()).toBeVisible();
+    await page.locator('#subw a', {hasText: 'Программы'}).click();
     await expect(page.locator('#tab-program')).toBeVisible();
     await page.locator('.tabs a[data-grp=progress]').click();
     await expect(page.locator('#tab-sports')).toBeVisible();
@@ -48,14 +48,14 @@ test.describe('просмотр', () => {
     repo.status = 500;
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('GitHub не отвечает');
-    await expect(page.locator('#bento .kpi, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
+    await expect(page.locator('#bento .today-summary, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
   });
 
   test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    // на телефоне до 440px кнопка темы живёт в меню «⋯»
+    await openProfile(page);
     if (await page.locator('#thm').isVisible()) await page.locator('#thm').click();
-    else { await page.locator('#mnb').click(); await page.locator('#thm2').click(); }
+    else { await openProfileActions(page); await page.locator('#thm2').click(); }
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -81,7 +81,6 @@ test.describe('запись', () => {
     await page.locator('#form button[type=submit]').click();
 
     await expect(page).toHaveURL(/#journal$/);
-    await expect(page.locator('#wk article').first()).toContainText('Тестовое упражнение');
     await expect.poll(() => repo.data.workouts.some(w => w.date === '2030-01-15')).toBe(true);
     const put = repo.puts.at(-1);
     expect(put.branch).toBe('main');
@@ -90,6 +89,14 @@ test.describe('запись', () => {
     expect(saved.gym).toBe('Тестовый зал');
     expect(saved.items[0]).toMatchObject({ex: 'Тестовое упражнение', s: 3, r: 10, w: 12.5, wt: 'total'});
     expect(repo.data.workouts).toHaveLength(DATA.workouts.length + 1);
+    const entry = page.locator(`#wk [data-card="${saved.id}"]`);
+    await expect(entry).toHaveCount(1);
+    await entry.click();
+    await expect(entry).toHaveAttribute('aria-expanded', 'true');
+    const detail = page.locator('#workoutDetailBody article');
+    await expect(detail).toBeVisible();
+    await expect(detail).toContainText('Тестовый зал');
+    await expect(detail.locator('.journal-sets li')).toContainText('Тестовое упражнение');
   });
 
   test('форма тренировки валидирует обязательные поля', async ({page, repo, errors}) => {

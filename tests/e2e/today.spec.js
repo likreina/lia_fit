@@ -1,18 +1,24 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
-  await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
+  await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
   await page.goto('/app/');
-  const first = page.locator('#bento > *').first();
-  await expect(first).toHaveId('ovtoday');
-  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(await page.locator('#ovtoday [data-pgstart],#ovtoday [data-ovday]').count() ? 4 : 5);
-  await expect(page.locator('#bento button', {hasText: /^Начать тренировку/})).toHaveCount(1);
+  const first = page.locator('#bento .today-main > *').first();
+  await expect(first).toHaveClass(/today-summary/);
+  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(4);
+  await expect(page.locator('.qacts .primary')).toHaveCount(0);
+  await expect(page.locator('#ovtoday[data-today-state=done]')).toBeVisible();
   await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
+  await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
+  await page.locator('#bento .today-week-link').click();
+  await expect(page).toHaveURL(/#sports$/);
   await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
   await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
   await page.locator('[data-op="30"]').click();
   await expect(page.locator('.trep h3')).toHaveText('Твой месяц в цифрах');
-  await page.locator('.qacts button[data-qa="w"]').click();
+  await page.getByRole('link',{name:'Сегодня',exact:true}).click();
+  await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
+  await page.locator('#ovtoday button[data-qa="w"]').click();
   await expect(page.locator('#dt')).toBeVisible();
 });
 
@@ -24,7 +30,7 @@ test('силовые показатели: вывод о прогрессе по
 
 test('тренировка идёт: подходы с галочками, отдых, свернуть, автосохранение, завершить', async ({page, repo, errors}) => {
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await expect(page.locator('#lv')).toBeVisible();
   await page.locator('#lv_q').fill('Ягодичный мост');
   await page.locator('#lv_q').press('Enter');
@@ -74,22 +80,36 @@ test('форма тренировки: упражнения можно меня�
 });
 
 test('точка графика открывает эту тренировку в журнале', async ({page, repo, errors}) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
   await page.goto('/app/#growth');
-  await page.locator('#list .ex').first().click();
-  const svg = page.locator('#ch');
-  await expect(svg.locator('circle').first()).toBeAttached();
-  if (await page.locator('#discb').isVisible()) await page.locator('#discok').click();
-  await svg.scrollIntoViewIfNeeded();
-  const c = svg.locator('circle').last(), box = await c.boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page).toHaveURL(/#journal$/);
-  await expect(page.locator('#wk .wkc.hl')).toHaveCount(1);
+  await page.locator('#list .ex[data-k="australian_row"]').click();
+  const svg=page.locator('#ch');
+  // Hover markers belong to the tooltip and are not workout points.
+  const point=svg.locator('g:not(.hov) > circle').last();
+  await expect(point).toBeVisible();
+  if(await page.locator('#discb').isVisible()) await page.locator('#discok').click();
+  const target='w-2026-11-24';
+  await point.scrollIntoViewIfNeeded();
+  const chartBox=await svg.boundingBox(), pointBox=await point.boundingBox();
+  // The SVG handles the click; hovering may draw a second circle over the point.
+  await svg.click({position:{x:pointBox.x+pointBox.width/2-chartBox.x,y:pointBox.y+pointBox.height/2-chartBox.y}});
+  await expect(page).toHaveURL(new RegExp('#journal[?]workout='+target+'$'));
+  const selected=page.locator('#wk [data-card="'+target+'"]');
+  await expect(page.locator('#wk [data-card][aria-expanded=true]')).toHaveCount(1);
+  await expect(selected).toHaveAttribute('aria-expanded','true');
+  const detail=page.locator('#workoutCard');
+  await expect(detail).toBeVisible();
+  await expect(detail).toHaveAttribute('data-workout',target);
+  // The fixture session contains this exact exercise and set, not a calculated chart result.
+  const actual=detail.locator('.journal-sets > li',{hasText:'Австралийские подтягивания'});
+  await expect(actual).toBeVisible();
+  await expect(actual).toContainText(/3\s*×\s*12\s*·\s*6\s*ур/);
 });
 
 test('подтягивания с резинкой: цвет резинки выбирается в тренировке и сохраняется', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Подтягивания с резинкой');
   await page.locator('#lv_q').press('Enter');
   const ex = page.locator('#lv_list .lvx').first();
@@ -101,12 +121,16 @@ test('подтягивания с резинкой: цвет резинки вы
   await expect.poll(() => repo.data.workouts.flatMap(w => w.items).find(i => i.ex === 'Подтягивания с резинкой')?.l || '').toContain('Красная');
 });
 
-test('после тренировки «Сегодня» показывает итог дня, а не «тренировка записана»', async ({page, repo, errors}) => {
-  await page.clock.setFixedTime(new Date('2026-09-16T20:00:00'));
+test('после тренировки «Сегодня» показывает единственную запись и её фактический объём', async ({page, repo, errors}) => {
+  await page.clock.setFixedTime(new Date('2026-09-16T20:00:00+03:00'));
   await page.goto('/app/');
-  await expect(page.locator('#ovtoday .ovday b')).toHaveText(/^Сегодня поднято [\d\s,]+ (т|кг)$/);
-  await expect(page.locator('#ovtoday .ovday')).not.toContainText('записана');
-  await expect(page.locator('#ovtoday img')).toHaveCount(0);
+  const today=page.locator('#ovtoday');
+  await expect(today).toHaveAttribute('data-today-state','done');
+  const rows=today.locator('.today-completed-list > li');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.locator('.note')).toContainText('Объём: 3,4 т');
+  await expect(rows.getByRole('link')).toHaveAttribute('href','#journal?workout=w-2026-09-16');
+  await expect(today.locator('.primary, img')).toHaveCount(0);
 });
 
 test('V-05: пустой дневник — следующий шаг без нулевых сводок, графиков и формы целей', async ({page, repo, errors}) => {
@@ -143,6 +167,7 @@ test('V-02: на «Сегодня» плавающая «+» не закрыва
     }
   }
   // открытая клавиатура: пока поле в фокусе, нижняя панель не закрывает ввод
+  await page.goto('/app/#sports');
   await page.evaluate(() => { document.getElementById('ovgadd').open = true; });
   await page.locator('#og_w').focus();
   await expect(page.locator('nav.tabs')).toBeHidden();

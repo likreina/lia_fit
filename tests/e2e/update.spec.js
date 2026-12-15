@@ -2,7 +2,7 @@
 // Проверяется в настоящем браузере с настоящим сервис-воркером: в собранной тестовой версии (/test/)
 // файл sw.js на время теста меняется — браузер находит «новую версию» и ставит её в ожидание.
 // Остальные тесты сервис-воркер не используют (serviceWorkers: 'block'), а /test/ — отдельная область.
-import {test, expect} from './fixtures.js';
+import {test, expect, addBtn, startJournalWorkout} from './fixtures.js';
 import {readFileSync, writeFileSync} from 'node:fs';
 
 test.use({serviceWorkers: 'allow'});
@@ -37,7 +37,7 @@ test('во время тренировки новая версия ждёт, п�
   test.skip(info.project.name !== 'desktop', 'достаточно одного браузера');
   await controlled(page);
   await page.goto('/test/app/#journal');
-  await page.locator('#jlive').click();
+  await startJournalWorkout(page);
   await expect(page.locator('#lv')).toBeVisible();
   const before = await page.evaluate(() => navigator.serviceWorker.controller.scriptURL);
   const restore = await release(page, 1, true);
@@ -65,7 +65,7 @@ test('черновик записи в другой вкладке не даёт
   const other = await context.newPage();
   await other.goto('/test/app/');
   // во второй вкладке открыта форма записи — несохранённый черновик
-  await other.locator('#add').click(); // компьютер: «+» в шапке есть на любом экране
+  await addBtn(other).click(); // «Сегодня»: видимое быстрое действие записи
   await expect(other.locator('.ov.on').first()).toBeVisible();
   await release(page, 2);
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
