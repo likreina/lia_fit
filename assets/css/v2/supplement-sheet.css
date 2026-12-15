@@ -1,0 +1,73 @@
+/* Archive 06 supplement entry. Existing local form controls and data are unchanged. */
+#tab-supps [data-supp-add], #tab-supps :is([data-spd],.ux-supp-row) { min-width:44px; min-height:44px; }
+#tab-supps .ux-supp-empty { text-align:center; padding:16px; }
+#tab-supps .ux-supp-empty h4 { margin:0; }
+#tab-supps .ux-supp-empty button { margin-top:8px; }
+#tab-supps .ux-supp-row {
+  display:block;
+  flex:1 1 160px;
+  height:auto;
+  padding:8px;
+  text-align:start;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#tab-supps .sptoday .spchk { white-space:normal; overflow-wrap:anywhere; }
+#sp_editor {
+  --ux-supp-height:min(var(--vvh,100dvh),calc(100dvh - 32px));
+  --ux-supp-pad-end:var(--s2);
+  position:fixed;
+  z-index:55;
+  width:min(560px,calc(100% - 32px));
+  margin:auto;
+  max-height:var(--ux-supp-height);
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:var(--rl);
+  padding:var(--s2);
+  overflow:hidden;
+}
+#sp_editor::backdrop { background:var(--scrim); }
+#sp_editor .spform {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  max-height:calc(var(--ux-supp-height) - var(--s2) - var(--ux-supp-pad-end) - 2px);
+  border:0;
+  background:transparent;
+  margin:0;
+  padding:0;
+}
+#sp_editor .ux-supp-fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:12px;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scroll-padding-block:4px;
+}
+@media (max-width:800px) {
+  #sp_editor .ux-supp-fields { grid-template-columns:minmax(0,1fr); }
+}
+#sp_editor .spform :is(input,select,button) { min-height:var(--tap); }
+#sp_editor .spform :is(input,select,.f) { min-width:0; }
+#sp_editor .spform .acts { display:grid; grid-template-columns:repeat(2,minmax(var(--tap),1fr)); }
+#sp_editor #sp_err:empty { display:none; }
+@media (max-width:599px) {
+  #sp_editor {
+    --ux-supp-height:var(--vvh,100dvh);
+    --ux-supp-pad-end:max(var(--s2),env(safe-area-inset-bottom));
+    inset:auto 0 var(--kb,0px);
+    width:100%;
+    max-width:100%;
+    margin:0;
+    border-radius:var(--shell-square);
+    border-start-start-radius:var(--rl);
+    border-start-end-radius:var(--rl);
+    padding-block-end:var(--ux-supp-pad-end);
+  }
+}
