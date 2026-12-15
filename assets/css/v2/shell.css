@@ -172,6 +172,71 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 }
 #ovtoday .today-past { min-height:44px; }
 
+/* UX-03 · макет 03 / plan: одна рамка, план раскрывается прежним <summary>. */
+#ovtoday[data-today-state=planned] { padding:var(--s2); }
+#ovtoday[data-today-state=planned] > .ovplan {
+  --sh1:none;
+  background:none;
+  border:0;
+  margin:0;
+  padding:0;
+}
+#ovtoday[data-today-state=planned] .ovpk {
+  margin:0;
+  font-family:var(--text);
+  font-size:var(--caption);
+  font-weight:400;
+  line-height:20px;
+}
+#ovtoday[data-today-state=planned] .today-plan > summary {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:var(--s1);
+  list-style:none;
+  margin:0 0 var(--s1);
+  padding:0;
+  font-family:var(--text);
+  font-size:var(--body);
+  font-weight:600;
+  line-height:24px;
+  letter-spacing:normal;
+}
+#ovtoday[data-today-state=planned] .today-plan > summary::-webkit-details-marker { display:none; }
+#ovtoday[data-today-state=planned] .today-plan > summary::after {
+  content:"";
+  flex:none;
+  width:8px;
+  height:8px;
+  margin-inline-end:var(--s0);
+  border-right:1.5px solid currentcolor;
+  border-bottom:1.5px solid currentcolor;
+  transform:rotate(-45deg);
+}
+#ovtoday[data-today-state=planned] .today-plan[open] > summary::after { transform:rotate(45deg); }
+#ovtoday[data-today-state=planned] .today-plan > summary:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+#ovtoday[data-today-state=planned] .ovpgo { margin:0; line-height:24px; }
+#ovtoday[data-today-state=planned] > .today-past {
+  display:flex;
+  width:fit-content;
+  min-width:44px;
+  max-width:100%;
+  margin:0 auto;
+  padding-inline:var(--s1);
+  align-items:center;
+  justify-content:center;
+  border:0;
+  background:none;
+  color:var(--ink);
+  font-size:var(--caption);
+  font-weight:400;
+  line-height:20px;
+  text-align:center;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  white-space:normal;
+}
+
 #sectionHead #todayMore { margin-inline-start:auto; border:1px solid var(--line); border-radius:var(--r); }
 #todayPrefs .today-prefs-form { max-width:480px; }
 #todayPrefs select { min-height:44px; }
