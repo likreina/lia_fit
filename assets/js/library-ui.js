@@ -1,3 +1,6 @@
+import {getLang} from './i18n.js';
+import {liveActive,openLive} from './live-ui.js';
+import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {rememberExerciseOpener} from './v2/exercise-detail.js';
 // Справочник упражнений: фильтры по мышцам, оборудованию, сложности; семейства и варианты; избранное.
 import {esc,dShort,plural,raz} from './core.js';
@@ -52,6 +55,36 @@ export function renderLibrary(){
     <div class="lf">${x.st?`<span class="ldone">В дневнике ${x.st.n} ${raz(x.st.n)}, последний ${esc(dShort(x.st.last))}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${C.canWrite()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join('')+(all>GG.length?`<button type="button" class="ghost lmore" data-lmore>Показать ещё (${all-GG.length})</button>`:''):'<div class="empty">Ничего не нашлось — попробуй убрать часть мышц или фильтров</div>');
 }
+const addDraftCopy={
+  ru:['Сначала закончи текущую тренировку.','Продолжить тренировку','Есть незавершённый черновик. Новое упражнение пока не добавлено.','Продолжить черновик','Не удалось проверить черновик. Новая запись не открыта.'],
+  en:['Finish your current workout first.','Continue workout','An unfinished draft already exists. This exercise was not added.','Continue draft','Could not check the draft. No new workout was opened.'],
+  de:['Beende zuerst dein laufendes Training.','Training fortsetzen','Es gibt einen offenen Entwurf. Die Übung wurde noch nicht hinzugefügt.','Entwurf fortsetzen','Der Entwurf konnte nicht geprüft werden. Es wurde kein neues Training geöffnet.'],
+};
+function readAddDraft(){
+  try{
+    const raw=localStorage.getItem('lia_draft');
+    return {raw,...inspectJournalDraft(raw)};
+  }catch{return {kind:'unreadable'}}
+}
+function resumableAddDraft(d){
+  return d.kind==='draft'&&Number.isFinite(d.draft.t)&&Date.now()-d.draft.t<=36*3600e3;
+}
+function addFromLibrary(ex){
+  if(!C.canWrite())return;
+  const [live,continueLive,draft,continueDraft,unreadable]=addDraftCopy[getLang()]||addDraftCopy.en;
+  if(liveActive()){
+    C.flash(live,{label:continueLive,fn:()=>{if(liveActive())openLive()}});
+    return;
+  }
+  const existing=readAddDraft();
+  if(existing.kind==='none'){C.openEd(null,false,ex);return;}
+  if(!resumableAddDraft(existing)){C.flash(unreadable);return;}
+  C.flash(draft,{label:continueDraft,fn:()=>{
+    const latest=readAddDraft();
+    if(C.canWrite()&&!liveActive()&&latest.raw===existing.raw&&resumableAddDraft(latest))C.openEd(null);
+    else C.flash(unreadable);
+  }});
+}
 export function initLibrary(ctx){C=ctx;
 if(matchMedia('(max-width:700px)').matches)$('#lpick').open=false;
 {const groups=[...new Set(MUSCLES.map(m=>m[2]))];
@@ -65,7 +98,7 @@ $('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#
 $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lmore!==undefined){lLim+=12;renderLibrary();return}
   if(b.dataset.lfav){const n=b.dataset.lfav,F=new Set(C.PR().favEx||[]);F.has(n)?F.delete(n):F.add(n);C.change({t:'prof',p:{favEx:[...F]}});renderLibrary();return}
   if(b.dataset.lgo)C.goGrowth(b.dataset.lgo);
-  else if(b.dataset.ladd)C.openEd(null,false,b.dataset.ladd);
+  else if(b.dataset.ladd)addFromLibrary(b.dataset.ladd);
   else if(b.dataset.ltq){rememberExerciseOpener(b);C.openTQ(b.dataset.ltq)}});
 }
 

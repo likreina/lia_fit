@@ -72,6 +72,7 @@
   font-weight:600; font-size:var(--lv-micro); line-height:10px; font-family:var(--text); color:var(--mute);
 }
 #lv .ux04 .lv-finish-link {
+  min-inline-size:44px;
   color:var(--acc-ink); border:0; background:transparent; border-radius:var(--rs);
   padding:0 3px; font-weight:700; font-size:var(--lv-caption); line-height:18px; font-family:var(--text); white-space:nowrap;
 }
