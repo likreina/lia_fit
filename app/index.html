@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="../assets/css/v2/live-workout.css">
 <link rel="stylesheet" href="../assets/css/v2/today-plan-sheet.css">
 <link rel="stylesheet" href="../assets/css/v2/progress-overview.css">
+<link rel="stylesheet" href="../assets/css/v2/strength-overview.css">
 <link rel="stylesheet" href="../assets/css/v2/section-header.css">
 <link rel="stylesheet" href="../assets/css/v2/journal.css">
 <link rel="stylesheet" href="../assets/css/v2/journal-calendar.css">
@@ -101,10 +102,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="main">
     <div class="panel">
       <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="prog" aria-pressed="false" hidden>программа</button><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
-      <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select></div>
+      <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select><span id="strengthSortControl"></span></div>
       <label class="gonly" id="gonlyl" hidden><input type="checkbox" id="gonly"> Только из программы</label>
       <div class="list" id="list"></div>
-      <p class="note" style="margin:10px 0 0">% — насколько выросла сила за выбранный период. Единое правило: ≈1ПМ — оценка максимума на один повтор по формуле Бжицки (вес × 36 / (37 − повторы)). Считаем её только по подходам до 10 повторов; подходы на 11 и больше в ≈1ПМ не входят, у них свои рекорды — лучший вес на это число повторов. Реально поднятый вес — факт, ≈1ПМ — оценка. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам, удержания — по секундам.</p>
+      <details class="ux-strength-method"><summary>Как считается</summary><p class="note">% — насколько выросла сила за выбранный период. Единое правило: ≈1ПМ — оценка максимума на один повтор по формуле Бжицки (вес × 36 / (37 − повторы)). Считаем её только по подходам до 10 повторов; подходы на 11 и больше в ≈1ПМ не входят, у них свои рекорды — лучший вес на это число повторов. Реально поднятый вес — факт, ≈1ПМ — оценка. Сравниваем лучший подход первых 3 тренировок с лучшим из последних 3; без веса — по повторам, удержания — по секундам.</p></details>
     </div>
     <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
   </div>

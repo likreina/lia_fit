@@ -3024,3 +3024,26 @@ Details zum Tagebuch
 {0} km
 {0} m
 {0} Min./km
+
+# UX-12 - Strength list
+Arbeitsgewicht
+Erfasstes Gewicht
+Letzter Eintrag
+Berechnungsmethode
+Veränderung im Zeitraum
+Keine vergleichbaren Ergebnisse
+Anzahl der Kurzhanteln nicht angegeben
+Noch kein Krafttraining
+Arbeitsgewicht, geschätzte Maximalkraft und Bestleistungen erscheinen nach dem Erfassen von Sätzen.
+Noch keine Übungen aus dem Programm erfasst
+
+# UX-12 - Strength sorting
+Übungen sortieren
+Nach Kraftentwicklung
+Nach letzter Trainingseinheit
+Alphabetisch
+Nach Trainingsanzahl
+
+# UX-12 - Strength variant period
+Für diese Variante gibt es im gewählten Zeitraum keine Trainingseinheiten.
+Arbeitsgewicht, kg (Sätze mit mehr als 10 Wiederholungen ohne geschätztes 1RM)

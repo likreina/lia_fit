@@ -3024,3 +3024,26 @@ Diary details
 {0} km
 {0} m
 {0} min/km
+
+# UX-12 - Strength list
+Working weight
+Recorded weight
+Latest entry
+How it is calculated
+Change over the period
+No comparable results
+Number of dumbbells not specified
+No strength workouts yet
+Working weights, estimated strength and records will appear after you log sets.
+No exercises from the program have been logged yet
+
+# UX-12 - Strength sorting
+Sort exercises
+By strength change
+By latest workout
+Alphabetically
+By workout count
+
+# UX-12 - Strength variant period
+No workouts for this variant in the selected period.
+working weight, kg (sets over 10 reps have no estimated 1RM)
