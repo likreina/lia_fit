@@ -3043,3 +3043,7 @@ By strength change
 By latest workout
 Alphabetically
 By workout count
+
+# UX-12 - Strength variant period
+No workouts for this variant in the selected period.
+working weight, kg (sets over 10 reps have no estimated 1RM)

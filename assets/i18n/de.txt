@@ -3043,3 +3043,7 @@ Nach Kraftentwicklung
 Nach letzter Trainingseinheit
 Alphabetisch
 Nach Trainingsanzahl
+
+# UX-12 - Strength variant period
+Für diese Variante gibt es im gewählten Zeitraum keine Trainingseinheiten.
+Arbeitsgewicht, kg (Sätze mit mehr als 10 Wiederholungen ohne geschätztes 1RM)
