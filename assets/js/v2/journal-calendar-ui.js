@@ -14,7 +14,7 @@ import {mountJournalPeriodSheet} from './journal-period-sheet.js';
 
 
 const labels={
-  ru:{view:'Вид журнала',list:'Список',calendar:'Календарь',previous:'Предыдущий месяц',next:'Следующий месяц',
+  ru:{emptyMonthHelp:'Листай месяцы стрелками или вернись к сегодняшнему дню.',view:'Вид журнала',list:'Список',calendar:'Календарь',previous:'Предыдущий месяц',next:'Следующий месяц',
     today:'К сегодня',strength:'Силовые',run:'Бег',other:'Другое',none:'В этом месяце тренировок нет',
     noDay:'В этот день тренировок нет',filtered:'Нет тренировок с этим фильтром',loading:'Загрузка тренировок…',
     recordOn:(/** @type {string} */ d)=>`Записать силовую на ${d}`, resumeLive:'Продолжить тренировку', resumeDraft:'Продолжить черновик',
@@ -22,7 +22,7 @@ const labels={
     draftNotice:(/** @type {string} */ d)=>d?`Есть черновик от ${d}. Его дата не изменится.`:'Есть черновик. Его дата не изменится.',
     blocked:'Сохранённый черновик не удалось открыть. Он не будет заменён.',
     count:(/** @type {number} */ n)=>`Тренировок: ${n}`},
-  en:{view:'Journal view',list:'List',calendar:'Calendar',previous:'Previous month',next:'Next month',
+  en:{emptyMonthHelp:'Use the arrows to browse months or return to today.',view:'Journal view',list:'List',calendar:'Calendar',previous:'Previous month',next:'Next month',
     today:'Go to today',strength:'Strength',run:'Running',other:'Other',none:'No workouts this month',
     noDay:'No workouts on this day',filtered:'No workouts match these filters',loading:'Loading workouts…',
     recordOn:(/** @type {string} */ d)=>`Log a strength workout for ${d}`, resumeLive:'Resume workout', resumeDraft:'Resume draft',
@@ -30,7 +30,7 @@ const labels={
     draftNotice:(/** @type {string} */ d)=>d?`A draft from ${d} is saved. Its date will stay unchanged.`:'A draft is saved. Its date will stay unchanged.',
     blocked:'The saved draft could not be opened. It will not be replaced.',
     count:(/** @type {number} */ n)=>`${n} ${n===1?'workout':'workouts'}`},
-  de:{view:'Tagebuchansicht',list:'Liste',calendar:'Kalender',previous:'Vorheriger Monat',next:'Nächster Monat',
+  de:{emptyMonthHelp:'Blättere mit den Pfeilen durch die Monate oder gehe zurück zu heute.',view:'Tagebuchansicht',list:'Liste',calendar:'Kalender',previous:'Vorheriger Monat',next:'Nächster Monat',
     today:'Zu heute',strength:'Krafttraining',run:'Laufen',other:'Sonstiges',none:'Keine Trainings in diesem Monat',
     noDay:'Keine Trainings an diesem Tag',filtered:'Keine Trainings für diese Filter',loading:'Trainings werden geladen…',
     recordOn:(/** @type {string} */ d)=>`Krafttraining für den ${d} eintragen`, resumeLive:'Training fortsetzen', resumeDraft:'Entwurf fortsetzen',
@@ -271,7 +271,10 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
       offer?.mode==='live'?`<p data-calendar-conflict tabindex="-1">${text.liveNotice}</p><button type="button" data-calendar-action="live">${text.resumeLive}</button>`:
       offer?.mode==='draft'?`<p data-calendar-conflict tabindex="-1">${esc(text.draftNotice(offer.date?formatShort(offer.date):''))}</p><button type="button" data-calendar-action="draft">${text.resumeDraft}</button>`:
       offer?.mode==='blocked'?`<p data-calendar-conflict tabindex="-1">${text.blocked}</p>`:'';
-    const status=noRecords?`<p>${noRecords}</p>${action}${returnToday}`:'';
+    // Archive 04 empty-month guidance is not a diagnosis for filtered results.
+    const emptyMonthHelp=returnToday&&!filtered&&!daySelected?
+      `<p class="journal-calendar-empty-help">${text.emptyMonthHelp}</p>`:'';
+    const status=noRecords?`<p>${noRecords}</p>${emptyMonthHelp}${action}${returnToday}`:'';
     day.hidden=!daySelected&&!status;
     const key=params.get('workout');
     update(day,`${daySelected?`<h3><span>${esc(dayName(daySelected.date))}</span>${daySelected.records.length?`<span>${text.count(daySelected.records.length)}</span>`:''}</h3>`:''}
