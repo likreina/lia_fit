@@ -6,6 +6,9 @@ name: Браузеры
 # (поле ref: ветка, тег или SHA). Без зелёного полного прогона релиз не делается.
 # Каждая из 8 конфигураций — отдельная параллельная задача: весь прогон ~10 минут, а не 40.
 on:
+  push:
+    branches: [dot/ci-pinned-browser-pilot]
+    paths: [.github/workflows/browsers.yml]
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
@@ -25,19 +28,29 @@ permissions:
 env:
   NODE_VERSION: '22.23.5'
   PLAYWRIGHT_VERSION: '1.65.2'
+  PILOT_APP_SHA: '024065f584a6c3a1a28e3c5c4f13dd28d57cd9fa'
 
 jobs:
   prepare:
     name: Зафиксированный SHA и версия Playwright
+    if: github.event_name != 'push' || (github.repository == 'likreina/lia_fit' && github.ref == 'refs/heads/dot/ci-pinned-browser-pilot')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       sha: ${{ steps.pin.outputs.sha }}
       lock_sha: ${{ steps.pin.outputs.lock_sha }}
     steps:
+      - name: Проверить фиксированный SHA пилота
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          if [[ ! "$PILOT_APP_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Set PILOT_APP_SHA to the verified full application commit'
+            exit 1
+          fi
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ github.event_name == 'push' && env.PILOT_APP_SHA || inputs.ref || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -46,7 +59,7 @@ jobs:
         id: pin
         shell: bash
         env:
-          REQUESTED_REF: ${{ inputs.ref || github.sha }}
+          REQUESTED_REF: ${{ github.event_name == 'push' && env.PILOT_APP_SHA || inputs.ref || github.sha }}
         run: |
           set -euo pipefail
           sha="$(git rev-parse --verify HEAD)"
@@ -203,18 +216,20 @@ jobs:
   # их кладут в tests/e2e/visual.spec.js-snapshots/, дальше каждое расхождение — падение
   visual:
     name: Визуальные эталоны
+    if: github.event_name != 'push'
     needs: prepare
-    env:
+    env: &visual-checkout-env
       EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
       EXPECTED_LOCK_SHA: ${{ needs.prepare.outputs.lock_sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: write
-    steps:
+    steps: &visual-steps
       - uses: actions/checkout@v5
         with:
           ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: ${{ github.event_name != 'push' }}
       - name: Проверяемый коммит
         shell: bash
         run: |
@@ -241,7 +256,9 @@ jobs:
         # С baselines=true изменившиеся эталоны пересоздаются (например, после обновления браузера)
         # и уходят владельцу на утверждение коммитом в рабочую ветку.
         run: |
-          if [ "$UPDATE" = 'true' ]; then
+          if [ "$GITHUB_EVENT_NAME" = 'push' ]; then
+            npx playwright test visual --project=desktop --project=mobile --update-snapshots=none
+          elif [ "$UPDATE" = 'true' ]; then
             npx playwright test visual --project=desktop --project=mobile --update-snapshots=changed
           elif ls tests/e2e/visual.spec.js-snapshots/*.png >/dev/null 2>&1; then
             npx playwright test visual --project=desktop --project=mobile
@@ -250,11 +267,11 @@ jobs:
           fi
         env:
           PW_VISUAL: '1'
-          UPDATE: ${{ inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop' }}
+          UPDATE: ${{ github.event_name != 'push' && inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop' }}
       # эталоны смотрит и утверждает владелец: GitHub показывает картинки во вкладке «Files changed» PR.
       # Только рабочие ветки (main и develop защищены), только если ref — вершина этой ветки.
       - name: Эталоны — коммитом в рабочую ветку
-        if: inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop'
+        if: github.event_name != 'push' && inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -277,3 +294,15 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # The pilot cannot inherit the manual baseline-writing job's token permission.
+  visual-pilot:
+    name: Визуальные эталоны пилота (только чтение)
+    if: github.event_name == 'push'
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env: *visual-checkout-env
+    steps: *visual-steps
