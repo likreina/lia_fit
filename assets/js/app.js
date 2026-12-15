@@ -425,9 +425,85 @@ function rowHTML(it={}){
   <label class="f wide wfull">Заметка<input class="fn" placeholder="хват, ощущения…" value="${esc(note)}"></label>
   <p class="hint">${esc(known?hintFor(it.ex):'')}</p></div>`}
 function renum(){[...$('#rows').children].forEach((r,i)=>r.querySelector('.num').textContent=i+1)}
-let saveHook=null,calendarForm=null,calendarFormRoute=null;
+let saveHook=null,calendarForm=null,calendarFormRoute=null,editSnapshot=null;
+const watchFields=[['#fdur','dur'],['#fkc','kcal'],['#fhr','hr'],['#fhm','hrmax']];
 // длительность, ккал и пульс с часов: пустое поле — убрать значение
-function watchOf(w){for(const [id,k] of [['#fdur','dur'],['#fkc','kcal'],['#fhr','hr'],['#fhm','hrmax']]){const v=num($(id).value);if(v>0)w[k]=Math.round(v);else delete w[k]}return w}
+function watchOf(w){for(const [id,k] of watchFields){const v=num($(id).value);if(v>0)w[k]=Math.round(v);else delete w[k]}return w}
+const editFormShape=()=>JSON.stringify([$('#fg').value,...watchFields.map(([id])=>$(id).value)]);
+const editRowShape=row=>JSON.stringify([
+  ...['.exs','.exn','.fs','.fl','.mcs'].map(s=>row.querySelector(s).value),
+  ...[...row.querySelectorAll('[data-wt]')].map(b=>b.getAttribute('aria-pressed')),row.dataset.lw,
+]);
+const editRowValues=row=>({w:row.querySelector('.fw').value,r:row.querySelector('.fr').value,n:row.querySelector('.fn').value});
+function snapshotEdit(w){
+  const rows=[...$('#rows').children].map((row,i)=>{
+    const input=row.querySelector('.fn'),legacyNote=input.value;
+    // У сохранённого варианта и заметки разные поля. Не предлагаем править вариант как текст заметки.
+    input.value=w.items[i]?.n??'';
+    return {row,shape:editRowShape(row),values:editRowValues(row),legacyNote};
+  });
+  return {id:w.id,date:w.date,shape:editFormShape(),items:JSON.stringify(w.items),rows,
+    byRow:new Map(rows.map(item=>[item.row,item]))};
+}
+function boundedEditIntent(){
+  if(!editSnapshot||editSnapshot.id!==editId||editSnapshot.shape!==editFormShape())return null;
+  const rows=[...$('#rows').children];
+  if(rows.length!==editSnapshot.rows.length||!rows.every((row,i)=>{
+    // Узел строки идентифицирует только этот открытый редактор, не одноимённое упражнение.
+    const old=editSnapshot.rows[i];
+    return row===old.row&&editRowShape(row)===old.shape;
+  }))return null;
+  const edits=new Map();
+  rows.forEach((row,i)=>{
+    const values=editRowValues(row),original=editSnapshot.rows[i].values;
+    const raw=Object.fromEntries(Object.entries(values).filter(([key,value])=>value!==original[key]));
+    if(Object.keys(raw).length)edits.set(i,raw);
+  });
+  return edits;
+}
+function rejectBoundedField(row,selector,message){
+  const input=row.querySelector(selector);
+  $('#ferr').textContent=message;
+  input.closest('.stp').setAttribute('aria-invalid','true');
+  input.focus();
+  return null;
+}
+function applyBoundedEdit(date,edits){
+  if(!date){$('#ferr').textContent='Укажи дату';$('#fd').focus();return null}
+  const current=W.find(w=>w.id===editId),changedDate=date!==editSnapshot.date;
+  // Сверяем только известный этой вкладке снимок. Формат фоновой очереди не меняем.
+  if(!current||(changedDate&&current.date!==editSnapshot.date&&current.date!==date)||
+      (edits.size&&JSON.stringify(current.items)!==editSnapshot.items)){
+    $('#ferr').textContent=tr('Запись изменилась. Закрой форму и открой тренировку заново.');
+    return null;
+  }
+  const changes=new Map();
+  for(const [i,raw] of edits){
+    const item=current.items[i],row=editSnapshot.rows[i].row,delta={};
+    if('n' in raw&&raw.n.trim()!==item.n)delta.n=raw.n.trim();
+    if('w' in raw){
+      const input=raw.w.trim(),w=num(input);
+      if(input&&w==null)return rejectBoundedField(row,'.fw',tr('Проверь вес'));
+      if(w!==item.w)delta.w=w;
+    }
+    if('r' in raw){
+      const r=Math.round(num(raw.r.trim())??0);
+      if(r<=0)return rejectBoundedField(row,'.fr',tr('Проверь поля:')+' '+tr('Повторы'));
+      if(r!==item.r)delta.r=r;
+    }
+    // При фактах по подходам сводка и аналитика используют sets, а не верхние w/r.
+    if(('w' in delta||'r' in delta)&&item.sets!=null&&(!Array.isArray(item.sets)||item.sets.length>0))
+      return rejectBoundedField(row,'w' in delta?'.fw':'.fr',tr('Вес и повторы здесь нельзя изменить: у упражнения сохранены отдельные подходы.'));
+    if('w' in delta&&wtOf(item)!==wtOf({...item,w:delta.w}))
+      return rejectBoundedField(row,'.fw',tr('Вес здесь нельзя изменить: в старой записи не указан способ его учёта.'));
+    if(Object.keys(delta).length)changes.set(i,delta);
+  }
+  if((!changedDate||date===current.date)&&!changes.size){closeOv($('#ov'));return null}
+  const next={...current};
+  if(changedDate)next.date=date;
+  if(changes.size)next.items=current.items.map((item,i)=>changes.has(i)?{...item,...changes.get(i)}:item);
+  return next;
+}
 function openEd(w,copy,pre,hook,calendar=null){
   saveHook=hook||null;
   calendarForm=calendar;
@@ -435,11 +511,12 @@ function openEd(w,copy,pre,hook,calendar=null){
   $('#ov').dataset.mode=editId?'edit':'create';
   $('#dt').textContent=editId?'Изменить тренировку':workoutFormTitle();
   $('#fd').value=editId?w.date:calendar?.date??today();
-  for(const [id,k] of [['#fdur','dur'],['#fkc','kcal'],['#fhr','hr'],['#fhm','hrmax']])$(id).value=editId&&w[k]>0?w[k]:'';
+  for(const [id,k] of watchFields)$(id).value=editId&&w[k]>0?w[k]:'';
   $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');renderGymPick();
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+gymName(x.gym)+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
   const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();initRows();$('#ferr').textContent='';
+  editSnapshot=editId?snapshotEdit(w):null;
   // на телефоне не открываем сразу клавиатуру/календарь — фокус на заголовок окна
   $('#qmsg').textContent='Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.';$('#qin').value='';
   if(!w&&!pre&&(calendar?(calendar.draft&&loadDraft(calendar.draft)):loadDraft()))$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
@@ -539,8 +616,7 @@ $('#fgp').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(
   $('#fg').dispatchEvent(new Event('change'))});
 $('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const v=r.querySelector('.exs').value;if(v&&v!=='__new')r.querySelector('.hint').textContent=hintFor(v)}});
 $('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();initRows();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
-$('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
-  const date=$('#fd').value,gym=$('#fg').value.trim();
+function workoutFromFields(date,gym){
   let bad='',firstBad=null;
   for(const x of $('#rows').querySelectorAll('[aria-invalid]'))x.removeAttribute('aria-invalid');
   const items=[...$('#rows').children].map((r,i)=>{
@@ -551,25 +627,36 @@ $('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
     if(!s||!rp){bad=bad||`Укажи ${!s&&!rp?'подходы и повторы':!s?'подходы':'повторы'} у «${ex}»`;
       for(const [v,c] of [[s,'.fs'],[rp,'.fr']])if(!v){r.querySelector(c).closest('.stp').setAttribute('aria-invalid','true');firstBad=firstBad||r.querySelector(c)}
       return null}
+    const note=r.querySelector('.fn').value,previous=editSnapshot?.byRow.get(r);
+    // Структурные изменения по-прежнему проходят через существующую форму.
+    const n=(previous&&note===previous.values.n?previous.legacyNote:note).trim();
     return {ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
-      wt:readWt(r,ex),...(mcOf(r)?{mc:mcOf(r)}:{}),l:r.querySelector('.fl').value.trim(),v:'',n:r.querySelector('.fn').value.trim()}
+      wt:readWt(r,ex),...(mcOf(r)?{mc:mcOf(r)}:{}),l:r.querySelector('.fl').value.trim(),v:'',n}
   }).filter(Boolean);
   if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
   if(!date){$('#ferr').textContent='Укажи дату';return}
   if(!gym){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
+  const id=editId||('w-'+date+'-'+Date.now().toString(36));
+  return watchOf({...(editId?W.find(x=>x.id===editId)||{}:{}),id,date,gym,items});
+}
+$('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
+  const editor=$('#ov');
+  if(!editor.classList.contains('on')||editor.classList.contains('out'))return;
+  const date=$('#fd').value,edits=boundedEditIntent();
+  const nw=edits?applyBoundedEdit(date,edits):workoutFromFields(date,$('#fg').value.trim());
+  if(!nw)return;
   if(calendarForm&&readManualDraft()?.raw!==calendarForm.expected){$('#ferr').textContent=draftChanged();return}
-    const id=editId||('w-'+date+'-'+Date.now().toString(36));
-  const wasEdit=!!editId,nw=watchOf({...(editId?W.find(x=>x.id===editId)||{}:{}),id,date,gym,items}),hook=saveHook;
+  const id=nw.id,wasEdit=!!editId,hook=saveHook;
   if(!record({t:'up',w:nw},$('#ferr')))return;
-  saveHook=null;
+  saveHook=null;editSnapshot=null;
   if(calendarForm){
     if(readManualDraft()?.raw===calendarForm.expected)ls.del('lia_draft');
     calendarForm=null;calendarFormRoute=null;
     // Keep the selected calendar URL instead of the legacy unconditional #journal.
     closeOv($('#ov'),false,true);
     requestAnimationFrame(()=>journalCalendar.focusEntry(id));
-  }else{ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';}
+  }else{if(!edits)ls.del('lia_draft');closeOv($('#ov'));location.hash=hook?'program':'journal';}
   if(hook)hook(nw);
   receipt(wasEdit?'Тренировка обновлена':'Тренировка записана 💪');
   const prs=prsOf(live(W),nw);

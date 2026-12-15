@@ -3009,3 +3009,6 @@ Drop set
 It is not specified whether one dumbbell or two were used.
 Assisted pull-up machine
 Smith machine
+This entry has changed. Close the form and reopen the workout.
+You can’t change weight or reps here because individual sets were recorded for this exercise.
+You can’t change the weight here because the old entry doesn’t specify how it was counted.
