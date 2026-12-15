@@ -58,6 +58,41 @@
 #tab-body .tscroll :is(td,th) { overflow-wrap:anywhere; }
 #tab-body .tscroll .acts2 button { min-width:44px; min-height:44px; }
 
+/* UX-15: read-only additional measurements; data stays in the selected period. */
+#uxBodyMore { min-height:44px; margin-block:0 16px; }
+#uxBodyMoreSheet {
+  box-sizing:border-box;
+  inset:auto 0 0;
+  width:min(100%,560px);
+  max-width:none;
+  max-height:calc(100dvh - 16px);
+  margin:0 auto;
+  padding:16px;
+  border:1px solid var(--line);
+  border-start-start-radius:var(--rl);
+  border-start-end-radius:var(--rl);
+  background:var(--card);
+  color:var(--ink);
+  overflow:hidden;
+}
+#uxBodyMoreSheet[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr); gap:4px; }
+#uxBodyMoreSheet::backdrop { background:var(--scrim); }
+#uxBodyMoreSheet header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#uxBodyMoreSheet h2, #uxBodyMoreSheet p { margin:0; }
+#uxBodyMoreSheet button { min-width:44px; min-height:44px; }
+#uxBodyMoreSheet dl { min-height:0; margin:0; overflow:auto; }
+#uxBodyMoreSheet dl:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+#uxBodyMoreSheet dl > div {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:center;
+  min-height:44px; padding-block:4px; border-top:1px solid var(--line);
+}
+#uxBodyMoreSheet dt { overflow-wrap:anywhere; }
+#uxBodyMoreSheet dd { margin:0; text-align:end; }
+#uxBodyMoreSheet dd small { display:block; color:var(--mute); }
+@media (min-width:768px) {
+  #uxBodyMoreSheet { inset:0; width:min(560px,calc(100% - 32px)); margin:auto; border-radius:var(--rl); }
+}
+
 /* UX-17: the historical lines are presentation only, no writes. */
 #recoveryView { display:grid; gap:var(--s2); }
 #recoveryView .rx-period, #recoveryView .rx-day {
