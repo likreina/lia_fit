@@ -320,13 +320,15 @@ function saveAct() {
   const was = !!aEdit;
   const bad = validate(fromAct(a));
   if (bad.length) return bad_('Проверь поля: ' + bad.join(', '));
-  C.change({t: 'aup', a}); resetAct(); C.flash(was ? 'Запись изменена' : 'Тренировка добавлена');
+  if (!C.record({t: 'aup', a}, $('#a_err'))) return;
+  resetAct(); C.receipt(was ? 'Запись изменена' : 'Тренировка добавлена');
 }
 function saveSteps() {
   const n = Math.round(num($('#s_n').value) || 0), date = $('#s_d').value || C.today();
   if (!(n >= 0 && n <= 150000)) { $('#s_err').textContent = 'Проверь число шагов'; return; }
   $('#s_err').textContent = '';
-  C.change({t: 'stp', date, n}); C.flash(n ? `Сохранено: ${nf(n)} ${plural(n, 'шаг', 'шага', 'шагов')}` : 'Запись удалена');
+  if (!C.record({t: 'stp', date, n}, $('#s_err'))) return;
+  C.receipt(n ? `Сохранено: ${nf(n)} ${plural(n, 'шаг', 'шага', 'шагов')}` : 'Запись удалена');
 }
 
 export function renderActivity(kg) {

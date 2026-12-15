@@ -14,7 +14,7 @@ export function openIE(wid,ii,ex){const w=C.W().find(x=>x.id===wid);if(!w)return
 export function initItemEdit(ctx){C=ctx;
 $('#ie_wt').addEventListener('click',e=>{const b=e.target.closest('[data-iwt]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);$('#ie_ndf').hidden=b.dataset.iwt==='total'||(C.limbOf(ieRef&&C.W().find(w=>w.id===ieRef.wid)?.items?.[ieRef.ii]?.ex||'')||$('#ie_wt').dataset.lw||'arm')!=='arm'});
 $('#ie_nd').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)});
-$('#ie_cancel').onclick=()=>C.closeOv($('#iev'));
+$('#ie_cancel').onclick=()=>C.dismiss($('#iev'));
 $('#ie_all').onclick=()=>{const w=C.W().find(x=>x.id===ieRef?.wid);C.closeOv($('#iev'));if(w)setTimeout(()=>C.openEd(w,false),C.RM()?0:240)};
 $('#ie_del').onclick=()=>{const w=C.W().find(x=>x.id===ieRef.wid);if(!w)return;const it=w.items[ieRef.ii];
   const items=w.items.filter((_,i)=>i!==ieRef.ii);
@@ -26,5 +26,5 @@ $('#ieform').addEventListener('submit',e=>{e.preventDefault();const w=C.W().find
   if(wv!=null&&(wv<0||wv>500)){$('#ie_err').textContent='Проверь вес';$('#ie_w').focus();return}
   const it=w.items[ieRef.ii],items=[...w.items];
   items[ieRef.ii]={...it,s:Math.round(s),r:Math.round(r),w:wv,wt:$('#ie_wt [aria-pressed=true]').dataset.iwt==='total'?'total':C.limbOf(it.ex)||$('#ie_wt').dataset.lw||'arm',l:$('#ie_l').value.trim(),v:'',n:$('#ie_n').value.trim()};{const x=items[ieRef.ii],nb=$('#ie_nd [aria-pressed=true]');if(x.wt==='arm'&&nb&&!$('#ie_ndf').hidden){x.nd=nb.dataset.ind==='2'?2:1}else delete x.nd}
-  C.change({t:'up',w:{...w,items}});C.closeOv($('#iev'));C.flash('Запись обновлена')});
+  C.change({t:'up',w:{...w,items}});C.closeOv($('#iev'));C.receipt('Запись обновлена')});
 }

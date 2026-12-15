@@ -110,7 +110,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();
   const p={sex:document.querySelector('[data-sex][aria-pressed=true]').dataset.sex,goal:document.querySelector('[data-goal][aria-pressed=true]').dataset.goal,
     by:num($('#p_by').value),h:num($('#p_h').value),w:num($('#p_w').value),bf:num($('#p_bf').value),act:+$('#p_act').value,rate:+$('#p_rate').value,f:$('#p_f').value};
   if(p.by&&(p.by<1920||p.by>+C.today().slice(0,4)-10)){C.flash('Проверь год рождения');$('#p_by').focus();return}
-  C.change({t:'prof',p});pFilled=false;C.flash('Цель сохранена')});
+  C.change({t:'prof',p});pFilled=false;C.receipt('Цель сохранена')});
 $('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
 $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});
 $('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
@@ -127,12 +127,12 @@ $('#fd_sug').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');
   if(!$('#fd_g').value)$('#fd_g').value='100';fdTot();$('#fd_g').focus();$('#fd_g').select()});
 for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEventListener('input',fdTot);
 $('#fd_only').addEventListener('change',fdTot);
-$('#fd_cancel').onclick=()=>C.closeOv($('#fdv'));
+$('#fd_cancel').onclick=()=>C.dismiss($('#fdv'));
 new MutationObserver(()=>{if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});
 $('#fd_del').onclick=()=>{const e=fEdit;C.change({t:'fdel',id:e.id});C.closeOv($('#fdv'));C.flash('Запись удалена',{label: 'Вернуть',fn:()=>C.change({t:'fup',e})})};
 $('#fdform').addEventListener('submit',ev=>{ev.preventDefault();const e=fdEntry();
   if(!e){$('#fd_err').textContent=$('#fd_only').checked?'Укажи калории порции':'Укажи граммы и калории на 100 г (или выбери продукт из списка)';return}
   if(!e.name&&!$('#fd_only').checked){$('#fd_err').textContent='Напиши, что это за продукт';$('#fd_q').focus();return}
-  const id=fEdit?.id||('f-'+fDay+'-'+Date.now().toString(36));C.change({t:'fup',e:{...e,id,date:fEdit?.date||fDay}});C.closeOv($('#fdv'));C.flash(fEdit?'Запись обновлена':'Добавлено')});
+  const id=fEdit?.id||('f-'+fDay+'-'+Date.now().toString(36));if(!C.record({t:'fup',e:{...e,id,date:fEdit?.date||fDay}},$('#fd_err')))return;C.closeOv($('#fdv'));C.receipt(fEdit?'Запись обновлена':'Добавлено')});
 
 }

@@ -2893,3 +2893,19 @@ by working weight
 Well-being and training
 Not enough data. Log workouts on marked days. Strength estimates require a known external load and 1 to 10 reps.
 ✓ — goal met. ≈ — estimated 1RM. % alone — weight.
+Leave without saving?
+Stay
+Leave
+Data and sync
+Sync settings
+Open workout
+Workout
+Synced
+Saved on this device
+Could not save on this device
+Waiting to sync
+Back
+Demo. This change will disappear on reload.
+Resume
+Rest finished
+Next set

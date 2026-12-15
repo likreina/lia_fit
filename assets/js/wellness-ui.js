@@ -33,7 +33,7 @@ export function moodTodayHTML(td, cyc) {
     <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, ic, n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}"><span aria-hidden="true">${ic}</span>${esc(n)}</button>`).join('')}</div>
     <details class="wmore"${SCALES.some(([k]) => d[k]) ? ' open' : ''}><summary>Сон, энергия, мышцы, стресс</summary>
       ${SCALES.map(([k, n, L]) => `<div class="wsc"><span>${esc(n)}</span><div class="chips" role="group" aria-label="${esc(n)} сегодня">${L.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="${d[k] === String(i + 1)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}</details>
-    <p class="note wmst" role="status">${md ? `Сохранено: ${esc(mn)}${c.days[td]?.sym?.length ? ` · симптомов: ${c.days[td].sym.length}` : ''}.${cyc ? ' <a href="#cycle">Симптомы и заметка</a>' : ''}` : 'Отметка учитывается в итогах недели — даже в день без тренировки.'}</p></section>`;
+    <p class="note wmst" role="status">${md ? C.demoNotice || `Сохранено: ${esc(mn)}${c.days[td]?.sym?.length ? ` · симптомов: ${c.days[td].sym.length}` : ''}.${cyc ? ' <a href="#cycle">Симптомы и заметка</a>' : ''}` : 'Отметка учитывается в итогах недели — даже в день без тренировки.'}</p></section>`;
 }
 const SYM_GR = [['Боль', ['cramps', 'head', 'breast', 'back']], ['Тело', ['bloat', 'acne', 'tired', 'sleep']], ['Настроение и аппетит', ['mood', 'sweet']]];
 let cyMonth = null, cySel = null;
@@ -152,12 +152,12 @@ function onCycleClick(e) {
       // отметка выделений в день без месячных — начало новых месячных
       if (+d.flow > 0 && dayKind(x, cySel, td) !== 'period') Object.assign(x, startPeriod(x, cySel));
     }
-    if (b.dataset.cymood) { const cur = loadWell().days[cySel]?.mood; if (setWell(cySel, {mood: cur === b.dataset.cymood ? '' : b.dataset.cymood})) { renderCycle(); const sv = $('#cy_saved'); if (sv) sv.textContent = `Сохранено: ${dLong(cySel)}`; } return; }
+    if (b.dataset.cymood) { const cur = loadWell().days[cySel]?.mood; if (setWell(cySel, {mood: cur === b.dataset.cymood ? '' : b.dataset.cymood})) { renderCycle(); const sv = $('#cy_saved'); if (sv) sv.textContent = C.demoNotice || `Сохранено: ${dLong(cySel)}`; } return; }
     if (b.dataset.cysym) { const s = new Set(d.sym || []); s.has(b.dataset.cysym) ? s.delete(b.dataset.cysym) : s.add(b.dataset.cysym); d.sym = [...s]; }
     x.days[cySel] = d;
     const ok = saveCycle(x);
     const sv = $('#cy_saved');
-    if (sv && ok) sv.textContent = `Сохранено: ${dLong(cySel)}`;
+    if (sv && ok) sv.textContent = C.demoNotice || `Сохранено: ${dLong(cySel)}`;
   }
 }
 
@@ -166,7 +166,12 @@ const SP_SUG = ['Витамин D3', 'Омега-3', 'Магний', 'Желез
 const TIMES = {am: 'утро', pm: 'день', ev: 'вечер'};
 const FOOD = {with: 'во время еды', before: 'до еды', after: 'после еды', empty: 'натощак'};
 export const loadSupps = () => { try { const x = JSON.parse(ls.get('lia_supps') || 'null'); return x && Array.isArray(x.list) ? {log: {}, ...x} : {list: [], log: {}}; } catch (e) { return {list: [], log: {}}; } };
-const saveSupps = x => { ls.set('lia_supps', JSON.stringify(x)); touchLocal(); renderSupps(); };
+const saveSupps = x => {
+  const json = JSON.stringify(x);
+  ls.set('lia_supps', json);
+  if (ls.get('lia_supps') !== json) { C.flash('Не удалось сохранить на устройстве'); return false; }
+  touchLocal(); renderSupps(); return true;
+};
 let spEdit = null;
 const activeOn = (s, d) => (!s.start || s.start <= d) && (!s.end || s.end >= d);
 
@@ -231,9 +236,9 @@ export function initWellness(ctx) {
     const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood],[data-wsc]');
     if (!b) return;
     const x = loadCycle(), td = C.today();
-    if (b.dataset.wmood) { const cur = loadWell().days[td]?.mood, v = cur === b.dataset.wmood ? '' : b.dataset.wmood; if (setWell(td, {mood: v})) { C.flash(v ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
-    if (b.dataset.wsc) { const k = b.dataset.wsc, cur = loadWell().days[td]?.[k], v = cur === b.dataset.v ? '' : b.dataset.v; if (setWell(td, {[k]: v})) { C.flash(v ? 'Сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
-    if (b.dataset.cymq) { if (setWell(td, {mood: b.dataset.cymq})) { renderCycle(); C.flash('Самочувствие сохранено'); } }
+    if (b.dataset.wmood) { const cur = loadWell().days[td]?.mood, v = cur === b.dataset.wmood ? '' : b.dataset.wmood; if (setWell(td, {mood: v})) { C.localReceipt(v ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
+    if (b.dataset.wsc) { const k = b.dataset.wsc, cur = loadWell().days[td]?.[k], v = cur === b.dataset.v ? '' : b.dataset.v; if (setWell(td, {[k]: v})) { C.localReceipt(v ? 'Сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
+    if (b.dataset.cymq) { if (setWell(td, {mood: b.dataset.cymq})) { renderCycle(); C.localReceipt('Самочувствие сохранено'); } }
     else { x.on = false; saveCycle(x); C.flash('Цикл скрыт. Вернуть можно в «Профиль → Цикл»', {label: 'Вернуть', fn: () => { const y = loadCycle(); y.on = true; saveCycle(y); }}); }
       });
   $('#cy_prev').onclick = () => { const [y, m] = cyMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 2, 1)); cyMonth = d.toISOString().slice(0, 7); renderCycle(); };
@@ -254,7 +259,8 @@ export function initWellness(ctx) {
     if (s && en && en < s) { $('#sp_err').textContent = 'Окончание раньше начала'; return; }
     const S = loadSupps(), item = {id: spEdit || 's-' + Date.now().toString(36), name, dose: $('#sp_d').value.trim(), times, food: $('#sp_food').value, start: s, end: en, note: $('#sp_note').value.trim()};
     S.list = spEdit ? S.list.map(x => (x.id === spEdit ? item : x)) : [...S.list, item];
-    saveSupps(S); C.flash(spEdit ? 'Сохранено' : 'Добавлено в список'); spFill(null);
+    if (!saveSupps(S)) return;
+    C.localReceipt(spEdit ? 'Сохранено' : 'Добавлено в список'); spFill(null);
   });
   $('#tab-supps').addEventListener('click', e => {
     const b = e.target.closest('button');

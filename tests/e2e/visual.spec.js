@@ -148,13 +148,14 @@ async function shoot(page, repo, info, scheme, sc) {
   // Только на длинном снимке fixed-панель попадает в середину отчёта.
   const style = report && await page.addStyleTag({content: 'nav.tabs{visibility:hidden!important}'});
   try {
-    await expect(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
+    // Несовпадение по-прежнему проваливает тест. Снимаем и область содержимого для разбора причины.
+    await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
   } finally {
     if (style) await style.evaluate(e => e.remove());
   }
   if (report) await expect(nav).toBeVisible();
   if (sc.viewport) await sc.check(page);
-  if (sc.area) await expect(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
+  if (sc.area) await expect.soft(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
   expect(await lowContrast(page), 'низкий контраст текста').toEqual([]);
 }
 

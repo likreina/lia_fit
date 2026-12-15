@@ -1,0 +1,104 @@
+/* Каркас. Панель снизу участвует в разметке и резервирует высоту. */
+:root { --shell-square:0px; --rail:0px; --dock:0px; --nav-label:14px; --heading:28px; }
+body { padding-inline-start:calc(var(--rail) + env(safe-area-inset-left)); padding-inline-end:env(safe-area-inset-right); min-height:100dvh; }
+#dock { position:relative; z-index:8; pointer-events:none; }
+@media(max-width:599px) {
+  body { height:100dvh; display:flex; flex-direction:column; }
+  #appView { flex:1; min-height:0; overflow:auto; scroll-padding-block:110px 16px; }
+  #dock { flex:none; }
+  html.kbopen #dock { display:none; }
+}
+@media(min-width:600px) {
+  #dock { position:sticky; bottom:0; }
+}
+html.lock #appView { overflow:hidden; }
+#dock > * { pointer-events:auto; }
+#dock .lvmini { margin:8px auto; max-width:100%; min-height:48px; }
+html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
+body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(safe-area-inset-bottom)); }
+.tabs { background:var(--card); color:var(--ink); }
+.rail { display:flex; align-items:stretch; }
+.rail > a, .hact > a[data-grp] { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--mute); text-decoration:none; border-radius:var(--r); }
+.rail > a[aria-current=page], .hact > a[aria-current=page] { color:var(--acc-ink); background:var(--fox-soft); font-weight:700; }
+.rail .ti, .hact .ti { width:22px; height:22px; flex:none; }
+.rail a:focus-visible { outline-offset:-3px; }
+.hact > a[data-grp] { width:44px; justify-content:center; }
+.hact > a[data-grp] span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+#sectionHead { position:sticky; top:env(safe-area-inset-top); z-index:4; padding:8px max(5vw,16px); }
+.sectionRow { position:relative; display:flex; align-items:center; gap:8px; max-width:1200px; margin:auto; }
+#sectionTitle { font-size:var(--heading); line-height:1.25; font-weight:700; }
+#sectionHead.compact #sectionTitle, #sectionHead.nested #sectionTitle { font-size:var(--section); }
+#sectionHead.nested #sectionTitle { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }
+#sectionHead .sectionRow > button { padding:0; border:none; font-size:var(--section); }
+#sectionHead .sectionRow [hidden], #subnav[hidden] { display:none; }
+#subw { display:flex; position:relative; overflow-x:auto; gap:8px; max-width:1200px; margin:auto; padding-block:6px; scrollbar-width:none; }
+#subw a { white-space:nowrap; flex:none; padding:0 12px; border:1px solid var(--line); border-radius:var(--r); color:var(--ink); background:var(--card); font-size:var(--caption); text-decoration:none; min-height:44px; }
+#subw a[aria-current=page] { color:var(--bg); background:var(--ink); }
+#subw a:focus-visible { outline-offset:-4px; }
+#wk [data-card] { margin-top:8px; min-height:48px; min-width:44px; }
+#sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
+#workoutCard[hidden] { display:none; }
+#workoutCard article { margin:0; }
+#leave { margin:auto; padding:var(--s3); max-width:min(400px,92vw); border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
+#leave form { display:flex; flex-wrap:wrap; gap:var(--s1); margin-top:var(--s2); }
+#leave::backdrop { background:var(--scrim); }
+#syncPanel { margin-block:16px; }
+#syncStatus { overflow-wrap:anywhere; }
+@media(max-width:599px) {
+  :root { --dock:64px; }
+  .tabs { padding-bottom:env(safe-area-inset-bottom); border-top:1px solid var(--line); }
+  .rail { justify-content:space-evenly; gap:2px; }
+  .rail > a { flex:1 1 auto; flex-direction:column; justify-content:center; min-width:44px; min-height:var(--dock); gap:4px; padding:4px 1px; font-size:var(--nav-label); line-height:1.2; letter-spacing:-.025em; }
+  .rail > a span { text-align:center; overflow-wrap:anywhere; }
+  .rail > .sbrand, .rail > .sfoot { display:none; }
+  #st[data-sync]:not([data-sync=pending],[data-sync=error]) { display:none; }
+  header.band .wrap { flex-wrap:wrap; gap:4px; }
+  header.band .wrap > div:first-child { flex:1; min-width:0; }
+  header.band .hact { margin-left:auto; }
+  header.band .ctxs { min-width:0; }
+  header.band h1 { max-width:30px; overflow:hidden; }
+  header.band h1 .hlogo { flex:none; }
+  html:has(main :is(input,textarea,select):focus) #dock .lvmini { display:none; }
+  .ov:has(> form.dlg) { padding:0; align-items:stretch; }
+  .ov > form.dlg { width:100%; max-width:none; border-radius:var(--shell-square); max-height:var(--vvh,100dvh); padding-top:max(16px,env(safe-area-inset-top)); padding-bottom:max(16px,env(safe-area-inset-bottom)); }
+  .ov > form.dlg > h2:first-child { padding-inline-end:44px; }
+  #dock:has(.lvmini:not([hidden])) { background:var(--bg); }
+}
+@media(min-width:600px) {
+  :root { --rail:112px; }
+  .tabs { position:fixed; inset:0 auto 0 0; width:calc(var(--rail) + env(safe-area-inset-left)); border-inline-end:1px solid var(--line); overflow-y:auto; padding:calc(12px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
+  .rail { flex-direction:column; min-height:100%; gap:8px; }
+  .rail > a { flex:none; flex-direction:column; justify-content:center; padding:8px 2px; font-size:var(--nav-label); overflow-wrap:anywhere; text-align:center; }
+  .rail > a[data-grp=profile] { margin-top:auto; }
+  #dock { padding-bottom:env(safe-area-inset-bottom); }
+  html.kbopen #dock .tabs { visibility:visible; }
+}
+@media(min-width:1024px) {
+  :root { --rail:248px; }
+  .rail > a { flex-direction:row; gap:12px; padding:0 16px; justify-content:start; }
+  .rail > a[data-grp=profile] { margin-top:0; }
+  .rail .sbrand { display:flex; }
+  .rail .sfoot { display:flex; flex-direction:column; margin-top:auto; border-top:1px solid var(--line); padding-top:12px; }
+  .rail .sfoot .mi { display:flex; width:100%; justify-content:start; gap:10px; min-height:44px; padding:8px; }
+  .rail .sfoot .mi i { width:20px; flex:none; font-style:normal; }
+  #subw { flex-direction:column; padding:0 0 0 24px; gap:6px; }
+  #subw a { justify-content:start; white-space:normal; }
+  #journalSplit:has(#workoutCard:not([hidden])) { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  #workoutCard { position:sticky; top:80px; }
+  html[data-tab=library]:has(#tqv.on) #tab-library { margin-inline-end:38vw; padding-inline:24px; }
+  html[data-tab=library]:has(#tqv.on) :is(.lbar,.lgrid,.lpwrap) { grid-template-columns:minmax(0,1fr); }
+  html[data-tab=library] #tqv { inset:0 0 0 auto; width:38vw; background:var(--card); border-left:1px solid var(--line); align-items:start; padding:0; }
+  html[data-tab=library] #tqv .dlg { width:100%; max-height:100dvh; margin:0; }
+}
+@media(max-width:1023px) {
+  #journalSplit:has(#workoutCard:not([hidden])) .wkscroll { display:none; }
+}
+main > .band { padding-top:0; }
+#sectionHead:has(#subnav:not([hidden])) { padding-bottom:0; }
+html { scroll-padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 16px); }
+@media(min-width:600px) {
+  body:has(.lvmini:not([hidden])) main :focus { scroll-margin-bottom:72px; }
+}
+@media(max-height:420px) {
+  #sectionHead { position:relative; }
+}

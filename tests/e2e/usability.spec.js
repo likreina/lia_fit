@@ -172,13 +172,14 @@ test('сайт можно установить на экран «Домой»: �
 test.describe('окна удерживают фокус', () => {
   for (const [name, open, dlg] of [
     ['новая тренировка', p => addBtn(p).click(), '#ov'],
-    ['синхронизация', p => p.locator('#st').click(), '#sv'],
+    ['синхронизация', p => p.locator('#syncSettings').click(), '#sv'],
   ]) {
     test(`Tab и Shift+Tab не выходят из окна «${name}», после закрытия фокус возвращается`, async ({page, repo, errors}) => {
       await page.goto('/app/');
       await expect(page.locator('#st')).not.toBeEmpty();
       // кнопка, которой открыли окно: на телефоне на «Сегодня» это «Записать прошлую тренировку» (V-02)
-      const opener = name === 'синхронизация' ? page.locator('#st') : page.locator(await addBtn(page).evaluate(e => e.id ? '#' + e.id : '#bento [data-qa="w"]'));
+      if(name === 'синхронизация') await page.locator('a[data-grp=profile]').click();
+      const opener = name === 'синхронизация' ? page.locator('#syncSettings') : page.locator(await addBtn(page).evaluate(e => e.id ? '#' + e.id : '#bento [data-qa="w"]'));
       await open(page);
       await expect(page.locator(dlg)).toBeVisible();
       for (const key of ['Tab', 'Shift+Tab']) {
