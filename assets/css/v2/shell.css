@@ -84,6 +84,36 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
   #dock { padding-bottom:env(safe-area-inset-bottom); }
   html.kbopen #dock .tabs { visibility:visible; }
 }
+/* Archive 02: the tablet uses a compact rail, not the phone's bottom dock. */
+@media(min-width:600px) and (max-width:1023px) {
+  :root { --rail:104px; --rail-pill-radius:16px; }
+  #dock .tabs {
+    background:var(--bg);
+    padding-block:calc(var(--s2,16px) + env(safe-area-inset-top)) calc(var(--s2,16px) + env(safe-area-inset-bottom));
+    padding-inline:calc(3.5px + env(safe-area-inset-left)) 3.5px;
+  }
+  .rail > a {
+    min-height:56px;
+    gap:2px;
+    padding:1px 2px;
+    font-weight:500;
+    line-height:20px;
+  }
+  .rail > a .ti {
+    box-sizing:content-box;
+    width:24px;
+    height:24px;
+    padding:4px 16px;
+    border-radius:var(--rail-pill-radius);
+  }
+  .rail > a[aria-current=page] { color:var(--ink); background:none; font-weight:600; }
+  .rail > a[aria-current=page] .ti { color:var(--acc-ink); background:var(--soft); }
+}
+/* The old 700px keyboard rule hides the phone dock. Keep a side rail available
+   on tablets when editing inline, but don't surface it over full-screen forms. */
+@media(min-width:600px) and (max-width:700px) {
+  html:not([data-tab=other], :has(.ov.on form)) #dock .tabs { visibility:visible; transition:none; }
+}
 @media(min-width:1024px) {
   :root { --rail:248px; }
   #dock .tabs { background:var(--bg); }
@@ -314,7 +344,32 @@ html[data-tab=progress] #today-date { line-height:20px; }
 .today-meals dl > div { display:flex; justify-content:space-between; gap:var(--s2); }
 .today-week dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(62px,1fr)); gap:var(--s2); }
 .today-week dl > div { min-width:0; overflow-wrap:anywhere; }
-.today-week-link { display:flex; align-items:center; gap:var(--s2); color:var(--ink); }
+/* Archive 03: give the badge and arrow their measured width, wrap only the result. */
+.today-week-link {
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr) max-content;
+  align-items:center;
+  column-gap:var(--s1);
+  margin-block-start:var(--s1);
+  padding-block-start:var(--s1);
+  border-block-start:1px solid var(--line);
+  color:var(--ink);
+  text-decoration:none;
+}
+.today-week-link > .trl {
+  padding-inline:var(--s1);
+  border:1px solid currentcolor;
+  border-radius:var(--r);
+  font-size:var(--caption);
+  font-weight:600;
+  line-height:20px;
+  white-space:nowrap;
+}
+.today-week-link > :nth-child(2) {
+  min-width:0;
+  overflow-wrap:anywhere;
+  text-decoration:underline;
+}
 #overview-analytics:empty { display:none; }
 
 /* UX-03: compact self-directed Today keeps the primary action above the phone dock. */
