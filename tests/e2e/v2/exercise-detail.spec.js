@@ -12,14 +12,17 @@ for (const width of [320,390,1280]) {
     await item.click();
     await expect(title).toHaveText('Ягодичный мост');
     await expect(title).toBeFocused();
-    const illustration = await card.locator("#tqill").boundingBox();
-    expect(illustration.y).toBeGreaterThan(0);
-    expect(illustration.y).toBeLessThan(180);
+    const detailHeader = await card.locator('.exercise-detail-head').boundingBox();
+    expect(detailHeader.y).toBeGreaterThanOrEqual(0);
+    expect(detailHeader.y).toBeLessThan(180);
+    const illustration = card.locator('#tqill');
+    await expect(illustration).toBeVisible();
+    expect((await illustration.boundingBox()).y).toBeGreaterThan(detailHeader.y);
     await expect(card).toHaveAttribute('aria-modal',width<1024?'true':'false');
     if(width<1024) expect(await page.locator('main').evaluate(el=>!!el.closest('[inert]'))).toBe(true);
     else {
       expect(await page.locator('main').evaluate(el=>!!el.closest('[inert]'))).toBe(false);
-      const list=await page.locator('#tab-library').boundingBox(), pane=await card.boundingBox();
+      const list=await page.locator('#libraryMaster').boundingBox(), pane=await card.boundingBox();
       expect(list.x+list.width).toBeLessThanOrEqual(pane.x+1);
     }
     await expect(more).toBeVisible();

@@ -354,7 +354,7 @@ export function createShell(app) {
     if(stack.at(-1)?.id==='tqv') app.trap(stack.at(-1));
   });
   function refreshCard(ov){
-    if(ov.id!=='tqv'||!splitCard())return;
+    if(ov.id!=='tqv'||tab()!=='library'||!technique)return;
     const p=params();
     p.set('exercise',technique);
     address=url(p);
@@ -608,7 +608,12 @@ export function createShell(app) {
       if(ov) {
         app.closeOv(ov,true);
         if((address.split('?')[0]||'#progress')!==(location.hash.split('?')[0]||'#progress'))route();
-        else address=location.hash;
+        else {
+          address=location.hash;
+          // On desktop the filters remain editable while the exercise card is open.
+          // Return to those actual controls, not to the stale URL captured at opening.
+          if(ov.id==='tqv'&&tab()==='library'&&!params().has('exercise')) filters();
+        }
         return;
       }
       if(address!==location.hash) route();
@@ -661,6 +666,12 @@ export function createShell(app) {
       }
       const a=e.target.closest('a[href^="#"]');
       if(!a || e.defaultPrevented || e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+      if(e.button===0&&tab()==='library'&&stack.at(-1)?.id==='tqv'&&a.matches('#tqv #ux19-panel-diary a[data-ux19-out]')&&
+        /^#(?:journal\?workout=|growth\?exercise=)/.test(a.hash)){
+        // The browser pushes the linked view; retaining this card entry lets Back actually reopen it.
+        app.closeOv(stack.at(-1),true,true);
+        return;
+      }
       if(splitCard()){
         if(a.dataset.grp===activeGroup||a.hash==='#library') {
           e.preventDefault();dismiss(stack.at(-1));return;

@@ -1,6 +1,16 @@
 import {test, expect} from './fixtures.js';
 
 test.describe('техника упражнений', () => {
+  test.beforeEach(async ({page})=>{
+    // TEST builds namespace diary fixtures; never use a real sync key.
+    await page.addInitScript(()=>{
+      for(const prefix of ['', 't:']){
+        localStorage.setItem(prefix+'lia_onb','later');
+        localStorage.setItem(prefix+'lia_tok','qa-technique-token');
+        localStorage.setItem(prefix+'lia_disc','1');
+      }
+    });
+  });
   test('из справочника: подсказки, ошибки, мышцы на схеме, ссылка на YouTube', async ({page, repo, errors}) => {
     await page.goto('/app/#library');
     if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
@@ -10,9 +20,10 @@ test.describe('техника упражнений', () => {
     await expect(page.locator('#tqvt')).toHaveText('Ягодичный мост');
     expect(await page.locator('#tqinfo .tqc li').count()).toBeGreaterThanOrEqual(3);
     expect(await page.locator('#tqinfo .tqm li').count()).toBeGreaterThanOrEqual(1);
-    expect(await page.locator('#tqbody .bm.hot').count()).toBeGreaterThan(0);
     await expect(page.locator('#tqyt')).toHaveAttribute('href', /youtube\.com\/results\?search_query=/);
     await expect(page.locator('#tqyt')).toHaveAttribute('target', '_blank');
+    await page.locator('#tqv').getByRole('tab',{name:'Мышцы',exact:true}).click();
+    await expect(page.locator('#tqbody .bm.hot').first()).toBeVisible();
   });
 
   test('иллюстрация техники: есть у упражнения из набора, загружается; у остальных скрыта', async ({page, repo, errors}) => {

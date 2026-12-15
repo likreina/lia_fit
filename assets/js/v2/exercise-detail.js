@@ -1,22 +1,101 @@
+import {libraryLabels} from './library-catalog.js';
+
 // Шапка карточки из справочника. Из других разделов «Техника» остаётся прежним диалогом.
 const $ = s => document.querySelector(s);
 let previous = null;
+const desktop = matchMedia('(min-width:1024px)');
+let cardHome = null, detailDock = null, master = null, empty = null, detailFocus = null;
+
+function mountLibraryWorkspace(card) {
+  const wrap = $('#tab-library > .wrap'), sports = $('#lsports');
+  const grid = document.createElement('div');
+  grid.id = 'libraryWorkspace';
+  grid.innerHTML = '<div id="libraryMaster"></div><div id="libraryDetailDock"><p id="libraryDetailEmpty" class="empty">Выбери упражнение, чтобы посмотреть технику.</p></div>';
+  master = grid.firstElementChild;
+  detailDock = grid.lastElementChild;
+  empty = detailDock.firstElementChild;
+  empty.textContent = libraryLabels().choose;
+  empty.setAttribute('translate','no');
+  // Keep the old H2 directly under the wrap, where the shared shell hides it.
+  for (const child of [...wrap.children]) if (child!==sports&&!child.matches('h2')) master.append(child);
+  wrap.insertBefore(grid, sports);
+  cardHome = document.createComment('exercise detail overlay home');
+  card.before(cardHome);
+  const fit = () => {
+    const h = $('#sectionHead').offsetHeight;
+    if (h) grid.style.setProperty('--ux19-detail-top', `${h}px`);
+  };
+  const observer = new ResizeObserver(fit);
+  observer.observe($('#sectionHead'));
+  fit();
+}
+
+export function placeLibraryDetail() {
+  if (!detailDock || !cardHome) return;
+  const card = $('#tqv'), inline = desktop.matches && document.documentElement.dataset.tab === 'library';
+  const active = document.activeElement;
+  const focused = card.contains(active) ? active : (active===document.body ? detailFocus : null);
+  const moved = inline ? card.parentElement!==detailDock : card.parentNode!==cardHome.parentNode;
+  const visible=card.classList.contains('on')&&!card.classList.contains('out');
+  if (moved) {
+    if (inline) {
+      detailDock.append(card);
+      card.inert=false; // The inline card inherits the background state from main.
+    } else {
+      const covered=!!card.closest('[inert]')&&[...document.querySelectorAll('body > .ov.on:not(.out)')]
+        .some(el=>el!==card&&!el.inert);
+      cardHome.after(card);
+      card.inert=covered;
+    }
+    if (visible && document.activeElement===document.body) {
+      const target=card.contains(focused)?focused:(!inline&&card.getAttribute('aria-modal')==='true'?$('#tqvt'):null);
+      if (target) {
+        // Wait for the shell's breakpoint listener to update the inert roots.
+        // No focus theft if the user chose another control in the meantime.
+        requestAnimationFrame(()=>{
+          if(document.activeElement===document.body&&card.contains(target)&&card.classList.contains('on')&&
+            !card.classList.contains('out')&&!target.closest('[inert]')) target.focus({preventScroll:true});
+        });
+      }
+    }
+  }
+  empty.hidden=visible;
+}
+
+export function markLibrarySelection() {
+  const card = $('#tqv'), selected = card.classList.contains('on') && !card.classList.contains('out') ? card.dataset.libraryFamily : '';
+  for (const item of document.querySelectorAll('#llist [data-library-family]')) {
+    const opener = item.querySelector('[data-library-open]');
+    if (!opener) continue;
+    if (selected && item.dataset.libraryFamily===selected) opener.setAttribute('aria-current','true');
+    else opener.removeAttribute('aria-current');
+  }
+}
 
 export function rememberExerciseOpener(button) {
   const mobile = matchMedia('(max-width:599px)').matches;
-  previous = {name:button.dataset.ltq, scroll:mobile ? $('#appView').scrollTop : scrollY};
+  previous = {name:button.dataset.libraryOpen || button.dataset.ltq, family:button.hasAttribute('data-library-open'), scroll:mobile ? $('#appView').scrollTop : scrollY};
 }
 
 export function restoreExerciseOpener() {
   const current = previous;
   previous = null;
   if (document.documentElement.dataset.tab !== 'library') return;
-  const button = current && [...document.querySelectorAll('#llist [data-ltq]')].find(b => b.dataset.ltq === current.name);
-  if (button) {
+  if ($('#llist').hidden) {
+    $('#tab-library [data-lsp=sp]').focus({preventScroll:true});
+    return;
+  }
+  const card = $('#tqv');
+  const original = current && [...document.querySelectorAll(current.family ? '#llist [data-library-open]' : '#llist [data-ltq]')]
+    .find(b => (current.family ? b.dataset.libraryOpen : b.dataset.ltq) === current.name);
+  const selectedFamily = [...document.querySelectorAll('#llist [data-library-family]')]
+    .find(item=>item.dataset.libraryFamily===card.dataset.libraryFamily);
+  const button = original || selectedFamily?.querySelector('[data-library-open]');
+  if (button?.closest('[hidden]')===null) {
     const group = button.closest('details');
     if (group) group.open = true;
     const viewport = matchMedia('(max-width:599px)').matches ? $('#appView') : window;
-    viewport.scrollTo({top:current.scroll,behavior:'instant'});
+    if (current) viewport.scrollTo({top:current.scroll,behavior:'instant'});
     button.focus({preventScroll:true});
   } else $('#lq').focus({preventScroll:true});
 }
@@ -42,11 +121,24 @@ export function initExerciseDetail() {
     </div>`;
   bar.insertBefore(title, bar.children[1]);
   dialog.prepend(bar, close);
+  const overview = document.createElement('div');
+  overview.id = 'libraryDetailOverview';
+  overview.hidden = true;
+  bar.after(overview);
+  mountLibraryWorkspace(card);
+  document.addEventListener('focusin',e=>{
+    if(card.contains(e.target))detailFocus=e.target;
+    else if(e.target!==document.body)detailFocus=null;
+  });
+  desktop.addEventListener('change',placeLibraryDetail);
+  placeLibraryDetail();
   const popover = $('#exerciseDetailActions'), more = $('#exerciseDetailMore');
   const [picture, youtube] = popover.querySelectorAll('a');
   let previousTitle;
   function update() {
     const library = document.documentElement.dataset.tab === 'library';
+    placeLibraryDetail();
+    markLibrarySelection();
     const imageSource = $('#tqill a'), videoSource = $('#tqyt');
     const isOpen = card.classList.contains('on') && !card.classList.contains('out');
     if (library && isOpen && previousTitle!==title.textContent) {
@@ -54,8 +146,8 @@ export function initExerciseDetail() {
       card.scrollTop=0;
       dialog.scrollTop=0;
     }
-    if (!isOpen) previousTitle=null;
-    const actions = library && isOpen && !$('#tqill').hidden && imageSource.hasAttribute('href') && videoSource.hasAttribute('href');
+    if (!isOpen) {previousTitle=null;detailFocus=null;}
+    const actions = library && isOpen && (!card.dataset.libraryPanel || card.dataset.libraryPanel==='technique') && !$('#tqill').hidden && imageSource.hasAttribute('href') && videoSource.hasAttribute('href');
     more.hidden = !actions;
     if (!actions) {
       if (popover.matches(':popover-open')) popover.hidePopover();
@@ -66,7 +158,7 @@ export function initExerciseDetail() {
     youtube.href = videoSource.href;
   }
   const observer = new MutationObserver(update);
-  observer.observe(card, {attributes:true,attributeFilter:['class']});
+  observer.observe(card, {attributes:true,attributeFilter:['class','data-library-panel']});
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-tab']});
   observer.observe($('#tqill'),{attributes:true,attributeFilter:['hidden']});
   observer.observe($('#tqyt'),{attributes:true,attributeFilter:['href']});
