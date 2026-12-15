@@ -1757,12 +1757,13 @@ details:not([open]) > .morel{display:none}
 .pgreq input{width:auto;margin:0}
 /* ---- библиотека: основное упражнение и варианты (аудит 1А.2, раздел 3) ---- */
 .lvars{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.lvars>summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.lvars>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;padding:12px 0}
 .lvars ul{list-style:none;margin:6px 0 0;padding:0}
 .lvars li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
 .lvars li:first-child{border-top:0}
 .lvn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}.lvn b{overflow-wrap:anywhere}.lvn small{flex-basis:100%;color:var(--mute);font-size:12px}
-.lva{display:flex;flex-wrap:wrap;gap:6px}
+.lva{display:flex;flex-wrap:wrap;gap:8px}
+.lcard :is(.lf,.lva)>button.sm{min-width:44px;min-height:44px}
 /* ---- самочувствие: сон, энергия, мышцы, стресс (аудит 1А.2, раздел 14.2) ---- */
 
 /* ---- новая версия сайта (D-08) ---- */
