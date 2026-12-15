@@ -4,7 +4,7 @@ run-name: >-
 
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
     types: [opened, reopened, synchronize, ready_for_review]
   schedule:
     - cron: '17 3 * * 1'
@@ -36,9 +36,11 @@ jobs:
     if: >-
       github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
-       (github.head_ref == 'dot/ux-v2-integration' ||
-        github.head_ref == 'dot/browser-ci-infrastructure' ||
-        contains(format(',{0},', vars.BROWSER_MATRIX_APPROVED_HEADS), format(',{0},', github.head_ref))))
+       ((github.base_ref == 'main' && github.head_ref == 'develop') ||
+        (github.base_ref == 'develop' &&
+         (github.head_ref == 'dot/ux-v2-integration' ||
+          github.head_ref == 'dot/browser-ci-infrastructure' ||
+          contains(format(',{0},', vars.BROWSER_MATRIX_APPROVED_HEADS), format(',{0},', github.head_ref))))))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -62,9 +64,16 @@ jobs:
         shell: bash
         env:
           HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
           APPROVED_HEADS: ${{ vars.BROWSER_MATRIX_APPROVED_HEADS }}
         run: |
           # GitHub expression matching ignores case; enforce exact names before checkout.
+          if [[ "$BASE_REF" == main ]]; then
+            [[ "$HEAD_REF" == develop ]] && exit 0
+            echo '::error::Релизная матрица main принимает только develop'
+            exit 1
+          fi
+          [[ "$BASE_REF" == develop ]] || exit 1
           case "$HEAD_REF" in
             dot/ux-v2-integration|dot/browser-ci-infrastructure) exit 0 ;;
           esac

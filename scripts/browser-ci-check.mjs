@@ -34,14 +34,18 @@ const prepare = workflow.jobs.prepare;
 assert.match(prepare.if, /github\.head_ref == 'dot\/browser-ci-infrastructure'/);
 assert.match(prepare.if, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
 const checkHead = prepare.steps.find(step => step.name === 'Проверить точное имя рабочей ветки').run;
-for (const [head, approved, status] of [
-  ['dot/browser-ci-infrastructure', '', 0], ['dot/ux-v2-integration', '', 0],
-  ['dot/Browser-ci-infrastructure', '', 1], ['dot/other', '', 1], ['dot/other', 'dot/other', 0],
-  ['dot/other-more', 'dot/other', 1],
+assert.deepEqual(workflow.on.pull_request.branches, ['develop', 'main']);
+for (const [base, head, approved, status] of [
+  ['develop', 'dot/browser-ci-infrastructure', '', 0], ['develop', 'dot/ux-v2-integration', '', 0],
+  ['develop', 'dot/Browser-ci-infrastructure', '', 1], ['develop', 'dot/other', '', 1],
+  ['develop', 'dot/other', 'dot/other', 0], ['develop', 'dot/other-more', 'dot/other', 1],
+  ['main', 'develop', '', 0], ['main', 'Develop', '', 1],
+  ['main', 'dot/ux-v2-integration', 'dot/ux-v2-integration', 1], ['Main', 'develop', '', 1],
+  ['other', 'develop', 'develop', 1],
 ]) {
   assert.equal(spawnSync('bash', ['-eu', '-c', checkHead], {
-    env:{...process.env, HEAD_REF:head, APPROVED_HEADS:approved},
-  }).status, status, head);
+    env:{...process.env, BASE_REF:base, HEAD_REF:head, APPROVED_HEADS:approved},
+  }).status, status, base + '←' + head);
 }
 
 const cwd = mkdtempSync(join(tmpdir(), 'strebivo-browser-ci-regression-'));
