@@ -91,7 +91,7 @@ export function createShell(app) {
   history.scrollRestoration = 'manual';
   // Отказ от перехода возвращает текущую запись, не обрезая «Вперёд».
   let step = Number.isInteger(history.state?.shellStep) ? history.state.shellStep : 0;
-  let traversal = null, entry = null, closing = null;
+  let traversal = null, entry = null, closing = null, liveExit = null;
   function replaceEntry(state, next = location.href) {
     const value = {...state,shellStep:step};
     history.replaceState(value,'',next);
@@ -400,6 +400,7 @@ export function createShell(app) {
       if(history.state?.ov===ov.id && !(ov.id==='tqv'&&tab()!=='library')) {
         if(closing===ov) return;
         closing=ov;
+        if(ov.id==='lv')liveExit={address:location.hash,step,next:null,repairing:false};
         history.back();
       } else app.closeOv(ov);
     };
@@ -499,6 +500,27 @@ export function createShell(app) {
         action(resume);
         return;
       }
+      if(liveExit) {
+        const destination=e.state?.shellStep;
+        if(!liveExit.next && closing?.id==='lv' && !Number.isInteger(destination) &&
+          location.hash!==liveExit.address && !location.hash.includes('?')) {
+          // A new direct section link beat the Back queued by minimizing Live.
+          // Render it normally; if the delayed Back follows, keep the newer link.
+          liveExit.next=location.href;
+        } else if(liveExit.next && destination===liveExit.step && e.state?.ov==='lv' && location.hash===liveExit.address) {
+          // Remove the consumed overlay entry, not just its visible dialog.
+          liveExit.repairing=true;
+          history.back();
+          return;
+        } else if(liveExit.next && destination===liveExit.step-1 && location.hash===liveExit.address) {
+          const {next,address:from}=liveExit;
+          liveExit=null;
+          step=destination;
+          pushEntry({from},next);
+          route();
+          return;
+        } else liveExit=null;
+      }
       const ov=stack.at(-1), field=document.activeElement;
       // Подтверждённое закрытие по кнопке не является новым системным «Назад».
       const explicit=closing && closing===ov;
@@ -547,7 +569,7 @@ export function createShell(app) {
       }
       if(address!==location.hash) route();
     });
-    addEventListener('hashchange',()=>{if(!traversal&&address!==location.hash) route()});
+    addEventListener('hashchange',()=>{if(!traversal&&!liveExit?.repairing&&address!==location.hash) route()});
     addEventListener('beforeunload',e=>{
       if(stack.some(dirty)||dirtyPage()){e.preventDefault();e.returnValue=true}
     });

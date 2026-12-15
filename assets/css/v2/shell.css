@@ -222,7 +222,27 @@ html[data-tab=progress] #today-date { line-height:20px; }
 .today-meals dl > div { display:flex; justify-content:space-between; gap:var(--s2); }
 .today-week dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(62px,1fr)); gap:var(--s2); }
 .today-week dl > div { min-width:0; overflow-wrap:anywhere; }
-.today-week-link { display:flex; align-items:center; gap:var(--s2); color:var(--ink); }
+.today-week-link {
+  position:relative;
+  display:block;
+  align-content:center;
+  padding-inline-end:calc(1em + var(--s1));
+  color:var(--ink);
+}
+.today-week-link > :first-child {
+  display:inline-block;
+  margin-inline-end:var(--s0);
+  white-space:nowrap;
+}
+.today-week-link > :nth-child(2) { overflow-wrap:anywhere; }
+.today-week-link > :last-child {
+  position:absolute;
+  inset-inline-end:0;
+  inset-block:0;
+  display:grid;
+  place-items:center;
+  width:1em;
+}
 #overview-analytics:empty { display:none; }
 
 /* UX-03: compact self-directed Today keeps the primary action above the phone dock. */

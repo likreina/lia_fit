@@ -2083,8 +2083,13 @@ input.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
   /* панель и «+» возвращаются с задержкой: иначе при нажатии на кнопку под ними (поле теряет фокус)
      они появляются раньше, чем палец отпущен, и нажатие уходит в панель */
-  :is(.tabs,#add){transition:visibility 0s .4s}
-  html:has(main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select):focus) :is(.tabs,#add){visibility:hidden;transition:none}
+  #add{transition:visibility 0s .4s}
+  html:has(main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select):focus) #add{visibility:hidden;transition:none}
+}
+/* На планшете это боковая панель: фокус поля скрывает только телефонный док. */
+@media(max-width:599px){
+  .tabs{transition:visibility 0s .4s}
+  html:has(main :is(input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select):focus) .tabs{visibility:hidden;transition:none}
 }
 /* V-03: виды спорта в журнале — одна строка с прокруткой, кнопки не сжимаются и не обрезаются */
 .jsp{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 4px;scroll-padding-inline:16px}
