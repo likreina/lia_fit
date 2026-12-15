@@ -26,6 +26,7 @@ test('B-03: «Отлично» сохраняется после перезаг�
   expect(await stored()).toBe('2');
   await page.evaluate(() => localStorage.removeItem('lia_well'));
   await page.locator('#imp').setInputFiles({name: 'synthetic.json', mimeType: 'application/json', buffer});
+  await page.locator('#restoreApply').click();
   await expect.poll(stored).toBe('4');
   await page.reload();
   await expect(excellent).toHaveAttribute('aria-pressed', 'true');

@@ -2893,3 +2893,15 @@ by working weight
 Well-being and training
 Not enough data. Log workouts on marked days. Strength estimates require a known external load and 1 to 10 reps.
 ✓ — goal met. ≈ — estimated 1RM. % alone — weight.
+Your current diary will be replaced with data from the backup.
+Replace diary
+Workouts in backup: {0}
+Measurements ({0})
+Food entries ({0})
+Machines
+Also replaced: {0}
+Other data will be kept.
+This change only applies to the demo.
+Could not read the backup. Check the file format and contents.
+Could not restore the diary. Check your data before trying again.
+Profile data
