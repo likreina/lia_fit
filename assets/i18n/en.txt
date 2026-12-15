@@ -3024,3 +3024,5 @@ Diary details
 {0} km
 {0} m
 {0} min/km
+In holds
+total
