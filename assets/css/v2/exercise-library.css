@@ -125,3 +125,7 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 @media(max-width:1023px) {
   #tqv .ux19-card-cta:not([hidden]) { position:sticky; inset-block-end:0; }
 }
+
+/* Archive 06: recover from an empty list where the result would have appeared. */
+#llist .ux19-library-empty .note { margin-block:6px 12px; }
+#llist .ux19-library-empty button { min-block-size:44px; white-space:normal; }

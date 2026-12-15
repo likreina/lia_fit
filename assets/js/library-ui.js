@@ -44,6 +44,10 @@ export function renderLibrary(){
   const groups=libraryGroups(L,q,inventory), labels=libraryLabels();
   const all=groups.length,nv=groups.reduce((n,g)=>n+g.xs.length,0);
   const done=groups.filter(g=>g.xs.some(x=>x.st)).length,GG=groups.slice(0,lLim);
+  const hiddenByFilters=!all&&(lSel.size||eq||dn||lv)&&libraryGroups(inventory,q).length>0;
+  const empty=()=>`<div class="empty ux19-library-empty" translate="no"><strong>${esc(labels.none)}</strong>
+    <p class="note">${esc(hiddenByFilters?labels.noFilterMatch:labels.noQueryMatch)}</p>
+    <button type="button" class="ghost" data-library-recover="${hiddenByFilters?'filters':'search'}">${esc(hiddenByFilters?labels.resetFilters:labels.editSearch)}</button></div>`;
   $('#lcount').textContent=`${all} ${labels.families(all)}`+(nv?` · ${nv} ${labels.variants(nv)} · ${labels.logged}: ${done}`:'')+(lSel.size?` · ${labels.muscles}: ${[...lSel].map(k=>tr(MNAME[k]).toLowerCase()).join(', ')}`:'');
   const equipment=x=>x.eq?esc(tr(EQ[x.eq])):esc(tr('своё'));
   const displayName=x=>esc(x.own?x.n:libraryDisplayName(x.n));
@@ -61,7 +65,7 @@ export function renderLibrary(){
     <div class="lt"><h3>${opener(x,displayName(x))}${riskBadge(x.n)}</h3>${favBtn(x)}<span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.wt==='arm'||x.wt==='leg'?`<span class="tag" title="Вес записывается ${x.wt==='arm'?'на одну руку':'на одну ногу'}, в тоннаже считается дважды">${x.wt==='arm'?'кг на руку':'кг на ногу'}</span>`:''}</div>
     <dl class="lroles">${musRoles(x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
     <div class="lf">${x.st?`<span class="ldone" translate="no">${used(x)}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canUseLibraryAdd()?`<button type="button" class="sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
-  </article>`).join('')+(all>GG.length?`<button type="button" class="ghost lmore" data-lmore>Показать ещё (${all-GG.length})</button>`:''):`<p class="empty">${esc(labels.none)}</p>`);
+  </article>`).join('')+(all>GG.length?`<button type="button" class="ghost lmore" data-lmore>Показать ещё (${all-GG.length})</button>`:''):empty());
   markLibrarySelection();
 }
 
@@ -156,8 +160,23 @@ document.addEventListener('click',e=>{
   if(!b || b.getAttribute('aria-current')==='true')return;
   C.openTQ(b.dataset.libraryVariant);
 });
-$('#lreset').onclick=()=>{lSel.clear();$('#lq').value='';$('#leq').value='';$('#ldone').value='';$('#llv').value='';renderLibrary()};
+function clearLibraryFilters(){
+  lSel.clear();
+  for(const id of ['#leq','#ldone','#llv'])$(id).value='';
+}
+$('#lreset').onclick=()=>{clearLibraryFilters();$('#lq').value='';renderLibrary()};
 $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lmore!==undefined){lLim+=12;renderLibrary();return}
+  if(b.dataset.libraryRecover){
+    if(b.dataset.libraryRecover==='filters'){
+      clearLibraryFilters();
+      // Use the existing filter-input path so the shell replaces the current URL, not history.
+      $('#leq').dispatchEvent(new Event('input',{bubbles:true}));
+      ($('#llist [data-library-open]')||$('#lq')).focus();
+    }else{
+      const input=$('#lq');input.focus();input.select();
+    }
+    return;
+  }
   if(b.dataset.lfav){const n=b.dataset.lfav,F=new Set(C.PR().favEx||[]);F.has(n)?F.delete(n):F.add(n);C.change({t:'prof',p:{favEx:[...F]}});renderLibrary();return}
   if(b.dataset.lgo)C.goGrowth(b.dataset.lgo);
   else if(b.dataset.ladd)addFromLibrary(b.dataset.ladd);
