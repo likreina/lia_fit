@@ -2,9 +2,10 @@ import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js'
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
 import {createShell} from './v2/shell.js';
 import {journalDuration} from './v2/journal-units.js';
+import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
-import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,badge,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
+import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
 import {GH,getRemote,putRemote} from './github.js';
 import {CATALOG} from './catalog.js';
 import {parseQuick} from './quick.js';
@@ -113,7 +114,7 @@ const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTC
 let gPer=(()=>{try{return localStorage.getItem('lia_gper')||'365'}catch(e){return '365'}})();
 let gpF=(()=>{try{return localStorage.getItem('lia_gpf')||''}catch(e){return ''}})(),gpT=(()=>{try{return localStorage.getItem('lia_gpt')||''}catch(e){return ''}})();
 // период «Роста силы»: [с, по] (пустое «с» — с самого начала); gKey — для кэша отрисовки
-let serSel=null,serFor=null;
+let serSel=null,serFor=null,serGym=null;
 let gProg=null;// дата старта программы, когда включено «Только из программы»: период и график — с неё
 const gRange=()=>gProg?[gProg,'9999']:gPer==='custom'?[gpF||'',gpT||'9999']:gPer==='all'?['','9999']:[addDays(today(),-+gPer),'9999'];
 const gKey=()=>gPer==='custom'?`c${gpF}-${gpT}`:gPer;
@@ -180,7 +181,9 @@ function renderJournalRows(records, can, machines, weight) {
     return `<section class="journal-period" data-month="${esc(month)}"><h3>${esc(label)}</h3><ul class="journal-rows" role="list">${rows.join('')}</ul></section>`;
   }).join('');
 }
+const strengthSort=initStrengthSort($('#tab-growth'),render);
 function render(){
+  strengthSort.refresh();
   const G=groups(W);
   const sorted=[...W].sort((a,b)=>a.date<b.date?1:-1);
   {const un=curProfileName();setHTML($('#sub'),`<button type="button" class="hchip hname" id="pfbtn" popovertarget="pfp" aria-haspopup="true" aria-expanded="false" title="Профиль и смена профиля"><i aria-hidden="true">${esc([...un][0].toUpperCase())}</i><span class="hn">${esc(un)}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`+(W.length?`<span class="hchip hdates">${W.length} ${plural(W.length,'тренировка','тренировки','тренировок')} · с ${esc(dSince(W.reduce((m,w)=>w.date<m?w.date:m,W[0].date)))}</span>`:'<span class="hchip">Тренировок пока нет</span>'));setHTML($('#sectionSport'),ctxSwitch());applyCtx()}
@@ -195,21 +198,22 @@ function render(){
   // рост за выбранный период: «все годы» включает и архивную историю прошлых лет
   // в списке — только упражнения, которые делались в выбранный период
   const PX=programExercises(),only=!!PX&&$('#gonly').checked;$('#gonlyl').hidden=!PX;gProg=only?(PX.from||null):null;
-  const [gF,gT]=gRange(),wide=gPer==='all'||gPer==='custom',Wp=W.filter(w=>w.date>=gF&&w.date<=gT).map(w=>wide&&w.arch?{...w,arch:false}:w),GP=new Map(groups(Wp).map(x=>[x.key,x.chg]));
-  for(const g of G)g.chg=GP.has(g.key)?GP.get(g.key):null;
+  const WG=gymF==='Все'?W:W.filter(w=>w.gym===gymF);
+  const scoped=gymF==='Все'?null:new Map(groups(WG).map(g=>[g.key,g]));
+  const [gF,gT]=gRange(),wide=gPer==='all'||gPer==='custom',Wp=WG.filter(w=>w.date>=gF&&w.date<=gT).map(w=>wide&&w.arch?{...w,arch:false}:w),GP=new Map(groups(Wp).map(x=>[x.key,x]));
   for(const b of document.querySelectorAll('#gper [data-gp]')){b.setAttribute('aria-pressed',String(gProg?b.dataset.gp==='prog':b.dataset.gp===gPer));if(b.dataset.gp==='prog')b.hidden=!PX}
   $('#gpd').hidden=!!gProg||gPer!=='custom';if(gPer==='custom'){$('#gp_f').value=gpF;$('#gp_t').value=gpT}
-  const vis=G.filter(g=>GP.has(g.key)&&(gymF==='Все'||g.rows.some(r=>r.gym===gymF))&&(!q||[g.ex,...g.names].some(n=>n.toLowerCase().includes(q))));
+  const vis=sortStrengthGroups(G.filter(g=>GP.has(g.key)&&(!q||[g.ex,...g.names].some(n=>n.toLowerCase().includes(q)))),GP,strengthSort.mode);
   // переход «к прогрессу» приходит с названием упражнения — карточка же одна на семейство (R-01)
   if(G.length&&sel&&!G.find(g=>g.key===sel)){const f=resolveEx({ex:sel}).fid;sel=G.find(g=>g.key===f||g.names.has(sel))?.key||null}
   if(!sel&&vis.length)sel=vis[0].key;
   // упражнения текущей программы — сверху и выделены, остальные — в блоке «Другие упражнения»
   const inPX=g=>[...g.names].some(n=>PX.has(n)),inP=PX?vis.filter(inPX):[],oth=PX?vis.filter(g=>!inPX(g)):vis,shownG=only?inP:[...inP,...oth];
   if(sel&&!shownG.some(g=>g.key===sel)&&shownG.length&&only)sel=shownG[0].key;
-  const exB=g=>{const l=g.rows[g.rows.length-1];return `<button type="button" class="ex${PX&&inPX(g)?' inprog':''}" data-k="${esc(g.key)}" aria-current="${g.key===sel}"><span class="nm">${esc(g.ex)}</span><span class="mt">${g.rows.length} ${raz(g.rows.length)} · ${esc(lastTxt(l))}</span><span class="bd">${badge(g.chg)}</span></button>`};
-  setHTML($('#list'),shownG.length?(PX&&inP.length?`<p class="lgh">Программа «${esc(PX.name)}»</p>`:'')+inP.map(exB).join('')+(only?'':(PX&&inP.length&&oth.length?'<p class="lgh">Другие упражнения</p>':'')+oth.map(exB).join('')):`<div class="empty">${only?'Упражнения программы пока не делались':'Ничего не нашлось'}</div>`);
+  const exB=g=>strengthOverviewRow(g,{latest:(scoped?.get(g.key)||g).rows.at(-1),change:GP.get(g.key)?.chg,selected:g.key===sel,inProgram:!!PX&&inPX(g)});
+  setHTML($('#list'),shownG.length?(PX&&inP.length?`<p class="lgh">Программа «${esc(PX.name)}»</p>`:'')+inP.map(exB).join('')+(only?'':(PX&&inP.length&&oth.length?'<p class="lgh">Другие упражнения</p>':'')+oth.map(exB).join('')):strengthOverviewEmpty({hasHistory:G.length>0,onlyProgram:only}));
   setHTML($('#gprog'),progressPrograms());
-  renderDetail(G.find(g=>g.key===sel));
+  renderDetail(G.find(g=>g.key===sel),scoped?scoped.get(sel)||null:undefined);
   const jf=$('#jf').value,jt=$('#jt').value,filt=!!(jf||jt);
   // общий журнал: силовые и все остальные виды спорта, фильтр по виду
   const AC=(PR.acts||[]).map(a=>({...a,_act:1,_sp:a.sport||KIND_SPORT[a.type]||'other'}));
@@ -263,14 +267,16 @@ function insightHTML(g,rs){const [f,t]=gRange(),inP=rs.filter(r=>r.date>=f&&r.da
   if(I.kind==='weight'||I.kind==='flat')sub='Сравниваем одинаковое число повторов в одном варианте упражнения.';
   const cls=I.kind==='weight'&&I.to>I.from||I.kind==='reps'&&I.to>I.from?'up':I.kind==='need'?'need':I.to<I.from?'down':'flat';
   return `<div class="insight ${cls}" role="note"><p>${esc(main)}</p>${sub?`<p class="note">${esc(sub)}</p>`:''}${g.weighted?'<p class="note">≈1ПМ — оценка, а не измеренный максимум; при 10 и более повторах она менее точна.</p>':''}</div>`}
-function renderDetail(g){
+function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)).find(x=>x.key===g?.key)){
   const el=$('#detail');
   if(!g){setHTML(el,'<div class="empty">Выбери упражнение слева</div>');el._k=null;return}
-  // R-01: график, вывод и рекорды — по одному ряду сопоставимых условий; таблица ниже — вся история
-  if(g.key!==serFor){serFor=g.key;serSel=null}
-  const nD=x=>new Set(x.rows.map(r=>r.date)).size,cs=g.series.find(x=>x.ck===serSel)||[...g.series].sort((a,b)=>nD(b)-nD(a))[0],rs=cs?g.rows.filter(r=>r.ck===cs.ck&&!r.amb).map(r=>r.asW?{...r,w:0}:r):g.rows,all=g.rows,nAmb=all.filter(r=>r.amb).length;
-  const serL=x=>{const r=x.rows[x.rows.length-1];return [r.ex,condText(r),r.asW?`помощь ${fmt(+r.w1||+all.find(a=>a.ck===x.ck)?.w||0)} кг`:'',r.ck.includes('|g:')?gymName(r.gym):''].filter(Boolean).join(' · ')};
-  const serH=g.series.length>1?`<div class="serch" role="group" aria-label="Условия выполнения"><p class="note">Разные условия выполнения сравниваются отдельно — выбери, что показать:</p><div class="chips">${g.series.map(x=>`<button type="button" class="chip" data-ser="${esc(x.ck)}" aria-pressed="${x===cs}">${esc(serL(x))} <small>${x.rows.length}</small></button>`).join('')}</div></div>`:'';
+  // Records and comparison follow the gym; the table retains global family history.
+  if(g.key!==serFor||gymF!==serGym){serFor=g.key;serGym=gymF;serSel=null}
+  const series=scope?.series||[],scopedRows=scope?.rows||[],all=g.rows,nAmb=all.filter(r=>r.amb).length;
+  const nD=x=>new Set(x.rows.map(r=>r.date)).size,cs=series.find(x=>x.ck===serSel)||[...series].sort((a,b)=>nD(b)-nD(a))[0];
+  const rs=cs?scopedRows.filter(r=>r.ck===cs.ck&&!r.amb).map(r=>r.asW?{...r,w:0}:r):scopedRows;
+  const serL=x=>{const r=x.rows[x.rows.length-1];return [r.ex,condText(r),r.asW?`помощь ${fmt(+r.w1||+scopedRows.find(a=>a.ck===x.ck)?.w||0)} кг`:'',r.ck.includes('|g:')?gymName(r.gym):''].filter(Boolean).join(' · ')};
+  const serH=series.length>1?`<div class="serch" role="group" aria-label="Условия выполнения"><p class="note">Разные условия выполнения сравниваются отдельно — выбери, что показать:</p><div class="chips">${series.map(x=>`<button type="button" class="chip" data-ser="${esc(x.ck)}" aria-pressed="${x===cs}">${esc(serL(x))} <small>${x.rows.length}</small></button>`).join('')}</div></div>`:'';
   // доли мышц — у конкретного упражнения выбранного ряда, а не у названия семейства
   const mEx=cs?cs.rows[cs.rows.length-1].ex:g.ex,prof=profileOf(mEx,M);
   const ins=serH+insightHTML(g,rs)+(nAmb?`<p class="note">${nAmb} ${plural(nAmb,'запись','записи','записей')} с неуточнённым числом гантелей — в истории, но не в расчётах силы и рекордах. Уточни их через «Изменить».</p>`:'');
