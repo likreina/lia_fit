@@ -3024,3 +3024,5 @@ Details zum Tagebuch
 {0} km
 {0} m
 {0} Min./km
+In Halteübungen
+gesamt

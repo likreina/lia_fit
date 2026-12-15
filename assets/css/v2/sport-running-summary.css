@@ -31,3 +31,7 @@
   /* The caption can use the ending gutter without changing the column or value geometry. */
   .ux-distance-summary > div:not(:last-child) dt { margin-inline-end:calc(0px - var(--s1,8px)); }
 }
+@media (max-width:359px) {
+  /* Keep the single long word in «В удержании» intact within the third caption. */
+  .ux-yoga-summary > div:last-child dt { margin-inline-start:calc(0px - var(--s0,4px)); }
+}
