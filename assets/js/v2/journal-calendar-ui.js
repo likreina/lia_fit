@@ -260,7 +260,10 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
       </div>${gridHtml}<ul class="journal-calendar-legend" role="list">${['strength','run','other'].map(kind=>`<li data-calendar-kind="${kind}">${text[/** @type {'strength'|'run'|'other'} */ (kind)]}</li>`).join('')}</ul>`);
     tabStop(preferredDate);
     const containsRecords=rows.some(x=>x.records.length);
-    const noRecords=!ready?text.loading:!containsRecords&&filtered?text.filtered:!containsRecords?text.none:daySelected&& !daySelected.records.length?text.noDay:'';
+    // Archive 04: month-level empty state applies before a day is selected;
+    // the selected-day card explains that day and keeps its existing action.
+    const noRecords=!ready?text.loading:!containsRecords&&filtered?text.filtered:
+      daySelected?(daySelected.records.length?'':text.noDay):!containsRecords?text.none:'';
     const returnToday=ready&&!containsRecords&&month!==activeToday.slice(0,7)?
       `<button type="button" data-calendar-action="today">${text.today}</button>`:'';
     const offer=ready&&daySelected&&!daySelected.records.length?offerDate?.(daySelected.date):null;
