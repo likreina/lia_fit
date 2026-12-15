@@ -12,6 +12,11 @@ on:
         type: string
         required: false
         default: ''
+      lane:
+        description: 'Целевая ветка публикации: main или develop'
+        type: string
+        required: false
+        default: ''
 
 # только чтение: тестам и поиску секретов запись в репозиторий не нужна
 permissions:
@@ -23,19 +28,80 @@ concurrency:
   cancel-in-progress: ${{ inputs.ref == '' }}
 
 jobs:
+  trust-ref:
+    name: Допуск коммита
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.guard.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        if: inputs.ref != '' && github.event_name != 'pull_request'
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Проверка SHA по истории целевой ветки
+        id: guard
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PINNED_SHA: ${{ inputs.ref }}
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PINNED_SHA" && -z "$LANE" ]]; then
+            [[ "$EVENT_SHA" =~ ^[0-9a-f]{40}$ ]]
+            printf 'sha=%s\n' "$EVENT_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$PINNED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            # TEST preview tests the exact PR head, not an arbitrary input ref.
+            # Fork previews use the original read-only pull_request execution;
+            # neither setup-node cache nor publication credentials are used.
+            if [[ "$LANE" != develop || "$PR_BASE_REF" != develop || "$PINNED_SHA" != "$PR_HEAD_SHA" ]]; then
+              echo "::error::Для превью допустима только вершина текущего PR в develop"
+              exit 1
+            fi
+            printf 'sha=%s\n' "$PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$EVENT_NAME:$EVENT_REF" in
+            push:refs/heads/main|push:refs/heads/develop|workflow_dispatch:refs/heads/main|workflow_dispatch:refs/heads/develop) ;;
+            *) echo "::error::Для публикации запуск CI разрешён только из main/develop"; exit 1 ;;
+          esac
+          case "$LANE" in
+            main|develop) ;;
+            *) echo "::error::Неизвестная целевая ветка публикации"; exit 1 ;;
+          esac
+          approved_tip="$(git rev-parse --verify "refs/remotes/origin/${LANE}^{commit}")"
+          [[ "$(git cat-file -t "$PINNED_SHA")" == commit ]]
+          if ! git merge-base --is-ancestor "$PINNED_SHA" "$approved_tip"; then
+            echo "::error::SHA не входит в историю целевой ветки ${LANE}"
+            exit 1
+          fi
+          printf 'sha=%s\n' "$PINNED_SHA" >> "$GITHUB_OUTPUT"
+
   quality:
+    needs: trust-ref
     name: Линт, типы, переводы и модульные тесты
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ needs.trust-ref.outputs.sha }}
           persist-credentials: false
 
       - name: Проверяемый коммит
         env:
-          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+          EXPECTED_SHA: ${{ needs.trust-ref.outputs.sha }}
         run: |
           set -euo pipefail
           actual=$(git rev-parse HEAD)
@@ -45,7 +111,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
+          cache: ${{ (inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
 
       - run: npm ci
 
@@ -64,7 +131,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coverage-${{ inputs.ref || github.sha }}
+          name: coverage-${{ needs.trust-ref.outputs.sha }}
           path: coverage/lcov.info
           retention-days: 14
 
@@ -81,30 +148,34 @@ jobs:
           ' "$RUNNER_TEMP/ci-playwright-projects.json"
 
   e2e-desktop:
+    needs: trust-ref
     name: E2E desktop
     uses: ./.github/workflows/ci-e2e.yml
     with:
-      ref: ${{ inputs.ref || github.sha }}
+      ref: ${{ needs.trust-ref.outputs.sha }}
+      cache-npm: ${{ inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
       project: desktop
 
   e2e-mobile:
+    needs: trust-ref
     name: E2E mobile
     uses: ./.github/workflows/ci-e2e.yml
     with:
-      ref: ${{ inputs.ref || github.sha }}
+      ref: ${{ needs.trust-ref.outputs.sha }}
+      cache-npm: ${{ inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
       project: mobile
 
   test:
     # Постоянное имя обязательной проверки защищённых веток.
     name: Тесты
-    needs: [quality, e2e-desktop, e2e-mobile]
+    needs: [trust-ref, quality, e2e-desktop, e2e-mobile]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Все обязательные тесты прошли
         env:
-          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+          EXPECTED_SHA: ${{ needs.trust-ref.outputs.sha }}
           QUALITY: ${{ needs.quality.result }}
           DESKTOP: ${{ needs.e2e-desktop.result }}
           MOBILE: ${{ needs.e2e-mobile.result }}
@@ -115,18 +186,19 @@ jobs:
           [[ "$QUALITY" = success && "$DESKTOP" = success && "$MOBILE" = success ]]
 
   secrets:
+    needs: trust-ref
     name: Поиск секретов
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ needs.trust-ref.outputs.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Проверяемый коммит
         env:
-          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+          EXPECTED_SHA: ${{ needs.trust-ref.outputs.sha }}
         run: |
           set -euo pipefail
           actual=$(git rev-parse HEAD)

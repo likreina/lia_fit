@@ -7,6 +7,10 @@ on:
         description: 'Полный SHA, переданный обычным CI либо зафиксированный публикацией'
         type: string
         required: true
+      cache-npm:
+        description: Кэш npm для обычного CI на SHA события
+        type: boolean
+        default: false
       project:
         description: 'Один из двух обязательных проектов Playwright: desktop или mobile'
         type: string
@@ -38,7 +42,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
+          cache: ${{ inputs.cache-npm && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.cache-npm }}
 
       - run: npm ci
 
