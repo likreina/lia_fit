@@ -43,7 +43,11 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     (candidate||waterCard.querySelector('button[aria-pressed="false"],button[aria-pressed="mixed"]')||waterCard).focus({preventScroll:true});
   }
   C.setHTML($('#fmeals'),MEALS.map(([k,n])=>{const L=C.FD().filter(e=>e.date===fDay&&e.meal===k),sum=L.reduce((s,e)=>s+entryTotals(e).kcal,0);
-    return `<section class="fmeal"><div class="fmh"><h3>${n}</h3><span class="note">${L.length?C.kc(sum)+' ккал':text('Нет записей')}</span><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map(e=>{const x=entryTotals(e);return `<li><button type="button" class="lnk" data-fe="${esc(e.id)}">${esc(e.name||'Без названия')}</button><span>${e.g?esc(fmt(e.g))+' г · ':''}${C.kc(x.kcal)} ккал${x.u?' · <small class="fnod">БЖУ нет данных</small>':''}</span></li>`}).join('')}</ul>`:''}</section>`}).join(''));
+    return `<section class="fmeal"><div class="fmh"><h3>${n}</h3><span class="note">${L.length?C.kc(sum)+' ккал':text('Нет записей')}</span><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map((e,i)=>{const x=entryTotals(e),rowId=`food-entry-${k}-${i}`;
+      return `<li><button type="button" class="lnk ux-food-entry" data-fe="${esc(e.id)}" aria-labelledby="${rowId}-name" aria-describedby="${rowId}-facts">
+        <span id="${rowId}-name" class="ux-food-entry-name">${esc(e.name||'Без названия')}</span>
+        <span id="${rowId}-facts" class="ux-food-entry-facts">${e.g?esc(fmt(e.g))+' г · ':''}${C.kc(x.kcal)} ккал${x.u?' · <small class="fnod">БЖУ нет данных</small>':''}</span>
+      </button></li>`}).join('')}</ul>`:''}</section>`}).join(''));
   // итоги периода
   for(const b of $('#fperb').children)b.setAttribute('aria-pressed',+b.dataset.fp===fPer);
   const from=addDays(fDay,-(fPer-1)),S=periodSummary(C.FD(),C.WA(),from,fDay,target),wc=weightChange(C.B(),from,fDay);

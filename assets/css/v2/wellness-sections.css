@@ -32,6 +32,28 @@
 #tab-food .fper #fperb { display:flex; flex-wrap:wrap; gap:4px; }
 #tab-food .fper #fperb button { min-width:44px; min-height:44px; }
 
+/* UX-20: quantity and energy belong to the same edit target as the saved name. */
+#tab-food .fmeal .ux-food-entry {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:44px;
+  padding:4px;
+  text-align:start;
+  text-decoration:none;
+}
+#tab-food .fmeal .ux-food-entry:is(:hover,:focus-visible) { background:var(--card2); }
+#tab-food .fmeal .ux-food-entry:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+#tab-food .ux-food-entry :is(.ux-food-entry-name,.ux-food-entry-facts) {
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#tab-food .ux-food-entry .ux-food-entry-name { color:var(--ink); font-size:var(--body); font-weight:600; }
+#tab-food .ux-food-entry .ux-food-entry-facts { max-width:14ch; text-align:end; }
+
 @media (min-width:1024px) {
   #tab-food .ux-nutrition {
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
