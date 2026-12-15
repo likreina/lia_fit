@@ -4,10 +4,18 @@ import {tr} from '../i18n.js';
 
 /** @param {Element} toolbar */
 export function mountJournalPeriodSheet(toolbar) {
-  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
   const period=toolbar.querySelector('.jfilt'), trigger=period?.querySelector('summary'), panel=period?.querySelector('.jsumbox');
   const output=document.querySelector('#jsumout');
   if(!(period instanceof HTMLDetailsElement&&trigger instanceof HTMLElement&&panel instanceof HTMLElement&&output instanceof HTMLElement))return;
+  // The generated report keeps its legacy #jsh. Give the existing controls
+  // title its own target before either region can be announced, even when
+  // the sheet is unavailable and the native details remains in use.
+  const filterHeading=panel.querySelector('h3[id="jsh"]');
+  if(filterHeading&&panel.getAttribute('aria-labelledby')===filterHeading.id){
+    filterHeading.id='journalPeriodFilterTitle';
+    panel.setAttribute('aria-labelledby',filterHeading.id);
+  }
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
   const phone=matchMedia('(max-width:599px)');
   const sheet=document.createElement('dialog');
   sheet.id='journalPeriodSheet';
