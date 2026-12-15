@@ -666,6 +666,12 @@ export function createShell(app) {
       }
       const a=e.target.closest('a[href^="#"]');
       if(!a || e.defaultPrevented || e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+      if(e.button===0&&tab()==='library'&&stack.at(-1)?.id==='tqv'&&a.matches('#tqv #ux19-panel-diary a[data-ux19-out]')&&
+        /^#(?:journal\?workout=|growth\?exercise=)/.test(a.hash)){
+        // The browser pushes the linked view; retaining this card entry lets Back actually reopen it.
+        app.closeOv(stack.at(-1),true,true);
+        return;
+      }
       if(splitCard()){
         if(a.dataset.grp===activeGroup||a.hash==='#library') {
           e.preventDefault();dismiss(stack.at(-1));return;

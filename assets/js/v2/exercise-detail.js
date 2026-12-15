@@ -147,7 +147,7 @@ export function initExerciseDetail() {
       dialog.scrollTop=0;
     }
     if (!isOpen) {previousTitle=null;detailFocus=null;}
-    const actions = library && isOpen && !$('#tqill').hidden && imageSource.hasAttribute('href') && videoSource.hasAttribute('href');
+    const actions = library && isOpen && (!card.dataset.libraryPanel || card.dataset.libraryPanel==='technique') && !$('#tqill').hidden && imageSource.hasAttribute('href') && videoSource.hasAttribute('href');
     more.hidden = !actions;
     if (!actions) {
       if (popover.matches(':popover-open')) popover.hidePopover();
@@ -158,7 +158,7 @@ export function initExerciseDetail() {
     youtube.href = videoSource.href;
   }
   const observer = new MutationObserver(update);
-  observer.observe(card, {attributes:true,attributeFilter:['class']});
+  observer.observe(card, {attributes:true,attributeFilter:['class','data-library-panel']});
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-tab']});
   observer.observe($('#tqill'),{attributes:true,attributeFilter:['hidden']});
   observer.observe($('#tqyt'),{attributes:true,attributeFilter:['href']});

@@ -80,3 +80,38 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   html[data-tab=library] #libraryMaster #lq { grid-column:1/-1; }
   html[data-tab=library] #libraryMaster :is(.lpwrap,.lgrid) { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Archive 06: the selected variant stays above a keyboard-operable three-tab card. */
+#libraryDetailTabs { min-inline-size:0; }
+#libraryDetailTabs .ux19-detail-tabbar {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+  margin-block:12px; padding:4px; background:var(--soft); border-radius:var(--r);
+}
+#libraryDetailTabs [role=tab] {
+  min-block-size:44px; min-inline-size:44px; padding:4px;
+  border:1px solid transparent; background:transparent; white-space:normal; line-height:1.25; overflow-wrap:anywhere;
+}
+#libraryDetailTabs [role=tab][aria-selected=true] { background:var(--card); border-color:var(--ink); font-weight:700; }
+#libraryDetailTabs :is([role=tab],[role=tabpanel],a):focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+#libraryDetailTabs [role=tabpanel] { min-inline-size:0; }
+#libraryDetailTabs #tqbody .body { max-block-size:240px; }
+#libraryDetailTabs :is(.ux19-muscle-groups,.ux19-diary-rows) ul,
+#libraryDetailTabs .ux19-diary-rows { list-style:none; margin:0; padding:0; }
+#libraryDetailTabs .ux19-muscle-groups li {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(36px,.7fr) auto;
+  align-items:center; gap:8px; min-block-size:36px;
+}
+#libraryDetailTabs progress { inline-size:100%; accent-color:var(--acc); }
+#libraryDetailTabs .ux19-diary-metrics { display:flex; flex-wrap:wrap; gap:8px; }
+#libraryDetailTabs .ux19-diary-metrics > div {
+  flex:1 1 95px; display:grid; gap:4px; align-content:start; min-inline-size:0;
+  padding:8px; border:1px solid var(--line); border-radius:var(--r); overflow-wrap:anywhere;
+}
+#libraryDetailTabs .ux19-diary-metrics :is(span,small), #libraryDetailTabs .ux19-diary-rows small {
+  color:var(--mute); font-size:var(--caption); line-height:1.25;
+}
+#libraryDetailTabs .ux19-diary-rows a {
+  display:block; min-block-size:44px; padding:8px; border-block-end:1px solid var(--line); overflow-wrap:anywhere;
+}
+#libraryDetailTabs .ux19-diary-rows small { display:block; margin-block-start:4px; }
+#libraryDetailTabs .ux19-diary-progress { min-block-size:44px; margin-block:12px; white-space:normal; }
