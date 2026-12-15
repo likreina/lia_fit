@@ -7,7 +7,7 @@ import {t, tr} from './i18n.js';
 import {overviewMetrics} from './v2/progress-overview.js';
 import {runningSummaryHTML} from './v2/sport-running-summary.js';
 import {swimmingSummaryHTML} from './v2/sport-swimming-summary.js';
-import {yogaSummaryHTML} from './v2/sport-yoga-summary.js';
+import {holdingSummaryHTML} from './v2/sport-holding-summary.js';
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 // 0 и «нет данных» различаем: если длительность не записана, показываем «—», а не «0 мин»
@@ -24,11 +24,11 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null) {
   // For a single configured and recorded sport the Overview has no selector; its 'all' view is already specific.
   const sportView = id => period && (f === id || (f === 'all' && mySports(P).every(s => s.id === id) && S0.every(s => s.sport === id)));
   const o = overall(S, from, to, kcalOf);
-  const yogaView = sportView('yoga');
+  const holdingSport = ['yoga','pilates'].find(sportView);
   // A hold-only activity supplies a holding total, not a recorded workout duration.
-  const yogaRecordedSec = yogaView ? sportStats(S.filter(s => s.dur > 0), 'yoga', from, to).sec : 0;
-  const yogaTimeFact = sec => sec > 0 ? (sec % 60 === 0 ? hm(sec) : mmss(sec)) : null;
-  const overviewTime = yogaView ? yogaTimeFact(yogaRecordedSec) : o.sec > 0 ? hm(o.sec) : null;
+  const holdingRecordedSec = holdingSport ? sportStats(S.filter(s => s.dur > 0), holdingSport, from, to).sec : 0;
+  const holdingTimeFact = sec => sec > 0 ? (sec % 60 === 0 ? hm(sec) : mmss(sec)) : null;
+  const overviewTime = holdingSport ? holdingTimeFact(holdingRecordedSec) : o.sec > 0 ? hm(o.sec) : null;
   const ids = [...new Set([...mySports(P).map(s => s.id), ...S.map(s => s.sport)])].filter(id => id !== 'strength' && (f === 'all' || id === f));
   const card = id => {
     const sp = sportOf(id), st = sportStats(S, id, from, to), rec = sportRecords(S, id), my = mySports(P).find(s => s.id === id);
@@ -46,7 +46,7 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null) {
         !g.s && gp.longestOne ? ` — без остановки пока ${esc(D(gp.longestOne))}` : ''].join('') : ''}</p>` : '';
     const distanceRenderer = (id === 'run' || id === 'swim') && sportView(id) ? (id === 'run' ? runningSummaryHTML : swimmingSummaryHTML) : null;
     const archiveSummary = distanceRenderer ? distanceRenderer(st, st.sec > 0 ? hm(st.sec) : null) :
-      id === 'yoga' && yogaView && st.n ? yogaSummaryHTML(st.n, overviewTime, yogaTimeFact(st.hold)) : null;
+      id === holdingSport && st.n ? holdingSummaryHTML(id, st.n, overviewTime, holdingTimeFact(st.hold)) : null;
     return `<section class="panel spcard" aria-labelledby="sp_${id}"><h3 id="sp_${id}">${esc(sp.n)}</h3>
       ${st.n ? (archiveSummary ?? `<dl class="trk">${rows}</dl>`) : `<p class="note">${esc(tr(empty))}</p>`}
       ${recs ? `<p class="ovl">${esc(tr(period ? 'Рекорды за всё время' : 'Рекорды'))}</p><ul class="sprec">${recs}</ul>` : ''}${goal}</section>`;

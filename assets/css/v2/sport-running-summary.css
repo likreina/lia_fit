@@ -33,5 +33,5 @@
 }
 @media (max-width:359px) {
   /* Keep the single long word in «В удержании» intact within the third caption. */
-  .ux-yoga-summary > div:last-child dt { margin-inline-start:calc(0px - var(--s0,4px)); }
+  .ux-holding-summary > div:last-child dt { margin-inline-start:calc(0px - var(--s0,4px)); }
 }
