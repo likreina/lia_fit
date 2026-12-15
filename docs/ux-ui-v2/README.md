@@ -25,6 +25,10 @@
 | 7 · 7.1–7.3 | №142, №146 · UX-22–23 | onboard.js, лендинг, словари и prerender.cjs. Проверить первый запуск, пропуск, пустые состояния и заголовок Q17. Переводы добавлять в каждом PR. |
 | 8 · 8.1 | №147 · UX-24 | Интеграционная проверка всех переходов, сохранности, офлайна, доступности и производительности. Обновление эталонов только после отдельного решения. |
 
+**14.12.2026 · Волна 0 принята владельцем.** Dot подтвердил D1–D5 и дал GO на [2bc4a7f](https://github.com/likreina/lia_fit/commit/2bc4a7febc8d3f74532a0f19bfb61a00dfbbd0d2), превью `5c40877d12`. [Браузеры](https://github.com/likreina/lia_fit/actions/runs/49231848155) прошли 9/9, включая [84 визуальных сравнения](https://github.com/likreina/lia_fit/actions/runs/49231848155/job/151457370404) с `baselines=false`. [PR №166](https://github.com/likreina/lia_fit/pull/166) вошёл в develop через `c9b7fe8`. [CI](https://github.com/likreina/lia_fit/actions/runs/49233300676) и [общий TEST](https://github.com/likreina/lia_fit/actions/runs/49233300528/job/151466575210) прошли. На test.strebivo.com проверен SHA, сборка `17e784abde` без стенда. [Эпик №142](https://github.com/likreina/lia_fit/issues/142) остаётся открытым для UX-02 и UX-22.
+
+[Волна 1 · UX-02 и сценарии Dot](qa/shell/README.md)
+
 ## Проверка фундамента
 
 После установки зависимостей выполнить `npm run lint`, `npm run typecheck`, `node scripts/i18n-check.mjs`, `npm run test:coverage`, `npm run test:e2e`. Для отдельной матрицы — `UX_SHOTS=test-results/ux npx playwright test v2/`. Для локального просмотра — `CHANNEL=test UX_PREVIEW=1 OUT=dist-test node scripts/build.js`, затем `PORT=4189 node scripts/serve.js dist-test` и открыть http://localhost:4189/ui/. Параметры `?lang=de&theme=dark` задают стартовый вид.

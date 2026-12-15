@@ -7,9 +7,13 @@ test('тестовая версия: свой ключ и свой репози�
   const urls = [], auth = [];
   page.on('request', q => { if (q.url().startsWith('https://api.github.com/')) { urls.push(q.url()); auth.push(q.headers().authorization || ''); } });
   // ключ от настоящего дневника на устройстве есть, но тестовая версия его не берёт
-  await page.addInitScript(() => { localStorage.setItem('lia_tok', 'MAIN-token'); localStorage.setItem('t:lia_tok', 'TEST-token'); });
+  await page.addInitScript(() => { localStorage.setItem('lia_tok', 'MAIN-token'); localStorage.setItem('t:lia_tok', 'TEST-token'); localStorage.setItem('t:lia_onb', 'later'); });
   await page.goto('/test/app/');
+  await expect(page.locator('.testbar')).toHaveCount(1);
   await expect(page.locator('.testbar')).toContainText('Тестовая версия');
+  await expect(page.locator('.testbar')).toContainText('Записи хранятся отдельно от основного дневника');
+  await expect(page.locator('.ptag')).toHaveCount(0);
+  await expect(page.locator('#pfbtn .hn')).toHaveText('Тестовый');
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(urls.length).toBeGreaterThan(0);
   expect(urls.every(u => u.includes('/likreina/lia_fit-qa-data/contents/data.json'))).toBe(true);

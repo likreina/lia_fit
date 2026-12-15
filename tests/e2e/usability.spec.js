@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import {test, expect, DATA, withToken, addBtn} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction} from './fixtures.js';
+import {showWorkoutTable} from './v2/ux04-test-tools.js';
 
 const lastOf = ex => {
   for (const w of [...DATA.workouts].sort((a, b) => (a.date < b.date ? 1 : -1)))
@@ -20,10 +21,10 @@ test.describe('доступность', () => {
   test('axe: нет нарушений в окне «Тренировка идёт»', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto('/app/#journal');
-    await page.locator('#jlive').click();
+    await startJournalWorkout(page);
     await page.locator('#lv_q').fill('Ягодичный мост');
     await page.locator('#lv_q').press('Enter');
-    await page.locator('#lv_list [data-ok="0"]').first().click();
+    await page.locator('#lv_set_action').click();
     const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
@@ -62,10 +63,11 @@ test.describe('доступность', () => {
   test('axe: окно «Тренировка уже идёт» и таблица подходов с планом', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto('/app/#journal');
-    await page.locator('#jlive').click();
+    await startJournalWorkout(page);
     await page.locator('#lv_q').fill('Ягодичный мост');
     await page.locator('#lv_q').press('Enter');
-    await page.locator('#lv_list [data-st="0"]').click();
+    const table=await showWorkoutTable(page);
+    await table.locator('[data-st="0"]').click();
     const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
@@ -135,13 +137,18 @@ test.describe('удаление с отменой', () => {
     await withToken(page);
     await page.goto('/app/#journal');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    const first = page.locator('#wk article').first();
-    const id = await first.getAttribute('data-id');
-    await first.locator('.xmore summary').click();
-    await first.locator('[data-del]').click();
-    await expect(page.locator(`#wk article[data-id="${id}"]`)).toHaveCount(0);
+    const first = page.locator('#wk [data-card]').first();
+    const id = await first.getAttribute('data-card');
+    const entry = page.locator(`#wk [data-card="${id}"]`);
+    await entry.click();
+    const detail = page.locator('#workoutDetailBody');
+    await expect(detail).toBeVisible();
+    const remove=await workoutAction(page,`[data-del="${id}"]`);
+    if(await remove.getAttribute('role')==='menuitem')page.once('dialog',d=>d.accept());
+    await remove.click();
+    await expect(entry).toHaveCount(0);
     await page.locator('.msg button', {hasText: 'Вернуть'}).click();
-    await expect(page.locator(`#wk article[data-id="${id}"]`)).toHaveCount(1);
+    await expect(entry).toHaveCount(1);
     await expect.poll(() => repo.data.workouts.some(w => w.id === id)).toBe(true);
     await expect.poll(() => repo.data.workouts.length).toBe(DATA.workouts.length);
   });
@@ -172,13 +179,14 @@ test('сайт можно установить на экран «Домой»: �
 test.describe('окна удерживают фокус', () => {
   for (const [name, open, dlg] of [
     ['новая тренировка', p => addBtn(p).click(), '#ov'],
-    ['синхронизация', p => p.locator('#st').click(), '#sv'],
+    ['синхронизация', p => p.locator('#syncSettings').click(), '#sv'],
   ]) {
     test(`Tab и Shift+Tab не выходят из окна «${name}», после закрытия фокус возвращается`, async ({page, repo, errors}) => {
       await page.goto('/app/');
       await expect(page.locator('#st')).not.toBeEmpty();
       // кнопка, которой открыли окно: на телефоне на «Сегодня» это «Записать прошлую тренировку» (V-02)
-      const opener = name === 'синхронизация' ? page.locator('#st') : page.locator(await addBtn(page).evaluate(e => e.id ? '#' + e.id : '#bento [data-qa="w"]'));
+      if (name === 'синхронизация') await openProfile(page);
+      const opener = name === 'синхронизация' ? page.locator('#syncSettings') : page.locator(await addBtn(page).evaluate(e => e.id ? '#' + e.id : '#bento [data-qa="w"]'));
       await open(page);
       await expect(page.locator(dlg)).toBeVisible();
       for (const key of ['Tab', 'Shift+Tab']) {
@@ -187,11 +195,11 @@ test.describe('окна удерживают фокус', () => {
           expect(await page.evaluate(d => !!document.activeElement.closest(d), dlg), `${key} №${i + 1}`).toBe(true);
         }
       }
-      await expect(page.locator('header')).toHaveJSProperty('inert', true);
+      await expect(page.locator('#sectionHead')).toHaveJSProperty('inert', true);
       await page.keyboard.press('Escape');
       await expect(page.locator(dlg)).toBeHidden();
       await expect(opener).toBeFocused();
-      await expect(page.locator('header')).toHaveJSProperty('inert', false);
+      await expect(page.locator('#sectionHead')).toHaveJSProperty('inert', false);
     });
   }
 
@@ -208,31 +216,35 @@ test.describe('окна удерживают фокус', () => {
 
 test('кнопка записи всегда с одной подписью', async ({page, repo, errors}) => {
   await page.goto('/app/#body');
-  const label = await page.locator('#add').innerText();
-  expect(label.replace('+', '').trim()).toMatch(/^Записать (тренировку|замер)$/);
+  const button = page.locator('#badd:visible, #add:visible').first();
+  await expect(button).toHaveAccessibleName(/^Записать (тренировку|замер)$/);
 });
 
 test('обзор: показатели с изменением, кольца недели, календарь регулярности, рекорды', async ({page, repo, errors}) => {
-  await page.clock.setFixedTime(new Date('2026-11-30T20:00:00'));
-  await page.goto('/app/');
+  await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
+  await page.goto('/app/#sports');
   // еда не ведётся — карточки калорий нет, колец белка и воды тоже
   // V-05: тренировки и тоннаж — только в сводке периода, повторных карточек нет
-  await expect(page.locator('#bento .kpi')).toHaveCount(2);
-  await expect(page.locator('#bento .kpi').nth(0)).toContainText('Цель на неделю');
-  await expect(page.locator('#bento .kpi', {hasText: 'Тоннаж'})).toHaveCount(0);
-  await expect(page.locator('#bento .trep .trk .kd').first()).toBeVisible();
-  await expect(page.locator('#bento .rleg li')).toHaveCount(1);
+  await expect(page.locator('#overview-analytics .kpi')).toHaveCount(2);
+  await expect(page.locator('#overview-analytics .kpi').nth(0)).toContainText('Цель на неделю');
+  await expect(page.locator('#overview-analytics .kpi', {hasText: 'Тоннаж'})).toHaveCount(0);
+  await expect(page.locator('#overview-analytics .trep .trk .kd').first()).toBeVisible();
+  await expect(page.locator('#overview-analytics .rleg li')).toHaveCount(1);
   await expect(page.locator('#orh')).toHaveText('Цель на неделю');
-  await expect(page.locator('#bento .kpi .spark').first()).toBeVisible();
-  await expect(page.locator('#bento .rings svg')).toHaveAttribute('aria-label', /Тренировки \d+ из \d+/);
+  await expect(page.locator('#overview-analytics .kpi .spark').first()).toBeVisible();
+  await expect(page.locator('#overview-analytics .rings svg')).toHaveAttribute('aria-label', /Тренировки \d+ из \d+/);
   expect(await page.locator('#jheat .hm rect.on').count()).toBeGreaterThan(10);
-  expect(await page.locator('#bento .recl li').count()).toBeGreaterThan(0);
+  expect(await page.locator('#overview-analytics .recl li').count()).toBeGreaterThan(0);
+  await openProfile(page);
+  await expect(page.locator('#sub')).toBeVisible();
   await expect(page.locator('#sub')).toContainText(' · с ');
 });
 
 test('цифры в тексте пропорциональные (без «дыр» вокруг 1), в таблицах — моноширинные', async ({page, repo, errors}) => {
   await page.goto('/app/');
   expect(await page.locator('body').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
+  await openProfile(page);
+  await expect(page.locator('#sub')).toBeVisible();
   expect(await page.locator('#sub').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
   await page.goto('/app/#growth');
   await expect(page.locator('#detail td.n').first()).toBeVisible();

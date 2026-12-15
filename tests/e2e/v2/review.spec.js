@@ -89,6 +89,8 @@ test('D4 · выпадающее меню, окно по центру и ниж�
   await page.goto('/test/ui/');
   for (const [width,height] of [[1280,800],[320,568]]) {
     await page.setViewportSize({width,height});
+    // Дождаться обработки смены компоновки, которая закрывает ранее открытое меню.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     const trigger = page.locator('.icon:visible');
     await trigger.focus();
     await page.keyboard.press('Enter');

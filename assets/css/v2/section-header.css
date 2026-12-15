@@ -1,0 +1,144 @@
+/* Вариант A: одна шапка раздела, вместо прежней общей строки бренда. */
+#sectionHead {
+  overflow:visible;
+  border:0;
+  background:var(--bg);
+}
+#sectionHead .sectionRow {
+  display:flex;
+  align-items:center;
+  gap:var(--s1);
+  min-height:var(--control);
+}
+#sectionHead .sectionHeading { flex:1 1 auto; min-width:0; }
+#sectionHead #sectionTitle {
+  position:static;
+  width:auto;
+  height:auto;
+  clip:auto;
+  padding:0;
+  color:var(--ink);
+  font-family:var(--text);
+  white-space:normal;
+  letter-spacing:-.01em;
+  font-size:var(--title);
+  line-height:var(--leading);
+}
+/* У старого логотипа в main.css жёстко заданы 17px до 360px. */
+@layer ovr {
+  @media (max-width:360px) {
+    #sectionHead #sectionTitle { font-size:var(--title) !important; }
+    #sectionHead:is(.nested,.compact) #sectionTitle { font-size:var(--section) !important; }
+  }
+}
+#sectionHead:is(.nested,.compact) #sectionTitle {
+  font-size:var(--section);
+  line-height:var(--s3);
+}
+#sectionHead.nested #sectionTitle { white-space:nowrap; }
+#sectionHead .sectionHeading .caption { display:block; }
+#sectionHead .sectionHeading [hidden], #sectionHead.compact .sectionHeading .caption,
+#sectionHead.compact #sectionSport { display:none; }
+/* Старые заголовки на уровне раздела не дублируют H1 и активный чип.
+   Вложенные заголовки карточек и кнопки самих разделов остаются. */
+#main > .band:not(#tab-other) > .wrap > h2,
+#main > .band:not(#tab-other) > .wrap > :is(.jhead,.mhead,.fhead,.bhead) > h2,
+#main > .band:not(#tab-other) > .wrap > .mhead:has(>h2:only-child) { display:none; }
+#sectionHead .sectionRow > button, #profileShortcut { flex:none; }
+#profileShortcut a {
+  display:grid;
+  place-items:center;
+  width:var(--tap);
+  height:var(--tap);
+  padding:0;
+  border:none;
+  color:var(--ink);
+}
+#profileShortcut span {
+  position:absolute;
+  width:1px;
+  height:1px;
+  clip-path:inset(50%);
+  overflow:hidden;
+}
+#sectionSport:empty { display:none; }
+#sectionSport .ctxs { max-width:100%; }
+#sectionSport select { max-width:100%; min-height:var(--tap); font-size:var(--caption); }
+#sectionHead #add {
+  position:static;
+  width:auto;
+  min-height:var(--tap);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  font-size:var(--caption);
+  padding-inline:var(--s2);
+}
+#sectionHead #add .plus { display:inline; font-size:var(--section); }
+#sectionHead #add .lab {
+  position:static;
+  width:auto;
+  height:auto;
+  clip-path:none;
+}
+#shellAlerts { max-width:1200px; margin-inline:auto; }
+#shellAlerts #st:not([data-sync=pending],[data-sync=error]) { display:none; }
+#shellAlerts :is(.ptag,#st) { min-height:var(--tap,44px); margin:var(--s1,8px) 0; }
+#shellAlerts #st[data-sync=error] { color:var(--err); }
+#profileTools {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s1,8px);
+}
+#profileTools #sub { margin:0; flex:1 1 auto; min-width:0; align-items:center; }
+#profileTools #pfbtn, #profileTools > button { min-width:var(--tap,44px); min-height:var(--tap,44px); }
+#profileTools #pfbtn { max-width:100%; }
+#profileTools #pfbtn .hn {
+  position:static;
+  width:auto;
+  height:auto;
+  clip:auto;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+@media (max-width:700px) {
+  #sectionHead #add { width:var(--tap); padding:0; }
+  #sectionHead #add .lab {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+}
+@media (min-width:701px) {
+  html[data-tab=body] #sectionHead #add { display:none; }
+}
+@media (max-width:599px) {
+  #sectionHead .sectionRow:has(#sectionSport:not(:empty):not([hidden])) { flex-wrap:wrap; }
+  #sectionSport { order:1; flex-basis:100%; }
+}
+
+/* Журнал: отдельная группа фильтра и дополнительных действий, один основной «Записать» сверху. */
+.journalToolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 8px; align-items:start; }
+.journalToolbar #jsp { grid-column:1/-1; grid-row:1; min-width:0; }
+.journalToolbar .jfilt { grid-column:1; grid-row:2; margin-block:0 8px; }
+.journalToolbar .jhead { grid-column:2; grid-row:2; }
+.journalToolbar .jfilt[open] { grid-column:1/-1; min-width:0; }
+.journalToolbar .jfilt[open] > summary { width:fit-content; max-width:calc(100% - 92px); }
+.journalToolbar:has(.jfilt[open]) .jhead { z-index:1; justify-self:end; }
+.journalToolbar .jsumbox .jbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.journalToolbar .jsumbox .jbar label.f { width:auto; min-width:0; }
+.journalToolbar .jsumbox .jbar :is(#jf,#jt) { width:100%; min-width:0; }
+.journalToolbar .jsumbox .jbar :is(#jsum,#jr) { grid-column:auto; grid-row:auto; justify-self:stretch; min-height:44px; }
+@media(max-width:420px) {
+  .journalToolbar .jsumbox .jbar { grid-template-columns:minmax(0,1fr); }
+}
+.journalToolbar .jhead > h2 { display:none; }
+.journalToolbar .jhead summary { min-height:44px; }
+@media(min-width:1024px) {
+  html[data-tab=journal] #sectionHead, #tab-journal { padding-inline:24px; }
+  html[data-tab=journal] #sectionHead .sectionRow { max-width:none; width:min(360px,100%); margin-inline:0; }
+  .journalToolbar { max-width:360px; }
+  .journalToolbar:has(.jfilt[open]) { max-width:600px; }
+}

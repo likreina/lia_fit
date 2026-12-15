@@ -2893,3 +2893,123 @@ by working weight
 Well-being and training
 Not enough data. Log workouts on marked days. Strength estimates require a known external load and 1 to 10 reps.
 ✓ — goal met. ≈ — estimated 1RM. % alone — weight.
+Leave without saving?
+Stay
+Leave
+Data and sync
+Sync settings
+Open workout
+Workout
+Synced
+Saved on this device
+Could not save on this device
+Waiting to sync
+Back
+Demo. This change will disappear on reload.
+Resume
+Rest finished
+Next set
+Another workout
+Where to start
+A past workout from memory is fine
+Set a weekly goal
+How many workouts you plan to do
+Upload your coach’s programme
+If you follow a training programme
+Food
+Measurement
+Customise Today
+Auto
+Always
+Could not save the Today settings.
+Nutrition is hidden from Today
+No water logged today
+Nothing has been logged today
+Day summary
+Meals
+This week
+New personal bests this week
+No workouts this week yet
+Close wellness editing
+Set a goal
+View progress
+Other entries
+New record: {0} — {1}
+Three steps and your weekly summary will appear here
++ Sleep, energy, muscles, stress
+More about how you feel
+Today's workouts
+Sets: {0}
+Volume: {0}
+Log activity
+No programme · based on your workouts
+Last workout: {0}
+Repeat workout
+Empty workout
+No workouts logged today
+Choose a workout on the left to open it here.
+Now: {0}
+
+# UX-10 - Program report
+First
+Latest
+Exercise results
+Variation history
+Variation
+Before → after
+Progress
+Prescribed
+Performed
+Return
+Summary
+Substitutions
+substitution
+Substitution
+returned to the original
+return to the original exercise
+first result
+no change
+weight and reps differ, so a direct comparison is not available
+Direct strength comparison is not available
+Range of motion increased
+A harder variation was mastered
+Performed without assistance
+Conditions were made easier
+Execution changed
+{0} working weight
+{0} workout
+{0} workouts
+{0} workouts
+Originally prescribed
+From the program · {0} variation
+From the program · {0} variations
+From the program · {0} variations
+Variation history: {0}
+Strength progress is calculated only within the same variation: the same exercise, equipment, number of dumbbells, step, support and band assistance. Strength is based on estimated 1RM (Brzycki formula, sets of up to 10 reps). If the variation changes, the first and latest results are shown together but no strength percentage is calculated: less weight with a step means greater range of motion, not a setback.
+Strength progress
+New variations mastered
+{0} of {1} exercises are comparable
+{0} of {1} exercises are comparable
+two dumbbells
+one dumbbell
+with a step
+with hand support
+without support
+full range of motion
+partial range of motion
+underhand grip
+neutral grip
+wide grip
+
+# UX-07 - Journal workout detail
+Different variation
+Assistance
+Warm-up
+Drop set
+It is not specified whether one dumbbell or two were used.
+Assisted pull-up machine
+Smith machine
+
+# UX strength chart tooltip metrics
+Working weight chart, kg
+Working weight: {0}

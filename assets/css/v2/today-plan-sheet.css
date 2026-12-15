@@ -1,0 +1,97 @@
+/* Archive 03: read-only plan preview, opening from the planning card. */
+#ovtoday[data-today-state=planned] .today-plan-open {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s1);
+  width:100%;
+  min-height:44px;
+  margin:0 0 var(--s1);
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  font-family:var(--text);
+  font-size:var(--body);
+  font-weight:600;
+  line-height:24px;
+  text-align:start;
+  overflow-wrap:anywhere;
+}
+#ovtoday .today-plan-open > span { min-width:0; }
+#ovtoday .today-plan-open::after {
+  content:"";
+  flex:none;
+  width:8px;
+  height:8px;
+  margin-inline-end:var(--s0);
+  border-right:1.5px solid currentcolor;
+  border-bottom:1.5px solid currentcolor;
+  transform:rotate(-45deg);
+}
+#ovtoday .today-plan-open:focus-visible,
+#todayPlanSheet button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+html:has(#todayPlanSheet[open]),
+html:has(#todayPlanSheet[open]) #appView { overflow:hidden; }
+#todayPlanSheet {
+  box-sizing:border-box;
+  inset:auto 0 0;
+  width:100%;
+  max-width:100%;
+  max-height:86dvh;
+  margin:0;
+  padding:0;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:var(--shell-square);
+  border-start-start-radius:var(--rl);
+  border-start-end-radius:var(--rl);
+  overscroll-behavior:contain;
+  overflow:auto;
+}
+#todayPlanSheet::backdrop { background:var(--scrim); }
+#todayPlanSheet .today-plan-content {
+  padding:var(--s1) max(var(--s2),env(safe-area-inset-right))
+          max(var(--s2),env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left));
+}
+#todayPlanSheet .today-plan-grab {
+  display:block;
+  width:36px;
+  height:4px;
+  margin:var(--s0) auto var(--s1);
+  border-radius:var(--r);
+  background:var(--line);
+}
+#todayPlanSheet .today-plan-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:start;
+  gap:var(--s1);
+  margin-block-end:var(--s1);
+}
+#todayPlanSheet .today-plan-heading > div { min-width:0; overflow-wrap:anywhere; }
+#todayPlanSheet h2 { margin:0; font-family:var(--text); font-size:var(--section); font-weight:700; line-height:28px; }
+#todayPlanSheet .note { margin:4px 0 0; }
+#todayPlanSheet .today-plan-close { flex:none; min-width:44px; min-height:44px; }
+#todayPlanSheet .ovpl { list-style:none; margin:0; padding:0; }
+#todayPlanSheet .ovpl > li {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px var(--s1);
+  min-height:var(--row);
+  margin:0;
+  padding:var(--s1) 0;
+  border-top:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
+#todayPlanSheet .ovpl > li::before { content:none; }
+#todayPlanSheet .ovpl .ovpn { flex:1 1 52%; color:var(--ink); font-size:var(--caption); font-weight:400; white-space:normal; overflow:visible; }
+#todayPlanSheet .ovpl :is(.ovps,.ovpw) { color:var(--mute); font-size:var(--caption); white-space:normal; order:0; }
+#todayPlanSheet .ovpl .today-plan-hint { flex:0 1 100%; }
+#todayPlanSheet .today-plan-start { width:100%; min-height:52px; margin-top:var(--s2); }
+@media (min-width:900px) {
+  #todayPlanSheet { inset:0; width:440px; margin:auto; border-radius:var(--rl); }
+  #todayPlanSheet .today-plan-content { padding:var(--s2); }
+}
