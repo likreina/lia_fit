@@ -7,6 +7,14 @@
   font-size:var(--journal-caption);
   font-weight:600;
 }
+.journal-week > h3 {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 12px;
+}
+.journal-week-summary { white-space:nowrap; }
 .journal-rows {
   list-style:none;
   margin:0;
@@ -29,6 +37,27 @@
   border:none;
   color:var(--ink);
   border-radius:var(--r);
+}
+#wk .journal-row:has(> .journal-row-sport) { grid-template-columns:40px minmax(0,1fr) auto; }
+.journal-row-sport {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border-radius:var(--round);
+  background:var(--soft);
+  color:var(--d4);
+}
+.journal-row-sport[data-journal-sport-mark="strength"] { color:var(--d1); }
+.journal-row-sport[data-journal-sport-mark="run"] { color:var(--d2); }
+.journal-row-sport svg {
+  width:24px;
+  height:24px;
+  fill:none;
+  stroke:currentcolor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 .journal-row-text { display:grid; min-width:0; gap:4px; line-height:1.25; }
 .journal-row-text b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -60,6 +89,12 @@
 .journal-item { --sh2:none; }
 .journal-item:hover { transform:none; }
 @media (max-width:1023px) {
+  /* Archive 04: show the workout name in full in the narrow Journal list. */
+  #wk .journal-row { min-height:64px; }
+  #wk .journal-row-text b {
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
   #tab-journal > .wrap:has(#workoutCard:not([hidden])) > :not(#journalSplit) { display:none; }
 }
 /* На компьютере левый список и карточка прокручиваются отдельно. Шапка

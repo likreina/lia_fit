@@ -50,7 +50,9 @@ export function renderJournalCalendarGrid(projection, {
     const markers = records.length ? `<span class="journal-calendar-records" aria-hidden="true">${records.map(record =>
       `<span class="journal-calendar-record" data-sport="${escaped(record.sport)}">${escaped(formatRecordTitle(record))}</span>`,
     ).join('')}</span>` : '';
-    return `<td><button class="journal-calendar-day" type="button" data-date="${iso}" aria-label="${label}" aria-pressed="${selectedDate === date}"${current}>${number}${markers}</button></td>`;
+    const descriptionId='journal-calendar-records-'+iso;
+    const description=records.length?`<span hidden id="${descriptionId}">${escaped(records.map(formatRecordTitle).join('; '))}</span>`:'';
+    return `<td><button class="journal-calendar-day" type="button" data-date="${iso}" aria-label="${label}" aria-pressed="${selectedDate === date}"${current}${description?` aria-describedby="${descriptionId}"`:''}>${number}${markers}</button>${description}</td>`;
   };
 
   return `<table class="journal-calendar" data-qa="journal-calendar"><caption data-qa="calendar-month">${escaped(formatMonth(projection.month))}</caption><thead><tr>${columns}</tr></thead><tbody>${projection.weeks.map(week => `<tr>${week.map(cell).join('')}</tr>`).join('')}</tbody></table>`;
