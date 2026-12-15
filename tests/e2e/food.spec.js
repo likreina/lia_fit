@@ -1,6 +1,10 @@
 import {test, expect, withToken} from './fixtures.js';
 
 test.describe('питание', () => {
+  test.beforeEach(async ({page})=>{
+    // This suite uses the included food catalogue and an in-memory GitHub fixture.
+    await page.route(/^https:\/\/(search|world)\.openfoodfacts\.org\//,route=>route.fulfill({json:{hits:[]}}));
+  });
   test('цель → норма по формулам, запись еды и воды сохраняются в GitHub', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#food');
