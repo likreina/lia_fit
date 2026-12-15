@@ -55,8 +55,12 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
   :root { --dock:64px; }
   .tabs { padding-bottom:env(safe-area-inset-bottom); border-top:1px solid var(--line); }
   .rail { justify-content:space-evenly; gap:2px; }
-  .rail > a { flex:1 1 auto; flex-direction:column; justify-content:center; min-width:44px; min-height:var(--dock); gap:4px; padding:4px 1px; font-size:var(--nav-label); line-height:1.2; letter-spacing:-.025em; }
+  /* Archive 02: the active icon is red, while its label uses foreground contrast. */
+  .rail > a { flex:1 1 auto; flex-direction:column; justify-content:center; min-width:44px; min-height:var(--dock); gap:2px; padding:4px 1px; font-size:var(--nav-label); line-height:20px; }
   .rail > a span { text-align:center; overflow-wrap:anywhere; }
+  .rail > a .ti { width:24px; height:24px; }
+  .rail > a[aria-current=page] { color:var(--ink); background:transparent; font-weight:600; }
+  .rail > a[aria-current=page] .ti { color:var(--acc-ink); }
   .rail > .sbrand, .rail > .sfoot { display:none; }
   #st[data-sync]:not([data-sync=pending],[data-sync=error]) { display:none; }
   header.band .wrap { flex-wrap:wrap; gap:4px; }
@@ -92,8 +96,16 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
   .rail .sfoot:empty { display:none; }
   .rail .sfoot .mi { display:flex; width:100%; justify-content:start; gap:10px; min-height:44px; padding:8px; }
   .rail .sfoot .mi i { width:20px; flex:none; font-style:normal; }
-  #subw { flex-direction:column; padding:0 0 0 24px; gap:6px; }
-  #subw a { justify-content:start; white-space:normal; }
+  #subw { flex-direction:column; padding:0 0 0 24px; gap:0; }
+  /* Archive 02 distinguishes the desktop subsection from its parent via a red edge. */
+  #subw a {
+    justify-content:start; white-space:normal;
+    color:var(--mute); background:none; border-color:transparent;
+    border-inline-start:2px solid transparent;
+  }
+  #subw a[aria-current=page] {
+    color:var(--ink); background:none; border-inline-start-color:var(--acc); font-weight:600;
+  }
   #journalSplit { display:grid; grid-template-columns:minmax(0,360px) minmax(0,1fr); gap:16px; align-items:start; }
   #workoutCard { position:sticky; top:80px; }
   #journalSplit:not(:has(#workoutCard:not([hidden]))) #workoutPlaceholder { display:block; margin-block-start:64px; }
@@ -171,6 +183,86 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
   #bento .today-quick > :is(a,button) { flex-direction:row; min-height:64px; }
 }
 #ovtoday .today-past { min-height:44px; }
+
+/* UX-03 · макет 03 / plan: одна рамка, план раскрывается прежним <summary>. */
+#ovtoday[data-today-state=planned] { padding:var(--s2); }
+#ovtoday[data-today-state=planned] > .ovplan {
+  --sh1:none;
+  background:none;
+  border:0;
+  margin:0;
+  padding:0;
+}
+#ovtoday[data-today-state=planned] .ovpk {
+  margin:0;
+  font-family:var(--text);
+  font-size:var(--caption);
+  font-weight:400;
+  line-height:20px;
+}
+#ovtoday[data-today-state=planned] .today-plan > summary {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:var(--s1);
+  list-style:none;
+  margin:0 0 var(--s1);
+  padding:0;
+  font-family:var(--text);
+  font-size:var(--body);
+  font-weight:600;
+  line-height:24px;
+  letter-spacing:normal;
+}
+#ovtoday[data-today-state=planned] .today-plan > summary::-webkit-details-marker { display:none; }
+#ovtoday[data-today-state=planned] .today-plan > summary::after {
+  content:"";
+  flex:none;
+  width:8px;
+  height:8px;
+  margin-inline-end:var(--s0);
+  border-right:1.5px solid currentcolor;
+  border-bottom:1.5px solid currentcolor;
+  transform:rotate(-45deg);
+}
+#ovtoday[data-today-state=planned] .today-plan[open] > summary::after { transform:rotate(45deg); }
+#ovtoday[data-today-state=planned] .today-plan > summary:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+#ovtoday[data-today-state=planned] .ovpgo { margin:0; line-height:24px; }
+/* Dark desktop hover keeps the approved red fill for white-text contrast.
+   The existing border changes color instead of lightening the background. */
+@media (hover:hover) and (pointer:fine) {
+  :root[data-theme=dark] #ovtoday[data-today-state=planned] .primary.ovpgo:hover:not(:disabled,[aria-disabled=true]) {
+    background:var(--acc);
+    border-color:var(--on-acc);
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-color-scheme:dark) {
+  :root:not([data-theme]) #ovtoday[data-today-state=planned] .primary.ovpgo:hover:not(:disabled,[aria-disabled=true]) {
+    background:var(--acc);
+    border-color:var(--on-acc);
+  }
+}
+
+#ovtoday[data-today-state=planned] > .today-past {
+  display:flex;
+  width:fit-content;
+  min-width:44px;
+  max-width:100%;
+  margin:0 auto;
+  padding-inline:var(--s1);
+  align-items:center;
+  justify-content:center;
+  border:0;
+  background:none;
+  color:var(--ink);
+  font-size:var(--caption);
+  font-weight:400;
+  line-height:20px;
+  text-align:center;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  white-space:normal;
+}
 
 #sectionHead #todayMore { margin-inline-start:auto; border:1px solid var(--line); border-radius:var(--r); }
 #todayPrefs .today-prefs-form { max-width:480px; }
