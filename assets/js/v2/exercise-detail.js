@@ -1,4 +1,5 @@
 import {libraryLabels} from './library-catalog.js';
+import {getLang} from '../i18n.js';
 
 // Шапка карточки из справочника. Из других разделов «Техника» остаётся прежним диалогом.
 const $ = s => document.querySelector(s);
@@ -134,12 +135,24 @@ export function initExerciseDetail() {
   placeLibraryDetail();
   const popover = $('#exerciseDetailActions'), more = $('#exerciseDetailMore');
   const [picture, youtube] = popover.querySelectorAll('a');
+  const illustration = $('#tqill'), imageSource = illustration.querySelector('a');
+  const image = imageSource.querySelector('img'), caption = illustration.querySelector('figcaption');
+  const videoSource = $('#tqyt');
+  const imageFailure = document.createElement('p');
+  imageFailure.className='note exercise-media-error';
+  imageFailure.translate=false;
+  imageFailure.hidden=true;
+  caption.before(imageFailure);
+  const failureText={
+    ru:'Не удалось загрузить иллюстрацию. Подсказки по технике и ссылки остаются доступны.',
+    en:'The illustration could not be loaded. Technique tips and links are still available.',
+    de:'Die Illustration konnte nicht geladen werden. Hinweise zur Technik und Links bleiben verfügbar.',
+  };
   let previousTitle;
   function update() {
     const library = document.documentElement.dataset.tab === 'library';
     placeLibraryDetail();
     markLibrarySelection();
-    const imageSource = $('#tqill a'), videoSource = $('#tqyt');
     const isOpen = card.classList.contains('on') && !card.classList.contains('out');
     if (library && isOpen && previousTitle!==title.textContent) {
       previousTitle=title.textContent;
@@ -147,21 +160,40 @@ export function initExerciseDetail() {
       dialog.scrollTop=0;
     }
     if (!isOpen) {previousTitle=null;detailFocus=null;}
-    const actions = library && isOpen && (!card.dataset.libraryPanel || card.dataset.libraryPanel==='technique') && !$('#tqill').hidden && imageSource.hasAttribute('href') && videoSource.hasAttribute('href');
-    more.hidden = !actions;
+    const onTechnique = library && isOpen && (!card.dataset.libraryPanel || card.dataset.libraryPanel==='technique');
+    const hasIllustration = !illustration.hidden && imageSource.hasAttribute('href') && image.hasAttribute('src');
+    const failed = library && hasIllustration && image.complete && image.naturalWidth===0;
+    const active = document.activeElement;
+    imageSource.hidden=failed;
+    caption.hidden=failed;
+    if(failed){
+      const message=failureText[getLang()]||failureText.en;
+      if(imageFailure.textContent!==message)imageFailure.textContent=message;
+    }
+    imageFailure.hidden=!failed;
+    picture.hidden=!hasIllustration||failed;
+    youtube.hidden=!videoSource.hasAttribute('href');
+    const actions=onTechnique&&(!picture.hidden||!youtube.hidden);
+    more.hidden=!actions;
     if (!actions) {
       if (popover.matches(':popover-open')) popover.hidePopover();
       if (!isOpen) card.scrollTop = 0;
       return;
     }
-    picture.href = imageSource.href;
-    youtube.href = videoSource.href;
+    if(!picture.hidden)picture.href=imageSource.href;
+    else picture.removeAttribute('href');
+    if(!youtube.hidden)youtube.href=videoSource.href;
+    if(failed&&active===picture&&!youtube.hidden&&popover.matches(':popover-open'))youtube.focus({preventScroll:true});
+    if(failed&&active===imageSource&&!youtube.hidden)videoSource.focus({preventScroll:true});
   }
   const observer = new MutationObserver(update);
   observer.observe(card, {attributes:true,attributeFilter:['class','data-library-panel']});
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-tab']});
-  observer.observe($('#tqill'),{attributes:true,attributeFilter:['hidden']});
-  observer.observe($('#tqyt'),{attributes:true,attributeFilter:['href']});
+  observer.observe(illustration,{attributes:true,attributeFilter:['hidden']});
+  observer.observe(image,{attributes:true,attributeFilter:['src']});
+  observer.observe(videoSource,{attributes:true,attributeFilter:['href']});
+  image.addEventListener('load',update);
+  image.addEventListener('error',update);
   popover.addEventListener('beforetoggle',e=>{
     if(e.newState==='open'){
       const bounds=bar.getBoundingClientRect(), anchor=more.getBoundingClientRect();
