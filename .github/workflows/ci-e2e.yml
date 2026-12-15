@@ -7,6 +7,10 @@ on:
         description: 'Полный SHA, переданный обычным CI либо зафиксированный публикацией'
         type: string
         required: true
+      lane:
+        description: Целевая ветка публикации; пусто для обычного CI
+        type: string
+        default: ''
       cache-npm:
         description: Кэш npm для обычного CI на SHA события
         type: boolean
@@ -26,24 +30,57 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: ${{ inputs.lane != '' && '0' || '1' }}
+      - uses: actions/checkout@v5
+        if: github.event_name == 'pull_request' && inputs.lane == 'develop'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
 
       - name: Проверяемый коммит
+        shell: bash
         env:
           EXPECTED_SHA: ${{ inputs.ref }}
+          RELEASE_LANE: ${{ inputs.lane }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          actual=$(git rev-parse HEAD)
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ -n "$RELEASE_LANE" && "$EVENT_NAME" != pull_request ]]; then
+            # The initial checkout is the event SHA, never a release input.
+            [[ "$(git rev-parse --verify HEAD)" == "$EVENT_SHA" ]]
+            case "$EVENT_NAME:$EVENT_REF" in
+              push:refs/heads/main|push:refs/heads/develop|workflow_dispatch:refs/heads/main|workflow_dispatch:refs/heads/develop) ;;
+              *) echo "::error::Недопустимый контекст публикации"; exit 1 ;;
+            esac
+            case "$RELEASE_LANE" in
+              main|develop) ;;
+              *) echo "::error::Неизвестная целевая ветка публикации"; exit 1 ;;
+            esac
+            approved_tip="$(git rev-parse --verify "refs/remotes/origin/${RELEASE_LANE}^{commit}")"
+            [[ "$(git cat-file -t "$EXPECTED_SHA")" == commit ]]
+            if ! git merge-base --is-ancestor "$EXPECTED_SHA" "$approved_tip"; then
+              echo "::error::SHA не входит в историю целевой ветки $RELEASE_LANE"
+              exit 1
+            fi
+            git -c core.hooksPath=/dev/null checkout --detach "$EXPECTED_SHA"
+          fi
+          actual="$(git rev-parse --verify HEAD)"
           printf 'E2E проверяет %s\n' "$actual" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$actual" = "$EXPECTED_SHA"
+          [[ "$actual" == "$EXPECTED_SHA" ]]
 
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: ${{ inputs.cache-npm && 'npm' || '' }}
-          package-manager-cache: ${{ inputs.cache-npm }}
+          cache: ${{ (inputs.cache-npm && inputs.lane == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.cache-npm && inputs.lane == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
 
       - run: npm ci
 
