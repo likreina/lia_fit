@@ -7,6 +7,14 @@
   font-size:var(--journal-caption);
   font-weight:600;
 }
+.journal-week > h3 {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 12px;
+}
+.journal-week-summary { white-space:nowrap; }
 .journal-rows {
   list-style:none;
   margin:0;

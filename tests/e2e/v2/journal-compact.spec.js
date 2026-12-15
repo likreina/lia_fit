@@ -8,7 +8,7 @@ function fixtures(repo) {
   repo.data.profile.acts=[run];
 }
 const matrix=[
-  ['ru','Тренировка','декабрь'],
+  ['ru','Тренировка','декабря'],
   ['en','Workout','December'],
   ['de','Training','Dezember'],
 ];
@@ -21,9 +21,13 @@ for(const [lang,fallback,month] of matrix){
     await page.setViewportSize({width,height:844});
     await page.goto('/app/#journal?startDate=2026-01-01');
     const journal=page.locator('#wk'), detail=page.locator('#workoutCard');
-    await expect(journal.locator('.journal-period')).toHaveCount(2,{timeout:25000});
+    await expect(journal.locator('.journal-week')).toHaveCount(3,{timeout:25000});
+    expect(await journal.locator('.journal-week').evaluateAll(rows=>rows.map(row=>row.dataset.weekStart))).toEqual([
+      '2026-12-14','2026-12-07','2026-09-14',
+    ]);
     await expect(journal.locator('.journal-period').first().locator('h3')).toContainText(new RegExp(month,'i'));
-    await expect(journal.locator('.journal-period:nth-child(1) [data-card]')).toHaveCount(2);
+    await expect(journal.locator('[data-week-start="2026-12-14"] [data-card]')).toHaveAttribute('data-card','qa-lift');
+    await expect(journal.locator('[data-week-start="2026-12-07"] [data-card]')).toHaveAttribute('data-card','activity:qa-run');
     await expect(journal.locator('[data-card="qa-sep"] b')).toHaveText(fallback);
     expect((await journal.locator('[data-card="qa-lift"] .journal-meta').innerText())).not.toMatch(/0:00|44|52/);
     expect((await journal.locator('[data-card="qa-sep"] .journal-meta').innerText())).toContain('52');

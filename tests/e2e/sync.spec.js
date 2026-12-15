@@ -1,5 +1,6 @@
 // Сохранение в GitHub при сбоях: локальные данные не теряются, повтор не создаёт дублей.
 import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
+import {journalCivilWeek} from '../../assets/js/v2/journal-week-groups.js';
 
 // Следующие n записей (PUT) отвечают ошибкой status; чтение работает как обычно
 async function failPuts(page, status, n = Infinity) {
@@ -24,7 +25,7 @@ async function addWorkout(page, date) {
   await page.locator('#form button[type=submit]').click();
   await expect(page).toHaveURL(/#journal$/);
   const localDate = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(date));
-  const entry = page.locator(`#wk [data-month="${date.slice(0, 7)}"] [data-card]`, {
+  const entry = page.locator(`#wk [data-week-start="${journalCivilWeek(date).start}"] [data-card]`, {
     has: page.locator('.journal-meta', {hasText: new RegExp(`^${localDate} ${date.slice(0, 4)}(?: ·|$)`)}),
   });
   await expect(entry).toHaveCount(1);
