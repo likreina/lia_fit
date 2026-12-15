@@ -418,9 +418,26 @@ export function createShell(app) {
   }
   function status({text,pending,local,bad,demo,connected}) {
     const state=demo?'demo':pending?'pending':bad?'error':text.endsWith('…')?'busy':connected?'synced':'local';
-    $('#st').dataset.sync=state;
+    const indicator=$('#st'), view=viewport();
+    let anchor=null;
+    // These two status surfaces are in flow. Preserve the visible content only
+    // when the surface that can resize is already above the active scrollport.
+    if(position()>0&&indicator.dataset.sync!==state) {
+      const top=view===window?0:view.getBoundingClientRect().top;
+      if($('#shellAlerts').getBoundingClientRect().bottom<=top) {
+        anchor=tab()==='profile'&&$('#syncPanel').getBoundingClientRect().bottom<=top
+          ? $('#pf_body') : $('#main');
+      }
+    }
+    const before=anchor?.getBoundingClientRect().top;
+    indicator.dataset.sync=state;
     const note=local&&!demo ? tr('Сохранено на устройстве') : text;
     $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает синхронизации')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
+    if(anchor) {
+      // Read after layout; engines which already anchor the content report no shift.
+      const moved=anchor.getBoundingClientRect().top-before;
+      if(moved) view.scrollTo({top:position()+moved,behavior:'instant'});
+    }
   }
   // Встроенные формы живут внутри раздела. Снимок остаётся только в памяти страницы.
   const edited=new Map();
