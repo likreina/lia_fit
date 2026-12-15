@@ -1,33 +1,33 @@
-/* Archive 05: running facts are three adjacent cells, not auto-wrapping tiles. */
-.ux-run-summary, .ux-run-summary-time { --ux-run-caption:var(--caption,14px); --ux-run-value:var(--section,20px); }
-#sp_run + .ux-run-summary {
+/* Archive 05: distance facts are three adjacent cells, not auto-wrapping tiles. */
+.ux-distance-summary, .ux-distance-time { --ux-distance-caption:var(--caption,14px); --ux-distance-value:var(--section,20px); }
+.ux-distance-summary {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   margin:var(--s2,16px) 0 0;
 }
-.ux-run-summary > div {
+.ux-distance-summary > div {
   min-width:0;
   padding-inline:var(--s1,8px);
   overflow-wrap:anywhere;
 }
-.ux-run-summary > div:first-child { padding-inline-start:0; }
-.ux-run-summary > div:last-child { padding-inline-end:0; }
-.ux-run-summary > div + div { border-inline-start:1px solid var(--line); }
-.ux-run-summary :is(dt,.ux-run-summary-unit), .ux-run-summary-time {
+.ux-distance-summary > div:first-child { padding-inline-start:0; }
+.ux-distance-summary > div:last-child { padding-inline-end:0; }
+.ux-distance-summary > div + div { border-inline-start:1px solid var(--line); }
+.ux-distance-summary :is(dt,.ux-distance-unit), .ux-distance-time {
   color:var(--mute);
-  font-size:var(--ux-run-caption);
-  line-height:var(--ux-run-value);
+  font-size:var(--ux-distance-caption);
+  line-height:var(--ux-distance-value);
 }
-.ux-run-summary dd, .ux-run-summary-time dd { margin:0; }
-.ux-run-summary-value {
+.ux-distance-summary dd, .ux-distance-time dd { margin:0; }
+.ux-distance-value {
   display:block;
-  font-size:var(--ux-run-value);
+  font-size:var(--ux-distance-value);
   line-height:28px;
   font-weight:600;
 }
-.ux-run-summary-unit { display:block; }
-.ux-run-summary-time { display:flex; flex-wrap:wrap; gap:var(--s0,4px); margin:var(--s2,16px) 0 0; }
+.ux-distance-unit { display:block; }
+.ux-distance-time { display:flex; flex-wrap:wrap; gap:var(--s0,4px); margin:var(--s2,16px) 0 0; }
 @media (max-width:359px) {
   /* The caption can use the ending gutter without changing the column or value geometry. */
-  .ux-run-summary > div:not(:last-child) dt { margin-inline-end:calc(0px - var(--s1,8px)); }
+  .ux-distance-summary > div:not(:last-child) dt { margin-inline-end:calc(0px - var(--s1,8px)); }
 }

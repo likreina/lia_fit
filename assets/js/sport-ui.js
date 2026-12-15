@@ -6,6 +6,7 @@ import {actKcal} from './activity-ui.js';
 import {t, tr} from './i18n.js';
 import {overviewMetrics} from './v2/progress-overview.js';
 import {runningSummaryHTML} from './v2/sport-running-summary.js';
+import {swimmingSummaryHTML} from './v2/sport-swimming-summary.js';
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 // 0 и «нет данных» различаем: если длительность не записана, показываем «—», а не «0 мин»
@@ -19,8 +20,8 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null) {
   const {from, to} = period ?? {from: addDays(today, -27), to: today};
   const empty = period ? 'За выбранный период тренировок нет.' : 'За 4 недели тренировок нет.';
   const kcalOf = s => s.legacy === 'workout' ? s.kcal : actKcal(acts.find(a => a.id === s.id) || {}, kg);
-  // A running-only profile has no sport selector; its 'all' view is already running-specific.
-  const runningDetail = period && (f === 'run' || (f === 'all' && mySports(P).every(s => s.id === 'run') && S0.every(s => s.sport === 'run')));
+  // For a single configured and recorded sport the Overview has no selector; its 'all' view is already specific.
+  const distanceView = id => period && (f === id || (f === 'all' && mySports(P).every(s => s.id === id) && S0.every(s => s.sport === id)));
   const o = overall(S, from, to, kcalOf);
   const ids = [...new Set([...mySports(P).map(s => s.id), ...S.map(s => s.sport)])].filter(id => id !== 'strength' && (f === 'all' || id === f));
   const card = id => {
@@ -37,8 +38,9 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null) {
     const goal = my?.goal ? `<p class="spgoal"><span class="trl">Цель</span> ${esc(my.goal)}${gp ? gp.done ? ' — <b class="up">выполнена</b>'
       : [g.s && gp.fact ? ` — факт: <b>${esc(mmss(gp.fact))}</b> на ${esc(D(g.m))}` : '', g.s && gp.est ? ` — оценка по темпу: ≈ ${esc(mmss(gp.est))} <small>(не засчитывается)</small>` : '',
         !g.s && gp.longestOne ? ` — без остановки пока ${esc(D(gp.longestOne))}` : ''].join('') : ''}</p>` : '';
+    const distanceRenderer = (id === 'run' || id === 'swim') && distanceView(id) ? (id === 'run' ? runningSummaryHTML : swimmingSummaryHTML) : null;
     return `<section class="panel spcard" aria-labelledby="sp_${id}"><h3 id="sp_${id}">${esc(sp.n)}</h3>
-      ${st.n ? (runningDetail && id === 'run' ? runningSummaryHTML(st, st.sec > 0 ? hm(st.sec) : null) : `<dl class="trk">${rows}</dl>`) : `<p class="note">${esc(tr(empty))}</p>`}
+      ${st.n ? (distanceRenderer ? distanceRenderer(st, st.sec > 0 ? hm(st.sec) : null) : `<dl class="trk">${rows}</dl>`) : `<p class="note">${esc(tr(empty))}</p>`}
       ${recs ? `<p class="ovl">${esc(tr(period ? 'Рекорды за всё время' : 'Рекорды'))}</p><ul class="sprec">${recs}</ul>` : ''}${goal}</section>`;
   };
   const by = Object.entries(o.by).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...by.map(x => x[1]));
