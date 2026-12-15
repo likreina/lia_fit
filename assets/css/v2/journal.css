@@ -269,3 +269,80 @@
     align-self:start;
   }
 }
+
+@media (max-width:599px) {
+  /* The DOM matches this sequence; period disclosure and ⋯ stay native. */
+  #tab-journal .journalToolbar :is(.jfilt,.jhead) { grid-row:1; }
+  #tab-journal .journalToolbar #jsp { grid-row:2; }
+}
+
+/* Archive 04 mobile period sheet; native dialog and existing live controls. */
+@media (max-width:599px) {
+  #tab-journal .jfilt[data-period-sheet] > .jsumbox { display:none; }
+}
+html:has(#journalPeriodSheet[open]),
+html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
+#journalPeriodSheet {
+  box-sizing:border-box;
+  inset:auto 0 var(--kb,0px);
+  width:100%;
+  max-width:100%;
+  max-height:min(86dvh,calc(var(--vvh,100dvh) - var(--s1)));
+  margin:0;
+  padding:0;
+  color:var(--ink);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--shell-square);
+  border-start-start-radius:var(--rl);
+  border-start-end-radius:var(--rl);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#journalPeriodSheet::backdrop { background:var(--scrim); }
+.journal-period-content {
+  padding:var(--s1) max(var(--s2),env(safe-area-inset-right))
+          max(var(--s2),env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left));
+}
+.journal-period-grab {
+  display:block;
+  width:36px;
+  height:4px;
+  margin:var(--s0) auto var(--s1);
+  border-radius:var(--r);
+  background:var(--line);
+}
+#journalPeriodSheet .journal-period-heading {
+  display:flex;
+  gap:var(--s1);
+  align-items:center;
+  justify-content:space-between;
+}
+#journalPeriodSheet .journal-period-heading h2 {
+  margin:0;
+  font-size:var(--section);
+  line-height:28px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+#journalPeriodSheet .journal-period-close {
+  flex:none;
+  min-width:var(--tap);
+  min-height:var(--tap);
+}
+#journalPeriodSheet .jsumbox {
+  --sh1:none;
+  margin:0;
+  padding:0;
+  border:0;
+}
+#journalPeriodSheet .jsumbox h3 { display:none; }
+#journalPeriodSheet .jbar {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--s1);
+}
+#journalPeriodSheet .jbar label.f { width:auto; min-width:0; }
+#journalPeriodSheet .jbar :is(input,button) { width:100%; min-width:0; min-height:var(--tap); }
+#journalPeriodSheet .jbar button { grid-column:auto; grid-row:auto; }
+#journalPeriodSheet :is(button,input):focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
