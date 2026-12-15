@@ -5,9 +5,9 @@ import {dLong,e1Rec,esc,fmt,gymName,sr,wTxt} from '../core.js';
 import {getLang,tr} from '../i18n.js';
 
 const copy={
-  ru:{weight:'Последний рабочий вес',help:'Последняя помощь',estimate:'Рекорд ≈1ПМ',workouts:'Тренировок',scope:'В сопоставимых условиях',recent:'Последние тренировки',empty:'Ещё нет в дневнике',later:'После первой тренировки здесь появится история этого варианта.',progress:'Весь прогресс и рекорды',warm:'разминка'},
-  en:{weight:'Last working weight',help:'Last assistance',estimate:'Best estimated 1RM',workouts:'Sessions',scope:'Under comparable conditions',recent:'Recent workouts',empty:'Not in the diary yet',later:'This variant’s history will appear here after the first workout.',progress:'All progress and records',warm:'warm-up'},
-  de:{weight:'Letztes Arbeitsgewicht',help:'Letzte Unterstützung',estimate:'Bester geschätzter 1RM',workouts:'Trainings',scope:'Unter vergleichbaren Bedingungen',recent:'Letzte Trainings',empty:'Noch nicht im Tagebuch',later:'Nach dem ersten Training erscheint hier der Verlauf dieser Variante.',progress:'Fortschritt und Rekorde ansehen',warm:'Aufwärmen'},
+  ru:{weight:'Последний рабочий вес',help:'Последняя помощь',estimate:'Рекорд ≈1ПМ',workouts:'Тренировок',scope:'В сопоставимых условиях',recent:'Последние тренировки',empty:'Ещё нет в дневнике',later:'После первой тренировки здесь появятся рабочий вес, рекорды и история этого варианта.',progress:'Весь прогресс и рекорды',warm:'разминка',archive:'Архив',warmOnly:'Разминка не считается рабочим подходом. Рабочего веса и рекорда пока нет.',archivedOnly:'Здесь только архивные тренировки. Они остаются в истории, но не учитываются в текущем рабочем весе и рекордах.'},
+  en:{weight:'Last working weight',help:'Last assistance',estimate:'Best estimated 1RM',workouts:'Sessions',scope:'Under comparable conditions',recent:'Recent workouts',empty:'Not in the diary yet',later:'After the first workout, this variant’s working weight, records, and history will appear here.',progress:'All progress and records',warm:'warm-up',archive:'Archived',warmOnly:'Warm-ups do not count as working sets. There is no current working weight or record yet.',archivedOnly:'Only archived workouts appear here. They stay in your history but do not count toward current working weight or records.'},
+  de:{weight:'Letztes Arbeitsgewicht',help:'Letzte Unterstützung',estimate:'Bester geschätzter 1RM',workouts:'Trainings',scope:'Unter vergleichbaren Bedingungen',recent:'Letzte Trainings',empty:'Noch nicht im Tagebuch',later:'Nach dem ersten Training erscheinen hier das Arbeitsgewicht, die Rekorde und der Verlauf dieser Variante.',progress:'Fortschritt und Rekorde ansehen',warm:'Aufwärmen',archive:'Archiv',warmOnly:'Aufwärmsätze zählen nicht als Arbeitssätze. Es gibt noch kein aktuelles Arbeitsgewicht und keinen Rekord.',archivedOnly:'Hier stehen nur archivierte Trainings. Sie bleiben im Verlauf, zählen aber nicht für aktuelles Arbeitsgewicht und Rekorde.'},
 };
 const dated=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x));
 const entries=it=>Array.isArray(it.sets)&&it.sets.length?
@@ -39,6 +39,7 @@ export function libraryDiaryModel(workouts,ex) {
 export function libraryDiaryHTML(workouts,ex) {
   const l=copy[getLang()]||copy.en,{key,sessions,latest,estimate}=libraryDiaryModel(workouts,ex);
   if(!sessions.length)return `<p class="empty" translate="no"><strong>${esc(l.empty)}</strong><br>${esc(l.later)}</p>`;
+  const status=sessions.every(w=>w.archive)?l.archivedOnly:!latest?l.warmOnly:'';
   const workText=row=>row?.w!=null&&row.w>0?tr(wTxt(row)):'—';
   const metric=(key,label,value,note='')=>`<div><span>${esc(label)}</span><strong class="ux19-diary-value" data-stat="${key}">${esc(value)}</strong>${note?`<small>${esc(note)}</small>`:''}</div>`;
   return `<div translate="no">
@@ -47,9 +48,10 @@ export function libraryDiaryHTML(workouts,ex) {
       ${metric('estimate',l.estimate,estimate==null?'—':tr(`${fmt(Math.round(estimate*10)/10)} кг`),estimate==null?'':l.scope)}
       ${metric('workouts',l.workouts,String(sessions.length))}
     </div>
+    ${status?`<p class="note ux19-diary-status">${esc(status)}</p>`:''}
     <h3>${esc(l.recent)}</h3>
     <ul class="ux19-diary-rows">${sessions.slice(0,3).map(w=>`<li><a class="ux19-diary-workout" data-ux19-out href="#journal?workout=${encodeURIComponent(w.id)}">
-      <strong>${esc(dLong(w.date))}</strong>${w.gym?` · ${esc(gymName(w.gym))}`:''}
+      <strong>${esc(dLong(w.date))}</strong>${w.gym?` · ${esc(gymName(w.gym))}`:''}${w.archive?` · ${esc(l.archive)}`:''}
       <small>${esc(w.facts.map(row=>[tr(sr(row)),row.w>0?tr(wTxt(row)):'',row.wu?l.warm:''].filter(Boolean).join(' · ')).join(' / '))}</small></a></li>`).join('')}</ul>
     <a class="btn ux19-diary-progress" data-ux19-out href="#growth?exercise=${encodeURIComponent(key)}">${esc(l.progress)}</a>
   </div>`;
