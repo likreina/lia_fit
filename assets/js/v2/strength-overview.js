@@ -50,7 +50,23 @@ export function sortStrengthGroups(groups,periodGroups,mode){
   }).map(({group})=>group);
 }
 
+// Selecting a condition redraws its controls with the new pressed state.
+function keepConditionFocus(root){
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-ser]');
+    if(!button||document.activeElement!==button)return;
+    const condition=button.dataset.ser;
+    requestAnimationFrame(()=>{
+      if(root.hidden||button.isConnected||document.activeElement!==document.body)return;
+      const current=[...root.querySelectorAll('#detail button[data-ser][aria-pressed="true"]')]
+        .find(candidate=>candidate.dataset.ser===condition);
+      current?.focus({preventScroll:true});
+    });
+  },{capture:true});
+}
+
 export function initStrengthSort(root,onChange){
+  keepConditionFocus(root);
   const box=root.querySelector('#strengthSortControl');
   const canDialog=typeof HTMLDialogElement!=='undefined'&&typeof HTMLDialogElement.prototype.showModal==='function';
   const opener=()=>box.querySelector('button');
