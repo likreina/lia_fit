@@ -99,3 +99,23 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
   backdrop-filter:none;
   -webkit-backdrop-filter:none;
 }
+
+/* Archive 04: show the prior value beside the pending correction. */
+#form .workout-edit-diff {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:var(--s0);
+  min-inline-size:0;
+  margin-block-start:var(--s0);
+  color:var(--ink);
+  font-size:var(--caption);
+  line-height:var(--section);
+  overflow-wrap:anywhere;
+}
+#form .workout-edit-diff > span { min-inline-size:0; max-inline-size:100%; }
+#form .workout-edit-diff s { color:var(--mute); }
+#form .workout-edit-diff :is(s,strong) { white-space:pre-wrap; }
+#form [data-workout-diff] > input:not([aria-invalid=true]),
+#form [data-workout-diff] > .dwrap input:not([aria-invalid=true]),
+#form [data-workout-diff] > .stp:not([aria-invalid=true]) { border-color:var(--warn); }

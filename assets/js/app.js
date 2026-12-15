@@ -1,5 +1,6 @@
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
+import {inspectWorkoutRowEdit,watchWorkoutEditDiff} from './v2/workout-edit-diff.js';
 import {createShell} from './v2/shell.js';
 import {journalDuration} from './v2/journal-units.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
@@ -65,6 +66,17 @@ function openOv(ov){
   }else overlayFocus.set(ov,document.activeElement);
   ov.classList.add('on');trap(ov);shell.open(ov)
 }
+function restoreMovedWorkoutEditOpener(opener){
+  const id=opener?.dataset?.ed,card=$('#workoutCard');
+  if(!id||!card||card.hidden||card.dataset.workout!==id||document.documentElement.dataset.tab!=='journal')return false;
+  // A width change can rebuild the inline Edit button or move actions into the desktop menu.
+  const focus=[card.querySelector('#workoutDetailBody [data-ed="'+CSS.escape(id)+'"]'),
+    card.querySelector('#workoutDetailActions #routeMore')].find(el=>el?.getClientRects().length);
+  if(!focus)return false;
+  // This is a newly rebuilt control; allow the native focus scroll so it isn't off-screen.
+  focus.focus();
+  return true;
+}
 // now — закрыть без анимации и не возвращать фокус (дальше фокус уходит в другое место)
 function closeOv(ov,fromBack,now){
   if(!ov.classList.contains('on')||ov.classList.contains('out'))return;
@@ -80,6 +92,7 @@ function closeOv(ov,fromBack,now){
       restoreExerciseOpener();
       return;
     }
+    if(!now&&wasTop&&!next&&ov.id==='ov'&&!opener?.isConnected&&restoreMovedWorkoutEditOpener(opener))return;
     if(!now&&wasTop&&opener?.isConnected&&(!next||next.contains(opener))) {
       opener.focus?.({preventScroll:true});
     }
@@ -442,7 +455,8 @@ function snapshotEdit(w){
     input.value=w.items[i]?.n??'';
     return {row,shape:editRowShape(row),values:editRowValues(row),legacyNote};
   });
-  return {id:w.id,date:w.date,shape:editFormShape(),items:JSON.stringify(w.items),rows,
+  const items=JSON.stringify(w.items);
+  return {id:w.id,date:w.date,shape:editFormShape(),items,originalItems:items?JSON.parse(items):[],rows,
     byRow:new Map(rows.map(item=>[item.row,item]))};
 }
 function boundedEditIntent(){
@@ -479,23 +493,9 @@ function applyBoundedEdit(date,edits){
   }
   const changes=new Map();
   for(const [i,raw] of edits){
-    const item=current.items[i],row=editSnapshot.rows[i].row,delta={};
-    if('n' in raw&&raw.n.trim()!==item.n)delta.n=raw.n.trim();
-    if('w' in raw){
-      const input=raw.w.trim(),w=num(input);
-      if(input&&w==null)return rejectBoundedField(row,'.fw',tr('Проверь вес'));
-      if(w!==item.w)delta.w=w;
-    }
-    if('r' in raw){
-      const r=Math.round(num(raw.r.trim())??0);
-      if(r<=0)return rejectBoundedField(row,'.fr',tr('Проверь поля:')+' '+tr('Повторы'));
-      if(r!==item.r)delta.r=r;
-    }
-    // При фактах по подходам сводка и аналитика используют sets, а не верхние w/r.
-    if(('w' in delta||'r' in delta)&&item.sets!=null&&(!Array.isArray(item.sets)||item.sets.length>0))
-      return rejectBoundedField(row,'w' in delta?'.fw':'.fr',tr('Вес и повторы здесь нельзя изменить: у упражнения сохранены отдельные подходы.'));
-    if('w' in delta&&wtOf(item)!==wtOf({...item,w:delta.w}))
-      return rejectBoundedField(row,'.fw',tr('Вес здесь нельзя изменить: в старой записи не указан способ его учёта.'));
+    const result=inspectWorkoutRowEdit(current.items[i],raw);
+    if(!result.delta)return rejectBoundedField(editSnapshot.rows[i].row,result.field,result.message);
+    const {delta}=result;
     if(Object.keys(delta).length)changes.set(i,delta);
   }
   if((!changedDate||date===current.date)&&!changes.size){closeOv($('#ov'));return null}
@@ -504,6 +504,22 @@ function applyBoundedEdit(date,edits){
   if(changes.size)next.items=current.items.map((item,i)=>changes.has(i)?{...item,...changes.get(i)}:item);
   return next;
 }
+function workoutEditDiffs(){
+  const edits=boundedEditIntent();
+  if(!edits)return [];
+  const diffs=[],date=$('#fd');
+  if(date.value&&date.value!==editSnapshot.date)
+    diffs.push({input:date,kind:'date',before:editSnapshot.date,after:date.value});
+  for(const [i,raw] of edits){
+    const original=editSnapshot.originalItems[i],row=editSnapshot.rows[i].row;
+    const {delta}=inspectWorkoutRowEdit(original,raw);
+    if(!delta)continue;
+    for(const [key,kind,selector] of [['w','weight','.fw'],['n','note','.fn']])
+      if(key in delta)diffs.push({input:row.querySelector(selector),kind,before:original[key],after:delta[key]});
+  }
+  return diffs;
+}
+watchWorkoutEditDiff($('#ov'),workoutEditDiffs);
 function openEd(w,copy,pre,hook,calendar=null){
   saveHook=hook||null;
   calendarForm=calendar;
