@@ -3009,3 +3009,18 @@ Drop set
 It is not specified whether one dumbbell or two were used.
 Assisted pull-up machine
 Smith machine
+
+# UX-11 - Progress overview
+Progress overview filters
+Period summary
+Active days
+All-time records
+No workouts in the selected period.
+Your progress will appear here
+Your summary will appear after your first workout.
+Diary details
+{0} h {1} min
+{0} min
+{0} km
+{0} m
+{0} min/km

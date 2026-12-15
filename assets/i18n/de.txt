@@ -3009,3 +3009,18 @@ Dropsatz
 Es ist nicht angegeben, ob eine oder zwei Kurzhanteln verwendet wurden.
 Klimmzugmaschine mit Unterstützung
 Multipresse
+
+# UX-11 - Progress overview
+Filter der Fortschrittsübersicht
+Zusammenfassung des Zeitraums
+Aktive Tage
+Bestleistungen aller Zeiten
+Im ausgewählten Zeitraum gab es keine Trainings.
+Hier erscheint dein Fortschritt
+Die Zusammenfassung erscheint nach deinem ersten Training.
+Details zum Tagebuch
+{0} Std. {1} Min.
+{0} Min.
+{0} km
+{0} m
+{0} Min./km
