@@ -529,10 +529,12 @@ export function programResults(p, W, opts = {}) {
     // переходы: по датам, когда менялся вариант (первый лучший подход дня)
     // R-08: «освоен новый вариант» — только впервые достигнутый более сложный вариант (амплитуда, без опоры,
     // меньше помощи); простая смена способа выполнения и возврат к уже бывшему варианту не считаются
-    const T = topBySession(all), steps = [], seen = new Set(T.length ? [compKey(T[0])] : []);
+    // П-5: у гравитрона история одна (vars), но смена помощи — отдельный шаг «освоен более сложный вариант» (R-08)
+    const stepKey = r => compKey(r) + (isAssistW(r) ? '|as:' + (+r.w || 0) : '');
+    const T = topBySession(all), steps = [], seen = new Set(T.length ? [stepKey(T[0])] : []);
     let mastered = 0;
-    for (let q = 1; q < T.length; q++) if (compKey(T[q]) !== compKey(T[q - 1])) {
-      const kind = stepKind(T[q - 1], T[q], bands), key = compKey(T[q]);
+    for (let q = 1; q < T.length; q++) if (stepKey(T[q]) !== stepKey(T[q - 1])) {
+      const kind = stepKind(T[q - 1], T[q], bands), key = stepKey(T[q]);
       if (kind !== 'same') steps.push({kind, date: T[q].date, from: cut(T[q - 1]), to: cut(T[q])});
       if (['rom', 'tech', 'self'].includes(kind) && !seen.has(key)) mastered++;
       seen.add(key);
@@ -545,7 +547,7 @@ export function programResults(p, W, opts = {}) {
     // основной результат строки: вариант с наибольшим числом тренировок (при равенстве — последний)
     const main = vars.reduce((m, v) => (v.n > m.n || (v.n === m.n && v.to >= m.to) ? v : m), vars[0]);
     const cmp = vars.filter(v => v.kind === 'strength').sort((a, b) => b.n - a.n || (a.to < b.to ? 1 : -1))[0] || null;
-    const f0 = T[0], l0 = T[T.length - 1], fv = compKey(f0) !== compKey(l0);
+    const f0 = T[0], l0 = T[T.length - 1], fv = stepKey(f0) !== stepKey(l0);
     const best = all.reduce((m, r) => (e1Rec(r) || 0) > (e1Rec(m) || 0) ? r : m, all[0]);
     return {ex, key, src: srcOf.get(key), n: all.length, sets: all.reduce((n, r) => n + setsOfRec(r).length, 0), sessions: new Set(all.map(r => r.wid || r.date)).size, used: lastR.ex, mastered, subs, subN, back, vars, steps,
       // краткий итог строки: первый и последний результат программы; прирост — только если вариант не менялся

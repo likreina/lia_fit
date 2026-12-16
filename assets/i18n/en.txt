@@ -3138,3 +3138,19 @@ Replacing with the backup was interrupted last time. The diary was left as it wa
 Replacing with the backup was completed after the restart.
 Bring back the diary from before the backup
 Replace the cloud diary with the backup
+Least assistance for each rep count
+least assistance per workout, kg (less is harder)
+Less assistance is harder. The assisted pull-up machine keeps one history at any assistance: we compare the least assistance for the same or more reps, the reps and the sets.
+No machine specified, so the comparison within this gym is provisional.
+Assistance: {0} kg
+{0} reps: assistance {1} → {2} kg
+Confirmed assistance for {0}+ reps: {1} → {2} kg
+Least assistance: {0} → {1} kg
+Total reps: {0} → {1}
+Best set: {0} → {1} reps
+Sets: {0} → {1}
+Hold: {0} → {1} s
+One workout under these conditions, nothing to compare with yet
+No change in the figures
+assistance {0} kg × {1}
+{0} reps with {1} kg assistance

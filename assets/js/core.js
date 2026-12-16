@@ -26,7 +26,7 @@ export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
 // Подходы длиннее 10 — это выносливость, у них свои рекорды (вес на это число повторов).
 export const E1_MAX=10;
 export const e1s=(w,r)=>r>0&&r<=E1_MAX?e1(w,r):null;
-export const prTxt=p=>p.kind==='reps'?repT(p.r,p.ex):`${fmt(p.w)} кг × ${p.r}`;
+export const prTxt=p=>p.kind==='assist'?`помощь ${fmt(p.aw)} кг × ${p.r}`:p.kind==='reps'?repT(p.r,p.ex)+(p.aw!=null?` с помощью ${fmt(p.aw)} кг`:''):`${fmt(p.w)} кг × ${p.r}`;
 // Прогресс упражнения — по расчётному 1ПМ: вес и повторы приводятся к одному максимуму,
 // поэтому тяжёлые подходы на 4 и лёгкие на 12 сравнимы (периодизация не искажает итог).
 // Берётся лучший подход из первых k тренировок и из последних k. Рядом — тоннаж за тренировку.
@@ -80,7 +80,8 @@ export function groups(W){
     x.ex=x.names.size>1?(famName(x.key)||x.rows[x.rows.length-1].ex):x.ex;
     // архивные записи (w.arch) видны в истории, но не участвуют в рекордах и динамике
     // разминочные подходы (wu) видны в истории, но не влияют на рекорды и прогресс
-    const calc=r=>r.asW?{...r,w:0}:r;
+    // гравитрон: вписанный вес — помощь (aw); в силовые расчёты он не входит (w:0), но сравнение по помощи идёт отдельно
+    const calc=r=>r.asW?{...r,aw:+(r.w1??r.w)||0,w:0}:r;
     const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).flatMap(workoutFacts).map(asExt).filter(r=>!r.wu&&!r.amb).map(calc);x.arch=!x.rows.some(r=>!r.arch);
     // ряды сопоставимости, свежий — первым
     const S=new Map();for(const r of cur){if(!S.has(r.ck))S.set(r.ck,[]);S.get(r.ck).push(r)}
@@ -89,7 +90,8 @@ export function groups(W){
     const wr=main.filter(r=>r.w>0);x.weighted=wr.length>0||x.rows.some(r=>r.w>0&&!r.asW);
     x.first=wr[0];x.last=wr[wr.length-1]||x.rows.filter(r=>r.w>0).pop();
     x.best=wr.reduce((m,r)=>Math.max(m,e1s(r.w,r.r)||0),0);
-    const rp=repProgress(main);x.chg=rp?rp.pct:null;
+    // П-5: у гравитрона одна история при любой помощи; процент повторов честен только при одной помощи
+    const rp=main.some(r=>r.asW)&&new Set(main.map(r=>r.aw)).size>1?null:repProgress(main);x.chg=rp?rp.pct:null;
   }
   return [...g.values()].sort((a,b)=>a.ex.localeCompare(b.ex,'ru'));
 }
@@ -225,9 +227,17 @@ export function prsOf(W,w){
     // R-01/R-03: неуточнённый вес (неизвестно число гантелей) рекордом не считается и с ним не сравнивают;
     // вес на гравитроне — помощь, а не отягощение: рекорд там — повторы при той же помощи
     if(it0.wu||ndAmb(it0))continue;const asW=isAssistW(it0),it=asW?{...it0,w:0}:asExt(it0);
+    // П-5: гравитрон — одна история при любой помощи. Рекорд помощи: меньше помощи на это или большее число
+    // повторов, чем когда-либо (огибающая, как в ядре metrics.envelope); рекорд повторов — больше повторов
+    // при той же или меньшей помощи
+    if(asW){const ck=compKey(it0,w.gym),a=+it0.w||0,prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).flatMap(workoutFacts).filter(i=>!i.wu&&compKey(i,x.gym)===ck&&i.r>0));
+      if(!prev.length||!(it0.r>0))continue;const harder=prev.filter(i=>i.r>=it0.r),eq=prev.filter(i=>(+i.w||0)>=a);
+      if(harder.length&&a<Math.min(...harder.map(i=>+i.w||0)))res.push({...it,aw:a,kind:'assist',prev:Math.min(...harder.map(i=>+i.w||0))});
+      else if(eq.length&&it0.r>Math.max(...eq.map(i=>i.r)))res.push({...it,aw:a,kind:'reps',prev:Math.max(...eq.map(i=>i.r))});
+      continue}
     // рекорд — только среди сопоставимых: тот же ключ (семейство, вариант, тренажёр/зал, число гантелей,
     // степ, опора, помощь), а не то же название — синонимы одного варианта сравниваются вместе (EX-10)
-    const ck=compKey(it0,w.gym),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).flatMap(workoutFacts).filter(i=>!i.wu&&!ndAmb(i)&&compKey(i,x.gym)===ck).map(i=>asW?{...i,w:0}:asExt(i)));
+    const ck=compKey(it0,w.gym),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).flatMap(workoutFacts).filter(i=>!i.wu&&!ndAmb(i)&&compKey(i,x.gym)===ck).map(asExt));
     if(!prev.length)continue;
     if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо

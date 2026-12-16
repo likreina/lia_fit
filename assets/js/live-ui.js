@@ -251,11 +251,11 @@ function warnSave(on) {
 const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'};
 // История упражнения с учётом зала, тренажёра и варианта: сначала точные совпадения, иначе все записи
 function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).filter(i => i.ex === ex && !i.wu).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id}))); }
-function hist(e,set=null) {
+function hist(e) {
   const all = rowsOf(e.ex), gym = S?.gym || '';
   // сопоставимо — тот же вариант и условия (тренажёр, число гантелей, степ, опора, резинка) и тот же зал
-  const basis=isAssistW(e)?{...e,w:num(set?.w)??num(e.plan?.w)??undefined}:e;
-  const ck = compKey(basis,gym), same = isAssistW(e)&&basis.w==null?[]:all.filter(r => (!gym || r.gym === gym) && compKey(r,r.gym) === ck && (r.v || '') === (e.v || ''));
+  // П-5: у гравитрона помощь — нагрузка, а не условие: прошлые подходы при любой помощи — та же история
+  const ck = compKey(e,gym), same = all.filter(r => (!gym || r.gym === gym) && compKey(r,r.gym) === ck && (r.v || '') === (e.v || ''));
   return {rows: same.length ? same : all, exact: !!same.length || !all.length};
 }
 function lastWorkout(rows) {
@@ -422,7 +422,7 @@ const numberOf=(e,k)=>e.sets.slice(0,k+1).filter(s=>!s.k||s.k==='n').length;
 const showNext=(e,i)=>e&&i!==-1?`<button type="button" data-live-next="${i}" class="lv-next"><span><small>${ue('next')}</small><b>${esc(tr(e.ex))}</b>
   <em>${ue('progress',e.sets.filter(s=>s.done).length,e.sets.length)}${nextHistory(e)}</em></span>${uxIcon('right')}</button>`:'';
 function nextHistory(e) {
-  const h=hist(e,e.sets.find(s=>!s.done)), lw=h.exact?lastWorkout(h.rows):null, prev=flatSets(lw)[0];
+  const h=hist(e), lw=h.exact?lastWorkout(h.rows):null, prev=flatSets(lw)[0];
   return prev?.r>0?' · '+ue('previous')+' '+esc(sx(prev)):'';
 }
 function snapHint(pair,k) {
@@ -441,7 +441,7 @@ function exHTML(e, i) {
   const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected);
   const base=resolve(e), wt=wtOfE(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
   const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0);
-  const h=hist(e,selected), lw=lastWorkout(h.rows), plans=planSets(e.plan)||[], last=h.exact?flatSets(lw):[];
+  const h=hist(e), lw=lastWorkout(h.rows), plans=planSets(e.plan)||[], last=h.exact?flatSets(lw):[];
   const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
   const prevAt=k=>h.exact&&(e.sets[k]?.k||'n')==='n'?last[k]:null;
   const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;

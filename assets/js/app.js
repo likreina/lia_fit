@@ -45,6 +45,7 @@ import {renderJournalStrengthDetail} from './v2/journal-workout-detail.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale,tr,t} from './i18n.js';
 import {ndTargets,ndChanges,ndApplicable,ndPreview} from './nd-clarify.js';
+import {assistView} from './assist-history.js';
 const t9n=t;
 import {watchDates} from './datefield.js';
 import {resolve as resolveEx,condText} from './exercises.js';
@@ -313,6 +314,13 @@ function insightHTML(g,periodRows){
   if(I.kind==='weight'||I.kind==='flat')sub='Сравниваем одинаковое число повторов в одном варианте упражнения.';
   const cls=I.kind==='weight'&&I.to>I.from||I.kind==='reps'&&I.to>I.from?'up':I.kind==='need'?'need':I.to<I.from?'down':'flat';
   return `<div class="insight ${cls}" role="note"><p>${esc(main)}</p>${sub?`<p class="note">${esc(sub)}</p>`:''}${g.weighted?'<p class="note">≈1ПМ — оценка, а не измеренный максимум; при 10 и более повторах она менее точна.</p>':''}</div>`}
+// П-5: факты прогресса гравитрона от ядра (metrics.progressFacts) — каждый отдельно, без общего процента
+function assistHTML(A){
+  const up=A.facts.some(f=>f.dir>0),down=A.facts.some(f=>f.dir<0),one=A.facts.length===1&&A.facts[0].kind==='none';
+  const cls=one||!A.facts.length?'need':up&&!down?'up':down&&!up?'down':'flat';
+  const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  const main=A.facts.length?`<ul class="facts">${A.facts.map(f=>`<li>${esc(cap(f.text))}</li>`).join('')}</ul>`:`<p>${esc(tr('За выбранный период нет тренировок для этого варианта.'))}</p>`;
+  return `<div class="insight ${cls}" role="note">${main}<p class="note">${esc('Меньше помощи — тяжелее. История гравитрона одна при любой помощи: сравниваем наименьшую помощь на то же или большее число повторов, повторения и подходы.')}</p>${A.prelim?`<p class="note">${esc('Тренажёр не указан — сравнение в пределах этого зала предварительное.')}</p>`:''}</div>`}
 function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)).find(x=>x.key===g?.key)){
   const el=$('#detail');
   if(!g){setHTML(el,'<div class="empty">Выбери упражнение слева</div>');el._k=null;return}
@@ -321,19 +329,22 @@ function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)
   const series=scope?.series||[],scopedRows=scope?.rows||[],all=g.rows,nAmb=all.filter(r=>r.amb).length;
   const nD=x=>new Set(x.rows.map(r=>r.date)).size,cs=series.find(x=>x.ck===serSel)||[...series].sort((a,b)=>nD(b)-nD(a))[0];
   const rs=cs?scopedRows.filter(r=>r.ck===cs.ck&&!r.amb).map(r=>r.asW?{...r,w:0}:r):scopedRows;
-  const serL=x=>{const r=x.rows[x.rows.length-1];return [r.ex,condText(r),r.asW?`помощь ${fmt(+r.w1||+scopedRows.find(a=>a.ck===x.ck)?.w||0)} кг`:'',r.ck.includes('|g:')?gymName(r.gym):''].filter(Boolean).join(' · ')};
+  const serL=x=>{const r=x.rows[x.rows.length-1];return [r.ex,condText(r),r.ck.includes('|g:')?gymName(r.gym):''].filter(Boolean).join(' · ')};
   const serH=series.length>1?`<div class="serch" role="group" aria-label="Условия выполнения"><p class="note">Разные условия выполнения сравниваются отдельно — выбери, что показать:</p><div class="chips">${series.map(x=>`<button type="button" class="chip" data-ser="${esc(x.ck)}" aria-pressed="${x===cs}">${esc(serL(x))} <small>${x.rows.length}</small></button>`).join('')}</div></div>`:'';
   // доли мышц — у конкретного упражнения выбранного ряда, а не у названия семейства
   const mEx=cs?cs.rows[cs.rows.length-1].ex:g.ex,prof=profileOf(mEx,M);
   const [gF,gT]=gRange(),rsP=rs.filter(r=>r.date>=gF&&r.date<=gT);
-  const ins=serH+insightHTML(g,rsP)+(nAmb?`<p class="note">${nAmb} ${plural(nAmb,'запись','записи','записей')} с неуточнённым числом гантелей — в истории, но не в расчётах силы и рекордах. Уточни их через «Изменить»${canWrite?' или сразу для всех таких записей этого упражнения':''}.</p>${canWrite?`<p class="acts2 nd-all"><button type="button" class="ghost sm" data-ndall="1" data-ndex="${esc(g.ex)}">${esc(tr('Все — одна гантель'))}</button><button type="button" class="ghost sm" data-ndall="2" data-ndex="${esc(g.ex)}">${esc(tr('Все — две гантели'))}</button></p>`:''}`:'');
+  // П-5: гравитрон — одна история при любой помощи; прогресс и рекорды считает ядро (помощь и повторы)
+  const AV=cs&&cs.rows.some(r=>r.asW)?assistView(W,rs,{from:gF,to:gT}):null;
+  const ins=serH+(AV?assistHTML(AV):insightHTML(g,rsP))+(nAmb?`<p class="note">${nAmb} ${plural(nAmb,'запись','записи','записей')} с неуточнённым числом гантелей — в истории, но не в расчётах силы и рекордах. Уточни их через «Изменить»${canWrite?' или сразу для всех таких записей этого упражнения':''}.</p>${canWrite?`<p class="acts2 nd-all"><button type="button" class="ghost sm" data-ndall="1" data-ndex="${esc(g.ex)}">${esc(tr('Все — одна гантель'))}</button><button type="button" class="ghost sm" data-ndall="2" data-ndex="${esc(g.ex)}">${esc(tr('Все — две гантели'))}</button></p>`:''}`:'');
   const html=`<button type="button" class="back ghost" data-back>← Все упражнения</button><h2>${esc(g.ex)}${riskBadge(g.ex)} <span class="tag" title="${esc(g.gyms.map(gymName).join(', '))}">${esc(g.gyms.length>1?`${g.gyms.length} ${g.gyms.length%10>=2&&g.gyms.length%10<=4&&(g.gyms.length%100<12||g.gyms.length%100>14)?'зала':'залов'}`:g.gyms[0]||'')}</span></h2>${riskNote(g.ex)}
   <div class="mus">${prof?Object.entries(prof.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip" style="--w:${v}">${esc(MNAME[k])} <b>${v}%</b></span>`).join(''):'<span class="flag">Мышцы не размечены — тоннаж не считается</span>'}${prof?.custom?'<span class="note">своя разметка</span>':''}${canWrite?`<button type="button" class="ghost sm" data-mued="${esc(mEx)}">${prof?'Изменить мышцы':'Задать мышцы'}</button>`:''}<button type="button" class="ghost sm" data-tq="${esc(g.ex)}">Техника</button></div>
   ${ins}
-  ${g.weighted?`<h4 class="sub">Лучший вес на каждое число повторов</h4><div class="recs">${recsOf(rs.some(r=>!r.arch)?rs.filter(r=>!r.arch):rs).map(r=>`<div><span>${r.r} повт.</span><b>${esc(wTxt(r))}</b><small>${esc(dShort(r.date))} · ${esc(gymName(r.gym))}</small></div>`).join('')}</div>`:''}
-  ${rsP.length?`<div class="legend"><span><i class="dot"></i>${g.weighted?(rsP.some(r=>r.w>0&&r.r>0&&r.r<=10)?'сила за тренировку (≈1ПМ), кг':'рабочий вес, кг (подходы длиннее 10 повторов — без ≈1ПМ)'):isHold(g.ex)?'секунд удержания':'повторов в подходе'}</span><span><i class="dot rec"></i>рекорд</span><span><i></i>тренд: среднее за 3 тренировки</span></div>
+  ${AV&&AV.records.length?`<h4 class="sub">Наименьшая помощь на каждое число повторов</h4><div class="recs">${AV.records.map(r=>`<div><span>${r.r} повт.</span><b>${esc(fmt(r.v))} кг</b><small>${esc(dShort(r.date))}</small></div>`).join('')}</div>`:''}
+  ${g.weighted&&!AV?`<h4 class="sub">Лучший вес на каждое число повторов</h4><div class="recs">${recsOf(rs.some(r=>!r.arch)?rs.filter(r=>!r.arch):rs).map(r=>`<div><span>${r.r} повт.</span><b>${esc(wTxt(r))}</b><small>${esc(dShort(r.date))} · ${esc(gymName(r.gym))}</small></div>`).join('')}</div>`:''}
+  ${rsP.length?`<div class="legend"><span><i class="dot"></i>${AV?'наименьшая помощь за тренировку, кг (меньше — тяжелее)':g.weighted?(rsP.some(r=>r.w>0&&r.r>0&&r.r<=10)?'сила за тренировку (≈1ПМ), кг':'рабочий вес, кг (подходы длиннее 10 повторов — без ≈1ПМ)'):isHold(g.ex)?'секунд удержания':'повторов в подходе'}</span><span><i class="dot rec"></i>рекорд</span><span><i></i>тренд: среднее за 3 тренировки</span></div>
   <div class="fig"><svg id="ch" role="img" aria-label="График прогресса"></svg></div>`:`<p class="note ux-strength-period-empty" role="status">${esc(tr('За выбранный период нет тренировок для этого варианта.'))}</p>`}
-  ${g.weighted||rsP.length?`<p class="note">${g.weighted?'Единое правило: ≈1ПМ — оценка максимума на один повтор по формуле Бжицки (вес × 36 / (37 − повторы)). Считаем её только по подходам до 10 повторов; подходы на 11 и больше в ≈1ПМ не входят, у них свои рекорды — лучший вес на это число повторов. Реально поднятый вес — факт, ≈1ПМ — оценка. ':''}${rsP.length?'Точки скачут, когда меняется схема подходов, а линия тренда показывает, становишься ли сильнее в целом.':''}</p>`:''}${rsP.length?'<p class="note">Нажми на точку — откроется эта тренировка в журнале.</p>':''}
+  ${g.weighted||rsP.length?`<p class="note">${g.weighted&&!AV?'Единое правило: ≈1ПМ — оценка максимума на один повтор по формуле Бжицки (вес × 36 / (37 − повторы)). Считаем её только по подходам до 10 повторов; подходы на 11 и больше в ≈1ПМ не входят, у них свои рекорды — лучший вес на это число повторов. Реально поднятый вес — факт, ≈1ПМ — оценка. ':''}${rsP.length?'Точки скачут, когда меняется схема подходов, а линия тренда показывает, становишься ли сильнее в целом.':''}</p>`:''}${rsP.length?'<p class="note">Нажми на точку — откроется эта тренировка в журнале.</p>':''}
   <div class="tscroll"><table><thead><tr><th>Дата</th><th>Зал</th><th class="n">Подходы</th><th class="n">Вес</th><th class="n">≈1ПМ</th><th>Пометка</th><th></th></tr></thead><tbody>${(()=>{let yp='';return [...all].reverse().map(r=>(r.date.slice(0,4)!==yp?`<tr class="yr"><th colspan="7" scope="rowgroup">${esc(yp=r.date.slice(0,4))}</th></tr>`:'')+`<tr${r.arch?' class="arch"':''}><td class="d">${r.date.slice(8,10)}.${r.date.slice(5,7)}</td><td>${esc(gymName(r.gym))}</td><td class="n">${esc(sr(r))}</td><td class="n">${r.w!=null?esc(wTxt(r)):'—'}</td><td class="n">${r.asW||r.amb?'<span title="'+(r.asW?'Вес на гравитроне — помощь, ≈1ПМ не считается':'Неизвестно число гантелей — ≈1ПМ не считается')+'">—</span>':e1s(r.w,r.r)?esc(fmt(Math.round(e1s(r.w,r.r)*10)/10)):'<span title="Больше 10 повторов — ≈1ПМ не считается">—</span>'}</td><td class="${/ПРОВЕРЬ/.test(r.n||'')?'flag':''}">${esc([r.v,r.l,r.n].filter(Boolean).join(' · '))}</td><td class="acts2">${canWrite?`<button type="button" data-ie="${esc(r.wid)}" data-ii="${r.ii}" data-iex="${esc(r.ex)}" aria-label="Изменить запись от ${esc(dShort(r.date))}">Изменить</button>`:''}</td></tr>`).join('')})()}</tbody></table></div>`;
   if(el._h===html&&el._gp===gKey())return;const sameK=el._k===g.key&&el._gp===gKey();el._k=g.key;el._gp=gKey();
   if(!sameK&&!RM()){el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade')}
@@ -341,23 +352,25 @@ function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)
   if(window._ro)window._ro.disconnect();
   const svg=$('#ch');if(!svg)return;if(sameK)svg.dataset.drawn=1;
   const pts=[];const byD=new Map();
-  for(const r of rsP){const p=byD.get(r.date);
+  if(AV)for(const a of AV.points)pts.push({date:a.date,wid:a.wid,as:a.as,r:a.r,lab:a.sets+'×'+a.r,arch:!!a.arch});
+  else for(const r of rsP){const p=byD.get(r.date);
     if(!p){const n={date:r.date,wid:r.wid,w:r.w,r:r.r,wt:wtOf(r),lab:sr(r),e:e1s(r.w,r.r),arch:!!r.arch};byD.set(r.date,n);pts.push(n)}
     else{p.lab+=' + '+sr(r);if((r.w||0)>(p.w||0)){p.w=r.w;p.r=r.r;p.wt=wtOf(r)}p.e=Math.max(p.e||0,e1s(r.w,r.r)||0)||null}}
   // график: точки — сила (≈1ПМ) каждой тренировки (без веса — повторы), линия — тренд
   // (среднее за 3 последние тренировки): видно направление, даже когда вес и повторы меняются
-  const byW=g.weighted&&!pts.some(p=>p.e>0);if(byW)for(const p of pts)p.e=p.w>0?p.w:null; // только длинные подходы — график по рабочему весу, без ≈1ПМ (R-02)
+  const byW=!AV&&g.weighted&&!pts.some(p=>p.e>0);if(byW)for(const p of pts)p.e=p.w>0?p.w:null; // только длинные подходы — график по рабочему весу, без ≈1ПМ (R-02)
   if(byW)svg.setAttribute('aria-label',tr('График рабочего веса, кг'));
-  const val=p=>g.weighted?p.e:p.r;
-  const P=pts.filter(p=>g.weighted?p.w>0&&p.e>0:p.r>0);
-  let best=0;P.forEach(p=>{if(p.arch)return;p.rec=val(p)>best+1e-9&&best>0;best=Math.max(best,val(p))});
+  // гравитрон: точка — наименьшая помощь за тренировку; рекорд — меньше помощи, чем раньше
+  const val=p=>AV?p.as:g.weighted?p.e:p.r;
+  const P=pts.filter(p=>AV?p.as!=null:g.weighted?p.w>0&&p.e>0:p.r>0);
+  let best=null;P.forEach(p=>{if(p.arch)return;const v=val(p);p.rec=best!=null&&(AV?v<best-1e-9:v>best+1e-9&&best>0);best=best==null?v:AV?Math.min(best,v):Math.max(best,v)});
   P.forEach((p,i)=>{const win=P.slice(Math.max(0,i-2),i+1);p.tr=win.reduce((s,x)=>s+val(x),0)/win.length});
   const draw=()=>{
     const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
     const small=Wd<520,L=small?34:44,R=14,T=28,B=small?34:48;
     if(!P.length){svg.innerHTML='';return}
     const vs=P.flatMap(p=>[val(p),p.tr]);
-    let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.08;lo=Math.max(0,lo-pad);hi+=pad;const nt=niceTicks(lo,hi,5,!g.weighted);lo=nt.lo;hi=nt.hi;
+    let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.08;lo=Math.max(0,lo-pad);hi+=pad;const nt=niceTicks(lo,hi,5,!(g.weighted||AV));lo=nt.lo;hi=nt.hi;
     const x=i=>P.length===1?(L+Wd-R)/2:L+i*(Wd-L-R)/(P.length-1);
     const y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
     let s='';
@@ -374,8 +387,8 @@ function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)
       const weight=p.w>0?fmt(p.w)+' кг'+(WTL[p.wt]||''):'';
       const fact=weight?(byW?`<br>${esc(tr('Рабочий вес: '+weight))}`:` · ${esc(weight)}`):'';
       // In fallback mode p.e is the chart ordinate in actual kg, not an estimate.
-      const estimate=g.weighted&&!byW?`<br>≈1ПМ ${esc(fmt(Math.round(p.e*10)/10))} кг`:'';
-      return {x:x(i),ys:[{y:y(val(p)),c:'var(--plum)'}],html:`<b>${esc(dLong(p.date))}</b>${p.rec?' · рекорд':''}${p.arch?' · архив':''}<br>${esc(p.lab)}${fact}${estimate}<br><span>тренд ${esc(fmt(Math.round(p.tr*10)/10))}${g.weighted?' кг':''}</span>`};
+      const estimate=AV?`<br>${esc('Помощь: '+fmt(p.as)+' кг')}`:g.weighted&&!byW?`<br>≈1ПМ ${esc(fmt(Math.round(p.e*10)/10))} кг`:'';
+      return {x:x(i),ys:[{y:y(val(p)),c:'var(--plum)'}],html:`<b>${esc(dLong(p.date))}</b>${p.rec?' · рекорд':''}${p.arch?' · архив':''}<br>${esc(p.lab)}${fact}${estimate}<br><span>тренд ${esc(fmt(Math.round(p.tr*10)/10))}${g.weighted||AV?' кг':''}</span>`};
     }),T,H-B);
   };
   // точка графика → эта тренировка в журнале

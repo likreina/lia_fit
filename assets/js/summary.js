@@ -153,7 +153,8 @@ export function digest(W, B, overrides, machines, from, to) {
   // сравниваются только сопоставимые записи: тот же вариант, тренажёр, число гантелей, степ, опора (раздел 10.2)
   // F-01: ключ — с залом; вес — внешний (2 гантели × вес); неизвестное число гантелей в силу не входит;
   // противовес гравитрона — не вес (сравниваются повторы)
-  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
+  // гравитрон: история одна (П-5), но процент повторов в сводке честен только при одинаковой помощи
+  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym) + (isAssistW(it) ? '|as:' + (+it.w || 0) : ''), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
   const names = new Map();
   for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
   const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;

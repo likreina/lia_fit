@@ -3138,3 +3138,19 @@ Das Ersetzen durch die Sicherung wurde beim letzten Start unterbrochen. Das Tage
 Das Ersetzen durch die Sicherung wurde nach dem Neustart abgeschlossen.
 Tagebuch von vor der Sicherung zurückholen
 Tagebuch in der Cloud durch die Sicherung ersetzen
+Geringste Unterstützung je Wiederholungszahl
+geringste Unterstützung pro Training, kg (weniger ist schwerer)
+Weniger Unterstützung ist schwerer. Der Gravitron hat bei jeder Unterstützung eine einzige Historie: Verglichen werden die geringste Unterstützung bei gleich vielen oder mehr Wiederholungen, die Wiederholungen und die Sätze.
+Kein Gerät angegeben, daher ist der Vergleich in diesem Studio vorläufig.
+Unterstützung: {0} kg
+{0} Wdh.: Unterstützung {1} → {2} kg
+Bestätigte Unterstützung bei {0}+ Wdh.: {1} → {2} kg
+Geringste Unterstützung: {0} → {1} kg
+Wiederholungen gesamt: {0} → {1}
+Bester Satz: {0} → {1} Wdh.
+Sätze: {0} → {1}
+Halten: {0} → {1} s
+Ein Training unter diesen Bedingungen, noch nichts zum Vergleichen
+Die Werte haben sich nicht verändert
+Unterstützung {0} kg × {1}
+{0} Wdh. mit {1} kg Unterstützung
