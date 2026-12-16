@@ -142,3 +142,11 @@
   .journalToolbar { max-width:360px; }
   .journalToolbar:has(.jfilt[open]) { max-width:600px; }
 }
+
+/* На 320 px слово «Тренировки» помещается рядом с двумя кнопками по 44 px. */
+@media (max-width:340px) {
+  html[data-tab=journal] #sectionHead:not(.nested) .sectionRow {
+    gap:4px;
+    margin-inline-end:-8px;
+  }
+}

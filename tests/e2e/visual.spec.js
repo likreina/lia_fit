@@ -1,8 +1,7 @@
 // Визуальная регрессия (D-07): ключевые экраны демо в светлой и тёмной теме, телефон и компьютер.
 // Дата зафиксирована, поэтому числа и даты демо одинаковые в каждом прогоне — масок почти нет.
 // Эталоны хранятся в tests/e2e/visual.spec.js-snapshots/ (выдуманные демо-данные, без личных сведений).
-// Новые эталоны создаёт только workflow «Браузеры» (--update-snapshots=missing): существующие не
-// перезаписываются, любое расхождение — падение теста. Обновить эталон — осознанно, отдельным коммитом.
+// Workflow «Браузеры» только сравнивает снимки. Проверенные изменения эталонов идут отдельным коммитом.
 // Локально и в обычном CI тест пропускается: включается переменной PW_VISUAL=1.
 import {test, expect, withToken, openProfileActions} from './fixtures.js';
 
@@ -68,7 +67,13 @@ const SCREENS = [
 // узкие экраны и языки (V-07): самые плотные разделы на 320 px и в en/de
 const EXTRA = [
   {name: 'narrow-today', url: D, width: 320, check: p => tab(p, 'progress')},
-  {name: 'narrow-journal', url: D + '#journal', width: 320, check: p => tab(p, 'journal')},
+  {name: 'narrow-journal', url: D + '#journal', width: 320, check: async p => {
+    await tab(p, 'journal');
+    const title = p.locator('#sectionTitle');
+    await expect(title).toHaveText('Тренировки');
+    expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth &&
+      el.scrollHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
+  }},
   {name: 'narrow-library', url: D + '#library', width: 320, check: p => tab(p, 'library')},
   ...['en', 'de'].flatMap(l => [
     {name: `${l}-today`, url: D, lang: l, check: async p => { await tab(p, 'progress'); await expect(p.locator('html')).toHaveAttribute('lang', l); }},
@@ -149,16 +154,34 @@ async function shoot(page, repo, info, scheme, sc) {
     })).toBe(true);
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
-  // Только на длинном снимке fixed-панель попадает в середину отчёта.
-  const style = report && await page.addStyleTag({content: 'nav.tabs{visibility:hidden!important}'});
-  try {
-    // Несовпадение по-прежнему проваливает тест. Снимаем и область содержимого для разбора причины.
-    await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
-  } finally {
-    if (style) await style.evaluate(e => e.remove());
+  const pane = info.project.name === 'mobile' && sc.name !== 'landing';
+  if (pane && !sc.viewport) {
+    await page.locator('#appView').evaluate(el => el.scrollTo({top:0, behavior:'instant'}));
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
   }
+  await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
   if (report) await expect(nav).toBeVisible();
   if (sc.viewport) await sc.check(page);
+  // The mobile shell scrolls inside #appView. Keep the original capture above
+  // for the real dock and viewport, then also compare the complete content.
+  if (pane && !sc.viewport && !['live','first-run','workout-form'].includes(sc.name)) {
+    const view = page.locator('#appView');
+    const original = await view.evaluate(el => ({top: el.scrollTop, height: el.scrollHeight}));
+    const expand = await page.addStyleTag({content: 'body{height:auto!important} #appView{flex:none!important;overflow:visible!important}'});
+    try {
+      await expect.poll(() => view.evaluate(el => el.clientHeight)).toBeGreaterThanOrEqual(original.height - 1);
+      await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}-content.png`, {...opts, fullPage: true});
+    } finally {
+      await expand.evaluate(el => el.remove());
+      await view.evaluate((el, top) => el.scrollTo({top, behavior:'instant'}), original.top);
+    }
+  }
+  // The sticky header shrinks on scroll. Resolve the list bounds only after
+  // that transition, otherwise a locator screenshot can be displaced by 12px.
+  if (sc.area === '#llist' && info.project.name === 'desktop') {
+    await page.locator(sc.area).evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
+    await expect(page.locator('#sectionHead')).toHaveClass(/\bcompact\b/);
+  }
   if (sc.area) await expect.soft(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
   expect(await lowContrast(page), 'низкий контраст текста').toEqual([]);
 }
