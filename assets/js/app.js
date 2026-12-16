@@ -1090,12 +1090,14 @@ let freeing=null;
 const moveBase=()=>persistBase({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},undefined,true);
 const freeQuota=()=>freeing??=(large||isDemo?Promise.resolve(false):saveQueueOrMove(ls,()=>pend,moveBase))
   .then(ok=>{freeing=null;if(ok&&pend.length){localFailed=false;setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}return ok});
+const noRoom=n=>{const k='lia_room_probe',ok=ls.set(k,'x'.repeat(n));ls.del(k);return !ok};
 function change(op,requireLocal=false){
   // Если форма остаётся открытой для повторной попытки, операция ещё не должна быть применена.
   if((requireLocal||large)&&!ls.set('lia_pend',JSON.stringify([...pend,op]))){
     setSt('Не удалось сохранить на устройстве',true);
-    // место освобождается переносом базы в IndexedDB: повторное сохранение формы пройдёт
-    if(!large&&!isDemo)moveBase().catch(()=>{});
+    // Отказ сам по себе ничего на устройстве не меняет (UX-07). Если же не хватает места (пробная запись того же
+    // размера тоже не проходит), база переносится в IndexedDB — повторное сохранение формы пройдёт (F5)
+    if(!large&&!isDemo&&noRoom(JSON.stringify([...pend,op]).length))moveBase().catch(()=>{});
     return false;
   }
   const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||large||savePend();localFailed=!local;cache();render();if(!local)freeQuota();

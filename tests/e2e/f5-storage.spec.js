@@ -43,7 +43,10 @@ async function setup(page, repo) {
 }
 
 async function openEdit(page) {
-  await page.locator('#wk [data-card]').first().click();
+  // на телефоне после правки карточка тренировки остаётся открытой поверх списка — строку журнала тогда не нажать
+  const row = page.locator('#wk [data-card]').first(), open = page.locator('#workoutDetailActions #routeMore, #workoutDetailBody [data-ed]');
+  await expect(row.or(open).first()).toBeVisible();
+  if (!(await open.first().isVisible())) await row.click();
   const more = page.locator('#workoutDetailActions #routeMore');
   if (await more.isVisible()) { await more.click(); await page.locator('#routeMenu [data-ed]').click(); }
   else await page.locator('#workoutDetailBody [data-ed]').click();
