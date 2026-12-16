@@ -111,11 +111,13 @@ test('F5 · IndexedDB тоже отказал: очередь не считае�
   assert.equal(ok,true);assert.deepEqual(JSON.parse(ls.get('lia_pend')),[{t:'del',id:'x'}]);
 });
 
-test('F5 · приложение освобождает место при отказе записи очереди и не применяет правку формы до записи',()=>{
+test('F5 · приложение освобождает место, если очереди не хватило места, и не применяет правку формы до записи',()=>{
   const src=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
   assert.match(src,/const moveBase=\(\)=>persistBase\(\{workouts:W,[^}]*\},undefined,true\);/);
   assert.match(src,/const freeQuota=\(\)=>freeing\?\?=\(large\|\|isDemo\?Promise\.resolve\(false\):saveQueueOrMove\(ls,\(\)=>pend,moveBase\)\)/);
-  assert.match(src,/setSt\('Не удалось сохранить на устройстве',true\);\s*\/\/[^\n]*\n\s*if\(!large&&!isDemo\)moveBase\(\)\.catch\(\(\)=>\{\}\);\s*return false;/);
+  // отказ формы переносит базу только при нехватке места (пробная запись того же размера не проходит), иначе ничего не меняет (UX-07)
+  assert.match(src,/const noRoom=n=>\{const k='lia_room_probe',ok=ls\.set\(k,'x'\.repeat\(n\)\);ls\.del\(k\);return !ok\};/);
+  assert.match(src,/setSt\('Не удалось сохранить на устройстве',true\);(\s*\/\/[^\n]*\n)+\s*if\(!large&&!isDemo&&noRoom\(JSON\.stringify\(\[\.\.\.pend,op\]\)\.length\)\)moveBase\(\)\.catch\(\(\)=>\{\}\);\s*return false;/);
   assert.match(src,/localFailed=!local;cache\(\);render\(\);if\(!local\)freeQuota\(\);/);
   // отметка «база в IndexedDB» не помещается — место освобождает снимок, при неудаче снимок возвращается
   assert.match(src,/if\(!ls\.set\('lia_large',largeKey\)\)\{\s*const snap=SNAPSHOT_PARTS\.map\(x=>\[x,ls\.get\(KEY\+x\)\]\);\s*dropSnapshot\(ls,KEY\);\s*if\(!ls\.set\('lia_large',largeKey\)\)\{for\(const \[x,v\] of snap\)if\(v!=null\)ls\.set\(KEY\+x,v\);throw new Error\('cache'\)\}/);
