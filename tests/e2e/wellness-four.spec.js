@@ -1,5 +1,5 @@
 import {wellnessDays} from '../fixtures/wellness.js';
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openProfileActions} from './fixtures.js';
 import {readFileSync} from 'node:fs';
 
 test('B-03: «Отлично» сохраняется после перезагрузки и восстановления из JSON', async ({page, repo, errors}) => {
@@ -11,24 +11,37 @@ test('B-03: «Отлично» сохраняется после перезаг�
   await page.goto('/app/');
   const excellent = page.locator('.wmood [data-wmood="4"]');
   const stored = () => page.evaluate(d => JSON.parse(localStorage.lia_well || '{}').days?.[d]?.mood, date);
+  await page.locator('[data-qa=edit-mood]').click();
   await excellent.click();
-  await expect(page.locator('.wmood .wmst')).toContainText('Сохранено: отлично');
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
   expect(await stored()).toBe('4');
   await page.reload();
-  await expect(excellent).toHaveAttribute('aria-pressed', 'true');
-  if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#bk').click()]);
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
+  await expect(page.locator('#splash')).toBeHidden();
+  await openProfileActions(page);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', {name: 'Резервная копия', exact: true}).click()]);
   const buffer = readFileSync(await download.path());
   expect(JSON.parse(buffer).local.well.days).toEqual(wellnessDays);
   // Изменить значение, чтобы проверка не прошла за счёт оставшейся локальной отметки.
-  await page.reload();
+  const today = page.locator('#dock [data-grp="today"]:visible');
+  await today.click();
+  await expect(page).toHaveURL(/#progress$/);
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
+  await page.locator('[data-qa=edit-mood]').click();
   await page.locator('.wmood [data-wmood="2"]').click();
   expect(await stored()).toBe('2');
   await page.evaluate(() => localStorage.removeItem('lia_well'));
-  await page.locator('#imp').setInputFiles({name: 'synthetic.json', mimeType: 'application/json', buffer});
+  await openProfileActions(page);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', {name: 'Загрузить копию', exact: true}).click(),
+  ]);
+  await chooser.setFiles({name: 'synthetic.json', mimeType: 'application/json', buffer});
   await expect.poll(stored).toBe('4');
+  await today.click();
+  await expect(page).toHaveURL(/#progress$/);
   await page.reload();
-  await expect(excellent).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('отлично');
   expect(await page.evaluate(() => JSON.parse(localStorage.lia_well).days)).toEqual(wellnessDays);
 });
 
@@ -44,19 +57,25 @@ for (const [date, values] of Object.entries(wellnessDays)) {
     await expect(card.locator('[data-wmood]')).toHaveCount(4);
     const previous = values.mood === '4' ? '1' : '4';
     await mood(previous).click();
-    await card.locator('.wmore summary').click();
+    await page.locator('[data-qa=edit-mood]').click();
+    await card.locator('.wmore').click();
     for (const k of keys) {
       await expect(card.locator('[data-wsc="' + k + '"]')).toHaveCount(3);
       await score(k).click();
     }
+    expect(await read()).toEqual({mood: previous});
+    await card.locator('[data-wsave]').click();
     const expected = Object.fromEntries(keys.map(k => [k, values[k]]));
     expect(await read()).toEqual({...expected, mood: previous});
     await page.reload();
+    await page.locator('[data-qa=edit-mood]').click();
     await expect(mood(previous)).toHaveAttribute('aria-pressed', 'true');
     await mood(values.mood).click();
     expect(await read()).toEqual({...expected, mood: values.mood});
     await page.reload();
+    await page.locator('[data-qa=edit-mood]').click();
     await expect(mood(values.mood)).toHaveAttribute('aria-pressed', 'true');
+    await card.locator('.wmore').click();
     for (const k of keys) await expect(score(k)).toHaveAttribute('aria-pressed', 'true');
     expect(await read()).toEqual({...expected, mood: values.mood});
   });
@@ -71,17 +90,19 @@ test('B-03: миграция четырёх оценок из цикла, ист
   }, days);
   repo.data.workouts = dates.map((date, i) => ({date, id: 'w' + i, gym: 'A', items: [{ex: 'Жим лёжа', s: 1, w: 50, r: 8}]}));
   await withToken(page);
-  await page.goto('/app/#sports');
+  await page.goto('/app/#recovery');
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(await page.evaluate(() => JSON.parse(localStorage.lia_well).days)).toEqual(days);
   expect(await page.evaluate(() => JSON.parse(localStorage.lia_cycle).days)).toEqual(days);
   await page.reload();
   await expect(page.locator('#st')).toContainText('Сохранено');
-  const labels = ['плохо', 'так себе', 'хорошо', 'отлично'];
-  for (const [i, label] of labels.entries()) {
-    await expect(page.locator('#spt .wmdots li').nth(24 + i)).toContainText(label);
-    await expect(page.locator('#spt .cyload tbody tr').filter({hasText: label}).locator('td').first()).toHaveText('1');
+  const recovery=page.locator('#recoveryView'), backwards=recovery.getByRole('button',{name:'Предыдущий день'});
+  for (const [index,label] of ['отлично','хорошо','так себе','плохо'].entries()) {
+    if(index)await backwards.press('Space');
+    await expect(recovery.getByRole('status')).toContainText(label);
   }
-  await expect(page.locator('#spt .cyload')).toHaveCount(1);
-  await expect(page.locator('#spt .cyload caption')).toHaveText('По самочувствию в день тренировки');
+  await expect(recovery.getByText('Цикл не отслеживается')).toBeVisible();
+  await expect(recovery.getByText(/Отмечено дней.*4 \/ 28/)).toBeVisible();
+  await expect(recovery.getByText(/Мало данных.*4 \/ 7/)).toBeVisible();
+  await expect(recovery.getByRole('table')).toHaveCount(0);
 });

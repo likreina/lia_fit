@@ -13,7 +13,15 @@ async function addWorkout(page, date, name) {
   await row.locator('.fs').fill('3');
   await row.locator('.fr').fill('8');
   await page.locator('#form button[type=submit]').click();
-  await expect(page.locator('#wk article').first()).toContainText(name);
+  // The compact row shows date and count; verify the saved exercise in the workout detail.
+  const entry=page.locator(`#wk article[data-id^="w-${date}-"]`);
+  await expect(entry).toHaveCount(1);
+  await entry.locator('[data-card]').click();
+  const details=page.locator('#workoutDetailBody .journal-sets li').filter({hasText:name});
+  await expect(details).toHaveCount(1);
+  await expect(details).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#workoutCard')).toBeHidden();
 }
 
 test('два адреса пишут в один data.json: конфликт версий и очередь без сети не теряют записей', async ({page, browser, errors}, info) => {

@@ -1,11 +1,13 @@
-import {test, expect, DATA, withToken} from './fixtures.js';
+import {test, expect, DATA, withToken, workoutAction} from './fixtures.js';
 
 test('шаблон: сохранить тренировку из журнала и начать по нему', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/#journal');
   await expect(page.locator('#st')).toContainText('Сохранено');
-  await page.locator('#wk article .xmore summary').first().click();
-  await page.locator('#wk article [data-tpl]').first().click();
+  await page.locator('#wk [data-card]').first().click();
+  await (await workoutAction(page,'[data-tpl]')).click();
+  await page.goBack();
+  await expect(page.locator('#workoutCard')).toBeHidden();
   await expect(page.locator('#tpls [data-tgo]')).toHaveCount(1);
   await expect.poll(() => repo.data.profile?.templates?.length).toBe(1);
   await page.locator('#tpls [data-tgo]').click();

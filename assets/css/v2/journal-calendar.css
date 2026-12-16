@@ -1,0 +1,272 @@
+/* UX-05 · archive 04. Layout additions are active only in Calendar mode. */
+.journal-view-switch {
+  display:inline-grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(44px,1fr);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  margin-block-end:var(--s1);
+  max-width:100%;
+}
+.journal-view-switch button {
+  min-height:var(--tap);
+  min-width:var(--tap);
+  padding:0 var(--s2);
+  border:0;
+  border-radius:var(--shell-square);
+  background:var(--card);
+  color:var(--ink);
+  font-size:var(--caption);
+  font-weight:500;
+}
+.journal-view-switch button:first-child { border-start-start-radius:var(--r); border-end-start-radius:var(--r); }
+.journal-view-switch button:last-child { border-start-end-radius:var(--r); border-end-end-radius:var(--r); }
+.journal-view-switch button+button { border-inline-start:1px solid var(--line); }
+.journal-view-switch [aria-pressed="true"] { color:var(--bg); background:var(--ink); }
+.journal-view-switch button:focus-visible,
+#journalCalendar button:focus-visible,
+#journalCalendarDay button:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
+.journal-view-switch [aria-pressed="true"]:focus-visible,
+#journalCalendar .journal-calendar-day[aria-pressed="true"]:focus-visible { outline-color:var(--bg); }
+
+#journalSplit[data-journal-view=calendar] { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--journal-gap,16px); }
+#journalSplit[data-journal-view=calendar] > #workoutPlaceholder { display:none; }
+#journalSplit[data-journal-view=calendar]:has(> #workoutCard:not([hidden])) > #journalCalendarDay { display:none; }
+#journalSplit[data-journal-view=calendar] .wkscroll { min-width:0; }
+#journalCalendar {
+  --calendar-marker-text:0px;
+  --calendar-marker:var(--d4);
+  --calendar-cell-gap:0px;
+  min-width:0;
+  color:var(--ink);
+  background:var(--card);
+  padding:var(--s1) 0;
+  border:1px solid var(--line);
+  border-radius:var(--rl);
+}
+.journal-calendar-heading {
+  display:grid;
+  grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);
+  align-items:center;
+  gap:var(--s0);
+  text-align:center;
+  margin-block-end:var(--s1);
+  padding-inline:var(--s1);
+}
+.journal-calendar-heading h3 {
+  margin:0;
+  font-size:var(--body);
+  font-weight:600;
+  line-height:24px;
+  letter-spacing:normal;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.journal-calendar-heading button {
+  display:grid;
+  place-items:center;
+  min-inline-size:var(--tap);
+  min-block-size:var(--tap);
+  padding:0;
+  border:0;
+  background:none;
+}
+.journal-calendar-heading button:first-child svg { transform:scaleX(-1); }
+.journal-calendar-heading svg,#journalCalendarDay svg {
+  width:24px;
+  height:24px;
+  fill:none;
+  stroke:currentcolor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.journal-calendar {
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:var(--calendar-cell-gap);
+  width:calc(100% + 2 * var(--calendar-cell-gap));
+  margin:calc(-1 * var(--calendar-cell-gap));
+}
+.journal-calendar caption {
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  clip-path:inset(50%);
+  overflow:hidden;
+  white-space:nowrap;
+}
+#journalCalendar .journal-calendar :is(th,td) { border:0; }
+#journalCalendar .journal-calendar td { padding:0; vertical-align:top; }
+#journalCalendar .journal-calendar th {
+  color:var(--mute);
+  text-align:center;
+  font-size:var(--caption);
+  font-weight:400;
+  line-height:24px;
+  padding:var(--s0) 0;
+}
+#journalCalendar .journal-calendar-day,
+#journalCalendar .journal-calendar-padding {
+  min-height:52px;
+  width:100%;
+  padding:6px 0 0;
+  font-size:var(--caption);
+  font-weight:400;
+  line-height:20px;
+}
+#journalCalendar .journal-calendar-day {
+  border:0;
+  border-radius:var(--r);
+  color:var(--ink);
+  background:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:var(--s0);
+}
+#journalCalendar .journal-calendar-padding { color:var(--mute); opacity:.5; text-align:center; }
+.journal-calendar time { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; align-self:center; }
+.journal-calendar [aria-current="date"] time {
+  outline:2px solid currentcolor;
+  outline-offset:-2px;
+  border-radius:var(--round);
+}
+#journalCalendar .journal-calendar-day[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+.journal-calendar-records { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:100%; }
+.journal-calendar-record {
+  display:block;
+  width:8px;
+  height:8px;
+  border-radius:var(--round);
+  background:var(--calendar-marker,var(--d4));
+  font-size:var(--calendar-marker-text);
+  overflow:hidden;
+}
+.journal-calendar [aria-pressed="true"] .journal-calendar-record { outline:1px solid var(--bg); }
+#journalCalendar [data-sport=strength],
+#journalCalendar [data-calendar-kind=strength],
+#journalCalendarDay [data-calendar-kind=strength] { --calendar-marker:var(--d1); }
+#journalCalendar [data-sport=run],
+#journalCalendar [data-calendar-kind=run],
+#journalCalendarDay [data-calendar-kind=run] { --calendar-marker:var(--d2); }
+.journal-calendar-legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--s0) var(--s2);
+  margin:var(--s1) 0 0;
+  padding:0 var(--s2) var(--s0);
+  list-style:none;
+  font-size:var(--caption);
+  color:var(--mute);
+}
+.journal-calendar-legend li { display:inline-flex; align-items:center; gap:var(--s0); }
+.journal-calendar-legend li::before {
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:var(--round);
+  background:var(--calendar-marker,var(--d4));
+}
+
+#journalCalendarDay h3 {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:var(--s0) var(--s1);
+  margin:var(--s2) 0 var(--s1);
+  font-size:var(--caption);
+  font-weight:500;
+  line-height:20px;
+  color:var(--mute);
+}
+#journalCalendarDay .journal-calendar-item {
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr) 16px;
+  align-items:center;
+  justify-content:stretch;
+  min-height:64px;
+  gap:var(--s2);
+  padding:var(--s1) var(--s2);
+  border:0;
+  background:none;
+  color:var(--ink);
+  font-size:var(--body);
+  font-weight:400;
+  line-height:24px;
+  text-align:start;
+}
+#journalCalendarDay .journal-row-text b { font-weight:600; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
+#journalCalendarDay .journal-meta { font-size:var(--caption); font-weight:400; line-height:20px; }
+#journalCalendarDay .journal-calendar-item > svg { width:16px; height:16px; }
+.journal-calendar-icon {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border-radius:var(--round);
+  background:var(--soft);
+  color:var(--calendar-marker,var(--d4));
+}
+.journal-calendar-empty {
+  padding:var(--s3) var(--s2);
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--rl);
+}
+.journal-calendar-empty p { margin-block:0; color:var(--mute); font-size:var(--caption); }
+.journal-calendar-empty .journal-calendar-empty-help { margin-block-start:var(--s1); }
+.journal-calendar-empty button {
+  min-width:var(--tap);
+  min-height:var(--tap);
+  margin-block-start:var(--s1);
+  padding:0 var(--s2);
+  border:1px solid var(--ink);
+  border-radius:var(--r);
+  font-size:var(--body);
+  font-weight:600;
+  line-height:24px;
+  white-space:normal;
+}
+.journal-calendar-empty [data-calendar-conflict] { margin-block-start:var(--s1); }
+@media (max-width:599px) {
+  /* No frame edge on a phone: each day still has at least 44px at 320. */
+  #journalSplit[data-journal-view=calendar] > .wkscroll {
+    margin-inline:calc(-1 * max(5vw,16px));
+  }
+  #journalCalendar { border-inline:0; border-radius:var(--shell-square); }
+}
+@media (min-width:1024px) {
+  #journalSplit[data-journal-view=calendar] { grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); align-items:start; }
+  #journalSplit[data-journal-view=calendar] #workoutCard { margin-block-start:0; }
+  #journalCalendar {
+    --calendar-cell-gap:2px;
+    --calendar-marker-text:var(--caption);
+    padding:var(--s3) var(--s4) var(--s2);
+  }
+  .journal-calendar-heading { padding-inline:0; }
+  #journalCalendar .journal-calendar-day,
+  #journalCalendar .journal-calendar-padding {
+    min-height:96px;
+    padding:6px;
+  }
+  #journalCalendar .journal-calendar-day { align-items:stretch; }
+  .journal-calendar-records { display:grid; gap:2px; text-align:start; }
+  .journal-calendar-record {
+    width:auto;
+    height:auto;
+    border-radius:var(--shell-square);
+    border-inline-start:3px solid var(--calendar-marker,var(--d4));
+    background:none;
+    line-height:20px;
+    padding-inline-start:var(--s0);
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .journal-calendar [aria-pressed="true"] .journal-calendar-record { outline:0; }
+  .journal-calendar [aria-pressed="true"] .journal-calendar-record[data-sport=strength] { border-inline-start-color:currentcolor; }
+  .journal-calendar-legend { padding-inline:0; }
+}

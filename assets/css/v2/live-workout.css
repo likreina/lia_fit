@@ -1,0 +1,273 @@
+/* UX-04 / owner archive 03. All selectors are scoped to the existing workout and confirmation. */
+#lv.ov:has(.ux04) { align-items:start; justify-content:center; padding:0; }
+#lv .dlg.ux04 {
+  --lv-header:56px;
+  --lv-strip:48px;
+  --lv-step:64px;
+  --lv-step-number:28px;
+  --lv-square:0px;
+  --lv-micro:10px;
+  --lv-note:11px;
+  --lv-meta:12px;
+  --lv-chip:13px;
+  --lv-caption:14px;
+  --lv-list-text:15px;
+  --lv-body:16px;
+  --lv-timer-text:20px;
+  --lv-compact-step-text:21px;
+  --lv-ex-title:22px;
+  --lv-step-text:24px;
+  box-sizing:border-box;
+  display:grid;
+  grid-template:"head" auto "strip" auto "main" minmax(0,1fr) "footer" auto / minmax(0,1fr);
+  gap:0;
+  width:100%;
+  max-width:none;
+  height:var(--vvh,100dvh);
+  max-height:var(--vvh,100dvh);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  margin:0;
+  border:0;
+  border-radius:var(--lv-square);
+  background:var(--bg);
+  overflow:hidden;
+}
+#lv .ux04 [hidden] { display:none !important; }
+#lv .ux04 :is(button,input,summary,select):focus-visible, #lvend.ux04-end button:focus-visible { outline:2px solid var(--acc-ink); outline-offset:2px; }
+#lv .ux04 .lvtop {
+  grid-area:head;
+  min-width:0;
+  height:var(--lv-header);
+  margin:0;
+  padding:0 8px;
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  position:relative;
+  top:auto;
+  z-index:0;
+  border-bottom:1px solid var(--line);
+}
+#lv .ux04 .lvtop button { min-height:44px; }
+#lv .ux04 .lv-minimize {
+  display:grid; place-items:center; width:44px; padding:0;
+  border:0; background:transparent; border-radius:var(--rs); color:var(--ink);
+}
+#lv .ux04 .lv-heading { min-width:0; text-align:center; position:relative; height:100%; display:flex; flex-direction:column; justify-content:center; }
+#lv .ux04 .lv-heading h2 {
+  position:static; min-width:0; margin:0; padding:0; color:var(--ink);
+  font-weight:700; font-size:var(--lv-body); line-height:20px; font-family:var(--display);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#lv .ux04 .lv-title {
+  position:absolute; inset:0; width:100%; padding:0;
+  color:var(--ink); border:0; background:transparent; border-radius:var(--rs);
+}
+#lv .ux04 .lv-session-facts { margin:0; position:relative; pointer-events:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); color:var(--mute); }
+#lv .ux04 #lv_time { color:inherit; font-family:inherit; font-weight:inherit; font-size:var(--lv-meta); line-height:inherit; font-variant-numeric:tabular-nums; }
+#lv .ux04 #lv_prog:not(:empty)::before { content:' · '; }
+#lv .ux04 .lv-channel {
+  position:absolute; inset-block-end:1px; inset-inline-start:16px; max-width:38px; pointer-events:none;
+  font-weight:600; font-size:var(--lv-micro); line-height:10px; font-family:var(--text); color:var(--mute);
+}
+#lv .ux04 .lv-finish-link {
+  min-inline-size:44px;
+  color:var(--acc-ink); border:0; background:transparent; border-radius:var(--rs);
+  padding:0 3px; font-weight:700; font-size:var(--lv-caption); line-height:18px; font-family:var(--text); white-space:nowrap;
+}
+#lv .ux04 .lv-exercise-strip {
+  grid-area:strip; display:flex; gap:8px; align-items:start; min-width:0;
+  padding:8px; border-bottom:1px solid var(--line); background:var(--bg);
+  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin;
+}
+#lv .ux04 .lv-strip-label { display:none; }
+#lv .ux04 .lv-exercise-strip button {
+  display:grid; align-content:center; gap:1px; text-align:left; flex:0 0 auto;
+  min-height:var(--lv-strip); min-width:44px; max-width:min(170px,65vw); padding:0 8px;
+  border:1px solid var(--line); border-radius:var(--rs); background:transparent; color:var(--ink);
+}
+#lv .ux04 .lv-exercise-strip button[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+#lv .ux04 .lv-exercise-strip button b,
+#lv .ux04 .lv-exercise-strip button small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#lv .ux04 .lv-exercise-strip button b { font-weight:600; font-size:var(--lv-caption); line-height:17px; font-family:var(--text); }
+#lv .ux04 .lv-exercise-strip button small { font-weight:500; font-size:var(--lv-chip); line-height:16px; font-family:var(--text); color:var(--mute); }
+#lv .ux04 .lv-exercise-strip button[aria-pressed=true] small { color:inherit; }
+#lv .ux04 .lv-exercise-strip button svg { width:14px; height:14px; vertical-align:middle; }
+#lv .ux04 .lv-content { grid-area:main; overflow:auto; overscroll-behavior:contain; min-width:0; min-height:0; padding:8px 12px 16px; }
+#lv .ux04 .lv-details { padding:0 0 8px; }
+#lv .ux04 .lv-details .lvset { position:relative; }
+#lv .ux04 .lv-details .lvsetp { position:static; width:auto; }
+#lv .ux04 .lv-details .lvwatch { margin:0; }
+#lv .ux04 .lv-details input:not([type=checkbox]), #lv .ux04 .lv-details select { min-height:44px; }
+#lv .ux04 .lv-gym-lock { margin:0; }
+#lv .ux04 #lv_err:empty { display:none; }
+#lv .ux04 .lvl { padding:0; }
+#lv .ux04 .lvx { min-width:0; padding:0; background:transparent; overflow-wrap:anywhere; }
+#lv .ux04 .lvh { gap:6px; min-height:56px; }
+#lv .ux04 .lvh h3 { font-weight:700; font-size:var(--lv-ex-title); line-height:28px; font-family:var(--display); overflow-wrap:anywhere; }
+#lv .ux04 .lv-ex-name { min-width:0; }
+#lv .ux04 .lv-variant {
+  display:flex; align-items:center; gap:4px; max-width:100%; min-height:44px;
+  padding:0 2px; border:0; border-radius:var(--rs); background:transparent; color:var(--mute); text-align:start; font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
+}
+#lv .ux04 .lv-variant svg { width:13px; height:13px; flex:none; }
+#lv .ux04 .lvmv { gap:6px; align-self:start; }
+#lv .ux04 .lvmv button { min-width:44px; min-height:44px; display:grid; place-items:center; padding:0; }
+#lv .ux04 :is(.lvmenu,.lvvar,.lvsteps,.lvamb,.lvwas) button { min-height:44px; min-width:44px; }
+#lv .ux04 .lvmenu { position:relative; z-index:1; padding:6px; border:1px solid var(--line); background:var(--card); border-radius:var(--r); margin-bottom:8px; }
+#lv .ux04 .lv-mode {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-height:44px; margin:4px 0 8px;
+  padding:2px; border:1px solid var(--line); border-radius:var(--rs);
+}
+#lv .ux04 .lv-mode button {
+  min-height:44px; min-width:0; border:0; border-radius:var(--rs); padding:2px 6px;
+  color:var(--mute); background:transparent; overflow-wrap:anywhere; font-weight:600; font-size:var(--lv-chip); line-height:17px; font-family:var(--text);
+}
+#lv .ux04 .lv-mode button[aria-pressed=true] { background:var(--soft); color:var(--ink); }
+#lv .ux04 .lv-compact-control { display:none; }
+#lv .ux04 .lv-mismatch { margin:0 0 8px; padding:5px 10px; border:1px solid var(--line); border-inline-start:3px solid var(--warn,var(--err)); border-radius:var(--rs); background:var(--soft); font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
+#lv .ux04 .lv-mismatch p { margin:0; color:var(--mute); }
+#lv .ux04 .lv-set-card {
+  min-width:0; background:var(--card); color:var(--ink); padding:12px;
+  border:1px solid var(--line); border-radius:var(--r);
+}
+#lv .ux04 .lv-set-heading { margin:0 0 6px; font-weight:700; font-size:var(--lv-body); line-height:20px; font-family:var(--display); }
+#lv .ux04 .lv-set-heading .note { margin:3px 0 0; font-weight:400; }
+#lv .ux04 .lv-guides { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:2px 0 6px; overflow-wrap:normal; }
+#lv .ux04 .lv-ref {
+  display:inline-flex; gap:3px; align-items:center; justify-content:center; flex:none;
+  min-height:28px; border-radius:var(--rs); border:1px solid var(--line); background:var(--soft); color:var(--ink);
+  padding:2px 5px; white-space:nowrap; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text);
+}
+#lv .ux04 .lv-ref svg { width:15px; height:15px; }
+#lv .ux04 .lv-ref-coach { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+#lv .ux04 .lv-ref-past { color:var(--mute); border-color:transparent; }
+#lv .ux04 .lv-ref-record { border-color:var(--ink); }
+#lv .ux04 .lv-ref-rec { min-height:44px; min-width:44px; border-style:dashed; }
+#lv .ux04 .lv-set-badges { display:flex; align-items:center; gap:6px; overflow:auto; scrollbar-width:thin; padding:2px; }
+#lv .ux04 .lv-set-badges button {
+  min-width:44px; min-height:44px; padding:0 6px; flex:0 0 auto; white-space:nowrap;
+  color:var(--ink); background:var(--soft); border:1px solid var(--line); border-radius:var(--rs); font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
+}
+#lv .ux04 .lv-set-badges button i { margin-inline-end:3px; font-style:normal; }
+#lv .ux04 .lv-set-badges button.is-done { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+#lv .ux04 .lv-set-badges button.is-estimate:not([aria-pressed=true]) { border-style:dashed; color:var(--mute); }
+#lv .ux04 .lv-set-badges button[aria-pressed=true] { border:2px solid var(--ink); }
+#lv .ux04 .lvband { display:flex; gap:6px; overflow:auto; flex-wrap:nowrap; padding:2px; margin:4px 0; }
+#lv .ux04 .lvband button { flex:none; min-height:44px; min-width:44px; }
+#lv .ux04 .lv-field-label { display:none; }
+#lv .ux04 .lvs { table-layout:fixed; border-spacing:0 4px; }
+#lv .ux04 .lvs th, #lv .ux04 .lvs td { padding:0 2px; min-width:0; width:auto; white-space:normal; overflow-wrap:anywhere; }
+#lv .ux04 .lvs th:first-child, #lv .ux04 .lvs td:last-child, #lv .ux04 .lvs th:last-child { width:44px; }
+#lv .ux04 .lvs input { min-width:0; width:100%; padding-inline:1px; }
+#lv .ux04 .lvs button.lvst, #lv .ux04 .lvs button.lvok { min-width:44px; width:44px; min-height:44px; }
+#lv .ux04 .lvs button svg { vertical-align:middle; }
+#lv .ux04 .lvs .lv-table-ref { color:var(--mute); line-height:16px; text-align:center; font-size:var(--lv-meta); }
+#lv .ux04 .lv-table-plan { display:block; color:var(--ink); }
+#lv .ux04 [data-view=table] .lvs .lvpm { display:none; }
+#lv .ux04 [data-view=focus] .lvs,
+#lv .ux04 [data-view=focus] .lvs tbody { display:block; width:100%; margin-top:6px; }
+#lv .ux04 [data-view=focus] .lvs tr { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+#lv .ux04 [data-view=focus] .lvs :is(thead,tbody th,.lv-table-check,.lv-table-ref) { display:none; }
+#lv .ux04 [data-view=focus] .lvs td { padding:0; }
+#lv .ux04 [data-view=focus] .lv-field-label {
+  display:block; margin:0 0 4px; font-weight:600; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); color:var(--mute);
+}
+#lv .ux04 .lv-field-label small { display:block; font-size:var(--lv-micro); }
+#lv .ux04 [data-view=focus] .lvw {
+  height:var(--lv-step); display:grid; grid-template-columns:var(--lv-step) minmax(0,1fr) var(--lv-step); gap:0;
+  border:1px solid var(--line); border-radius:var(--rs); background:var(--soft);
+}
+#lv .ux04 [data-view=focus] .lvw button {
+  background:none; border:0; border-radius:var(--rs); width:var(--lv-step); min-width:44px; height:100%;
+  color:var(--ink); font-size:var(--lv-step-number);
+}
+#lv .ux04 [data-view=focus] .lvw input {
+  border:0; border-inline:1px solid var(--line); background:none; border-radius:var(--lv-square); display:block; height:100%; color:var(--ink); font-weight:600; font-size:var(--lv-step-number); line-height:1; font-family:var(--display);
+}
+#lv .ux04 .lvw input::placeholder { opacity:1; color:var(--mute); }
+#lv .ux04 .lvw input[aria-invalid=true] { outline:2px solid var(--acc-ink); outline-offset:-2px; }
+#lv .ux04 [data-view=focus] .lvcr { display:block; text-align:center; }
+#lv .ux04 .lvsnap .link { min-width:44px; min-height:44px; }
+#lv .ux04 [data-reps-only] .lvwc { display:none; }
+#lv .ux04 [data-reps-only][data-view=focus] .lvs tr { grid-template-columns:minmax(0,1fr); }
+#lv .ux04 [data-reps-only][data-view=focus] .lvw { max-width:340px; margin-inline:auto; }
+#lv .ux04 .lv-add-set, #lv .ux04 .lv-add-weight {
+  display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px;
+  border:0; border-radius:var(--rs); background:transparent; color:var(--ink); margin:6px auto 0;
+}
+#lv .ux04 .lv-add-weight { margin-inline:auto 0; color:var(--acc-ink); }
+#lv .ux04 .lv-placeholder-note { margin:4px 0 0; line-height:15px; font-size:var(--lv-note); }
+#lv .ux04 .lv-next {
+  display:flex; align-items:center; justify-content:space-between; width:100%; text-align:start;
+  min-height:48px; gap:8px; margin-top:8px; padding:8px 12px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+}
+#lv .ux04 .lv-next span { display:grid; gap:2px; min-width:0; }
+#lv .ux04 .lv-next :is(small,em) { color:var(--mute); font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); }
+#lv .ux04 .lv-next b { font-weight:700; font-size:var(--lv-list-text); line-height:20px; font-family:var(--text); }
+#lv .ux04 .lv-next svg { flex:none; }
+#lv .ux04 .lv-entry { padding:0; }
+#lv .ux04 .lvq { margin:8px 0; }
+#lv .ux04 .lvq :is(input,button) { min-height:44px; }
+#lv .ux04 .lv-feedback {
+  position:fixed; z-index:2; bottom:calc(112px + env(safe-area-inset-bottom)); inset-inline:12px;
+  margin:0 auto; max-width:430px; padding:6px 10px; border:1px solid var(--line); border-radius:var(--rs);
+  color:var(--ink); background:var(--card); text-align:center; pointer-events:none; font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
+}
+#lv .ux04 .lvfoot {
+  grid-area:footer; position:relative; min-width:0; bottom:auto; margin:0; gap:2px;
+  padding:6px 12px calc(3px + env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line);
+}
+#lv .ux04 .lvbar { display:flex; min-width:0; gap:6px; flex-wrap:wrap; }
+#lv .ux04 .lvbar #lv_rbtn { min-width:74px; min-height:48px; padding:0 8px; }
+#lv .ux04 .lv-set-action { flex:1; min-width:0; min-height:52px; display:flex; align-items:center; justify-content:center; gap:5px; line-height:18px; padding:4px 5px; }
+#lv .ux04 .lv-set-action:is(:hover,:active),#lvend.ux04-end #lve_asis:is(:hover,:active) { background:var(--acc); color:var(--on-acc); }
+#lv .ux04 .lv-set-action svg { flex:none; }
+#lv .ux04 .lv-correction-cancel { width:100%; min-height:44px; }
+#lv .ux04 .lv-exit { color:var(--mute); background:transparent; border:0; border-radius:var(--rs); min-height:44px; line-height:18px; padding:0; }
+#lv .ux04 .lv-resting:not(.lv-correcting) :is(.lv-set-action,.lv-correction-cancel) { display:none; }
+#lv .ux04 .lvrest { position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding-top:4px; }
+#lv .ux04 .lv-rest-owner { display:block; color:var(--mute); font-weight:500; font-size:var(--lv-note); line-height:14px; font-family:var(--text); }
+#lv .ux04 .lvrest span:has(#lv_rv) { flex:1 1 60px; font-size:var(--lv-meta); }
+#lv .ux04 .lvrest b { white-space:nowrap; font-weight:700; font-size:var(--lv-timer-text); line-height:24px; font-family:var(--display); }
+#lv .ux04 .lvrest button, #lv .ux04 .lvrsel button { min-width:44px; min-height:44px; padding:0 5px; }
+#lv .ux04 .lvrest .lv-rest-remember { flex:1 1 100%; color:var(--acc-ink); }
+html.kbopen #lv .ux04 .lvfoot { display:none; }
+#lvend.ux04-end.ov { align-items:center; padding:16px; }
+#lvend.ux04-end .dlg { --lv-sheet-radius:20px 20px 0 0; width:min(440px,100%); max-width:440px; margin:0; }
+#lvend.ux04-end .lvbacts { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+#lvend.ux04-end .lvbacts button, #lvend.ux04-end .x { min-height:44px; min-width:44px; }
+#lvend.ux04-end .lv-finish-error:empty { display:none; }
+@media (max-width:599px) {
+  #lvend.ux04-end.ov { align-items:end; padding:0; }
+  #lvend.ux04-end .dlg { --lv-sheet-radius:20px 20px 0 0; width:100%; max-width:none; margin:0; border-radius:var(--lv-sheet-radius); padding:24px 16px calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (max-height:640px) {
+  #lv .dlg.ux04 { --lv-header:48px; --lv-strip:44px; --lv-step:52px; }
+  #lv .ux04 .lv-content { padding:6px 8px 10px; }
+  #lv .ux04 .lvh h3 { font-size:var(--lv-timer-text); line-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lv .ux04 :is(.lv-mode,.lv-add-set,.lv-next-slot) { display:none; }
+  #lv .ux04 .lv-compact-control { display:inline-flex; }
+  #lv .ux04 .lv-guides { flex-wrap:nowrap; overflow:auto; padding:1px; scrollbar-width:thin; }
+  #lv .ux04 .lv-set-card { padding:7px; }
+  #lv .ux04 .lv-placeholder-note { margin-top:2px; }
+  #lv .ux04 .lv-mismatch { display:flex; gap:4px; white-space:nowrap; overflow:auto; scrollbar-width:thin; }
+  #lv .ux04 .lv-set-action { min-height:48px; }
+  #lv .ux04 .lv-field-label small { display:inline; margin-inline-start:3px; }
+}
+@media (min-width:900px) {
+  #lv .dlg.ux04 {
+    grid-template:"strip head footer" var(--lv-header) "strip main footer" minmax(0,1fr) / 280px minmax(0,1fr) 320px;
+  }
+  #lv .ux04 .lv-exercise-strip {
+    display:flex; flex-direction:column; align-items:stretch; overflow:auto; gap:3px; padding:12px;
+    border-bottom:0; border-inline-end:1px solid var(--line);
+  }
+  #lv .ux04 .lv-strip-label { display:block; margin:4px 0; color:var(--mute); font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
+  #lv .ux04 .lv-exercise-strip button { display:flex; justify-content:space-between; min-height:56px; max-width:none; gap:8px; border-radius:var(--rs); border:1px solid transparent; font-weight:600; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); }
+  #lv .ux04 .lv-exercise-strip button[aria-pressed=true] { border-color:var(--line); color:var(--ink); background:var(--card); }
+  #lv .ux04 .lv-content { padding:24px 32px; }
+  #lv .ux04 .lvfoot { border-top:0; border-inline-start:1px solid var(--line); align-content:start; gap:8px; padding:18px 14px; }
+  #lv .ux04 .lvrest { gap:6px; }
+}
