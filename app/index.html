@@ -217,7 +217,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-journal" hidden><div class="wrap">
   <div class="journalToolbar">
-  <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" hidden></div>
+  <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" tabindex="-1" hidden></div>
   <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><details class="xmore"><summary class="ghost sm">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" id="jlive">Начать тренировку</button><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Загрузить из файла или текста</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
   <details class="jfilt"><summary>Период и сводка</summary>
   <section class="panel jsumbox" aria-labelledby="jsh">

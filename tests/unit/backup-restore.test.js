@@ -206,3 +206,14 @@ test('F2 · приложение: проверка и предпросмотр �
   assert.match(s,/conflictOf\(pend,sha\)\)\{[^}]*held=true/,'обычный путь останавливается до записи');
   assert.ok(src.indexOf('recover(ls)')<src.indexOf("pend=JSON.parse(ls.get('lia_pend')"),'журнал доводится до чтения очереди');
 });
+
+test('F2 · копия, которую делает само приложение (пустые и заполненные локальные разделы), проходит проверку',async()=>{
+  const {normCycle}=await import('../../assets/js/cycle.js');
+  const {normWell}=await import('../../assets/js/wellness.js');
+  const diary=JSON.parse(readFileSync(new URL('../fixtures/diary.json',import.meta.url),'utf8'));
+  // та же форма, что пишет кнопка «Резервная копия» в app.js
+  const empty={v:2,...diary,local:{cycle:normCycle(null),well:normWell(null),supps:{list:[],log:{}},health:{ids:[],other:''}}};
+  assert.doesNotThrow(()=>readBackup(empty));
+  const full={...empty,local:{...empty.local,well:{v:1,days:{'2026-03-01':{mood:'3',sleep:'2'}}},supps:{list:[{id:'s1',name:'Тест'}],log:{}}}};
+  assert.equal(Object.keys(readBackup(full).local).length,4);
+});

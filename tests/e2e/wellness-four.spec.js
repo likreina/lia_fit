@@ -37,6 +37,9 @@ test('B-03: «Отлично» сохраняется после перезаг�
     page.getByRole('button', {name: 'Загрузить копию', exact: true}).click(),
   ]);
   await chooser.setFiles({name: 'synthetic.json', mimeType: 'application/json', buffer});
+  // F2: замена копией — после предпросмотра и подтверждения
+  await expect(page.locator('#fixt')).toHaveText('Заменить дневник копией?');
+  await page.locator('#fixok').click();
   await expect.poll(stored).toBe('4');
   await today.click();
   await expect(page).toHaveURL(/#progress$/);
