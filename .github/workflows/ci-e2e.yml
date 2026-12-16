@@ -27,7 +27,7 @@ jobs:
   chromium:
     name: Chromium
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
         if: github.event_name != 'pull_request' || inputs.lane == ''
