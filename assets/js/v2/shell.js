@@ -724,7 +724,7 @@ export function createShell(app) {
         e.preventDefault();
         if(!back()) {
           if(desktopJournal())journalLeft.scrollTo({top:0,behavior:'instant'});
-          else viewport().scrollTo({top:0,behavior:'instant'});
+          else {viewport().scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});}
         }
       }
     });

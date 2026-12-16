@@ -43,7 +43,7 @@ test.describe('телефон', () => {
 
   test('шапка компактная — не больше пятой части экрана', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    const h = (await page.locator('header').boundingBox()).height;
+    const h = (await page.locator('#sectionHead').boundingBox()).height;
     expect(h).toBeLessThan(page.viewportSize().height / 5);
   });
 

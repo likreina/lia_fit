@@ -396,12 +396,17 @@ for(const action of ['combined','pyramid','remove','add','replace'])test('F4 · 
     expected.items[5].s=3;
   }else{
     await row.locator('.exs').selectOption('Ягодичный мост');
-    page.once('dialog',d=>d.dismiss());
-    await save(page);
+    const confirmReplacement=async accept=>{
+      const handled=page.waitForEvent('dialog').then(async dialog=>{
+        expect(dialog.type()).toBe('confirm');
+        if(accept)await dialog.accept();else await dialog.dismiss();
+      });
+      await Promise.all([handled,save(page)]);
+    };
+    await confirmReplacement(false);
     expect(await storageWorkout(page)).toEqual(initial);
     expect(repo.puts).toHaveLength(0);
-    page.once('dialog',d=>d.accept());
-    await save(page);
+    await confirmReplacement(true);
     await expect.poll(()=>repo.puts.length).toBe(1);
     const changed=repo.data.workouts[0].items[3];
     expect(changed).toMatchObject({iid:'line',pi:'qa-plan-line-3',ex:'Ягодичный мост',src:'Назначение'});

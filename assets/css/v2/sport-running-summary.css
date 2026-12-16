@@ -35,3 +35,7 @@
   /* Keep the single long word in «В удержании» intact within the third caption. */
   .ux-holding-summary > div:last-child dt { margin-inline-start:calc(0px - var(--s0,4px)); }
 }
+@media (max-width:359px) {
+  .ux-distance-summary { margin-inline:-8px; }
+  .ux-distance-summary dt { letter-spacing:-0.35px; }
+}

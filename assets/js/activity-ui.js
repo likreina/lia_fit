@@ -140,7 +140,7 @@ export function actCard(a, can, kg) {
       <p class="note journal-mobile-date">${esc(date)}</p>
       <p class="note">${esc(sportOf(sp).n)}</p>
       <dl class="journal-facts">${facts.filter(([,v])=>v).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
-      ${extra?`<p class="note">${esc(extra)}</p>`:''}${a.n?`<p>${esc(a.n)}</p>`:''}
+      ${extra?`<p class="note">${esc(extra)}</p>`:''}${a.n?`<p translate="no">${esc(a.n)}</p>`:''}
       ${session.blocks.some(b=>b.kind==='intervals'&&b.items.length>1)?`<ul class="journal-sets">${session.blocks.flatMap(b=>b.kind==='intervals'?b.items.map((it,i)=>`<li><span>${i+1}.</span><span>${esc([it.m>0?journalDistance(it.m,sp):'',it.s>0?journalDuration(it.s,sp):''].filter(Boolean).join(' · '))}</span></li>`):[]).join('')}</ul>`:''}
       ${can?`<div class="acts"><button type="button" data-aed="${id}">Изменить</button><button type="button" data-adel="${id}" aria-label="Удалить: ${esc(t.n)}, ${esc(dShort(a.date))}">Удалить</button></div>`:''}
     </article>`;

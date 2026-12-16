@@ -381,3 +381,9 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 #journalPeriodSheet .jbar :is(input,button) { width:100%; min-width:0; min-height:var(--tap); }
 #journalPeriodSheet .jbar button { grid-column:auto; grid-row:auto; }
 #journalPeriodSheet :is(button,input):focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+@media (max-width:639px) {
+  #tab-journal .journalToolbar :is(#journalView button,.jfilt > summary,.jhead summary,#jsp button) {
+    min-height:44px;
+    min-width:44px;
+  }
+}

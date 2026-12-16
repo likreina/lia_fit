@@ -94,6 +94,7 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
   }
   .rail > a {
     min-height:56px;
+    white-space:nowrap;
     gap:2px;
     padding:1px 2px;
     font-weight:500;
@@ -415,4 +416,7 @@ html[data-tab=progress] #today-date { line-height:20px; }
     column-gap:var(--s0);
     grid-template-columns:minmax(0,5fr) minmax(0,7fr);
   }
+}
+@media (max-width:899px) {
+  body:has(#sectionHead.nested) #tab-growth .main > .panel:first-child { display:none; }
 }
