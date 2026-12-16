@@ -3068,3 +3068,4 @@ Resume draft
 is for information only and does not replace a doctor or coach.
 Your diary is near the GitHub size limit. Save a backup.
 Your diary exceeds the GitHub size limit. Save a backup.
+Replace the exercise? The previous variation, technique and individual sets will be removed.

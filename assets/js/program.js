@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf} from './core.js';
+import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts} from './core.js';
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW} from './exercises.js';
 
@@ -577,7 +577,7 @@ export function planFact(p, W) {
       // вес тренера сравнивается только с тем же вариантом (тот же снаряд или тренажёр)
       const req = reqOf(it), strict = Object.keys(req).length > 0;
       const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !reqMiss(it, r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
-      const work = hit.filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
+      const work = hit.flatMap(workoutFacts).filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
       // замена — только другое основное упражнение; другой вариант того же упражнения — не замена (раздел 5)
       const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' ? 'var' : ''; };
       const subs = hit.filter(i => kind(i) === 'sub'), vars = hit.filter(i => kind(i) === 'var');

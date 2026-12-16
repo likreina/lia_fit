@@ -57,6 +57,15 @@ export const live=W=>W.filter(w=>!w.arch);
 // (compKey: вариант, тренажёр или зал, число гантелей, степ, опора, помощь) — по ряду последней записи.
 // Переход 10 кг × 8 без степа → 8 кг × 8 со степа — это два ряда, а не «−20 % силы».
 // Неуточнённый вес (неизвестно число гантелей) в расчёты не входит; вес на гравитроне — помощь.
+// Expand only for calculations. History and editing keep the original item and index.
+export function workoutFacts(item){
+  if(!Array.isArray(item.sets)||!item.sets.length)return [item];
+  const base={...item};
+  delete base.sets;
+  delete base.w1;
+  return item.sets.filter(Boolean).map(set=>({...base,...set,s:1,w:set.w??null,r:set.r??null,
+    wu:!!(item.wu||set.wu||set.k==='w')}));
+}
 export function groups(W){
   const g=new Map();
   for(const w of W)for(const it of (w.items||[])){
@@ -72,12 +81,12 @@ export function groups(W){
     // архивные записи (w.arch) видны в истории, но не участвуют в рекордах и динамике
     // разминочные подходы (wu) видны в истории, но не влияют на рекорды и прогресс
     const calc=r=>r.asW?{...r,w:0}:r;
-    const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).filter(r=>!r.wu&&!r.amb).map(calc);x.arch=!x.rows.some(r=>!r.arch);
+    const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).flatMap(workoutFacts).map(asExt).filter(r=>!r.wu&&!r.amb).map(calc);x.arch=!x.rows.some(r=>!r.arch);
     // ряды сопоставимости, свежий — первым
     const S=new Map();for(const r of cur){if(!S.has(r.ck))S.set(r.ck,[]);S.get(r.ck).push(r)}
     x.series=[...S.entries()].map(([ck,rows])=>({ck,rows,last:rows[rows.length-1].date})).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:0);
     const main=x.series[0]?.rows||[];
-    const wr=main.filter(r=>r.w>0);x.weighted=x.rows.some(r=>r.w>0&&!r.asW);
+    const wr=main.filter(r=>r.w>0);x.weighted=wr.length>0||x.rows.some(r=>r.w>0&&!r.asW);
     x.first=wr[0];x.last=wr[wr.length-1]||x.rows.filter(r=>r.w>0).pop();
     x.best=wr.reduce((m,r)=>Math.max(m,e1s(r.w,r.r)||0),0);
     const rp=repProgress(main);x.chg=rp?rp.pct:null;
@@ -124,7 +133,7 @@ export const legFromArms=r=>ndOf(r)===2&&r.w>0?r.w*2:null;
 export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const n=ndOf(r);return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+WTL[wtOf(r)]};
 // строки истории → строки с внешним весом (w) и вписанным (w1): все расчёты силы — по внешнему весу
 export const asExt=r=>{if(r&&r.w1!=null)return r;const w=extW(r);return w===r.w?r:{...r,w1:r.w,w}};
-export function recsOf(rows){const m=new Map();for(const r0 of rows){const r=asExt(r0);if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
+export function recsOf(rows){const m=new Map();for(const r0 of rows.flatMap(workoutFacts)){if(r0.wu)continue;const r=asExt(r0);if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
 export const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
 export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>0.001?'up':c<-0.001?'down':'flat'}">${c>0?'+':''}${Math.round(c*100)}%</span>`;
 export function csv(W){
@@ -200,13 +209,13 @@ export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;retur
 // больше, чем в любой более ранней тренировке с этим упражнением
 export function prsOf(W,w){
   const res=[];
-  for(const it0 of w.items||[]){
+  for(const it0 of (w.items||[]).flatMap(workoutFacts)){
     // R-01/R-03: неуточнённый вес (неизвестно число гантелей) рекордом не считается и с ним не сравнивают;
     // вес на гравитроне — помощь, а не отягощение: рекорд там — повторы при той же помощи
     if(it0.wu||ndAmb(it0))continue;const asW=isAssistW(it0),it=asW?{...it0,w:0}:asExt(it0);
     // рекорд — только среди сопоставимых: тот же ключ (семейство, вариант, тренажёр/зал, число гантелей,
     // степ, опора, помощь), а не то же название — синонимы одного варианта сравниваются вместе (EX-10)
-    const ck=compKey(it0,w.gym),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>!i.wu&&!ndAmb(i)&&compKey(i,x.gym)===ck).map(i=>asW?{...i,w:0}:asExt(i)));
+    const ck=compKey(it0,w.gym),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).flatMap(workoutFacts).filter(i=>!i.wu&&!ndAmb(i)&&compKey(i,x.gym)===ck).map(i=>asW?{...i,w:0}:asExt(i)));
     if(!prev.length)continue;
     if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо

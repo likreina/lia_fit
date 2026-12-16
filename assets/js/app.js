@@ -1,3 +1,4 @@
+import {patchItem,replaceExercise,setEditor,patchSets} from './workout-patch.js';
 import {backupWorkouts} from './backup-ids.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
@@ -477,7 +478,7 @@ function renum(){[...$('#rows').children].forEach((r,i)=>r.querySelector('.num')
 let saveHook=null,calendarForm=null,calendarFormRoute=null,editSnapshot=null;
 const watchFields=[['#fdur','dur'],['#fkc','kcal'],['#fhr','hr'],['#fhm','hrmax']];
 // длительность, ккал и пульс с часов: пустое поле — убрать значение
-function watchOf(w){for(const [id,k] of watchFields){const v=num($(id).value);if(v>0)w[k]=Math.round(v);else delete w[k]}return w}
+function watchOf(w){for(const [id,k] of watchFields){if(editId&&editSnapshot.watch[id]===$(id).value)continue;const v=num($(id).value);if(v>0)w[k]=Math.round(v);else delete w[k]}return w}
 const editFormShape=()=>JSON.stringify([$('#fg').value,...watchFields.map(([id])=>$(id).value)]);
 const editRowShape=row=>JSON.stringify([
   ...['.exs','.exn','.fs','.fl','.mcs'].map(s=>row.querySelector(s).value),
@@ -486,13 +487,15 @@ const editRowShape=row=>JSON.stringify([
 const editRowValues=row=>({w:row.querySelector('.fw').value,r:row.querySelector('.fr').value,n:row.querySelector('.fn').value});
 function snapshotEdit(w){
   const rows=[...$('#rows').children].map((row,i)=>{
-    const input=row.querySelector('.fn'),legacyNote=input.value;
+    const input=row.querySelector('.fn');
     // У сохранённого варианта и заметки разные поля. Не предлагаем править вариант как текст заметки.
     input.value=w.items[i]?.n??'';
-    return {row,shape:editRowShape(row),values:editRowValues(row),legacyNote};
+    const item=w.items[i];
+    return {row,item,sets:setEditor(row,item),shape:editRowShape(row),values:editRowValues(row),
+      s:row.querySelector('.fs').value,l:row.querySelector('.fl').value,mc:mcOf(row),wt:readWt(row,item.ex)};
   });
   const items=JSON.stringify(w.items);
-  return {id:w.id,date:w.date,shape:editFormShape(),items,originalItems:items?JSON.parse(items):[],rows,
+  return {initial:JSON.stringify(w),gym:$('#fg').value,watch:Object.fromEntries(watchFields.map(([id])=>[id,$(id).value])),id:w.id,date:w.date,shape:editFormShape(),items,originalItems:items?JSON.parse(items):[],rows,
     byRow:new Map(rows.map(item=>[item.row,item]))};
 }
 function boundedEditIntent(){
@@ -501,7 +504,7 @@ function boundedEditIntent(){
   if(rows.length!==editSnapshot.rows.length||!rows.every((row,i)=>{
     // Узел строки идентифицирует только этот открытый редактор, не одноимённое упражнение.
     const old=editSnapshot.rows[i];
-    return row===old.row&&editRowShape(row)===old.shape;
+    return !old.sets?.dirty()&&row===old.row&&editRowShape(row)===old.shape;
   }))return null;
   const edits=new Map();
   rows.forEach((row,i)=>{
@@ -588,6 +591,7 @@ function openEd(w,copy,pre,hook,calendar=null){
   $('#fd').value=editId?w.date:calendar?.date??today();
   for(const [id,k] of watchFields)$(id).value=editId&&w[k]>0?w[k]:'';
   $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');renderGymPick();
+  $('#fc').disabled=!!editId;
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+gymName(x.gym)+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
   const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();initRows();$('#ferr').textContent='';
@@ -675,6 +679,8 @@ $('#rows').addEventListener('input',e=>{const p=e.target.closest('[aria-invalid]
 $('#rows').addEventListener('change',e=>{
   if(!e.target.classList.contains('exs'))return;
   const row=e.target.closest('.row'),v=e.target.value;
+  const old=editSnapshot?.byRow.get(row);
+  if(old?.sets)old.sets.box.hidden=v!==old.item.ex;
   row.classList.toggle('new',v==='__new');
   if(v==='__new'){row.querySelector('.hint').textContent='';row.querySelector('.exn').focus();return}
   row.querySelector('.hint').textContent=hintFor(v);
@@ -692,28 +698,63 @@ $('#fgp').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(
 $('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const v=r.querySelector('.exs').value;if(v&&v!=='__new')r.querySelector('.hint').textContent=hintFor(v)}});
 $('#fc').onchange=e=>{const w=W.find(x=>x.id===e.target.value);if(w){$('#rows').innerHTML=(w.items||[]).map(it=>rowHTML({...it,wt:wtOf(it)})).join('');renum();initRows();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
 function workoutFromFields(date,gym){
+  const current=editId&&W.find(w=>w.id===editId);
+  if(editId&&(!current||JSON.stringify(current)!==editSnapshot?.initial)){
+    $('#ferr').textContent=tr('Запись изменилась. Закрой форму и открой тренировку заново.');return;
+  }
   let bad='',firstBad=null;
   for(const x of $('#rows').querySelectorAll('[aria-invalid]'))x.removeAttribute('aria-invalid');
   const items=[...$('#rows').children].map((r,i)=>{
     const sel=r.querySelector('.exs').value,isNew=sel==='__new';
     const ex=isNew?r.querySelector('.exn').value.trim():sel;
+    const old=editSnapshot?.byRow.get(r),item=old?.item;
+    if(old&&ex===item.ex){
+      const raw=Object.fromEntries(Object.entries(editRowValues(r)).filter(([k,v])=>v!==old.values[k]));
+      const result=inspectWorkoutRowEdit(item,raw);
+      if(!result.delta){bad=result.message;firstBad=r.querySelector(result.field);return null}
+      const d=result.delta,fs=r.querySelector('.fs'),fl=r.querySelector('.fl');
+      if(fs.value!==old.s){
+        if(item.sets?.length||!Number.isInteger(num(fs.value))||num(fs.value)<=0){
+          bad=tr('Проверь поля:')+' '+tr('Подходы');firstBad=fs;return null;
+        }
+        d.s=num(fs.value);
+      }
+      if(fl.value!==old.l)d.l=fl.value.trim();
+      if(mcOf(r)!==old.mc)d.mc=mcOf(r);
+      if(readWt(r,ex)!==old.wt)d.wt=readWt(r,ex);
+      const next=patchItem(item,d);
+      if(!old.sets?.dirty())return next;
+      const sets=old.sets.read();
+      if(!sets){bad=tr('Проверь поля:')+' '+tr('Подходы');return null}
+      return patchSets(next,sets);
+    }
+    if(old&&!ex){bad=tr('Проверь поля:')+' '+tr('Упражнение');firstBad=r.querySelector('.exs');return null}
     if(!ex){if(isNew){bad=`Впиши название нового упражнения (№${i+1})`;firstBad=firstBad||r.querySelector('.exn')}return null}
     const s=num(r.querySelector('.fs').value),rp=num(r.querySelector('.fr').value);
     if(!s||!rp){bad=bad||`Укажи ${!s&&!rp?'подходы и повторы':!s?'подходы':'повторы'} у «${ex}»`;
       for(const [v,c] of [[s,'.fs'],[rp,'.fr']])if(!v){r.querySelector(c).closest('.stp').setAttribute('aria-invalid','true');firstBad=firstBad||r.querySelector(c)}
       return null}
-    const note=r.querySelector('.fn').value,previous=editSnapshot?.byRow.get(r);
-    // Структурные изменения по-прежнему проходят через существующую форму.
-    const n=(previous&&note===previous.values.n?previous.legacyNote:note).trim();
-    return {ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
-      wt:readWt(r,ex),...(mcOf(r)?{mc:mcOf(r)}:{}),l:r.querySelector('.fl').value.trim(),v:'',n}
+    const note=r.querySelector('.fn').value;
+    const fields={ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
+      wt:readWt(r,ex),l:r.querySelector('.fl').value.trim(),v:'',n:note.trim()};
+    if(mcOf(r)&&mcOf(r)!==old?.mc)fields.mc=mcOf(r);
+    if(!old){
+      if(current?.items.some(x=>x.iid!=null))fields.iid=crypto.randomUUID();
+      return fields;
+    }
+    if(fields.l===old.l)fields.l='';
+    if(readWt(r,ex)===old.wt)fields.wt=catalogOf(ex)?.wt||'total';
+    return replaceExercise(item,fields);
   }).filter(Boolean);
   if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
   if(!date){$('#ferr').textContent='Укажи дату';return}
-  if(!gym){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
+  if(!gym&&(!current||editSnapshot.gym!==gym)){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
   if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
   const id=editId||('w-'+date+'-'+Date.now().toString(36));
-  return watchOf({...(editId?W.find(x=>x.id===editId)||{}:{}),id,date,gym,items});
+  const next=watchOf(current?{...current,date,items}:{id,date,gym,items});
+  if(current&&$('#fg').value!==editSnapshot.gym)next.gym=gym;
+  if(current&&JSON.stringify(next)===editSnapshot.initial){closeOv($('#ov'));return null}
+  return next;
 }
 $('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
   const editor=$('#ov');
@@ -721,6 +762,11 @@ $('#form').addEventListener('submit',e=>saveFromHeader(e,()=>{
   const date=$('#fd').value,edits=boundedEditIntent();
   const nw=edits?applyBoundedEdit(date,edits):workoutFromFields(date,$('#fg').value.trim());
   if(!nw)return;
+  if(editId&&editSnapshot.rows.some(({row,item})=>{
+    if(!row.isConnected)return false;
+    const sel=row.querySelector('.exs').value;
+    return item.ex!==(sel==='__new'?row.querySelector('.exn').value.trim():sel);
+  })&&!confirm(tr('Заменить упражнение? Вариант, техника и отдельные подходы прежнего упражнения будут удалены.')))return;
   if(calendarForm&&readManualDraft()?.raw!==calendarForm.expected){$('#ferr').textContent=draftChanged();return}
   const id=nw.id,wasEdit=!!editId,hook=saveHook;
   if(!record({t:'up',w:nw},$('#ferr')))return;

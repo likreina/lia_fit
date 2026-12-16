@@ -2119,3 +2119,8 @@ input.dloc.dset:not(:focus)::-webkit-datetime-edit{color:transparent}
     #bento #ovtoday[data-today-state=self] .today-self { box-shadow:none; }
   }
 }
+
+.row .saved-sets{grid-column:1/-1;display:grid;gap:8px}
+.saved-sets>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(76px,auto);gap:6px}
+.saved-sets input{min-width:0;width:100%}
+.saved-sets button{min-height:44px;padding:4px 8px}

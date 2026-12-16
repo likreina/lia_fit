@@ -3068,3 +3068,4 @@ Entwurf fortsetzen
 dient nur zur Information und ersetzt weder ärztlichen Rat noch einen Coach.
 Dein Tagebuch erreicht bald das GitHub-Größenlimit. Speichere eine Sicherung.
 Dein Tagebuch überschreitet das GitHub-Größenlimit. Speichere eine Sicherung.
+Übung ersetzen? Die bisherige Variante, Technik und einzelnen Sätze werden entfernt.

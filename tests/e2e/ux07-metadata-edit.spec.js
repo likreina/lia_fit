@@ -369,3 +369,73 @@ test('UX-07 · numeric correction retries one exact queue operation after refusa
   await assertExactlyStored(page,repo,next);
   expect(JSON.parse((await localState(page)).lia_pend||'[]')).toEqual([]);
 });
+
+for(const action of ['combined','pyramid','remove','add','replace'])test('F4 · '+action,async({page,repo})=>{
+  const initial=structuredClone(workout);
+  Object.assign(initial.items[3],{iid:'line',src:'Назначение',was:'Выпады',vid:'v',fid:'f',sd:2,rom:'deep',grip:'rev',band:'red',wu:true});
+  initial.items[5].sets.forEach((s,i)=>s.id='set'+i);
+  const expected=structuredClone(initial);
+  await openWorkout(page,repo,'ru',initial);
+  const row=page.locator('#rows .row').nth(3),sets=page.locator('#rows .row').nth(5);
+  if(action==='combined'){
+    await row.locator('.fw').fill('21');
+    await row.locator('.fr').fill('9');
+    await row.locator('.fs').fill('4');
+    Object.assign(expected.items[3],{s:4,r:9,w:21});
+  }else if(action==='pyramid'){
+    await sets.locator('.set-w').last().fill('47.5');
+    expected.items[5].sets[1].w=47.5;
+  }else if(action==='remove'){
+    await sets.locator('[aria-label="Удалить · Подход 2"]').click();
+    expected.items[5].sets.pop();expected.items[5].s=1;
+  }else if(action==='add'){
+    await sets.getByText('+ Подход',{exact:true}).click();
+    await sets.locator('.set-w').last().fill('50');
+    await sets.locator('.set-r').last().fill('4');
+    expected.items[5].sets.push({w:50,r:4,id:expect.any(String)});
+    expected.items[5].s=3;
+  }else{
+    await row.locator('.exs').selectOption('Ягодичный мост');
+    page.once('dialog',d=>d.dismiss());
+    await save(page);
+    expect(await storageWorkout(page)).toEqual(initial);
+    expect(repo.puts).toHaveLength(0);
+    page.once('dialog',d=>d.accept());
+    await save(page);
+    await expect.poll(()=>repo.puts.length).toBe(1);
+    const changed=repo.data.workouts[0].items[3];
+    expect(changed).toMatchObject({iid:'line',pi:'qa-plan-line-3',ex:'Ягодичный мост',src:'Назначение'});
+    for(const key of ['nd','grip','rom','fid','vid','band','sd','sp','st'])expect(changed).not.toHaveProperty(key);
+    expected.items[3]=changed;
+    expect(repo.data.workouts[0]).toEqual(expected);return;
+  }
+  await save(page);
+  if(action==='add'){
+    await expect.poll(()=>repo.puts.length).toBe(1);
+    expect(repo.data.workouts[0]).toEqual(expected);
+    expected.items[5].sets[2].id=repo.data.workouts[0].items[5].sets[2].id;
+  }
+  await assertExactlyStored(page,repo,expected);
+});
+
+test('F4 · быстрый редактор после сохранения и перезагрузки',async({page,repo})=>{
+  await openWorkout(page,repo);
+  const expected=structuredClone(workout);
+  await page.locator('#rows .row').nth(3).locator('.fr').fill('12');
+  expected.items[3].r=12;
+  await save(page);
+  await assertExactlyStored(page,repo,expected);
+  // Reproduce the history button contract without depending on chart filters.
+  await page.evaluate(({id,ex})=>{
+    const button=document.createElement('button');
+    Object.assign(button.dataset,{ie:id,ii:'3',iex:ex});
+    document.body.append(button);button.click();button.remove();
+  },{id,ex:expected.items[3].ex});
+  await expect(page.locator('#ie_n')).toHaveValue('QA-duplicate');
+  await page.locator('#ie_w').fill('21');
+  await page.locator('#ieform').evaluate(form=>form.requestSubmit());
+  expected.items[3].w=21;
+  await expect.poll(()=>repo.puts.length).toBe(2);
+  expect(repo.data.workouts).toEqual([expected]);
+  expect(await storageWorkout(page)).toEqual(expected);
+});

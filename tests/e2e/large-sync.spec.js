@@ -2,7 +2,7 @@ import {test,expect,withToken} from './fixtures.js';
 
 test('F1 · два клиента, большой снимок, 409, офлайн и повторный вход',async({page,context,errors,repo})=>{
   test.setTimeout(90000);
-  const original={id:'original',date:'2026-12-01',items:[{ex:'Test',w:20,s:1,r:8}]};
+  const original={id:'original',date:'2026-12-01',items:[{ex:'Test',iid:'line',pi:'plan',wt:'arm',nd:1,grip:'rev',future:{x:[0,null]},w:20,s:1,r:8}]};
   const data={v:2,workouts:[original],body:[],profile:{pad:'x'.repeat(6*1024*1024)}};
   let sha='a'.repeat(40),offline=false,puts=0,blobs=0,conflicts=0;
   const route=async r=>{
@@ -46,11 +46,14 @@ test('F1 · два клиента, большой снимок, 409, офлай�
     await more.click();
     await page.locator('#routeMenu [data-ed]').click();
   }else await page.locator('#workoutDetailBody [data-ed]').click();
+  const expected=structuredClone(original);
+  expected.date='2026-12-02';expected.items[0].w=22;
+  await page.locator('#rows .fw').first().fill('22');
   await page.locator('#fd').fill('2026-12-02');
   await page.locator('#form button[type=submit]').click();
   await expect(page.locator('#st')).toHaveAttribute('data-s','bad');
   const pending=await page.evaluate(()=>localStorage.lia_pend);
-  expect(JSON.parse(pending).length).toBeGreaterThan(0);
+  expect(JSON.parse(pending)).toEqual([{t:'up',w:expected}]);
   await page.reload();
   await expect(page.locator('#st')).toHaveAttribute('data-s','bad');
   await expect(page.locator('#wk [data-id="original"]')).toBeVisible();
@@ -60,7 +63,7 @@ test('F1 · два клиента, большой снимок, 409, офлай�
   await ready(page);
   expect(conflicts).toBe(1);
   expect(puts).toBe(1);
-  expect(data.workouts.find(w=>w.id==='original').date).toBe('2026-12-02');
+  expect(data.workouts.find(w=>w.id==='original')).toEqual(expected);
   expect(await page.evaluate(()=>localStorage.lia_pend)).toBe('[]');
   const other=await context.newPage();
   await withToken(other);
@@ -69,6 +72,16 @@ test('F1 · два клиента, большой снимок, 409, офлай�
   await other.goto('http://127.0.0.1:'+new URL(page.url()).port+'/app/#journal');
   await ready(other);
   await expect(other.locator('#wk article[data-id]')).toHaveCount(2);
+  const stored=await other.evaluate(async()=>{
+    const db=await new Promise(resolve=>{
+      const req=indexedDB.open('strebivo-diary');req.onsuccess=()=>resolve(req.result);
+    });
+    return new Promise(resolve=>{
+      const req=db.transaction('snapshots').objectStore('snapshots').get(localStorage.lia_large);
+      req.onsuccess=()=>resolve(req.result.workouts.find(w=>w.id==='original'));
+    });
+  });
+  expect(stored).toEqual(expected);
   expect(data.profile.pad.length).toBe(6*1024*1024);
   expect(repo.puts).toHaveLength(0);
 });
