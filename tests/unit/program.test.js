@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseProgram, rowsFromText, decodeOcrCell, matchExercise, nextSlot, planWorkout, linkHistory, programResults, weightFor, suggestStart, slots} from '../../assets/js/program.js';
+import {parseProgram, rowsFromText, decodeOcrCell, matchExercise, nextSlot, planWorkout, linkHistory, programResults, suggestStart, slots} from '../../assets/js/program.js';
 
 const fx = f => readFileSync(new URL('../fixtures/' + f, import.meta.url), 'utf8');
 
@@ -84,8 +84,22 @@ test('очередь: следующая тренировка и вес под �
   assert.equal(slots(prog).length, 4);
   const it = planWorkout({...prog, done: [{w: 1, d: 0}, {w: 1, d: 1}]}, {w: 2, d: 0}, W)[0];
   assert.equal(it.s, 4); assert.equal(it.r, 12);
-  assert.equal(it.w, weightFor({w: 25, r: 8}, 12));
-  assert.ok(it.w < 25 && it.w > 18);
+  // П-7 (CALC-SPEC §7, R2): в поле — предыдущий рабочий вес в этих условиях; повторов меньше нового плана —
+  // остаться и добирать повторения. Пересчёт через 1ПМ под 12 повторов (раньше ≈21 кг) поле больше не задаёт.
+  assert.equal(it.w, 25);
+});
+
+test('П-7: вес тренера не заменяется прошлой тренировкой, расчёт — в заметке; повышение — по шагу снаряда', () => {
+  const P = {weeks: 1, days: [{name: 'A', items: [{ex: 'Жим лёжа', w: 30, plan: [{s: 3, r: 8, raw: '3×8'}]}]}], done: []};
+  const H = [{id: 'a', date: '2026-12-01', gym: 'G', items: [{ex: 'Жим лёжа', s: 3, r: 8, w: 40}]},
+    {id: 'b', date: '2026-12-05', gym: 'G', items: [{ex: 'Жим лёжа', s: 3, r: 8, w: 40}]}];
+  const c = planWorkout(P, {w: 1, d: 0}, H, 'G', {stepOf: () => 2.5, today: '2026-12-10'})[0];
+  assert.equal(c.w, 30, 'вес тренера');
+  assert.match(c.n, /расчёт предлагает 42,5, но вес тренера не заменяется/);
+  const P2 = {weeks: 1, days: [{name: 'A', items: [{ex: 'Жим лёжа', plan: [{s: 3, r: 8, raw: '3×8'}]}]}], done: []};
+  assert.equal(planWorkout(P2, {w: 1, d: 0}, H, 'G', {stepOf: () => 2.5, today: '2026-12-10'})[0].w, 42.5, 'план выполнен дважды — следующий вес');
+  assert.equal(planWorkout(P2, {w: 1, d: 0}, H, 'G', {today: '2026-12-10'})[0].w, 40, 'шаг неизвестен — предыдущий вес, без угадывания');
+  assert.equal(planWorkout(P2, {w: 1, d: 0}, H, 'G', {stepOf: () => 2.5, today: '2027-02-01'})[0].w, 40, 'перерыв — не повышается');
 });
 
 test('уже сделанные тренировки привязываются к дням, дата начала угадывается', () => {

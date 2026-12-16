@@ -3215,3 +3215,22 @@ without a band
 one side at a time
 on one leg with weight
 both sides
+{0}: {1}-day break — weight is not increased
+{0}: {1} of {2} working sets done — weight is not increased
+{0}: sets to failure — weight is not increased
+{0}: pyramid — {2} of {3} sets at the top weight {1}; one set does not raise the whole pyramid, the suggestion is per set
+{0}: pyramid — {2} of {3} sets at the top weight {1}; one set does not raise the whole pyramid, the suggestion is per set
+{0}: fewer reps than planned at {1}: {2} with a plan of {3} — stay and add reps
+{0}: at {1} within {2}–{3} — keep adding reps
+{0}: plan of {1} reps done once — increase after doing it again or with ≥2 reps in reserve
+{0}: the set at {1} — {2}+ reps → next available weight
+{0}: all {1} sets at {2} — {3}+ reps → next available weight
+{0}: all {1} sets at {2} — {3}+ reps → next available weight
+{0}: the set at {1} — {2}+ reps → less assistance
+{0}: all {1} sets at {2} — {3}+ reps → less assistance
+{0}: all {1} sets at {2} — {3}+ reps → less assistance
+Machine not confirmed — the increase is only preliminary
+{0}. Machine not confirmed — the increase is only preliminary
+the calculation suggests {0}, but the coach's weight is not replaced
+the weight of the last workout needs clarifying
+{0}: {1} kg per rep can't be converted to this exercise's recording mode without the number of dumbbells or the bar weight — please clarify

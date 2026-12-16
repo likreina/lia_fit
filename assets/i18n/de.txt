@@ -3215,3 +3215,22 @@ ohne Band
 jeweils eine Seite
 auf einem Bein mit Gewicht
 beide Seiten
+{0}: {1} Tage Pause — Gewicht wird nicht erhöht
+{0}: {1} von {2} Arbeitssätzen gemacht — Gewicht wird nicht erhöht
+{0}: Sätze bis zum Muskelversagen — Gewicht wird nicht erhöht
+{0}: Pyramide — {2} von {3} Sätzen mit dem Höchstgewicht {1}; ein Satz erhöht nicht die ganze Pyramide, der Vorschlag gilt pro Satz
+{0}: Pyramide — {2} von {3} Sätzen mit dem Höchstgewicht {1}; ein Satz erhöht nicht die ganze Pyramide, der Vorschlag gilt pro Satz
+{0}: mit {1} weniger als geplant: {2} bei Plan {3} — Gewicht halten und Wiederholungen aufbauen
+{0}: mit {1} im Bereich {2}–{3} — Wiederholungen aufbauen
+{0}: Plan mit {1} Wdh. einmal erfüllt — Steigerung nach erneuter Erfüllung oder mit ≥2 Wdh. Reserve
+{0}: Satz mit {1} — {2}+ Wdh. → nächstes verfügbares Gewicht
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → nächstes verfügbares Gewicht
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → nächstes verfügbares Gewicht
+{0}: Satz mit {1} — {2}+ Wdh. → weniger Unterstützung
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → weniger Unterstützung
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → weniger Unterstützung
+Gerät nicht bestätigt — die Steigerung ist nur vorläufig
+{0}. Gerät nicht bestätigt — die Steigerung ist nur vorläufig
+die Berechnung schlägt {0} vor, aber das Gewicht des Trainers wird nicht ersetzt
+das Gewicht des letzten Trainings muss geklärt werden
+{0}: {1} kg pro Wdh. lassen sich ohne Anzahl der Hanteln oder Stangengewicht nicht in die Erfassungsart dieser Übung umrechnen — bitte klären

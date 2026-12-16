@@ -137,7 +137,7 @@ const UNIT = {arm: 'кг на гантель', sum: 'кг всего', total: '�
  */
 export function coachInField(plan, field, ctx = {}) {
   if (!plan.wt || !field) return {v: plan.w, planUnit: '', fieldUnit: ''};
-  const L = loadOf(coachMode(plan), {w: plan.w}, ctx);
+  const L = loadOf(/** @type {any} */ (coachMode(plan)), {w: plan.w, r: 0}, ctx);
   if (!L.exact || L.v == null) return {v: null, why: `вес тренера ${fmt(plan.w)} кг: в плане не указано число гантелей — нужно уточнение`};
   const v = fromLoad(L.v, field, ctx);
   if (v == null) return {v: null, why: `вес тренера ${fmt(plan.w)} ${UNIT[plan.wt] || 'кг'}: для перевода в способ записи упражнения нужно число гантелей`};

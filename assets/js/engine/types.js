@@ -60,7 +60,8 @@
  *  bars?: Record<string, number>,                         // известный вес грифа по залу/снаряду
  *  equip?: Record<string, {step?: number, weights?: number[]}>, // доступные веса: 'db', 'gym:db', 'm:<id>'
  *  bodyOn?: (date: string) => {kg: number, date: string}|null,
- *  today?: string, breakDays?: number
+ *  today?: string, breakDays?: number,
+ *  target?: any                                          // способ записи поля текущего упражнения (modeOf), П-2
  * }} Ctx
  */
 export {};

@@ -25,7 +25,7 @@ import {initBody,renderBody,openB} from './body-ui.js';
 import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
 import {initProgram,renderProgram,progDone,progressPrograms,programExercises} from './program-ui.js';
-import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer} from './live-ui.js';
+import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './live-ui.js';
 import {shareWorkout} from './share.js';
 import {initRecipes,initPicks} from './recipes-ui.js';
 import {initProfile,renderProfile} from './profile-ui.js';
@@ -45,14 +45,14 @@ import {renderJournalStrengthDetail} from './v2/journal-workout-detail.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale,tr,t} from './i18n.js';
 import {ndTargets,ndChanges,ndApplicable,ndPreview} from './nd-clarify.js';
-import {seriesView,marksView} from './engine-view.js';
+import {seriesView,marksView,recForExercise} from './engine-view.js';
 const t9n=t;
 import {watchDates} from './datefield.js';
 import {resolve as resolveEx,condText} from './exercises.js';
 watchDates();
 // язык — до первой отрисовки, чтобы интерфейс не «мигал» русским
 await initI18n();setLocale(locale());
-import {progression,digest,insightOf} from './summary.js';
+import {digest,insightOf} from './summary.js';
 import {printReport} from './report.js';
 import {plan,ageAt,dayTotals} from './nutrition.js';
 import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from './machines.js';
@@ -487,7 +487,7 @@ function hintFor(ex){if(!ex)return '';const gym=$('#fg').value.trim();
   const rows=live(W).flatMap(w=>(w.items||[]).filter(i=>i.ex===ex).map(i=>({...i,date:w.date,gym:w.gym})));
   const l=lastUse(ex);if(!l)return '';
   const rc=recsOf(rows).map(r=>`${r.r} ${raz(r.r)} — ${fmt(r.w)}`).join(' · ');
-  const pg=progression(rows.filter(r=>r.gym===(gym||l.gym)));
+  const pg=recForExercise(live(W),ex,{gym:gym||l.gym,today:today(),stepOf:stepFor});
   return `Прошлый раз ${dShort(l.date)} (${l.gym}): ${lastTxt(l)}`+(rc?`\nРекорды: ${rc} кг`:'')+(pg?`\nСовет: ${fmt(pg.w)} кг × ${pg.r} — ${pg.why}`:'')}
 // Вес: «на 1 руку/ногу» или «общий»; рука это или нога — по справочнику, иначе по мышцам упражнения
 const LEGM=new Set(['quads','hams','adductors','calves','glutes','gmed']);
@@ -1307,7 +1307,7 @@ function jumpWorkout(wid){
 function liveToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;startLive((src.items||[]).map(it=>({...it})),{gym:src.gym})}
 function startToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;
   openFreshWorkout(()=>{
-    const items=(src.items||[]).map(it=>{const rows=live(W).flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=progression(rows);
+    const items=(src.items||[]).map(it=>{const rows=live(W).flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=recForExercise(live(W),it.ex,{gym:src.gym,today:today(),stepOf:stepFor});
       const last=rows.sort((a,b)=>a.date<b.date?-1:1).pop()||it;return p?{...last,w:p.w,r:p.r}:{...last}});
     openEd({...src,items},true);
     $('#qmsg').textContent=`Тренировка дня: упражнения как ${dLong(src.date)}, веса и повторы — с учётом прогрессии. Проверь и нажми «Сохранить».`;

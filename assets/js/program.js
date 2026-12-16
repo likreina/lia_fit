@@ -8,6 +8,7 @@ import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssist
 import {itemRecs, planOf} from './engine/adapter.js';
 import {creditRow} from './engine/credit.js';
 import {programMatch} from './engine/identity.js';
+import {autofillView} from './engine-view.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
 const SEP = "[*xхХX×'’`\"°:]";
@@ -283,18 +284,23 @@ const fmtKg = v => String(Math.round(v * 100) / 100).replace('.', ',');
 // Подсказка веса берётся у последней рабочей записи того же основного упражнения вместе с её
 // условиями (вариант, тренажёр, число гантелей, степ, опора): вес без условий, при которых он был
 // поднят, переносить нельзя (раздел 11.8). Если тренер назначил конкретный вариант — только у него.
-export function planWorkout(p, slot, W, gym = null) {
+// Вес в поле (П-7 autofill, CALC-SPEC §7): вес тренера > подтверждённая рекомендация ядра > предыдущий вес.
+// Пересчёта через 1ПМ под другое число повторов нет: повторов меньше плана — тот же вес, добирать повторения (R2).
+// o.stepOf — шаг снаряда (свой или по справке), o.today — для правила перерыва.
+export function planWorkout(p, slot, W, gym = null, o = {}) {
   const day = p.days[slot.d];
   return day.items.map((it, k) => {
     const pl = planAt(it, slot.w), ex = it.ex || it.src, P = resolve(it), strict = Object.keys(reqOf(it)).length > 0;
     // R-06: у конкретного назначения берём только записи, где выполнены обязательные условия тренера
-    const fam = W.flatMap(w => (w.items || []).filter(i => !i.wu && resolve(i).fid === P.fid && (!strict || !reqMiss(it, i).length)).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id})))
+    const fam = W.flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => !i.wu && resolve(i).fid === P.fid && (!strict || !reqMiss(it, i).length)).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii})))
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     const last = fam.pop() || null;
     // вес переносится только вместе с условиями, при которых он поднят: тренажёр без номера в другом зале —
     // другая машина, вес не переносим; на гравитроне вес — помощь, её не пересчитываем по повторам
     const otherGym = !!(last && gym && last.gym && last.gym !== gym && compKey(last, last.gym) !== compKey(last, gym));
-    const w0 = !last || otherGym ? (it.w ?? null) : isAssistW(last) ? last.w ?? null : weightFor(last, pl.r);
+    // записи в условиях последнего раза (тот же тренажёр и вариант) — ядро само берёт их группу
+    const af = last && !otherGym ? autofillView(W, [...fam, last].filter(x => x.gym === last.gym), {plan: {r: pl.r, s: pl.s, raw: pl.raw}, today: o.today, gym: last.gym, step: o.stepOf?.(last), entry: last}) : null;
+    const w0 = !last || otherGym ? (it.w ?? null) : af ? af.v : last.w ?? null;
     const same = last && last.ex !== ex ? last.ex : ex;
     const keep = {};
     if (last) for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'band', 'mc', 'fid', 'vid']) if (last[f] != null && last[f] !== '' && !(otherGym && f === 'mc')) keep[f] = last[f];
@@ -302,10 +308,12 @@ export function planWorkout(p, slot, W, gym = null) {
     const q = reqOf(it);
     for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'mc', 'vid']) if (q[f] != null) keep[f] = q[f];
     // вес тренера «всего» переводится в способ записи поля: две гантели «на руку» — половина, число гантелей неизвестно — уточнить
-    const fromCoach = (!last || otherGym) && it.w > 0, cw = fromCoach ? coachWeight(it, {ex: same, w: it.w, wt: last?.wt, nd: keep.nd ?? last?.nd}) : null;
+    // вес тренера не заменяется прошлой тренировкой (R5); расчёт — рядом, в заметке
+    const fromCoach = it.w > 0, cw = fromCoach ? coachWeight(it, {ex: same, w: it.w, wt: last?.wt, nd: keep.nd ?? last?.nd}) : null;
+    const calc = fromCoach && af?.v != null && cw.w != null && af.v !== cw.w && af.source === 'recommendation' ? `расчёт предлагает ${fmtKg(af.v)}, но вес тренера не заменяется` : '';
     const w = fromCoach ? cw.w : w0;
     return {ex: same, m: last ? !!last.m : false, s: pl.s, r: pl.r || 10, w, wt: last?.wt || undefined, ...keep, pi: planId(it, k),
-      l: last?.l || '', v: last?.v || '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note, cw?.note].filter(Boolean).join(' · '), plan: pl.raw, prev: otherGym ? null : last,
+      l: last?.l || '', v: last?.v || '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note, cw?.note, calc, !fromCoach && af?.v == null && /уточн/.test(af?.why || '') ? af.why : ''].filter(Boolean).join(' · '), plan: pl.raw, prev: otherGym ? null : last,
       ...(same !== ex ? {src: ex} : {})};
   });
 }

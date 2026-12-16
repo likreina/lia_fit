@@ -6,7 +6,7 @@ import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS
 import {compKey, resolve, condText, variantsOf, isAssistW} from './exercises.js';
 import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
 export {liveItems};
-import {progression, loadFor} from './summary.js';
+import {recView} from './engine-view.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
@@ -105,6 +105,8 @@ export function defaultStep(ex) {
 // подпись колонки веса: на одну руку, на одну ногу или общий
 export const WT_HEAD = {arm: 'кг на руку', leg: 'кг на ногу', total: 'кг всего'};
 const stepOf = e => stepsMap()[stepKey(e)] || defaultStep(e.ex);
+/** Шаг веса упражнения: свой (по упражнению и тренажёру) или по снаряду из справки. */
+export const stepFor = stepOf;
 // ближайшие собираемые веса: 31 при шаге 2,5 → [30, 32.5]; кратный шагу → null
 export function snapPair(w, step) {
   if (!(w > 0) || !(step > 0)) return null;
@@ -250,7 +252,7 @@ function warnSave(on) {
 
 const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'};
 // История упражнения с учётом зала, тренажёра и варианта: сначала точные совпадения, иначе все записи
-function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).filter(i => i.ex === ex && !i.wu).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id}))); }
+function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => i.ex === ex && !i.wu).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii}))); }
 function hist(e) {
   const all = rowsOf(e.ex), gym = S?.gym || '';
   // сопоставимо — тот же вариант и условия (тренажёр, число гантелей, степ, опора, резинка) и тот же зал
@@ -267,23 +269,16 @@ function lastWorkout(rows) {
 const flatSets = lw => lw ? lw.rows.flatMap(r => r.sets?.length?r.sets.map(s=>({w:s.w,r:s.r})):Array.from({length: Math.max(1, r.s || 1)}, () => ({w: r.w, r: r.r}))) : [];
 const sx = s => s && s.r > 0 ? (s.w > 0 ? `${fmt(s.w)}×${s.r}` : `${s.r}`) : '—';
 
-// Рекомендация (прогрессия по прошлым тренировкам) — отдельно от плана тренера
-// только по сопоставимым результатам: тот же зал, тренажёр и вариант (другой тренажёр — лишь справочно)
-// С планом тренера — под его число повторов (лучший подход на столько же повторов или пересчёт через 1ПМ),
-// без плана — двойная прогрессия по двум последним тренировкам.
+// Рекомендация рабочего веса — отдельно от плана тренера (П-7, П-8): расчётное ядро (engine/recommend через recView)
+// только по сопоставимым результатам: тот же зал, тренажёр и вариант (другой тренажёр — лишь справочно).
+// Перерыв, неполные подходы, подходы до отказа и пирамида — вес не повышается; шаг — по снаряду (свой или из справки);
+// по тренажёру без номера повышение только предварительное. Гравитрон — меньше помощи.
 function recFor(e) {
   const h = hist(e);
-  if (!h.exact || !h.rows.length || isAssistW(e)) return null;
-  const pr = e.plan?.r || planSets(e.plan)?.[0]?.r;
-  if (pr > 0) { const s = loadFor(h.rows, pr, stepOf(e), C.today()); return s ? {w: s.w, r: s.r, why: whyTxt(s)} : null; }
-  const p = progression(h.rows);
-  return p ? {w: p.w, r: p.r, why: p.why} : null;
-}
-function whyTxt(s) {
-  const src = `${fmt(s.src.w)} кг × ${s.src.r}, ${dShort(s.src.date)}`;
-  if (s.kind === 'up') return `в прошлый раз ${src} — повторов с запасом, можно на шаг тяжелее`;
-  if (s.kind === 'e1') return `по расчётному максимуму из подхода ${src}`;
-  return `лучший подход на ${s.r}+ повт.: ${src}`;
+  if (!h.exact || !h.rows.length) return null;
+  const ps = planSets(e.plan), plan = e.plan?.r ? e.plan : ps ? {...e.plan, r: ps[0].r, s: e.plan.s || ps.length} : null;
+  const r = recView(liveW(C.W()), h.rows, {plan, step: stepOf(e), today: C.today(), gym: S?.gym || h.rows.at(-1)?.gym, entry: e});
+  return r ? {w: r.w, r: r.r, why: r.why} : null;
 }
 // план тренера по подходам: пирамида {sets:[{w,r}]} или «12 / 10 / 8»
 function planSets(plan) {
@@ -310,9 +305,9 @@ function exEntry(ex, it = null) {
     m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq), plan: it?.plan || null, rec: null, ...(it?.src ? {src: it.src} : {}),
     // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
+  // подсказка не округляется вверх (П-8): повышение — следующий доступный вес по шагу снаряда, «остаться» — вес,
+  // который уже был поднят; записи не меняются
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
-  // подсказка всегда собираемая: вверх до шага (16 при шаге 2,5 → 17,5), чтобы не было «Не собрать»
-  if (e.rec && e.rec.w > 0) { const st = stepOf(e), w = Math.ceil(e.rec.w / st - 1e-9) * st; e.rec = {...e.rec, w: +(w > 0 ? w : st).toFixed(3)}; }
   e.sets = setsFor(e, it && !it.plan ? it : null);
   return e;
 }
@@ -514,7 +509,7 @@ function exHTML(e, i) {
 function setStep(ex, v) {
   const m = stepsMap(); m[stepKey(ex)] = v; ls.set(SKEY, JSON.stringify(m));
   // подсказку и ещё не сделанные подходы с ней — под новый шаг
-  if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, w = Math.ceil(old / v - 1e-9) * v; ex.rec = {...ex.rec, w: +(w > 0 ? w : v).toFixed(3)}; for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = ex.rec.w; save(); }
+  if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, nr = recFor(ex); if (nr) { ex.rec = nr; for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = nr.w; } save(); }
   render();
   $('#lv_say').textContent = `Шаг веса ${fmt(v)} кг`;
 }

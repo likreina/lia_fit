@@ -10,6 +10,7 @@ import {printReport} from './report.js';
 import {getLang, tr,t} from './i18n.js';
 import {localProgramReport, PERIOD_NOTE} from './program-report-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
+import {stepFor} from './live-ui.js';
 import {initProgramReviewSource} from './v2/program-review-source.js';
 import {reportHistoryAction,reportHistoryId} from './v2/program-variant-disclosure.js';
 // R-06: зал последней тренировки — вес с тренажёра без номера из другого зала в подсказку не переносится
@@ -242,7 +243,7 @@ function startNext(slot) {
   if (!s) return;
   const day = p.days[s.d], title = `Неделя ${s.w} · ${dayName(p, s.d)}`;
   // план тренера и подсказка по нагрузке — раздельно: в поля идёт план, подсказка показывается рядом
-  const items = planWorkout(p, s, C.WC(), lastGym(C.WC())).map(({plan, prev, ...it}, i) => {
+  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today()}).map(({plan, prev, ...it}, i) => {
     const pl = planAt(day.items[i], s.w), coachW = day.items[i].w ?? null;
     const src = day.items[i].src;
     return {...it, ...(src && normName(src) !== normName(it.ex) ? {src} : {}), plan: {s: pl.s, r: pl.r || it.r, w: coachW, raw: plan || `${pl.s}×${pl.r}`, ...(pl.sets ? {sets: pl.sets.map(x => ({...x}))} : {})},
@@ -387,7 +388,7 @@ export function renderProgram() {
   let html = '';
   if (p) {
     const s = nextSlot(p), pr = progressOf(p), F = planFact(p, W), R = pr.done ? programResults(p, W, {bands: bandsOf()}) : null;
-    const items = s ? planWorkout(p, s, W, lastGym(W)) : [];
+    const items = s ? planWorkout(p, s, W, lastGym(W), {stepOf: stepFor, today: C.today()}) : [];
     const used = new Set((p.done || []).map(x => x.wid));
     const recent = [...W].filter(w => !used.has(w.id) && w.date >= (p.start || '')).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
     const tab = pgTab;
@@ -440,7 +441,7 @@ export function overviewProgram() {
   if ((C.PR().mode || 'self') !== 'program' || !p) return null;
   const s = nextSlot(p);
   if (!s) return {state:'program-end',html:`<div class="ovplan"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Программа пройдена 🏁</p><a class="btn primary" href="#journal">Смотреть итоги</a></div>`};
-  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()));
+  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today()});
   if (C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a>
     ${C.canWrite()?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`};
