@@ -3069,3 +3069,8 @@ dient nur zur Information und ersetzt weder ärztlichen Rat noch einen Coach.
 Dein Tagebuch erreicht bald das GitHub-Größenlimit. Speichere eine Sicherung.
 Dein Tagebuch überschreitet das GitHub-Größenlimit. Speichere eine Sicherung.
 Übung ersetzen? Die bisherige Variante, Technik und einzelnen Sätze werden entfernt.
+Tagebuch durch die Sicherung ersetzen? Trainings jetzt: {0}, in der Sicherung: {1}.
+Noch nicht in die Cloud gesendete Änderungen: {0}. Die Sicherung ersetzt auch diese.
+Das Tagebuch in der Cloud wird bei der nächsten Synchronisierung ersetzt.
+Du kannst das Ersetzen direkt nach dem Laden rückgängig machen.
+Das Tagebuch ist wieder im Zustand vor dem Laden der Sicherung.

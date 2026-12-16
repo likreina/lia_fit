@@ -1,5 +1,5 @@
 import {patchItem,replaceExercise,setEditor,patchSets} from './workout-patch.js';
-import {backupWorkouts} from './backup-ids.js';
+import {readBackup,restoreQuestion,undoOp} from './backup-restore.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
 import {inspectWorkoutRowEdit,watchWorkoutEditDiff} from './v2/workout-edit-diff.js';
@@ -42,7 +42,7 @@ import {createJournalCalendar,journalCalendarAddress} from './v2/journal-calenda
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {renderJournalStrengthDetail} from './v2/journal-workout-detail.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
-import {initI18n,LANGS,getLang,setLang,locale,tr} from './i18n.js';
+import {initI18n,LANGS,getLang,setLang,locale,tr,t} from './i18n.js';
 import {watchDates} from './datefield.js';
 import {resolve as resolveEx,condText} from './exercises.js';
 watchDates();
@@ -798,12 +798,27 @@ $('#exp2').onclick=exportXlsx;
 // в копию попадают и данные только с устройства (цикл, БАДы, здоровье) — чтобы перенести их на новый телефон
 $('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA,local:{cycle:loadCycle(),well:loadWell(),supps:loadSupps(),health:loadHealth()}}),'application/json');
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const raw=JSON.parse(await f.text());const d=Array.isArray(raw)?raw:raw&&raw.workouts;const bd=raw&&Array.isArray(raw.body)?raw.body:null,mu=raw&&raw.muscles&&typeof raw.muscles==='object'?raw.muscles:null,mcs=raw&&Array.isArray(raw.machines)?raw.machines:null,nut={profile:raw?.profile,food:Array.isArray(raw?.food)?raw.food:undefined,water:raw?.water};if(!Array.isArray(d)||!d.every(w=>w&&typeof w.date==='string'&&Array.isArray(w.items)))throw 0;
-    const list=backupWorkouts(d);
-    const lc=raw&&raw.local;if(lc&&typeof lc==='object'){if(lc.cycle)ls.set('lia_cycle',JSON.stringify(lc.cycle));if(lc.well)ls.set('lia_well',JSON.stringify(lc.well));if(lc.supps)ls.set('lia_supps',JSON.stringify(lc.supps));if(lc.health)saveHealth(lc.health);touchLocal()}
-    change({t:'all',list,body:bd,muscles:mu,machines:mcs,...nut});renderWellness();flash('Копия загружена: '+W.length+' тренировок.')}
-  catch(err){flash('Это не похоже на файл резервной копии дневника.')}
-  e.target.value=''};
+  let parsed;
+  try{parsed=readBackup(JSON.parse(await f.text()))}
+  catch(err){flash('Это не похоже на файл резервной копии дневника.');e.target.value='';return}
+  e.target.value='';
+  // F2: копия заменяет весь дневник — сначала вопрос, потом замена, локальные разделы — только после неё
+  const before={workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
+  if(!confirm(restoreQuestion({current:W.length,next:parsed.op.list.length,unsynced:pend.length,connected:!!tok},t)))return;
+  const LOCAL_KEYS={cycle:'lia_cycle',well:'lia_well',supps:'lia_supps'};
+  const prevLocal={cycle:ls.get('lia_cycle'),well:ls.get('lia_well'),supps:ls.get('lia_supps'),health:loadHealth()};
+  if(!change(parsed.op,true)){flash(tr('Не удалось сохранить на устройстве'));return}
+  const lc=parsed.local;
+  for(const [k,key] of Object.entries(LOCAL_KEYS))if(lc[k])ls.set(key,JSON.stringify(lc[k]));
+  if(lc.health)saveHealth(lc.health);
+  if(Object.keys(lc).length)touchLocal();
+  renderWellness();
+  flash('Копия загружена: '+W.length+' тренировок.',{label:'Вернуть',fn:()=>{
+    if(!change(undoOp(before),true)){flash(tr('Не удалось сохранить на устройстве'));return}
+    for(const [k,key] of Object.entries(LOCAL_KEYS))if(lc[k]){if(prevLocal[k]==null)ls.del(key);else ls.set(key,prevLocal[k])}
+    if(lc.health)saveHealth(prevLocal.health);
+    if(Object.keys(lc).length)touchLocal();
+    renderWellness();flash('Дневник возвращён к состоянию до загрузки копии.')}})};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Программы'],['library','Упражнения'],['other','Новая тренировка']]],

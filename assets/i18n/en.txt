@@ -3069,3 +3069,8 @@ is for information only and does not replace a doctor or coach.
 Your diary is near the GitHub size limit. Save a backup.
 Your diary exceeds the GitHub size limit. Save a backup.
 Replace the exercise? The previous variation, technique and individual sets will be removed.
+Replace the diary with the backup? Workouts now: {0}, in the backup: {1}.
+Changes not yet sent to the cloud: {0}. The backup will replace them too.
+The diary in the cloud will be replaced at the next sync.
+You can undo the replacement right after loading.
+The diary is back to how it was before the backup was loaded.

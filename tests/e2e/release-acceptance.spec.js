@@ -22,6 +22,8 @@ test('Восстановление старой копии и повторная
   await withToken(page);
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
+  // F2: замена дневника копией идёт только после подтверждения
+  page.once('dialog', d => { expect(d.message()).toContain('Заменить дневник копией?'); d.accept(); });
   await page.locator('#imp').setInputFiles({name: 'synthetic.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))});
   await expect.poll(() => repo.data.workouts.map(w => w.id)).toEqual(['legacy']);
   await page.reload();
