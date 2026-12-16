@@ -400,7 +400,17 @@ export function paramsOfText(text) {
 //   known — название есть в справочнике (или узнано по ключевым словам);
 //   amb — что неизвестно и влияет на расчёт (число гантелей при «весе на руку»).
 // Явные поля записи (fid, vid, nd, sp, st, rom, grip) важнее текста.
+// S1 (этап 2, 06-architecture): разбор зависит только от этих полей записи — результат кэшируется по ним.
+// Справочник и правила разбора статичны, поэтому кэш не устаревает; наружу отдаётся копия (p и amb не общие).
+const RES = new Map();
+const resKey = it => [it?.ex || it?.src || '', it?.v, it?.n, it?.fid, it?.vid, it?.mc ? 1 : 0, it?.w > 0 ? 1 : 0, it?.wt, it?.nd, it?.sp, it?.st, it?.rom, it?.grip, it?.band, it?.l].join('\u0001');
 export function resolve(it) {
+  const k = resKey(it);
+  let r = RES.get(k);
+  if (!r) { if (RES.size > 20000) RES.clear(); r = resolveRaw(it); RES.set(k, r); }
+  return {...r, p: {...r.p}, amb: [...r.amb]};
+}
+function resolveRaw(it) {
   const ex = it?.ex || it?.src || '', t = low([ex, it?.v, it?.n].filter(Boolean).join(' '));
   const ce = catalogEntry(ex);
   let fid = it?.fid || ce?.fid || null, vid = it?.vid || ce?.vid || null, vn = ce?.vn || '';
@@ -453,7 +463,8 @@ export const sameFamily = (a, b) => resolve(a).fid === resolve(b).fid;
 // Неизвестное число гантелей ('?') не равно подтверждённому: такие записи с ними не сравниваются.
 // Отсутствие степа и опоры в записи = «без» (0) — так же, как явный 0 из «без степа».
 const MACH = new Set(['mc', 'lever', 'cb', 'p45', 'sm', 'gravitron']);
-const isMachineVid = (fid, vid) => MACH.has(vid) || ['machine', 'assist'].includes(EQ[splitVid(fid, vid).eq]?.k);
+const MV = new Map();
+const isMachineVid = (fid, vid) => { const k = fid + ':' + vid; let v = MV.get(k); if (v == null) MV.set(k, v = MACH.has(vid) || ['machine', 'assist'].includes(EQ[splitVid(fid, vid).eq]?.k)); return v; };
 export function compKey(it, gym = it?.gym) {
   const r = resolve(it), p = r.p, n = it?.n || '', w0 = it?.wt || (/на ногу/.test(n) ? 'leg' : /на (каждую )?руку/.test(n) ? 'arm' : '');
   // П-2: две гантели «на руку» и их сумма «общим весом» — одна нагрузка (asExt: вес × 2) и одна история

@@ -221,8 +221,19 @@ export const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,b=a%10;return a>1
 export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;return W.filter(w=>{const d=Date.parse(w.date);return d>=from&&d<=t}).length/4}
 // Рекорды тренировки: подходы, где расчётная сила (≈1ПМ) — или повторы без веса —
 // больше, чем в любой более ранней тренировке с этим упражнением
+// S3 (этап 2, 06-architecture): записи истории по ключу сопоставимости строятся один раз на массив тренировок,
+// а не заново для каждого подхода каждой тренировки (Обзор и экспорт спрашивают рекорды всех тренировок подряд:
+// было O(N²·k²)). Массив дневника не меняется на месте (applyOps возвращает новый), поэтому индекс по ссылке верен;
+// на случай правки на месте сверяются длина и последний элемент.
+const PRX=new WeakMap();
+function prIndex(W){
+  const c=PRX.get(W);if(c&&c.n===W.length&&c.last===W[W.length-1])return c.m;
+  const m=new Map();
+  for(const x of W)for(const i of (x.items||[]).flatMap(workoutFacts)){if(i.wu)continue;const ck=compKey(i,x.gym);let L=m.get(ck);if(!L)m.set(ck,L=[]);L.push({id:x.id,date:x.date,i})}
+  PRX.set(W,{n:W.length,last:W[W.length-1],m});return m;
+}
 export function prsOf(W,w){
-  const res=[];
+  const res=[],IX=prIndex(W),before=ck=>(IX.get(ck)||[]).filter(e=>e.id!==w.id&&e.date<w.date).map(e=>e.i);
   for(const it0 of (w.items||[]).flatMap(workoutFacts)){
     // R-01/R-03: неуточнённый вес (неизвестно число гантелей) рекордом не считается и с ним не сравнивают;
     // вес на гравитроне — помощь, а не отягощение: рекорд там — повторы при той же помощи
@@ -230,14 +241,14 @@ export function prsOf(W,w){
     // П-5: гравитрон — одна история при любой помощи. Рекорд помощи: меньше помощи на это или большее число
     // повторов, чем когда-либо (огибающая, как в ядре metrics.envelope); рекорд повторов — больше повторов
     // при той же или меньшей помощи
-    if(asW){const ck=compKey(it0,w.gym),a=+it0.w||0,prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).flatMap(workoutFacts).filter(i=>!i.wu&&compKey(i,x.gym)===ck&&i.r>0));
+    if(asW){const ck=compKey(it0,w.gym),a=+it0.w||0,prev=before(ck).filter(i=>i.r>0);
       if(!prev.length||!(it0.r>0))continue;const harder=prev.filter(i=>i.r>=it0.r),eq=prev.filter(i=>(+i.w||0)>=a);
       if(harder.length&&a<Math.min(...harder.map(i=>+i.w||0)))res.push({...it,aw:a,kind:'assist',prev:Math.min(...harder.map(i=>+i.w||0))});
       else if(eq.length&&it0.r>Math.max(...eq.map(i=>i.r)))res.push({...it,aw:a,kind:'reps',prev:Math.max(...eq.map(i=>i.r))});
       continue}
     // рекорд — только среди сопоставимых: тот же ключ (семейство, вариант, тренажёр/зал, число гантелей,
     // степ, опора, помощь), а не то же название — синонимы одного варианта сравниваются вместе (EX-10)
-    const ck=compKey(it0,w.gym),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).flatMap(workoutFacts).filter(i=>!i.wu&&!ndAmb(i)&&compKey(i,x.gym)===ck).map(asExt));
+    const ck=compKey(it0,w.gym),prev=before(ck).filter(i=>!ndAmb(i)).map(asExt);
     if(!prev.length)continue;
     if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо
