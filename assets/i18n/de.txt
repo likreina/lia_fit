@@ -3141,7 +3141,7 @@ Tagebuch in der Cloud durch die Sicherung ersetzen
 Geringste Unterstützung je Wiederholungszahl
 geringste Unterstützung pro Training, kg (weniger ist schwerer)
 Weniger Unterstützung ist schwerer. Der Gravitron hat bei jeder Unterstützung eine einzige Historie: Verglichen werden die geringste Unterstützung bei gleich vielen oder mehr Wiederholungen, die Wiederholungen und die Sätze.
-Kein Gerät angegeben, daher ist der Vergleich in diesem Studio vorläufig.
+Ausrüstung oder Gerät nicht angegeben, daher ist der Vergleich vorläufig.
 Unterstützung: {0} kg
 {0} Wdh.: Unterstützung {1} → {2} kg
 Bestätigte Unterstützung bei {0}+ Wdh.: {1} → {2} kg
@@ -3154,3 +3154,64 @@ Ein Training unter diesen Bedingungen, noch nichts zum Vergleichen
 Die Werte haben sich nicht verändert
 Unterstützung {0} kg × {1}
 {0} Wdh. mit {1} kg Unterstützung
+Geänderte Bedingungen
+Weitere Bedingungswechsel im Zeitraum: {0}
+Bei {0}+ Wdh.: {1} kg × {2}
+Arbeitsgewicht: {0} → {1} kg ({2})
+Arbeitsgewicht: {0} → {1} kg
+Arbeitsgewicht: {0} → {1} (Geräteeinheiten)
+Arbeitsgewicht: muss präzisiert werden
+Unterstützung: {0} → {1} kg
+Wiederholungen: {0} → {1}
+Mehrere Bedingungen haben sich geändert, daher keine Gesamtaussage zur Kraft
+Bewegungsumfang vergrößert
+Bewegungsumfang verkleinert
+Stepper hinzugefügt (größerer Bewegungsumfang)
+Stepper entfernt
+Handstütze hinzugefügt
+Handstütze entfernt
+Anderes Gerät
+Anderes Studio: das Gerät kann sich unterscheiden
+Andere Widerstandsquelle
+Ausrüstung: {0} → {1}
+Band: {0} → {1}
+Bewegungsumfang: {0} → {1}
+Griff: {0} → {1}
+Fußstellung: {0} → {1}
+Position: {0} → {1}
+Fokus: {0} → {1}
+Seiten: {0} → {1}
+Stepper: {0} → {1}
+Handstütze: {0} → {1}
+voll/tief
+teilweise
+normal
+ohne Stepper
+mit Stütze
+Untergriff
+neutral
+breit
+eng
+Seil
+normal
+Sumo
+hoch
+Kurzhantel vor der Brust
+hinter dem Kopf
+mit Bruststütze
+liegend
+sitzend
+stehend
+in Seitenlage
+vom Boden
+von einer Erhöhung
+von der Smith-Stange
+auf der Schrägbank
+im Hang
+im Unterarmstütz
+normal
+auf den Po
+ohne Band
+jeweils eine Seite
+auf einem Bein mit Gewicht
+beide Seiten

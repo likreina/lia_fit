@@ -34,3 +34,29 @@ for(const lang of ['ru','en','de']){
     expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
   });
 }
+
+// П-6: смена условий видна в карточке упражнения отдельной отметкой — вес, повторения и изменение рядом
+for(const lang of ['ru','en']){
+  test(`П-6 отметка смены условий в карточке · ${lang}`,async({page,repo,errors})=>{
+    await page.setViewportSize({width:1280,height:800});
+    await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
+    const b=(w,r,n)=>({ex:'Болгарские выпады',wt:'arm',nd:2,w,r,s:3,...(n?{n}:{})});
+    repo.data.workouts=[
+      {id:'qa-b1',date:'2026-12-01',gym:'Север',items:[b(6,10)]},
+      {id:'qa-b2',date:'2026-12-08',gym:'Север',items:[b(6,10,'со степа')]},
+    ];
+    repo.data.profile.acts=[];
+    await withToken(page);
+    await page.addInitScript(l=>{localStorage.setItem('lia_disc','1');localStorage.setItem('lia_lang',l);},lang);
+    await page.goto('/app/#growth');
+    await expect(page.locator('#splash,html.boot')).toHaveCount(0);
+    await expect(page.locator('#st')).toHaveAttribute('data-sync','synced',{timeout:20000});
+    await page.locator('#list [data-k=bulgarian]').click();
+    const mark=page.locator('#detail .marks li');
+    await expect(mark).toHaveCount(1);
+    await expect(mark).toContainText(lang==='ru'?'Добавлен степ (больше амплитуда)':'Step added (larger range of motion)');
+    await expect(mark).toContainText(lang==='ru'?'Повторения: 10 → 10':'Reps: 10 → 10');
+    if(lang==='en')expect(await mark.innerText()).not.toMatch(/[А-Яа-яЁё]/);
+    expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
+  });
+}

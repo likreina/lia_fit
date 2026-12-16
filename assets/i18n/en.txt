@@ -3141,7 +3141,7 @@ Replace the cloud diary with the backup
 Least assistance for each rep count
 least assistance per workout, kg (less is harder)
 Less assistance is harder. The assisted pull-up machine keeps one history at any assistance: we compare the least assistance for the same or more reps, the reps and the sets.
-No machine specified, so the comparison within this gym is provisional.
+Equipment or machine not specified, so the comparison is provisional.
 Assistance: {0} kg
 {0} reps: assistance {1} → {2} kg
 Confirmed assistance for {0}+ reps: {1} → {2} kg
@@ -3154,3 +3154,64 @@ One workout under these conditions, nothing to compare with yet
 No change in the figures
 assistance {0} kg × {1}
 {0} reps with {1} kg assistance
+Changed conditions
+More condition changes in this period: {0}
+{0}+ reps: {1} kg × {2}
+Working weight: {0} → {1} kg ({2})
+Working weight: {0} → {1} kg
+Working weight: {0} → {1} (machine units)
+Working weight: needs clarifying
+Assistance: {0} → {1} kg
+Reps: {0} → {1}
+Several conditions changed, so no overall conclusion about strength is drawn
+Range of motion increased
+Range of motion reduced
+Step added (larger range of motion)
+Step removed
+Hand support added
+Hand support removed
+Different machine
+Different gym: the machine may differ
+Different source of resistance
+Equipment: {0} → {1}
+Band: {0} → {1}
+Range of motion: {0} → {1}
+Grip: {0} → {1}
+Foot position: {0} → {1}
+Position: {0} → {1}
+Focus: {0} → {1}
+Sides: {0} → {1}
+Step: {0} → {1}
+Hand support: {0} → {1}
+full/deep
+partial
+normal
+without step
+with support
+reverse
+neutral
+wide
+narrow
+rope
+normal
+sumo
+high
+dumbbell at chest
+behind the head
+chest-supported
+lying
+seated
+standing
+lying on the side
+from the floor
+from a raised surface
+from the Smith bar
+on an incline bench
+hanging
+on the elbows
+normal
+on the glutes
+without a band
+one side at a time
+on one leg with weight
+both sides

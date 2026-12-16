@@ -115,6 +115,8 @@ th{font-size:12px;color:var(--mute);font-weight:500;text-transform:uppercase;let
 .recs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
 .recs div{background:var(--soft);border-radius:var(--r);padding:9px 13px;min-width:96px}
 .recs span{display:block;font-size:12px;color:var(--mute)}.recs b{font:500 18px var(--display);white-space:nowrap}.recs small{display:block;font-size:12px;color:var(--mute)}
+.recs small.env{color:var(--ink)}
+.marks{margin:6px 0 4px;padding-inline-start:1.2em;font-size:14px}.marks li+li{margin-top:4px}.marks b{font-weight:600;margin-inline-end:4px}
 
 /* ---------- журнал ---------- */
 .wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}

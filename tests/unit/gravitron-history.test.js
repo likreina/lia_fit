@@ -62,7 +62,7 @@ test('П-5: в сводке за период процент повторов �
   assert.ok(Math.abs(digest(same, [], {}, {}, '2026-10-01', '2026-10-31').all.find(x => /гравитрон/i.test(x.ex)).pct - 0.5) < 1e-9);
 });
 
-import {assistView} from '../../assets/js/assist-history.js';
+import {assistView, seriesView, marksView} from '../../assets/js/engine-view.js';
 import {readFileSync} from 'node:fs';
 
 test('П-5: карточка гравитрона берёт прогресс и рекорды из ядра — по помощи и повторам', () => {
@@ -80,7 +80,27 @@ test('П-5: карточка гравитрона берёт прогресс и
 
 test('П-5: карточка упражнения подключена к ядру для гравитрона', () => {
   const src = readFileSync(new URL('../../assets/js/app.js', import.meta.url), 'utf8');
-  assert.match(src, /const AV=cs&&cs\.rows\.some\(r=>r\.asW\)\?assistView\(W,rs,\{from:gF,to:gT\}\):null/);
+  assert.match(src, /const SV=cs\?seriesView\(W,rs,\{from:gF,to:gT\}\):null,AV=SV&&cs\.rows\.some\(r=>r\.asW\)\?SV:null/);
+  assert.match(src, /const MK=marksView\(W,all,\{from:gF,to:gT\}\)/, 'отметки смены условий П-6 — в карточке');
   assert.match(src, /AV\?assistHTML\(AV\):insightHTML\(g,rsP\)/);
   assert.doesNotMatch(src, /r\.asW\?`помощь \$\{fmt/, 'ряды больше не делятся по величине помощи');
+});
+
+test('П-6: отметка смены условий — вес, повторения и изменение рядом, без общего вывода', () => {
+  const B = {ex: 'Болгарские выпады', wt: 'arm', nd: 2, s: 3};
+  const W = [wo('a', '2026-10-01', [{...B, r: 10, w: 6}]), wo('b', '2026-10-08', [{...B, r: 10, w: 6, n: 'со степа'}])];
+  const g = groups(W)[0], M = marksView(W, g.rows);
+  assert.equal(M.length, 1);
+  assert.equal(M[0].date, '2026-10-08');
+  assert.deepEqual(M[0].lines, ['Рабочий вес: 12 → 12 кг', 'Повторения: 10 → 10', 'Добавлен степ (больше амплитуда)']);
+  assert.deepEqual(marksView(W, g.rows, {from: '2026-10-09', to: '2026-10-31'}), [], 'период ограничивает отметки');
+});
+
+test('Огибающая рекордов: больше веса на большее число повторов видна рядом с точным рекордом', () => {
+  const P = {ex: 'Жим ногами 45°', mc: 'qa', s: 3};
+  const W = [wo('a', '2026-10-01', [{...P, r: 8, w: 100}]), wo('b', '2026-10-08', [{...P, r: 10, w: 110}])];
+  const V = seriesView(W, groups(W)[0].series[0].rows);
+  assert.deepEqual(V.records.map(r => [r.r, r.v]), [[8, 100], [10, 110]], 'точные рекорды R(r)');
+  assert.deepEqual(V.env.map(e => [e.r, e.v, e.exactAt]), [[8, 110, 10], [10, 110, 10]], 'E(8) = 110 кг, достигнуто на 10 повторах');
+  assert.equal(V.prelim, false, 'тренажёр с номером — сравнение подтверждённое');
 });
