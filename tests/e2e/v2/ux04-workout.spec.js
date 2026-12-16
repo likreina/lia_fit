@@ -284,3 +284,19 @@ test('UX04 finishing inside Journal removes both workout layers without pushing 
   await expect.poll(()=>repo.puts.length).toBe(1);
   await expect(page.locator('#wk [data-card]')).toHaveCount(1);
 });
+
+test('UX04 · шаг веса сохраняет DOM, фокус, соседний ввод и прокрутку',async({page,repo,errors})=>{
+  await setup(page,repo,{});
+  const button=row(page,0).locator('[data-wd="1"]');
+  await button.focus();
+  const initial=await button.evaluate(b=>{
+    window.stepButton=b;
+    return b.closest('.lv-content').scrollTop;
+  });
+  const reps=row(page,0).locator('[data-f=r]');
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  expect(await button.evaluate(b=>b===window.stepButton&&b.closest('.lv-content').scrollTop)).toBe(initial);
+  await expect(reps).toHaveValue('8');
+  await expect(row(page,0).locator('[data-f=w]')).not.toHaveValue('42,5');
+});

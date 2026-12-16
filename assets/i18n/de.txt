@@ -3066,3 +3066,5 @@ Entwurf fortsetzen
 {0} Trainings pro Woche
 {0} Trainings pro Woche
 dient nur zur Information und ersetzt weder ärztlichen Rat noch einen Coach.
+Dein Tagebuch erreicht bald das GitHub-Größenlimit. Speichere eine Sicherung.
+Dein Tagebuch überschreitet das GitHub-Größenlimit. Speichere eine Sicherung.

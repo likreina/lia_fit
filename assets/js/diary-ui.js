@@ -1,3 +1,4 @@
+import {backupWorkouts} from './backup-ids.js';
 // Окно «Загрузить дневник тренировок»: файл или текст → вопросы пользователю → запись в журнал.
 import {gymName, esc, dLong, dShort, fmt} from './core.js';
 import {parseDiary, fixYear} from './diary.js';
@@ -129,15 +130,15 @@ function commit() {
 
 // Резервная копия (.json, как «⋯ → Резервная копия»): добавляет то, чего ещё нет в дневнике, ничего не удаляя.
 export function backupPlan(bk, cur) {
-  const ids = new Set(cur.W.map(w => w.id)), bids = new Set(cur.B.map(m => m.id)), aids = new Set(cur.A.map(a => a.id));
-  const ws = (Array.isArray(bk.workouts) ? bk.workouts : []).filter(w => w && w.id && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && Array.isArray(w.items) && !ids.has(w.id));
+  const ids = new Set(cur.W.map(w => String(w.id))), bids = new Set(cur.B.map(m => m.id)), aids = new Set(cur.A.map(a => a.id));
+  const ws = backupWorkouts((Array.isArray(bk.workouts) ? bk.workouts : []).filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && Array.isArray(w.items)),cur.W).filter(w=>!ids.has(String(w.id)));
   const bs = (Array.isArray(bk.body) ? bk.body : []).filter(m => m && m.id && /^\d{4}-\d{2}-\d{2}$/.test(m.date) && !bids.has(m.id));
   const as = (Array.isArray(bk.profile?.acts) ? bk.profile.acts : []).filter(a => a && a.id && !aids.has(a.id));
   return {ws, bs, as};
 }
 function backup(bk) {
-  if (!bk || typeof bk !== 'object' || !(Array.isArray(bk.workouts) || Array.isArray(bk.body))) { status('В файле нет тренировок и замеров.', true); return; }
-  const {ws, bs, as} = backupPlan(bk, {W: C.W(), B: C.B(), A: C.PR().acts || []});
+  if (!bk || typeof bk !== 'object' || !(Array.isArray(bk) || Array.isArray(bk.workouts) || Array.isArray(bk.body))) { status('В файле нет тренировок и замеров.', true); return; }
+  const {ws, bs, as} = backupPlan(Array.isArray(bk)?{workouts:bk}:bk, {W: C.W(), B: C.B(), A: C.PR().acts || []});
   if (!ws.length && !bs.length && !as.length) { status('Всё из этой копии уже есть в дневнике.'); return; }
   const parts = [ws.length && `${ws.length} ${plural(ws.length, 'тренировку', 'тренировки', 'тренировок')}`, bs.length && `${bs.length} ${plural(bs.length, 'замер', 'замера', 'замеров')}`, as.length && `${as.length} ${plural(as.length, 'другую тренировку', 'другие тренировки', 'других тренировок')}`].filter(Boolean).join(', ');
   if (!confirm(`Добавить из резервной копии ${parts}? То, что уже записано, не изменится.`)) { status(''); return; }

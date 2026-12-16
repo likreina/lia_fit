@@ -1,3 +1,4 @@
+import {backupWorkouts} from './backup-ids.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
 import {inspectWorkoutRowEdit,watchWorkoutEditDiff} from './v2/workout-edit-diff.js';
@@ -8,7 +9,8 @@ import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengt
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
-import {GH,getRemote,putRemote} from './github.js';
+import {largeDiary} from './large-diary.js';
+import {GH,getRemote,putRemote,storageWarning} from './github.js';
 import {CATALOG} from './catalog.js';
 import {parseQuick} from './quick.js';
 import {initPhotos,renderPhotos} from './photos-ui.js';
@@ -750,8 +752,9 @@ $('#exp2').onclick=exportXlsx;
 $('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA,local:{cycle:loadCycle(),well:loadWell(),supps:loadSupps(),health:loadHealth()}}),'application/json');
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const raw=JSON.parse(await f.text());const d=Array.isArray(raw)?raw:raw&&raw.workouts;const bd=raw&&Array.isArray(raw.body)?raw.body:null,mu=raw&&raw.muscles&&typeof raw.muscles==='object'?raw.muscles:null,mcs=raw&&Array.isArray(raw.machines)?raw.machines:null,nut={profile:raw?.profile,food:Array.isArray(raw?.food)?raw.food:undefined,water:raw?.water};if(!Array.isArray(d)||!d.every(w=>w&&typeof w.date==='string'&&Array.isArray(w.items)))throw 0;
+    const list=backupWorkouts(d);
     const lc=raw&&raw.local;if(lc&&typeof lc==='object'){if(lc.cycle)ls.set('lia_cycle',JSON.stringify(lc.cycle));if(lc.well)ls.set('lia_well',JSON.stringify(lc.well));if(lc.supps)ls.set('lia_supps',JSON.stringify(lc.supps));if(lc.health)saveHealth(lc.health);touchLocal()}
-    change({t:'all',list:d.map(w=>({...w,id:String(w.id||'w-'+w.date)})),body:bd,muscles:mu,machines:mcs,...nut});renderWellness();flash('Копия загружена: '+W.length+' тренировок.')}
+    change({t:'all',list,body:bd,muscles:mu,machines:mcs,...nut});renderWellness();flash('Копия загружена: '+W.length+' тренировок.')}
   catch(err){flash('Это не похоже на файл резервной копии дневника.')}
   e.target.value=''};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
@@ -861,11 +864,33 @@ try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
 try{MC=JSON.parse(ls.get(KEY+'_mc')||'[]')||[]}catch(e){MC=[]}
 try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food||[];WA=x.water||{};if(PR.acts!=null)PR={...PR,acts:cleanActs(PR.acts).acts}}catch(e){}
 setGymNames(PR.gymNames)
-const cache=()=>{ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC));ls.set(KEY+'_nut',JSON.stringify({profile:PR,food:FD,water:WA}))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
+const largeKey=GH.r+'/'+GH.p;
+let large=!isDemo&&ls.get('lia_large')===largeKey;
+let warned=false;
+async function persistBase(state,size){
+  if(isDemo)return;
+  const bytes=size??new TextEncoder().encode(JSON.stringify(state)).length;
+  if(storageWarning(bytes)&&!warned){
+    warned=true;
+    flash(tr('Дневник близок к ограничению GitHub. Сохрани резервную копию.'));
+  }
+  if(!large&&bytes<1024*1024)return;
+  try{
+    await largeDiary(largeKey,state);
+    if(!large&&!ls.set('lia_large',largeKey))throw new Error('cache');
+    large=true;
+  }catch(e){localFailed=true;throw e}
+}
+const cache=()=>{if(large)return;ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC));ls.set(KEY+'_nut',JSON.stringify({profile:PR,food:FD,water:WA}))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
 function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok';
   shell.status({text:t,pending:pend.length,local:t==='Сохраняю…',bad,demo:isDemo,connected:!!tok})}
 W=migrate(W)[0];
 let syncing=false,again=false,lastSync=0,rem=null,syncT=0;
+function ack(n){
+  const remaining=pend.slice(n);
+  if(!ls.set('lia_pend',JSON.stringify(remaining))){localFailed=true;throw new Error('queue')}
+  pend=remaining;
+}
 async function sync(){
   if(syncing){again=true;return}syncing=true;setSt('Синхронизация…');
   try{
@@ -875,27 +900,36 @@ async function sync(){
     let done=false;
     if(tok&&rem&&pend.length){const n0=pend.length,next=applyOps(structuredClone(rem.state),pend);
       try{const ns=await putRemote(tok,next,rem.sha);
-        if(ns){rem={sha:ns,state:next};pend=pend.slice(n0);savePend();cache();lastSync=Date.now();
+        if(ns){await persistBase(next);rem={sha:ns,state:next};ack(n0);cache();lastSync=Date.now();
           localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
       catch(e){if(e.status!==409&&e.status!==422)throw e}
       if(!done)rem=null}
     for(let k=0;!done&&k<3;k++){
-      const {data,sha}=await getRemote(tok);
+      const {data,sha,unchanged,bytes}=await getRemote(tok,!pend.length&&rem?.sha);
+      if(unchanged){
+        lastSync=Date.now();
+        if(pend.length){again=true;break}
+        setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break;
+      }
+      if(!data&&(large||W.length||B.length||pend.length))throw new Error('Existing diary unavailable');
       // правки, сделанные пока идёт запись, не теряются: из очереди убираем только отправленные
       const n0=pend.length;
       const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC,profile:data.profile||PR,food:data.food||FD,water:data.water||WA}:{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
       const next=data?applyOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
-      if(!tok){if(data){W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);cache();render()}
+      if(!tok){if(data){await persistBase(base,bytes);W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);cache();render()}
         setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
       let nsha=sha;
       if(!data||pend.length||!data.body||mch){try{nsha=await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
+      await persistBase(next);
       rem=nsha?{sha:nsha,state:structuredClone(next)}:null;
       const later=pend.slice(n0),cur=later.length?applyOps(next,later):next;
-      W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);pend=later;savePend();cache();render();lastSync=Date.now();
-      localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break}
+      W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);ack(n0);cache();render();lastSync=Date.now();
+      localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true;break}
+    if(tok&&!done&&pend.length&&!again)throw new Error('Conflict');
   }catch(e){
-    setSt(localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
-  syncing=false;if(again){again=false;sync()}else{vaultSync();setTimeout(()=>maybeOnboard(),300)}
+    rem=null;
+    setSt(e.status===413?tr('Дневник превышает ограничение GitHub. Сохрани резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
+  syncing=false;if(again){again=false;sync()}else{if(rem)vaultSync();setTimeout(()=>maybeOnboard(),300)}
 }
 // Личные данные между устройствами — зашифрованным «сейфом» в анкете (см. vault.js)
 let vBusy=false,vTimer=0;
@@ -925,11 +959,11 @@ function record(op,error){
 }
 function change(op,requireLocal=false){
   // Если форма остаётся открытой для повторной попытки, операция ещё не должна быть применена.
-  if(requireLocal&&!ls.set('lia_pend',JSON.stringify([...pend,op]))){
+  if((requireLocal||large)&&!ls.set('lia_pend',JSON.stringify([...pend,op]))){
     setSt('Не удалось сохранить на устройстве',true);
     return false;
   }
-  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||savePend();localFailed=!local;cache();render();
+  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||large||savePend();localFailed=!local;cache();render();
   // несколько правок подряд (подходы, галочки) уходят одним сохранением
   setSt(local?'Сохраняю…':'Не удалось сохранить на устройстве',!local);clearTimeout(syncT);syncT=setTimeout(sync,600);return true}
 addEventListener('online',()=>sync());
@@ -1186,9 +1220,20 @@ showTab();
 /* ---------- отказ от ответственности: один раз ---------- */
 if(!ls.get('lia_disc')){const db=$('#discb');db.hidden=false;
   $('#discok').onclick=()=>{ls.set('lia_disc','1');db.hidden=true}}
-sync();
-render();
-shell.start();
+async function startDiary(){
+  if(large){
+    try{
+      const saved=await largeDiary(largeKey);
+      if(!saved)throw new Error('Missing snapshot');
+      const current=applyOps(saved,pend);
+      W=current.workouts;B=current.body;M=current.muscles;MC=current.machines;setNut(current);
+    }catch{localFailed=true;setSt('Не удалось сохранить на устройстве',true)}
+  }
+  sync();
+  render();
+  shell.start();
+}
+startDiary();
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)
 {const sp=document.getElementById('splash'),t0=performance.now();if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},600)},Math.max(0,500-t0));else document.documentElement.classList.remove('boot')}
 // меню «Ещё ⋯»: закрывается после выбора пункта, по щелчку мимо и по Esc

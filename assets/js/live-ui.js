@@ -838,8 +838,11 @@ function changeStep(e,k,field,delta) {
   v[field]=Math.max(0,+next.toFixed(3));
   if(copy&&field==='w')copy.badWeight=false;
   if(!copy)save();
-  render();
-  focusIn(i,`[${field==='w'?'data-wd':'data-rep-step'}="${delta}"][data-k="${k}"]`);
+  if(input){
+    input.value=field==='w'?fmt(v[field]):String(v[field]);
+    input.setAttribute('aria-invalid','false');
+    if(field==='w')updateSnap(e,k,input.closest('.lvx'));
+  }
   $('#lv_say').textContent=ux(exerciseUnits(e)[field])+' '+fmt(v[field]);
 }
 
