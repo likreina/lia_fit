@@ -1,6 +1,7 @@
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
+import {tr} from './i18n.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
 import {saveFromHeader} from './v2/full-form-header.js';
 import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
@@ -125,11 +126,11 @@ function liveStop(save) {
 // Краткие данные общего списка и ленивый рендер подробной записи.
 export function actCard(a, can, kg) {
   const t=actOf(a.type), sp=a.sport||KIND_SPORT[a.type]||'other', session=fromAct(a), actual=totals(session);
-  const title=String(a.name||'').trim()||t.n, date=dLong(a.date), dur=journalDuration(session.dur,sp);
+  const literal=String(a.name||'').trim(), title=literal||tr(t.n), date=dLong(a.date), dur=journalDuration(session.dur,sp);
   const dist=actual.m>0?journalDistance(actual.m,sp):a.km>0?journalKilometres(a.km):'';
   const stats=[dist,dur].filter(Boolean);
   const id=esc(a.id), k=actKcal(a,kg);
-  return {title,named:true,date,stats,body:()=>{
+  return {title,named:true,literal:Boolean(literal),date,stats,body:()=>{
     const extra=detail(a,{journal:true}).replace(/^ · /,'');
     const facts=[
       ['Время',dur],['Дистанция',dist],['Ккал',k?`${a.kcal>0?'':'≈ '}${nf(k)}`:''],

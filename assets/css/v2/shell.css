@@ -418,5 +418,7 @@ html[data-tab=progress] #today-date { line-height:20px; }
   }
 }
 @media (max-width:899px) {
-  body:has(#sectionHead.nested) #tab-growth .main > .panel:first-child { display:none; }
+  /* Exercise detail on narrow screens: the list leaves the viewport, but the
+     period chips stay reachable because they drive the detail's range. */
+  body:has(#sectionHead.nested) #tab-growth .main > .panel:first-child > :not(#gper) { display:none; }
 }

@@ -174,7 +174,7 @@ function strengthJournal(w, machines, can) {
   const items=w.items||[], named=String(w.title||w.name||'').trim(), title=named||tr('Тренировка');
   const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), date=dLong(w.date);
   const stats=[items.length?tr(items.length+' упр.'):'',dur,w.arch?tr('архив'):''].filter(Boolean);
-  return {title,named:Boolean(named),date,stats,body:()=>renderJournalStrengthDetail(w,machines,can,named)};
+  return {title,named:Boolean(named),literal:Boolean(named),date,stats,body:()=>renderJournalStrengthDetail(w,machines,can,named)};
 }
 function renderJournalRows(records, allFiltered, can, machines, weight) {
   journalEntries=new Map();
@@ -211,7 +211,7 @@ function renderJournalRows(records, allFiltered, can, machines, weight) {
     return `<li><article class="journal-item wkc${w._act?' wact':''}" data-id="${esc(w.id)}"${w._act?' data-aid="'+esc(w.id)+'"':''}>
       <button type="button" class="journal-row" data-card="${esc(key)}" aria-expanded="false" aria-controls="workoutCard">
         <span class="journal-row-sport" data-journal-sport-mark="${kind}" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">${icons[kind]}</svg></span>
-        <span class="journal-row-text"><b translate="no">${esc(e.title)}</b><span class="journal-meta">${esc(text)}</span>${sportText}</span>
+        <span class="journal-row-text"><b${e.literal?' translate="no"':''}>${esc(e.title)}</b><span class="journal-meta">${esc(text)}</span>${sportText}</span>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
       </button></article></li>`;
     },
