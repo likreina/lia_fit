@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STREBIVO — аналитика</title>
+<link rel="stylesheet" href="../../../tests/preview/fonts.css">
+
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#E9E9E9,#070707);--pgink:light-dark(#111,#EDEDED);--pgmute:light-dark(#5C5C5C,#A3A3A3);--pgline:light-dark(#D3D3D3,#2C2C2C);--pgcard:light-dark(#fff,#151515)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--pgink);font:16px/24px Inter,system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:24px;padding:16px 24px 48px;max-width:1880px;margin:0 auto;align-items:start}
+@media (max-width:1400px){.wrap{grid-template-columns:280px minmax(0,1fr)}.side.r{grid-column:1/-1}}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);padding:16px}}
+h1.pt{font-size:28px;line-height:36px;margin:0 0 8px;font-weight:700}
+.side p,.side li{font-size:14px;line-height:20px;color:var(--pgmute)}
+.side h3{font-size:16px;line-height:24px;margin:16px 0 8px}
+.side ul{margin:0;padding-left:18px}.side li{margin-bottom:8px}.side li b{color:var(--pgink);font-weight:600}
+.side a{color:var(--pgink)}
+.ctl{display:grid;gap:16px;background:var(--pgcard);border:1px solid var(--pgline);border-radius:8px;padding:16px;margin-top:16px}
+.ctl .g{display:grid;gap:8px}.ctl .g>span{font-size:14px;color:var(--pgmute)}
+.seg2{display:flex;flex-wrap:wrap;border:1px solid var(--pgline);border-radius:6px;overflow:hidden}
+.seg2 button{flex:1 1 auto;border:0;background:none;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--pgink);min-height:44px;padding:0 8px;cursor:pointer}
+.seg2 button+button{border-left:1px solid var(--pgline)}.seg2 button.on{background:var(--pgink);color:var(--pg)}
+.scrl{display:grid;border:1px solid var(--pgline);border-radius:6px;overflow:hidden}
+.scrl .gh{font-size:14px;color:var(--pgmute);padding:8px 12px 4px;border-top:1px solid var(--pgline)}
+.scrl .gh:first-child{border-top:0}
+.scrl button{border:0;background:none;color:var(--pgink);text-align:left;min-height:44px;padding:8px 12px;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;display:flex;gap:8px}
+.scrl button i{font-style:normal;color:var(--pgmute);width:24px;flex:none}
+.scrl button.on{background:var(--pgink);color:var(--pg)}.scrl button.on i{color:var(--pg)}
+select.ps{min-height:44px;border:1px solid var(--pgline);border-radius:6px;background:var(--pgcard);color:var(--pgink);font:500 14px Inter,system-ui,sans-serif;padding:0 8px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap0{font-size:14px;color:var(--pgmute);text-align:center}
+.dev{position:relative;border:1px solid var(--pgline);border-radius:8px;overflow:hidden;background:#000;flex:none;transform-origin:top left}
+.st{display:inline-block;font-size:14px;font-weight:600;border-radius:6px;padding:0 4px;margin-left:4px;box-shadow:inset 0 0 0 1px var(--pgline)}
+.st.new{box-shadow:inset 0 0 0 1px #8A4B00;color:light-dark(#8A4B00,#F5B547)}
+
+/* STREBIVO DS 2.0 — общий слой для всех прототипов. Значения только из tokens.css и DESIGN.md:
+   отступы 4·8·16·24·32·48·64; радиусы --r 6 (кнопки, поля, чипы, плашки), --rl 8 (карточки, листы, окна), круг — только метки, кольца и бегунок переключателя;
+   шрифт 14/20 · 16/24 · 20/28 · 28/36 (компьютер 32/40) · 40/44; цель касания 44 × 44. */
+.app{--bg:#F5F5F5;--card:#FFFFFF;--card2:#F7F7F7;--ink:#111111;--mute:#5C5C5C;--line:#E3E3E3;--soft:#F4F4F4;
+ --acc:#D62D20;--acc2:#B8241A;--acc-ink:#C42A1E;--on-acc:#FFFFFF;--accsoft:rgba(214,45,32,.07);
+ --ok:#1F7A3A;--ok-soft:#E7F4EC;--warn:#8A4B00;--warn-soft:#FBF0DD;--err:#B42318;--err-soft:#FCEBE9;
+ --d1:#111111;--d2:#2F6FB5;--d3:#C77700;--d4:#7A4BB0;--scrim:rgba(0,0,0,.4);
+ --s0:4px;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;
+ --r:6px;--rl:8px;--tap:44px;--bar:64px;
+ background:var(--bg);color:var(--ink);font:400 16px/24px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.app.dk{--bg:#101010;--card:#191919;--card2:#252525;--ink:#F5F5F5;--mute:#AAAAAA;--line:#343434;--soft:#1A1A1A;
+ --acc2:#E5463A;--acc-ink:#F0473A;--accsoft:rgba(240,71,58,.12);--ok:#48B68A;--ok-soft:#12291D;--warn:#F5B547;--warn-soft:#33260E;--err:#DC7272;--err-soft:#341818;
+ --d1:#F5F5F5;--d2:#6FA8E8;--d3:#F0A23A;--d4:#B590E6;--scrim:rgba(0,0,0,.6)}
+.app *,.app *::before,.app *::after{box-sizing:border-box;min-width:0}
+:where(.app) :is(button,a,input,select){font:inherit;color:inherit}
+:where(.app) button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:where(.app) a{text-decoration:none}
+.app :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app h1,.app h2,.app h3,.app p{margin:0}
+/* шрифт */
+.t-h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.01em}
+.t-h2{font-size:20px;line-height:28px;font-weight:600}
+.t-big{font-size:40px;line-height:44px;font-weight:600}
+.t-b{font-size:16px;line-height:24px}
+.t-s,.sub{font-size:14px;line-height:20px;color:var(--mute)}
+.lbl{font-size:14px;line-height:20px;color:var(--mute)}
+@container (min-width:900px){.t-h1{font-size:32px;line-height:40px}}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:16px;height:16px}
+.row{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+.col{display:grid;gap:var(--s2)}
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;padding:0 var(--s3);border-radius:var(--r);font-weight:600;font-size:16px;line-height:24px;white-space:nowrap}
+.btn.p{background:var(--acc);color:var(--on-acc)}
+.btn.p:active,.btn.p.pr{background:var(--acc2)}
+.btn.s{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.s:active,.btn.s.pr{background:var(--soft)}
+.btn.sm{min-height:44px;padding:0 var(--s2)}
+.btn.w{width:100%}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.lnk{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap);text-decoration:underline;text-underline-offset:3px;font-size:16px}
+.lnk.sm{font-size:14px}
+.lnk.d{color:var(--err)}
+.ib{width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);flex:none}
+.ib.b{box-shadow:inset 0 0 0 1px var(--line)}
+.ib:active{background:var(--soft)}
+/* чип: зона касания 44, видимая плашка 36 (рисуется ::before) */
+.chip{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:var(--s0);min-height:var(--tap);min-width:var(--tap);padding:0 var(--s2);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none}
+.chip::before{content:"";position:absolute;inset:var(--s0) 0;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);z-index:-1}
+.chip.on{color:var(--bg)}
+.chip.on::before{background:var(--ink);box-shadow:none}
+.chip[disabled]{opacity:.4}
+.chips{display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;padding:0 var(--s2);margin:0 calc(-1 * var(--s2))}
+.chips::-webkit-scrollbar{display:none}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.seg button{min-height:var(--tap);padding:0 var(--s2);font-size:14px;font-weight:500}
+.seg button+button{box-shadow:inset 1px 0 0 var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+/* переключатель: зона 44 × 52, дорожка 24 × 40 */
+.sw{position:relative;width:52px;height:var(--tap);flex:none}
+.sw::before{content:"";position:absolute;left:6px;top:10px;width:40px;height:24px;border-radius:12px;background:var(--line)}
+.sw::after{content:"";position:absolute;left:10px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--card);transition:transform .15s}
+.sw[aria-checked=true]::before{background:var(--ink)}
+.sw[aria-checked=true]::after{transform:translateX(16px);background:var(--bg)}
+/* поля */
+.fld{display:grid;gap:var(--s0)}
+.fld label{font-size:14px;line-height:20px;color:var(--mute)}
+.fld input,.fld .sel{height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);font-size:16px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.fld input::placeholder{color:var(--mute)}
+.fld.f input,.fld input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
+.fld.e input{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}
+.fld .msg{font-size:14px;line-height:20px;display:flex;gap:var(--s0);align-items:center;color:var(--mute)}
+.fld.e .msg{color:var(--err)}
+.fld.x input{opacity:.45}
+.srch{display:flex;align-items:center;gap:var(--s1);height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);color:var(--mute)}
+.srch input{border:0;background:none;outline:0;height:100%;flex:1;font-size:16px;color:var(--ink)}
+.srch:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.app .srch input:focus-visible{outline:0}
+/* степпер */
+.stp .f{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;height:52px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.stp .f button{font-size:20px}
+.stp .v{display:flex;align-items:center;justify-content:center;border-inline:1px solid var(--line);font-size:20px;font-weight:600}
+.stp.g .v{color:var(--mute);font-weight:400}
+.stp.fo .f{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stp.x{opacity:.45}
+/* шапка раздела */
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s1)}
+.hdr .d{font-size:14px;line-height:20px;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:var(--s0);min-height:56px}
+.bar .tt{flex:1;font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* карточки и строки */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rl)}
+.card.pad{padding:var(--s2)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:56px;padding:var(--s1) var(--s2);border-top:1px solid var(--line);width:100%;text-align:left}
+.li:first-child{border-top:0}
+.li .v{color:var(--mute);font-size:14px;white-space:nowrap}
+.li b{font-weight:600}
+.empty{text-align:center;padding:var(--s3) var(--s2)}
+.empty .ei{width:48px;height:48px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;margin-bottom:var(--s1)}
+/* показатели */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:var(--s2)}
+.stats>div{padding:0 var(--s1);border-left:1px solid var(--line)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats b{display:block;font-size:20px;line-height:28px;font-weight:600}
+.dl{font-size:14px;font-weight:600}
+.dl.up{color:var(--ok)}.dl.dn{color:var(--mute)}
+.na{color:var(--mute);font-weight:400}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:20px;color:var(--mute)}
+.ring svg{width:72px;height:72px}
+.ring b{color:var(--ink);font-weight:600}
+/* справочные плашки (не нажимаются — 32; нажимаемые — зона 44) */
+.ti{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:0 var(--s1);border-radius:var(--r);font-size:14px;line-height:20px;white-space:nowrap}
+.ti b{font-weight:600}
+.ti.prev{color:var(--mute);padding-left:0}.ti.pr{box-shadow:inset 0 0 0 1px var(--ink)}.ti.plan{background:var(--ink);color:var(--bg)}
+button.ti{position:relative;isolation:isolate;min-height:var(--tap)}
+.ti.rec::before{content:"";position:absolute;inset:6px 0;border:1px dashed var(--mute);border-radius:var(--r);z-index:-1}
+.ti.rec b{text-decoration:underline;text-underline-offset:3px}
+/* метки подходов */
+.dt{display:inline-flex;align-items:center;gap:var(--s0);min-height:var(--tap);padding:0 var(--s1);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:600}
+.dt i{font-style:normal;font-size:14px;line-height:20px;font-weight:700}
+.dt.dn{background:var(--ink);color:var(--bg);box-shadow:none}.dt.cu{box-shadow:inset 0 0 0 2px var(--ink)}.dt.pl{color:var(--mute)}
+.scale{display:grid;gap:var(--s1)}
+.scale button{min-height:var(--tap);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500}
+.scale button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+/* уведомления */
+.bn{display:flex;gap:var(--s1);align-items:flex-start;padding:var(--s1) var(--s2);border-radius:var(--r);font-size:14px;line-height:20px}
+.bn>svg{margin-top:2px}
+.bn b{font-weight:600}
+.bn.i{background:var(--card2);border:1px solid var(--line)}
+.bn.w{background:var(--warn-soft)}.bn.w>svg{color:var(--warn)}
+.bn.e{background:var(--err-soft)}.bn.e>svg{color:var(--err)}
+.bn.o{background:var(--ok-soft)}.bn.o>svg{color:var(--ok)}
+.tip{border:1px dashed var(--mute);border-radius:var(--rl);padding:var(--s2);font-size:14px;line-height:20px}
+.toast{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);background:var(--ink);color:var(--bg);border-radius:var(--rl);padding:0 0 0 var(--s2);font-size:14px;line-height:20px;min-height:48px}
+.toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);min-width:var(--tap);flex:none;padding:0 var(--s2)}
+/* состояние сохранения: 4 состояния + только просмотр */
+.sync{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:6px var(--s1);border-radius:var(--r);font-size:14px;line-height:20px}
+button.sync{min-height:var(--tap)}
+.sync.sdev{box-shadow:inset 0 0 0 1px var(--line)}
+.sync.spend{background:var(--card2);box-shadow:inset 0 0 0 1px var(--mute)}
+.sync.sok{color:var(--ink)}.sync.sok svg{color:var(--ok)}
+.sync.serr{background:var(--err-soft)}.sync.serr svg{color:var(--err)}
+.sync.sro{color:var(--mute)}
+/* график с выбором точки */
+.pt{cursor:pointer}
+.ptsel{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.tipbox{display:inline-grid;gap:0;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:var(--s0) var(--s1);font-size:14px;line-height:20px}
+.tipbox a,.tipbox button{color:var(--bg);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);display:inline-flex;align-items:center;font-weight:600}
+/* таблица */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{font-weight:500;color:var(--mute);text-align:left;padding:0 var(--s1) var(--s1)}
+.tbl td{padding:var(--s1);border-top:1px solid var(--line)}
+.tbl :is(td,th):first-child{padding-left:0}.tbl :is(td,th):last-child{padding-right:0}
+.tbl .n{text-align:right}
+.tbl tr.h td{background:var(--accsoft)}
+/* график */
+.chart svg{display:block;width:100%;max-width:440px;height:auto}
+.chart text{font:400 14px Inter,system-ui,sans-serif;fill:var(--mute)}
+.leg{display:flex;gap:var(--s2);flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:var(--s1)}
+.leg span{display:inline-flex;align-items:center;gap:var(--s0)}
+.leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* лист и диалог */
+.scrim{background:var(--scrim)}
+.sheet{background:var(--card);border-radius:var(--rl) var(--rl) 0 0;padding:var(--s1) var(--s2) var(--s2)}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:0 auto var(--s2)}
+.sheet .it{display:block;width:100%;text-align:left;padding:var(--s1) 0;border-top:1px solid var(--line);min-height:56px}
+.sheet .it b{display:block;font-weight:600}.sheet .it span{font-size:14px;line-height:20px;color:var(--mute)}
+.dlg{background:var(--card);border-radius:var(--rl);padding:var(--s3);border:1px solid var(--line)}
+/* меню «⋯» */
+.menu{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s0) 0;min-width:200px}
+.menu button{display:flex;align-items:center;width:100%;min-height:var(--tap);padding:0 var(--s2);text-align:left}
+.menu button:hover{background:var(--soft)}
+/* навигация */
+.bnav{display:flex;border-top:1px solid var(--line);background:var(--bg);height:var(--bar)}
+.bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:20px;color:var(--mute);font-weight:500;min-width:var(--tap)}
+.bnav .on{color:var(--ink);font-weight:600}.bnav .on svg{color:var(--acc-ink)}
+.snav a,.snav button{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s2);border-radius:var(--r);color:var(--mute);font-weight:500;width:100%;text-align:left}
+.snav .on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}.snav .on svg{color:var(--acc-ink)}
+/* панель действия и таймер */
+.foot{border-top:1px solid var(--line);padding:var(--s1) 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1)}
+.rbar{height:4px;background:var(--soft)}.rbar i{display:block;height:100%;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
+
+/* ===== оболочка приложения (общая для прототипов блоков 3–4) ===== */
+.app{position:relative;height:100%;width:100%;overflow:hidden;display:flex}
+.app.xph{flex-direction:column}
+.main{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.pad{padding:var(--s2) var(--s2) var(--s4)}
+.xtb .pad{padding:var(--s3) var(--s3) var(--s4)}
+.xdt .pad{padding:var(--s3) var(--s4) var(--s5)}
+.cnt{max-width:1040px;margin:0 auto}.cnt.nar{max-width:760px}
+.sh{padding:var(--s2) var(--s2) 0}.xtb .sh{padding:var(--s3) var(--s3) 0}.xdt .sh{padding:var(--s3) var(--s4) 0}
+.sh .top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s1)}
+.sh .acts{display:flex;align-items:center;margin-right:calc(-1 * var(--s1));flex:none}
+.sh h1{overflow-wrap:anywhere;hyphens:auto}
+.sh .chips{margin-top:var(--s1)}
+.xtb .sh .chips,.xdt .sh .chips{margin-left:0;padding-left:0}
+.bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:0 var(--s1);border-bottom:1px solid var(--line)}
+.xtb .bar,.xdt .bar{padding:0 var(--s3)}
+.bar .in{flex:1;display:flex;align-items:center;gap:var(--s0);min-height:56px}
+.bar .tt{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 var(--s0)}
+.app.xph .bnav button{flex:1 1 auto;padding:0 var(--s0);white-space:nowrap}
+.rail{width:104px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:var(--s2) 0;gap:var(--s1);background:var(--bg)}
+.rail button{width:96px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:20px;color:var(--mute);font-weight:500;border-radius:var(--r);overflow-wrap:anywhere;text-align:center}
+.rail button.on{color:var(--ink);font-weight:600}.rail button.on svg{color:var(--acc-ink)}
+.rail .logo{width:40px;height:40px;border-radius:var(--r);background:var(--acc);margin-bottom:var(--s2)}
+.rail .sp{flex:1}
+.snv{width:248px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:var(--s2);gap:2px;background:var(--bg);overflow-y:auto}
+.snv .brand{display:flex;align-items:center;gap:var(--s1);font-weight:700;min-height:48px;margin-bottom:var(--s2);padding:0 var(--s1)}
+.snv .brand i{width:32px;height:32px;border-radius:var(--r);background:var(--acc)}
+.snv .sub{display:grid;margin:2px 0 var(--s1) 40px}
+.snv .sub button{min-height:var(--tap);text-align:left;padding:0 var(--s1);border-radius:var(--r);color:var(--mute);font-size:14px;width:100%}
+.snv .sub button.on{color:var(--ink);font-weight:600;background:none;box-shadow:inset 2px 0 0 var(--acc)}
+.snv .sp{flex:1}
+.snv .ft{border-top:1px solid var(--line);padding-top:var(--s1)}
+.botbar{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:var(--s1) var(--s2);display:flex;gap:var(--s1)}
+.botbar .btn{flex:1}
+.xtb .botbar,.xdt .botbar{padding:var(--s2) var(--s4);justify-content:flex-end}.xtb .botbar .btn,.xdt .botbar .btn{flex:none;min-width:200px}
+.ovl{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.ovl .scrim{position:absolute;inset:0}
+.ovl .sheet{position:relative;width:100%;max-height:88%;overflow:auto}
+.xtb .ovl,.xdt .ovl{align-items:center}.xtb .ovl .sheet,.xdt .ovl .sheet{max-width:560px;border-radius:var(--rl);padding:var(--s3)}.xtb .ovl .grab,.xdt .ovl .grab{display:none}
+.sheet h3{font-size:20px;line-height:28px;margin:0 0 var(--s1)}
+.toastw{position:absolute;left:var(--s2);right:var(--s2);z-index:9;display:flex;justify-content:center}
+.toastw .toast{width:100%;max-width:420px}
+/* содержимое */
+.col{display:grid;gap:var(--s2)}
+.g2{display:grid;gap:var(--s2)}
+.xtb .g2,.xdt .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.xdt .g2.side{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}
+.g3{display:grid;gap:var(--s2)}.xtb .g3{grid-template-columns:1fr 1fr}.xdt .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grp{font-size:14px;line-height:20px;color:var(--mute);margin:var(--s2) 0 var(--s1);font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:var(--s1)}
+.ti.ok{background:var(--ok-soft)}.ti.ok svg{color:var(--ok)}
+.ti.w{background:var(--warn-soft)}.ti.w svg{color:var(--warn)}
+.ti.e{background:var(--err-soft)}.ti.e svg{color:var(--err)}
+.ti.n{box-shadow:inset 0 0 0 1px var(--line)}
+.ti.fu{box-shadow:inset 0 0 0 1px var(--warn);color:var(--warn);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:var(--s0)}
+.tags .ti,.ti.wr{white-space:normal;height:auto;padding-top:6px;padding-bottom:6px}
+.btn.w{white-space:normal;text-align:center}
+.stack{display:grid;gap:var(--s1)}.xtb .stack,.xdt .stack{grid-template-columns:1fr 1fr}.stack.v{grid-template-columns:1fr!important}
+.wrow{display:flex;align-items:center;gap:var(--s2);width:100%;text-align:left;padding:var(--s1) var(--s2);min-height:64px;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:0}
+.wrow .ico{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.wrow .bd{flex:1;display:grid;gap:2px}.wrow .bd b{font-weight:600}
+.wrow .rt{text-align:right;display:grid;gap:2px;flex:none}
+.wrow.sel{background:var(--accsoft);box-shadow:inset 3px 0 0 var(--acc)}
+.meta{font-size:14px;line-height:20px;color:var(--mute)}
+.mono{font:14px/20px ui-monospace,Menlo,monospace;color:var(--mute)}
+.big{font-size:28px;line-height:36px;font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s1)}
+.xtb .kpi,.xdt .kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi>div{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s2);display:grid;align-content:start}
+.fbar{display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--s2));padding:0 var(--s2)}
+.fbar::-webkit-scrollbar{display:none}
+.xtb .fbar,.xdt .fbar{margin:0;padding:0;flex-wrap:wrap}
+.chg{border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 var(--r) var(--r) 0;padding:var(--s1) var(--s2);font-size:14px;line-height:20px;display:grid;gap:var(--s0)}
+.chg.i{border-left-color:var(--ink);background:var(--card2)}
+.chg b{font-weight:600}
+.sets{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.sets td,.sets th{padding:var(--s0) var(--s1) var(--s0) 0;border-top:1px solid var(--line);height:36px;text-align:left}
+.sets th{color:var(--mute);font-weight:500;border-top:0}
+.sets .r{text-align:right}
+.sets tr.hl td{background:var(--accsoft)}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);width:100%;text-align:left;min-height:56px;padding:var(--s1) var(--s2);border-top:1px solid var(--line)}
+.drow:first-child{border-top:0}
+.drow .v{font-weight:600;white-space:nowrap}
+.how{border:1px dashed var(--mute);border-radius:var(--rl);padding:var(--s2);font-size:14px;line-height:20px;display:grid;gap:var(--s1)}
+.how b{font-weight:600}
+.hbar{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.hbar i{display:block;height:100%;background:var(--ink)}
+.ph-img{background:repeating-linear-gradient(45deg,var(--soft) 0 8px,var(--card2) 8px 16px);border-radius:var(--rl);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;text-align:center;padding:var(--s2)}
+.chart{position:relative}
+.chart svg{max-width:none;width:100%}
+.ckbox{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);width:100%;text-align:left}
+.ckbox i{width:24px;height:24px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--mute);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ckbox[aria-checked=true] i{background:var(--ink);box-shadow:none;color:var(--bg)}
+
+.drow>span:first-child{flex:1;min-width:0}.drow>span:last-child{flex:none;max-width:50%}
+.tblw{overflow-x:auto;margin:0 calc(-1 * var(--s2));padding:0 var(--s2)}
+
+.heat{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.heat i{aspect-ratio:1;border-radius:2px;background:var(--soft)}
+.heat i.l1{background:color-mix(in srgb,var(--ink) 25%,var(--soft))}.heat i.l2{background:color-mix(in srgb,var(--ink) 55%,var(--soft))}.heat i.l3{background:var(--ink)}
+.spbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s0) var(--s2);align-items:center;width:100%;text-align:left;padding:var(--s1) var(--s2);min-height:56px;border-top:1px solid var(--line)}
+.spbar:first-child{border-top:0}.spbar .hbar{grid-column:1/-1}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.body svg{width:100%;height:auto;max-height:280px}
+.mz{stroke:var(--line);stroke-width:1}
+.mz.l0{fill:var(--soft)}.mz.l1{fill:color-mix(in srgb,var(--acc) 22%,var(--soft))}.mz.l2{fill:color-mix(in srgb,var(--acc) 50%,var(--soft))}.mz.l3{fill:var(--acc)}
+.mz.selm{stroke:var(--ink);stroke-width:2.5}
+.lg3{display:flex;gap:var(--s2);flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.lg3 span{display:inline-flex;align-items:center;gap:var(--s0)}.lg3 i{width:16px;height:12px;border-radius:2px;display:inline-block}
+.moodg{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;align-items:end;height:72px}
+.moodg i{border-radius:2px;background:var(--ink)}
+.moodg i.na{background:none;border:1px dashed var(--line);height:8px!important}
+.repmax td:first-child{font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <aside class="side l">
+  <h1 class="pt">Блок 3. Аналитика</h1>
+  <p>11 экранов «Прогресса» на витрине 2.0. Нажимаются строки, точки и столбцы графиков (значение, дата и переход к тренировке), фильтры и листы. Справа — правила и методика.</p>
+  <div class="ctl">
+   <div class="g"><span>Экран</span><div class="scrl" id="scrlist"></div></div>
+   <div class="g"><span>Состояние</span><select class="ps" id="state" aria-label="Состояние экрана"></select></div>
+   <div class="g"><span>Устройство</span><div class="seg2" data-c="dev"><button data-v="p390">Телефон</button><button data-v="p320">320 × 568</button><button data-v="tab">Планшет</button><button data-v="desk">Компьютер</button></div></div>
+   <div class="g"><span>Тема</span><div class="seg2" data-c="theme"><button data-v="l">Светлая</button><button data-v="d">Тёмная</button></div></div>
+   <div class="g"><span>Язык подписей</span><div class="seg2" data-c="lang"><button data-v="ru">RU</button><button data-v="en">EN</button><button data-v="de">DE</button></div></div>
+  </div>
+ </aside>
+ <div class="stage"><div class="cap0" id="cap"></div><div id="devw"><div class="dev" id="dev"></div></div></div>
+ <aside class="side r" id="notes"></aside>
+</div>
+<script>
+{
+const I={chk:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',right:'<path d="M9 6l6 6-6 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+ err:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',bar:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/>',
+ prog:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M5 3v4h4M19 21v-4h-4"/>',book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ ruler:'<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',steps:'<path d="M8 4c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM16 10c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5z"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/>',cloudoff:'<path d="M7 18h10M17.6 10a6 6 0 0 0-9-3.4M6.1 9.6A4.2 4.2 0 0 0 7 18M4 4l16 16"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',scan:'<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 12h10"/>',star:'<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10 8.5l4 6"/>',moon:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+ run:'<circle cx="14" cy="4.5" r="1.5"/><path d="M6 20l4-5 3 2 1-5 3 3h3M10 9l3-2 2 3"/>',kbd:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+
+/* Общая оболочка прототипов STREBIVO 2.0: устройства, тема, язык, навигация A, листы, графики с выбором точки. */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(k,t,i)=>`<span class="ti ${k}">${i?ic(i,'s'):''}${t}</span>`;
+const S={scr:null,st:null,dev:'p390',theme:'l',lang:'ru',sheet:null,toast:null,stack:[],open:{},pt:{},v:{}};
+const DEV={p390:[390,844,'xph'],p320:[320,568,'xph'],tab:[768,1024,'xtb'],desk:[1280,820,'xdt']};
+const ph=()=>DEV[S.dev][2]==='xph',tb=()=>DEV[S.dev][2]==='xtb',dt=()=>DEV[S.dev][2]==='xdt';
+const SECS=[
+ {id:'today',n:'Сегодня',i:'home',subs:[]},
+ {id:'train',n:'Тренировки',i:'bar',subs:[['journal','Журнал'],['program','Программы'],['library','Упражнения']]},
+ {id:'food',n:'Питание',i:'food',subs:[['diary','Дневник'],['recipes','Рецепты']]},
+ {id:'progress',n:'Прогресс',i:'prog',subs:[['general','Общий'],['strength','Силовые'],['muscles','Мышцы'],['recovery','Восстановление'],['body','Вес и замеры'],['steps','Шаги']]},
+ {id:'profile',n:'Профиль',i:'user',subs:[['me','Профиль'],['health','Здоровье'],['supps','Добавки'],['cycle','Цикл']]}];
+const SUBN=Object.fromEntries(SECS.flatMap(s=>s.subs));
+/* ---------- шапки ---------- */
+function secHead(sec,sub,acts=''){const s=SECS.find(x=>x.id===sec);const title=dt()&&s.subs.length>1?SUBN[sub]:s.n;
+ const over=dt()&&s.subs.length>1?`<div class="t-s">${s.n}</div>`:'';
+ const chips=!dt()&&s.subs.length>1?`<div class="chips" role="tablist">${s.subs.map(([k,n])=>`<button class="chip ${k===sub?'on':''}" role="tab" aria-selected="${k===sub}" ${GO[k]?`data-go="${GO[k]}"`:''}>${n}</button>`).join('')}</div>`:'';
+ const av=ph()&&sec!=='profile'?`<button class="ib" aria-label="Профиль" data-go="${GO.me||''}">${ic('user')}</button>`:'';
+ return `<header class="sh"><div class="top"><div>${over}<h1 class="t-h1">${title}</h1></div><div class="acts">${acts}${av}</div></div>${chips}</header>`}
+const detBar=(t,acts='')=>`<div class="bar"><div class="in"><button class="ib" data-a="back" aria-label="Назад">${ic('back')}</button><span class="tt">${t}</span>${acts}</div></div>`;
+const fullBar=(t,act='')=>`<div class="bar"><div class="in"><button class="ib" data-a="back" aria-label="Закрыть">${ic('close')}</button><span class="tt">${t}</span>${act}</div></div>`;
+let GO={};
+/* ---------- графики ---------- */
+function lineChart(id,pts,o={}){
+ const W=340,H=o.h||150,L=40,B=24,T=12,R=12;const vals=pts.map(p=>p.v).filter(v=>v!=null);
+ if(vals.length<2)return `<div class="how"><b>${o.empty||'Графику нужно хотя бы 2 точки.'}</b><span>Сейчас: ${vals.length}. Линию не рисуем, чтобы не показывать изменение, которого нет.</span></div>`;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(o.ref!=null){mn=Math.min(mn,o.ref);mx=Math.max(mx,o.ref)}const pad=(mx-mn)*.15||1;mn-=pad;mx+=pad;
+ const x=i=>L+(W-L-R)*(pts.length===1?0.5:i/(pts.length-1)),y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+ const fmt=o.fmt||(v=>String(v).replace('.',','));
+ let seg=[],segs=[];pts.forEach((p,i)=>{if(p.v==null){if(seg.length)segs.push(seg);seg=[]}else seg.push([x(i),y(p.v)])});if(seg.length)segs.push(seg);
+ const gaps=[];for(let i=1;i<pts.length-1;i++)if(pts[i].v==null){let a=i-1,b=i+1;while(b<pts.length&&pts[b].v==null)b++;if(pts[a]&&pts[a].v!=null&&pts[b]&&pts[b].v!=null&&!gaps.some(g=>g[0]===a))gaps.push([a,b])}
+ const sel=S.pt[id]!=null?S.pt[id]:pts.map((p,i)=>p.v!=null?i:-1).filter(i=>i>=0).pop();const sp=pts[sel];
+ const ticks=[mx-pad,(mx+mn)/2,mn+pad];
+ const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'График')}"><g stroke="var(--line)">${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}</g>${ticks.map(t=>`<text x="0" y="${y(t)+5}">${fmt(Math.round(t*10)/10)}</text>`).join('')}
+  <text x="${L}" y="${H-4}">${pts[0].d}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${pts[pts.length-1].d}</text>
+  ${o.ref!=null?`<line x1="${L}" x2="${W-R}" y1="${y(o.ref)}" y2="${y(o.ref)}" stroke="var(--acc)" stroke-dasharray="4 4"/><text x="${W-R}" y="${y(o.ref)-6}" text-anchor="end" fill="var(--acc-ink)">${o.refl||'цель'}</text>`:''}
+  ${gaps.map(([a,b])=>`<line x1="${x(a)}" y1="${y(pts[a].v)}" x2="${x(b)}" y2="${y(pts[b].v)}" stroke="var(--mute)" stroke-dasharray="2 4"/>`).join('')}
+  ${segs.map(s=>s.length>1?`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${s.map(p=>p.join(',')).join(' ')}"/>`:'').join('')}
+  ${sp&&sp.v!=null?`<line x1="${x(sel)}" x2="${x(sel)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-width="1"/>`:''}
+  ${pts.map((p,i)=>p.v==null?'':`<circle cx="${x(i)}" cy="${y(p.v)}" r="${i===sel?6:4}" class="${i===sel?'ptsel':''}" fill="${p.rec?'var(--acc)':'var(--ink)'}"/><circle cx="${x(i)}" cy="${y(p.v)}" r="22" fill="transparent" class="pt" data-pt="${id}:${i}"><title>${p.d}: ${fmt(p.v)}</title></circle>`).join('')}</svg>`;
+ const tip=sp?`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:var(--s1)"><button class="ib b" data-ptstep="${id}:-1:${pts.length}" aria-label="Предыдущая точка">${ic('back','s')}</button><div class="tipbox" role="status" aria-live="polite"><b>${sp.v==null?'нет данных':fmt(sp.v)+(o.unit||'')}</b><span>${sp.d}${sp.note?' · '+sp.note:''}</span>${sp.go?`<button data-go="${sp.go}">Открыть тренировку</button>`:''}</div><button class="ib b" data-ptstep="${id}:1:${pts.length}" aria-label="Следующая точка">${ic('right','s')}</button></div>`:'';
+ return `<div class="chart">${svg}${tip}</div>`}
+function barChart(id,items,o={}){const W=340,H=o.h||140,B=24,T=16,L=8;const mx=Math.max(...items.map(i=>i.v||0))||1;const bw=(W-L*2)/items.length;
+ const sel=S.pt[id]!=null?S.pt[id]:items.length-1,si=items[sel];
+ const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'Диаграмма')}">${items.map((it,i)=>{const h=(H-T-B)*((it.v||0)/mx),x=L+i*bw+bw*.18,w=bw*.64;return `${it.v==null?`<text x="${x+w/2}" y="${H-B-4}" text-anchor="middle">—</text>`:`<rect x="${x}" y="${H-B-h}" width="${w}" height="${Math.max(h,1)}" rx="2" fill="${i===sel?'var(--acc)':it.c||'var(--ink)'}"/>`}<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${it.l}</text><rect x="${L+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" class="pt" data-pt="${id}:${i}"><title>${it.l}: ${it.v==null?'нет данных':it.v}</title></rect>`}).join('')}</svg>`;
+ return `<div class="chart">${svg}<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:var(--s1)"><button class="ib b" data-ptstep="${id}:-1:${items.length}" aria-label="Предыдущий столбец">${ic('back','s')}</button><div class="tipbox" role="status"><b>${si.v==null?'нет данных':(o.fmt?o.fmt(si.v):si.v)+(o.unit||'')}</b><span>${si.full||si.l}${si.note?' · '+si.note:''}</span></div><button class="ib b" data-ptstep="${id}:1:${items.length}" aria-label="Следующий столбец">${ic('right','s')}</button></div></div>`}
+/* ---------- навигация ---------- */
+function navHTML(sec,sub){
+ if(ph())return `<nav class="bnav" aria-label="Разделы">${SECS.filter(s=>s.id!=='profile').map(s=>`<button class="${s.id===sec?'on':''}" aria-current="${s.id===sec?'page':'false'}" ${GO[s.id]?`data-go="${GO[s.id]}"`:''}>${ic(s.i)}${s.n}</button>`).join('')}</nav>`;
+ if(tb())return `<nav class="rail" aria-label="Разделы"><div class="logo"></div>${SECS.filter(s=>s.id!=='profile').map(s=>`<button class="${s.id===sec?'on':''}" ${GO[s.id]?`data-go="${GO[s.id]}"`:''}>${ic(s.i)}${s.n}</button>`).join('')}<div class="sp"></div><button class="${sec==='profile'?'on':''}" ${GO.me?`data-go="${GO.me}"`:''}>${ic('user')}${SECS[4].n}</button></nav>`;
+ return `<nav class="snv snav" aria-label="Разделы"><div class="brand"><i></i>STREBIVO</div>${SECS.map(s=>`<button class="${s.id===sec?'on':''}" ${GO[s.id]?`data-go="${GO[s.id]}"`:''}>${ic(s.i)}${s.n}</button>${s.id===sec&&s.subs.length>1?`<div class="sub">${s.subs.map(([k,n])=>`<button class="${k===sub?'on':''}" ${GO[k]?`data-go="${GO[k]}"`:''}>${n}</button>`).join('')}</div>`:''}`).join('')}<div class="sp"></div><div class="ft"><span class="sync sok">${ic('ok','s')}Синхронизировано · 10:42</span></div></nav>`}
+/* ---------- язык ---------- */
+const BASEDICT={en:{'Сегодня':'Today','Тренировки':'Workouts','Питание':'Nutrition','Прогресс':'Progress','Профиль':'Profile','Журнал':'Log','Программы':'Programs','Упражнения':'Exercises','Дневник':'Food diary','Рецепты':'Recipes','Общий':'Overview','Силовые':'Strength','Мышцы':'Muscles','Восстановление':'Recovery','Вес и замеры':'Weight & measurements','Шаги':'Steps','Здоровье':'Health','Добавки':'Supplements','Цикл':'Cycle','Сохранить':'Save','Отмена':'Cancel','Готово':'Done','Все':'All','Месяц':'Month','Неделя':'Week','3 месяца':'3 months','Год':'Year','Всё время':'All time'},
+ de:{'Сегодня':'Heute','Тренировки':'Training','Питание':'Ernährung','Прогресс':'Fortschritt','Профиль':'Profil','Журнал':'Trainingstagebuch','Программы':'Trainingsprogramme','Упражнения':'Übungen','Дневник':'Ernährungstagebuch','Рецепты':'Rezepte','Общий':'Übersicht','Силовые':'Kraftleistung','Мышцы':'Muskelbelastung','Восстановление':'Regeneration','Вес и замеры':'Gewicht und Körpermaße','Шаги':'Schritte','Здоровье':'Gesundheit','Добавки':'Nahrungsergänzung','Цикл':'Zyklus','Сохранить':'Speichern','Отмена':'Abbrechen','Готово':'Fertig','Все':'Alle','Месяц':'Monat','Неделя':'Woche','3 месяца':'3 Monate','Год':'Jahr','Всё время':'Gesamter Zeitraum'}};
+let DICT=BASEDICT;
+const tr=h=>{const D=DICT[S.lang];if(!D)return h;return h.replace(/>(\s*)([^<>]+?)(\s*)</g,(m,a,t,b)=>D[t]?`>${a}${D[t]}${b}<`:m).replace(/(placeholder|aria-label)="([^"]+)"/g,(m,k,t)=>D[t]?`${k}="${D[t]}"`:m)};
+/* ---------- рендер ---------- */
+let SCR=[],SH={},COMMON=[],TITLE='';
+function render(){
+ const [w,h,c]=DEV[S.dev];const d=$('#dev');d.style.width=w+'px';d.style.height=h+'px';
+ const avail=Math.min(document.querySelector('.stage').clientWidth,1280),sc=Math.min(1,avail/w);d.style.transform=sc<1?`scale(${sc})`:'';$('#devw').style.width=(w*sc)+'px';$('#devw').style.height=(h*sc)+'px';
+ const s=SCR.find(x=>x.id===S.scr);if(!S.st||!s.st.some(x=>x[0]===S.st))S.st=s.st[0][0];
+ let body=s.f(S.st);const parts=body.split('<div class="botbar">');const bb=parts[1]?'<div class="botbar">'+parts[1]:'';body=parts[0];
+ const ovl=S.sheet&&SH[S.sheet]?`<div class="ovl"><div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${SH[S.sheet]()}</div></div>`:'';
+ const navOn=s.k==='root'||s.k==='detail';
+ const toast=S.toast?`<div class="toastw" style="bottom:${ph()&&navOn?80:24}px"><div class="toast" role="status"><span>${S.toast}</span><button data-untoast>Ок</button></div></div>`:'';
+ let html;
+ if(s.k==='page')html=`<div class="app ${c} ${S.theme==='d'?'dk':''} page" lang="${S.lang}"><div class="main"><div class="scr" data-scr>${body}</div></div>${ovl}</div>`;
+ else html=`<div class="app ${c} ${S.theme==='d'?'dk':''}" lang="${S.lang}">${ph()?`<div class="main"><div class="scr" data-scr>${body}</div>${bb}</div>${navOn?navHTML(s.sec,s.sub):''}`:`${s.k==='full'&&s.nonav?'':navHTML(s.sec,s.sub)}<div class="main"><div class="scr" data-scr>${body}</div>${bb}</div>`}${toast}${ovl}</div>`;
+ d.innerHTML=tr(html);d.querySelectorAll('.days').forEach(x=>x.scrollLeft=x.scrollWidth);
+ let lastG='';$('#scrlist').innerHTML=SCR.map((x,i)=>{const g=x.g!==lastG?`<div class="gh">${x.g}</div>`:'';lastG=x.g;return g+`<button class="${x.id===S.scr?'on':''}" data-scr="${x.id}"><i>${i+1}</i>${x.n}</button>`}).join('');
+ $('#state').innerHTML=s.st.map(([k,n])=>`<option value="${k}" ${k===S.st?'selected':''}>${n}</option>`).join('');
+ $('#cap').textContent=`${s.n} · ${s.st.find(x=>x[0]===S.st)[1]} · ${{root:'раздел',detail:'вложенный экран',full:'полноэкранный',page:'страница сайта'}[s.k]}`;
+ $('#notes').innerHTML=`<h3 style="margin-top:0">${s.n}</h3><ul>${s.notes.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ul><h3>Общие правила</h3><ul>${COMMON.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ul>`;
+ document.querySelectorAll('[data-c]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.c]===b.dataset.v)));
+}
+function go(t){const [scr,st]=t.split(':');if(!scr||!SCR.some(x=>x.id===scr))return;S.stack.push([S.scr,S.st]);S.scr=scr;S.st=st||null;S.sheet=null;render();const e=document.querySelector('#dev [data-scr]');e&&(e.scrollTop=0)}
+let tt;
+function boot(){
+ S.scr=S.scr||SCR[0].id;
+ $('#dev').addEventListener('click',e=>{const b=e.target.closest('button,[data-close],[data-pt],a[data-go]');if(!b)return;
+  if(b.dataset.pt){const [id,i]=b.dataset.pt.split(':');S.pt[id]=+i;return render()}
+  if(b.dataset.ptstep){const [id,dlt,n]=b.dataset.ptstep.split(':');const cur=S.pt[id]!=null?S.pt[id]:+n-1;S.pt[id]=Math.max(0,Math.min(+n-1,cur+ +dlt));return render()}
+  if(b.dataset.go!==undefined){e.preventDefault();return go(b.dataset.go)}
+  if(b.dataset.sheet){S.sheet=b.dataset.sheet;return render()}
+  if(b.dataset.st){S.st=b.dataset.st;S.sheet=null;return render()}
+  if(b.dataset.set){const [k,v]=b.dataset.set.split('=');S.v[k]=v;S.sheet=b.hasAttribute('data-keep')?S.sheet:null;S.pt={};return render()}
+  if(b.dataset.open){S.open[b.dataset.open]=!S.open[b.dataset.open];return render()}
+  if(b.dataset.toast){S.sheet=null;S.toast=b.dataset.toast;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;render()},3000);return}
+  if(b.hasAttribute('data-untoast')){S.toast=null;return render()}
+  if(b.hasAttribute('data-close')){S.sheet=null;return render()}
+  if(b.dataset.a==='back'){const p=S.stack.pop();if(p){S.scr=p[0];S.st=p[1]}else{const s=SCR.find(x=>x.id===S.scr);if(s.up)S.scr=s.up}S.sheet=null;return render()}
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render()}});
+ $('#scrlist').addEventListener('click',e=>{const b=e.target.closest('[data-scr]');if(!b)return;S.scr=b.dataset.scr;S.st=null;S.stack=[];S.sheet=null;S.pt={};render()});
+ $('#state').onchange=e=>{S.st=e.target.value;S.sheet=null;S.pt={};render()};
+ document.querySelectorAll('[data-c]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.c]=b.dataset.v;render()}));
+ window.addEventListener('resize',render);
+ render()}
+
+GO={today:'',train:'',food:'',progress:'gen',general:'gen',strength:'str',muscles:'mus',recovery:'rec',body:'body',steps:'steps',me:''};
+Object.assign(BASEDICT.en,{'Период':'Period','Фильтры':'Filters','Рабочий вес':'Working weight','Расчётная сила':'Estimated strength','Повторы':'Reps','Объём':'Volume','Рекорды':'Records','Цели':'Goals','Как считается':'How it is calculated','Открыть тренировку':'Open workout','Все рекорды':'All records','Новая цель':'New goal','Новый замер':'New measurement','Активность по видам спорта':'Activity by sport','Последние рекорды':'Latest records','Регулярность':'Consistency','Итоги периода':'Period summary','Варианты':'Variants','История':'History','Сравнить варианты':'Compare variants','Нагрузка':'Load','Давность':'Recency','Свои даты':'Custom dates'});
+Object.assign(BASEDICT.de,{'Период':'Zeitraum','Фильтры':'Filter','Рабочий вес':'Arbeitsgewicht','Расчётная сила':'Geschätzte Maximalkraft','Повторы':'Wiederholungen','Объём':'Trainingsvolumen','Рекорды':'Bestleistungen','Цели':'Ziele','Как считается':'Berechnungsmethode','Открыть тренировку':'Training öffnen','Все рекорды':'Alle Bestleistungen','Новая цель':'Neues Ziel','Новый замер':'Neue Messung','Активность по видам спорта':'Aktivität nach Sportart','Последние рекорды':'Neueste Bestleistungen','Регулярность':'Regelmäßigkeit','Итоги периода':'Zusammenfassung des Zeitraums','Варианты':'Varianten','История':'Verlauf','Сравнить варианты':'Varianten vergleichen','Нагрузка':'Belastung','Давность':'Letzte Belastung','Свои даты':'Eigener Zeitraum'});
+const per=()=>S.v.per||'Месяц';
+const perBar=(extra='')=>`<div class="fbar">${['Неделя','Месяц','3 месяца','Год','Всё время'].map(p=>`<button class="chip ${per()===p?'on':''}" data-set="per=${p}">${p}</button>`).join('')}<button class="chip" data-sheet="dates">${ic('cal','s')}Свои даты</button>${extra}</div>`;
+const how=(t,rows)=>`<details class="how"${S.open.how?' open':''}><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer" data-open="how"><b>${ic('info','s')} Как считается: ${t}</b></summary>${rows.map(r=>`<span>${r}</span>`).join('')}</details>`;
+const up=t=>`<span class="dl up">↑ ${t}</span>`,dn=t=>`<span class="dl dn">↓ ${t}</span>`,na=t=>`<span class="dl" style="color:var(--mute);font-weight:400">${t}</span>`;
+const PTS=[{d:'5 нояб',v:60,go:'ex:strength',note:'60 × 12'},{d:'12 нояб',v:65,go:'ex:strength',note:'65 × 12'},{d:'19 нояб',v:65,go:'ex:strength',note:'65 × 12'},{d:'26 нояб',v:null,note:'не было'},{d:'3 дек',v:70,go:'ex:strength',note:'70 × 12'},{d:'9 дек',v:70,go:'ex:strength',note:'70 × 12'},{d:'12 дек',v:72.5,go:'ex:strength',note:'72,5 × 12',rec:1}];
+/* ---------- 1. Общий ---------- */
+function gen(st){
+ const empty=st==='empty',nw=st==='new',one=st==='strength',few=st==='few';
+ const head=secHead('progress','general',`<button class="ib" data-sheet="genmenu" aria-label="Ещё">${ic('more')}</button>`);
+ if(nw)return head+`<div class="pad"><div class="cnt nar col"><div class="card empty"><div class="ei">${ic('prog')}</div><b>Здесь появится прогресс</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">После первых тренировок — итоги периода, рекорды и цели. Пока данных нет, ничего не считаем и не рисуем.</p><button class="btn s w">Записать тренировку</button></div></div></div>`;
+ const fb=perBar(`<button class="chip" data-sheet="sport">${ic('filter','s')}${S.v.sp||'Все виды'} ${ic('down','s')}</button>`);
+ if(empty)return head+`<div class="pad"><div class="cnt col">${fb}<div class="card empty"><b>За неделю тренировок не было</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Итоги, рекорды и сравнение с прошлой неделей появятся, когда будут записи. Выбери период длиннее.</p><button class="btn s sm" data-set="per=Месяц">Показать месяц</button></div></div></div>`;
+ const sum=`<div class="card stats"><div><div class="lbl">Тренировок</div><b>${few?1:14}</b><span class="lbl">${few?'сравнивать не с чем':'к прошлому месяцу +2'}</span></div><div><div class="lbl">Время</div><b>${few?'52 мин':'11 ч 20 м'}</b></div><div><div class="lbl">Активных дней</div><b>${few?1:12}</b><span class="lbl">из 30</span></div></div>`;
+ const sp=one?[['Силовые',9,'bar','var(--d1)']]:[['Силовые',9,'bar','var(--d1)'],['Бег',4,'run','var(--d2)'],['Йога',1,'heart','var(--d4)']];
+ const act=few?'':`<div><div class="grp"><span>Активность по видам спорта</span></div><div class="card">${sp.map(([n,v,i,c])=>`<button class="spbar" data-go="${n==='Бег'?'sport:run':n==='Йога'?'sport:yoga':'str'}"><span class="row" style="flex-wrap:nowrap"><span style="color:${c}">${ic(i)}</span><b style="font-weight:600">${n}</b></span><span class="meta">${v} ${v===1?'тренировка':v<5?'тренировки':'тренировок'} ${ic('right','s')}</span><span class="hbar"><i style="width:${v/9*100}%;background:${c}"></i></span></button>`).join('')}</div></div>`;
+ const recs=`<div><div class="grp"><span>Последние рекорды</span><button class="lnk sm" data-go="recs">Все рекорды</button></div><div class="card">${(few?[['Ягодичный мост со штангой','первая тренировка — рекорды появятся со второй','']]:[['Ягодичный мост со штангой','72,5 × 12 · ≈1ПМ 101','12 дек'],...(one?[]:[['Бег','лучший темп 5:31 /км','10 дек']]),['Тяга верхнего блока','50 × 10 · ≈1ПМ 67','9 дек']]).map(([a,b,c])=>`<button class="drow" ${c?'data-go="ex:strength"':''}><span><b style="font-weight:600">${a}</b><br><span class="meta">${b}</span></span><span class="meta">${c}</span></button>`).join('')}</div></div>`;
+ const goals=few?'':`<div><div class="grp"><span>Цели</span><button class="lnk sm" data-go="goals">Все цели</button></div><div class="card">${[['Ягодичный мост: 80 × 10','лучший факт 72,5 × 12',62],['Тренировок в неделю: 3','на этой неделе 2 из 3',66]].map(([a,b,p])=>`<button class="drow" data-go="goals"><span style="flex:1"><b style="font-weight:600">${a}</b><br><span class="meta">${b}</span><span class="hbar" style="margin-top:var(--s0);display:block"><i style="width:${p}%"></i></span></span></button>`).join('')}</div></div>`;
+ const heat=few?'':`<div><div class="grp"><span>Регулярность</span><span>13 недель</span></div><div class="card pad"><div class="heat" aria-label="Тренировки по дням за 13 недель">${Array.from({length:91},(_,i)=>`<i class="${[3,9,12,17,22,30,31,38,40,45,52,58,59,66,73,80,81,86,88,90].includes(i)?'l2':[5,14,26,47,61,77].includes(i)?'l1':''}"></i>`).join('')}</div><div class="lg3" style="margin-top:var(--s1)"><span><i style="background:var(--soft)"></i>нет</span><span><i style="background:color-mix(in srgb,var(--ink) 25%,var(--soft))"></i>лёгкая</span><span><i style="background:color-mix(in srgb,var(--ink) 55%,var(--soft))"></i>тренировка</span></div></div></div>`;
+ const body=`${sum}${few?`<div class="bn i">${ic('info','s')}<div>За месяц одна тренировка. Сравнения и тренды не показываем — им нужна хотя бы вторая.</div></div>`:''}`;
+ if(!ph())return head+`<div class="pad"><div class="cnt col">${fb}${body}<div class="g2">${act}${recs}${goals}${heat}</div></div></div>`;
+ return head+`<div class="pad"><div class="col">${fb}${body}${act}${recs}${goals}${heat}</div></div>`}
+/* ---------- 2. Силовые ---------- */
+const EXL=[['Ягодичный мост','со штангой','72,5 × 12','+12 %','ex:strength'],['Жим ногами','Hammer, зал «Север»','130 × 12','+8 %','ex:strength'],['Подтягивания в гравитроне','помощь','помощь 30 × 8','меньше помощи','ex:assist'],['Тяга верхнего блока','','50 × 10','+6 %','ex:strength'],['Разгибание ног','тренажёр','35 × 15','повт. > 10','ex:high'],['Жим гантелей сидя','2 гантели','14 × 10','нет данных о числе гантелей','ex:nd'],['Отжимания','свой вес','18 повт.','+3 повт.','ex:bw'],['Румынская тяга','штанга','60 × 10','1 тренировка','ex:few']];
+function str(st){
+ const empty=st==='empty',filt=st==='filtered';
+ const head=secHead('progress','strength',`<button class="ib" data-sheet="strf" aria-label="Фильтры">${ic('filter')}</button>`);
+ if(empty)return head+`<div class="pad"><div class="cnt nar col">${perBar()}<div class="card empty"><div class="ei">${ic('bar')}</div><b>Силовых тренировок пока нет</b><p class="t-s">Рабочие веса, расчётная сила и рекорды появятся после записей с подходами.</p></div></div></div>`;
+ const chips=filt?`<div class="fbar"><button class="chip on" data-sheet="strf">Зал «Север» ${ic('close','s')}</button><button class="chip on" data-sheet="strf">Только из программы ${ic('close','s')}</button><button class="chip on" data-sheet="strf">Ягодицы ${ic('close','s')}</button><button class="lnk sm" data-st="normal">Сбросить</button></div>`:'';
+ const top=`<div class="card pad col" style="gap:var(--s1)"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><span><span class="lbl">Расчётная сила за месяц</span><span class="big" style="display:block">+6 %</span></span><span class="tags" style="justify-content:flex-end"><span class="ti n">${ic('info','s')}по 5 из 8 упражнений</span></span></div><p class="t-s">Среднее изменение ≈1ПМ только по упражнениям, где за период ≥ 2 тренировки с тем же вариантом и подходы до 10 повторов. Остальные — ниже с пояснением, в среднее не входят.</p></div>`;
+ const srt=`<div class="row" style="justify-content:space-between"><label class="srch" style="flex:1">${ic('search','s')}<input placeholder="Найти упражнение" aria-label="Найти упражнение"></label><button class="chip" data-sheet="sort">По росту ${ic('down','s')}</button></div>`;
+ const L=filt?EXL.slice(0,2):EXL;
+ const rows=`<div class="card">${L.map((e,i)=>`<button class="wrow ${!ph()&&i===0?'sel':''}" data-go="${e[4]}"><span class="bd"><b>${e[0]}</b><span class="meta">${e[1]?e[1]+' · ':''}рабочий вес ${e[2]}</span></span><span class="rt">${e[3].startsWith('+')?up(e[3]):na(e[3])}<span class="meta">${e[3].startsWith('+')&&!e[3].includes('повт')?'≈1ПМ':''}</span></span></button>`).join('')}</div>`;
+ const fb=perBar(`<button class="chip" data-sheet="strf">${ic('filter','s')}Фильтры${filt?' · 3':''}</button>`);
+ if(dt())return head+`<div class="pad"><div class="cnt col">${fb}${chips}<div class="g2 side" style="grid-template-columns:minmax(320px,1fr) minmax(0,1.4fr)"><div class="col">${top}${srt}${rows}</div><div class="card pad">${exBody('strength',true)}</div></div></div></div>`;
+ return head+`<div class="pad"><div class="col">${fb}${chips}${top}${srt}${rows}</div></div>`}
+/* ---------- 3. Упражнение ---------- */
+function exBody(st,inline){
+ const assist=st==='assist',high=st==='high',nd=st==='nd',bw=st==='bw',few=st==='few';
+ const name=assist?'Подтягивания в гравитроне':high?'Разгибание ног':nd?'Жим гантелей сидя':bw?'Отжимания':few?'Румынская тяга':'Ягодичный мост';
+ const vrnt=assist?'помощь противовесом':high?'тренажёр, зал «Север»':nd?'гантели':bw?'свой вес':few?'штанга':'со штангой';
+ const m=S.v.m||(assist?'aw':bw?'reps':'w');
+ const tabs=assist?[['reps','Повторы при помощи'],['aw','Помощь, кг']]:bw?[['reps','Повторы']]:[['w','Рабочий вес'],['e1','Расчётная сила'],['reps','Повторы'],['vol','Объём']];
+ const seg=`<div class="fbar" role="tablist">${tabs.map(([k,n])=>`<button class="chip ${m===k?'on':''}" data-set="m=${k}" ${high&&k==='e1'?'aria-disabled="true"':''}>${n}</button>`).join('')}</div>`;
+ let chart='',note='';
+ if(few)chart=lineChart('c1',[{d:'9 дек',v:60}],{empty:'Одна тренировка — графика и прироста пока нет.'});
+ else if(m==='e1'&&high){chart=`<div class="how"><b>Расчётную силу не считаем.</b><span>Все подходы по этому упражнению — больше 10 повторов. ≈1ПМ по таким подходам неточна, поэтому показываем рабочий вес и рекорды по повторениям.</span><button class="btn s sm" data-set="m=w">Показать рабочий вес</button></div>`}
+ else if(assist&&m==='aw'){chart=lineChart('c1',[{d:'5 нояб',v:40,note:'× 8'},{d:'19 нояб',v:35,note:'× 8'},{d:'3 дек',v:35,note:'× 8'},{d:'12 дек',v:30,note:'× 8',rec:1}],{unit:' кг помощи',label:'Помощь гравитрона'});note=`<div class="chg i"><span><b>Ниже — лучше.</b> Меньше помощи — более сложный вариант. Это не внешнее отягощение: тоннаж и ≈1ПМ для гравитрона не считаются.</span></div>`}
+ else if(assist){const a=S.v.aw||'40',D={40:[{d:'5 нояб',v:6},{d:'19 нояб',v:8}],35:[{d:'3 дек',v:6},{d:'9 дек',v:8}],30:[{d:'12 дек',v:8}]};chart=`<div class="fbar" style="margin-bottom:var(--s1)">${['40','35','30'].map(x=>`<button class="chip ${a===x?'on':''}" data-set="aw=${x}">помощь ${x} кг</button>`).join('')}</div>`+lineChart('c1',D[a],{unit:' повт.',empty:'При помощи 30 кг — одна тренировка, динамики пока нет.'});note=`<div class="chg"><span><b>Повторы сравниваются только при той же помощи.</b> Поэтому для каждой помощи — своя линия: 6 повторов с помощью 35 кг и 8 с помощью 40 кг не сравниваются.</span></div>`}
+ else if(bw){chart=lineChart('c1',[{d:'1 нояб',v:12},{d:'15 нояб',v:15},{d:'29 нояб',v:15},{d:'12 дек',v:18,rec:1}],{unit:' повт.'})}
+ else if(m==='e1')chart=lineChart('c1',PTS.map(p=>({...p,v:p.v==null?null:Math.round(p.v*36/(37-12)*10)/10,note:p.note?p.note+' → ≈1ПМ':p.note})),{unit:' кг',label:'Расчётная сила'});
+ else if(m==='reps')chart=lineChart('c1',PTS.map(p=>({...p,v:p.v==null?null:12})),{unit:' повт.'});
+ else if(m==='vol')chart=barChart('c1',[{l:'нед 45',v:2.6,full:'2–8 нояб'},{l:'46',v:2.9,full:'9–15 нояб'},{l:'47',v:3.0,full:'16–22 нояб'},{l:'48',v:null,full:'23–29 нояб'},{l:'49',v:3.1,full:'30 нояб – 6 дек'},{l:'50',v:3.4,full:'7–13 дек'}],{unit:' т',fmt:v=>String(v).replace('.',',')});
+ else chart=lineChart('c1',high?[{d:'5 нояб',v:30,note:'30 × 15'},{d:'19 нояб',v:32.5,note:'32,5 × 15'},{d:'3 дек',v:35,note:'35 × 15',go:'ex:high'}]:nd?[{d:'5 нояб',v:12},{d:'19 нояб',v:14,note:'число гантелей не указано'},{d:'3 дек',v:14,note:'число гантелей не указано'}]:PTS,{unit:' кг',label:'Рабочий вес',ref:!high&&!nd?80:null,refl:'цель 80'});
+ const ndB=nd?`<div class="chg"><span><b>2 записи без числа гантелей.</b> Они на графике рабочего веса, но не участвуют в ≈1ПМ, процентах и рекордах.</span><button class="lnk sm" data-sheet="nd">Указать</button></div>`:'';
+ const kp=few?'':`<div class="card stats"><div><div class="lbl">${assist?'Помощь':'Рабочий вес'}</div><b>${assist?'30 кг':high?'35 кг':bw?'—':nd?'14 кг':'72,5 кг'}</b><span class="lbl">${assist?'было 40':high?'× 15':bw?'свой вес':nd?'× 10':'× 12 · было 60'}</span></div><div><div class="lbl">Расчётная сила</div><b class="${assist||high||bw||nd?'na':''}">${assist||bw?'—':high?'—':nd?'—':'≈ 101 кг'}</b><span class="lbl">${assist?'не для гравитрона':bw?'без веса':high?'> 10 повторов':nd?'нет числа гантелей':'+12 % за месяц'}</span></div><div><div class="lbl">Тренировок</div><b>${assist?4:high?3:nd?3:bw?4:6}</b><span class="lbl">этот вариант</span></div></div>`;
+ const rm=assist||bw||few?'':`<div><div class="grp"><span>Рекорды по повторениям</span><span>${vrnt}</span></div><div class="card pad"><div class="tblw"><table class="sets repmax"><thead><tr><th>Повторы</th><th>Лучший вес</th><th class="r">Дата</th></tr></thead><tbody>${(high?[['12','37,5 кг','26 окт'],['14','35 кг','12 нояб'],['15','35 кг','3 дек'],['20','25 кг','1 окт']]:[['5','85 кг','15 окт'],['6','82,5 кг','22 окт'],['8','80 кг','29 окт'],['10','75 кг','19 нояб'],['11','72,5 кг','3 дек'],['12','72,5 кг','12 дек'],['15','60 кг','1 окт']]).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r"><button class="lnk sm" data-go="ex:strength">${r[2]}</button></td></tr>`).join('')}</tbody></table></div><p class="t-s" style="margin-top:var(--s1)">Максимальный рабочий вес, фактически выполненный ровно на это число повторов. Только этот вариант, оборудование и условия. Без расчёта и подстановки: повторов, которых не было, в таблице нет.</p></div></div>`;
+ const hist=`<div><div class="grp"><span>История</span><span>${vrnt}</span></div><div class="card">${(few?[['9 дек','60 × 10, 60 × 10, 60 × 9','≈1ПМ 80']]:assist?[['12 дек','помощь 30 × 8, 30 × 8, 30 × 7','меньше помощи'],['3 дек','помощь 35 × 6, 35 × 6','—'],['19 нояб','помощь 40 × 8 ×3','—']]:high?[['3 дек','35 × 15 ×3','≈1ПМ не считаем'],['19 нояб','32,5 × 15 ×3','≈1ПМ не считаем']]:[['12 дек','72,5 × 12, 72,5 × 12, 72,5 × 11','≈1ПМ 101 · рекорд'],['9 дек','70 × 12 ×4','≈1ПМ 98'],['3 дек','70 × 12 ×3, 70 × 11','≈1ПМ 98']]).map(r=>`<button class="drow" data-go="ex:strength"><span><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[1]}</span></span><span class="meta" style="text-align:right">${r[2]}<br>${ic('right','s')}</span></button>`).join('')}</div></div>`;
+ const methods=how(assist?'гравитрон':'рабочий вес и расчётная сила',assist?['Вес в гравитроне — это помощь, а не отягощение: меньше помощи — сложнее.','Повторы сравниваются при одинаковой помощи; снижение помощи показываем как «освоен более сложный вариант».','Тоннаж, ≈1ПМ и проценты силы для гравитрона не считаются.']:['<b>Рабочий вес</b> — лучший вес подхода в тренировке; это факт.','<b>Расчётная сила ≈1ПМ</b> — оценка по формуле, только для подходов до 10 повторов. Это оценка, а не факт и не выполнение цели.','Сравниваются только записи одного варианта: семейство, вариант, тренажёр и зал, число гантелей, опора, амплитуда.','Записи без числа гантелей видны, но не участвуют в оценках.']);
+ const filters=`<div class="fbar"><button class="chip" data-sheet="var">${ic('neq','s')}Вариант: ${vrnt} ${ic('down','s')}</button><button class="chip" data-sheet="dates">${per()} ${ic('down','s')}</button>${assist||bw?'':`<button class="chip" data-go="vars">Сравнить варианты</button>`}</div>`;
+ return `${inline?`<b class="t-h2">${name}</b><div class="meta" style="margin-bottom:var(--s1)">${vrnt}</div>`:''}<div class="col">${filters}${kp}${seg}<div class="card pad">${chart}</div>${note}${ndB}${rm}${hist}${methods}</div>`}
+function ex(st){const name={assist:'Подтягивания в гравитроне',high:'Разгибание ног',nd:'Жим гантелей сидя',bw:'Отжимания',few:'Румынская тяга'}[st]||'Ягодичный мост';
+ if(!ph()){return detBar(name,`<button class="ib" data-sheet="exmenu" aria-label="Ещё">${ic('more')}</button>`)+`<div class="pad"><div class="cnt">${exBody(st)}</div></div>`}
+ return detBar(name,`<button class="ib" data-sheet="exmenu" aria-label="Ещё">${ic('more')}</button>`)+`<div class="pad">${exBody(st)}</div>`}
+/* ---------- 4. Сравнение вариантов ---------- */
+function vars(st){
+ const one=st==='one',gym=st==='gym';
+ const V=one?[['со штангой','8 тренировок','60 × 12 → 72,5 × 12','+12 %',[60,65,65,70,70,72.5]]]:gym?[['Hammer, зал «Север»','5 тренировок','120 × 12 → 130 × 12','+8 %',[120,125,125,130,130]],['Тренажёр, зал «Юг»','1 тренировка','110 × 12','сравнивать не с чем',[110]]]:[['со штангой','8 тренировок','60 × 12 → 72,5 × 12','+12 %',[60,65,65,70,70,72.5]],['в тренажёре, зал «Север»','3 тренировки','80 × 12 → 90 × 12','+9 %',[80,85,90]],['на одной ноге, свой вес','4 тренировки','12 → 15 повт.','+3 повт.',[12,13,15,15]]];
+ const nm=gym?'Жим ногами':'Ягодичный мост';
+ const eq=gym?'':`<div class="fbar">${['Все','Штанга','Тренажёр','Свой вес'].map((e,i)=>`<button class="chip ${i===0?'on':''}">${e}</button>`).join('')}</div>`;
+ const head=detBar('Варианты: '+nm);
+ const cards=V.map((v,i)=>`<div class="card pad col" style="gap:var(--s1)"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><span><b style="font-weight:600">${v[0]}</b><br><span class="meta">${v[1]}</span></span>${v[3].startsWith('+')?up(v[3]):na(v[3])}</div><span class="t-s">${v[2]}</span>${v[4].length>1?lineChart('v'+i,v[4].map((x,k)=>({d:['5 нояб','12 нояб','19 нояб','3 дек','9 дек','12 дек'][k],v:x})),{h:90,unit:i===2&&!gym?' повт.':' кг'}):'<span class="meta">Одна тренировка — динамики пока нет.</span>'}<button class="lnk sm" data-go="ex:strength">Открыть вариант</button></div>`).join('');
+ const msg=one?`<div class="card empty"><b>Пока один вариант</b><p class="t-s">Сравнение появится, когда будут записи с другим оборудованием или условиями.</p></div>`:`<div class="bn i">${ic('info','s')}<div><b>Вес разных вариантов не сравниваем</b> — у штанги, тренажёра и своего веса разное сопротивление. Сравниваем динамику каждого варианта по отдельности за один период.</div></div>`;
+ return head+`<div class="pad"><div class="cnt col">${eq}${msg}<div class="${ph()?'col':'g2'}">${cards}</div></div></div>`}
+/* ---------- 5. Рекорды ---------- */
+function recs(st){
+ const other=st==='other',empty=st==='empty';
+ const head=detBar('Личные рекорды',`<button class="ib" data-sheet="dates" aria-label="Период">${ic('cal')}</button>`);
+ const sp=`<div class="fbar">${['Силовые','Бег','Плавание','Кроссфит'].map(s=>`<button class="chip ${(other?'Бег':'Силовые')===s?'on':''}" data-st="${s==='Силовые'?'strength':'other'}">${s}</button>`).join('')}</div>`;
+ if(empty)return head+`<div class="pad"><div class="cnt nar col">${sp}<div class="card empty"><div class="ei">${ic('cup')}</div><b>Рекордов пока нет</b><p class="t-s">Рекорд появляется, когда результат лучше любой прошлой тренировки с тем же вариантом. После первой тренировки сравнивать не с чем.</p></div></div></div>`;
+ if(other)return head+`<div class="pad"><div class="cnt nar col">${sp}<div class="card">${[['Самая длинная','12,4 км','3 дек'],['Лучший темп','5:31 /км','10 дек · 8,1 км']].map(r=>`<button class="drow" data-go="sport:run"><span><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[2]}</span></span><span class="v">${r[1]}</span></button>`).join('')}</div><p class="t-s">Для бега, ходьбы, велосипеда и зимних видов — самая длинная дистанция и лучший темп; для плавания — темп на 100 м; для кроссфита, HIIT и единоборств — больше всего раундов. Другие рекорды по видам спорта — новые возможности (Н12), здесь не рисуются.</p></div></div>`;
+ const kinds=`<div class="fbar">${[['all','Все'],['e1','Сила ≈1ПМ'],['end','Выносливость'],['reps','Без веса']].map(([k,n])=>`<button class="chip ${(S.v.rk||'all')===k?'on':''}" data-set="rk=${k}">${n}</button>`).join('')}</div>`;
+ const R=[['Ягодичный мост · со штангой','Сила ≈1ПМ','72,5 × 12','≈ 101 кг · было 98','12 дек'],['Разгибание ног · тренажёр','Выносливость','35 × 15','больше веса на 15 повторах · было 32,5','3 дек'],['Отжимания · свой вес','Без веса','18 повт.','было 15','12 дек'],['Подтягивания в гравитроне','Освоен вариант','помощь 30 × 8','при помощи 35 было 6','12 дек'],['Тяга верхнего блока','Сила ≈1ПМ','50 × 10','≈ 67 кг · было 64','9 дек']].filter(r=>{const k=S.v.rk||'all';return k==='all'||(k==='e1'&&r[1]==='Сила ≈1ПМ')||(k==='end'&&r[1]==='Выносливость')||(k==='reps'&&r[1]==='Без веса')});
+ const list=`<div class="card">${R.map(r=>`<button class="drow" data-go="ex:${r[1]==='Выносливость'?'high':r[1]==='Освоен вариант'?'assist':r[1]==='Без веса'?'bw':'strength'}"><span><b style="font-weight:600">${r[0]}</b><br><span class="tags" style="margin-top:2px">${tag(r[1]==='Освоен вариант'?'n':'pr',r[1],r[1]==='Освоен вариант'?'neq':'cup')}</span><span class="meta">${r[3]}</span></span><span style="text-align:right"><span class="v">${r[2]}</span><br><span class="meta">${r[4]}</span></span></button>`).join('')}</div>`;
+ const excl=`<div class="bn i">${ic('info','s')}<div>3 записи без числа гантелей и 1 запись с неуточнённым весом в рекорды не входят. <button class="lnk sm" data-go="ex:nd">Показать</button></div></div>`;
+ const m=how('рекорды',['<b>Сила ≈1ПМ</b> — подходы до 10 повторов; рекорд, если оценка выше любой прошлой тренировки того же варианта.','<b>Выносливость</b> — подходы больше 10 повторов: больше веса при не меньшем числе повторов.','<b>Без веса</b> — больше повторов.','<b>Гравитрон</b> — меньше помощи при тех же повторах: «освоен вариант», не рекорд веса.','Рекорды по каждому числу повторений — в карточке упражнения.']);
+ return head+`<div class="pad"><div class="cnt nar col">${sp}${kinds}${list}${excl}${m}</div></div>`}
+/* ---------- 6. Цели ---------- */
+function goals(st){
+ const empty=st==='empty',done=st==='done',est=st==='est';
+ const head=detBar('Цели',`<button class="btn s sm" data-sheet="newgoal">${ic('plus','s')}Новая цель</button>`);
+ if(empty)return head+`<div class="pad"><div class="cnt nar col"><div class="card empty"><div class="ei">${ic('flag')}</div><b>Целей пока нет</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Цель по упражнению (вес × повторы), цель на дистанцию по времени или сколько тренировок в неделю.</p><button class="btn p w" data-sheet="newgoal">Поставить цель</button></div></div></div>`;
+ const G=[
+  {n:'Ягодичный мост со штангой',t:'80 кг × 10',st:done?'done':'go',fact:done?'80 × 10 · 12 дек':'лучший факт 72,5 × 12 (9 дек)',est:done?'':'оценка по ≈1ПМ: 80 × 10 уже по силам — но это расчёт, не выполнение',p:done?100:62},
+  {n:'Бег 10 км',t:'за 55:00',st:'go',fact:'57:20 на 10 км (3 дек)',est:'оценка по темпу 8 км: ≈ 56:10 — не засчитывается',p:70},
+  {n:'Тренировок в неделю',t:'3',st:'go',fact:'на этой неделе: 2 из 3',est:'',p:66}];
+ const list=(est?G.slice(0,2):G).map(g=>`<div class="card pad col" style="gap:var(--s1)"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><span><b style="font-weight:600">${g.n}</b><br><span class="meta">Цель: ${g.t}</span></span><span class="tags" style="flex:none">${g.st==='done'?tag('ok','достигнута','chk'):tag('n','в процессе','clock')}</span></div><div class="hbar"><i style="width:${g.p}%"></i></div><span class="t-s"><b style="color:var(--ink);font-weight:600">${g.st==='done'?'Достигнута':'Факт'}:</b> ${g.fact}</span>${g.est?`<span class="t-s">${ic('bulb','s')} <i>${g.est}</i></span>`:''}<div class="row"><button class="lnk sm" data-go="ex:strength">История</button><button class="lnk sm" data-sheet="goalmenu">Изменить</button></div></div>`).join('');
+ const m=how('цели',['<b>Достигнута</b> — только по фактическому подходу или тренировке: вес × повторы не меньше цели, или дистанция пройдена за время не больше цели.','<b>Оценка</b> — расчёт по ≈1ПМ или по темпу на другой дистанции. Показывается курсивом с иконкой лампы и никогда не отмечает цель выполненной.','Цели для питания, веса тела и других показателей — новая возможность (Н5), здесь не рисуются.']);
+ return head+`<div class="pad"><div class="cnt nar col">${done?`<div class="bn o">${ic('cup','s')}<div><b>Цель достигнута 12 декабря</b> — подход 80 × 10. <button class="lnk sm" data-go="ex:strength">Открыть тренировку</button></div></div>`:''}${list}${m}</div></div>`}
+/* ---------- 7. Мышцы ---------- */
+function mus(st){
+ const rec=st==='recency',sel=st==='sel',empty=st==='empty',nost=st==='nostr';
+ const head=secHead('progress','muscles',`<button class="ib" data-sheet="musmenu" aria-label="Ещё">${ic('more')}</button>`);
+ if(empty||nost)return head+`<div class="pad"><div class="cnt nar col">${perBar()}<div class="card empty"><div class="ei">${ic('heart')}</div><b>${nost?'Мышечная нагрузка считается по силовым':'За период силовых тренировок нет'}</b><p class="t-s">${nost?'За месяц — 4 пробежки и йога. Для них мышечную нагрузку не оцениваем: методика основана на подходах и долях мышц в упражнениях.':'Выбери период длиннее.'}</p></div></div></div>`;
+ const L=[['Ягодичные',3,'38 %','2 дня назад'],['Квадрицепсы',2,'21 %','2 дня назад'],['Широчайшие',2,'14 %','4 дня назад'],['Задняя поверхность бедра',1,'9 %','9 дней назад'],['Дельты',1,'7 %','4 дня назад'],['Грудные',0,'0 %','не было 3 нед.']];
+ const lv=i=>rec?[3,3,2,1,2,0][i]:L[i][1];
+ const fig=(side)=>`<svg viewBox="0 0 120 240" role="img" aria-label="Схема мышц, ${side}"><circle cx="60" cy="20" r="14" class="mz l0"/>${side==='спереди'?`<rect x="38" y="40" width="44" height="30" rx="8" class="mz l${rec?0:0}"/><rect x="22" y="42" width="14" height="40" rx="6" class="mz l${lv(4)}"/><rect x="84" y="42" width="14" height="40" rx="6" class="mz l${lv(4)}"/><rect x="42" y="72" width="36" height="40" rx="6" class="mz l1"/><rect x="38" y="116" width="20" height="70" rx="8" class="mz l${lv(1)} ${sel?'':''}"/><rect x="62" y="116" width="20" height="70" rx="8" class="mz l${lv(1)}"/>`:`<rect x="38" y="40" width="44" height="40" rx="8" class="mz l${lv(2)}"/><rect x="40" y="84" width="40" height="34" rx="10" class="mz l${lv(0)} ${sel?'selm':''}" data-pt="m:0"/><rect x="38" y="122" width="20" height="64" rx="8" class="mz l${lv(3)}"/><rect x="62" y="122" width="20" height="64" rx="8" class="mz l${lv(3)}"/>`}<rect x="40" y="190" width="16" height="44" rx="6" class="mz l0"/><rect x="64" y="190" width="16" height="44" rx="6" class="mz l0"/></svg>`;
+ const mode=`<div class="seg"><button class="${rec?'':'on'}" data-st="load">Нагрузка</button><button class="${rec?'on':''}" data-st="recency">Давность</button></div>`;
+ const legend=`<div class="lg3">${(rec?['давно','неделя','3–6 дней','1–2 дня']:['нет','низкая','средняя','высокая']).map((t,i)=>`<span><i class="mz l${i}" style="display:inline-block;background:${['var(--soft)','color-mix(in srgb,var(--acc) 22%,var(--soft))','color-mix(in srgb,var(--acc) 50%,var(--soft))','var(--acc)'][i]}"></i>${t}</span>`).join('')}</div>`;
+ const map=`<div class="card pad col">${mode}<div class="body"><div>${fig('спереди')}<div class="meta" style="text-align:center">спереди</div></div><div>${fig('сзади')}<div class="meta" style="text-align:center">сзади</div></div></div>${legend}</div>`;
+ const list=`<div class="card">${L.map((m,i)=>`<button class="spbar ${sel&&i===0?'sel':''}" data-st="sel"><span><b style="font-weight:600">${m[0]}</b></span><span class="meta">${rec?m[3]:m[2]+' нагрузки'}</span><span class="hbar"><i style="width:${rec?[95,95,70,30,70,0][i]:parseInt(m[2])*2.4}%;background:var(--acc)"></i></span></button>`).join('')}</div>`;
+ const det=sel?`<div class="card pad col"><b class="t-h2">Ягодичные</b><span class="meta">38 % всей нагрузки за месяц · последняя 12 дек</span><div class="tblw"><table class="sets"><thead><tr><th>Упражнение</th><th class="r">Доля</th><th class="r">Тоннаж</th></tr></thead><tbody>${[['Ягодичный мост со штангой','62 %','5,2 т'],['Румынская тяга','18 %','1,9 т'],['Отведение бедра','12 %','0,8 т'],['Выпады с гантелями','8 %','0,6 т']].map(r=>`<tr><td><button class="lnk sm" data-go="ex:strength">${r[0]}</button></td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+ const m=how('мышечная нагрузка',['Нагрузка на мышцу — тоннаж подходов, распределённый по долям мышц упражнения из справочника. Доли — приблизительные оценки по типовой биомеханике; их можно поправить у упражнения.','Подходы без веса считаются через долю веса тела; гравитрон — без противовеса как отягощения.','«Давность» — сколько дней прошло с последней нагрузки, а не готовность к тренировке.','Развитие методики (учёт усталости, недельных объёмов) — Backlog.']);
+ const fb=perBar();
+ if(!ph())return head+`<div class="pad"><div class="cnt col">${fb}<div class="g2">${map}<div class="col">${list}${det}</div></div>${m}</div></div>`;
+ return head+`<div class="pad"><div class="col">${fb}${map}${det}${list}${m}</div></div>`}
+/* ---------- 8. Вес и замеры ---------- */
+function body(st){
+ const one=st==='one',empty=st==='empty';
+ const head=secHead('progress','body',`<button class="btn s sm" data-sheet="meas">${ic('plus','s')}Новый замер</button>`);
+ if(empty)return head+`<div class="pad"><div class="cnt nar col"><div class="card empty"><div class="ei">${ic('ruler')}</div><b>Замеров пока нет</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Вес, талия, бёдра — что удобно. Изменения появятся со второго замера.</p><button class="btn p w" data-sheet="meas">Записать замер</button></div></div></div>`;
+ const W=[{d:'1 нояб',v:62.0},{d:'8 нояб',v:61.8},{d:'15 нояб',v:null,note:'не взвешивалась'},{d:'22 нояб',v:61.6},{d:'29 нояб',v:61.4},{d:'6 дек',v:61.5},{d:'13 дек',v:61.1}];
+ const wc=`<div class="card pad col"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><span><span class="lbl">Вес</span><span class="big" style="display:block">61,1 кг</span></span>${one?na('нужно 2 замера'):dn('0,9 кг за месяц')}</div>${one?lineChart('w',[{d:'13 дек',v:61.1}],{empty:'Один замер — изменение появится со второго.'}):lineChart('w',W.map(p=>({...p,note:p.note||'замер'})),{unit:' кг',label:'Вес по замерам',fmt:v=>v.toFixed(1).replace('.',',')})}</div>`;
+ const mt=`<div><div class="grp"><span>Замеры, см</span><span>${per()}</span></div><div class="card pad"><div class="tblw"><table class="sets"><thead><tr><th></th><th class="r">1 нояб</th><th class="r">13 дек</th><th class="r">Изм.</th></tr></thead><tbody>${[['Талия','68','67','−1'],['Бёдра','96','96','0'],['Одно бедро','56','—','нет замера']].map(r=>`<tr><td>${r[0]}</td><td class="r">${one?'—':r[1]}</td><td class="r">${r[2]}</td><td class="r">${one?'—':r[3]}</td></tr>`).join('')}</tbody></table></div><button class="lnk sm" data-sheet="measx">Ещё замеры (9)</button></div></div>`;
+ const ctx=one?'':`<div><div class="grp"><span>За это время</span></div><div class="card stats"><div><div class="lbl">Калории в день</div><b>1 820</b><span class="lbl">в среднем · 26 дней с записями</span></div><div><div class="lbl">Тренировок</div><b>14</b></div><div><div class="lbl">Сила в среднем</div><b>+6 %</b><span class="lbl">по 5 из 8</span></div></div><p class="t-s" style="margin-top:var(--s1)">Это факты за тот же период рядом, а не причина изменения веса.</p></div>`;
+ const ph2=`<button class="card pad row" data-sheet="photos" style="justify-content:space-between;flex-wrap:nowrap;text-align:left"><span><b style="font-weight:600">До и после</b><br><span class="meta">Фото хранятся только на этом устройстве · 2 фото</span></span>${ic('right','s')}</button>`;
+ const fb=perBar();
+ if(!ph())return head+`<div class="pad"><div class="cnt col">${fb}<div class="g2">${wc}<div class="col">${mt}${ph2}</div></div>${ctx}</div></div>`;
+ return head+`<div class="pad"><div class="col">${fb}${wc}${mt}${ctx}${ph2}</div></div>`}
+/* ---------- 9. Шаги ---------- */
+function steps(st){
+ const nogoal=st==='nogoal',empty=st==='empty';
+ const head=secHead('progress','steps');
+ const entry=`<div class="card pad col"><b>Шаги за день</b><div class="g2"><div class="fld"><label for="sd">Дата</label><input id="sd" type="date" value="2026-12-13"></div><div class="fld"><label for="sn">Шагов</label><input id="sn" inputmode="numeric" placeholder="например, 8500"></div></div><button class="btn s w" data-toast="Шаги записаны · сохранено на устройстве">Сохранить</button></div>`;
+ if(empty)return head+`<div class="pad"><div class="cnt nar col">${entry}<div class="card empty"><b>Шагов пока нет</b><p class="t-s">Записывай шаги за день вручную — с телефона или часов. Пропущенный день — «нет данных», а не ноль.</p></div></div></div>`;
+ const D=[['пн',8420],['вт',10230],['ср',null],['чт',6100],['пт',0],['сб',12500],['вс',4300]];
+ const bars=barChart('s',D.map(([l,v])=>({l,v,full:l+' · '+(v===0?'записано 0 шагов':v==null?'нет записи':'7–13 дек'),note:v==null?'нет данных — не 0':''})),{fmt:v=>v.toLocaleString('ru'),unit:' шагов'});
+ const kp=`<div class="card stats"><div><div class="lbl">В среднем</div><b>6 925</b><span class="lbl">по 6 дням с записью</span></div><div><div class="lbl">Цель в день</div><b class="${nogoal?'na':''}">${nogoal?'—':'8 000'}</b><span class="lbl">${nogoal?'не задана':'выполнена 2 из 6'}</span></div><div><div class="lbl">Лучший день</div><b>12 500</b></div></div>`;
+ const goalB=nogoal?`<button class="lnk sm" data-sheet="stepgoal">Задать цель в день</button>`:'';
+ return head+`<div class="pad"><div class="cnt ${dt()?'':'nar'} col">${perBar()}${kp}${goalB}<div class="card pad">${bars}<p class="t-s" style="margin-top:var(--s1)">Ср — нет записи: столбца нет, в среднее не входит. Пт — записано 0: это факт.</p></div>${entry}</div></div>`}
+/* ---------- 10. Восстановление ---------- */
+function rec(st){
+ const nocyc=st==='nocyc',few=st==='few',none=st==='none';
+ const head=secHead('progress','recovery');
+ if(none)return head+`<div class="pad"><div class="cnt nar col">${perBar()}<div class="card empty"><div class="ei">${ic('heart')}</div><b>Отметок самочувствия нет</b><p class="t-s" style="margin:var(--s0) 0 var(--s2)">Отмечай настроение на «Сегодня» — здесь появится история. Нули не рисуем.</p><button class="btn s sm">Отметить сейчас</button></div></div></div>`;
+ const M=[4,3,null,3,2,null,3,4,3,null,2,3,4,3];
+ const mood=`<div class="card pad col"><div class="row" style="justify-content:space-between"><b>Настроение</b><span class="meta">${few?'3 отметки':'11 отметок за 14 дней'}</span></div><div class="moodg" aria-label="Настроение по дням">${(few?[3,null,null,null,null,null,null,null,4,null,null,null,null,2]:M).map(v=>v==null?'<i class="na" title="нет отметки"></i>':`<i style="height:${v*18}px" title="${['','плохо','так себе','хорошо','отлично'][v]}"></i>`).join('')}</div><div class="lg3"><span>высота: плохо → отлично</span><span><i style="border:1px dashed var(--line)"></i>нет отметки</span></div></div>`;
+ const subs=few?`<div class="bn i">${ic('info','s')}<div><b>Пока 3 отметки.</b> Связь с тренировками показываем от 7 отметок и 3 тренировок в группе — это предварительный порог отображения, а не статистическая достоверность.</div></div>`:`<div class="card pad col"><b>Сон, энергия, мышцы, стресс</b><div class="tblw"><table class="sets"><thead><tr><th></th><th class="r">хорошо</th><th class="r">средне</th><th class="r">плохо</th><th class="r">отметок</th></tr></thead><tbody>${[['Сон',6,3,1],['Энергия',5,4,1],['Мышцы',4,5,1],['Стресс',3,5,2]].map(r=>`<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r">${r[1]+r[2]+r[3]}</td></tr>`).join('')}</tbody></table></div></div><div class="card pad col"><b>В дни с оценкой сна «хорошо»</b><span class="t-s">рабочий вес в среднем на 3 % выше, чем в дни «средне» · 6 и 4 тренировки · предварительно</span><span class="t-s">${ic('bulb','s')} <i>Подсказка: это наблюдение, а не причина.</i></span></div>`;
+ const cyc=nocyc?`<div class="card pad"><b>Цикл не отслеживается</b><p class="t-s">Блок «Сила по фазам цикла» появится, если включить отслеживание в профиле. История самочувствия доступна и без него.</p></div>`:few?'':`<div class="card pad col"><b>Сила по фазам цикла</b><div class="tblw"><table class="sets"><thead><tr><th>Фаза</th><th class="r">% от лучшего</th><th class="r">тренировок</th></tr></thead><tbody>${[['Менструальная','94 %',3],['Фолликулярная','99 %',5],['Овуляция','—','1 · мало'],['Лютеиновая','96 %',5]].map(r=>`<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('')}</tbody></table></div></div>`;
+ const m=how('восстановление',['Шкалы — как хранятся: 4 оценки настроения и 3 уровня подшкал.','Связи показываем от 7 отметок и 3 тренировок в группе — это порог отображения, не достоверность. Рядом — число наблюдений.','Формулировки — «в дни с…», без «из-за».','Расчёты — существующие функции (moodCount, cycleLoad), без новых формул.']);
+ return head+`<div class="pad"><div class="cnt ${dt()?'':'nar'} col">${perBar()}<div class="${dt()?'g2':'col'}">${mood}${subs}</div>${cyc}${m}</div></div>`}
+/* ---------- 11. Другие виды ---------- */
+function sport(st){
+ const swim=st==='swim',yoga=st==='yoga',few=st==='few';
+ const nm=swim?'Плавание':yoga?'Йога':'Бег';
+ const head=detBar(nm);
+ const kp=yoga?`<div class="card stats"><div><div class="lbl">Тренировок</div><b>4</b></div><div><div class="lbl">Время</div><b>2 ч 40 м</b></div><div><div class="lbl">В удержании</div><b>18 мин</b><span class="lbl">сумма</span></div></div>`:`<div class="card stats"><div><div class="lbl">Тренировок</div><b>${few?1:swim?6:4}</b></div><div><div class="lbl">Дистанция</div><b>${few?'5 км':swim?'9 200 м':'26,4 км'}</b></div><div><div class="lbl">Лучший темп</div><b>${few?'5:48':swim?'2:05':'5:31'}</b><span class="lbl">${swim?'на 100 м':'мин/км'}</span></div></div>`;
+ const ch=few?`<div class="card pad">${lineChart('sp',[{d:'1 дек',v:5}],{empty:'Одна пробежка — динамики пока нет.'})}</div>`:yoga?`<div class="card pad">${barChart('sp',[{l:'нед 47',v:40},{l:'48',v:null},{l:'49',v:60},{l:'50',v:60}],{unit:' мин'})}</div>`:`<div class="card pad">${barChart('sp',(swim?[[1800],[1500],[2000],[1900]]:[[5],[8.1],[0.0001],[13.3]]).map((v,i)=>({l:'нед '+(47+i),v:i===2&&!swim?null:v[0],full:['16–22 нояб','23–29 нояб','30 нояб – 6 дек','7–13 дек'][i]})),{unit:swim?' м':' км',fmt:v=>String(v).replace('.',',')})}</div>`;
+ const recs=yoga?'':`<div><div class="grp"><span>Рекорды</span></div><div class="card">${(swim?[['Самая длинная','2 000 м','30 нояб'],['Лучший темп на 100 м','2:05','7 дек · бассейн 25 м']]:[['Самая длинная','12,4 км','3 дек'],['Лучший темп','5:31 /км','10 дек · 8,1 км']]).map(r=>`<div class="drow"><span><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[2]}</span></span><span class="v">${r[1]}</span></div>`).join('')}</div></div>`;
+ const goal=swim||yoga||few?'':`<div class="card pad col" style="gap:var(--s1)"><div class="row" style="justify-content:space-between"><b>Цель: 10 км за 55:00</b>${tag('n','в процессе','clock')}</div><span class="t-s"><b style="color:var(--ink);font-weight:600">Факт:</b> 57:20 на 10 км · 3 дек</span><span class="t-s">${ic('bulb','s')} <i>Оценка по темпу 8 км: ≈ 56:10 — не засчитывается</i></span></div>`;
+ const list=`<div><div class="grp"><span>Тренировки</span></div><div class="card">${(few?[['1 дек','5,0 км · 29:00 · 5:48']]:swim?[['7 дек','1 900 м · 41 мин · 2:09 на 100 м · 25 м'],['30 нояб','2 000 м · 44 мин · 2:12']]:yoga?[['5 дек','40 мин · удержание 5 мин'],['28 нояб','40 мин']]:[['10 дек','8,1 км · 46:02 · 5:41'],['3 дек','12,4 км · 72 мин · 5:48'],['1 дек','5,0 км · 29:00 · 5:48']]).map(r=>`<button class="drow" data-toast="Открывается карточка тренировки (блок 2)"><span><b style="font-weight:600">${r[0]}</b><br><span class="meta">${r[1]}</span></span>${ic('right','s')}</button>`).join('')}</div></div>`;
+ const m=how(nm.toLowerCase(),yoga?['Для йоги, пилатеса, ракеточных и командных игр — тренировки и время; для йоги и пилатеса ещё время в удержании.','Темп и дистанцию не показываем — их нет в записи.']:['Показатели из записи: тренировки, время, дистанция, лучший темп'+(swim?' на 100 м, бассейн 25 или 50 м':'')+'.','Пустая неделя — «нет данных», а не ноль.','Пульсовые зоны, нагрузка, VO₂max и другие алгоритмы — новые возможности (Н12–Н13), здесь не рисуются.']);
+ return head+`<div class="pad"><div class="cnt ${dt()?'':'nar'} col">${perBar()}${kp}<div class="${dt()?'g2':'col'}">${ch}${recs}${goal}${list}</div>${m}</div></div>`}
+/* ---------- листы ---------- */
+const sh=(t,b)=>`<h3>${t}</h3>${b}`;
+const it=(b,s,a='')=>`<button class="it" ${a}><b>${b}</b>${s?`<span>${s}</span>`:''}</button>`;
+SH={
+ dates:()=>sh('Свои даты',`<div class="g2"><div class="fld"><label>С даты</label><input type="date" value="2026-11-01"></div><div class="fld"><label>По дату</label><input type="date" value="2026-12-13"></div></div><div style="height:var(--s2)"></div><button class="btn p w" data-close>Показать</button>`),
+ sport:()=>sh('Вид спорта',`<div class="card">${['Все виды','Силовые','Бег','Плавание','Йога'].map(s=>`<button class="li" data-set="sp=${s}">${s}</button>`).join('')}</div>`),
+ genmenu:()=>sh('Прогресс',it('Скачать в Excel','Итоги, рекорды, замеры')+it('Поделиться итогами месяца','')+it('Как считаются показатели','Методика всех блоков')),
+ strf:()=>sh('Фильтры',`<div class="lbl">Зал</div><div class="row">${['Все залы','«Север»','«Юг»','Дома'].map((g,i)=>`<button class="chip ${i===1?'on':''}">${g}</button>`).join('')}</div><div class="lbl" style="margin-top:var(--s2)">Оборудование</div><div class="row">${['Штанга','Гантели','Тренажёр','Блок','Свой вес','Резинка'].map(g=>`<button class="chip">${g}</button>`).join('')}</div><div class="lbl" style="margin-top:var(--s2)">Мышцы</div><div class="row">${['Ягодицы','Ноги','Спина','Грудь','Плечи','Руки'].map((g,i)=>`<button class="chip ${i===0?'on':''}">${g}</button>`).join('')}</div><div class="card" style="margin-top:var(--s2)"><div class="li"><span>Только из программы</span><button class="sw" role="switch" aria-checked="true" aria-label="Только из программы"></button></div></div><div style="height:var(--s2)"></div><button class="btn p w" data-st="filtered">Показать: 2 упражнения</button><div style="text-align:center"><button class="lnk sm" data-st="normal">Сбросить</button></div>`),
+ sort:()=>sh('Сортировка',`<div class="card">${['По росту силы','По последней тренировке','По алфавиту','По числу тренировок'].map(s=>`<button class="li" data-close>${s}</button>`).join('')}</div>`),
+ var:()=>sh('Вариант и оборудование',`<p class="t-s" style="margin-bottom:var(--s1)">Семейство «Ягодичный мост». Каждый вариант считается отдельно.</p><div class="card">${[['со штангой','8 тренировок'],['в тренажёре · зал «Север»','3 тренировки'],['на одной ноге · свой вес','4 тренировки']].map(v=>`<button class="li" data-close><span>${v[0]}</span><span class="v">${v[1]}</span></button>`).join('')}</div><div style="height:var(--s1)"></div><button class="btn s w" data-go="vars">Сравнить варианты</button>`),
+ exmenu:()=>sh('Упражнение',it('Техника','Карточка справочника')+it('Добавить цель','Вес × повторы','data-sheet="newgoal"')+it('Скачать историю','Excel')),
+ nd:()=>sh('Сколько гантелей?',`<p class="t-s">3 дек и 19 нояб — 14 кг. Одна гантель или две?</p><div class="row" style="margin-top:var(--s1)"><button class="chip" data-close>Одна</button><button class="chip" data-close>Две</button></div>`),
+ newgoal:()=>sh('Новая цель',`<div class="seg" style="width:100%;margin-bottom:var(--s2)"><button class="on">Упражнение</button><button>Дистанция</button><button>В неделю</button></div><div class="fld"><label>Упражнение и вариант</label><button class="sel">Ягодичный мост · со штангой ${ic('down','s')}</button></div><div class="g2" style="margin-top:var(--s2)"><div class="fld"><label>Вес, кг</label><input inputmode="decimal" value="80"></div><div class="fld"><label>Повторы</label><input inputmode="numeric" value="10"></div></div><p class="t-s" style="margin-top:var(--s1)">Засчитается только фактическим подходом. Расчётная оценка будет видна отдельно.</p><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Цель сохранена">Сохранить цель</button>`),
+ goalmenu:()=>sh('Цель',it('Изменить','')+it('Удалить цель','История тренировок не изменится')),
+ musmenu:()=>sh('Мышцы',it('Доли мышц в упражнениях','Поправить оценки справочника')+it('Доля веса тела','Для подходов без веса')+it('Как считается','Методика')),
+ meas:()=>sh('Новый замер',`<div class="fld"><label>Дата</label><input type="date" value="2026-12-13"></div><div class="g2" style="margin-top:var(--s2)">${['Вес, кг','Талия, см','Бёдра, см','Одно бедро, см'].map(l=>`<div class="fld"><label>${l}</label><input inputmode="decimal"></div>`).join('')}</div><button class="lnk sm">Ещё замеры</button><div class="fld"><label>Заметка</label><input></div><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Замер записан · сохранено на устройстве">Сохранить</button>`),
+ measx:()=>sh('Ещё замеры',`<div class="card">${['Живот','Грудь','Под грудью','Шея','Рука (бицепс)','Дельта','Предплечье','Над коленом','Икра'].map(m=>`<div class="li"><span>${m}</span><span class="v">—</span></div>`).join('')}</div>`),
+ photos:()=>sh('До и после',`<div class="g2" style="grid-template-columns:1fr 1fr"><div class="ph-img" style="height:160px">фото 1 нояб</div><div class="ph-img" style="height:160px">фото 13 дек</div></div><p class="t-s" style="margin-top:var(--s1)">Фото не синхронизируются и не попадают в резервную копию — хранятся только на этом устройстве.</p>`),
+ stepgoal:()=>sh('Цель по шагам',`<div class="fld"><label>Шагов в день</label><input inputmode="numeric" value="8000"></div><div style="height:var(--s2)"></div><button class="btn p w" data-toast="Цель сохранена">Сохранить</button>`)};
+COMMON=[['Один показатель — одно место','итоги периода в «Общем», силовые — в «Силовых», вес — в «Весе и замерах»; на «Сегодня» их нет'],['Рабочий вес ≠ расчётная сила','рабочий вес — факт, ≈1ПМ — оценка; разные вкладки и подписи'],['≈1ПМ только до 10 повторов','подходы > 10 повторов — рабочий вес и рекорды «выносливость»'],['Цель — только фактом','оценка по ≈1ПМ или темпу — курсивом с лампой, никогда «достигнута»'],['Несопоставимое не смешивается','вариант, тренажёр и зал, число гантелей — раздельно; проценты внутри варианта'],['Гравитрон','меньше помощи — «освоен вариант», не отягощение'],['Мало данных','меньше 2 точек — без линии; пустой день — разрыв, не ноль; рядом число наблюдений'],['Графики','точка или столбец нажимается: значение, дата, переход к тренировке; стрелки ‹ › — с клавиатуры'],['Новое','Н11 рекорды по повторениям — входит в 2.0 (Q11); Н12–Н13 новые показатели других видов спорта — после редизайна']];
+SCR=[
+ {g:'Прогресс',id:'gen',n:'Общий прогресс',k:'root',sec:'progress',sub:'general',st:[['multi','Несколько видов спорта'],['strength','Только силовые'],['few','Одна тренировка'],['empty','Пусто за неделю'],['new','Новый пользователь']],f:gen,notes:[['Состав','Итоги периода (3 числа), активность по видам спорта, последние рекорды, цели, регулярность. Без колец и графиков — они в подразделах.'],['Фильтры','Период — чипами, вид спорта — одним выбором. Фильтр применяется ко всем блокам экрана.'],['Компьютер','Блоки в две колонки, порядок тот же.'],['Перенос','«Регулярность» — из журнала сюда (Q10). Рекорды, цели и другие виды спорта — вложенные экраны «Общего» с быстрым доступом из блоков этого экрана (Q12).']]},
+ {g:'Прогресс',id:'str',n:'Силовая аналитика',k:'root',sec:'progress',sub:'strength',st:[['normal','Все упражнения'],['filtered','С фильтрами'],['empty','Нет силовых']],f:str,notes:[['Сверху','Средний рост расчётной силы — только по сопоставимым, с «по 5 из 8» и объяснением, почему остальные не входят.'],['Список','Рабочий вес — всегда; ≈1ПМ — если считается; иначе причина: «повт. > 10», «меньше помощи», «1 тренировка», «нет числа гантелей».'],['Фильтры','Период; зал, оборудование, мышцы, «только из программы» (есть сейчас) — в листе; активные — чипами со сбросом.'],['Компьютер','Список и карточка упражнения рядом (как сейчас).']]},
+ {g:'Прогресс',id:'ex',n:'Прогресс упражнения',k:'detail',sec:'progress',sub:'strength',up:'str',st:[['strength','Со штангой: вес и сила'],['high','Подходы > 10 повторов'],['assist','Гравитрон: помощь'],['bw','Свой вес: повторы'],['nd','Без числа гантелей'],['few','Одна тренировка']],f:ex,notes:[['Вкладки','Рабочий вес · Расчётная сила · Повторы · Объём. Для > 10 повторов вкладка силы объясняет, почему её нет. Для гравитрона — «повторы при помощи» и «помощь, кг» (ниже — лучше).'],['График','Точка нажимается: значение, дата, «Открыть тренировку». Пропущенная неделя — разрыв пунктиром, не ноль. Цель — пунктирная линия.'],['Рекорды по повторениям','Q11 · входит в UX/UI 2.0 (Н11). Строка на каждое число повторов, которое реально встречалось: максимальный зарегистрированный рабочий вес ровно на это число, дата — ссылка на тренировку. Без экстраполяции и без смешивания вариантов, оборудования и условий; рабочий вес считается так же, как в рекордах (гравитрон, без числа гантелей и свой вес — без таблицы).'],['История','Тренировки варианта; каждая строка ведёт к исходной тренировке.']]},
+ {g:'Прогресс',id:'vars',n:'Сравнение вариантов',k:'detail',sec:'progress',sub:'strength',up:'ex',st:[['several','Три варианта семейства'],['gym','Один вариант в двух залах'],['one','Один вариант']],f:vars,notes:[['Принцип','Вес разных вариантов не сравнивается. Каждый вариант — своя карточка со своей динамикой за общий период.'],['Залы','Тот же тренажёр в другом зале — отдельный вариант (ключ сопоставимости, как сейчас).']]},
+ {g:'Прогресс',id:'recs',n:'Личные рекорды',k:'detail',sec:'progress',sub:'general',up:'gen',st:[['strength','Силовые'],['other','Бег'],['empty','Пока нет']],f:recs,notes:[['Виды','Сила ≈1ПМ · Выносливость · Без веса · Освоен вариант (гравитрон) — подписи и иконки, не только цвет.'],['Исключения','Записи без числа гантелей и с неуточнённым весом не участвуют — сказано прямо, со ссылкой.'],['Другие виды','Самая длинная, лучший темп, больше всего раундов — как сейчас.']]},
+ {g:'Прогресс',id:'goals',n:'Тренировочные цели',k:'detail',sec:'progress',sub:'general',up:'gen',st:[['active','Активные'],['done','Достигнута'],['est','Оценка ≠ достижение'],['empty','Целей нет']],f:goals,notes:[['Есть сейчас','Цели по упражнению (вес × повторы), цель на дистанцию по времени, тренировок в неделю.'],['Факт и оценка','«Факт» — жирным; оценка — курсивом с лампой и словами «не засчитывается».'],['Форма','Лист «Новая цель» с тремя типами; системная цифровая клавиатура.']]},
+ {g:'Прогресс',id:'mus',n:'Мышечная нагрузка',k:'root',sec:'progress',sub:'muscles',st:[['load','Нагрузка'],['recency','Давность'],['sel','Выбрана мышца'],['nostr','Нет силовых'],['empty','Пусто']],f:mus,notes:[['Методика','Как сейчас: тоннаж по долям мышц из справочника; «Давность» — дни с последней нагрузки. Развитие — Backlog.'],['Схема','Две фигуры (спереди, сзади), 4 уровня с подписями; мышца нажимается → упражнения, доля и тоннаж.'],['Другие виды','Для бега и йоги нагрузку не оцениваем — так и пишем.']]},
+ {g:'Прогресс',id:'body',n:'Вес и замеры',k:'root',sec:'progress',sub:'body',st:[['normal','Есть замеры'],['one','Один замер'],['empty','Замеров нет']],f:body,notes:[['Состав','Вес с графиком; таблица замеров «было → стало»; «За это время» — факты рядом без причинности; «До и после».'],['Ввод','Лист «Новый замер»: дата — системная, числа — decimal; после сохранения — «сохранено на устройстве».'],['Данные','Пропущенная неделя — разрыв. Нет замера — «нет замера», не ноль.']]},
+ {g:'Прогресс',id:'steps',n:'Шаги',k:'root',sec:'progress',sub:'steps',st:[['normal','С целью'],['nogoal','Без цели'],['empty','Шагов нет']],f:steps,notes:[['Есть сейчас','Шаги вводятся вручную по дням, цель в день, график за 2 недели, история.'],['Ноль и нет данных','«Записано 0» — столбец-ноль; день без записи — «—», в среднее не входит.']]},
+ {g:'Прогресс',id:'rec',n:'Восстановление и самочувствие',k:'root',sec:'progress',sub:'recovery',st:[['full','С циклом'],['nocyc','Без цикла'],['few','Мало отметок'],['none','Отметок нет']],f:rec,notes:[['Согласовано','Структура принята в первом раунде; здесь — та же логика на общей оболочке.'],['Пороги','7 отметок и 3 тренировки — порог отображения (Q4).']]},
+ {g:'Прогресс',id:'sport',n:'Другие виды спорта',k:'detail',sec:'progress',sub:'general',up:'gen',st:[['run','Бег'],['swim','Плавание'],['yoga','Йога'],['few','Одна тренировка']],f:sport,notes:[['Показатели по виду','Бег, ходьба, велосипед, зимние — дистанция, время, лучший темп; плавание — темп на 100 м и бассейн; кроссфит, HIIT, единоборства — раунды; йога и пилатес — время и удержание. Как в справочнике видов сейчас.'],['Цель','Цель на дистанцию: факт и отдельная оценка по темпу «не засчитывается» (есть сейчас).'],['Новое','Пульсовые зоны, нагрузка, новые рекорды и цели — Н12–Н13, не рисуются.']]}];
+S.v.per='Месяц';
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,34 +1,125 @@
 name: Браузеры
+run-name: >-
+  Браузеры · ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || 'release / контроль' }}
 
-# Полный прогон в Firefox, WebKit (Safari) и на iPhone, iPad, Galaxy.
-# Раз в неделю и вручную (Actions → Браузеры → Run workflow).
-# Перед релизом этапа — обязательно, на том самом коммите, который выпускается
-# (поле ref: ветка, тег или SHA). Без зелёного полного прогона релиз не делается.
-# Каждая из 8 конфигураций — отдельная параллельная задача: весь прогон ~10 минут, а не 40.
 on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, reopened, synchronize, ready_for_review]
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Коммит, ветка или тег для проверки (пусто — ветка запуска)'
+        description: 'Проверяемый SHA, ветка или тег (пусто — коммит запуска)'
         required: false
         default: ''
-      baselines:
-        description: 'Записать созданные эталоны снимков коммитом в рабочую ветку (не main/develop) — для просмотра в PR'
-        type: boolean
-        default: false
 
+# No job, PR, or artifact can write repository contents or publish a release.
 permissions:
   contents: read
 
+concurrency:
+  group: browsers-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: '22.23.5'
+  PLAYWRIGHT_VERSION: '1.65.2'
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
 jobs:
+  prepare:
+    name: Зафиксированный SHA
+    # The repository variable is a comma-separated, whitespace-free list of exact
+    # approved head branches. Forks are never eligible on the standard workflow.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       ((github.base_ref == 'main' && github.head_ref == 'develop') ||
+        (github.base_ref == 'develop' &&
+         (github.head_ref == 'dot/ux-v2-integration' ||
+          github.head_ref == 'dot/browser-ci-infrastructure' ||
+          contains(format(',{0},', vars.BROWSER_MATRIX_APPROVED_HEADS), format(',{0},', github.head_ref))))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+    steps:
+      - name: Изолировать ручной запуск чужой ревизии
+        if: github.event_name == 'workflow_dispatch' && inputs.ref != ''
+        shell: bash
+        env:
+          WORKFLOW_REF: ${{ github.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # The default-branch cache scope must never execute another revision.
+          if [[ -z "$DEFAULT_BRANCH" || "$WORKFLOW_REF" == "refs/heads/$DEFAULT_BRANCH" ||
+                "$WORKFLOW_REF" != 'refs/heads/dot/browser-ci-infrastructure' ]]; then
+            echo '::error::Для отличающейся ревизии выберите dot/browser-ci-infrastructure в Run workflow'
+            exit 1
+          fi
+      - name: Проверить точное имя рабочей ветки
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          APPROVED_HEADS: ${{ vars.BROWSER_MATRIX_APPROVED_HEADS }}
+        run: |
+          # GitHub expression matching ignores case; enforce exact names before checkout.
+          if [[ "$BASE_REF" == main ]]; then
+            [[ "$HEAD_REF" == develop ]] && exit 0
+            echo '::error::Релизная матрица main принимает только develop'
+            exit 1
+          fi
+          [[ "$BASE_REF" == develop ]] || exit 1
+          case "$HEAD_REF" in
+            dot/ux-v2-integration|dot/browser-ci-infrastructure) exit 0 ;;
+          esac
+          IFS=',' read -r -a branches <<< "$APPROVED_HEADS"
+          for branch in "${branches[@]}"; do
+            if [[ "$HEAD_REF" == "$branch" ]]; then exit 0; fi
+          done
+          echo "::error::Рабочая ветка не входит в список разрешённых"
+          exit 1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || inputs.ref || github.sha }}
+          persist-credentials: false
+      - name: Зафиксировать коммит
+        id: pin
+        shell: bash
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          sha="$(git rev-parse --verify HEAD)"
+          [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+          if [[ -n "$PR_SHA" && "$sha" != "$PR_SHA" ]]; then
+            echo "::error::Проверяемый коммит не совпадает с вершиной PR"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          printf 'Проверяемый SHA: `%s`\n' "$sha" | tee -a "$GITHUB_STEP_SUMMARY"
+
   e2e:
     name: ${{ matrix.project }}
-    runs-on: ubuntu-latest
+    needs: prepare
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
+      PW_BROWSER: ${{ matrix.browser }}
+      BROWSER_REPORT_PROFILE: ${{ matrix.project }}
+      BROWSER_EXTRA_STEP_ID: firefox-home
+      BROWSER_EXTRA_STEP_NAME: Firefox home
+    # Official Playwright 1.65.2 on Ubuntu 26.04, pinned amd64 OCI manifest.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-resolute@sha256:7efa750043c4c7d28ffaa86ab3325fff0437ec179bfa5362ea7e7ef8348f4ff8
+      options: --shm-size=1g
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
         include:
           - {project: desktop, browser: chromium}
@@ -40,24 +131,179 @@ jobs:
           - {project: iphone-15, browser: webkit}
           - {project: ipad, browser: webkit}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: checkout
         with:
-          ref: ${{ inputs.ref || github.sha }}
-      - name: Проверяемый коммит
+          ref: ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.ref != '' && github.ref == 'refs/heads/dot/browser-ci-infrastructure' && github.event.repository.default_branch != 'dot/browser-ci-infrastructure')) && needs.prepare.outputs.sha || github.sha }}
+          persist-credentials: false
+      - &trust-mounted-worktree
+        name: Доверять только рабочей папке контейнера
+        id: workspace
+        shell: bash
         run: |
-          echo "Коммит: $(git rev-parse HEAD)"
-          echo "${{ matrix.project }}: \`$(git rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/setup-node@v5
+          # checkout's safe.directory lives in its temporary HOME, not in later steps.
+          # Trust this one runner-owned mount for git calls in this job (including build).
+          workspace="$(realpath -- "${GITHUB_WORKSPACE:?}")"
+          [[ "$workspace" == "$(pwd -P)" && "$workspace" != / ]]
+          printf 'GIT_CONFIG_COUNT=1\nGIT_CONFIG_KEY_0=safe.directory\nGIT_CONFIG_VALUE_0=%s\n' "$workspace" >> "${GITHUB_ENV:?}"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        id: node
         with:
-          node-version: 22
-          cache: npm
+          node-version: ${{ env.NODE_VERSION }}
+          # Only isolated same-repository pull_request runs share an npm cache.
+          cache: ${{ github.event_name == 'pull_request' && 'npm' || '' }}
+          package-manager-cache: ${{ github.event_name == 'pull_request' }}
+          cache-dependency-path: package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        id: npm
+      - name: Подготовить закрытую домашнюю папку Firefox
+        id: firefox-home
+        if: matrix.browser == 'firefox'
+        shell: bash
+        run: |
+          # Firefox refuses a home owned by another uid. Use an isolated home
+          # for both the real launch check and Playwright, leaving npm's cache alone.
+          runner_temp="$(realpath -- "${RUNNER_TEMP:?}")"
+          [[ -d "$runner_temp" && -w "$runner_temp" && "$runner_temp" != / ]]
+          firefox_home="$(mktemp -d -- "$runner_temp/strebivo-firefox-home.XXXXXXXX")"
+          [[ -O "$firefox_home" && -w "$firefox_home" && -x "$firefox_home" ]]
+          [[ "$(stat -c '%a' -- "$firefox_home")" == 700 ]]
+          printf 'HOME=%s\n' "$firefox_home" >> "${GITHUB_ENV:?}"
+      # The verifier is part of the workflow, not the historical test target.
+      - &verify-browser-runtime
+        name: Явный checkout и версии браузера
+        id: runtime
+        shell: bash
+        run: |
+          node --input-type=module <<'VERIFY_BROWSER'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {appendFileSync, readFileSync, realpathSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {chromium, firefox, webkit} from 'playwright';
+
+          const env = process.env;
+          const browser = {chromium, firefox, webkit}[env.PW_BROWSER];
+          assert.ok(browser, 'PW_BROWSER must name an installed browser');
+
+          const sha = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {encoding:'utf8'}).trim();
+          assert.match(env.EXPECTED_SHA ?? '', /^[a-f0-9]{40}$/);
+          assert.equal(sha, env.EXPECTED_SHA, 'browser job checked out a different SHA');
+          assert.equal(process.versions.node, env.NODE_VERSION, 'unexpected Node version');
+          if (env.PW_VISUAL_NATIVE === '1') {
+            assert.equal(env.PW_BROWSER, 'chromium');
+            assert.match(readFileSync('/etc/os-release','utf8'), /^VERSION_ID="24\.04"$/m);
+            assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, join(realpathSync(env.RUNNER_TEMP),'strebivo-visual-browsers'));
+          } else {
+            assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, '/ms-playwright', 'use the browsers in the pinned image');
+          }
+
+          const read = path => JSON.parse(readFileSync(path,'utf8'));
+          const lock = read('package-lock.json');
+          const installed = read('node_modules/playwright-core/package.json');
+          for (const name of ['@playwright/test', 'playwright', 'playwright-core']) {
+            assert.equal(lock.packages[`node_modules/${name}`]?.version, env.PLAYWRIGHT_VERSION,
+              `Update the Playwright image and version with the lockfile: ${name}`);
+          }
+          assert.equal(installed.version, env.PLAYWRIGHT_VERSION);
+
+          const {browsers} = read('node_modules/playwright-core/browsers.json');
+          const expected = browsers.find(entry => entry.name === env.PW_BROWSER);
+          const instance = await browser.launch();
+          try {
+            assert.match(instance.version(), new RegExp(`^${expected.browserVersion.replaceAll('.','\\.')}(?:$|\\.)`),
+              'launched browser version differs from the Playwright package');
+            const summary = `SHA: \`${sha}\` · Node ${process.versions.node} · Playwright ${installed.version} · ${env.PW_BROWSER} ${instance.version()} (r${expected.revision})`;
+            console.log(summary);
+            if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${summary}\n`);
+          } finally {
+            await instance.close();
+          }
+          VERIFY_BROWSER
       - name: E2E — ${{ matrix.project }}
-        run: npx playwright test --project=${{ matrix.project }}
+        id: suite
+        shell: bash
+        run: |
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="${RUNNER_TEMP:?}/strebivo-browser-result.json"
+          npx --no-install playwright test --project="$PW_PROJECT" --reporter=list,html,json
         env:
           PW_ALL: '1'
-      - uses: actions/upload-artifact@v4
+          PW_PROJECT: ${{ matrix.project }}
+          PLAYWRIGHT_HTML_OPEN: never
+      - &browser-run-summary
+        name: Сводка результатов и файлов
+        if: always()
+        shell: bash
+        env:
+          CHECKOUT_PHASE: ${{ steps.checkout.outcome }}
+          WORKSPACE_PHASE: ${{ steps.workspace.outcome }}
+          NODE_PHASE: ${{ steps.node.outcome }}
+          NPM_PHASE: ${{ steps.npm.outcome }}
+          VISUAL_INSTALL_PHASE: ${{ steps.install_visual.outcome }}
+          RUNTIME_PHASE: ${{ steps.runtime.outcome }}
+          TEST_PHASE: ${{ steps.suite.outcome }}
+          EXTRA_PHASE: ${{ steps[env.BROWSER_EXTRA_STEP_ID].outcome }}
+        run: |
+          node --input-type=module <<'REPORT_BROWSER'
+          import {appendFileSync, existsSync, readFileSync, statSync} from 'node:fs';
+          import {join} from 'node:path';
+          const env = process.env, file = join(env.RUNNER_TEMP, 'strebivo-browser-result.json');
+          const sha = /^[a-f0-9]{40}$/.test(env.EXPECTED_SHA ?? '') ? env.EXPECTED_SHA : 'unknown';
+          const phases = [
+            ['checkout', env.CHECKOUT_PHASE], ['Git workspace', env.WORKSPACE_PHASE],
+            ['Node', env.NODE_PHASE], ['npm ci', env.NPM_PHASE], ['visual Chromium install', env.VISUAL_INSTALL_PHASE],
+            ['browser launch + exact SHA', env.RUNTIME_PHASE], ['Playwright', env.TEST_PHASE],
+            [env.BROWSER_EXTRA_STEP_NAME, env.EXTRA_PHASE],
+          ].filter(([, state]) => ['success','failure','skipped','cancelled'].includes(state));
+          const md = [
+            `### Браузеры · ${env.BROWSER_REPORT_PROFILE} · \`${sha}\``,
+            '',
+            '| Этап | Статус |', '|---|---|',
+            ...phases.map(([phase, state]) => `| ${phase} | ${state} |`),
+            '',
+          ];
+          const classification = report => {
+            const files = new Map();
+            let retries = 0, unknown = 0;
+            const visit = suite => {
+              for (const spec of suite.specs ?? []) for (const test of spec.tests ?? []) {
+                if ((test.results?.length ?? 0) > 1) retries++;
+                const status = test.status;
+                if (!['expected','skipped','unexpected','flaky'].includes(status)) unknown++;
+                if (status !== 'unexpected' && status !== 'flaky') continue;
+                const name = String(spec.file ?? suite.file ?? '(file unknown)').replace(/[^a-z0-9./_()-]/gi, '_').slice(0,180);
+                if (!files.has(name)) files.set(name,{unexpected:0,flaky:0});
+                files.get(name)[status]++;
+              }
+              for (const child of suite.suites ?? []) visit(child);
+            };
+            for (const suite of report.suites ?? []) visit(suite);
+            return {files,retries,unknown};
+          };
+          if (existsSync(file)) {
+            try {
+              if (statSync(file).size > 32 * 1024 * 1024) throw new Error('report exceeds diagnostic bound');
+              const report = JSON.parse(readFileSync(file,'utf8')), s = report.stats;
+              if (!s || !['expected','unexpected','flaky','skipped'].every(k => Number.isSafeInteger(s[k]) && s[k] >= 0) ||
+                  !Number.isFinite(s.duration) || s.duration < 0) throw new Error('invalid report stats');
+              const {files,retries,unknown} = classification(report);
+              md.push(`Итого: ${s.expected + s.unexpected + s.flaky + s.skipped}; ожидаемо: ${s.expected}; сбой: ${s.unexpected}; flaky: ${s.flaky}; пропущено: ${s.skipped}; повторов (тестов): ${retries}; общих ошибок: ${report.errors?.length ?? 0}; длительность: ${(s.duration / 1000).toFixed(1)} с.`);
+              if (unknown) md.push(`Неопределённый статус тестов: ${unknown}.`);
+              if (files.size) {
+                const ranked = [...files].sort((a,b) => b[1].unexpected-a[1].unexpected || b[1].flaky-a[1].flaky || a[0].localeCompare(b[0]));
+                md.push('', '| Файл | Сбой | Flaky |', '|---|---:|---:|',
+                  ...ranked.slice(0,20).map(([name,n]) => `| \`${name}\` | ${n.unexpected} | ${n.flaky} |`));
+                if (ranked.length > 20) md.push(`Показано 20 из ${ranked.length} файлов; остальное в HTML-отчёте.`);
+              }
+            } catch {
+              md.push('Структурированный отчёт неполный или недоступен; см. журнал Playwright. Нули не подставляются.');
+            }
+          } else {
+            md.push('Playwright не оставил отчёт; запуск тестов не подтверждён по сводке. См. статусы и журнал.');
+          }
+          appendFileSync(env.GITHUB_STEP_SUMMARY, md.join('\n') + '\n');
+          REPORT_BROWSER
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: browsers-report-${{ matrix.project }}
@@ -67,64 +313,89 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # снимки экранов: недостающие эталоны создаются и выкладываются артефактом —
-  # их кладут в tests/e2e/visual.spec.js-snapshots/, дальше каждое расхождение — падение
   visual:
     name: Визуальные эталоны
-    runs-on: ubuntu-latest
+    needs: prepare
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions:
-      contents: write
+    env:
+      EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
+      PW_BROWSER: chromium
+      PW_VISUAL_NATIVE: '1'
+      BROWSER_REPORT_PROFILE: visual
+      BROWSER_EXTRA_STEP_ID: baselines
+      BROWSER_EXTRA_STEP_NAME: read-only snapshots
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        id: checkout
         with:
-          ref: ${{ inputs.ref || github.sha }}
-      - uses: actions/setup-node@v5
+          ref: ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.ref != '' && github.ref == 'refs/heads/dot/browser-ci-infrastructure' && github.event.repository.default_branch != 'dot/browser-ci-infrastructure')) && needs.prepare.outputs.sha || github.sha }}
+          persist-credentials: false
+      - *trust-mounted-worktree
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        id: node
         with:
-          node-version: 22
-          cache: npm
+          node-version: ${{ env.NODE_VERSION }}
+          # Only isolated same-repository pull_request runs share an npm cache.
+          cache: ${{ github.event_name == 'pull_request' && 'npm' || '' }}
+          package-manager-cache: ${{ github.event_name == 'pull_request' }}
+          cache-dependency-path: package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Снимки экранов
-        # пока эталонов в репозитории нет, прогон их создаёт (проверки контраста и вёрстки
-        # всё равно выполняются) и выкладывает артефактом; после утверждения владельцем
-        # эталоны коммитятся, и дальше снимки сравниваются с ними.
-        # С baselines=true изменившиеся эталоны пересоздаются (например, после обновления браузера)
-        # и уходят владельцу на утверждение коммитом в рабочую ветку.
+        id: npm
+      # Compare against the approved original runner, not the functional container's fonts.
+      - name: Установить Chromium в среде исходных эталонов
+        id: install_visual
+        shell: bash
         run: |
-          if [ "$UPDATE" = 'true' ]; then
-            npx playwright test visual --project=desktop --project=mobile --update-snapshots=changed
-          elif ls tests/e2e/visual.spec.js-snapshots/*.png >/dev/null 2>&1; then
-            npx playwright test visual --project=desktop --project=mobile
-          else
-            npx playwright test visual --project=desktop --project=mobile --update-snapshots=all
-          fi
+          visual_path="$(realpath -- "${RUNNER_TEMP:?}")/strebivo-visual-browsers"
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$visual_path" >> "${GITHUB_ENV:?}"
+          PLAYWRIGHT_BROWSERS_PATH="$visual_path" npx --no-install playwright install --with-deps chromium
+      - *verify-browser-runtime
+      - name: Сравнение без обновления эталонов
+        id: suite
+        shell: bash
         env:
           PW_VISUAL: '1'
-          UPDATE: ${{ inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop' }}
-      # эталоны смотрит и утверждает владелец: GitHub показывает картинки во вкладке «Files changed» PR.
-      # Только рабочие ветки (main и develop защищены), только если ref — вершина этой ветки.
-      - name: Эталоны — коммитом в рабочую ветку
-        if: inputs.baselines && github.ref_name != 'main' && github.ref_name != 'develop'
+          PLAYWRIGHT_HTML_OPEN: never
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add tests/e2e/visual.spec.js-snapshots
-          if git diff --cached --quiet; then echo 'Новых эталонов нет'; exit 0; fi
-          git commit -m "Визуальные эталоны снимков экрана (созданы в CI, на утверждение владельцу)"
-          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
-      - uses: actions/upload-artifact@v4
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="${RUNNER_TEMP:?}/strebivo-browser-result.json"
+          npx --no-install playwright test visual --project=desktop --project=mobile --update-snapshots=none --reporter=list,html,json
+      - name: Проверить, что эталоны не изменились
+        id: baselines
         if: always()
-        with:
-          name: visual-snapshots
-          path: tests/e2e/visual.spec.js-snapshots/
-          if-no-files-found: ignore
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
+        shell: bash
+        run: |
+          changes="$(git status --porcelain --untracked-files=all -- tests/e2e/visual.spec.js-snapshots/)"
+          if [[ -n "$changes" ]]; then
+            printf '%s\n' "$changes"
+            echo "::error::Визуальный запуск не должен менять эталоны"
+            exit 1
+          fi
+      - *browser-run-summary
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: visual-report
           path: |
             playwright-report/
             test-results/
+          if-no-files-found: ignore
           retention-days: 14
+
+  release-evidence:
+    name: Браузеры · проверка выпуска
+    needs: [prepare, e2e, visual]
+    if: always() && !cancelled() && needs.prepare.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CHECKED_SHA: ${{ needs.prepare.outputs.sha }}
+      PREPARE: ${{ needs.prepare.result }}
+      E2E: ${{ needs.e2e.result }}
+      VISUAL: ${{ needs.visual.result }}
+    steps:
+      - name: Сводка точного SHA и всех проверок
+        shell: bash
+        run: |
+          printf 'Проверяемый SHA: `%s`\n\n| Проверка | Результат |\n|---|---|\n| Фиксация SHA | %s |\n| 8 браузерных профилей | %s |\n| Визуальные эталоны | %s |\n'             "${CHECKED_SHA:-не зафиксирован}" "$PREPARE" "$E2E" "$VISUAL" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$CHECKED_SHA" =~ ^[a-f0-9]{40}$ && "$PREPARE" == success && "$E2E" == success && "$VISUAL" == success ]]

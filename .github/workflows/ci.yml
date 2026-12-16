@@ -12,6 +12,11 @@ on:
         type: string
         required: false
         default: ''
+      lane:
+        description: 'Целевая ветка публикации: main или develop'
+        type: string
+        required: false
+        default: ''
 
 # только чтение: тестам и поиску секретов запись в репозиторий не нужна
 permissions:
@@ -23,22 +28,124 @@ concurrency:
   cancel-in-progress: ${{ inputs.ref == '' }}
 
 jobs:
-  test:
-    name: Тесты
+  trust-ref:
+    name: Допуск коммита
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.guard.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        if: inputs.ref != '' && github.event_name != 'pull_request'
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Проверка SHA по истории целевой ветки
+        id: guard
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PINNED_SHA: ${{ inputs.ref }}
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PINNED_SHA" && -z "$LANE" ]]; then
+            [[ "$EVENT_SHA" =~ ^[0-9a-f]{40}$ ]]
+            printf 'sha=%s\n' "$EVENT_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$PINNED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            # TEST preview tests the exact PR head, not an arbitrary input ref.
+            # Fork previews use the original read-only pull_request execution;
+            # neither setup-node cache nor publication credentials are used.
+            if [[ "$LANE" != develop || "$PR_BASE_REF" != develop || "$PINNED_SHA" != "$PR_HEAD_SHA" ]]; then
+              echo "::error::Для превью допустима только вершина текущего PR в develop"
+              exit 1
+            fi
+            printf 'sha=%s\n' "$PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$EVENT_NAME:$EVENT_REF" in
+            push:refs/heads/main|push:refs/heads/develop|workflow_dispatch:refs/heads/main|workflow_dispatch:refs/heads/develop) ;;
+            *) echo "::error::Для публикации запуск CI разрешён только из main/develop"; exit 1 ;;
+          esac
+          case "$LANE" in
+            main|develop) ;;
+            *) echo "::error::Неизвестная целевая ветка публикации"; exit 1 ;;
+          esac
+          approved_tip="$(git rev-parse --verify "refs/remotes/origin/${LANE}^{commit}")"
+          [[ "$(git cat-file -t "$PINNED_SHA")" == commit ]]
+          if ! git merge-base --is-ancestor "$PINNED_SHA" "$approved_tip"; then
+            echo "::error::SHA не входит в историю целевой ветки ${LANE}"
+            exit 1
+          fi
+          printf 'sha=%s\n' "$PINNED_SHA" >> "$GITHUB_OUTPUT"
+
+  quality:
+    needs: trust-ref
+    name: Линт, типы, переводы и модульные тесты
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: ${{ inputs.lane != '' && '0' || '1' }}
+      - uses: actions/checkout@v5
+        if: github.event_name == 'pull_request' && inputs.lane == 'develop'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
 
       - name: Проверяемый коммит
-        run: echo "CI проверяет $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ needs.trust-ref.outputs.sha }}
+          RELEASE_LANE: ${{ inputs.lane }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ -n "$RELEASE_LANE" && "$EVENT_NAME" != pull_request ]]; then
+            # The initial checkout is the event SHA, never a release input.
+            [[ "$(git rev-parse --verify HEAD)" == "$EVENT_SHA" ]]
+            case "$EVENT_NAME:$EVENT_REF" in
+              push:refs/heads/main|push:refs/heads/develop|workflow_dispatch:refs/heads/main|workflow_dispatch:refs/heads/develop) ;;
+              *) echo "::error::Недопустимый контекст публикации"; exit 1 ;;
+            esac
+            case "$RELEASE_LANE" in
+              main|develop) ;;
+              *) echo "::error::Неизвестная целевая ветка публикации"; exit 1 ;;
+            esac
+            approved_tip="$(git rev-parse --verify "refs/remotes/origin/${RELEASE_LANE}^{commit}")"
+            [[ "$(git cat-file -t "$EXPECTED_SHA")" == commit ]]
+            if ! git merge-base --is-ancestor "$EXPECTED_SHA" "$approved_tip"; then
+              echo "::error::SHA не входит в историю целевой ветки $RELEASE_LANE"
+              exit 1
+            fi
+            git -c core.hooksPath=/dev/null checkout --detach "$EXPECTED_SHA"
+          fi
+          actual="$(git rev-parse --verify HEAD)"
+          printf 'CI проверяет %s\n' "$actual" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$actual" == "$EXPECTED_SHA" ]]
 
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
+          cache: ${{ (inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
 
       - run: npm ci
 
@@ -57,34 +164,115 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coverage-${{ inputs.ref || github.sha }}
+          name: coverage-${{ needs.trust-ref.outputs.sha }}
           path: coverage/lcov.info
           retention-days: 14
 
-      - name: Установка браузера
-        run: npx playwright install --with-deps chromium
+      # Если обычный Playwright-прогон меняет набор проектов, не оставляем новый проект без проверки.
+      - name: Полнота разделения E2E
+        run: |
+          set -euo pipefail
+          npm run --silent test:e2e -- --list --reporter=json > "$RUNNER_TEMP/ci-playwright-projects.json"
+          node -e '
+            const names = require(process.argv[1]).config.projects.map(({name}) => name).sort();
+            if (JSON.stringify(names) !== JSON.stringify(["desktop", "mobile"])) {
+              throw new Error("Ожидались обязательные E2E desktop и mobile; найдены: " + names.join(", "));
+            }
+          ' "$RUNNER_TEMP/ci-playwright-projects.json"
 
-      - name: E2E-тесты
-        run: npm run test:e2e
+  e2e-desktop:
+    needs: trust-ref
+    name: E2E desktop
+    uses: ./.github/workflows/ci-e2e.yml
+    with:
+      ref: ${{ needs.trust-ref.outputs.sha }}
+      lane: ${{ inputs.lane }}
+      cache-npm: ${{ inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      project: desktop
 
-      # при падении сохраняем отчёт, трассы, снимки экрана и видео
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
+  e2e-mobile:
+    needs: trust-ref
+    name: E2E mobile
+    uses: ./.github/workflows/ci-e2e.yml
+    with:
+      ref: ${{ needs.trust-ref.outputs.sha }}
+      lane: ${{ inputs.lane }}
+      cache-npm: ${{ inputs.ref == '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      project: mobile
+
+  test:
+    # Постоянное имя обязательной проверки защищённых веток.
+    name: Тесты
+    needs: [trust-ref, quality, e2e-desktop, e2e-mobile]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Все обязательные тесты прошли
+        env:
+          EXPECTED_SHA: ${{ needs.trust-ref.outputs.sha }}
+          QUALITY: ${{ needs.quality.result }}
+          DESKTOP: ${{ needs.e2e-desktop.result }}
+          MOBILE: ${{ needs.e2e-mobile.result }}
+        run: |
+          set -euo pipefail
+          printf 'SHA: %s\nПроверки кода: %s\nE2E desktop: %s\nE2E mobile: %s\n' \
+            "$EXPECTED_SHA" "$QUALITY" "$DESKTOP" "$MOBILE" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$QUALITY" = success && "$DESKTOP" = success && "$MOBILE" = success ]]
 
   secrets:
+    needs: trust-ref
     name: Поиск секретов
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
           fetch-depth: 0
+      - uses: actions/checkout@v5
+        if: github.event_name == 'pull_request' && inputs.lane == 'develop'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Проверяемый коммит
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ needs.trust-ref.outputs.sha }}
+          RELEASE_LANE: ${{ inputs.lane }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ -n "$RELEASE_LANE" && "$EVENT_NAME" != pull_request ]]; then
+            # The initial checkout is the event SHA, never a release input.
+            [[ "$(git rev-parse --verify HEAD)" == "$EVENT_SHA" ]]
+            case "$EVENT_NAME:$EVENT_REF" in
+              push:refs/heads/main|push:refs/heads/develop|workflow_dispatch:refs/heads/main|workflow_dispatch:refs/heads/develop) ;;
+              *) echo "::error::Недопустимый контекст публикации"; exit 1 ;;
+            esac
+            case "$RELEASE_LANE" in
+              main|develop) ;;
+              *) echo "::error::Неизвестная целевая ветка публикации"; exit 1 ;;
+            esac
+            approved_tip="$(git rev-parse --verify "refs/remotes/origin/${RELEASE_LANE}^{commit}")"
+            [[ "$(git cat-file -t "$EXPECTED_SHA")" == commit ]]
+            if ! git merge-base --is-ancestor "$EXPECTED_SHA" "$approved_tip"; then
+              echo "::error::SHA не входит в историю целевой ветки $RELEASE_LANE"
+              exit 1
+            fi
+            git -c core.hooksPath=/dev/null checkout --detach "$EXPECTED_SHA"
+          fi
+          actual="$(git rev-parse --verify HEAD)"
+          printf 'Поиск секретов проверяет %s\n' "$actual" | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$actual" == "$EXPECTED_SHA" ]]
+
       # Gitleaks ищет ключи и пароли во всей истории; бинарник ставим напрямую — без лицензии GitHub Action
       - name: Gitleaks
         run: |

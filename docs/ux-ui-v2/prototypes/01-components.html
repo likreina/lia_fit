@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STREBIVO — витрина компонентов</title>
+<link rel="stylesheet" href="../../../tests/preview/fonts.css">
+
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#ECECEC,#0A0A0A);--pgink:light-dark(#111,#EDEDED);--pgmute:light-dark(#5C5C5C,#A3A3A3);--pgline:light-dark(#D6D6D6,#2C2C2C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--pgink);font:16px/24px Inter,system-ui,sans-serif;overflow-x:clip}
+.top{max-width:1240px;margin:0 auto;padding:24px 16px 8px}
+.top h1{font-size:32px;line-height:40px;margin:0 0 8px;font-weight:700}
+.top p{margin:0;color:var(--pgmute);max-width:80ch}
+.toc{position:sticky;top:0;z-index:5;background:var(--pg);border-bottom:1px solid var(--pgline)}
+.toc .in{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:8px;overflow-x:auto;align-items:center}
+.toc a{flex:none;font-size:14px;color:var(--pgink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
+.toc label{flex:none;margin-left:auto;font-size:14px;display:inline-flex;gap:8px;align-items:center;min-height:44px;padding-left:16px}
+html{scroll-padding-top:64px}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 64px}
+.sec{margin-top:32px}
+.sec>h2{font-size:20px;line-height:28px;margin:0 0 4px;font-weight:600}
+.sec>p{margin:0 0 16px;color:var(--pgmute);max-width:80ch;font-size:14px;line-height:20px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+.pair>.app{border-radius:8px;border:1px solid var(--pgline);overflow:hidden;padding:16px;container-type:inline-size}
+.tl{font-size:14px;font-weight:600;padding:4px 16px;border-bottom:1px solid var(--line);color:var(--mute);margin:-16px -16px 16px}
+/* STREBIVO DS 2.0 — общий слой для всех прототипов. Значения только из tokens.css и DESIGN.md:
+   отступы 4·8·16·24·32·48·64; радиусы --r 6 (кнопки, поля, чипы, плашки), --rl 8 (карточки, листы, окна), круг — только метки, кольца и бегунок переключателя;
+   шрифт 14/20 · 16/24 · 20/28 · 28/36 (компьютер 32/40) · 40/44; цель касания 44 × 44. */
+.app{--bg:#F5F5F5;--card:#FFFFFF;--card2:#F7F7F7;--ink:#111111;--mute:#5C5C5C;--line:#E3E3E3;--soft:#F4F4F4;
+ --acc:#D62D20;--acc2:#B8241A;--acc-ink:#C42A1E;--on-acc:#FFFFFF;--accsoft:rgba(214,45,32,.07);
+ --ok:#1F7A3A;--ok-soft:#E7F4EC;--warn:#8A4B00;--warn-soft:#FBF0DD;--err:#B42318;--err-soft:#FCEBE9;
+ --d1:#111111;--d2:#2F6FB5;--d3:#C77700;--d4:#7A4BB0;--scrim:rgba(0,0,0,.4);
+ --s0:4px;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;
+ --r:6px;--rl:8px;--tap:44px;--bar:64px;
+ background:var(--bg);color:var(--ink);font:400 16px/24px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.app.dk{--bg:#101010;--card:#191919;--card2:#252525;--ink:#F5F5F5;--mute:#AAAAAA;--line:#343434;--soft:#1A1A1A;
+ --acc2:#E5463A;--acc-ink:#F0473A;--accsoft:rgba(240,71,58,.12);--ok:#48B68A;--ok-soft:#12291D;--warn:#F5B547;--warn-soft:#33260E;--err:#DC7272;--err-soft:#341818;
+ --d1:#F5F5F5;--d2:#6FA8E8;--d3:#F0A23A;--d4:#B590E6;--scrim:rgba(0,0,0,.6)}
+.app *,.app *::before,.app *::after{box-sizing:border-box;min-width:0}
+:where(.app) :is(button,a,input,select){font:inherit;color:inherit}
+:where(.app) button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:where(.app) a{text-decoration:none}
+.app :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app h1,.app h2,.app h3,.app p{margin:0}
+/* шрифт */
+.t-h1{font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.01em}
+.t-h2{font-size:20px;line-height:28px;font-weight:600}
+.t-big{font-size:40px;line-height:44px;font-weight:600}
+.t-b{font-size:16px;line-height:24px}
+.t-s,.sub{font-size:14px;line-height:20px;color:var(--mute)}
+.lbl{font-size:14px;line-height:20px;color:var(--mute)}
+@container (min-width:900px){.t-h1{font-size:32px;line-height:40px}}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:16px;height:16px}
+.row{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center}
+.col{display:grid;gap:var(--s2)}
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:48px;padding:0 var(--s3);border-radius:var(--r);font-weight:600;font-size:16px;line-height:24px;white-space:nowrap}
+.btn.p{background:var(--acc);color:var(--on-acc)}
+.btn.p:active,.btn.p.pr{background:var(--acc2)}
+.btn.s{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.s:active,.btn.s.pr{background:var(--soft)}
+.btn.sm{min-height:44px;padding:0 var(--s2)}
+.btn.w{width:100%}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.lnk{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap);text-decoration:underline;text-underline-offset:3px;font-size:16px}
+.lnk.sm{font-size:14px}
+.lnk.d{color:var(--err)}
+.ib{width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);flex:none}
+.ib.b{box-shadow:inset 0 0 0 1px var(--line)}
+.ib:active{background:var(--soft)}
+/* чип: зона касания 44, видимая плашка 36 (рисуется ::before) */
+.chip{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:var(--s0);min-height:var(--tap);min-width:var(--tap);padding:0 var(--s2);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;flex:none}
+.chip::before{content:"";position:absolute;inset:var(--s0) 0;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);z-index:-1}
+.chip.on{color:var(--bg)}
+.chip.on::before{background:var(--ink);box-shadow:none}
+.chip[disabled]{opacity:.4}
+.chips{display:flex;gap:var(--s1);overflow-x:auto;scrollbar-width:none;padding:0 var(--s2);margin:0 calc(-1 * var(--s2))}
+.chips::-webkit-scrollbar{display:none}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.seg button{min-height:var(--tap);padding:0 var(--s2);font-size:14px;font-weight:500}
+.seg button+button{box-shadow:inset 1px 0 0 var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+/* переключатель: зона 44 × 52, дорожка 24 × 40 */
+.sw{position:relative;width:52px;height:var(--tap);flex:none}
+.sw::before{content:"";position:absolute;left:6px;top:10px;width:40px;height:24px;border-radius:12px;background:var(--line)}
+.sw::after{content:"";position:absolute;left:10px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--card);transition:transform .15s}
+.sw[aria-checked=true]::before{background:var(--ink)}
+.sw[aria-checked=true]::after{transform:translateX(16px);background:var(--bg)}
+/* поля */
+.fld{display:grid;gap:var(--s0)}
+.fld label{font-size:14px;line-height:20px;color:var(--mute)}
+.fld input,.fld .sel{height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);font-size:16px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.fld input::placeholder{color:var(--mute)}
+.fld.f input,.fld input:focus{outline:0;box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink)}
+.fld.e input{border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)}
+.fld .msg{font-size:14px;line-height:20px;display:flex;gap:var(--s0);align-items:center;color:var(--mute)}
+.fld.e .msg{color:var(--err)}
+.fld.x input{opacity:.45}
+.srch{display:flex;align-items:center;gap:var(--s1);height:48px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 var(--s2);color:var(--mute)}
+.srch input{border:0;background:none;outline:0;height:100%;flex:1;font-size:16px;color:var(--ink)}
+.srch:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.app .srch input:focus-visible{outline:0}
+/* степпер */
+.stp .f{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;height:52px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.stp .f button{font-size:20px}
+.stp .v{display:flex;align-items:center;justify-content:center;border-inline:1px solid var(--line);font-size:20px;font-weight:600}
+.stp.g .v{color:var(--mute);font-weight:400}
+.stp.fo .f{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.stp.x{opacity:.45}
+/* шапка раздела */
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s1)}
+.hdr .d{font-size:14px;line-height:20px;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:var(--s0);min-height:56px}
+.bar .tt{flex:1;font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* карточки и строки */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rl)}
+.card.pad{padding:var(--s2)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:56px;padding:var(--s1) var(--s2);border-top:1px solid var(--line);width:100%;text-align:left}
+.li:first-child{border-top:0}
+.li .v{color:var(--mute);font-size:14px;white-space:nowrap}
+.li b{font-weight:600}
+.empty{text-align:center;padding:var(--s3) var(--s2)}
+.empty .ei{width:48px;height:48px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;margin-bottom:var(--s1)}
+/* показатели */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:var(--s2)}
+.stats>div{padding:0 var(--s1);border-left:1px solid var(--line)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats b{display:block;font-size:20px;line-height:28px;font-weight:600}
+.dl{font-size:14px;font-weight:600}
+.dl.up{color:var(--ok)}.dl.dn{color:var(--mute)}
+.na{color:var(--mute);font-weight:400}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:20px;color:var(--mute)}
+.ring svg{width:72px;height:72px}
+.ring b{color:var(--ink);font-weight:600}
+/* справочные плашки (не нажимаются — 32; нажимаемые — зона 44) */
+.ti{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:0 var(--s1);border-radius:var(--r);font-size:14px;line-height:20px;white-space:nowrap}
+.ti b{font-weight:600}
+.ti.prev{color:var(--mute);padding-left:0}.ti.pr{box-shadow:inset 0 0 0 1px var(--ink)}.ti.plan{background:var(--ink);color:var(--bg)}
+button.ti{position:relative;isolation:isolate;min-height:var(--tap)}
+.ti.rec::before{content:"";position:absolute;inset:6px 0;border:1px dashed var(--mute);border-radius:var(--r);z-index:-1}
+.ti.rec b{text-decoration:underline;text-underline-offset:3px}
+/* метки подходов */
+.dt{display:inline-flex;align-items:center;gap:var(--s0);min-height:var(--tap);padding:0 var(--s1);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:600}
+.dt i{font-style:normal;font-size:14px;line-height:20px;font-weight:700}
+.dt.dn{background:var(--ink);color:var(--bg);box-shadow:none}.dt.cu{box-shadow:inset 0 0 0 2px var(--ink)}.dt.pl{color:var(--mute)}
+.scale{display:grid;gap:var(--s1)}
+.scale button{min-height:var(--tap);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500}
+.scale button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+/* уведомления */
+.bn{display:flex;gap:var(--s1);align-items:flex-start;padding:var(--s1) var(--s2);border-radius:var(--r);font-size:14px;line-height:20px}
+.bn>svg{margin-top:2px}
+.bn b{font-weight:600}
+.bn.i{background:var(--card2);border:1px solid var(--line)}
+.bn.w{background:var(--warn-soft)}.bn.w>svg{color:var(--warn)}
+.bn.e{background:var(--err-soft)}.bn.e>svg{color:var(--err)}
+.bn.o{background:var(--ok-soft)}.bn.o>svg{color:var(--ok)}
+.tip{border:1px dashed var(--mute);border-radius:var(--rl);padding:var(--s2);font-size:14px;line-height:20px}
+.toast{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);background:var(--ink);color:var(--bg);border-radius:var(--rl);padding:0 0 0 var(--s2);font-size:14px;line-height:20px;min-height:48px}
+.toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);min-width:var(--tap);flex:none;padding:0 var(--s2)}
+/* состояние сохранения: 4 состояния + только просмотр */
+.sync{display:inline-flex;align-items:center;gap:var(--s0);min-height:32px;padding:6px var(--s1);border-radius:var(--r);font-size:14px;line-height:20px}
+button.sync{min-height:var(--tap)}
+.sync.sdev{box-shadow:inset 0 0 0 1px var(--line)}
+.sync.spend{background:var(--card2);box-shadow:inset 0 0 0 1px var(--mute)}
+.sync.sok{color:var(--ink)}.sync.sok svg{color:var(--ok)}
+.sync.serr{background:var(--err-soft)}.sync.serr svg{color:var(--err)}
+.sync.sro{color:var(--mute)}
+/* график с выбором точки */
+.pt{cursor:pointer}
+.ptsel{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.tipbox{display:inline-grid;gap:0;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:var(--s0) var(--s1);font-size:14px;line-height:20px}
+.tipbox a,.tipbox button{color:var(--bg);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);display:inline-flex;align-items:center;font-weight:600}
+/* таблица */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{font-weight:500;color:var(--mute);text-align:left;padding:0 var(--s1) var(--s1)}
+.tbl td{padding:var(--s1);border-top:1px solid var(--line)}
+.tbl :is(td,th):first-child{padding-left:0}.tbl :is(td,th):last-child{padding-right:0}
+.tbl .n{text-align:right}
+.tbl tr.h td{background:var(--accsoft)}
+/* график */
+.chart svg{display:block;width:100%;max-width:440px;height:auto}
+.chart text{font:400 14px Inter,system-ui,sans-serif;fill:var(--mute)}
+.leg{display:flex;gap:var(--s2);flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:var(--s1)}
+.leg span{display:inline-flex;align-items:center;gap:var(--s0)}
+.leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* лист и диалог */
+.scrim{background:var(--scrim)}
+.sheet{background:var(--card);border-radius:var(--rl) var(--rl) 0 0;padding:var(--s1) var(--s2) var(--s2)}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:0 auto var(--s2)}
+.sheet .it{display:block;width:100%;text-align:left;padding:var(--s1) 0;border-top:1px solid var(--line);min-height:56px}
+.sheet .it b{display:block;font-weight:600}.sheet .it span{font-size:14px;line-height:20px;color:var(--mute)}
+.dlg{background:var(--card);border-radius:var(--rl);padding:var(--s3);border:1px solid var(--line)}
+/* меню «⋯» */
+.menu{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:var(--s0) 0;min-width:200px}
+.menu button{display:flex;align-items:center;width:100%;min-height:var(--tap);padding:0 var(--s2);text-align:left}
+.menu button:hover{background:var(--soft)}
+/* навигация */
+.bnav{display:flex;border-top:1px solid var(--line);background:var(--bg);height:var(--bar)}
+.bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:20px;color:var(--mute);font-weight:500;min-width:var(--tap)}
+.bnav .on{color:var(--ink);font-weight:600}.bnav .on svg{color:var(--acc-ink)}
+.snav a,.snav button{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s2);border-radius:var(--r);color:var(--mute);font-weight:500;width:100%;text-align:left}
+.snav .on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}.snav .on svg{color:var(--acc-ink)}
+/* панель действия и таймер */
+.foot{border-top:1px solid var(--line);padding:var(--s1) 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1)}
+.rbar{height:4px;background:var(--soft)}.rbar i{display:block;height:100%;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
+
+/* только для витрины */
+.cap{font-size:14px;line-height:20px;color:var(--mute);margin-top:var(--s0)}
+.swt{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--s1);align-items:center;font-size:14px;line-height:20px}
+.swt i{width:32px;height:32px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line)}
+.swt b{font-weight:600;display:block}
+.ty>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);border-top:1px solid var(--line);padding:var(--s1) 0}
+.sp{display:flex;align-items:flex-end;gap:var(--s2);flex-wrap:wrap}
+.sp>div{display:flex;flex-direction:column;align-items:center;font-size:14px;color:var(--mute);gap:var(--s0)}
+.sp i{background:var(--acc);display:block}
+.mock{border-radius:var(--rl);overflow:hidden;border:1px solid var(--line)}
+.rest{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s2);align-items:center;padding-top:var(--s1)}
+.rest .tm{font-size:28px;line-height:36px;font-weight:600}
+.rest .tm small{display:block;font-size:14px;line-height:20px;font-weight:400;color:var(--mute)}
+.rest .adj{display:flex;gap:var(--s1);justify-content:flex-end;flex-wrap:wrap}
+.rest .adj button{min-height:var(--tap);padding:0 var(--s2);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r);font-weight:600;font-size:14px}
+.zt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);font-size:14px;line-height:20px}
+.zt>div{padding:var(--s1) var(--s1) var(--s1) 0;border-top:1px solid var(--line)}
+.zt>.h{color:var(--mute);border-top:0}
+.st-tag{display:inline-block;font-size:14px;line-height:20px;font-weight:600;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r);padding:0 var(--s0);margin-left:var(--s1)}
+/* показ зон касания */
+.showhit .app :is(button,a,[role=switch],input){outline:1px dashed #2F6FB5;outline-offset:-1px}
+.showhit .app :is(button,a,[role=switch],input).small{outline:2px solid #B42318}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Витрина компонентов 2.0 — финальная</h1>
+  <p>Все значения взяты из утверждённых <code>tokens.css</code> и DESIGN.md: отступы 4 · 8 · 16 · 24 · 32 · 48 · 64, радиусы 6 и 8, пять размеров шрифта, зона касания не меньше 44 × 44. Этот же файл стилей подключён ко всем прототипам. Включи «Зоны касания» — пунктиром обведена область нажатия каждого элемента; элемент меньше 44 px подсветился бы красным.</p>
+</header>
+<nav class="toc" aria-label="Разделы витрины"><div class="in" id="toc"></div></nav>
+<main id="main"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const I={chk:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',right:'<path d="M9 6l6 6-6 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+ err:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',bar:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/>',
+ prog:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9M4 13a8 8 0 0 0 14.3 4.9"/><path d="M5 3v4h4M19 21v-4h-4"/>',book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ ruler:'<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',steps:'<path d="M8 4c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM16 10c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5z"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/>',cloudoff:'<path d="M7 18h10M17.6 10a6 6 0 0 0-9-3.4M6.1 9.6A4.2 4.2 0 0 0 7 18M4 4l16 16"/>',download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',scan:'<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 12h10"/>',star:'<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',pill:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M10 8.5l4 6"/>',moon:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+ run:'<circle cx="14" cy="4.5" r="1.5"/><path d="M6 20l4-5 3 2 1-5 3 3h3M10 9l3-2 2 3"/>',kbd:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+
+const cap=t=>`<div class="cap">${t}</div>`;
+const ring=(p,t,acc)=>`<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="38" cy="38" r="32" fill="none" stroke="${acc?'var(--acc)':'var(--ink)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(p*201).toFixed(1)} 201" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)" font-family="Inter">${t}</text></svg>`;
+const S=[
+ ['color','Цвета','Смысловые токены. Каждый цвет — со вторым признаком: иконкой, стрелкой или подписью.',dk=>{
+  const c=dk?{bg:'#101010',card:'#191919',ink:'#F5F5F5',mute:'#AAAAAA',line:'#343434',acc:'#D62D20',ok:'#48B68A',warn:'#F5B547',err:'#DC7272',d2:'#6FA8E8',d3:'#F0A23A',d4:'#B590E6'}:{bg:'#F5F5F5',card:'#FFFFFF',ink:'#111111',mute:'#5C5C5C',line:'#E3E3E3',acc:'#D62D20',ok:'#1F7A3A',warn:'#8A4B00',err:'#B42318',d2:'#2F6FB5',d3:'#C77700',d4:'#7A4BB0'};
+  const L=[['bg','--bg','фон'],['card','--card','карточки, листы'],['ink','--ink','текст, выбранное, сделанное'],['mute','--mute','подписи, прошлый раз'],['line','--line','линии и рамки'],['acc','--acc','главное действие, активное'],['ok','--ok','рост · стрелка ↑'],['warn','--warn','ограничение · ⚠'],['err','--err','ошибка, опасное'],['d2','--d2','данные 2'],['d3','--d3','данные 3'],['d4','--d4','данные 4']];
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s2)">${L.map(([k,t,d])=>`<div class="swt"><i style="background:${c[k]}"></i><div><b>${t}</b>${c[k]} · ${d}</div></div>`).join('')}</div>${cap('Значения --bg, --card, --line тёмной темы приведены к tokens.css (#101010, #191919, #343434).')}`}],
+ ['type','Шрифт','Inter, табличные цифры. Только утверждённые размеры DESIGN.md — вместо 32 размеров в main.css и 7 в прошлой версии витрины.',dk=>`<div class="ty">${[['Заголовок экрана','28/36 · 700 (компьютер 32/40)',28,700],['Крупная цифра','40/44 · 600',40,600],['Заголовок блока, цифры показателей','20/28 · 600',20,600],['Основной текст, поля ввода','16/24 · 400',16,400],['Подпись, меню, чипы, таблицы, оси графиков','14/20 · 400 · --mute',14,400]].map(([n,d,z,w])=>`<div><span style="font-size:${Math.min(z,32)}px;line-height:1.2;font-weight:${w}">${n}</span><span class="lbl">${d}</span></div>`).join('')}</div>${cap('Убраны неутверждённые 24/28 и 12/16. Самый мелкий текст — 14 px.')}`],
+ ['space','Отступы, радиусы, высоты','Шаг отступов — 4 · 8 · 16 · 24 · 32 · 48 · 64 (12 убран). Радиусы — из tokens.css: 6 (--r, --rs) и 8 (--rl). Высоты элементов: 44 — обычные, 48 — главная кнопка и поля, 52 — степпер, 56 — строка списка и шапка.',dk=>`<div class="sp">${[4,8,16,24,32,48,64].map(v=>`<div><i style="width:${v}px;height:${v}px"></i>${v}</div>`).join('')}</div><div class="row" style="margin-top:var(--s3);gap:var(--s2)">${[['6px','6 · кнопки, поля, чипы, плашки'],['8px','8 · карточки, листы, окна'],['50%','круг · метки, кольца']].map(([r,t])=>`<div style="text-align:center;width:120px"><div style="margin:0 auto;width:56px;height:40px;box-shadow:inset 0 0 0 2px var(--ink);border-radius:${r}"></div>${cap(t)}</div>`).join('')}</div><div class="row" style="margin-top:var(--s2);gap:var(--s2);align-items:flex-end">${[44,48,52,56].map(h=>`<div style="text-align:center"><div style="width:48px;height:${h}px;background:var(--soft);border-radius:var(--r)"></div>${cap(h+' px')}</div>`).join('')}</div>`],
+ ['touch','Зоны касания 44 × 44','Мелкие элементы сохраняют аккуратный вид, но нажимаются по полной высоте: элемент 44 px, видимая рамка рисуется внутри. Так устроены чипы, переключатели, нажимаемые плашки и ссылки.',dk=>`<div class="col"><div class="row" style="gap:var(--s3)"><div><div style="position:relative;display:inline-block;outline:1px dashed var(--d2);outline-offset:0"><button class="chip on">Силовые</button></div>${cap('Чип: видимый 36, касание 44')}</div><div><div style="display:inline-block;outline:1px dashed var(--d2)"><button class="sw" role="switch" aria-checked="true" aria-label="Пример"></button></div>${cap('Переключатель: дорожка 24 × 40, касание 44 × 52')}</div><div><div style="display:inline-block;outline:1px dashed var(--d2)"><button class="ti rec">${ic('bulb','s')}Совет: <b>72,5</b></button></div>${cap('Нажимаемая плашка: видимая 32, касание 44')}</div></div>${cap('Между соседними целями — не меньше 8 px, зоны не перекрываются. Ненажимаемые плашки могут быть ниже 44 (32 px).')}</div>`],
+ ['btn','Кнопки','На экране одна красная кнопка. Второстепенные — рамка; редкие — ссылка; опасные — текст цвета ошибки и подтверждение. Углы 6 px по --r.',dk=>`<div class="col"><div class="row"><button class="btn p">${ic('chk','s')}Подход готов</button><button class="btn p pr">Нажата</button><button class="btn p" disabled>Недоступна</button></div>${cap('Главная 48: обычная · нажата · недоступна')}<div class="row"><button class="btn s">Отдых</button><button class="btn s sm">Малая 44</button><button class="btn s" disabled>Недоступна</button></div>${cap('Второстепенная 48 и малая 44')}<div class="row"><button class="lnk">Записать прошлую</button><button class="lnk d">Убрать из тренировки</button><button class="ib b" aria-label="Заменить">${ic('swap')}</button><button class="ib b" aria-label="Ещё">${ic('more')}</button><button class="ib" aria-label="Назад">${ic('back')}</button></div>${cap('Ссылка 44 · опасное действие · иконки 44 × 44')}</div>`],
+ ['chips','Чипы, сегменты, переключатели','Чип — выбор из нескольких (фильтр, подраздел). Сегмент — 2–4 взаимоисключающих вида. Переключатель — вкл/выкл настройки.',dk=>`<div class="col"><div class="row"><button class="chip">Все виды</button><button class="chip on">Силовые</button><button class="chip">Бег ${ic('down','s')}</button><button class="chip" disabled>Плавание</button></div>${cap('Чип: обычный · выбран · с меню · недоступен')}<div class="row"><div class="seg"><button class="on">Фокус</button><button>Все подходы</button></div><div class="seg"><button>Неделя</button><button class="on">Месяц</button><button>Свои даты</button></div></div>${cap('Сегмент 44')}<div class="card">${[['Автозапуск отдыха',false],['Показывать самочувствие',true]].map(([t,v])=>`<div class="li"><span>${t}</span><button class="sw" role="switch" aria-checked="${v}" aria-label="${t}" data-sw></button></div>`).join('')}</div>${cap('Переключатель в строке настроек (нажимается)')}</div>`],
+ ['fields','Поля ввода','Шрифт 16 px (iOS не увеличивает страницу). Цифры — inputmode decimal / numeric. Ошибка — текстом и иконкой.',dk=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s2)"><div class="fld"><label>Название</label><input placeholder="Например, Ноги"></div><div class="fld"><label>Вес, кг</label><input value="61,1" inputmode="decimal"></div><div class="fld e"><label>Пульс</label><input value="320"><span class="msg">${ic('err','s')}Больше 250 — проверь</span></div><div class="fld x"><label>Зал</label><input value="Фитнес-клуб" disabled></div><div class="fld"><label>Зал (выбор)</label><button class="sel">Фитнес-клуб ${ic('down','s')}</button></div><div class="fld"><label>Поиск</label><div class="srch">${ic('search','s')}<input placeholder="Упражнение"></div></div></div>${cap('Пусто · заполнено · ошибка · недоступно · выбор (нижний лист вместо системного списка) · поиск')}`],
+ ['stepper','Степпер','Число — поле ввода. Серое — из прошлого раза, ещё не подтверждено.',dk=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s2)">${[['','Заполнено','72,5'],['g','Из прошлого раза','70'],['fo','Фокус','72,5'],['x','Недоступно','—']].map(([c,l,v])=>`<div class="stp ${c}"><div class="lbl" style="margin-bottom:var(--s0)">${l}</div><div class="f"><button aria-label="Меньше">−</button><span class="v">${v}</span><button aria-label="Больше">+</button></div></div>`).join('')}</div>`],
+ ['header','Шапки трёх уровней','Раздел: заголовок 28 + чипы подразделов. Вложенный экран: «‹ Назад» + название. Полноэкранный режим (тренировка, форма): «Закрыть» + название + действие текстом.',dk=>`<div class="col"><div><div class="hdr"><div><div class="d">Прогресс</div><h3 class="t-h1">Силовые</h3></div><div class="row" style="gap:0"><button class="ib" aria-label="Фильтр">${ic('filter')}</button><button class="ib" aria-label="Ещё">${ic('more')}</button></div></div><div class="chips" style="margin-top:var(--s1)">${['Общий','Силовые','Мышцы','Восстановление','Вес и замеры','Шаги'].map((t,i)=>`<button class="chip ${i===1?'on':''}">${t}</button>`).join('')}</div></div>${cap('1 · Раздел')}<div class="bar" style="border-bottom:1px solid var(--line)"><button class="ib" aria-label="Назад">${ic('back')}</button><span class="tt">Ягодичный мост</span><button class="ib" aria-label="Ещё">${ic('more')}</button></div>${cap('2 · Вложенный экран: стрелка возвращает в список на ту же позицию')}<div class="bar" style="border-bottom:1px solid var(--line)"><button class="ib" aria-label="Закрыть">${ic('close')}</button><span class="tt">Запись тренировки</span><button class="btn s sm">Сохранить</button></div>${cap('3 · Полноэкранный режим')}</div>`],
+ ['card','Карточка, строка, пустое состояние','Карточка без тени: фон --card и линия. Карточка в карточке запрещена.',dk=>`<div class="col"><div class="card">${[['Ягодичный мост','75 × 10'],['Бег 10 км','54:10'],['Планка','1:20']].map(([a,b])=>`<button class="li"><span>${a}</span><span class="v">${b}</span></button>`).join('')}</div>${cap('Строка 56, нажимается целиком')}<div class="card empty"><div class="ei">${ic('list')}</div><div><b>Пока нет тренировок</b></div><p class="sub" style="margin:var(--s0) 0 var(--s2)">Запиши первую — здесь появится история.</p><button class="btn s">Записать тренировку</button></div></div>`],
+ ['stat','Показатели: ноль и «нет данных»','Ноль — это факт («0 шагов за день, данные пришли»). Нет данных — «—» и причина. Кольцо — только при цели и данных.',dk=>`<div class="col"><div class="card stats"><div><div class="lbl">Тренировок</div><b>0</b><span class="lbl">на этой неделе</span></div><div><div class="lbl">Шаги</div><b class="na">—</b><span class="lbl">не подключены</span></div><div><div class="lbl">Рост силы</div><b class="na">—</b><span class="lbl">мало данных</span></div></div>${cap('Фактический ноль — обычной цифрой · нет данных — серым «—» с причиной')}<div class="zt"><div class="h">Показатель</div><div class="h">Ноль, когда</div><div class="h">«—», когда</div>${[['Тренировки за неделю','неделя идёт, тренировок не было','—'],['Калории дня','никогда: пустой день — «ничего не записано»','нет записей'],['Вода','отмечено 0 стаканов','не отмечали'],['Шаги','источник прислал 0','нет источника или данных за день'],['Объём, %, среднее','—','мало наблюдений; показываем число наблюдений'],['День на графике','—','пропуск в линии, подпись «нет отметки»']].map(r=>r.map(x=>`<div>${x}</div>`).join('')).join('')}</div><div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);padding:var(--s2)"><div class="ring">${ring(.67,'2/3',1)}<b>Тренировки</b>цель недели</div><div class="ring">${ring(.25,'25 %')}<b>Питание</b>от нормы</div><div class="ring"><div class="t-big" style="line-height:72px">2</div><b>тренировки</b><button class="lnk sm">Задать цель</button></div></div>${cap('Кольцо цели · кольцо данных · без цели — число')}</div>`],
+ ['tags','Справочные плашки','Четыре вида справки различаются формой, иконкой и подписью.',dk=>`<div class="row"><span class="ti plan">${ic('clip','s')}Тренер: <b>14 × 10</b></span><span class="ti prev">${ic('clock','s')}Прошлый раз 5 дек: <b>70 × 10</b></span><span class="ti pr">${ic('cup','s')}Рекорд <b>75 × 10</b></span><button class="ti rec">${ic('bulb','s')}Совет: <b>72,5 кг</b></button></div>${cap('Тренер · прошлый результат · рекорд · совет (нажимается — подставляет вес)')}`],
+ ['sets','Метки подходов и шкалы','Метки — схема подходов; тап открывает подход. Шкалы — как хранятся: 4 оценки настроения и 3 уровня подшкал.',dk=>`<div class="col"><div class="row"><button class="dt dn"><i>Р</i>20×10</button><button class="dt dn">70×10</button><button class="dt cu">70×10</button><button class="dt">72,5×10</button><button class="dt pl">70×10</button><button class="dt"><i>Д</i>15×8</button></div>${cap('Разминка · сделан · текущий · по плану · по прошлому · дроп-сет')}<div class="scale" style="grid-template-columns:repeat(4,1fr)"><button>отлично</button><button class="on">хорошо</button><button>так себе</button><button>плохо</button></div><div class="scale" style="grid-template-columns:repeat(3,1fr)"><button>плохо</button><button>средне</button><button class="on">хорошо</button></div></div>`],
+ ['notice','Уведомления','Плашки внутри экрана; совет — отдельно от фактов; тост — над нижним меню.',dk=>`<div class="col"><div class="bn i">${ic('info','s')}<div><b>Замена.</b> По программе — «Выпады с гантелями».</div></div><div class="bn w">${ic('warn','s')}<div><b>Прошлый результат несопоставим.</b> Другой зал — справочно.</div></div><div class="bn e">${ic('err','s')}<div><b>Не удалось сохранить.</b> Запись осталась на устройстве.</div></div><div class="bn o">${ic('ok','s')}<div><b>Сохранено.</b></div></div><div class="tip"><b>Подсказка</b> — общее правило, не вывод из твоих данных.</div><div class="toast"><span>Тренировка сохранена</span><button>Отменить</button></div></div>`],
+ ['table','Таблица','Цифры справа, табличные; выделенная строка — фон акцента 7 %. На телефоне — не больше 4 колонок.',dk=>`<table class="tbl"><thead><tr><th>Дата</th><th>Упражнение</th><th class="n">Вес</th><th class="n">Повт.</th></tr></thead><tbody><tr><td>12.12</td><td>Ягодичный мост</td><td class="n">75</td><td class="n">10</td></tr><tr class="h"><td>08.12</td><td>Тяга блока</td><td class="n">47,5</td><td class="n">12</td></tr><tr><td>05.12</td><td>Жим гантелей</td><td class="n">15</td><td class="n">10</td></tr></tbody></table>`],
+ ['chart','Графики','Оси — 14 px --mute; ряд — --ink; рекорд — акцент с подписью; категории — палитра данных с подписью у столбца. Пустой день — разрыв линии. Мало данных — текст.',dk=>`<div class="col"><div class="chart"><svg viewBox="0 0 340 140" role="img" aria-label="Сила по неделям"><g stroke="var(--line)">${[24,56,88].map(y=>`<line x1="32" x2="336" y1="${y}" y2="${y}"/>`).join('')}</g>${[['17',24],['14',56],['11',88]].map(([t,y])=>`<text x="0" y="${y+5}">${t}</text>`).join('')}<text x="32" y="132">17.09</text><text x="150" y="132">27.10</text><text x="284" y="132">29.11</text><polyline fill="none" stroke="var(--ink)" stroke-width="2" points="34,96 74,88 114,78 154,70"/><polyline fill="none" stroke="var(--ink)" stroke-width="2" points="234,52 274,44 330,30"/><line x1="154" y1="70" x2="234" y2="52" stroke="var(--mute)" stroke-dasharray="3 4"/><circle cx="330" cy="30" r="5" fill="var(--acc)"/><text x="230" y="18" fill="var(--ink)" font-weight="600">рекорд 17,3</text><text x="168" y="86">нет данных</text></svg></div>${cap('Разрыв — пунктир с подписью, а не падение к нулю')}<div class="card pad"><b>Динамика веса</b><p class="sub" style="margin-top:var(--s0)">Нужно хотя бы 2 замера — сейчас 1.</p></div></div>`],
+ ['sheet','Лист, диалог, меню','Лист — меню «⋯», фильтры, выбор. Диалог — только необратимые решения. На компьютере лист — окно по центру, меню «⋯» — выпадающее.',dk=>`<div class="col"><div class="mock scrim" style="padding-top:var(--s5)"><div class="sheet"><div class="grab"></div><b>Ягодичный мост</b><button class="it"><b>Изменить вариант</b><span>То же упражнение, другие условия</span></button><button class="it"><b>Заменить упражнение</b><span>Назначение тренера сохранится</span></button><button class="it"><b style="color:var(--err)">Убрать из тренировки</b></button></div></div><div class="mock scrim" style="padding:var(--s3) var(--s2)"><div class="dlg"><b class="t-h2">Завершить тренировку?</b><p class="sub" style="margin:var(--s1) 0 var(--s2)">Сделано 7 из 14 подходов.</p><button class="btn p w">Завершить и сохранить</button><div style="height:var(--s1)"></div><button class="btn s w">Продолжить</button></div></div><div class="menu" style="max-width:240px"><button>Переименовать</button><button>Поделиться</button><button style="color:var(--err)">Удалить</button></div>${cap('Меню «⋯» на компьютере: пункты 44 px')}</div>`],
+ ['nav','Навигация','Подробно — в прототипе навигации. Активный пункт: иконка акцентом + полужирный текст.',dk=>`<div class="col"><div class="bnav mock">${[['home','Сегодня'],['bar','Тренировки'],['food','Питание'],['prog','Прогресс']].map(([i,l],k)=>`<a href="#" class="${k===0?'on':''}">${ic(i)}${l}</a>`).join('')}</div>${cap('Телефон, вариант А: 4 раздела, профиль — в шапке')}<div class="snav card" style="padding:var(--s1)">${[['home','Сегодня'],['bar','Тренировки'],['food','Питание'],['prog','Прогресс'],['user','Профиль']].map(([i,l],k)=>`<a href="#" class="${k===1?'on':''}">${ic(i)}${l}</a>`).join('')}</div>${cap('Боковое меню компьютера')}</div>`],
+ ['sync','Состояние сохранения','Четыре состояния и «только просмотр». Нет сети — не ошибка: запись на устройстве и уйдёт позже. Ошибка — только если не удалось сохранить на устройстве.',dk=>`<div class="col"><div class="row">${[['sdev','phone','Сохранено на устройстве'],['spend','clock','Ожидает синхронизации · 3'],['sok','ok','Синхронизировано · 10:42'],['serr','err','Не удалось сохранить на устройстве'],['sro','lock','Только просмотр']].map(r=>`<span class="sync ${r[0]}">${ic(r[1],'s')}${r[2]}</span>`).join('')}</div>${cap('Где видно: компьютер — низ бокового меню; телефон — тост после сохранения, «Профиль → Данные и синхронизация» и чип в шапке, пока есть неотправленное')}<div class="toast"><span>Сохранено на устройстве · ждёт синхронизации</span><button>Ок</button></div><div class="bn i">${ic('cloudoff','s')}<div><b>Нет сети — запись не потеряна.</b> Отправится, когда появится связь.</div></div></div>`],
+ ['chartsel','График с выбором точки','Точка или столбец нажимаются; под графиком — значение, дата и переход к тренировке; стрелки ‹ › — с клавиатуры. Пропуск — пунктир, не ноль. Меньше 2 точек — без линии.',dk=>`<div class="col"><div class="chart"><svg viewBox="0 0 340 150" role="img" aria-label="Рабочий вес"><g stroke="var(--line)"><line x1="40" x2="328" y1="30" y2="30"/><line x1="40" x2="328" y1="70" y2="70"/><line x1="40" x2="328" y1="110" y2="110"/></g><text x="0" y="35">75</text><text x="0" y="75">67</text><text x="0" y="115">60</text><text x="40" y="146">5 нояб</text><text x="328" y="146" text-anchor="end">12 дек</text><polyline fill="none" stroke="var(--ink)" stroke-width="2" points="40,112 88,96 136,96"/><line x1="136" y1="96" x2="232" y2="80" stroke="var(--mute)" stroke-dasharray="2 4"/><polyline fill="none" stroke="var(--ink)" stroke-width="2" points="232,80 280,80 328,64"/><line x1="280" x2="280" y1="12" y2="126" stroke="var(--mute)"/>${[[40,112],[88,96],[136,96],[232,80],[328,64]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ink)"/>`).join('')}<circle cx="280" cy="80" r="6" class="ptsel"/></svg><div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-top:var(--s1)"><button class="ib b" aria-label="Предыдущая точка">${ic('back','s')}</button><div class="tipbox" role="status"><b>70 кг</b><span>9 дек · 70 × 12</span><button>Открыть тренировку</button></div><button class="ib b" aria-label="Следующая точка">${ic('right','s')}</button></div></div><div class="how" style="border:1px dashed var(--mute);border-radius:var(--rl);padding:var(--s2)"><b>Графику нужно хотя бы 2 точки.</b><span class="t-s">Сейчас: 1. Линию не рисуем, чтобы не показывать изменение, которого нет.</span></div></div>`],
+ ['action','Панель действия и таймер','Закреплена внизу; при открытой клавиатуре скрыта; содержимое получает отступ снизу.',dk=>`<div class="col"><div class="foot"><button class="btn s">${ic('clock','s')}Отдых</button><button class="btn p">${ic('chk','s')}Подход 3 готов</button></div><div><div class="rbar"><i style="width:60%"></i></div><div class="rest"><div class="tm">1:12<small>отдых</small></div><div class="adj"><button>−15</button><button>+15</button><button>Дальше</button></div></div></div></div>`]
+];
+$('#toc').innerHTML=S.map(([id,t])=>`<a href="#${id}">${t}</a>`).join('')+'<label><input type="checkbox" id="hit"> Зоны касания</label>';
+$('#main').innerHTML=S.map(([id,t,d,f])=>`<section class="sec" id="${id}"><h2>${t}</h2><p>${d}</p><div class="pair"><div class="app"><div class="tl">Светлая</div>${f(0)}</div><div class="app dk"><div class="tl">Тёмная</div>${f(1)}</div></div></section>`).join('');
+const mark=()=>document.querySelectorAll('.app :is(button,a,input)').forEach(b=>{const r=b.getBoundingClientRect();b.classList.toggle('small',r.height>0&&(r.height<44||r.width<44)&&!b.closest('.fld'))});
+$('#hit').onchange=e=>{document.body.classList.toggle('showhit',e.target.checked);mark()};
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sw]');if(s)s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');const b=e.target.closest('.app button, .app a');if(b)e.preventDefault()});
+}
+</script>
+</body>
+</html>

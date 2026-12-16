@@ -21,3 +21,41 @@
   --r:6px;--rl:8px;--rs:6px;
   --ease:cubic-bezier(.2,0,0,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.2,0,0,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* UX/UI 2.0. Локальная область сохраняет fallback --warn в старой тренировке. */
+.ds {
+  --acc-pressed: #b8241a;
+  --warn: light-dark(#8a4b00, #f5b547);
+  --ok-soft: light-dark(#e7f4ec, #12291d);
+  --warn-soft: light-dark(#fbf0dd, #33260e);
+  --err-soft: light-dark(#fcebe9, #341818);
+  --accsoft: light-dark(rgb(214 45 32 / 7%), rgb(240 71 58 / 12%));
+  --scrim: light-dark(rgb(0 0 0 / 40%), rgb(0 0 0 / 60%));
+  --d1: var(--ink);
+  --d2: light-dark(#2f6fb5, #6fa8e8);
+  --d3: light-dark(#c77700, #f0a23a);
+  --d4: light-dark(#7a4bb0, #b590e6);
+  --s0: 4px;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 48px;
+  --s6: 64px;
+  --tap: 44px;
+  --control: 48px;
+  --step: 52px;
+  --row: 56px;
+  --bar: 64px;
+  --round: 50%;
+  --track: 40px;
+  --caption: 14px;
+  --body: 16px;
+  --section: 20px;
+  --title: 28px;
+  --number: 40px;
+  --leading: 36px;
+}
+@media (min-width: 1024px) {
+  .ds { --title: 32px; --leading: 40px; }
+}

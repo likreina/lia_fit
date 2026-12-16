@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>STREBIVO · UX/UI 2.0</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/v2/ds.css">
+<script type="module" src="preview.js"></script>
+</head>
+<body class="ds">
+<main class="page stack">
+  <header class="header wrap">
+    <strong>STREBIVO · 2.0</strong>
+    <div class="wrap segment" data-exclusive>
+      <button lang="ru" aria-pressed="true">RU</button>
+      <button lang="en" aria-pressed="false">EN</button>
+      <button lang="de" aria-pressed="false">DE</button>
+    </div>
+    <div class="wrap">
+      <span class="caption" id="themeName" data-label="theme"></span>
+      <button id="theme" role="switch" aria-labelledby="themeName" aria-checked="false"></button>
+    </div>
+  </header>
+  <h1 data-label="title"></h1>
+  <p class="caption" data-label="demo"></p>
+  <div class="columns">
+    <section class="stack">
+      <form id="sample" class="card" novalidate>
+        <div class="header">
+          <h2 data-label="set"></h2>
+          <button type="button" class="icon mobile-help" data-dialog="help" aria-haspopup="dialog" aria-labelledby="hint">•••</button>
+          <div class="desktop-menu">
+            <button type="button" class="icon" aria-haspopup="menu" aria-controls="actions" aria-expanded="false" data-name="more">•••</button>
+            <div class="menu" role="menu" id="actions" data-name="more" hidden>
+              <button type="button" role="menuitem" tabindex="-1" data-dialog="help" data-label="help"></button>
+              <button type="button" role="menuitem" tabindex="-1" data-dialog="confirm" class="danger" data-label="reset"></button>
+            </div>
+          </div>
+        </div>
+        <div class="wrap" data-exclusive>
+          <button type="button" class="chip" aria-pressed="true" data-label="work"></button>
+          <button type="button" class="chip" aria-pressed="false" data-label="warm"></button>
+        </div>
+        <span class="caption" data-label="previous"></span>
+        <label for="weight" data-label="weight"></label>
+        <div class="stepper">
+          <button type="button" data-step="-2.5" data-name="lessWeight">−</button>
+          <input id="weight" inputmode="decimal" enterkeyhint="next" placeholder="40" data-min="0" autocomplete="off">
+          <button type="button" data-step="2.5" data-name="moreWeight">+</button>
+        </div>
+        <label for="reps" data-label="reps"></label>
+        <div class="stepper">
+          <button type="button" data-step="-1" data-name="lessReps">−</button>
+          <input id="reps" inputmode="numeric" enterkeyhint="done" placeholder="8" data-min="1" autocomplete="off">
+          <button type="button" data-step="1" data-name="moreReps">+</button>
+        </div>
+        <button id="check" type="button" class="primary" data-label="check"></button>
+        <p id="result" role="status" hidden></p>
+        <div class="wrap">
+          <button type="button" class="danger" data-dialog="confirm" data-label="reset"></button>
+          <button type="button" disabled data-label="save"></button>
+        </div>
+      </form>
+      <article class="card">
+        <h2 data-label="messages"></h2>
+        <p class="notice ok" data-label="success"></p>
+        <p class="notice warning" data-label="warning"></p>
+        <p class="notice error" data-label="error"></p>
+        <p class="notice tip" data-label="tip"></p>
+      </article>
+    </section>
+    <section class="stack">
+      <article class="card">
+        <h2 data-label="week"></h2>
+        <div class="wrap" data-exclusive id="states">
+          <button class="chip" aria-pressed="true" data-label="normal"></button>
+          <button class="chip" aria-pressed="false" data-label="zero"></button>
+          <button class="chip" aria-pressed="false" data-label="none"></button>
+          <button class="chip" aria-pressed="false" data-label="few"></button>
+          <button class="chip" aria-pressed="false" data-label="noGoal"></button>
+        </div>
+        <div class="wrap" id="metric" role="status"></div>
+      </article>
+      <article class="card">
+        <h2 data-label="history"></h2>
+        <table>
+          <thead><tr><th data-label="set"></th><th data-label="kg" data-name="weight"></th><th data-label="shortReps" data-name="reps"></th></tr></thead>
+          <tbody><tr><td>1</td><td>35</td><td>10</td></tr><tr><td>2</td><td>40</td><td>8</td></tr></tbody>
+        </table>
+        <div class="row">
+          <span data-label="choose"></span>
+          <div class="wrap" data-exclusive>
+            <button class="mark" aria-pressed="false">1</button>
+            <button class="mark" aria-pressed="true">2</button>
+          </div>
+        </div>
+        <div id="point" role="status"></div>
+      </article>
+    </section>
+  </div>
+  <dialog id="help" class="sheet" aria-labelledby="hint">
+    <form method="dialog" class="stack">
+      <h2 id="hint" data-label="help"></h2>
+      <p data-label="tip"></p>
+      <button data-label="close"></button>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="question">
+    <form method="dialog" class="stack">
+      <h2 id="question" data-label="question"></h2>
+      <button value="cancel" data-label="cancel" autofocus></button>
+      <button class="danger" value="reset" data-label="reset"></button>
+    </form>
+  </dialog>
+</main>
+</body>
+</html>

@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Что публиковать как TEST: тег, ветка или SHA (пусто — develop)'
+        description: 'Что публиковать как TEST: тег, ветка или SHA из истории develop (пусто — develop)'
         required: false
         default: ''
 
@@ -60,6 +60,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.pin.outputs.sha }}
+      lane: develop
 
   deploy:
     name: Публикация на Cloudflare Pages
@@ -75,7 +76,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
+          cache: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && 'npm' || '' }}
+          package-manager-cache: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
       - run: npm ci
       - name: Сборка тестовой версии
         run: CHANNEL=test OUT=dist-test node scripts/build.js
@@ -103,8 +105,8 @@ jobs:
       - name: Публикация
         id: pub
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.actor != 'dependabot[bot]' && secrets.CLOUDFLARE_API_TOKEN || '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.actor != 'dependabot[bot]' && secrets.CLOUDFLARE_ACCOUNT_ID || '' }}
           T: ${{ needs.pin.outputs.sha }}
           PR: ${{ github.event.pull_request.number }}
           ON_TEST: ${{ contains(github.event.pull_request.labels.*.name, 'test') }}
@@ -113,9 +115,10 @@ jobs:
           BOT: ${{ github.actor == 'dependabot[bot]' }}
         run: |
           set -euo pipefail
+          if [ "$FORK" = true ] || [ "$BOT" = true ]; then
+            echo "PR из форка или от Dependabot: публикация пропущена." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            if [ "$FORK" = true ] || [ "$BOT" = true ]; then
-              echo "PR из форка или от Dependabot: секреты не передаются, публикация пропущена." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
             M="Секреты Cloudflare (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID) не заданы — TEST не опубликован. См. docs/RELEASE.md, раздел TEST."
             echo "::error::$M"; echo "$M" >> "$GITHUB_STEP_SUMMARY"; exit 1
           fi

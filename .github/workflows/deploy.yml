@@ -15,11 +15,11 @@ on:
   workflow_dispatch:
     inputs:
       stable_ref:
-        description: 'Что публиковать как стабильную версию: тег, ветка или SHA (пусто — main)'
+        description: 'Что публиковать как стабильную версию: тег, ветка или SHA из истории main (пусто — main)'
         required: false
         default: ''
       test_ref:
-        description: 'Что публиковать в /test/: тег, ветка или SHA (пусто — develop)'
+        description: 'Что публиковать в /test/: тег, ветка или SHA из истории develop (пусто — develop)'
         required: false
         default: ''
 
@@ -62,6 +62,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.pin.outputs.stable }}
+      lane: main
 
   test-test:
     name: Проверка тестовой
@@ -69,6 +70,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.pin.outputs.test }}
+      lane: develop
 
   build:
     name: Сборка

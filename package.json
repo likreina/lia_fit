@@ -10,7 +10,7 @@
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:e2e": "playwright test",
-    "lint": "eslint . && stylelint \"assets/css/*.css\"",
+    "lint": "eslint . && stylelint \"assets/css/**/*.css\"",
     "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-include=\"assets/js/**\" --test-coverage-include=\"scripts/sw.mjs\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/unit/**/*.test.js\" && node scripts/coverage-check.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
