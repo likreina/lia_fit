@@ -126,6 +126,7 @@ test('анкета при первом входе: исходные данные
   await page.locator('#onb_h').fill('180');
   await page.locator('#onb_w').fill('82,5');
   await page.locator('[data-ogoal=gain]').click();
+  await expect(page.locator('[data-ogoal=gain]')).toHaveAttribute('aria-pressed','true');
   await page.locator('#onb_ok').check();
   await page.locator('#onbform button[type=submit]').click();
   await expect(page.locator('#onbv')).toBeHidden();

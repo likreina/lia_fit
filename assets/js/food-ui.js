@@ -268,7 +268,11 @@ $('#fd_sug').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');
   }
   $('#fd_sug').textContent='';$('#fd_off').textContent='';$('#fd_sources').hidden=true;$('#fd_quick').hidden=true;fdTot();
   const input=$(only?'#fd_kc':'#fd_g');input.focus();input.select();});
-for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEventListener('input',fdTot);
+// A delayed search result above the fields must not move Save during manual entry.
+for(const id of ['#fd_g','#fd_k','#fd_p','#fd_f','#fd_c','#fd_kc'])$(id).addEventListener('input',()=>{
+  cancelOFF();
+  fdTot();
+});
 $('#fd_only').addEventListener('change',()=>{fdSug();fdTot()});
 $('#fd_cancel').onclick=()=>C.dismiss($('#fdv'));
 new MutationObserver(()=>{if(!usableSearch())cancelOFF();if(!$('#fdv').classList.contains('on')&&!$('#fd_video').hidden)$('#fd_video').hidden=true}).observe($('#fdv'),{attributes:true});

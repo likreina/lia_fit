@@ -120,8 +120,20 @@ function openFix(P,onOk){const ov=$('#fixv');$('#fixt').textContent=P.title;$('#
 // нижний лист поднимается над клавиатурой, его кнопки (сохранить, «Завершить») остаются видны
 {const vv=window.visualViewport,de=document.documentElement;if(vv){const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));de.style.setProperty('--kb',kb+'px');de.style.setProperty('--vvh',Math.round(vv.height)+'px');de.classList.toggle('kbopen',kb>80)};vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd()}}
 // экранная клавиатура: поле в окне не прячется под ней (iOS не сжимает страницу — докручиваем сами)
-document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches?.('input,select,textarea')||!t.closest('.dlg')||!matchMedia('(pointer:coarse)').matches)return;
-  setTimeout(()=>{const vv=window.visualViewport,r=t.getBoundingClientRect();if(vv&&(r.bottom>vv.height-12||r.top<0))t.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})},320)});
+// React to actual keyboard geometry. A delayed scroll for an earlier field can move
+// the next button between pointerdown and click, especially on mobile WebKit.
+function revealDialogField(){
+  const t=document.activeElement,vv=window.visualViewport;
+  if(!vv||!t?.matches('input,select,textarea')||!t.closest('.dlg')||!matchMedia('(pointer:coarse)').matches)return;
+  requestAnimationFrame(()=>{
+    if(t!==document.activeElement||!t.isConnected)return;
+    const r=t.getBoundingClientRect();
+    if(r.bottom>vv.offsetTop+vv.height-12||r.top<vv.offsetTop)
+      t.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  });
+}
+document.addEventListener('focusin',revealDialogField);
+window.visualViewport?.addEventListener('resize',revealDialogField);
 for(const ov of document.querySelectorAll('.ov')){
   ov.addEventListener('pointerdown',e=>{if(e.target===ov)shell.dismiss(ov)});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'){
