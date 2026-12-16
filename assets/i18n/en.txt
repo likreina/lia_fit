@@ -3074,3 +3074,4 @@ Changes not yet sent to the cloud: {0}. The backup will replace them too.
 The diary in the cloud will be replaced at the next sync.
 You can undo the replacement right after loading.
 The diary is back to how it was before the backup was loaded.
+Not in tonnage, number of dumbbells missing: {0}

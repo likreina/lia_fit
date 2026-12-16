@@ -155,7 +155,7 @@ export const CATALOG = [
   E('Жим в тренажёре на плечи', 'mc', {frontdelt: 50, sidedelt: 20, triceps: 30}, {mt: 'stack'}),
   E('Жим Арнольда', 'db', {frontdelt: 50, sidedelt: 25, triceps: 25}, {wt: 'arm'}),
   E('Боковые отведения', 'db', {sidedelt: 85, midback: 10, frontdelt: 5}, {a: ['Махи гантелями в стороны', 'Махи гантелей', 'Разведения гантелей в стороны'], wt: 'arm'}),
-  E('Отведения вбок', 'db', {sidedelt: 85, midback: 10, frontdelt: 5}, {wt: 'arm'}),
+  E('Отведения вбок', 'db', {reardelt: 70, midback: 30}, {wt: 'arm'}),
   E('Отведения в сторону в кроссовере', 'cb', {sidedelt: 85, midback: 10, frontdelt: 5}, {uni: true, mt: 'cable', wt: 'arm'}),
   E('Отведения в тренажёре', 'mc', {sidedelt: 90, midback: 10}, {mt: 'stack'}),
   E('Подъёмы гантелей перед собой', 'db', {frontdelt: 85, sidedelt: 10, chest: 5}, {a: ['Фронтальные подъёмы'], wt: 'arm'}),

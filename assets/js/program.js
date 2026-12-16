@@ -625,7 +625,7 @@ export function planFact(p, W) {
       const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !missOf(r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
       const work = hit.flatMap(workoutFacts).filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
       // замена — только другое основное упражнение; другой вариант того же упражнения — не замена (раздел 5)
-      const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' ? 'var' : ''; };
+      const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' || c === 'cond' ? 'var' : ''; };
       const subs = hit.filter(i => kind(i) === 'sub'), vars = hit.filter(i => kind(i) === 'var');
       const parts = hit.map(i => ({ex: i.ex, v: i.v || '', s: setsOfRec(i).length, r: i.r, w: extW(i), sets: i.sets || null, sub: kind(i) === 'sub', var: kind(i) === 'var', ...(i.wu ? {wu: true} : {})}));
       // тренер указал конкретный вариант (оборудование в названии или «обязательно») — другой вариант фиксируется как отклонение

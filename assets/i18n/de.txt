@@ -3074,3 +3074,4 @@ Noch nicht in die Cloud gesendete Änderungen: {0}. Die Sicherung ersetzt auch d
 Das Tagebuch in der Cloud wird bei der nächsten Synchronisierung ersetzt.
 Du kannst das Ersetzen direkt nach dem Laden rückgängig machen.
 Das Tagebuch ist wieder im Zustand vor dem Laden der Sicherung.
+Nicht im Volumen, Anzahl der Hanteln fehlt: {0}

@@ -99,6 +99,8 @@ export function periodStats(W, B, overrides, machines, today, len) {
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
   const missed = MUSCLES.filter(([k]) => !(t.per[k] > 0)).map(([k]) => k);
   return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: cur.reduce((a, w) => a + workoutTon(w), 0), prevTonnage: prev.reduce((a, w) => a + workoutTon(w), 0),
+    // R16: записи с неизвестным числом гантелей в тоннаж не входят — сколько их, показывается рядом с тоннажем
+    tonUnsure: cur.reduce((a, w) => a + (w.items || []).filter(i => !i.wu && ndAmb(i)).length, 0),
     prs, missed, per: t.per};
 }
 

@@ -8,6 +8,7 @@
 //   • засчитывается ли в программу — решает program.js по fid и обязательным параметрам тренера;
 //   • можно ли сравнивать веса напрямую — compKey(): совпадает только при тех же варианте и условиях.
 // Без DOM — покрыто модульными тестами (tests/unit/exercises.test.js).
+import {EQ, splitVid} from './engine/catalog-map.js';
 import {CATALOG} from './catalog.js';
 
 // Семейства: n — название, uni — выполняется на каждую сторону отдельно, subs — разумные замены
@@ -219,7 +220,8 @@ const MAP = {
   'Жим в тренажёре на плечи': ['overhead_press', 'mc', 'В тренажёре'],
   'Жим Арнольда': ['arnold_press', 'db', 'С гантелями'],
   'Боковые отведения': ['lateral_raise', 'db', 'С гантелями'],
-  'Отведения вбок': ['lateral_raise', 'db', 'С гантелями'],
+  // П-1: у владелицы и в программах тренера «Отведения вбок» делаются в наклоне — задняя дельта, своя история
+  'Отведения вбок': ['rear_delt', 'db', 'С гантелями в наклоне'],
   'Отведения в сторону в кроссовере': ['lateral_raise', 'cb', 'В кроссовере'],
   'Отведения в тренажёре': ['lateral_raise', 'mc', 'В тренажёре'],
   'Подъёмы гантелей перед собой': ['front_raise', 'db', 'С гантелями'],
@@ -317,7 +319,7 @@ const KW = [
   [/ягодичн\S*\s+мост|хип.?траст|hip\s*thrust/, 'hip_thrust'],
   [/скорпион/, 'scorpion'],
   [/(отведен|мах)\S*\s+ног\S*\s+назад|кикб[еэ]к\s+(ног|в\s+кросс)|на\s+четвереньках/, 'glute_kickback'],
-  [/(разведен|отведен)\S*\s+(на\s+ягодиц|ног|бедр)|абдукц|махи\s+вбок\s+на\s+ягод/, 'hip_abduction'],
+  [/(разведен|отведен)\S*\s+(на\s+ягодиц|ног|бедр)|абдукц|(махи|отведен|разведен)\S*\s.*на\s+ягодиц/, 'hip_abduction'],
   [/ходьба\s+с\s+резин/, 'band_walk'],
   [/сведен\S*\s+ног|аддукц/, 'hip_adduction'],
   [/обратн\S*\s+гиперэкст/, 'reverse_hyper'],
@@ -449,10 +451,14 @@ export const sameFamily = (a, b) => resolve(a).fid === resolve(b).fid;
 // Неизвестное число гантелей ('?') не равно подтверждённому: такие записи с ними не сравниваются.
 // Отсутствие степа и опоры в записи = «без» (0) — так же, как явный 0 из «без степа».
 const MACH = new Set(['mc', 'lever', 'cb', 'p45', 'sm', 'gravitron']);
+const isMachineVid = (fid, vid) => MACH.has(vid) || ['machine', 'assist'].includes(EQ[splitVid(fid, vid).eq]?.k);
 export function compKey(it, gym = it?.gym) {
-  const r = resolve(it), p = r.p, n = it?.n || '', w0 = it?.wt || (/на ногу/.test(n) ? 'leg' : /на (каждую )?руку/.test(n) ? 'arm' : ''), wt = w0 === 'total' ? '' : w0;
-  const where = MACH.has(r.vid) && !it?.mc ? 'g:' + (gym || '?') : '';
-  const nd = p.nd ?? (r.amb.includes('nd') ? '?' : '');
+  const r = resolve(it), p = r.p, n = it?.n || '', w0 = it?.wt || (/на ногу/.test(n) ? 'leg' : /на (каждую )?руку/.test(n) ? 'arm' : '');
+  // П-2: две гантели «на руку» и их сумма «общим весом» — одна нагрузка (asExt: вес × 2) и одна история
+  const pair = w0 === 'arm' && p.nd === 2, wt = w0 === 'total' || pair ? '' : w0;
+  // П-4: тренажёр без указанного id — «вероятно тот же» только в этом зале (блоки, рычажные, Смит, гравитрон)
+  const where = isMachineVid(r.fid, r.vid) && !it?.mc ? 'g:' + (gym || '?') : '';
+  const nd = pair ? '' : p.nd ?? (r.amb.includes('nd') ? '?' : '');
   const as = r.vid === 'gravitron' ? 'as:' + (+it?.w || 0) : '';
   return [r.fid, r.vid, it?.mc || '', where, wt, it?.sd === 1 || it?.sd === 2 ? 'sd' + it.sd : '', nd, p.sp ?? 0, p.st ?? 0, p.rom || '', p.grip || '', p.band || '', p.stance || '', p.focus || '', as].join('|');
 }
@@ -474,6 +480,7 @@ export function condText(it) {
 //   'same' — тот же вариант и условия; 'load' — тот же вариант, другой вес;
 //   'variant' — другое оборудование или вариант того же упражнения;
 //   'harder' / 'easier' — изменились условия сложности (степ, опора, резинка);
+//   'cond' — условия изменились в разные стороны (степ добавлен, опора рукой тоже): только факт смены условий (П-6);
 //   'sub' — другое упражнение (замена).
 export function changeKind(a, b) {
   const A = resolve(a), B = resolve(b);
@@ -483,6 +490,10 @@ export function changeKind(a, b) {
     return 'variant';
   }
   if (A.vid === 'gravitron' && (+a.w || 0) !== (+b.w || 0)) return (+b.w || 0) < (+a.w || 0) ? 'harder' : 'easier';
+  // П-6: степ и опора рукой меняются в разные стороны — не выводим «сложнее/легче» и не считаем тот же вариант
+  const up = (!A.p.st && B.p.st) || (A.p.rom !== 'deep' && B.p.rom === 'deep') || (A.p.sp === 1 && B.p.sp !== 1) || (A.p.rom === 'partial' && B.p.rom !== 'partial'),
+    down = (A.p.st && !B.p.st) || (A.p.rom === 'deep' && B.p.rom !== 'deep') || (A.p.sp !== 1 && B.p.sp === 1) || (A.p.rom !== 'partial' && B.p.rom === 'partial');
+  if (up && down) return 'cond';
   const d = harder(B.p) - harder(A.p);
   if (d > 0) return 'harder';
   if (d < 0) return 'easier';
@@ -516,6 +527,7 @@ export function alternatives(it) {
 export function stepKind(a, b, bands = []) {
   const k = changeKind(a, b);
   if (k === 'sub') return 'sub';
+  if (k === 'cond') return 'variant';
   const A = assistOf(a, bands), B = assistOf(b, bands);
   if (A > 0 && B === 0) return 'self';
   if (A > B) return 'tech';
