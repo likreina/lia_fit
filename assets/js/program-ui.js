@@ -15,6 +15,8 @@ import {reportHistoryAction,reportHistoryId} from './v2/program-variant-disclosu
 // R-06: зал последней тренировки — вес с тренажёра без номера из другого зала в подсказку не переносится
 // R-06: какие обязательные условия не выполнены — словами
 const MISS = {vid: 'другое оборудование', mc: 'другой тренажёр', nd: 'другое число гантелей', sp: 'опора рукой', st: 'степ', rom: 'амплитуда', grip: 'хват'};
+// причины «частично» от ядра; условия тренера уже показаны строкой выше
+const whyTxt = r => (r.why || []).filter(t => !t.startsWith('условие тренера')).join(' · ');
 const missTxt = m => (m || []).map(k => MISS[k] || k).join(', ') || 'другой вариант';
 const lastGym = W => W.reduce((m, w) => (!m || w.date > m.date ? w : m), null)?.gym || null;
 
@@ -322,7 +324,7 @@ function factHTML(p, W) {
     <p class="note">Выполненный объём: <b>${F.volume} из ${F.setsPlan}</b>${F.volumePct != null ? ` (${Math.round(F.volumePct * 100)} %)` : ''} · Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)} %)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
     ${[...F.sessions].reverse().map(s => `<article class="panel pfs" aria-label="${esc(dLong(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}">
       <div class="pfsh"><div><h4>${esc(dLong(s.date))}</h4><p class="note">Неделя ${s.w} · ${esc(dayName(p, s.d))}</p></div><span class="pfst ${SS[s.status][1]}">${SS[s.status][0]}</span></div>
-      <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}"><div class="pfn"><b>${esc(r.ex)}</b>${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${r.sets.dev ? `<small class="pgsub">${r.sets.dev} подх. с меньшим весом</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
+      <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}"><div class="pfn"><b>${esc(r.ex)}</b>${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${whyTxt(r) ? `<small class="pgsub">${esc(whyTxt(r))}</small>` : ''}${r.notes?.length ? `<small class="pgsub">${esc(r.notes.join(' · '))}</small>` : ''}${r.sets.dev ? `<small class="pgsub">${r.sets.dev} подх. с меньшим весом</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
         <span class="pfm" title="${ST[r.st][1]}"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></span>
         <dl class="pfpf"><div><dt>План</dt><dd>${esc(plTxt(r.plan))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
           <div><dt>Подходы</dt><dd>${r.sets.done} / ${r.sets.plan}</dd></div></dl></li>`).join('')}</ul>

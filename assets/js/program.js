@@ -2,9 +2,12 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts} from './core.js';
+import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts, wtOf} from './core.js';
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW} from './exercises.js';
+import {itemRecs, planOf} from './engine/adapter.js';
+import {creditRow} from './engine/credit.js';
+import {programMatch} from './engine/identity.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
 const SEP = "[*xхХX×'’`\"°:]";
@@ -265,6 +268,17 @@ export function weightFor(last, r) {
   return Math.max(0.5, Math.round(w * 2) / 2);
 }
 
+// Вес тренера в поле тренировки. Тренер указал способ записи (it.wt): «всего» для гантелей — сумма двух гантелей.
+// Поле в способе «на руку/на ногу»: две гантели — половина, одна — тот же вес, неизвестно — не подставляем.
+export function coachWeight(it, field) {
+  const fwt = field.wt || wtOf({ex: field.ex, w: field.w});
+  if (it.wt !== 'total' || !['arm', 'leg'].includes(fwt)) return {w: it.w, note: ''};
+  if (field.nd === 2) return {w: Math.round(it.w / 2 * 100) / 100, note: `вес тренера: ${fmtKg(it.w)} кг всего = ${fmtKg(it.w / 2)} кг на гантель`};
+  if (field.nd === 1) return {w: it.w, note: `вес тренера: ${fmtKg(it.w)} кг всего на одной гантели`};
+  return {w: null, note: `вес тренера: ${fmtKg(it.w)} кг всего — укажи число гантелей, чтобы перевести в вес на гантель`};
+}
+const fmtKg = v => String(Math.round(v * 100) / 100).replace('.', ',');
+
 // Упражнения для тренировки по программе: подходы и повторы — из плана, вес — от прошлого раза
 // Подсказка веса берётся у последней рабочей записи того же основного упражнения вместе с её
 // условиями (вариант, тренажёр, число гантелей, степ, опора): вес без условий, при которых он был
@@ -280,15 +294,18 @@ export function planWorkout(p, slot, W, gym = null) {
     // вес переносится только вместе с условиями, при которых он поднят: тренажёр без номера в другом зале —
     // другая машина, вес не переносим; на гравитроне вес — помощь, её не пересчитываем по повторам
     const otherGym = !!(last && gym && last.gym && last.gym !== gym && compKey(last, last.gym) !== compKey(last, gym));
-    const w = !last || otherGym ? (it.w ?? null) : isAssistW(last) ? last.w ?? null : weightFor(last, pl.r);
+    const w0 = !last || otherGym ? (it.w ?? null) : isAssistW(last) ? last.w ?? null : weightFor(last, pl.r);
     const same = last && last.ex !== ex ? last.ex : ex;
     const keep = {};
     if (last) for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'band', 'mc', 'fid', 'vid']) if (last[f] != null && last[f] !== '' && !(otherGym && f === 'mc')) keep[f] = last[f];
     // обязательные условия тренера важнее прошлой записи
     const q = reqOf(it);
     for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'mc', 'vid']) if (q[f] != null) keep[f] = q[f];
+    // вес тренера «всего» переводится в способ записи поля: две гантели «на руку» — половина, число гантелей неизвестно — уточнить
+    const fromCoach = (!last || otherGym) && it.w > 0, cw = fromCoach ? coachWeight(it, {ex: same, w: it.w, wt: last?.wt, nd: keep.nd ?? last?.nd}) : null;
+    const w = fromCoach ? cw.w : w0;
     return {ex: same, m: last ? !!last.m : false, s: pl.s, r: pl.r || 10, w, wt: last?.wt || undefined, ...keep, pi: planId(it, k),
-      l: last?.l || '', v: last?.v || '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note].filter(Boolean).join(' · '), plan: pl.raw, prev: otherGym ? null : last,
+      l: last?.l || '', v: last?.v || '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note, cw?.note].filter(Boolean).join(' · '), plan: pl.raw, prev: otherGym ? null : last,
       ...(same !== ex ? {src: ex} : {})};
   });
 }
@@ -559,6 +576,30 @@ export function suggestStart(p, W) {
   return best;
 }
 
+// Зачёт строки программы ядром (engine/credit.js). Строки тренировки → записи ядра; программа → план недели.
+function creditOf(it, week, hit, w, req) {
+  try {
+    const plan = planOf(it, week);
+    // тренер не назвал оборудование — подходит любой вариант этого упражнения (как reqOf в приложении)
+    if (!req.vid) plan.eq = 'any';
+    if (!plan.s) return null;
+    const recs = new Map(hit.map(h => [h, itemRecs(h, w, w.items.indexOf(h))]));
+    const sameEq = h => (recs.get(h) || []).every(f => ['planned', 'allowed', 'equivalent'].includes(programMatch(plan, f).kind));
+    return {c: creditRow(plan, [...recs.values()].flat(), {}), sameEq};
+  } catch (e) { return null; }
+}
+// Замена видна, если подходы сделаны не на назначенном упражнении
+function subOf(c, hit) {
+  if (c.exercise.kind !== 'substitution' && c.exercise.kind !== 'other_variant') return null;
+  return hit.find(h => !h.wu)?.ex || null;
+}
+function stOf(c, unmet) {
+  if (c.status === 'full' && !unmet) return 'ok';
+  if (unmet || !c.exercise.assigned) return 'dev';
+  const short = c.sets.done < c.sets.plan || (c.reps && c.reps.ok < c.reps.of) || c.load?.low;
+  return !short && c.load?.unsure ? 'nodata' : 'under';
+}
+
 // План и факт: по каждой сделанной тренировке программы — что было в плане и что сделано на самом деле.
 // Строка собирает все записи: само упражнение, варианты и подтверждённые замены (matchDayAll).
 // Каждый плановый подход сравнивается с фактическим (setsDone).
@@ -576,7 +617,12 @@ export function planFact(p, W) {
       if (!hit.length) return {ex: name, plan: pl, fact: null, parts: [], sets: {done: 0, dev: 0, nodata: 0, plan: pl.s || 0, total: 0}, st: 'miss'};
       // вес тренера сравнивается только с тем же вариантом (тот же снаряд или тренажёр)
       const req = reqOf(it), strict = Object.keys(req).length > 0;
-      const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !reqMiss(it, r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
+      // П-3: итог строки — по независимым осям ядра (подходы, упражнение, повторения, вес, условия тренера).
+      // «Все подходы сделаны» не равно «по плану»; любое «частично» объясняется причинами.
+      const E = creditOf(it, x.w, hit, w, req), c = E?.c;
+      // «другое оборудование» приложения снимается, если ядро признало оборудование этой строки назначенным или эквивалентным
+      const missOf = r => reqMiss(it, r).filter(k => k !== 'vid' || !E?.sameEq(r));
+      const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !missOf(r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
       const work = hit.flatMap(workoutFacts).filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
       // замена — только другое основное упражнение; другой вариант того же упражнения — не замена (раздел 5)
       const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' ? 'var' : ''; };
@@ -584,13 +630,19 @@ export function planFact(p, W) {
       const parts = hit.map(i => ({ex: i.ex, v: i.v || '', s: setsOfRec(i).length, r: i.r, w: extW(i), sets: i.sets || null, sub: kind(i) === 'sub', var: kind(i) === 'var', ...(i.wu ? {wu: true} : {})}));
       // тренер указал конкретный вариант (оборудование в названии или «обязательно») — другой вариант фиксируется как отклонение
       // R-06: отклонение — любое невыполненное обязательное условие («без степа» сделано со степом, другой тренажёр)
-      const miss = strict ? [...new Set(hit.filter(i => !i.wu).flatMap(i => reqMiss(it, i)))] : [], offVar = miss.length > 0;
-      const st = sd.done >= sd.plan ? 'ok' : offVar && sd.total >= sd.plan ? 'dev' : sd.done + sd.dev + sd.nodata >= sd.plan ? (sd.dev ? 'dev' : 'nodata') : 'under';
-      return {ex: name, plan: pl, fact: {s, r, w: wt, ...(subs.length ? {sub: subs[0].ex} : {}), ...(vars.length ? {var: vars[0].ex} : {})}, parts, sets: sd, st, ...(offVar ? {offVar: true, miss} : {})};
+      const miss = strict ? [...new Set(hit.filter(i => !i.wu).flatMap(missOf))] : [], offVar = miss.length > 0;
+      const st0 = sd.done >= sd.plan ? 'ok' : offVar && sd.total >= sd.plan ? 'dev' : sd.done + sd.dev + sd.nodata >= sd.plan ? (sd.dev ? 'dev' : 'nodata') : 'under';
+      // условия: оси ядра плюс строгие проверки приложения (конкретный тренажёр тренера, условия из его формулировки)
+      const sub = c ? subOf(c, hit) : null;
+      const unmet = c ? [...new Set([...c.cond.unmet.map(u => u.dim), ...miss])] : miss;
+      const st = !c ? st0 : stOf(c, unmet.length > 0);
+      const fact = {s, r, w: wt, ...(sub || subs.length ? {sub: sub || subs[0].ex} : {}), ...(vars.length && !sub ? {var: vars[0].ex} : {})};
+      return {ex: name, plan: pl, fact, parts, sets: sd, st, ...(c && st !== 'ok' ? {why: c.reasons} : {}), ...(c?.notes?.length ? {notes: c.notes} : {}), ...(unmet.length ? {offVar: true, miss: unmet} : {})};
     });
     const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.done, 0), ok = rows.filter(r => r.st === 'ok').length;
+    const reasons = rows.filter(r => r.st !== 'ok').map(r => ({ex: r.ex, why: r.why?.length ? r.why : r.st === 'miss' ? ['не выполнено'] : r.offVar ? ['не выполнено условие тренера'] : []}));
     out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: (w.items || []).filter((_, j) => !used.has(j)).map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
-      ok, n: rows.length, volume: rows.reduce((sum, r) => sum + Math.min(r.sets.total, r.sets.plan), 0), setsDone: sdn, setsPlan: sp, status: ok === rows.length ? 'done' : 'part'});
+      ok, n: rows.length, volume: rows.reduce((sum, r) => sum + Math.min(r.sets.total, r.sets.plan), 0), setsDone: sdn, setsPlan: sp, reasons, status: ok === rows.length ? 'done' : 'part'});
   }
   const n = out.reduce((a, s) => a + s.n, 0), ok = out.reduce((a, s) => a + s.ok, 0);
   const sp = out.reduce((a, s) => a + s.setsPlan, 0), sd = out.reduce((a, s) => a + s.setsDone, 0);
