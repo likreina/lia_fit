@@ -3085,3 +3085,31 @@ Kraft, Rekorde und Volumen dieser Einträge werden neu berechnet.
 Du kannst die Änderung direkt danach rückgängig machen.
 Aktualisierte Einträge: {0}
 Aktualisierung rückgängig gemacht
+Langhantel
+Kurzhanteln
+Kettlebell
+Körpergewicht
+Band
+Kabelstation
+Hebelmaschine
+Hammer Strength
+Maschine
+45°-Beinpresse
+horizontale Beinpresse
+Klimmzugmaschine mit Unterstützung
+Gerät nicht angegeben
+gleiche Übung
+vom Trainer erlaubte Variante
+von dir bestätigter Ersatz
+durch eine andere Übung ersetzt
+andere Übung
+das Gewicht muss präzisiert werden
+Sätze: {0} von {1}
+Wiederholungen unter Plan in {0} von {1} Sätzen (Plan {2}, gemacht {3})
+Gewicht nach Plan in {0} von {1} {2} (Plan {3} kg; gemacht {4} kg)
+Unterstützung nach Plan in {0} von {1} {2} (Plan: höchstens {3} kg Unterstützung; gemacht {4} kg)
+das Gewicht muss in {0} von {1} {2} präzisiert werden
+{0} von {1} {2} mit der geplanten Übung, {3}: {4}
+gleichwertiges Gerät: {0} statt {1}
+anderes Gerät: {0} statt {1}
+im Eintrag steht „{0}“, im Namen „{1}“: das sieht nach einem Eingabefehler aus, den du korrigieren kannst

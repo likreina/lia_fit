@@ -16,7 +16,8 @@ import {reportHistoryAction,reportHistoryId} from './v2/program-variant-disclosu
 // R-06: какие обязательные условия не выполнены — словами
 const MISS = {vid: 'другое оборудование', mc: 'другой тренажёр', nd: 'другое число гантелей', sp: 'опора рукой', st: 'степ', rom: 'амплитуда', grip: 'хват'};
 // причины «частично» от ядра; условия тренера уже показаны строкой выше
-const whyTxt = r => (r.why || []).filter(t => !t.startsWith('условие тренера')).join(' · ');
+// причины ядра переводятся по одной: в словарях — шаблоны каждой причины (RU/EN/DE)
+const whyTxt = r => (r.why || []).filter(t => !t.startsWith('условие тренера')).map(x => tr(x)).join(' · ');
 const missTxt = m => (m || []).map(k => MISS[k] || k).join(', ') || 'другой вариант';
 const lastGym = W => W.reduce((m, w) => (!m || w.date > m.date ? w : m), null)?.gym || null;
 

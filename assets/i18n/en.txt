@@ -3085,3 +3085,31 @@ Strength, records and tonnage of these entries will be recalculated.
 You can undo the change right after it.
 Entries updated: {0}
 Update undone
+barbell
+dumbbells
+kettlebell
+bodyweight
+band
+stack machine
+lever machine
+Hammer Strength
+machine
+45° leg press
+horizontal leg press
+assisted pull-up machine
+equipment not set
+same exercise
+variant allowed by the coach
+substitution you confirmed
+substituted with another exercise
+another exercise
+the weight needs clarifying
+sets: {0} of {1}
+reps below plan in {0} of {1} sets (plan {2}, done {3})
+planned weight in {0} of {1} {2} (plan {3} kg; done {4} kg)
+planned assistance in {0} of {1} {2} (plan: no more than {3} kg of assistance; done {4} kg)
+the weight needs clarifying in {0} of {1} {2}
+{0} of {1} {2} on the assigned exercise, {3}: {4}
+equivalent equipment: {0} instead of {1}
+different equipment: {0} instead of {1}
+the entry says “{0}” but the name says “{1}”: this looks like a recording mistake you can clarify
