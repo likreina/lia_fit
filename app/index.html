@@ -571,6 +571,12 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="note flag" id="mcerr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="mccancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
+<div class="ov" id="fixv" role="dialog" aria-modal="true" aria-labelledby="fixt"><div class="dlg fixd" style="max-width:640px">
+  <h2 id="fixt" tabindex="-1">Предпросмотр изменения</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note" id="fixe"></p>
+  <div class="tscroll" id="fixl"></div>
+  <div class="dfoot"><span class="acts"><button type="button" class="ghost" id="fixno" data-close>Отмена</button><button type="button" class="primary" id="fixok">Применить</button></span></div>
+</div></div>
 <div class="ov" id="rdv" role="dialog" aria-modal="true" aria-labelledby="rdt"><div class="dlg rdd">
   <button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div id="rd_body"></div>

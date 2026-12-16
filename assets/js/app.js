@@ -43,7 +43,7 @@ import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {renderJournalStrengthDetail} from './v2/journal-workout-detail.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale,tr,t} from './i18n.js';
-import {ndTargets,ndApply,ndQuestion} from './nd-clarify.js';
+import {ndTargets,ndChanges,ndApplicable,ndPreview} from './nd-clarify.js';
 const t9n=t;
 import {watchDates} from './datefield.js';
 import {resolve as resolveEx,condText} from './exercises.js';
@@ -108,6 +108,12 @@ function closeOv(ov,fromBack,now){
   if(RM()||now){done();return}
   ov.classList.add('out');ov._ct=setTimeout(done,230)
 }
+// Предпросмотр изменения (П-10, восстановление копии): заголовок, влияние, список записей; по умолчанию ничего не выбрано
+function openFix(P,onOk){const ov=$('#fixv');$('#fixt').textContent=P.title;$('#fixe').textContent=P.effect;
+  setHTML($('#fixl'),P.html||`<table><thead><tr><th>${esc(tr('Дата'))}</th><th>${esc(tr('Зал'))}</th><th class="n">${esc(tr('Подходы'))}</th><th class="n">${esc(tr('Вес'))}</th></tr></thead><tbody>${P.rows.map(r=>`<tr><td class="d">${esc(dShort(r.date))}</td><td>${esc(gymName(r.gym))}</td><td class="n">${esc(r.sets)}</td><td class="n">${esc(r.weight)}</td></tr>`).join('')}</tbody></table>`);
+  $('#fixok').textContent=tr(P.ok||'Применить');
+  $('#fixok').onclick=async()=>{const b=$('#fixok');if(b.disabled)return;b.disabled=true;try{if(await onOk()!==false)shell.dismiss(ov)}finally{b.disabled=false}};
+  openOv(ov);setTimeout(()=>$('#fixno').focus({preventScroll:true}),0)}
 // экранная клавиатура: iOS не уменьшает окно, поэтому высоту клавиатуры берём из visualViewport —
 // нижний лист поднимается над клавиатурой, его кнопки (сохранить, «Завершить») остаются видны
 {const vv=window.visualViewport,de=document.documentElement;if(vv){const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));de.style.setProperty('--kb',kb+'px');de.style.setProperty('--vvh',Math.round(vv.height)+'px');de.classList.toggle('kbopen',kb>80)};vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd()}}
@@ -387,12 +393,18 @@ document.addEventListener('click',async e=>{
   if('back' in t.dataset){if(shell.back())return;const cur=document.querySelector('#list .ex[aria-current=true]');$('#tab-growth .main>.panel').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});cur&&cur.focus({preventScroll:true})}
   else if(t.dataset.k){shell.detail('exercise',t.dataset.k);sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
   else if(t.dataset.ndall){
-    // П-10: групповое уточнение — только по нажатию, после вопроса с числом записей и датами, с отменой
+    // П-10: групповое уточнение — только по нажатию, после предпросмотра со списком записей; одна операция, отмена не затирает поздние правки
     const nd=+t.dataset.ndall,ex=t.dataset.ndex,T=ndTargets(W,W.flatMap(w=>(w.items||[]).map((it,ii)=>it.ex===ex?{wid:w.id,ii}:null).filter(Boolean)));
-    if(!T.length||!confirm(ndQuestion(ex,T,nd,t9n,dShort)))return;
-    const {next,prev,n}=ndApply(T,nd),done=[];
-    for(const w of next){if(!change({t:'up',w},true)){for(const k of done)change({t:'up',w:prev[k]});flash(tr('Не удалось сохранить на устройстве'));return}done.push(next.indexOf(w))}
-    flash(t9n('Уточнено записей: {0}',n),{label:tr('Вернуть'),fn:()=>{for(const w of prev)change({t:'up',w});flash(tr('Уточнение отменено'))}});
+    if(!T.length)return;
+    const P=ndPreview(ex,T,nd,t9n,{sets:it=>sr(it),weight:it=>it.w!=null?wTxt(it):'—'}),{op,undo,n}=ndChanges(T,nd);
+    openFix(P,()=>{
+      if(!change(op,true)){flash(tr('Не удалось сохранить на устройстве'));return false}
+      flash(t9n('Уточнено записей: {0}',n),{label:tr('Вернуть'),fn:()=>{
+        const k=ndApplicable(W,undo);
+        if(!k){flash(tr('Отменять нечего: эти записи уже изменены после уточнения'));return}
+        if(!change(undo,true)){flash(tr('Не удалось сохранить на устройстве'));return}
+        flash(k<n?t9n('Уточнение отменено в {0} из {1} записей, остальные уже изменены после него',k,n):tr('Уточнение отменено'))}});
+      return true});
   }
   else if(t.dataset.ed)openEd(W.find(w=>w.id===t.dataset.ed),false);
   else if(t.dataset.cp){const source=W.find(w=>w.id===t.dataset.cp);if(source)openFreshWorkout(()=>openEd(source,true));}

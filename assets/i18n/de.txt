@@ -3113,3 +3113,7 @@ das Gewicht muss in {0} von {1} {2} präzisiert werden
 gleichwertiges Gerät: {0} statt {1}
 anderes Gerät: {0} statt {1}
 im Eintrag steht „{0}“, im Namen „{1}“: das sieht nach einem Eingabefehler aus, den du korrigieren kannst
+Vorschau der Änderung
+Übernehmen
+Nichts rückgängig zu machen: Diese Einträge wurden danach geändert
+In {0} von {1} Einträgen rückgängig gemacht; die übrigen wurden danach geändert

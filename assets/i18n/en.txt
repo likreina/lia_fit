@@ -3113,3 +3113,7 @@ the weight needs clarifying in {0} of {1} {2}
 equivalent equipment: {0} instead of {1}
 different equipment: {0} instead of {1}
 the entry says “{0}” but the name says “{1}”: this looks like a recording mistake you can clarify
+Preview the change
+Apply
+Nothing to undo: these entries were changed after the update
+Update undone in {0} of {1} entries; the rest were changed after it

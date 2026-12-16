@@ -1,8 +1,10 @@
 // Групповое уточнение числа гантелей (П-10). Владелица выбирает «одна» или «две» для записей одного упражнения,
-// где число гантелей неизвестно; меняется только поле nd этих строк (структура данных та же, миграции нет).
-// Ничего не выбирается по умолчанию: изменение — только по её нажатию, после вопроса с числом записей и датами,
-// и сразу после него его можно отменить (возвращаются прежние тренировки целиком).
-import {ndAmb} from './core.js';
+// где число гантелей неизвестно. Меняется только поле nd этих строк (структура данных та же, миграции нет).
+// Ничего не выбирается по умолчанию: изменение — только по её нажатию, после предпросмотра со списком записей.
+// Применение — одна операция в очереди (одна запись на устройство, всё или ничего). Отмена — такая же операция
+// в обратную сторону: возвращает nd только тем строкам, где оно всё ещё равно уточнённому значению, поэтому
+// правки, сделанные после уточнения (на этом или другом устройстве), не затираются.
+import {ndAmb, rowFp, findRow} from './core.js';
 
 /** Строки с неизвестным числом гантелей: refs [{wid, ii}] → тренировки и даты. */
 export function ndTargets(W, refs) {
@@ -15,31 +17,45 @@ export function ndTargets(W, refs) {
     const idx = [...ii].filter(i => w.items?.[i] && !w.items[i].wu && ndAmb(w.items[i])).sort((a, b) => a - b);
     if (idx.length) out.push({w, idx});
   }
-  return out;
+  return out.sort((a, b) => a.w.date < b.w.date ? -1 : a.w.date > b.w.date ? 1 : 0);
 }
 
-/** Новые версии тренировок с nd = 1 или 2 в выбранных строках и прежние версии для отмены. */
-export function ndApply(targets, nd) {
+/** Операция уточнения и операция отмены. Каждая строка — своя ссылка (iid или место + отпечаток) и прежнее значение. */
+export function ndChanges(targets, nd) {
   if (nd !== 1 && nd !== 2) throw new Error('nd должно быть 1 или 2');
-  const next = [], prev = [];
-  let n = 0;
-  for (const {w, idx} of targets) {
-    const items = w.items.map((it, i) => idx.includes(i) ? (n++, {...it, nd}) : it);
-    next.push({...w, items});
-    prev.push(w);
+  const ch = [];
+  for (const {w, idx} of targets) for (const ii of idx) {
+    const it = w.items[ii];
+    const ref = {wid: w.id, ii, ex: it.ex, fp: rowFp(it), ...(it.iid != null ? {iid: it.iid} : {})};
+    ch.push({...ref, from: it.nd ?? null, to: nd});
   }
-  return {next, prev, n};
+  return {
+    op: {t: 'nd', ch},
+    undo: {t: 'nd', ch: ch.map(c => ({...c, from: c.to, to: c.from}))},
+    n: ch.length,
+  };
 }
 
-/** Текст вопроса перед изменением: что меняется, сколько записей, за какие даты и что это затронет. */
-export function ndQuestion(ex, targets, nd, t, dShort) {
-  const n = targets.reduce((s, x) => s + x.idx.length, 0);
-  const dates = targets.map(x => x.w.date).sort();
-  const span = dates.length > 1 ? `${dShort(dates[0])} – ${dShort(dates[dates.length - 1])}` : dShort(dates[0]);
-  return [
-    t(nd === 2 ? 'Записать «две гантели» в {0} записях упражнения «{1}»?' : 'Записать «одна гантель» в {0} записях упражнения «{1}»?', n, ex),
-    t('Даты: {0}.', span),
-    t('Пересчитаются сила, рекорды и тоннаж этих записей.'),
-    t('Сразу после изменения его можно отменить.'),
-  ].join('\n');
+/** Сколько строк операция действительно изменит в текущем дневнике (для отмены после поздних правок). */
+export function ndApplicable(W, op) {
+  const byId = new Map(W.map(w => [w.id, w]));
+  let n = 0;
+  for (const c of op?.ch || []) {
+    const w = byId.get(c.wid), i = findRow(w?.items, c);
+    if (i >= 0 && w.items[i].ex === c.ex && (w.items[i].nd ?? null) === (c.from ?? null)) n++;
+  }
+  return n;
+}
+
+/** Предпросмотр: заголовок, что пересчитается, и конкретные записи (дата, зал, подходы, вес). */
+export function ndPreview(ex, targets, nd, t, fmt) {
+  const rows = targets.flatMap(({w, idx}) => idx.map(ii => {
+    const it = w.items[ii];
+    return {date: w.date, gym: w.gym || '', sets: fmt.sets(it), weight: fmt.weight(it), wid: w.id, ii};
+  }));
+  return {
+    title: t(nd === 2 ? 'Записать «две гантели» в {0} записях упражнения «{1}»?' : 'Записать «одна гантель» в {0} записях упражнения «{1}»?', rows.length, ex),
+    effect: t('Пересчитаются сила, рекорды и тоннаж этих записей.') + ' ' + t('Сразу после изменения его можно отменить.'),
+    rows,
+  };
 }
