@@ -316,7 +316,10 @@ export function planWorkout(p, slot, W, gym = null) {
 const EQ_RE = /гантел|штанг|смит|тренаж|блок|кроссовер|гир|рычажн|хаммер|45|резин|гравитрон/i;
 export function reqOf(it) {
   const q = {};
-  const t = EQ_RE.test(it.src || '') ? it.src : it.ex || '';
+  // R9: владелица связала текст тренера со своим упражнением, в названии которого прямо назван снаряд, — снаряд берётся
+  // из её упражнения: «Приседания с резинкой» → «Присед в Смите глубокий» не требует резинки
+  const ownEq = it.ex && it.src && it.ex !== it.src && EQ_RE.test(it.ex);
+  const t = !ownEq && EQ_RE.test(it.src || '') ? it.src : it.ex || '';
   const x = {...paramsOfText(it.ex), ...paramsOfText(it.src)};
   if (it.vid || EQ_RE.test(t)) {
     const P = resolve({ex: t, fid: resolve(it).fid, vid: it.vid});
@@ -637,7 +640,10 @@ export function planFact(p, W) {
       const unmet = c ? [...new Set([...c.cond.unmet.map(u => u.dim), ...miss])] : miss;
       const st = !c ? st0 : stOf(c, unmet.length > 0);
       const fact = {s, r, w: wt, ...(sub || subs.length ? {sub: sub || subs[0].ex} : {}), ...(vars.length && !sub ? {var: vars[0].ex} : {})};
-      return {ex: name, plan: pl, fact, parts, sets: sd, st, ...(c && st !== 'ok' ? {why: c.reasons} : {}), ...(c?.notes?.length ? {notes: c.notes} : {}), ...(unmet.length ? {offVar: true, miss: unmet} : {})};
+      // R12: в программе владелица связала упражнение тренера (src) со своим другим упражнением — замена видна в отчёте,
+      // но это её выбор при составлении программы, а не отклонение (как R11)
+      const own = it.src && it.ex && it.src !== it.ex && resolve({ex: it.src}).known && resolve({ex: it.src}).fid !== resolve({ex: it.ex}).fid ? {from: it.src, to: it.ex} : null;
+      return {ex: name, plan: pl, fact, parts, sets: sd, st, ...(own ? {sub: own} : {}), ...(c && st !== 'ok' ? {why: c.reasons} : {}), ...(c?.notes?.length ? {notes: c.notes} : {}), ...(unmet.length ? {offVar: true, miss: unmet} : {})};
     });
     const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.done, 0), ok = rows.filter(r => r.st === 'ok').length;
     const reasons = rows.filter(r => r.st !== 'ok').map(r => ({ex: r.ex, why: r.why?.length ? r.why : r.st === 'miss' ? ['не выполнено'] : r.offVar ? ['не выполнено условие тренера'] : []}));

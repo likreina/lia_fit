@@ -3075,3 +3075,4 @@ Das Tagebuch in der Cloud wird bei der nächsten Synchronisierung ersetzt.
 Du kannst das Ersetzen direkt nach dem Laden rückgängig machen.
 Das Tagebuch ist wieder im Zustand vor dem Laden der Sicherung.
 Nicht im Volumen, Anzahl der Hanteln fehlt: {0}
+beim Trainer: {0}

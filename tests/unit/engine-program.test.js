@@ -1,7 +1,7 @@
 // Интеграция ядра в «План и факт» (П-3): оси зачёта ядра в planFact приложения. Синтетические данные.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planFact} from '../../assets/js/program.js';
+import {planFact, planWorkout} from '../../assets/js/program.js';
 
 const prog = (row, s, r) => ({weeks: 1, days: [{name: 'Д1', items: [{id: 'a', plan: [{s, r, raw: `${s}×${r}`}], ...row}]}], done: [{w: 1, d: 0, wid: 'w1', date: '2026-12-15'}]});
 const day = items => [{id: 'w1', date: '2026-12-15', gym: 'G1', items}];
@@ -47,7 +47,7 @@ test('Граничный случай 2 · гравитрон без запис�
 });
 
 test('Граничный случай 1 · в поле тренировки — 10 кг на гантель, без числа гантелей — уточнение', async () => {
-  const {planWorkout, coachWeight} = await import('../../assets/js/program.js');
+  const {coachWeight} = await import('../../assets/js/program.js');
   const P = {weeks: 1, days: [{name: 'Д1', items: [{id: 'a', ex: 'Болгарские выпады', w: 20, wt: 'total', plan: [{s: 3, r: 10, raw: '3×10'}]}]}], done: []};
   assert.equal(coachWeight({w: 20, wt: 'total'}, {ex: 'Болгарские выпады', w: 20, nd: 2}).w, 10);
   assert.equal(coachWeight({w: 20, wt: 'total'}, {ex: 'Болгарские выпады', w: 20, nd: 1}).w, 20);
@@ -57,4 +57,20 @@ test('Граничный случай 1 · в поле тренировки — 
   const unk = planWorkout(P, {w: 1, d: 0}, [], 'G1')[0];
   assert.equal(unk.w, null);
   assert.match(unk.n, /укажи число гантелей/);
+});
+
+test('R9: своё упражнение со снарядом в названии вместо текста тренера — вариант из текста тренера не подставляется', () => {
+  const P = {weeks: 1, days: [{name: 'Д1', items: [{id: 'a', src: 'Приседания с резинкой', ex: 'Присед в Смите глубокий', plan: [{s: 3, r: 8, raw: '3×8'}]}]}], done: []};
+  const H = [{id: 'w0', date: '2026-12-01', gym: 'G1', items: [{ex: 'Присед в Смите глубокий', s: 3, r: 8, w: 20, wt: 'total', m: true}]}];
+  const e = planWorkout(P, {w: 1, d: 0}, H, 'G1')[0];
+  assert.notEqual(e.vid, 'band');
+  assert.equal(e.w, 20);
+});
+
+test('R12: упражнение тренера связано со своим другим упражнением — в отчёте видно, что было у тренера', () => {
+  const P = {weeks: 1, days: [{name: 'Д1', items: [{id: 'a', src: 'Фрогги', ex: 'Разведения на ягодицы, тренажёр', plan: [{s: 3, r: 15, raw: '3×15'}]}]}], done: [{w: 1, d: 0, wid: 'w1', date: '2026-12-15'}]};
+  const W = [{id: 'w1', date: '2026-12-15', gym: 'G1', items: [{ex: 'Разведения на ягодицы, тренажёр', pi: 'a', s: 3, r: 15, w: 30, m: true}]}];
+  const r = planFact(P, W).sessions[0].rows[0];
+  assert.deepEqual(r.sub, {from: 'Фрогги', to: 'Разведения на ягодицы, тренажёр'});
+  assert.equal(r.st, 'ok', 'выбор владелицы при составлении программы — не отклонение');
 });
