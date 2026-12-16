@@ -1737,8 +1737,8 @@ button.txt{background:none;border:0;color:var(--mute);min-height:44px;width:100%
 .pgrx,.pgvh,.pgsubs{list-style:none;margin:0;padding:0}
 .pgrx>li{border-top:1px solid var(--line)}
 .pgrx details>summary::-webkit-details-marker{display:none}
-.pgrx details>summary::after{content:'Подробнее';font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
-.pgrx details[open]>summary::after{content:'Свернуть'}
+.pgrx details>summary::after{content:attr(data-pg-more);font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.pgrx details[open]>summary::after{content:attr(data-pg-less)}
 .pgrxn{display:grid;gap:2px}.pgrxn b{font-size:16px;overflow-wrap:anywhere}.pgrxn small{color:var(--mute);font-size:13px}
 .pgrxv{display:grid;gap:6px}
 .pgrxfl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;font-variant-numeric:tabular-nums;font-weight:600}
