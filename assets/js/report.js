@@ -30,14 +30,14 @@ td small{display:block;color:#7a817c;font-size:11px}
 `;
 
 // kpis: [[подпись, значение, пояснение, класс]], tables: [{h, cols:[[заголовок, 'n'?]], rows:[[html…]]}]
-export function reportHTML({title, sub, kpis = [], tables = [], notes = '', lang = 'ru', brand = 'STREBIVO', dateTxt = ''}) {
+export function reportHTML({title, sub, kpis = [], tables = [], notes = '', lang = 'ru', brand = 'STREBIVO', dateTxt = '', footer = 'носит информационный характер и не заменяет врача и тренера.'}) {
   return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body>
 <div class="hd"><span class="brand"><i></i>${esc(brand)}</span><span class="date">${esc(dateTxt)}</span></div>
 <h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}
 ${kpis.length ? `<div class="kpis" style="--n:${kpis.length}">${kpis.map(([l, v, s, c]) => `<div class="kpi"><span>${esc(l)}</span><b class="${c || ''}">${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`).join('')}</div>` : ''}
 ${tables.map(t => `${t.h ? `<h2>${esc(t.h)}</h2>` : ''}<table><thead><tr>${t.cols.map(([h, n]) => `<th class="${n || ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((c, i) => `<td class="${t.cols[i][1] || ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}
 ${notes ? `<div class="notes">${notes}</div>` : ''}
-<p class="ft">${esc(brand)} носит информационный характер и не заменяет врача и тренера.</p>
+<p class="ft">${esc(brand)} ${esc(footer)}</p>
 </body></html>`;
 }
 
