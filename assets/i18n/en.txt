@@ -3076,3 +3076,12 @@ You can undo the replacement right after loading.
 The diary is back to how it was before the backup was loaded.
 Not in tonnage, number of dumbbells missing: {0}
 coach’s exercise: {0}
+All — one dumbbell
+All — two dumbbells
+Set “two dumbbells” in {0} entries of “{1}”?
+Set “one dumbbell” in {0} entries of “{1}”?
+Dates: {0}.
+Strength, records and tonnage of these entries will be recalculated.
+You can undo the change right after it.
+Entries updated: {0}
+Update undone

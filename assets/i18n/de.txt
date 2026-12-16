@@ -3076,3 +3076,12 @@ Du kannst das Ersetzen direkt nach dem Laden rückgängig machen.
 Das Tagebuch ist wieder im Zustand vor dem Laden der Sicherung.
 Nicht im Volumen, Anzahl der Hanteln fehlt: {0}
 beim Trainer: {0}
+Alle — eine Hantel
+Alle — zwei Hanteln
+„Zwei Hanteln“ in {0} Einträgen von „{1}“ eintragen?
+„Eine Hantel“ in {0} Einträgen von „{1}“ eintragen?
+Daten: {0}.
+Kraft, Rekorde und Volumen dieser Einträge werden neu berechnet.
+Du kannst die Änderung direkt danach rückgängig machen.
+Aktualisierte Einträge: {0}
+Aktualisierung rückgängig gemacht

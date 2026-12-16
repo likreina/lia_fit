@@ -43,6 +43,8 @@ import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {renderJournalStrengthDetail} from './v2/journal-workout-detail.js';
 import {initOnboard,maybeOnboard,userName} from './onboard.js';
 import {initI18n,LANGS,getLang,setLang,locale,tr,t} from './i18n.js';
+import {ndTargets,ndApply,ndQuestion} from './nd-clarify.js';
+const t9n=t;
 import {watchDates} from './datefield.js';
 import {resolve as resolveEx,condText} from './exercises.js';
 watchDates();
@@ -317,7 +319,7 @@ function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)
   // доли мышц — у конкретного упражнения выбранного ряда, а не у названия семейства
   const mEx=cs?cs.rows[cs.rows.length-1].ex:g.ex,prof=profileOf(mEx,M);
   const [gF,gT]=gRange(),rsP=rs.filter(r=>r.date>=gF&&r.date<=gT);
-  const ins=serH+insightHTML(g,rsP)+(nAmb?`<p class="note">${nAmb} ${plural(nAmb,'запись','записи','записей')} с неуточнённым числом гантелей — в истории, но не в расчётах силы и рекордах. Уточни их через «Изменить».</p>`:'');
+  const ins=serH+insightHTML(g,rsP)+(nAmb?`<p class="note">${nAmb} ${plural(nAmb,'запись','записи','записей')} с неуточнённым числом гантелей — в истории, но не в расчётах силы и рекордах. Уточни их через «Изменить»${canWrite?' или сразу для всех таких записей этого упражнения':''}.</p>${canWrite?`<p class="acts2 nd-all"><button type="button" class="ghost sm" data-ndall="1" data-ndex="${esc(g.ex)}">${esc(tr('Все — одна гантель'))}</button><button type="button" class="ghost sm" data-ndall="2" data-ndex="${esc(g.ex)}">${esc(tr('Все — две гантели'))}</button></p>`:''}`:'');
   const html=`<button type="button" class="back ghost" data-back>← Все упражнения</button><h2>${esc(g.ex)}${riskBadge(g.ex)} <span class="tag" title="${esc(g.gyms.map(gymName).join(', '))}">${esc(g.gyms.length>1?`${g.gyms.length} ${g.gyms.length%10>=2&&g.gyms.length%10<=4&&(g.gyms.length%100<12||g.gyms.length%100>14)?'зала':'залов'}`:g.gyms[0]||'')}</span></h2>${riskNote(g.ex)}
   <div class="mus">${prof?Object.entries(prof.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip" style="--w:${v}">${esc(MNAME[k])} <b>${v}%</b></span>`).join(''):'<span class="flag">Мышцы не размечены — тоннаж не считается</span>'}${prof?.custom?'<span class="note">своя разметка</span>':''}${canWrite?`<button type="button" class="ghost sm" data-mued="${esc(mEx)}">${prof?'Изменить мышцы':'Задать мышцы'}</button>`:''}<button type="button" class="ghost sm" data-tq="${esc(g.ex)}">Техника</button></div>
   ${ins}
@@ -384,6 +386,14 @@ document.addEventListener('click',async e=>{
   if(t.dataset.mued){openMV(t.dataset.mued);return}
   if('back' in t.dataset){if(shell.back())return;const cur=document.querySelector('#list .ex[aria-current=true]');$('#tab-growth .main>.panel').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});cur&&cur.focus({preventScroll:true})}
   else if(t.dataset.k){shell.detail('exercise',t.dataset.k);sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
+  else if(t.dataset.ndall){
+    // П-10: групповое уточнение — только по нажатию, после вопроса с числом записей и датами, с отменой
+    const nd=+t.dataset.ndall,ex=t.dataset.ndex,T=ndTargets(W,W.flatMap(w=>(w.items||[]).map((it,ii)=>it.ex===ex?{wid:w.id,ii}:null).filter(Boolean)));
+    if(!T.length||!confirm(ndQuestion(ex,T,nd,t9n,dShort)))return;
+    const {next,prev,n}=ndApply(T,nd),done=[];
+    for(const w of next){if(!change({t:'up',w},true)){for(const k of done)change({t:'up',w:prev[k]});flash(tr('Не удалось сохранить на устройстве'));return}done.push(next.indexOf(w))}
+    flash(t9n('Уточнено записей: {0}',n),{label:tr('Вернуть'),fn:()=>{for(const w of prev)change({t:'up',w});flash(tr('Уточнение отменено'))}});
+  }
   else if(t.dataset.ed)openEd(W.find(w=>w.id===t.dataset.ed),false);
   else if(t.dataset.cp){const source=W.find(w=>w.id===t.dataset.cp);if(source)openFreshWorkout(()=>openEd(source,true));}
   else if(t.dataset.share){const w=W.find(x=>x.id===t.dataset.share);if(w)shareWorkout(w,W,flash,wTon(w))}

@@ -74,3 +74,13 @@ test('R12: упражнение тренера связано со своим д
   assert.deepEqual(r.sub, {from: 'Фрогги', to: 'Разведения на ягодицы, тренажёр'});
   assert.equal(r.st, 'ok', 'выбор владелицы при составлении программы — не отклонение');
 });
+
+test('пирамида тренера: вес каждого подхода засчитывается отдельно, причина называет подходы', () => {
+  const P = {weeks: 1, days: [{name: 'Д1', items: [{id: 'a', ex: 'Присед в Смите', plan: [{s: 3, r: 8, raw: '40×10 · 50×8 · 60×6', sets: [{w: 40, r: 10}, {w: 50, r: 8}, {w: 60, r: 6}]}]}]}], done: [{w: 1, d: 0, wid: 'w1', date: '2026-12-15'}]};
+  const day = sets => [{id: 'w1', date: '2026-12-15', gym: 'G1', items: [{ex: 'Присед в Смите', pi: 'a', s: sets.length, r: sets[0].r, w: sets[0].w, sets}]}];
+  const ok = planFact(P, day([{w: 40, r: 10}, {w: 50, r: 8}, {w: 60, r: 6}])).sessions[0].rows[0];
+  assert.equal(ok.st, 'ok');
+  const low = planFact(P, day([{w: 40, r: 10}, {w: 50, r: 8}, {w: 55, r: 6}])).sessions[0].rows[0];
+  assert.notEqual(low.st, 'ok', 'третий подход легче плана');
+  assert.ok((low.why || []).some(x => /вес по плану в 2 из 3/.test(x)), String(low.why));
+});
