@@ -11,6 +11,7 @@ import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengt
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
 import {largeDiary} from './large-diary.js';
+import {writeSnapshot,dropSnapshot,replayQueue} from './local-snapshot.js';
 import {GH,getRemote,putRemote,storageWarning} from './github.js';
 import {CATALOG} from './catalog.js';
 import {parseQuick} from './quick.js';
@@ -909,25 +910,38 @@ try{const r=ls.get(KEY+'_body');B=r?JSON.parse(r):BSEED0}catch(e){B=BSEED0}
 try{M=JSON.parse(ls.get(KEY+'_mus')||'{}')||{}}catch(e){M={}}
 try{MC=JSON.parse(ls.get(KEY+'_mc')||'[]')||[]}catch(e){MC=[]}
 try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food||[];WA=x.water||{};if(PR.acts!=null)PR={...PR,acts:cleanActs(PR.acts).acts}}catch(e){}
-setGymNames(PR.gymNames)
 const largeKey=GH.r+'/'+GH.p;
 let large=!isDemo&&ls.get('lia_large')===largeKey;
+// F5: снимок мог отстать от очереди (квота). Очередь применяется заново — правки не теряются.
+if(!large&&pend.length){
+  try{const r=replayQueue({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},pend,applyOps);
+    W=r.workouts;B=r.body;M=r.muscles||{};MC=r.machines||[];PR=r.profile||{};FD=r.food||[];WA=r.water||{};
+    if(PR.acts!=null)PR={...PR,acts:cleanActs(PR.acts).acts}}
+  catch(e){console.warn('pend replay',e)}}
+setGymNames(PR.gymNames)
 let warned=false;
-async function persistBase(state,size){
+async function persistBase(state,size,force=false){
   if(isDemo)return;
   const bytes=size??new TextEncoder().encode(JSON.stringify(state)).length;
   if(storageWarning(bytes)&&!warned){
     warned=true;
     flash(tr('Дневник близок к ограничению GitHub. Сохрани резервную копию.'));
   }
-  if(!large&&bytes<1024*1024)return;
+  if(!large&&!force&&bytes<1024*1024)return;
   try{
     await largeDiary(largeKey,state);
-    if(!large&&!ls.set('lia_large',largeKey))throw new Error('cache');
+    if(!large){
+      if(!ls.set('lia_large',largeKey))throw new Error('cache');
+      // база теперь в IndexedDB: старый снимок в localStorage только занимает квоту
+      dropSnapshot(ls,KEY);
+    }
     large=true;
   }catch(e){localFailed=true;throw e}
 }
-const cache=()=>{if(large)return;ls.set(KEY,JSON.stringify(W));ls.set(KEY+'_body',JSON.stringify(B));ls.set(KEY+'_mus',JSON.stringify(M));ls.set(KEY+'_mc',JSON.stringify(MC));ls.set(KEY+'_nut',JSON.stringify({profile:PR,food:FD,water:WA}))},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
+const cache=()=>large||writeSnapshot(ls,KEY,{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
+  // F5: подтверждённое состояние должно лежать на устройстве до того, как очередь будет очищена.
+  // Если localStorage переполнен, база переносится в IndexedDB; иначе очередь остаётся как есть.
+  keepConfirmed=async base=>{if(!cache())await persistBase(base,undefined,true)},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
 function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok';
   shell.status({text:t,pending:pend.length,local:t==='Сохраняю…',bad,demo:isDemo,connected:!!tok})}
 W=migrate(W)[0];
@@ -946,7 +960,7 @@ async function sync(){
     let done=false;
     if(tok&&rem&&pend.length){const n0=pend.length,next=applyOps(structuredClone(rem.state),pend);
       try{const ns=await putRemote(tok,next,rem.sha);
-        if(ns){await persistBase(next);rem={sha:ns,state:next};ack(n0);cache();lastSync=Date.now();
+        if(ns){await persistBase(next);rem={sha:ns,state:next};await keepConfirmed(next);ack(n0);lastSync=Date.now();
           localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
       catch(e){if(e.status!==409&&e.status!==422)throw e}
       if(!done)rem=null}
@@ -969,7 +983,7 @@ async function sync(){
       await persistBase(next);
       rem=nsha?{sha:nsha,state:structuredClone(next)}:null;
       const later=pend.slice(n0),cur=later.length?applyOps(next,later):next;
-      W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);ack(n0);cache();render();lastSync=Date.now();
+      W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);await keepConfirmed(next);ack(n0);render();lastSync=Date.now();
       localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true;break}
     if(tok&&!done&&pend.length&&!again)throw new Error('Conflict');
   }catch(e){
