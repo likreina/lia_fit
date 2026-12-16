@@ -33,3 +33,15 @@ export function dropSnapshot(ls,key){
 export function replayQueue(state,pend,applyOps){
   return pend?.length?applyOps(state,pend):state;
 }
+
+/**
+ * Очередь правок (lia_pend) не поместилась в localStorage: база переезжает в IndexedDB (moveBase удаляет снимок
+ * и освобождает квоту), затем очередь записывается ещё раз. true — очередь на устройстве.
+ * @param {{set: (k: string, v: string) => boolean}} ls @param {() => any[]} queue текущая очередь (на момент повтора)
+ * @param {() => Promise<unknown>} moveBase
+ */
+export async function saveQueueOrMove(ls,queue,moveBase){
+  if(ls.set('lia_pend',JSON.stringify(queue())))return true;
+  try{await moveBase()}catch(e){return false}
+  return ls.set('lia_pend',JSON.stringify(queue()));
+}

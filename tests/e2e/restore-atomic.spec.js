@@ -1,7 +1,7 @@
 // F2 · Замена дневника резервной копией: предпросмотр до записи, атомарная фиксация, отмена без потери
 // последующих правок, конфликт устройств и доведение прерванной замены после перезапуска.
 // Все данные выдуманные (tests/fixtures/diary.json и синтетическая копия ниже).
-import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
+import {test, expect, withToken, DATA, addBtn, openProfileActions} from './fixtures.js';
 
 const backup = {v: 2, workouts: [{id: 'b1', date: '2026-03-01', gym: 'A', items: [{ex: 'Тест', s: 2, w: 10, r: 8}]}], body: [], local: {cycle: {len: 28}}};
 const file = obj => ({name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(obj))});
@@ -81,7 +81,7 @@ test('F2 · «Вернуть» возвращает прежний дневни�
   // отмена из меню — доступна и после перезапуска
   await page.reload();
   await saved(page);
-  await page.locator('#mnb').click();
+  await openProfileActions(page);
   await expect(page.locator('#impundo')).toBeVisible();
   await page.locator('#impundo').click();
   await expect(page.locator('.msg', {hasText: 'правки после неё сохранены'})).toBeVisible();
@@ -89,7 +89,7 @@ test('F2 · «Вернуть» возвращает прежний дневни�
   expect(repo.data.body).toHaveLength(DATA.body.length + 1);
   expect(repo.data.body.some(m => m.date === day && m.w === 61.4)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('lia_cycle'))).toBeNull();
-  await page.locator('#mnb').click();
+  await openProfileActions(page);
   await expect(page.locator('#impundo')).toBeHidden();
 });
 
@@ -108,7 +108,7 @@ test('F2 · облако изменили на другом устройстве
   expect(repo.puts.length).toBe(puts);
   expect(repo.data.workouts.some(w => w.id === 'other')).toBe(true);
   // явное решение — замена облака копией
-  await page.locator('#mnb').click();
+  await openProfileActions(page);
   await expect(page.locator('#impforce')).toBeVisible();
   page.once('dialog', d => { expect(d.message()).toContain('Изменения с другого устройства пропадут'); d.accept(); });
   await page.locator('#impforce').click();
@@ -126,7 +126,7 @@ test('F2 · облако изменили на другом устройстве
   await load(page);
   await page.locator('#fixok').click();
   await expect(page.locator('#st')).toContainText('Копия не отправлена');
-  await page.locator('#mnb').click();
+  await openProfileActions(page);
   await page.locator('#impundo').click();
   await expect.poll(async () => { await page.evaluate(() => dispatchEvent(new Event('online'))); return page.locator('#st').textContent(); }).toContain('Сохранено');
   expect(repo.data.workouts.some(w => w.id === 'other')).toBe(true);
@@ -153,7 +153,10 @@ test('F2 · замена прервалась до фиксации: перез�
   await withToken(page);
   await page.goto('/app/#journal');
   await saved(page);
-  const before = JSON.stringify(repo.data);
+  // Сам дневник (тренировки, замеры, питание, вода) не должен измениться. Локальный раздел цикла после
+  // перезапуска штатно уходит в облако зашифрованным (profile.vault) — это обычная синхронизация, не замена.
+  const diary = d => JSON.stringify({workouts: d.workouts, body: d.body, food: d.food, water: d.water, wgoal: d.profile?.wgoal});
+  const before = diary(repo.data);
   await page.evaluate(() => {
     localStorage.setItem('lia_cycle', '{"len":30}');
     localStorage.setItem('lia_restore_tx', JSON.stringify({id: 'r-test', kind: 'restore', next: {lia_cycle: '{"len":28}'}, prev: {lia_cycle: '{"len":30}'}}));
@@ -161,7 +164,8 @@ test('F2 · замена прервалась до фиксации: перез�
   await page.reload();
   await expect(page.locator('.msg', {hasText: 'Дневник оставлен как был'})).toBeVisible();
   await saved(page);
-  expect(JSON.stringify(repo.data)).toBe(before);
+  expect(diary(repo.data)).toBe(before);
+  expect(repo.data.workouts.some(w => w.id === 'b1')).toBe(false);
   expect(await page.evaluate(() => [localStorage.getItem('lia_cycle'), localStorage.getItem('lia_restore_tx')])).toEqual(['{"len":30}', null]);
 });
 

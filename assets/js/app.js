@@ -11,7 +11,7 @@ import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengt
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
 import {largeDiary} from './large-diary.js';
-import {writeSnapshot,dropSnapshot,replayQueue} from './local-snapshot.js';
+import {writeSnapshot,dropSnapshot,replayQueue,saveQueueOrMove,SNAPSHOT_PARTS} from './local-snapshot.js';
 import {planRestore,commitRestore,recover,undoStore,noteAfter,planUndo,conflictOf,guarded,queueAfter,TX_KEY} from './restore-tx.js';
 import {GH,getRemote,putRemote,storageWarning} from './github.js';
 import {CATALOG} from './catalog.js';
@@ -986,7 +986,13 @@ async function persistBase(state,size,force=false){
   try{
     await largeDiary(largeKey,state);
     if(!large){
-      if(!ls.set('lia_large',largeKey))throw new Error('cache');
+      // F5: места нет даже под отметку — база уже в IndexedDB, место освобождает старый снимок;
+      // не вышло и после этого — снимок возвращается, режим не меняется
+      if(!ls.set('lia_large',largeKey)){
+        const snap=SNAPSHOT_PARTS.map(x=>[x,ls.get(KEY+x)]);
+        dropSnapshot(ls,KEY);
+        if(!ls.set('lia_large',largeKey)){for(const [x,v] of snap)if(v!=null)ls.set(KEY+x,v);throw new Error('cache')}
+      }
       // база теперь в IndexedDB: старый снимок в localStorage только занимает квоту
       dropSnapshot(ls,KEY);
     }
@@ -1032,7 +1038,7 @@ async function sync(){
       // F2: копия загружена поверх версии base; если файл с тех пор изменили на другом устройстве — не перезаписывать молча
       if(data&&tok&&conflictOf(pend,sha)){const first=!restoreHeld;held=true;restoreHeld=true;refreshRestoreUi();
         setSt(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве'),true);
-        if(first)flash(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве. Можно вернуть прежний дневник или всё равно заменить облачный.'),{label:tr('Решить'),fn:()=>$('#mnb').click()});break}
+        if(first)flash(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве. Можно вернуть прежний дневник или всё равно заменить облачный.'),{label:tr('Решить'),fn:()=>openActions()});break}
       // правки, сделанные пока идёт запись, не теряются: из очереди убираем только отправленные
       const n0=pend.length;
       const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC,profile:data.profile||PR,food:data.food||FD,water:data.water||WA}:{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
@@ -1078,13 +1084,21 @@ function record(op,error){
   error.textContent=tr('Не удалось сохранить на устройстве');
   return false;
 }
+// F5: localStorage переполнен и очередь правок не помещается — снимок переезжает в IndexedDB (место освобождается),
+// очередь пишется ещё раз. До этого правка видна на экране, но помечена как не сохранённая на устройстве.
+let freeing=null;
+const moveBase=()=>persistBase({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},undefined,true);
+const freeQuota=()=>freeing??=(large||isDemo?Promise.resolve(false):saveQueueOrMove(ls,()=>pend,moveBase))
+  .then(ok=>{freeing=null;if(ok&&pend.length){localFailed=false;setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}return ok});
 function change(op,requireLocal=false){
   // Если форма остаётся открытой для повторной попытки, операция ещё не должна быть применена.
   if((requireLocal||large)&&!ls.set('lia_pend',JSON.stringify([...pend,op]))){
     setSt('Не удалось сохранить на устройстве',true);
+    // место освобождается переносом базы в IndexedDB: повторное сохранение формы пройдёт
+    if(!large&&!isDemo)moveBase().catch(()=>{});
     return false;
   }
-  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||large||savePend();localFailed=!local;cache();render();
+  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||large||savePend();localFailed=!local;cache();render();if(!local)freeQuota();
   if(hasUndo)undoQ=undoQ.then(()=>noteAfter(undoSt,op)).catch(()=>{});
   // несколько правок подряд (подходы, галочки) уходят одним сохранением
   setSt(local?'Сохраняю…':'Не удалось сохранить на устройстве',!local);clearTimeout(syncT);syncT=setTimeout(sync,600);return true}
@@ -1146,6 +1160,8 @@ function renderPfMenu(){const cur=profile(),list=[['main',mainName()||'Мой д
     switchProfile(t.dataset.pf)})}
 if(isTest&&!isTestBuild){const t=document.createElement('button');t.type='button';t.className='ptag';t.innerHTML='<span aria-hidden="true">🧪</span><span class="ptx">Тестовый профиль</span>';t.title='Нажми, чтобы вернуться в свой дневник';t.onclick=()=>switchProfile('main');$('#sub').before(t)}
 const mnp=$('#mnp'), menuTrigger=$('#mnb');
+// Меню действий живёт в шапке профиля: на других экранах кнопка скрыта, поэтому сначала открываем профиль
+function openActions(){if(location.hash.slice(1).split('?')[0]!=='profile'){location.hash='profile';setTimeout(()=>menuTrigger.click(),60)}else menuTrigger.click()}
 function positionProfileActions(){
   const r=menuTrigger.getBoundingClientRect();
   // Keep the full menu reachable on short, landscape viewports.

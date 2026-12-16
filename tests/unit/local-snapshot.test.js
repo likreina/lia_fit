@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {writeSnapshot,dropSnapshot,replayQueue,SNAPSHOT_PARTS} from '../../assets/js/local-snapshot.js';
+import {writeSnapshot,dropSnapshot,replayQueue,saveQueueOrMove,SNAPSHOT_PARTS} from '../../assets/js/local-snapshot.js';
 import {applyOps} from '../../assets/js/core.js';
 
 // Хранилище с квотой: как localStorage, но setItem может отказать.
@@ -84,4 +84,39 @@ test('F5 · приложение очищает очередь только по
   assert.match(src,/keepConfirmed=async base=>\{if\(!cache\(\)\)await persistBase\(base,undefined,true\)\}/);
   assert.match(src,/if\(!large&&!force&&bytes<1024\*1024\)return;/);
   assert.match(src,/if\(!large&&pend\.length\)\{\s*try\{const r=replayQueue\(/);
+});
+
+test('F5 · очередь не помещается в localStorage: база переезжает в IndexedDB, очередь записывается',async()=>{
+  const ls=fakeLs();writeSnapshot(ls,KEY,base());
+  const used=[...ls.m].reduce((n,[k,v])=>n+k.length+v.length,0);
+  const q=[...queue],need='lia_pend'.length+JSON.stringify(q).length;
+  // место есть под снимок или под очередь, но не под оба сразу
+  const full=fakeLs(need+Math.floor(used/2));for(const [k,v] of ls.m)assert.ok(full.set(k,v));
+  let moved=null;
+  const ok=await saveQueueOrMove(full,()=>q,async()=>{moved=read(full);dropSnapshot(full,KEY)});
+  assert.equal(ok,true);
+  assert.deepEqual(JSON.parse(full.get('lia_pend')),q,'очередь целиком на устройстве');
+  assert.deepEqual(moved,base(),'в IndexedDB ушло состояние, которое было на устройстве');
+  // перезапуск: база из IndexedDB + очередь — все правки видны
+  assert.deepEqual(applyOps(moved,JSON.parse(full.get('lia_pend'))),applyOps(base(),queue));
+});
+
+test('F5 · IndexedDB тоже отказал: очередь не считается сохранённой, правки остаются в памяти для отправки',async()=>{
+  const full=fakeLs(10);
+  assert.equal(await saveQueueOrMove(full,()=>queue,async()=>{throw new Error('idb')}),false);
+  assert.equal(full.get('lia_pend'),null);
+  // повтор берёт очередь на момент повтора, а не на момент первой попытки
+  const ls=fakeLs(5000),q=[];let n=0;
+  const ok=await saveQueueOrMove({set:(k,v)=>n++===0?false:ls.set(k,v)},()=>q,async()=>{q.push({t:'del',id:'x'})});
+  assert.equal(ok,true);assert.deepEqual(JSON.parse(ls.get('lia_pend')),[{t:'del',id:'x'}]);
+});
+
+test('F5 · приложение освобождает место при отказе записи очереди и не применяет правку формы до записи',()=>{
+  const src=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
+  assert.match(src,/const moveBase=\(\)=>persistBase\(\{workouts:W,[^}]*\},undefined,true\);/);
+  assert.match(src,/const freeQuota=\(\)=>freeing\?\?=\(large\|\|isDemo\?Promise\.resolve\(false\):saveQueueOrMove\(ls,\(\)=>pend,moveBase\)\)/);
+  assert.match(src,/setSt\('Не удалось сохранить на устройстве',true\);\s*\/\/[^\n]*\n\s*if\(!large&&!isDemo\)moveBase\(\)\.catch\(\(\)=>\{\}\);\s*return false;/);
+  assert.match(src,/localFailed=!local;cache\(\);render\(\);if\(!local\)freeQuota\(\);/);
+  // отметка «база в IndexedDB» не помещается — место освобождает снимок, при неудаче снимок возвращается
+  assert.match(src,/if\(!ls\.set\('lia_large',largeKey\)\)\{\s*const snap=SNAPSHOT_PARTS\.map\(x=>\[x,ls\.get\(KEY\+x\)\]\);\s*dropSnapshot\(ls,KEY\);\s*if\(!ls\.set\('lia_large',largeKey\)\)\{for\(const \[x,v\] of snap\)if\(v!=null\)ls\.set\(KEY\+x,v\);throw new Error\('cache'\)\}/);
 });
