@@ -177,6 +177,7 @@ export function legacyFixes(list){let n=0;const out=list.map(w=>{const gym=GREN[
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
 // Строка внутри тренировки для точечных операций: по iid, иначе по месту и отпечатку, иначе по единственному совпадению отпечатка
 export const rowFp=it=>[it?.ex,it?.s,it?.r,it?.w,it?.wt].join('|');
+export const wFp=w=>[w?.date,w?.gym,...(w?.items||[]).map(it=>rowFp(it)+'|'+(it?.l??'')+'|'+(it?.nd??'')+'|'+(it?.v??''))].join('\u0002');
 export function findRow(items,c){if(!Array.isArray(items)||!c)return -1;if(c.iid!=null)return items.findIndex(it=>it?.iid===c.iid);
   if(Number.isInteger(c.ii)&&items[c.ii]&&rowFp(items[c.ii])===c.fp)return c.ii;const m=items.flatMap((it,i)=>it&&rowFp(it)===c.fp?[i]:[]);return m.length===1?m[0]:-1}
 // П-10: меняется только поле nd выбранных строк и только если оно всё ещё равно from — правки, сделанные после, не затираются
@@ -207,7 +208,8 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'nd':return {...S,workouts:ndOp(w,o.ch)};
   case 'fix':return {...S,workouts:fixOp(w,o.ch)};
   // пачка тренировок (загрузка дневника): del — id, которые заменяются
-  case 'ups':return {...S,workouts:o.list.reduce(up,w.filter(x=>!(o.del||[]).includes(x.id)))};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
+  // dfp — отпечатки заменяемых тренировок на момент выбора: если тренировку с тех пор изменили (на другом устройстве), она остаётся
+  case 'ups':return {...S,workouts:o.list.reduce(up,w.filter(x=>!(o.del||[]).includes(x.id)||(o.dfp&&o.dfp[x.id]!==wFp(x))))};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
   case 'bup':return {...S,body:up(b,o.m)};case 'bups':return {...S,body:o.list.reduce(up,b)};
   case 'aups':{const P={...(S.profile||{})};P.acts=o.list.reduce(up,P.acts||[]);return {...S,profile:P}}case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};

@@ -1,6 +1,6 @@
 import {backupWorkouts} from './backup-ids.js';
 // Окно «Загрузить дневник тренировок»: файл или текст → вопросы пользователю → запись в журнал.
-import {gymName, esc, dLong, dShort, fmt} from './core.js';
+import {gymName, esc, dLong, dShort, fmt, wFp} from './core.js';
 import {parseDiary, fixYear} from './diary.js';
 import {rowsFromText, matchExercise, normName} from './program.js';
 import {readProgramFile} from './readers.js';
@@ -105,13 +105,13 @@ function onAnswer(e) {
 }
 
 function commit() {
-  const W = C.W(), list = [], del = [];
+  const W = C.W(), list = [], del = [], dfp = {};
   let skipped = 0;
   const alias = {...(C.PR().alias || {})};
   for (const w of prepared()) {
     const same = W.filter(x => x.date === w.date);
     if (same.length && st.dup === 'skip') { skipped++; continue; }
-    if (same.length && st.dup === 'replace') del.push(...same.map(x => x.id));
+    if (same.length && st.dup === 'replace') for (const x of same) { del.push(x.id); dfp[x.id] = wFp(x); }
     const items = w.items.map(it => {
       const ex = st.map[it.name]?.ex || it.name, cat = catalogOf(ex);
       if (ex !== it.name) alias[normName(it.name)] = ex;
@@ -121,7 +121,8 @@ function commit() {
     list.push({id: 'w-' + w.date + '-' + Date.now().toString(36) + list.length, date: w.date, gym: w.gym || st.gym || '—', items});
   }
   if (!list.length) { C.flash('Нечего загружать — все тренировки уже есть в дневнике'); return; }
-  C.change({t: 'ups', list, del});
+  // заменяются только тренировки, которые с момента выбора не меняли: правки с другого устройства не теряются
+  C.change({t: 'ups', list, del, dfp});
   C.change({t: 'prof', p: {alias}});
   C.closeOv($('#djv'));
   location.hash = 'journal';
