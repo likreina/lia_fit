@@ -240,7 +240,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();
   const p={sex:document.querySelector('[data-sex][aria-pressed=true]').dataset.sex,goal:document.querySelector('[data-goal][aria-pressed=true]').dataset.goal,
     by:num($('#p_by').value),h:num($('#p_h').value),w:num($('#p_w').value),bf:num($('#p_bf').value),act:+$('#p_act').value,rate:+$('#p_rate').value,f:$('#p_f').value};
   if(p.by&&(p.by<1920||p.by>+C.today().slice(0,4)-10)){C.flash('Проверь год рождения');$('#p_by').focus();return}
-  C.change({t:'prof',p});pFilled=false;C.receipt('Цель сохранена')});
+  if(!C.change({t:'prof',p}))return;pFilled=false;C.receipt('Цель сохранена')});
 $('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
 $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});
 $('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};

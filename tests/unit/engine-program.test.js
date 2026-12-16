@@ -11,6 +11,9 @@ test('П-3 · 3×5 при плане 3×6: подходы сделаны, но �
   const s = one(prog({ex: 'Жим гантелей лёжа'}, 3, 6), day([{ex: 'Жим гантелей лёжа', pi: 'a', s: 3, r: 5, w: 14, wt: 'arm', nd: 2}]));
   const r = s.rows[0];
   assert.equal(r.sets.total, 3);
+  assert.equal(r.sets.done,3);
+  assert.equal(r.sets.met,0);
+  assert.equal(s.setsDone,0);
   assert.equal(r.st, 'under');
   assert.match(r.why.join(' '), /повторения ниже плана в 3 из 3/);
   assert.equal(s.status, 'part');

@@ -77,7 +77,7 @@ export function initActivity(ctx) {
   const onAct = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aed) { if (location.hash !== '#other') location.hash = '#other'; setTimeout(() => editAct(b.dataset.aed), 0); }
-    else if (b.dataset.adel) { const a = (C.PR().acts || []).find(x => x.id === b.dataset.adel); C.change({t: 'adel', id: b.dataset.adel}); C.flash('Запись удалена', a ? {label: 'Вернуть', fn: () => C.change({t: 'aup', a})} : undefined); }
+    else if (b.dataset.adel) { const a = (C.PR().acts || []).find(x => x.id === b.dataset.adel); if(!C.change({t: 'adel', id: b.dataset.adel}))return; C.flash('Запись удалена', a ? {label: 'Вернуть', fn: () => C.change({t: 'aup', a})} : undefined); }
     else if (b.dataset.aref) newAct(b.dataset.aref);
   };
   $('#tab-other').addEventListener('click', onAct);
@@ -89,7 +89,7 @@ export function initActivity(ctx) {
     if (b.dataset.sadd) { const v = (num($('#s_n').value) || 0) + +b.dataset.sadd; $('#s_n').value = v; }
     else if (b.dataset.sgoal) C.change({t: 'prof', p: {stepGoal: +b.dataset.sgoal}});
     else if (b.dataset.sed) { $('#s_d').value = b.dataset.sed; $('#s_n').value = (C.PR().steps || {})[b.dataset.sed] || ''; $('#s_n').focus(); }
-    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; C.change({t: 'stp', date: d, n: 0}); C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n})}); }
+    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; if(!C.change({t: 'stp', date: d, n: 0}))return; C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n})}); }
   });
   $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] || ''; });
   resetAct();

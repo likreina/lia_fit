@@ -29,3 +29,12 @@ test('старая операция без отпечатков работает
   const r = applyOps({workouts: [edited], body: []}, [{t: 'ups', list: [imp], del: ['x']}]).workouts;
   assert.deepEqual(r.map(w => w.id), ['w-2026-02-01-a']);
 });
+
+test('замена сохраняет поздние изменения пирамиды, заметки и неизвестных полей',()=>{
+  for(const attr of [{sets:[{id:'s',w:70,r:6}]},{n:'новое'},{extension:{zero:0}}]){
+    const later={...old,items:[{...old.items[0],...attr}]};
+    const result=applyOps({workouts:[later],body:[]},[{t:'ups',list:[imp],del:['x'],dfp:{x:wFp(old)}}]);
+    assert.deepEqual(result.workouts.find(w=>w.id==='x'),later);
+    assert.equal(result.workouts.length,2);
+  }
+});

@@ -12,7 +12,7 @@ const fail=r=>{const e=new Error('GitHub '+r.status);e.status=r.status;throw e};
 
 function parse(bytes){const d=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
   if(Array.isArray(d))return {workouts:d,body:null,muscles:null,machines:null,profile:null,food:null,water:null};
-  if(!d||!Array.isArray(d.workouts))throw new Error('bad data');
+  if(!d||!Array.isArray(d.workouts)||[d.v,d.version].some(v=>v!=null&&![1,2].includes(v)))throw new Error('bad data');
   const mu=d.muscles&&typeof d.muscles==='object'&&!Array.isArray(d.muscles)?d.muscles:null;
   return {workouts:d.workouts,body:Array.isArray(d.body)?d.body:null,muscles:mu,machines:Array.isArray(d.machines)?d.machines:null,
     profile:obj(d.profile),food:Array.isArray(d.food)?d.food:null,water:obj(d.water)}}

@@ -127,7 +127,7 @@ $('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см
 $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>C.dismiss($('#bv'));
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.be)openB(C.B().find(m=>m.id===t.dataset.be));
-  else if(t.dataset.bd){const m=C.B().find(x=>x.id===t.dataset.bd);if(!m)return;C.change({t:'bdel',id:m.id});
+  else if(t.dataset.bd){const m=C.B().find(x=>x.id===t.dataset.bd);if(!m)return;if(!C.change({t:'bdel',id:m.id}))return;
     C.flash(`Замер ${dShort(m.date)} удалён`,{label: 'Вернуть',fn:()=>{C.change({t:'bup',m});C.receipt('Замер восстановлен')}})}});
 $('#bform').addEventListener('submit',e=>{e.preventDefault();const date=$('#b_d').value;
   const read=(id,k)=>{

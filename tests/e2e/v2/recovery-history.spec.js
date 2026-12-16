@@ -47,7 +47,9 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     await expect(sparse.getByRole('cell').first()).toHaveText('—');
     await expect(sparse.getByRole('cell').last()).toHaveText(new RegExp('1.*'+sx[10]));
     await expect(phases.locator('tbody .rx-phase-key')).toHaveCount(4);
-    expect(await phases.locator('tbody .rx-phase-key').evaluateAll(all=>new Set(all.map(el=>getComputedStyle(el).backgroundColor)).size)).toBe(4);
+    const colors=await phases.evaluate(table=>Array.from(table.querySelectorAll('tbody .rx-phase-key'),el=>getComputedStyle(el).backgroundColor));
+    expect(colors).toHaveLength(4);
+    expect(new Set(colors).size).toBe(4);
     const widthMetrics=await phases.evaluate(table=>({
       table:table.getBoundingClientRect().width,client:table.parentElement.clientWidth,scroll:table.scrollWidth,
       labels:[...table.querySelectorAll('thead th,tbody .rx-strength-name')].map(node=>{
@@ -56,7 +58,7 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
       }),
     }));
     expect(widthMetrics.scroll,JSON.stringify(widthMetrics)).toBeLessThanOrEqual(widthMetrics.client);
-    expect(await phases.locator('thead th:last-child,tbody .rx-strength-name').evaluateAll(nodes=>nodes.every(node=>{
+    expect(await phases.evaluate(table=>[...table.querySelectorAll('thead th:last-child,tbody .rx-strength-name')].every(node=>{
       const range=document.createRange();range.selectNodeContents(node);
       const [line,...rest]=[...range.getClientRects()];
       return line&&rest.every(x=>Math.abs(x.top-line.top)<2)&&line.right<=node.closest('th').getBoundingClientRect().right;

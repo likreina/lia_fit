@@ -65,7 +65,7 @@ export function initRecipes(ctx) {
     if (b.dataset.rnew != null) openRC(null);
     else if (b.dataset.red && r) openRC(r);
     else if (b.dataset.rdel && r) {
-      C.change({t: 'prof', p: {recipes: recipes().filter(x => x.id !== r.id)}});
+      if(!C.change({t: 'prof', p: {recipes: recipes().filter(x => x.id !== r.id)}}))return;
       C.flash('Рецепт удалён', {label: 'Вернуть', fn: () => C.change({t: 'prof', p: {recipes: [...recipes(), r]}})});
     } else if (b.dataset.radd && r) {
       const t = recipeTotals(r);
@@ -94,7 +94,7 @@ export function initRecipes(ctx) {
       return;
     }
     const nr = {...r, id: edit?.id || 'r-' + Date.now().toString(36)};
-    C.change({t: 'prof', p: {recipes: edit ? recipes().map(x => (x.id === nr.id ? nr : x)) : [...recipes(), nr]}});
+    if(!C.change({t: 'prof', p: {recipes: edit ? recipes().map(x => (x.id === nr.id ? nr : x)) : [...recipes(), nr]}}))return;
     C.closeOv($('#rcv')); C.receipt(edit ? 'Рецепт обновлён' : 'Рецепт сохранён — он есть в поиске продуктов');
   });
 }
@@ -170,13 +170,13 @@ export function initPicks() {
   $('#rd_body').addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (b) { pScale = +b.dataset.sc; renderPickDlg(); $(`#rd_body [data-sc="${b.dataset.sc}"]`).focus(); } });
   $('#rd_add').onclick = () => {
     const r = pick, t = r.T, g = Math.round(t.g * pScale), meal = $('#rd_meal').value;
-    C.change({t: 'fup', e: {id: 'f-' + C.fDay() + '-' + Date.now().toString(36), date: C.fDay(), meal, name: r.n, g, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100}});
+    if(!C.change({t: 'fup', e: {id: 'f-' + C.fDay() + '-' + Date.now().toString(36), date: C.fDay(), meal, name: r.n, g, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100}}))return;
     C.closeOv($('#rdv')); C.receipt(`Добавлено: ${r.n} — ${kc(t.kcal * pScale)} ккал`);
   };
   $('#rd_save').onclick = () => {
     const r = pick;
     if (recipes().some(x => x.name === r.n)) { C.flash('Этот рецепт уже есть в «Моих рецептах»'); return; }
-    C.change({t: 'prof', p: {recipes: [...recipes(), {id: 'r-' + Date.now().toString(36), name: r.n, serv: 1, yieldG: 0, items: r.items}]}});
+    if(!C.change({t: 'prof', p: {recipes: [...recipes(), {id: 'r-' + Date.now().toString(36), name: r.n, serv: 1, yieldG: 0, items: r.items}]}}))return;
     C.receipt('Сохранено в «Мои рецепты» — можно менять продукты и граммы');
   };
   $('#rd_close').onclick = () => C.dismiss($('#rdv'));

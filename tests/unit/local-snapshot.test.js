@@ -83,7 +83,7 @@ test('F5 · приложение очищает очередь только по
   assert.doesNotMatch(src,/ack\(n0\);cache\(\)/);
   assert.match(src,/keepConfirmed=async base=>\{if\(!cache\(\)\)await persistBase\(base,undefined,true\)\}/);
   assert.match(src,/if\(!large&&!force&&bytes<1024\*1024\)return;/);
-  assert.match(src,/if\(!large&&pend\.length\)\{\s*try\{const r=replayQueue\(/);
+  assert.match(src,/if\(!large&&!needsPayload&&pend\.length\)\{\s*try\{const r=replayQueue\(/);
 });
 
 test('F5 · очередь не помещается в localStorage: база переезжает в IndexedDB, очередь записывается',async()=>{
@@ -114,11 +114,12 @@ test('F5 · IndexedDB тоже отказал: очередь не считае�
 test('F5 · приложение освобождает место, если очереди не хватило места, и не применяет правку формы до записи',()=>{
   const src=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
   assert.match(src,/const moveBase=\(\)=>persistBase\(\{workouts:W,[^}]*\},undefined,true\);/);
-  assert.match(src,/const freeQuota=\(\)=>freeing\?\?=\(large\|\|isDemo\?Promise\.resolve\(false\):saveQueueOrMove\(ls,\(\)=>pend,moveBase\)\)/);
+  assert.match(src,/if\(queueBlocked\|\|restoring\|\|prior!==encodeQueue\(pend\)\|\|!ls\.set\('lia_pend',raw\)\)\{/);
   // отказ формы переносит базу только при нехватке места (пробная запись того же размера не проходит), иначе ничего не меняет (UX-07)
   assert.match(src,/const noRoom=n=>\{const k='lia_room_probe',ok=ls\.set\(k,'x'\.repeat\(n\)\);ls\.del\(k\);return !ok\};/);
-  assert.match(src,/setSt\('Не удалось сохранить на устройстве',true\);(\s*\/\/[^\n]*\n)+\s*if\(!large&&!isDemo&&noRoom\(JSON\.stringify\(\[\.\.\.pend,op\]\)\.length\)\)moveBase\(\)\.catch\(\(\)=>\{\}\);\s*return false;/);
-  assert.match(src,/localFailed=!local;cache\(\);render\(\);if\(!local\)freeQuota\(\);/);
+  assert.match(src,/if\(!queueBlocked&&!restoring&&!large&&!isDemo&&prior===encodeQueue\(pend\)&&noRoom\(raw\.length\)\)moveBase\(\)\.catch/);
+  const gate=src.slice(src.indexOf('function changeBatch('),src.indexOf('function adopt('));
+  assert.ok(gate.indexOf('return false;')>gate.indexOf("ls.set('lia_pend',raw)")&&gate.indexOf('return false;')<gate.indexOf('applyOps('));
   // отметка «база в IndexedDB» не помещается — место освобождает снимок, при неудаче снимок возвращается
   assert.match(src,/if\(!ls\.set\('lia_large',largeKey\)\)\{\s*const snap=SNAPSHOT_PARTS\.map\(x=>\[x,ls\.get\(KEY\+x\)\]\);\s*dropSnapshot\(ls,KEY\);\s*if\(!ls\.set\('lia_large',largeKey\)\)\{for\(const \[x,v\] of snap\)if\(v!=null\)ls\.set\(KEY\+x,v\);throw new Error\('cache'\)\}/);
 });

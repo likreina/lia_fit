@@ -8,7 +8,7 @@ import {SPORTS_PICK as SPORTS, mySports} from './session.js';
 
 let C = null, shown = false;
 const $ = s => document.querySelector(s);
-const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* приватный режим */ } }};
+const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }};
 export const userName = () => ls.get('lia_name') || '';
 export const EXP = [['new', 'Только начинаю'], ['y1', 'До года'], ['y3', '1–3 года'], ['y3p', 'Больше 3 лет']];
 export const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];
@@ -88,20 +88,20 @@ function save() {
   if (!$('#onb_ok').checked) { $('#onb_ok').focus(); return err('Отметь, что понимаешь: сайт информационный, при болезнях нужна консультация врача.'); }
   const was = !!C.PR().onb;
   const nm = $('#onb_name').value.trim().slice(0, 40), nmChanged = nm !== userName();
-  ls.set('lia_name', nm);
-  if (nmChanged) touchLocal();
-  ls.set('lia_disc', '1'); const db = $('#discb'); if (db) db.hidden = true;
   const p = {sex, goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', wgoal: +pressed('wg') || 3, onb: C.PR().onb || C.today()};
   // виды спорта: уже заполненные настройки по каждому виду сохраняем, новые — с данными анкеты
   const ids = [...document.querySelectorAll('[data-osp][aria-pressed=true]')].map(b => b.dataset.osp), was0 = mySports(C.PR());
   if (ids.length) p.sports = ids.map(id => was0.find(s => s.id === id) || {id, exp: id === 'strength' ? p.exp : '', freq: id === 'strength' ? p.wgoal : 2, coach: id === 'strength' && p.mode === 'program'});
   if (by) p.by = by;
   if (h) p.h = h;
-  C.change({t: 'prof', p});
+  const ops=[{t:'prof',p}];
   if (Object.values(m).some(v => v != null)) {
     const date = $('#onb_d').value || C.today();
-    C.change({t: 'bup', m: {id: 'm-' + date + '-' + Date.now().toString(36), date, ...m, n: 'анкета'}});
+    ops.push({t: 'bup', m: {id: 'm-' + date + '-' + Date.now().toString(36), date, ...m, n: 'анкета'}});
   }
+  if(!ls.set('lia_disc','1')||!ls.set('lia_name',nm)||!C.changeBatch(ops))return err('Не удалось сохранить на устройстве');
+  if(nmChanged)touchLocal();
+  const db=$('#discb');if(db)db.hidden=true;
   C.closeOv($('#onbv'));
   C.receipt(was ? 'Анкета сохранена' : 'Готово! Исходные данные сохранены');
   if (p.mode === 'program' && !C.W().length) location.hash = 'program';

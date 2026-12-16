@@ -44,7 +44,7 @@ export function planRestore({ls, state, op, local, base, kind = 'restore', now =
  * saveUndo — запись точки отмены (может уйти в IndexedDB), бросает при нехватке места.
  */
 export async function commitRestore(ls, tx, pend, {saveUndo, beforeCommit} = {}) {
-  const queued = JSON.stringify(pend);
+  const queued = encodeQueue(pend);
   if ((ls.get('lia_pend') ?? '[]') !== queued) return {ok: false, reason: 'tab'};
   if (ls.get(TX_KEY)) return {ok: false, reason: 'busy'};
   if (!ls.set(TX_KEY, JSON.stringify({id: tx.id, kind: tx.kind, drop: tx.drop, next: tx.next, prev: tx.prev}))) return {ok: false, reason: 'space'};
@@ -53,8 +53,10 @@ export async function commitRestore(ls, tx, pend, {saveUndo, beforeCommit} = {})
   }
   // снимок до фиксации (см. planUndo): при сбое после него очередь со старой заменой восстанавливает прежний вид
   if (beforeCommit && !beforeCommit()) { ls.del(TX_KEY); return {ok: false, reason: 'space'}; }
+  // Another tab may have appended an operation while the undo point was being stored.
+  if ((ls.get('lia_pend') ?? '[]') !== queued) { ls.del(TX_KEY); return {ok:false,reason:'tab'}; }
   // точка фиксации
-  if (!ls.set('lia_pend', JSON.stringify(queueAfter(tx, pend)))) { ls.del(TX_KEY); return {ok: false, reason: 'space'}; }
+  if (!ls.set('lia_pend', encodeQueue(queueAfter(tx, pend)))) { ls.del(TX_KEY); return {ok: false, reason: 'space'}; }
   if (!writeAll(ls, tx.next)) {
     // откат: прежние разделы и прежняя очередь; если и это не удалось, журнал остаётся для recover()
     if (writeAll(ls, tx.prev) && ls.set('lia_pend', queued)) ls.del(TX_KEY);
@@ -79,7 +81,8 @@ function writeAll(ls, map) {
 export function recover(ls) {
   const tx = json(ls, TX_KEY);
   if (!tx || !tx.id) { if (ls.get(TX_KEY) != null) ls.del(TX_KEY); return null; }
-  const pend = json(ls, 'lia_pend') || [];
+  const pend = ls.get('lia_pend')==null?[]:json(ls, 'lia_pend');
+  if(!Array.isArray(pend))return null;
   const done = tx.drop ? !pend.some(o => o && o.rid === tx.drop) : pend.some(o => o && o.rid === tx.id);
   if (writeAll(ls, done ? tx.next : tx.prev)) ls.del(TX_KEY);
   return done ? 'forward' : 'back';
@@ -149,4 +152,24 @@ function lostAfter(undo) {
 export function conflictOf(pend, sha) {
   const o = pend.find(guarded);
   return o && sha && o.base !== sha ? o : null;
+}
+
+// Only immutable replacement payloads go to IDB. The queue stays the single commit point.
+export const encodeQueue=ops=>JSON.stringify(ops.map(o=>o.t==='all'&&o.staged
+  ?{t:'restore-ref',rid:o.rid,base:o.base,force:o.force}:o));
+
+export async function stageReplacement(tx,key,store){
+  if(!tx.op)return;
+  const payload={...tx.op,staged:true};
+  await store('pending:'+key+':'+tx.id,payload);
+  tx.op=payload;
+}
+
+export async function readQueue(ops,key,store){
+  return Promise.all(ops.map(async op=>{
+    if(op.t!=='restore-ref')return op;
+    const data=await store('pending:'+key+':'+op.rid);
+    if(!data?.staged||data.t!=='all'||data.rid!==op.rid||!Array.isArray(data.list))throw new Error('missing replacement');
+    return {...data,base:op.base,force:op.force};
+  }));
 }

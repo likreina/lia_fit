@@ -2018,7 +2018,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .lt{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
 .lt h3{flex:1 1 60%}
 .lfav{min-width:44px;min-height:44px;font-size:20px;line-height:1;color:var(--mute);border:0;background:none}
-.lfav[aria-pressed=true]{color:var(--acc)}
+.lfav[aria-pressed=true]{color:light-dark(var(--acc-ink),#ff8076)}
 .lroles .mchip{background:none;border:0;padding:0;font:inherit;color:var(--ink)}
 .lroles .mchip.on{color:var(--acc);font-weight:600}
 .lt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 8px}

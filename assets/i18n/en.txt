@@ -3238,3 +3238,4 @@ Update {0} old entries?
 After
 Exercises at the HM, DDX and BF gyms, and Bulgarian split squats logged with a total weight before 12.12.2026 (that was the Smith machine).
 The original values stay in the entry.
+Export edits

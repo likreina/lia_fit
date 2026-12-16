@@ -284,5 +284,5 @@ $('#overview-analytics').addEventListener('click',onOverviewClick);
 $('#overview-analytics').addEventListener('submit',e=>{if(e.target.id!=='ovgf')return;e.preventDefault();const w=num($('#og_w').value),r=Math.round(num($('#og_r').value)||1);
   if(!(w>0)){C.flash('Укажи целевой вес');$('#og_w').focus();return}
   const ng={id:gEdit||'g-'+Date.now().toString(36),ex:$('#og_ex').value,w,r},had=gEdit&&(C.PR().goals||[]).some(g=>g.id===gEdit);gEdit=null;
-  C.change({t:'prof',p:{goals:had?C.PR().goals.map(g=>g.id===ng.id?ng:g):[...(C.PR().goals||[]),ng]}});C.receipt(had?'Цель изменена':'Цель добавлена')});
+  if(!C.change({t:'prof',p:{goals:had?C.PR().goals.map(g=>g.id===ng.id?ng:g):[...(C.PR().goals||[]),ng]}}))return;C.receipt(had?'Цель изменена':'Цель добавлена')});
 }

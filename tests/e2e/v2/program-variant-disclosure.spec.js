@@ -57,7 +57,14 @@ for(const [width,height,lang,theme,show,hide,kg,tab] of variants){
     expect(duplicated).toBe(0);
     if(width===320&&info.project.use.hasTouch)await trigger.tap();
     else if(width===320)await trigger.click();
-    else await summary.press('Enter');
+    else {
+      // Native keyboard focus, including Firefox which distinguishes focus() from Tab.
+      await summary.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await expect(summary).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
     await expect(details).toBeVisible();
     await expect(closing).toBeVisible();await expect(trigger).toBeHidden();
     await expect(summary).toHaveAccessibleName(`${name} ${hide}`);

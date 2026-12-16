@@ -46,12 +46,12 @@ export function initProfile(ctx) {
     if (!b) return;
     if (b.id === 'pf_edit') openOnboard(true);
     else if (b.id === 'pf_fix') openLegacyFix();
-    else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.receipt('Цель на неделю сохранена'); }
+    else if (b.dataset.pfwg) { if(!C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}))return; C.receipt('Цель на неделю сохранена'); }
     else if (b.dataset.spt) toggleSport(b.dataset.spt);
     else if (b.dataset.spx) setSport(b.dataset.spx, {exp: b.dataset.v});
     else if (b.dataset.spf) setSport(b.dataset.spf, {freq: +b.dataset.v});
     else if (b.dataset.spc) setSport(b.dataset.spc, {coach: b.dataset.v === '1'});
-    else if (b.dataset.bdel) { const L = (C.PR().bands || []).filter(x => x.id !== b.dataset.bdel); C.change({t: 'prof', p: {bands: L}}); C.flash('Резинка удалена'); }
+    else if (b.dataset.bdel) { const L = (C.PR().bands || []).filter(x => x.id !== b.dataset.bdel); if(!C.change({t: 'prof', p: {bands: L}}))return; C.flash('Резинка удалена'); }
   });
   root.addEventListener('submit', e => {
     if (e.target.id === 'pf_bandf') {
@@ -61,12 +61,12 @@ export function initProfile(ctx) {
       if (!(hi > 0) || (lo > 0 && lo > hi)) { err.textContent = 'Сопротивление — от и до, в килограммах (как на упаковке)'; f.querySelector('[name=lo]').focus(); return; }
       err.textContent = '';
       const L = [...(C.PR().bands || []), {id: 'b' + Date.now().toString(36), n, brand: v('brand').slice(0, 40), color: v('color').slice(0, 20), lo: lo > 0 ? lo : 0, hi, use: v('use')}];
-      C.change({t: 'prof', p: {bands: L}}); C.receipt('Резинка добавлена'); return;
+      if(!C.change({t: 'prof', p: {bands: L}}))return; C.receipt('Резинка добавлена'); return;
     }
     if (e.target.id === 'pf_gymf') {
       e.preventDefault(); const m = {};
       e.target.querySelectorAll('[data-gymn]').forEach(i => { const v = i.value.trim().slice(0, 60); if (v && v !== i.dataset.gymn) m[i.dataset.gymn] = v; });
-      C.change({t: 'prof', p: {gymNames: m}}); C.receipt('Названия залов сохранены'); return;
+      if(!C.change({t: 'prof', p: {gymNames: m}}))return; C.receipt('Названия залов сохранены'); return;
     }
     const f = e.target.closest('[data-spgoal]'); if (!f) return;
     e.preventDefault();
@@ -143,7 +143,7 @@ export function renderProfile() {
 }
 
 // ---------- виды спорта ----------
-function saveSports(L) { C.change({t: 'prof', p: {sports: L}}); }
+function saveSports(L) { if(!C.change({t: 'prof', p: {sports: L}}))return; }
 function toggleSport(id) {
   const L = mySports(C.PR()), has = L.some(s => s.id === id);
   if (has && L.length === 1) { C.flash('Нужен хотя бы один вид спорта'); return; }

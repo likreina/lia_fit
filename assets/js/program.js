@@ -627,7 +627,7 @@ export function planFact(p, W) {
     const M = matchDayAll(day, w), used = new Set([...M.values()].flat());
     const rows = day.items.map((it, k) => {
       const pl = planAt(it, x.w), hit = M.get(k).map(j => w.items[j]), name = it.ex || it.src;
-      if (!hit.length) return {ex: name, plan: pl, fact: null, parts: [], sets: {done: 0, dev: 0, nodata: 0, plan: pl.s || 0, total: 0}, st: 'miss'};
+      if (!hit.length) return {ex: name, plan: pl, fact: null, parts: [], sets: {done: 0, met: 0, dev: 0, nodata: 0, plan: pl.s || 0, total: 0}, st: 'miss'};
       // вес тренера сравнивается только с тем же вариантом (тот же снаряд или тренажёр)
       const req = reqOf(it), strict = Object.keys(req).length > 0;
       // П-3: итог строки — по независимым осям ядра (подходы, упражнение, повторения, вес, условия тренера).
@@ -653,9 +653,9 @@ export function planFact(p, W) {
       // R12: в программе владелица связала упражнение тренера (src) со своим другим упражнением — замена видна в отчёте,
       // но это её выбор при составлении программы, а не отклонение (как R11)
       const own = it.src && it.ex && it.src !== it.ex && resolve({ex: it.src}).known && resolve({ex: it.src}).fid !== resolve({ex: it.ex}).fid ? {from: it.src, to: it.ex} : null;
-      return {ex: name, plan: pl, fact, parts, sets: sd, st, ...(own ? {sub: own} : {}), ...(c && st !== 'ok' ? {why: c.reasons} : {}), ...(c?.notes?.length ? {notes: c.notes} : {}), ...(unmet.length ? {offVar: true, miss: unmet} : {})};
+      return {ex: name, plan: pl, fact, parts, sets: {...sd, met: sd.done, done: c?.sets.done ?? Math.min(sd.total,sd.plan)}, st, ...(own ? {sub: own} : {}), ...(c && st !== 'ok' ? {why: c.reasons} : {}), ...(c?.notes?.length ? {notes: c.notes} : {}), ...(unmet.length ? {offVar: true, miss: unmet} : {})};
     });
-    const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.done, 0), ok = rows.filter(r => r.st === 'ok').length;
+    const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.met, 0), ok = rows.filter(r => r.st === 'ok').length;
     const reasons = rows.filter(r => r.st !== 'ok').map(r => ({ex: r.ex, why: r.why?.length ? r.why : r.st === 'miss' ? ['не выполнено'] : r.offVar ? ['не выполнено условие тренера'] : []}));
     out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: (w.items || []).filter((_, j) => !used.has(j)).map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
       ok, n: rows.length, volume: rows.reduce((sum, r) => sum + Math.min(r.sets.total, r.sets.plan), 0), setsDone: sdn, setsPlan: sp, reasons, status: ok === rows.length ? 'done' : 'part'});

@@ -177,7 +177,7 @@ $('#llist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
     }
     return;
   }
-  if(b.dataset.lfav){const n=b.dataset.lfav,F=new Set(C.PR().favEx||[]);F.has(n)?F.delete(n):F.add(n);C.change({t:'prof',p:{favEx:[...F]}});renderLibrary();return}
+  if(b.dataset.lfav){const n=b.dataset.lfav,F=new Set(C.PR().favEx||[]);F.has(n)?F.delete(n):F.add(n);if(!C.change({t:'prof',p:{favEx:[...F]}}))return;renderLibrary();return}
   if(b.dataset.lgo)C.goGrowth(b.dataset.lgo);
   else if(b.dataset.ladd)addFromLibrary(b.dataset.ladd);
   else if(b.dataset.ltq||b.dataset.libraryOpen){

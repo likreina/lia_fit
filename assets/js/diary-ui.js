@@ -122,8 +122,7 @@ function commit() {
   }
   if (!list.length) { C.flash('Нечего загружать — все тренировки уже есть в дневнике'); return; }
   // заменяются только тренировки, которые с момента выбора не меняли: правки с другого устройства не теряются
-  C.change({t: 'ups', list, del, dfp});
-  C.change({t: 'prof', p: {alias}});
+  if(!C.changeBatch([{t:'ups',list,del,dfp},{t:'prof',p:{alias}}]))return;
   C.closeOv($('#djv'));
   location.hash = 'journal';
   C.flash(`Загружено ${list.length} ${plural(list.length, 'тренировка', 'тренировки', 'тренировок')}${skipped ? ` · пропущено ${skipped}` : ''}${del.length ? ` · заменено ${del.length}` : ''}`);
@@ -143,9 +142,11 @@ function backup(bk) {
   if (!ws.length && !bs.length && !as.length) { status('Всё из этой копии уже есть в дневнике.'); return; }
   const parts = [ws.length && `${ws.length} ${plural(ws.length, 'тренировку', 'тренировки', 'тренировок')}`, bs.length && `${bs.length} ${plural(bs.length, 'замер', 'замера', 'замеров')}`, as.length && `${as.length} ${plural(as.length, 'другую тренировку', 'другие тренировки', 'других тренировок')}`].filter(Boolean).join(', ');
   if (!confirm(`Добавить из резервной копии ${parts}? То, что уже записано, не изменится.`)) { status(''); return; }
-  if (ws.length) C.change({t: 'ups', list: ws, del: []});
-  if (bs.length) C.change({t: 'bups', list: bs});
-  if (as.length) C.change({t: 'aups', list: as});
+  const ops=[];
+  if(ws.length)ops.push({t:'ups',list:ws,del:[]});
+  if(bs.length)ops.push({t:'bups',list:bs});
+  if(as.length)ops.push({t:'aups',list:as});
+  if(!C.changeBatch(ops))return;
   C.closeOv($('#djv'));
   C.flash('Добавлено: ' + parts);
 }

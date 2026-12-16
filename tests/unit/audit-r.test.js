@@ -136,7 +136,8 @@ test('R-06: план 50 кг на одном тренажёре, факт 50 к�
   const W = [wo('a', '2026-11-02', [{ex: 'Жим ногами', s: 3, r: 10, w: 50, mc: 'm2'}])];
   const row = fact(p, W).sessions[0].rows[0];
   assert.notEqual(row.st, 'ok');
-  assert.equal(row.sets.done, 0);
+  assert.equal(row.sets.done, 3);
+  assert.equal(row.sets.met, 0);
   const W2 = [wo('a', '2026-11-02', [{ex: 'Жим ногами', s: 3, r: 10, w: 50, mc: 'm1'}])];
   assert.equal(fact(p, W2).sessions[0].rows[0].st, 'ok');
 });

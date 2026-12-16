@@ -57,8 +57,13 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['de','light',390,
     if(width===320){
       expect(await fields.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
       const initialTop=await fields.evaluate(el=>el.scrollTop);
-      await page.mouse.move(fieldBox.x+fieldBox.width/2,fieldBox.y+fieldBox.height/2);
-      await page.mouse.wheel(0,620);
+      if(info.project.use.hasTouch){
+        await expect(fields).toHaveCSS('overflow-y',/auto|scroll/);
+        await fields.locator('#sp_note').evaluate(el=>el.scrollIntoView({block:'end'}));
+      }else{
+        await page.mouse.move(fieldBox.x+fieldBox.width/2,fieldBox.y+fieldBox.height/2);
+        await page.mouse.wheel(0,620);
+      }
       await expect.poll(()=>fields.evaluate(el=>el.scrollTop)).toBeGreaterThan(initialTop);
     }
     const note=form.locator('#sp_note');

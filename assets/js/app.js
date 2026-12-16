@@ -11,8 +11,8 @@ import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengt
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
 import {largeDiary} from './large-diary.js';
-import {writeSnapshot,dropSnapshot,replayQueue,saveQueueOrMove,SNAPSHOT_PARTS} from './local-snapshot.js';
-import {planRestore,commitRestore,recover,undoStore,noteAfter,planUndo,conflictOf,guarded,queueAfter,TX_KEY} from './restore-tx.js';
+import {writeSnapshot,dropSnapshot,replayQueue,SNAPSHOT_PARTS} from './local-snapshot.js';
+import {encodeQueue,stageReplacement,readQueue,planRestore,commitRestore,recover,undoStore,noteAfter,planUndo,conflictOf,guarded,queueAfter,TX_KEY} from './restore-tx.js';
 import {GH,getRemote,putRemote,storageWarning} from './github.js';
 import {CATALOG} from './catalog.js';
 import {parseQuick} from './quick.js';
@@ -427,14 +427,14 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.cp){const source=W.find(w=>w.id===t.dataset.cp);if(source)openFreshWorkout(()=>openEd(source,true));}
   else if(t.dataset.share){const w=W.find(x=>x.id===t.dataset.share);if(w)shareWorkout(w,W,flash,wTon(w))}
   else if(t.dataset.tpl){const w=W.find(x=>x.id===t.dataset.tpl);if(w){const name=(w.items||[]).slice(0,2).map(i=>i.ex.split(',')[0]).join(' + ')+((w.items||[]).length>2?' и др.':'');
-    change({t:'prof',p:{templates:[...(PR.templates||[]),{id:'t-'+Date.now().toString(36),name,gym:w.gym,items:(w.items||[]).map(({ex,m,s,r,w:wv,wt,mc,l})=>({ex,m,s,r,w:wv,wt,mc,l,v:'',n:''}))}]}});receipt(`Шаблон «${name}» сохранён`)}}
+    if(!change({t:'prof',p:{templates:[...(PR.templates||[]),{id:'t-'+Date.now().toString(36),name,gym:w.gym,items:(w.items||[]).map(({ex,m,s,r,w:wv,wt,mc,l})=>({ex,m,s,r,w:wv,wt,mc,l,v:'',n:''}))}]}}))return;receipt(`Шаблон «${name}» сохранён`)}}
   else if(t.dataset.tgo){const tp=(PR.templates||[]).find(x=>x.id===t.dataset.tgo);if(tp){openEd({id:'',date:today(),gym:tp.gym,items:tp.items},true);$('#dt').textContent='По шаблону';$('#qmsg').textContent=`Шаблон «${tp.name}». Проверь веса и нажми «Сохранить».`}}
-  else if(t.dataset.tdel){const L=PR.templates||[],x=L.find(q=>q.id===t.dataset.tdel);change({t:'prof',p:{templates:L.filter(q=>q.id!==t.dataset.tdel)}});if(x)flash('Шаблон удалён',{label:'Вернуть',fn:()=>change({t:'prof',p:{templates:[...(PR.templates||[]),x]}})})}
+  else if(t.dataset.tdel){const L=PR.templates||[],x=L.find(q=>q.id===t.dataset.tdel);if(!change({t:'prof',p:{templates:L.filter(q=>q.id!==t.dataset.tdel)}}))return;if(x)flash('Шаблон удалён',{label:'Вернуть',fn:()=>change({t:'prof',p:{templates:[...(PR.templates||[]),x]}})})}
   else if(t.dataset.del){
     const w=W.find(x=>x.id===t.dataset.del);if(!w)return;
     const card=t.closest('.wkc');if(card&&!RM()){card.classList.add('rout');await new Promise(r=>setTimeout(r,200))}
-    change({t:'del',id:w.id});
-    flash(`Тренировка ${dLong(w.date)} удалена`,{label: 'Вернуть',fn:()=>{change({t:'up',w});flash('Тренировка восстановлена')}}) 
+    if(!change({t:'del',id:w.id},true)){card?.classList.remove('rout');return}
+    flash(`Тренировка ${dLong(w.date)} удалена`,{label: 'Вернуть',fn:()=>{if(change({t:'up',w},true))flash('Тренировка восстановлена')}})
   }
 });
 $('#q').addEventListener('input',render);$('#gonly').addEventListener('change',render);
@@ -846,14 +846,13 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   const P=restorePreview({state,parsed,unsynced:pend.length,connected:!!tok},t);
   P.ok='Заменить';
   P.html=`<table><thead><tr><th></th><th class="n">${esc(tr('Сейчас'))}</th><th class="n">${esc(tr('В копии'))}</th></tr></thead><tbody>${P.rows.map(([l,a,b])=>`<tr><td>${esc(l)}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`).join('')}</tbody></table>`;
-  openFix(P,async()=>{
-    if(syncing){flash(tr('Идёт синхронизация. Повтори через несколько секунд.'));return false}
+  openFix(P,()=>restoreLock(async()=>{
     const tx=planRestore({ls,state:structuredClone(state),op:parsed.op,local:parsed.local,base:remoteBase()});
-    const r=await commitRestore(ls,tx,pend,{saveUndo:u=>undoSt.put(u)});
+    const r=await commitLocalRestore(tx,{saveUndo:u=>undoSt.put(u)});
     if(!r.ok){flash(restoreFail(r.reason));return false}
     restoreHeld=false;adopt(tx.op);if(Object.keys(tx.next).length)touchLocal();await refreshRestoreUi();
     flash(t('Копия загружена. Тренировок: {0}.',W.length),{label:tr('Вернуть'),fn:undoRestore});
-    return true})};
+    return true}))};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Программы'],['library','Упражнения'],['other','Новая тренировка']]],
@@ -954,7 +953,11 @@ const draftExpired=t=>Date.now()-t>36*3600e3;
 const ls={read:k=>{try{return {ok:true,value:localStorage.getItem(k)}}catch(e){return {ok:false}}},get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 // F2: незавершённая замена копией (вкладку закрыли посреди записи) доводится по журналу до чтения дневника
 const restoreRecovered=(()=>{const raw=ls.get(TX_KEY);let id=null;try{id=JSON.parse(raw||'null')?.id}catch{}const dir=recover(ls);return dir?{dir,id}:null})();
-let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[]')}catch(e){}
+let tok=ls.get('lia_tok')||'',pend=[],queueBlocked=false;
+try{pend=JSON.parse(ls.get('lia_pend')??'[]');if(!Array.isArray(pend)||pend.some(o=>!o||typeof o.t!=='string'))throw new Error('queue')}
+catch{queueBlocked=true;pend=[]}
+const needsPayload=pend.some(o=>o.t==='restore-ref');
+if(ls.get(TX_KEY))queueBlocked=true;
 // стартовых данных в коде нет: до первой загрузки из GitHub дневник пуст (публичный код — без личных записей)
 const SEED0=[],BSEED0=[];
 try{const r=ls.get(KEY);W=r?JSON.parse(r):SEED0}catch(e){W=SEED0}
@@ -968,11 +971,11 @@ let large=!isDemo&&ls.get('lia_large')===largeKey;
 const undoSt=undoStore(ls,isDemo?null:u=>largeDiary('restore-undo:'+largeKey,u));
 let hasUndo=false,restoreHeld=false,undoQ=Promise.resolve();
 // F5: снимок мог отстать от очереди (квота). Очередь применяется заново — правки не теряются.
-if(!large&&pend.length){
+if(!large&&!needsPayload&&pend.length){
   try{const r=replayQueue({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},pend,applyOps);
     W=r.workouts;B=r.body;M=r.muscles||{};MC=r.machines||[];PR=r.profile||{};FD=r.food||[];WA=r.water||{};
     if(PR.acts!=null)PR={...PR,acts:cleanActs(PR.acts).acts}}
-  catch(e){console.warn('pend replay',e)}}
+  catch{queueBlocked=true}}
 setGymNames(PR.gymNames)
 let warned=false;
 async function persistBase(state,size,force=false){
@@ -1002,20 +1005,30 @@ async function persistBase(state,size,force=false){
 const cache=()=>large||writeSnapshot(ls,KEY,{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
   // F5: подтверждённое состояние должно лежать на устройстве до того, как очередь будет очищена.
   // Если localStorage переполнен, база переносится в IndexedDB; иначе очередь остаётся как есть.
-  keepConfirmed=async base=>{if(!cache())await persistBase(base,undefined,true)},savePend=()=>ls.set('lia_pend',JSON.stringify(pend));
+  keepConfirmed=async base=>{if(!cache())await persistBase(base,undefined,true)};
 function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok';
   shell.status({text:t,pending:pend.length,local:t==='Сохраняю…',bad,demo:isDemo,connected:!!tok})}
 W=migrate(W)[0];
-let syncing=false,again=false,lastSync=0,rem=null,syncT=0;
+let afterSync=null,restoring=false,syncing=false,again=false,lastSync=0,rem=null,syncT=0;
+function queueCurrent(){return (ls.get('lia_pend')??'[]')===encodeQueue(pend)}
 function ack(n){
+  if(!queueCurrent()){localFailed=true;throw new Error('queue changed')}
   const remaining=pend.slice(n);
-  if(!ls.set('lia_pend',JSON.stringify(remaining))){localFailed=true;throw new Error('queue')}
+  if(!ls.set('lia_pend',encodeQueue(remaining))){localFailed=true;throw new Error('queue')}
   pend=remaining;
 }
 // F2: после собственной успешной записи версия облака сменилась этим же устройством — замена копией остаётся поверх неё
-function rebaseHeld(from,to){if(to)ls.set('lia_rsha',to);if(!from||!to||from===to)return;let ch=false;pend=pend.map(o=>guarded(o)&&o.base===from?(ch=true,{...o,base:to}):o);if(ch)savePend()}
+function rebaseHeld(from,to){
+  if(to)ls.set('lia_rsha',to);
+  if(!from||!to||from===to)return;
+  const next=pend.map(o=>guarded(o)&&o.base===from?{...o,base:to}:o);
+  if(next.every((o,i)=>o===pend[i]))return;
+  if(!queueCurrent()||!ls.set('lia_pend',encodeQueue(next))){localFailed=true;throw new Error('queue')}
+  pend=next;
+}
 async function sync(){
-  if(syncing){again=true;return}syncing=true;setSt('Синхронизация…');
+  if(queueBlocked){setSt('Не удалось сохранить на устройстве',true);return}
+  if(syncing||restoring){again=true;return}syncing=true;setSt('Синхронизация…');
   try{
     // Быстрый путь: дневник уже скачан в этой вкладке — пишем изменения сразу поверх известной версии
     // (один запрос вместо двух и без скачивания всего файла). Если файл успел поменяться
@@ -1056,7 +1069,7 @@ async function sync(){
   }catch(e){
     rem=null;
     setSt(e.status===413?tr('Дневник превышает ограничение GitHub. Сохрани резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
-  syncing=false;if(again){again=false;sync()}else{if(rem)vaultSync();setTimeout(()=>maybeOnboard(),300)}
+  syncing=false;if(afterSync){const resume=afterSync;afterSync=null;resume();return}if(again){again=false;sync()}else{if(rem)vaultSync();setTimeout(()=>maybeOnboard(),300)}
 }
 // Личные данные между устройствами — зашифрованным «сейфом» в анкете (см. vault.js)
 let vBusy=false,vTimer=0;
@@ -1084,40 +1097,59 @@ function record(op,error){
   error.textContent=tr('Не удалось сохранить на устройстве');
   return false;
 }
-// F5: localStorage переполнен и очередь правок не помещается — снимок переезжает в IndexedDB (место освобождается),
-// очередь пишется ещё раз. До этого правка видна на экране, но помечена как не сохранённая на устройстве.
-let freeing=null;
 const moveBase=()=>persistBase({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},undefined,true);
-const freeQuota=()=>freeing??=(large||isDemo?Promise.resolve(false):saveQueueOrMove(ls,()=>pend,moveBase))
-  .then(ok=>{freeing=null;if(ok&&pend.length){localFailed=false;setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}return ok});
 const noRoom=n=>{const k='lia_room_probe',ok=ls.set(k,'x'.repeat(n));ls.del(k);return !ok};
-function change(op,requireLocal=false){
-  // Если форма остаётся открытой для повторной попытки, операция ещё не должна быть применена.
-  if((requireLocal||large)&&!ls.set('lia_pend',JSON.stringify([...pend,op]))){
-    setSt('Не удалось сохранить на устройстве',true);
-    // Отказ сам по себе ничего на устройстве не меняет (UX-07). Если же не хватает места (пробная запись того же
-    // размера тоже не проходит), база переносится в IndexedDB — повторное сохранение формы пройдёт (F5)
-    if(!large&&!isDemo&&noRoom(JSON.stringify([...pend,op]).length))moveBase().catch(()=>{});
+function change(op){return changeBatch([op])}
+function changeBatch(ops){
+  const next=[...pend,...ops],raw=encodeQueue(next);
+  const prior=ls.get('lia_pend')??'[]';
+  if(queueBlocked||restoring||prior!==encodeQueue(pend)||!ls.set('lia_pend',raw)){
+    localFailed=true;setSt('Не удалось сохранить на устройстве',true);
+    if(!queueBlocked&&!restoring&&!large&&!isDemo&&prior===encodeQueue(pend)&&noRoom(raw.length))moveBase().catch(()=>{});
+    if(!isDemo)flash(tr('Не удалось сохранить на устройстве'),{label:tr('Экспорт правок'),fn:()=>
+      dl('strebivo-pending-'+today()+'.json',JSON.stringify({pending:pend,unsaved:ops}),'application/json')});
     return false;
   }
-  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||large||savePend();localFailed=!local;cache();render();if(!local)freeQuota();
-  if(hasUndo)undoQ=undoQ.then(()=>noteAfter(undoSt,op)).catch(()=>{});
+  const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},ops);
+  W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend=next;
+  localFailed=false;cache();render();
+  for(const op of ops)if(hasUndo)undoQ=undoQ.then(()=>noteAfter(undoSt,op)).catch(()=>{});
   // несколько правок подряд (подходы, галочки) уходят одним сохранением
-  setSt(local?'Сохраняю…':'Не удалось сохранить на устройстве',!local);clearTimeout(syncT);syncT=setTimeout(sync,600);return true}
+  setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600);return true}
 // F2: операция уже записана в очередь транзакцией — применить её к дневнику на экране и отправить
 function adopt(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);localFailed=false;cache();render();renderWellness();
   setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
 async function refreshRestoreUi(){const u=isDemo?null:await undoSt.get().catch(()=>null);hasUndo=!!u;$('#impundo').hidden=!u;$('#impforce').hidden=!(restoreHeld&&pend.some(guarded))}
 const restoreFail=r=>tr(r==='tab'?'Дневник изменился в другой вкладке или не сохранился на устройстве. Обнови страницу и повтори.':r==='busy'?'Предыдущая замена ещё не завершена. Обнови страницу.':r==='space'?'Не хватает места на устройстве для точки отмены. Сохрани резервную копию и освободи место.':'Не удалось сохранить на устройстве');
 const remoteBase=()=>rem?.sha||ls.get('lia_rsha')||undefined;
-async function undoRestore(){
-  await undoQ;
-  if(syncing){flash(tr('Идёт синхронизация. Повтори через несколько секунд.'));return}
+async function commitLocalRestore(tx,options){
+  try{
+    if(!isDemo)await stageReplacement(tx,largeKey,largeDiary);
+    const result=await commitRestore(ls,tx,pend,options);
+    if(ls.get(TX_KEY))queueBlocked=true;
+    return result;
+  }catch{return {ok:false,reason:'space'}}
+}
+async function restoreLock(fn){
+  if(queueBlocked){flash(tr('Не удалось сохранить на устройстве'));return false}
+  if(restoring)return false;
+  restoring=true;
+  try{
+    if(syncing)await new Promise(resolve=>{afterSync=resolve});
+    await undoQ;
+    return await fn();
+  }finally{
+    restoring=false;
+    if(again){again=false;sync()}
+  }
+}
+function undoRestore(){return restoreLock(undoLocked)}
+async function undoLocked(){
   const u=await undoSt.get().catch(()=>null);
   if(!u){flash(tr('Отменить замену уже нельзя: прошло больше суток или точки отмены нет.'));await refreshRestoreUi();return}
   const {tx,state:st,kept,lost}=planUndo({ls,undo:u,applyOps,base:remoteBase(),pend});
   // неотправленная замена убирается из очереди; снимок на устройстве пишется до этого (см. restore-tx.js)
-  const r=await commitRestore(ls,tx,pend,{beforeCommit:tx.drop&&!large?()=>writeSnapshot(ls,KEY,st):null});
+  const r=await commitLocalRestore(tx,{beforeCommit:tx.drop&&!large?()=>writeSnapshot(ls,KEY,st):null});
   if(!r.ok){if(tx.drop)cache();flash(restoreFail(r.reason));return}
   await undoSt.del();restoreHeld=false;
   if(tx.drop){pend=queueAfter(tx,pend);W=st.workouts;B=st.body;M=st.muscles||{};MC=st.machines||[];setNut(st);localFailed=false;cache();render();renderWellness();setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
@@ -1131,7 +1163,7 @@ $('#impundo').onclick=()=>undoRestore();
 $('#impforce').onclick=()=>{
   if(!confirm(tr('Дневник в облаке изменился на другом устройстве после загрузки копии. Заменить его копией? Изменения с другого устройства пропадут.')))return;
   const i=pend.findIndex(guarded);if(i<0)return;const next=pend.map((o,k)=>k===i?{...o,force:true}:o);
-  if(!ls.set('lia_pend',JSON.stringify(next))){flash(tr('Не удалось сохранить на устройстве'));return}
+  if(!queueCurrent()||!ls.set('lia_pend',encodeQueue(next))){flash(tr('Не удалось сохранить на устройстве'));return}
   pend=next;restoreHeld=false;refreshRestoreUi();sync()};
 // F2: итог доведения незавершённой замены и кнопки «Вернуть» / «Заменить в облаке»
 (async()=>{if(restoreRecovered){if(restoreRecovered.dir==='back'){const u=await undoSt.get().catch(()=>null);if(u&&u.id===restoreRecovered.id)await undoSt.del()}
@@ -1230,7 +1262,7 @@ $('#mcform').addEventListener('submit',e=>{e.preventDefault();const gym=$('#fg')
   if(!gym){$('#mcerr').textContent='Сначала выбери зал в тренировке';return}
   if(base==null||base<0||base>300){$('#mcerr').textContent='Начальный вес — от 0 до 300 кг';$('#mcbase').focus();return}
   const m={id:mcEdit?.id||('mc-'+Date.now().toString(36)),gym,mt:$('#mct').value,brand:$('#mcb').value,model:$('#mcm').value.trim(),k:+$('#mck').value,base};
-  change({t:'mc',m});closeOv($('#mcv'));
+  if(!change({t:'mc',m}))return;closeOv($('#mcv'));
   if(mcRow&&mcRow.isConnected)fillMc(mcRow,m.id);
   receipt(mcEdit?'Тренажёр обновлён':`Тренажёр сохранён для зала ${gymName(gym)}`)});
 
@@ -1274,7 +1306,8 @@ function saveDraft(){if(editId)return;
   wt:r.querySelector('[data-wt=total][aria-pressed=true]')?'total':r.querySelector('[data-wt]')?(limbOf(r.querySelector('.exs').value)||r.dataset.lw||'arm'):undefined,mc:mcOf(r)})).filter(x=>x.sel||x.w||x.s||x.r);
   if(rows.length){
     const raw=JSON.stringify({date:$('#fd').value,gym:$('#fg').value,rows,t:Date.now()});
-    if(ls.set('lia_draft',raw)&&calendarForm)calendarForm.expected=raw;
+    if(!ls.set('lia_draft',raw))$('#qmsg').textContent=tr('Не удалось сохранить на устройстве');
+    else if(calendarForm)calendarForm.expected=raw;
   }else if(!calendarForm||calendarForm.original===null){
     ls.del('lia_draft');
     // removeItem is void and this wrapper swallows storage errors. Adopt absence only after readback.
@@ -1365,7 +1398,7 @@ fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
 // переход к прогрессу упражнения (из справочника и мышц)
 const goGrowth=ex=>{sel=ex;$('#q').value='';gymF='Все';location.hash='growth';render()};
-const ctx={openFix:(P,onOk)=>openFix(P,onOk),record,receipt,localReceipt,demoNotice:isDemo?demoNotice():null,dismiss:(ov,committed)=>shell.dismiss(ov,committed),openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
+const ctx={changeBatch,openFix:(P,onOk)=>openFix(P,onOk),record,receipt,localReceipt,demoNotice:isDemo?demoNotice():null,dismiss:(ov,committed)=>shell.dismiss(ov,committed),openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
 initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,progressSports,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({...ctx,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 const shell=createShell({
@@ -1394,13 +1427,22 @@ showTab();
 if(!ls.get('lia_disc')){const db=$('#discb');db.hidden=false;
   $('#discok').onclick=()=>{ls.set('lia_disc','1');db.hidden=true}}
 async function startDiary(){
-  if(large){
+  if(needsPayload&&!queueBlocked){
+    try{
+      pend=await readQueue(pend,largeKey,largeDiary);
+      if(!large){
+        const current=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},pend);
+        W=current.workouts;B=current.body;M=current.muscles;MC=current.machines;setNut(current);
+      }
+    }catch{queueBlocked=true}
+  }
+  if(large&&!queueBlocked){
     try{
       const saved=await largeDiary(largeKey);
       if(!saved)throw new Error('Missing snapshot');
       const current=applyOps(saved,pend);
       W=current.workouts;B=current.body;M=current.muscles;MC=current.machines;setNut(current);
-    }catch{localFailed=true;setSt('Не удалось сохранить на устройстве',true)}
+    }catch{queueBlocked=true;localFailed=true;setSt('Не удалось сохранить на устройстве',true)}
   }
   sync();
   render();

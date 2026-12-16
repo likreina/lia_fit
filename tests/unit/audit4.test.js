@@ -43,7 +43,7 @@ test('ягодичный мост: 1 подход на тренажёре + 3 п
     done: [{w: 1, d: 0, wid: 'a', date: '2026-12-10'}]};
   const W = [{id: 'a', date: '2026-12-10', items: [{ex: 'Ягодичный мост в тренажёре', s: 1, r: 15, w: 40}, {ex: 'Ягодичный мост со штангой', was: 'Ягодичный мост', s: 3, r: 15, w: 60}]}];
   const F = planFact(P, W), r = F.sessions[0].rows[0];
-  assert.deepEqual(r.sets, {done: 4, dev: 0, nodata: 0, plan: 4, total: 4});
+  assert.deepEqual(r.sets, {done: 4, met: 4, dev: 0, nodata: 0, plan: 4, total: 4});
   assert.equal(r.st, 'ok'); assert.equal(r.parts.length, 2);
   assert.deepEqual(F.sessions[0].extra, []);
   assert.equal(F.sessions[0].status, 'done');
@@ -53,11 +53,12 @@ test('каждый подход сравнивается с планом: 15, 5,
   const P = {weeks: 1, days: [{name: 'A', items: [{ex: 'Присед', plan: [{s: 4, r: 15, raw: '4×15'}]}]}], done: [{w: 1, d: 0, wid: 'a'}]};
   const W = [{id: 'a', date: '2026-12-01', items: [{ex: 'Присед', s: 1, r: 15, w: 20}, {ex: 'Присед', s: 3, r: 5, w: 20}]}];
   const r = planFact(P, W).sessions[0].rows[0];
-  assert.equal(r.sets.done, 1); assert.equal(r.st, 'under');
+  assert.equal(r.sets.done, 4); assert.equal(r.sets.met, 1); assert.equal(r.st, 'under');
   // пирамида тренера: вес каждого подхода тоже сравнивается
   const P2 = {weeks: 1, days: [{name: 'A', items: [{ex: 'Присед', plan: [{s: 2, r: 8, raw: '40×8 · 50×8', sets: [{w: 40, r: 8}, {w: 50, r: 8}]}]}]}], done: [{w: 1, d: 0, wid: 'b'}]};
   const W2 = [{id: 'b', date: '2026-12-02', items: [{ex: 'Присед', s: 2, r: 8, w: 40}]}];
-  assert.equal(planFact(P2, W2).sessions[0].rows[0].sets.done, 1);
+  const pyramid=planFact(P2, W2).sessions[0].rows[0];
+  assert.equal(pyramid.sets.done, 2); assert.equal(pyramid.sets.met, 1);
 });
 
 test('пропущенная тренировка не считается выполненной', () => {

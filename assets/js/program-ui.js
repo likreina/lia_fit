@@ -42,7 +42,7 @@ export function initProgram(ctx) {
   $('#pg_mode').addEventListener('click', e => {
     const b = e.target.closest('[data-pmode]');
     if (!b || !C.canWrite()) return;
-    C.change({t: 'prof', p: {mode: b.dataset.pmode}});
+    if(!C.change({t: 'prof', p: {mode: b.dataset.pmode}}))return;
   });
   $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus(); } }, true);
   $('#pg_file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) fromFile(f); });
@@ -66,6 +66,17 @@ export function initProgram(ctx) {
   $('#pgform').addEventListener('input', onDraftInput);
   $('#pgform').addEventListener('click', onDraftClick);
   $('#pgform').addEventListener('submit', onDraftSubmit);
+  // Mobile WebKit can leave the lower edge under the dialog boundary after Tab.
+  $('#pgv').addEventListener('focusin', e => {
+    const field = e.target;
+    if (!field.matches('.pg_c')) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== field) return;
+      const r = field.getBoundingClientRect(), x = r.left + r.width / 2;
+      if ([r.top + 2, r.bottom - 2].some(y => document.elementFromPoint(x,y) !== field))
+        field.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    });
+  });
   $('#pg_cancel').onclick = () => C.dismiss($('#pgv'));
 }
 
@@ -223,12 +234,12 @@ function onDraftSubmit(e) {
   const list = progs();
   if (draft.id) {
     const old = list.find(x => x.id === draft.id) || {};
-    saveProgs(list.map(x => (x.id === draft.id ? {...old, ...p, done: (old.done || []).filter(s => s.w <= p.weeks && s.d < p.days.length)} : x)), {alias});
+    if(!saveProgs(list.map(x => (x.id === draft.id ? {...old, ...p, done: (old.done || []).filter(s => s.w <= p.weeks && s.d < p.days.length)} : x)), {alias}))return;
     C.receipt('Программа обновлена');
   } else {
     const np = {...p, status: 'active', created: C.today(), done: []};
     if (draft.link) np.done = linkHistory(np, C.WC());
-    saveProgs([...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), np], {alias, mode: 'program'});
+    if(!saveProgs([...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), np], {alias, mode: 'program'}))return;
     C.flash(np.done.length ? `Программа создана · отмечено сделанных: ${np.done.length}` : 'Программа создана — следующая тренировка уже ждёт');
   }
   C.closeOv($('#pgv'));
@@ -274,7 +285,7 @@ function onClick(e) {
   else if (b.dataset.ppdf) { const x = progs().find(q => q.id === b.dataset.ppdf); if (x) programPDF(x); }
   else if (b.dataset.pfin && p) { if (!confirm('Завершить программу и подвести итоги?')) return; upd(p.id, x => ({...x, status: 'done', finished: C.today(), result: resOf(x)})); C.flash('Программа завершена — итоги ниже'); }
   else if (b.dataset.pedit) { const x = progs().find(q => q.id === b.dataset.pedit); if (x) openDraft({days: x.days.map(d => ({name: d.name, items: d.items.map(it => ({...it}))})), weeks: x.weeks, notes: []}, x.src, x.name, x); }
-  else if (b.dataset.pdel) { const x = progs().find(q => q.id === b.dataset.pdel); if (!x) return; const was = progs(); saveProgs(was.filter(q => q.id !== x.id)); C.flash(`Программа «${x.name}» удалена. Тренировки в журнале остались`, {label: 'Вернуть', fn: () => saveProgs([...progs().filter(q => q.id !== x.id), x])}); }
+  else if (b.dataset.pdel) { const x = progs().find(q => q.id === b.dataset.pdel); if (!x) return; const was = progs(); if(!saveProgs(was.filter(q => q.id !== x.id)))return; C.flash(`Программа «${x.name}» удалена. Тренировки в журнале остались`, {label: 'Вернуть', fn: () => saveProgs([...progs().filter(q => q.id !== x.id), x])}); }
   else if (b.dataset.pres) { saveProgs(progs().map(q => (q.id === b.dataset.pres ? {...q, status: 'active', finished: null, result: null} : q.status === 'active' ? {...q, status: 'paused'} : q))); }
   else if (b.dataset.plink && p) {
     const sel = $('#pg_linksel'), wid = sel && sel.value, s = nextSlot(p);
