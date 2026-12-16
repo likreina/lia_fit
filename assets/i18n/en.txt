@@ -3069,11 +3069,6 @@ is for information only and does not replace a doctor or coach.
 Your diary is near the GitHub size limit. Save a backup.
 Your diary exceeds the GitHub size limit. Save a backup.
 Replace the exercise? The previous variation, technique and individual sets will be removed.
-Replace the diary with the backup? Workouts now: {0}, in the backup: {1}.
-Changes not yet sent to the cloud: {0}. The backup will replace them too.
-The diary in the cloud will be replaced at the next sync.
-You can undo the replacement right after loading.
-The diary is back to how it was before the backup was loaded.
 Not in tonnage, number of dumbbells missing: {0}
 coach’s exercise: {0}
 All — one dumbbell
@@ -3117,3 +3112,29 @@ Preview the change
 Apply
 Nothing to undo: these entries were changed after the update
 Update undone in {0} of {1} entries; the rest were changed after it
+Now
+In the backup
+Decide
+Body measurements
+Food entries
+Replace the diary with the backup?
+Changes not yet sent to the cloud: {0}. They will be kept in the undo point.
+Sections replaced on this device: {0}.
+The cloud diary will be replaced on sync; if it is changed on another device first, the backup will not be sent without your decision.
+You can bring back the previous diary within 24 hours; changes made after the replacement are kept.
+Syncing. Try again in a few seconds.
+Backup loaded. Workouts: {0}.
+Backup not sent: the cloud diary changed on another device
+Backup not sent: the cloud diary changed on another device. You can bring back the previous diary or replace the cloud one anyway.
+The diary changed in another tab or was not saved on this device. Reload the page and try again.
+The previous replacement has not finished yet. Reload the page.
+Not enough space on this device for the undo point. Save a backup and free up space.
+The replacement can no longer be undone: more than 24 hours have passed or there is no undo point.
+The diary is back to how it was before the backup was loaded; changes made after it are kept.
+Sections changed after the replacement were left as they are: {0}.
+Updates to backup entries that no longer exist: {0}.
+The cloud diary changed on another device after the backup was loaded. Replace it with the backup? Changes from the other device will be lost.
+Replacing with the backup was interrupted last time. The diary was left as it was.
+Replacing with the backup was completed after the restart.
+Bring back the diary from before the backup
+Replace the cloud diary with the backup

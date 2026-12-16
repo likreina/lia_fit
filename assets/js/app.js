@@ -1,5 +1,5 @@
 import {patchItem,replaceExercise,setEditor,patchSets} from './workout-patch.js';
-import {readBackup,restoreQuestion,undoOp} from './backup-restore.js';
+import {readBackup,restorePreview} from './backup-restore.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
 import {inspectWorkoutRowEdit,watchWorkoutEditDiff} from './v2/workout-edit-diff.js';
@@ -12,6 +12,7 @@ import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
 import {largeDiary} from './large-diary.js';
 import {writeSnapshot,dropSnapshot,replayQueue} from './local-snapshot.js';
+import {planRestore,commitRestore,recover,undoStore,noteAfter,planUndo,conflictOf,guarded,queueAfter,TX_KEY} from './restore-tx.js';
 import {GH,getRemote,putRemote,storageWarning} from './github.js';
 import {CATALOG} from './catalog.js';
 import {parseQuick} from './quick.js';
@@ -36,7 +37,7 @@ import {initHelp,openHelp} from './help.js';
 import {mySports,onlyGym,sportOf,KIND_SPORT,SPORTS_PICK,cleanActs,fromAct} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
 import {initWellness,renderWellness,recoveryLinkHTML,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
-import {riskBadge,riskNote,loadHealth,saveHealth} from './health.js';
+import {riskBadge,riskNote,loadHealth} from './health.js';
 import {initDiary} from './diary-ui.js';
 import {createJournalCalendar,journalCalendarAddress} from './v2/journal-calendar-ui.js';
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
@@ -821,26 +822,22 @@ $('#exp2').onclick=exportXlsx;
 $('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA,local:{cycle:loadCycle(),well:loadWell(),supps:loadSupps(),health:loadHealth()}}),'application/json');
 $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   let parsed;
-  try{parsed=readBackup(JSON.parse(await f.text()))}
+  try{parsed=readBackup(JSON.parse(await f.text()),W)}
   catch(err){flash('Это не похоже на файл резервной копии дневника.');e.target.value='';return}
   e.target.value='';
-  // F2: копия заменяет весь дневник — сначала вопрос, потом замена, локальные разделы — только после неё
-  const before={workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
-  if(!confirm(restoreQuestion({current:W.length,next:parsed.op.list.length,unsynced:pend.length,connected:!!tok},t)))return;
-  const LOCAL_KEYS={cycle:'lia_cycle',well:'lia_well',supps:'lia_supps'};
-  const prevLocal={cycle:ls.get('lia_cycle'),well:ls.get('lia_well'),supps:ls.get('lia_supps'),health:loadHealth()};
-  if(!change(parsed.op,true)){flash(tr('Не удалось сохранить на устройстве'));return}
-  const lc=parsed.local;
-  for(const [k,key] of Object.entries(LOCAL_KEYS))if(lc[k])ls.set(key,JSON.stringify(lc[k]));
-  if(lc.health)saveHealth(lc.health);
-  if(Object.keys(lc).length)touchLocal();
-  renderWellness();
-  flash('Копия загружена: '+W.length+' тренировок.',{label:'Вернуть',fn:()=>{
-    if(!change(undoOp(before),true)){flash(tr('Не удалось сохранить на устройстве'));return}
-    for(const [k,key] of Object.entries(LOCAL_KEYS))if(lc[k]){if(prevLocal[k]==null)ls.del(key);else ls.set(key,prevLocal[k])}
-    if(lc.health)saveHealth(prevLocal.health);
-    if(Object.keys(lc).length)touchLocal();
-    renderWellness();flash('Дневник возвращён к состоянию до загрузки копии.')}})};
+  // F2: проверка и предпросмотр до любых записей; замена — одной транзакцией с точкой отмены
+  const state={workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
+  const P=restorePreview({state,parsed,unsynced:pend.length,connected:!!tok},t);
+  P.ok='Заменить';
+  P.html=`<table><thead><tr><th></th><th class="n">${esc(tr('Сейчас'))}</th><th class="n">${esc(tr('В копии'))}</th></tr></thead><tbody>${P.rows.map(([l,a,b])=>`<tr><td>${esc(l)}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`).join('')}</tbody></table>`;
+  openFix(P,async()=>{
+    if(syncing){flash(tr('Идёт синхронизация. Повтори через несколько секунд.'));return false}
+    const tx=planRestore({ls,state:structuredClone(state),op:parsed.op,local:parsed.local,base:remoteBase()});
+    const r=await commitRestore(ls,tx,pend,{saveUndo:u=>undoSt.put(u)});
+    if(!r.ok){flash(restoreFail(r.reason));return false}
+    restoreHeld=false;adopt(tx.op);if(Object.keys(tx.next).length)touchLocal();await refreshRestoreUi();
+    flash(t('Копия загружена. Тренировок: {0}.',W.length),{label:tr('Вернуть'),fn:undoRestore});
+    return true})};
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Программы'],['library','Упражнения'],['other','Новая тренировка']]],
@@ -939,6 +936,8 @@ else if(isTestBuild){const b=document.createElement('div');b.className='demobar 
   $('#appView').prepend(b)}
 const draftExpired=t=>Date.now()-t>36*3600e3;
 const ls={read:k=>{try{return {ok:true,value:localStorage.getItem(k)}}catch(e){return {ok:false}}},get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+// F2: незавершённая замена копией (вкладку закрыли посреди записи) доводится по журналу до чтения дневника
+const restoreRecovered=(()=>{const raw=ls.get(TX_KEY);let id=null;try{id=JSON.parse(raw||'null')?.id}catch{}const dir=recover(ls);return dir?{dir,id}:null})();
 let tok=ls.get('lia_tok')||'',pend=[];try{pend=JSON.parse(ls.get('lia_pend')||'[]')}catch(e){}
 // стартовых данных в коде нет: до первой загрузки из GitHub дневник пуст (публичный код — без личных записей)
 const SEED0=[],BSEED0=[];
@@ -949,6 +948,9 @@ try{MC=JSON.parse(ls.get(KEY+'_mc')||'[]')||[]}catch(e){MC=[]}
 try{const x=JSON.parse(ls.get(KEY+'_nut')||'{}')||{};PR=x.profile||{};FD=x.food||[];WA=x.water||{};if(PR.acts!=null)PR={...PR,acts:cleanActs(PR.acts).acts}}catch(e){}
 const largeKey=GH.r+'/'+GH.p;
 let large=!isDemo&&ls.get('lia_large')===largeKey;
+// F2: точка отмены замены копией — в localStorage, а если не помещается, в IndexedDB
+const undoSt=undoStore(ls,isDemo?null:u=>largeDiary('restore-undo:'+largeKey,u));
+let hasUndo=false,restoreHeld=false,undoQ=Promise.resolve();
 // F5: снимок мог отстать от очереди (квота). Очередь применяется заново — правки не теряются.
 if(!large&&pend.length){
   try{const r=replayQueue({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},pend,applyOps);
@@ -988,27 +990,33 @@ function ack(n){
   if(!ls.set('lia_pend',JSON.stringify(remaining))){localFailed=true;throw new Error('queue')}
   pend=remaining;
 }
+// F2: после собственной успешной записи версия облака сменилась этим же устройством — замена копией остаётся поверх неё
+function rebaseHeld(from,to){if(to)ls.set('lia_rsha',to);if(!from||!to||from===to)return;let ch=false;pend=pend.map(o=>guarded(o)&&o.base===from?(ch=true,{...o,base:to}):o);if(ch)savePend()}
 async function sync(){
   if(syncing){again=true;return}syncing=true;setSt('Синхронизация…');
   try{
     // Быстрый путь: дневник уже скачан в этой вкладке — пишем изменения сразу поверх известной версии
     // (один запрос вместо двух и без скачивания всего файла). Если файл успел поменяться
     // с другого устройства, GitHub ответит конфликтом — тогда обычный путь: скачать, слить, записать.
-    let done=false;
-    if(tok&&rem&&pend.length){const n0=pend.length,next=applyOps(structuredClone(rem.state),pend);
+    let done=false,held=false;
+    if(tok&&rem&&pend.length&&!conflictOf(pend,rem.sha)){const n0=pend.length,next=applyOps(structuredClone(rem.state),pend),from=rem.sha;
       try{const ns=await putRemote(tok,next,rem.sha);
-        if(ns){await persistBase(next);rem={sha:ns,state:next};await keepConfirmed(next);ack(n0);lastSync=Date.now();
+        if(ns){await persistBase(next);rem={sha:ns,state:next};await keepConfirmed(next);ack(n0);rebaseHeld(from,ns);lastSync=Date.now();
           localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
       catch(e){if(e.status!==409&&e.status!==422)throw e}
       if(!done)rem=null}
     for(let k=0;!done&&k<3;k++){
       const {data,sha,unchanged,bytes}=await getRemote(tok,!pend.length&&rem?.sha);
       if(unchanged){
-        lastSync=Date.now();
+        lastSync=Date.now();if(tok)ls.set('lia_rsha',sha);
         if(pend.length){again=true;break}
         setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));break;
       }
       if(!data&&(large||W.length||B.length||pend.length))throw new Error('Existing diary unavailable');
+      // F2: копия загружена поверх версии base; если файл с тех пор изменили на другом устройстве — не перезаписывать молча
+      if(data&&tok&&conflictOf(pend,sha)){const first=!restoreHeld;held=true;restoreHeld=true;refreshRestoreUi();
+        setSt(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве'),true);
+        if(first)flash(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве. Можно вернуть прежний дневник или всё равно заменить облачный.'),{label:tr('Решить'),fn:()=>$('#mnb').click()});break}
       // правки, сделанные пока идёт запись, не теряются: из очереди убираем только отправленные
       const n0=pend.length;
       const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC,profile:data.profile||PR,food:data.food||FD,water:data.water||WA}:{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
@@ -1020,9 +1028,9 @@ async function sync(){
       await persistBase(next);
       rem=nsha?{sha:nsha,state:structuredClone(next)}:null;
       const later=pend.slice(n0),cur=later.length?applyOps(next,later):next;
-      W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);await keepConfirmed(next);ack(n0);render();lastSync=Date.now();
+      W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);await keepConfirmed(next);ack(n0);rebaseHeld(sha,nsha);render();lastSync=Date.now();
       localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true;break}
-    if(tok&&!done&&pend.length&&!again)throw new Error('Conflict');
+    if(tok&&!done&&!held&&pend.length&&!again)throw new Error('Conflict');
   }catch(e){
     rem=null;
     setSt(e.status===413?tr('Дневник превышает ограничение GitHub. Сохрани резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
@@ -1061,8 +1069,42 @@ function change(op,requireLocal=false){
     return false;
   }
   const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);const local=requireLocal||large||savePend();localFailed=!local;cache();render();
+  if(hasUndo)undoQ=undoQ.then(()=>noteAfter(undoSt,op)).catch(()=>{});
   // несколько правок подряд (подходы, галочки) уходят одним сохранением
   setSt(local?'Сохраняю…':'Не удалось сохранить на устройстве',!local);clearTimeout(syncT);syncT=setTimeout(sync,600);return true}
+// F2: операция уже записана в очередь транзакцией — применить её к дневнику на экране и отправить
+function adopt(op){const n=applyOps({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA},[op]);W=n.workouts;B=n.body;M=n.muscles||{};MC=n.machines||[];setNut(n);pend.push(op);localFailed=false;cache();render();renderWellness();
+  setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
+async function refreshRestoreUi(){const u=isDemo?null:await undoSt.get().catch(()=>null);hasUndo=!!u;$('#impundo').hidden=!u;$('#impforce').hidden=!(restoreHeld&&pend.some(guarded))}
+const restoreFail=r=>tr(r==='tab'?'Дневник изменился в другой вкладке или не сохранился на устройстве. Обнови страницу и повтори.':r==='busy'?'Предыдущая замена ещё не завершена. Обнови страницу.':r==='space'?'Не хватает места на устройстве для точки отмены. Сохрани резервную копию и освободи место.':'Не удалось сохранить на устройстве');
+const remoteBase=()=>rem?.sha||ls.get('lia_rsha')||undefined;
+async function undoRestore(){
+  await undoQ;
+  if(syncing){flash(tr('Идёт синхронизация. Повтори через несколько секунд.'));return}
+  const u=await undoSt.get().catch(()=>null);
+  if(!u){flash(tr('Отменить замену уже нельзя: прошло больше суток или точки отмены нет.'));await refreshRestoreUi();return}
+  const {tx,state:st,kept,lost}=planUndo({ls,undo:u,applyOps,base:remoteBase(),pend});
+  // неотправленная замена убирается из очереди; снимок на устройстве пишется до этого (см. restore-tx.js)
+  const r=await commitRestore(ls,tx,pend,{beforeCommit:tx.drop&&!large?()=>writeSnapshot(ls,KEY,st):null});
+  if(!r.ok){if(tx.drop)cache();flash(restoreFail(r.reason));return}
+  await undoSt.del();restoreHeld=false;
+  if(tx.drop){pend=queueAfter(tx,pend);W=st.workouts;B=st.body;M=st.muscles||{};MC=st.machines||[];setNut(st);localFailed=false;cache();render();renderWellness();setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
+  else adopt(tx.op);
+  if(Object.keys(tx.next).length)touchLocal();await refreshRestoreUi();
+  const notes=[tr('Дневник возвращён к состоянию до загрузки копии, правки после неё сохранены.')];
+  if(kept.length)notes.push(t('Разделы, изменённые после замены, оставлены как есть: {0}.',kept.length));
+  if(lost)notes.push(t('Уточнений записей из копии, которых больше нет: {0}.',lost));
+  flash(notes.join(' '))}
+$('#impundo').onclick=()=>undoRestore();
+$('#impforce').onclick=()=>{
+  if(!confirm(tr('Дневник в облаке изменился на другом устройстве после загрузки копии. Заменить его копией? Изменения с другого устройства пропадут.')))return;
+  const i=pend.findIndex(guarded);if(i<0)return;const next=pend.map((o,k)=>k===i?{...o,force:true}:o);
+  if(!ls.set('lia_pend',JSON.stringify(next))){flash(tr('Не удалось сохранить на устройстве'));return}
+  pend=next;restoreHeld=false;refreshRestoreUi();sync()};
+// F2: итог доведения незавершённой замены и кнопки «Вернуть» / «Заменить в облаке»
+(async()=>{if(restoreRecovered){if(restoreRecovered.dir==='back'){const u=await undoSt.get().catch(()=>null);if(u&&u.id===restoreRecovered.id)await undoSt.del()}
+  setTimeout(()=>flash(tr(restoreRecovered.dir==='back'?'Замена копией прервалась при прошлом запуске. Дневник оставлен как был.':'Замена копией завершена после перезапуска.')),0)}
+  await refreshRestoreUi()})();
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastSync>20000)sync()});
 $('#impl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#imp').click()}};

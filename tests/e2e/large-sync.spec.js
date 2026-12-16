@@ -96,9 +96,10 @@ test('F3 · повтор старой копии, правка и удалени
   const rows=[row,{...row,gym:'B'},{...row,id:'w-2026-12-01',gym:'C'}];
   const ids=['w-2026-12-01-2','w-2026-12-01-3','w-2026-12-01'];
   for(let i=1;i<=2;i++){
-    // F2: замена дневника копией идёт только после подтверждения
-    page.once('dialog',d=>{expect(d.message()).toContain('Заменить дневник копией?');d.accept()});
+    // F2: замена дневника копией идёт только после предпросмотра и подтверждения
     await page.locator('#imp').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rows))});
+    await expect(page.locator('#fixt')).toHaveText('Заменить дневник копией?');
+    await page.locator('#fixok').click();
     await expect.poll(()=>repo.puts.length).toBe(i);
     await saved();
     expect(repo.data.workouts.map(w=>w.id)).toEqual(ids);
@@ -132,11 +133,10 @@ test('F2 · отказ от замены копией оставляет дне�
   await expect(page.locator('#st')).toContainText('Сохранено');
   const before=JSON.stringify(repo.data),puts=repo.puts.length;
   const rows=[{date:'2026-12-01',gym:'A',items:[{ex:'Test',s:2,w:10,r:8}]}];
-  const asked=page.waitForEvent('dialog');
   await page.locator('#imp').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rows))});
-  const dialog=await asked;
-  expect(dialog.message()).toContain('Заменить дневник копией?');
-  await dialog.dismiss();
+  await expect(page.locator('#fixt')).toHaveText('Заменить дневник копией?');
+  await page.locator('#fixno').click();
+  await expect(page.locator('#fixv')).toBeHidden();
   await expect(page.locator('.msg',{hasText:'Копия загружена'})).toHaveCount(0);
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(repo.puts.length).toBe(puts);

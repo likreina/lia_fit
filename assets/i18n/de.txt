@@ -3069,11 +3069,6 @@ dient nur zur Information und ersetzt weder ärztlichen Rat noch einen Coach.
 Dein Tagebuch erreicht bald das GitHub-Größenlimit. Speichere eine Sicherung.
 Dein Tagebuch überschreitet das GitHub-Größenlimit. Speichere eine Sicherung.
 Übung ersetzen? Die bisherige Variante, Technik und einzelnen Sätze werden entfernt.
-Tagebuch durch die Sicherung ersetzen? Trainings jetzt: {0}, in der Sicherung: {1}.
-Noch nicht in die Cloud gesendete Änderungen: {0}. Die Sicherung ersetzt auch diese.
-Das Tagebuch in der Cloud wird bei der nächsten Synchronisierung ersetzt.
-Du kannst das Ersetzen direkt nach dem Laden rückgängig machen.
-Das Tagebuch ist wieder im Zustand vor dem Laden der Sicherung.
 Nicht im Volumen, Anzahl der Hanteln fehlt: {0}
 beim Trainer: {0}
 Alle — eine Hantel
@@ -3117,3 +3112,29 @@ Vorschau der Änderung
 Übernehmen
 Nichts rückgängig zu machen: Diese Einträge wurden danach geändert
 In {0} von {1} Einträgen rückgängig gemacht; die übrigen wurden danach geändert
+Jetzt
+In der Sicherung
+Entscheiden
+Körpermaße
+Ernährungseinträge
+Tagebuch durch die Sicherung ersetzen?
+Noch nicht in die Cloud gesendete Änderungen: {0}. Sie bleiben im Wiederherstellungspunkt erhalten.
+Auf diesem Gerät ersetzte Bereiche: {0}.
+Das Tagebuch in der Cloud wird beim Synchronisieren ersetzt; wird es vorher auf einem anderen Gerät geändert, wird die Sicherung nicht ohne deine Entscheidung gesendet.
+Du kannst das vorherige Tagebuch innerhalb von 24 Stunden zurückholen; Änderungen nach dem Ersetzen bleiben erhalten.
+Synchronisierung läuft. Versuche es in ein paar Sekunden erneut.
+Sicherung geladen. Trainings: {0}.
+Sicherung nicht gesendet: Das Tagebuch in der Cloud wurde auf einem anderen Gerät geändert
+Sicherung nicht gesendet: Das Tagebuch in der Cloud wurde auf einem anderen Gerät geändert. Du kannst das vorherige Tagebuch zurückholen oder das in der Cloud trotzdem ersetzen.
+Das Tagebuch wurde in einem anderen Tab geändert oder auf diesem Gerät nicht gespeichert. Lade die Seite neu und versuche es erneut.
+Das vorherige Ersetzen ist noch nicht abgeschlossen. Lade die Seite neu.
+Nicht genug Speicher auf diesem Gerät für den Wiederherstellungspunkt. Speichere eine Sicherung und gib Speicher frei.
+Das Ersetzen kann nicht mehr rückgängig gemacht werden: Es sind mehr als 24 Stunden vergangen oder es gibt keinen Wiederherstellungspunkt.
+Das Tagebuch ist wieder wie vor dem Laden der Sicherung; Änderungen danach bleiben erhalten.
+Nach dem Ersetzen geänderte Bereiche bleiben unverändert: {0}.
+Korrekturen an Einträgen aus der Sicherung, die es nicht mehr gibt: {0}.
+Das Tagebuch in der Cloud wurde nach dem Laden der Sicherung auf einem anderen Gerät geändert. Durch die Sicherung ersetzen? Änderungen vom anderen Gerät gehen verloren.
+Das Ersetzen durch die Sicherung wurde beim letzten Start unterbrochen. Das Tagebuch blieb unverändert.
+Das Ersetzen durch die Sicherung wurde nach dem Neustart abgeschlossen.
+Tagebuch von vor der Sicherung zurückholen
+Tagebuch in der Cloud durch die Sicherung ersetzen
