@@ -2,10 +2,13 @@
 import {esc,num,fmt,dShort,dLong,dAxis,plural,MEAS_MAIN,MEAS_EXTRA,MEAS_KEYS} from './core.js';
 import {digest} from './summary.js';
 import {periodSummary} from './nutrition.js';
+import {wellnessText as text} from './v2/wellness-copy.js';
+import {t,tr} from './i18n.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-let C=null,bEdit=null,bPer=(()=>{try{return localStorage.getItem('lia_bper')||'365'}catch(e){return '365'}})(),bpF='',bpT='';
+const mainFields=[['b_w','w'],['b_a','waist'],['b_h','hips'],['b_t','thigh']];
+let C=null,bEdit=null,visibleMeasurements=[],bPer=(()=>{try{return localStorage.getItem('lia_bper')||'365'}catch(e){return '365'}})(),bpF='',bpT='';
 // мини-график для карточки замера: без осей, линия + мягкая заливка, точки начала и конца
 function sparkSVG(pts){const n=pts.length;if(n<2)return '<svg class="mspark" viewBox="0 0 200 56" aria-hidden="true"><line x1="0" x2="200" y1="28" y2="28" stroke="var(--line)" stroke-dasharray="4 5"/></svg>';
   const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}
@@ -29,19 +32,30 @@ export function renderBody(){if(!C)return;
   const ser=k=>L.filter(m=>m[k]!=null).map(m=>({d:m.date,v:m[k]}));
   const chg=(a,u)=>{const f=a[0],l=a[a.length-1],d=Math.round((l.v-f.v)*10)/10;return `<small class="${d<0?'up':d>0?'down':'flat'}">${d>0?'+':d<0?'−':''}${esc(fmt(Math.abs(d)))} ${u}</small>`};
   // период сравнения: 3 месяца / год / всё время / свои даты — и график, и «было → стало» считаются внутри него
-  const td=C.today(),[pf,pt]=bPer==='custom'?[bpF||'0000',bpT||td]:[bPer==='all'?'0000':addDays(td,-+bPer),td];
+  const td=C.today(),[pf,pt]=bPer==='custom'?[bpF||'0000',bpT||td]:[bPer==='all'?'0000':addDays(td,-+bPer+(['7','30'].includes(bPer)?1:0)),td];
   const inP=a=>a.filter(p=>p.d>=pf&&p.d<=pt);
+  const rows=L.filter(m=>m.date>=pf&&m.date<=pt),empty=$('#uxBodyEmpty');
+  visibleMeasurements=rows;
+  $('#uxBodyMore').hidden=!rows.length||typeof $('#uxBodyMoreSheet').showModal!=='function';
   for(const b of document.querySelectorAll('#bper [data-bp]'))b.setAttribute('aria-pressed',String(b.dataset.bp===bPer));
   $('#bpd').hidden=bPer!=='custom';if(bPer==='custom'){$('#bp_f').value=bpF||'';$('#bp_t').value=bpT||''}
   $('#bper').hidden=!L.length;
   const wAll=ser('w'),wP=inP(wAll);
+  empty.hidden=rows.length>0;
+  if(!rows.length)C.setHTML(empty,L.length?
+    `<h3>${text('За выбранный период замеров нет')}</h3><p class="note">${text('Выбери другой период, чтобы увидеть записи.')}</p>`:
+    `<h3>${text('Замеров пока нет')}</h3><p class="note">${text('Вес, талия, бёдра — что удобно. Изменения появятся со второго замера.')}</p>
+      ${C.canWrite()?`<button type="button" class="primary" data-body-empty-add>${text('Записать замер')}</button>`:''}`);
+  $('#bw').closest('.bwpan').hidden=rows.length===0;
+  const table=$('#btb').closest('.tscroll');
+  table.hidden=rows.length===0;$('#uxBodyRecords').hidden=rows.length===0;
   C.setHTML($('#bwnow'),!wAll.length?'<span class="note">Взвешиваний пока нет</span>':!wP.length?`<span class="note">За выбранный период взвешиваний нет — последнее ${esc(fmt(wAll[wAll.length-1].v))} кг, ${esc(dLong(wAll[wAll.length-1].d))}</span>`:`<b>${esc(fmt(wP[wP.length-1].v))}<span> кг</span></b>${wP.length>1?chg(wP,'кг')+` <span class="note">с ${esc(dLong(wP[0].d))} (${esc(fmt(wP[0].v))} кг)</span>`:''}`);
   C.lineChart($('#bw'),[{c:'var(--acc)',pts:wP,lab:true,wd:3}],'кг');
+  $('#uxBodyOne').hidden=wP.length!==1;
   renderBA(L,pf,pt);
   // замеры: карточка на каждый, у кого есть значения в периоде
   const MS=[['waist','Талия'],['hips','Бёдра'],['thigh','Одно бедро'],...MEAS_EXTRA].map(([k,t])=>({k,t,pts:inP(ser(k))})).filter(x=>x.pts.length);
-  const anyM=[['waist'],['hips'],['thigh'],...MEAS_EXTRA].some(([k])=>L.some(m=>m[k]!=null));
-  $('#bmp').hidden=!anyM;
+  $('#bmp').hidden=!MS.length;
   C.setHTML($('#bmc'),MS.length?MS.map(x=>{const a=x.pts,l=a[a.length-1];return `<div class="mcard" data-mk="${x.k}"><div class="mch"><span>${esc(x.t)}</span><b>${esc(fmt(l.v))}<small> см</small></b></div>${sparkSVG(a)}<div class="mcf">${a.length>1?chg(a,'см'):''}<span>${a.length>1?`${esc(dAxis(a[0].d,0))} (${esc(fmt(a[0].v))}) → ${esc(dAxis(l.d,0))}`:esc(dLong(l.d))} · ${a.length} ${plural(a.length,'замер','замера','замеров')}</span></div></div>`}).join(''):'<p class="empty">За выбранный период замеров нет — выбери период побольше</p>');
   const ext=m=>MEAS_EXTRA.filter(([k])=>m[k]!=null).map(([k,t])=>`${t.toLowerCase()} ${fmt(m[k])}`).join(', ');
   const v=x=>x==null?'—':esc(fmt(x));
@@ -49,13 +63,64 @@ export function renderBody(){if(!C)return;
   const has=k=>L.some(m=>m[k]!=null),cols=[['w','Вес, кг'],['waist','Талия'],['hips','Бёдра'],['thigh','Бедро']].filter(([k])=>has(k)||!L.length),xt=L.some(m=>ext(m));
   $('#btb').closest('table').querySelector('thead').innerHTML=`<tr><th>Дата</th>${cols.map(([,t])=>`<th class="n">${t}</th>`).join('')}${xt?'<th class="bxth">Другие</th>':''}<th>Заметка</th><th><span class="sr">Действия</span></th></tr>`;
   const nc=cols.length+3+(xt?1:0);
-  let yPrev='';$('#btb').innerHTML=L.length?[...L].reverse().map(m=>(m.date.slice(0,4)!==yPrev?`<tr class="yr"><th colspan="${nc}" scope="rowgroup">${esc(yPrev=m.date.slice(0,4))}</th></tr>`:'')+`<tr><td class="d">${esc(m.date.slice(8,10))}.${esc(m.date.slice(5,7))}</td>${cols.map(([k])=>`<td class="n">${v(m[k])}</td>`).join('')}${xt?`<td class="note bxtd">${esc(ext(m))}</td>`:''}<td class="note">${esc(m.n||'')}</td><td class="acts2">${C.canWrite()?`<button type="button" data-be="${esc(m.id)}">Изменить</button><button type="button" class="ghost" data-bd="${esc(m.id)}">Удалить</button>`:''}</td></tr>`).join(''):`<tr><td colspan="${nc}" class="empty">Замеров пока нет</td></tr>`;
+  let yPrev='';$('#btb').innerHTML=rows.length?[...rows].reverse().map(m=>(m.date.slice(0,4)!==yPrev?`<tr class="yr"><th colspan="${nc}" scope="rowgroup">${esc(yPrev=m.date.slice(0,4))}</th></tr>`:'')+`<tr><td class="d">${esc(m.date.slice(8,10))}.${esc(m.date.slice(5,7))}</td>${cols.map(([k])=>`<td class="n">${v(m[k])}</td>`).join('')}${xt?`<td class="note bxtd">${esc(ext(m))}</td>`:''}<td class="note">${esc(m.n||'')}</td><td class="acts2">${C.canWrite()?`<button type="button" data-be="${esc(m.id)}">Изменить</button><button type="button" class="ghost" data-bd="${esc(m.id)}">Удалить</button>`:''}</td></tr>`).join(''):`<tr><td colspan="${nc}" class="empty">Замеров пока нет</td></tr>`;
 }
-export function openB(m){bEdit=m?m.id:null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
-  $('#b_d').value=m?m.date:C.today();for(const [id,k] of [['b_w','w'],['b_a','waist'],['b_h','hips'],['b_t','thigh']])$('#'+id).value=m&&m[k]!=null?fmt(m[k]):'';
+function initMoreMeasurements(){
+  const trigger=document.createElement('button'),sheet=document.createElement('dialog');
+  trigger.id='uxBodyMore';trigger.className='ghost';trigger.type='button';trigger.hidden=true;
+  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','uxBodyMoreSheet');
+  trigger.textContent=`${text('Ещё замеры')} (${MEAS_EXTRA.length})`;
+  $('#bmp').after(trigger);
+  sheet.id='uxBodyMoreSheet';sheet.className='ds';sheet.setAttribute('aria-labelledby','uxBodyMoreTitle');
+  sheet.setAttribute('aria-describedby','uxBodyMoreNote');
+  sheet.innerHTML=`<header><h2 id="uxBodyMoreTitle">${esc(text('Ещё замеры'))}</h2>
+    <button type="button" class="ghost" autofocus>${esc(tr('Закрыть'))}</button></header>
+    <p id="uxBodyMoreNote" class="note">${esc(text('Последние значения за выбранный период.'))}</p><dl tabindex="0"></dl>`;
+  document.body.append(sheet);
+  const close=sheet.querySelector('button'),list=sheet.querySelector('dl');
+  trigger.onclick=()=>{
+    if(sheet.open||typeof sheet.showModal!=='function')return;
+    C.setHTML(list,MEAS_EXTRA.map(([key,label])=>{
+      const last=visibleMeasurements.findLast(row=>Number.isFinite(row[key]));
+      const value=last?`<b>${esc(t('{0} см',fmt(last[key])))}</b><small>${esc(dLong(last.date))}</small>`:
+        `<span aria-hidden="true">—</span><span class="sr">${esc(text('нет замера'))}</span>`;
+      return `<div data-measurement="${key}"><dt>${esc(tr(label))}</dt><dd>${value}</dd></div>`;
+    }).join(''));
+    sheet.showModal();
+    close.focus({preventScroll:true});
+  };
+  close.onclick=()=>sheet.close();
+  sheet.addEventListener('close',()=>{if(!trigger.hidden&&trigger.getClientRects().length)trigger.focus({preventScroll:true})});
+}
+export function openB(m){bEdit=m||null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
+  $('#b_d').value=m?m.date:C.today();for(const [id,k] of mainFields)$('#'+id).value=m&&m[k]!=null?fmt(m[k]):'';
   for(const [k] of MEAS_EXTRA)$('#bx_'+k).value=m&&m[k]!=null?fmt(m[k]):'';$('#bmore').open=!!m&&MEAS_EXTRA.some(([k])=>m[k]!=null);
   $('#b_n').value=m?.n||'';$('#berr').textContent='';C.openOv($('#bv'));(C.mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
 export function initBody(ctx){C=ctx;
+initMoreMeasurements();
+const sheet=$('#bv'),form=$('#bform'),note=$('#b_n').closest('label'),extra=$('#bmore');
+sheet.classList.add('ds','ux-measurement-editor');
+form.querySelector('.bform').classList.add('ux-measurement-main');
+$('#b_d').closest('label').classList.add('ux-measurement-date');
+note.classList.add('ux-measurement-note');extra.after(note);
+const fields=document.createElement('div'),footer=form.querySelector('.dfoot');
+fields.className='ux-measurement-fields';
+const content=[...form.children].filter(el=>el!==footer&&!el.matches('#bvt,.x'));
+footer.before(fields);fields.append(...content);
+for(const [id] of mainFields)$('#'+id).removeAttribute('placeholder');
+const cancel=$('#bcancel');form.querySelector('[type=submit]').after(cancel);
+
+const period=$('#bper'),empty=document.createElement('section'),hint=document.createElement('p');
+empty.id='uxBodyEmpty';empty.className='panel ux-body-empty';empty.hidden=true;period.after(empty);
+empty.addEventListener('click',e=>{if(e.target.closest('[data-body-empty-add]'))openB(null)});
+hint.id='uxBodyOne';hint.className='note';hint.textContent=text('Один замер — изменение появится со второго.');hint.hidden=true;$('#bw').closest('.fig').after(hint);
+const table=$('#btb').closest('.tscroll'),title=table.previousElementSibling;
+title.id='uxBodyRecords';title.textContent=text('Записи за период');table.setAttribute('role','region');table.setAttribute('aria-labelledby',title.id);table.tabIndex=0;
+const presets=period.querySelector('.chips');for(const [id,label] of [['30','Месяц'],['7','Неделя']]){
+  const newButton=document.createElement('button');newButton.type='button';newButton.dataset.bp=id;newButton.className='chip';newButton.textContent=text(label);presets.prepend(newButton);
+}
+period.setAttribute('aria-label',text('Период'));period.querySelector('.pbl').textContent=text('Период');
+for(const [id,label] of [['91','3 месяца'],['365','Год'],['all','Всё время'],['custom','Свои даты']])presets.querySelector('[data-bp="'+id+'"]').textContent=text(label);
 $('#bper').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b)return;bPer=b.dataset.bp;try{localStorage.setItem('lia_bper',bPer)}catch(x){}delete $('#bw').dataset.drawn;renderBody()});
 for(const id of ['bp_f','bp_t'])$('#'+id).addEventListener('change',()=>{bpF=$('#bp_f').value;bpT=$('#bp_t').value;delete $('#bw').dataset.drawn;renderBody()});
 $('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см<input id="bx_${k}" inputmode="decimal"></label>`).join('');
@@ -65,9 +130,15 @@ $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
   else if(t.dataset.bd){const m=C.B().find(x=>x.id===t.dataset.bd);if(!m)return;C.change({t:'bdel',id:m.id});
     C.flash(`Замер ${dShort(m.date)} удалён`,{label: 'Вернуть',fn:()=>{C.change({t:'bup',m});C.receipt('Замер восстановлен')}})}});
 $('#bform').addEventListener('submit',e=>{e.preventDefault();const date=$('#b_d').value;
-  const m={date,w:num($('#b_w').value),waist:num($('#b_a').value),hips:num($('#b_h').value),thigh:num($('#b_t').value),n:$('#b_n').value.trim()};for(const [k] of MEAS_EXTRA){const x=num($('#bx_'+k).value);if(x!=null)m[k]=x}
+  const read=(id,k)=>{
+    const raw=$('#'+id).value,old=bEdit?.[k];
+    // Keep a stored measurement's full precision when a different field was edited.
+    return Number.isFinite(old)&&raw===fmt(old)?old:num(raw);
+  };
+  const note=$('#b_n').value,m={date,...Object.fromEntries(mainFields.map(([id,k])=>[k,read(id,k)])),n:note===bEdit?.n?note:note.trim()};
+  for(const [k] of MEAS_EXTRA){const x=read('bx_'+k,k);if(x!=null)m[k]=x}
   if(!date){$('#berr').textContent='Укажи дату';return}
   if(MEAS_KEYS.every(k=>m[k]==null)){$('#berr').textContent='Заполни хотя бы вес или один замер';return}
-  m.id=bEdit||('m-'+date+'-'+Date.now().toString(36));for(const k of ['w','waist','hips','thigh'])if(m[k]==null)m[k]=null;
+  m.id=bEdit?.id||('m-'+date+'-'+Date.now().toString(36));for(const k of ['w','waist','hips','thigh'])if(m[k]==null)m[k]=null;
   if(!C.record({t:'bup',m},$('#berr')))return;C.closeOv($('#bv'));C.receipt(bEdit?'Замер обновлён':'Замер записан')});
 }

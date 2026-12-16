@@ -35,7 +35,7 @@ test.describe('питание', () => {
     // вода
     await page.locator('#fwater [data-wa="500"]').click();
     await page.locator('#fwater [data-wa="250"]').click();
-    await expect(page.locator('#fwater .wrow b')).toContainText('0,75');
+    await expect(page.locator('#fwater').getByRole('status')).toHaveText(/^750 из 1\s750 мл$/);
     await expect.poll(() => repo.data.food?.length).toBe(2);
     await expect.poll(() => Object.values(repo.data.water || {})[0]).toBe(750);
     // итоги

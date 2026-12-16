@@ -1,0 +1,82 @@
+.recovery-empty-card {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 760px;
+  margin-inline: auto;
+  padding: var(--s3, 24px) var(--s2, 16px);
+  border: 1px solid var(--line);
+  border-radius: var(--rl);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--body);
+  font-weight: 400;
+  line-height: var(--s3);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.recovery-empty-card__emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--s5, 48px);
+  block-size: var(--s5, 48px);
+  margin-block-end: var(--s1, 8px);
+  border-radius: var(--round);
+  background: var(--soft);
+}
+
+.recovery-empty-card__emblem svg {
+  display: block;
+  inline-size: var(--s3, 24px);
+  block-size: var(--s3, 24px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.recovery-empty-card .recovery-empty-card__heading {
+  display: inline;
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--body);
+  line-height: inherit;
+  font-weight: 700;
+}
+
+.recovery-empty-card .recovery-empty-card__description {
+  margin: var(--s0, 4px) 0 var(--s2, 16px);
+  color: var(--mute);
+  font-size: var(--caption);
+  line-height: var(--section, 20px);
+}
+
+.recovery-empty-card .recovery-empty-card__today {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--tap, 44px);
+  min-block-size: var(--tap, 44px);
+  max-inline-size: 100%;
+  /* Retain the prototype’s outer size while replacing its inset outline. */
+  padding-inline: calc(var(--s2) - 1px);
+  border: 1px solid var(--ink);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--body);
+  line-height: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.recovery-empty-card .recovery-empty-card__today:active { background: var(--soft); }
+.recovery-empty-card .recovery-empty-card__today:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
