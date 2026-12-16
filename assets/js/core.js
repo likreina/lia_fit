@@ -185,11 +185,27 @@ function ndOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get
     for(const c of L){const i=findRow(items||w.items,c);if(i<0)continue;const it=(items||w.items)[i];if(it.ex!==c.ex||(it.nd??null)!==(c.from??null))continue;
       const n={...it};if(c.to==null)delete n.nd;else n.nd=c.to;items=items||[...w.items];items[i]=n}
     return items?{...w,items}:w})}
+// R-05/П-10: уточнение старых записей (legacy-fix.js) — меняются только поля ex, m, v, wt строки и зал тренировки,
+// и только если они всё ещё равны from: поздние правки тех же тренировок сохраняются, повтор ничего не меняет
+const FXK=['ex','m','v','wt'];
+function fixOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get(c.wid)||by.set(c.wid,[]).get(c.wid)).push(c);
+  return W.map(w=>{const L=by.get(w.id);if(!L)return w;let items=null,r=null;
+    for(const c of L){
+      if(c.gym){if((w.gym??null)===(c.gym.from??null)){r=r||{};r.gym=c.gym.to;r.g0=c.g0}continue}
+      if(!Array.isArray(w.items))continue;const i=findRow(items||w.items,c);if(i<0)continue;const it=(items||w.items)[i];
+      if(!FXK.every(k=>(it[k]??null)===(c.from?.[k]??null)))continue;
+      const n={...it};for(const k of FXK){if(c.to?.[k]==null)delete n[k];else n[k]=c.to[k]}
+      if(c.orig===null)delete n.orig;else if(c.orig&&!n.orig)n.orig=c.orig;
+      items=items||[...w.items];items[i]=n}
+    if(!items&&!r)return w;const o={...w,...(items?{items}:{})};
+    if(r){if(r.gym==null)delete o.gym;else o.gym=r.gym;if(r.g0==null)delete o.gym0;else o.gym0=r.g0}
+    return o})}
 // Операции над состоянием {workouts, body, muscles?}; muscles — своя разметка мышц по упражнениям
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
   case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;for(const k of ['profile','food','water'])if(o[k])r[k]=o[k];return r}
   case 'up':return {...S,workouts:up(w,o.w)};
   case 'nd':return {...S,workouts:ndOp(w,o.ch)};
+  case 'fix':return {...S,workouts:fixOp(w,o.ch)};
   // пачка тренировок (загрузка дневника): del — id, которые заменяются
   case 'ups':return {...S,workouts:o.list.reduce(up,w.filter(x=>!(o.del||[]).includes(x.id)))};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
   case 'bup':return {...S,body:up(b,o.m)};case 'bups':return {...S,body:o.list.reduce(up,b)};

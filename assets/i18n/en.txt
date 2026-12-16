@@ -3234,3 +3234,7 @@ Machine not confirmed — the increase is only preliminary
 the calculation suggests {0}, but the coach's weight is not replaced
 the weight of the last workout needs clarifying
 {0}: {1} kg per rep can't be converted to this exercise's recording mode without the number of dumbbells or the bar weight — please clarify
+Update {0} old entries?
+After
+Exercises at the HM, DDX and BF gyms, and Bulgarian split squats logged with a total weight before 12.12.2026 (that was the Smith machine).
+The original values stay in the entry.

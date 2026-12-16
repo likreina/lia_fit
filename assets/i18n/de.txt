@@ -3234,3 +3234,7 @@ Gerät nicht bestätigt — die Steigerung ist nur vorläufig
 die Berechnung schlägt {0} vor, aber das Gewicht des Trainers wird nicht ersetzt
 das Gewicht des letzten Trainings muss geklärt werden
 {0}: {1} kg pro Wdh. lassen sich ohne Anzahl der Hanteln oder Stangengewicht nicht in die Erfassungsart dieser Übung umrechnen — bitte klären
+{0} alte Einträge präzisieren?
+Nachher
+Übungen in den Studios HM, DDX und BF sowie bulgarische Kniebeugen mit Gesamtgewicht vor dem 12.12.2026 (das war die Smith-Maschine).
+Die ursprünglichen Werte bleiben im Eintrag erhalten.

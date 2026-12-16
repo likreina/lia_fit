@@ -1,6 +1,8 @@
 // Профиль: данные анкеты одним экраном, правка анкеты и настройки сводок.
 // Вход не нужен: без ключа GitHub изменения хранятся на этом устройстве.
-import {esc, fmt, num, legacyFixes} from './core.js';
+import {esc, fmt, num, legacyFixes, findRow, dShort, gymName, WTL} from './core.js';
+import {legacyChanges, fixApplicable} from './legacy-fix.js';
+import {t} from './i18n.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
 import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
@@ -10,6 +12,28 @@ const spOpen = new Set(); // раскрытые карточки видов сп
 const $ = s => document.querySelector(s);
 const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lss = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+
+// R-05/П-10: исправления по залам — только после предпросмотра со списком записей и явного «Применить».
+// Одна построчная операция (legacy-fix.js): поздние правки тех же тренировок не затираются, отмена возвращает
+// прежние значения только тем строкам, которые с тех пор не меняли. Исходные значения остаются в записи (orig, gym0).
+function openLegacyFix() {
+  const {op, undo, n, rows} = legacyChanges(C.W());
+  if (!n) return;
+  const cell = (ex, wt) => esc(ex) + (wt && WTL[wt] ? `<span class="note">${esc(WTL[wt])}</span>` : '');
+  const html = `<table><thead><tr><th>Дата</th><th>Зал</th><th>Было</th><th>Станет</th></tr></thead><tbody>${rows.map(r => r.kind === 'gym'
+    ? `<tr><td class="d">${esc(dShort(r.date))}</td><td>${esc(r.from)}</td><td>${esc(r.from)}</td><td>${esc(gymName(r.to))}</td></tr>`
+    : `<tr><td class="d">${esc(dShort(r.date))}</td><td>${esc(gymName(r.gym))}</td><td>${cell(r.from, r.fromWt !== r.toWt ? r.fromWt : '')}</td><td>${cell(r.to, r.fromWt !== r.toWt ? r.toWt : '')}</td></tr>`).join('')}</tbody></table>`;
+  C.openFix({title: t('Уточнить {0} старых записей?', n), effect: ['Упражнения в залах HM, DDX, BF и болгарские с общим весом до 12.12.2026 (это Смит).', 'Исходные значения сохранятся в записи.', 'Сразу после изменения его можно отменить.'].map(x => t(x)).join(' '), html, rows}, () => {
+    if (!C.change(op, true)) { C.flash(t('Не удалось сохранить на устройстве')); return false; }
+    C.flash(t('Уточнено записей: {0}', n), {label: t('Вернуть'), fn: () => {
+      const k = fixApplicable(C.W(), undo, findRow);
+      if (!k) { C.flash(t('Отменять нечего: эти записи уже изменены после уточнения')); return; }
+      if (!C.change(undo, true)) { C.flash(t('Не удалось сохранить на устройстве')); return; }
+      C.flash(k < undo.ch.length ? t('Уточнение отменено в {0} из {1} записей, остальные уже изменены после него', k, undo.ch.length) : t('Уточнение отменено'));
+    }});
+    return true;
+  });
+}
 const dD = iso => iso ? iso.split('-').reverse().join('.') : '';
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 
@@ -21,13 +45,7 @@ export function initProfile(ctx) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'pf_edit') openOnboard(true);
-    else if (b.id === 'pf_fix') {
-      // R-05: исправления по залам — только после явного согласия, исходные значения остаются в записи
-      const [L, n] = legacyFixes(C.W());
-      if (!n || !confirm(`Уточнить ${n} старых записей: упражнения в залах HM, DDX, BF и болгарские с общим весом до 12.12.2026 (это Смит)? Исходные значения сохранятся в записи.`)) return;
-      const ch = L.filter((w, i) => w !== C.W()[i]);
-      C.change({t: 'ups', list: ch}); C.flash(`Уточнено записей: ${n}`);
-    }
+    else if (b.id === 'pf_fix') openLegacyFix();
     else if (b.dataset.pfwg) { C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}); C.receipt('Цель на неделю сохранена'); }
     else if (b.dataset.spt) toggleSport(b.dataset.spt);
     else if (b.dataset.spx) setSport(b.dataset.spx, {exp: b.dataset.v});

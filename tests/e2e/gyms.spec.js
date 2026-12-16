@@ -1,4 +1,5 @@
 import {test, expect, DATA, withToken, addBtn} from './fixtures.js';
+import {legacyFixes} from '../../assets/js/core.js';
 
 const newest = [...DATA.workouts].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
 // R-05: залы больше не переименовываются сами — только кнопкой исправления в профиле
@@ -17,14 +18,28 @@ test.describe('залы', () => {
     // автоматически ничего не меняется
     await expect(page.locator('#gyms option', {hasText: 'Зал 1'})).toHaveCount(1);
     expect(repo.data.workouts.filter(w => w.gym === 'Зал 1').length).toBe(n);
-    // явное действие: профиль → «Старые записи можно уточнить» → подтверждение
+    // явное действие: профиль → «Старые записи можно уточнить» → предпросмотр со списком записей (П-10)
     await page.goto('/app/#profile');
-    page.once('dialog', d => d.accept());
     await page.locator('#pf_fix').click();
+    const prev = page.locator('#fixv');
+    await expect(prev).toBeVisible();
+    await expect(prev.locator('#fixl tbody tr')).toHaveCount(legacyFixes(legacy.workouts)[1]);
+    // «Отмена» ничего не меняет
+    await page.locator('#fixno').click();
+    await expect(prev).toBeHidden();
+    expect(repo.data.workouts.filter(w => w.gym === 'Зал 1').length).toBe(n);
+    await page.locator('#pf_fix').click();
+    await page.locator('#fixok').click();
     await expect.poll(() => repo.data.workouts.filter(w => w.gym === 'HM').length).toBe(n);
     expect(repo.data.workouts.some(w => w.gym === 'Зал 1')).toBe(false);
-    // исходное значение сохранено
+    // исходное значение сохранено; подходы, повторы и вес не тронуты
     expect(repo.data.workouts.find(w => w.gym === 'HM').gym0).toBe('Зал 1');
+    const sets = L => Object.fromEntries(L.map(w => [w.id, [w.date, ...(w.items || []).map(i => [i.s, i.r, i.w])]]));
+    expect(sets(repo.data.workouts)).toEqual(sets(legacy.workouts));
+    // «Вернуть» возвращает прежние залы
+    await page.locator('.msg button', {hasText: 'Вернуть'}).click();
+    await expect.poll(() => repo.data.workouts.filter(w => w.gym === 'Зал 1').length).toBe(n);
+    expect(repo.data.workouts.some(w => 'gym0' in w)).toBe(false);
   });
 
   test('в форме — кнопки с залами, по умолчанию выбран последний', async ({page, repo, errors}) => {
