@@ -18,7 +18,7 @@ export const UNDO_KEY = 'lia_restore_undo';
 export const LOCAL_KEYS = {cycle: 'lia_cycle', well: 'lia_well', supps: 'lia_supps', health: 'lia_health'};
 export const UNDO_TTL = 24 * 3600e3;
 
-const rid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const rid = () => 'r' + crypto.randomUUID();
 const json = (ls, k) => { try { return JSON.parse(ls.get(k) || 'null'); } catch { return null; } };
 
 /** Нужна ли проверка версии облака перед отправкой этой операции. */

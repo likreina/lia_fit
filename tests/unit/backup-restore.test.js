@@ -200,7 +200,7 @@ test('F2 · приложение: проверка и предпросмотр �
   const h=src.slice(src.indexOf("$('#imp').onchange"),src.indexOf('// Пять разделов'));
   const read=h.indexOf('readBackup('),prev=h.indexOf('restorePreview('),open=h.indexOf('openFix(P'),commit=h.indexOf('commitLocalRestore(');
   assert.ok(read>0&&prev>read&&open>prev&&commit>open,'порядок: проверка → предпросмотр → подтверждение → транзакция');
-  assert.match(src,/await stageReplacement\(tx,largeKey,largeDiary\);\s*const result=await commitRestore\(ls,tx,pend,options\)/);
+  assert.match(src,/await stageReplacement\(tx,largeKey,largeDiary\);\s*const previous=tx.undo\?await undoSt.get\(\):null;\s*const result=await commitRestore\(ls,tx,pend,options\)/);
   assert.doesNotMatch(h,/ls\.set\('lia_(cycle|well|supps)'/,'локальные разделы пишет только транзакция');
   const s=src.slice(src.indexOf('async function sync(){'),src.indexOf('function change('));
   assert.match(s,/!conflictOf\(pend,rem\.sha\)/,'быстрый путь не перезаписывает облако при конфликте');

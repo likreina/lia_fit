@@ -10,7 +10,7 @@ import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengt
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
-import {largeDiary} from './large-diary.js';
+import {largeDiary,releaseReplacement} from './large-diary.js';
 import {writeSnapshot,dropSnapshot,replayQueue,SNAPSHOT_PARTS} from './local-snapshot.js';
 import {encodeQueue,stageReplacement,readQueue,planRestore,commitRestore,recover,undoStore,noteAfter,planUndo,conflictOf,guarded,queueAfter,TX_KEY} from './restore-tx.js';
 import {GH,getRemote,putRemote,storageWarning} from './github.js';
@@ -842,12 +842,16 @@ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){flash('Это не похоже на файл резервной копии дневника.');e.target.value='';return}
   e.target.value='';
   // F2: проверка и предпросмотр до любых записей; замена — одной транзакцией с точкой отмены
-  const state={workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
+  const snapshot=()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA});
+  const state=structuredClone(snapshot()),previewBase=remoteBase();
   const P=restorePreview({state,parsed,unsynced:pend.length,connected:!!tok},t);
   P.ok='Заменить';
   P.html=`<table><thead><tr><th></th><th class="n">${esc(tr('Сейчас'))}</th><th class="n">${esc(tr('В копии'))}</th></tr></thead><tbody>${P.rows.map(([l,a,b])=>`<tr><td>${esc(l)}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`).join('')}</tbody></table>`;
   openFix(P,()=>restoreLock(async()=>{
-    const tx=planRestore({ls,state:structuredClone(state),op:parsed.op,local:parsed.local,base:remoteBase()});
+    if(remoteBase()!==previewBase||JSON.stringify(state)!==JSON.stringify(snapshot())){
+      flash(restoreFail('tab'));return false;
+    }
+    const tx=planRestore({ls,state:structuredClone(state),op:parsed.op,local:parsed.local,base:previewBase});
     const r=await commitLocalRestore(tx,{saveUndo:u=>undoSt.put(u)});
     if(!r.ok){flash(restoreFail(r.reason));return false}
     restoreHeld=false;adopt(tx.op);if(Object.keys(tx.next).length)touchLocal();await refreshRestoreUi();
@@ -1015,7 +1019,9 @@ function ack(n){
   if(!queueCurrent()){localFailed=true;throw new Error('queue changed')}
   const remaining=pend.slice(n);
   if(!ls.set('lia_pend',encodeQueue(remaining))){localFailed=true;throw new Error('queue')}
+  const confirmed=pend.slice(0,n);
   pend=remaining;
+  for(const op of confirmed)if(op.staged&&!remaining.some(o=>o.rid===op.rid))releaseReplacement(largeKey,op.rid).catch(()=>{});
 }
 // F2: после собственной успешной записи версия облака сменилась этим же устройством — замена копией остаётся поверх неё
 function rebaseHeld(from,to){
@@ -1125,8 +1131,16 @@ const remoteBase=()=>rem?.sha||ls.get('lia_rsha')||undefined;
 async function commitLocalRestore(tx,options){
   try{
     if(!isDemo)await stageReplacement(tx,largeKey,largeDiary);
+    const previous=tx.undo?await undoSt.get():null;
     const result=await commitRestore(ls,tx,pend,options);
     if(ls.get(TX_KEY))queueBlocked=true;
+    else if(!result.ok){
+      if(tx.op?.staged)await releaseReplacement(largeKey,tx.id).catch(()=>{});
+      if(tx.undo&&(await undoSt.get())?.id===tx.id){
+        if(previous)await undoSt.put(previous);
+        else await undoSt.del();
+      }
+    }else if(tx.drop)releaseReplacement(largeKey,tx.drop).catch(()=>{});
     return result;
   }catch{return {ok:false,reason:'space'}}
 }

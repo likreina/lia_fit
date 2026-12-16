@@ -412,7 +412,7 @@ export function matchDayAll(day, w) {
 // Постоянный идентификатор строки программы: задаётся при сохранении (ensureIds); у старых программ — по месту
 export const planId = (it, k) => it.id || `i${k}`;
 export function ensureIds(p) {
-  p.days.forEach((day, d) => day.items.forEach((it, k) => { if (!it.id) it.id = `p${d}-${k}-${Math.random().toString(36).slice(2, 7)}`; }));
+  p.days.forEach((day, d) => day.items.forEach((it, k) => { if (!it.id) it.id = `p${d}-${k}-${crypto.randomUUID()}`; }));
   return p;
 }
 // совместимость: первая запись каждой строки

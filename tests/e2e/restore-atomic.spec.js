@@ -185,3 +185,28 @@ test('F2 · нет места на устройстве: замена не на�
   expect(repo.puts.length).toBe(puts);
   expect(JSON.stringify(repo.data)).toBe(before);
 });
+
+test('F2/F5 · отказ только очереди не создаёт ложную точку отмены',async({page,repo,errors})=>{
+  await withToken(page);
+  await page.goto('/app/#journal');
+  await saved(page);
+  const snapshot=()=>page.evaluate(()=>['lia_restore_undo','lia_restore_tx','lia_pend','lia_fit_v1','lia_cycle'].map(k=>localStorage.getItem(k)));
+  const before=await snapshot(),writes=repo.puts.length;
+  await load(page);
+  await page.evaluate(()=>{
+    const set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+      if(k==='lia_pend')throw new DOMException('full','QuotaExceededError');
+      return set.call(this,k,v);
+    };
+  });
+  await page.locator('#fixok').click();
+  await expect(page.locator('.msg',{hasText:'Не хватает места'})).toBeVisible();
+  await expect(page.locator('#fixv')).toBeVisible();
+  expect(await snapshot()).toEqual(before);
+  await page.reload();
+  await saved(page);
+  expect(await snapshot()).toEqual(before);
+  expect(repo.puts).toHaveLength(writes);
+  expect(errors).toEqual([]);
+});
