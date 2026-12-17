@@ -35,12 +35,11 @@ test('подставляется последний тренажёр для уп
   assert.equal(lastMachine(W, 'Нижний блок', 'BF'), null);
 });
 
-test('тоннаж считается по реальной нагрузке тренажёра', () => {
+test('нагрузка на мышцы у тренажёра — по введённому весу, как тоннаж журнала (A1-D06)', () => {
   const p = defaultProfile('Нижний блок');
   const it = {ex: 'Нижний блок', s: 3, r: 10, w: 40, wt: 'total'};
   assert.equal(itemTonnage(it, p, 60), 1200);
-  assert.equal(itemTonnage(it, p, 60, {base: 0, k: .5}), 600);
-  assert.equal(itemTonnage({...it, ex: 'Присед в Смите', w: 20}, defaultProfile('Присед в Смите'), 60, {base: 15, k: 1}), 3 * 10 * 35);
+  assert.equal(itemTonnage(it, p, 60, {base: 0, k: .5}), 1200);
 });
 
 test('операция mc добавляет и обновляет тренажёр', () => {

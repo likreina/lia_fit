@@ -86,9 +86,11 @@ test('A1-D05 · архивная тренировка не входит в об�
   assert.deepEqual([s.workouts, s.tonnage], [0, 0]);
 });
 
-test('A1-D06 · мышечная нагрузка в сумме равна тоннажу §1', {todo: 'A1-D06: мышцы игнорируют sets[], добавляют вес тела, неоднозначные гантели и разминку'}, () => {
+test('A1-D06 · нагрузка на мышцы в сумме равна тоннажу журнала (§1, §8)', () => {
   const L = live(W);
-  assert.equal(Math.round(muscleTonnage(L, B, {}, '', '', {}).total), L.reduce((a, w) => a + workoutTonOracle(w), 0));
+  const r = muscleTonnage(L, B, {}, '', '', {});
+  assert.deepEqual(r.unknown, []);
+  assert.equal(Math.round(r.total), Math.round(L.reduce((a, w) => a + (workoutTon(w) || 0), 0)));
 });
 
 test('A1-D07 · XLSX: разминка не отмечена рекордом', () => {
