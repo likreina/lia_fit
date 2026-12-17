@@ -2,7 +2,7 @@ import {isAssistW} from './exercises.js';
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA, live, workoutFacts} from './core.js';
+import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA, live, workoutFacts, workSets} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
@@ -11,7 +11,6 @@ import {localProgramReport} from './program-report-copy.js';
 
 // ≈1ПМ записи — по лучшему рабочему подходу: пирамида в sets[] не сводится к весу записи (A1-D02)
 // рабочие подходы записи: разминка (wu, k:'w') не считается (A1-D04)
-const workSets = it => it.wu ? 0 : it.sets?.length ? it.sets.filter(x => x && x.k !== 'w' && !x.wu).length : +it.s || 0;
 const bestE1 = it => { const v = workoutFacts(it).filter(f => !f.wu).map(e1Rec).filter(x => x != null); return v.length ? Math.max(...v) : null; };
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
@@ -82,7 +81,7 @@ export function buildWorkbook(ExcelJS, data) {
   for (const w of [...sorted].reverse()) {
     const t = workoutTon(w);
     tw.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', n: (w.items || []).length,
-      s: (w.items || []).reduce((s, i) => s + workSets(i), 0), t: Math.round(t) || null, pr: prsBy.get(w).length,
+      s: (w.items || []).reduce((s, i) => s + workSets(i).length, 0), t: Math.round(t) || null, pr: prsBy.get(w).length,
       list: (w.items || []).map(i => i.ex).join(', ')});
   }
   finish(tw, ['n', 's', 't', 'pr']);
