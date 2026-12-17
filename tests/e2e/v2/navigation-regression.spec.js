@@ -80,11 +80,9 @@ test('UX-02: прямая ссылка на тренировку ждёт дан
     expect(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('workout')).toBe(id);
   } finally { finish(); }
   await expect(page.locator('#workoutCard')).toBeVisible();
-  if(page.viewportSize().width<1024) await expect(page.locator('#sectionHead')).toHaveClass(/nested/);
-  else {
-    await expect(page.locator('#sectionHead')).not.toHaveClass(/nested/);
-    await expect(page.locator('#workoutDetailTitle')).toBeVisible();
-  }
+  await expect(page.locator('#sectionHead')).toHaveClass(/nested/);
+  await expect(page.locator('#sectionTitle')).toBeVisible();
+  await expect(page.locator('#routeBack')).toBeVisible();
 });
 
 test('UX-02: Назад сначала закрывает открытое меню карточки',async({page})=>{
@@ -131,27 +129,17 @@ for(const lang of ['ru','en','de']) for(const theme of ['light','dark']){
       const listTitle=await page.locator('#sectionTitle').innerText();
       await opener.click();
       await expect(page.locator('#routeMore')).toBeVisible();
-      if(width<1024){
-        await expect(page.locator('#sectionHead')).toHaveClass(/nested/);
-        await expect(page.locator('#routeBack')).toBeVisible();
-        await expect(page.locator('#subnav')).toBeHidden();
-        await expect(page.locator('#sectionTitle')).not.toHaveText(listTitle);
-      } else {
-        await expect(page.locator('#sectionHead')).not.toHaveClass(/nested/);
-        await expect(page.locator('#sectionTitle')).toHaveText(listTitle);
-        await expect(page.locator('#workoutDetailDate')).toBeVisible();
-        await expect(page.locator('#workoutDetailTitle')).toBeFocused();
-        await expect(page.locator('#workoutDetailActions #routeMore')).toBeVisible();
-        await expect(page.locator('#routeBack')).toBeHidden();
-        await expect(opener).toHaveAttribute('aria-expanded','true');
-      }
+      await expect(page.locator('#sectionHead')).toHaveClass(/nested/);
+      await expect(page.locator('#routeBack')).toBeVisible();
+      if(width<1024) await expect(page.locator('#subnav')).toBeHidden();
+      else await expect(page.locator('.tabs #subnav')).toBeVisible();
+      await expect(page.locator('#sectionTitle')).not.toHaveText(listTitle);
+      await expect(page.locator('#sectionTitle')).toBeFocused();
+      await expect(opener).toBeHidden();
+      await expect(opener).toHaveAttribute('aria-expanded','true');
       if(width<600)await expect(profile).toBeHidden();
       await noOverflow(width);
-      if(width<1024)await page.locator('#routeBack').click();
-      else {
-        await page.locator('#routeMore').click();
-        await page.locator('#routeCloseWorkout').click();
-      }
+      await page.locator('#routeBack').click();
       await expect(page.locator('#workoutCard')).toBeHidden();
 
       await page.goto('/app/?demo#body?form=measure');
@@ -212,10 +200,10 @@ test('UX-02: сворачивание не добавляет пустые ша�
   expect(repo.puts).toHaveLength(0);
 });
 
-test('UX-02: desktop Journal reserves the detail pane and actions reach 44 px',async({page})=>{
+test('UX-02: desktop Journal opens a separate workout with 44 px actions',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
   await page.goto('/app/?demo#journal');
-  await expect(page.locator('#workoutPlaceholder')).toBeVisible();
+  await expect(page.locator('#workoutCard')).toBeHidden();
   const row=page.locator('#wk [data-card]').first();
   await expect(row).toBeVisible();
   const bounds=await row.boundingBox();
@@ -223,8 +211,8 @@ test('UX-02: desktop Journal reserves the detail pane and actions reach 44 px',a
   await row.click();
   const panel=page.locator('#workoutDetailBody');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('.acts > button')).toHaveCount(1);
-  const trigger=page.locator('#workoutDetailActions #routeMore');
+  await expect(panel.locator('.acts > button')).toHaveCount(2);
+  const trigger=page.locator('#routeMore');
   await trigger.click();
   const controls=page.locator('#routeMenu [role=menuitem]:visible');
   await expect(controls).toHaveCount(5);
@@ -234,8 +222,8 @@ test('UX-02: desktop Journal reserves the detail pane and actions reach 44 px',a
   }
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await expect(page.locator('#workoutDetailTitle')).toBeVisible();
-  await expect(page.locator('#workoutPlaceholder')).toBeHidden();
+  await expect(page.locator('#sectionTitle')).toBeVisible();
+  await expect(row).toBeHidden();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#workoutPlaceholder')).toBeVisible();
+  await expect(page.locator('#workoutCard')).toBeHidden();
 });

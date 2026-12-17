@@ -731,7 +731,7 @@ export function createShell(app) {
       if(a.dataset.grp===activeGroup || a.closest('#subw') && a.hash==='#'+tab()) {
         e.preventDefault();
         if(!back()) {
-          if(desktopJournal())journalLeft.scrollTo({top:0,behavior:'instant'});
+          if(desktopJournal()&&calendarJournal())journalLeft.scrollTo({top:0,behavior:'instant'});
           else {viewport().scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});}
         }
       }
