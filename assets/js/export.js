@@ -2,13 +2,15 @@ import {isAssistW} from './exercises.js';
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA} from './core.js';
+import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA, live, workoutFacts} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
 import {tr} from './i18n.js';
 import {localProgramReport} from './program-report-copy.js';
 
+// ≈1ПМ записи — по лучшему рабочему подходу: пирамида в sets[] не сводится к весу записи (A1-D02)
+const bestE1 = it => { const v = workoutFacts(it).filter(f => !f.wu).map(e1Rec).filter(x => x != null); return v.length ? Math.max(...v) : null; };
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
 const C = {head: 'FF0E100E', headText: 'FFF1F4EE', acc: 'FFC6FF3D', band: 'FFF4F7EF', rec: 'FFE9FBC8', line: 'FFE2E6DD', mute: 'FF5B6357'};
@@ -61,9 +63,9 @@ export function buildWorkbook(ExcelJS, data) {
     if (w.date !== prev) { band = !band; prev = w.date; }
     for (const it of w.items || []) {
       const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
-      const isPr = prSet.has(w.id + '|' + it.ex);
+      const isPr = !it.wu && prSet.has(w.id + '|' + it.ex);   // разминка рекордом не бывает (A1-D07)
       const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
-        wt: isAssistW(it) ? 'помощь' : WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(e1Rec(it)),
+        wt: isAssistW(it) ? 'помощь' : WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(bestE1(it)),
         pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
       if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
       if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
@@ -86,7 +88,7 @@ export function buildWorkbook(ExcelJS, data) {
   const wk = sheet(wb, 'Недели', [['Неделя с', 'wk', 12, 'dd.mm.yyyy'], ['Тренировок', 'n', 12], ['Тоннаж, кг', 't', 13, '#,##0'],
     ['К прошлой неделе', 'd', 16, '+0%;-0%;0%'], ['Рекордов', 'pr', 10], ['Залы', 'gyms', 20]]);
   const weeks = {};
-  for (const w of sorted) { const k = weekStart(w.date); (weeks[k] ||= []).push(w); }
+  for (const w of live(sorted)) { const k = weekStart(w.date); (weeks[k] ||= []).push(w); }   // архив не входит в статистику (A1-D05)
   const keys = Object.keys(weeks).sort();
   let prevT = null;
   const wRows = keys.map(k => {
@@ -113,7 +115,7 @@ export function buildWorkbook(ExcelJS, data) {
 
   // 5. Мышцы
   const from28 = (() => { const d = D(today); d.setUTCDate(d.getUTCDate() - 27); return d.toISOString().slice(0, 10); })();
-  const m28 = muscleTonnage(W, B, M, from28, today, MM), mAll = muscleTonnage(W, B, M, '', '', MM);
+  const m28 = muscleTonnage(live(W), B, M, from28, today, MM), mAll = muscleTonnage(live(W), B, M, '', '', MM);
   const mu = sheet(wb, 'Мышцы', [['Мышца', 'm', 24], ['Группа', 'g', 12], ['Тоннаж за 4 недели, кг', 't28', 20, '#,##0'], ['Доля', 'p28', 9, '0%'],
     ['Тоннаж за всё время, кг', 'tall', 22, '#,##0'], ['Доля за всё время', 'pall', 17, '0%']]);
   for (const [k, n, g] of [...MUSCLES].sort((a, b) => (mAll.per[b[0]] || 0) - (mAll.per[a[0]] || 0)))

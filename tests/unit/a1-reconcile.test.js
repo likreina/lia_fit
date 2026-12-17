@@ -68,7 +68,7 @@ test('A1-D01 · программа: тренажёр с весом тренер�
   assert.deepEqual([pf.n, pf.ok, pf.setsDone, pf.setsPlan, pf.volume], [17, 15, 45, 51, 48]);
 });
 
-test('A1-D02 · пирамида в sets[]: ≈1ПМ записи — по лучшему рабочему подходу', {todo: 'A1-D02: e1Rec берёт w/r записи, а не подходы'}, () => {
+test('A1-D02 · пирамида в sets[]: ≈1ПМ записи — по лучшему рабочему подходу', {todo: 'A1-D02: core.e1Rec берёт w/r записи — таблица и график карточки (core.js, app.js — после согласования с Codex)'}, () => {
   near(e1Rec(item('a1-02', 'Присед со штангой')), e1Oracle(item('a1-02', 'Присед со штангой')), '≈1ПМ пирамиды');
 });
 
@@ -81,7 +81,7 @@ test('A1-D04 · разминка не входит в тоннаж журнал�
   for (const id of ['a1-02', 'a1-03']) assert.equal(workoutTon(byId[id]), workoutTonOracle(byId[id]), id);
 });
 
-test('A1-D05 · архивная тренировка не входит в обзор, мышцы и недели', {todo: 'A1-D05: обзор и XLSX получают все тренировки вместе с архивом'}, () => {
+test('A1-D05 · архивная тренировка не входит в обзор, мышцы и недели', {todo: 'A1-D05: обзор и экран «Мышцы» получают все тренировки вместе с архивом (overview-ui, muscles-ui)'}, () => {
   const s = periodStats(W, B, {}, {}, '2026-11-09', 7);
   assert.deepEqual([s.workouts, s.tonnage], [0, 0]);
 });
@@ -91,10 +91,25 @@ test('A1-D06 · мышечная нагрузка в сумме равна то�
   assert.equal(Math.round(muscleTonnage(L, B, {}, '', '', {}).total), L.reduce((a, w) => a + workoutTonOracle(w), 0));
 });
 
-test('A1-D07 · XLSX: разминка не отмечена рекордом', {todo: 'A1-D07: 🏆 ставится на все записи упражнения, включая разминку'}, () => {
+test('A1-D07 · XLSX: разминка не отмечена рекордом', () => {
   const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
   const warm = sheetRows(wb, 'Журнал').find(r => r['Упражнение'] === 'Присед со штангой' && r['Вес, кг'] === 40);
   assert.equal(warm['Рекорд'] || '', '');
+});
+
+test('A1-D02 · XLSX: ≈1ПМ пирамиды в журнале — по лучшему рабочему подходу', () => {
+  const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
+  const row = sheetRows(wb, 'Журнал').find(r => r['Упражнение'] === 'Присед со штангой' && +r['Дата'] === Date.UTC(2026, 9, 12));
+  near(row['≈1ПМ, кг'], Math.round(e1Oracle(item('a1-02', 'Присед со штангой')) * 10) / 10, '≈1ПМ пирамиды в журнале');
+});
+
+test('A1-D05 · XLSX: архивная тренировка не входит в недели и мышцы', () => {
+  const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
+  const weeks = sheetRows(wb, 'Недели');
+  assert.equal(weeks.reduce((a, r) => a + r['Тренировок'], 0), live(W).length);
+  assert.equal(weeks.find(r => +r['Неделя с'] === Date.UTC(2026, 10, 9)), undefined);
+  const chest = sheetRows(wb, 'Мышцы').find(r => r['Мышца'] === 'Грудь');
+  assert.equal(chest['Тоннаж за 4 недели, кг'], Math.round(muscleTonnage(live(W), B, {}, '2026-10-13', '2026-11-09', {}).per.chest));
 });
 
 test('A1 · XLSX: тоннаж листа «Тренировки» равен тоннажу журнала, «Упражнения» — по группам', () => {
