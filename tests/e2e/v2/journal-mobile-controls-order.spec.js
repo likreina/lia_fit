@@ -54,7 +54,15 @@ for(const [width,height,lang,theme,caption] of [
     await expect(last).toBeFocused();
     expect(await last.evaluate(b=>{
       const r=b.getBoundingClientRect(),strip=b.closest('#jsp');
-      return strip.scrollWidth>strip.clientWidth&&strip.scrollLeft>0&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      // U02: all labels fit on wrapped lines, including the last keyboard target.
+      const bounds=strip.getBoundingClientRect();
+      const visible=[...strip.querySelectorAll('[data-jsp]')].every(chip=>{
+        const box=chip.getBoundingClientRect();
+        return box.width>=44&&box.height>=44&&box.left>=bounds.left&&box.right<=bounds.right&&
+          box.top>=bounds.top&&box.bottom<=bounds.bottom&&chip.scrollWidth<=chip.clientWidth&&chip.scrollHeight<=chip.clientHeight;
+      });
+      return visible&&strip.scrollWidth<=strip.clientWidth&&strip.scrollLeft===0&&
+        b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     })).toBe(true);
 
     await calendar.press('Tab');
