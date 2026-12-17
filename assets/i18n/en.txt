@@ -3244,3 +3244,5 @@ Volume
 Latest records
 My resistance bands
 Open water log
+{0} sets with more assistance
+{0} sets with less weight

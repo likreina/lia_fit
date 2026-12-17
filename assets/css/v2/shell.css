@@ -458,3 +458,9 @@ html[data-tab=progress] #today-date { line-height:20px; }
 .profile-layout .pfspg { flex-wrap:wrap; }
 .profile-layout .pfgrow { flex:1 1 100%; min-inline-size:0; }
 .profile-layout .pfgrow select { inline-size:100%; }
+
+/* Размер анкеты зависит от ширины панели внутри профиля. */
+.profile-layout .pfcard .pfdl {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9rem,calc((100% - 48px) / 3))),1fr));
+}
+.cygrid2 > .cynow { align-self:start; }

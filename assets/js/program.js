@@ -440,9 +440,15 @@ export function setsDone(pl, recs, planW, opts = {}) {
   const used = new Set(g1.filter(x => x >= 0)), rest = want.map((q, i) => g1[i] < 0 ? i : -1).filter(i => i >= 0);
   const free = all.map((x, i) => i).filter(i => !used.has(i));
   const g2 = maxMatch(rest.length, free.length, (q, x) => repsOk(want[rest[q]], all[free[x]]));
-  let dev = 0, nodata = 0;
-  g2.forEach(x => { if (x < 0) return; const a = all[free[x]]; if (!a.valid) return; if (a.w > 0) dev++; else nodata++; });
-  return {done: used.size, dev, nodata, plan: want.length, total: all.length, ...(wu ? {wu} : {})};
+  let dev = 0, nodata = 0, excessAssist = 0;
+  g2.forEach((x, q) => {
+    if (x < 0) return;
+    const a = all[free[x]], target = want[rest[q]].w;
+    if (!a.valid) return;
+    if (a.w > 0) dev++; else nodata++;
+    if (a.assist && a.c && target > 0 && a.w > target + 1e-9) excessAssist++;
+  });
+  return {done: used.size, dev, nodata, ...(excessAssist ? {excessAssist} : {}), plan: want.length, total: all.length, ...(wu ? {wu} : {})};
 }
 
 // Первая и последняя тренировка: в каждой — лучший подход. Сила — по той же формуле и тем же правилам,
@@ -700,6 +706,7 @@ export function reportModel(r, F = null) {
         first: resTxt(v.first), last: v.n > 1 ? resTxt(v.last) : '', change: c.txt, cls: c.cls, note: ''}; })};
   });
   const subs = items.flatMap(i => i.subs.map(s => ({orig: i.ex, sub: s.name, n: s.n, back: i.back})));
-  return {tiles, items, subs};
+  const excessAssist = F?.sessions?.flatMap(s => s.rows || []).reduce((n, row) => n + (row.sets.excessAssist || 0), 0);
+  return {tiles, items, subs, ...(excessAssist ? {excessAssist} : {})};
 }
 const STEP_TXT = {rom: 'Увеличена амплитуда', tech: 'Освоен более сложный вариант', self: 'Самостоятельное выполнение', easier: 'Условия облегчены', variant: 'Изменён способ выполнения'};

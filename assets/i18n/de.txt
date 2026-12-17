@@ -3244,3 +3244,5 @@ Volumen
 Letzte Rekorde
 Meine Widerstandsbänder
 Wasserprotokoll öffnen
+{0} Sätze mit mehr Unterstützung
+{0} Sätze mit weniger Gewicht
