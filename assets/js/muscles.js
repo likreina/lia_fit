@@ -135,7 +135,7 @@ export function muscleTonnage(W, B, overrides = {}, from = '', to = '', machines
   let total = 0, unalloc = 0;
   const leave = (ex, t) => { unalloc += t; unallocBy[ex] = (unallocBy[ex] || 0) + t; };
   for (const w of W) {
-    if ((from && w.date < from) || (to && w.date > to)) continue;
+    if (w.arch || (from && w.date < from) || (to && w.date > to)) continue;   // A1-D05: архив не входит
     const bw = bodyWeightAt(B, w.date);
     for (const it of w.items || []) {
       const prof = profileOf(it.ex, overrides);
@@ -175,6 +175,7 @@ export function weeklyMuscle(W, B, overrides, muscle, to, n = 12, machines = {})
   }
   const v = Object.fromEntries(weeks.map(w => [w, 0]));
   for (const w of W) {
+    if (w.arch) continue;   // A1-D05
     const k = weekStart(w.date);
     if (!(k in v)) continue;
     const bw = bodyWeightAt(B, w.date);

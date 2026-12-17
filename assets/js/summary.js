@@ -21,7 +21,7 @@ export function lastLoaded(W, overrides = {}) {
 
 // Мышцы по давности: [{k, days|null}] — сначала самые «забытые»; never — ни разу
 export function staleMuscles(W, overrides, today) {
-  const last = lastLoaded(W, overrides);
+  const last = lastLoaded(W.filter(w => !w.arch), overrides);   // A1-D05
   return MUSCLES.map(([k]) => ({k, last: last[k] || null, days: last[k] ? daysBetween(last[k], today) : null}))
     .sort((a, b) => (b.days ?? 1e9) - (a.days ?? 1e9));
 }
@@ -93,7 +93,8 @@ export function streak(W, goal, today) {
 // Итоги периода длиной len дней, заканчивающегося today, и сравнение с предыдущим таким же периодом
 export function periodStats(W, B, overrides, machines, today, len) {
   const from = addDays(today, -(len - 1)), pFrom = addDays(from, -len), pTo = addDays(from, -1);
-  const inP = (w, a, b) => w.date >= a && w.date <= b;
+  // A1-D05: архивные тренировки (arch) в статистику не входят (DATA_MODEL.md)
+  const inP = (w, a, b) => !w.arch && w.date >= a && w.date <= b;
   const cur = W.filter(w => inP(w, from, today)), prev = W.filter(w => inP(w, pFrom, pTo));
   const t = muscleTonnage(W, B, overrides, from, today, machines);
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
@@ -148,7 +149,7 @@ export function goalProgress(W, g) {
 export function digest(W, B, overrides, machines, from, to) {
   const len = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
   const st = periodStats(W, B, overrides, machines, to, len);
-  const cur = W.filter(w => w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const cur = W.filter(w => !w.arch && w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
   const by = new Map();
   // сравниваются только сопоставимые записи: тот же вариант, тренажёр, число гантелей, степ, опора (раздел 10.2)
   // F-01: ключ — с залом; вес — внешний (2 гантели × вес); неизвестное число гантелей в силу не входит;
