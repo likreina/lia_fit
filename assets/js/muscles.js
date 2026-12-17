@@ -4,6 +4,7 @@
 import {fmt, tonOf} from './core.js';
 import {isAssistW} from './exercises.js';
 import {CATALOG} from './catalog.js';
+import {inDates} from './date-window.js';
 
 // Мышцы и группы — в порядке показа
 export const MUSCLES = [
@@ -134,7 +135,7 @@ export function muscleTonnage(W, B, overrides = {}, from = '', to = '', machines
   const byEx = {}, unknown = new Set(), unallocBy = {};
   let total = 0, unalloc = 0;
   const leave = (ex, t) => { unalloc += t; unallocBy[ex] = (unallocBy[ex] || 0) + t; };
-  for (const w of W) {
+  for (const w of inDates(W, from, to)) {   // P-4: окно по дате двоичным поиском
     if (w.arch || (from && w.date < from) || (to && w.date > to)) continue;   // A1-D05: архив не входит
     const bw = bodyWeightAt(B, w.date);
     for (const it of w.items || []) {
@@ -174,7 +175,8 @@ export function weeklyMuscle(W, B, overrides, muscle, to, n = 12, machines = {})
     weeks.push(d.toISOString().slice(0, 10));
   }
   const v = Object.fromEntries(weeks.map(w => [w, 0]));
-  for (const w of W) {
+  const last = new Date(end + 'T00:00:00Z'); last.setUTCDate(last.getUTCDate() + 6);
+  for (const w of inDates(W, weeks[0], last.toISOString().slice(0, 10))) {   // P-4: только недели графика
     if (w.arch) continue;   // A1-D05
     const k = weekStart(w.date);
     if (!(k in v)) continue;
