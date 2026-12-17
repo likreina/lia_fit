@@ -62,6 +62,52 @@ export {expect};
 export const withToken = (page, token = 'test-token') =>
   page.addInitScript(t => localStorage.setItem('lia_tok', t), token);
 
-// Кнопка «записать тренировку»: на телефоне на «Сегодня» плавающей «+» нет (V-02) — там своя кнопка
-// «Записать прошлую тренировку»; на других экранах и на компьютере — #add.
+// «Сегодня» — быстрое действие в карточке дня; Журнал и мобильные замеры — кнопка раздела.
 export const addBtn = page => page.locator('#add:visible, #bento [data-qa="w"]:visible').first();
+
+export async function openProfile(page) {
+  const panel = page.locator('#tab-profile');
+  if (!(await panel.isVisible())) {
+    const profileTab = page.locator('#subw a[href="#profile"]');
+    if (!(await profileTab.isVisible())) await page.locator('a[data-grp=profile]:visible').click();
+    if (!(await panel.isVisible())) await profileTab.click();
+  }
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveURL(/#profile(?:\?|$)/);
+}
+
+export async function openProfileSwitcher(page) {
+  await openProfile(page);
+  const button = page.locator('#profileTools #pfbtn');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#pfp')).toBeVisible();
+}
+
+export async function openProfileActions(page) {
+  await openProfile(page);
+  const button = page.locator('#profileTools #mnb');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#profileTools #mnp')).toBeVisible();
+}
+
+// Архивная шапка журнала оставляет одну основную кнопку; старт — в меню.
+export async function startJournalWorkout(page) {
+  const start = page.locator('#jlive');
+  if (!(await start.isVisible())) await page.locator('#tab-journal .jhead .xmore summary').click();
+  await expect(start).toBeVisible();
+  await start.click();
+}
+
+// Команды карточки на компьютере — в её шапке; на телефоне прежние кнопки.
+export async function workoutAction(page, selector) {
+  const trigger = page.locator('#workoutDetailActions #routeMore');
+  if (await trigger.isVisible()) {
+    if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
+    return page.locator('#routeMenu').locator(selector);
+  }
+  const detail = page.locator('#workoutDetailBody'), action = detail.locator(selector);
+  if (!(await action.isVisible())) await detail.locator('.xmore summary').click();
+  return action;
+}

@@ -2,18 +2,38 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf} from './core.js';
-import {compKey, resolve, condText, variantsOf} from './exercises.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf, isHold} from './core.js';
+import {newWorkoutItem} from './workout-patch.js';
+import {compKey, resolve, condText, variantsOf, isAssistW} from './exercises.js';
 import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
 export {liveItems};
-import {progression, loadFor} from './summary.js';
+import {recView} from './engine-view.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
-import {profile} from './profiles.js';
+import {tr,t} from './i18n.js';
+import {profile,isDemo} from './profiles.js';
+import {mountWorkoutLayout,exerciseNavHtml,ux,ue,uxIcon,workoutConditions} from './v2/live-workout.js';
 
 const KEY = 'lia_live', RKEY = 'lia_rest', AKEY = 'lia_restauto', SKEY = 'lia_steps', IDB_KEY = () => (document.documentElement.dataset.channel === 'test' ? 'live:T:' : 'live:') + profile(); // тестовая сборка — свой ключ (D-01)
 const $ = s => document.querySelector(s);
+const VKEY='lia_live_view';
+const RMAP='lia_rests';
+const viewState=new WeakMap(), finishState=new WeakMap(), sessionWatch=new WeakMap();
+let correction=null, hydration=null, startAfterLoad=null, localRevision=0, feedbackTimer=0, viewChoice=null;
+const editFor=(entry,set)=>correction?.session===S&&correction.entry===entry&&correction.set===set?correction:null;
+const viewStyle=()=>viewChoice||(ls.get(VKEY)==='table'?'table':'focus');
+const currentView=()=> {
+  if(!S)return {entry:null,set:null,weight:null};
+  let state=viewState.get(S);
+  if(!state){state={entry:null,set:null,weight:new WeakSet(),rest:null};viewState.set(S,state);}
+  if(!S.list.includes(state.entry)){
+    state.entry=S.list.find(e=>e.sets.some(s=>!s.done))||S.list[0]||null;
+    state.set=null;
+  }
+  if(!state.entry?.sets.includes(state.set))state.set=state.entry?.sets.find(s=>!s.done)||null;
+  return state;
+};
 const ls = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
@@ -31,7 +51,7 @@ function db() {
 async function idbGet(k) { const d = await db(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function idbPut(k, v) { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); if (v === null) t.objectStore('kv').delete(k); else t.objectStore('kv').put(v, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
 
-let C = null, S = null, DR = [], lock = null, saveErr = false, replaceAt = -1;
+let C = null, S = null, DR = [], lock = null, saveErr = false, replaceAt = -1,lastStart=0;
 async function keepAwake() {
   if (!S || lock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
   try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch (e) { lock = null; }
@@ -40,9 +60,23 @@ function letSleep() { try { lock && lock.release(); } catch (e) { /* уже от
 
 // активное время: накопленное до откладывания в черновик + с последнего возобновления
 const activeSec = () => S ? (S.acc || 0) + (Date.now() - S.t0) / 1000 : 0;
-const shelve = x => ({...x, acc: (x.acc || 0) + (Date.now() - x.t0) / 1000, saved: Date.now()});
+const shelve=x=>{
+  const next={...x,acc:(x.acc||0)+(Date.now()-x.t0)/1000,saved:Date.now()};
+  if(sessionWatch.has(x))sessionWatch.set(next,sessionWatch.get(x));
+  return next;
+};
 const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
-const restLen = () => +ls.get(RKEY) || 90;
+const restLen=()=>{const seconds=+ls.get(RKEY);return Number.isInteger(seconds)&&seconds>=1&&seconds<=3600?seconds:90;};
+const parseRestPreferences=()=>{try {const data=JSON.parse(ls.get(RMAP)||'{}');return data&&!Array.isArray(data)&&typeof data==='object'?data:{};} catch{ return {}; }};
+function restKey(e) {
+  if(!e)return '';
+  const r=resolve(e);
+  return JSON.stringify([r.fid,r.vid,e.mc||'',e.mc?'':S?.gym||'']);
+}
+const configuredRest=e=>{
+  const v=parseRestPreferences()[restKey(e)];
+  return Number.isInteger(v)&&v>=1&&v<=3600?v:restLen();
+};
 // таймер отдыха после подхода — по желанию (по умолчанию выключен)
 const restAuto = () => ls.get(AKEY) === '1';
 
@@ -72,22 +106,144 @@ export function defaultStep(ex) {
 // подпись колонки веса: на одну руку, на одну ногу или общий
 export const WT_HEAD = {arm: 'кг на руку', leg: 'кг на ногу', total: 'кг всего'};
 const stepOf = e => stepsMap()[stepKey(e)] || defaultStep(e.ex);
+/** Шаг веса упражнения: свой (по упражнению и тренажёру) или по снаряду из справки. */
+export const stepFor = stepOf;
 // ближайшие собираемые веса: 31 при шаге 2,5 → [30, 32.5]; кратный шагу → null
 export function snapPair(w, step) {
   if (!(w > 0) || !(step > 0)) return null;
   const q = w / step, lo = Math.floor(q + 1e-9) * step, hi = Math.ceil(q - 1e-9) * step;
   return Math.abs(q - Math.round(q)) < 1e-6 ? null : [+lo.toFixed(3), +hi.toFixed(3)];
 }
+// Выбранный подход известен только в текущей вкладке; в сохранённом черновике нет курсора.
+const overviewSelection = new WeakMap();
+function selectOverviewExercise(target) {
+  if(!S) return;
+  const control=target.closest('[data-f], [data-ok]');
+  const index=control?.closest('.lvx')?.dataset.i;
+  const selected=S.list[index];
+  if(selected) overviewSelection.set(S,selected);
+}
+const workoutIds=()=>S?.list.flatMap(e=>e.sets)||[];
+const watchFields=['#lv_kc','#lv_hr','#lv_hm'];
+const restoreWatch=()=>watchFields.forEach((id,i)=>{$(id).value=sessionWatch.get(S)?.[i]||'';});
+const hasCompleted=()=>workoutIds().some(s=>s.done);
+function focusFields(index,k,field='r') {focusIn(index,`[data-f="${field}"][data-k="${k}"]`);}
+function feedback(key) {
+  const msg=ux(key);
+  $('#lv_say').textContent=msg;
+  const line=$('#lv_feedback');clearTimeout(feedbackTimer);
+  // Эта короткая, видимая квитанция говорит только о текущем действии, не о записи в журнал.
+  line.textContent=isDemo?ux('demo',msg):msg;line.hidden=false;
+  feedbackTimer=setTimeout(()=>{line.hidden=true;},3500);
+}
+function titlePanel(open) {
+  const p=$('#lv_details'), detail=p.querySelector('.lvset');
+  p.hidden=!open;detail.open=open;
+  $('#lv_title').setAttribute('aria-expanded',String(open));
+  if(open){
+    const gym=$('#lv_gym');(gym.disabled?$('#lv_ra'):gym).focus({preventScroll:true});
+  } else $('#lv_title').focus({preventScroll:true});
+}
+function revealEntry(opener=null) {
+  const entry=$('#lv_entry');
+  entry.hidden=false;
+  if(opener)entry.dataset.from=opener;
+  $('#lv_q').focus();
+  $('#lv_q').scrollIntoView({block:'nearest'});
+}
+function closeDisclosure(box,control,fallback=null) {
+  if(!box||box.hidden||box.closest('[hidden]'))return false;
+  box.hidden=true;control?.setAttribute('aria-expanded','false');
+  const opener=control?.getClientRects().length?control:fallback;
+  opener?.focus();
+  return true;
+}
+function dismissWorkoutInner(field) {
+  if(closeDisclosure($('#lv_rsel'),$('#lv_rbtn')))return true;
+  const li=$('#lv_list .lvx:not([hidden])');
+  if(li){
+    const more=li.querySelector('[data-more]');
+    // A custom value belongs to the step disclosure, not to the workout or its journal.
+    if(closeDisclosure(li.querySelector('.lvstf'),li.querySelector('[data-stother]'),more)||
+      closeDisclosure(li.querySelector('.lvsteps'),li.querySelector('[data-stp]'),more)||
+      closeDisclosure(li.querySelector('.lvline'),li.querySelector('[data-line]'),more)||
+      closeDisclosure(li.querySelector('.lvvar'),li.querySelector('[data-var]'),more)||
+      closeDisclosure(li.querySelector('.lvmenu'),more))return true;
+  }
+  const search=$('#lv_entry');
+  if(!search.hidden&&search.dataset.from){
+    const trigger=$(search.dataset.from);
+    search.hidden=!!S?.list.length;resetReplace();$('#lv_q').value='';
+    trigger?.focus();return true;
+  }
+  if(!$('#lv_details').hidden){titlePanel(false);return true;}
+  if(document.documentElement.classList.contains('kbopen')&&field.matches('input,textarea')){field.blur();return true;}
+  if(correction?.session===S&&correction){closeCorrection();return true;}
+  return false;
+}
+function showWorkoutName() {
+  const name=tr(S.title||'Тренировка идёт');
+  displayText($('#lv_h'),name);
+  $('#lv_title').setAttribute('aria-label',ux('settingsNamed',name));
+}
+function selectExercise(index,focus) {
+  const e=S?.list[index];if(!e)return;
+  if(correction?.session===S&&correction.entry!==e){$('#lv_say').textContent=ux('pendingCorrection');$('#lv_cancel_correction').focus();return;}
+  const st=currentView();
+  if(st.entry!==e)st.set=e.sets.find(s=>!s.done)||null;
+  st.entry=e;overviewSelection.set(S,e);
+  render();
+  if(focus==='name') focusIn(index,'h3');
+  if(focus==='nav'){
+    const chip=$(`#lv_exercises [data-live-ex="${index}"]`);
+    chip?.focus({preventScroll:true});chip?.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+}
+function selectSet(e,k,edit=false) {
+  const set=e?.sets[k];if(!set)return;
+  if(correction?.session===S&&!editFor(e,set)){
+    $('#lv_say').textContent=ux('pendingCorrection');$('#lv_cancel_correction').focus();return;
+  }
+  const st=currentView();st.entry=e;st.set=set;
+  if(edit&&set.done){
+    correction={session:S,entry:e,set,value:{...set}};
+  }
+  render();
+  const ei=S.list.indexOf(e);
+  if(edit)focusFields(ei,k,num(set.w)!=null?'w':'r');
+  else focusIn(ei,`[data-live-select-set="${k}"]`);
+}
+function closeCorrection() {
+  if(!correction)return;
+  const {entry,set}=correction;correction=null;
+  const st=currentView();if(st.entry===entry)st.set=entry.sets.find(s=>!s.done)||null;
+  render();
+  focusIn(S.list.indexOf(entry),`[data-live-select-set="${entry.sets.indexOf(set)}"],[data-ok="${entry.sets.indexOf(set)}"]`);
+}
+function applyCorrection(e,k) {
+  const copy=editFor(e,e.sets[k]);if(!copy)return;
+  if(!(num(copy.value.r)>0)){ $('#lv_say').textContent=ux('validation');focusFields(S.list.indexOf(e),k);return;}
+  if(copy.badWeight){$('#lv_say').textContent=ux('invalidWeight');focusFields(S.list.indexOf(e),k,'w');return;}
+  Object.assign(copy.set,{w:copy.value.w,r:copy.value.r});closeCorrection();save();feedback('correctionSaved');
+}
 export const liveActive = () => !!S;
+export function liveOverview() {
+  if(!S) return null;
+  const sets=S.list.flatMap(ex=>ex.sets), selected=overviewSelection.get(S);
+  const exercise=selected&&S.list.includes(selected)&&selected.sets.some(set=>!set.done)?selected.ex:'';
+  return {title:S.title||'Тренировка',elapsed:mmss(activeSec()),
+    done:sets.filter(set=>set.done).length,total:sets.length,exercise};
+}
 export const liveDrafts = () => DR.map(d => ({title: d.title || 'Тренировка', saved: d.saved, n: d.list.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0)}));
 
 // Сохранение в обе копии; если не записалась ни одна — предупреждаем, что данные живут только в памяти
 function save() {
-  const has = !!(S || DR.length), box = {ts: Date.now(), cur: S, drafts: DR};
+  const version=++localRevision;
+  const has=!!(S||DR.length), box={ts:Date.now(),cur:S,drafts:DR};
   const okLS = has ? ls.set(KEY, JSON.stringify(box)) : (ls.del(KEY), true);
   if (okLS && saveErr) warnSave(false);
-  if (typeof indexedDB === 'undefined') { if (!okLS) warnSave(true); return; }
-  idbPut(IDB_KEY(), has ? box : null).then(() => { if (saveErr) warnSave(false); }, () => { if (!okLS) warnSave(true); });
+  if (isDemo||typeof indexedDB === 'undefined') { if (!okLS) warnSave(true); return; }
+  idbPut(IDB_KEY(),has?structuredClone(box):null).then(()=>{if(version===localRevision&&saveErr)warnSave(false);},()=>{if(version===localRevision&&!okLS)warnSave(true);});
 }
 function warnSave(on) {
   saveErr = on;
@@ -97,11 +253,12 @@ function warnSave(on) {
 
 const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'};
 // История упражнения с учётом зала, тренажёра и варианта: сначала точные совпадения, иначе все записи
-function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).filter(i => i.ex === ex && !i.wu).map(i => ({...i, date: w.date, gym: w.gym, wid: w.id}))); }
+function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => i.ex === ex && !i.wu).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii}))); }
 function hist(e) {
   const all = rowsOf(e.ex), gym = S?.gym || '';
   // сопоставимо — тот же вариант и условия (тренажёр, число гантелей, степ, опора, резинка) и тот же зал
-  const ck = compKey(e), same = all.filter(r => (!gym || r.gym === gym) && compKey(r) === ck && (r.v || '') === (e.v || ''));
+  // П-5: у гравитрона помощь — нагрузка, а не условие: прошлые подходы при любой помощи — та же история
+  const ck = compKey(e,gym), same = all.filter(r => (!gym || r.gym === gym) && compKey(r,r.gym) === ck && (r.v || '') === (e.v || ''));
   return {rows: same.length ? same : all, exact: !!same.length || !all.length};
 }
 function lastWorkout(rows) {
@@ -110,26 +267,19 @@ function lastWorkout(rows) {
   return {date: d.date, gym: d.gym, rows: rows.filter(r => r.wid === d.wid)};
 }
 // подходы прошлой тренировки по одному: 3×10 → [10, 10, 10]
-const flatSets = lw => lw ? lw.rows.flatMap(r => Array.from({length: Math.max(1, r.s || 1)}, () => ({w: r.w, r: r.r}))) : [];
+const flatSets = lw => lw ? lw.rows.flatMap(r => r.sets?.length?r.sets.map(s=>({w:s.w,r:s.r})):Array.from({length: Math.max(1, r.s || 1)}, () => ({w: r.w, r: r.r}))) : [];
 const sx = s => s && s.r > 0 ? (s.w > 0 ? `${fmt(s.w)}×${s.r}` : `${s.r}`) : '—';
 
-// Рекомендация (прогрессия по прошлым тренировкам) — отдельно от плана тренера
-// только по сопоставимым результатам: тот же зал, тренажёр и вариант (другой тренажёр — лишь справочно)
-// С планом тренера — под его число повторов (лучший подход на столько же повторов или пересчёт через 1ПМ),
-// без плана — двойная прогрессия по двум последним тренировкам.
+// Рекомендация рабочего веса — отдельно от плана тренера (П-7, П-8): расчётное ядро (engine/recommend через recView)
+// только по сопоставимым результатам: тот же зал, тренажёр и вариант (другой тренажёр — лишь справочно).
+// Перерыв, неполные подходы, подходы до отказа и пирамида — вес не повышается; шаг — по снаряду (свой или из справки);
+// по тренажёру без номера повышение только предварительное. Гравитрон — меньше помощи.
 function recFor(e) {
   const h = hist(e);
   if (!h.exact || !h.rows.length) return null;
-  const pr = e.plan?.r || planSets(e.plan)?.[0]?.r;
-  if (pr > 0) { const s = loadFor(h.rows, pr, stepOf(e), C.today()); return s ? {w: s.w, r: s.r, why: whyTxt(s)} : null; }
-  const p = progression(h.rows);
-  return p ? {w: p.w, r: p.r, why: p.why} : null;
-}
-function whyTxt(s) {
-  const src = `${fmt(s.src.w)} кг × ${s.src.r}, ${dShort(s.src.date)}`;
-  if (s.kind === 'up') return `в прошлый раз ${src} — повторов с запасом, можно на шаг тяжелее`;
-  if (s.kind === 'e1') return `по расчётному максимуму из подхода ${src}`;
-  return `лучший подход на ${s.r}+ повт.: ${src}`;
+  const ps = planSets(e.plan), plan = e.plan?.r ? e.plan : ps ? {...e.plan, r: ps[0].r, s: e.plan.s || ps.length} : null;
+  const r = recView(liveW(C.W()), h.rows, {plan, step: stepOf(e), today: C.today(), gym: S?.gym || h.rows.at(-1)?.gym, entry: e});
+  return r ? {w: r.w, r: r.r, why: r.why} : null;
 }
 // план тренера по подходам: пирамида {sets:[{w,r}]} или «12 / 10 / 8»
 function planSets(plan) {
@@ -142,12 +292,12 @@ function planSets(plan) {
 function setsFor(e, it) {
   const h = hist(e), prev = h.exact ? flatSets(lastWorkout(h.rows)) : [], plan = e.plan, rec = e.rec;
   const ps = planSets(plan);
-  if (ps) return ps.map(x => ({w: x.w == null ? (rec ? rec.w : '') : x.w, r: x.r, done: false, k: 'n'}));
+  if (ps) return ps.map(x => ({w: x.w ?? '', r: x.r, done: false, k: 'n'}));
   if (!plan && !rec && !it && !prev.length) return [{w: '', r: '', done: false, k: 'n'}];
   const n = Math.max(1, Math.min(12, Math.round(plan?.s || it?.s || prev.length || 3)));
   // приоритет: план тренера → рекомендация → прошлый раз
-  const w = plan && plan.w != null ? plan.w : rec ? rec.w : (it?.w ?? prev[0]?.w ?? '');
-  const r = plan?.r || rec?.r || it?.r || prev[0]?.r || '';
+  const w = plan?.w ?? it?.w ?? '';
+  const r = plan?.r || it?.r || '';
   return Array.from({length: n}, () => ({w: w == null ? '' : w, r, done: false, k: 'n'}));
 }
 function exEntry(ex, it = null) {
@@ -156,9 +306,9 @@ function exEntry(ex, it = null) {
     m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq), plan: it?.plan || null, rec: null, ...(it?.src ? {src: it.src} : {}),
     // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
+  // подсказка не округляется вверх (П-8): повышение — следующий доступный вес по шагу снаряда, «остаться» — вес,
+  // который уже был поднят; записи не меняются
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
-  // подсказка всегда собираемая: вверх до шага (16 при шаге 2,5 → 17,5), чтобы не было «Не собрать»
-  if (e.rec && e.rec.w > 0) { const st = stepOf(e), w = Math.ceil(e.rec.w / st - 1e-9) * st; e.rec = {...e.rec, w: +(w > 0 ? w : st).toFixed(3)}; }
   e.sets = setsFor(e, it && !it.plan ? it : null);
   return e;
 }
@@ -166,16 +316,19 @@ function exEntry(ex, it = null) {
 /* ---------- старт / черновики ---------- */
 // items: [{ex, s, r, w, wt, mc, plan:{s,r,w,raw}, rec:{w,r,why}}]; meta: {gym, title, prog:{id,w,d}}
 export function startLive(items = [], meta = {}) {
+  if(hydration&&!S){startAfterLoad??={items,meta};return;}
   if (S) { askBusy(items, meta); return; }
   begin(items, meta);
 }
 function begin(items, meta) {
   const gyms = C.gyms();
-  S = {v: 2, t0: Date.now(), day: C.today(), acc: 0, gym: meta.gym || gyms[0] || '', title: meta.title || '', prog: meta.prog || null, list: [], restEnd: 0, restFor: 0};
+  lastStart=Math.max(Date.now(),lastStart+1);
+  resetReplace();$('#lv_q').value='';
+  S = {v: 2, t0: lastStart, day: C.today(), acc: 0, gym: meta.gym || gyms[0] || '', title: meta.title || '', prog: meta.prog || null, list: [], restEnd: 0, restFor: 0};
   S.list = items.map(it => exEntry(it.ex, it));
   save(); openLive(); C.onLocal(); keepAwake();
-  try { navigator.storage?.persist?.(); } catch (e) { /* браузер не умеет */ }
-  if (!S.list.length) requestAnimationFrame(() => $('#lv_q').focus());
+  if(!isDemo)try { navigator.storage?.persist?.()?.catch(()=>{}); } catch (e) { /* браузер не умеет */ }
+  if (!S.list.length) requestAnimationFrame(()=>{if($('#lv').classList.contains('on'))revealEntry();});
 }
 // Уже идёт другая тренировка: продолжить, отложить в черновик или удалить
 let pending = null;
@@ -186,36 +339,44 @@ function askBusy(items, meta) {
   $('#lvb_h').focus();
 }
 function busyAct(a) {
-  const p = pending; pending = null;
-  C.closeOv($('#lvbusy'));
-  if (a === 'cont' || !p) { setTimeout(openLive, 0); return; }
-  if (a === 'draft') { DR = [shelve(S), ...DR].slice(0, 5); C.flash('Тренировка отложена в черновики'); }
-  S = null; setTimeout(() => begin(p.items, p.meta), 0);
+  const p=pending;
+  if(!S||!p||!$('#lvbusy').classList.contains('on')||$('#lvbusy').classList.contains('out'))return;
+  if(a==='del'&&!confirm(ux('exitTitle')))return;
+  pending=null;
+  C.closeOv($('#lvbusy'),false,true);
+  if(a==='cont'){openLive();return;}
+  if(a==='save'){openLive();if(canFinish())askEnd('unmarked');return;}
+  if(a==='draft'){
+    DR=[shelve(S),...DR].slice(0,5);C.flash(tr('Тренировка отложена в черновики'));
+  }
+  correction=null;begin(p.items,p.meta);
 }
 export function resumeDraft(i) {
   const d = DR[i];
   if (!d) return;
   if (S) DR[i] = shelve(S); else DR.splice(i, 1);
-  S = {...d, t0: Date.now()}; delete S.saved;
+  lastStart=Math.max(Date.now(),lastStart+1);
+  S={...d,t0:lastStart};delete S.saved;
+  if(sessionWatch.has(d))sessionWatch.set(S,sessionWatch.get(d));
+  correction=null;resetReplace();$('#lv_q').value='';
   save(); openLive(); C.onLocal(); keepAwake();
 }
 export function dropDraft(i) { const [x] = DR.splice(i, 1); save(); C.onLocal(); return x; }
 export function restoreDraft(x) { DR = [x, ...DR].slice(0, 5); save(); C.onLocal(); }
 
 /* ---------- отрисовка ---------- */
-function recordTxt(e) {
-  const tr = Number(e.plan?.r || e.sets.find(s => s.k !== 'w')?.r); // число: в разметку не попадёт строка из данных
-  if (!(tr > 0)) return '';
-  let best = 0;
-  for (const r of hist(e).rows) if (r.w > 0 && r.r >= tr) best = Math.max(best, r.w);
-  return best ? `<div><dt>Рекорд на ${tr} повт.</dt><dd>${esc(fmt(best))} кг</dd></div>` : '';
+function recordValue(e,h,selected) {
+  if(!h.exact||isAssistW(e))return 0;
+  const reps=Number(e.plan?.r||selected?.r);
+  if(!(reps>0))return 0;
+  return h.rows.reduce((best,x)=>Math.max(best,...(x.sets?.length?x.sets:[x]).filter(r=>r.w>0&&r.r>=reps).map(r=>r.w)),0);
 }
-const repsW = n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'повтор' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'повтора' : 'повторов'}`;
-function planTxt(e) {
-  const out = [];
-  if (e.plan) out.push(`<div><dt>По программе</dt><dd>${esc(e.plan.raw || `${e.plan.s} × ${e.plan.r}`)}${e.plan.w != null ? ` · ${esc(fmt(e.plan.w))} кг` : ''}</dd></div>`);
-  if (e.rec) out.push(`<div class="lvrc"><dt>Подсказка</dt><dd>${esc(fmt(e.rec.w))} кг × ${e.rec.r}${e.rec.why ? `<small>${esc(e.rec.why)}</small>` : ''}</dd></div>`);
-  return out.join('');
+function guide(e,selected,h,pv,pp,lw,index) {
+  const best=recordValue(e,h,selected);
+  const reference=(key,icon,value,cls='')=>`<span class="lv-ref ${cls}">${uxIcon(icon)}${ue(key)}: <b>${esc(value)}</b></span>`;
+  const prev=pv&&h.exact?`<span class="lv-ref lv-ref-past">${uxIcon('clock')}${ue('previous')}${lw?.date?' '+dShort(lw.date):''}: <b>${esc(sx(pv))}</b></span>`:'';
+  const rec=h.exact&&e.rec&&selected&&!selected.done?`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></button>`:'';
+  return [pp&&pp.r>0?reference('coach','clip',pp.w==null?pp.r:`${fmt(pp.w)} × ${pp.r}`,'lv-ref-coach'):'',prev,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):'',rec].filter(Boolean).join('');
 }
 const wtOfE = e => e.wt === 'leg' || e.wt === 'arm' ? e.wt : 'total';
 function stepHTML(e, i, step) {
@@ -248,162 +409,335 @@ function varHTML(e, i) {
   return `<div class="lvvar" id="lvvar-${i}" hidden role="group" aria-label="Вариант: ${esc(e.ex)}">${rows.join('')}
     <p class="note">Уже сделанные подходы сохранятся с прежними условиями.</p></div>`;
 }
+function exerciseUnits(e) {
+  const kind=wtOfE(e), r=resolve(e);
+  return {w:isAssistW(e)?'assistance':kind==='arm'?'arm':kind==='leg'?'leg':'weight',
+    r:isHold(e.ex)?'seconds':r.uni&&kind==='leg'?'repsLeg':r.uni&&kind==='arm'?'repsArm':'reps'};
+}
+const numberOf=(e,k)=>e.sets.slice(0,k+1).filter(s=>!s.k||s.k==='n').length;
+const showNext=(e,i)=>e&&i!==-1?`<button type="button" data-live-next="${i}" class="lv-next"><span><small>${ue('next')}</small><b>${esc(tr(e.ex))}</b>
+  <em>${ue('progress',e.sets.filter(s=>s.done).length,e.sets.length)}${nextHistory(e)}</em></span>${uxIcon('right')}</button>`:'';
+function nextHistory(e) {
+  const h=hist(e), lw=h.exact?lastWorkout(h.rows):null, prev=flatSets(lw)[0];
+  return prev?.r>0?' · '+ue('previous')+' '+esc(sx(prev)):'';
+}
+function snapHint(pair,k) {
+  if(!pair)return '';
+  return `<small class="lvsnap">${esc(tr('Не собрать'))}: <button type="button" class="link" data-snap="${pair[0]}" data-k="${k}">${esc(fmt(pair[0]))}</button> · <button type="button" class="link" data-snap="${pair[1]}" data-k="${k}">${esc(fmt(pair[1]))}</button></small>`;
+}
+function updateSnap(ex,k,li) {
+  const set=ex.sets[k], row=li.querySelector(`[data-live-snap="${k}"]`);
+  if(!row||!set)return;
+  const e=editFor(ex,set)?.value||set, pair=snapPair(num(e.w),stepOf(ex));
+  row.hidden=!pair;
+  const html=snapHint(pair,k), target=row.querySelector('td:last-child');
+  if(target.innerHTML!==html)target.innerHTML=html;
+}
 function exHTML(e, i) {
-  const h = hist(e), lw = lastWorkout(h.rows), prev = h.exact ? flatSets(lw) : [], pl = planTxt(e), rec = recordTxt(e), step = stepOf(e), free = ['bw', 'rb'].includes(catalogOf(e.ex)?.eq);
-  const pset = planSets(e.plan) || (e.plan ? Array.from({length: e.plan.s || 0}, () => ({w: e.plan.w ?? null, r: e.plan.r})) : []);
-  const tech = C.hasTech ? C.hasTech(e.ex) : false, sub = [S.gym, e.mc && C.mcName ? C.mcName(e.mc) : '', e.v].filter(Boolean).join(' · ');
-  const wt = wtOfE(e), r0 = resolve(e), cond = condText({...e, v: ''}).replace(/^./, c => c.toUpperCase());
-  // число гантелей влияет на вес, а в записи его нет — просим уточнить, сами не удваиваем (DATA-03)
-  const amb = wt === 'arm' && r0.vid === 'db' && e.nd !== 1 && e.nd !== 2 && ARMPAIR.has(r0.fid);
-  let wn = 0;
-  return `<li class="lvx" data-i="${i}">
-    <div class="lvh"><h3>${esc(e.ex)}</h3><span class="lvmv">
-      ${tech ? `<button type="button" class="ghost ic" data-tech="${i}" aria-label="Техника: ${esc(e.ex)}" title="Техника">?</button>` : ''}
-      <button type="button" class="ghost ic" data-more="${i}" aria-expanded="false" aria-controls="lvmenu-${i}" aria-label="Ещё: ${esc(e.ex)}">⋯</button></span></div>
+  const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected);
+  const base=resolve(e), wt=wtOfE(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
+  const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0);
+  const h=hist(e), lw=lastWorkout(h.rows), plans=planSets(e.plan)||[], last=h.exact?flatSets(lw):[];
+  const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
+  const prevAt=k=>h.exact&&(e.sets[k]?.k||'n')==='n'?last[k]:null;
+  const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;
+  const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',e.v,workoutConditions(condText({...e,v:''}))].filter(Boolean).join(' · ');
+  const tech=C.hasTech?.(e.ex), guideHTML=relevant>=0?guide(e,selected,h,prevAt(relevant),planAt(relevant),lw,relevant):'';
+  const amb=wt==='arm'&&base.vid==='db'&&e.nd!==1&&e.nd!==2&&ARMPAIR.has(base.fid);
+  let wn=0;
+  return `<li class="lvx" id="lv_ex_${i}" data-i="${i}" ${active?'':'hidden'}>
+    <div class="lvh"><div class="lv-ex-name"><h3 tabindex="-1">${esc(tr(e.ex))}</h3>
+    <button type="button" data-var="${i}" class="lv-variant" aria-expanded="false" aria-controls="lvvar-${i}">${esc(tr(sub||'Изменить вариант'))}${uxIcon('down')}</button></div><span class="lvmv">
+      <button type="button" class="ghost ic" data-rep="${i}" aria-label="${esc(tr('Заменить упражнение'))}">${uxIcon('swap')}</button>
+      <button type="button" class="ghost ic" data-more="${i}" aria-expanded="false" aria-controls="lvmenu-${i}" aria-label="${esc(t('Ещё: {0}',e.ex))}">⋯</button></span></div>
     <div class="lvmenu" id="lvmenu-${i}" hidden>
-      <button type="button" class="ghost sm" data-up="${i}" ${i ? '' : 'disabled'}>Выше</button>
-      <button type="button" class="ghost sm" data-down="${i}" ${i < S.list.length - 1 ? '' : 'disabled'}>Ниже</button>
-      <button type="button" class="ghost sm" data-var="${i}" aria-expanded="false" aria-controls="lvvar-${i}">Изменить вариант</button>
-      <button type="button" class="ghost sm" data-rep="${i}">Заменить упражнение</button>
-      <button type="button" class="ghost sm" data-xdel="${i}">Убрать</button></div>
-    ${varHTML(e, i)}
-    ${sub || cond ? `<p class="lvsub">${esc([sub, cond].filter(Boolean).join(' · '))}</p>` : ''}
-    ${amb ? `<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Уточни: одна или две гантели?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>` : ''}
-    ${e.was ? `<p class="lvwas">Замена: вместо «${esc(e.was)}» из программы <button type="button" class="link" data-ret="${i}">Вернуться к «${esc(e.was)}»</button></p>`
-      : e.src && e.src !== e.ex ? `<p class="lvwas">Другой вариант: по программе «${esc(e.src)}» <button type="button" class="link" data-ret="${i}">Вернуться к варианту программы</button></p>` : ''}
-    ${catalogOf(e.ex)?.band ? `<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands || []).length
-      ? C.PR().bands.map(x => `<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band === x.id}" title="${esc(x.n)}: ${x.lo ? esc(fmt(x.lo)) + '–' : 'до '}${esc(fmt(x.hi))} кг">${esc(x.n)}</button>`).join('')
-      : BANDS.map(([k, n, lo, hi, c]) => `<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band || bandOf(e)) === k}" title="${esc(n)}: помощь ${lo}–${hi} кг"><i style="background:${c}"></i>${esc(n.split(' ')[0])}</button>`).join('')}</div>` : ''}
-    ${pl || rec ? `<dl class="lvinfo">${pl}${rec}</dl>` : ''}
-    <p class="note lvnote">${lw ? (h.exact ? '' : `Справочно: ${esc(dShort(lw.date))}${lw.gym && lw.gym !== S.gym ? ` · ${esc(gymName(lw.gym))}` : ''} — ${esc(flatSets(lw).map(sx).join(', '))}. Это другой зал или тренажёр, поэтому веса не подставлены.`) : 'Первый раз — запиши, как получится.'}</p>
-    ${free ? '' : `<div class="lvtool"><button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}">Шаг ${esc(fmt(step))} кг</button></div>${stepHTML(e, i, step)}`}
-    <table class="lvs"><thead><tr><th scope="col">Подход</th><th scope="col">${free ? 'Кг' : WT_HEAD[wt]}</th><th scope="col">Повт.</th><th scope="col"><span class="sr">Сделано</span></th></tr></thead><tbody>
-    ${e.sets.map((s, k) => {
-      const lab = s.k === 'w' ? 'Р' : s.k === 'd' ? 'Д' : String(++wn), pv = prev[k], pp = pset[k];
-      const cap = [pv ? `в прошлый раз: ${pv.w > 0 ? `${fmt(pv.w)} кг × ${pv.r}` : repsW(pv.r)}` : '', pp ? `по программе: ${pp.w != null ? `${fmt(pp.w)} кг × ${pp.r}` : repsW(pp.r)}` : ''].filter(Boolean).join(' · ');
-      const sp = free ? null : snapPair(num(s.w), step), back = e.rec && s.w === '' && !s.done && s.k !== 'w';
-      const extra = sp ? `<small class="lvsnap">Не собрать: <button type="button" class="link" data-snap="${sp[0]}" data-k="${k}">${esc(fmt(sp[0]))}</button> или <button type="button" class="link" data-snap="${sp[1]}" data-k="${k}">${esc(fmt(sp[1]))}</button>?</small>`
-        : back ? `<small class="lvcap"><button type="button" class="link" data-back="${k}">Вернуть подсказку: ${esc(fmt(e.rec.w))} кг</button>${cap ? ` · ${esc(cap)}` : ''}</small>`
-        : cap ? `<small class="lvcap">${esc(cap)}</small>` : '';
-      const sk = Object.hasOwn(SET_T, s.k) ? s.k : 'n';
-      return `<tr class="${s.done ? 'done' : ''} st-${sk}"><th scope="row"><button type="button" class="lvst" data-st="${k}" aria-label="Подход ${k + 1}: ${esc(SET_T[sk])}. Сменить тип">${lab}</button></th>
-      <td class="lvwc"><div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" aria-label="Вес −${esc(fmt(step))} кг, подход ${k + 1}">−</button><input inputmode="decimal" data-f="w" data-k="${k}" value="${esc(s.w === '' ? '' : fmt(s.w))}" placeholder="${esc(pv?.w > 0 ? fmt(pv.w) : '')}" aria-label="Вес, подход ${k + 1}, ${esc(e.ex)}"><button type="button" class="lvpm" data-wd="1" data-k="${k}" aria-label="Вес +${esc(fmt(step))} кг, подход ${k + 1}">+</button></div></td>
-      <td class="lvrc"><input inputmode="numeric" data-f="r" data-k="${k}" value="${esc(s.r)}" placeholder="${esc(pv?.r || '')}" aria-label="Повторы, подход ${k + 1}, ${esc(e.ex)}"></td>
-      <td><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="Подход ${k + 1} сделан">✓</button></td></tr>${extra ? `<tr class="lvcr"><td></td><td colspan="3">${extra}</td></tr>` : ''}`;
+      ${tech?`<button type="button" class="ghost sm" data-tech="${i}">${esc(tr('Техника'))}</button>`:''}
+      <button type="button" class="ghost sm" data-up="${i}" ${i?'':'disabled'}>Выше</button>
+      <button type="button" class="ghost sm" data-down="${i}" ${i<S.list.length-1?'':'disabled'}>Ниже</button>
+      ${!free?`<button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}">${esc(t('Шаг {0} кг',fmt(step)))}</button>`:''}
+      ${si>=0?`<button type="button" class="ghost sm" data-live-cycle-type="${si}" ${selected.done?'disabled':''}>${esc(tr('Сменить тип'))}</button>`:''}
+      <button type="button" class="ghost sm lv-compact-control" data-live-mode="${focus?'table':'focus'}">${ue(focus?'table':'focus')}</button>
+      <button type="button" class="ghost sm lv-compact-control" data-live-menu-add>+ ${ue('addSet')}</button>
+      ${nextExerciseIndex(e)>=0?`<button type="button" class="ghost sm lv-compact-control" data-live-next="${nextExerciseIndex(e)}">${ue('nextExercise')}</button>`:''}
+      <button type="button" class="ghost sm" data-xdel="${i}">Убрать</button>
+      ${e.sets.length>1?`<button type="button" class="ghost sm" data-sdel="${i}" ${e.sets.at(-1).done?'disabled':''}>− ${ue('addSet')}</button>`:''}
+      <button type="button" class="ghost sm" data-all="${i}">Отметить все подходы</button><button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">Ввести все подходы сразу</button>
+    </div>
+    ${varHTML(e,i)}
+    ${amb?`<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Уточни: одна или две гантели?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>`:''}
+    ${e.was?`<p class="lvwas">${esc(t('Замена: вместо «{0}» из программы',e.was))} <button type="button" class="link" data-ret="${i}">${esc(t('Вернуться к «{0}»',e.was))}</button></p>`
+      :e.src&&e.src!==e.ex?`<p class="lvwas">${esc(t('Другой вариант: по программе «{0}»',e.src))} <button type="button" class="link" data-ret="${i}">${esc(tr('Вернуться к варианту программы'))}</button></p>`:''}
+    ${lw&&!h.exact?`<div class="lv-mismatch ds"><strong>${ue('mismatch')}</strong><p>${ue('mismatchWhy')}</p></div>`:''}
+    <div class="lv-mode" role="group" aria-label="${ue('mode')}"><button type="button" data-live-mode="focus" aria-pressed="${focus}">${ue('focus')}</button><button type="button" data-live-mode="table" aria-pressed="${!focus}">${ue('table')}</button></div>
+    <div class="lv-set-card" data-view="${focus?'focus':'table'}" ${weightOn?'':'data-reps-only'}>
+    ${focus?(selected?`<h4 class="lv-set-heading">${ue(editing?'edit':selected.k==='w'?'warm':selected.k==='d'?'drop':'set',editing?si+1:numberOf(e,si),repNums)}</h4>`:
+      `<div class="lv-set-heading"><strong>${ue('noSets')}</strong><p class="note">${ue('noSetsHint')}</p></div>`):''}
+    ${guideHTML?`<div class="lv-guides">${guideHTML}</div>`:''}
+    ${focus?`<div class="lv-set-badges" role="group" aria-label="${ue('setsLabel')}">${e.sets.map((set,k)=>{
+      const pv=prevAt(k), pp=planAt(k), label=set.k==='w'?tr('Р'):set.k==='d'?tr('Д'):'';
+      return `<button type="button" data-live-select-set="${k}" aria-pressed="${set===selected}" aria-label="${ue(set.done?'editSet':'selectSet',k+1)}" class="${set.done?'is-done':!pp?'is-estimate':''}">${label?`<i>${esc(label)}</i>`:''}${esc(set.done?sx(set):pp?sx(pp):pv?sx(pv):sx(set))}</button>`;
+    }).join('')}</div>`:''}
+    ${catalogOf(e.ex)?.band?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands||[]).length
+      ?C.PR().bands.map(x=>`<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band===x.id}" title="${esc(x.n)}: ${x.lo?esc(fmt(x.lo))+'–':'до '}${esc(fmt(x.hi))} кг">${esc(x.n)} · ${x.lo?esc(fmt(x.lo))+'–':''}${esc(fmt(x.hi))} кг</button>`).join('')
+      :BANDS.map(([k,n,lo,hi,c])=>`<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band||bandOf(e))===k}"><i style="background:${c}"></i>${esc(tr(n.split(' ')[0]))} · ${lo}–${hi} ${esc(tr('кг'))}</button>`).join('')}</div>`:''}
+    ${!weightOn&&e.sets.length?`<button type="button" class="lv-add-weight ghost" data-live-weight>+ ${ue('extra')}</button>`:''}
+    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col">${ue('coach')} / ${ue('previous')}</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
+    ${e.sets.map((s,k)=>{
+      const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
+      const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
+      const sp=!free&&!readonly?snapPair(num(source.w),step):null;
+      const placeholderW=!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
+      const rowHidden=focus&&s!==selected;
+      return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><button type="button" class="lvst" data-st="${k}" ${s.done?'disabled':''} aria-label="${esc(t('Подход {0}: {1}. Сменить тип',k+1,SET_T[sk]))}">${lab}</button></th>
+        <td class="lv-table-ref">${pp?.r>0?`<b class="lv-table-plan">${esc(sx(pp))}</b>`:''}<span>${esc(sx(pv))}</span></td>
+        <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
+          <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
+          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" value="${esc(source.w===''?'':fmt(source.w))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
+          <button type="button" class="lvpm" data-wd="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' +'+fmt(step),k+1,tr(e.ex))}">+</button></div></td>
+        <td class="lvrc"><span class="lv-field-label">${ue(units.r)}</span><div class="lvw lv-rep-step">
+          <button type="button" class="lvpm" data-rep-step="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' −1',k+1,tr(e.ex))}">−</button>
+          <input inputmode="numeric" enterkeyhint="done" data-f="r" data-k="${k}" value="${esc(source.r)}" placeholder="${esc(placeholderR)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.r),k+1,tr(e.ex))}">
+          <button type="button" class="lvpm" data-rep-step="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' +1',k+1,tr(e.ex))}">+</button></div></td>
+        <td class="lv-table-check"><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="${ue(buffer?'saveEdit':s.done?'editSet':sk==='w'?'markedWarm':sk==='d'?'markedDrop':'mark',s.done?k+1:numberOf(e,k))}">${uxIcon('check')}</button></td></tr>
+        <tr class="lvcr" data-live-snap="${k}" ${!sp||rowHidden?'hidden':''}><td></td><td colspan="4">${snapHint(sp,k)}</td></tr>`;
     }).join('')}
     </tbody></table>
-    <div class="lvsa"><button type="button" class="ghost sm" data-sadd="${i}">+ Подход</button>${e.sets.length > 1 ? `<button type="button" class="ghost sm" data-sdel="${i}">− Подход</button>` : ''}<button type="button" class="ghost sm" data-all="${i}">Отметить все подходы</button><button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">Ввести все подходы сразу</button></div>
+    ${focus&&selected&&!selected.done&&(prevAt(si)?.r>0)?`<p class="note lv-placeholder-note">${ue('placeholders')}</p>`:''}
+    <button type="button" class="lv-add-set" data-sadd="${i}">${uxIcon('plus')}${ue('addSet')}</button></div>
+    ${stepHTML(e,i,step)}
     <form class="lvline" id="lvline-${i}" data-lf="${i}" hidden><label for="lvlin-${i}">Все подходы одной строкой</label><div class="lvlr"><input id="lvlin-${i}" autocomplete="off" placeholder="3 × 10 по 40"><button type="submit">Записать</button></div><p class="note" id="lvlerr-${i}" role="alert"></p></form></li>`;
 }
 function setStep(ex, v) {
   const m = stepsMap(); m[stepKey(ex)] = v; ls.set(SKEY, JSON.stringify(m));
   // подсказку и ещё не сделанные подходы с ней — под новый шаг
-  if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, w = Math.ceil(old / v - 1e-9) * v; ex.rec = {...ex.rec, w: +(w > 0 ? w : v).toFixed(3)}; for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = ex.rec.w; save(); }
+  if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, nr = recFor(ex); if (nr) { ex.rec = nr; for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = nr.w; } save(); }
   render();
   $('#lv_say').textContent = `Шаг веса ${fmt(v)} кг`;
 }
 const focusIn = (i, sel) => $('#lv_list').children[i]?.querySelector(sel)?.focus();
 function progTxt() {
-  const done = S.list.reduce((n, e) => n + e.sets.filter(s => s.done).length, 0), all = S.list.reduce((n, e) => n + e.sets.length, 0);
-  return all ? `${done} из ${all} подходов` : '';
+  const sets=workoutIds();
+  return sets.length?ux('totals',sets.filter(s=>s.done).length,sets.length):'';
+}
+function nextExerciseIndex(e){
+  const from=S.list.indexOf(e);
+  for(let offset=1;offset<S.list.length;offset++){
+    const i=(from+offset)%S.list.length;
+    if(S.list[i].sets.some(s=>!s.done))return i;
+  }
+  return -1;
+}
+function renderAction(){
+  const btn=$('#lv_set_action'), cancel=$('#lv_cancel_correction'), st=currentView(), ex=st.entry,s=st.set;
+  const editing=!!editFor(ex,s);
+  btn.hidden=!ex;cancel.hidden=!editing;
+  $('#lv .lvfoot').classList.toggle('lv-correcting',editing);
+  cancel.textContent=ux('cancelEdit');
+  if(!ex)return;
+  const k=ex.sets.indexOf(s), another=nextExerciseIndex(ex), action=editingAction(ex,s);
+  const label=action==='correct'?'saveEdit':s?s.k==='w'?'markedWarm':s.k==='d'?'markedDrop':'mark':another>=0?'nextExercise':'finishLong';
+  const icon=s&&action!=='correct'?uxIcon('check'):'';
+  btn.innerHTML=icon+ue(label,k>=0?numberOf(ex,k):0);
+  btn.dataset.liveAction=action;
+}
+function editingAction(e,s) {
+  return editFor(e,s)?'correct':s?'mark':nextExerciseIndex(e)>=0?'next':'finish';
 }
 function render() {
   if (!S) return;
-  const gyms = C.gyms();
-  $('#lv_h').textContent = S.title || 'Тренировка идёт';
-  $('#lv_gym').innerHTML = [...new Set([S.gym, ...gyms].filter(Boolean))].map(g => `<option value="${esc(g)}" ${g === S.gym ? 'selected' : ''}>${esc(gymName(g))}</option>`).join('') + '<option value="__new">+ Новый зал</option>';
-  $('#lv_prog').textContent = progTxt();
-  $('#lv_list').innerHTML = S.list.map(exHTML).join('');
-  $('#lv_empty').hidden = !!S.list.length;
+  const st=currentView(), gyms=C.gyms();
+  showWorkoutName();
+  if(document.activeElement!==$('#lv_name_edit'))$('#lv_name_edit').value=S.title||'';
+  const gym=$('#lv_gym');
+  gym.innerHTML=[...new Set([S.gym,...gyms].filter(Boolean))].map(g=>`<option value="${esc(g)}" ${g===S.gym?'selected':''}>${esc(gymName(g))}</option>`).join('')+'<option value="__new">+ Новый зал</option>';
+  // Зал один у записи. Смена после факта приписала бы уже сделанные подходы другому тренажёру.
+  gym.disabled=hasCompleted()&&!!S.gym;
+  const info=$('#lv_details .lv-gym-lock');
+  info.hidden=!gym.disabled;info.textContent=gym.disabled?ux('gymLock'):'';
+  $('#lv_prog').textContent=progTxt();
+  $('#lv_exercises').innerHTML=exerciseNavHtml(S.list,S.list.indexOf(st.entry));
+  $('#lv_list').innerHTML=S.list.map(exHTML).join('');
+  const next=nextExerciseIndex(st.entry);
+  $('#lv_next').innerHTML=showNext(S.list[next],next);
+  $('#lv_empty').hidden=!!S.list.length;
+  $('#lv_entry').hidden=!!S.list.length&&replaceAt<0;
   warnSave(saveErr);
-  renderTimer();
+  renderAction();renderTimer();
 }
 
-function renderTimer() {
+const displayText=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+export function renderTimer() {
   if (!S) { $('#lvmini').hidden = true; return; }
   const el = Math.floor(activeSec()), rest = S.restEnd ? Math.ceil((S.restEnd - Date.now()) / 1000) : 0;
-  $('#lv_time').textContent = mmss(el);
-  const rb = $('#lv_rest'), paused = S.restPause > 0, left = paused ? S.restPause : rest;
-  rb.hidden = !(left > 0);
-  $('#lv_rbtn').hidden = left > 0;
-  if (left > 0) {
-    $('#lv_rsel').hidden = true;
-    $('#lv_rv').textContent = mmss(left);
-    $('#lv_rl2').textContent = paused ? 'Пауза' : 'Отдых';
-    $('#lv_rpause').textContent = paused ? 'Продолжить' : 'Пауза';
-    $('#lv_rbar').style.width = Math.max(0, Math.min(100, left / (S.restFor || restLen()) * 100)) + '%';
+  displayText($('#lv_time'),mmss(el));
+  const todayTime=$('#today-running-time'), todaySets=$('#today-running-sets');
+  if(todayTime&&todaySets&&!document.querySelector('#tab-progress')?.hidden){
+    const card=liveOverview();
+    displayText(todayTime,card.elapsed);displayText(todaySets,t('{0} из {1} подходов',card.done,card.total));
+    const detail=$('#today-running-exercise');
+    if(detail){
+      const name=card.exercise?t('Сейчас: {0}',card.exercise):'';
+      const exercise=detail.querySelector('[data-current-live-exercise]');
+      if(exercise)displayText(exercise,name);
+      detail.hidden=!name;
+    }
   }
-  if (S.restEnd && rest <= 0) {
-    S.restEnd = 0; save(); rb.hidden = true;
-    $('#lv_say').textContent = 'Отдых закончился — следующий подход';
-    try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { /* без вибрации */ }
-    if (!$('#lv').classList.contains('on')) C.flash('Отдых закончился — следующий подход');
-    // системное уведомление, если вкладка свёрнута и уведомления разрешены (в мобильной сборке — нативные)
-    try { if (document.visibilityState === 'hidden' && window.Notification?.permission === 'granted') new Notification('Отдых закончился', {body: 'Следующий подход', tag: 'lia-rest'}); } catch (e) { /* нет уведомлений */ }
+  const rb=$('#lv_rest'), st=currentView(), paused=S.restPause>0, left=paused?S.restPause:rest;
+  const focusRest=rb.contains(document.activeElement), open=$('#lv').classList.contains('on');
+  rb.hidden=!(left>0);
+  $('#lv_rbtn').hidden=left>0;
+  $('#lv .lvfoot').classList.toggle('lv-resting',left>0);
+  if(left>0){
+    $('#lv_rsel').hidden=true;
+    displayText($('#lv_rv'),mmss(left));
+    displayText($('#lv_rl2'),paused?tr('Пауза'):ux('rest'));
+    displayText($('#lv_rpause'),paused?tr('Продолжить'):tr('Пауза'));
+    displayText($('#lv_rest_owner'),st.rest?.name?tr(st.rest.name):'');
+    $('#lv_rbar').style.width=Math.max(0,Math.min(100,left/(S.restFor||restLen())*100))+'%';
+    const remember=$('#lv_rremember');
+    remember.hidden=!(st.rest?.key&&st.rest.changed&&!st.rest.remembered);
+    if(!remember.hidden)displayText(remember,ux('remember',mmss(st.rest.duration)));
   }
-  const mini = $('#lvmini'), open = $('#lv').classList.contains('on');
-  mini.hidden = open;
-  if (!open) $('#lvm_t').textContent = paused ? `Пауза ${mmss(left)}` : rest > 0 ? `Отдых ${mmss(rest)}` : mmss(el);
+  if(S.restEnd&&rest<=0){
+    S.restEnd=0;st.rest=null;save();
+    if(focusRest&&open)$('#lv_rbtn').focus({preventScroll:true});
+    $('#lv_say').textContent=tr('Отдых закончился — следующий подход');
+    try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e) { /* без вибрации */ }
+    if(!open)C.flash(tr('Отдых закончился — следующий подход'));
+    try { if(document.visibilityState==='hidden'&&window.Notification?.permission==='granted')new Notification(tr('Отдых закончился'),{body:tr('Следующий подход'),tag:'lia-rest'}); } catch(e) { /* нет уведомлений */ }
+  }
+  const mini=$('#lvmini');mini.hidden=open;
+  if(!open)displayText($('#lvm_t'),paused?t('Пауза {0}',mmss(left)):rest>0?ux('rest')+' '+mmss(rest):mmss(el));
 }
-
-function startRest(sec) {
-  S.restPause = 0; S.restFor = sec || restLen(); S.restEnd = Date.now() + S.restFor * 1000; save(); renderTimer();
-  $('#lv_say').textContent = `Отдых ${mmss(S.restFor)}`;
+function startRest(sec,entry=currentView().entry) {
+  if(!S)return;
+  const duration=sec||configuredRest(entry);
+  currentView().rest={key:restKey(entry),name:entry?.ex||'',duration,changed:false,remembered:false};
+  S.restPause=0;S.restFor=duration;S.restEnd=Date.now()+duration*1000;
+  save();renderTimer();
+  $('#lv_say').textContent=ux('rest')+' '+mmss(duration);
 }
 
 export function openLive() {
   if (!S) return;
+  restoreWatch();
   $('#lv_names').innerHTML = C.names().map(n => `<option value="${esc(n)}"></option>`).join('');
   render();
   if (!$('#lv').classList.contains('on')) C.openOv($('#lv'));
   renderTimer();
   $('#lv_h').focus({preventScroll: true});
 }
-function minimize() { C.closeOv($('#lv')); setTimeout(renderTimer, 260); }
+function minimize() { C.dismiss($('#lv')); }
 
-// Ничего не отмечено («Завершить») или «Отменить тренировку»: своё окно вместо confirm
-let endMode = 'finish';
-function asIs() { return S.list.map(e => ({...e, sets: e.sets.map(s => ({...s, done: s.done || num(s.r) > 0}))})); }
+// Все дорожки записи используют одну локальную операцию. Модаль только просит согласие.
+let finishLease=null;
+function asIs() { return S.list.map(e => ({...e,sets:e.sets.map(s=>({...s,done:s.done||num(s.r)>0}))})); }
+const watchValues=()=>watchFields.map(id=>num($(id).value));
+const existingProgramSignature=asDraft=>JSON.stringify([S.day,S.gym,S.prog,watchValues(),liveItems(asDraft?asIs():S.list)]);
+function canFinish() {
+  if(!S)return false;
+  if(correction?.session===S){
+    $('#lv_err').textContent=ux('pendingCorrection');$('#lv_cancel_correction').focus();return false;
+  }
+  if(S.gym)return true;
+  $('#lv_err').textContent=ux('gymRequired');titlePanel(true);$('#lv_gym').focus();return false;
+}
 function askEnd(mode) {
-  endMode = mode;
-  const can = liveItems(asIs()).length > 0;
-  $('#lve_h').textContent = mode === 'cancel' ? 'Отменить тренировку?' : 'Ни один подход не отмечен';
-  $('#lve_t').textContent = mode === 'cancel' ? 'Тренировка не попадёт в журнал. Сразу после отмены её можно вернуть.'
-    : can ? 'Можно сохранить подходы, где вписаны повторы, или выйти без записи.' : 'Повторы нигде не вписаны, сохранять пока нечего.';
-  $('#lve_asis').hidden = mode === 'cancel' || !can;
-  $('#lve_drop').textContent = mode === 'cancel' ? 'Отменить тренировку' : 'Выйти без сохранения';
-  C.openOv($('#lvend'));
+  if(!S||$('#lvend').classList.contains('on'))return;
+  const modal=$('#lvend'), asDraft=mode==='unmarked', finished=finishState.get(S);
+  const items=mode==='exit'?[]:liveItems(asDraft?asIs():S.list);
+  if(mode==='finish'&&!items.length)return askEnd('unmarked');
+  const count=items.reduce((n,x)=>n+x.s,0), relevant=mode!=='exit'&&items.length>0;
+  finishLease={session:S,mode,asDraft,signature:mode==='exit'?'':existingProgramSignature(asDraft)};
+  modal.dataset.endMode=mode;
+  $('#lve_h').textContent=ux(mode==='exit'?'exitTitle':asDraft?'emptyConfirm':'finishTitle');
+  $('#lve_t').textContent=ux(mode==='exit'?'exitAbout':asDraft?(relevant?'emptyHow':'emptyNo'):count<workoutIds().length?'doneCount':'allDoneCount',count);
+  $('#lve_err').textContent=finished?.status==='hold'&&mode!=='exit'?ux('hold'):'';
+  const applyButton=$('#lve_asis');
+  applyButton.textContent=ux(asDraft?'saveAsIs':'apply');
+  applyButton.hidden=!relevant;
+  applyButton.disabled=finished?.status==='hold'||finished?.status==='busy'||finished?.status==='committed';
+  $('#lve_drop').hidden=mode==='finish';$('#lve_drop').textContent=ux('exit');
+  modal.querySelector('[data-lve=back]').textContent=ux('resume');
+  C.openOv(modal);
   $('#lve_h').focus();
 }
 function endAct(a) {
-  C.closeOv($('#lvend'));
-  if (a === 'back' || !S) return;
-  if (a === 'asis') { S.list = asIs(); setTimeout(finish, 0); return; }
-  const was = S;
+  if(!S)return;
+  const modal=$('#lvend'), lease=finishLease;
+  if(a==='back'){finishLease=null;C.dismiss(modal);return;}
+  if(!modal.classList.contains('on')||modal.classList.contains('out')||lease?.session!==S)return;
+  if(a==='asis'){commitFinish(lease);return;}
+  if(a!=='drop'||lease.mode==='finish')return;
+  finishLease=null;
+  const was=S;C.closeOv(modal,false,true);
   stop();
-  C.flash(endMode === 'cancel' ? 'Тренировка отменена' : 'Тренировка не записана', {label: 'Вернуть', fn: () => {
-    if (S) { DR = [shelve(was), ...DR].slice(0, 5); save(); C.onLocal(); C.flash('Тренировка в черновиках'); return; }
-    S = {...was}; save(); openLive(); C.onLocal(); keepAwake();
+  C.flash(tr('Тренировка не записана'),{label:tr('Вернуть'),fn:()=>{
+    if(S){DR=[shelve(was),...DR].slice(0,5);save();C.onLocal();C.flash(tr('Тренировка в черновиках'));return;}
+    S=was;save();openLive();C.onLocal();keepAwake();
   }});
 }
-function finish() {
-  const items = liveItems(S.list);
-  if (!items.length) { askEnd('finish'); return; }
-  if (!S.gym) { $('#lv_err').textContent = 'Выбери зал — от него зависит прогресс на тренажёрах'; $('#lv_gym').focus(); return; }
-  // дата — день начала тренировки; длительность — только активное время (без паузы в черновиках)
-  const date = S.day || C.today(), id = 'w-' + date + '-' + Date.now().toString(36), mins = Math.max(1, Math.round(activeSec() / 60));
-  const kc = num($('#lv_kc').value), hr = num($('#lv_hr').value), hm = num($('#lv_hm').value);
-  const w = {id, date, gym: S.gym, items, dur: mins, ...(kc > 0 ? {kcal: Math.round(kc)} : {}), ...(hr > 0 ? {hr: Math.round(hr)} : {}), ...(hm > 0 ? {hrmax: Math.round(hm)} : {})};
-  try { C.change({t: 'up', w}); }
-  catch (e) { $('#lv_err').textContent = 'Не получилось записать тренировку. Черновик сохранён — попробуй ещё раз.'; return; }
-  const prog = S.prog, prs = prsOf(liveW(C.W()), w);
-  stop();
-  if (prog && C.progDone) C.progDone(prog, w);
-  location.hash = 'journal';
-  C.flash(`Тренировка записана 💪 · ${mins} мин`, {label: 'Поделиться', fn: () => shareWorkout(w, C.W(), C.flash, C.ton ? C.ton(w) : 0)});
-  for (const p of prs.slice(0, 3)) C.flash(`🏆 Рекорд: ${p.ex} — ${prTxt(p)}`);
+function requestFinish() {
+  if(!S)return;
+  if(!liveItems(S.list).length&&!correction)askEnd('unmarked');
+  else if(canFinish())askEnd('finish');
 }
-function stop() { S = null; for (const id of ['#lv_kc', '#lv_hr', '#lv_hm']) $(id).value = ''; save(); letSleep(); C.closeOv($('#lv')); renderTimer(); C.onLocal(); }
+function commitFinish(lease) {
+  const current=S, err=$('#lve_err'), btn=$('#lve_asis');
+  if(!current||finishState.get(current)?.status||lease.mode==='exit')return;
+  if(!S.gym){
+    C.dismiss($('#lvend'));
+    $('#lv_err').textContent=ux('gymRequired');$('#lv_title').setAttribute('aria-expanded','false');return;
+  }
+  if(lease.signature!==existingProgramSignature(lease.asDraft)){
+    err.textContent=ux('changed');btn.disabled=true;err.focus();return;
+  }
+  const items=liveItems(lease.asDraft?asIs():S.list).map(newWorkoutItem);
+  if(!items.length)return;
+  const date=S.day||C.today(), id='w-'+date+'-lv-'+S.t0.toString(36), mins=Math.max(1,Math.round(activeSec()/60));
+  const [kc,hr,hm]=watchValues(), w={id,date,gym:S.gym,items,dur:mins,...(kc>0?{kcal:Math.round(kc)}:{}),...(hr>0?{hr:Math.round(hr)}:{}),...(hm>0?{hrmax:Math.round(hm)}:{})};
+  const hold=()=>{
+    finishState.set(current,{status:'hold'});err.textContent=ux('hold');
+    btn.disabled=true;err.focus();
+  };
+  // Стабильный ID + проверка локальной очереди защищают повтор после неизвестного результата,
+  // даже если черновик снова загружен. Не предполагаем, что исключение означало отказ записи.
+  try{
+    const p=JSON.parse(ls.get('lia_pend')||'[]');
+    if(C.W().some(x=>x.id===id)||p.some(op=>op.t==='up'&&op.w?.id===id)){hold();return;}
+  }catch{hold();return;}
+  const records=liveW(C.W());
+  finishState.set(current,{status:'busy'});btn.disabled=true;err.textContent='';
+  const dialog=$('#lvend');dialog.setAttribute('aria-busy','true');
+  try {
+    const result=C.record({t:'up',w},err);
+    if(result===false){
+      finishState.delete(current);btn.disabled=false;err.focus();return;
+    }
+    if(result!==true){hold();return;}
+  }catch{hold();return;}
+  finally{dialog.removeAttribute('aria-busy');}
+  finishState.set(current,{status:'committed'});finishLease=null;
+  const prog=current.prog;
+  stop(false);
+  if(C.finishLiveRoute?.()!==true){
+    C.closeOv(dialog,false,true);C.closeOv($('#lv'));
+    location.hash='journal';
+  }
+  C.onLocal();
+  C.receipt(t('Тренировка записана 💪 · {0} мин',mins),{label:tr('Поделиться'),fn:()=>shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
+  if(prog&&C.progDone){
+    try{C.progDone(prog,w);}catch{C.flash(tr('Тренировка записана, но программу не удалось обновить.'));}
+  }
+  for(const p of prsOf(records,w).slice(0,3))C.flash(`🏆 ${tr('Рекорд')}: ${p.ex} — ${prTxt(p)}`);
+}
+function stop(close=true){
+  S=null;correction=null;finishLease=null;
+  restoreWatch();resetReplace();$('#lv_q').value='';
+  save();letSleep();
+  if(close){C.closeOv($('#lv'));renderTimer();C.onLocal();}
+  else renderTimer();
+}
 
 function addEx(name) {
   name = name.trim();
@@ -418,12 +752,14 @@ function addEx(name) {
     $('#lv_say').textContent = kept ? `${oldName}: ${kept} подх. сохранено, дальше — ${hit}` : `${oldName} заменено на ${hit}`;
   } else { S.list.push(exEntry(hit)); at = S.list.length - 1; $('#lv_say').textContent = `Добавлено: ${hit}`; }
   resetReplace();
+  const st=currentView();st.entry=S.list[at];st.set=st.entry.sets.find(s=>!s.done)||null;
+  overviewSelection.set(S,st.entry);
   save(); render();
   $('#lv_q').value = '';
   const li = $('#lv_list').children[at];
-  li && li.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  li?.querySelector('h3')?.focus({preventScroll:true});
 }
-function resetReplace() { replaceAt = -1; $('#lv_q').placeholder = 'Поиск: присед, жим, мост…'; $('#lv_qb').textContent = 'Добавить упражнение'; }
+function resetReplace() { replaceAt = -1;delete $('#lv_entry').dataset.from; $('#lv_q').placeholder = 'Поиск: присед, жим, мост…'; $('#lv_qb').textContent = 'Добавить упражнение'; }
 
 function apply(a) {
   S = a?.cur || null; DR = Array.isArray(a?.drafts) ? a.drafts : [];
@@ -431,38 +767,155 @@ function apply(a) {
   if (S) for (const e of S.list) for (const s of e.sets) s.k = s.k || 'n';
 }
 function load() {
-  let a = null;
-  try { a = JSON.parse(ls.get(KEY) || 'null'); } catch (e) { a = null; }
-  if (a && a.t0 && a.list) a = {ts: 0, cur: a, drafts: []}; // старый формат: в ключе лежала сама сессия
+  let a=null;
+  try {a=JSON.parse(ls.get(KEY)||'null');}catch{a=null;}
+  if(a?.t0&&a?.list)a={ts:0,cur:a,drafts:[]};
   apply(a);
-  if (typeof indexedDB !== 'undefined') idbGet(IDB_KEY()).then(b => {
-    if (b && (!a || (b.ts || 0) > (a.ts || 0))) { apply(b); if (S && $('#lv').classList.contains('on')) render(); renderTimer(); C.onLocal(); }
-  }, () => {});
+  if(isDemo||typeof indexedDB==='undefined')return;
+  const base=localRevision;
+  hydration=idbGet(IDB_KEY()).then(b=>{
+    if(b&&base===localRevision&&(!a||(b.ts||0)>(a.ts||0))){
+      apply(b);if(S&&$('#lv').classList.contains('on'))render();renderTimer();C.onLocal();
+    }
+  },()=>{}).finally(()=>{
+    hydration=null;
+    const start=startAfterLoad;startAfterLoad=null;
+    if(start)startLive(start.items,start.meta);
+  });
+}
+
+// Серый результат применяется только явной отметкой, не Enter и не при перерисовке.
+function flagSet(ex,k,li) {
+  const s=ex.sets[k], info=li.querySelector(`[data-live-row="${k}"]`);
+  if(!s||s.done)return false;
+  const inR=info.querySelector('[data-f=r]'), inW=info.querySelector('[data-f=w]');
+  if(inW.getAttribute('aria-invalid')==='true')return false;
+  const r=num(s.r)||((s.r===''||s.r==null)?num(inR.placeholder):null);
+  if(!(r>0)||inR.getAttribute('aria-invalid')==='true')return false;
+  s.r=r;if((s.w===''||s.w==null)&&inW.placeholder)s.w=num(inW.placeholder);
+  s.done=true;
+  return true;
+}
+function mark(e,k,opener) {
+  const i=S.list.indexOf(e), li=$('#lv_list').children[i], s=e.sets[k];
+  if(s?.done){if(editFor(e,s))applyCorrection(e,k);else selectSet(e,k,true);return;}
+  if(!flagSet(e,k,li)){
+    const invalid=li.querySelector(`[data-f="w"][data-k="${k}"][aria-invalid="true"]`);
+    $('#lv_say').textContent=ux(invalid?'invalidWeight':'validation');
+    focusFields(i,k,invalid?'w':'r');return;
+  }
+  const st=currentView();
+  st.set=e.sets.slice(k+1).find(s=>!s.done)||e.sets.find(s=>!s.done)||null;
+  save();render();feedback('marked');
+  if((s.k||'n')==='n'&&restAuto()){startRest(undefined,e);$('#lv_rpause').focus({preventScroll:true});return;}
+  if(opener==='table'){
+    const next=st.set?e.sets.indexOf(st.set):k;
+    focusIn(i,`[data-ok="${next}"]`);
+  }
+}
+function updateSetInput(input) {
+  const li=input.closest('.lvx'), field=input.dataset.f;
+  if(!S||!li||!field||input.readOnly)return;
+  const ex=S.list[+li.dataset.i], set=ex.sets[+input.dataset.k], copy=editFor(ex,set);
+  if(set.done&&!copy)return;
+  const raw=input.value.trim(), valid=raw===''||(field==='w'?/^\d+(?:[.,]\d*)?$/.test(raw)||/^[.,]\d+$/.test(raw):/^\d+$/.test(raw))&&num(raw)!=null;
+  input.setAttribute('aria-invalid',String(!valid));
+  if(copy&&field==='w')copy.badWeight=!valid;
+  if(!valid)return;
+  (copy?.value||set)[field]=raw===''?'':num(raw);
+  if(!copy)save();
+  if(field==='w')updateSnap(ex,+input.dataset.k,li);
+}
+function changeStep(e,k,field,delta) {
+  const s=e.sets[k], copy=editFor(e,s);if(!s||s.done&&!copy)return;
+  const i=S.list.indexOf(e), v=copy?.value||s, input=$('#lv_list').children[i]?.querySelector(`[data-f="${field}"][data-k="${k}"]`);
+  const current=num(v[field])??num(input?.placeholder)??0, step=field==='w'?stepOf(e):1;
+  const next=delta>0?Math.floor(current/step+1e-9)*step+step:Math.ceil(current/step-1e-9)*step-step;
+  v[field]=Math.max(0,+next.toFixed(3));
+  if(copy&&field==='w')copy.badWeight=false;
+  if(!copy)save();
+  if(input){
+    input.value=field==='w'?fmt(v[field]):String(v[field]);
+    input.setAttribute('aria-invalid','false');
+    if(field==='w')updateSnap(e,k,input.closest('.lvx'));
+  }
+  $('#lv_say').textContent=ux(exerciseUnits(e)[field])+' '+fmt(v[field]);
 }
 
 export function initLive(ctx) {
-  C = ctx;
+  C=ctx;
+  mountWorkoutLayout();
   load();
   $('#lv_rl').value = String(restLen());
   $('#lv_rl').addEventListener('change', e => ls.set(RKEY, e.target.value));
   $('#lv_ra').checked = restAuto(); $('#lv_rl').disabled = !restAuto();
   $('#lv_ra').addEventListener('change', e => { ls.set(AKEY, e.target.checked ? '1' : '0'); $('#lv_rl').disabled = !e.target.checked; $('#lv_say').textContent = e.target.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'; });
-  $('#lv_rbtn').onclick = e => { const on = $('#lv_rsel').hidden; $('#lv_rsel').hidden = !on; e.currentTarget.setAttribute('aria-expanded', on); if (on) $('#lv_rsel button').focus(); };
-  $('#lv_rsel').addEventListener('click', e => {
-    const b = e.target.closest('[data-rs]');
-    if (!b || !S) return;
-    ls.set(RKEY, b.dataset.rs); $('#lv_rl').value = b.dataset.rs;
-    $('#lv_rbtn').setAttribute('aria-expanded', 'false'); startRest(+b.dataset.rs); $('#lv_rpause').focus();
+  $('#lv_rbtn').onclick=e=>{
+    if(!S)return;
+    const panel=$('#lv_rsel'), on=panel.hidden;
+    panel.hidden=!on;e.currentTarget.setAttribute('aria-expanded',String(on));
+    if(!on)return;
+    panel.querySelector('[data-preferred-rest]')?.remove();
+    const preferred=configuredRest(currentView().entry);
+    let opener=panel.querySelector(`[data-rs="${preferred}"]`);
+    if(!opener){
+      opener=document.createElement('button');opener.type='button';opener.dataset.rs=String(preferred);
+      opener.dataset.preferredRest='';opener.textContent=mmss(preferred);panel.prepend(opener);
+    }
+    opener.focus();
+  };
+  $('#lv_rsel').addEventListener('click',e=>{
+    const b=e.target.closest('[data-rs]');if(!b||!S)return;
+    $('#lv_rbtn').setAttribute('aria-expanded','false');startRest(+b.dataset.rs);$('#lv_rpause').focus();
   });
-  $('#lv_cancel').onclick = () => { $('#lv .lvset').open = false; S && askEnd('cancel'); };
-  $('#lvend').addEventListener('click', e => { const b = e.target.closest('[data-lve]'); if (b) endAct(b.dataset.lve); });
-  $('#lv_min').onclick = minimize;
-  $('#lv_done').onclick = finish;
-  $('#lvmini').onclick = openLive;
-  $('#lvbusy').addEventListener('click', e => { const b = e.target.closest('[data-lvb]'); if (b) busyAct(b.dataset.lvb); });
+  $('#lv_cancel').onclick=()=>{if(S)askEnd('exit');};
+  $('#lvend').addEventListener('click',e=>{const b=e.target.closest('[data-lve]');if(b)endAct(b.dataset.lve);});
+  $('#lv_min').onclick=minimize;
+  $('#lv_done').onclick=requestFinish;
+  $('#lvmini').onclick=openLive;
+  $('#lv_title').onclick=()=>titlePanel($('#lv_details').hidden);
+  $('#lv_cancel_correction').onclick=closeCorrection;
+  const saveBusy=document.createElement('button');saveBusy.type='button';saveBusy.className='ghost';saveBusy.textContent=ux('saveAsIs');saveBusy.dataset.lvb='save';
+  $('#lvbusy [data-lvb=cont]').after(saveBusy);
+  $('#lvbusy').addEventListener('click',e=>{const b=e.target.closest('[data-lvb]');if(b)busyAct(b.dataset.lvb);});
+  $('#lv_exercises').addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(b?.dataset.liveEx!=null)selectExercise(+b.dataset.liveEx,'nav');
+    else if(b?.hasAttribute('data-live-search'))revealEntry('#lv_exercises [data-live-search]');
+  });
+  $('#lv_next').addEventListener('click',e=>{
+    const b=e.target.closest('[data-live-next]');if(b)selectExercise(+b.dataset.liveNext,'name');
+  });
+  $('#lv_set_action').onclick=e=>{
+    if(!S)return;
+    const st=currentView(), entry=st.entry; if(!entry)return;
+    if(e.currentTarget.dataset.liveAction==='next'){selectExercise(nextExerciseIndex(entry),'name');return;}
+    if(e.currentTarget.dataset.liveAction==='finish'){requestFinish();return;}
+    const k=entry.sets.indexOf(st.set);if(k>=0)mark(entry,k,'focus');
+  };
+  $('#lv').addEventListener('keydown',e=>{
+    if(e.isComposing||e.defaultPrevented)return;
+    const input=e.target.closest('[data-f]');
+    if(e.key==='Enter'&&input){
+      e.preventDefault();e.stopPropagation();
+      if(input.dataset.f==='w')input.closest('tr').querySelector('[data-f=r]').focus();
+      else input.blur();
+      return;
+    }
+    if(e.key!=='Escape'||!dismissWorkoutInner(e.target))return;
+    e.preventDefault();e.stopImmediatePropagation();
+  },true);
+  for(const id of watchFields)$(id).addEventListener('input',()=>{if(S)sessionWatch.set(S,watchFields.map(key=>$(key).value));});
+  $('#lv_name_edit').addEventListener('input',e=>{
+    if(!S)return;
+    S.title=e.target.value;showWorkoutName();save();C.onLocal();
+  });
   $('#lv_gym').addEventListener('change', e => {
+    if(!S)return;
+    if(hasCompleted()&&S.gym){e.target.value=S.gym;return;}
     if (e.target.value === '__new') { const n = (prompt('Название зала') || '').trim(); if (n) S.gym = n; }
     else S.gym = e.target.value;
+    for(const row of S.list)if(row.sets.some(s=>!s.done))row.rec=recFor(row);
     $('#lv_err').textContent = ''; save(); render();
   });
   // Safari при открытых подсказках (datalist) по Enter только выбирает подсказку и форму не отправляет —
@@ -477,7 +930,8 @@ export function initLive(ctx) {
   $('#lv_q').addEventListener('keydown', e => { if (e.key === 'Escape' && replaceAt >= 0) { e.stopPropagation(); resetReplace(); } });
   $('#lv_list').addEventListener('submit', e => {
     e.preventDefault();
-    const f = e.target, li = f.closest('.lvx'), i = +li.dataset.i, ex = S.list[i];
+    const f=e.target,li=f.closest('.lvx'), i=+li.dataset.i, ex=S?.list[i];
+    if(!ex||correction?.session===S)return;
     if (f.dataset.stf != null) {
       const v = num(f.querySelector('input').value);
       if (!(v > 0 && v <= 50)) { f.querySelector('input').focus(); $('#lv_say').textContent = 'Шаг — число от 0,5 до 50 кг'; return; }
@@ -490,49 +944,55 @@ export function initLive(ctx) {
       // подходы, которые уже отмечены, остаются; несделанные заменяются строкой
       const kept = ex.sets.filter(x => x.done);
       ex.sets = [...kept, ...Array.from({length: n}, () => ({w, r: p.r, done: true, k: 'n'}))];
-      if (p.wt !== 'total') ex.wt = p.wt;
+      if(p.wt!=='total'&&!kept.length)ex.wt=p.wt;
       save(); render(); focusIn(i, '[data-all]');
       $('#lv_say').textContent = `Записано: ${n} × ${p.r}${w !== '' ? ` по ${fmt(w)} кг` : ''}`;
       $('#lv_prog').textContent = progTxt();
     }
   });
-  $('#lv_list').addEventListener('input', e => {
-    const t = e.target, li = t.closest('.lvx');
-    if (!li || !t.dataset.f) return;
-    const s = S.list[+li.dataset.i].sets[+t.dataset.k], v = t.value.trim();
-    s[t.dataset.f] = v === '' ? '' : num(v) ?? '';
-    save();
+  $('#lv_list').addEventListener('focusin',e=>{
+    selectOverviewExercise(e.target);
+    const x=e.target.closest('[data-f]'),i=+(x?.closest('.lvx')?.dataset.i??-1);
+    if(!x||!S?.list[i]||x.readOnly)return;
+    const st=currentView();st.set=S.list[i].sets[+x.dataset.k];renderAction();
   });
-  $('#lv_list').addEventListener('change', e => {
-    const t = e.target;
-    if (t.dataset.f !== 'w' || !S) return;
-    const li = t.closest('.lvx'), i = +li.dataset.i, k = t.dataset.k;
-    render();
-    $('#lv_list').children[i]?.querySelector(`[data-snap][data-k="${k}"]`) && ($('#lv_say').textContent = 'Такой вес не собрать блинами — выбери ближайший');
-  });
-  $('#lv_list').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const li = b.closest('.lvx'), i = li ? +li.dataset.i : -1, ex = S.list[i];
-    if (b.dataset.ok != null) {
-      const k = b.dataset.ok, s = ex.sets[+k];
-      if (!s.done && !(num(s.r) > 0)) {
-        // пустые поля — берём прошлый результат из подсказки в поле
-        const inR = li.querySelector(`[data-f=r][data-k="${k}"]`), inW = li.querySelector(`[data-f=w][data-k="${k}"]`);
-        if (!inR.placeholder) { inR.focus(); $('#lv_say').textContent = 'Впиши повторы этого подхода'; return; }
-        s.r = num(inR.placeholder); inR.value = inR.placeholder;
-        if (s.w === '' && inW.placeholder) { s.w = num(inW.placeholder); inW.value = inW.placeholder; }
-      }
-      s.done = !s.done; save();
-      b.setAttribute('aria-pressed', s.done); b.closest('tr').classList.toggle('done', s.done);
-      if (s.done) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (s.k !== 'w' && restAuto()) startRest(); }
-      $('#lv_prog').textContent = progTxt();
-      return;
+  $('#lv_list').addEventListener('input',e=>updateSetInput(e.target));
+  $('#lv_list').addEventListener('click',e=>{
+    if(!S)return;
+    selectOverviewExercise(e.target);
+    const b=e.target.closest('button');if(!b)return;
+    const li=b.closest('.lvx'),i=+(li?.dataset.i??-1),ex=S.list[i];if(!ex)return;
+    if(b.dataset.liveNext!=null){selectExercise(+b.dataset.liveNext,'name');return;}
+    if(b.dataset.liveMode){
+      const mode=b.dataset.liveMode==='table'?'table':'focus';
+      viewChoice=mode;ls.set(VKEY,mode);render();
+      const selector=matchMedia('(max-height:640px)').matches?'[data-more]':`.lv-mode [data-live-mode="${mode}"]`;
+      focusIn(i,selector);return;
     }
-    if (b.dataset.st != null) {
-      const k = b.dataset.st, s = ex.sets[+k]; s.k = {n: 'w', w: 'd', d: 'n'}[s.k || 'n'];
+    if(b.hasAttribute('data-live-weight')){
+      const st=currentView();st.weight.add(ex);render();
+      focusFields(i,ex.sets.indexOf(st.set),'w');return;
+    }
+    if(b.dataset.liveSelectSet!=null){
+      const k=+b.dataset.liveSelectSet;selectSet(ex,k,!!ex.sets[k]?.done);return;
+    }
+    if(b.dataset.ok!=null){mark(ex,+b.dataset.ok,'table');return;}
+    if(b.dataset.wd!=null||b.dataset.repStep!=null){changeStep(ex,+b.dataset.k,b.dataset.wd!=null?'w':'r',+(b.dataset.wd??b.dataset.repStep));return;}
+    if(b.dataset.snap!=null){
+      const k=+b.dataset.k, set=ex.sets[k], copy=editFor(ex,set);
+      if(set.done&&!copy)return;
+      (copy?.value||set).w=+b.dataset.snap;
+      if(copy)copy.badWeight=false;else save();
+      render();focusFields(i,k,'w');
+      $('#lv_say').textContent=ux(exerciseUnits(ex).w)+' '+fmt(+b.dataset.snap);return;
+    }
+    if(correction?.session===S&&!b.hasAttribute('data-more')){
+      $('#lv_say').textContent=ux('pendingCorrection');return;
+    }
+    if (b.dataset.st != null||b.dataset.liveCycleType!=null) {
+      const k=b.dataset.st??b.dataset.liveCycleType, s = ex.sets[+k];if(s.done)return;s.k = {n: 'w', w: 'd', d: 'n'}[s.k || 'n'];
       save(); render();
-      $('#lv_list').children[i]?.querySelector(`[data-st="${k}"]`)?.focus();
+      focusIn(i,viewStyle()==='focus'?'[data-more]':`[data-st="${k}"]`);
       $('#lv_say').textContent = `Подход ${+k + 1}: ${SET_T[s.k]}`;
       return;
     }
@@ -542,54 +1002,39 @@ export function initLive(ctx) {
       const key = own ? own.id : B[0], off = (ex.band || bandOf(ex)) === key;
       const at = setCond(S.list, i, 'band', off ? null : key), e2 = S.list[at];
       e2.l = off ? '' : own ? `${own.n} (${own.lo ? fmt(own.lo) + '–' : 'до '}${fmt(own.hi)} кг)` : `${B[1]} резинка (${B[2]}–${B[3]} кг)`;
+      e2.rec=recFor(e2);const st=currentView();st.entry=e2;st.set=e2.sets.find(s=>!s.done)||null;
       save(); render(); $('#lv_list').children[at]?.querySelector(`[data-band="${key}"]`)?.focus();
       $('#lv_say').textContent = e2.l ? `Резинка: ${own ? own.n : B[1]}${at !== i ? ' · сделанные подходы сохранены' : ''}` : 'Резинка не выбрана'; return;
     }
     if (b.dataset.tech != null) { C.openTech && C.openTech(ex.ex); return; }
-    if (b.dataset.wd != null) {
-      const k = +b.dataset.k, s = ex.sets[k], st = stepOf(ex), cur = num(s.w) || 0;
-      // −/+ ведут к ближайшему собираемому весу, дальше — шагами
-      const nx = +b.dataset.wd > 0 ? Math.floor(cur / st + 1e-9) * st + st : Math.ceil(cur / st - 1e-9) * st - st;
-      s.w = Math.max(0, +nx.toFixed(3)); save(); render();
-      $('#lv_list').children[i]?.querySelector(`[data-wd="${b.dataset.wd}"][data-k="${k}"]`)?.focus();
-      $('#lv_say').textContent = `Вес ${fmt(s.w)} кг`; return;
-    }
-    if (b.dataset.snap != null) {
-      const k = +b.dataset.k; ex.sets[k].w = +b.dataset.snap; save(); render();
-      $('#lv_list').children[i]?.querySelector(`[data-f=w][data-k="${k}"]`)?.focus();
-      $('#lv_say').textContent = `Вес ${fmt(+b.dataset.snap)} кг`; return;
-    }
     if (b.dataset.stp != null || b.dataset.more != null || b.dataset.line != null) {
       const box = li.querySelector(b.dataset.stp != null ? '.lvsteps' : b.dataset.more != null ? '.lvmenu' : '.lvline'), on = box.hidden;
       box.hidden = !on; b.setAttribute('aria-expanded', on);
-      if (on && b.dataset.line != null) box.querySelector('input').focus();
+      if(on&&b.dataset.line!=null)box.querySelector('input').focus();
+      if(on&&b.dataset.stp!=null)box.querySelector('button').focus();
       return;
     }
     if (b.dataset.stv != null) { setStep(ex, +b.dataset.stv); focusIn(i, '[data-stp]'); return; }
     if (b.dataset.stother != null) { const f = li.querySelector('.lvstf'); f.hidden = false; f.querySelector('input').focus(); return; }
     if (b.dataset.help != null) { C.openHelp && C.openHelp(b.dataset.help); return; }
     if (b.dataset.back != null) {
-      const k = +b.dataset.back; ex.sets[k].w = ex.rec.w; if (!(num(ex.sets[k].r) > 0)) ex.sets[k].r = ex.rec.r;
+      const k=+b.dataset.back;if(ex.sets[k].done||!ex.rec)return;
+      ex.sets[k].w=ex.rec.w;
       save(); render(); focusIn(i, `[data-f=w][data-k="${k}"]`); $('#lv_say').textContent = `Вес ${fmt(ex.rec.w)} кг`; return;
     }
-    if (b.dataset.all != null) {
-      let n = 0;
-      for (const s of ex.sets) {
-        if (s.done) continue;
-        // пустые повторы — из прошлого раза (как у галочки), без повторов подход не отмечаем
-        const k = ex.sets.indexOf(s), inR = li.querySelector(`[data-f=r][data-k="${k}"]`), inW = li.querySelector(`[data-f=w][data-k="${k}"]`);
-        if (!(num(s.r) > 0) && inR?.placeholder) s.r = num(inR.placeholder);
-        if (s.w === '' && inW?.placeholder) s.w = num(inW.placeholder);
-        if (num(s.r) > 0) { s.done = true; n++; }
-      }
-      save(); render();
-      $('#lv_say').textContent = n ? `Отмечено подходов: ${n}` : 'Нечего отмечать — впиши повторы';
-      if (n && restAuto()) startRest();
+    if(b.dataset.all!=null){
+      let n=0, work=false;
+      for(let k=0;k<ex.sets.length;k++)if(flagSet(ex,k,li)){n++;work||=(ex.sets[k].k||'n')==='n';}
+      currentView().set=ex.sets.find(s=>!s.done)||null;
+      save();render();
+      if(n)feedback('marked');else $('#lv_say').textContent=ux('validation');
+      if(work&&restAuto()){startRest(undefined,ex);$('#lv_rpause').focus();}
+      else focusIn(i,'[data-more]');
       return;
     }
     if (b.dataset.var != null) {
       const pn = li.querySelector('.lvvar'), open = pn.hidden; pn.hidden = !open; b.setAttribute('aria-expanded', open);
-      if (open) li.querySelector('.lvmenu').hidden = true;
+      if(open){li.querySelector('.lvmenu').hidden=true;pn.querySelector('button')?.focus();}
       return;
     }
     if (b.dataset.cond != null) {
@@ -601,7 +1046,11 @@ export function initLive(ctx) {
       const at = setCond(S.list, i, key, v == null && (key === 'rom' || key === 'grip') ? 'norm' : v);
       if (key === 'nd') S.list[at].nd = v;
       if (key === 'sp' && v === 1 && resolve(S.list[at]).vid === 'db') S.list[at].nd = 1;
-      save(); render();
+      const changed=S.list[at];changed.rec=recFor(changed);
+      const st=currentView();st.entry=changed;st.set=changed.sets.find(s=>!s.done)||null;
+      save();render();
+      $('#lv_list').children[at].querySelector('.lvvar').hidden=false;
+      $('#lv_list').children[at].querySelector('[data-var]').setAttribute('aria-expanded','true');
       $('#lv_say').textContent = at !== i ? 'Новые условия — для оставшихся подходов, сделанные сохранены' : 'Условия варианта изменены';
       focusIn(at, str ? `[data-cond="${key}"][data-cs="${v || ''}"]` : `[data-cond="${key}"][data-cv="${v}"]`);
       return;
@@ -615,41 +1064,59 @@ export function initLive(ctx) {
       if (nv.vid === 'db' && (ex.nd === 1 || ex.nd === 2)) keep.nd = ex.nd;
       const ne = exEntry(name, Object.keys(keep).length ? keep : null), ownPlan = !!ne.plan;
       const {at, kept} = replaceEntry(S.list, i, ne);
-      if (!ownPlan && ne.plan) ne.rec = recFor(ne);
-      save(); render();
+      if(!ownPlan&&ne.plan)ne.rec=recFor(ne);
+      const st=currentView();st.entry=ne;st.set=ne.sets.find(s=>!s.done)||null;
+      save();render();
       $('#lv_say').textContent = `${b.dataset.ret != null ? 'Возврат' : 'Вариант'}: ${name}${kept ? ` · ${kept} подх. сохранено` : ''}`;
       focusIn(at, '[data-more]');
       return;
     }
     if (b.dataset.rep != null) {
       replaceAt = i; li.querySelector('.lvmenu').hidden = true; $('#lv_q').placeholder = `Чем заменить «${ex.ex}»?`; $('#lv_qb').textContent = 'Заменить';
-      $('#lv_q').focus(); $('#lv_say').textContent = `Выбери упражнение вместо «${ex.ex}»`;
+      revealEntry(`#lv_list [data-i="${i}"] [data-rep]`); $('#lv_say').textContent = `Выбери упражнение вместо «${ex.ex}»`;
       return;
     }
-    if (b.dataset.sadd != null) { const l = ex.sets[ex.sets.length - 1] || {w: '', r: ''}; ex.sets.push({w: l.w, r: l.r, done: false, k: l.k === 'w' ? 'n' : (l.k || 'n')}); }
-    else if (b.dataset.sdel != null) ex.sets.pop();
-    else if (b.dataset.xdel != null) { if (ex.sets.some(s => s.done) && !confirm(`Убрать «${ex.ex}» вместе с отмеченными подходами?`)) return; S.list.splice(i, 1); }
-    else if (b.dataset.up != null && i > 0) [S.list[i - 1], S.list[i]] = [S.list[i], S.list[i - 1]];
-    else if (b.dataset.down != null && i < S.list.length - 1) [S.list[i + 1], S.list[i]] = [S.list[i], S.list[i + 1]];
+    if(b.dataset.sadd!=null||b.dataset.liveMenuAdd!=null){
+      const last=ex.sets.at(-1), set={w:last?.w??'',r:last?.r??'',done:false,k:last?.k==='d'?'d':'n'};
+      ex.sets.push(set);currentView().set=set;save();render();feedback('addSetFeedback');
+      if(matchMedia('(max-height:640px)').matches)focusIn(i,'[data-more]');
+      else focusIn(i,'.lv-add-set');
+      return;
+    }
+    if(b.dataset.sdel!=null){if(ex.sets.length<2||ex.sets.at(-1).done)return;ex.sets.pop();}
+    else if(b.dataset.xdel!=null){if(ex.sets.some(s=>s.done)&&!confirm(`Убрать «${ex.ex}» вместе с отмеченными подходами?`))return;S.list.splice(i,1);}
+    else if(b.dataset.up!=null&&i>0)[S.list[i-1],S.list[i]]=[S.list[i],S.list[i-1]];
+    else if(b.dataset.down!=null&&i<S.list.length-1)[S.list[i+1],S.list[i]]=[S.list[i],S.list[i+1]];
     else return;
-    save(); render();
-    const k = b.dataset.up != null ? i - 1 : b.dataset.down != null ? i + 1 : i;
-    const sel = b.dataset.up != null ? `[data-up="${k}"]` : b.dataset.down != null ? `[data-down="${k}"]` : b.dataset.sadd != null ? `[data-sadd="${k}"]` : b.dataset.sdel != null ? `[data-sdel="${k}"],[data-sadd="${k}"]` : '#lv_q';
-    const f = $('#lv_list').querySelector(sel) || $('#lv_q');
-    (f.disabled ? $('#lv_q') : f).focus();
+    save();render();
+    const active=S.list.indexOf(currentView().entry);
+    if(active>=0)focusIn(active,'[data-more]');else revealEntry();
   });
-  $('#lv_rest').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.rd) {
-      if (S.restPause > 0) S.restPause += +b.dataset.rd;
-      else S.restEnd = Math.max(Date.now() + 1000, S.restEnd + +b.dataset.rd * 1000);
-      S.restFor = Math.max(S.restFor, S.restPause || Math.ceil((S.restEnd - Date.now()) / 1000));
-    } else if (b.dataset.rpause != null) {
-      if (S.restPause > 0) { S.restEnd = Date.now() + S.restPause * 1000; S.restPause = 0; $('#lv_say').textContent = 'Отдых продолжается'; }
-      else { S.restPause = Math.max(1, Math.ceil((S.restEnd - Date.now()) / 1000)); S.restEnd = 0; $('#lv_say').textContent = 'Отдых на паузе'; }
-    } else if (b.dataset.rskip != null) { S.restEnd = 0; S.restPause = 0; $('#lv_say').textContent = 'Отдых остановлен'; setTimeout(() => $('#lv_rbtn').focus(), 0); }
-    save(); renderTimer();
+  $('#lv_rest').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||!S)return;
+    // A trusted click can arrive between the deadline and the next scheduled paint.
+    if(S.restEnd&&S.restEnd<=Date.now()){renderTimer();return;}
+    const state=currentView(), rest=state.rest;
+    if(b.dataset.rd){
+      const d=+b.dataset.rd;
+      if(S.restPause>0)S.restPause=Math.max(1,Math.min(3600,S.restPause+d));
+      else S.restEnd=Math.max(Date.now()+1000,Math.min(Date.now()+3600000,S.restEnd+d*1000));
+      if(rest){rest.duration=Math.max(1,Math.min(3600,rest.duration+d));rest.changed=true;rest.remembered=false;}
+      S.restFor=Math.max(S.restFor,S.restPause||Math.ceil((S.restEnd-Date.now())/1000));
+    }else if(b.dataset.rpause!=null){
+      if(S.restPause>0){S.restEnd=Date.now()+S.restPause*1000;S.restPause=0;$('#lv_say').textContent=tr('Отдых продолжается');}
+      else{S.restPause=Math.max(1,Math.ceil((S.restEnd-Date.now())/1000));S.restEnd=0;$('#lv_say').textContent=tr('Отдых на паузе');}
+    }else if(b.dataset.rskip!=null){
+      S.restEnd=0;S.restPause=0;state.rest=null;$('#lv_say').textContent=tr('Отдых остановлен');
+      renderTimer();$('#lv_rbtn').focus();save();return;
+    }else if(b.dataset.rremember!=null){
+      if(!rest?.key||!rest.changed||rest.remembered)return;
+      const all=parseRestPreferences();all[rest.key]=rest.duration;
+      const ok=ls.set(RMAP,JSON.stringify(all));rest.remembered=ok;
+      feedback(ok?'remembered':'notRemembered');
+      if(ok)$('#lv_rpause').focus();
+    }else return;
+    save();renderTimer();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
   keepAwake();

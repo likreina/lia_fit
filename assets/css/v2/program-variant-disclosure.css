@@ -1,0 +1,22 @@
+/* Archive 04: a real state label on the existing native variation disclosure. */
+.pgrx .pgvh-details > .pgvh-summary { min-height:44px; border-radius:var(--r); }
+.pgrx .pgvh-details > .pgvh-summary::after { content:none; }
+.pgrx .pgvh-details > .pgvh-summary:focus-visible {
+  outline:2px solid var(--ink);
+  outline-offset:-2px;
+}
+.pgrx .pgvh-action {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--mute);
+  min-width:0;
+  overflow-wrap:anywhere;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.pgrx .pgvh-action svg { flex:none; }
+.pgrx .pgvh-details .pgvh-hide,
+.pgrx .pgvh-details[open] .pgvh-show { display:none; }
+.pgrx .pgvh-details[open] .pgvh-hide { display:inline; }
+.pgrx .pgvh-details[open] .pgvh-action svg { transform:rotate(180deg); }

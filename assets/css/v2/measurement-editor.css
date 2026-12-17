@@ -1,0 +1,64 @@
+/* UX‑15 · Archive 05 meas: a real date input, four facts, other measurements, note and Save. */
+#bv.ux-measurement-editor #bform {
+  background:var(--card);
+  border-radius:var(--rl);
+  width:min(560px,100%);
+  margin:0;
+  padding:var(--s2);
+  max-height:calc(var(--vvh,100dvh) - var(--s2) * 2);
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;
+}
+#bv.ux-measurement-editor #bform::before { display:none; }
+#bv.ux-measurement-editor .ux-measurement-fields {
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scroll-padding-block:var(--s0);
+}
+#bv.ux-measurement-editor #bvt { margin-inline-end:var(--step); overflow-wrap:anywhere; }
+#bv.ux-measurement-editor :is(.ux-measurement-main,#bextra) {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--s1);
+  margin-block:var(--s2);
+}
+#bv.ux-measurement-editor :is(label,input) { min-width:0; }
+#bv.ux-measurement-editor .ux-measurement-date { grid-column:1/-1; }
+#bv.ux-measurement-editor :is(input,summary,.x,.dfoot button) { min-height:var(--tap); }
+#bv.ux-measurement-editor .x { min-width:var(--tap); }
+#bv.ux-measurement-editor .bmore > summary {
+  display:list-item;
+  line-height:var(--section);
+  padding:calc((var(--tap) - var(--section)) / 2) 0;
+}
+#bv.ux-measurement-editor .dfoot {
+  position:static;
+  display:block;
+  margin:var(--s2) 0 0;
+  padding:var(--s0) 0;
+  border:0;
+  background:var(--card);
+  backdrop-filter:none;
+}
+#bv.ux-measurement-editor .dfoot .acts { width:100%; flex-direction:column; flex-wrap:nowrap; gap:var(--s0); }
+#bv.ux-measurement-editor .dfoot .primary { width:100%; min-height:var(--control); background:var(--acc); }
+#bv.ux-measurement-editor #berr:empty { display:none; }
+
+@media (max-width:599px) {
+  #bv.ux-measurement-editor:has(> #bform) { padding:0; align-items:end; }
+  #bv.ux-measurement-editor #bform {
+    width:100%;
+    max-height:var(--vvh,100dvh);
+    border-end-start-radius:var(--edge-square);
+    border-end-end-radius:var(--edge-square);
+    padding-inline:max(var(--s2),env(safe-area-inset-left)) max(var(--s2),env(safe-area-inset-right));
+    padding-block-end:max(var(--s2),env(safe-area-inset-bottom));
+    --edge-square:0;
+  }
+  #bv.ux-measurement-editor #bform > #bvt:first-child { margin-inline:var(--tap) 0; padding-inline:0; }
+}
+@media (min-width:600px) {
+  #bv.ux-measurement-editor:has(> #bform) { padding:var(--s2); align-items:safe center; }
+}

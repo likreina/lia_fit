@@ -1,13 +1,15 @@
-import {test, expect} from './fixtures.js';
+import {test, expect, openProfile, openProfileSwitcher} from './fixtures.js';
 
-// Меню профиля в шапке: список профилей, создание нового и возврат в свой дневник
-test('кнопка профиля в шапке: открыть профиль, создать новый и вернуться', async ({page, repo, errors}) => {
+// «Профиль» → переключатель: список, создание нового профиля и возврат в свой дневник
+test('навигация профиля и переключатель: открыть профиль, создать новый и вернуться', async ({page, repo, errors}) => {
   await page.addInitScript(() => { localStorage.setItem('lia_onb', 'later'); });
   await page.goto('/app/');
   await expect(page.locator('#splash')).toHaveCount(0);
+  await openProfile(page);
   const btn = page.locator('#pfbtn');
+  await expect(btn).toBeVisible();
   await expect(btn).toContainText('Мой дневник');
-  await btn.click();
+  await openProfileSwitcher(page);
   const menu = page.locator('#pfp');
   await expect(menu).toBeVisible();
   await expect(menu.locator('.pfi')).toHaveText([/Мой дневник/, /Тестовый профиль/]);
@@ -17,17 +19,21 @@ test('кнопка профиля в шапке: открыть профиль, 
   await expect(menu).toBeHidden();
 
   page.once('dialog', d => d.accept('Аня'));
-  await btn.click();
-  await menu.locator('[data-pfnew]').click();
-  await expect(page.locator('#pfbtn')).toContainText('Аня');
+  await openProfileSwitcher(page);
+  await Promise.all([page.waitForEvent('load'), menu.locator('[data-pfnew]').click()]);
   await expect(page.locator('#splash')).toHaveCount(0);
   // у нового профиля свой пустой дневник — сначала анкета
   await expect(page.locator('#onbv')).toBeVisible();
   await page.locator('#onb_later1').click();
   expect(await page.evaluate(() => localStorage.getItem('lia_profile'))).toMatch(/^p-/);
+  await openProfile(page);
+  await expect(btn).toBeVisible();
+  await expect(btn).toContainText('Аня');
 
-  await page.locator('#pfbtn').click();
+  await openProfileSwitcher(page);
   await expect(page.locator('#pfp .pfi')).toHaveText([/Мой дневник/, /Тестовый профиль/, /Аня/]);
-  await page.locator('#pfp .pfi', {hasText: 'Мой дневник'}).click();
+  await Promise.all([page.waitForEvent('load'), page.locator('#pfp .pfi', {hasText: 'Мой дневник'}).click()]);
+  await openProfile(page);
+  await expect(btn).toBeVisible();
   await expect(page.locator('#pfbtn')).toContainText('Мой дневник');
 });

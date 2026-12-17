@@ -78,6 +78,17 @@ for (const [width,height,target] of variants) {
     await page.keyboard.type('5×8');
     await expect(last).toHaveValue('5×8');
     await review.locator('#pg_cancel').click();
+    // Editing the preview makes it a dirty form: cover both decisions before checking that nothing was saved.
+    const leave=page.getByRole('dialog',{name:'Выйти без сохранения?'});
+    await expect(leave).toBeVisible();
+    await leave.getByRole('button',{name:'Остаться',exact:true}).click();
+    await expect(leave).toBeHidden();
+    await expect(last).toHaveValue('5×8');
+    expect(repo.puts).toHaveLength(0);
+    await review.locator('#pg_cancel').click();
+    await expect(leave).toBeVisible();
+    await leave.getByRole('button',{name:'Выйти',exact:true}).click();
+    await expect(leave).toBeHidden();
     await expect(review).toBeHidden();
     expect(repo.puts).toHaveLength(0);
     expect(repo.data.profile.programs).toEqual([]);

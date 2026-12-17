@@ -1,4 +1,4 @@
-import {test, expect, withToken, addBtn} from './fixtures.js';
+import {test, expect, withToken, addBtn, workoutAction} from './fixtures.js';
 
 test('виды спорта: выбор в профиле, запись бега отрезками, плавания и бокса', async ({page, repo, errors}) => {
   repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
@@ -38,7 +38,6 @@ test('виды спорта: выбор в профиле, запись бега
   const run = repo.data.profile.acts[0];
   expect(run).toMatchObject({type: 'run', sport: 'run', min: 26, km: 5, rpe: 7});
   expect(run.blocks[0].items).toEqual([{m: 1000, s: 310}, {m: 4000, s: 1220}]);
-  await expect(page.locator('#a_list')).toContainText('5 км · темп 5:06 мин/км');
 
   // плавание: бассейн 50 м, темп на 100 м
   await page.locator('#a_type').selectOption('swim');
@@ -57,6 +56,15 @@ test('виды спорта: выбор в профиле, запись бега
   await page.locator('#a_save').click();
   await expect.poll(() => repo.data.profile.acts?.length).toBe(3);
   expect(repo.data.profile.acts.find(a => a.type === 'box').blocks).toEqual([{kind: 'rounds', n: 6, work: 180, rest: 60}]);
+  // Сохранённый темп и отрезки проверяем в открытой карточке, а не в скрытом старом списке.
+  await page.goto('/app/#journal');
+  const runEntry = page.locator(`#wk [data-card="activity:${run.id}"]`);
+  await expect(runEntry).toContainText('5 км');
+  await runEntry.click();
+  const runDetail = page.locator('#workoutDetailBody');
+  await expect(runDetail).toBeVisible();
+  await expect(runDetail).toContainText('5 км · темп 5:06 мин/км');
+  await expect(runDetail.locator('.journal-sets li')).toHaveText([/1 км · 5:10/, /4 км · 20:20/]);
   // прогресс: общие показатели и карточки видов спорта с рекордом и целью
   await page.goto('/app/#sports');
   await expect(page.locator('.spall')).toContainText('Нагрузка');
@@ -79,8 +87,12 @@ test('старые «Другие тренировки» открываются 
   repo.data.profile = {wgoal: 3, pseed: 2, acts: [{id: 'a1', date: '2026-11-20', type: 'run', min: 30, km: 5, lvl: 'mid', hr: 150, n: 'парк'}]};
   await withToken(page);
   await page.goto('/app/#journal');
-  await expect(page.locator('#wk')).toContainText('5 км');
-  await page.locator('#wk [data-aed="a1"]').click();
+  const entry = page.locator('#wk [data-card="activity:a1"]');
+  await expect(entry).toContainText('5 км');
+  await entry.click();
+  await expect(page.locator('#workoutDetailBody')).toBeVisible();
+  await expect(page.locator('#workoutDetailBody')).toContainText('5 км');
+  await (await workoutAction(page,'[data-aed="a1"]')).click();
   await expect(page.locator('#a_segs .a_sm').first()).toHaveValue('5');
   await expect(page.locator('#a_segs .a_ss').first()).toHaveValue('30:00');
   await page.locator('#a_save').click();
@@ -90,13 +102,26 @@ test('старые «Другие тренировки» открываются 
 
 test('залы: полное название вместо кода — в журнале и в фильтре, записи не меняются', async ({page, repo, errors}) => {
   repo.data.profile = {wgoal: 3, pseed: 2};
-  repo.data.workouts = [{id: 'g1', date: '2026-12-01', gym: 'BF', items: [{ex: 'Присед со штангой', s: 3, r: 8, w: 40}]}];
+  repo.data.workouts = [
+    {id: 'g1', date: '2026-12-01', gym: 'BF', items: [{ex: 'Присед со штангой', s: 3, r: 8, w: 40}]},
+    {id: 'g2', date: '2026-11-29', gym: 'Зал Б', items: [{ex: 'Ягодичный мост', s: 3, r: 8, w: 50}]},
+  ];
   await withToken(page);
   await page.goto('/app/#profile');
   await page.locator('[data-gymn="BF"]').fill('Body Factory');
   await page.locator('#pf_gymf button[type=submit]').click();
   await expect.poll(() => repo.data.profile.gymNames?.BF).toBe('Body Factory');
   await page.goto('/app/#journal');
-  await expect(page.locator('#wk article').first()).toContainText('Body Factory');
-  expect(repo.data.workouts[0].gym).toBe('BF');
+  const entry = page.locator('#wk [data-card="g1"]');
+  await expect(entry).toHaveCount(1);
+  await entry.click();
+  const detail = page.locator('#workoutDetailBody');
+  await expect(detail).toBeVisible();
+  await expect(detail).toContainText('Body Factory');
+  await expect(detail).toContainText('Присед со штангой');
+  await page.goto('/app/#growth');
+  const filter = page.locator('#gyms');
+  await expect(filter).toBeVisible();
+  await expect(filter.locator('option[value="BF"]')).toHaveText('Body Factory');
+  expect(repo.data.workouts.find(w => w.id === 'g1').gym).toBe('BF');
 });

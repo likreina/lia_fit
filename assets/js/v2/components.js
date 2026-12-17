@@ -21,7 +21,7 @@ function stepValue(input, step) {
 
 function mountMenu(trigger, options) {
   const menu = document.getElementById(trigger.getAttribute('aria-controls'));
-  const items = [...menu.querySelectorAll('[role=menuitem]')];
+  const items = () => [...menu.querySelectorAll('[role=menuitem]:not([hidden]):not(:disabled)')];
   function close(restore) {
     menu.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
@@ -30,7 +30,7 @@ function mountMenu(trigger, options) {
   function open(index) {
     menu.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
-    items.at(index).focus();
+    items().at(index)?.focus();
   }
   trigger.addEventListener('click', () => menu.hidden ? open(0) : close(true), options);
   trigger.addEventListener('keydown', e => {
@@ -40,7 +40,8 @@ function mountMenu(trigger, options) {
     }
   }, options);
   menu.addEventListener('keydown', e => {
-    const index = items.indexOf(e.target);
+    const active = items();
+    const index = active.indexOf(e.target);
     if (e.key === 'Escape') {
       e.preventDefault();
       close(true);
@@ -49,8 +50,8 @@ function mountMenu(trigger, options) {
     } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       const delta = e.key === 'ArrowDown' ? 1 : -1;
-      const next = (index + delta + items.length) % items.length;
-      items[e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : next].focus();
+      const next = (index + delta + active.length) % active.length;
+      active[e.key === 'Home' ? 0 : e.key === 'End' ? active.length - 1 : next]?.focus();
     }
   }, options);
   // До showModal возвращаем фокус к видимой кнопке, чтобы dialog запомнил её.

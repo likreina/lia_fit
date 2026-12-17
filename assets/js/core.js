@@ -26,7 +26,7 @@ export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
 // Подходы длиннее 10 — это выносливость, у них свои рекорды (вес на это число повторов).
 export const E1_MAX=10;
 export const e1s=(w,r)=>r>0&&r<=E1_MAX?e1(w,r):null;
-export const prTxt=p=>p.kind==='reps'?repT(p.r,p.ex):`${fmt(p.w)} кг × ${p.r}`;
+export const prTxt=p=>p.kind==='assist'?`помощь ${fmt(p.aw)} кг × ${p.r}`:p.kind==='reps'?repT(p.r,p.ex)+(p.aw!=null?` с помощью ${fmt(p.aw)} кг`:''):`${fmt(p.w)} кг × ${p.r}`;
 // Прогресс упражнения — по расчётному 1ПМ: вес и повторы приводятся к одному максимуму,
 // поэтому тяжёлые подходы на 4 и лёгкие на 12 сравнимы (периодизация не искажает итог).
 // Берётся лучший подход из первых k тренировок и из последних k. Рядом — тоннаж за тренировку.
@@ -57,6 +57,15 @@ export const live=W=>W.filter(w=>!w.arch);
 // (compKey: вариант, тренажёр или зал, число гантелей, степ, опора, помощь) — по ряду последней записи.
 // Переход 10 кг × 8 без степа → 8 кг × 8 со степа — это два ряда, а не «−20 % силы».
 // Неуточнённый вес (неизвестно число гантелей) в расчёты не входит; вес на гравитроне — помощь.
+// Expand only for calculations. History and editing keep the original item and index.
+export function workoutFacts(item){
+  if(!Array.isArray(item.sets)||!item.sets.length)return [item];
+  const base={...item};
+  delete base.sets;
+  delete base.w1;
+  return item.sets.filter(Boolean).map(set=>({...base,...set,s:1,w:set.w??null,r:set.r??null,
+    wu:!!(item.wu||set.wu||set.k==='w')}));
+}
 export function groups(W){
   const g=new Map();
   for(const w of W)for(const it of (w.items||[])){
@@ -71,16 +80,18 @@ export function groups(W){
     x.ex=x.names.size>1?(famName(x.key)||x.rows[x.rows.length-1].ex):x.ex;
     // архивные записи (w.arch) видны в истории, но не участвуют в рекордах и динамике
     // разминочные подходы (wu) видны в истории, но не влияют на рекорды и прогресс
-    const calc=r=>r.asW?{...r,w:0}:r;
-    const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).filter(r=>!r.wu&&!r.amb).map(calc);x.arch=!x.rows.some(r=>!r.arch);
+    // гравитрон: вписанный вес — помощь (aw); в силовые расчёты он не входит (w:0), но сравнение по помощи идёт отдельно
+    const calc=r=>r.asW?{...r,aw:+(r.w1??r.w)||0,w:0}:r;
+    const cur=(x.rows.some(r=>!r.arch)?x.rows.filter(r=>!r.arch):x.rows).flatMap(workoutFacts).map(asExt).filter(r=>!r.wu&&!r.amb).map(calc);x.arch=!x.rows.some(r=>!r.arch);
     // ряды сопоставимости, свежий — первым
     const S=new Map();for(const r of cur){if(!S.has(r.ck))S.set(r.ck,[]);S.get(r.ck).push(r)}
     x.series=[...S.entries()].map(([ck,rows])=>({ck,rows,last:rows[rows.length-1].date})).sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:0);
     const main=x.series[0]?.rows||[];
-    const wr=main.filter(r=>r.w>0);x.weighted=x.rows.some(r=>r.w>0&&!r.asW);
+    const wr=main.filter(r=>r.w>0);x.weighted=wr.length>0||x.rows.some(r=>r.w>0&&!r.asW);
     x.first=wr[0];x.last=wr[wr.length-1]||x.rows.filter(r=>r.w>0).pop();
     x.best=wr.reduce((m,r)=>Math.max(m,e1s(r.w,r.r)||0),0);
-    const rp=repProgress(main);x.chg=rp?rp.pct:null;
+    // П-5: у гравитрона одна история при любой помощи; процент повторов честен только при одной помощи
+    const rp=main.some(r=>r.asW)&&new Set(main.map(r=>r.aw)).size>1?null:repProgress(main);x.chg=rp?rp.pct:null;
   }
   return [...g.values()].sort((a,b)=>a.ex.localeCompare(b.ex,'ru'));
 }
@@ -116,7 +127,8 @@ export const extW=it=>it&&it.w>0?it.w*ndOf(it):(it?.w??null);
 export const sidesOf=it=>{if(it.sd===1||it.sd===2)return it.sd;const t=wtOf(it),u=resolve(it).uni;if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!u?1:2;return u?2:1};
 // тоннаж записи: подходы × повторы × внешний вес × стороны (по каждому подходу, если они записаны отдельно)
 // F-02: вес на гравитроне — помощь (противовес), а не поднятый вес: в тоннаж не входит
-export const tonOf=it=>{if(isAssistW(it))return 0;const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
+// R16: при неизвестном числе гантелей тоннаж неизвестен (null), а не считается по одной гантели
+export const tonOf=it=>{if(isAssistW(it))return 0;if(ndAmb(it))return null;const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return it.sets.reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
 // Силовой тоннаж учитывает только внешнее отягощение.
 export const workoutTon=w=>(w.items||[]).reduce((sum,i)=>sum+tonOf(i),0);
 // старое имя: нагрузка на ногу в болгарских — то же, что внешний вес
@@ -124,7 +136,7 @@ export const legFromArms=r=>ndOf(r)===2&&r.w>0?r.w*2:null;
 export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const n=ndOf(r);return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+WTL[wtOf(r)]};
 // строки истории → строки с внешним весом (w) и вписанным (w1): все расчёты силы — по внешнему весу
 export const asExt=r=>{if(r&&r.w1!=null)return r;const w=extW(r);return w===r.w?r:{...r,w1:r.w,w}};
-export function recsOf(rows){const m=new Map();for(const r0 of rows){const r=asExt(r0);if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
+export function recsOf(rows){const m=new Map();for(const r0 of rows.flatMap(workoutFacts)){if(r0.wu)continue;const r=asExt(r0);if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}
 export const lastTxt=r=>[sr(r),wTxt(r),r.l||''].filter(Boolean).join(' · ');
 export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>0.001?'up':c<-0.001?'down':'flat'}">${c>0?'+':''}${Math.round(c*100)}%</span>`;
 export function csv(W){
@@ -163,12 +175,41 @@ export function legacyFixes(list){let n=0;const out=list.map(w=>{const gym=GREN[
     if(ex!==it.ex||m!==it.m||v!==it.v||wt!==it.wt){wc=true;n++;return {...it,ex,m,v,wt,orig:it.orig||{ex:it.ex,m:it.m,v:it.v,wt:it.wt}}}return it});
   if(wc){if(gym!==w.gym)n++;return {...w,gym,...(gym!==w.gym?{gym0:w.gym}:{}),items}}return w});return [out,n]}
 export const up=(l,x)=>l.filter(w=>w.id!==x.id).concat([x]);
+// Строка внутри тренировки для точечных операций: по iid, иначе по месту и отпечатку, иначе по единственному совпадению отпечатка
+export const rowFp=it=>[it?.ex,it?.s,it?.r,it?.w,it?.wt].join('|');
+export const wFp=w=>JSON.stringify(w);
+export function findRow(items,c){if(!Array.isArray(items)||!c)return -1;if(c.iid!=null)return items.findIndex(it=>it?.iid===c.iid);
+  if(Number.isInteger(c.ii)&&items[c.ii]&&rowFp(items[c.ii])===c.fp)return c.ii;const m=items.flatMap((it,i)=>it&&rowFp(it)===c.fp?[i]:[]);return m.length===1?m[0]:-1}
+// П-10: меняется только поле nd выбранных строк и только если оно всё ещё равно from — правки, сделанные после, не затираются
+function ndOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get(c.wid)||by.set(c.wid,[]).get(c.wid)).push(c);
+  return W.map(w=>{const L=by.get(w.id);if(!L||!Array.isArray(w.items))return w;let items=null;
+    for(const c of L){const i=findRow(items||w.items,c);if(i<0)continue;const it=(items||w.items)[i];if(it.ex!==c.ex||(it.nd??null)!==(c.from??null))continue;
+      const n={...it};if(c.to==null)delete n.nd;else n.nd=c.to;items=items||[...w.items];items[i]=n}
+    return items?{...w,items}:w})}
+// R-05/П-10: уточнение старых записей (legacy-fix.js) — меняются только поля ex, m, v, wt строки и зал тренировки,
+// и только если они всё ещё равны from: поздние правки тех же тренировок сохраняются, повтор ничего не меняет
+const FXK=['ex','m','v','wt'];
+function fixOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get(c.wid)||by.set(c.wid,[]).get(c.wid)).push(c);
+  return W.map(w=>{const L=by.get(w.id);if(!L)return w;let items=null,r=null;
+    for(const c of L){
+      if(c.gym){if((w.gym??null)===(c.gym.from??null)){r=r||{};r.gym=c.gym.to;r.g0=c.g0}continue}
+      if(!Array.isArray(w.items))continue;const i=findRow(items||w.items,c);if(i<0)continue;const it=(items||w.items)[i];
+      if(!FXK.every(k=>(it[k]??null)===(c.from?.[k]??null)))continue;
+      const n={...it};for(const k of FXK){if(c.to?.[k]==null)delete n[k];else n[k]=c.to[k]}
+      if(c.orig===null)delete n.orig;else if(c.orig&&!n.orig)n.orig=c.orig;
+      items=items||[...w.items];items[i]=n}
+    if(!items&&!r)return w;const o={...w,...(items?{items}:{})};
+    if(r){if(r.gym==null)delete o.gym;else o.gym=r.gym;if(r.g0==null)delete o.gym0;else o.gym0=r.g0}
+    return o})}
 // Операции над состоянием {workouts, body, muscles?}; muscles — своя разметка мышц по упражнениям
 export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;switch(o.t){
   case 'all':{const r={...S,workouts:o.list,body:o.body||b};if(o.muscles)r.muscles=o.muscles;if(o.machines)r.machines=o.machines;for(const k of ['profile','food','water'])if(o[k])r[k]=o[k];return r}
   case 'up':return {...S,workouts:up(w,o.w)};
+  case 'nd':return {...S,workouts:ndOp(w,o.ch)};
+  case 'fix':return {...S,workouts:fixOp(w,o.ch)};
   // пачка тренировок (загрузка дневника): del — id, которые заменяются
-  case 'ups':return {...S,workouts:o.list.reduce(up,w.filter(x=>!(o.del||[]).includes(x.id)))};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
+  // dfp — отпечатки заменяемых тренировок на момент выбора: если тренировку с тех пор изменили (на другом устройстве), она остаётся
+  case 'ups':return {...S,workouts:o.list.reduce(up,w.filter(x=>!(o.del||[]).includes(x.id)||(o.dfp&&o.dfp[x.id]!==wFp(x))))};case 'del':return {...S,workouts:w.filter(x=>x.id!==o.id)};
   case 'bup':return {...S,body:up(b,o.m)};case 'bups':return {...S,body:o.list.reduce(up,b)};
   case 'aups':{const P={...(S.profile||{})};P.acts=o.list.reduce(up,P.acts||[]);return {...S,profile:P}}case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};
@@ -177,7 +218,7 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'fdel':return {...S,food:(S.food||[]).filter(x=>x.id!==o.id)};
   case 'wat':{const w={...(S.water||{})};if(o.ml>0)w[o.date]=o.ml;else delete w[o.date];return {...S,water:w}}
   // шаги за день и «другие» тренировки (бег, йога…) — в анкете, отдельными операциями, чтобы устройства не затирали друг друга
-  case 'stp':{const P={...(S.profile||{})},m={...(P.steps||{})};if(o.n>0)m[o.date]=o.n;else delete m[o.date];P.steps=m;return {...S,profile:P}}
+  case 'stp':{const P={...(S.profile||{})},m={...(P.steps||{})};if(o.n>0||(o.n===0&&o.recorded))m[o.date]=o.n;else delete m[o.date];P.steps=m;return {...S,profile:P}}
   case 'aup':{const P={...(S.profile||{})};P.acts=up(P.acts||[],o.a);return {...S,profile:P}}
   case 'adel':{const P={...(S.profile||{})};P.acts=(P.acts||[]).filter(x=>x.id!==o.id);return {...S,profile:P}}
   case 'mus':{const m={...(S.muscles||{})};if(o.map)m[o.ex]=o.map;else delete m[o.ex];return {...S,muscles:m}}
@@ -198,15 +239,34 @@ export const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,b=a%10;return a>1
 export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;return W.filter(w=>{const d=Date.parse(w.date);return d>=from&&d<=t}).length/4}
 // Рекорды тренировки: подходы, где расчётная сила (≈1ПМ) — или повторы без веса —
 // больше, чем в любой более ранней тренировке с этим упражнением
+// S3 (этап 2, 06-architecture): записи истории по ключу сопоставимости строятся один раз на массив тренировок,
+// а не заново для каждого подхода каждой тренировки (Обзор и экспорт спрашивают рекорды всех тренировок подряд:
+// было O(N²·k²)). Массив дневника не меняется на месте (applyOps возвращает новый), поэтому индекс по ссылке верен;
+// на случай правки на месте сверяются длина и последний элемент.
+const PRX=new WeakMap();
+function prIndex(W){
+  const c=PRX.get(W);if(c&&c.n===W.length&&c.last===W[W.length-1])return c.m;
+  const m=new Map();
+  for(const x of W)for(const i of (x.items||[]).flatMap(workoutFacts)){if(i.wu)continue;const ck=compKey(i,x.gym);let L=m.get(ck);if(!L)m.set(ck,L=[]);L.push({id:x.id,date:x.date,i})}
+  PRX.set(W,{n:W.length,last:W[W.length-1],m});return m;
+}
 export function prsOf(W,w){
-  const res=[];
-  for(const it0 of w.items||[]){
+  const res=[],IX=prIndex(W),before=ck=>(IX.get(ck)||[]).filter(e=>e.id!==w.id&&e.date<w.date).map(e=>e.i);
+  for(const it0 of (w.items||[]).flatMap(workoutFacts)){
     // R-01/R-03: неуточнённый вес (неизвестно число гантелей) рекордом не считается и с ним не сравнивают;
     // вес на гравитроне — помощь, а не отягощение: рекорд там — повторы при той же помощи
     if(it0.wu||ndAmb(it0))continue;const asW=isAssistW(it0),it=asW?{...it0,w:0}:asExt(it0);
+    // П-5: гравитрон — одна история при любой помощи. Рекорд помощи: меньше помощи на это или большее число
+    // повторов, чем когда-либо (огибающая, как в ядре metrics.envelope); рекорд повторов — больше повторов
+    // при той же или меньшей помощи
+    if(asW){const ck=compKey(it0,w.gym),a=+it0.w||0,prev=before(ck).filter(i=>i.r>0);
+      if(!prev.length||!(it0.r>0))continue;const harder=prev.filter(i=>i.r>=it0.r),eq=prev.filter(i=>(+i.w||0)>=a);
+      if(harder.length&&a<Math.min(...harder.map(i=>+i.w||0)))res.push({...it,aw:a,kind:'assist',prev:Math.min(...harder.map(i=>+i.w||0))});
+      else if(eq.length&&it0.r>Math.max(...eq.map(i=>i.r)))res.push({...it,aw:a,kind:'reps',prev:Math.max(...eq.map(i=>i.r))});
+      continue}
     // рекорд — только среди сопоставимых: тот же ключ (семейство, вариант, тренажёр/зал, число гантелей,
     // степ, опора, помощь), а не то же название — синонимы одного варианта сравниваются вместе (EX-10)
-    const ck=compKey(it0,w.gym),prev=W.filter(x=>x.id!==w.id&&x.date<w.date).flatMap(x=>(x.items||[]).filter(i=>!i.wu&&!ndAmb(i)&&compKey(i,x.gym)===ck).map(i=>asW?{...i,w:0}:asExt(i)));
+    const ck=compKey(it0,w.gym),prev=before(ck).filter(i=>!ndAmb(i)).map(asExt);
     if(!prev.length)continue;
     if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо
@@ -220,3 +280,60 @@ export function prsOf(W,w){
 export const MEAS_MAIN=[['w','Вес','кг'],['waist','Талия','см'],['hips','Бёдра','см'],['thigh','Одно бедро','см']];
 export const MEAS_EXTRA=[['belly','Живот'],['chest','Грудь'],['underbust','Под грудью'],['neck','Шея'],['arm','Рука (бицепс)'],['delt','Дельта'],['forearm','Предплечье'],['knee','Над коленом'],['calf','Голень']];
 export const MEAS_KEYS=[...MEAS_MAIN.map(x=>x[0]),...MEAS_EXTRA.map(x=>x[0])];
+
+// D01. Сравниваем только при отправке. Локальное воспроизведение очереди
+// по-прежнему показывает собственную версию, даже при конфликте с облаком.
+export class WorkoutConflict extends Error {}
+const equalValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+export function reconcileWorkout(before,local,remote){
+  if(equalValue(remote,before)||equalValue(remote,local))return local;
+  if(!remote||!before||remote.id!==before.id||local.id!==before.id)throw new WorkoutConflict();
+  const merged={...remote};
+
+  for(const key of new Set([...Object.keys(before),...Object.keys(local)])){
+    if(equalValue(local[key],before[key])||equalValue(remote[key],local[key]))continue;
+    if(!equalValue(remote[key],before[key])){
+      if(key!=='items'||![before,local,remote].every(w=>Array.isArray(w.items)&&w.items.length===before.items.length))throw new WorkoutConflict();
+      // Не склеиваем замену упражнения, перестановку, дубли ID или неизвестные
+      // старые строки по одному лишь индексу. Подходы остаются единым полем.
+      const ids=new Set();
+      merged.items=before.items.map((row,i)=>{
+        const a=local.items[i],b=remote.items[i],id=row.iid??row.id;
+        if(!id||ids.has(id)||[a,b].some(x=>x.id!==row.id||x.iid!==row.iid||x.ex!==row.ex))throw new WorkoutConflict();
+        ids.add(id);
+        if(equalValue(a,row))return b;
+        if(equalValue(b,row)||equalValue(a,b))return a;
+        // Вес и единицы измерения или подходы могут зависеть друг от друга.
+        // Безопасно отделяем от них правку заметки.
+        const onlyNote=x=>equalValue({...x,n:null},{...row,n:null});
+        if(!onlyNote(a)&&!onlyNote(b)&&!equalValue({...a,n:null},{...b,n:null}))throw new WorkoutConflict();
+        return reconcileWorkout(row,a,b);
+      });
+      continue;
+    }
+    if(Object.hasOwn(local,key))Object.defineProperty(merged,key,{value:local[key],enumerable:true,configurable:true,writable:true});
+    else delete merged[key];
+  }
+  return merged;
+}
+// Обратная дельта JSON вместо второй полной копии тренировки в localStorage.
+export function workoutBase(original,edited){
+  if(!original)return null;
+  const a=JSON.stringify(original), b=JSON.stringify(edited);
+  let i=0,j=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+  return [i,j,a.slice(i,a.length-j)];
+}
+function originalWorkout(op){
+  if(!op.before)return null;
+  const [i,j,old]=op.before,b=JSON.stringify(op.w);
+  return JSON.parse(b.slice(0,i)+old+b.slice(b.length-j));
+}
+export function applyRemoteOps(state,ops){
+  return ops.reduce((s,o)=>{
+    if(o.t!=='up'||!Object.hasOwn(o,'before'))return applyOps(s,[o]);
+    const w=reconcileWorkout(originalWorkout(o),o.w,s.workouts.find(x=>x.id===o.w.id)??null);
+    return applyOps(s,[{...o,w}]);
+  },state);
+}

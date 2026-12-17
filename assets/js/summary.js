@@ -99,6 +99,8 @@ export function periodStats(W, B, overrides, machines, today, len) {
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
   const missed = MUSCLES.filter(([k]) => !(t.per[k] > 0)).map(([k]) => k);
   return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: cur.reduce((a, w) => a + workoutTon(w), 0), prevTonnage: prev.reduce((a, w) => a + workoutTon(w), 0),
+    // R16: записи с неизвестным числом гантелей в тоннаж не входят — сколько их, показывается рядом с тоннажем
+    tonUnsure: cur.reduce((a, w) => a + (w.items || []).filter(i => !i.wu && ndAmb(i)).length, 0),
     prs, missed, per: t.per};
 }
 
@@ -151,7 +153,8 @@ export function digest(W, B, overrides, machines, from, to) {
   // сравниваются только сопоставимые записи: тот же вариант, тренажёр, число гантелей, степ, опора (раздел 10.2)
   // F-01: ключ — с залом; вес — внешний (2 гантели × вес); неизвестное число гантелей в силу не входит;
   // противовес гравитрона — не вес (сравниваются повторы)
-  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
+  // гравитрон: история одна (П-5), но процент повторов в сводке честен только при одинаковой помощи
+  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym) + (isAssistW(it) ? '|as:' + (+it.w || 0) : ''), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
   const names = new Map();
   for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
   const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;

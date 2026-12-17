@@ -1,3 +1,4 @@
+import {isAssistW} from './exercises.js';
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
@@ -5,6 +6,8 @@ import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA} from './core.
 import {MUSCLES, profileOf, muscleTonnage, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
+import {tr} from './i18n.js';
+import {localProgramReport} from './program-report-copy.js';
 
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
@@ -60,7 +63,7 @@ export function buildWorkbook(ExcelJS, data) {
       const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
       const isPr = prSet.has(w.id + '|' + it.ex);
       const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
-        wt: WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(e1Rec(it)),
+        wt: isAssistW(it) ? 'помощь' : WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(e1Rec(it)),
         pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
       if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
       if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
@@ -140,16 +143,16 @@ export function buildWorkbook(ExcelJS, data) {
   // 8. Итоги программ — те же строки, что на экране и в PDF (reportModel)
   const progsX = (PR.programs || []).filter(p => (p.done || []).some(x => !x.skip && x.wid));
   if (progsX.length) {
-    const ps = sheet(wb, 'Итоги программ', [['Программа', 'p', 26], ['Упражнение', 'ex', 30], ['Вариант', 'v', 34], ['Тренировок', 'n', 11],
-      ['Первый результат', 'a', 16], ['Последний результат', 'z', 18], ['Итог', 't', 48]]);
+    const ps = sheet(wb, 'Итоги программ', [[tr('Программа'), 'p', 26], [tr('Упражнение'), 'ex', 30], [tr('Вариант'), 'v', 34], [tr('Тренировок'), 'n', 11],
+      [tr('Первый результат'), 'a', 16], [tr('Последний результат'), 'z', 18], [tr('Итог'), 't', 48]]);
     for (const p of progsX) {
-      const M = reportModel(programResults(p, W, {bands: PR.bands || []}), planFact(p, W));
-      ps.addRow({p: p.name, ex: 'Сводка', t: M.tiles.map(([l, v, sm]) => `${l}: ${v}${sm ? ` (${sm})` : ''}`).join(' · ')}).font = {bold: true};
+      const M = localProgramReport(reportModel(programResults(p, W, {bands: PR.bands || []}), planFact(p, W)));
+      ps.addRow({p: p.name, ex: tr('Сводка'), t: M.tiles.map(([l, v, sm]) => `${l}: ${v}${sm ? ` (${sm})` : ''}`).join(' · ')}).font = {bold: true};
       for (const i of M.items) {
         ps.addRow({p: p.name, ex: i.name, v: i.head, a: i.first, z: i.last, t: i.verdict}).font = {bold: true};
-        if (i.history) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (замена: ${v.ex})` : v.name, n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: v.change});
+        if (i.history) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (${tr('замена')}: ${v.ex})` : v.name, n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: v.change});
       }
-      for (const x of M.subs) ps.addRow({p: p.name, ex: x.orig, v: `Замена: ${x.sub}`, n: x.n, t: x.back ? 'возврат к исходному упражнению' : ''});
+      for (const x of M.subs) ps.addRow({p: p.name, ex: x.orig, v: `${tr('Замена')}: ${x.sub}`, n: x.n, t: x.back ? tr('возврат к исходному упражнению') : ''});
     }
     finish(ps, ['n']);
   }

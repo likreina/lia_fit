@@ -1,0 +1,120 @@
+// Today preview uses the same plan and start action as the existing program card.
+import {locale,t,tr} from '../i18n.js';
+
+const id='todayPlanSheet';
+const textNode=(tag,value,cls='')=>{
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  el.textContent=value;
+  return el;
+};
+function planList(rows) {
+  const format=new Intl.NumberFormat(locale(),{maximumFractionDigits:8,useGrouping:false});
+  const kg=w=>t('{0} кг',format.format(w));
+  const list=document.createElement('ol');
+  list.className='ovpl';
+  for(const row of rows){
+    const li=document.createElement('li');
+    const name=textNode('span',row.known?tr(row.name):row.name,'ovpn');
+    name.translate=false;
+    const scheme=row.sets?.map(set=>`${kg(set.w)} × ${format.format(set.r)}`).join(' · ')||row.scheme;
+    li.append(name);
+    if(scheme)li.append(textNode('b',scheme,'ovps'));
+    if(row.weight!=null)li.append(textNode('small',kg(row.weight),'ovpw today-plan-assigned'));
+    if(row.hint!=null){
+      const estimate=t('≈ {0} кг',format.format(row.hint));
+      const hint=textNode('small',t('Подсказка по нагрузке: {0}',estimate),'ovpw today-plan-hint');
+      li.append(hint);
+    }
+    list.append(li);
+  }
+  return list;
+}
+
+export function todayPlanSheet() {
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function') return ()=>{};
+  const sheet=document.createElement('dialog');
+  sheet.id=id;
+  sheet.className='ds';
+  sheet.setAttribute('aria-labelledby','todayPlanTitle');
+  sheet.innerHTML=`<div class="today-plan-content"><span class="today-plan-grab" aria-hidden="true"></span>
+    <div class="today-plan-heading"><div><h2 id="todayPlanTitle" tabindex="-1" translate="no"></h2><p class="note"></p></div>
+    <button type="button" class="today-plan-close ghost" aria-label=""></button></div>
+    <div class="today-plan-rows"></div><button type="button" class="today-plan-start primary"></button></div>`;
+  document.body.append(sheet);
+  const title=sheet.querySelector('h2'), meta=sheet.querySelector('.note');
+  const closeButton=sheet.querySelector('.today-plan-close'), startButton=sheet.querySelector('.today-plan-start');
+  const rows=sheet.querySelector('.today-plan-rows');
+  let source=null, opener=null, preview=null, digest='', backdrop=false;
+  function close(restoreFocus) {
+    if(!sheet.open)return;
+    sheet.close();
+    rows.replaceChildren();
+    if(restoreFocus&&opener?.isConnected) opener.focus({preventScroll:true});
+  }
+  function open() {
+    if(sheet.open||!preview||!source?.isConnected||!opener?.isConnected)return;
+    const start=source.closest('.ovplan')?.querySelector('[data-pgstart]');
+    title.textContent=preview.title;
+    const coach=preview.coach?[document.createTextNode(` · ${t('Тренер:')} `),textNode('span',preview.coach)]:[];
+    if(coach.length)coach[1].translate=false;
+    const program=textNode('span',preview.program);
+    program.translate=false;
+    meta.replaceChildren(document.createTextNode(`${t('По программе')} · ${t('неделя {0}',preview.week)} · `),program,...coach);
+    closeButton.textContent='×';
+    closeButton.setAttribute('aria-label',t('Закрыть'));
+    startButton.textContent=start?.textContent||t('Начать тренировку');
+    startButton.hidden=!start||start.disabled;
+    rows.replaceChildren(planList(preview.rows));
+    sheet.showModal();
+    title.focus({preventScroll:true});
+  }
+  closeButton.addEventListener('click',()=>close(true));
+  sheet.addEventListener('cancel',event=>{event.preventDefault();close(true)});
+  sheet.addEventListener('pointerdown',event=>{backdrop=event.target===sheet});
+  sheet.addEventListener('click',event=>{if(event.target===sheet&&backdrop)close(true);backdrop=false});
+  sheet.addEventListener('keydown',event=>{
+    if(event.key!=='Tab')return;
+    const first=closeButton, last=startButton.hidden?first:startButton;
+    if(event.shiftKey&&(document.activeElement===title||document.activeElement===first)){
+      event.preventDefault();last.focus();
+    }else if(!event.shiftKey&&document.activeElement===last){
+      event.preventDefault();first.focus();
+    }
+  });
+  startButton.addEventListener('click',()=>{
+    if(!sheet.open)return;
+    const start=source?.isConnected&&source.closest('.ovplan')?.querySelector('[data-pgstart]');
+    if(!start||start.disabled||document.querySelector('#lv.on')){close(true);return}
+    close(false);
+    // Forward exactly once to program-ui's existing start handler, never when previewing.
+    start.click();
+  });
+  window.addEventListener('hashchange',()=>close(false));
+  return (bento,plan)=>{
+    const next=plan?bento.querySelector('#ovtoday[data-today-state="planned"] .today-plan'):null;
+    const signature=JSON.stringify(plan||null);
+    if(next===source&&signature===digest)return;
+    close(next===source);
+    preview=plan;digest=signature;
+    if(next===source)return;
+    source=next;opener=null;
+    const summary=source?.querySelector('summary');
+    if(!summary)return;
+    opener=document.createElement('button');
+    opener.type='button';
+    opener.className='today-plan-open';
+    opener.setAttribute('aria-haspopup','dialog');
+    opener.setAttribute('aria-controls',id);
+    const marker='STREBIVO_PLAN_DAY',label=t('Сегодня по плану: {0}',marker);
+    const exactTitle=textNode('span',preview.title);
+    exactTitle.translate=false;
+    const [before,after='']=label.split(marker);
+    const accessibleLabel=document.createElement('span');
+    accessibleLabel.append(document.createTextNode(before),exactTitle,document.createTextNode(after));
+    opener.append(accessibleLabel);
+    opener.addEventListener('click',open);
+    source.after(opener);
+    source.hidden=true;
+  };
+}

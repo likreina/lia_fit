@@ -1,3 +1,4 @@
+import {assistance} from '../fixtures/assistance.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -31,4 +32,25 @@ test('выгрузка в Excel: все листы с оформленной ш�
   const back = new ExcelJS.Workbook();
   await back.xlsx.load(buf);
   assert.equal(back.worksheets.length, 7);
+});
+
+test('B03 · Excel identifies assistance and excludes it from tonnage and 1RM',async()=>{
+  const ex='Подтягивания в гравитроне';
+  const wb=buildWorkbook(ExcelJS,{W:[{id:'a',date:'2026-12-08',items:[{ex,s:2,r:8,w:25}]}],PR:{},today:'2026-12-08'});
+  const file=new ExcelJS.Workbook();
+  await file.xlsx.load(await wb.xlsx.writeBuffer());
+  const row=file.getWorksheet('Журнал').getSheetValues().find(r=>r?.includes(ex));
+  assert.equal(row[7],25);
+  assert.equal(row[8],'помощь');
+  assert.ok(!row[9]&&!row[10]);
+});
+
+for (const w of [25, 30, 35]) test('B02 · помощь ' + w + ' кг в XLSX', async () => {
+  const {workouts, programs} = assistance(w);
+  const wb = buildWorkbook(ExcelJS, {W: workouts, B: [], FD: [], WA: {}, M: {}, MC: [], PR: {programs}, today: '2026-12-08'});
+  const saved = await new ExcelJS.Workbook().xlsx.load(await wb.xlsx.writeBuffer());
+  const summary = saved.worksheets.at(-1).getRow(2).values.join(' ');
+  assert.ok(summary.includes('Условия тренера: ' + (w > 30 ? '0 % (0 из 2' : '100 % (2 из 2')), summary);
+  assert.equal(summary.includes('2 подх. с большей помощью'), w > 30);
+  assert.doesNotMatch(summary, /с меньшим весом/);
 });

@@ -1,5 +1,5 @@
 // Этап 6: тестовый профиль, продукты производителей (Open Food Facts)
-import {test, expect, withToken, addBtn} from './fixtures.js';
+import {test, expect, withToken, addBtn, openProfile, openProfileActions, openProfileSwitcher} from './fixtures.js';
 
 test('тестовый профиль: свой файл data-test.json, свои данные на устройстве, возврат в свой дневник', async ({page, repo, errors}) => {
   const test = {data: null, puts: 0};
@@ -14,22 +14,31 @@ test('тестовый профиль: свой файл data-test.json, сво�
   });
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('Сохранено');
+  await expect(page.locator('#splash')).toBeHidden();
+  await openProfileSwitcher(page);
   page.once('dialog', d => d.accept());
-  await page.locator('#pfbtn').click();
-  await page.locator('#pfp [data-pf="test"]').click();
+  await Promise.all([page.waitForEvent('load'), page.locator('#pfp [data-pf="test"]').click()]);
   await expect(page.locator('.ptag')).toBeVisible();
-  await expect.poll(() => test.puts).toBeGreaterThan(0);
+  await expect.poll(() => test.puts).toBe(1);
   expect(test.data.workouts).toEqual([]);
+  await expect(page.locator('#st')).toHaveAttribute('data-sync', 'synced');
+  await expect(page.locator('#splash')).toBeHidden();
+  await openProfile(page);
+  await expect(page.locator('#sub')).toBeVisible();
   await expect(page.locator('#sub')).toContainText('Тренировок пока нет');
-  const realPuts = repo.puts.length;
   // запись в тестовом профиле не трогает настоящий дневник
   await page.goto('/app/#body');
   await page.evaluate(() => localStorage.setItem('lia_name', 'Тест'));
   expect(await page.evaluate(() => localStorage.getItem('t:lia_name'))).toBe('Тест');
-  await page.locator('.ptag').click();
+  await Promise.all([page.waitForEvent('load'), page.locator('.ptag').click()]);
   await expect(page.locator('.ptag')).toHaveCount(0);
+  await expect(page.locator('#st')).toHaveAttribute('data-sync', 'synced');
+  await expect(page.locator('#splash')).toBeHidden();
+  await openProfile(page);
+  await expect(page.locator('#sub')).toBeVisible();
   await expect(page.locator('#sub')).not.toContainText('Тренировок пока нет');
-  expect(repo.puts.length).toBe(realPuts);
+  expect(test.puts).toBe(1);
+  expect(repo.puts).toHaveLength(0);
   expect(await page.evaluate(() => localStorage.getItem('lia_name'))).not.toBe('Тест');
 });
 
@@ -83,8 +92,14 @@ test('резервная копия .json: добавляет только но�
   await expect.poll(() => repo.data.workouts.length).toBe(before + 1);
   await expect.poll(() => repo.data.body.some(m => m.id === 'm-h-1')).toBe(true);
   await expect.poll(() => (repo.data.profile.acts || []).length).toBe(1);
-  await page.locator('#jall').click().catch(() => {});
-  await expect(page.locator('.tpreg').first()).toBeAttached();
+  const entry = page.locator('#wk [data-card="w-h-1"]');
+  if (!(await entry.isVisible())) await page.locator('#jall').click();
+  await expect(entry).toBeVisible();
+  await entry.click();
+  await expect(page).toHaveURL(/workout=w-h-1/);
+  const selected = page.locator('#workoutDetailBody [data-id="w-h-1"]');
+  await expect(selected.locator('.tpreg')).toBeVisible();
+  await expect(selected.locator('.tpreg')).toContainText('беременность');
 });
 
 test('бренд: знак в меню, в заставке — значок, маскота нет, условия в справке', async ({page, repo, errors}) => {
@@ -93,10 +108,15 @@ test('бренд: знак в меню, в заставке — значок, м
   await page.clock.install({time: new Date('2026-12-10T09:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-10T09:01:00Z'));
   await page.goto('/app/');
-  await expect(page.locator('.tabs .sbrand img, header h1 .hlogo').filter({visible: true}).first()).toBeVisible();
+  const brand = page.locator('.tabs .sbrand img');
+  await expect(brand).toHaveAttribute('src', /icon\.svg/);
+  if (page.viewportSize().width >= 1024) await expect(brand).toBeVisible();
+  else await expect(brand).toBeHidden();
+  await expect(page.locator('#sectionTitle')).toHaveText('Сегодня');
+  await expect(page.locator('header h1 .hlogo')).toHaveCount(0);
   await expect(page.locator('#splash img')).toHaveAttribute('src', /icon\.svg/);
   await page.clock.resume();
-  if (await page.locator('#mnb').isVisible()) await page.locator('#mnb').click();
+  await openProfileActions(page);
   await page.locator('#helpopen').click();
   await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и перенос', 'Ответственность и условия', 'Частые вопросы']);
   await expect(page.locator('#helpv img[src*=fox]')).toHaveCount(0);

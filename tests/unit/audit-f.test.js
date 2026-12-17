@@ -69,7 +69,8 @@ test('F-02: гравитрон 30 кг, 8 → 10 повторов — +2 пов�
 
 test('F-02: помощь 30 → 20 кг — освоен более сложный вариант', () => {
   const G = {ex: 'Подтягивания в гравитроне', s: 3, r: 8};
-  assert.notEqual(compKey({...G, w: 30}), compKey({...G, w: 20}));
+  // П-5 (решение владелицы 16.12): одна история при любой помощи; помощь — нагрузка, а не условие
+  assert.equal(compKey({...G, w: 30}), compKey({...G, w: 20}));
   const r = programResults(prog([{ex: 'Подтягивания в гравитроне', plan: [{s: 3, r: 8, raw: '3×8'}]}], 2), [wk(0, [{...G, w: 30}]), wk(1, [{...G, w: 20}])]);
   assert.equal(r.items[0].steps[0].kind, 'tech');
   assert.equal(r.items[0].pct, null);

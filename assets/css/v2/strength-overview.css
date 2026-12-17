@@ -1,0 +1,104 @@
+/* Archive 05 / Силовые: latest fact and conditions on the left;
+   the existing period comparison is separate. Exercise detail is unchanged. */
+#tab-growth #list .ux-strength-row {
+  --ux-strength-caption:var(--caption,14px);
+  min-height:64px;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:var(--s1,8px);
+  align-content:center;
+}
+#tab-growth #list .ux-strength-row + .ux-strength-row { border-block-start:1px solid var(--line); }
+#tab-growth #list .ux-strength-row .nm {
+  font-weight:600;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#tab-growth #list .ux-strength-meta {
+  display:grid;
+  gap:2px;
+  min-width:0;
+  line-height:20px;
+  font-size:var(--ux-strength-caption);
+  color:var(--mute);
+  overflow-wrap:anywhere;
+}
+#tab-growth #list .ux-strength-fact > span { color:var(--ink); }
+#tab-growth #list .ux-strength-delta {
+  display:grid;
+  justify-items:end;
+  gap:2px;
+  min-width:0;
+  white-space:normal;
+  text-align:end;
+  overflow-wrap:anywhere;
+}
+#tab-growth #list .ux-strength-status {
+  color:var(--mute);
+  font-size:var(--ux-strength-caption);
+  font-weight:400;
+}
+#tab-growth #list .ux-strength-row:focus-visible {
+  outline:2px solid var(--ink);
+  outline-offset:-3px;
+}
+#tab-growth .ux-strength-empty p { color:var(--mute); margin-block:var(--s1,8px) 0; }
+#tab-growth .ux-strength-method {
+  margin-block-start:var(--s1,8px);
+  border-block-start:1px solid var(--line);
+}
+#tab-growth .ux-strength-method > summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:44px;
+  padding-inline:var(--s1,8px);
+  cursor:pointer;
+}
+#tab-growth .ux-strength-method > summary::after {
+  content:"";
+  width:8px;
+  height:8px;
+  margin-inline-start:12px;
+  border-inline-end:1.5px solid currentcolor;
+  border-block-end:1.5px solid currentcolor;
+  transform:rotate(45deg);
+}
+#tab-growth .ux-strength-method[open] > summary::after { transform:rotate(225deg); }
+#tab-growth .ux-strength-method > summary:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+#tab-growth .ux-strength-method > p { margin:0 var(--s1,8px) var(--s1,8px); }
+
+#strengthSortControl { max-width:100%; }
+#strengthSortControl > :is(button,select) { min-height:44px; max-width:100%; white-space:normal; text-align:start; }
+.ux-strength-sort-sheet {
+  inset:0;
+  width:min(440px,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  padding:0;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:var(--rl);
+}
+.ux-strength-sort-sheet::backdrop { background:var(--scrim); }
+.ux-strength-sort-content { display:grid; gap:var(--s1,8px); padding:var(--s2,16px); }
+.ux-strength-sort-head { display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); }
+.ux-strength-sort-head h2 { margin:0; }
+.ux-strength-sort-head button { min-height:44px; min-width:44px; }
+.ux-strength-sort-options { display:grid; }
+.ux-strength-sort-options button { min-height:44px; text-align:start; }
+.ux-strength-sort-options button[aria-pressed="true"] { border-color:var(--ink); font-weight:700; }
+.ux-strength-sort-sheet button:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
+@media (max-width:599px) {
+  .ux-strength-sort-sheet {
+    inset:auto 0 0;
+    margin:0;
+    --ux-sort-square:0;
+    border-end-start-radius:var(--ux-sort-square);
+    border-end-end-radius:var(--ux-sort-square);
+    width:100%;
+    max-width:100%;
+    padding-block-end:env(safe-area-inset-bottom,0px);
+  }
+}

@@ -2893,3 +2893,356 @@ by working weight
 Well-being and training
 Not enough data. Log workouts on marked days. Strength estimates require a known external load and 1 to 10 reps.
 ✓ — goal met. ≈ — estimated 1RM. % alone — weight.
+Leave without saving?
+Stay
+Leave
+Data and sync
+Sync settings
+Open workout
+Workout
+Synced
+Saved on this device
+Could not save on this device
+Waiting to sync
+Back
+Demo. This change will disappear on reload.
+Resume
+Rest finished
+Next set
+Another workout
+Where to start
+A past workout from memory is fine
+Set a weekly goal
+How many workouts you plan to do
+Upload your coach’s programme
+If you follow a training programme
+Food
+Measurement
+Customise Today
+Auto
+Always
+Could not save the Today settings.
+Nutrition is hidden from Today
+No water logged today
+Nothing has been logged today
+Day summary
+Meals
+This week
+New personal bests this week
+No workouts this week yet
+Close wellness editing
+Set a goal
+View progress
+Other entries
+New record: {0} — {1}
+Three steps and your weekly summary will appear here
++ Sleep, energy, muscles, stress
+More about how you feel
+Today's workouts
+Sets: {0}
+Volume: {0}
+Log activity
+No programme · based on your workouts
+Last workout: {0}
+Repeat workout
+Empty workout
+No workouts logged today
+Choose a workout on the left to open it here.
+Now: {0}
+
+# UX-10 - Program report
+First
+Latest
+Exercise results
+Variation history
+Variation
+Before → after
+Progress
+Prescribed
+Performed
+Return
+Summary
+Substitutions
+substitution
+Substitution
+returned to the original
+return to the original exercise
+first result
+no change
+weight and reps differ, so a direct comparison is not available
+Direct strength comparison is not available
+Range of motion increased
+A harder variation was mastered
+Performed without assistance
+Conditions were made easier
+Execution changed
+{0} working weight
+{0} workout
+{0} workouts
+{0} workouts
+Originally prescribed
+From the program · {0} variation
+From the program · {0} variations
+From the program · {0} variations
+Variation history: {0}
+Strength progress is calculated only within the same variation: the same exercise, equipment, number of dumbbells, step, support and band assistance. Strength is based on estimated 1RM (Brzycki formula, sets of up to 10 reps). If the variation changes, the first and latest results are shown together but no strength percentage is calculated: less weight with a step means greater range of motion, not a setback.
+Strength progress
+New variations mastered
+{0} of {1} exercises are comparable
+{0} of {1} exercises are comparable
+two dumbbells
+one dumbbell
+with a step
+with hand support
+without support
+full range of motion
+partial range of motion
+underhand grip
+neutral grip
+wide grip
+
+# UX-07 - Journal workout detail
+Different variation
+Assistance
+Warm-up
+Drop set
+It is not specified whether one dumbbell or two were used.
+Assisted pull-up machine
+Smith machine
+
+# UX strength chart tooltip metrics
+Working weight chart, kg
+Working weight: {0}
+# UX-08 program queue
+{0} of {1} workouts
+# UX-11 - Progress overview
+Progress overview filters
+Period summary
+Active days
+All-time records
+No workouts in the selected period.
+Your progress will appear here
+Your summary will appear after your first workout.
+Diary details
+{0} h {1} min
+{0} min
+{0} km
+{0} m
+{0} min/km
+In holds
+total
+
+# UX-12 - Strength list
+Working weight
+Recorded weight
+Latest entry
+How it is calculated
+Change over the period
+No comparable results
+Number of dumbbells not specified
+No strength workouts yet
+Working weights, estimated strength and records will appear after you log sets.
+No exercises from the program have been logged yet
+
+# UX-12 - Strength sorting
+Sort exercises
+By strength change
+By latest workout
+Alphabetically
+By workout count
+
+# UX-12 - Strength variant period
+No workouts for this variant in the selected period.
+working weight, kg (sets over 10 reps have no estimated 1RM)
+This entry has changed. Close the form and reopen the workout.
+You can’t change weight or reps here because individual sets were recorded for this exercise.
+You can’t change the weight here because the old entry doesn’t specify how it was counted.
+Could not check the draft. No new workout was opened.
+You have an unfinished draft. Resume it first.
+Resume draft
+
+# UX-10 - Program report
+{0} workout per week
+{0} workouts per week
+{0} workouts per week
+is for information only and does not replace a doctor or coach.
+Your diary is near the GitHub size limit. Save a backup.
+Your diary exceeds the GitHub size limit. Save a backup.
+Replace the exercise? The previous variation, technique and individual sets will be removed.
+Not in tonnage, number of dumbbells missing: {0}
+coach’s exercise: {0}
+All — one dumbbell
+All — two dumbbells
+Set “two dumbbells” in {0} entries of “{1}”?
+Set “one dumbbell” in {0} entries of “{1}”?
+Dates: {0}.
+Strength, records and tonnage of these entries will be recalculated.
+You can undo the change right after it.
+Entries updated: {0}
+Update undone
+barbell
+dumbbells
+kettlebell
+bodyweight
+band
+stack machine
+lever machine
+Hammer Strength
+machine
+45° leg press
+horizontal leg press
+assisted pull-up machine
+equipment not set
+same exercise
+variant allowed by the coach
+substitution you confirmed
+substituted with another exercise
+another exercise
+the weight needs clarifying
+sets: {0} of {1}
+reps below plan in {0} of {1} sets (plan {2}, done {3})
+planned weight in {0} of {1} {2} (plan {3} kg; done {4} kg)
+planned assistance in {0} of {1} {2} (plan: no more than {3} kg of assistance; done {4} kg)
+the weight needs clarifying in {0} of {1} {2}
+{0} of {1} {2} on the assigned exercise, {3}: {4}
+equivalent equipment: {0} instead of {1}
+different equipment: {0} instead of {1}
+the entry says “{0}” but the name says “{1}”: this looks like a recording mistake you can clarify
+Preview the change
+Apply
+Nothing to undo: these entries were changed after the update
+Update undone in {0} of {1} entries; the rest were changed after it
+Now
+In the backup
+Decide
+Body measurements
+Food entries
+Replace the diary with the backup?
+Changes not yet sent to the cloud: {0}. They will be kept in the undo point.
+Sections replaced on this device: {0}.
+The cloud diary will be replaced on sync; if it is changed on another device first, the backup will not be sent without your decision.
+You can bring back the previous diary within 24 hours; changes made after the replacement are kept.
+Syncing. Try again in a few seconds.
+Backup loaded. Workouts: {0}.
+Backup not sent: the cloud diary changed on another device
+Backup not sent: the cloud diary changed on another device. You can bring back the previous diary or replace the cloud one anyway.
+The diary changed in another tab or was not saved on this device. Reload the page and try again.
+The previous replacement has not finished yet. Reload the page.
+Not enough space on this device for the undo point. Save a backup and free up space.
+The replacement can no longer be undone: more than 24 hours have passed or there is no undo point.
+The diary is back to how it was before the backup was loaded; changes made after it are kept.
+Sections changed after the replacement were left as they are: {0}.
+Updates to backup entries that no longer exist: {0}.
+The cloud diary changed on another device after the backup was loaded. Replace it with the backup? Changes from the other device will be lost.
+Replacing with the backup was interrupted last time. The diary was left as it was.
+Replacing with the backup was completed after the restart.
+Bring back the diary from before the backup
+Replace the cloud diary with the backup
+Least assistance for each rep count
+least assistance per workout, kg (less is harder)
+Less assistance is harder. The assisted pull-up machine keeps one history at any assistance: we compare the least assistance for the same or more reps, the reps and the sets.
+Equipment or machine not specified, so the comparison is provisional.
+Assistance: {0} kg
+{0} reps: assistance {1} → {2} kg
+Confirmed assistance for {0}+ reps: {1} → {2} kg
+Least assistance: {0} → {1} kg
+Total reps: {0} → {1}
+Best set: {0} → {1} reps
+Sets: {0} → {1}
+Hold: {0} → {1} s
+One workout under these conditions, nothing to compare with yet
+No change in the figures
+assistance {0} kg × {1}
+{0} reps with {1} kg assistance
+Changed conditions
+More condition changes in this period: {0}
+{0}+ reps: {1} kg × {2}
+Working weight: {0} → {1} kg ({2})
+Working weight: {0} → {1} kg
+Working weight: {0} → {1} (machine units)
+Working weight: needs clarifying
+Assistance: {0} → {1} kg
+Reps: {0} → {1}
+Several conditions changed, so no overall conclusion about strength is drawn
+Range of motion increased
+Range of motion reduced
+Step added (larger range of motion)
+Step removed
+Hand support added
+Hand support removed
+Different machine
+Different gym: the machine may differ
+Different source of resistance
+Equipment: {0} → {1}
+Band: {0} → {1}
+Range of motion: {0} → {1}
+Grip: {0} → {1}
+Foot position: {0} → {1}
+Position: {0} → {1}
+Focus: {0} → {1}
+Sides: {0} → {1}
+Step: {0} → {1}
+Hand support: {0} → {1}
+full/deep
+partial
+normal
+without step
+with support
+reverse
+neutral
+wide
+narrow
+rope
+normal
+sumo
+high
+dumbbell at chest
+behind the head
+chest-supported
+lying
+seated
+standing
+lying on the side
+from the floor
+from a raised surface
+from the Smith bar
+on an incline bench
+hanging
+on the elbows
+normal
+on the glutes
+without a band
+one side at a time
+on one leg with weight
+both sides
+{0}: {1}-day break — weight is not increased
+{0}: {1} of {2} working sets done — weight is not increased
+{0}: sets to failure — weight is not increased
+{0}: pyramid — {2} of {3} sets at the top weight {1}; one set does not raise the whole pyramid, the suggestion is per set
+{0}: pyramid — {2} of {3} sets at the top weight {1}; one set does not raise the whole pyramid, the suggestion is per set
+{0}: fewer reps than planned at {1}: {2} with a plan of {3} — stay and add reps
+{0}: at {1} within {2}–{3} — keep adding reps
+{0}: plan of {1} reps done once — increase after doing it again or with ≥2 reps in reserve
+{0}: the set at {1} — {2}+ reps → next available weight
+{0}: all {1} sets at {2} — {3}+ reps → next available weight
+{0}: all {1} sets at {2} — {3}+ reps → next available weight
+{0}: the set at {1} — {2}+ reps → less assistance
+{0}: all {1} sets at {2} — {3}+ reps → less assistance
+{0}: all {1} sets at {2} — {3}+ reps → less assistance
+Machine not confirmed — the increase is only preliminary
+{0}. Machine not confirmed — the increase is only preliminary
+the calculation suggests {0}, but the coach's weight is not replaced
+the weight of the last workout needs clarifying
+{0}: {1} kg per rep can't be converted to this exercise's recording mode without the number of dumbbells or the bar weight — please clarify
+Update {0} old entries?
+After
+Exercises at the HM, DDX and BF gyms, and Bulgarian split squats logged with a total weight before 12.12.2026 (that was the Smith machine).
+The original values stay in the entry.
+Export edits
+Workout conflict. Your edit is on this device. The cloud version is unchanged.
+Volume
+Latest records
+My resistance bands
+Open water log
+{0} sets with more assistance
+{0} sets with less weight
