@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {TYPES, PRESETS, BRANDS, presetFor, realLoad, ratioTxt, machineName, lastMachine} from '../../assets/js/machines.js';
-import {defaultProfile, itemTonnage} from '../../assets/js/muscles.js';
+import {defaultProfile, itemTonnage, itemMuscleSets} from '../../assets/js/muscles.js';
 import {applyOps} from '../../assets/js/core.js';
 
 test('реальная нагрузка: старт + табло × передаточное число', () => {
@@ -47,4 +47,12 @@ test('операция mc добавляет и обновляет тренаж�
   const b = applyOps(a, [{t: 'mc', m: {id: 'x', gym: 'HM', mt: 'cable', k: .25, base: 0}}]);
   assert.equal(b.machines.length, 1);
   assert.equal(b.machines[0].k, .25);
+});
+
+test('Смит с базой 15 кг: реальная нагрузка подхода 20 → 35 кг; в тоннаж журнала и мышц не добавляется (A1-D06)', () => {
+  assert.equal(realLoad(20, {base: 15, k: 1}), 35);
+  assert.equal(realLoad(40, {base: 0, k: .5}), 20);
+  const it = {ex: 'Присед в Смите', s: 3, r: 10, w: 20, wt: 'total'}, p = defaultProfile('Присед в Смите');
+  assert.equal(itemTonnage(it, p, 60, {base: 15, k: 1}), 3 * 10 * 20, 'килограммы — по введённому весу, как журнал');
+  assert.equal(Math.max(...Object.values(itemMuscleSets(it, p))), 3, 'подходы не зависят от базы тренажёра');
 });

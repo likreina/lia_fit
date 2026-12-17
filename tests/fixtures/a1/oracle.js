@@ -103,3 +103,27 @@ export function muscleOracle(W, from = '', to = '') {
   }
   return {per, alloc, unalloc, journal};
 }
+
+/**
+ * Нагрузка на мышцы в рабочих подходах (решение владелицы A1-D06 от 17.12.2026, 20:22). Независимая запись правила:
+ * каждый рабочий подход (без разминки) — 1 подход основной мышце (наибольшая доля в MUSCLE_SHARES, при равенстве — каждой),
+ * 0,5 — каждой другой мышце с долей. Вес снаряда, тела и помощь не влияют. Без разметки — в unalloc. Архив не входит.
+ * total — все рабочие подходы журнала за период.
+ */
+export function muscleSetsOracle(W, from = '', to = '') {
+  const per = {};
+  let total = 0, unalloc = 0;
+  for (const w of W) {
+    if (w.arch || (from && w.date < from) || (to && w.date > to)) continue;
+    for (const it of w.items || []) {
+      const n = setsOf(it).filter(s => !s.warm).length;
+      if (!n) continue;
+      total += n;
+      const sh = MUSCLE_SHARES[it.ex];
+      if (!sh) { unalloc += n; continue; }
+      const top = Math.max(...Object.values(sh));
+      for (const [k, pct] of Object.entries(sh)) per[k] = (per[k] || 0) + (pct === top ? n : n / 2);
+    }
+  }
+  return {per, total, unalloc};
+}

@@ -3,7 +3,7 @@ import {isAssistW} from './exercises.js';
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
 import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA, live, workoutFacts, workSets} from './core.js';
-import {MUSCLES, profileOf, muscleTonnage, bodyWeightAt, weekStart} from './muscles.js';
+import {MUSCLES, profileOf, muscleTonnage, muscleSets, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
 import {tr} from './i18n.js';
@@ -122,15 +122,19 @@ export function buildWorkbook(ExcelJS, data) {
   // 5. Мышцы
   const from28 = (() => { const d = D(today); d.setUTCDate(d.getUTCDate() - 27); return d.toISOString().slice(0, 10); })();
   const m28 = muscleTonnage(live(W), B, M, from28, today, MM), mAll = muscleTonnage(live(W), B, M, '', '', MM);
-  const mu = sheet(wb, 'Мышцы', [['Мышца', 'm', 24], ['Группа', 'g', 12], ['Тоннаж за 4 недели, кг', 't28', 20, '#,##0'], ['Доля', 'p28', 9, '0%'],
+  // A1-D06: основная мера — рабочие подходы на мышцу (основной 1, вспомогательной 0,5); килограммы — вторая цифра
+  const s28 = muscleSets(live(W), M, from28, today), sAll = muscleSets(live(W), M);
+  const mu = sheet(wb, 'Мышцы', [['Мышца', 'm', 24], ['Группа', 'g', 12], ['Подходов за 4 недели', 's28', 18, '0.0'], ['Подходов за всё время', 'sall', 19, '0.0'],
+    ['Тоннаж за 4 недели, кг', 't28', 20, '#,##0'], ['Доля', 'p28', 9, '0%'],
     ['Тоннаж за всё время, кг', 'tall', 22, '#,##0'], ['Доля за всё время', 'pall', 17, '0%']]);
-  for (const [k, n, g] of [...MUSCLES].sort((a, b) => (mAll.per[b[0]] || 0) - (mAll.per[a[0]] || 0)))
-    mu.addRow({m: n, g, t28: Math.round(m28.per[k] || 0), p28: m28.total ? (m28.per[k] || 0) / m28.total : 0, tall: Math.round(mAll.per[k] || 0), pall: mAll.total ? (mAll.per[k] || 0) / mAll.total : 0});
-  // A1-D06: тоннаж без разметки мышц не распределяется, но показывается; «Итого» равно тоннажу журнала за тот же период
-  mu.addRow({m: 'Без разметки мышц', g: '—', t28: Math.round(m28.unalloc), p28: null, tall: Math.round(mAll.unalloc), pall: null});
-  mu.addRow({m: 'Итого (тоннаж журнала)', g: '', t28: Math.round(m28.journal), p28: null, tall: Math.round(mAll.journal), pall: null});
+  for (const [k, n, g] of [...MUSCLES].sort((a, b) => (sAll.per[b[0]] || 0) - (sAll.per[a[0]] || 0) || (mAll.per[b[0]] || 0) - (mAll.per[a[0]] || 0)))
+    mu.addRow({m: n, g, s28: r1(s28.per[k] || 0), sall: r1(sAll.per[k] || 0), t28: Math.round(m28.per[k] || 0), p28: m28.total ? (m28.per[k] || 0) / m28.total : 0, tall: Math.round(mAll.per[k] || 0), pall: mAll.total ? (mAll.per[k] || 0) / mAll.total : 0});
+  // Без разметки мышцы не назначаются, подходы и тоннаж показываются отдельно; «Итого»: рабочих подходов и тоннаж журнала
+  // за тот же период (подходы по мышцам в сумме больше: один подход засчитывается нескольким мышцам)
+  mu.addRow({m: 'Без разметки мышц', g: '—', s28: s28.unalloc, sall: sAll.unalloc, t28: Math.round(m28.unalloc), p28: null, tall: Math.round(mAll.unalloc), pall: null});
+  mu.addRow({m: 'Итого по журналу', g: '', s28: s28.total, sall: sAll.total, t28: Math.round(m28.journal), p28: null, tall: Math.round(mAll.journal), pall: null});
   mu.addConditionalFormatting({ref: `C2:C${MUSCLES.length + 1}`, rules: [{type: 'dataBar', cfvo: [{type: 'min'}, {type: 'max'}], color: {argb: 'FF8CC63F'}}]});
-  finish(mu, ['t28', 'p28', 'tall', 'pall']);
+  finish(mu, ['s28', 'sall', 't28', 'p28', 'tall', 'pall']);
 
   // 6. Тело
   const XM = MEAS_EXTRA.filter(([k]) => B.some(m => m[k] != null));

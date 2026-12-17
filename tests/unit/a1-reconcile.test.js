@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {WORKOUTS as W, BODY as B, PROGRAM as P} from '../fixtures/a1/reference-diary.js';
-import {tonOracle, e1Oracle, workoutTonOracle, muscleOracle} from '../fixtures/a1/oracle.js';
+import {tonOracle, e1Oracle, workoutTonOracle, muscleOracle, muscleSetsOracle} from '../fixtures/a1/oracle.js';
 import {MUSCLES} from '../../assets/js/muscles.js';
 const MUSCLE_ROWS = MUSCLES.length + 1;   // допуск округления: каждая строка округляется до кг
 import {tonOf, e1Rec, e1Row, asExt, ndAmb, prsOf, workoutTon, live} from '../../assets/js/core.js';
 import {periodStats, staleMuscles, digest} from '../../assets/js/summary.js';
-import {muscleTonnage, weeklyMuscle} from '../../assets/js/muscles.js';
+import {muscleTonnage, weeklyMuscle, muscleSets, weeklyMuscleSets} from '../../assets/js/muscles.js';
 import {planFact, programResults, reportModel} from '../../assets/js/program.js';
 import {itemRecs} from '../../assets/js/engine/adapter.js';
 import {tonnage, loadOf, modeOf} from '../../assets/js/engine/load.js';
@@ -160,10 +160,30 @@ test('A1-D06 · мышцы по мышцам совпадают с незави�
   for (const [k, v] of Object.entries(r.per)) if (v) assert.ok(k in o.per, `лишняя мышца ${k}`);
 });
 
-test('A1-D06 · XLSX «Мышцы»: строка «Без разметки» и «Итого» равно тоннажу журнала', () => {
+test('A1-D06 · подходы на мышцы в эталонном дневнике: ручные суммы и независимый эталон', () => {
+  const r = muscleSets(live(W)), o = muscleSetsOracle(W);
+  // вручную: грудь = жим штанги 3+3 (a1-06 в архиве) + жим гантелей 3+3+3 + отжимания 3+3 = 21;
+  // квадрицепс = болгарские (равные доли) 3+3 + разгибания 3+3+2 + выпады 3 + присед 3+3 (разминка a1-03 не в счёт) = 23
+  assert.equal(r.per.chest, 21);
+  assert.equal(r.per.quads, 23);
+  assert.equal(r.total, 80, 'рабочих подходов в журнале без архива');
+  assert.equal(r.unalloc, 3, 'своё упражнение без разметки');
+  assert.equal(o.total, 80);
+  assert.equal(o.unalloc, 3);
+  for (const [k] of MUSCLES) assert.equal(r.per[k] || 0, o.per[k] || 0, k);
+  const wk = weeklyMuscleSets(W, {}, 'chest', '2026-11-09', 6);
+  assert.equal(wk.reduce((a, x) => a + x.v, 0), 21, 'по неделям — та же сумма, архивная неделя пустая');
+});
+
+test('A1-D06 · XLSX «Мышцы»: подходы — основная мера, килограммы второй цифрой; «Без разметки» и «Итого по журналу»', () => {
   const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
-  const rows = sheetRows(wb, 'Мышцы'), un = rows.find(x => x['Мышца'] === 'Без разметки мышц'), tot = rows.find(x => x['Мышца'] === 'Итого (тоннаж журнала)');
+  const rows = sheetRows(wb, 'Мышцы'), un = rows.find(x => x['Мышца'] === 'Без разметки мышц'), tot = rows.find(x => x['Мышца'] === 'Итого по журналу');
   const L = live(W), j = L.reduce((a, w) => a + (workoutTon(w) || 0), 0);
+  assert.equal(rows.find(x => x['Мышца'] === 'Грудь')['Подходов за всё время'], 21);
+  assert.equal(rows.find(x => x['Мышца'] === 'Квадрицепс')['Подходов за всё время'], 23);
+  assert.equal(rows[0]['Мышца'], 'Квадрицепс', 'порядок — по подходам');
+  assert.equal(un['Подходов за всё время'], 3);
+  assert.equal(tot['Подходов за всё время'], 80);
   assert.equal(un['Тоннаж за всё время, кг'], 600);
   assert.equal(tot['Тоннаж за всё время, кг'], Math.round(j));
   const sum = rows.filter(x => x !== tot).reduce((a, x) => a + (x['Тоннаж за всё время, кг'] || 0), 0);
