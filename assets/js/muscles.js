@@ -1,10 +1,9 @@
 // Тоннаж по мышцам: каждое упражнение раскладывается на мышцы в процентах.
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
-import {fmt, bandOf, bandHelp, ndOf, sidesOf} from './core.js';
+import {fmt, tonOf} from './core.js';
 import {isAssistW} from './exercises.js';
 import {CATALOG} from './catalog.js';
-import {realLoad} from './machines.js';
 
 // Мышцы и группы — в порядке показа
 export const MUSCLES = [
@@ -117,17 +116,13 @@ export function bodyWeightAt(B, date) {
 
 // Тоннаж одного упражнения в тренировке, кг
 // mach — тренажёр подхода (начальный вес и передаточное число), если указан
-export function itemTonnage(it, prof, bwKg, mach) {
-  const s = it.s || 0, r = it.r || 0;
-  if (!s || !r || !prof) return 0;
-  const sides = prof.assisted ? 1 : prof.uni ? 2 : sidesOf(it);
-  // гравитрон: вес на табло помогает, реальная нагрузка = вес тела − помощь
-  // резинка: помощь — середина диапазона выбранного цвета
-  const help = prof.band ? (bandOf(it) ? bandHelp(bandOf(it)) : it.w || 0) : it.w || 0;
-  const load = prof.assisted ? (bwKg ? Math.max(0, bwKg - help) : 0)
-    : mach && (it.w > 0 || mach.base > 0) ? realLoad(it.w || 0, mach)
-      : it.w > 0 ? it.w * ndOf(it) : (prof.bw > 0 && bwKg ? prof.bw * bwKg : 0);
-  return s * r * load * sides;
+// Нагрузка записи на мышцы = тоннаж записи из раздела 1 (core.js: tonOf), решение владелицы 17.12.2026 (A1-D06):
+// сумма по мышцам равна тоннажу журнала. Вес тела, помощь гравитрона и резинки, калибровка тренажёра не добавляются;
+// пирамида sets[], разминка и неоднозначное число гантелей считаются так же, как в журнале.
+// bwKg и mach оставлены в сигнатуре для совместимости вызовов.
+export function itemTonnage(it, prof, _bwKg, _mach) {
+  if (!prof) return 0;
+  return tonOf(it) || 0;
 }
 
 // Сводка за период [from, to] (ISO-даты, включительно; пустые — без ограничения)

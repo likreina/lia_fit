@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG, EQ} from '../../assets/js/catalog.js';
 import {catalogOf, MUSCLES, MNAME, profileOf, defaultProfile, bodyWeightAt, itemTonnage, muscleTonnage, weekStart, weeklyMuscle, validMap, fmtTon} from '../../assets/js/muscles.js';
-import {migrate} from '../../assets/js/core.js';
+import {migrate, tonOf} from '../../assets/js/core.js';
 
 const data = JSON.parse(readFileSync(new URL('../fixtures/diary.json', import.meta.url), 'utf8'));
 const W = migrate(data.workouts)[0];
@@ -37,10 +37,9 @@ describe('разметка мышц', () => {
     assert.equal(catalogOf('жим лежа').n, 'Жим штанги лёжа');
     assert.equal(catalogOf('Хип-траст').n, 'Ягодичный мост');
   });
-  test('гравитрон: нагрузка = вес тела − помощь', () => {
+  test('гравитрон: помощь не нагрузка, вес тела не добавляется (A1-D06, как тоннаж журнала)', () => {
     const p = defaultProfile('Подтягивания в гравитроне');
-    assert.equal(itemTonnage(it({ex: 'Подтягивания в гравитроне', s: 3, r: 8, w: 20}), p, 60), 3 * 8 * 40);
-    assert.ok(itemTonnage(it({ex: 'Подтягивания в гравитроне', w: 30}), p, 60) > itemTonnage(it({ex: 'Подтягивания в гравитроне', w: 40}), p, 60));
+    assert.equal(itemTonnage(it({ex: 'Подтягивания в гравитроне', s: 3, r: 8, w: 20}), p, 60), 0);
   });
   test('новые упражнения угадываются по названию', () => {
     assert.ok(defaultProfile('Присед со штангой').m.quads > 0);
@@ -72,10 +71,14 @@ describe('тоннаж', () => {
     assert.equal(itemTonnage(it({ex: 'Румынская на 1 ноге', w: 10}), defaultProfile('Румынская на 1 ноге'), 60), 600);
     assert.equal(itemTonnage(it({ex: 'Жим гантелей 45°', w: 8, wt: 'arm'}), defaultProfile('Жим гантелей 45°'), 60), 480);
   });
-  test('без веса — доля веса тела, если она задана', () => {
-    assert.equal(itemTonnage(it({ex: 'Подтягивания', w: null, s: 3, r: 5}), defaultProfile('Подтягивания'), 60), 900);
+  test('без веса — 0: вес тела не добавляется (A1-D06, как тоннаж журнала)', () => {
+    assert.equal(itemTonnage(it({ex: 'Подтягивания', w: null, s: 3, r: 5}), defaultProfile('Подтягивания'), 60), 0);
     assert.equal(itemTonnage(it({ex: 'Сгибания голени лежа', w: null}), defaultProfile('Сгибания голени лежа'), 60), 0);
-    assert.equal(itemTonnage(it({ex: 'Подтягивания', w: null}), defaultProfile('Подтягивания'), null), 0);
+  });
+  test('пирамида и разминка — как тоннаж журнала (A1-D06)', () => {
+    const p = defaultProfile('Присед со штангой'), x = {ex: 'Присед со штангой', wt: 'total', sets: [{w: 60, r: 10}, {w: 80, r: 5}]};
+    assert.equal(itemTonnage(x, p, 60), tonOf(x));
+    assert.equal(itemTonnage(x, p, 60), 60 * 10 + 80 * 5);
   });
   test('вес тела на дату', () => {
     const B = [{date: '2026-01-10', w: 60}, {date: '2026-02-10', w: 58}, {date: '2026-03-01', w: null}];
