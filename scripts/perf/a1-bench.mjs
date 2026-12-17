@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import {syntheticDiary, syntheticProgram} from '../../tests/fixtures/a1/synthetic.js';
 import {migrate, groups, prsOf, workoutTon, live} from '../../assets/js/core.js';
 import {periodStats, digest} from '../../assets/js/summary.js';
-import {muscleTonnage} from '../../assets/js/muscles.js';
+import {muscleTonnage, muscleSets} from '../../assets/js/muscles.js';
 import {seriesView, marksView, recForExercise} from '../../assets/js/engine-view.js';
 import {planFact, programResults, reportModel} from '../../assets/js/program.js';
 import {buildWorkbook} from '../../assets/js/export.js';
@@ -40,6 +40,7 @@ for (const n of sizes) {
   for (const len of [7, 30, 90, 365]) r['period' + len] = time(() => periodStats(W, B, {}, {}, today, len)).ms;
   r.digest365 = time(() => digest(W, B, {}, [], W.find(w => w.date >= today.slice(0, 4) - 1 + today.slice(4))?.date || W[0].date, today), 1).ms;
   r.musclesAll = time(() => muscleTonnage(live(W), B, {}, '', '', {})).ms;
+  r.muscleSetsAll = time(() => muscleSets(live(W), {}, '', '')).ms;              // D06: подходы на мышцы
   r.chartTop = time(() => [seriesView(W, top.rows), marksView(W, top.rows)]).ms;
   r.exerciseHistory = time(() => { const g = groups(W).find(x => x.key === top.key); return recForExercise(W, g.ex); }).ms;
   r.programReport = time(() => reportModel(programResults(P, W, {bands: []}), planFact(P, W)), 1).ms;
