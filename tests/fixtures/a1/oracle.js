@@ -9,7 +9,9 @@ const UNI = /болгарск|выпад|одной рукой|гантели в
 export const brz = (w, r) => (w > 0 && r > 0 && r <= 10 ? w * 36 / (37 - r) : null);
 
 /** Подходы записи: sets[] или s × (w, r). */
-export const setsOf = it => (it.sets?.length ? it.sets.map(s => ({w: s.w ?? it.w, r: s.r ?? it.r, warm: s.k === 'w'}))
+// Пропущенные в подходе вес и повторы берутся из строки записи (пропуск — undefined или null; явный 0 остаётся 0).
+// Разминка — строка `wu`, подход `wu` или `k: 'w'` (решение владелицы по A1-D04).
+export const setsOf = it => (it.sets?.length ? it.sets.filter(Boolean).map(s => ({w: s.w ?? it.w, r: s.r ?? it.r, warm: !!(it.wu || s.wu || s.k === 'w')}))
   : Array.from({length: it.s || 0}, () => ({w: it.w, r: it.r, warm: !!it.wu})));
 
 /** Число снарядов: явное nd → одна гантель при опоре на степ/руку (sp/st) → иначе null (уточнить). */
@@ -55,6 +57,9 @@ export function e1Oracle(it) {
 }
 
 export const workoutTonOracle = w => (w.items || []).reduce((a, it) => a + (tonOracle(it) ?? 0), 0);
+
+/** Сколько записей тренировки не вошли в тоннаж из-за неизвестного веса (сумма выше — неполная). */
+export const workoutTonUnsureOracle = w => (w.items || []).filter(it => tonOracle(it) == null).length;
 
 /**
  * Доли мышц для упражнений эталонного дневника, %. Справочные данные, переписанные вручную из справочника упражнений
