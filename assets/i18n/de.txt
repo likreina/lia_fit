@@ -3249,3 +3249,5 @@ Wasserprotokoll öffnen
 {0} → {1} Wdh. · Unterstützung {2} → {3} kg
 Bestes externes Gewicht, kg
 Tonnage unvollständig: {0} ohne Hantelanzahl
+Eine
+Zwei

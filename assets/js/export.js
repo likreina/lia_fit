@@ -2,7 +2,7 @@ import {isAssistW, condText} from './exercises.js';
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {tonOf, workoutTon, groups, wtOf, e1Rec, e1s, repProgress, asExt, prsOf, MEAS_EXTRA, live, workoutFacts, workSets, fmt, isHold, secT} from './core.js';
+import {tonOf, workoutTon, groups, wtOf, e1Rec, e1s, repProgress, prsOf, MEAS_EXTRA, live, workoutFacts, workSets, fmt, isHold, secT} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, muscleSets, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
