@@ -44,8 +44,14 @@ test('Sparse Recovery does not reserve a second column or show a filler method c
   await page.goto('/app/#recovery');
   const cards=page.locator('#recoveryView .rx-grid > section');
   await expect(cards).toHaveCount(2);
-  const a=await cards.first().boundingBox(), b=await cards.last().boundingBox();
-  expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
+  // Снимаем обе карточки в одном кадре, чтобы смена высоты шапки между запросами не смещала только одну.
+  await expect(cards.first()).toBeVisible();
+  await expect(cards.last()).toBeVisible();
+  const [a,b]=await cards.evaluateAll(nodes=>nodes.map(node=>{
+    const {top,bottom,width}=node.getBoundingClientRect();
+    return {top,bottom,width};
+  }));
+  expect(b.top).toBeGreaterThanOrEqual(a.bottom);
   expect(Math.abs(a.width-b.width)).toBeLessThanOrEqual(1);
   await expect(page.locator('#recoveryView .rx-method')).toHaveCount(0);
 });

@@ -79,9 +79,12 @@ for(const [width,height,lang,theme,prefix,label,close] of [
       expect(bounds.width).toBe(width);
       expect(bounds.y+bounds.height).toBeCloseTo(height,0);
     }
-    expect((await popup.locator('li').first().boundingBox()).height).toBeGreaterThanOrEqual(56);
-    expect((await cancel.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    expect((await start.boundingBox()).height).toBeGreaterThanOrEqual(52);
+    // Firefox теряет доли пикселя при вычитании двух координат в boundingBox.
+    // Проверяем высоту непосредственно в DOM, не округляя и не меняя минимумы.
+    for(const [target,min] of [[popup.locator('li').first(),56],[cancel,44],[start,52]]){
+      await expect(target).toBeVisible();
+      expect(await target.evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(min);
+    }
     await page.keyboard.press('Shift+Tab');await expect(start).toBeFocused();
     await page.keyboard.press('Tab');await expect(cancel).toBeFocused();
     if(process.env.DOT_UX03_PLAN_EVIDENCE)
