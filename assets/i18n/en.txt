@@ -3247,3 +3247,4 @@ Open water log
 {0} sets with more assistance
 {0} sets with less weight
 {0} → {1} reps · assistance {2} → {3} kg
+Best external weight, kg

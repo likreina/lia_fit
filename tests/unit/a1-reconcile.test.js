@@ -154,6 +154,20 @@ test('A1-D06 · XLSX «Мышцы»: строка «Без разметки» и
   assert.ok(Math.abs(sum - Math.round(j)) <= MUSCLE_ROWS, `Σ строк ${sum} ≈ ${Math.round(j)}`);
 });
 
+test('A1-D10 · XLSX «Упражнения»: тренировок — разных, вес — внешний и подписан, архив не входит', () => {
+  const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
+  const rows = sheetRows(wb, 'Упражнения'), by = n => rows.find(r => r['Упражнение'] === n);
+  const nW = ex => new Set(live(W).filter(w => w.items.some(i => i.ex === ex)).map(w => w.id)).size;
+  assert.equal(by('Присед со штангой')['Тренировок'], nW('Присед со штангой'));
+  // «Жим от груди» = штанга + гантели: a1-01 и a1-02 содержат оба, a1-05 — гантели, a1-06 — архив
+  const bench = by('Жим от груди'), benchEx = ['Жим штанги лёжа', 'Жим гантелей лёжа'];
+  assert.equal(bench['Тренировок'], new Set(live(W).filter(w => w.items.some(i => benchEx.includes(i.ex))).map(w => w.id)).size);
+  assert.equal(bench['Тренировок'], 3, 'две записи одной тренировки — одна тренировка, архив a1-06 не считается');
+  assert.equal(+new Date(bench['Последняя']), +new Date('2026-11-02'), 'последняя — не архивная 2026-11-09');
+  assert.equal(by('Боковые отведения')['Лучший внешний вес, кг'], 10, '2 гантели × 5 кг');
+  assert.ok(!('Раз' in by('Присед со штангой')) && !('Лучший вес, кг' in by('Присед со штангой')));
+});
+
 test('A1-D07 · XLSX: разминка не отмечена рекордом', () => {
   const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
   const warm = sheetRows(wb, 'Журнал').find(r => r['Упражнение'] === 'Присед со штангой' && r['Вес, кг'] === 40);
@@ -180,7 +194,7 @@ test('A1 · XLSX: тоннаж листа «Тренировки» равен т
   const tw = sheetRows(wb, 'Тренировки');
   assert.equal(tw.reduce((a, r) => a + (r['Тоннаж, кг'] || 0), 0), W.reduce((a, w) => a + Math.round(workoutTon(w)), 0));
   const ex = Object.fromEntries(sheetRows(wb, 'Упражнения').map(r => [r['Упражнение'], r]));
-  assert.equal(ex['Присед со штангой']['Лучший вес, кг'], 85);
+  assert.equal(ex['Присед со штангой']['Лучший внешний вес, кг'], 85);
   near(ex['Присед со штангой']['Лучшая сила ≈1ПМ'], 92.7, '≈1ПМ приседа');
 });
 
