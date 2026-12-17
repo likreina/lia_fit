@@ -1,8 +1,8 @@
-import {isAssistW} from './exercises.js';
+import {isAssistW, condText} from './exercises.js';
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {tonOf, workoutTon, groups, wtOf, e1Rec, prsOf, MEAS_EXTRA, live, workoutFacts, workSets} from './core.js';
+import {tonOf, workoutTon, groups, wtOf, e1Rec, e1s, repProgress, asExt, prsOf, MEAS_EXTRA, live, workoutFacts, workSets, fmt, isHold, secT} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, muscleSets, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
@@ -12,6 +12,14 @@ import {localProgramReport} from './program-report-copy.js';
 // ≈1ПМ записи — по лучшему рабочему подходу: пирамида в sets[] не сводится к весу записи (A1-D02)
 // рабочие подходы записи: разминка (wu, k:'w') не считается (A1-D04)
 const bestE1 = it => { const v = workoutFacts(it).filter(f => !f.wu).map(e1Rec).filter(x => x != null); return v.length ? Math.max(...v) : null; };
+// Подходы тренировки текстом: одинаковые — «3×10 · 50 кг», пирамида — «60×8, 70×6, 80×4 кг», гравитрон — «помощь 25 кг»
+const setsText = (F, ex) => {
+  F = F.flatMap(f => Array(Math.max(1, Math.floor(+f.s) || 1)).fill(f));   // запись «3×10» без sets[] — три подхода
+  const rep = r => (isHold(ex) ? secT(r) : r), asW = F.some(f => f.asW), w = f => (asW ? f.aw : f.w);
+  const kg = F.some(f => w(f) > 0) ? (asW ? ' · помощь ' : ' · ') : '';
+  if (F.every(f => w(f) === w(F[0]) && f.r === F[0].r)) return `${F.length}×${rep(F[0].r)}${kg && w(F[0]) > 0 ? kg + fmt(w(F[0])) + ' кг' : ''}`;
+  return (asW ? 'помощь ' : '') + F.map(f => (w(f) > 0 ? `${fmt(w(f))}×` : '') + rep(f.r)).join(', ') + (kg ? ' кг' : '');
+};
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
 const C = {head: 'FF0E100E', headText: 'FFF1F4EE', acc: 'FFC6FF3D', band: 'FFF4F7EF', rec: 'FFE9FBC8', line: 'FFE2E6DD', mute: 'FF5B6357'};
@@ -108,14 +116,28 @@ export function buildWorkbook(ExcelJS, data) {
   const ex = sheet(wb, 'Упражнения', [['Упражнение', 'ex', 38], ['Тренировок', 'n', 11], ['Первая', 'a', 12, 'dd.mm.yyyy'], ['Последняя', 'b', 12, 'dd.mm.yyyy'],
     ['Лучший внешний вес, кг', 'bw', 20, '0.##'], ['Лучшая сила ≈1ПМ', 'be', 16, '0.0'], ['Рост силы', 'chg', 11, '+0%;-0%;0%'], ['Последний раз', 'last', 26], ['Залы', 'gyms', 16]]);
   // A1-D10: «Тренировок» — число разных тренировок (пирамида записями не умножает счёт); вес — внешний (2 гантели × вес);
-  // A1-D05: архивные тренировки в эту статистику не входят
+  // A1-D05: архивные тренировки в эту статистику не входят.
+  // A1-D09 (решение владелицы 17.12.2026): разные вариации (штанга и гантели, тренажёр в другом зале, гравитрон и резинка)
+  // — отдельные строки; все колонки строки из одного ряда сопоставимости (core.js: groups().series).
+  // A1-D11: «Последний раз» — все рабочие подходы последней тренировки ряда, без разминки.
   for (const g of groups(W)) {
     const rows = g.rows.filter(r => !r.arch);
     if (!rows.length) continue;
-    const wr = rows.filter(r => r.w > 0 && !r.asW && !r.amb), last = rows[rows.length - 1];
-    const row = ex.addRow({ex: g.ex, n: new Set(rows.map(r => r.wid)).size, a: D(rows[0].date), b: D(last.date), bw: wr.length ? Math.max(...wr.map(r => r.w)) : null,
-      be: g.best ? r1(g.best) : null, chg: g.chg, last: `${last.s}×${last.r}${last.w != null ? (last.asW ? ' · помощь ' : ' · ') + last.w + ' кг' : ''}`, gyms: g.gyms.join(', ')});
-    if (typeof g.chg === 'number') row.getCell('chg').font = {color: {argb: g.chg >= 0 ? 'FF166534' : 'FFB42318'}, bold: true};
+    const amb = new Map();
+    for (const r of rows) if (r.amb) (amb.get(r.ck) || amb.set(r.ck, []).get(r.ck)).push(r);
+    const parts = [...g.series.map(x => ({facts: x.rows})), ...[...amb.values()].map(L => ({facts: L.flatMap(workoutFacts).filter(f => !f.wu), amb: true}))]
+      .filter(x => x.facts.length).sort((a, b) => (a.facts.at(-1).date < b.facts.at(-1).date ? 1 : -1));
+    for (const x of parts) {
+      const F = x.facts, lf = F[F.length - 1], lastSets = F.filter(f => f.wid === lf.wid);
+      const wr = x.amb ? [] : F.filter(f => f.w > 0 && !f.asW), e = x.amb ? [] : wr.map(f => e1s(f.w, f.r)).filter(v => v != null);
+      const rp = x.amb || (F.some(f => f.asW) && new Set(F.map(f => f.aw)).size > 1) ? null : repProgress(F);
+      const nm = t => String(t || '').toLowerCase().replace(/ё/g, 'е'), ct = condText(lf);
+      const label = parts.length > 1 ? [ct && !nm(g.ex).includes(nm(ct)) ? ct : !ct && lf.ex !== g.ex ? lf.ex : '', lf.ck.includes('|g:') ? lf.gym : '', x.amb ? 'число гантелей не указано' : ''].filter(Boolean).join(', ') : '';
+      const row = ex.addRow({ex: label ? `${g.ex} · ${label}` : g.ex, n: new Set(F.map(f => f.wid)).size, a: D(F[0].date), b: D(lf.date),
+        bw: wr.length ? Math.max(...wr.map(f => f.w)) : null, be: e.length ? r1(Math.max(...e)) : null, chg: rp ? rp.pct : null,
+        last: setsText(lastSets, lf.ex) + (x.amb ? ' — уточнить число гантелей' : ''), gyms: [...new Set(F.map(f => f.gym).filter(Boolean))].join(', ')});
+      if (rp) row.getCell('chg').font = {color: {argb: rp.pct >= 0 ? 'FF166534' : 'FFB42318'}, bold: true};
+    }
   }
   finish(ex, ['n', 'bw', 'be', 'chg']);
 
