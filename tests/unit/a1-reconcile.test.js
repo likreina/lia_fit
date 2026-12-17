@@ -80,6 +80,16 @@ test('A1-D03 · «на руку» без nd у жима гантелей: зап
   assert.deepEqual([L.v, L.lo, L.hi, L.exact], [null, 14, 28, false], 'движок: диапазон 1–2 гантели');
 });
 
+test('A1-D03 · вес только в подходах sets[] без общего w: журнал и движок одинаково просят уточнить', () => {
+  const it = {ex: 'Жим гантелей лёжа', wt: 'arm', sets: [{w: 14, r: 10}, {w: 14, r: 10}, {w: 14, r: 10}]};
+  const w = {id: 'x-sets', date: '2026-11-02', gym: 'Зал A', items: [it]};
+  const f = itemRecs(it, w, 0)[0], L = loadOf(modeOf(f), f.sets[0], {});
+  assert.equal(ndAmb(it), true, 'журнал: «уточнить»');
+  assert.equal(tonOf(it), null, 'журнал: тоннаж не угадывается');
+  assert.deepEqual([L.v, L.lo, L.hi], [null, 14, 28], 'движок: диапазон');
+  assert.equal(tonOf({...it, nd: 2}), 3 * 10 * 14 * 2, 'с явным nd: 2 — 840 кг');
+});
+
 test('A1-D03 · «на руку» с явным nd: две гантели — 28 кг в обоих слоях, без пометки', () => {
   const it = {...item('a1-05', 'Жим гантелей лёжа'), nd: 2};
   assert.equal(ndAmb(it), false);
