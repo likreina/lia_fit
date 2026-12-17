@@ -106,8 +106,16 @@ test('A1-D03 · «на руку» с явным nd: две гантели — 28
   assert.equal(tonOf(it), 3 * 10 * 28);
 });
 
-test('A1-D04 · разминка не входит в тоннаж журнала', {todo: 'A1-D04: ядро считает разминку, движок и зачёт программы — нет; нужно решение'}, () => {
+test('A1-D04 · разминка не входит в тоннаж журнала', () => {
   for (const id of ['a1-02', 'a1-03']) assert.equal(workoutTon(byId[id]), workoutTonOracle(byId[id]), id);
+});
+
+test('A1-D04 · XLSX: «Подходов» в листе тренировок — только рабочие подходы', () => {
+  const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
+  const row = sheetRows(wb, 'Тренировки').find(r => +new Date(r['Дата']) === Date.parse('2026-10-12') || String(r['Дата']).includes('2026-10-12'));
+  const want = byId['a1-02'].items.reduce((a, it) => a + (it.wu ? 0 : it.sets?.length ? it.sets.filter(x => x.k !== 'w').length : it.s), 0);
+  assert.ok(row, 'строка тренировки a1-02');
+  assert.equal(row['Подходов'], want);
 });
 
 test('A1-D05 · архивная тренировка не входит в сводку, мышцы, недели мышц, «давно не нагружались» и дайджест', () => {

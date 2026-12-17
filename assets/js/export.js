@@ -10,6 +10,8 @@ import {tr} from './i18n.js';
 import {localProgramReport} from './program-report-copy.js';
 
 // ≈1ПМ записи — по лучшему рабочему подходу: пирамида в sets[] не сводится к весу записи (A1-D02)
+// рабочие подходы записи: разминка (wu, k:'w') не считается (A1-D04)
+const workSets = it => it.wu ? 0 : it.sets?.length ? it.sets.filter(x => x && x.k !== 'w' && !x.wu).length : +it.s || 0;
 const bestE1 = it => { const v = workoutFacts(it).filter(f => !f.wu).map(e1Rec).filter(x => x != null); return v.length ? Math.max(...v) : null; };
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
@@ -80,7 +82,7 @@ export function buildWorkbook(ExcelJS, data) {
   for (const w of [...sorted].reverse()) {
     const t = workoutTon(w);
     tw.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', n: (w.items || []).length,
-      s: (w.items || []).reduce((s, i) => s + (i.s || 0), 0), t: Math.round(t) || null, pr: prsBy.get(w).length,
+      s: (w.items || []).reduce((s, i) => s + workSets(i), 0), t: Math.round(t) || null, pr: prsBy.get(w).length,
       list: (w.items || []).map(i => i.ex).join(', ')});
   }
   finish(tw, ['n', 's', 't', 'pr']);
