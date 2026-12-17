@@ -1,4 +1,4 @@
-import {patchItem,replaceExercise,setEditor,patchSets} from './workout-patch.js';
+import {newWorkoutItem,patchItem,replaceExercise,setEditor,patchSets} from './workout-patch.js';
 import {readBackup,restorePreview} from './backup-restore.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {saveFromHeader,workoutFormTitle} from './v2/full-form-header.js';
@@ -790,10 +790,7 @@ function workoutFromFields(date,gym){
     const fields={ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
       wt:readWt(r,ex),l:r.querySelector('.fl').value.trim(),v:'',n:note.trim()};
     if(mcOf(r)&&mcOf(r)!==old?.mc)fields.mc=mcOf(r);
-    if(!old){
-      if(current?.items.some(x=>x.iid!=null))fields.iid=crypto.randomUUID();
-      return fields;
-    }
+    if(!old)return newWorkoutItem(fields);
     if(fields.l===old.l)fields.l='';
     if(readWt(r,ex)===old.wt)fields.wt=catalogOf(ex)?.wt||'total';
     return replaceExercise(item,fields);

@@ -83,3 +83,73 @@ test('D01 · stale tab cannot replace another tab’s offline queue',async({page
   await expect.poll(()=>repo.puts.length).toBe(1);
   expect(repo.data.workouts[0].items[0].w).toBe(47);
 });
+
+test('D01 · ручная запись с нуля: две правки после 409 и конфликт одного веса',async({page,repo,errors})=>{
+  repo.data.workouts=[];
+  await withToken(page);
+  await page.goto('/app/#journal');
+  const ready=()=>expect(page.locator('#st')).toContainText('Сохранено');
+  const submit=()=>page.locator('#form button[type=submit]').click();
+  const queue=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lia_pend')||'[]'));
+  const local=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lia_fit_v1')));
+  await ready();
+  await page.locator('#add:visible').click();
+  await page.locator('#fgp .add').click();
+  await page.locator('#fg').fill('QA');
+  const row=page.locator('#rows .row').first();
+  await row.locator('.exs').selectOption('__new');
+  await row.locator('.exn').fill('QA D01');
+  for(const [field,value] of [['fw','20'],['fs','3'],['fr','8']])await row.locator('.'+field).fill(value);
+  await submit();
+  await expect.poll(()=>repo.puts.length).toBe(1);
+  await ready();
+  const initial=structuredClone(repo.data.workouts);
+  expect(initial).toHaveLength(1);
+  expect(initial[0].items[0].iid).toMatch(/^[a-f0-9-]{36}$/);
+  expect(await local()).toEqual(initial);
+  // Future attributes arrive after creation. The form must preserve them.
+  repo.data.workouts[0].items[0].extra={keep:[false,0,null]};
+  repo.sha='extended';
+  await page.reload();await ready();
+  expect(await local()).toEqual(repo.data.workouts);
+  const expected=structuredClone(repo.data.workouts);
+  let conflicts=0;
+  await page.route('https://api.github.com/**',route=>{
+    const req=route.request();
+    if(req.method()==='PUT'&&req.postDataJSON().sha!==repo.sha){
+      conflicts++;return route.fulfill({status:409,json:{}});
+    }
+    return route.fallback();
+  });
+  await openEdit(page);
+  await row.locator('.fw').fill('35');
+  repo.data.workouts[0].items[0].n='A';
+  repo.sha='note-A';
+  await submit();
+  await expect.poll(()=>repo.puts.length).toBe(2);
+  await ready();
+  Object.assign(expected[0].items[0],{n:'A',w:35});
+  expect(conflicts).toBe(1);
+  expect(repo.data.workouts).toEqual(expected);
+  await page.reload();await ready();
+  expect(await local()).toEqual(expected);
+  expect(await queue()).toEqual([]);
+  await openEdit(page);
+  await row.locator('.fw').fill('47');
+  repo.data.workouts[0].items[0].w=52;
+  repo.sha='weight-A';
+  const pending=structuredClone(expected[0]);
+  pending.items[0].w=47;
+  expected[0].items[0].w=52;
+  await submit();
+  for(const reload of [false,true]){
+    if(reload)await page.reload();
+    await expect(page.locator('#st')).toContainText('Конфликт');
+    await expect(page.locator('#st')).not.toContainText('Сохранено');
+    expect((await queue()).map(op=>op.w)).toEqual([pending]);
+    expect(repo.data.workouts).toEqual(expected);
+    expect(repo.puts).toHaveLength(2);
+  }
+  expect(conflicts).toBeGreaterThanOrEqual(2);
+  expect(errors).toEqual([]);
+});

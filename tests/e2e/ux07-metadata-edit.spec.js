@@ -445,3 +445,27 @@ test('F4 · быстрый редактор после сохранения и �
   expect(repo.data.workouts).toEqual([expected]);
   expect(await storageWorkout(page)).toEqual(expected);
 });
+
+test('D01 · добавление строки и подхода к старой тренировке без ID',async({page,repo})=>{
+  const expected=structuredClone(workout);
+  await openWorkout(page,repo,'ru',workout);
+  const sets=page.locator('#rows .row').nth(5);
+  await sets.getByText('+ Подход',{exact:true}).click();
+  await sets.locator('.set-w').last().fill('50');
+  await sets.locator('.set-r').last().fill('4');
+  await page.locator('#addrow').click();
+  const row=page.locator('#rows .row').last();
+  await row.locator('.exs').selectOption('Ягодичный мост');
+  for(const [k,v] of [['fw','20'],['fs','2'],['fr','8']])await row.locator('.'+k).fill(v);
+  await save(page);
+  await expect.poll(()=>repo.puts.length).toBe(1);
+  const items=repo.data.workouts[0].items,added=items.at(-1);
+  const sid=items[5].sets[2].sid;
+  expect(sid).toBeTruthy();
+  expect(added).toMatchObject({iid:expect.any(String),ex:'Ягодичный мост',s:2,r:8,w:20});
+  expect(added.iid).not.toBe(sid);
+  expected.items[5].s=3;
+  expected.items[5].sets.push({w:50,r:4,sid});
+  expected.items.push(structuredClone(added));
+  await assertExactlyStored(page,repo,expected);
+});

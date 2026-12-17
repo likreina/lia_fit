@@ -1,6 +1,9 @@
 import {num} from './core.js';
 import {tr} from './i18n.js';
 
+// Only at creation, before enqueueing. Never infer an existing row's identity from its position.
+export const newWorkoutItem = fields => ({...fields, iid:crypto.randomUUID()});
+
 // Only controls that differ from their initial display may update a stored value.
 export function patchItem(item,delta){
   const next={...item,...delta};
@@ -45,6 +48,12 @@ export function setEditor(row,item){
       line.append(input);return input;
     };
     const entry={original,w:control('w','Вес, кг'),r:control('r','Повторы')};
+    // Allocate once per insertion, even if validation or a failed save causes another read.
+    if(!original){
+      entry.ids={};
+      if(item.sets.some(x=>'id' in x))entry.ids.id=crypto.randomUUID();
+      if(!entry.ids.id||item.sets.some(x=>'sid' in x))entry.ids.sid=crypto.randomUUID();
+    }
     const remove=button('− Подход',()=>{
       if(entries.length===1)return;
       entries.splice(entries.indexOf(entry),1);line.remove();add.focus();refresh();
@@ -62,7 +71,7 @@ export function setEditor(row,item){
     original!==item.sets[i]||w.value!==w.defaultValue||r.value!==r.defaultValue),
   read(){
     const sets=[];
-    for(const {original,w,r} of entries){
+    for(const {original,ids,w,r} of entries){
       const set=original?{...original}:{};
       for(const [k,input] of Object.entries({w,r})){
         if(original&&input.value===input.defaultValue)continue;
@@ -73,9 +82,7 @@ export function setEditor(row,item){
         }
         set[k]=value;
       }
-      if(!original){
-        for(const key of ['id','sid'])if(item.sets.some(x=>key in x))set[key]=crypto.randomUUID();
-      }
+      if(ids)Object.assign(set,ids);
       sets.push(set);
     }
     return sets;
