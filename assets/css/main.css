@@ -1123,7 +1123,7 @@ h3.sub{margin-top:28px!important}
 .mext{margin-top:4px;font-size:14.5px}
 .mext td{padding:10px 8px;border-bottom:1px solid var(--line)}
 .mext th{position:static;box-shadow:none;background:none;padding:6px 8px;border-bottom:1px solid var(--line)}
-.mext .lnk{text-align:start}
+.mext .lnk{text-align:start;overflow-wrap:anywhere}
 .pcb{display:inline-block;width:48px;height:6px;border-radius:var(--r);background:var(--soft);margin-inline-end:8px;vertical-align:middle;overflow:hidden}
 .pcb i{display:block;height:100%;background:var(--acc);border-radius:inherit}
 @media(max-width:560px){.mstat{grid-template-columns:1fr 1fr}.mstat>div:last-child{grid-column:1/-1}.pcb{display:none}}
