@@ -69,7 +69,7 @@ describe('тоннаж', () => {
   test('вес на ногу/руку и упражнения на одну сторону — ×2', () => {
     assert.equal(itemTonnage(it({ex: 'Болгарские выпады', w: 5, wt: 'leg'}), defaultProfile('Болгарские выпады'), 60), 300);
     assert.equal(itemTonnage(it({ex: 'Румынская на 1 ноге', w: 10}), defaultProfile('Румынская на 1 ноге'), 60), 600);
-    assert.equal(itemTonnage(it({ex: 'Жим гантелей 45°', w: 8, wt: 'arm'}), defaultProfile('Жим гантелей 45°'), 60), 480);
+    assert.equal(itemTonnage(it({ex: 'Жим гантелей 45°', w: 8, wt: 'arm', nd: 2}), defaultProfile('Жим гантелей 45°'), 60), 480);
   });
   test('без веса — 0: вес тела не добавляется (A1-D06, как тоннаж журнала)', () => {
     assert.equal(itemTonnage(it({ex: 'Подтягивания', w: null, s: 3, r: 5}), defaultProfile('Подтягивания'), 60), 0);
