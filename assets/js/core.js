@@ -145,8 +145,8 @@ export const sidesOf=it=>{if(it.sd===1||it.sd===2)return it.sd;const t=wtOf(it),
 // подход `wu` или `k: 'w'`. Пропущенные в подходе вес и повторы берутся из строки записи (пропуск — undefined/null,
 // явный 0 остаётся 0). Без sets[]: s × (w, r); s не указано — один подход, если есть вес или повторы.
 export const workSets=it=>{if(!it||it.wu)return [];if(it.sets?.length)return it.sets.filter(x=>x&&x.k!=='w'&&!x.wu).map(x=>({...x,w:x.w??it.w??null,r:x.r??it.r??null}));
-  const n=it.s==null?(+it.w>0||+it.r>0?1:0):Math.max(0,Math.floor(+it.s)||0);return Array.from({length:n},()=>({w:it.w??null,r:it.r??null}))};
-export const tonOf=it=>{if(it?.wu||isAssistW(it))return 0;if(ndAmb(it))return null;const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return workSets(it).reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?(it.s||1)*(it.r||0)*it.w*k:0};
+  const n=+it.s>0?Math.floor(+it.s):(+it.w>0||+it.r>0?1:0);return Array.from({length:n},()=>({w:it.w??null,r:it.r??null}))};
+export const tonOf=it=>{if(it?.wu||isAssistW(it))return 0;if(ndAmb(it))return null;const k=(ndOf(it))*sidesOf(it);if(it.sets?.length)return workSets(it).reduce((t,x)=>t+(+x.w>0?+x.w*k*(+x.r||0):0),0);return it.w>0?workSets(it).length*(it.r||0)*it.w*k:0};
 // Силовой тоннаж учитывает только внешнее отягощение.
 export const workoutTon=w=>(w.items||[]).reduce((sum,i)=>sum+tonOf(i),0);
 // Сколько записей не вошло в тоннаж тренировки из-за неизвестного веса (A1-D03): сумма без них неполная, а не ноль.
