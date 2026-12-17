@@ -1,0 +1,113 @@
+// A1 · сквозная сверка расчётов на синтетическом эталонном дневнике (tests/fixtures/a1).
+// Ожидания — из независимого эталона oracle.js и ручного расчёта, а не из проверяемых функций.
+// Открытые дефекты из реестра A1 оформлены как todo: тест показывает расхождение, но не роняет CI.
+// Когда дефект исправлен, todo снимается вместе с исправлением.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import {WORKOUTS as W, BODY as B, PROGRAM as P} from '../fixtures/a1/reference-diary.js';
+import {tonOracle, e1Oracle, workoutTonOracle} from '../fixtures/a1/oracle.js';
+import {tonOf, e1Rec, ndAmb, prsOf, workoutTon, live} from '../../assets/js/core.js';
+import {periodStats} from '../../assets/js/summary.js';
+import {muscleTonnage} from '../../assets/js/muscles.js';
+import {planFact, programResults, reportModel} from '../../assets/js/program.js';
+import {itemRecs} from '../../assets/js/engine/adapter.js';
+import {tonnage, loadOf, modeOf} from '../../assets/js/engine/load.js';
+import {buildWorkbook} from '../../assets/js/export.js';
+
+const byId = Object.fromEntries(W.map(w => [w.id, w]));
+const item = (id, ex, k = 0) => byId[id].items.filter(i => i.ex === ex)[k];
+const facts = (id, ex, k = 0) => { const it = item(id, ex, k), w = byId[id]; return itemRecs(it, w, w.items.indexOf(it)); };
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} ≠ ${b}`);
+const ExcelJS = () => {
+  const g = {console, setTimeout, clearTimeout, setImmediate, clearImmediate, Buffer, process, TextEncoder, TextDecoder, URL};
+  g.window = g; g.self = g; vm.createContext(g);
+  vm.runInContext(fs.readFileSync(new URL('../../assets/vendor/exceljs.min.js', import.meta.url), 'utf8'), g);
+  return g.ExcelJS;
+};
+const sheetRows = (wb, name) => { const ws = wb.getWorksheet(name), head = ws.getRow(1).values; const out = [];
+  ws.eachRow((r, n) => { if (n > 1) out.push(Object.fromEntries(head.map((h, i) => [h, r.values[i]]).filter(([h]) => h))); }); return out; };
+
+test('A1 · тоннаж записей без разминки совпадает с эталоном (журнал и ядро)', () => {
+  for (const id of ['a1-01', 'a1-04', 'a1-05']) assert.equal(workoutTon(byId[id]), workoutTonOracle(byId[id]), id);
+  assert.equal(tonOf(item('a1-01', 'Жим гантелей лёжа')), 750);          // 2 × 12,5 × 10 × 3
+  assert.equal(tonOf(item('a1-01', 'Болгарские выпады')), 1200);         // одна гантель, обе ноги
+  assert.equal(tonOf(item('a1-01', 'Подтягивания в гравитроне')), 0);
+  assert.equal(tonOf(item('a1-04', 'Отведения вбок')), 360);
+});
+
+test('A1 · неизвестное число гантелей: тоннаж и ≈1ПМ не считаются, ядро движка даёт диапазон', () => {
+  const it = item('a1-02', 'Выпады с гантелями');
+  assert.equal(ndAmb(it), true);
+  assert.equal(tonOf(it), null);
+  assert.equal(e1Rec(it), null);
+  assert.equal(tonOracle(it), null);
+  const t = tonnage(facts('a1-02', 'Выпады с гантелями')[0], {});
+  assert.deepEqual([t.kg, t.kgLo, t.kgHi, t.exact], [null, 600, 1200, false]);
+  assert.equal(periodStats(live(W), B, {}, {}, '2026-10-18', 7).tonUnsure, 1);
+});
+
+test('A1 · ядро движка: пирамида считает рабочий тоннаж, тренажёр — в единицах записи', () => {
+  assert.equal(tonnage(facts('a1-02', 'Присед со штангой')[0], {}).kg, tonOracle(item('a1-02', 'Присед со штангой')));
+  const mc = tonnage(facts('a1-01', 'Разгибания на квадрицепс')[0], {});
+  assert.deepEqual([mc.kg, mc.rec], [null, 1440]);
+});
+
+test('A1 · рекорды по тренировкам совпадают с ручным расчётом', () => {
+  const exp = {'a1-01': [], 'a1-02': ['Жим штанги лёжа', 'Жим гантелей лёжа', 'Болгарские выпады', 'Подтягивания в гравитроне', 'Отжимания'],
+    'a1-03': ['Присед со штангой'], 'a1-04': [], 'a1-05': ['Сгибания голени лежа', 'Подтягивания в гравитроне']};
+  for (const [id, ex] of Object.entries(exp)) assert.deepEqual(prsOf(W, byId[id]).map(p => p.ex).sort(), [...ex].sort(), id);
+});
+
+test('A1-D01 · программа: тренажёр с весом тренера без варианта засчитывается при факте = плану', () => {
+  const pf = planFact(P, W);
+  const rows = pf.sessions.flatMap(s => s.rows).filter(r => ['Разгибания на квадрицепс', 'Сгибания голени лежа'].includes(r.ex) && r.sets?.done);
+  assert.equal(rows.length, 2);
+  for (const r of rows) assert.equal(r.st, 'ok', `${r.ex}: ${JSON.stringify(r.sets)}`);
+  assert.deepEqual([pf.n, pf.ok, pf.setsDone, pf.setsPlan, pf.volume], [17, 15, 45, 51, 48]);
+});
+
+test('A1-D02 · пирамида в sets[]: ≈1ПМ записи — по лучшему рабочему подходу', {todo: 'A1-D02: e1Rec берёт w/r записи, а не подходы'}, () => {
+  near(e1Rec(item('a1-02', 'Присед со штангой')), e1Oracle(item('a1-02', 'Присед со штангой')), '≈1ПМ пирамиды');
+});
+
+test('A1-D03 · «на руку» без nd у жима гантелей: журнал и ядро движка видят один вес', {todo: 'A1-D03: ядро — 14 кг, движок — 28 кг, нужно решение по методике'}, () => {
+  const f = facts('a1-05', 'Жим гантелей лёжа')[0], L = loadOf(modeOf(f), f.sets[0], {});
+  near(L.v, 14 * (item('a1-05', 'Жим гантелей лёжа').nd || 1), 'вес движка');
+});
+
+test('A1-D04 · разминка не входит в тоннаж журнала', {todo: 'A1-D04: ядро считает разминку, движок и зачёт программы — нет; нужно решение'}, () => {
+  for (const id of ['a1-02', 'a1-03']) assert.equal(workoutTon(byId[id]), workoutTonOracle(byId[id]), id);
+});
+
+test('A1-D05 · архивная тренировка не входит в обзор, мышцы и недели', {todo: 'A1-D05: обзор и XLSX получают все тренировки вместе с архивом'}, () => {
+  const s = periodStats(W, B, {}, {}, '2026-11-09', 7);
+  assert.deepEqual([s.workouts, s.tonnage], [0, 0]);
+});
+
+test('A1-D06 · мышечная нагрузка в сумме равна тоннажу §1', {todo: 'A1-D06: мышцы игнорируют sets[], добавляют вес тела, неоднозначные гантели и разминку'}, () => {
+  const L = live(W);
+  assert.equal(Math.round(muscleTonnage(L, B, {}, '', '', {}).total), L.reduce((a, w) => a + workoutTonOracle(w), 0));
+});
+
+test('A1-D07 · XLSX: разминка не отмечена рекордом', {todo: 'A1-D07: 🏆 ставится на все записи упражнения, включая разминку'}, () => {
+  const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
+  const warm = sheetRows(wb, 'Журнал').find(r => r['Упражнение'] === 'Присед со штангой' && r['Вес, кг'] === 40);
+  assert.equal(warm['Рекорд'] || '', '');
+});
+
+test('A1 · XLSX: тоннаж листа «Тренировки» равен тоннажу журнала, «Упражнения» — по группам', () => {
+  const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
+  const tw = sheetRows(wb, 'Тренировки');
+  assert.equal(tw.reduce((a, r) => a + (r['Тоннаж, кг'] || 0), 0), W.reduce((a, w) => a + Math.round(workoutTon(w)), 0));
+  const ex = Object.fromEntries(sheetRows(wb, 'Упражнения').map(r => [r['Упражнение'], r]));
+  assert.equal(ex['Присед со штангой']['Лучший вес, кг'], 85);
+  near(ex['Присед со штангой']['Лучшая сила ≈1ПМ'], 92.7, '≈1ПМ приседа');
+});
+
+test('A1-D08 · отчёт программы: итог гравитрона и строка варианта не противоречат', {todo: 'A1-D08: «Освоен более сложный вариант» рядом с «без изменений»'}, () => {
+  const M = reportModel(programResults(P, W, {bands: []}), planFact(P, W));
+  const g = M.items.find(i => i.name === 'Подтягивания в гравитроне');
+  assert.notEqual(g.vars[0].change, 'без изменений');
+});
