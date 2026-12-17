@@ -125,29 +125,38 @@ export function itemTonnage(it, prof, _bwKg, _mach) {
   return tonOf(it) || 0;
 }
 
-// Сводка за период [from, to] (ISO-даты, включительно; пустые — без ограничения)
+// Сводка за период [from, to] (ISO-даты, включительно; пустые — без ограничения).
+// total — тоннаж, распределённый по мышцам; unalloc — тоннаж журнала, который распределить нельзя (упражнение без
+// разметки мышц или доли в сумме меньше 100 %); journal = total + unalloc равен тоннажу журнала за тот же период (A1-D06).
+// Мышцы для неразмеченного упражнения не назначаются.
 export function muscleTonnage(W, B, overrides = {}, from = '', to = '', machines = {}) {
   const per = Object.fromEntries(MUSCLES.map(([k]) => [k, 0]));
-  const byEx = {}, unknown = new Set();
-  let total = 0;
+  const byEx = {}, unknown = new Set(), unallocBy = {};
+  let total = 0, unalloc = 0;
+  const leave = (ex, t) => { unalloc += t; unallocBy[ex] = (unallocBy[ex] || 0) + t; };
   for (const w of W) {
     if ((from && w.date < from) || (to && w.date > to)) continue;
     const bw = bodyWeightAt(B, w.date);
     for (const it of w.items || []) {
       const prof = profileOf(it.ex, overrides);
-      if (!prof) { unknown.add(it.ex); continue; }
+      if (!prof) unknown.add(it.ex);
       if (isAssistW(it)) continue;
+      if (!prof) { const t = tonOf(it) || 0; if (t) leave(it.ex, t); continue; }
       const t = itemTonnage(it, prof, bw, machines[it.mc]);
       if (!t) continue;
-      total += t;
+      let used = 0;
       for (const [k, pct] of Object.entries(prof.m)) {
+        if (!(pct > 0)) continue;
         const part = t * pct / 100;
+        used += part;
         per[k] = (per[k] || 0) + part;
         ((byEx[k] ||= {})[it.ex] = (byEx[k][it.ex] || 0) + part);
       }
+      total += used;
+      if (t - used > 1e-9) leave(it.ex, t - used);
     }
   }
-  return {per, byEx, total, unknown: [...unknown].sort((a, b) => a.localeCompare(b, 'ru'))};
+  return {per, byEx, total, unalloc, unallocBy, journal: total + unalloc, unknown: [...unknown].sort((a, b) => a.localeCompare(b, 'ru'))};
 }
 
 // Понедельник недели для ISO-даты

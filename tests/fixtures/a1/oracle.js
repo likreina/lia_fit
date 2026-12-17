@@ -55,3 +55,46 @@ export function e1Oracle(it) {
 }
 
 export const workoutTonOracle = w => (w.items || []).reduce((a, it) => a + (tonOracle(it) ?? 0), 0);
+
+/**
+ * Доли мышц для упражнений эталонного дневника, %. Справочные данные, переписанные вручную из справочника упражнений
+ * (assets/js/catalog.js, поле m), не из кода muscles.js. Упражнение, которого здесь нет, — без разметки.
+ */
+export const MUSCLE_SHARES = {
+  'Жим штанги лёжа': {chest: 60, triceps: 25, frontdelt: 15},
+  'Жим гантелей лёжа': {chest: 60, triceps: 20, frontdelt: 20},
+  'Болгарские выпады': {quads: 40, glutes: 40, adductors: 10, hams: 10},
+  'Подтягивания в гравитроне': {lats: 55, biceps: 25, midback: 15, reardelt: 5},
+  'Отжимания': {chest: 55, triceps: 25, frontdelt: 15, abs: 5},
+  'Разгибания на квадрицепс': {quads: 100},
+  'Выпады с гантелями': {quads: 45, glutes: 35, adductors: 10, hams: 10},
+  'Присед со штангой': {quads: 45, glutes: 30, adductors: 15, erectors: 10},
+  'Тяга гантели в наклоне': {lats: 45, midback: 30, biceps: 15, reardelt: 10},
+  'Сгибания голени лежа': {hams: 100},
+  'Подтягивания с резинкой': {lats: 55, biceps: 25, midback: 15, reardelt: 5},
+  'Планка': {abs: 70, obliques: 20, frontdelt: 10},
+  'Отведения вбок': {reardelt: 70, midback: 30},
+  'Боковые отведения': {sidedelt: 85, midback: 10, frontdelt: 5},
+};
+
+/**
+ * Нагрузка на мышцы по §8 (решение A1-D06): рабочий тоннаж записи §1 делится по долям; вес тела, помощь и калибровка не
+ * добавляются; без разметки — в нераспределённый тоннаж, мышцы не назначаются. Архивные тренировки не входят.
+ * Возвращает {per, alloc, unalloc, journal}; journal = alloc + unalloc = Σ рабочего тоннажа тех же тренировок.
+ */
+export function muscleOracle(W, from = '', to = '') {
+  const per = {};
+  let alloc = 0, unalloc = 0, journal = 0;
+  for (const w of W) {
+    if (w.arch || (from && w.date < from) || (to && w.date > to)) continue;
+    for (const it of w.items || []) {
+      const t = tonOracle(it) ?? 0;
+      if (!t) continue;
+      journal += t;
+      const sh = MUSCLE_SHARES[it.ex];
+      if (!sh) { unalloc += t; continue; }
+      for (const [k, pct] of Object.entries(sh)) { per[k] = (per[k] || 0) + t * pct / 100; alloc += t * pct / 100; }
+    }
+  }
+  return {per, alloc, unalloc, journal};
+}
