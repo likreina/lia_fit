@@ -66,13 +66,22 @@ export function workoutFacts(item){
   return item.sets.filter(Boolean).map(set=>({...base,...set,s:1,w:set.w??null,r:set.r??null,
     wu:!!(item.wu||set.wu||set.k==='w')}));
 }
+// P-3 (A1): строки истории одной тренировки (внешний вес, ключ сопоставимости, неоднозначность, помощь) строятся
+// один раз на объект тренировки. Тренировки не меняются на месте (applyOps, applyRemoteOps возвращают новые
+// объекты), поэтому кэш по ссылке не устаревает: правка, архив, смена условий и синхронизация дают новый объект.
+// Строки заморожены — вызывающий код копирует их ({...r}), а не меняет.
+const GRX=new WeakMap();
+function gRows(w){
+  let L=GRX.get(w);if(L)return L;L=[];const items=w.items||[];
+  for(let ii=0;ii<items.length;ii++){const it=items[ii];if(!it.ex)continue;
+    L.push([resolve(it).fid,it.ex,Object.freeze({...asExt(it),date:w.date,gym:w.gym,wid:w.id,ii:items.indexOf(it),ck:compKey(it,w.gym),amb:ndAmb(it),asW:isAssistW(it),...(w.arch?{arch:true}:{})})])}
+  GRX.set(w,L);return L;
+}
 export function groups(W){
   const g=new Map();
-  for(const w of W)for(const it of (w.items||[])){
-    if(!it.ex)continue;const k=resolve(it).fid;
-    if(!g.has(k))g.set(k,{key:k,ex:it.ex,gym:null,rows:[],names:new Set()});
-    const x=g.get(k);x.names.add(it.ex);
-    x.rows.push({...asExt(it),date:w.date,gym:w.gym,wid:w.id,ii:(w.items||[]).indexOf(it),ck:compKey(it,w.gym),amb:ndAmb(it),asW:isAssistW(it),...(w.arch?{arch:true}:{})});
+  for(const w of W)for(const [k,ex,row] of gRows(w)){
+    if(!g.has(k))g.set(k,{key:k,ex,gym:null,rows:[],names:new Set()});
+    const x=g.get(k);x.names.add(ex);x.rows.push(row);
   }
   for(const x of g.values()){
     x.rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);x.gyms=[...new Set(x.rows.map(r=>r.gym).filter(Boolean))];
