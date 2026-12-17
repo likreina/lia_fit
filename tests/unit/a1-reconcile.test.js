@@ -10,7 +10,7 @@ import {WORKOUTS as W, BODY as B, PROGRAM as P} from '../fixtures/a1/reference-d
 import {tonOracle, e1Oracle, workoutTonOracle, muscleOracle} from '../fixtures/a1/oracle.js';
 import {MUSCLES} from '../../assets/js/muscles.js';
 const MUSCLE_ROWS = MUSCLES.length + 1;   // допуск округления: каждая строка округляется до кг
-import {tonOf, e1Rec, ndAmb, prsOf, workoutTon, live} from '../../assets/js/core.js';
+import {tonOf, e1Rec, e1Row, asExt, ndAmb, prsOf, workoutTon, live} from '../../assets/js/core.js';
 import {periodStats, staleMuscles, digest} from '../../assets/js/summary.js';
 import {muscleTonnage, weeklyMuscle} from '../../assets/js/muscles.js';
 import {planFact, programResults, reportModel} from '../../assets/js/program.js';
@@ -70,8 +70,16 @@ test('A1-D01 · программа: тренажёр с весом тренер�
   assert.deepEqual([pf.n, pf.ok, pf.setsDone, pf.setsPlan, pf.volume], [17, 15, 45, 51, 48]);
 });
 
-test('A1-D02 · пирамида в sets[]: ≈1ПМ записи — по лучшему рабочему подходу', {todo: 'A1-D02: core.e1Rec берёт w/r записи — таблица и график карточки (core.js, app.js — после согласования с Codex)'}, () => {
-  near(e1Rec(item('a1-02', 'Присед со штангой')), e1Oracle(item('a1-02', 'Присед со штангой')), '≈1ПМ пирамиды');
+test('A1-D02 · пирамида в sets[]: ≈1ПМ записи — по лучшему рабочему подходу', () => {
+  const sq = item('a1-02', 'Присед со штангой');
+  near(e1Rec(sq), e1Oracle(sq), '≈1ПМ пирамиды');
+  near(e1Rec(sq), 80 * 36 / 33, '80 кг × 4, а не 60 × 8 из записи');
+  near(e1Row(asExt(sq)), e1Oracle(sq), 'строка карточки (вес уже внешний)');
+  assert.equal(e1Rec(item('a1-03', 'Присед со штангой', 0)), null, 'разминка отдельной записью — без ≈1ПМ');
+  const db = {ex: 'Жим гантелей лёжа', wt: 'arm', nd: 2, sets: [{w: 10, r: 12, k: 'w'}, {w: 14, r: 10}, {w: 18, r: 6}]};
+  near(e1Rec(db), 36 * 36 / 31, 'гантели: 2 × 18 кг × 6 (41,8) сильнее 2 × 14 × 10 (37,3)');
+  near(e1Row(asExt(db)), 36 * 36 / 31, 'строка карточки не удваивает вес второй раз');
+  assert.equal(e1Rec({ex: 'Присед со штангой', wt: 'total', sets: [{w: 40, r: 10, k: 'w'}]}), null, 'только разминка — нет ≈1ПМ');
 });
 
 test('A1-D03 · «на руку» без nd у жима гантелей: запись просит уточнить, оба слоя не угадывают число гантелей', () => {

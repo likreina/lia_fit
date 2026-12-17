@@ -130,8 +130,11 @@ export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2
 // делается на обе стороны и в Смите с общим весом тоже (раздел 11.2). Явное sd в записи важнее.
 export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;const n=resolve(it).p.nd;return n===1||n===2?n:1};
 export const ndAmb=it=>!!it&&wtOf(it)==='arm'&&it.nd!==1&&it.nd!==2&&resolve(it).amb.includes('nd');
-// ≈1ПМ записи: внешний вес; не считается по противовесу гравитрона и при неизвестном числе гантелей (F-01, F-02)
-export const e1Rec=it=>it&&!isAssistW(it)&&!ndAmb(it)?e1s(extW(it),it.r):null;
+// ≈1ПМ записи: внешний вес; не считается по противовесу гравитрона и при неизвестном числе гантелей (F-01, F-02).
+// A1-D02: у записи с подходами sets[] (пирамида) — лучший ≈1ПМ рабочих подходов, разминка (wu, k:'w') не входит
+export const e1Rec=it=>{if(!it||it.wu||isAssistW(it)||ndAmb(it))return null;if(!it.sets?.length)return e1s(extW(it),it.r);let b=null;for(const f of workoutFacts(it)){if(f.wu)continue;const v=e1s(extW(f),f.r);if(v!=null&&(b==null||v>b))b=v}return b};
+// ≈1ПМ строки карточки (asExt: вес уже внешний, исходный — в w1)
+export const e1Row=r=>e1Rec(r&&r.w1!=null?{...r,w:r.w1}:r);
 export const extW=it=>it&&it.w>0?it.w*ndOf(it):(it?.w??null);
 export const sidesOf=it=>{if(it.sd===1||it.sd===2)return it.sd;const t=wtOf(it),u=resolve(it).uni;if(t==='leg')return 2;if(t==='arm')return ndOf(it)===2&&!u?1:2;return u?2:1};
 // тоннаж записи: подходы × повторы × внешний вес × стороны (по каждому подходу, если они записаны отдельно)
