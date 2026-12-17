@@ -59,6 +59,10 @@ test('дневник из текста: список вопросов и заг�
   await page.locator('#dj_ok').click();
   await expect(page.locator('#djv')).toBeHidden();
   await expect.poll(() => repo.data.workouts.length).toBe(DATA.workouts.length + 2);
+  const ids=repo.data.workouts.filter(w=>!DATA.workouts.some(x=>x.id===w.id)).flatMap(w=>w.items.map(i=>i.iid));
+  expect(ids).toHaveLength(3);
+  expect(ids.every(Boolean)).toBe(true);
+  expect(new Set(ids).size).toBe(ids.length);
   expect(repo.data.workouts.some(w => w.date === '2026-06-01' && w.gym === 'HM')).toBe(true);
 });
 

@@ -3,6 +3,7 @@
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
 import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf, isHold} from './core.js';
+import {newWorkoutItem} from './workout-patch.js';
 import {compKey, resolve, condText, variantsOf, isAssistW} from './exercises.js';
 import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
 export {liveItems};
@@ -691,7 +692,7 @@ function commitFinish(lease) {
   if(lease.signature!==existingProgramSignature(lease.asDraft)){
     err.textContent=ux('changed');btn.disabled=true;err.focus();return;
   }
-  const items=liveItems(lease.asDraft?asIs():S.list);
+  const items=liveItems(lease.asDraft?asIs():S.list).map(newWorkoutItem);
   if(!items.length)return;
   const date=S.day||C.today(), id='w-'+date+'-lv-'+S.t0.toString(36), mins=Math.max(1,Math.round(activeSec()/60));
   const [kc,hr,hm]=watchValues(), w={id,date,gym:S.gym,items,dur:mins,...(kc>0?{kcal:Math.round(kc)}:{}),...(hr>0?{hr:Math.round(hr)}:{}),...(hm>0?{hrmax:Math.round(hm)}:{})};

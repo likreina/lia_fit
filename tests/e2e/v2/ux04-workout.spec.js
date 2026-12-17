@@ -159,7 +159,7 @@ test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed 
   await expect(opened(page)).toHaveCount(0);
   await expect(page).toHaveURL(/#journal/);
   await expect.poll(()=>repo.puts.length).toBe(1);
-  expect(repo.data.workouts[0].items).toMatchObject([{ex:A,s:1,w:40,r:8,rom:'norm'}]);
+  expect(repo.data.workouts[0].items).toMatchObject([{iid:expect.any(String),ex:A,s:1,w:40,r:8,rom:'norm'}]);
   await page.goBack();
   await expect(page.locator('#tab-progress')).toBeVisible();
   expect(await page.evaluate(()=>({step:history.state?.shellStep||0,path:location.hash}))).toEqual(routeBefore);

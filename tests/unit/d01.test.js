@@ -31,3 +31,14 @@ test('D01 · separate note and weight edits within a stable exercise, both direc
     assert.throws(()=>send(other,[up(base,b)]),WorkoutConflict);
   }
 });
+
+test('D01 · missing and duplicate IDs never imply identity by name or position',()=>{
+  for(const identity of [{},{iid:'duplicate'}]){
+    const row={...identity,ex:'QA',w:20,n:''};
+    const original={...base,items:[{...row},{...row}]};
+    const remote=structuredClone(original),local=structuredClone(original);
+    remote.items[0].n='A';local.items[0].w=30;
+    assert.throws(()=>send(remote,[up(original,local)]),WorkoutConflict);
+    assert.deepEqual(original.items,[row,row]);
+  }
+});

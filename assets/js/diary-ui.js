@@ -1,6 +1,7 @@
 import {backupWorkouts} from './backup-ids.js';
 // Окно «Загрузить дневник тренировок»: файл или текст → вопросы пользователю → запись в журнал.
 import {gymName, esc, dLong, dShort, fmt, wFp} from './core.js';
+import {newWorkoutItem} from './workout-patch.js';
 import {parseDiary, fixYear} from './diary.js';
 import {rowsFromText, matchExercise, normName} from './program.js';
 import {readProgramFile} from './readers.js';
@@ -118,7 +119,7 @@ function commit() {
       const wt = it.wt || (st.wt === 'catalog' ? cat?.wt || 'total' : 'total');
       return {ex, m: ['mc', 'pl', 'cb', 'sm'].includes(cat?.eq), s: it.s, r: it.r, w: it.w ?? null, wt, l: it.l || '', v: '', n: it.n || ''};
     });
-    list.push({id: 'w-' + w.date + '-' + Date.now().toString(36) + list.length, date: w.date, gym: w.gym || st.gym || '—', items});
+    list.push({id: 'w-' + w.date + '-' + Date.now().toString(36) + list.length, date: w.date, gym: w.gym || st.gym || '—', items: items.map(newWorkoutItem)});
   }
   if (!list.length) { C.flash('Нечего загружать — все тренировки уже есть в дневнике'); return; }
   // заменяются только тренировки, которые с момента выбора не меняли: правки с другого устройства не теряются
