@@ -76,7 +76,7 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   html[data-tab=library] #libraryDetailDock #tqv.on, html[data-tab=library] #libraryDetailDock #tqv.on .dlg { animation:none; }
   html[data-tab=library] #libraryDetailDock #tqv .tqgrid { grid-template-columns:minmax(0,1fr); }
   /* The two tracks do not resize when a detail opens. */
-  html[data-tab=library] #tab-library #libraryMaster .lbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-tab=library] #tab-library #libraryMaster .lbar { grid-template-columns:minmax(0,1fr); }
   html[data-tab=library] #libraryMaster #lq { grid-column:1/-1; }
   html[data-tab=library] #libraryMaster :is(.lpwrap,.lgrid) { grid-template-columns:minmax(0,1fr); }
 }
@@ -129,3 +129,10 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 /* Archive 06: recover from an empty list where the result would have appeared. */
 #llist .ux19-library-empty .note { margin-block:6px 12px; }
 #llist .ux19-library-empty button { min-block-size:44px; white-space:normal; }
+
+#tab-library #lbar:not([hidden]) {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  align-items:center;
+}
+#lbar :is(input,select,button) { min-width:0; max-width:100%; width:100%; min-height:44px; }

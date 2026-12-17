@@ -176,7 +176,7 @@ function renderCycle() {
   const host=$('#cy_now');
   const related=$('#cyRecoveryLink');
   if(related)related.remove();
-  host.insertAdjacentHTML('afterend',`<div id="cyRecoveryLink">${recoveryLinkHTML()}</div>`);
+  host.insertAdjacentHTML('beforeend',`<div id="cyRecoveryLink">${recoveryLinkHTML()}</div>`);
   $('#cy_len').value = c.len || ''; $('#cy_plen').value = c.plen || ''; $('#cy_on').checked = !!c.on;
 }
 

@@ -133,7 +133,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="msum" id="msum"></p>
   <div class="mhint" id="mhint"></div>
   <div class="mgrid">
-    <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Давность</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p><div class="mlist" id="mlist"></div></div>
+    <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Давность</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p></div>
+    <div class="panel mresults"><div class="mlist" id="mlist"></div></div>
     <div class="panel" id="mdetail"></div>
   </div>
   <p class="note mnote">Тоннаж = подходы × повторы × вес. Вес «на руку» / «на ногу» и упражнения на одну сторону считаются ×2. Подходы без веса — по доле веса тела из последнего замера (если она задана для упражнения). Тоннаж упражнения делится между мышцами по процентам — их можно поправить в карточке упражнения на вкладке «Прогресс».</p>
@@ -404,8 +405,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <a class="mi" href="../?home"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>Сайт STREBIVO</a>
     </div>
   </div>
+  <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
   <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
-  <div class="pfgrid" id="pf_body"></div>
+  <div class="pfgrid" id="pf_settings"></div></div></div>
   <p class="note appver" hidden></p>
 </div></section>
 </main>

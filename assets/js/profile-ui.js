@@ -123,6 +123,8 @@ export function renderProfile() {
     <p class="note">Замеры и вес правятся в разделе <a href="#body">«Вес и замеры»</a>. Имя, цикл, БАДы и ограничения по здоровью хранятся зашифрованными — на телефоне и компьютере они одинаковые, если там введён один ключ GitHub.</p>
   </section>
   ${sportsHTML(P)}
+  `);
+  C.setHTML($('#pf_settings'), `
   ${gymsHTML(P)}
   ${bandsHTML(P)}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>

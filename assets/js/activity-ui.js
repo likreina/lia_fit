@@ -88,10 +88,10 @@ export function initActivity(ctx) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sadd) { const v = (num($('#s_n').value) || 0) + +b.dataset.sadd; $('#s_n').value = v; }
     else if (b.dataset.sgoal) C.change({t: 'prof', p: {stepGoal: +b.dataset.sgoal}});
-    else if (b.dataset.sed) { $('#s_d').value = b.dataset.sed; $('#s_n').value = (C.PR().steps || {})[b.dataset.sed] || ''; $('#s_n').focus(); }
-    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; if(!C.change({t: 'stp', date: d, n: 0}))return; C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n})}); }
+    else if (b.dataset.sed) { $('#s_d').value = b.dataset.sed; $('#s_n').value = (C.PR().steps || {})[b.dataset.sed] ?? ''; $('#s_n').focus(); }
+    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; if(!C.change({t: 'stp', date: d, n: 0}))return; C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n, recorded:true})}); }
   });
-  $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] || ''; });
+  $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] ?? ''; });
   resetAct();
   $('#s_d').value = C.today();
   liveTick();
@@ -349,10 +349,10 @@ function saveAct() {
 }
 function saveSteps() {
   const n = Math.round(num($('#s_n').value) || 0), date = $('#s_d').value || C.today();
-  if (!(n >= 0 && n <= 150000)) { $('#s_err').textContent = 'Проверь число шагов'; return; }
+  if (!/^\d+$/.test($('#s_n').value.trim()) || !(n >= 0 && n <= 150000)) { $('#s_err').textContent = 'Проверь число шагов'; return; }
   $('#s_err').textContent = '';
-  if (!C.record({t: 'stp', date, n}, $('#s_err'))) return;
-  C.receipt(n ? `Сохранено: ${nf(n)} ${plural(n, 'шаг', 'шага', 'шагов')}` : 'Запись удалена');
+  if (!C.record({t: 'stp', date, n, recorded:true}, $('#s_err'))) return;
+  C.receipt(`Сохранено: ${nf(n)} ${plural(n, 'шаг', 'шага', 'шагов')}`);
 }
 
 export function renderActivity(kg) {
@@ -380,20 +380,20 @@ export function renderActivity(kg) {
   C.setHTML($('#a_ref'), ACTS.filter(a => a.k !== 'other').map(a => `<article class="aref"><h4>${esc(a.n)}</h4><p>${esc(a.d)}</p><p class="note">Как: ${esc(a.t)}</p>
     <p class="note">≈ ${kg ? `${nf(a.met[1] * kg / 2)} ккал за 30 мин в среднем темпе` : `${a.met[0]}–${a.met[2]} MET`}</p>${can ? `<button type="button" class="ghost sm" data-aref="${a.k}">Записать</button>` : ''}</article>`).join(''));
   // ---- шаги
-  const S = P.steps || {}, goal = stepGoal(P), today = S[td] || 0;
+  const S = P.steps || {}, goal = stepGoal(P), today = S[td] ?? null;
   const d14 = [...Array(14)].map((_, i) => addDays(td, i - 13)), mx = Math.max(goal, ...d14.map(d => S[d] || 0));
-  const avg = n => { const ds = [...Array(n)].map((_, i) => S[addDays(td, -i)]).filter(v => v > 0); return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; };
+  const avg = n => { const ds = [...Array(n)].map((_, i) => S[addDays(td, -i)]).filter(v => Number.isFinite(v) && v >= 0); return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; };
   const a7 = avg(7), a30 = avg(30), hit = d14.filter(d => (S[d] || 0) >= goal).length;
   $('#sform2').hidden = !can;
-  C.setHTML($('#s_today'), `<p class="ovpk">Сегодня</p><p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
-    <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${today}"><i style="width:${Math.min(100, today / goal * 100).toFixed(1)}%"></i></div>
-    <p class="note">${today >= goal ? 'Цель на сегодня выполнена 🎉' : today ? `До цели ${nf(goal - today)}` : 'Сегодня шагов ещё нет'}${today && kg ? ` · ≈ ${nf(stepKcal(today, kg))} ккал` : ''}</p>`);
-  C.setHTML($('#s_kpi'), `<div><dt>В среднем за 7 дней</dt><dd>${a7 ? nf(a7) : '—'}</dd></div><div><dt>За 30 дней</dt><dd>${a30 ? nf(a30) : '—'}</dd></div><div><dt>Цель за 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
+  C.setHTML($('#s_today'), `<p class="ovpk">Сегодня</p><p class="stbig">${today == null ? '—' : nf(today)}<small> / ${nf(goal)}</small></p>
+    <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" ${today == null ? 'aria-hidden="true"' : `aria-valuenow="${today}"`}><i style="width:${Math.min(100, today / goal * 100).toFixed(1)}%"></i></div>
+    <p class="note">${today >= goal ? 'Цель на сегодня выполнена 🎉' : today != null ? `До цели ${nf(goal - today)}` : 'Сегодня шагов ещё нет'}${today && kg ? ` · ≈ ${nf(stepKcal(today, kg))} ккал` : ''}</p>`);
+  C.setHTML($('#s_kpi'), `<div><dt>В среднем за 7 дней</dt><dd>${a7 != null ? nf(a7) : '—'}</dd></div><div><dt>За 30 дней</dt><dd>${a30 != null ? nf(a30) : '—'}</dd></div><div><dt>Цель за 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
   C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const v = S[d] || 0, h = v ? Math.max(3, v / mx * 96) : 0;
-    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
+    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${S[d] == null ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
     <line x1="0" x2="280" y1="${104 - goal / mx * 96}" y2="${104 - goal / mx * 96}" class="goal"/></svg>`);
   C.setHTML($('#s_goal'), [5000, 6000, 8000, 10000, 12000].map(g => `<button type="button" class="chip" data-sgoal="${g}" aria-pressed="${g === goal}">${nf(g)}</button>`).join(''));
-  const hist = Object.entries(S).filter(([, v]) => v > 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
+  const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
   C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><span class="ai" aria-hidden="true">👣</span><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}">✕</button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Пока пусто. Перепиши число шагов из телефона или часов.</p>');
 }
 

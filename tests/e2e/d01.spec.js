@@ -1,5 +1,5 @@
 import {test, expect, withToken} from './fixtures.js';
-const W0 = {id: 'f5', date: '2026-12-01', gym: 'G', items: [{ex: 'Жим лёжа', m: false, s: 3, r: 8, w: 40, v: '', l: '', n: '', wt: 'total'}]};
+const W0 = {id: 'f5', date: '2026-12-01', gym: 'G', items: [{id:'qa-row-1',ext:{kept:[false,0,null]},ex: 'Жим лёжа', m: false, s: 3, r: 8, w: 40, v: '', l: '', n: '', wt: 'total'}]};
 async function openEdit(page){
   // на телефоне после правки карточка тренировки остаётся открытой поверх списка — строку журнала тогда не нажать
   const row = page.locator('#wk [data-card]').first(), open = page.locator('#workoutDetailActions #routeMore, #workoutDetailBody [data-ed]');
@@ -28,7 +28,7 @@ for(const same of [false,true]) test('D01 · 409 '+(same?'конфликт ве�
   });
   const other=structuredClone(original);
   if(same)other.items[0].w=52;
-  else other.note='second';
+  else other.items[0].n='заметка A';
   repo.data.workouts=[other];repo.sha='other';
   await page.locator('#form button[type=submit]').click();
   await expect.poll(()=>rejected).toBe(1);

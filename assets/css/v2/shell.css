@@ -424,3 +424,37 @@ html[data-tab=progress] #today-date { line-height:20px; }
      period chips stay reachable because they drive the detail's range. */
   body:has(#sectionHead.nested) #tab-growth .main > .panel:first-child > :not(#gper) { display:none; }
 }
+
+/* Shared layout rules for independent panels and aligned metric groups. */
+.profile-layout, .mgrid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--s4,16px);
+  align-items:start;
+}
+.profile-layout > *, .mgrid > * { min-inline-size:0; max-inline-size:none; }
+.today-week dl, #s_kpi { grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5rem),1fr)); }
+:is(.today-week dl,#s_kpi) > div {
+  display:grid;
+  grid-row:span 2;
+  grid-template-rows:subgrid;
+  row-gap:4px;
+}
+:is(.today-week dl,#s_kpi) dd { margin:0; overflow-wrap:normal; font-variant-numeric:tabular-nums; }
+.today-week dd { white-space:nowrap; }
+#s_kpi { grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+#s_kpi dd { font-size:var(--section); }
+#s_kpi dd small { white-space:nowrap; }
+@media (min-width:901px) {
+  .profile-layout,.mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mgrid > :first-child { grid-row:1 / span 2; position:sticky; top:var(--s4,16px); }
+  .mresults { max-height:min(48dvh,32rem); overflow:auto; }
+}
+.profile-layout #syncPanel { margin-block:0; }
+.profile-layout .pfgrow > label:has([data-gt]) { grid-column:1/-1; }
+#sform2 { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
+#mper { display:flex; flex-wrap:wrap; }
+#mper .chip { min-height:44px; max-width:100%; white-space:normal; }
+.profile-layout .pfspg { flex-wrap:wrap; }
+.profile-layout .pfgrow { flex:1 1 100%; min-inline-size:0; }
+.profile-layout .pfgrow select { inline-size:100%; }

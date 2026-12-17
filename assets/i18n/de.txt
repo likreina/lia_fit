@@ -3240,3 +3240,7 @@ Nachher
 Die ursprünglichen Werte bleiben im Eintrag erhalten.
 Änderungen exportieren
 Trainingskonflikt. Deine Änderung bleibt auf diesem Gerät. Die Cloud-Version ist unverändert.
+Volumen
+Letzte Rekorde
+Meine Widerstandsbänder
+Wasserprotokoll öffnen

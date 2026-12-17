@@ -170,3 +170,25 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   .pvo-sheet-content { padding:var(--s3); }
   .pvo-sheet-grab { display:none; }
 }
+
+#overview-analytics .kpis { align-items:start; }
+#overview-analytics :is(.ks, .ks small, .kl, small.trx) {
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  height:auto;
+}
+#overview-analytics .kpi:not(.kring) {
+  min-height:0;
+  display:grid;
+  grid-template-rows:auto auto minmax(32px,auto) minmax(36px,auto) auto;
+  row-gap:4px;
+}
+#overview-analytics .kpi .ks { grid-row:4; margin:0; }
+#overview-analytics .kpi .spark { position:static; grid-row:5; justify-self:end; }
+#overview-analytics .kpi .kd { justify-self:start; }
+#overview-analytics .kring { container-type:inline-size; }
+#overview-analytics .rleg span { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
+@container (max-width: 10rem) {
+  #overview-analytics .rings { flex-direction:column; align-items:start; }
+}

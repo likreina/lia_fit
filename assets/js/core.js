@@ -218,7 +218,7 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'fdel':return {...S,food:(S.food||[]).filter(x=>x.id!==o.id)};
   case 'wat':{const w={...(S.water||{})};if(o.ml>0)w[o.date]=o.ml;else delete w[o.date];return {...S,water:w}}
   // шаги за день и «другие» тренировки (бег, йога…) — в анкете, отдельными операциями, чтобы устройства не затирали друг друга
-  case 'stp':{const P={...(S.profile||{})},m={...(P.steps||{})};if(o.n>0)m[o.date]=o.n;else delete m[o.date];P.steps=m;return {...S,profile:P}}
+  case 'stp':{const P={...(S.profile||{})},m={...(P.steps||{})};if(o.n>0||(o.n===0&&o.recorded))m[o.date]=o.n;else delete m[o.date];P.steps=m;return {...S,profile:P}}
   case 'aup':{const P={...(S.profile||{})};P.acts=up(P.acts||[],o.a);return {...S,profile:P}}
   case 'adel':{const P={...(S.profile||{})};P.acts=(P.acts||[]).filter(x=>x.id!==o.id);return {...S,profile:P}}
   case 'mus':{const m={...(S.muscles||{})};if(o.map)m[o.ex]=o.map;else delete m[o.ex];return {...S,muscles:m}}
@@ -289,10 +289,28 @@ export function reconcileWorkout(before,local,remote){
   if(equalValue(remote,before)||equalValue(remote,local))return local;
   if(!remote||!before||remote.id!==before.id||local.id!==before.id)throw new WorkoutConflict();
   const merged={...remote};
-  // Список упражнений — единое поле: у старых подходов нет стабильных ID.
+
   for(const key of new Set([...Object.keys(before),...Object.keys(local)])){
     if(equalValue(local[key],before[key])||equalValue(remote[key],local[key]))continue;
-    if(!equalValue(remote[key],before[key]))throw new WorkoutConflict();
+    if(!equalValue(remote[key],before[key])){
+      if(key!=='items'||![before,local,remote].every(w=>Array.isArray(w.items)&&w.items.length===before.items.length))throw new WorkoutConflict();
+      // Не склеиваем замену упражнения, перестановку, дубли ID или неизвестные
+      // старые строки по одному лишь индексу. Подходы остаются единым полем.
+      const ids=new Set();
+      merged.items=before.items.map((row,i)=>{
+        const a=local.items[i],b=remote.items[i],id=row.iid??row.id;
+        if(!id||ids.has(id)||[a,b].some(x=>x.id!==row.id||x.iid!==row.iid||x.ex!==row.ex))throw new WorkoutConflict();
+        ids.add(id);
+        if(equalValue(a,row))return b;
+        if(equalValue(b,row)||equalValue(a,b))return a;
+        // Вес и единицы измерения или подходы могут зависеть друг от друга.
+        // Безопасно отделяем от них правку заметки.
+        const onlyNote=x=>equalValue({...x,n:null},{...row,n:null});
+        if(!onlyNote(a)&&!onlyNote(b)&&!equalValue({...a,n:null},{...b,n:null}))throw new WorkoutConflict();
+        return reconcileWorkout(row,a,b);
+      });
+      continue;
+    }
     if(Object.hasOwn(local,key))Object.defineProperty(merged,key,{value:local[key],enumerable:true,configurable:true,writable:true});
     else delete merged[key];
   }
