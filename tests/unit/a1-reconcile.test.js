@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {WORKOUTS as W, BODY as B, PROGRAM as P} from '../fixtures/a1/reference-diary.js';
-import {tonOracle, e1Oracle, workoutTonOracle} from '../fixtures/a1/oracle.js';
+import {tonOracle, e1Oracle, workoutTonOracle, muscleOracle} from '../fixtures/a1/oracle.js';
+import {MUSCLES} from '../../assets/js/muscles.js';
+const MUSCLE_ROWS = MUSCLES.length + 1;   // допуск округления: каждая строка округляется до кг
 import {tonOf, e1Rec, ndAmb, prsOf, workoutTon, live} from '../../assets/js/core.js';
 import {periodStats} from '../../assets/js/summary.js';
 import {muscleTonnage} from '../../assets/js/muscles.js';
@@ -105,9 +107,46 @@ test('A1-D05 · архивная тренировка не входит в об�
   assert.deepEqual([s.workouts, s.tonnage], [0, 0]);
 });
 
-test('A1-D06 · мышечная нагрузка в сумме равна тоннажу §1', {todo: 'A1-D06: мышцы игнорируют sets[], добавляют вес тела, неоднозначные гантели и разминку'}, () => {
-  const L = live(W);
-  assert.equal(Math.round(muscleTonnage(L, B, {}, '', '', {}).total), L.reduce((a, w) => a + workoutTonOracle(w), 0));
+const muscleOf = (W0, from = '', to = '') => muscleTonnage(W0, B, {}, from, to, {});
+const warmFixed = workoutTon(byId['a1-02']) === workoutTonOracle(byId['a1-02']);   // ядро без разминки (A1-D04, патч 0006)
+const near6 = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6, `${m}: ${a} ≠ ${b}`);
+
+test('A1-D06 · мышцы: распределённое + нераспределённое = тоннаж журнала за тот же период (между разделами)', () => {
+  const L = live(W), r = muscleOf(L);
+  near6(r.total + r.unalloc, r.journal, 'journal = total + unalloc');
+  near6(Object.values(r.per).reduce((a, b) => a + b, 0), r.total, 'Σ мышц = распределённое');
+  near6(r.journal, L.reduce((a, w) => a + (workoutTon(w) || 0), 0), 'мышцы = журнал (workoutTon)');
+  const s = periodStats(L, B, {}, {}, '2026-11-02', 35);
+  near6(muscleOf(L, s.from, s.to).journal, s.tonnage, 'мышцы = сводка за период');
+});
+
+test('A1-D06 · своё упражнение без разметки: 600 кг в журнале, 0 в мышцах, 600 нераспределено, мышцы не назначены', () => {
+  const it = item('a1-07', 'Моё упражнение на петлях'), r = muscleOf([byId['a1-07']]);
+  assert.equal(tonOf(it), 600);
+  assert.equal(r.unalloc, 600);
+  assert.deepEqual(r.unallocBy, {'Моё упражнение на петлях': 600});
+  assert.equal(r.total, 600, 'распределены только 600 кг разгибаний');
+  assert.deepEqual(Object.entries(r.per).filter(([, v]) => v > 0), [['quads', 600]]);
+  assert.ok(r.unknown.includes('Моё упражнение на петлях'));
+});
+
+test('A1-D06 · мышцы по мышцам совпадают с независимым эталоном', {todo: warmFixed ? false : 'ядро ещё считает разминку: нужен патч A1-D04 (0006)'}, () => {
+  const L = live(W), r = muscleOf(L), o = muscleOracle(W);
+  near6(r.total, o.alloc, 'распределённое');
+  near6(r.unalloc, o.unalloc, 'нераспределённое');
+  near6(r.journal, o.journal, 'журнал');
+  for (const [k, v] of Object.entries(o.per)) near6(r.per[k], v, k);
+  for (const [k, v] of Object.entries(r.per)) if (v) assert.ok(k in o.per, `лишняя мышца ${k}`);
+});
+
+test('A1-D06 · XLSX «Мышцы»: строка «Без разметки» и «Итого» равно тоннажу журнала', () => {
+  const wb = buildWorkbook(ExcelJS(), {W, B, PR: {programs: [P]}, today: '2026-11-09'});
+  const rows = sheetRows(wb, 'Мышцы'), un = rows.find(x => x['Мышца'] === 'Без разметки мышц'), tot = rows.find(x => x['Мышца'] === 'Итого (тоннаж журнала)');
+  const L = live(W), j = L.reduce((a, w) => a + (workoutTon(w) || 0), 0);
+  assert.equal(un['Тоннаж за всё время, кг'], 600);
+  assert.equal(tot['Тоннаж за всё время, кг'], Math.round(j));
+  const sum = rows.filter(x => x !== tot).reduce((a, x) => a + (x['Тоннаж за всё время, кг'] || 0), 0);
+  assert.ok(Math.abs(sum - Math.round(j)) <= MUSCLE_ROWS, `Σ строк ${sum} ≈ ${Math.round(j)}`);
 });
 
 test('A1-D07 · XLSX: разминка не отмечена рекордом', () => {
