@@ -1,4 +1,4 @@
-import {esc,dLong,fmt,gymName,workoutTon,wTxt,sr,ndAmb} from '../core.js';
+import {esc,dLong,fmt,gymName,workoutTon,workoutTonUnsure,workSets,wTxt,sr,ndAmb} from '../core.js';
 import {isAssistW} from '../exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from '../exercise-annotations.js';
 import {VKEYS} from '../live-core.js';
@@ -54,12 +54,13 @@ function exerciseCard(rows,machines,previous,owner){
 export function renderJournalStrengthDetail(w,machines,can,named){
   const items=w.items||[],id=esc(w.id),date=dLong(w.date),gym=gymName(w.gym);
   const duration=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength');
-  const sets=items.reduce((n,it)=>n+(Array.isArray(it.sets)&&it.sets.length?it.sets.length:count(it)),0);
-  const ton=workoutTon(w), cards=journalExerciseGroups(items);
+  // A1-D04: только рабочие подходы, разминка не считается (core.js: workSets); тоннаж без записей с неизвестным числом гантелей — с пометкой
+  const sets=items.reduce((n,it)=>n+workSets(it).length,0);
+  const ton=workoutTon(w),unsure=workoutTonUnsure(w),cards=journalExerciseGroups(items);
   const facts=[
     ['Упражнения',items.length?String(items.length):''],['Время',duration],
     ['Ккал',w.kcal>0?fmt(w.kcal):''],['Пульс ср.',w.hr>0?fmt(w.hr):''],
-    ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0?fmtTon(ton):''],
+    ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0||unsure?[ton>0?fmtTon(ton):'',unsure?tr(`тоннаж неполный: ${unsure} без числа гантелей`):''].filter(Boolean).join(' · '):''],
   ].filter(([,value])=>value);
   let offset=0;
   const exercises=cards.map((card,i)=>{

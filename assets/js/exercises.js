@@ -413,7 +413,9 @@ function actualVariant(it) {
   const original=resolveRaw({ex:it.src});
   return original.vid===it.vid && original.vid!=='any' ? {...it,vid:actual.vid} : it;
 }
-const resKey = it => [it?.ex || it?.src || '', it?.v, it?.n, it?.fid, it?.vid, it?.mc ? 1 : 0, it?.w > 0 ? 1 : 0, it?.wt, it?.nd, it?.sp, it?.st, it?.rom, it?.grip, it?.band, it?.l].join('\u0001');
+// Вес задан: общий w или хотя бы один подход sets[] с весом (A1-D03: запись только с весами в подходах — тоже «с весом»)
+const hasW = it => it?.w > 0 || (Array.isArray(it?.sets) && it.sets.some(s => s?.w > 0));
+const resKey = it => [it?.ex || it?.src || '', it?.v, it?.n, it?.fid, it?.vid, it?.mc ? 1 : 0, hasW(it) ? 1 : 0, it?.wt, it?.nd, it?.sp, it?.st, it?.rom, it?.grip, it?.band, it?.l].join('\u0001');
 export function resolve(input) {
   const it=actualVariant(input);
   const k = resKey(it);
@@ -428,7 +430,7 @@ function resolveRaw(it) {
   const fromText = paramsOfText(t), p = {...(ce?.p || {}), ...fromText};
   if (!fid) { fid = famOfText(low(ex)) || famOfText(t); }
   if (fid && !vid) {
-    const eq = eqOfText(t) || (it?.mc ? 'mc' : it?.w > 0 && (it?.wt === 'arm' || fid === 'bulgarian') ? 'db' : it?.w > 0 ? null : 'bw');
+    const eq = eqOfText(t) || (it?.mc ? 'mc' : hasW(it) && (it?.wt === 'arm' || fid === 'bulgarian') ? 'db' : hasW(it) ? null : 'bw');
     // вариант справочника с тем же оборудованием, если есть
     const vs = variantsOf(fid), v = eq && (vs.find(x => x.vid === eq) || vs.find(x => x.vid.startsWith(eq)));
     vid = v ? v.vid : eq || 'any'; vn = v ? v.vn : '';
@@ -447,7 +449,7 @@ function resolveRaw(it) {
   const supportedStep = fid === 'bulgarian' && p.st === 1 && /поддержкой/.test(low(it?.v || ''));
   if (p.nd == null && p.sp === 1 && vid === 'db' && (it?.sp === 1 || /опор\S*\s+рук/.test(t) || supportedStep)) p.nd = 1;
   const amb = [];
-  if (it?.wt === 'arm' && it?.w > 0 && p.nd == null && vid === 'db' && armPair(fid)) amb.push('nd');
+  if (it?.wt === 'arm' && hasW(it) && p.nd == null && vid === 'db') amb.push('nd');
   return {fid, vid: vid || 'any', vn, p, known, amb, uni: !!FAMILIES[fid]?.uni};
 }
 // резинка: явное поле или цвет в пометке («Зелёная резинка (17–54 кг)»); свой справочник — по id
@@ -461,7 +463,6 @@ export function bandKey(it) {
   return null;
 }
 // семейства, где «вес на руку» может значить и одну, и две гантели (держишь по одной в каждой руке или одну)
-const armPair = fid => ['bulgarian', 'lunge', 'reverse_lunge', 'walking_lunge', 'lateral_lunge', 'curtsy_lunge', 'step_up', 'single_leg_rdl', 'romanian_dl', 'squat', 'shrug'].includes(fid);
 
 const rearDeltName = name => /^(отведения вбок(?: в наклоне)?)$/u.test(low(name).trim());
 export const sameExerciseName = (a, b) => a === b || (rearDeltName(a) && rearDeltName(b));

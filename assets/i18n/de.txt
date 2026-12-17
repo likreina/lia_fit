@@ -98,7 +98,7 @@ Oberschenkel, cm
 kein Defizit
 Ohne Belastung: Waden, Bauch, schräge Bauchmuskeln.
 Ohne Namen
-Ohne Muskelzuordnung, nicht in der Tonnage: {0}. Öffne die Übung im Tab „Fortschritt“ und tippe „Muskeln festlegen“.
+Ohne Muskelzuordnung, nicht auf Muskeln verteilt ({0}): {1}. Öffne die Übung im Tab „Fortschritt“ und tippe „Muskeln festlegen“.
 Eiweiß
 Eiweiß / Fett / Kohlenhydrate
 Eiweiß, g
@@ -1202,7 +1202,7 @@ Serie: {0} {1}
 {0}-mal in Folge {1}×{2} mit {3} kg
 {0} {1}, davon im Tagebuch — {2}
 % — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
-Tonnage = Sätze × Wiederholungen × Gewicht. Gewicht „pro Arm“ / „pro Bein“ und einseitige Übungen zählen ×2. Sätze ohne Gewicht — nach dem Anteil des Körpergewichts aus der letzten Messung (falls für die Übung festgelegt). Die Tonnage der Übung wird prozentual auf die Muskeln verteilt — anpassen kannst du das in der Übungskarte im Tab „Fortschritt“.
+Jeder Arbeitssatz zählt für den Hauptmuskel als 1 Satz und für jeden weiteren beteiligten Muskel als 0,5 Sätze. Aufwärmsätze zählen nicht mit. Die Kilogrammangabe berücksichtigt nur das Zusatzgewicht, ohne Körpergewicht und Unterstützung.
 Stufe nicht erfasst
 Periode hat begonnen
 ~Januar
@@ -3334,3 +3334,9 @@ Gewicht bei {0} Wdh.
 Das Gewicht wird bei gleicher Wiederholungszahl im ersten und letzten passenden Training verglichen. Die Tonnage vergleicht den Umfang der Arbeitssätze im ersten und letzten Training.
 {0} → {1} kg pro Arm
 {0} → {1} kg pro Bein
+{0} → {1} Wdh. · Unterstützung {2} → {3} kg
+Bestes externes Gewicht, kg
+Tonnage unvollständig: {0} ohne Hantelanzahl
+Eine
+Zwei
+Arbeitssätze für {0}

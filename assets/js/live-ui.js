@@ -311,6 +311,8 @@ function exEntry(ex, it = null) {
     // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
   if(e.vid) e.vid=resolve(e).vid;
+  const variant=resolve({...e,nd:it?.nd});
+  if(e.wt==='arm'&&variant.vid==='db')e.nd=variant.p.sp===1||variant.p.nd===1?1:2;
   // подсказка не округляется вверх (П-8): повышение — следующий доступный вес по шагу снаряда, «остаться» — вес,
   // который уже был поднят; записи не меняются
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
@@ -404,7 +406,6 @@ function stepHTML(e, i, step) {
 // «Изменить вариант» не делает замену; «Заменить упражнение» — другое основное упражнение.
 const ROM = new Set(['squat', 'front_squat', 'plie_squat', 'hack_squat', 'leg_press', 'bulgarian', 'lunge', 'reverse_lunge', 'split_squat', 'step_up', 'romanian_dl', 'single_leg_rdl', 'stiff_leg_dl', 'hip_thrust', 'glute_bridge', 'calf_raise', 'pushup', 'dip', 'bench_press', 'incline_press', 'chest_fly']);
 const GRIP = new Set(['pullup', 'lat_pulldown', 'seated_row', 'bent_row', 'tbar_row', 'australian_row', 'biceps_curl', 'bench_press', 'upright_row']);
-const ARMPAIR = new Set(['bulgarian', 'lunge', 'reverse_lunge', 'walking_lunge', 'lateral_lunge', 'curtsy_lunge', 'step_up', 'single_leg_rdl', 'romanian_dl', 'squat', 'shrug']);
 function varHTML(e, i) {
   const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p;
   const chip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cv="${v}" aria-pressed="${on}">${t}</button>`;
@@ -412,7 +413,7 @@ function varHTML(e, i) {
   const names = vs.flatMap(v => v.names.slice(0, 1).map(n => ({n, on: resolve({ex: n}).vid === r.vid && n === e.ex})));
   const rows = [
     names.length > 1 ? `<div class="lvvr"><span>Вариант</span><div class="chips">${names.map(x => `<button type="button" class="chip" data-vex="${esc(x.n)}" aria-pressed="${x.on}">${esc(x.n)}</button>`).join('')}</div></div>` : '',
-    r.vid === 'db' && wtOfE(e) === 'arm' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, 'Одна', p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, 'Две', p.nd === 2)}</div></div>` : '',
+    r.vid === 'db' && wtOfE(e) === 'arm' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, esc(tr('Одна')), p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, esc(tr('Две')), p.nd === 2)}</div></div>` : '',
     uni ? `<div class="lvvr"><span>Степ</span><div class="chips">${chip('st', 0, 'Без степа', !p.st)}${chip('st', 1, 'Со степа', !!p.st)}</div></div>` : '',
     uni ? `<div class="lvvr"><span>Опора рукой</span><div class="chips">${chip('sp', 0, 'Без опоры', p.sp !== 1)}${chip('sp', 1, 'С опорой', p.sp === 1)}</div></div>` : '',
     // R-08: амплитуда и хват — тоже условия варианта (входят в ключ сопоставимости)
@@ -460,7 +461,7 @@ function updateSnap(ex,k,li) {
 }
 function exHTML(e, i) {
   const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected);
-  const base=resolve(e), wt=wtOfE(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
+  const base=resolve(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
   const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0);
   const h=hist(e), lw=lastWorkout(h.rows), plans=planSets(e.plan)||[], last=h.exact?flatSets(lw):[];
   const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
@@ -469,7 +470,7 @@ function exHTML(e, i) {
   const assignment=exerciseAssignment(e);
   const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',workoutConditions(exerciseConditionLabels(e).join(', '))].filter(Boolean).join(' · ');
   const tech=C.hasTech?.(e.ex), guideHTML=relevant>=0?guide(e,selected,h,prevAt(relevant),planAt(relevant),lw,relevant):'';
-  const amb=wt==='arm'&&base.vid==='db'&&e.nd!==1&&e.nd!==2&&ARMPAIR.has(base.fid);
+  const amb=e.sets.some(s=>C.ndAmb({...e,w:s.w}));
   let wn=0;
   return `<li class="lvx" id="lv_ex_${i}" data-i="${i}" ${active?'':'hidden'}>
     <div class="lvh"><div class="lv-ex-name"><h3 tabindex="-1">${esc(tr(e.ex))}</h3>

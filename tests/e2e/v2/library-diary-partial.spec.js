@@ -63,7 +63,8 @@ for(const [lang,width,height,theme,empty,later] of [
     const card=await open(page,repo,{width,height,lang,theme});
     await card.locator(`[data-library-variant="${machine}"]`).click();
     const diary=card.locator('#ux19-panel-diary');
-    await expect(diary.locator('[data-stat=weight]')).toHaveText('80 kg');
+    // A1-D11 (решение владелицы 17.12.2026): последняя тренировка — все рабочие подходы, «1×11 · 80 кг»
+    await expect(diary.locator('[data-stat=weight]')).toHaveText('1×11 · 80 kg');
     await expect(diary.locator('[data-stat=estimate]')).toHaveText('—');
     await expect(diary.locator('.ux19-diary-status')).toHaveCount(0);
     await expect(diary.locator('a.ux19-diary-workout')).toHaveAttribute('href','#journal?workout=qa-ux19-working');

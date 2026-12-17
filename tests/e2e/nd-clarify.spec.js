@@ -122,3 +122,20 @@ test('Сегодня собирает уточнения за всю истор�
   await expect(page.locator('#todayClarify [data-ie]')).toHaveCount(0);
   await expect(page.locator('#todayClarify')).toBeVisible();
 });
+
+for (const item of [
+  {ex:'Болгарские выпады',s:2,w:10,r:8},
+  {ex:'Жим гантелей лёжа',wt:'arm',sets:[{w:14,r:10}]},
+]) test('A1 × Dot · уточнение без автозаписи · '+item.ex, async ({page,repo,errors})=>{
+  const before=[{id:'qa-nd',date:'2026-10-01',gym:'A',items:[{iid:'qa-row',...item}]}];
+  repo.data.workouts=structuredClone(before);
+  await withToken(page);
+  await page.goto('/app/#growth');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  const n=repo.puts.length;
+  await page.locator('#list .ex',{hasText:item.ex}).first().click();
+  for(const nd of [1,2])await expect(page.locator('#detail [data-ndall="'+nd+'"]')).toBeVisible();
+  expect(repo.data.workouts).toEqual(before);
+  expect(repo.puts).toHaveLength(n);
+  expect(errors).toEqual([]);
+});

@@ -83,7 +83,7 @@ export function renderOverview(){if(!C)return;
   const showProt=!!P.protein&&foodOn&&foodVisible,showWater=waterOn&&waterVisible;
   // регулярность: год (52 недели) × 7 дней, яркость — тоннаж дня; сверху месяцы, слева дни недели
   const HW=52,hmStart=addDays(wkStart,-7*(HW-1)),dayT={},kgByDay={};
-  for(const w of C.W())if(w.date>=hmStart&&w.date<=td){const kg=kgByDay[w.date]=(kgByDay[w.date]||0)+C.wTon(w);dayT[w.date]=kg+1}
+  for(const w of live(C.W()))if(w.date>=hmStart&&w.date<=td){const kg=kgByDay[w.date]=(kgByDay[w.date]||0)+C.wTon(w);dayT[w.date]=kg+1}
   // другие виды спорта: день отмечен, яркость — как у средней силовой (минуты × 40)
   for(const a of ACT)if(a.date>=hmStart&&a.date<=td)dayT[a.date]=(dayT[a.date]||0)+Math.round((a.sec||a.min*60||1800)/60*40)+1;
   const hmMax=Math.max(1,...Object.values(dayT)),HL=26,HT=16,MS=locale()==='ru'?['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек']:Array.from({length:12},(_,i)=>new Date(2026,i,1).toLocaleDateString(locale(),{month:'short'}));

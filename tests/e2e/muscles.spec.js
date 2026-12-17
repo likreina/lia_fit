@@ -1,15 +1,15 @@
 import {test, expect, withToken} from './fixtures.js';
 
 test.describe('вкладка «Мышцы»', () => {
-  test('показывает тоннаж по мышцам за период и график по неделям', async ({page, repo, errors}) => {
+  test('показывает рабочие подходы по мышцам за период (килограммы второй цифрой) и график по неделям', async ({page, repo, errors}) => {
     await page.goto('/app/#muscles');
     await expect(page.locator('#tab-muscles')).toBeVisible();
     await expect(page.locator('#mlist .mrow')).toHaveCount(17);
     await page.locator('#mper [data-per=all]').click();
     await expect(page.locator('#mper [data-per=all]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#msum')).toContainText('Тоннаж за всё время');
+    await expect(page.locator('#msum')).toContainText('Рабочих подходов за всё время');
     const first = page.locator('#mlist .mrow').first();
-    await expect(first.locator('.mv')).toHaveText(/(кг|т)/);
+    await expect(first.locator('.mv')).toHaveText(/подход/);
     await page.locator('#mlist .mrow', {hasText: 'Большая ягодичная'}).click();
     await expect(page.locator('#mdetail h3').first()).toHaveText('Большая ягодичная');
     await expect(page.locator('#mch rect').first()).toBeVisible();
@@ -59,3 +59,14 @@ test('схема: режим «Давность» показывает, когд
   await expect(page.locator('#mbleg')).toContainText('недавнее');
   expect(await page.locator('#mbody .bm.hot').count()).toBeGreaterThan(0);
 });
+
+for (const [lang, phrase] of [['ru','остальным задействованным мышцам — как 0,5'],['en','0.5 for each other muscle involved'],['de','jeden weiteren beteiligten Muskel als 0,5']]) {
+  test('A1 · подсказка о рабочих подходах · '+lang,async({page,errors})=>{
+    await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
+    await page.goto('/app/#muscles');
+    const note=page.locator('#tab-muscles .mnote');
+    await expect(note).toBeVisible();
+    await expect(note).toContainText(phrase);
+    expect(errors).toEqual([]);
+  });
+}

@@ -98,7 +98,7 @@ Thigh, cm
 no deficit
 No load: calves, abs, obliques.
 Untitled
-No muscle map, not counted in tonnage: {0}. Open the exercise in the “Progress” tab and tap “Set muscles”.
+No muscle map, not split across muscles ({0}): {1}. Open the exercise in the “Progress” tab and tap “Set muscles”.
 Protein
 Protein / fat / carbs
 Protein, g
@@ -1202,7 +1202,7 @@ streak: {0} {1}
 {0} times in a row {1}×{2} at {3} kg
 {0} {1}, {2} of them in the diary
 % — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
-Tonnage = sets × reps × weight. “Per arm” / “per leg” weight and single-side exercises count ×2. Sets without weight use the bodyweight share from the latest measurement (if set for the exercise). Exercise tonnage is split between muscles by percentages — you can adjust them in the exercise card in the “Progress” tab.
+Each working set counts as 1 set for the primary muscle and 0.5 for each other muscle involved. Warm-ups are excluded. Kilograms refer to external weight only, excluding body weight and assistance.
 level not recorded
 Period started
 ~January
@@ -3334,3 +3334,9 @@ Load at {0} reps
 Load is compared at the same rep count in the first and last matching workouts. Tonnage compares total working-set load in the first and last workouts.
 {0} → {1} kg per arm
 {0} → {1} kg per leg
+{0} → {1} reps · assistance {2} → {3} kg
+Best external weight, kg
+incomplete tonnage: {0} without dumbbell count
+One
+Two
+Working sets for {0}

@@ -9,7 +9,7 @@ import {projectJournalWeeks,renderJournalWeekGroups} from './v2/journal-week-gro
 import {strengthComparisonHTML,strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
-import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,applyRemoteOps,WorkoutConflict,workoutBase,niceTicks,plural,prsOf,live} from './core.js';
+import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,ndAmb,e1Row,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,applyRemoteOps,WorkoutConflict,workoutBase,niceTicks,plural,prsOf,live} from './core.js';
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {writeSnapshot,dropSnapshot,replayQueue,SNAPSHOT_PARTS} from './local-snapshot.js';
 import {encodeQueue,stageReplacement,readQueue,planRestore,commitRestore,recover,undoStore,noteAfter,planUndo,conflictOf,guarded,queueAfter,TX_KEY} from './restore-tx.js';
@@ -362,7 +362,7 @@ function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)
   ${rsP.length?`<div class="legend"><span><i class="dot"></i>${AV?'наименьшая помощь за тренировку, кг (меньше — тяжелее)':g.weighted?(rsP.some(r=>r.w>0&&r.r>0&&r.r<=10)?'сила за тренировку (≈1ПМ), кг':'рабочий вес, кг (подходы длиннее 10 повторов — без ≈1ПМ)'):isHold(g.ex)?'секунд удержания':'повторов в подходе'}</span><span><i class="dot rec"></i>рекорд</span><span><i></i>тренд: среднее за 3 тренировки</span></div>
   <div class="fig"><svg id="ch" role="img" aria-label="График прогресса"></svg></div>`:`<p class="note ux-strength-period-empty" role="status">${esc(tr('За выбранный период нет тренировок для этого варианта.'))}</p>`}
   ${g.weighted||rsP.length?`<p class="note">${g.weighted&&!AV?'Единое правило: ≈1ПМ — оценка максимума на один повтор по формуле Бжицки (вес × 36 / (37 − повторы)). Считаем её только по подходам до 10 повторов; подходы на 11 и больше в ≈1ПМ не входят, у них свои рекорды — лучший вес на это число повторов. Реально поднятый вес — факт, ≈1ПМ — оценка. ':''}${rsP.length?'Точки скачут, когда меняется схема подходов, а линия тренда показывает, становишься ли сильнее в целом.':''}</p>`:''}${rsP.length?'<p class="note">Нажми на точку — откроется эта тренировка в журнале.</p>':''}
-  <div class="tscroll"><table><thead><tr><th>Дата</th><th>Зал</th><th class="n">Подходы</th><th class="n">Вес</th><th class="n">≈1ПМ</th><th>Пометка</th><th></th></tr></thead><tbody>${(()=>{let yp='';return [...all].reverse().map(r=>(r.date.slice(0,4)!==yp?`<tr class="yr"><th colspan="7" scope="rowgroup">${esc(yp=r.date.slice(0,4))}</th></tr>`:'')+`<tr${r.arch?' class="arch"':''}><td class="d">${r.date.slice(8,10)}.${r.date.slice(5,7)}</td><td>${esc(gymName(r.gym))}</td><td class="n">${esc(sr(r))}</td><td class="n">${r.w!=null?esc(wTxt(r)):'—'}</td><td class="n">${r.asW||r.amb?'<span title="'+(r.asW?'Вес на гравитроне — помощь, ≈1ПМ не считается':'Неизвестно число гантелей — ≈1ПМ не считается')+'">—</span>':e1s(r.w,r.r)?esc(fmt(Math.round(e1s(r.w,r.r)*10)/10)):'<span title="Больше 10 повторов — ≈1ПМ не считается">—</span>'}</td><td class="${/ПРОВЕРЬ/.test(r.n||'')?'flag':''}">${esc([r.v,r.l,r.n].filter(Boolean).join(' · '))}</td><td class="acts2">${canWrite?`<button type="button" data-ie="${esc(r.wid)}" data-ii="${r.ii}" data-iex="${esc(r.ex)}" aria-label="Изменить запись от ${esc(dShort(r.date))}">Изменить</button>`:''}</td></tr>`).join('')})()}</tbody></table></div>`;
+  <div class="tscroll"><table><thead><tr><th>Дата</th><th>Зал</th><th class="n">Подходы</th><th class="n">Вес</th><th class="n">≈1ПМ</th><th>Пометка</th><th></th></tr></thead><tbody>${(()=>{let yp='';return [...all].reverse().map(r=>(r.date.slice(0,4)!==yp?`<tr class="yr"><th colspan="7" scope="rowgroup">${esc(yp=r.date.slice(0,4))}</th></tr>`:'')+`<tr${r.arch?' class="arch"':''}><td class="d">${r.date.slice(8,10)}.${r.date.slice(5,7)}</td><td>${esc(gymName(r.gym))}</td><td class="n">${esc(sr(r))}</td><td class="n">${r.w!=null?esc(wTxt(r)):'—'}</td><td class="n">${r.asW||r.amb?'<span title="'+(r.asW?'Вес на гравитроне — помощь, ≈1ПМ не считается':'Неизвестно число гантелей — ≈1ПМ не считается')+'">—</span>':e1Row(r)?esc(fmt(Math.round(e1Row(r)*10)/10)):'<span title="Больше 10 повторов — ≈1ПМ не считается">—</span>'}</td><td class="${/ПРОВЕРЬ/.test(r.n||'')?'flag':''}">${esc([r.v,r.l,r.n].filter(Boolean).join(' · '))}</td><td class="acts2">${canWrite?`<button type="button" data-ie="${esc(r.wid)}" data-ii="${r.ii}" data-iex="${esc(r.ex)}" aria-label="Изменить запись от ${esc(dShort(r.date))}">Изменить</button>`:''}</td></tr>`).join('')})()}</tbody></table></div>`;
   if(el._h===html&&el._gp===gKey())return;const sameK=el._k===g.key&&el._gp===gKey();el._k=g.key;el._gp=gKey();
   if(!sameK&&!RM()){el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade')}
   setHTML(el,html);
@@ -371,8 +371,8 @@ function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)
   const pts=[];const byD=new Map();
   if(AV)for(const a of AV.points)pts.push({date:a.date,wid:a.wid,as:a.as,r:a.r,lab:a.sets+'×'+a.r,arch:!!a.arch});
   else for(const r of rsP){const p=byD.get(r.date);
-    if(!p){const n={date:r.date,wid:r.wid,w:r.w,r:r.r,wt:wtOf(r),lab:sr(r),e:e1s(r.w,r.r),arch:!!r.arch};byD.set(r.date,n);pts.push(n)}
-    else{p.lab+=' + '+sr(r);if((r.w||0)>(p.w||0)){p.w=r.w;p.r=r.r;p.wt=wtOf(r)}p.e=Math.max(p.e||0,e1s(r.w,r.r)||0)||null}}
+    if(!p){const n={date:r.date,wid:r.wid,w:r.w,r:r.r,wt:wtOf(r),lab:sr(r),e:e1Row(r),arch:!!r.arch};byD.set(r.date,n);pts.push(n)}
+    else{p.lab+=' + '+sr(r);if((r.w||0)>(p.w||0)){p.w=r.w;p.r=r.r;p.wt=wtOf(r)}p.e=Math.max(p.e||0,e1Row(r)||0)||null}}
   // график: точки — сила (≈1ПМ) каждой тренировки (без веса — повторы), линия — тренд
   // (среднее за 3 последние тренировки): видно направление, даже когда вес и повторы меняются
   const byW=!AV&&g.weighted&&!pts.some(p=>p.e>0);if(byW)for(const p of pts)p.e=p.w>0?p.w:null; // только длинные подходы — график по рабочему весу, без ≈1ПМ (R-02)
@@ -512,17 +512,34 @@ const wtSeg=(ex,wt,attr='data-wt')=>[['one',oneTxt(ex)],['total','общий']].
 function setWt(row,wt,ex){for(const b of row.querySelectorAll('[data-wt]')){b.setAttribute('aria-pressed',(wt==='total')===(b.dataset.wt==='total'));if(b.dataset.wt==='one'&&ex!==undefined)b.textContent=oneTxt(ex)}
   if(wt&&wt!=='total')row.dataset.lw=wt}
 const readWt=(row,ex)=>row.querySelector('[data-wt=total][aria-pressed=true]')?'total':limbOf(ex)||row.dataset.lw||'arm';
+const rowExercise=row=>row.querySelector('.exs').value==='__new'?row.querySelector('.exn').value.trim():row.querySelector('.exs').value;
+function manualDumbbells(row){
+  const ex=rowExercise(row), wt=readWt(row,ex), old=editSnapshot?.byRow.get(row)?.item;
+  const existing=old?.ex===ex&&wtOf(old)===wt?old:null;
+  const fields={...existing,ex,wt,w:num(row.querySelector('.fw').value),n:row.querySelector('.fn').value};
+  const resolved=resolveEx(fields), eligible=!!ex&&wt==='arm'&&resolved.vid==='db';
+  const chosen=+row.dataset.nd;
+  const value=eligible?(resolved.p.sp===1?1:chosen===1||chosen===2?chosen:resolved.p.nd===1?1:existing?null:2):null;
+  return {eligible,value,supported:resolved.p.sp===1};
+}
+function refreshDumbbells(row){
+  const {eligible,value,supported}=manualDumbbells(row);
+  row.querySelector('.fnd').hidden=!eligible;
+  for(const b of row.querySelectorAll('[data-fnd]')){b.disabled=supported&&b.dataset.fnd==='2';b.setAttribute('aria-pressed',String(+b.dataset.fnd===value))}
+}
+
 function rowHTML(it={}){
   const known=it.ex&&knownM.has(it.ex),inCat=it.ex&&!known&&catalogOf(it.ex)?.n===it.ex,isNew=it.ex&&!known&&!inCat,wt=it.ex?(it.wt||catalogOf(it.ex)?.wt||wtOf(it)):'total';
   const opts=exNames().map(e=>`<option value="${esc(e)}" ${e===it.ex?'selected':''}>${esc(e)}</option>`).join('');
   const copts=CATALOG.filter(c=>!knownM.has(c.n)).map(c=>c.n).sort((a,b)=>a.localeCompare(b,'ru')).map(e=>`<option value="${esc(e)}" ${e===it.ex?'selected':''}>${esc(e)}</option>`).join('');
   const note=[it.v,it.n].filter(Boolean).join(' · ');
-  return `<div class="row${isNew?' new':''}"${wt!=='total'?` data-lw="${wt}"`:''}>
+  return `<div class="row${isNew?' new':''}"${wt!=='total'?` data-lw="${wt}"`:''}${it.nd===1||it.nd===2?` data-nd="${it.nd}"`:''}>
   <div class="top2"><span class="num"></span><select class="exs" aria-label="Упражнение"><option value="">Выбери упражнение…</option><option value="__new" ${isNew?'selected':''}>+ Новое упражнение</option><optgroup label="Мои упражнения">${opts}</optgroup><optgroup label="Справочник">${copts}</optgroup></select><button type="button" class="ghost mv" data-mv="-1" aria-label="Переместить выше">↑</button><button type="button" class="ghost mv" data-mv="1" aria-label="Переместить ниже">↓</button><button type="button" class="ghost rm" aria-label="Убрать упражнение">✕</button></div>
   <div class="newx"><input type="text" class="exn" placeholder="Название нового упражнения" value="${esc(isNew?it.ex:'')}" aria-label="Название нового упражнения"></div>
   <div class="f"><span class="lb">Вес, кг</span><div class="stp"><button type="button" data-st="-0.5" aria-label="Вес меньше на 0,5" tabindex="-1">−</button><input class="fw" inputmode="decimal" aria-label="Вес, кг" value="${esc(it.w!=null?fmt(it.w):'')}"><button type="button" data-st="0.5" aria-label="Вес больше на 0,5" tabindex="-1">+</button></div></div>
   <div class="f wfull mcf" data-mc="${esc(it.mc||'')}" hidden><span class="lb">Тренажёр</span><div class="mcrow"><select class="mcs" aria-label="Тренажёр"></select><button type="button" class="ghost sm mce" hidden>Настроить</button></div><p class="mcr note" aria-live="polite"></p></div>
   <div class="f"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес">${wtSeg(it.ex,wt)}</div></div>
+  <div class="f fnd" hidden><span class="lb">${esc(tr('Гантели'))}</span><div class="seg" role="group" aria-label="${esc(tr('Гантели'))}"><button type="button" data-fnd="1" aria-pressed="false">${esc(tr('Одна'))}</button><button type="button" data-fnd="2" aria-pressed="false">${esc(tr('Две'))}</button></div></div>
   <div class="f"><span class="lb">Подходы</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше подходов" tabindex="-1">−</button><input class="fs" inputmode="numeric" aria-label="Подходы" value="${esc(it.s??'')}"><button type="button" data-st="1" aria-label="Больше подходов" tabindex="-1">+</button></div></div>
   <div class="f"><span class="lb">Повторов</span><div class="stp"><button type="button" data-st="-1" aria-label="Меньше повторов" tabindex="-1">−</button><input class="fr" inputmode="numeric" aria-label="Повторов в подходе" value="${esc(it.r??'')}"><button type="button" data-st="1" aria-label="Больше повторов" tabindex="-1">+</button></div></div>
   <label class="f wide wfull">Уровень / резинка<input class="fl" list="bandlist" placeholder="например, 5 ур или зелёная резинка" value="${esc(it.l)}"></label>
@@ -536,7 +553,7 @@ function watchOf(w){for(const [id,k] of watchFields){if(editId&&editSnapshot.wat
 const editFormShape=()=>JSON.stringify([$('#fg').value,...watchFields.map(([id])=>$(id).value)]);
 const editRowShape=row=>JSON.stringify([
   ...['.exs','.exn','.fs','.fl','.mcs'].map(s=>row.querySelector(s).value),
-  ...[...row.querySelectorAll('[data-wt]')].map(b=>b.getAttribute('aria-pressed')),row.dataset.lw,
+  ...[...row.querySelectorAll('[data-wt]')].map(b=>b.getAttribute('aria-pressed')),row.dataset.lw,row.dataset.nd,
 ]);
 const editRowValues=row=>({w:row.querySelector('.fw').value,r:row.querySelector('.fr').value,n:row.querySelector('.fn').value});
 function snapshotEdit(w){
@@ -649,7 +666,7 @@ function openEd(w,copy,pre,hook,calendar=null){
   $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+gymName(x.gym)+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
   const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
   $('#rows').innerHTML=items.map(rowHTML).join('');renum();initRows();$('#ferr').textContent='';
-  editSnapshot=editId?snapshotEdit(w):null;
+  editSnapshot=editId?snapshotEdit(w):null;for(const row of $('#rows').children)refreshDumbbells(row);
   // на телефоне не открываем сразу клавиатуру/календарь — фокус на заголовок окна
   $('#qmsg').textContent='Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.';$('#qin').value='';
   if(!w&&!pre&&(calendar?(calendar.draft&&loadDraft(calendar.draft)):loadDraft()))$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
@@ -725,18 +742,19 @@ $('#jlive').onclick=()=>{const menu=$('#jlive').closest('details');menu.open=fal
 $('#addrow').onclick=()=>{$('#rows').insertAdjacentHTML('beforeend',rowHTML());renum();fillMc($('#rows').lastElementChild);const r=$('#rows').lastElementChild;r.classList.add('rin');r.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});r.querySelector('select').focus({preventScroll:true})};
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('rm')){const row=b.closest('.row');if(RM()){row.remove();renum()}else{row.classList.add('rout');setTimeout(()=>{row.remove();renum()},200)}}
-  else if(b.dataset.st){const inp=b.parentElement.querySelector('input'),d=+b.dataset.st;const v=Math.max(0,Math.round(((num(inp.value)||0)+d)*100)/100);inp.value=fmt(v);
+  else if(b.dataset.st){const inp=b.parentElement.querySelector('input'),d=+b.dataset.st;const v=Math.max(0,Math.round(((num(inp.value)||0)+d)*100)/100);inp.value=fmt(v);if(inp.classList.contains('fw'))refreshDumbbells(b.closest('.row'));
     inp.classList.remove('bump');void inp.offsetWidth;inp.classList.add('bump')}
-  else if(b.dataset.wt){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)}
+  else if(b.dataset.wt){for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);refreshDumbbells(b.closest('.row'));saveDraft()}
+  else if(b.dataset.fnd){const r=b.closest('.row');r.dataset.nd=b.dataset.fnd;r.dataset.ndTouched='1';refreshDumbbells(r);saveDraft()}
   else if(b.dataset.mv){const row=b.closest('.row'),to=b.dataset.mv==='-1'?row.previousElementSibling:row.nextElementSibling;if(!to)return;b.dataset.mv==='-1'?to.before(row):to.after(row);renum();b.focus();saveDraft()}});
-$('#rows').addEventListener('input',e=>{const p=e.target.closest('[aria-invalid]');if(p)p.removeAttribute('aria-invalid')});
+$('#rows').addEventListener('input',e=>{const p=e.target.closest('[aria-invalid]');if(p)p.removeAttribute('aria-invalid');if(e.target.matches('.fw,.exn,.fn')){const row=e.target.closest('.row');if(e.target.matches('.exn')){delete row.dataset.nd;delete row.dataset.ndTouched}refreshDumbbells(row)}});
 $('#rows').addEventListener('change',e=>{
   if(!e.target.classList.contains('exs'))return;
   const row=e.target.closest('.row'),v=e.target.value;
-  const old=editSnapshot?.byRow.get(row);
+  const old=editSnapshot?.byRow.get(row);delete row.dataset.nd;delete row.dataset.ndTouched;if(old?.item.ex===v&&(old.item.nd===1||old.item.nd===2))row.dataset.nd=String(old.item.nd);
   if(old?.sets)old.sets.box.hidden=v!==old.item.ex;
   row.classList.toggle('new',v==='__new');
-  if(v==='__new'){row.querySelector('.hint').textContent='';row.querySelector('.exn').focus();return}
+  if(v==='__new'){row.querySelector('.hint').textContent='';refreshDumbbells(row);row.querySelector('.exn').focus();return}
   row.querySelector('.hint').textContent=hintFor(v);
   const l=lastUse(v)||live(W).flatMap(w=>w.items||[]).reverse().find(i=>i.ex===v);
   if(!l)setWt(row,catalogOf(v)?.wt||'total',v);
@@ -744,6 +762,7 @@ $('#rows').addEventListener('change',e=>{
     const f=row.querySelector('.fw'),fs=row.querySelector('.fs'),fr=row.querySelector('.fr');
     if(!f.value&&!fs.value&&!fr.value){if(l.w!=null)f.value=fmt(l.w);if(l.s)fs.value=l.s;if(l.r)fr.value=l.r;
       for(const i of [f,fs,fr])i.closest('.stp').removeAttribute('aria-invalid')}}
+  refreshDumbbells(row);
 });
 $('#fgp').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;
   if(b.dataset.pg){$('#fg').value=b.dataset.pg;renderGymPick(false)}
@@ -776,6 +795,7 @@ function workoutFromFields(date,gym){
       if(fl.value!==old.l)d.l=fl.value.trim();
       if(mcOf(r)!==old.mc)d.mc=mcOf(r);
       if(readWt(r,ex)!==old.wt)d.wt=readWt(r,ex);
+      const {value:nd}=manualDumbbells(r);if(nd&&nd!==item.nd&&(r.dataset.ndTouched||d.wt))d.nd=nd;
       const next=patchItem(item,d);
       if(!old.sets?.dirty())return next;
       const sets=old.sets.read();
@@ -792,9 +812,11 @@ function workoutFromFields(date,gym){
     const fields={ex,m:isNew?false:knownM.has(ex)?!!knownM.get(ex):['mc','pl','cb','sm'].includes(catalogOf(ex)?.eq),s:Math.round(s),r:Math.round(rp),w:num(r.querySelector('.fw').value),
       wt:readWt(r,ex),l:r.querySelector('.fl').value.trim(),v:'',n:note.trim()};
     if(mcOf(r)&&mcOf(r)!==old?.mc)fields.mc=mcOf(r);
+    const {value:nd}=manualDumbbells(r);if(nd)fields.nd=nd;
     if(!old)return newWorkoutItem(fields);
     if(fields.l===old.l)fields.l='';
     if(readWt(r,ex)===old.wt)fields.wt=catalogOf(ex)?.wt||'total';
+    if(fields.wt!=='arm')delete fields.nd;
     return replaceExercise(item,fields);
   }).filter(Boolean);
   if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
@@ -1261,7 +1283,7 @@ function fillMc(r,pick){
 function mcReal(r){const id=mcOf(r),m=MC.find(x=>x.id===id),w=num(r.querySelector('.fw').value);
   r.querySelector('.mce').hidden=!m;
   r.querySelector('.mcr').textContent=m?`Реальная нагрузка: ${w!=null||m.base?fmt(realLoad(w||0,m))+' кг':'—'} (старт ${fmt(m.base||0)} кг + ${ratioTxt(m.k)} от табло)`:''}
-function initRows(){for(const r of $('#rows').children)fillMc(r)}
+function initRows(){for(const r of $('#rows').children){fillMc(r);refreshDumbbells(r)}}
 $('#rows').addEventListener('change',e=>{const r=e.target.closest('.row');if(!r)return;
   if(e.target.classList.contains('exs')||e.target.classList.contains('exn')){const sel=r.querySelector('.exs').value;fillMc(r,lastMachine(W,sel,$('#fg').value.trim())||'')}
   else if(e.target.classList.contains('mcs')){if(e.target.value==='__add'){fillMc(r,'');openMC(null,r)}else{r.querySelector('.mcf').dataset.mc=e.target.value;mcReal(r)}}});
@@ -1311,7 +1333,7 @@ function quickAdd(){const txt=$('#qin').value.trim();if(!txt)return;
     sel.dispatchEvent(new Event('change',{bubbles:true}));
     r.querySelector('.fs').value=x.s;r.querySelector('.fr').value=x.r;if(x.w!=null)r.querySelector('.fw').value=fmt(x.w);
     if(x.wt!=='total')setWt(r,x.wt);
-    mcReal(r);ok.push(`${name} ${x.s}×${x.r}${x.w!=null?' · '+fmt(x.w)+' кг':''}`)}
+    mcReal(r);refreshDumbbells(r);ok.push(`${name} ${x.s}×${x.r}${x.w!=null?' · '+fmt(x.w)+' кг':''}`)}
   $('#qmsg').textContent=(ok.length?`Добавлено: ${ok.join('; ')}. Проверь и нажми «Сохранить».`:'')+(bad.length?` Не удалось разобрать: «${bad.join('», «')}» — попробуй так: «присед 3х10 40».`:'');
   $('#qin').value=bad.join('; ');saveDraft()}
 $('#qadd').onclick=quickAdd;
@@ -1330,7 +1352,7 @@ function saveDraft(){if(editId)return;
   if(calendarForm&&readManualDraft()?.raw!==calendarForm.expected){$('#qmsg').textContent=draftChanged();return;}
   const rows=[...$('#rows').children].map(r=>({sel:r.querySelector('.exs').value,exn:r.querySelector('.exn').value,
   w:r.querySelector('.fw').value,s:r.querySelector('.fs').value,r:r.querySelector('.fr').value,l:r.querySelector('.fl').value,n:r.querySelector('.fn').value,
-  wt:r.querySelector('[data-wt=total][aria-pressed=true]')?'total':r.querySelector('[data-wt]')?(limbOf(r.querySelector('.exs').value)||r.dataset.lw||'arm'):undefined,mc:mcOf(r)})).filter(x=>x.sel||x.w||x.s||x.r);
+  wt:r.querySelector('[data-wt=total][aria-pressed=true]')?'total':r.querySelector('[data-wt]')?(limbOf(r.querySelector('.exs').value)||r.dataset.lw||'arm'):undefined,nd:r.dataset.nd?+r.dataset.nd:undefined,mc:mcOf(r)})).filter(x=>x.sel||x.w||x.s||x.r);
   if(rows.length){
     const raw=JSON.stringify({date:$('#fd').value,gym:$('#fg').value,rows,t:Date.now()});
     if(!ls.set('lia_draft',raw))$('#qmsg').textContent=tr('Не удалось сохранить на устройстве');
@@ -1348,6 +1370,7 @@ function loadDraft(explicit=null){let d=explicit;if(!explicit)try{d=JSON.parse(l
     if([...sel.options].some(o=>o.value===x.sel))sel.value=x.sel;if(x.sel==='__new'){r.classList.add('new');r.querySelector('.exn').value=x.exn}
     fillMc(r,x.mc||'');for(const [c,v] of [['.fw',x.w],['.fs',x.s],['.fr',x.r],['.fl',x.l],['.fn',x.n]])r.querySelector(c).value=v||'';
     if(x.wt)setWt(r,x.wt,x.sel==='__new'?x.exn:x.sel);
+    if(x.nd===1||x.nd===2)r.dataset.nd=String(x.nd);refreshDumbbells(r);
     const h=r.querySelector('.hint');if(x.sel&&x.sel!=='__new')h.textContent=hintFor(x.sel);mcReal(r)});
   return true}
 $('#form').addEventListener('input',saveDraft);$('#form').addEventListener('change',saveDraft);
@@ -1424,7 +1447,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 // переход к прогрессу упражнения (из справочника и мышц)
 const goGrowth=ex=>{sel=ex;$('#q').value='';gymF='Все';location.hash='growth';render()};
 const ctx={changeBatch,openFix:(P,onOk)=>openFix(P,onOk),record,receipt,localReceipt,demoNotice:isDemo?demoNotice():null,dismiss:(ov,committed)=>shell.dismiss(ov,committed),openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,progressSports,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({...ctx,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,progressSports,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({...ctx,ndAmb,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 {const ls_=$('#langsel');ls_.innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===getLang()?' selected':''}>${n}</option>`).join('');ls_.onchange=()=>{setLang(ls_.value);try{mnp.hidePopover?.()}catch(e){}}}
 const shell=createShell({
   clearDraft:clearWorkoutDraft,

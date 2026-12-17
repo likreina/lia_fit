@@ -797,6 +797,11 @@ function varChange(v) {
   if (v.kind === 'strength') return {txt: `${pctS(v.pct)} по ≈1ПМ`, cls: v.pct > 0 ? 'up' : v.pct < 0 ? 'down' : ''};
   if (v.kind === 'weight') return {txt: `${pctS(v.pct)} рабочего веса`, cls: v.pct > 0 ? 'up' : v.pct < 0 ? 'down' : ''};
   const d = v.last.r - v.first.r;
+  // A1-D08 (§3 F-02): у гравитрона меньше помощи при тех же или больших повторах — прогресс, больше помощи при тех же
+  // или меньших — регресс; встречные изменения показываются без оценки
+  const a0 = v.first.aw, a1 = v.last.aw, da = a0 > 0 || a1 > 0 ? (+a1 || 0) - (+a0 || 0) : 0;
+  if (da) return {txt: d ? `${v.first.r} → ${v.last.r} повт. · помощь ${kgS(+a0 || 0)} → ${kgS(+a1 || 0)} кг` : `${v.last.r} повт.: помощь ${kgS(+a0 || 0)} → ${kgS(+a1 || 0)} кг`,
+    cls: da < 0 && d >= 0 ? 'up' : da > 0 && d <= 0 ? 'down' : ''};
   return {txt: d ? `${d > 0 ? '+' : '−'}${Math.abs(d)} повт.` : 'без изменений', cls: d > 0 ? 'up' : d < 0 ? 'down' : ''};
 }
 const metricPct=x=>(x<0?'−':x>0?'+':'')+String(Math.round(Math.abs(x)*1000)/10).replace('.',',')+'%';
