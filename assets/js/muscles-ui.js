@@ -38,7 +38,7 @@ export function renderMuscles(){
     <span class="mv">${r.v?esc(fmtTon(r.v)):'—'}${r.v?`<small>${Math.round(r.v/cur.total*100)}%</small>`:''}</span>
     <span class="mbar" aria-hidden="true"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></span>
     ${r.v&&r.p!=null?`<span class="md">${badge(r.p?r.v/r.p-1:null)}</span>`:''}</button>`).join('')+
-    (cur.unknown.length?`<p class="note flag mun">Без разметки, в тоннаж не попали: ${cur.unknown.map(esc).join(', ')}. Открой упражнение на вкладке «Прогресс» и нажми «Задать мышцы».</p>`:''));
+    (cur.unknown.length?`<p class="note flag mun">Без разметки, не распределено по мышцам (${esc(fmtTon(cur.unalloc||0))}): ${cur.unknown.map(esc).join(', ')}. Открой упражнение на вкладке «Прогресс» и нажми «Задать мышцы».</p>`:''));
   renderMDetail(cur);
 }
 function renderMDetail(cur){

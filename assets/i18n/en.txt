@@ -98,7 +98,7 @@ Thigh, cm
 no deficit
 No load: calves, abs, obliques.
 Untitled
-No muscle map, not counted in tonnage: {0}. Open the exercise in the “Progress” tab and tap “Set muscles”.
+No muscle map, not split across muscles ({0}): {1}. Open the exercise in the “Progress” tab and tap “Set muscles”.
 Protein
 Protein / fat / carbs
 Protein, g

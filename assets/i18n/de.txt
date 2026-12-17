@@ -98,7 +98,7 @@ Oberschenkel, cm
 kein Defizit
 Ohne Belastung: Waden, Bauch, schräge Bauchmuskeln.
 Ohne Namen
-Ohne Muskelzuordnung, nicht in der Tonnage: {0}. Öffne die Übung im Tab „Fortschritt“ und tippe „Muskeln festlegen“.
+Ohne Muskelzuordnung, nicht auf Muskeln verteilt ({0}): {1}. Öffne die Übung im Tab „Fortschritt“ und tippe „Muskeln festlegen“.
 Eiweiß
 Eiweiß / Fett / Kohlenhydrate
 Eiweiß, g
