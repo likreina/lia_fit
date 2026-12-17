@@ -1,4 +1,4 @@
-import {test, expect, withToken, addBtn} from './fixtures.js';
+import {test, expect, withToken} from './fixtures.js';
 
 test.describe('карточка упражнения', () => {
   test('«Изменить» в таблице правит только эту запись, не всю тренировку', async ({page, repo, errors}) => {
@@ -46,8 +46,12 @@ test.describe('карточка упражнения', () => {
   });
 
   test('новое упражнение из справочника с гантелями — вес «на руку» по умолчанию', async ({page, repo, errors}) => {
-    await page.goto('/app/#growth');
-    await addBtn(page).click();
+    await page.goto('/app/#journal');
+    const past = page.locator('#tab-journal #jpast');
+    if (!(await past.isVisible())) await page.locator('#tab-journal .jhead .xmore summary').click();
+    await expect(past).toBeVisible();
+    await past.click();
+    await expect(page.locator('#ov')).toBeVisible();
     await page.locator('#rows .row select.exs').first().selectOption('Жим Арнольда');
     const one = page.locator('#rows .row [data-wt=one]').first();
     await expect(one).toHaveAttribute('aria-pressed', 'true');

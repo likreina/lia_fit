@@ -1,5 +1,6 @@
 // Сохранение в GitHub при сбоях: локальные данные не теряются, повтор не создаёт дублей.
 import {test, expect, withToken, DATA, addBtn} from './fixtures.js';
+import {journalCivilWeek} from '../../assets/js/v2/journal-week-groups.js';
 
 // Следующие n записей (PUT) отвечают ошибкой status; чтение работает как обычно
 async function failPuts(page, status, n = Infinity) {
@@ -22,7 +23,16 @@ async function addWorkout(page, date) {
   await row.locator('.fs').fill('3');
   await row.locator('.fr').fill('8');
   await page.locator('#form button[type=submit]').click();
-  await expect(page.locator('#wk article').first()).toContainText('Упражнение для сбоя');
+  await expect(page).toHaveURL(/#journal$/);
+  const localDate = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(date));
+  const entry = page.locator(`#wk [data-week-start="${journalCivilWeek(date).start}"] [data-card]`, {
+    has: page.locator('.journal-meta', {hasText: new RegExp(`^${localDate} ${date.slice(0, 4)}(?: ·|$)`)}),
+  });
+  await expect(entry).toHaveCount(1);
+  await entry.click();
+  await expect(entry).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#workoutDetailBody')).toBeVisible();
+  await expect(page.locator('#workoutDetailBody .journal-sets li')).toContainText('Упражнение для сбоя');
 }
 
 const pending = page => page.evaluate(() => JSON.parse(localStorage.getItem('lia_pend') || '[]').length);
@@ -40,8 +50,11 @@ for (const [status, text] of [[500, 'GitHub не отвечает'], [429, 'GitH
     expect(await pending(page)).toBeGreaterThan(0);
     expect(count(repo, '2030-02-01')).toBe(0);
     // после перезагрузки запись не пропала
+    const openedWorkout = page.url();
     await page.reload();
-    await expect(page.locator('#wk article').first()).toContainText('Упражнение для сбоя');
+    await expect(page).toHaveURL(openedWorkout);
+    await expect(page.locator('#workoutDetailBody')).toBeVisible();
+    await expect(page.locator('#workoutDetailBody .journal-sets li')).toContainText('Упражнение для сбоя');
     // сбой прошёл — сеть «вернулась»
     st.left = 0;
     await page.evaluate(() => dispatchEvent(new Event('online')));
@@ -118,6 +131,9 @@ test('R-13: два устройства, очередь, конфликт вер
     // Обе вкладки получили одну версию. Вторая пишет до получения изменений первой.
     await addWorkout(page, '2030-03-01');
     await expect.poll(() => count(repo, '2030-03-01')).toBe(1);
+    await page.goBack();
+    await expect(page).toHaveURL(/#journal$/);
+    await expect(page.locator('#workoutCard')).toBeHidden();
     await addWorkout(b, '2030-03-02');
     await expect.poll(() => count(repo, '2030-03-02')).toBe(1);
     expect(conflicts).toBeGreaterThan(0);
@@ -125,9 +141,12 @@ test('R-13: два устройства, очередь, конфликт вер
     await addWorkout(page, '2030-03-03');
     await expect(page.locator('#st')).toContainText('Ключ доступа не подошёл');
     expect(await pending(page)).toBeGreaterThan(0);
-    await page.locator('#st').dispatchEvent('click');
+    await expect(page.locator('#st')).toBeVisible();
+    await page.locator('#st').click();
     await page.locator('#tk').fill('renewed-test');
-    await page.locator('#sform').evaluate(form => form.requestSubmit());
+    await expect(page.locator('#sv')).toBeVisible();
+    await page.locator('#sform button[type=submit]').click();
+    await expect(page.locator('#sv')).toBeHidden();
     await expect(page.locator('#st')).toContainText('Сохранено');
     expect(await pending(page)).toBe(0);
     expired = false;

@@ -2,7 +2,7 @@
 // ключ сопоставимости с залом и помощью, отрицания в условиях. Каждый тест падает на прежнем коде.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {groups, prsOf, recsOf, repProgress, csv, asExt} from '../../assets/js/core.js';
+import {groups, prsOf, prTxt, recsOf, repProgress, csv, asExt} from '../../assets/js/core.js';
 import {compKey, changeKind, paramsOfText, resolve} from '../../assets/js/exercises.js';
 import {setCond} from '../../assets/js/live-core.js';
 import {planFact, planWorkout, programResults, matchDayAll, reportModel} from '../../assets/js/program.js';
@@ -58,10 +58,18 @@ test('R-03: гравитрон 30 → 20 кг помощи — усложнен�
   const a = {ex: 'Подтягивания в гравитроне', s: 3, r: 8, w: 30}, b = {...a, w: 20};
   assert.equal(resolve(a).vid, 'gravitron');
   assert.equal(changeKind(a, b), 'harder');
-  assert.notEqual(compKey(a), compKey(b), 'разная помощь — разные ряды');
+  // П-5 (решение владелицы 16.12): история гравитрона одна при любой помощи
+  assert.equal(compKey(a), compKey(b), 'разная помощь — одна история');
   const W = [wo('a', '2026-11-01', [a]), wo('b', '2026-11-08', [b])];
-  assert.ok(!(groups(W)[0].chg < 0), 'меньше помощи не показывается падением');
-  assert.deepEqual(prsOf(W, W[1]), [], 'противовес не «рекорд веса»');
+  const g = groups(W)[0];
+  assert.equal(g.series.length, 1, 'один ряд, а не ряд на каждую помощь');
+  assert.ok(!(g.chg < 0), 'меньше помощи не показывается падением');
+  const pr = prsOf(W, W[1]);
+  assert.equal(pr.length, 1);
+  assert.equal(pr[0].kind, 'assist', 'меньше помощи на те же повторы — рекорд помощи, а не «рекорд веса»');
+  assert.equal(pr[0].aw, 20);
+  assert.equal(pr[0].prev, 30);
+  assert.equal(prTxt(pr[0]), 'помощь 20 кг × 8');
 });
 
 test('R-03: неуточнённые 5 кг (одна или две гантели — неизвестно) не дают ложного рекорда', () => {
@@ -128,7 +136,8 @@ test('R-06: план 50 кг на одном тренажёре, факт 50 к�
   const W = [wo('a', '2026-11-02', [{ex: 'Жим ногами', s: 3, r: 10, w: 50, mc: 'm2'}])];
   const row = fact(p, W).sessions[0].rows[0];
   assert.notEqual(row.st, 'ok');
-  assert.equal(row.sets.done, 0);
+  assert.equal(row.sets.done, 3);
+  assert.equal(row.sets.met, 0);
   const W2 = [wo('a', '2026-11-02', [{ex: 'Жим ногами', s: 3, r: 10, w: 50, mc: 'm1'}])];
   assert.equal(fact(p, W2).sessions[0].rows[0].st, 'ok');
 });

@@ -1,4 +1,5 @@
 import {test, expect, withToken, DATA} from './fixtures.js';
+import {chooseWorkoutExercise,showWorkoutTable,openWorkoutExerciseMenu,confirmLiveWorkout} from './v2/ux04-test-tools.js';
 import ExcelJS from 'exceljs';
 import {readFileSync} from 'node:fs';
 
@@ -25,12 +26,11 @@ test('R-13: импорт → программа → запись → смена 
   // 2. тренировка по программе
   await page.locator('[data-pgo]').first().click();
   await expect(page.locator('#lv')).toBeVisible();
-  const ex = page.locator('#lv_list .lvx').first();
+  const ex=await showWorkoutTable(page);
   await expect(ex.locator('h3')).toContainText('Болгарские');
   // два подхода как назначено, затем — смена варианта: «со степа» для оставшихся
   await ex.locator('[data-ok="0"]').click();
   await ex.locator('[data-ok="1"]').click();
-  await ex.locator('[data-more]').click();
   await ex.locator('[data-var]').click();
   await ex.locator('[data-cond="st"][data-cv="1"]').click();
   await expect(page.locator('#lv_say')).toContainText('сделанные сохранены');
@@ -38,10 +38,10 @@ test('R-13: импорт → программа → запись → смена 
   await expect(ex2.locator('h3')).toContainText('Болгарские');
   await ex2.locator('[data-ok="0"]').click();
   // второе упражнение — целиком
-  const ex3 = page.locator('#lv_list .lvx').nth(2);
-  await ex3.locator('[data-more]').click();
+  const ex3=await chooseWorkoutExercise(page,2);
+  await openWorkoutExerciseMenu(ex3);
   await ex3.locator('[data-all]').click();
-  await page.locator('#lv_done').click();
+  await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
   // 3. синхронизация: тренировка ушла в репозиторий, у записей одна строка плана (pi), условия сохранены
   await expect.poll(() => repo.data.workouts.find(w => w.date === iso)).toBeTruthy();
@@ -82,7 +82,7 @@ test('R-13: самочувствие без цикла, работа без се
   await page.goto('/app/');
   const mood = page.locator('.wmood [data-wmood]').nth(1);
   await mood.click();
-  await expect(mood).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
   await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
   await page.goto('/app/#profile');
   await expect(page.locator('#subw a', {hasText: 'Цикл'})).toHaveCount(0);
@@ -90,12 +90,12 @@ test('R-13: самочувствие без цикла, работа без се
   repo.status = 500;
   await page.goto('/app/');
   await expect(page.locator('#st')).toContainText('GitHub не отвечает');
-  await expect(page.locator('.wmood [data-wmood]').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
   // сеть вернулась, повторный вход (ключ введён заново) — данные на месте
   repo.status = null;
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/token|tok/i.test(k)) localStorage.removeItem(k); });
   await withToken(page);
   await page.goto('/app/');
   await expect(page.locator('#st')).not.toContainText('GitHub не отвечает');
-  await expect(page.locator('.wmood [data-wmood]').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
 });

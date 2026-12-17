@@ -1,10 +1,9 @@
 // Визуальная регрессия (D-07): ключевые экраны демо в светлой и тёмной теме, телефон и компьютер.
 // Дата зафиксирована, поэтому числа и даты демо одинаковые в каждом прогоне — масок почти нет.
 // Эталоны хранятся в tests/e2e/visual.spec.js-snapshots/ (выдуманные демо-данные, без личных сведений).
-// Новые эталоны создаёт только workflow «Браузеры» (--update-snapshots=missing): существующие не
-// перезаписываются, любое расхождение — падение теста. Обновить эталон — осознанно, отдельным коммитом.
+// Workflow «Браузеры» только сравнивает снимки. Проверенные изменения эталонов идут отдельным коммитом.
 // Локально и в обычном CI тест пропускается: включается переменной PW_VISUAL=1.
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openProfileActions} from './fixtures.js';
 
 test.skip(!process.env.PW_VISUAL, 'визуальные снимки — только в прогоне «Браузеры»');
 test.use({reducedMotion: 'reduce'});
@@ -40,22 +39,26 @@ const SCREENS = [
   {name: 'wellness', url: '/app/', token: true, act: async p => {
     const w = p.locator('.wmood');
     await w.locator('[data-wmood]').nth(1).click();
-    if (!(await w.locator('details.wmore').evaluate(d => d.open))) await w.locator('details.wmore > summary').click();
+    await p.locator('[data-qa=edit-mood]').click();
+    await w.locator('.wmore').click();
     for (const k of await w.locator('.wsc .chips').all()) await k.locator('[data-wsc]').nth(1).click();
+    await w.locator('[data-wsave]').click();
     await p.reload(); await p.waitForLoadState('networkidle');
   }, check: async p => {
     const w = p.locator('.wmood');
     await tab(p, 'progress');
+    await p.locator('[data-qa=edit-mood]').click();
     await expect(w.locator('[data-wmood]').nth(1)).toHaveAttribute('aria-pressed', 'true');
-    await expect(w.locator('details.wmore')).toHaveAttribute('open', '');
+    await w.locator('.wmore').click();
+    await expect(w.locator('#well-scales')).toBeVisible();
     expect(await w.locator('.wsc [data-wsc][aria-pressed=true]').count()).toBe(await w.locator('.wsc').count());
   }, area: '.wmood'},
   // тренировка с заполненными подходами: «Повторить» открывает форму с подходами прошлой тренировки
-  {name: 'workout-form', url: D + '#journal', act: p => p.locator('#wk [data-cp]').first().click(),
+  {name: 'workout-form', url: D + '#journal', act: async p => { await p.locator('#wk article:not(.wact) [data-card]').first().click(); await p.locator('#workoutDetailBody [data-cp]').click(); },
     check: async p => { await expect(p.locator('#ov')).toBeVisible(); await expect(p.locator('#rows input').filter({visible: true}).first()).not.toHaveValue(''); }, area: '#ov .dlg'},
   // меню «Ещё» есть только на телефоне
   // всплывающее меню закрывается при изменении размера окна — снимаем видимую часть экрана, не всю страницу
-  {name: 'menu', url: D, mobile: true, viewport: true, act: p => p.locator('#mnb').click(),
+  {name: 'menu', url: D, mobile: true, viewport: true, act: openProfileActions,
     check: async p => { await expect(p.locator('#mnb')).toHaveAttribute('aria-expanded', 'true'); await expect(p.locator('#mnp')).toBeVisible(); await expect(p.locator('#mnp .mi').first()).toBeVisible(); }},
   {name: 'live', url: D, act: async p => { await p.locator('[data-qa=live]').first().click(); if (await p.locator('#spk_start').isVisible()) await p.locator('#spk_start').click(); }, check: p => expect(p.locator('#lv')).toBeVisible(), area: '#lv'},
   {name: 'empty', url: '/app/', check: p => expect(p.locator('#ovtoday .ovempty')).toBeVisible()},
@@ -64,7 +67,13 @@ const SCREENS = [
 // узкие экраны и языки (V-07): самые плотные разделы на 320 px и в en/de
 const EXTRA = [
   {name: 'narrow-today', url: D, width: 320, check: p => tab(p, 'progress')},
-  {name: 'narrow-journal', url: D + '#journal', width: 320, check: p => tab(p, 'journal')},
+  {name: 'narrow-journal', url: D + '#journal', width: 320, check: async p => {
+    await tab(p, 'journal');
+    const title = p.locator('#sectionTitle');
+    await expect(title).toHaveText('Тренировки');
+    expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth &&
+      el.scrollHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
+  }},
   {name: 'narrow-library', url: D + '#library', width: 320, check: p => tab(p, 'library')},
   ...['en', 'de'].flatMap(l => [
     {name: `${l}-today`, url: D, lang: l, check: async p => { await tab(p, 'progress'); await expect(p.locator('html')).toHaveAttribute('lang', l); }},
@@ -145,16 +154,35 @@ async function shoot(page, repo, info, scheme, sc) {
     })).toBe(true);
     await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
   }
-  // Только на длинном снимке fixed-панель попадает в середину отчёта.
-  const style = report && await page.addStyleTag({content: 'nav.tabs{visibility:hidden!important}'});
-  try {
-    await expect(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
-  } finally {
-    if (style) await style.evaluate(e => e.remove());
+  const pane = info.project.name === 'mobile' && sc.name !== 'landing';
+  if (pane && !sc.viewport) {
+    await page.locator('#appView').evaluate(el => el.scrollTo({top:0, behavior:'instant'}));
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
   }
+  await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
   if (report) await expect(nav).toBeVisible();
   if (sc.viewport) await sc.check(page);
-  if (sc.area) await expect(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
+  // The mobile shell scrolls inside #appView. Keep the original capture above
+  // for the real dock and viewport, then also compare the complete content.
+  if (pane && !sc.viewport && !['live','first-run','workout-form'].includes(sc.name)) {
+    const view = page.locator('#appView');
+    const original = await view.evaluate(el => ({top: el.scrollTop, height: el.scrollHeight}));
+    const expand = await page.addStyleTag({content: 'body{height:auto!important} #appView{flex:none!important;overflow:visible!important}'});
+    try {
+      await expect.poll(() => view.evaluate(el => el.clientHeight)).toBeGreaterThanOrEqual(original.height - 1);
+      await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}-content.png`, {...opts, fullPage: true});
+    } finally {
+      await expand.evaluate(el => el.remove());
+      await view.evaluate((el, top) => el.scrollTo({top, behavior:'instant'}), original.top);
+    }
+  }
+  // The sticky header shrinks on scroll. Resolve the list bounds only after
+  // that transition, otherwise a locator screenshot can be displaced by 12px.
+  if (sc.area === '#llist' && info.project.name === 'desktop') {
+    await page.locator(sc.area).evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
+    await expect(page.locator('#sectionHead')).toHaveClass(/\bcompact\b/);
+  }
+  if (sc.area) await expect.soft(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
   expect(await lowContrast(page), 'низкий контраст текста').toEqual([]);
 }
 

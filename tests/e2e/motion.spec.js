@@ -11,14 +11,37 @@ test('с анимациями: окно закрывается и сразу о�
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(false);
   const ex = page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first();
   await ex.click();
-  await expect(page.locator('#detail [data-tq]')).toBeVisible();
-  // кнопка техники открывает окно; закрытие идёт с анимацией 230 мс — открываем повторно, не дожидаясь
-  await page.locator('#detail [data-tq]').evaluate(b => b.click());
-  await expect(page.locator('#tqv')).toBeVisible();
-  await page.evaluate(() => { document.querySelector('#tqv [data-close]').click(); document.querySelector('#detail [data-tq]').click(); });
-  await page.waitForTimeout(400);
-  await expect(page.locator('#tqv')).toBeVisible();
-  await expect(page.locator('#tqv')).not.toHaveClass(/\bout\b/);
-  await page.locator('#tqv [data-close]').evaluate(b => b.click());
-  await expect(page.locator('#tqv')).toBeHidden();
+  const opener = page.locator('#detail [data-tq]');
+  const overlay = page.locator('#tqv');
+  const close = overlay.getByRole('button', {name: 'Закрыть', exact: true});
+  await expect(opener).toBeVisible();
+  await opener.click();
+  await expect(overlay).toBeVisible();
+  await expect(close).toBeVisible();
+
+  // Закрываем настоящей кнопкой. Пока фон inert, повторный вызов того же
+  // элемента синтетически воспроизводит гонку, а не имитирует второй тап.
+  await page.clock.install();
+  await overlay.evaluate(ov => {
+    window.motionOverlap = new Promise(resolve => {
+      const observer = new MutationObserver(() => {
+        if (!ov.classList.contains('out')) return;
+        observer.disconnect();
+        const animation = getComputedStyle(ov).animationName;
+        document.querySelector('#detail [data-tq]').click();
+        resolve(animation);
+      });
+      observer.observe(ov, {attributes: true, attributeFilter: ['class']});
+    });
+  });
+  await close.click();
+  expect(await page.evaluate(() => window.motionOverlap)).not.toBe('none');
+  await expect(overlay).not.toHaveClass(/\bout\b/);
+  // Проверяем после исходного интервала, когда устаревший таймер уже мог бы закрыть окно.
+  await page.clock.runFor(400);
+  await expect(overlay).toBeVisible();
+  await expect(overlay).not.toHaveClass(/\bout\b/);
+  await close.click();
+  await page.clock.runFor(230);
+  await expect(overlay).toBeHidden();
 });

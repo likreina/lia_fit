@@ -2893,3 +2893,356 @@ nach Arbeitsgewicht
 Befinden und Training
 Zu wenig Daten. Trage Training an markierten Tagen ein. Die Kraftschätzung erfordert ein bekanntes externes Gewicht und 1 bis 10 Wiederholungen.
 ✓ — Ziel erreicht. ≈ — nach 1RM. % allein — Gewicht.
+Ohne Speichern verlassen?
+Bleiben
+Verlassen
+Daten und Synchronisierung
+Synchronisierung einrichten
+Training öffnen
+Training
+Synchronisiert
+Auf diesem Gerät gespeichert
+Speichern auf diesem Gerät fehlgeschlagen
+Synchronisierung ausstehend
+Zurück
+Demo. Diese Änderung geht beim Neuladen verloren.
+Fortsetzen
+Pause beendet
+Nächster Satz
+Weiteres Training
+So fängst du an
+Auch ein früheres Training aus der Erinnerung
+Setze ein Wochenziel
+Wie viele Trainings du planst
+Lade den Plan deines Trainers hoch
+Wenn du einem Trainingsplan folgst
+Essen
+Messung
+„Heute“ anpassen
+Automatisch
+Immer
+Die Einstellungen für „Heute“ konnten nicht gespeichert werden.
+Ernährung ist unter „Heute“ ausgeblendet
+Heute wurde kein Wasser erfasst
+Heute wurde noch nichts erfasst
+Tagesübersicht
+Mahlzeiten
+Diese Woche
+Neue Bestleistungen diese Woche
+Diese Woche noch kein Training
+Befinden nicht weiter bearbeiten
+Ein Ziel setzen
+Fortschritt ansehen
+Weitere Einträge
+Neue Bestleistung: {0} — {1}
+Drei Schritte, dann erscheint hier deine Wochenübersicht
++ Schlaf, Energie, Muskeln, Stress
+Mehr zum Wohlbefinden
+Heutige Trainings
+Sätze: {0}
+Volumen: {0}
+Aktivität erfassen
+Ohne Plan · basierend auf deinen Trainings
+Letztes Training: {0}
+Training wiederholen
+Leeres Training
+Heute keine Trainings eingetragen
+Wähle links ein Training aus. Es öffnet sich hier.
+Jetzt: {0}
+
+# UX-10 - Program report
+Erstes
+Letztes
+Übungsergebnisse
+Variantenverlauf
+Variante
+Vorher → nachher
+Entwicklung
+Vorgegeben
+Ausgeführt
+Rückkehr
+Übersicht
+Ersatzübungen
+Ersatzübung
+Ersatzübung
+zur ursprünglichen Übung zurückgekehrt
+Rückkehr zur ursprünglichen Übung
+erstes Ergebnis
+unverändert
+Gewicht und Wiederholungen unterscheiden sich; ein direkter Vergleich ist nicht möglich
+Ein direkter Kraftvergleich ist nicht möglich
+Bewegungsumfang vergrößert
+Eine schwierigere Variante wurde gemeistert
+Ohne Unterstützung ausgeführt
+Bedingungen wurden erleichtert
+Ausführung geändert
+{0} Arbeitsgewicht
+{0} Training
+{0} Trainings
+{0} Trainings
+Ursprüngliche Vorgabe
+Nach Plan · {0} Variante
+Nach Plan · {0} Varianten
+Nach Plan · {0} Varianten
+Variantenverlauf: {0}
+Der Kraftfortschritt wird nur innerhalb derselben Variante berechnet: Übung, Gerät, Zahl der Hanteln, Step, Stütze und Bandunterstützung müssen übereinstimmen. Die Kraft basiert auf dem geschätzten 1RM (Brzycki-Formel, Sätze mit bis zu 10 Wiederholungen). Ändert sich die Variante, stehen erstes und letztes Ergebnis nebeneinander, doch es wird kein Kraftfortschritt in Prozent berechnet: Weniger Gewicht auf einem Step bedeutet mehr Bewegungsumfang, keinen Rückschritt.
+Kraftfortschritt
+Neue Varianten gemeistert
+{0} von {1} Übungen sind vergleichbar
+{0} von {1} Übungen sind vergleichbar
+zwei Kurzhanteln
+eine Kurzhantel
+mit Step
+mit Handstütze
+ohne Stütze
+voller Bewegungsumfang
+verkürzter Bewegungsumfang
+Untergriff
+Neutralgriff
+weiter Griff
+
+# UX-07 - Journal workout detail
+Andere Variante
+Unterstützung
+Aufwärmsatz
+Dropsatz
+Es ist nicht angegeben, ob eine oder zwei Kurzhanteln verwendet wurden.
+Klimmzugmaschine mit Unterstützung
+Multipresse
+
+# UX strength chart tooltip metrics
+Diagramm des Arbeitsgewichts, kg
+Arbeitsgewicht: {0}
+# UX-08 program queue
+{0} von {1} Trainings
+# UX-11 - Progress overview
+Filter der Fortschrittsübersicht
+Zusammenfassung des Zeitraums
+Aktive Tage
+Bestleistungen aller Zeiten
+Im ausgewählten Zeitraum gab es keine Trainings.
+Hier erscheint dein Fortschritt
+Die Zusammenfassung erscheint nach deinem ersten Training.
+Details zum Tagebuch
+{0} Std. {1} Min.
+{0} Min.
+{0} km
+{0} m
+{0} Min./km
+In Halteübungen
+gesamt
+
+# UX-12 - Strength list
+Arbeitsgewicht
+Erfasstes Gewicht
+Letzter Eintrag
+Berechnungsmethode
+Veränderung im Zeitraum
+Keine vergleichbaren Ergebnisse
+Anzahl der Kurzhanteln nicht angegeben
+Noch kein Krafttraining
+Arbeitsgewicht, geschätzte Maximalkraft und Bestleistungen erscheinen nach dem Erfassen von Sätzen.
+Noch keine Übungen aus dem Programm erfasst
+
+# UX-12 - Strength sorting
+Übungen sortieren
+Nach Kraftentwicklung
+Nach letzter Trainingseinheit
+Alphabetisch
+Nach Trainingsanzahl
+
+# UX-12 - Strength variant period
+Für diese Variante gibt es im gewählten Zeitraum keine Trainingseinheiten.
+Arbeitsgewicht, kg (Sätze mit mehr als 10 Wiederholungen ohne geschätztes 1RM)
+Der Eintrag wurde geändert. Schließe das Formular und öffne das Training erneut.
+Gewicht und Wiederholungen lassen sich hier nicht ändern, weil für diese Übung einzelne Sätze erfasst wurden.
+Das Gewicht lässt sich hier nicht ändern, weil im alten Eintrag nicht steht, wie es erfasst wurde.
+Der Entwurf konnte nicht geprüft werden. Es wurde kein neues Training geöffnet.
+Du hast einen offenen Entwurf. Setze ihn zuerst fort.
+Entwurf fortsetzen
+
+# UX-10 - Program report
+{0} Training pro Woche
+{0} Trainings pro Woche
+{0} Trainings pro Woche
+dient nur zur Information und ersetzt weder ärztlichen Rat noch einen Coach.
+Dein Tagebuch erreicht bald das GitHub-Größenlimit. Speichere eine Sicherung.
+Dein Tagebuch überschreitet das GitHub-Größenlimit. Speichere eine Sicherung.
+Übung ersetzen? Die bisherige Variante, Technik und einzelnen Sätze werden entfernt.
+Nicht im Volumen, Anzahl der Hanteln fehlt: {0}
+beim Trainer: {0}
+Alle — eine Hantel
+Alle — zwei Hanteln
+„Zwei Hanteln“ in {0} Einträgen von „{1}“ eintragen?
+„Eine Hantel“ in {0} Einträgen von „{1}“ eintragen?
+Daten: {0}.
+Kraft, Rekorde und Volumen dieser Einträge werden neu berechnet.
+Du kannst die Änderung direkt danach rückgängig machen.
+Aktualisierte Einträge: {0}
+Aktualisierung rückgängig gemacht
+Langhantel
+Kurzhanteln
+Kettlebell
+Körpergewicht
+Band
+Kabelstation
+Hebelmaschine
+Hammer Strength
+Maschine
+45°-Beinpresse
+horizontale Beinpresse
+Klimmzugmaschine mit Unterstützung
+Gerät nicht angegeben
+gleiche Übung
+vom Trainer erlaubte Variante
+von dir bestätigter Ersatz
+durch eine andere Übung ersetzt
+andere Übung
+das Gewicht muss präzisiert werden
+Sätze: {0} von {1}
+Wiederholungen unter Plan in {0} von {1} Sätzen (Plan {2}, gemacht {3})
+Gewicht nach Plan in {0} von {1} {2} (Plan {3} kg; gemacht {4} kg)
+Unterstützung nach Plan in {0} von {1} {2} (Plan: höchstens {3} kg Unterstützung; gemacht {4} kg)
+das Gewicht muss in {0} von {1} {2} präzisiert werden
+{0} von {1} {2} mit der geplanten Übung, {3}: {4}
+gleichwertiges Gerät: {0} statt {1}
+anderes Gerät: {0} statt {1}
+im Eintrag steht „{0}“, im Namen „{1}“: das sieht nach einem Eingabefehler aus, den du korrigieren kannst
+Vorschau der Änderung
+Übernehmen
+Nichts rückgängig zu machen: Diese Einträge wurden danach geändert
+In {0} von {1} Einträgen rückgängig gemacht; die übrigen wurden danach geändert
+Jetzt
+In der Sicherung
+Entscheiden
+Körpermaße
+Ernährungseinträge
+Tagebuch durch die Sicherung ersetzen?
+Noch nicht in die Cloud gesendete Änderungen: {0}. Sie bleiben im Wiederherstellungspunkt erhalten.
+Auf diesem Gerät ersetzte Bereiche: {0}.
+Das Tagebuch in der Cloud wird beim Synchronisieren ersetzt; wird es vorher auf einem anderen Gerät geändert, wird die Sicherung nicht ohne deine Entscheidung gesendet.
+Du kannst das vorherige Tagebuch innerhalb von 24 Stunden zurückholen; Änderungen nach dem Ersetzen bleiben erhalten.
+Synchronisierung läuft. Versuche es in ein paar Sekunden erneut.
+Sicherung geladen. Trainings: {0}.
+Sicherung nicht gesendet: Das Tagebuch in der Cloud wurde auf einem anderen Gerät geändert
+Sicherung nicht gesendet: Das Tagebuch in der Cloud wurde auf einem anderen Gerät geändert. Du kannst das vorherige Tagebuch zurückholen oder das in der Cloud trotzdem ersetzen.
+Das Tagebuch wurde in einem anderen Tab geändert oder auf diesem Gerät nicht gespeichert. Lade die Seite neu und versuche es erneut.
+Das vorherige Ersetzen ist noch nicht abgeschlossen. Lade die Seite neu.
+Nicht genug Speicher auf diesem Gerät für den Wiederherstellungspunkt. Speichere eine Sicherung und gib Speicher frei.
+Das Ersetzen kann nicht mehr rückgängig gemacht werden: Es sind mehr als 24 Stunden vergangen oder es gibt keinen Wiederherstellungspunkt.
+Das Tagebuch ist wieder wie vor dem Laden der Sicherung; Änderungen danach bleiben erhalten.
+Nach dem Ersetzen geänderte Bereiche bleiben unverändert: {0}.
+Korrekturen an Einträgen aus der Sicherung, die es nicht mehr gibt: {0}.
+Das Tagebuch in der Cloud wurde nach dem Laden der Sicherung auf einem anderen Gerät geändert. Durch die Sicherung ersetzen? Änderungen vom anderen Gerät gehen verloren.
+Das Ersetzen durch die Sicherung wurde beim letzten Start unterbrochen. Das Tagebuch blieb unverändert.
+Das Ersetzen durch die Sicherung wurde nach dem Neustart abgeschlossen.
+Tagebuch von vor der Sicherung zurückholen
+Tagebuch in der Cloud durch die Sicherung ersetzen
+Geringste Unterstützung je Wiederholungszahl
+geringste Unterstützung pro Training, kg (weniger ist schwerer)
+Weniger Unterstützung ist schwerer. Der Gravitron hat bei jeder Unterstützung eine einzige Historie: Verglichen werden die geringste Unterstützung bei gleich vielen oder mehr Wiederholungen, die Wiederholungen und die Sätze.
+Ausrüstung oder Gerät nicht angegeben, daher ist der Vergleich vorläufig.
+Unterstützung: {0} kg
+{0} Wdh.: Unterstützung {1} → {2} kg
+Bestätigte Unterstützung bei {0}+ Wdh.: {1} → {2} kg
+Geringste Unterstützung: {0} → {1} kg
+Wiederholungen gesamt: {0} → {1}
+Bester Satz: {0} → {1} Wdh.
+Sätze: {0} → {1}
+Halten: {0} → {1} s
+Ein Training unter diesen Bedingungen, noch nichts zum Vergleichen
+Die Werte haben sich nicht verändert
+Unterstützung {0} kg × {1}
+{0} Wdh. mit {1} kg Unterstützung
+Geänderte Bedingungen
+Weitere Bedingungswechsel im Zeitraum: {0}
+Bei {0}+ Wdh.: {1} kg × {2}
+Arbeitsgewicht: {0} → {1} kg ({2})
+Arbeitsgewicht: {0} → {1} kg
+Arbeitsgewicht: {0} → {1} (Geräteeinheiten)
+Arbeitsgewicht: muss präzisiert werden
+Unterstützung: {0} → {1} kg
+Wiederholungen: {0} → {1}
+Mehrere Bedingungen haben sich geändert, daher keine Gesamtaussage zur Kraft
+Bewegungsumfang vergrößert
+Bewegungsumfang verkleinert
+Stepper hinzugefügt (größerer Bewegungsumfang)
+Stepper entfernt
+Handstütze hinzugefügt
+Handstütze entfernt
+Anderes Gerät
+Anderes Studio: das Gerät kann sich unterscheiden
+Andere Widerstandsquelle
+Ausrüstung: {0} → {1}
+Band: {0} → {1}
+Bewegungsumfang: {0} → {1}
+Griff: {0} → {1}
+Fußstellung: {0} → {1}
+Position: {0} → {1}
+Fokus: {0} → {1}
+Seiten: {0} → {1}
+Stepper: {0} → {1}
+Handstütze: {0} → {1}
+voll/tief
+teilweise
+normal
+ohne Stepper
+mit Stütze
+Untergriff
+neutral
+breit
+eng
+Seil
+normal
+Sumo
+hoch
+Kurzhantel vor der Brust
+hinter dem Kopf
+mit Bruststütze
+liegend
+sitzend
+stehend
+in Seitenlage
+vom Boden
+von einer Erhöhung
+von der Smith-Stange
+auf der Schrägbank
+im Hang
+im Unterarmstütz
+normal
+auf den Po
+ohne Band
+jeweils eine Seite
+auf einem Bein mit Gewicht
+beide Seiten
+{0}: {1} Tage Pause — Gewicht wird nicht erhöht
+{0}: {1} von {2} Arbeitssätzen gemacht — Gewicht wird nicht erhöht
+{0}: Sätze bis zum Muskelversagen — Gewicht wird nicht erhöht
+{0}: Pyramide — {2} von {3} Sätzen mit dem Höchstgewicht {1}; ein Satz erhöht nicht die ganze Pyramide, der Vorschlag gilt pro Satz
+{0}: Pyramide — {2} von {3} Sätzen mit dem Höchstgewicht {1}; ein Satz erhöht nicht die ganze Pyramide, der Vorschlag gilt pro Satz
+{0}: mit {1} weniger als geplant: {2} bei Plan {3} — Gewicht halten und Wiederholungen aufbauen
+{0}: mit {1} im Bereich {2}–{3} — Wiederholungen aufbauen
+{0}: Plan mit {1} Wdh. einmal erfüllt — Steigerung nach erneuter Erfüllung oder mit ≥2 Wdh. Reserve
+{0}: Satz mit {1} — {2}+ Wdh. → nächstes verfügbares Gewicht
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → nächstes verfügbares Gewicht
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → nächstes verfügbares Gewicht
+{0}: Satz mit {1} — {2}+ Wdh. → weniger Unterstützung
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → weniger Unterstützung
+{0}: alle {1} Sätze mit {2} — {3}+ Wdh. → weniger Unterstützung
+Gerät nicht bestätigt — die Steigerung ist nur vorläufig
+{0}. Gerät nicht bestätigt — die Steigerung ist nur vorläufig
+die Berechnung schlägt {0} vor, aber das Gewicht des Trainers wird nicht ersetzt
+das Gewicht des letzten Trainings muss geklärt werden
+{0}: {1} kg pro Wdh. lassen sich ohne Anzahl der Hanteln oder Stangengewicht nicht in die Erfassungsart dieser Übung umrechnen — bitte klären
+{0} alte Einträge präzisieren?
+Nachher
+Übungen in den Studios HM, DDX und BF sowie bulgarische Kniebeugen mit Gesamtgewicht vor dem 12.12.2026 (das war die Smith-Maschine).
+Die ursprünglichen Werte bleiben im Eintrag erhalten.
+Änderungen exportieren
+Trainingskonflikt. Deine Änderung bleibt auf diesem Gerät. Die Cloud-Version ist unverändert.
+Volumen
+Letzte Rekorde
+Meine Widerstandsbänder
+Wasserprotokoll öffnen
+{0} Sätze mit mehr Unterstützung
+{0} Sätze mit weniger Gewicht

@@ -1,0 +1,138 @@
+/* Archive 06: the catalog is a single list of families, with readable variant rows. */
+#tab-library #llist { grid-template-columns:minmax(0,1fr); gap:0; }
+#tab-library .ux19-family-equipment { display:flex; flex-wrap:wrap; gap:4px 8px; margin:0; }
+#tab-library .ux19-family-equipment > span:not(:last-child)::after { content:" ·"; }
+#tab-library #llist .ux19-variant-count { white-space:normal; overflow-wrap:anywhere; }
+#tab-library #llist .ux19-variant-equipment { white-space:normal; overflow-wrap:anywhere; }
+#tab-library #llist .lvars > summary { display:list-item; min-height:44px; padding-block:10px; }
+#tab-library #llist :is([data-ltq],[data-lgo],[data-ladd],[data-lfav],[data-lmore]) { min-height:44px; min-width:44px; }
+#tab-library #llist :is(.lf,.lva) { flex-wrap:wrap; max-width:100%; }
+#tab-library #llist :is(button,summary):focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+#tab-library #llist .lvars li { align-items:flex-start; }
+#tab-library #llist .lvars .lvn { align-items:start; }
+#tab-library #llist .lvars .lva { align-items:center; }
+html[data-tab=library] #tqv .ux19-path { display:flex; flex-wrap:wrap; gap:8px 16px; margin:0 0 12px; }
+html[data-tab=library] #tqv .ux19-path > div { min-width:0; }
+html[data-tab=library] #tqv .ux19-path dt { color:var(--mute); }
+html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
+@media(max-width:599px) {
+  #tab-library #llist .lvars .lvn, #tab-library #llist .lvars .lva { flex-basis:100%; }
+}
+
+/* Archive 06: one actual card; inline on desktop and the same overlay below desktop. */
+#libraryMaster,#libraryDetailDock { min-inline-size:0; }
+#libraryDetailDock { display:none; }
+#libraryDetailOverview .ux19-path { margin-block:0 12px; }
+#libraryDetailOverview .ux19-detail-variants { margin-block-end:16px; }
+#libraryDetailOverview .ux19-detail-variants > summary { min-block-size:44px; padding-block:10px; cursor:pointer; }
+#libraryDetailOverview .ux19-detail-variants ul { list-style:none; margin:0; padding:0; border-block-start:1px solid var(--line); }
+#libraryDetailOverview .ux19-detail-variants li { border-block-end:1px solid var(--line); }
+#libraryDetailOverview .ux19-variant-open {
+  inline-size:100%; min-block-size:44px; padding:8px 12px; gap:2px;
+  display:flex; flex-direction:column; align-items:flex-start; white-space:normal;
+  border:0; background:transparent; text-align:start; overflow-wrap:anywhere;
+}
+#libraryDetailOverview .ux19-variant-open > small { color:var(--mute); }
+#tab-library #llist .ux19-family-open {
+  inline-size:100%; min-block-size:44px; min-inline-size:44px; padding:4px 8px;
+  display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:start;
+  white-space:normal; border:0; background:transparent; font-size:var(--body); overflow-wrap:anywhere;
+}
+#tab-library #llist .ux19-open-chevron { font-size:var(--section); line-height:1; }
+#tab-library #llist .ux19-family-open[aria-current=true], #libraryDetailOverview .ux19-variant-open[aria-current=true] {
+  border-inline-start:3px solid var(--acc); background:var(--soft);
+}
+#tab-library #llist [aria-current=true] .ux19-open-chevron { color:var(--acc-ink); }
+
+@media(min-width:1024px) {
+  html[data-tab=library]:has(#tqv.on) #tab-library { margin-inline-end:0; }
+  html[data-tab=library] #tab-library { padding-inline:24px; }
+  #libraryWorkspace {
+    max-inline-size:1040px; margin-inline:auto;
+    display:grid; grid-template-columns:minmax(320px,1fr) minmax(0,1.5fr); gap:16px; align-items:start;
+  }
+  #libraryWorkspace:has(#llist[hidden]) { grid-template-columns:minmax(0,1fr); }
+  #libraryWorkspace:has(#llist[hidden]) #libraryDetailDock { display:none; }
+  /* The existing safety notice stays in the left lane and remains fully actionable. */
+  html[data-tab=library]:has(#libraryDetailDock > #tqv.on) #appView > #discb:not([hidden]) {
+    --ux19-boundary:min(1040px,calc(100% - 48px));
+    box-sizing:border-box;
+    inline-size:max(320px,calc((var(--ux19-boundary) - 16px) * .4));
+    margin-inline-start:max(24px,calc((100% - var(--ux19-boundary)) / 2));
+    margin-inline-end:auto;
+    flex-wrap:wrap;
+  }
+  #libraryDetailDock { display:block; position:sticky; inset-block-start:var(--ux19-detail-top,80px); }
+  #libraryDetailEmpty { margin:0; border:1px solid var(--line); border-radius:var(--rl); padding:24px; }
+  html[data-tab=library] #libraryDetailDock > #tqv {
+    position:relative; z-index:auto; inset:auto; inline-size:100%; border:1px solid var(--line);
+    border-radius:var(--rl); overflow:auto; max-block-size:calc(100dvh - var(--ux19-detail-top,80px) - 16px);
+    background:var(--bg); padding:0; scrollbar-gutter:stable;
+  }
+  html[data-tab=library] #libraryDetailDock #tqv > .dlg {
+    max-inline-size:none; max-block-size:none; border:0; border-radius:var(--exercise-square);
+    padding:0 16px 16px; overflow:visible;
+  }
+  html[data-tab=library] #libraryDetailDock #tqv.on, html[data-tab=library] #libraryDetailDock #tqv.on .dlg { animation:none; }
+  html[data-tab=library] #libraryDetailDock #tqv .tqgrid { grid-template-columns:minmax(0,1fr); }
+  /* The two tracks do not resize when a detail opens. */
+  html[data-tab=library] #tab-library #libraryMaster .lbar { grid-template-columns:minmax(0,1fr); }
+  html[data-tab=library] #libraryMaster #lq { grid-column:1/-1; }
+  html[data-tab=library] #libraryMaster :is(.lpwrap,.lgrid) { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Archive 06: the selected variant stays above a keyboard-operable three-tab card. */
+#libraryDetailTabs { min-inline-size:0; }
+#libraryDetailTabs .ux19-detail-tabbar {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+  margin-block:12px; padding:4px; background:var(--soft); border-radius:var(--r);
+}
+#libraryDetailTabs [role=tab] {
+  min-block-size:44px; min-inline-size:44px; padding:4px;
+  border:1px solid transparent; background:transparent; white-space:normal; line-height:1.25; overflow-wrap:anywhere;
+}
+#libraryDetailTabs [role=tab][aria-selected=true] { background:var(--card); border-color:var(--ink); font-weight:700; }
+#libraryDetailTabs :is([role=tab],[role=tabpanel],a):focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+#libraryDetailTabs [role=tabpanel] { min-inline-size:0; }
+#libraryDetailTabs #tqbody .body { max-block-size:240px; }
+#libraryDetailTabs :is(.ux19-muscle-groups,.ux19-diary-rows) ul,
+#libraryDetailTabs .ux19-diary-rows { list-style:none; margin:0; padding:0; }
+#libraryDetailTabs .ux19-muscle-groups li {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(36px,.7fr) auto;
+  align-items:center; gap:8px; min-block-size:36px;
+}
+#libraryDetailTabs progress { inline-size:100%; accent-color:var(--acc); }
+#libraryDetailTabs .ux19-diary-metrics { display:flex; flex-wrap:wrap; gap:8px; }
+#libraryDetailTabs .ux19-diary-metrics > div {
+  flex:1 1 95px; display:grid; gap:4px; align-content:start; min-inline-size:0;
+  padding:8px; border:1px solid var(--line); border-radius:var(--r); overflow-wrap:anywhere;
+}
+#libraryDetailTabs .ux19-diary-metrics :is(span,small), #libraryDetailTabs .ux19-diary-rows small {
+  color:var(--mute); font-size:var(--caption); line-height:1.25;
+}
+#libraryDetailTabs .ux19-diary-rows a {
+  display:block; min-block-size:44px; padding:8px; border-block-end:1px solid var(--line); overflow-wrap:anywhere;
+}
+#libraryDetailTabs .ux19-diary-rows small { display:block; margin-block-start:4px; }
+#libraryDetailTabs .ux19-diary-progress { min-block-size:44px; margin-block:12px; white-space:normal; }
+
+/* Archive 06 bottom action. The normal-flow footer remains inside the card's scroll area. */
+#tqv .ux19-card-cta:not([hidden]) {
+  margin-block-start:12px; padding-block:8px max(8px,env(safe-area-inset-bottom)); background:var(--bg);
+  border-block-start:1px solid var(--line);
+}
+#tqv .ux19-card-cta button { inline-size:100%; min-block-size:44px; white-space:normal; }
+@media(max-width:1023px) {
+  #tqv .ux19-card-cta:not([hidden]) { position:sticky; inset-block-end:0; }
+}
+
+/* Archive 06: recover from an empty list where the result would have appeared. */
+#llist .ux19-library-empty .note { margin-block:6px 12px; }
+#llist .ux19-library-empty button { min-block-size:44px; white-space:normal; }
+
+#tab-library #lbar:not([hidden]) {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  align-items:center;
+}
+#lbar :is(input,select,button) { min-width:0; max-width:100%; width:100%; min-height:44px; }

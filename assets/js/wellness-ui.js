@@ -5,6 +5,10 @@ import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPer
 import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js';
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
 import {touchLocal} from './vault.js';
+import {recoveryFacts} from './v2/recovery-facts.js';
+import {fillRecoveryEmpty,recoveryHTML,recoveryLinkHTML} from './v2/recovery-view.js';
+import {bindSupplementEntry,supplementEmptyHTML} from './v2/supplement-entry.js';
+export {recoveryLinkHTML};
 
 let C = null;
 const $ = s => document.querySelector(s);
@@ -24,16 +28,52 @@ export const loadWell = () => {
   if (Object.keys(w.days).length) ls.set(WELL_KEY, JSON.stringify(w));
   return w;
 };
-const saveWell = w => { const j = JSON.stringify(normWell(w)); ls.set(WELL_KEY, j); const ok = ls.get(WELL_KEY) === j; if (ok) touchLocal(); C.onLocal(); if (!ok) C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
+const saveWell = w => { const j = JSON.stringify(normWell(w)); ls.set(WELL_KEY, j); const ok = ls.get(WELL_KEY) === j; if (ok) { touchLocal(); C.onLocal(); } else C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
 const setWell = (iso, patch) => { const w = loadWell(), d = {...(w.days[iso] || {}), ...patch}; for (const k of Object.keys(d)) if (!d[k]) delete d[k]; w.days[iso] = d; return saveWell(w); };
 // Отметка не зависит от того, была ли тренировка
 export function moodTodayHTML(td, cyc) {
-  const d = loadWell().days[td] || {}, c = loadCycle(), md = d.mood, mn = MOODS.find(m => m[0] === md)?.[2];
-  return `<section class="panel wmood bwide" aria-labelledby="wmh"><h3 id="wmh">Как ты себя чувствуешь сегодня?</h3>
-    <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, ic, n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}"><span aria-hidden="true">${ic}</span>${esc(n)}</button>`).join('')}</div>
-    <details class="wmore"${SCALES.some(([k]) => d[k]) ? ' open' : ''}><summary>Сон, энергия, мышцы, стресс</summary>
-      ${SCALES.map(([k, n, L]) => `<div class="wsc"><span>${esc(n)}</span><div class="chips" role="group" aria-label="${esc(n)} сегодня">${L.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="${d[k] === String(i + 1)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}</details>
-    <p class="note wmst" role="status">${md ? `Сохранено: ${esc(mn)}${c.days[td]?.sym?.length ? ` · симптомов: ${c.days[td].sym.length}` : ''}.${cyc ? ' <a href="#cycle">Симптомы и заметка</a>' : ''}` : 'Отметка учитывается в итогах недели — даже в день без тренировки.'}</p></section>`;
+  const md = loadWell().days[td]?.mood;
+  return `<section class="panel wmood bwide" aria-labelledby="wmh"><h3 id="wmh">Как самочувствие?</h3>
+    <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, , n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}">${esc(n)}</button>`).join('')}</div>
+    <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">+ сон, энергия, мышцы, стресс</button>
+    <dialog id="well-scales" aria-labelledby="well-title">
+      <h2 id="well-title">Подробнее о самочувствии</h2>
+      ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
+      <p role="alert" hidden>Не удалось сохранить на устройстве</p>
+      <div class="well-actions"><button type="button" data-wcancel>Отмена</button><button type="button" class="primary" data-wsave>Сохранить</button></div>
+    </dialog>
+    ${md && cyc ? '<a class="well-cycle" href="#cycle">Симптомы и заметка</a>' : ''}</section>`;
+}
+
+// Отдельный черновик подшкал: Esc и «Отмена» не меняют дневник.
+// Записываем только изменённые уровни за дату открытия, не затрагивая оценку и заметки.
+function openScales(td) {
+  const sheet = $('#well-scales'), initial = loadWell().days[td] || {};
+  const patch = {}, error = sheet.querySelector('[role="alert"]');
+  error.hidden = true;
+  for (const b of sheet.querySelectorAll('[data-wsc]')) {
+    b.setAttribute('aria-pressed', String(initial[b.dataset.wsc] === b.dataset.v));
+  }
+  sheet.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.wsc) {
+      const k = b.dataset.wsc, value = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.v;
+      if (value === (initial[k] || '')) delete patch[k];
+      else patch[k] = value;
+      for (const level of b.parentElement.querySelectorAll('[data-wsc]')) {
+        level.setAttribute('aria-pressed', String(level.dataset.v === value));
+      }
+    } else if (b.hasAttribute('data-wcancel') || b.hasAttribute('data-wsave')) {
+      if (b.hasAttribute('data-wsave') && Object.keys(patch).length) {
+        if (!setWell(td, patch)) { error.hidden = false; return; }
+        C.localReceipt('Сохранено');
+      }
+      sheet.close();
+      $('.wmood .wmore')?.focus({preventScroll: true});
+    }
+  };
+  sheet.showModal();
 }
 const SYM_GR = [['Боль', ['cramps', 'head', 'breast', 'back']], ['Тело', ['bloat', 'acne', 'tired', 'sleep']], ['Настроение и аппетит', ['mood', 'sweet']]];
 let cyMonth = null, cySel = null;
@@ -41,7 +81,7 @@ const WD = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 const MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 
 // Для «Сегодня»: строка про день цикла (если включено)
-export function cycleLine(today) {
+export function cycleLine(today, showMood = true) {
   const c = loadCycle();
   if (!c.on) return '';
   const p = predict(c, today);
@@ -50,7 +90,7 @@ export function cycleLine(today) {
   const t = p.phase?.train;
   if (!p.phase) return '';
   // самочувствие сегодня: не отмечено — спросить; плохое — совет мягче, чем по фазе
-  const md = loadWell().days[today]?.mood, mn = MOODS.find(m => m[0] === md)?.[2];
+  const md = showMood ? loadWell().days[today]?.mood : null, mn = MOODS.find(m => m[0] === md)?.[2];
   const moodTip = md === '1' ? 'Самочувствие плохое: сегодня лучше лёгкая тренировка или отдых.'
     : md === '2' ? 'Самочувствие так себе: держи привычные веса, без рекордов.'
     : md && t.lvl === 'push' ? 'Самочувствие хорошее — можно прибавлять.' : '';
@@ -133,6 +173,10 @@ function renderCycle() {
   C.setHTML($('#cy_hist'), P.length ? `<ul class="cyhist">${[...P].reverse().slice(0, 12).map((x, i) => {
     const prev = P[P.length - 2 - i], len = prev ? daysBetween(prev.start, x.start) : null;
     return `<li><span>${esc(dLong(x.start))}${x.start.slice(0, 4) !== C.today().slice(0, 4) ? ' ' + x.start.slice(0, 4) : ''}</span><span class="note">${x.end ? `${daysBetween(x.start, x.end) + 1} ${plural(daysBetween(x.start, x.end) + 1, 'день', 'дня', 'дней')}` : ''}</span><b>${len ? `цикл ${len} ${plural(len, 'день', 'дня', 'дней')}` : ''}</b><button type="button" class="ghost sm" data-cydel="${esc(x.start)}" aria-label="Удалить запись от ${esc(dLong(x.start))}">✕</button></li>`; }).join('')}</ul>` : '<p class="note">Пока пусто.</p>');
+  const host=$('#cy_now');
+  const related=$('#cyRecoveryLink');
+  if(related)related.remove();
+  host.insertAdjacentHTML('beforeend',`<div id="cyRecoveryLink">${recoveryLinkHTML()}</div>`);
   $('#cy_len').value = c.len || ''; $('#cy_plen').value = c.plen || ''; $('#cy_on').checked = !!c.on;
 }
 
@@ -152,12 +196,12 @@ function onCycleClick(e) {
       // отметка выделений в день без месячных — начало новых месячных
       if (+d.flow > 0 && dayKind(x, cySel, td) !== 'period') Object.assign(x, startPeriod(x, cySel));
     }
-    if (b.dataset.cymood) { const cur = loadWell().days[cySel]?.mood; if (setWell(cySel, {mood: cur === b.dataset.cymood ? '' : b.dataset.cymood})) { renderCycle(); const sv = $('#cy_saved'); if (sv) sv.textContent = `Сохранено: ${dLong(cySel)}`; } return; }
+    if (b.dataset.cymood) { const cur = loadWell().days[cySel]?.mood; if (setWell(cySel, {mood: cur === b.dataset.cymood ? '' : b.dataset.cymood})) { renderCycle(); const sv = $('#cy_saved'); if (sv) sv.textContent = C.demoNotice || `Сохранено: ${dLong(cySel)}`; } return; }
     if (b.dataset.cysym) { const s = new Set(d.sym || []); s.has(b.dataset.cysym) ? s.delete(b.dataset.cysym) : s.add(b.dataset.cysym); d.sym = [...s]; }
     x.days[cySel] = d;
     const ok = saveCycle(x);
     const sv = $('#cy_saved');
-    if (sv && ok) sv.textContent = `Сохранено: ${dLong(cySel)}`;
+    if (sv && ok) sv.textContent = C.demoNotice || `Сохранено: ${dLong(cySel)}`;
   }
 }
 
@@ -166,24 +210,32 @@ const SP_SUG = ['Витамин D3', 'Омега-3', 'Магний', 'Желез
 const TIMES = {am: 'утро', pm: 'день', ev: 'вечер'};
 const FOOD = {with: 'во время еды', before: 'до еды', after: 'после еды', empty: 'натощак'};
 export const loadSupps = () => { try { const x = JSON.parse(ls.get('lia_supps') || 'null'); return x && Array.isArray(x.list) ? {log: {}, ...x} : {list: [], log: {}}; } catch (e) { return {list: [], log: {}}; } };
-const saveSupps = x => { ls.set('lia_supps', JSON.stringify(x)); touchLocal(); renderSupps(); };
-let spEdit = null;
+const saveSupps = x => {
+  const json = JSON.stringify(x);
+  ls.set('lia_supps', json);
+  if (ls.get('lia_supps') !== json) { C.flash('Не удалось сохранить на устройстве'); return false; }
+  touchLocal(); renderSupps(); return true;
+};
+let spEdit = null,supplementEntry;
 const activeOn = (s, d) => (!s.start || s.start <= d) && (!s.end || s.end >= d);
 
 function renderSupps() {
   const td = C.today(), S = loadSupps(), act = S.list.filter(s => activeOn(s, td)), log = S.log[td] || {};
   const doses = act.flatMap(s => (s.times?.length ? s.times : ['am']).map(t => ({s, t})));
   const taken = doses.filter(x => (log[x.s.id] || []).includes(x.t)).length;
-  C.setHTML($('#sp_today'), doses.length ? `<p class="note">${taken} из ${doses.length} отмечено</p><ul class="sptoday">${doses.map(({s, t}) => {
+  const todayBox=$('#sp_today'),active=todayBox.contains(document.activeElement)?document.activeElement.dataset:null;
+  todayBox.closest('.spgrid').hidden=!S.list.length;
+  C.setHTML(todayBox, doses.length ? `<p class="note">${taken} из ${doses.length} отмечено</p><ul class="sptoday">${doses.map(({s, t}) => {
     const on = (log[s.id] || []).includes(t);
     return `<li><button type="button" class="spchk" data-spk="${esc(s.id)}" data-spt2="${t}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small>${TIMES[t]}${s.food ? ' · ' + FOOD[s.food] : ''}</small></span></button></li>`; }).join('')}</ul>`
-    : '<p class="note">На сегодня ничего нет. Добавь то, что назначил врач, — и отмечай приём.</p>');
+    : '<p class="note">На сегодня ничего нет.</p>');
+  if(active?.spk)[...todayBox.querySelectorAll('[data-spk]')].find(b=>b.dataset.spk===active.spk&&b.dataset.spt2===active.spt2)?.focus({preventScroll:true});
   const d7 = [...Array(7)].map((_, i) => addDays(td, i - 6));
   C.setHTML($('#sp_list'), S.list.length ? `<ul class="splist">${S.list.map(s => {
     const need = d7.filter(d => activeOn(s, d)).length * (s.times?.length || 1), got = d7.reduce((n, d) => n + ((S.log[d] || {})[s.id] || []).length, 0);
     const over = s.end && s.end < td;
-    return `<li class="${over ? 'over' : ''}"><div><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small class="note">${(s.times || []).map(t => TIMES[t]).join(', ')}${s.food ? ' · ' + FOOD[s.food] : ''}${s.start || s.end ? ` · ${s.start ? 'с ' + esc(dShort(s.start)) : ''}${s.end ? ' по ' + esc(dShort(s.end)) : ''}` : ''}${over ? ' · курс закончен' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></div>
-      <span class="sp7" title="за 7 дней">${need ? `${got} / ${need}` : ''}</span><span class="acts"><button type="button" class="ghost sm" data-spe="${esc(s.id)}">Изменить</button><button type="button" class="ghost sm" data-spd="${esc(s.id)}" aria-label="Удалить ${esc(s.name)}">✕</button></span></li>`; }).join('')}</ul>` : '<p class="note">Список пуст.</p>');
+    return `<li class="${over ? 'over' : ''}"><button type="button" class="ux-supp-row ghost" data-spe="${esc(s.id)}"><b translate="no">${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small class="note">${(s.times || []).map(t => TIMES[t]).join(', ')}${s.food ? ' · ' + FOOD[s.food] : ''}${s.start || s.end ? ` · ${s.start ? 'с ' + esc(dShort(s.start)) : ''}${s.end ? ' по ' + esc(dShort(s.end)) : ''}` : ''}${over ? ' · курс закончен' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></button>
+      <span class="sp7" title="за 7 дней">${need ? `${got} / ${need}` : ''}</span><span class="acts"><button type="button" class="ghost sm" data-spd="${esc(s.id)}" aria-label="Удалить ${esc(s.name)}">✕</button></span></li>`; }).join('')}</ul>` : supplementEmptyHTML());
 }
 
 function spFill(s) {
@@ -192,7 +244,7 @@ function spFill(s) {
   $('#sp_n').value = s?.name || ''; $('#sp_d').value = s?.dose || ''; $('#sp_food').value = s?.food || '';
   $('#sp_s').value = s?.start || ''; $('#sp_e').value = s?.end || ''; $('#sp_note').value = s?.note || '';
   for (const b of document.querySelectorAll('[data-spt]')) b.setAttribute('aria-pressed', s ? (s.times || []).includes(b.dataset.spt) : b.dataset.spt === 'am');
-  $('#sp_cancel').hidden = !s; $('#sp_err').textContent = '';
+  $('#sp_err').textContent = '';
 }
 
 /* ================= здоровье ================= */
@@ -223,17 +275,55 @@ function renderHealth() {
 }
 
 /* ================= запуск ================= */
+
+let recoveryEnd=null,recoveryDay=null,recoveryFactsLast=null;
+const readRecoveryWell=()=>{
+  const raw=ls.get(WELL_KEY);
+  if(!raw)return migrateWell(loadCycle(),null); // Read-only legacy projection, no migration write in the view.
+  try{return normWell(JSON.parse(raw));}catch{return normWell(null);}
+};
+function renderRecovery(focusKey){
+  const root=$('#recoveryView');if(!root)return;
+  const latest=C.today(),to=recoveryEnd&&recoveryEnd<=latest?recoveryEnd:latest;
+  const facts=recoveryFacts(readRecoveryWell(),loadCycle(),C.WC(),to);
+  recoveryFactsLast=facts;
+  if(!recoveryDay||!facts.days.some(row=>row.date===recoveryDay))recoveryDay=to;
+  C.setHTML(root,recoveryHTML(facts,recoveryDay,latest));fillRecoveryEmpty(root);
+  if(focusKey){
+    const button=root.querySelector(focusKey);
+    (button&&!button.disabled?button:button?.closest('[role=group]')?.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
+  }
+}
+function bindRecovery(){
+  const root=$('#recoveryView');if(!root)return;
+  root.classList.add('ds');
+  root.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-rx-step],button[data-rx-day]');
+    if(!button||!recoveryFactsLast)return;
+    if(button.dataset.rxStep){
+      const to=addDays(recoveryFactsLast.to,Number(button.dataset.rxStep)),latest=C.today();
+      recoveryEnd=to>=latest?null:to;recoveryDay=null;
+      renderRecovery('[data-rx-step="'+button.dataset.rxStep+'"]');
+    }else{
+      const pos=recoveryFactsLast.days.findIndex(row=>row.date===recoveryDay)+Number(button.dataset.rxDay);
+      const next=recoveryFactsLast.days[pos];if(!next)return;
+      recoveryDay=next.date;renderRecovery('[data-rx-day="'+button.dataset.rxDay+'"]');
+    }
+  });
+}
+
 export function initWellness(ctx) {
   C = ctx;
+  bindRecovery();
   $('#tab-cycle').addEventListener('click', onCycleClick);
   // «Сегодня»: самочувствие одной кнопкой и «Скрыть»
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood],[data-wsc]');
+    const b = e.target.closest('[data-cymq],[data-cyhide],[data-wmood],.wmood .wmore');
     if (!b) return;
     const x = loadCycle(), td = C.today();
-    if (b.dataset.wmood) { const cur = loadWell().days[td]?.mood, v = cur === b.dataset.wmood ? '' : b.dataset.wmood; if (setWell(td, {mood: v})) { C.flash(v ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
-    if (b.dataset.wsc) { const k = b.dataset.wsc, cur = loadWell().days[td]?.[k], v = cur === b.dataset.v ? '' : b.dataset.v; if (setWell(td, {[k]: v})) { C.flash(v ? 'Сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
-    if (b.dataset.cymq) { if (setWell(td, {mood: b.dataset.cymq})) { renderCycle(); C.flash('Самочувствие сохранено'); } }
+    if (b.dataset.wmood) { const cur = loadWell().days[td]?.mood, v = cur === b.dataset.wmood ? '' : b.dataset.wmood; if (setWell(td, {mood: v})) { C.localReceipt(v ? 'Самочувствие сохранено' : 'Отметка снята'); C.rerender && C.rerender(); } return; }
+    if (b.matches('.wmood .wmore')) { openScales(td); return; }
+    if (b.dataset.cymq) { if (setWell(td, {mood: b.dataset.cymq})) { renderCycle(); C.localReceipt('Самочувствие сохранено'); } }
     else { x.on = false; saveCycle(x); C.flash('Цикл скрыт. Вернуть можно в «Профиль → Цикл»', {label: 'Вернуть', fn: () => { const y = loadCycle(); y.on = true; saveCycle(y); }}); }
       });
   $('#cy_prev').onclick = () => { const [y, m] = cyMonth.split('-').map(Number), d = new Date(Date.UTC(y, m - 2, 1)); cyMonth = d.toISOString().slice(0, 7); renderCycle(); };
@@ -244,7 +334,7 @@ export function initWellness(ctx) {
   // БАДы
   $('#splist').innerHTML = SP_SUG.map(n => `<option value="${esc(n)}">`).join('');
   $('#sp_t').addEventListener('click', e => { const b = e.target.closest('[data-spt]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
-  $('#sp_cancel').onclick = () => spFill(null);
+  supplementEntry=bindSupplementEntry($('#tab-supps'),spFill);
   $('#sp_form').addEventListener('submit', e => {
     e.preventDefault();
     const name = $('#sp_n').value.trim(), times = [...document.querySelectorAll('[data-spt][aria-pressed=true]')].map(b => b.dataset.spt);
@@ -254,7 +344,8 @@ export function initWellness(ctx) {
     if (s && en && en < s) { $('#sp_err').textContent = 'Окончание раньше начала'; return; }
     const S = loadSupps(), item = {id: spEdit || 's-' + Date.now().toString(36), name, dose: $('#sp_d').value.trim(), times, food: $('#sp_food').value, start: s, end: en, note: $('#sp_note').value.trim()};
     S.list = spEdit ? S.list.map(x => (x.id === spEdit ? item : x)) : [...S.list, item];
-    saveSupps(S); C.flash(spEdit ? 'Сохранено' : 'Добавлено в список'); spFill(null);
+    if (!saveSupps(S)) return;
+    const receipt=spEdit?'Сохранено':'Добавлено в список';supplementEntry.close();C.localReceipt(receipt);
   });
   $('#tab-supps').addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -264,8 +355,14 @@ export function initWellness(ctx) {
       // храним отметки за 120 дней
       for (const d of Object.keys(S.log)) if (d < addDays(td, -120)) delete S.log[d];
       saveSupps(S); }
-    else if (b.dataset.spe) { spFill(S.list.find(x => x.id === b.dataset.spe)); $('#sp_n').focus(); }
-    else if (b.dataset.spd) { const x = S.list.find(q => q.id === b.dataset.spd); S.list = S.list.filter(q => q.id !== b.dataset.spd); saveSupps(S); C.flash('Удалено', {label: 'Вернуть', fn: () => { const y = loadSupps(); y.list.push(x); saveSupps(y); }}); }
+    else if (b.dataset.spe) { const x=S.list.find(item=>item.id===b.dataset.spe);if(x)supplementEntry.open(x,b); }
+    else if (b.dataset.spd) {
+      const x=S.list.find(item=>item.id===b.dataset.spd);if(!x)return;
+      S.list=S.list.filter(item=>item.id!==x.id);
+      if(!saveSupps(S))return;
+      supplementEntry.focusAdd();
+      C.flash('Удалено',{label:'Вернуть',fn:()=>{const y=loadSupps();y.list.push(x);saveSupps(y);}});
+    }
   });
   // здоровье
   $('#hl_form').addEventListener('change', () => {
@@ -281,5 +378,6 @@ export function renderWellness(tab) {
   if (!tab || tab === 'cycle') renderCycle();
   if (!tab || tab === 'supps') renderSupps();
   if (!tab || tab === 'health') renderHealth();
+  if (tab==='recovery'||(!tab&&document.documentElement.dataset.tab==='recovery'))renderRecovery();
 }
 void phaseOf;

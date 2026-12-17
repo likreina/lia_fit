@@ -1,6 +1,7 @@
 // Новые разделы: программа тренера, загрузка дневника, цикл, БАДы, ограничения по здоровью
 import AxeBuilder from '@axe-core/playwright';
 import {test, expect, withToken, DATA} from './fixtures.js';
+import {confirmLiveWorkout} from './v2/ux04-test-tools.js';
 
 // контраст меряем после переходов цвета (иначе под нагрузкой axe ловит кнопку посреди анимации)
 const axe = async page => {
@@ -29,15 +30,15 @@ test('программа из текста: вопросы → создать �
   await page.locator('#pgform button[type=submit]').click();
   await expect(page.locator('#pgv')).toBeHidden();
   await expect(page.locator('.pgnext .ovpk')).toContainText('Неделя 1');
-  await expect(page.locator('.pgnext .ovpk')).toContainText('День 1');
+  await expect(page.locator('.pgnext h3')).toHaveText('День 1');
   await expect.poll(() => repo.data.profile?.programs?.length).toBe(1);
   await page.locator('[data-pgo]').click();
   // тренировка по программе сразу открывается в режиме «Тренировка идёт»
   await expect(page.locator('#lv')).toBeVisible();
-  await page.locator('#lv_list [data-ok="0"]').first().click();
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_set_action').click();
+  await confirmLiveWorkout(page);
   await page.goto('/app/#program');
-  await expect(page.locator('.pgnext .ovpk')).toContainText('День 2');
+  await expect(page.locator('.pgnext h3')).toHaveText('День 2');
   await expect.poll(() => repo.data.profile.programs[0].done.length).toBe(1);
 });
 
@@ -82,6 +83,7 @@ test('БАДы: предупреждение, добавление и отмет
   await page.goto('/app/#supps');
   await ok(page);
   await expect(page.locator('#tab-supps .warnbox')).toContainText('врач');
+  await page.locator('#sp_list [data-supp-add]').click();
   await page.locator('#sp_n').fill('Витамин D');
   await page.locator('#sp_d').fill('2000 МЕ');
   await page.locator('#sp_form button[type=submit]').click();
@@ -124,6 +126,7 @@ test('анкета при первом входе: исходные данные
   await page.locator('#onb_h').fill('180');
   await page.locator('#onb_w').fill('82,5');
   await page.locator('[data-ogoal=gain]').click();
+  await expect(page.locator('[data-ogoal=gain]')).toHaveAttribute('aria-pressed','true');
   await page.locator('#onb_ok').check();
   await page.locator('#onbform button[type=submit]').click();
   await expect(page.locator('#onbv')).toBeHidden();

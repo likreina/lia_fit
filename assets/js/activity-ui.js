@@ -1,7 +1,10 @@
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
+import {tr} from './i18n.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
+import {saveFromHeader} from './v2/full-form-header.js';
+import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
 
 let C = null, aEdit = null;
 const $ = s => document.querySelector(s);
@@ -67,14 +70,14 @@ export function initActivity(ctx) {
   $('#a_lvl').innerHTML = LVL.map(([k, n]) => `<button type="button" class="chip" data-alvl="${k}" aria-pressed="${k === 'mid'}">${n}</button>`).join('');
   $('#a_lvl').addEventListener('click', e => { const b = e.target.closest('[data-alvl]'); if (b) for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); });
   $('#a_type').addEventListener('change', syncDist);
-  $('#aform').addEventListener('submit', e => { e.preventDefault(); saveAct(); });
-  $('#a_cancel').onclick = () => resetAct();
+  $('#aform').addEventListener('submit', e => saveFromHeader(e,saveAct));
+  $('#aform').addEventListener('strebivo:discard', resetAct);
   $('#a_lstop').onclick = () => liveStop(true);
   $('#a_lx').onclick = () => liveStop(false);
   const onAct = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aed) { if (location.hash !== '#other') location.hash = '#other'; setTimeout(() => editAct(b.dataset.aed), 0); }
-    else if (b.dataset.adel) { const a = (C.PR().acts || []).find(x => x.id === b.dataset.adel); C.change({t: 'adel', id: b.dataset.adel}); C.flash('Запись удалена', a ? {label: 'Вернуть', fn: () => C.change({t: 'aup', a})} : undefined); }
+    else if (b.dataset.adel) { const a = (C.PR().acts || []).find(x => x.id === b.dataset.adel); if(!C.change({t: 'adel', id: b.dataset.adel}))return; C.flash('Запись удалена', a ? {label: 'Вернуть', fn: () => C.change({t: 'aup', a})} : undefined); }
     else if (b.dataset.aref) newAct(b.dataset.aref);
   };
   $('#tab-other').addEventListener('click', onAct);
@@ -85,10 +88,10 @@ export function initActivity(ctx) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sadd) { const v = (num($('#s_n').value) || 0) + +b.dataset.sadd; $('#s_n').value = v; }
     else if (b.dataset.sgoal) C.change({t: 'prof', p: {stepGoal: +b.dataset.sgoal}});
-    else if (b.dataset.sed) { $('#s_d').value = b.dataset.sed; $('#s_n').value = (C.PR().steps || {})[b.dataset.sed] || ''; $('#s_n').focus(); }
-    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; C.change({t: 'stp', date: d, n: 0}); C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n})}); }
+    else if (b.dataset.sed) { $('#s_d').value = b.dataset.sed; $('#s_n').value = (C.PR().steps || {})[b.dataset.sed] ?? ''; $('#s_n').focus(); }
+    else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; if(!C.change({t: 'stp', date: d, n: 0}))return; C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n, recorded:true})}); }
   });
-  $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] || ''; });
+  $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] ?? ''; });
   resetAct();
   $('#s_d').value = C.today();
   liveTick();
@@ -100,6 +103,7 @@ export function newAct(kindOrSport, start = false) {
   resetAct();
   const k = ACTS.some(a => a.k === kindOrSport) ? kindOrSport : ACTS.find(a => KIND_SPORT[a.k] === kindOrSport)?.k;
   if (k) { $('#a_type').value = k; syncDist(); }
+  $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
   if (start) { try { localStorage.setItem('lia_actlive', JSON.stringify({k: $('#a_type').value, t0: Date.now()})); } catch (e) { /* приватный режим */ } }
   liveTick();
   setTimeout(() => { $('#aform').scrollIntoView({behavior: 'smooth', block: 'start'}); $('#a_min').focus({preventScroll: true}); }, 0);
@@ -119,13 +123,29 @@ function liveStop(save) {
   if (L && save) { const sec = Math.max(1, Math.round((Date.now() - L.t0) / 1000)); if ($('#a_type').value !== L.k) { $('#a_type').value = L.k; syncDist(); } $('#a_d').value = C.today(); $('#a_min').value = mmss(sec); $('#a_min').focus(); C.flash('Время подставлено — добавь детали и нажми «Добавить»'); }
   liveTick();
 }
-// карточка «другой» тренировки для общего журнала
-export function actCard(a, i, can, kg) {
-  const t = actOf(a.type), sp = a.sport || KIND_SPORT[a.type] || 'other', k = actKcal(a, kg);
-  const meta = [fmtDur(a.sec || a.min * 60, sp), detail(a).replace(/^ · /, ''), a.km && !a.blocks ? `${fmt(a.km)} км` : '', a.rpe ? `RPE ${a.rpe}` : '', k ? `${a.kcal > 0 ? '' : '≈ '}${nf(k)} ккал` : '', a.hr ? `пульс ${a.hr}` : ''].filter(Boolean).join(' · ');
-  return `<article class="panel wkc wact" data-aid="${esc(a.id)}" style="--i:${Math.min(i, 12)}"><h3>${esc(dLong(a.date))} <span class="tag">${esc(sportOf(sp).n)}</span></h3>
-    <p class="wact-t"><b>${esc(a.name || t.n)}</b><span>${esc(meta)}</span></p>${a.n ? `<p class="note">${esc(a.n)}</p>` : ''}
-    ${can ? `<div class="acts"><button type="button" data-aed="${esc(a.id)}">Изменить</button><button type="button" data-adel="${esc(a.id)}" aria-label="Удалить: ${esc(t.n)}, ${esc(dShort(a.date))}">Удалить</button></div>` : ''}</article>`;
+// Краткие данные общего списка и ленивый рендер подробной записи.
+export function actCard(a, can, kg) {
+  const t=actOf(a.type), sp=a.sport||KIND_SPORT[a.type]||'other', session=fromAct(a), actual=totals(session);
+  const literal=String(a.name||'').trim(), title=literal||tr(t.n), date=dLong(a.date), dur=journalDuration(session.dur,sp);
+  const dist=actual.m>0?journalDistance(actual.m,sp):a.km>0?journalKilometres(a.km):'';
+  const stats=[dist,dur].filter(Boolean);
+  const id=esc(a.id), k=actKcal(a,kg);
+  return {title,named:true,literal:Boolean(literal),date,stats,body:()=>{
+    const extra=detail(a,{journal:true}).replace(/^ · /,'');
+    const facts=[
+      ['Время',dur],['Дистанция',dist],['Ккал',k?`${a.kcal>0?'':'≈ '}${nf(k)}`:''],
+      ['Пульс ср.',a.hr>0?nf(a.hr):''],['RPE',a.rpe>0?nf(a.rpe):''],
+      ['Интенсивность',LVL.find(x=>x[0]===a.lvl)?.[1]],
+    ];
+    return `<article class="panel wkc wact work-detail" data-aid="${id}">
+      <p class="note journal-mobile-date">${esc(date)}</p>
+      <p class="note">${esc(sportOf(sp).n)}</p>
+      <dl class="journal-facts">${facts.filter(([,v])=>v).map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+      ${extra?`<p class="note">${esc(extra)}</p>`:''}${a.n?`<p translate="no">${esc(a.n)}</p>`:''}
+      ${session.blocks.some(b=>b.kind==='intervals'&&b.items.length>1)?`<ul class="journal-sets">${session.blocks.flatMap(b=>b.kind==='intervals'?b.items.map((it,i)=>`<li><span>${i+1}.</span><span>${esc([it.m>0?journalDistance(it.m,sp):'',it.s>0?journalDuration(it.s,sp):''].filter(Boolean).join(' · '))}</span></li>`):[]).join('')}</ul>`:''}
+      ${can?`<div class="acts"><button type="button" data-aed="${id}">Изменить</button><button type="button" data-adel="${id}" aria-label="Удалить: ${esc(t.n)}, ${esc(dShort(a.date))}">Удалить</button></div>`:''}
+    </article>`;
+  }};
 }
 
 const BLOCKS_N = {intervals: 'Кардио', sets: 'Силовые', rounds: 'Интервалы', holds: 'Растяжка'};
@@ -283,15 +303,19 @@ function resetAct() {
   aEdit = null; $('#a_d').value = C.today(); $('#a_min').value = ''; $('#a_km').value = ''; $('#a_note').value = ''; $('#a_name').value = ''; $('#a_kc').value = ''; $('#a_hr').value = ''; $('#a_err').textContent = '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === 'mid');
   for (const b of document.querySelectorAll('[data-arpe]')) b.setAttribute('aria-pressed', 'false');
-  $('#a_save').textContent = 'Добавить'; $('#a_cancel').hidden = true; renderBlk();
+  renderBlk();
+  $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
 }
 function editAct(id) {
   const a = (C.PR().acts || []).find(x => x.id === id); if (!a) return;
   aEdit = a.id; $('#a_type').value = a.type; $('#a_d').value = a.date; $('#a_min').value = a.sec > 0 ? (a.sec % 60 ? mmss(a.sec) : String(a.sec / 60)) : a.min || ''; $('#a_km').value = a.km ? fmt(a.km) : ''; $('#a_note').value = a.n || ''; $('#a_name').value = a.name || ''; $('#a_kc').value = a.kcal || ''; $('#a_hr').value = a.hr || '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === (a.lvl || 'mid'));
   for (const b of document.querySelectorAll('[data-arpe]')) b.setAttribute('aria-pressed', String(+b.dataset.arpe === a.rpe));
-  $('#a_save').textContent = 'Сохранить'; $('#a_cancel').hidden = false; renderBlk(a); syncName();
-  $('#aform').scrollIntoView({behavior: 'smooth', block: 'center'}); $('#a_min').focus({preventScroll: true});
+  renderBlk(a); syncName();
+  $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
+  // При открытии сохранённой записи «Закрыть» не должно смещаться во время нажатия.
+  $('#aform').scrollIntoView({behavior: 'instant', block: 'center'});
+  $('#a_min').focus({preventScroll: true});
 }
 function saveAct() {
   const c = collectBlk(), type = $('#a_type').value, sport = KIND_SPORT[type] || 'other';
@@ -320,13 +344,15 @@ function saveAct() {
   const was = !!aEdit;
   const bad = validate(fromAct(a));
   if (bad.length) return bad_('Проверь поля: ' + bad.join(', '));
-  C.change({t: 'aup', a}); resetAct(); C.flash(was ? 'Запись изменена' : 'Тренировка добавлена');
+  if (!C.record({t: 'aup', a}, $('#a_err'))) return;
+  resetAct(); C.receipt(was ? 'Запись изменена' : 'Тренировка добавлена');
 }
 function saveSteps() {
   const n = Math.round(num($('#s_n').value) || 0), date = $('#s_d').value || C.today();
-  if (!(n >= 0 && n <= 150000)) { $('#s_err').textContent = 'Проверь число шагов'; return; }
+  if (!/^\d+$/.test($('#s_n').value.trim()) || !(n >= 0 && n <= 150000)) { $('#s_err').textContent = 'Проверь число шагов'; return; }
   $('#s_err').textContent = '';
-  C.change({t: 'stp', date, n}); C.flash(n ? `Сохранено: ${nf(n)} ${plural(n, 'шаг', 'шага', 'шагов')}` : 'Запись удалена');
+  if (!C.record({t: 'stp', date, n, recorded:true}, $('#s_err'))) return;
+  C.receipt(`Сохранено: ${nf(n)} ${plural(n, 'шаг', 'шага', 'шагов')}`);
 }
 
 export function renderActivity(kg) {
@@ -339,6 +365,7 @@ export function renderActivity(kg) {
   const wkc = C.W().filter(w => w.date >= wk && w.date <= td && w.kcal > 0).reduce((s, w) => s + w.kcal, 0);
   const kc = w7.reduce((s, a) => s + (actKcal(a, kg) || 0), 0) + wkc, mins = Math.round(w7.reduce((s, a) => s + (a.sec || a.min * 60), 0) / 60);
   $('#aform').hidden = !can;
+  $('#a_save').hidden = !can || document.documentElement.dataset.tab !== 'other';
   C.setHTML($('#a_sum'), `<div><dt>Тренировок</dt><dd>${w7.length}</dd></div>
     <div><dt>Время</dt><dd>${mins >= 60 ? `${Math.floor(mins / 60)}<small> ч</small> ${mins % 60}<small> мин</small>` : `${mins}<small> мин</small>`}</dd></div>
     <div><dt>Расход, примерно</dt><dd>${kg || kc ? nf(kc) + '<small> ккал</small>' : '—'}</dd>${wkc ? `<small class="note">в т. ч. силовые с часов: ${nf(wkc)}</small>` : ''}</div>`);
@@ -353,28 +380,29 @@ export function renderActivity(kg) {
   C.setHTML($('#a_ref'), ACTS.filter(a => a.k !== 'other').map(a => `<article class="aref"><h4>${esc(a.n)}</h4><p>${esc(a.d)}</p><p class="note">Как: ${esc(a.t)}</p>
     <p class="note">≈ ${kg ? `${nf(a.met[1] * kg / 2)} ккал за 30 мин в среднем темпе` : `${a.met[0]}–${a.met[2]} MET`}</p>${can ? `<button type="button" class="ghost sm" data-aref="${a.k}">Записать</button>` : ''}</article>`).join(''));
   // ---- шаги
-  const S = P.steps || {}, goal = stepGoal(P), today = S[td] || 0;
+  const S = P.steps || {}, goal = stepGoal(P), today = S[td] ?? null;
   const d14 = [...Array(14)].map((_, i) => addDays(td, i - 13)), mx = Math.max(goal, ...d14.map(d => S[d] || 0));
-  const avg = n => { const ds = [...Array(n)].map((_, i) => S[addDays(td, -i)]).filter(v => v > 0); return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; };
+  const avg = n => { const ds = [...Array(n)].map((_, i) => S[addDays(td, -i)]).filter(v => Number.isFinite(v) && v >= 0); return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; };
   const a7 = avg(7), a30 = avg(30), hit = d14.filter(d => (S[d] || 0) >= goal).length;
   $('#sform2').hidden = !can;
-  C.setHTML($('#s_today'), `<p class="ovpk">Сегодня</p><p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
-    <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${today}"><i style="width:${Math.min(100, today / goal * 100).toFixed(1)}%"></i></div>
-    <p class="note">${today >= goal ? 'Цель на сегодня выполнена 🎉' : today ? `До цели ${nf(goal - today)}` : 'Сегодня шагов ещё нет'}${today && kg ? ` · ≈ ${nf(stepKcal(today, kg))} ккал` : ''}</p>`);
-  C.setHTML($('#s_kpi'), `<div><dt>В среднем за 7 дней</dt><dd>${a7 ? nf(a7) : '—'}</dd></div><div><dt>За 30 дней</dt><dd>${a30 ? nf(a30) : '—'}</dd></div><div><dt>Цель за 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
+  C.setHTML($('#s_today'), `<p class="ovpk">Сегодня</p><p class="stbig">${today == null ? '—' : nf(today)}<small> / ${nf(goal)}</small></p>
+    <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" ${today == null ? 'aria-hidden="true"' : `aria-valuenow="${today}"`}><i style="width:${Math.min(100, today / goal * 100).toFixed(1)}%"></i></div>
+    <p class="note">${today >= goal ? 'Цель на сегодня выполнена 🎉' : today != null ? `До цели ${nf(goal - today)}` : 'Сегодня шагов ещё нет'}${today && kg ? ` · ≈ ${nf(stepKcal(today, kg))} ккал` : ''}</p>`);
+  C.setHTML($('#s_kpi'), `<div><dt>В среднем за 7 дней</dt><dd>${a7 != null ? nf(a7) : '—'}</dd></div><div><dt>За 30 дней</dt><dd>${a30 != null ? nf(a30) : '—'}</dd></div><div><dt>Цель за 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
   C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const v = S[d] || 0, h = v ? Math.max(3, v / mx * 96) : 0;
-    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
+    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${S[d] == null ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
     <line x1="0" x2="280" y1="${104 - goal / mx * 96}" y2="${104 - goal / mx * 96}" class="goal"/></svg>`);
   C.setHTML($('#s_goal'), [5000, 6000, 8000, 10000, 12000].map(g => `<button type="button" class="chip" data-sgoal="${g}" aria-pressed="${g === goal}">${nf(g)}</button>`).join(''));
-  const hist = Object.entries(S).filter(([, v]) => v > 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
+  const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
   C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><span class="ai" aria-hidden="true">👣</span><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}">✕</button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Пока пусто. Перепиши число шагов из телефона или часов.</p>');
 }
 
 // что видно в списке: дистанция и темп, раунды, удержания
-function detail(a) {
+function detail(a,{journal=false}={}) {
   if (!a.blocks?.length) return '';
   const s = fromAct(a), t = totals(s);
   if (a.blocks.length > 1) return ' · ' + a.blocks.map(b => `${b.label || BLOCKS_N[b.kind] || ''}${b.dur ? ' ' + mmss(b.dur) : ''}`).join(' → ');
+  if (t.m && journal) return ' · ' + journalDistanceNote(t.m, s.sport, hasField(s.sport, 'pool') ? a.pool : null, t.pace);
   if (t.m) return ` · ${fmtDist(t.m, s.sport)}${a.pool && hasField(s.sport, 'pool') ? ` (бассейн ${a.pool} м)` : ''}${t.pace ? ` · темп ${mmss(t.pace)}${s.sport === 'swim' ? ' на 100 м' : ' мин/км'}` : ''}`;
   if (a.blocks[0].mode) return ' · ' + wodText(a.blocks[0]);
   if (t.rounds) { const r = a.blocks[0]; return ` · ${r.n} × ${mmss(r.work)}${r.rest ? `, отдых ${mmss(r.rest)}` : ''}`; }

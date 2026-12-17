@@ -1,0 +1,72 @@
+import {test,expect,withToken} from '../fixtures.js';
+
+const lift=(id,date,sec)=>({id,date,sec,title:id,gym:'A',items:[{ex:'Присед',w:42,s:1,r:8}]});
+const run={id:'qa-run',date:'2027-01-02',name:'QA Run',type:'run',sport:'run',sec:1200,blocks:[]};
+const group=(p,date)=>p.locator(`#wk [data-week-start="${date}"]`);
+const cards=group=>group.locator('button[data-card]');
+
+async function prepare(page,repo,width){
+  await page.setViewportSize({width,height:800});
+  await page.clock.setFixedTime(new Date('2027-01-03T12:00:00Z'));
+  await withToken(page);
+  await page.addInitScript(()=>{
+    localStorage.setItem('lia_lang','ru');
+    localStorage.setItem('lia_disc','1');
+    localStorage.setItem('t:lia_tok','test-token');
+    localStorage.setItem('t:lia_onb','later');
+    localStorage.setItem('t:lia_disc','1');
+  });
+  repo.data.workouts=[
+    ...Array.from({length:8},(_,i)=>lift('qa-jan-'+i,'2027-01-03',600)),
+    lift('qa-jan-first','2027-01-01',600),lift('qa-dec-last','2026-12-31',600),
+    lift('qa-prev','2026-12-27',null),
+  ];
+  repo.data.profile={sports:[{id:'strength'},{id:'run'}],acts:[run]};
+}
+
+test('Archive 04 week rollup survives the nine-row limit and crosses December–January',async({page,repo,errors})=>{
+  await prepare(page,repo,320);
+  await page.goto('/app/#journal');
+  await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
+  const current=group(page,'2026-12-28'), previous=group(page,'2026-12-21');
+  await expect(current).toHaveAttribute('data-week-end','2027-01-03',{timeout:2000});
+  await expect(cards(current)).toHaveCount(9);
+  await expect(current.locator('.journal-week-summary')).toHaveText('11 · 2 ч');
+  await expect(previous).toHaveCount(0);
+  await expect(current.locator('h3')).toContainText(/28.*2026.*3.*2027/);
+  await page.locator('#jall').press('Enter');
+  await expect(cards(current)).toHaveCount(11);
+  await expect(cards(previous)).toHaveCount(1);
+  await expect(current.locator('.journal-week-summary')).toHaveText('11 · 2 ч');
+  await expect(previous.locator('.journal-week-summary')).toHaveText('1');
+  await expect(cards(current).last()).toHaveAttribute('data-card','qa-dec-last');
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toEqual([]);
+});
+
+test('Archive 04 week totals honor date and sport URL filters through Back/Forward',async({page,repo,errors})=>{
+  await prepare(page,repo,768);
+  const url='#journal?startDate=2027-01-01&endDate=2027-01-03&sport=strength';
+  await page.goto('/app/'+url);
+  await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
+  const current=group(page,'2026-12-28'), row=current.locator('button[data-card="qa-jan-first"]');
+  await expect(cards(current)).toHaveCount(9,{timeout:2000});
+  await expect(current.locator('.journal-week-summary')).toHaveText('9 · 1 ч 30 мин');
+  await expect(current.locator('[data-card="qa-dec-last"], [data-card="activity:qa-run"]')).toHaveCount(0);
+  const hash=()=>page.evaluate(()=>location.hash);
+  const before=await hash(), steps=await page.evaluate(()=>history.length);
+  await row.press('Enter');
+  await expect(page.locator('#workoutCard')).toHaveAttribute('data-workout','qa-jan-first');
+  await page.goBack();
+  await expect(row).toBeFocused();
+  expect(await hash()).toBe(before);
+  await page.goForward();
+  await expect(page.locator('#workoutCard')).toHaveAttribute('data-workout','qa-jan-first');
+  await page.goBack();
+  await expect(row).toBeFocused();
+  await expect(current.locator('.journal-week-summary')).toHaveText('9 · 1 ч 30 мин');
+  expect(await hash()).toBe(before);
+  expect(await page.evaluate(()=>history.length)).toBe(steps+1);
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toEqual([]);
+});

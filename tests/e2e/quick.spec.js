@@ -35,8 +35,13 @@ test.describe('быстрая запись', () => {
     await page.locator('#qin').fill('мост 3 по 12 60');
     await page.locator('#qadd').click();
     await page.keyboard.press('Escape');
+    await expect(page.locator('#leave')).toBeVisible();
+    await page.locator('#leave [value=stay]').click();
+    await expect(page.locator('#rows .row .fw').first()).toHaveValue('60');
+    // Перезагрузка открывает ту же форму по адресу. Подтвердить уход со страницы.
+    page.once('dialog', dialog => dialog.accept());
     await page.reload();
-    await addBtn(page).click();
+    await expect(page.locator('#ov')).toBeVisible();
     await expect(page.locator('#qmsg')).toContainText('черновик');
     await expect(page.locator('#rows .row select.exs').first()).toHaveValue('Ягодичный мост');
     await expect(page.locator('#rows .row .fw').first()).toHaveValue('60');

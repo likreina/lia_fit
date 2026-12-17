@@ -1,0 +1,194 @@
+/* UX-11: a single responsive filter before the saved progress metrics. */
+#overview-analytics > .pvo-toolbar,
+#overview-analytics > #spt,
+#overview-analytics > .pvo-detail-heading {
+  --pvo-caption:var(--caption,14px);
+  --pvo-value:var(--section,20px);
+  grid-column:1/-1;
+  min-width:0;
+}
+.pvo-toolbar,
+.pvo-filter-rail,
+.pvo-periods,
+.pvo-dates {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s1,8px);
+  min-width:0;
+}
+.pvo-toolbar { padding-block-end:var(--s1,8px); }
+.pvo-filter-rail { max-width:100%; }
+.pvo-filter-rail > .pvo-sport { flex:none; }
+.pvo-periods > button, .pvo-sport-open, .pvo-toolbar select, .pvo-toolbar input { min-height:var(--tap,44px); min-width:var(--tap,44px); }
+.pvo-periods > button[aria-pressed=true] {
+  color:var(--bg);
+  background:var(--ink);
+  border-color:var(--ink);
+}
+.pvo-toolbar :is(button,select,input):focus-visible {
+  outline:2px solid var(--acc);
+  outline-offset:2px;
+}
+.pvo-sport {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:var(--s0,4px) var(--s1,8px);
+  min-width:0;
+  max-width:100%;
+}
+.pvo-toolbar :is(select,input) {
+  width:auto;
+  max-width:100%;
+  min-width:0;
+}
+/* Archive 05: exactly three adjacent facts with separators, not three cards
+   that wrap according to the shared analytics grid's minimum width. */
+#overview-analytics .pvo-metrics {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:var(--s2,16px) 0 0;
+}
+#overview-analytics .pvo-metrics > div {
+  min-width:0;
+  padding-inline:var(--s1,8px);
+  overflow-wrap:anywhere;
+}
+#overview-analytics .pvo-metrics > div + div { border-inline-start:1px solid var(--line); }
+#overview-analytics .pvo-metrics > div:first-child { padding-inline-start:0; }
+#overview-analytics .pvo-metrics > div:last-child { padding-inline-end:0; }
+#overview-analytics .pvo-metrics dt { color:var(--mute); font-size:var(--pvo-caption); }
+#overview-analytics .pvo-metrics dd {
+  margin:0;
+  font-size:var(--pvo-value);
+  line-height:28px;
+  font-weight:600;
+}
+#overview-analytics .pvo-extra-metrics {
+  grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));
+}
+#overview-analytics .pvo-metrics-range { color:var(--mute); }
+#overview-analytics .pvo-detail-heading { color:var(--mute); font-size:var(--pvo-caption); }
+@media (max-width:599px) {
+  .pvo-toolbar { align-items:start; flex-direction:column; }
+  .pvo-filter-rail {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overscroll-behavior-inline:contain;
+    scrollbar-width:thin;
+    scroll-padding-inline:4px;
+    padding:4px;
+  }
+  .pvo-filter-rail > .pvo-periods, .pvo-filter-rail > .pvo-sport {
+    flex:none;
+    flex-wrap:nowrap;
+  }
+  .pvo-periods button, .pvo-sport { white-space:nowrap; }
+}
+
+/* Archive 05: the sport chip shares the rail and opens a native top layer. */
+.pvo-sport-open {
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:var(--s1,8px);
+  white-space:nowrap;
+}
+.pvo-sport-open > svg { width:20px; height:20px; flex:none; }
+html:has(#overviewSportSheet[open]),
+html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
+#overviewSportSheet {
+  box-sizing:border-box;
+  inset:auto 0 0;
+  width:100%;
+  max-width:100%;
+  max-height:88dvh;
+  margin:0;
+  padding:0;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  --pvo-square:0;
+  border-radius:var(--pvo-square);
+  border-start-start-radius:var(--rl);
+  border-start-end-radius:var(--rl);
+  overscroll-behavior:contain;
+  overflow:auto;
+}
+#overviewSportSheet::backdrop { background:var(--scrim); }
+.pvo-sheet-content {
+  padding:var(--s1) max(var(--s2),env(safe-area-inset-right))
+          max(var(--s2),env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left));
+}
+.pvo-sheet-grab {
+  display:block;
+  width:36px;
+  height:4px;
+  margin:var(--s0) auto var(--s1);
+  border-radius:var(--r);
+  background:var(--line);
+}
+.pvo-sheet-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s1);
+  margin-block-end:var(--s1);
+}
+.pvo-sheet-heading h2 {
+  margin:0;
+  min-width:0;
+  color:var(--ink);
+  font-size:var(--section);
+  line-height:28px;
+  overflow-wrap:anywhere;
+}
+.pvo-sheet-cancel { flex:none; min-width:var(--tap); min-height:var(--tap); }
+.pvo-sheet-options { border:1px solid var(--line); border-radius:var(--rl); }
+.pvo-sheet-options button {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--s1);
+  width:100%;
+  min-height:var(--row);
+  padding:var(--s1) var(--s2);
+  border:0;
+  border-radius:var(--r);
+  background:var(--card);
+  color:var(--ink);
+  text-align:start;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.pvo-sheet-options button + button { border-block-start:1px solid var(--line); }
+.pvo-sheet-options [aria-pressed=true] { background:var(--soft); font-weight:600; }
+#overviewSportSheet button:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
+@media (min-width:600px) {
+  #overviewSportSheet { inset:0; width:min(560px,calc(100% - 32px)); margin:auto; border-radius:var(--rl); }
+  .pvo-sheet-content { padding:var(--s3); }
+  .pvo-sheet-grab { display:none; }
+}
+
+#overview-analytics .kpis { align-items:start; }
+#overview-analytics :is(.ks, .ks small, .kl, small.trx) {
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  height:auto;
+}
+#overview-analytics .kpi:not(.kring) {
+  min-height:0;
+  display:grid;
+  grid-template-rows:auto auto minmax(32px,auto) minmax(36px,auto) auto;
+  row-gap:4px;
+}
+#overview-analytics .kpi .ks { grid-row:4; margin:0; }
+#overview-analytics .kpi .spark { position:static; grid-row:5; justify-self:end; }
+#overview-analytics .kpi .kd { justify-self:start; }
+#overview-analytics .kring { container-type:inline-size; }
+#overview-analytics .rleg span { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
+@container (max-width: 10rem) {
+  #overview-analytics .rings { flex-direction:column; align-items:start; }
+}

@@ -1,0 +1,41 @@
+/* Archive 05: distance facts are three adjacent cells, not auto-wrapping tiles. */
+.ux-distance-summary, .ux-distance-time { --ux-distance-caption:var(--caption,14px); --ux-distance-value:var(--section,20px); }
+.ux-distance-summary {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:var(--s2,16px) 0 0;
+}
+.ux-distance-summary > div {
+  min-width:0;
+  padding-inline:var(--s1,8px);
+  overflow-wrap:anywhere;
+}
+.ux-distance-summary > div:first-child { padding-inline-start:0; }
+.ux-distance-summary > div:last-child { padding-inline-end:0; }
+.ux-distance-summary > div + div { border-inline-start:1px solid var(--line); }
+.ux-distance-summary :is(dt,.ux-distance-unit), .ux-distance-time {
+  color:var(--mute);
+  font-size:var(--ux-distance-caption);
+  line-height:var(--ux-distance-value);
+}
+.ux-distance-summary dd, .ux-distance-time dd { margin:0; }
+.ux-distance-value {
+  display:block;
+  font-size:var(--ux-distance-value);
+  line-height:28px;
+  font-weight:600;
+}
+.ux-distance-unit { display:block; }
+.ux-distance-time { display:flex; flex-wrap:wrap; gap:var(--s0,4px); margin:var(--s2,16px) 0 0; }
+@media (max-width:359px) {
+  /* The caption can use the ending gutter without changing the column or value geometry. */
+  .ux-distance-summary > div:not(:last-child) dt { margin-inline-end:calc(0px - var(--s1,8px)); }
+}
+@media (max-width:359px) {
+  /* Keep the single long word in «В удержании» intact within the third caption. */
+  .ux-holding-summary > div:last-child dt { margin-inline-start:calc(0px - var(--s0,4px)); }
+}
+@media (max-width:359px) {
+  .ux-distance-summary { margin-inline:-8px; }
+  .ux-distance-summary dt { letter-spacing:-0.35px; }
+}

@@ -1,4 +1,4 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, workoutAction} from './fixtures.js';
 
 test('рецепт: собрать блюдо, увидеть порцию и добавить её в дневник', async ({page, repo, errors}) => {
   await withToken(page);
@@ -50,8 +50,8 @@ test('поделиться тренировкой: текст с упражне�
   });
   await page.addInitScript(() => { delete Navigator.prototype.share; });
   await page.goto('/app/#journal');
-  await page.locator('#wk article .xmore summary').first().click();
-  await page.locator('#wk [data-share]').first().click();
+  await page.locator('#wk [data-card]').first().click();
+  await (await workoutAction(page,'[data-share]')).click();
   await expect(page.locator('.msg').first()).toContainText('скопирован');
   const txt = await page.evaluate(() => navigator.clipboard.readText());
   expect(txt).toMatch(/^Тренировка /);

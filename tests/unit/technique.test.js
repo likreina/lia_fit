@@ -21,7 +21,8 @@ test('тип движения подбирается правильно', () => 
   assert.equal(techniqueKey('Ягодичный мост'), 'thrust');
   assert.equal(techniqueKey('Жим гантелей 45°'), 'incline');
   assert.equal(techniqueKey('Подтягивания в гравитроне'), 'assisted');
-  assert.equal(techniqueKey('Отведения вбок'), 'lateral');
+  assert.equal(techniqueKey('Отведения вбок'), 'rear');
+  assert.equal(techniqueKey('Боковые отведения'), 'lateral');
   assert.equal(techniqueKey('Разведения в наклоне'), 'rear');
   assert.equal(techniqueKey('Махи вбок на ягодицы'), 'abd1');
   assert.equal(techniqueKey('Скручивания на наклонной скамье'), 'crunch');
