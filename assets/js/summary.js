@@ -1,5 +1,5 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt, workSets} from './core.js';
 import {resolve, compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 import {inDates} from './date-window.js';
@@ -157,7 +157,10 @@ export function digest(W, B, overrides, machines, from, to) {
   // F-01: ключ — с залом; вес — внешний (2 гантели × вес); неизвестное число гантелей в силу не входит;
   // противовес гравитрона — не вес (сравниваются повторы)
   // гравитрон: история одна (П-5), но процент повторов в сводке честен только при одинаковой помощи
-  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym) + (isAssistW(it) ? '|as:' + (+it.w || 0) : ''), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
+  // A1-D02: пирамида в sets[] — строка на каждый рабочий подход (разминка не входит), а не одна строка записи
+  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym) + (isAssistW(it) ? '|as:' + (+it.w || 0) : ''), a = by.get(k) || [];
+    const parts = it.sets?.length ? workSets(it).map(x => ({...it, sets: undefined, w: x.w, r: x.r, s: 1})) : [it];
+    for (const p of parts) a.push({...(isAssistW(p) ? {...p, w: 0} : asExt(p)), date: w.date}); by.set(k, a); }
   const names = new Map();
   for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
   const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;
