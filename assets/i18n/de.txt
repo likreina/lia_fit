@@ -3220,7 +3220,7 @@ beide Seiten
 {0}: Sätze bis zum Muskelversagen — Gewicht wird nicht erhöht
 {0}: Pyramide — {2} von {3} Sätzen mit dem Höchstgewicht {1}; ein Satz erhöht nicht die ganze Pyramide, der Vorschlag gilt pro Satz
 {0}: Pyramide — {2} von {3} Sätzen mit dem Höchstgewicht {1}; ein Satz erhöht nicht die ganze Pyramide, der Vorschlag gilt pro Satz
-{0}: mit {1} weniger als geplant: {2} bei Plan {3} — Gewicht halten und Wiederholungen aufbauen
+{0}: bei {1} wurden {2} Wiederholungen statt der geplanten {3} erreicht
 {0}: mit {1} im Bereich {2}–{3} — Wiederholungen aufbauen
 {0}: Plan mit {1} Wdh. einmal erfüllt — Steigerung nach erneuter Erfüllung oder mit ≥2 Wdh. Reserve
 {0}: Satz mit {1} — {2}+ Wdh. → nächstes verfügbares Gewicht
@@ -3246,3 +3246,91 @@ Meine Widerstandsbänder
 Wasserprotokoll öffnen
 {0} Sätze mit mehr Unterstützung
 {0} Sätze mit weniger Gewicht
+Mehr Gewicht und mehr Wiederholungen
+Weniger Gewicht und weniger Wiederholungen
+Mehr Gewicht bei gleicher Wiederholungszahl
+{0} kg pro Bein × {1}
+{0} kg pro Hantel × {1} · Anzahl der Hanteln nicht angegeben
+Plangewicht: {0}
+Vorschlag für {0} Wdh.: {1}
+Am selben Gerät: {0} für {1} Wdh.
+Richtwert für {0} Wdh. am selben Gerät: {1}
+Richtwert für {0} Wdh.: {1}
+Für {0} Wdh. bei {1} bleiben
+Gib vor einer Steigerung die verfügbare Gewichtsstufe an.
+Wähle das Gewicht für jeden Satz einzeln.
+Kein bestätigtes Gewicht für dieses Studio.
+Keine aktuellen Ergebnisse für einen Gewichtsvorschlag.
+Bestätige die Ausführung, bevor du ein Gewicht wählst.
+Gib die Zielwiederholungen für einen Gewichtsvorschlag an.
+Kein bestätigtes Gewicht für {0} Wdh. Wähle das Startgewicht im ersten Satz.
+Keine vergleichbaren Daten für einen Gewichtsvorschlag.
+Plan: {0}
+{0} kg pro Bein
+{0} kg pro Arm
+{0} kg Unterstützung
+Einträge prüfen
+Gib bei den passenden Einträgen die Hantelanzahl an. Nach dem Speichern werden sie zum Trainingsvolumen gezählt.
+Einträge ohne Hantelanzahl: {0}. Noch nicht im Trainingsvolumen enthalten.
+Gewicht: {0} kg, Wiederholungen: {1}. Das geschätzte Maximum wird nicht verglichen
+Die erfassten Bedingungen unterscheiden sich
+Gib im älteren Eintrag die Anzahl der Hanteln an, um das Gesamtgewicht zu ermitteln
+Gerät angegeben
+Kein Gerät angegeben; Gruppierung nach Studio
+Weder Gerät noch Studio angegeben
+Gewicht pro Arm
+Gewicht pro Bein
+Voller Bewegungsumfang
+Teilweiser Bewegungsumfang
+Bewegungsumfang nicht angegeben
+Separate Gruppe nach erfassten Bedingungen
+Hantelanzahl angeben · {0}
+Programmergebnisse exportieren
+Ergebnisse als PDF speichern
+Ergebnisse nach Excel exportieren
+Die Ergebnisse konnten nicht nach Excel exportiert werden
+Aus dem Verlauf für {0} Wdh. berechnet: ≈ {1}
+Am selben Gerät für {0} Wdh.: ≈ {1} laut Verlauf
+Aus einem älteren Eintrag für {0} Wdh. berechnet: ≈ {1}
+Keine Gewichtsdaten für eine Schätzung bei {0} Wdh.
+Hantelanzahl angeben
+Hantelanzahl angeben · Eintrag {0}
+Zu prüfen: {0}
+Hantelanzahl: {0} Einträge
+{0} kg pro Hantel
+Ältere Studio- und Geräteeinträge prüfen: {0}
+Für {0} Wdh. (Schätzung): {1} → {2} kg ({3}). Satzvolumen: {4} → {5} kg
+Satzvolumen: {0} → {1} kg
+Keine Daten zur Berechnung des Gewichts
+{0} · Schätzung bei {1} Wdh.
+Arbeitsgewicht · {0} Wdh.
+Geschätztes Gewicht · {0} Wdh.
+Tonnage: {0}
+Unterschiedliche Bandunterstützung
+Unterschiedliche Fußstellung
+Unterschiedlicher Trainingsfokus
+Gleiche Bedingungen nicht bestätigt
+Änderung = (nachher / vorher − 1) × 100 %. Tonnage ist die Summe aus Gewicht × Wiederholungen der Arbeitssätze.
+zur Vorwoche
+zu den vorherigen 4 Wochen
+zu den vorherigen 3 Monaten
+zum vorherigen Zeitraum
+Keine Übungen im Zeitraum: {0}.
+Durchschnitt · 7 Tage
+Durchschnitt · 30 Tage
+Ziel · 14 Tage
+Empfehlung: {0}
+Neue Bestleistung
+Satzgewicht: {0} · {1} → {2} Wdh.
+Satzgewicht · {0} Wdh.
+Lastgewicht
+Zurück zum Journal
+Vorschläge auf Basis deiner bisherigen Trainings.
+Dein nächstes geplantes Training steht unter Heute.
+Erstes und letztes Training
+Trainingsverlauf
+Trainingsverlauf ausblenden
+Gewicht bei {0} Wdh.
+Das Gewicht wird bei gleicher Wiederholungszahl im ersten und letzten passenden Training verglichen. Die Tonnage vergleicht den Umfang der Arbeitssätze im ersten und letzten Training.
+{0} → {1} kg pro Arm
+{0} → {1} kg pro Bein

@@ -1,5 +1,5 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt, workoutFacts} from './core.js';
 import {resolve, compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
 
@@ -13,12 +13,25 @@ export function lastLoaded(W, overrides = {}) {
   const last = {};
   for (const w of W) for (const it of w.items || []) {
     const p = profileOf(it.ex, overrides);
-    if (!p) continue;
+    if (!p || !workoutFacts(it).some(r=>!r.wu&&r.r>0)) continue;
     for (const [k, pct] of Object.entries(p.m)) if (pct >= 20 && (!last[k] || w.date > last[k])) last[k] = w.date;
   }
   return last;
 }
 
+// Наличие упражнения не равно тоннажу: без отягощения и без замера массы нагрузка всё равно была.
+export function muscleCoverage(W, overrides, from, to) {
+  const worked = new Set();
+  for (const w of W) {
+    if (w.arch || w.date < from || w.date > to) continue;
+    for (const it of w.items||[]) {
+      if (!workoutFacts(it).some(r=>!r.wu&&r.r>0)) continue;
+      const p=profileOf(it.ex,overrides);
+      if (p) for (const [k,v] of Object.entries(p.m)) if (v>0) worked.add(k);
+    }
+  }
+  return worked;
+}
 // Мышцы по давности: [{k, days|null}] — сначала самые «забытые»; never — ни разу
 export function staleMuscles(W, overrides, today) {
   const last = lastLoaded(W, overrides);
@@ -90,6 +103,9 @@ export function streak(W, goal, today) {
   return n;
 }
 
+// Тот же набор используется в счётчике и в списке уточнений.
+export const uncertainDumbbellRows = (W, from, to) => W.filter(w=>w.date>=from&&w.date<=to)
+  .flatMap(w=>(w.items||[]).flatMap((item,ii)=>!item.wu&&ndAmb(item)?[{wid:w.id,ii,date:w.date,item}]:[]));
 // Итоги периода длиной len дней, заканчивающегося today, и сравнение с предыдущим таким же периодом
 export function periodStats(W, B, overrides, machines, today, len) {
   const from = addDays(today, -(len - 1)), pFrom = addDays(from, -len), pTo = addDays(from, -1);
@@ -97,10 +113,11 @@ export function periodStats(W, B, overrides, machines, today, len) {
   const cur = W.filter(w => inP(w, from, today)), prev = W.filter(w => inP(w, pFrom, pTo));
   const t = muscleTonnage(W, B, overrides, from, today, machines);
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
-  const missed = MUSCLES.filter(([k]) => !(t.per[k] > 0)).map(([k]) => k);
+  const covered=muscleCoverage(cur,overrides,from,today);
+  const missed = MUSCLES.filter(([k]) => !covered.has(k)).map(([k]) => k);
   return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: cur.reduce((a, w) => a + workoutTon(w), 0), prevTonnage: prev.reduce((a, w) => a + workoutTon(w), 0),
     // R16: записи с неизвестным числом гантелей в тоннаж не входят — сколько их, показывается рядом с тоннажем
-    tonUnsure: cur.reduce((a, w) => a + (w.items || []).filter(i => !i.wu && ndAmb(i)).length, 0),
+    tonUnsure: uncertainDumbbellRows(cur, from, today).length,
     prs, missed, per: t.per};
 }
 

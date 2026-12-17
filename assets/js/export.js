@@ -7,7 +7,7 @@ import {MUSCLES, profileOf, muscleTonnage, bodyWeightAt, weekStart} from './musc
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
 import {tr} from './i18n.js';
-import {localProgramReport} from './program-report-copy.js';
+import {localProgramReport, reportMetricText} from './program-report-copy.js';
 
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
@@ -140,23 +140,33 @@ export function buildWorkbook(ExcelJS, data) {
   }
   finish(nu, ['k', 'p', 'f', 'c', 'wa', 'wn', 'n']);
 
-  // 8. Итоги программ — те же строки, что на экране и в PDF (reportModel)
-  const progsX = (PR.programs || []).filter(p => (p.done || []).some(x => !x.skip && x.wid));
+  addProgramResults(wb, PR.programs || [], W, PR.bands || []);
+  return wb;
+}
+
+export function buildProgramWorkbook(ExcelJS, p, W, bands = []) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'STREBIVO';
+  addProgramResults(wb, [p], W, bands);
+  return wb;
+}
+
+function addProgramResults(wb, programs, W, bands) {
+  const progsX = programs.filter(p => (p.done || []).some(x => !x.skip && x.wid));
   if (progsX.length) {
     const ps = sheet(wb, 'Итоги программ', [[tr('Программа'), 'p', 26], [tr('Упражнение'), 'ex', 30], [tr('Вариант'), 'v', 34], [tr('Тренировок'), 'n', 11],
-      [tr('Первый результат'), 'a', 16], [tr('Последний результат'), 'z', 18], [tr('Итог'), 't', 48]]);
+      [tr('Первый результат'), 'a', 16], [tr('Последний результат'), 'z', 18], [tr('Итог'), 't', 48], [tr('Тоннаж'), 'ton', 14]]);
     for (const p of progsX) {
-      const M = localProgramReport(reportModel(programResults(p, W, {bands: PR.bands || []}), planFact(p, W)));
+      const M = localProgramReport(reportModel(programResults(p, W, {bands: bands}), planFact(p, W)));
       ps.addRow({p: p.name, ex: tr('Сводка'), t: M.tiles.map(([l, v, sm]) => `${l}: ${v}${sm ? ` (${sm})` : ''}`).join(' · ')}).font = {bold: true};
       for (const i of M.items) {
-        ps.addRow({p: p.name, ex: i.name, v: i.head, a: i.first, z: i.last, t: i.verdict}).font = {bold: true};
-        if (i.history) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (${tr('замена')}: ${v.ex})` : v.name, n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: v.change});
+        ps.addRow({p: p.name, ex: i.name, v: i.head, a: i.first, z: i.last, t: reportMetricText(i) || i.verdict, ton: i.tonPct}).font = {bold: true};
+        if (i.history) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (${tr('замена')}: ${v.ex})` : [v.name, v.note].filter(Boolean).join(' · '), n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: reportMetricText(v) || v.change, ton: v.tonPct});
       }
       for (const x of M.subs) ps.addRow({p: p.name, ex: x.orig, v: `${tr('Замена')}: ${x.sub}`, n: x.n, t: x.back ? tr('возврат к исходному упражнению') : ''});
     }
     finish(ps, ['n']);
   }
-  return wb;
 }
 
 // Загрузка ExcelJS в браузере — только при выгрузке (≈ 850 КБ)

@@ -6,7 +6,7 @@ import {inspectWorkoutRowEdit,watchWorkoutEditDiff} from './v2/workout-edit-diff
 import {createShell} from './v2/shell.js';
 import {journalDuration} from './v2/journal-units.js';
 import {projectJournalWeeks,renderJournalWeekGroups} from './v2/journal-week-groups.js';
-import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengthSort} from './v2/strength-overview.js';
+import {strengthComparisonHTML,strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
 import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,applyRemoteOps,WorkoutConflict,workoutBase,niceTicks,plural,prsOf,live} from './core.js';
@@ -351,7 +351,9 @@ function renderDetail(g,scope=gymF==='Все'?g:groups(W.filter(w=>w.gym===gymF)
   // П-6: отметки смены условий по всей истории упражнения за период (ядро: metrics.markLines)
   const MK=marksView(W,all,{from:gF,to:gT}),mkH=MK.length?`<h4 class="sub">${esc('Смена условий')}</h4><ul class="marks">${MK.slice(0,3).map(m=>`<li><b>${esc(dShort(m.date))}</b> ${m.lines.map(l=>`<span>${esc(l)}</span>`).join(' · ')}</li>`).join('')}</ul>${MK.length>3?`<p class="note">${esc('Ещё смен условий за период: '+(MK.length-3))}</p>`:''}`:'';
   const envFor=r=>SV?.env.find(x=>x.r===r.r&&x.exactAt>r.r&&x.v>r.w+1e-9);
-  const ins=serH+(AV?assistHTML(AV):insightHTML(g,rsP)+(SV?.prelim&&g.weighted?`<p class="note">${esc('Оборудование или тренажёр не указаны — сравнение предварительное.')}</p>`:''))+mkH+(nAmb?`<p class="note">${nAmb} ${plural(nAmb,'запись','записи','записей')} с неуточнённым числом гантелей — в истории, но не в расчётах силы и рекордах. Уточни их через «Изменить»${canWrite?' или сразу для всех таких записей этого упражнения':''}.</p>${canWrite?`<p class="acts2 nd-all"><button type="button" class="ghost sm" data-ndall="1" data-ndex="${esc(g.ex)}">${esc(tr('Все — одна гантель'))}</button><button type="button" class="ghost sm" data-ndall="2" data-ndex="${esc(g.ex)}">${esc(tr('Все — две гантели'))}</button></p>`:''}`:'');
+  const fallbackInsight=AV?assistHTML(AV):insightHTML(g,rsP);
+  const primaryInsight=!AV&&SV?.comparison.length?strengthComparisonHTML(SV.comparison):fallbackInsight;
+  const ins=serH+(AV?primaryInsight:primaryInsight+(SV?.prelim&&g.weighted?`<p class="note">${esc('Оборудование или тренажёр не указаны — сравнение предварительное.')}</p>`:''))+mkH+(nAmb?`<p class="note">${nAmb} ${plural(nAmb,'запись','записи','записей')} с неуточнённым числом гантелей — в истории, но не в расчётах силы и рекордах. Уточни их через «Изменить»${canWrite?' или сразу для всех таких записей этого упражнения':''}.</p>${canWrite?`<p class="acts2 nd-all"><button type="button" class="ghost sm" data-ndall="1" data-ndex="${esc(g.ex)}">${esc(tr('Все — одна гантель'))}</button><button type="button" class="ghost sm" data-ndall="2" data-ndex="${esc(g.ex)}">${esc(tr('Все — две гантели'))}</button></p>`:''}`:'');
   const html=`<button type="button" class="back ghost" data-back>← Все упражнения</button><h2>${esc(g.ex)}${riskBadge(g.ex)} <span class="tag" title="${esc(g.gyms.map(gymName).join(', '))}">${esc(g.gyms.length>1?`${g.gyms.length} ${g.gyms.length%10>=2&&g.gyms.length%10<=4&&(g.gyms.length%100<12||g.gyms.length%100>14)?'зала':'залов'}`:g.gyms[0]||'')}</span></h2>${riskNote(g.ex)}
   <div class="mus">${prof?Object.entries(prof.m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="mchip" style="--w:${v}">${esc(MNAME[k])} <b>${v}%</b></span>`).join(''):'<span class="flag">Мышцы не размечены — тоннаж не считается</span>'}${prof?.custom?'<span class="note">своя разметка</span>':''}${canWrite?`<button type="button" class="ghost sm" data-mued="${esc(mEx)}">${prof?'Изменить мышцы':'Задать мышцы'}</button>`:''}<button type="button" class="ghost sm" data-tq="${esc(g.ex)}">Техника</button></div>
   ${ins}
@@ -1418,8 +1420,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
   reg.addEventListener('updatefound',()=>{const n=reg.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed')check()})});
   document.addEventListener('visibilitychange',check);
   setInterval(check,60000)}).catch(()=>{});
-// Номер версии и сборки — в профиле и справке (есть только в собранном сайте)
-fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!/^[\w.-]+$/.test(j.version+j.build))return;const t=`Версия ${j.version} · сборка ${j.build}${/^[0-9a-f]{7}$/.test(j.commit||'')?' · '+j.commit:''}`;for(const el of document.querySelectorAll('.appver')){el.textContent=t;el.hidden=false}}).catch(()=>{});
 /* ---------- программа, цикл, БАДы, здоровье ---------- */
 // переход к прогрессу упражнения (из справочника и мышц)
 const goGrowth=ex=>{sel=ex;$('#q').value='';gymF='Все';location.hash='growth';render()};

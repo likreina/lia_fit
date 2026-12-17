@@ -42,11 +42,7 @@ test('F1 · два клиента, большой снимок, 409, офлай�
   expect(blobs).toBe(1);
   offline=true;
   await page.locator('#wk [data-card]').first().click();
-  const more=page.locator('#workoutDetailActions #routeMore');
-  if(await more.isVisible()){
-    await more.click();
-    await page.locator('#routeMenu [data-ed]').click();
-  }else await page.locator('#workoutDetailBody [data-ed]').click();
+  await page.locator('#workoutDetailBody [data-ed]').click();
   const expected=structuredClone(original);
   expected.date='2026-12-02';expected.items[0].w=22;
   await page.locator('#rows .fw').first().fill('22');

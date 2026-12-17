@@ -97,32 +97,19 @@
   }
   #tab-journal > .wrap:has(#workoutCard:not([hidden])) > :not(#journalSplit) { display:none; }
 }
-/* На компьютере левый список и карточка прокручиваются отдельно. Шапка
-   приложения, сводка и остальные части страницы остаются в обычном потоке. */
+/* Левый список сохраняет собственную прокрутку. Карточка идёт в основном потоке. */
 @media (min-width:1024px) {
-  #journalSplit {
-    --journal-pane-height: min(60dvh,640px);
-  }
-  #journalSplit > :is(.wkscroll,#workoutCard) {
+  #journalSplit { --journal-pane-height:min(60dvh,640px); }
+  #journalSplit > .wkscroll {
     max-block-size:var(--journal-pane-height);
     overflow:auto;
     overscroll-behavior:contain;
     scrollbar-width:thin;
     scrollbar-gutter:stable;
+    margin-block-start:0;
+    scroll-padding-block:8px;
   }
-  #journalSplit .wkscroll { margin-block-start:0; scroll-padding-block:8px; }
-  #journalSplit #workoutCard {
-    position:relative;
-    inset-block-start:auto;
-    min-block-size:var(--journal-pane-height);
-    scroll-padding-block-start:80px;
-  }
-  #journalSplit .workout-detail-head {
-    position:sticky;
-    inset-block-start:0;
-    z-index:2;
-    background:var(--bg);
-  }
+  #journalSplit #workoutCard { position:relative; inset-block-start:auto; overflow:visible; }
 }
 
 /* Прототип 02: два заголовка на одной линии; активная строка отмечена
@@ -137,8 +124,6 @@
   }
   #journalSplit #workoutCard {
     margin-block-start:calc(-1 * var(--journal-detail-lift));
-    max-block-size:calc(var(--journal-pane-height) + var(--journal-detail-lift));
-    min-block-size:calc(var(--journal-pane-height) + var(--journal-detail-lift));
     z-index:5;
   }
   #journalSplit .workout-detail-head { align-items:flex-start; }
@@ -157,9 +142,14 @@
     background:transparent;
   }
   #workoutDetailActions #routeMenu {
+    width:20rem;
     overflow-y:auto;
     overscroll-behavior:contain;
     max-block-size:min(60dvh,360px,calc(var(--journal-pane-height) + var(--journal-detail-lift) - var(--tap) - var(--s2)));
+  }
+  #workoutDetailActions #routeMenu > button {
+    justify-content:flex-start;
+    text-align:start;
   }
   #workoutDetailActions #routeMenu :is([data-del],[data-adel]) { color:var(--err); }
   #journalSplit .journal-row[aria-expanded=true] {
@@ -274,35 +264,37 @@
   text-align:start;
 }
 .journal-training-sets tr + tr :is(th,td) { border-block-start:1px solid var(--line); }
-.journal-training-sets th { color:var(--mute); width:2.5rem; font-weight:400; }
+.journal-training-sets th {
+  color:var(--mute);
+  width:2.5rem;
+  white-space:nowrap;
+  font-weight:400;
+  font-variant-numeric:tabular-nums;
+}
 .journal-training-sets td { color:var(--ink); font-weight:600; }
 .journal-training > .acts :is(button,summary) { min-block-size:var(--journal-detail-target); }
 
-/* Archive 04: exercise facts and summary only become neighbors where the
-   existing desktop detail pane can fit both 280px columns and a 16px gap. */
-@media (min-width:1024px) {
-  #workoutDetailBody:has(> .journal-training) { container:journal-workout / inline-size; }
+/* Одна колонка деталей: сводка над упражнениями, без третьей панели. */
+.journal-training .journal-facts {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));
+  padding:var(--journal-detail-gap) 0;
+  border:0;
+  border-block-end:1px solid var(--line);
+  background:none;
 }
-@container journal-workout (min-width:576px) {
-  #workoutDetailBody .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) {
-    grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);
-    grid-template-rows:max-content 1fr;
-    align-content:start;
-  }
-  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .journal-training-summary {
-    grid-column:2;
-    grid-row:1;
-    align-self:start;
-  }
-  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .journal-training-exercises {
-    grid-column:1;
-    grid-row:1 / span 2;
-  }
-  .journal-training:has(> .journal-training-exercises):has(> .journal-training-summary > :not(.journal-mobile-date)) > .acts {
-    grid-column:2;
-    grid-row:2;
-    align-self:start;
-  }
+.journal-training .journal-training-exercises { gap:0; }
+.journal-training .journal-training-exercise {
+  padding:var(--journal-detail-gap) 0;
+  gap:var(--journal-detail-unit);
+  border:0;
+  border-block-end:1px solid var(--line);
+  background:none;
+}
+.journal-training .journal-training-sets :is(th,td) { height:auto; }
+.journal-training-callout:not(:has(button)) {
+  background:none;
+  padding:0;
+  border:0;
 }
 
 @media (max-width:599px) {
@@ -390,3 +382,97 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 
 #jsp { flex-wrap:wrap; overflow:visible; scroll-snap-type:none; }
 #jsp .chip { min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+
+
+/* A wide list is the resting state: the second pane exists only with a selection. */
+@media (min-width:1024px) {
+  #journalSplit:not([data-journal-view=calendar]):not(:has(> #workoutCard:not([hidden]))) > .wkscroll {
+    max-block-size:none;
+    overflow:visible;
+    scrollbar-gutter:auto;
+  }
+  #wk .journal-row-text b { white-space:normal; overflow-wrap:anywhere; }
+}
+
+.journal-training-callout > p { margin:0; }
+.journal-training-clarify { min-block-size:44px; margin-block-start:8px; white-space:normal; }
+
+#workoutDetailBody .journal-training > .acts { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-start; }
+#workoutDetailBody .journal-training > .acts > button { font-family:var(--text); font-size:var(--body); }
+#workoutDetailBody .journal-training h3 { font-family:var(--text); font-size:var(--body); line-height:1.35; }
+#workoutDetailBody .journal-training-sets { font-family:var(--text); font-size:var(--caption); line-height:1.4; }
+@media(min-width:1024px) { #tab-journal .wrap > .more:has(#jall) { justify-content:flex-start; text-align:start; } }
+
+/* The toolbar sits above the two panes. The record gets one bounded surface. */
+@media (min-width:1024px) {
+  #journalSplit:has(> #workoutCard:not([hidden])) { gap:var(--s3,24px); }
+  #journalSplit #workoutCard:not([hidden]) {
+    min-width:0;
+    padding:var(--s3,24px);
+    border:1px solid var(--line);
+    border-radius:var(--rl);
+    background:var(--card);
+    z-index:auto;
+  }
+  #journalSplit .workout-detail-head:not([hidden]) { margin-block-end:var(--s2,16px); background:transparent; }
+  #workoutDetailActions #routeMore { border:1px solid var(--line); padding-inline:var(--s1,8px); }
+  #journalSplit > .wkscroll { padding-inline-end:var(--s1,8px); }
+}
+
+#workoutDetailBody .journal-training { gap:var(--s2,16px); }
+#workoutDetailBody .journal-training .journal-facts {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));
+  gap:var(--s1,8px) var(--s2,16px);
+  padding:var(--s2,16px) 0;
+  border:0;
+  border-block-start:1px solid var(--line);
+  border-block-end:1px solid var(--line);
+  border-radius:var(--shell-square);
+}
+#workoutDetailBody .journal-training .journal-facts:empty { display:none; }
+#workoutDetailBody .journal-training-exercise {
+  padding-block:var(--s2,16px);
+  border-radius:var(--shell-square);
+}
+#workoutDetailBody .journal-training-exercises > li:first-child .journal-training-exercise {
+  border-block-start:1px solid var(--line);
+}
+#workoutDetailBody .journal-training > .acts { margin:0; }
+#workoutDetailBody .journal-training > .acts > button { padding-inline:var(--s2,16px); }
+@media (max-width:599px) {
+  #workoutDetailBody .journal-training .journal-facts {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+/* List route: opening a workout is a dedicated view, not a second long column. */
+@media (min-width:1024px) {
+  #tab-journal > .wrap:has(#journalSplit:not([data-journal-view=calendar]) > #workoutCard:not([hidden])) > :not(#journalSplit) {
+    display:none;
+  }
+  #journalSplit:not([data-journal-view=calendar]):has(> #workoutCard:not([hidden])) {
+    display:block;
+  }
+  #journalSplit:not([data-journal-view=calendar]):has(> #workoutCard:not([hidden])) > .wkscroll {
+    display:none;
+  }
+  #journalSplit:not([data-journal-view=calendar]) > #workoutCard:not([hidden]) {
+    max-inline-size:900px;
+    margin-inline:auto;
+  }
+  html[data-tab=journal]:has(#journalSplit:not([data-journal-view=calendar])) #sectionHead.nested .sectionRow {
+    width:min(900px,100%);
+    margin-inline:auto;
+  }
+  html[data-tab=journal] #sectionHead.nested #routeBack { padding-inline:var(--s1,8px); }
+}
+#tab-journal .wrap > .more:has(#jall:not([hidden])) {
+  margin-block:var(--s2,16px) var(--s3,24px);
+}
+
+@media (min-width:1024px) {
+  html[data-tab=journal] #sectionHead.nested #routeMenu { inline-size:20rem; }
+  html[data-tab=journal] #sectionHead.nested #routeMenu > button { justify-content:flex-start; text-align:start; }
+  html[data-tab=journal] #sectionHead.nested #routeMenu :is([data-del],[data-adel]) { color:var(--err); }
+}

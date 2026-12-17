@@ -14,25 +14,20 @@ for(const [width,height,lang,theme] of [[1280,800,'ru','dark'],[320,740,'de','li
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
     const link=page.locator('.today-week-link');
     await expect(link).toBeVisible();
-    await expect(link.locator('.trl')).toHaveText(lang==='ru'?'Главное':'Highlight');
-    await expect(link.locator(':scope > span').nth(1)).toContainText(lang==='ru'?'Новый рекорд':'Neue Bestleistung');
-    const g=await link.evaluate(el=>{
-      const rects=n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()];};
-      const box=el.getBoundingClientRect(),[label,result,arrow]=[...el.children].map(rects);
-      return {
-        height:box.height, overflow:document.documentElement.scrollWidth-innerWidth,
-        firstGap:Math.min(...result.map(r=>r.x))-Math.max(...label.map(r=>r.right)),
-        lastGap:Math.min(...arrow.map(r=>r.x))-Math.max(...result.map(r=>r.right)),
-        outer:Math.max(...arrow.map(r=>r.right))-box.right,
-      };
+    await expect(link.locator('.today-record-main small')).toHaveText(lang==='ru'?'Новый рекорд':'Neue Bestleistung');
+    await expect(link.locator('.today-record-action')).toHaveText(lang==='ru'?'Открыть тренировку ›':'Training öffnen ›');
+    const href=await link.getAttribute('href'), id=new URL(href,'https://example.test').hash.split('workout=')[1];
+    expect(id).toBeTruthy();
+    const geometry=await link.evaluate(el=>{
+      const a=el.querySelector('.today-record-main').getBoundingClientRect(),b=el.querySelector('.today-record-action').getBoundingClientRect();
+      return {horizontal:b.x-a.right,vertical:b.y-a.bottom,overflow:document.documentElement.scrollWidth-innerWidth,height:el.getBoundingClientRect().height};
     });
-    expect(g.firstGap).toBeGreaterThanOrEqual(7.5);
-    expect(g.lastGap).toBeGreaterThanOrEqual(7.5);
-    expect(g.outer).toBeLessThanOrEqual(0.5);
-    expect(g.height).toBeGreaterThanOrEqual(44);
-    expect(g.overflow).toBe(0);
+    expect(Math.max(geometry.horizontal,geometry.vertical)).toBeGreaterThanOrEqual(7.5);
+    expect(geometry.overflow).toBe(0);
+    expect(geometry.height).toBeGreaterThanOrEqual(44);
     await link.click();
-    await expect(page.locator('#tab-sports')).toBeVisible();
+    await expect(page.locator('#workoutCard')).toBeVisible();
+    await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id',decodeURIComponent(id));
     expect(repo.puts).toHaveLength(0);
     expect(errors).toHaveLength(0);
   });

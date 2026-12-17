@@ -1,4 +1,5 @@
 import {resolve, compKey, isAssistW, famName} from './exercises.js';
+import {repFactor} from './engine/rep-curve.js';
 // Чистая логика дневника: форматирование, статистика, миграции данных,
 // операции над состоянием. Без DOM — покрыто модульными тестами (tests/unit).
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,7 +21,7 @@ export const MONTHS=['января','февраля','марта','апреля'
 export const dLong=iso=>(DFMT?DFMT.format(new Date(iso.slice(0,10)+'T00:00:00Z')):+iso.slice(8,10)+' '+MONTHS[+iso.slice(5,7)-1])+(otherY(iso)?' '+iso.slice(0,4):'');
 // ≈1ПМ по формуле Бжицки: 36/(37−r). Она честнее к многоповторным подходам (15×15 кг ≥ 6×20 кг);
 // после 20 повторов рост замедляется линейно, а больше 50 повторов не учитываются
-export const e1k=r=>{r=Math.min(r,50);return r<=20?36/(37-r):36/17+(r-20)/30};
+export const e1k=repFactor;
 export const e1=(w,r)=>w>0&&r>0?w*e1k(r):null;
 // Силовой 1ПМ считаем только по подходам до 10 повторов: на 15–20 формулы сильно завышают максимум.
 // Подходы длиннее 10 — это выносливость, у них свои рекорды (вес на это число повторов).
@@ -120,7 +121,8 @@ export const bandHelp=k=>{const b=BANDS.find(x=>x[0]===k);return b?(b[2]+b[3])/2
 // Стороны — отдельно от формата веса: одностороннее упражнение (болгарские, выпады, жим одной ногой)
 // делается на обе стороны и в Смите с общим весом тоже (раздел 11.2). Явное sd в записи важнее.
 export const ndOf=it=>{if(wtOf(it)!=='arm')return 1;if(it.nd===1||it.nd===2)return it.nd;const n=resolve(it).p.nd;return n===1||n===2?n:1};
-export const ndAmb=it=>!!it&&wtOf(it)==='arm'&&it.nd!==1&&it.nd!==2&&resolve(it).amb.includes('nd');
+// Старые болгарские без wt уже читаются как «на руку»; передаём этот формат и детектору неопределённости.
+export const ndAmb=it=>!!it&&wtOf(it)==='arm'&&it.nd!==1&&it.nd!==2&&resolve(it.wt==='arm'?it:{...it,wt:'arm'}).amb.includes('nd');
 // ≈1ПМ записи: внешний вес; не считается по противовесу гравитрона и при неизвестном числе гантелей (F-01, F-02)
 export const e1Rec=it=>it&&!isAssistW(it)&&!ndAmb(it)?e1s(extW(it),it.r):null;
 export const extW=it=>it&&it.w>0?it.w*ndOf(it):(it?.w??null);

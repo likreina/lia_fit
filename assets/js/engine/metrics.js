@@ -129,6 +129,26 @@ export function progressFacts(group) {
   if (!out.length) out.push({kind: 'same', dir: 0, text: 'показатели не изменились'});
   return out;
 }
+// First versus last comparable workout; separate criteria, never an aggregate score.
+export function strengthComparison(group) {
+  const S=group.sessions||[];
+  if (S.length<2) return [];
+  const A=S[0], B=S.at(-1), a=exactRecords([A]), b=exactRecords([B]), out=[];
+  if (assistOfPts(pts([A])) || assistOfPts(pts([B]))) return out;
+  const add=(kind,x,y,reps)=>{if(Number.isFinite(x)&&x>0&&Number.isFinite(y)&&y>0)out.push({kind,from:x,to:y,pct:y/x-1,reps});};
+  const ea=e1rmOf([A]), eb=e1rmOf([B]);
+  if (ea?.unit==='kg' && eb?.unit==='kg') add('max',ea.v,eb.v);
+  const matching=[...a.keys()].filter(r=>a.get(r)?.unit==='kg'&&b.get(r)?.unit==='kg').sort((x,y)=>y-x)[0];
+  if (matching>0) add('work',a.get(matching).v,b.get(matching).v,matching);
+  else if (!out.length) {
+    const top=M=>[...M].filter(([,x])=>x.unit==='kg').sort((x,y)=>y[1].v-x[1].v||y[0]-x[0])[0];
+    const x=top(a),y=top(b);
+    if (x&&y) add('set',x[1].v,y[1].v,`${x[0]} → ${y[0]}`);
+  }
+  add('volume',sessionStats(A).tonnageKg,sessionStats(B).tonnageKg);
+  return out;
+}
+
 /** Повторения только в подходах на данном весе (по точной нагрузке). */
 export const repsAt = (s, L) => s.sets.flatMap(x => x.pts).filter(p => p.L.exact && p.L.v === L).reduce((t, p) => t + p.r, 0);
 const unitT = u => u === 'rec' ? ' (ед. тренажёра)' : ' кг';

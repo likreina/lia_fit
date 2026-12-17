@@ -2,7 +2,8 @@
 import {esc,num,fmt,dShort,dLong,badge,niceTicks,plural} from './core.js';
 import {bodyMap} from './bodymap.js';
 import {MUSCLES,MNAME,profileOf,muscleTonnage,weeklyMuscle,validMap,fmtTon} from './muscles.js';
-import {staleMuscles} from './summary.js';
+import {imbalance,muscleCoverage,staleMuscles} from './summary.js';
+import {t,tr} from './i18n.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -32,7 +33,19 @@ export function renderMuscles(){
   else{$('#mbody').innerHTML=bodyMap(Object.fromEntries(rows.map(r=>[r.k,r.v/max])),new Set([mSel]),`Тепловая карта нагрузки за ${pn()}`);
     $('#mbleg').textContent=`Чем насыщеннее цвет, тем больше тоннаж за ${pn()}.`}
   const d=prev&&prev.total&&cur.total?cur.total/prev.total-1:null;
-  $('#msum').innerHTML=cur.total?`Тоннаж за ${esc(pn())}: <b>${esc(fmtTon(cur.total))}</b>${d!=null?` <span class="mdl">${badge(d)} ${mPer==='custom'?'к такому же отрезку до этого':'к прошлым '+(mPer==='7'?'7 дням':PERN[mPer])}</span>`:''}`:`За ${esc(pn())} подходов с весом нет`;
+  const baseline=mPer==='7'?'к предыдущей неделе':mPer==='28'?'к предыдущим 4 неделям':
+    mPer==='91'?'к предыдущим 3 месяцам':'к предыдущему периоду';
+  $('#msum').innerHTML=cur.total?`<span class="msum-label">${esc(t('Тоннаж за {0}',tr(pn())))}</span><b>${esc(fmtTon(cur.total))}</b>${d!=null?`<span class="mdl">${badge(d)} <span>${esc(tr(baseline))}</span></span>`:''}`:`За ${esc(pn())} подходов с весом нет`;
+  const active=C.W().filter(w=>!w.arch), stale=staleMuscles(active,C.M(),C.today());
+  const overdue=stale.filter(x=>x.days!=null&&x.days>=4).slice(0,4);
+  const worked=muscleCoverage(active,C.M(),from,to), balance=imbalance(cur.per);
+  const missed=MUSCLES.filter(([k])=>!worked.has(k)).map(([k])=>MNAME[k].toLowerCase());
+  C.setHTML($('#mhint'),overdue.length||balance.length||worked.size&&missed.length?`<section class="panel mtodo" aria-label="${esc(tr('Что подтянуть'))}">
+    ${overdue.length?`<p class="ovl">${esc(tr('Последняя нагрузка'))}</p><ul class="ovstale">${overdue.map(x=>`<li><span>${esc(tr(MNAME[x.k]))}</span><b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul>`:''}
+    ${balance.length||worked.size&&missed.length?`<div class="ovbal">
+      <p class="ovl">${esc(t('Баланс за {0}',tr(pn())))}</p>
+      ${balance.map(text=>`<p class="ovimb">${esc(tr(text))}.</p>`).join('')}
+      ${worked.size&&missed.length?`<p class="note" data-muscle-missed>${esc(t('Нет упражнений за период: {0}.',missed.map(tr).join(', ')))}</p>`:''}</div>`:''}</section>`:'');
   C.setHTML($('#mlist'),rows.map(r=>`<button type="button" class="mrow${r.v?'':' zero'}" data-mu="${r.k}" aria-current="${r.k===mSel}">
     <span class="mn">${esc(r.n)}<small>${esc(r.g)}</small></span>
     <span class="mv">${r.v?esc(fmtTon(r.v)):'—'}${r.v?`<small>${Math.round(r.v/cur.total*100)}%</small>`:''}</span>

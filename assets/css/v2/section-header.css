@@ -138,8 +138,13 @@
 .journalToolbar .jhead summary { min-height:44px; }
 @media(min-width:1024px) {
   html[data-tab=journal] #sectionHead, #tab-journal { padding-inline:24px; }
-  html[data-tab=journal] #sectionHead .sectionRow { max-width:none; width:min(360px,100%); margin-inline:0; }
-  .journalToolbar { max-width:360px; }
+  html[data-tab=journal] #sectionHead .sectionRow {
+    max-width:none;
+    width:min(1240px,100%);
+    /* Align with the centered Journal .wrap, including on wider desktops. */
+    margin-inline:max(0px,calc((100% - 1240px) / 2)) 0;
+  }
+  .journalToolbar { max-width:none; }
   .journalToolbar:has(.jfilt[open]) { max-width:600px; }
 }
 
@@ -149,4 +154,14 @@
     gap:4px;
     margin-inline-end:-8px;
   }
+}
+
+/* Keep route announcements from painting an interactive focus ring around static text. */
+#sectionTitle[tabindex="-1"]:focus, #lv_h[tabindex="-1"]:focus { outline:none; }
+
+/* Desktop title and content use the same default edge. Narrow reading/workspace
+   views can set their own width without introducing a second offset. */
+@media (min-width:1024px) {
+  #sectionHead, #main > .band { padding-inline:24px; }
+  #sectionHead .sectionRow { max-inline-size:1240px; }
 }

@@ -36,7 +36,7 @@ function strengthHTML(title,rows,phase=false){
     const enough=row.n>=RECOVERY_WORKOUTS&&row.str!=null;
     return `<tr><th scope="row">${index>=0?`<i class="rx-phase-key" data-phase="${index+1}" aria-hidden="true"></i>`:''}<span class="rx-strength-name">${esc(name)}</span></th>
       <td>${enough?`${esc(fmt(Math.round(row.str*100)))} %`:'—'}</td><td>${row.n}${enough?'':`<small>${text('Мало данных')}</small>`}</td></tr>`;
-  }).join('')}</tbody></table></div></section>`;
+  }).join('')}</tbody></table></div><p class="note rx-strength-method">${text('Это совпадение по датам, а не причина.')}</p></section>`;
 }
 export const recoveryLinkHTML=()=>`<a class="rx-link" href="#recovery">${text('Восстановление')}</a>`;
 
@@ -50,18 +50,18 @@ export function recoveryHTML(facts,selected,latest){
   const selectedScales=SCALES.flatMap(([key,name,labels])=>{
     const value=row.scales[key];return value==null?[]:[`${text(name)}: ${text(labels[Number(value)-1])}`];
   });
-  const scopes=facts.scaled>=RECOVERY_MARKS?SCALES.map(([key,name])=>under(name,`${facts.scaleCounts[key]} / ${RECOVERY_DAYS}`)+strip(facts.days.map(x=>pill(x,key)).join(''))).join(''):
+  const hasScales=facts.scaled>=RECOVERY_MARKS;
+  const scopes=hasScales?SCALES.map(([key,name])=>under(name,`${facts.scaleCounts[key]} / ${RECOVERY_DAYS}`)+strip(facts.days.map(x=>pill(x,key)).join(''))).join(''):
     `<p class="note">${text('Покажем, когда появится неделя отметок')} · ${facts.scaled} / ${RECOVERY_DAYS}</p>`;
   const button=(delta,label,off)=>`<button type="button" class="ghost" data-rx-day="${delta}" aria-label="${text(label)}"${off?' disabled':''}>${delta<0?'‹':'›'}</button>`;
-  return head+`<div class="rx-grid"><section class="rx-card"><h3>${text('Настроение')}</h3>
+  return head+`<div class="rx-grid${hasScales?' rx-grid-full':''}"><section class="rx-card"><h3>${text('Настроение')}</h3>
   ${under('Отмечено дней',`${facts.marked} / ${RECOVERY_DAYS}`)}${mood}${moodLegend()}
   <div class="rx-day" role="group" aria-label="${text('Настроение')}">${button(-1,'Предыдущий день',position<=0)}
     <output role="status" aria-live="polite">${esc([d(row.date),selectedMood?text(selectedMood):text('Нет отметки — не ноль'),row.trained?text('Тренировка'):'',...selectedScales].filter(Boolean).join(' · '))}</output>
     ${button(1,'Следующий день',position>=facts.days.length-1)}</div></section>
   <section class="rx-card rx-scales"><h3>${text('Сон, энергия, мышцы, стресс')}</h3>${scopes}</section></div>
   ${facts.strength?strengthHTML('Сила в дни с разной оценкой',facts.strength.moods):`<section class="rx-card"><h3>${text('Сила в дни с разной оценкой')}</h3><p class="note">${text('Мало данных')} · ${facts.observations} / ${RECOVERY_MARKS}</p></section>`}
-  ${!facts.cycleOn?`<section class="rx-card"><h3>${text('Цикл не отслеживается')}</h3><p class="note">${text('История самочувствия доступна и без цикла.')}</p></section>`:facts.strength?strengthHTML('Сила по фазам цикла',facts.strength.phases,true):''}
-  <details class="rx-card rx-method"><summary>${text('Как считается')}</summary><p class="note">${text('Это совпадение по датам, а не причина.')}</p></details>`;
+  ${!facts.cycleOn?`<section class="rx-card"><h3>${text('Цикл не отслеживается')}</h3><p class="note">${text('История самочувствия доступна и без цикла.')}</p></section>`:facts.strength?strengthHTML('Сила по фазам цикла',facts.strength.phases,true):''}`;
 }
 
 export function fillRecoveryEmpty(root){

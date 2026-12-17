@@ -144,7 +144,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-library" hidden><div class="wrap">
   <h2>Справочник упражнений</h2>
-  <p class="note">Выбери мышцы — покажу упражнения на них, самые подходящие сверху. Те, что уже есть в дневнике, выделены.</p>
   <div class="chips lsp" role="group" aria-label="Раздел справочника"><button type="button" class="chip" data-lsp="ex" aria-pressed="true">Силовые упражнения</button><button type="button" class="chip" data-lsp="sp" aria-pressed="false">Виды спорта</button></div>
     <div class="lbar" id="lbar">
       <input id="lq" type="search" placeholder="Найти упражнение" aria-label="Поиск по справочнику">
@@ -236,7 +235,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div id="journalSplit"><div class="wkscroll"><div class="wk" id="wk"></div></div><aside id="workoutCard" aria-labelledby="workoutDetailTitle" hidden>
     <div class="workout-detail-head ds" hidden><div><span id="workoutDetailDate" class="caption"></span><h2 id="workoutDetailTitle" tabindex="-1"></h2></div><div id="workoutDetailActions"></div></div>
     <div id="workoutDetailBody"></div>
-  </aside><p class="empty" id="workoutPlaceholder">Выбери тренировку слева — карточка откроется здесь.</p></div>
+  </aside></div>
   <div class="more"><button type="button" id="jall">Показать все</button></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
@@ -408,7 +407,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
   <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
-  <p class="note appver" hidden></p>
 </div></section>
 </main>
 <footer class="band appfoot"><div class="wrap"><p class="note">STREBIVO не заменяет врача и тренера. <button type="button" class="lnk" data-help="terms">Подробнее</button></p></div></footer>
@@ -507,7 +505,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div class="ov" id="helpv" role="dialog" aria-modal="true" aria-labelledby="helpt"><div class="dlg helpd">
   <h2 id="helpt" tabindex="-1">Как пользоваться</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div id="helpbody"></div>
-  <p class="note appver" hidden></p>
   <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="primary" data-close>Понятно</button></div>
 </div></div>
 <div class="ov" id="spkv" role="dialog" aria-modal="true" aria-labelledby="spkt"><div class="dlg" style="max-width:520px">

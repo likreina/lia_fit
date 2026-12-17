@@ -4,10 +4,13 @@
 // При завершении подходы складываются в обычную запись тренировки.
 import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf, isHold} from './core.js';
 import {newWorkoutItem} from './workout-patch.js';
-import {compKey, resolve, condText, variantsOf, isAssistW} from './exercises.js';
+import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from './exercises.js';
+import {exerciseAssignment,exerciseConditionLabels} from './exercise-annotations.js';
 import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
 export {liveItems};
 import {recView} from './engine-view.js';
+import {programLoadView} from './engine-view.js';
+import {planWeightText} from './v2/plan-weight-copy.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
@@ -253,12 +256,13 @@ function warnSave(on) {
 
 const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'};
 // История упражнения с учётом зала, тренажёра и варианта: сначала точные совпадения, иначе все записи
-function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => i.ex === ex && !i.wu).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii}))); }
+function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => sameExerciseName(i.ex,ex) && !i.wu).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii}))); }
 function hist(e) {
   const all = rowsOf(e.ex), gym = S?.gym || '';
   // сопоставимо — тот же вариант и условия (тренажёр, число гантелей, степ, опора, резинка) и тот же зал
   // П-5: у гравитрона помощь — нагрузка, а не условие: прошлые подходы при любой помощи — та же история
-  const ck = compKey(e,gym), same = all.filter(r => (!gym || r.gym === gym) && compKey(r,r.gym) === ck && (r.v || '') === (e.v || ''));
+  const ck=compKey(e,gym), variant=resolve(e), known=variant.known&&variant.vid!=='any';
+  const same=all.filter(r=>(!gym||r.gym===gym)&&compKey(r,r.gym)===ck&&(known||(r.v||'')===(e.v||'')));
   return {rows: same.length ? same : all, exact: !!same.length || !all.length};
 }
 function lastWorkout(rows) {
@@ -306,6 +310,7 @@ function exEntry(ex, it = null) {
     m: last ? !!last.m : ['mc', 'pl', 'cb', 'sm'].includes(catalogOf(ex)?.eq), plan: it?.plan || null, rec: null, ...(it?.src ? {src: it.src} : {}),
     // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
+  if(e.vid) e.vid=resolve(e).vid;
   // подсказка не округляется вверх (П-8): повышение — следующий доступный вес по шагу снаряда, «остаться» — вес,
   // который уже был поднят; записи не меняются
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
@@ -375,8 +380,16 @@ function guide(e,selected,h,pv,pp,lw,index) {
   const best=recordValue(e,h,selected);
   const reference=(key,icon,value,cls='')=>`<span class="lv-ref ${cls}">${uxIcon(icon)}${ue(key)}: <b>${esc(value)}</b></span>`;
   const prev=pv&&h.exact?`<span class="lv-ref lv-ref-past">${uxIcon('clock')}${ue('previous')}${lw?.date?' '+dShort(lw.date):''}: <b>${esc(sx(pv))}</b></span>`:'';
-  const rec=h.exact&&e.rec&&selected&&!selected.done?`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></button>`:'';
-  return [pp&&pp.r>0?reference('coach','clip',pp.w==null?pp.r:`${fmt(pp.w)} × ${pp.r}`,'lv-ref-coach'):'',prev,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):'',rec].filter(Boolean).join('');
+  let rec='';
+  if(selected&&!selected.done&&selected.k!=='w'){
+    if(pp?.r>0){
+      const {guide}=plannedLoad(e,index,h);
+      const copy=planWeightText(guide,wtOfE(e),isAssistW(e));
+      if(['suggested','hold','reference','estimate'].includes(guide.kind)) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" translate="no">${uxIcon('bulb')}${esc(copy)}</button>`;
+      else if(guide.kind!=='coach') rec=`<span class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</span>`;
+    }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></button>`;
+  }
+  return [pp&&pp.r>0?reference('coach','clip',pp.w==null?pp.r:`${fmt(pp.w)} × ${pp.r}`,'lv-ref-coach'):'',rec,prev,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
 }
 const wtOfE = e => e.wt === 'leg' || e.wt === 'arm' ? e.wt : 'total';
 function stepHTML(e, i, step) {
@@ -415,11 +428,23 @@ function exerciseUnits(e) {
     r:isHold(e.ex)?'seconds':r.uni&&kind==='leg'?'repsLeg':r.uni&&kind==='arm'?'repsArm':'reps'};
 }
 const numberOf=(e,k)=>e.sets.slice(0,k+1).filter(s=>!s.k||s.k==='n').length;
-const showNext=(e,i)=>e&&i!==-1?`<button type="button" data-live-next="${i}" class="lv-next"><span><small>${ue('next')}</small><b>${esc(tr(e.ex))}</b>
-  <em>${ue('progress',e.sets.filter(s=>s.done).length,e.sets.length)}${nextHistory(e)}</em></span>${uxIcon('right')}</button>`:'';
-function nextHistory(e) {
-  const h=hist(e), lw=h.exact?lastWorkout(h.rows):null, prev=flatSets(lw)[0];
-  return prev?.r>0?' · '+ue('previous')+' '+esc(sx(prev)):'';
+function plannedLoad(e,k,h=hist(e)) {
+  const set=e.sets[k], pp=planSets(e.plan)?.[k];
+  const reps=Number(pp?.r||e.plan?.r||set?.r)||0;
+  const sets=Number(e.plan?.s)||e.sets.filter(s=>s.k==='n'||!s.k).length;
+  const fixed=pp?.w??e.plan?.w;
+  const plan=reps>0?{s:sets,r:reps,raw:pp?'':e.plan?.raw}:null;
+  const guide=fixed!=null&&fixed!==''&&Number.isFinite(Number(fixed))?{kind:'coach',w:Number(fixed)}:
+    programLoadView(liveW(C.W()),h.exact?h.rows:[],{plan,step:stepOf(e),today:C.today(),gym:S?.gym,entry:e}).guide;
+  return {plan,guide};
+}
+function showNext(e,i) {
+  if(!e||i<0)return '';
+  const {plan,guide}=plannedLoad(e,e.sets.findIndex(s=>!s.done));
+  const count=e.plan?.raw&&plan?e.plan.raw:plan?`${plan.s}×${plan.r}`:'';
+  return `<button type="button" data-live-next="${i}" class="lv-next"><span><small>${ue('next')}</small><b>${esc(tr(e.ex))}</b>
+    ${count?`<small data-next-plan translate="no">${esc(t('План: {0}',count))}</small>`:''}
+    <small data-next-weight translate="no">${esc(planWeightText(guide,wtOfE(e),isAssistW(e)))}</small></span>${uxIcon('right')}</button>`;
 }
 function snapHint(pair,k) {
   if(!pair)return '';
@@ -441,7 +466,8 @@ function exHTML(e, i) {
   const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
   const prevAt=k=>h.exact&&(e.sets[k]?.k||'n')==='n'?last[k]:null;
   const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;
-  const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',e.v,workoutConditions(condText({...e,v:''}))].filter(Boolean).join(' · ');
+  const assignment=exerciseAssignment(e);
+  const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',workoutConditions(exerciseConditionLabels(e).join(', '))].filter(Boolean).join(' · ');
   const tech=C.hasTech?.(e.ex), guideHTML=relevant>=0?guide(e,selected,h,prevAt(relevant),planAt(relevant),lw,relevant):'';
   const amb=wt==='arm'&&base.vid==='db'&&e.nd!==1&&e.nd!==2&&ARMPAIR.has(base.fid);
   let wn=0;
@@ -465,8 +491,8 @@ function exHTML(e, i) {
     </div>
     ${varHTML(e,i)}
     ${amb?`<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Уточни: одна или две гантели?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>`:''}
-    ${e.was?`<p class="lvwas">${esc(t('Замена: вместо «{0}» из программы',e.was))} <button type="button" class="link" data-ret="${i}">${esc(t('Вернуться к «{0}»',e.was))}</button></p>`
-      :e.src&&e.src!==e.ex?`<p class="lvwas">${esc(t('Другой вариант: по программе «{0}»',e.src))} <button type="button" class="link" data-ret="${i}">${esc(tr('Вернуться к варианту программы'))}</button></p>`:''}
+    ${assignment?.kind==='replacement'?`<p class="lvwas">${esc(t('Замена: вместо «{0}» из программы',assignment.source))} <button type="button" class="link" data-ret="${i}">${esc(t('Вернуться к «{0}»',assignment.source))}</button></p>`
+      :''}
     ${lw&&!h.exact?`<div class="lv-mismatch ds"><strong>${ue('mismatch')}</strong><p>${ue('mismatchWhy')}</p></div>`:''}
     <div class="lv-mode" role="group" aria-label="${ue('mode')}"><button type="button" data-live-mode="focus" aria-pressed="${focus}">${ue('focus')}</button><button type="button" data-live-mode="table" aria-pressed="${!focus}">${ue('table')}</button></div>
     <div class="lv-set-card" data-view="${focus?'focus':'table'}" ${weightOn?'':'data-reps-only'}>
@@ -486,13 +512,14 @@ function exHTML(e, i) {
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
       const sp=!free&&!readonly?snapPair(num(source.w),step):null;
-      const placeholderW=!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
+      const needWeight=!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0;
+      const placeholderW=!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
       const rowHidden=focus&&s!==selected;
       return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><button type="button" class="lvst" data-st="${k}" ${s.done?'disabled':''} aria-label="${esc(t('Подход {0}: {1}. Сменить тип',k+1,SET_T[sk]))}">${lab}</button></th>
         <td class="lv-table-ref">${pp?.r>0?`<b class="lv-table-plan">${esc(sx(pp))}</b>`:''}<span>${esc(sx(pv))}</span></td>
         <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
           <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
-          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" value="${esc(source.w===''?'':fmt(source.w))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
+          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w===''?'':fmt(source.w))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
           <button type="button" class="lvpm" data-wd="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' +'+fmt(step),k+1,tr(e.ex))}">+</button></div></td>
         <td class="lvrc"><span class="lv-field-label">${ue(units.r)}</span><div class="lvw lv-rep-step">
           <button type="button" class="lvpm" data-rep-step="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' −1',k+1,tr(e.ex))}">−</button>
@@ -510,7 +537,7 @@ function exHTML(e, i) {
 function setStep(ex, v) {
   const m = stepsMap(); m[stepKey(ex)] = v; ls.set(SKEY, JSON.stringify(m));
   // подсказку и ещё не сделанные подходы с ней — под новый шаг
-  if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, nr = recFor(ex); if (nr) { ex.rec = nr; for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = nr.w; } save(); }
+  if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, nr = recFor(ex); ex.rec = nr; if (nr) { for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = nr.w; } save(); }
   render();
   $('#lv_say').textContent = `Шаг веса ${fmt(v)} кг`;
 }
@@ -521,8 +548,7 @@ function progTxt() {
 }
 function nextExerciseIndex(e){
   const from=S.list.indexOf(e);
-  for(let offset=1;offset<S.list.length;offset++){
-    const i=(from+offset)%S.list.length;
+  for(let i=from+1;from>=0&&i<S.list.length;i++){
     if(S.list[i].sets.some(s=>!s.done))return i;
   }
   return -1;
@@ -789,7 +815,7 @@ function flagSet(ex,k,li) {
   const s=ex.sets[k], info=li.querySelector(`[data-live-row="${k}"]`);
   if(!s||s.done)return false;
   const inR=info.querySelector('[data-f=r]'), inW=info.querySelector('[data-f=w]');
-  if(inW.getAttribute('aria-invalid')==='true')return false;
+  if(inW.getAttribute('aria-invalid')==='true'||(inW.hasAttribute('data-weight-required')&&num(s.w)==null))return false;
   const r=num(s.r)||((s.r===''||s.r==null)?num(inR.placeholder):null);
   if(!(r>0)||inR.getAttribute('aria-invalid')==='true')return false;
   s.r=r;if((s.w===''||s.w==null)&&inW.placeholder)s.w=num(inW.placeholder);
@@ -800,9 +826,11 @@ function mark(e,k,opener) {
   const i=S.list.indexOf(e), li=$('#lv_list').children[i], s=e.sets[k];
   if(s?.done){if(editFor(e,s))applyCorrection(e,k);else selectSet(e,k,true);return;}
   if(!flagSet(e,k,li)){
-    const invalid=li.querySelector(`[data-f="w"][data-k="${k}"][aria-invalid="true"]`);
-    $('#lv_say').textContent=ux(invalid?'invalidWeight':'validation');
-    focusFields(i,k,invalid?'w':'r');return;
+    const weight=li.querySelector(`[data-f="w"][data-k="${k}"]`);
+    const required=weight?.hasAttribute('data-weight-required')&&num(s.w)==null;
+    const invalid=weight?.getAttribute('aria-invalid')==='true';
+    $('#lv_say').textContent=ux(required?'enterWeight':invalid?'invalidWeight':'validation');
+    focusFields(i,k,required||invalid?'w':'r');return;
   }
   const st=currentView();
   st.set=e.sets.slice(k+1).find(s=>!s.done)||e.sets.find(s=>!s.done)||null;
@@ -1018,9 +1046,13 @@ export function initLive(ctx) {
     if (b.dataset.stother != null) { const f = li.querySelector('.lvstf'); f.hidden = false; f.querySelector('input').focus(); return; }
     if (b.dataset.help != null) { C.openHelp && C.openHelp(b.dataset.help); return; }
     if (b.dataset.back != null) {
-      const k=+b.dataset.back;if(ex.sets[k].done||!ex.rec)return;
-      ex.sets[k].w=ex.rec.w;
-      save(); render(); focusIn(i, `[data-f=w][data-k="${k}"]`); $('#lv_say').textContent = `Вес ${fmt(ex.rec.w)} кг`; return;
+      const k=+b.dataset.back;if(!ex.sets[k]||ex.sets[k].done)return;
+      const assigned=planSets(ex.plan)?.[k]||(ex.plan&&k<(ex.plan.s||0)?ex.plan:null);
+      const g=assigned?.r>0?plannedLoad(ex,k).guide:null;
+      const value=g?(['suggested','hold','reference','estimate'].includes(g.kind)?g.w:null):ex.rec?.w;
+      if(value==null||!Number.isFinite(value))return;
+      ex.sets[k].w=value;
+      save(); render(); focusIn(i, `[data-f=w][data-k="${k}"]`); $('#lv_say').textContent = `Вес ${fmt(value)} кг`; return;
     }
     if(b.dataset.all!=null){
       let n=0, work=false;

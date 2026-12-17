@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {recView, recForExercise, planRange} from '../../assets/js/engine-view.js';
+import {recView, recForExercise, planRange, autofillView, programLoadView} from '../../assets/js/engine-view.js';
 
 const T = '2026-12-16';
 const wk = (id, date, items, gym = 'Север') => ({id, date, gym, items});
@@ -126,7 +126,7 @@ test('основания рекомендации переводятся: для
     rec(W1(sets(3, 10, 45), sets(3, 10, 45), '2026-09-01').slice(0, 1), BENCH, {plan: {s: 3, r: 10}}).why,
     rec(W1(sets(3, 10, 45), sets(2, 10, 45)), BENCH, {plan: {s: 3, r: 10}}).why,
     rec(W1(sets(3, 10, 45, {rir: 0})), BENCH, {plan: {s: 3, r: 10}}).why,
-    rec(W1(sets(3, 7, 45)), BENCH, {plan: {s: 3, r: 8, raw: '3×8-12'}}).why,
+    (() => { const W = W1(sets(3, 7, 45)); return autofillView(W, rowsOf(W, BENCH), {plan: {s: 3, r: 8, raw: '3×8-12'}, gym: 'Север'}).why; })(),
     rec(W1(sets(3, 10, 45)), BENCH, {plan: {s: 3, r: 8, raw: '3×8-12'}}).why,
     rec([wk('b', '2026-12-10', [{ex: BENCH, sets: [{w: 40, r: 10}, {w: 45, r: 8}, {w: 50, r: 6}]}])], BENCH, {plan: {s: 3, r: 6}}).why,
   ];
@@ -141,4 +141,59 @@ test('основания рекомендации переводятся: для
     assert.ok(hit.en && !/[А-Яа-яЁё]/.test(hit.en.replace(/\{\d\}/g, '')), 'EN: ' + hit.k);
     assert.ok(hit.de && !/[А-Яа-яЁё]/.test(hit.de.replace(/\{\d\}/g, '')), 'DE: ' + hit.k);
   }
+});
+
+test('47 кг × 5 не становятся советом или автоподстановкой на 20 повторений', () => {
+  const ex = 'Верхний блок, обратный хват';
+  const W = [wk('b', '2026-12-10', [{ex, mc: 'qa-stack', sets: sets(3, 5, 47)}])];
+  const o = {plan: {s: 3, r: 20}, gym: 'Север', entry: {ex, mc: 'qa-stack'}, today: T};
+  assert.equal(rec(W, ex, o), null);
+  const f = autofillView(W, rowsOf(W, ex), o);
+  assert.equal(f.v, null);
+  assert.match(f.why, /меньше плана/);
+  assert.equal(autofillView(W, rowsOf(W, ex), {...o, plan: {...o.plan, w: 30, fixedW: true}}).v, 30);
+});
+test('12,5 × 15 подтверждает запас на 12: следующий известный шаг того же тренажёра', () => {
+  const ex = 'Жим одной ногой, тренажёр 45° с блинами';
+  const W = [wk('b', '2026-12-10', [{ex, mc: 'qa-leg', wt: 'leg', sets: sets(3, 15, 12.5)}])];
+  const r = rec(W, ex, {plan: {s: 3, r: 12}, entry: {ex, mc: 'qa-leg', wt: 'leg'}});
+  assert.equal(r.rule, 'up');
+  assert.equal(r.w, 15);
+  assert.equal(r.r, 12);
+});
+
+test('план получает расчёт из истории на 20 повт. без подстановки 47 кг × 5', () => {
+  const ex = 'Верхний блок, обратный хват', entry = {ex,mc:'qa-stack'};
+  const W = [wk('b', '2026-12-10', [{...entry,sets:sets(3,5,47)}])];
+  const o = {plan:{s:3,r:20}, step:2.5, gym:'Север', entry, today:T};
+  const x = programLoadView(W,rowsOf(W,ex),o);
+  assert.equal(x.guide.kind,'estimate');
+  assert.equal(x.guide.w,22.5);
+  assert.equal(x.autofill.v,null);
+  assert.equal(programLoadView(W,rowsOf(W,ex),{...o,plan:{s:3,r:12}}).guide.w,35);
+});
+
+test('многоповторная история и гантели: расчёт остаётся в единицах поля', () => {
+  const ex='Болгарские выпады', entry={ex,wt:'arm',nd:2};
+  const W = [wk('b','2026-12-10',[{...entry,sets:sets(3,12,5)}])];
+  const o = {plan:{s:3,r:20},step:1,entry,today:T,gym:'Север'};
+  assert.equal(programLoadView(W,rowsOf(W,ex),o).guide.w,3);
+  const bad=[wk('b','2026-12-10',[{ex,wt:'arm',sets:sets(3,12,5)}])];
+  assert.equal(programLoadView(bad,rowsOf(bad,ex),o).guide.w,undefined);
+});
+
+
+test('план 20 повторов: 35 × 15 ближе к цели, чем последняя серия 47 × 5', () => {
+  const ex='Верхний блок, обратный хват', entry={ex,mc:'qa-stack'};
+  const W=[wk('a','2026-12-08',[{...entry,sets:sets(4,15,35)}]),wk('b','2026-12-15',[{...entry,sets:sets(3,5,47)}])];
+  const o={plan:{s:3,r:20},step:2.5,gym:'Север',entry,today:T};
+  const x=programLoadView(W,rowsOf(W,ex),o);
+  assert.equal(x.guide.date,'2026-12-08');
+  assert.equal(x.guide.w,27.5);
+  assert.equal(x.autofill.v,null);
+  // При наличии подтверждённого запаса из актуальных подходов работает прежнее правило прогрессии.
+  const G=[...W,wk('c','2026-12-16',[{...entry,sets:sets(3,22,25)}])];
+  const g=programLoadView(G,rowsOf(G,ex),o);
+  assert.equal(g.guide.kind,'suggested');
+  assert.equal(g.guide.w,27.5);
 });

@@ -8,6 +8,11 @@ body { padding-inline-start:calc(var(--rail) + env(safe-area-inset-left)); paddi
   /* Off-screen accessible text must not extend the document beyond the scrolling pane. */
   #appView span.sr { inset-block-start:0; }
   #dock { flex:none; }
+  /* The in-flow dock already reserves its height, including the iOS inset.
+     Use only the normal content gutter, not a second fixed-nav spacer. */
+  #main > .band { padding-block-end:var(--s2); }
+  #appView .appfoot { padding-block-end:var(--s2); }
+  #bento { margin-block-end:0; }
   html.kbopen #dock { display:none; }
 }
 @media(min-width:600px) {
@@ -41,7 +46,6 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
 #sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
 #workoutCard[hidden] { display:none; }
 #workoutCard article { margin:0; }
-#workoutPlaceholder { display:none; }
 #journalSplit .acts :is(button,.xmore > summary) { min-width:44px; min-height:44px; }
 .workout-detail-head:not([hidden]) { display:flex; align-items:center; justify-content:space-between; gap:var(--s1); margin-block-end:var(--s1); }
 .workout-detail-head h2 { margin:0; font-size:var(--section); }
@@ -139,9 +143,9 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
   #subw a[aria-current=page] {
     color:var(--ink); background:none; border-inline-start-color:var(--acc); font-weight:600;
   }
-  #journalSplit { display:grid; grid-template-columns:minmax(0,360px) minmax(0,1fr); gap:16px; align-items:start; }
+  #journalSplit { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+  #journalSplit:has(> #workoutCard:not([hidden])) { grid-template-columns:minmax(0,384px) minmax(0,1fr); }
   #workoutCard { position:sticky; top:80px; }
-  #journalSplit:not(:has(#workoutCard:not([hidden]))) #workoutPlaceholder { display:block; margin-block-start:64px; }
   html[data-tab=library]:has(#tqv.on) #tab-library { margin-inline-end:38vw; padding-inline:24px; }
   html[data-tab=library]:has(#tqv.on) :is(.lbar,.lgrid,.lpwrap) { grid-template-columns:minmax(0,1fr); }
   html[data-tab=library] #tqv { inset:0 0 0 auto; width:38vw; background:var(--card); border-left:1px solid var(--line); align-items:start; padding:0; }
@@ -318,12 +322,12 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
   #bento { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
 }
 /* Геометрия шапки «Сегодня» из макета 03; ширина общего sidebar из макета 02. */
-html[data-tab=progress] #sectionHead { padding:16px 16px 8px; }
-html[data-tab=progress] #tab-progress { padding-inline:16px; }
+html[data-tab=progress] #sectionHead { padding:16px max(5vw,16px) 8px; }
+html[data-tab=progress] #tab-progress { padding-inline:max(5vw,16px); }
 html[data-tab=progress] #today-date { line-height:20px; }
 @media(min-width:900px) {
-  html[data-tab=progress] #sectionHead { padding:24px 32px 16px; }
-  html[data-tab=progress] #tab-progress { padding-inline:32px; }
+  html[data-tab=progress] #sectionHead { padding:16px 24px 8px; }
+  html[data-tab=progress] #tab-progress { padding-inline:24px; }
 }
 #bento .today-summary { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; gap:var(--s1); padding:var(--s2); }
 .today-stat { display:flex; min-width:0; flex-direction:column; align-items:center; gap:var(--s0); text-align:center; overflow-wrap:anywhere; }
@@ -347,33 +351,42 @@ html[data-tab=progress] #today-date { line-height:20px; }
 .today-meals dl > div { display:flex; justify-content:space-between; gap:var(--s2); }
 .today-week dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(62px,1fr)); gap:var(--s2); }
 .today-week dl > div { min-width:0; overflow-wrap:anywhere; }
-/* Archive 03: give the badge and arrow their measured width, wrap only the result. */
+/* Record has one destination; separate its label, result and action. */
 .today-week-link {
   display:grid;
-  grid-template-columns:max-content minmax(0,1fr) max-content;
+  grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
-  column-gap:var(--s1);
-  margin-block-start:var(--s1);
-  padding-block-start:var(--s1);
+  gap:8px 12px;
+  margin-block-start:var(--s2);
+  padding-block:var(--s1);
+  min-block-size:44px;
   border-block-start:1px solid var(--line);
   color:var(--ink);
   text-decoration:none;
-}
-.today-week-link > .trl {
-  padding-inline:var(--s1);
-  border:1px solid currentcolor;
-  border-radius:var(--r);
-  font-size:var(--caption);
-  font-weight:600;
-  line-height:20px;
-  white-space:nowrap;
-}
-.today-week-link > :nth-child(2) {
-  min-width:0;
   overflow-wrap:anywhere;
+}
+.today-record-main { display:grid; gap:4px; font-size:var(--body); line-height:1.4; }
+.today-record-main > small,.today-record-action { font-size:var(--caption); color:var(--mute); }
+.today-record-main > span { font-variant-numeric:tabular-nums; }
+@media(max-width:599px) { .today-week-link:has(.today-record-main) { grid-template-columns:minmax(0,1fr); } }
+#overview-analytics:empty { display:none; }
+.today-main > .today-cycle-note { min-inline-size:0; }
+.today-cycle-note summary {
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  width:fit-content;
+  cursor:pointer;
+  color:var(--mute);
   text-decoration:underline;
 }
-#overview-analytics:empty { display:none; }
+.today-cycle-note > .cyline { margin:0; border:0; background:var(--card); }
+html[data-tab=progress] #main > #tab-progress { padding-block-end:var(--s2,16px); }
+html[data-tab=progress] #bento { margin-block-end:0; }
+
+@media (max-width:599px) {
+  #bento #ovtoday[data-today-state=planned] + .wmood { margin-block:0; }
+}
 
 /* UX-03: compact self-directed Today keeps the primary action above the phone dock. */
 @media (max-width:440px) {
@@ -442,15 +455,25 @@ html[data-tab=progress] #today-date { line-height:20px; }
 }
 :is(.today-week dl,#s_kpi) dd { margin:0; overflow-wrap:normal; font-variant-numeric:tabular-nums; }
 .today-week dd { white-space:nowrap; }
-#s_kpi { grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
-#s_kpi dd { font-size:var(--section); }
+#s_kpi { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr)); gap:8px; }
+#s_kpi > div { padding:8px; }
+#s_kpi dd { font-size:var(--section); align-self:end; letter-spacing:normal; line-height:1.25; }
+@media(min-width:1024px) { #s_kpi { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 #s_kpi dd small { white-space:nowrap; }
 @media (min-width:901px) {
-  .profile-layout,.mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .mgrid > :first-child { grid-row:1 / span 2; position:sticky; top:var(--s4,16px); }
+  .mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mgrid > #mdetail { grid-column:1/-1; }
   .mresults { max-height:min(48dvh,32rem); overflow:auto; }
 }
+/* Профиль идёт последовательными блоками; нет короткой пустой колонки рядом с настройками. */
+#tab-profile > .wrap { max-inline-size:1240px; margin-inline:auto; }
+.profile-layout .pfgrid { max-inline-size:none; }
+#tab-profile #profileTools { margin-block-end:var(--s2,16px); }
+:is(#tab-profile,#tab-muscles,#tab-recovery).band { padding-block-end:var(--s2,16px); }
 .profile-layout #syncPanel { margin-block:0; }
+#appView .appfoot { padding-block:var(--s1,8px) var(--s2,16px); }
+#appView .appfoot .note { margin-block:0; }
+html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margin-inline:auto; }
 .profile-layout .pfgrow > label:has([data-gt]) { grid-column:1/-1; }
 #sform2 { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
 #mper { display:flex; flex-wrap:wrap; }
@@ -464,3 +487,39 @@ html[data-tab=progress] #today-date { line-height:20px; }
   grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9rem,calc((100% - 48px) / 3))),1fr));
 }
 .cygrid2 > .cynow { align-self:start; }
+
+#bento .today-clarify > summary { cursor:pointer; min-block-size:44px; align-content:center; font-weight:700; }
+#bento .today-clarify h3 { margin-block:8px; }
+#bento .today-clarify ul { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+#bento .today-clarify button { display:flex; width:100%; flex-wrap:wrap; min-block-size:44px; gap:8px; align-items:center; justify-content:space-between; text-align:start; white-space:normal; }
+#bento .today-clarify small { color:var(--mute); }
+
+#tab-muscles #msum { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 12px; margin-block:16px; }
+#tab-muscles #msum .mdl { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
+#tab-muscles #msum b, #tab-muscles #msum .mdl { font-variant-numeric:tabular-nums; }
+
+/* Legacy widgets use the same roles as v2 cards rather than local text sizes. */
+#appView :is(.today-week,.journal-training,.pfgrid,.rx-card) :is(dt,.note) { font-family:var(--text); font-size:var(--caption); line-height:1.4; }
+#appView :is(.today-week,.pfgrid,.rx-card) :is(dd,.today-stat-value) { font-family:var(--text); font-variant-numeric:tabular-nums; }
+#appView :is(.today-week,.pfgrid) .panel > h3,#appView :is(.today-week,.rx-card) > h3 { font-family:var(--text); font-size:var(--section); line-height:1.3; }
+
+#tab-profile #profileTools .hdates { border:0; background:transparent; padding-inline:0; color:var(--mute); font-size:var(--caption); }
+
+/* Today: action first, a single weekly number does not fill an entire row vertically. */
+#bento .today-summary:has(> :only-child) { padding-block:var(--s1,8px); }
+#bento .today-summary > .today-stat:only-child { flex-direction:row; justify-content:flex-start; gap:var(--s1,8px); text-align:start; }
+#bento .today-summary > .today-stat:only-child .today-stat-value { inline-size:46px; min-block-size:44px; }
+#ovtoday[data-today-state=planned] > .today-past { margin-inline:0; padding-inline:0; }
+
+#main > .band .panel > h3:not(.sr),
+#main > .band :is(.panel,.pfcard) > :is(.phd,.fhead,.pgresh) h3 {
+  font-family:var(--text);
+  font-size:var(--section);
+  line-height:1.3;
+  font-weight:650;
+}
+#main > .band .panel > .note, #main .pgrxn small, #main .pgkpi dt, #main .pgkpi small {
+  font-family:var(--text);
+  font-size:var(--caption);
+  line-height:1.4;
+}

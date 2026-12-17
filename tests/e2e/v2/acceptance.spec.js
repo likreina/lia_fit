@@ -21,14 +21,15 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
   const panel=page.locator('#workoutCard');
   await expect(panel).toBeVisible();
   const direct=page.url();
-  if(page.viewportSize().width<1024) await size(page.locator('#routeBack'));
-  else await expect(page.locator('#workoutDetailTitle')).toBeFocused();
+  await size(page.locator('#routeBack'));
+  await expect(page.locator('#sectionTitle')).toBeFocused();
   await size(page.locator('#routeMore'));
   await page.locator('#routeMore').click();
   if(desktop){
-    const edit=page.locator('#routeMenu [data-ed]');
+    const edit=page.locator('#workoutDetailBody [data-ed]');
     await size(edit);
     await size(page.locator('#routeMenu [data-share]'));
+    await page.locator('#routeMore').click();
     await edit.click();
     await expect(page.locator('#ov')).toBeVisible();
     await page.keyboard.press('Escape');

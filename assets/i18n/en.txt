@@ -3220,7 +3220,7 @@ both sides
 {0}: sets to failure — weight is not increased
 {0}: pyramid — {2} of {3} sets at the top weight {1}; one set does not raise the whole pyramid, the suggestion is per set
 {0}: pyramid — {2} of {3} sets at the top weight {1}; one set does not raise the whole pyramid, the suggestion is per set
-{0}: fewer reps than planned at {1}: {2} with a plan of {3} — stay and add reps
+{0}: at {1}, {2} reps were logged against the target of {3}
 {0}: at {1} within {2}–{3} — keep adding reps
 {0}: plan of {1} reps done once — increase after doing it again or with ≥2 reps in reserve
 {0}: the set at {1} — {2}+ reps → next available weight
@@ -3246,3 +3246,91 @@ My resistance bands
 Open water log
 {0} sets with more assistance
 {0} sets with less weight
+More weight and more reps
+Less weight and fewer reps
+Weight increased at the same number of reps
+{0} kg per leg × {1}
+{0} kg per dumbbell × {1} · dumbbell count not specified
+Plan weight: {0}
+Suggested for {0} reps: {1}
+If it is the same machine: {0} for {1} reps
+Starting point for {0} reps on the same machine: {1}
+Starting point for {0} reps: {1}
+Keep {1} for {0} reps
+Set the available weight increment before increasing.
+Choose the weight for each set separately.
+No verified weight for this gym.
+No recent results to suggest a weight.
+Confirm the setup before choosing a weight.
+Set a rep target to get a weight suggestion.
+No verified weight for {0} reps. Find your starting weight in the first set.
+No comparable data to suggest a weight.
+Plan: {0}
+{0} kg per leg
+{0} kg per arm
+{0} kg assistance
+Review entries
+Enter the dumbbell count for each relevant entry. Once saved, it will count toward training volume.
+Entries without a dumbbell count: {0}. Not yet included in training volume.
+Weight: {0} kg, reps: {1}. Estimated max is not compared
+The recorded conditions differ
+Enter the dumbbell count on the older entry to determine total weight
+Machine specified
+No machine specified; grouped by gym
+Neither machine nor gym specified
+Weight per arm
+Weight per leg
+Full range of motion
+Partial range of motion
+Range of motion not specified
+Separate group based on recorded conditions
+Enter dumbbell count · {0}
+Export program results
+Save results as PDF
+Export results to Excel
+Could not export results to Excel
+Estimated from history for {0} reps: ≈ {1}
+On the same machine for {0} reps: ≈ {1}, based on history
+Estimated from an older entry for {0} reps: ≈ {1}
+No weight data to estimate a load for {0} reps.
+Enter dumbbell count
+Enter dumbbell count · entry {0}
+Needs review: {0}
+Dumbbell count: {0} entries
+{0} kg per dumbbell
+Review older gym and machine entries: {0}
+For {0} reps (estimate): {1} → {2} kg ({3}). Set volume: {4} → {5} kg
+Set volume: {0} → {1} kg
+No data to estimate the weight
+{0} · estimate at {1} reps
+Working weight · {0} reps
+Estimated weight · {0} reps
+Tonnage: {0}
+Different band assistance
+Different foot placement
+Different exercise emphasis
+Matching conditions not confirmed
+Change = (after / before − 1) × 100%. Tonnage is the sum of weight × reps across work sets.
+vs. the previous week
+vs. the previous 4 weeks
+vs. the previous 3 months
+vs. the previous period
+No exercises in this period: {0}.
+Average · 7 days
+Average · 30 days
+Goal · 14 days
+Suggested: {0}
+New record
+Set weight: {0} · {1} → {2} reps
+Set weight · {0} reps
+Load
+Back to journal
+Suggestions based on your past workouts.
+Your next planned workout appears on Today.
+First and last workouts
+Workout history
+Hide workout history
+Load at {0} reps
+Load is compared at the same rep count in the first and last matching workouts. Tonnage compares total working-set load in the first and last workouts.
+{0} → {1} kg per arm
+{0} → {1} kg per leg

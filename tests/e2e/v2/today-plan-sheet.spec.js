@@ -123,9 +123,10 @@ test('UX-03 plan shows assigned loads separately from past estimates and missing
   await expect(rows.nth(0).locator('.ovps')).toHaveText('12.5 kg × 10 · 17.5 kg × 8');
   await expect(rows.nth(0).locator('.today-plan-assigned,.today-plan-hint')).toHaveCount(0);
   await expect(rows.nth(1).locator('.ovps')).toHaveText('3×8');
-  await expect(rows.nth(1).locator('.today-plan-hint')).toContainText('≈ 40 kg');
+  await expect(rows.nth(1).locator('.today-plan-hint')).toContainText('40 kg');
   await expect(rows.nth(1).locator('.today-plan-assigned')).toHaveCount(0);
-  await expect(rows.nth(2)).toHaveText('QA Without assigned values');
+  await expect(rows.nth(2).locator('.ovpn')).toHaveText('QA Without assigned values');
+  await expect(rows.nth(2).locator('.today-plan-reference')).toContainText('rep target');
   await page.keyboard.press('Escape');
   await expect(openButton(page)).toBeFocused();
   expect(await flags(page)).toEqual(before);
@@ -194,4 +195,39 @@ test('UX-03 dismisses a stale preview when leaving Today, without starting anyth
   expect(await flags(page)).toEqual(before);
   expect(repo.puts).toHaveLength(0);
   expect(errors).toHaveLength(0);
+});
+
+test('план, «Далее» и активный подход показывают вес на текущие повторы, а не вес прошлого раза',async({page,repo,errors})=>{
+  const smith='Присед в Смите глубокий', pull='Верхний блок, обратный хват', leg='Жим одной ногой, тренажёр 45° с блинами';
+  const i=(ex,mc,w,r,wt)=>({ex,mc,w,r,s:3,...(wt?{wt}:{}),sets:Array.from({length:3},()=>({w,r}))});
+  const program={...plan,days:[{name:plannedDay,items:[
+    {ex:smith,mc:'qa-sm',plan:[{s:3,r:12,raw:'3×12'}]},
+    {ex:pull,mc:'qa-pull',plan:[{s:3,r:20,raw:'3×20'}]},
+    {ex:leg,mc:'qa-leg',plan:[{s:3,r:12,raw:'3×12'}]},
+  ]}]};
+  const workouts=[
+    {id:'qa-s-older',date:'2026-12-09',gym:'A',items:[i(smith,'qa-sm',12.5,12),{...i(pull,'qa-pull',35,15),s:4,sets:Array.from({length:4},()=>({w:35,r:15}))}]},
+    {id:'qa-load-new',date:'2026-12-13',gym:'A',items:[i(smith,'qa-sm',15,10),i(pull,'qa-pull',47,5),i(leg,'qa-leg',12.5,15,'leg')]},
+  ];
+  await page.addInitScript(([leg,pull])=>localStorage.setItem('lia_steps',JSON.stringify({[leg+'|qa-leg']:2.5,[pull+'|qa-pull']:2.5})),[leg,pull]);
+  await boot(page,repo,{width:390,height:844,lang:'ru',theme:'dark',program,workouts});
+  await openButton(page).click();
+  const rows=sheet(page).locator('li');
+  await expect(rows.nth(0).locator('.today-plan-hint')).toHaveText('Совет: 12,5 кг');
+  await expect(rows.nth(1).locator('.today-plan-hint')).toHaveText('Совет: 27,5 кг');
+  await expect(rows.nth(1)).not.toContainText('47 кг');
+  await expect(rows.nth(2).locator('.today-plan-hint')).toHaveText('Совет: 15 кг на ногу');
+  await expect(sheet(page)).not.toContainText('Прошлый раз');
+  expect(repo.puts).toHaveLength(0);
+  await sheet(page).getByRole('button',{name:'Начать тренировку',exact:true}).click();
+  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec')).toHaveText('Совет: 12,5 кг');
+  const next=page.locator('#lv_next');
+  await expect(next).toContainText('План: 3×20');
+  await expect(next.locator('[data-next-weight]')).toHaveText('Совет: 27,5 кг');
+  await expect(next).not.toContainText(/Прошлый раз|47×5/);
+  await next.getByRole('button').click();
+  await expect(next.locator('[data-next-weight]')).toHaveText('Совет: 15 кг на ногу');
+  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec')).toHaveText('Совет: 27,5 кг');
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toEqual([]);
 });

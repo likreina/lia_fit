@@ -37,7 +37,7 @@ for(const [lang,theme,text] of [
     await row.press('Enter');
     await expect(workout(page)).toBeVisible();
     await expect(workout(page)).toHaveAttribute('data-workout',id);
-    const heading=page.locator(isMobile?'#sectionTitle':'#workoutDetailTitle');
+    const heading=page.locator('#sectionTitle');
     await expect(heading).toHaveText(record.title);
     await expect(heading).toBeFocused();
     const cards=list(page).locator(':scope > li');
@@ -46,7 +46,7 @@ for(const [lang,theme,text] of [
     await expect(cards.first().locator('tr:last-child')).toContainText(/2\s*×\s*8/);
     await expect(cards.first()).toContainText('37');
     await expect(cards.first()).toContainText('QA first note');
-    await expect(cards.nth(1)).toContainText(text.var);
+    await expect(cards.nth(1)).not.toContainText(text.var);
     await expect(cards.nth(1)).toContainText(text.rom);
     await expect(cards.nth(1)).toContainText('45');
     await expect(cards.nth(2)).toContainText(text.sub);
@@ -63,10 +63,9 @@ for(const [lang,theme,text] of [
     }));
     for(const card of geometry.cards){
       expect(card.width).toBeCloseTo(geometry.list,0);
-      expect(card.pad).toBe('16px');
+      expect(card.pad).toBe('0px');
     }
     await page.screenshot({path:testInfo.outputPath('archive-detail.png')});
-    if(!isMobile)await page.locator('#routeMore').press('Enter');
     const edit=page.locator('[data-ed="'+id+'"]');
     await expect(edit).toHaveCount(1);
     const editBox=await edit.boundingBox();
@@ -77,7 +76,7 @@ for(const [lang,theme,text] of [
     await expect(page.locator('#rows .fw').nth(1)).toHaveValue('37');
     await page.keyboard.press('Escape');
     await expect(f(page)).toHaveCount(0);
-    await expect(isMobile?edit:page.locator('#routeMore')).toBeFocused();
+    await expect(edit).toBeFocused();
     await expect(workout(page)).toHaveAttribute('data-workout',id);
     await page.goBack();
     await expect(workout(page)).toBeHidden();

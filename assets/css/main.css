@@ -1419,6 +1419,7 @@ h1,h2,h3,h4,p,dd,dt,li,td,th,label,legend,summary{overflow-wrap:break-word}
 .lvmenu{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .lvmenu [data-xdel]{margin-inline-start:auto;color:var(--down)}
 .lvwas{margin:4px 0 0;font-size:13px;color:var(--acc-ink);font-weight:600}
+.lvwas.note{color:var(--mute)}
 .lvwas .link{font-weight:500;margin-inline-start:4px}
 /* вариант упражнения и уточнение числа гантелей (аудит 1А.2, раздел 8) */
 .lvvar{display:grid;gap:10px;margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--soft)}
@@ -1988,7 +1989,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .qacts>.qmain{grid-column:1/-1;justify-content:center;background:var(--acc);border-color:var(--acc);color:var(--on-acc,#fff);font-weight:600;min-height:52px}
 @media(min-width:901px){.qacts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:901px){.qacts>.qmain{grid-column:auto}}
-@media(max-width:700px){
+@media(min-width:600px) and (max-width:700px){
   main{padding-bottom:88px}
 }
 .demobar .wrap{padding-inline:16px}
@@ -2037,7 +2038,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 @media(max-width:700px){
   .morel{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;top:auto;min-width:0;z-index:45;box-shadow:0 -8px 32px -12px rgb(0 0 0/.35)}
 }
-@media(max-width:700px){
+@media(min-width:600px) and (max-width:700px){
   #tab-journal .wrap{padding-bottom:84px}
 }
 .fsum{display:grid;gap:8px;margin-bottom:12px}

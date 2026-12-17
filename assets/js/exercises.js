@@ -222,6 +222,7 @@ const MAP = {
   'Боковые отведения': ['lateral_raise', 'db', 'С гантелями'],
   // П-1: у владелицы и в программах тренера «Отведения вбок» делаются в наклоне — задняя дельта, своя история
   'Отведения вбок': ['rear_delt', 'db', 'С гантелями в наклоне'],
+  'Отведения вбок в наклоне': ['rear_delt', 'db', 'С гантелями в наклоне'],
   'Отведения в сторону в кроссовере': ['lateral_raise', 'cb', 'В кроссовере'],
   'Отведения в тренажёре': ['lateral_raise', 'mc', 'В тренажёре'],
   'Подъёмы гантелей перед собой': ['front_raise', 'db', 'С гантелями'],
@@ -403,8 +404,18 @@ export function paramsOfText(text) {
 // S1 (этап 2, 06-architecture): разбор зависит только от этих полей записи — результат кэшируется по ним.
 // Справочник и правила разбора статичны, поэтому кэш не устаревает; наружу отдаётся копия (p и amb не общие).
 const RES = new Map();
+// Старые записи после замены могли сохранить код исходного задания, а не
+// выполненного упражнения. Снимаем только подтверждённый конфликт с src, без записи в дневник.
+function actualVariant(it) {
+  if(!it?.vid || !it.src || !it.ex || it.src===it.ex || it.was || it.band || /резин|эспандер|band/i.test([it.v,it.l,it.n].filter(Boolean).join(' '))) return it;
+  const actual=catalogEntry(it.ex);
+  if(!actual || it.vid===actual.vid || it.fid && it.fid!==actual.fid) return it;
+  const original=resolveRaw({ex:it.src});
+  return original.vid===it.vid && original.vid!=='any' ? {...it,vid:actual.vid} : it;
+}
 const resKey = it => [it?.ex || it?.src || '', it?.v, it?.n, it?.fid, it?.vid, it?.mc ? 1 : 0, it?.w > 0 ? 1 : 0, it?.wt, it?.nd, it?.sp, it?.st, it?.rom, it?.grip, it?.band, it?.l].join('\u0001');
-export function resolve(it) {
+export function resolve(input) {
+  const it=actualVariant(input);
   const k = resKey(it);
   let r = RES.get(k);
   if (!r) { if (RES.size > 20000) RES.clear(); r = resolveRaw(it); RES.set(k, r); }
@@ -424,7 +435,7 @@ function resolveRaw(it) {
   }
   const known = !!fid;
   if (!fid) fid = 'x:' + low(ex).replace(/\s+/g, ' ').trim();
-  for (const k of ['nd', 'sp', 'st']) if (it?.[k] === 0 || it?.[k] === 1 || it?.[k] === 2) p[k] = it[k];
+  for (const k of ['nd', 'sp', 'st']) if ((k !== 'nd' && it?.[k] === 0) || it?.[k] === 1 || it?.[k] === 2) p[k] = it[k];
   // F-04: явное «обычное» ('norm') отменяет амплитуду/хват из названия и старой заметки
   for (const k of ['rom', 'grip']) if (it?.[k] === 'norm') delete p[k]; else if (it?.[k]) p[k] = it[k];
   const bd = bandKey(it);
@@ -452,6 +463,8 @@ export function bandKey(it) {
 // семейства, где «вес на руку» может значить и одну, и две гантели (держишь по одной в каждой руке или одну)
 const armPair = fid => ['bulgarian', 'lunge', 'reverse_lunge', 'walking_lunge', 'lateral_lunge', 'curtsy_lunge', 'step_up', 'single_leg_rdl', 'romanian_dl', 'squat', 'shrug'].includes(fid);
 
+const rearDeltName = name => /^(отведения вбок(?: в наклоне)?)$/u.test(low(name).trim());
+export const sameExerciseName = (a, b) => a === b || (rearDeltName(a) && rearDeltName(b));
 export const sameFamily = (a, b) => resolve(a).fid === resolve(b).fid;
 // Ключ сопоставимости: веса сравниваются напрямую, только если совпадают семейство, вариант,
 // тренажёр, число снарядов, опора, степ, амплитуда, хват и помощь резинки (раздел 10.2).
