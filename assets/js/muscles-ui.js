@@ -17,7 +17,7 @@ export function renderMuscles(){
   if(!C)return;
   const [from,to]=mRange(),len=from?Math.round((new Date(to)-new Date(from))/864e5)+1:0;
   // сравнение — с таким же по длине отрезком прямо перед выбранным
-  const MM=C.mcMap(),cur=muscleTonnage(C.W(),C.B(),C.M(),from,to,MM),first=C.W().reduce((m,w)=>!m||w.date<m?w.date:m,''),
+  const MM=C.mcMap(),cur=muscleTonnage(C.W(),C.B(),C.M(),from,to,MM),first=C.W().reduce((m,w)=>w.arch?m:!m||w.date<m?w.date:m,''),
     // сравниваем, только если и прошлый отрезок целиком внутри дневника — иначе выйдут «+1800%»
     prev=len&&first&&addDays(from,-len)>=first?muscleTonnage(C.W(),C.B(),C.M(),addDays(from,-len),addDays(from,-1),MM):null;
   for(const b of $('#mper').querySelectorAll('[data-per]'))b.setAttribute('aria-pressed',b.dataset.per===mPer);
