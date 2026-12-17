@@ -35,7 +35,7 @@ jobs:
     outputs:
       sha: ${{ steps.guard.outputs.sha }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: inputs.ref != '' && github.event_name != 'pull_request'
         with:
           ref: ${{ github.sha }}
@@ -94,13 +94,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: ${{ inputs.lane != '' && '0' || '1' }}
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: github.event_name == 'pull_request' && inputs.lane == 'develop'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -226,13 +226,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: github.event_name == 'pull_request' && inputs.lane == 'develop'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
