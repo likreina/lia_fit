@@ -51,8 +51,9 @@ export function buildWorkbook(ExcelJS, data) {
   wb.creator = 'STREBIVO';
   wb.created = new Date();
   const sorted = [...W].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  const prSet = new Set();
-  for (const w of sorted) for (const p of prsOf(W, w)) prSet.add(w.id + '|' + p.ex);
+  // рекорды каждой тренировки считаются один раз на книгу: журнал, «Тренировки» и «Недели» берут их отсюда (A1-P2)
+  const prsBy = new Map(sorted.map(w => [w, prsOf(W, w)])), prSet = new Set();
+  for (const w of sorted) for (const p of prsBy.get(w)) prSet.add(w.id + '|' + p.ex);
 
   // 1. Журнал — строка на каждое упражнение
   const j = sheet(wb, 'Журнал', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['День', 'dow', 6], ['Зал', 'gym', 10], ['Упражнение', 'ex', 38],
@@ -79,7 +80,7 @@ export function buildWorkbook(ExcelJS, data) {
   for (const w of [...sorted].reverse()) {
     const t = workoutTon(w);
     tw.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', n: (w.items || []).length,
-      s: (w.items || []).reduce((s, i) => s + (i.s || 0), 0), t: Math.round(t) || null, pr: prsOf(W, w).length,
+      s: (w.items || []).reduce((s, i) => s + (i.s || 0), 0), t: Math.round(t) || null, pr: prsBy.get(w).length,
       list: (w.items || []).map(i => i.ex).join(', ')});
   }
   finish(tw, ['n', 's', 't', 'pr']);
@@ -93,7 +94,7 @@ export function buildWorkbook(ExcelJS, data) {
   let prevT = null;
   const wRows = keys.map(k => {
     const L = weeks[k], t = Math.round(L.reduce((a, w) => a + workoutTon(w), 0)) || null;
-    const r = {wk: D(k), n: L.length, t, d: prevT && t ? t / prevT - 1 : null, pr: L.reduce((s, w) => s + prsOf(W, w).length, 0), gyms: [...new Set(L.map(w => w.gym))].join(', ')};
+    const r = {wk: D(k), n: L.length, t, d: prevT && t ? t / prevT - 1 : null, pr: L.reduce((s, w) => s + prsBy.get(w).length, 0), gyms: [...new Set(L.map(w => w.gym))].join(', ')};
     prevT = t;
     return r;
   });
