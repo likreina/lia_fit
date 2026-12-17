@@ -82,6 +82,10 @@ export function initActivity(ctx) {
   };
   $('#tab-other').addEventListener('click', onAct);
   $('#tab-journal').addEventListener('click', onAct);
+  // В режиме списка меню переносится в шапку. В календаре событие уже получает журнал.
+  $('#routeMenu').addEventListener('click', e => {
+    if (!e.currentTarget.closest('#tab-journal') && e.target.closest('[data-journal-action][data-adel]')) onAct(e);
+  });
   $('#tab-library').addEventListener('click', onAct);
   $('#sform2').addEventListener('submit', e => { e.preventDefault(); saveSteps(); });
   $('#tab-steps').addEventListener('click', e => {
