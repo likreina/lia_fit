@@ -2,6 +2,7 @@
 import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
 import {resolve, compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
+import {inDates} from './date-window.js';
 
 const canSuggest = r => r.w > 0 && r.r > 0 && !r.wu && !r.asW && !r.amb && !isAssistW(r) && !ndAmb(r);
 const DAY = 864e5;
@@ -95,7 +96,8 @@ export function periodStats(W, B, overrides, machines, today, len) {
   const from = addDays(today, -(len - 1)), pFrom = addDays(from, -len), pTo = addDays(from, -1);
   // A1-D05: архивные тренировки (arch) в статистику не входят (DATA_MODEL.md)
   const inP = (w, a, b) => !w.arch && w.date >= a && w.date <= b;
-  const cur = W.filter(w => inP(w, from, today)), prev = W.filter(w => inP(w, pFrom, pTo));
+  // P-4: окно по дате — двоичным поиском, а не перебором всего дневника
+  const cur = inDates(W, from, today).filter(w => inP(w, from, today)), prev = inDates(W, pFrom, pTo).filter(w => inP(w, pFrom, pTo));
   const t = muscleTonnage(W, B, overrides, from, today, machines);
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
   const missed = MUSCLES.filter(([k]) => !(t.per[k] > 0)).map(([k]) => k);
