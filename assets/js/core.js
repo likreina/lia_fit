@@ -239,39 +239,99 @@ export const plural=(n,one,few,many)=>{const a=Math.abs(n)%100,b=a%10;return a>1
 export function perWeek(W,today){const t=Date.parse(today),from=t-27*864e5;return W.filter(w=>{const d=Date.parse(w.date);return d>=from&&d<=t}).length/4}
 // Рекорды тренировки: подходы, где расчётная сила (≈1ПМ) — или повторы без веса —
 // больше, чем в любой более ранней тренировке с этим упражнением
-// S3 (этап 2, 06-architecture): записи истории по ключу сопоставимости строятся один раз на массив тренировок,
-// а не заново для каждого подхода каждой тренировки (Обзор и экспорт спрашивают рекорды всех тренировок подряд:
-// было O(N²·k²)). Массив дневника не меняется на месте (applyOps возвращает новый), поэтому индекс по ссылке верен;
-// на случай правки на месте сверяются длина и последний элемент.
+// S3 (этап 2, 06-architecture): записи истории по ключу сопоставимости строятся один раз на массив тренировок.
+// P-1 (A1): индекс истории — записи ключа по дате и префиксные максимумы (≈1ПМ, повторы, «был ли вес»);
+// предыдущие записи находятся двоичным поиском: O(k·log N) на тренировку вместо O(k·N). Результат совпадает
+// с прежним линейным алгоритмом (tests/unit/a1-p1-prs-index.test.js сверяет с его дословной копией).
+// Инвалидирование: индекс хранится по ссылке на массив дневника и сверяет длину и каждую ссылку на тренировку
+// (сравнение указателей): правка, удаление, архив, смена условий и синхронизация дают новый массив или новую
+// тренировку в нём — индекс строится заново. Объекты тренировок не меняются на месте (applyOps, applyRemoteOps).
+// Ограничение: замена элемента массива на месте внутри одного синхронного прохода видна со следующего прохода.
 const PRX=new WeakMap();
+// полная сверка ссылок — O(N) — один раз за синхронный проход: внутри прохода (обзор, экспорт, журнал) данные не
+// меняются, следующие вызовы сверяют только длину и последнюю тренировку; счётчик прохода сбрасывается микрозадачей
+let PRT=0,PRQ=false;const prTick=()=>{if(!PRQ){PRQ=true;queueMicrotask(()=>{PRQ=false;PRT++})}return PRT};
+const lbD=(a,d)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<d)lo=m+1;else hi=m}return lo};
+const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:0;
 function prIndex(W){
-  const c=PRX.get(W);if(c&&c.n===W.length&&c.last===W[W.length-1])return c.m;
-  const m=new Map();
-  for(const x of W)for(const i of (x.items||[]).flatMap(workoutFacts)){if(i.wu)continue;const ck=compKey(i,x.gym);let L=m.get(ck);if(!L)m.set(ck,L=[]);L.push({id:x.id,date:x.date,i})}
-  PRX.set(W,{n:W.length,last:W[W.length-1],m});return m;
+  const c=PRX.get(W),t=prTick();
+  if(c&&c.refs.length===W.length&&c.refs[W.length-1]===W[W.length-1]&&(c.t===t||c.refs.every((x,i)=>x===W[i]))){c.t=t;return c}
+  const m=new Map(),first=new Map();
+  for(const x of W){
+    if(!first.has(x.id)||x.date<first.get(x.id))first.set(x.id,x.date);
+    for(const i of (x.items||[]).flatMap(workoutFacts)){if(i.wu)continue;const ck=compKey(i,x.gym);let L=m.get(ck);if(!L)m.set(ck,L={raw:[]});L.raw.push({id:x.id,date:x.date,i})}
+  }
+  for(const L of m.values()){
+    L.raw.sort(byDate);L.rawDates=L.raw.map(e=>e.date);
+    const ok=L.raw.filter(e=>!ndAmb(e.i));L.dates=ok.map(e=>e.date);L.ok=ok.map(e=>asExt(e.i));
+    let e=0,r=0,anyW=false;L.e1=[];L.r=[];L.anyW=[];
+    for(const i of L.ok){e=Math.max(e,e1s(i.w,i.r)||0);r=Math.max(r,i.r||0);anyW=anyW||i.w>0;L.e1.push(e);L.r.push(r);L.anyW.push(anyW)}
+  }
+  const res={refs:[...W],m,first,t};PRX.set(W,res);return res;
+}
+// гравитрон: для каждого префикса истории — наименьшая и наибольшая помощь на каждое число повторов
+// (повторы — целые до 100; иначе прежний перебор). Запрос рекорда помощи и повторов — O(повторов), а не O(N)
+function asIx(L){
+  if(L.as!==undefined)return L.as;
+  const R=L.raw.reduce((m,e)=>Math.max(m,e.i.r>0?e.i.r:0),0);
+  if(R>100||L.raw.some(e=>e.i.r>0&&!Number.isInteger(e.i.r)))return L.as=null;
+  const R1=R+1,K=L.raw.length,mn=new Float64Array((K+1)*R1).fill(Infinity),mx=new Float64Array((K+1)*R1).fill(-Infinity),n=new Uint32Array(K+1);
+  for(let j=0;j<K;j++){const o=j*R1,q=o+R1;mn.copyWithin(q,o,q);mx.copyWithin(q,o,q);n[j+1]=n[j];
+    const i=L.raw[j].i;if(i.r>0){const v=+i.w||0;if(v<mn[q+i.r])mn[q+i.r]=v;if(v>mx[q+i.r])mx[q+i.r]=v;n[j+1]++}}
+  return L.as={R1,mn,mx,n};
+}
+// выносливость: для каждого префикса — наибольший вес на каждое число повторов; «вес на столько же или больше
+// повторов» — максимум по повторам от r и выше
+function endIx(L){
+  if(L.en!==undefined)return L.en;
+  const R=L.ok.reduce((m,i)=>Math.max(m,i.r>0?i.r:0),0);
+  if(R>100||L.ok.some(i=>i.r>0&&!Number.isInteger(i.r)))return L.en=null;
+  const R1=R+1,K=L.ok.length,mx=new Float64Array((K+1)*R1);
+  for(let j=0;j<K;j++){const o=j*R1,q=o+R1;mx.copyWithin(q,o,q);const i=L.ok[j];if(i.r>0&&(i.w||0)>mx[q+i.r])mx[q+i.r]=i.w||0}
+  return L.en={R1,mx};
 }
 export function prsOf(W,w){
-  const res=[],IX=prIndex(W),before=ck=>(IX.get(ck)||[]).filter(e=>e.id!==w.id&&e.date<w.date).map(e=>e.i);
+  const res=[],X=prIndex(W);
+  // та же тренировка уже есть в дневнике с более ранней датой (правка даты до сохранения): её прежнюю версию
+  // нельзя отделить от префикса — для этого вызова прежний линейный путь
+  const lin=X.first.has(w.id)&&X.first.get(w.id)<w.date;
   for(const it0 of (w.items||[]).flatMap(workoutFacts)){
     // R-01/R-03: неуточнённый вес (неизвестно число гантелей) рекордом не считается и с ним не сравнивают;
     // вес на гравитроне — помощь, а не отягощение: рекорд там — повторы при той же помощи
-    if(it0.wu||ndAmb(it0))continue;const asW=isAssistW(it0),it=asW?{...it0,w:0}:asExt(it0);
+    if(it0.wu||ndAmb(it0))continue;const asW=isAssistW(it0),it=asW?{...it0,w:0}:asExt(it0),ck=compKey(it0,w.gym),L=X.m.get(ck);
+    if(!L)continue;
+    const pre=lin?L.raw.filter(e=>e.id!==w.id&&e.date<w.date):null;
     // П-5: гравитрон — одна история при любой помощи. Рекорд помощи: меньше помощи на это или большее число
     // повторов, чем когда-либо (огибающая, как в ядре metrics.envelope); рекорд повторов — больше повторов
     // при той же или меньшей помощи
-    if(asW){const ck=compKey(it0,w.gym),a=+it0.w||0,prev=before(ck).filter(i=>i.r>0);
+    if(asW&&!pre&&it0.r>0){const E=asIx(L);if(E){const k=lbD(L.rawDates,w.date),a=+it0.w||0,r0=Math.ceil(it0.r),o=k*E.R1;
+      if(!E.n[k])continue;let hm=Infinity,er=-1;
+      for(let r=1;r<E.R1;r++){if(r>=r0&&E.mn[o+r]<hm)hm=E.mn[o+r];if(E.mx[o+r]>=a)er=r}
+      if(hm<Infinity&&a<hm)res.push({...it,aw:a,kind:'assist',prev:hm});
+      else if(er>0&&it0.r>er)res.push({...it,aw:a,kind:'reps',prev:er});
+      continue}}
+    if(asW){const a=+it0.w||0,prev=(pre||L.raw.slice(0,lbD(L.rawDates,w.date))).map(e=>e.i).filter(i=>i.r>0);
       if(!prev.length||!(it0.r>0))continue;const harder=prev.filter(i=>i.r>=it0.r),eq=prev.filter(i=>(+i.w||0)>=a);
       if(harder.length&&a<Math.min(...harder.map(i=>+i.w||0)))res.push({...it,aw:a,kind:'assist',prev:Math.min(...harder.map(i=>+i.w||0))});
       else if(eq.length&&it0.r>Math.max(...eq.map(i=>i.r)))res.push({...it,aw:a,kind:'reps',prev:Math.max(...eq.map(i=>i.r))});
       continue}
     // рекорд — только среди сопоставимых: тот же ключ (семейство, вариант, тренажёр/зал, число гантелей,
     // степ, опора, помощь), а не то же название — синонимы одного варианта сравниваются вместе (EX-10)
-    const ck=compKey(it0,w.gym),prev=before(ck).filter(i=>!ndAmb(i)).map(asExt);
-    if(!prev.length)continue;
-    if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
+    if(pre){const prev=pre.map(e=>e.i).filter(i=>!ndAmb(i)).map(asExt);
+      if(!prev.length)continue;
+      if(it.w>0&&it.r<=E1_MAX){const best=Math.max(0,...prev.map(i=>e1s(i.w,i.r)||0)),cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
+      else if(it.w>0&&it.r>E1_MAX){const best=Math.max(0,...prev.filter(i=>i.r>=it.r).map(i=>i.w||0));if(best>0&&it.w>best)res.push({...it,kind:'end',prev:best})}
+      else if(!prev.some(i=>i.w>0)){const best=Math.max(0,...prev.map(i=>i.r||0));if(it.r>best)res.push({...it,kind:'reps',prev:best})}
+      continue}
+    const k=lbD(L.dates,w.date);
+    if(!k)continue;
+    if(it.w>0&&it.r<=E1_MAX){const best=L.e1[k-1],cur=e1s(it.w,it.r);if(best>0&&cur>best+1e-9)res.push({...it,kind:'e1',prev:best})}
     // выносливость: больше веса на столько же (или больше) повторов, чем когда-либо
-    else if(it.w>0&&it.r>E1_MAX){const best=Math.max(0,...prev.filter(i=>i.r>=it.r).map(i=>i.w||0));if(best>0&&it.w>best)res.push({...it,kind:'end',prev:best})}
-    else if(!prev.some(i=>i.w>0)){const best=Math.max(0,...prev.map(i=>i.r||0));if(it.r>best)res.push({...it,kind:'reps',prev:best})}
+    else if(it.w>0&&it.r>E1_MAX){const E=endIx(L);let best=0;
+      if(E){const o=k*E.R1;for(let r=Math.ceil(it.r);r<E.R1;r++)if(E.mx[o+r]>best)best=E.mx[o+r]}
+      else for(let j=0;j<k;j++){const i=L.ok[j];if(i.r>=it.r&&(i.w||0)>best)best=i.w||0}
+      if(best>0&&it.w>best)res.push({...it,kind:'end',prev:best})}
+    else if(!L.anyW[k-1]){const best=L.r[k-1];if(it.r>best)res.push({...it,kind:'reps',prev:best})}
   }
   return res;
 }
