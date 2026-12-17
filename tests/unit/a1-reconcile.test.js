@@ -11,8 +11,8 @@ import {tonOracle, e1Oracle, workoutTonOracle, muscleOracle} from '../fixtures/a
 import {MUSCLES} from '../../assets/js/muscles.js';
 const MUSCLE_ROWS = MUSCLES.length + 1;   // допуск округления: каждая строка округляется до кг
 import {tonOf, e1Rec, ndAmb, prsOf, workoutTon, live} from '../../assets/js/core.js';
-import {periodStats} from '../../assets/js/summary.js';
-import {muscleTonnage} from '../../assets/js/muscles.js';
+import {periodStats, staleMuscles, digest} from '../../assets/js/summary.js';
+import {muscleTonnage, weeklyMuscle} from '../../assets/js/muscles.js';
 import {planFact, programResults, reportModel} from '../../assets/js/program.js';
 import {itemRecs} from '../../assets/js/engine/adapter.js';
 import {tonnage, loadOf, modeOf} from '../../assets/js/engine/load.js';
@@ -102,11 +102,16 @@ test('A1-D04 · разминка не входит в тоннаж журнал�
   for (const id of ['a1-02', 'a1-03']) assert.equal(workoutTon(byId[id]), workoutTonOracle(byId[id]), id);
 });
 
-test('A1-D05 · архивная тренировка не входит в обзор, мышцы и недели', {todo: 'A1-D05: обзор и экран «Мышцы» получают все тренировки вместе с архивом (overview-ui, muscles-ui)'}, () => {
+test('A1-D05 · архивная тренировка не входит в сводку, мышцы, недели мышц, «давно не нагружались» и дайджест', () => {
   const s = periodStats(W, B, {}, {}, '2026-11-09', 7);
-  assert.deepEqual([s.workouts, s.tonnage], [0, 0]);
+  assert.deepEqual([s.workouts, s.tonnage], [0, 0], 'сводка за неделю архива');
+  assert.equal(muscleTonnage(W, B, {}, '2026-11-09', '2026-11-09', {}).journal, 0, 'мышцы в день архива');
+  assert.equal(weeklyMuscle(W, B, {}, 'chest', '2026-11-09', 1, {}).at(-1).v, 0, 'грудь в неделю архива');
+  const stale = staleMuscles(W, {}, '2026-11-20').find(x => x.k === 'chest');
+  assert.equal(stale.last, '2026-11-02', 'грудь последний раз — 02.11 (жим гантелей), не архив 09.11');
+  const d = digest(W, B, {}, {}, '2026-11-09', '2026-11-09');
+  assert.deepEqual([d.workouts, d.tonnage, d.all.length], [0, 0, 0], 'дайджест дня архива');
 });
-
 const muscleOf = (W0, from = '', to = '') => muscleTonnage(W0, B, {}, from, to, {});
 const warmFixed = workoutTon(byId['a1-02']) === workoutTonOracle(byId['a1-02']);   // ядро без разминки (A1-D04, патч 0006)
 const near6 = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6, `${m}: ${a} ≠ ${b}`);
