@@ -59,10 +59,16 @@ test('записанный вес вне шага не округляется в
 });
 
 test('гантели: шаг 1 кг, способ записи «на гантель»', () => {
+  const ex = 'Жим гантелей лёжа', it = {ex, wt: 'arm', nd: 2, sets: sets(3, 10, 12)};
+  const W = [wk('a', '2026-12-05', [it]), wk('b', '2026-12-10', [it])];
+  const r = rec(W, ex, {plan: {s: 3, r: 10}, step: 1, entry: {ex, wt: 'arm', nd: 2}});
+  assert.equal(r.w, 13);
+});
+
+test('гантели «на руку» без числа гантелей (A1-D03): рекомендации нет, пока запись не уточнена', () => {
   const ex = 'Жим гантелей лёжа', it = {ex, wt: 'arm', sets: sets(3, 10, 12)};
   const W = [wk('a', '2026-12-05', [it]), wk('b', '2026-12-10', [it])];
-  const r = rec(W, ex, {plan: {s: 3, r: 10}, step: 1, entry: {ex, wt: 'arm'}});
-  assert.equal(r.w, 13);
+  assert.equal(rec(W, ex, {plan: {s: 3, r: 10}, step: 1, entry: {ex, wt: 'arm'}}), null);
 });
 
 test('гравитрон: меньше помощи, помощь округляется в сторону большей помощи', () => {

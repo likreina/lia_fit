@@ -12,12 +12,12 @@ export const brz = (w, r) => (w > 0 && r > 0 && r <= 10 ? w * 36 / (37 - r) : nu
 export const setsOf = it => (it.sets?.length ? it.sets.map(s => ({w: s.w ?? it.w, r: s.r ?? it.r, warm: s.k === 'w'}))
   : Array.from({length: it.s || 0}, () => ({w: it.w, r: it.r, warm: !!it.wu})));
 
-/** Число снарядов: явное nd → одна гантель при опоре на степ/руку (sp/st) → null, если неоднозначно. */
+/** Число снарядов: явное nd → одна гантель при опоре на степ/руку (sp/st) → иначе null (уточнить). */
 export function ndOracle(it) {
   if (it.wt !== 'arm') return 1;
   if (it.nd) return it.nd;
   if (it.sp || it.st) return 1;
-  return /выпад|присед|румынск|шраг/i.test(it.ex) ? null : 1;   // §1: «на руку» без nd — одна гантель, кроме неоднозначных
+  return null;   // §1 (решение владелицы по A1-D03): «на руку» без nd — неоднозначно у любого упражнения с гантелями
 }
 
 /** Внешний вес подхода, кг. Помощь и свой вес — 0; неоднозначное число гантелей — null. */

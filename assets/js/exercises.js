@@ -436,7 +436,7 @@ function resolveRaw(it) {
   const supportedStep = fid === 'bulgarian' && p.st === 1 && /поддержкой/.test(low(it?.v || ''));
   if (p.nd == null && p.sp === 1 && vid === 'db' && (it?.sp === 1 || /опор\S*\s+рук/.test(t) || supportedStep)) p.nd = 1;
   const amb = [];
-  if (it?.wt === 'arm' && it?.w > 0 && p.nd == null && vid === 'db' && armPair(fid)) amb.push('nd');
+  if (it?.wt === 'arm' && it?.w > 0 && p.nd == null && vid === 'db') amb.push('nd');
   return {fid, vid: vid || 'any', vn, p, known, amb, uni: !!FAMILIES[fid]?.uni};
 }
 // резинка: явное поле или цвет в пометке («Зелёная резинка (17–54 кг)»); свой справочник — по id
