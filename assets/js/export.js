@@ -121,6 +121,9 @@ export function buildWorkbook(ExcelJS, data) {
     ['Тоннаж за всё время, кг', 'tall', 22, '#,##0'], ['Доля за всё время', 'pall', 17, '0%']]);
   for (const [k, n, g] of [...MUSCLES].sort((a, b) => (mAll.per[b[0]] || 0) - (mAll.per[a[0]] || 0)))
     mu.addRow({m: n, g, t28: Math.round(m28.per[k] || 0), p28: m28.total ? (m28.per[k] || 0) / m28.total : 0, tall: Math.round(mAll.per[k] || 0), pall: mAll.total ? (mAll.per[k] || 0) / mAll.total : 0});
+  // A1-D06: тоннаж без разметки мышц не распределяется, но показывается; «Итого» равно тоннажу журнала за тот же период
+  mu.addRow({m: 'Без разметки мышц', g: '—', t28: Math.round(m28.unalloc), p28: null, tall: Math.round(mAll.unalloc), pall: null});
+  mu.addRow({m: 'Итого (тоннаж журнала)', g: '', t28: Math.round(m28.journal), p28: null, tall: Math.round(mAll.journal), pall: null});
   mu.addConditionalFormatting({ref: `C2:C${MUSCLES.length + 1}`, rules: [{type: 'dataBar', cfvo: [{type: 'min'}, {type: 'max'}], color: {argb: 'FF8CC63F'}}]});
   finish(mu, ['t28', 'p28', 'tall', 'pall']);
 
