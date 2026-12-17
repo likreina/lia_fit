@@ -1,3 +1,4 @@
+import {isAssistW} from './exercises.js';
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
@@ -62,7 +63,7 @@ export function buildWorkbook(ExcelJS, data) {
       const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
       const isPr = prSet.has(w.id + '|' + it.ex);
       const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
-        wt: WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(e1Rec(it)),
+        wt: isAssistW(it) ? 'помощь' : WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(e1Rec(it)),
         pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
       if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
       if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};

@@ -280,3 +280,42 @@ export function prsOf(W,w){
 export const MEAS_MAIN=[['w','Вес','кг'],['waist','Талия','см'],['hips','Бёдра','см'],['thigh','Одно бедро','см']];
 export const MEAS_EXTRA=[['belly','Живот'],['chest','Грудь'],['underbust','Под грудью'],['neck','Шея'],['arm','Рука (бицепс)'],['delt','Дельта'],['forearm','Предплечье'],['knee','Над коленом'],['calf','Голень']];
 export const MEAS_KEYS=[...MEAS_MAIN.map(x=>x[0]),...MEAS_EXTRA.map(x=>x[0])];
+
+// D01. Сравниваем только при отправке. Локальное воспроизведение очереди
+// по-прежнему показывает собственную версию, даже при конфликте с облаком.
+export class WorkoutConflict extends Error {}
+const equalValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+export function reconcileWorkout(before,local,remote){
+  if(equalValue(remote,before)||equalValue(remote,local))return local;
+  if(!remote||!before||remote.id!==before.id||local.id!==before.id)throw new WorkoutConflict();
+  const merged={...remote};
+  // Список упражнений — единое поле: у старых подходов нет стабильных ID.
+  for(const key of new Set([...Object.keys(before),...Object.keys(local)])){
+    if(equalValue(local[key],before[key])||equalValue(remote[key],local[key]))continue;
+    if(!equalValue(remote[key],before[key]))throw new WorkoutConflict();
+    if(Object.hasOwn(local,key))Object.defineProperty(merged,key,{value:local[key],enumerable:true,configurable:true,writable:true});
+    else delete merged[key];
+  }
+  return merged;
+}
+// Обратная дельта JSON вместо второй полной копии тренировки в localStorage.
+export function workoutBase(original,edited){
+  if(!original)return null;
+  const a=JSON.stringify(original), b=JSON.stringify(edited);
+  let i=0,j=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+  return [i,j,a.slice(i,a.length-j)];
+}
+function originalWorkout(op){
+  if(!op.before)return null;
+  const [i,j,old]=op.before,b=JSON.stringify(op.w);
+  return JSON.parse(b.slice(0,i)+old+b.slice(b.length-j));
+}
+export function applyRemoteOps(state,ops){
+  return ops.reduce((s,o)=>{
+    if(o.t!=='up'||!Object.hasOwn(o,'before'))return applyOps(s,[o]);
+    const w=reconcileWorkout(originalWorkout(o),o.w,s.workouts.find(x=>x.id===o.w.id)??null);
+    return applyOps(s,[{...o,w}]);
+  },state);
+}

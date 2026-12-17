@@ -1,3 +1,4 @@
+import {workoutBase} from '../../assets/js/core.js';
 import {test,expect} from './fixtures.js';
 
 const id='qa-ux07-metadata';
@@ -362,7 +363,7 @@ test('UX-07 · numeric correction retries one exact queue operation after refusa
   try{
     await page.evaluate(()=>{window.qaRejectQueue=false;});
     await save(page);
-    await expect.poll(async()=>JSON.parse((await localState(page)).lia_pend||'[]')).toEqual([{t:'up',w:next}]);
+    await expect.poll(async()=>JSON.parse((await localState(page)).lia_pend||'[]')).toEqual([{t:'up',w:next,before:workoutBase(workout,next)}]);
     expect(await storageWorkout(page)).toEqual(next);
     expect(repo.puts).toHaveLength(0);
   }finally{finish();}

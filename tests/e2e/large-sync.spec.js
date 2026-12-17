@@ -1,3 +1,4 @@
+import {workoutBase} from '../../assets/js/core.js';
 import {test,expect,withToken} from './fixtures.js';
 
 test('F1 · два клиента, большой снимок, 409, офлайн и повторный вход',async({page,context,errors,repo})=>{
@@ -53,7 +54,7 @@ test('F1 · два клиента, большой снимок, 409, офлай�
   await page.locator('#form button[type=submit]').click();
   await expect(page.locator('#st')).toHaveAttribute('data-s','bad');
   const pending=await page.evaluate(()=>localStorage.lia_pend);
-  expect(JSON.parse(pending)).toEqual([{t:'up',w:expected}]);
+  expect(JSON.parse(pending)).toEqual([{t:'up',w:expected,before:workoutBase(original,expected)}]);
   await page.reload();
   await expect(page.locator('#st')).toHaveAttribute('data-s','bad');
   await expect(page.locator('#wk [data-id="original"]')).toBeVisible();

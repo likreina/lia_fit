@@ -9,7 +9,7 @@ import {projectJournalWeeks,renderJournalWeekGroups} from './v2/journal-week-gro
 import {strengthOverviewRow,strengthOverviewEmpty,sortStrengthGroups,initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isTest,isMain,isDemo,switchProfile,customProfiles,addProfile,mainName,profile} from './profiles.js';
-import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,niceTicks,plural,prsOf,live} from './core.js';
+import {workoutTon,repT,isHold,secT,setGymNames,gymName,setLocale,esc,num,fmt,dShort,dLong,dAxis,dSince,e1s,prTxt,groups,raz,sr,wtOf,WTL,wTxt,recsOf,lastTxt,migrate,applyOps,applyRemoteOps,WorkoutConflict,workoutBase,niceTicks,plural,prsOf,live} from './core.js';
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {writeSnapshot,dropSnapshot,replayQueue,SNAPSHOT_PARTS} from './local-snapshot.js';
 import {encodeQueue,stageReplacement,readQueue,planRestore,commitRestore,recover,undoStore,noteAfter,planUndo,conflictOf,guarded,queueAfter,TX_KEY} from './restore-tx.js';
@@ -1051,11 +1051,12 @@ async function sync(){
     // Быстрый путь: дневник уже скачан в этой вкладке — пишем изменения сразу поверх известной версии
     // (один запрос вместо двух и без скачивания всего файла). Если файл успел поменяться
     // с другого устройства, GitHub ответит конфликтом — тогда обычный путь: скачать, слить, записать.
+    if(!queueCurrent()){localFailed=true;throw new Error('queue changed')}
     let done=false,held=false;
-    if(tok&&rem&&pend.length&&!conflictOf(pend,rem.sha)){const n0=pend.length,next=applyOps(structuredClone(rem.state),pend),from=rem.sha;
+    if(tok&&rem&&pend.length&&!conflictOf(pend,rem.sha)){const n0=pend.length,next=applyRemoteOps(structuredClone(rem.state),pend),from=rem.sha;
       try{const ns=await putRemote(tok,next,rem.sha);
         if(ns){await persistBase(next);rem={sha:ns,state:next};await keepConfirmed(next);ack(n0);rebaseHeld(from,ns);lastSync=Date.now();
-          localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
+          localFailed=false;setSt(pend.length?'Сохраняю…':'Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true}}
       catch(e){if(e.status!==409&&e.status!==422)throw e}
       if(!done)rem=null}
     for(let k=0;!done&&k<3;k++){
@@ -1073,20 +1074,20 @@ async function sync(){
       // правки, сделанные пока идёт запись, не теряются: из очереди убираем только отправленные
       const n0=pend.length;
       const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC,profile:data.profile||PR,food:data.food||FD,water:data.water||WA}:{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
-      const next=data?applyOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
+      const next=data?applyRemoteOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
       if(!tok){if(data){await persistBase(base,bytes);W=next.workouts;B=next.body;M=next.muscles||{};MC=next.machines||[];setNut(next);cache();render()}
         setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
       let nsha=sha;
       if(!data||pend.length||!data.body||mch){try{nsha=await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
       await persistBase(next);
       rem=nsha?{sha:nsha,state:structuredClone(next)}:null;
-      const later=pend.slice(n0),cur=later.length?applyOps(next,later):next;
+      const later=pend.slice(n0),cur=later.length?applyRemoteOps(next,later):next;
       W=cur.workouts;B=cur.body;M=cur.muscles||{};MC=cur.machines||[];setNut(cur);await keepConfirmed(next);ack(n0);rebaseHeld(sha,nsha);render();lastSync=Date.now();
-      localFailed=false;setSt('Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true;break}
+      localFailed=false;setSt(pend.length?'Сохраняю…':'Сохранено · '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'}));done=true;break}
     if(tok&&!done&&!held&&pend.length&&!again)throw new Error('Conflict');
   }catch(e){
     rem=null;
-    setSt(e.status===413?tr('Дневник превышает ограничение GitHub. Сохрани резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
+    setSt(e instanceof WorkoutConflict?tr('Конфликт тренировки. Правка осталась на устройстве, облачная версия не изменена.'):e.status===413?tr('Дневник превышает ограничение GitHub. Сохрани резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${GH.r} — дай ключу доступ, изменения пока на устройстве`:navigator.onLine===false?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
   syncing=false;if(afterSync){const resume=afterSync;afterSync=null;resume();return}if(again){again=false;sync()}else{if(rem)vaultSync();setTimeout(()=>maybeOnboard(),300)}
 }
 // Личные данные между устройствами — зашифрованным «сейфом» в анкете (см. vault.js)
@@ -1119,6 +1120,7 @@ const moveBase=()=>persistBase({workouts:W,body:B,muscles:M,machines:MC,profile:
 const noRoom=n=>{const k='lia_room_probe',ok=ls.set(k,'x'.repeat(n));ls.del(k);return !ok};
 function change(op){return changeBatch([op])}
 function changeBatch(ops){
+  ops=ops.map(op=>op.t==='up'?{...op,before:workoutBase(W.find(w=>w.id===op.w.id),op.w)}:op);
   const next=[...pend,...ops],raw=encodeQueue(next);
   const prior=ls.get('lia_pend')??'[]';
   if(queueBlocked||restoring||prior!==encodeQueue(pend)||!ls.set('lia_pend',raw)){

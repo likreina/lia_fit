@@ -87,3 +87,27 @@ test('пирамида тренера: вес каждого подхода за
   assert.notEqual(low.st, 'ok', 'третий подход легче плана');
   assert.ok((low.why || []).some(x => /вес по плану в 2 из 3/.test(x)), String(low.why));
 });
+
+test('B01 · pyramid pairs are unique and unordered',()=>{
+  const ex='Присед в Смите', p=[{w:40,r:10},{w:50,r:8},{w:60,r:6}];
+  const result=sets=>one(prog({ex,plan:[{s:3,r:8,sets:p}]}),day([{ex,pi:'a',s:3,r:8,w:50,sets}]));
+  for(const a of p)for(const b of p)if(a!==b){
+    const r=result([a,b,p.find(x=>x!==a&&x!==b)]);
+    assert.equal(r.status,'done');
+    assert.equal(r.setsDone,3);
+  }
+  for(const last of [{w:55,r:6},{w:60,r:5},p[1]]){
+    const r=result([last,p[1],p[0]]);
+    assert.equal(r.status,'part');
+    assert.equal(r.setsDone,2);
+  }
+});
+
+test('B02 · assistance is a ceiling, missing assistance is unknown',()=>{
+  const ex='Подтягивания в гравитроне';
+  for(const w of [25,30,35,undefined]){
+    const r=one(prog({ex,w:30},2,8),day([{ex,w,s:2,r:8,pi:'a',mc:'QA'}]));
+    assert.equal(r.setsDone,w<=30?2:0);
+    assert.equal(r.status==='done',w<=30);
+  }
+});

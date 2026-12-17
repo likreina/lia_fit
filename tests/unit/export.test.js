@@ -32,3 +32,14 @@ test('выгрузка в Excel: все листы с оформленной ш�
   await back.xlsx.load(buf);
   assert.equal(back.worksheets.length, 7);
 });
+
+test('B03 · Excel identifies assistance and excludes it from tonnage and 1RM',async()=>{
+  const ex='Подтягивания в гравитроне';
+  const wb=buildWorkbook(ExcelJS,{W:[{id:'a',date:'2026-12-08',items:[{ex,s:2,r:8,w:25}]}],PR:{},today:'2026-12-08'});
+  const file=new ExcelJS.Workbook();
+  await file.xlsx.load(await wb.xlsx.writeBuffer());
+  const row=file.getWorksheet('Журнал').getSheetValues().find(r=>r?.includes(ex));
+  assert.equal(row[7],25);
+  assert.equal(row[8],'помощь');
+  assert.ok(!row[9]&&!row[10]);
+});

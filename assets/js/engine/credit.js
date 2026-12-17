@@ -21,6 +21,17 @@ export function creditRow(plan, facts, ctx) {
   const done = W.length;
   // назначение по подходам: plan.sets [{w, r}] для пирамид; иначе одинаковое для всех подходов
   const P = Array.from({length: plan.s}, (_, i) => ({w: plan.sets?.[i]?.w ?? plan.w ?? null, r: plan.sets?.[i]?.r ?? plan.r}));
+  // У каждой назначенной пары должен быть собственный подход. Нельзя
+  // засчитать вес одного подхода и повторы другого. Исходный порядок не меняем.
+  if (plan.sets?.length) {
+    const matches = maxMatch(P.length, W.length, (i, j) => {
+      const x = W[j], q = P[i];
+      return x.mk.assigned && x.reps >= q.r && (!(q.w > 0) || loadCheck(plan, [q], [x], ctx)?.ok === 1);
+    });
+    const used = new Set(matches), rest = W.filter((_, j) => !used.has(j));
+    const ordered = matches.map(j => j < 0 ? rest.shift() : W[j]).filter(Boolean);
+    W.splice(0, W.length, ...ordered, ...rest);
+  }
   const rLo = plan.r, low = W.filter((x, i) => x.reps < (P[i]?.r ?? rLo));
   const reps = {ok: done - low.length, of: done, min: Math.min(...W.map(x => x.reps)), max: Math.max(...W.map(x => x.reps))};
   const load = loadCheck(plan, P, W, ctx);
@@ -93,4 +104,11 @@ export function creditDay(rows) {
     if (r.cond?.unmet?.length) t.condUnmet++; if (r.reps && r.reps.ok < r.reps.of) t.repsLow++;
   }
   return t;
+}
+
+export function maxMatch(nq, nx, ok) {
+  const own = Array(nx).fill(-1), got = Array(nq).fill(-1);
+  const tryQ = (q, seen) => { for (let x = 0; x < nx; x++) { if (seen[x] || !ok(q, x)) continue; seen[x] = true; if (own[x] < 0 || tryQ(own[x], seen)) { own[x] = q; got[q] = x; return true; } } return false; };
+  for (let q = 0; q < nq; q++) tryQ(q, Array(nx).fill(false));
+  return got;
 }

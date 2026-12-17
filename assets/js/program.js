@@ -6,7 +6,7 @@ import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts, wtOf} from './c
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW} from './exercises.js';
 import {itemRecs, planOf} from './engine/adapter.js';
-import {creditRow} from './engine/credit.js';
+import {creditRow, maxMatch} from './engine/credit.js';
 import {programMatch} from './engine/identity.js';
 import {autofillView} from './engine-view.js';
 
@@ -423,12 +423,6 @@ export const setsOfRec = i => (i.sets?.length ? i.sets.map(x => ({w: (+x.w || 0)
 // Паросочетание (алгоритм Куна): наибольшее число плановых подходов можно закрыть фактическими, если
 // каждый фактический засчитывается один раз. Порядок выполнения не важен: пирамида 40×8, 50×8,
 // сделанная как 50×8, 40×8, — это два выполненных подхода (раздел 11.5).
-function maxMatch(nq, nx, ok) {
-  const own = Array(nx).fill(-1), got = Array(nq).fill(-1);
-  const tryQ = (q, seen) => { for (let x = 0; x < nx; x++) { if (seen[x] || !ok(q, x)) continue; seen[x] = true; if (own[x] < 0 || tryQ(own[x], seen)) { own[x] = q; got[q] = x; return true; } } return false; };
-  for (let q = 0; q < nq; q++) tryQ(q, Array(nx).fill(false));
-  return got;
-}
 // Каждый плановый подход сравнивается с фактическим:
 //   done — повторов и веса не меньше плана; dev — повторы сделаны, вес меньше плана;
 //   nodata — тренер дал вес, а в записи веса нет (0 кг не засчитывается как выполненный вес, раздел 11.3).
@@ -436,12 +430,12 @@ function maxMatch(nq, nx, ok) {
 // варианта упражнения (opts.cmp — функция записи → сопоставим ли вес), иначе — только повторы.
 export function setsDone(pl, recs, planW, opts = {}) {
   const work = recs.filter(r => !r.wu), wu = recs.filter(r => r.wu).reduce((n, r) => n + setsOfRec(r).length, 0);
-  const all = work.flatMap(r => { const c = opts.cmp ? opts.cmp(r) : true, valid = !opts.conditions || opts.conditions(r); return setsOfRec(r).map(x => ({...x, c, valid})); });
+  const all = work.flatMap(r => { const c = opts.cmp ? opts.cmp(r) : true, valid = !opts.conditions || opts.conditions(r); return setsOfRec(r).map(x => ({...x, c, valid, assist:isAssistW(r)})); });
   const want = pl.sets?.length ? pl.sets : Array.from({length: pl.s || all.length}, () => ({w: planW > 0 ? planW : 0, r: pl.r || 0}));
   const repsOk = (q, x) => !q.r || x.r >= q.r;
   // R-06: вес тренера засчитывается только на сопоставимом варианте (тот же тренажёр и условия);
   // подход на другом тренажёре с теми же килограммами — не выполнение плана, а отклонение
-  const full = (q, x) => x.valid && repsOk(q, x) && (!(q.w > 0) || (x.c && x.w > 0 && x.w >= q.w - 1e-9));
+  const full = (q, x) => x.valid && repsOk(q, x) && (!(q.w > 0) || (x.c && x.w > 0 && (x.assist ? x.w <= q.w + 1e-9 : x.w >= q.w - 1e-9)));
   const g1 = maxMatch(want.length, all.length, (q, x) => full(want[q], all[x]));
   const used = new Set(g1.filter(x => x >= 0)), rest = want.map((q, i) => g1[i] < 0 ? i : -1).filter(i => i >= 0);
   const free = all.map((x, i) => i).filter(i => !used.has(i));
@@ -635,7 +629,7 @@ export function planFact(p, W) {
       const E = creditOf(it, x.w, hit, w, req), c = E?.c;
       // «другое оборудование» приложения снимается, если ядро признало оборудование этой строки назначенным или эквивалентным
       const missOf = r => reqMiss(it, r).filter(k => k !== 'vid' || !E?.sameEq(r));
-      const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !missOf(r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && !isAssistW(r); }});
+      const P = resolve({...it, vid: req.vid || it.vid}), sd = setsDone(pl, hit, it.w ?? pl.w, {conditions: r => !strict || !missOf(r).length, cmp: r => { const R = resolve(r); return R.fid === P.fid && (R.vid === P.vid || P.vid === 'any') && !ndAmb(r) && isAssistW(r) === isAssistW(it); }});
       const work = hit.flatMap(workoutFacts).filter(i => !i.wu), s = work.reduce((n, i) => n + setsOfRec(i).length, 0), r = Math.max(0, ...work.map(i => i.r || 0)), wt = Math.max(0, ...work.map(i => extW(i) || 0));
       // замена — только другое основное упражнение; другой вариант того же упражнения — не замена (раздел 5)
       const kind = i => { const c = changeKind(it, i); return c === 'sub' ? 'sub' : c === 'variant' || c === 'cond' ? 'var' : ''; };
