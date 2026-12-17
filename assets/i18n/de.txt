@@ -3246,3 +3246,4 @@ Meine Widerstandsbänder
 Wasserprotokoll öffnen
 {0} Sätze mit mehr Unterstützung
 {0} Sätze mit weniger Gewicht
+{0} → {1} Wdh. · Unterstützung {2} → {3} kg
