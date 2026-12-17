@@ -104,11 +104,15 @@ export function buildWorkbook(ExcelJS, data) {
   finish(wk, ['n', 't', 'd', 'pr']);
 
   // 4. Упражнения — прогресс
-  const ex = sheet(wb, 'Упражнения', [['Упражнение', 'ex', 38], ['Раз', 'n', 7], ['Первая', 'a', 12, 'dd.mm.yyyy'], ['Последняя', 'b', 12, 'dd.mm.yyyy'],
-    ['Лучший вес, кг', 'bw', 14, '0.##'], ['Лучшая сила ≈1ПМ', 'be', 16, '0.0'], ['Рост силы', 'chg', 11, '+0%;-0%;0%'], ['Последний раз', 'last', 26], ['Залы', 'gyms', 16]]);
+  const ex = sheet(wb, 'Упражнения', [['Упражнение', 'ex', 38], ['Тренировок', 'n', 11], ['Первая', 'a', 12, 'dd.mm.yyyy'], ['Последняя', 'b', 12, 'dd.mm.yyyy'],
+    ['Лучший внешний вес, кг', 'bw', 20, '0.##'], ['Лучшая сила ≈1ПМ', 'be', 16, '0.0'], ['Рост силы', 'chg', 11, '+0%;-0%;0%'], ['Последний раз', 'last', 26], ['Залы', 'gyms', 16]]);
+  // A1-D10: «Тренировок» — число разных тренировок (пирамида записями не умножает счёт); вес — внешний (2 гантели × вес);
+  // A1-D05: архивные тренировки в эту статистику не входят
   for (const g of groups(W)) {
-    const wr = g.rows.filter(r => r.w > 0 && !r.asW && !r.amb), last = g.rows[g.rows.length - 1];
-    const row = ex.addRow({ex: g.ex, n: g.rows.length, a: D(g.rows[0].date), b: D(last.date), bw: wr.length ? Math.max(...wr.map(r => r.w)) : null,
+    const rows = g.rows.filter(r => !r.arch);
+    if (!rows.length) continue;
+    const wr = rows.filter(r => r.w > 0 && !r.asW && !r.amb), last = rows[rows.length - 1];
+    const row = ex.addRow({ex: g.ex, n: new Set(rows.map(r => r.wid)).size, a: D(rows[0].date), b: D(last.date), bw: wr.length ? Math.max(...wr.map(r => r.w)) : null,
       be: g.best ? r1(g.best) : null, chg: g.chg, last: `${last.s}×${last.r}${last.w != null ? (last.asW ? ' · помощь ' : ' · ') + last.w + ' кг' : ''}`, gyms: g.gyms.join(', ')});
     if (typeof g.chg === 'number') row.getCell('chg').font = {color: {argb: g.chg >= 0 ? 'FF166534' : 'FFB42318'}, bold: true};
   }
