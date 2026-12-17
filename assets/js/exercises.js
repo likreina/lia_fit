@@ -452,7 +452,6 @@ export function bandKey(it) {
   return null;
 }
 // семейства, где «вес на руку» может значить и одну, и две гантели (держишь по одной в каждой руке или одну)
-const armPair = fid => ['bulgarian', 'lunge', 'reverse_lunge', 'walking_lunge', 'lateral_lunge', 'curtsy_lunge', 'step_up', 'single_leg_rdl', 'romanian_dl', 'squat', 'shrug'].includes(fid);
 
 export const sameFamily = (a, b) => resolve(a).fid === resolve(b).fid;
 // Ключ сопоставимости: веса сравниваются напрямую, только если совпадают семейство, вариант,
