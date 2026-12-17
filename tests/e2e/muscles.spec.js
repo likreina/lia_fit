@@ -1,15 +1,15 @@
 import {test, expect, withToken} from './fixtures.js';
 
 test.describe('вкладка «Мышцы»', () => {
-  test('показывает тоннаж по мышцам за период и график по неделям', async ({page, repo, errors}) => {
+  test('показывает рабочие подходы по мышцам за период (килограммы второй цифрой) и график по неделям', async ({page, repo, errors}) => {
     await page.goto('/app/#muscles');
     await expect(page.locator('#tab-muscles')).toBeVisible();
     await expect(page.locator('#mlist .mrow')).toHaveCount(17);
     await page.locator('#mper [data-per=all]').click();
     await expect(page.locator('#mper [data-per=all]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#msum')).toContainText('Тоннаж за всё время');
+    await expect(page.locator('#msum')).toContainText('Рабочих подходов за всё время');
     const first = page.locator('#mlist .mrow').first();
-    await expect(first.locator('.mv')).toHaveText(/(кг|т)/);
+    await expect(first.locator('.mv')).toHaveText(/подход/);
     await page.locator('#mlist .mrow', {hasText: 'Большая ягодичная'}).click();
     await expect(page.locator('#mdetail h3').first()).toHaveText('Большая ягодичная');
     await expect(page.locator('#mch rect').first()).toBeVisible();
