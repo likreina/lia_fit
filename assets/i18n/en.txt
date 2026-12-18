@@ -2850,6 +2850,11 @@ recalculated from last time {0}×{1}{2}
 partly
 ✓ done · ◐ partly · ✕ skipped · ● next
 Protein
+Weight of one dumbbell, kg
+Reps per leg
+Per working leg: {0} kg
+Per dumbbell
+Delete this exercise from the workout?
 Dumbbells in hand
 How many dumbbells
 one
@@ -3340,3 +3345,44 @@ incomplete tonnage: {0} without dumbbell count
 One
 Two
 Working sets for {0}
+
+# A1.1 review training history
+Review training history
+Groups to review: {0}
+Entries: {0}
+Review
+Weight per dumbbell, used one
+Weight per dumbbell, used two
+Combined dumbbell weight
+It varied over time
+No more entries to review
+Back to review groups
+How did you record the weight?
+Select one date range, then choose the weight format. Other entries will remain unchanged.
+Select or exclude workouts
+Entries selected: {0}
+Preview
+Your history has changed. Select a group again.
+Some entries are identical. Open them individually.
+Apply ({0})
+Recorded weights stay unchanged. Tonnage and records will be recalculated.
+Tonnage: {0} kg
+# A1.1-06: Progress overview
+Active days: {0}
+Duration
+Target for the period
+Compared with {0} – {1}
+Weight trend
+Training load trend
+Tonnage by day
+Tonnage by week
+Highlight
+No external load
+Records in this period
+More stats for this period
+Weekly workout target: {0}
+All time
+Not enough data
+Custom dates
+
+Sets have their own weight settings. View them in the workout; batch review is disabled.

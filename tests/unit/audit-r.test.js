@@ -110,10 +110,9 @@ test('R-05: копия с болгарскими «общий вес 10 кг, д
   assert.equal(m1[0].gym, 'BF');
   const [m2, ch2] = migrate(m1);
   assert.equal(ch2, false); assert.equal(m2[0], m1[0]);
-  // уточнение по залам доступно, но только как отдельное действие — и с исходными значениями
   const [f, n] = legacyFixes(W);
-  assert.equal(n, 1);
-  assert.deepEqual(f[0].items[0].orig, {ex: 'Болгарские выпады', m: undefined, v: undefined, wt: 'total'});
+  assert.equal(n, 0, 'общий вес и подтверждённые две гантели не подразумевают Смит');
+  assert.equal(f[0].items[0], W[0].items[0]);
 });
 
 // ---------- R-06: обязательные условия тренера ----------

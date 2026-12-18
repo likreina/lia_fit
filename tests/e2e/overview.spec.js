@@ -26,12 +26,12 @@ test.describe('обзор', () => {
     await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
     await page.goto('/app/#sports');
     await expect(page.locator('#st')).toContainText('Сохранено');
-    await expect(page.locator('#overview-analytics .trep h3')).toHaveText('Твоя неделя в цифрах');
+    await expect(page.locator('#overview-analytics .trep h3')).toHaveText('Итоги периода');
     await expect(page.locator('#overview-analytics .trep .trk > div').first()).toContainText('Тренировки');
-    await page.locator('#overview-analytics [data-op="30"]').click();
-    await expect(page.locator('#overview-analytics [data-op="30"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#overview-analytics .rleg li').first()).toContainText('/ 13');
-    await expect(page.locator('#orh')).toHaveText('Цель на месяц');
+    await page.locator('#overview-period').selectOption('30');
+    await expect(page.locator('#overview-period')).toHaveValue('30');
+    await expect(page.locator('.pvo-scoreboard > div').first().locator('dd').first()).toContainText('/ 13');
+    await expect(page.locator('.pvo-goal')).toHaveText('Цель на месяц');
     // цель тренировок в неделю меняется в анкете
     await page.locator('a[data-grp=profile]').click();
     await page.locator('#pf_edit').click();
@@ -41,8 +41,8 @@ test.describe('обзор', () => {
     await page.locator('#onbform button[type=submit]').click();
     await expect.poll(() => repo.data.profile?.wgoal).toBe(4);
     await page.goto('/app/#sports');
-    await page.locator('#overview-analytics [data-op="7"]').click();
-    await expect(page.locator('#overview-analytics .rleg li').first()).toContainText('/ 4');
+    await page.locator('#overview-period').selectOption('7');
+    await expect(page.locator('.pvo-scoreboard > div').first().locator('dd').first()).toContainText('/ 4');
     await page.locator('#og_ex').selectOption('Ягодичный мост');
     await page.locator('#og_w').fill('80');
     await page.locator('#og_r').fill('8');

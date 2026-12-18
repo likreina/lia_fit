@@ -175,13 +175,13 @@ test('UX-03: сводка, приёмы пищи и фиксированная �
   const week=page.locator('#bento .today-week');
   await expect(week).toContainText('720 кг');
   await expect(week).toContainText('45 мин');
-  await expect(page.locator('#bento [data-op],#bento .ovgoals,#bento .brecs')).toHaveCount(0);
+  await expect(page.locator('#bento #overview-period,#bento .ovgoals,#bento .brecs')).toHaveCount(0);
   await page.locator('#bento .today-week-link').click();
   await expect(page).toHaveURL(/#sports$/);
-  await expect(page.locator('#overview-analytics [data-op="30"]')).toBeVisible();
+  await expect(page.locator('#overview-period')).toBeVisible();
   await expect(page.locator('#overview-analytics .ovgoals')).toBeVisible();
   await expect(page.locator('#jheat')).toBeVisible();
-  await page.locator('#overview-analytics [data-op="30"]').click();
+  await page.locator('#overview-period').selectOption('30');
   await page.goBack();
   await expect(week).toContainText('Эта неделя');
   await expect(week).toContainText('720 кг');

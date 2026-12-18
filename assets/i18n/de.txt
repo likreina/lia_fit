@@ -2850,6 +2850,11 @@ umgerechnet vom letzten Mal {0}×{1}{2}
 teilweise
 ✓ erledigt · ◐ teilweise · ✕ ausgelassen · ● nächstes
 Eiweiß
+Gewicht je Hantel, kg
+Wiederholungen je Bein
+Je Arbeitsbein: {0} kg
+Je Hantel
+Diese Übung aus dem Training löschen?
 Kurzhanteln in der Hand
 Wie viele Kurzhanteln
 eine
@@ -3340,3 +3345,44 @@ Tonnage unvollständig: {0} ohne Hantelanzahl
 Eine
 Zwei
 Arbeitssätze für {0}
+
+# A1.1 review training history
+Trainingsverlauf prüfen
+Zu prüfende Gruppen: {0}
+Einträge: {0}
+Prüfen
+Gewicht pro Hantel, eine verwendet
+Gewicht pro Hantel, zwei verwendet
+Gesamtgewicht der Hanteln
+Unterschiedlich je nach Zeitraum
+Keine weiteren Einträge zu prüfen
+Zurück zu den Gruppen
+Wie hast du das Gewicht erfasst?
+Wähle einen Zeitraum und danach das Gewichtsformat. Die übrigen Einträge bleiben unverändert.
+Trainings auswählen oder ausschließen
+Ausgewählte Einträge: {0}
+Vorschau
+Der Verlauf hat sich geändert. Wähle erneut eine Gruppe aus.
+Einige Einträge sind identisch. Öffne sie einzeln.
+Anwenden ({0})
+Die erfassten Gewichte bleiben unverändert. Tonnage und Rekorde werden neu berechnet.
+Tonnage: {0} kg
+# A1.1-06: Progress overview
+Aktive Tage: {0}
+Dauer
+Ziel für den Zeitraum
+Verglichen mit {0} – {1}
+Gewichtsverlauf
+Verlauf der Trainingsbelastung
+Tonnage pro Tag
+Tonnage pro Woche
+Highlight
+Keine Zusatzlast
+Rekorde im Zeitraum
+Weitere Werte im Zeitraum
+Wöchentliches Trainingsziel: {0}
+Gesamter Zeitraum
+Nicht genug Daten
+Eig. Zeitraum
+
+Die Sätze haben eigene Gewichtseinstellungen. Sie sind im Training sichtbar; die Gruppenbearbeitung ist deaktiviert.

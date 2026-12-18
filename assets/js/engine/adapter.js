@@ -1,10 +1,9 @@
 // Адаптер: текущий формат дневника (data.json, develop d555652) → канонические записи ядра.
 // Разбор названий берётся из кода приложения (resolve, catalogEntry); поверх него — разложение vid (catalog-map).
 // Данные дневника не меняются.
-import {splitVid, limbsOf, NAME_FIX, EQ} from './catalog-map.js';
+import {splitVid, NAME_FIX, EQ} from './catalog-map.js';
 import {sidOf, derivedSid} from './ids.js';
-import {resolve, catalogEntry, paramsOfText} from '../exercises.js';
-import {wtOf} from '../core.js';
+import {resolve, catalogEntry, paramsOfText, weightPolicy} from '../exercises.js';
 
 const cache = new Map();
 /** resolve с кешем по полям, от которых он зависит (S2: разбор названий — 90% времени адаптера). */
@@ -22,19 +21,18 @@ export function recOf(it0, w, i) {
   const r = fx && !it.fid ? {...res({...it, fid: fx.fid, vid: fx.vid}), fid: fx.fid, vid: fx.vid} : res(it), p = r.p;
   const sv = splitVid(r.fid, r.vid);
   const eq = it.m === true && EQ[sv.eq]?.k === 'free' && sv.eq === '?' ? 'mc' : sv.eq;
-  const wt0 = wtOf(it), k = EQ[eq]?.k;
+  const policy = weightPolicy(it), wt0 = policy.notation, k = EQ[eq]?.k;
   const wt = k === 'assist' ? 'assist' : k === 'machine' ? 'reading' : !(it.w > 0) ? 'bw' : eq === 'bw' ? 'added' : wt0 === 'total' && eq === 'bb' ? 'bar' : wt0;
-  const limbs = limbsOf(r.fid, r.uni, sv.limbs || (wt === 'leg' ? 'each' : null));
-  let nd = it.nd === 1 || it.nd === 2 ? it.nd : sv.nd ?? (p.nd === 1 || p.nd === 2 ? p.nd : null);
-  // двусторонние движения с весом «на руку»: по гантели в каждой руке; неоднозначны только семейства, где держат одну или две
-  if (wt === 'arm' && nd == null && limbs === 'both' && !r.amb.includes('nd')) nd = 2;
-  const cond = {...sv.cond};
+  const limbs = policy.limbs;
+  const nd = policy.count ?? (policy.countSelectable ? null : 1);
+  const cond = {...sv.cond, ...(policy.shared ? {pos:'shared'} : {})};
   for (const d of ['rom', 'st', 'sp', 'grip', 'stance', 'focus', 'band', 'pos']) if (p[d] != null && p[d] !== 'norm') cond[d] = p[d];
   // подход хранит все свои поля (manual, side, rL, rR, rir, rpe, t, k, неизвестные расширения); ядро только добавляет
   // нормализованные w/r/warm и постоянный ключ sid (свой id подхода или временный derivedSid до назначения)
+  const sides={...(it.side==='L'||it.side==='R'?{side:it.side}:{}),...(it.rL!=null?{rL:it.rL}:{}),...(it.rR!=null?{rR:it.rR}:{})};
   const sets = Array.isArray(it.sets) && it.sets.length
-    ? it.sets.filter(Boolean).map((s, k) => ({...s, w: s.w ?? it0.w ?? null, r: +(s.r ?? it0.r) || 0, ...(s.wu || s.k === 'w' || it.wu ? {warm: true} : {}), sid: sidOf(s) ?? derivedSid(w.id, it.iid, k, s), ...(sidOf(s) ? {} : {sidKind: 'derived'})}))
-    : Array.from({length: Math.max(1, +it.s || 1)}, (_, k) => ({w: it.w ?? null, r: +it.r || 0, ...(it.wu ? {warm: true} : {}), sid: derivedSid(w.id, it.iid, k, null), sidKind: 'derived'}));
+    ? it.sets.filter(Boolean).map((s, k) => ({...sides,...s, w: s.w ?? it0.w ?? null, r: +(s.r ?? it0.r) || 0, ...(s.wu || s.k === 'w' || it.wu ? {warm: true} : {}), sid: sidOf(s) ?? derivedSid(w.id, it.iid, k, s), ...(sidOf(s) ? {} : {sidKind: 'derived'})}))
+    : Array.from({length: Math.max(1, +it.s || 1)}, (_, k) => ({...sides,w: it.w ?? null, r: +it.r || 0, ...(it.wu ? {warm: true} : {}), sid: derivedSid(w.id, it.iid, k, null), sidKind: 'derived'}));
   const byName = res({ex: it.ex, v: it.v, n: it.n, w: it.w, wt: it.wt, m: it.m});
   const nameEq = it.vid ? splitVid(byName.fid, byName.vid).eq : null;
   return {
@@ -76,11 +74,12 @@ export function planOf(row, week) {
   // в приложении (wtOf); число гантелей — из названия, иначе неизвестно (зачёт попросит уточнить, а не угадает)
   const cw = pw.w ?? row.ws?.[week - 1] ?? row.w ?? null, psets = Array.isArray(pw.sets) ? pw.sets.map(x => ({w: +x.w || null, r: +x.r || 0})) : null;
   // способ записи веса тренера: указан в строке программы (row.wt) или по умолчанию для упражнения
-  const wt0 = cw > 0 || psets ? row.wt || wtOf({ex: name, w: cw ?? psets?.[0]?.w}) : null, k0 = EQ[eq]?.k;
+  const policy = weightPolicy({ex:name, w:cw??psets?.[0]?.w, wt:row.wt, nd:row.nd});
+  const wt0 = cw > 0 || psets ? policy.notation : null, k0 = EQ[eq]?.k;
   const wt = k0 === 'assist' ? 'assist' : k0 === 'machine' ? undefined : wt0 === 'total' && eq === 'bb' ? undefined : wt0 === 'total' ? undefined : wt0;
-  const nd = r.p?.nd === 1 || r.p?.nd === 2 ? r.p.nd : null;
+  const nd = policy.count;
   return {name, fid: r.fid, eq, s: +pw.s || psets?.length || 0, r: rr ? +rr[1] : +pw.r || psets?.[0]?.r || 0, rHi: rr ? +rr[2] : undefined, req,
-    ...(cw > 0 ? {w: cw} : psets ? {w: Math.max(...psets.map(x => x.w || 0))} : {}), ...(psets ? {sets: psets} : {}), ...(wt ? {wt, nd} : {}), limbs: limbsOf(r.fid, r.uni, null),
+    ...(cw > 0 ? {w: cw} : psets ? {w: Math.max(...psets.map(x => x.w || 0))} : {}), ...(psets ? {sets: psets} : {}), ...(wt ? {wt, nd} : {}), limbs: policy.limbs,
     srcNote: same ? null : 'в формулировке тренера другое упражнение — строка программы заменяет его',
     alt: (row.alt || []).map(a => { const x = ident(a), q = reqOf(x, [a]); return {fid: x.fid, eq: q.eq, req: q.req, name: a}; })};
 }

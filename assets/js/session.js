@@ -4,7 +4,7 @@
 // Хранение не ломаем: силовые тренировки остаются в data.workouts, остальные — в profile.acts
 // (там же, где «Другие тренировки»). Эти записи и есть сессии: старые читаются как есть,
 // новые получают поля sport, kind, blocks, rpe, src. Всё считается на устройстве — дневник шифруется.
-import {ndOf, sidesOf, fmt} from './core.js';
+import {exactExtW, fmt, sidesOf, tonOf, workSets} from './core.js';
 import {isAssistW} from './exercises.js';
 export const SCHEMA = 3;
 
@@ -112,11 +112,10 @@ export function fromWorkout(w) {
   return {
     id: w.id, date: w.date, sport: 'strength', kind: 'gym', place: w.gym || '', src: w.src || 'manual',
     dur: w.sec > 0 ? w.sec : w.dur > 0 ? w.dur * 60 : w.min > 0 ? w.min * 60 : null, kcal: w.kcal || null, hr: w.hr || null, rpe: w.rpe || null, plan: w.plan || null,
-    // вес подхода — внешний (вес одной гантели × число гантелей), k — стороны (на каждую ногу/руку) для тоннажа
-    blocks: items.map(it => { const n = isAssistW(it) ? 0 : ndOf(it), k = sidesOf(it);
-      return it.sets?.length
-        ? {kind: 'sets', ex: it.ex, sets: it.sets.map(s => ({w: (+s.w || 0) * n, r: +s.r || 0, ...(k > 1 ? {k} : {})}))}
-        : {kind: 'sets', ex: it.ex, sets: Array.from({length: Math.max(1, +it.s || 1)}, () => ({w: (+it.w || 0) * n, r: +it.r || 0, ...(k > 1 ? {k} : {})}))}; }),
+    blocks: items.map(it => ({kind:'sets',ex:it.ex,ton:tonOf(it),sets:workSets(it).map(s=>{
+      const f={...it,...s,sets:undefined}, k=sidesOf(f);
+      return {w:isAssistW(f)?0:exactExtW(f),r:+f.r||0,...(k>1?{k}:{})};
+    })})),
     legacy: 'workout',
   };
 }
@@ -180,7 +179,11 @@ export function totals(s) {
   let m = 0, sInt = 0, ton = 0, sets = 0, rounds = 0, hold = 0;
   for (const b of s.blocks || []) {
     if (b.kind === 'intervals') for (const x of b.items || []) { m += x?.m || 0; sInt += x?.s || 0; }
-    if (b.kind === 'sets') for (const x of b.sets || []) { sets++; ton += (x.w || 0) * (x.r || 0) * (x.k || 1); }
+    if (b.kind === 'sets') {
+      const xs=b.sets || [];
+      sets+=xs.length;
+      ton+=Object.hasOwn(b,'ton')?(b.ton??0):xs.reduce((sum,x)=>sum+(x.w||0)*(x.r||0)*(x.k||1),0);
+    }
     if (b.kind === 'rounds') { rounds += b.n; }
     if (b.kind === 'holds') for (const x of b.items || []) hold += x?.s || 0;
   }

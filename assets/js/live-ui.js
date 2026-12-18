@@ -2,7 +2,7 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf, isHold} from './core.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, weightPolicy, BANDS, bandOf, isHold} from './core.js';
 import {newWorkoutItem} from './workout-patch.js';
 import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from './exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from './exercise-annotations.js';
@@ -311,8 +311,8 @@ function exEntry(ex, it = null) {
     // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
   if(e.vid) e.vid=resolve(e).vid;
-  const variant=resolve({...e,nd:it?.nd});
-  if(e.wt==='arm'&&variant.vid==='db')e.nd=variant.p.sp===1||variant.p.nd===1?1:2;
+  const candidate={...e,nd:it?.nd??e.nd}, variant=resolve(candidate), policy=weightPolicy(candidate);
+  if(policy.countSelectable&&policy.wt!=='total')e.nd=variant.p.sp===1?1:policy.count??2;
   // подсказка не округляется вверх (П-8): повышение — следующий доступный вес по шагу снаряда, «остаться» — вес,
   // который уже был поднят; записи не меняются
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
@@ -386,14 +386,13 @@ function guide(e,selected,h,pv,pp,lw,index) {
   if(selected&&!selected.done&&selected.k!=='w'){
     if(pp?.r>0){
       const {guide}=plannedLoad(e,index,h);
-      const copy=planWeightText(guide,wtOfE(e),isAssistW(e));
+      const copy=planWeightText(guide,wtOf(e),isAssistW(e),e);
       if(['suggested','hold','reference','estimate'].includes(guide.kind)) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" translate="no">${uxIcon('bulb')}${esc(copy)}</button>`;
       else if(guide.kind!=='coach') rec=`<span class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</span>`;
     }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></button>`;
   }
   return [pp&&pp.r>0?reference('coach','clip',pp.w==null?pp.r:`${fmt(pp.w)} × ${pp.r}`,'lv-ref-coach'):'',rec,prev,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
 }
-const wtOfE = e => e.wt === 'leg' || e.wt === 'arm' ? e.wt : 'total';
 function stepHTML(e, i, step) {
   const other = !STEPS.includes(step);
   return `<div class="lvsteps" id="lvsteps-${i}" role="group" aria-label="Шаг веса для «${esc(e.ex)}»" hidden>
@@ -407,13 +406,13 @@ function stepHTML(e, i, step) {
 const ROM = new Set(['squat', 'front_squat', 'plie_squat', 'hack_squat', 'leg_press', 'bulgarian', 'lunge', 'reverse_lunge', 'split_squat', 'step_up', 'romanian_dl', 'single_leg_rdl', 'stiff_leg_dl', 'hip_thrust', 'glute_bridge', 'calf_raise', 'pushup', 'dip', 'bench_press', 'incline_press', 'chest_fly']);
 const GRIP = new Set(['pullup', 'lat_pulldown', 'seated_row', 'bent_row', 'tbar_row', 'australian_row', 'biceps_curl', 'bench_press', 'upright_row']);
 function varHTML(e, i) {
-  const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p;
+  const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p, policy=weightPolicy(e);
   const chip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cv="${v}" aria-pressed="${on}">${t}</button>`;
   const schip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cs="${v}" aria-pressed="${on}">${t}</button>`;
   const names = vs.flatMap(v => v.names.slice(0, 1).map(n => ({n, on: resolve({ex: n}).vid === r.vid && n === e.ex})));
   const rows = [
     names.length > 1 ? `<div class="lvvr"><span>Вариант</span><div class="chips">${names.map(x => `<button type="button" class="chip" data-vex="${esc(x.n)}" aria-pressed="${x.on}">${esc(x.n)}</button>`).join('')}</div></div>` : '',
-    r.vid === 'db' && wtOfE(e) === 'arm' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, esc(tr('Одна')), p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, esc(tr('Две')), p.nd === 2)}</div></div>` : '',
+    policy.countSelectable && policy.wt!=='total' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, esc(tr('Одна')), p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, esc(tr('Две')), p.nd === 2)}</div></div>` : '',
     uni ? `<div class="lvvr"><span>Степ</span><div class="chips">${chip('st', 0, 'Без степа', !p.st)}${chip('st', 1, 'Со степа', !!p.st)}</div></div>` : '',
     uni ? `<div class="lvvr"><span>Опора рукой</span><div class="chips">${chip('sp', 0, 'Без опоры', p.sp !== 1)}${chip('sp', 1, 'С опорой', p.sp === 1)}</div></div>` : '',
     // R-08: амплитуда и хват — тоже условия варианта (входят в ключ сопоставимости)
@@ -424,9 +423,10 @@ function varHTML(e, i) {
     <p class="note">Уже сделанные подходы сохранятся с прежними условиями.</p></div>`;
 }
 function exerciseUnits(e) {
-  const kind=wtOfE(e), r=resolve(e);
-  return {w:isAssistW(e)?'assistance':kind==='arm'?'arm':kind==='leg'?'leg':'weight',
-    r:isHold(e.ex)?'seconds':r.uni&&kind==='leg'?'repsLeg':r.uni&&kind==='arm'?'repsArm':'reps'};
+  const policy=weightPolicy(e), kind=policy.wt, r=resolve(e);
+  return {w:isAssistW(e)?'assistance':kind==='total'?'weight':policy.input==='implement'?'implementWeight':kind==='arm'?'arm':kind==='leg'?'leg':'weight',
+    r:isHold(e.ex)?'seconds':(r.uni||policy.carry)&&policy.side==='leg'?'repsLeg':r.uni&&policy.side==='arm'?'repsArm':'reps'};
+
 }
 const numberOf=(e,k)=>e.sets.slice(0,k+1).filter(s=>!s.k||s.k==='n').length;
 function plannedLoad(e,k,h=hist(e)) {
@@ -445,7 +445,7 @@ function showNext(e,i) {
   const count=e.plan?.raw&&plan?e.plan.raw:plan?`${plan.s}×${plan.r}`:'';
   return `<button type="button" data-live-next="${i}" class="lv-next"><span><small>${ue('next')}</small><b>${esc(tr(e.ex))}</b>
     ${count?`<small data-next-plan translate="no">${esc(t('План: {0}',count))}</small>`:''}
-    <small data-next-weight translate="no">${esc(planWeightText(guide,wtOfE(e),isAssistW(e)))}</small></span>${uxIcon('right')}</button>`;
+    <small data-next-weight translate="no">${esc(planWeightText(guide,wtOf(e),isAssistW(e),e))}</small></span>${uxIcon('right')}</button>`;
 }
 function snapHint(pair,k) {
   if(!pair)return '';

@@ -66,7 +66,7 @@ test('из тоннажа открываются только неуточнён
   await withToken(page);
   await page.goto('/app/#sports');
   const ton=page.locator('#tonReview');
-  await expect(page.locator('#overview-analytics .trk')).toContainText('Записей без числа гантелей: 2');
+  await expect(page.locator('#overview-analytics .spall')).toContainText('Записей без числа гантелей: 2');
   await ton.getByText('Уточнить записи',{exact:true}).click();
   await expect(ton.locator('[data-ie]')).toHaveCount(2);
   const one=ton.locator('[data-ie=qa-count-a]');
@@ -98,9 +98,13 @@ test('Сегодня собирает уточнения за всю истор�
   await page.goto('/app/#progress');
   const list=page.locator('#todayClarify');
   await expect(list).toBeVisible();
-  await list.locator('summary').click();
-  await expect(list.locator('[data-ie]')).toHaveCount(1);
-  await expect(list.locator('[data-ie]')).toHaveAttribute('data-ii','1');
+  await list.locator('[data-history=open]').click();
+  const review=page.locator('#historyReview');
+  await review.locator('[data-history=group]').click();
+  await review.locator('#historyReviewExclusions summary').click();
+  await expect(review.locator('[data-ie]')).toHaveCount(1);
+  await expect(review.locator('[data-ie]')).toHaveAttribute('data-ii','1');
+  await review.locator('[data-history=close]').click();
   await list.getByRole('button',{name:/Проверить старые записи/}).click();
   await expect(page.locator('#fixv')).toBeVisible();
   await page.locator('#fixno').click();

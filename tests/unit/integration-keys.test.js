@@ -14,8 +14,9 @@ test('П-1: «Отведения вбок» — задняя дельта, св�
 });
 
 test('П-2: две гантели «на руку» и их сумма «общим» — одна история и одна нагрузка', () => {
-  const a = {ex: 'Болгарские выпады', s: 3, r: 10, w: 5, wt: 'arm', nd: 2}, b = {ex: 'Болгарские выпады', s: 3, r: 10, w: 10, wt: 'total'};
+  const a = {ex: 'Болгарские выпады', s: 3, r: 10, w: 5, wt: 'arm', nd: 2}, b = {ex: 'Болгарские выпады', s: 3, r: 10, w: 10, wt: 'total', nd:2};
   assert.equal(compKey(a), compKey(b));
+  assert.notEqual(compKey(a), compKey({...b,nd:undefined}), 'общий вес известен, но неизвестный комплект не подменяет подтверждённую пару');
   assert.equal(asExt(a).w, asExt(b).w, 'сравнение идёт по внешнему весу');
   assert.equal(tonOf(a), tonOf(b));
   const one = {...a, nd: 1, w: 10};

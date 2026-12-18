@@ -1,4 +1,4 @@
-import {test, expect, DATA, withToken, addBtn, openProfile, openProfileActions} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn, openProfile, openProfileActions, revealProgressSubnav} from './fixtures.js';
 
 test.describe('просмотр', () => {
   test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
@@ -33,6 +33,7 @@ test.describe('просмотр', () => {
     await page.locator('.tabs a[data-grp=progress]').click();
     await expect(page.locator('#tab-sports')).toBeVisible();
     await expect(page.locator('#subw a')).toHaveText(['Общий', 'Силовые', 'Мышцы', 'Восстановление', 'Вес и замеры', 'Шаги']);
+    await revealProgressSubnav(page);
     const recovery = page.locator('#subw a[href="#recovery"]');
     await recovery.click();
     await expect(page).toHaveURL(/#recovery$/);
@@ -40,6 +41,7 @@ test.describe('просмотр', () => {
     await expect(recovery).toHaveAttribute('aria-current', 'page');
     await page.goBack();
     await expect(page.locator('#tab-sports')).toBeVisible();
+    await revealProgressSubnav(page);
     await page.locator('#subw a', {hasText: 'Вес и замеры'}).click();
     await expect(page.locator('#tab-body')).toBeVisible();
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length);

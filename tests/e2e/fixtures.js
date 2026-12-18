@@ -65,6 +65,12 @@ export const withToken = (page, token = 'test-token') =>
 // «Сегодня» — быстрое действие в карточке дня; Журнал и мобильные замеры — кнопка раздела.
 export const addBtn = page => page.locator('#add:visible, #bento [data-qa="w"]:visible').first();
 
+// На узком экране подразделы «Прогресса» раскрываются одной кнопкой.
+export async function revealProgressSubnav(page) {
+  const toggle = page.locator('#subToggle');
+  if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+}
+
 export async function openProfile(page) {
   const panel = page.locator('#tab-profile');
   if (!(await panel.isVisible())) {

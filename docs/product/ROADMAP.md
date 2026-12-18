@@ -1,5 +1,8 @@
 # STREBIVO · Дорожная карта
 
+**A1.1.** Отдельный кандидат TEST: [критерии веса, истории и мобильных экранов](BACKLOG.md#a11--веса-история-и-мобильный-интерфейс). STABLE только после приёмки владельцем.
+
+
 **Планирование · 13 декабря 2026**
 [Полный реестр и критерии](BACKLOG.md) · [GitHub Issues](https://github.com/likreina/lia_fit/issues) · [Релиз](https://github.com/likreina/lia_fit/releases/tag/v0.1.0-alpha.1)
 

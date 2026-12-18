@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, readdirSync, existsSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {parse} from 'acorn';
 
 const out = mkdtempSync(join(tmpdir(), 'lia-build-'));
 execFileSync(process.execPath, ['scripts/build.js'], {env: {...process.env, OUT: out}});
@@ -38,7 +39,13 @@ test('дневник собран в один сжатый файл, import в �
   assert.ok(js.some(f => f.startsWith('chunk-')), 'памятки техники и выгрузка грузятся отдельно');
   assert.ok(!/\\u04[0-9a-f]{2}/.test(read('assets/js/app.js')), 'кириллица не экранирована (иначе файл в 2 раза больше)');
   for (const f of js) {
-    const imports = [...read(`assets/js/${f}`).matchAll(/(?:from\s*|import\s*\(\s*)["']([^"']+)["']/g)].map(m => m[1]);
+    const imports = [];
+    const pending = [parse(read(`assets/js/${f}`), {ecmaVersion:'latest',sourceType:'module'})];
+    while(pending.length){
+      const node = pending.pop();
+      if(/^(ImportDeclaration|ImportExpression|ExportNamedDeclaration|ExportAllDeclaration)$/.test(node.type) && typeof node.source?.value==='string') imports.push(node.source.value);
+      for (const child of Object.values(node).flat()) if (child && typeof child === 'object' && typeof child.type === 'string') pending.push(child);
+    }
     for (const i of imports) assert.match(i, /\?v=[0-9a-f]{10}$/, `${f}: ${i}`);
   }
   assert.match(read('assets/js/app.js'), /import\(["']\.\/chunk-/);
