@@ -89,9 +89,8 @@ const rules = [
   // HTML: href/src/srcset на assets/ и ../assets/ (кроме абсолютных адресов)
   [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test" ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
     .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
-  // JS-модули: import ... from './x.js'
-  // JS-модули: import … from './x.js', import("./x.js") — в исходниках и в сжатом бандле
-  [/\.js$/, s => s.replace(/((?:from\s*|import\s*\(\s*)(["'])\.\/[^"'?]+\.js)\2/g, `$1?v=${v}$2`)],
+  // JS-модули: import … from, import "./x.js" и import("./x.js") — в том числе после минификации.
+  [/\.js$/, s => s.replace(/(\b(?:from\s*|import\s*(?:\(\s*)?)(["'])\.\/[^"'?]+\.js)\2/g, `$1?v=${v}$2`)],
   // манифест: иконки
   [/\.webmanifest$/, s => s.replace(/("src":\s*"[^"?]+)"/g, `$1?v=${v}"`)],
 ];

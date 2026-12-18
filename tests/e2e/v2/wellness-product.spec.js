@@ -122,7 +122,10 @@ const lifts=Object.keys(marks).map((date,i)=>({id:'qa-rx-'+i,date,gym:'A',
   items:[{ex:i<3?'Ягодичный мост':'Подтягивания в гравитроне',s:1,r:8,w:45}]}));
 test('UX17 · exact existing strength, count gate, direct route and keyboard out of selected date',async({page,repo,errors},info)=>{
   await start(page,repo,'sports',{width:320,height:568,well:{v:1,days:{...marks,[old]:{mood:'2'}}},data:{workouts:lifts}});
-  await page.getByRole('link',{name:'Восстановление',exact:true}).last().click();
+  const sections=page.locator('#subToggle');
+  await sections.click();
+  await expect(sections).toHaveAttribute('aria-expanded','true');
+  await page.locator('#subw').getByRole('link',{name:'Восстановление',exact:true}).click();
   await expect(page).toHaveURL(/#recovery$/);
   const rx=page.locator('#recoveryView');
   await expect(rx.locator('.rx-bars').first().locator('span')).toHaveCount(28);

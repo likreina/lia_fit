@@ -14,7 +14,7 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDa
 const hm = sec => { if (!(sec > 0)) return '—'; const m = Math.round(sec / 60); return m >= 60 ? t('{0} ч {1} мин', Math.floor(m / 60), m % 60) : t('{0} мин', m); };
 const dl = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
 
-export function sportProgressHTML(W, P, today, kg, f = 'all', period = null) {
+export function sportProgressHTML(W, P, today, kg, f = 'all', period = null, training = null) {
   const acts = P.acts || [];
   // f — спортивный контекст из шапки: 'all', 'strength' или вид спорта. Показываем только его.
   const S0 = sessionsOf(W, acts), S = f === 'all' ? S0 : S0.filter(s => s.sport === f);
@@ -59,10 +59,10 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null) {
   if (!period && f !== 'all' && f !== 'strength') return shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : '<p class="note">За 4 недели тренировок этого вида нет.</p>';
   const additional = [o.kcal ? dl('Расход', `${fmt(o.kcal)}<small> ккал</small>`) : '',
     o.hr ? dl('Пульс в среднем', String(o.hr)) : '', o.load ? dl('Нагрузка', String(o.load)) : ''].join('');
-  return `<section class="panel spall" aria-labelledby="spall_h"><h3 id="spall_h">${esc(title)}</h3>
+  return `<section class="panel spall${training ? ' trep' : ''}" aria-labelledby="spall_h"><h3 id="spall_h">${esc(title)}</h3>
     ${period ? `<p class="pvo-metrics-range" data-from="${esc(from)}" data-to="${esc(to)}">${esc(dLong(from))} — ${esc(dLong(to))}</p>` : ''}
     ${period
-    ? `${overviewMetrics(o,overviewTime)}${additional ? `<dl class="trk pvo-extra-metrics">${additional}</dl>` : ''}`
+    ? `${overviewMetrics(o,overviewTime,training)}${training ? `<p class="note pvo-active-days">${esc(t('Активных дней: {0}',o.days))}</p>${training.previousCaption?`<p class="note pvo-compare-range">${esc(training.previousCaption)}</p>`:''}${training.tonnageNote}` : ''}${additional ? `<dl class="trk pvo-extra-metrics">${additional}</dl>` : ''}`
     : `<dl class="trk">${dl('Тренировок', String(o.n))}${dl('Активное время', o.sec > 0 ? esc(hm(o.sec)) : '<span title="Длительность не записана">—</span>')}${additional}</dl>`}
     ${f === 'all' && by.length > 1 ? `<p class="ovl">Активность по видам спорта</p><ul class="spbars">${by.map(([k, n]) => `<li><span>${esc(sportOf(k).n)}</span><i style="--w:${(n / mx * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n}</b></li>`).join('')}</ul>` : !o.n ? `<p class="note">${esc(tr(empty))}</p>` : ''}
     ${o.load ? '<p class="note">Нагрузка — минуты × RPE (насколько тяжело по шкале 1–10). Считается по тренировкам, где RPE отмечен.</p>' : ''}</section>`

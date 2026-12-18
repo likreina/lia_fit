@@ -4,7 +4,7 @@ import {esc, fmt, num, legacyFixes, findRow, dShort, gymName, WTL} from './core.
 import {legacyChanges, fixApplicable} from './legacy-fix.js';
 import {t,tr} from './i18n.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
-import {EXP, MODES, userName, openOnboard} from './onboard.js';
+import {EXP, MODES, openOnboard} from './onboard.js';
 import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
 
 let C = null;
@@ -98,34 +98,43 @@ export function initProfile(ctx) {
 export function renderProfile() {
   if (!C) return;
   const P = C.PR(), W = C.W(), B = [...C.B()].filter(m => m.w > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
-  const y = +C.today().slice(0, 4), age = P.by ? y - P.by : null, name = userName();
+  const y = +C.today().slice(0, 4), age = P.by ? y - P.by : null;
   const act = ACTIVITY.find(a => a[0] === +P.act), first = B[0], last = B[B.length - 1];
   const wd = [...W].map(w => w.date).sort(), progs = P.programs || [];
   const wg = +P.wgoal || 3;
-  const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
+  const row = (k, v, cls = '') => `<div class="${cls}"><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
   const nFix = C.canWrite() ? legacyFixes(W)[1] : 0;
+  $('#pf_edit').textContent = tr(P.onb ? 'Изменить анкету' : 'Заполнить анкету');
   C.setHTML($('#pf_body'), `
-  ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
   <section class="panel pfcard" aria-labelledby="pf_h">
-    <div class="pfhd"><span class="pfav" aria-hidden="true">${esc((name || '☺').slice(0, 1).toUpperCase())}</span>
-      <div><h3 id="pf_h">${esc(tr('Анкета'))}</h3><p class="note">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p></div>
-      <button type="button" class="primary" id="pf_edit">${P.onb ? 'Изменить анкету' : 'Заполнить анкету'}</button></div>
+    <h3 id="pf_h">Анкета</h3>
+    <p class="note pf-completion">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p>
     <dl class="pfdl">
       ${row('Пол', P.sex === 'f' ? 'женский' : P.sex === 'm' ? 'мужской' : '')}
       ${row('Возраст', age ? `${age} ${plural(age, 'год', 'года', 'лет')}` : '')}
       ${row('Рост', P.h ? `${fmt(P.h)} см` : '')}
-      ${row('Вес на старте', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : '')}
-      ${row('Вес сейчас', last && last !== first ? `${fmt(last.w)} кг · ${dD(last.date)}` : '')}
-      ${row('Цель', GOALS[P.goal] || '')}
-      ${row('Активность', act ? `${act[1]}: ${act[2]}` : '')}
-      ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
-      ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '')}
     </dl>
-    <p class="note"><a href="#body">Вес и замеры</a></p>
+    <div class="pf-group">
+      <h4><a href="#body">Вес и замеры</a></h4>
+      <dl class="pfdl pf-pair">
+        ${row('Вес сейчас', last ? `${fmt(last.w)} кг · ${dD(last.date)}` : '')}
+        ${row('Вес на старте', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : '')}
+      </dl>
+    </div>
+    <div class="pf-group">
+      <h4>Цель и тренировки</h4>
+      <dl class="pfdl">
+        ${row('Цель', GOALS[P.goal] || '')}
+        ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
+        ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '', 'pf-training-mode')}
+        ${row('Активность', act ? `${act[1]}: ${act[2]}` : '')}
+      </dl>
+    </div>
   </section>
   ${sportsHTML(P)}
   `);
   C.setHTML($('#pf_settings'), `
+  ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
   ${gymsHTML(P)}
   ${bandsHTML(P)}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>

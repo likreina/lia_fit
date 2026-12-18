@@ -51,6 +51,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     else await opener.press('Enter');
     await expect(page.getByRole('dialog',{name:plannedDay,exact:true})).toBeVisible();
     await expect(heading).toBeFocused();
+    await expect(heading).toHaveCSS('outline-style','none');
     await expect(popup.locator('li .ovpn')).toHaveText(exercises.map(([ex])=>ex));
     await expect(popup.locator('li .ovps')).toHaveText(exercises.map(([,s,r])=>`${s}×${r}`));
     await expect(popup.locator('.today-plan-heading .note')).toContainText(plan.coach);
@@ -99,6 +100,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     else await cancel.click();
     await expect(popup).toBeHidden();
     await expect(opener).toBeFocused();
+    await expect(opener).toHaveCSS('outline-style','none');
     await expect(page.locator('#lv')).toBeHidden();
     expect(await flags(page)).toEqual(before);
     expect(await page.evaluate(()=>history.length)).toBe(base);

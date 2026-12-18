@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken, revealProgressSubnav} from '../fixtures.js';
 
 const size=async locator=>{
   await expect(locator).toBeVisible();
@@ -195,6 +195,7 @@ for(const lang of ['ru','en','de']) for(const theme of ['dark','light']){
     for(const [width,height] of [[320,568],[390,844],[768,1024],[1280,800],[1920,1080]]){
       await page.setViewportSize({width,height});
       await expect(page.locator((width<600?'header':'.tabs')+' [data-grp=profile]')).toBeVisible();
+      await revealProgressSubnav(page);
       await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a').first()).toBeVisible();
       const targets=await page.locator('[data-grp]:visible,#subw a:visible').evaluateAll(nodes=>nodes.map(el=>{
         const {width,height}=el.getBoundingClientRect();

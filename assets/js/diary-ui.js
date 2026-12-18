@@ -117,7 +117,7 @@ function commit() {
       const ex = st.map[it.name]?.ex || it.name, cat = catalogOf(ex);
       if (ex !== it.name) alias[normName(it.name)] = ex;
       const wt = it.wt || (st.wt === 'catalog' ? cat?.wt || 'total' : 'total');
-      return {ex, m: ['mc', 'pl', 'cb', 'sm'].includes(cat?.eq), s: it.s, r: it.r, w: it.w ?? null, wt, l: it.l || '', v: '', n: it.n || ''};
+      return {ex, m: ['mc', 'pl', 'cb', 'sm'].includes(cat?.eq), s: it.s, r: it.r, w: it.w ?? null, wt, ...(it.nd===1||it.nd===2?{nd:it.nd}:{}), l: it.l || '', v: '', n: it.n || ''};
     });
     list.push({id: 'w-' + w.date + '-' + Date.now().toString(36) + list.length, date: w.date, gym: w.gym || st.gym || '—', items: items.map(newWorkoutItem)});
   }

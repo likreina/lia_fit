@@ -482,7 +482,7 @@ function previewForSlot(p,s,items) {
       const weight=!sets&&Number.isFinite(it.w)?it.w:null;
       const guide=!sets&&weight==null?items[i].guide:null;
       const name=it.ex||it.src||'';
-      return {name,known:!!catalogEntry(name),scheme,sets,weight,guide,wt:items[i].wt,assist:isAssistW(items[i])};
+      return {name,known:!!catalogEntry(name),scheme,sets,weight,guide,wt:items[i].wt,assist:isAssistW(items[i]),loadItem:items[i]};
     })};
 }
 // Для «Обзора»: следующая тренировка по программе (в режиме «по программе тренера»)
@@ -497,7 +497,7 @@ export function overviewProgram() {
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a>
     ${C.canWrite()?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`};
   return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpk"><span translate="no">${esc(p.name)}</span>${p.coach?` · <span>${esc(tr('Тренер:'))}</span> <span translate="no">${esc(p.coach)}</span>`:''} · <span>неделя ${s.w} из ${p.weeks}</span></p><details class="today-plan"><summary class="ovpt">Сегодня по плану: ${esc(dayName(p, s.d))}</summary>
-    <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.guide ? `<small class="ovpw" translate="no">${esc(planWeightText(it.guide,it.wt,isAssistW(it)))}</small>` : ''}</li>`).join('')}</ol></details>
+    <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.guide ? `<small class="ovpw" translate="no">${esc(planWeightText(it.guide,it.wt,isAssistW(it),it))}</small>` : ''}</li>`).join('')}</ol></details>
     ${C.canWrite() ? '<button type="button" class="primary ovpgo" data-pgstart>Начать тренировку</button>' : ''}</div>`};
 }
 // «Прогресс»: первым — итог текущей программы с даты её начала (сделано из плана, как выросли веса),

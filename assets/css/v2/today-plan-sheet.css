@@ -31,6 +31,10 @@
 }
 #ovtoday .today-plan-open:focus-visible,
 #todayPlanSheet button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+/* Initial heading focus announces the sheet; it is not a keyboard control. */
+#todayPlanSheet h2[tabindex="-1"]:focus,
+#ovtoday .today-plan-open[data-pointer-restore]:focus { outline:none; }
+
 html:has(#todayPlanSheet[open]),
 html:has(#todayPlanSheet[open]) #appView { overflow:hidden; }
 #todayPlanSheet {

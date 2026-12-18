@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken, revealProgressSubnav} from '../fixtures.js';
 
 test('UX-02: Назад скрывает клавиатуру, затем спрашивает о черновике',async({page})=>{
   await page.setViewportSize({width:390,height:844});
@@ -39,6 +39,7 @@ test('UX-02: подтверждённый Back из встроенной фор�
   await page.locator('[data-grp=food]').click();
   await expect(page).toHaveURL(/#food$/);
   await page.locator('[data-grp=progress]').click();
+  await revealProgressSubnav(page);
   const steps=page.locator('#subw a[href="#steps"]');
   await steps.click();
   await page.locator('#s_n').fill('3456');
@@ -193,6 +194,7 @@ test('UX-02: сворачивание не добавляет пустые ша�
   await expect(mini).toBeVisible();
   await page.setViewportSize({width:390,height:844});
   await page.locator('[data-grp=progress]').click();
+  await revealProgressSubnav(page);
   await page.locator('#subw a[href="#body"]').click();
   await expect(page.locator('#badd')).toBeVisible();
   await page.locator('#badd').click();

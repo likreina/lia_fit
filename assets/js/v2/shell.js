@@ -28,6 +28,21 @@ const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 
 export function createShell(app) {
   const profile = $('[data-grp=profile]'), head = $('#sectionHead'), sub = $('#subnav');
+  const subToggle = $('#subToggle'), subLinks = $('#subw'), subCurrent = $('#subCurrent');
+  const setSubOpen = open => subToggle.setAttribute('aria-expanded',String(open));
+  subToggle.addEventListener('click',()=>setSubOpen(subToggle.getAttribute('aria-expanded')!=='true'));
+  sub.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||subToggle.getAttribute('aria-expanded')!=='true')return;
+    event.stopPropagation();
+    event.preventDefault();
+    setSubOpen(false);
+    subToggle.focus();
+  });
+  subLinks.addEventListener('click',event=>{
+    if(!event.target.closest('a[aria-current=page]')||subToggle.getAttribute('aria-expanded')!=='true')return;
+    setSubOpen(false);
+    subToggle.focus({preventScroll:true});
+  });
   const title = $('#sectionTitle'), leave = $('#leave'), stack = [], initial = new WeakMap();
   let address = '', restoring = false, activeGroup, pendingExit, technique = '', lastY = 0;
   // Сигнал тестового профиля в основном приложении не должен исчезать
@@ -147,16 +162,19 @@ export function createShell(app) {
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
     $('#profileShortcut').hidden = !mobile.matches || nested || group==='profile';
     $('#add').hidden = nested || (t!=='journal' && t!=='body');
-    const current = sub.hidden ? null : $('#subw [aria-current=page]');
+    const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
+    sub.dataset.group = group;
+    subCurrent.textContent = current ? tr(current.textContent.trim()) : '';
+    setSubOpen(false);
     const section = active.textContent.trim();
-    const subsection = !nested && desktop.matches && current ? tr(current.textContent.trim()) : '';
+    const subsection = !nested && t!=='sports' && desktop.matches && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
     eyebrow.hidden = !subsection || subsection===section;
     eyebrow.textContent = eyebrow.hidden ? '' : section;
     title.textContent = nested ? (t==='other' ? workoutFormTitle() : t==='journal' ? (workoutPanelTitle.dataset.named==='true' ? workoutPanelTitle.textContent : [workoutPanelTitle.textContent,workoutDate.textContent].filter(Boolean).join(' · ')) :
       $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : subsection || section;
     sub.classList.toggle('ds',desktop.matches);
-    if (current && !desktop.matches) $('#subw').scrollLeft = Math.max(0,current.offsetLeft-16);
+    if (current && !desktop.matches && !['profile','progress'].includes(group)) subLinks.scrollLeft = Math.max(0,current.offsetLeft-16);
   }
   for (const mq of [mobile,desktop]) mq.addEventListener('change',()=>{
     if(!desktop.matches)journalRestore=null;

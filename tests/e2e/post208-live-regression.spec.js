@@ -119,3 +119,24 @@ test('справочник не резервирует пустую правую
   await expect(page.locator('#libraryDetailDock #tqv.on')).toBeVisible();
   expect((await master.boundingBox()).width).toBeLessThan((await workspace.boundingBox()).width);
 });
+
+test('A1.1: активная тренировка различает вес гантели и повторы на ногу',async ({page,repo})=>{
+  repo.data.workouts=[];
+  await page.addInitScript(()=>{
+    const cur={t0:Date.now(),gym:'QA',list:[{ex:'Болгарские выпады',wt:'arm',nd:2,sets:[{w:7.5,r:8,k:'n',done:false}]},
+      {ex:'Боковые отведения',wt:'arm',sets:[{w:6,r:15,k:'n',done:false}]}]};
+    localStorage.setItem('lia_live',JSON.stringify({ts:Date.now(),cur,drafts:[]}));
+  });
+  await withToken(page);
+  await page.goto('/app/');
+  await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
+  const current=page.locator('#lv .lvx:not([hidden])');
+  await expect(current.locator('.lvwc .lv-field-label')).toHaveText('Вес одной гантели, кг');
+  await expect(current.locator('thead')).toContainText('Повторы на ногу');
+  await current.locator('[data-var]').click();
+  await expect(current.locator('[data-cond="nd"][data-cv="2"]')).toHaveAttribute('aria-pressed','true');
+  await chooseWorkoutExercise(page,1);
+  await current.locator('[data-var]').click();
+  await expect(current.locator('[data-cond="nd"]')).toHaveCount(0);
+  expect(repo.puts).toHaveLength(0);
+});

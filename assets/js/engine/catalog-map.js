@@ -28,6 +28,7 @@ export const VID = {
   stack1: {eq: 'stack', limbs: 'each'},
   db1: {eq: 'db', limbs: 'each', nd: 1},
   db2: {eq: 'db', nd: 2},
+  db_shared: {eq: 'db', limbs: 'both', nd: 1},
   one: {eq: 'cb', limbs: 'each'},
   behind: {eq: 'cb', cond: {pos: 'behind'}},
   rope: {eq: 'cb', cond: {grip: 'rope'}},

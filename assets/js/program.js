@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts, wtOf, sidesOf, wTxt, sr} from './core.js';
+import {e1k, e1s, e1Rec, extW, exactExtW, ndOf, ndAmb, tonOf, workoutFacts, wtOf, sidesOf, wTxt, sr, weightPolicy, strengthWeightType} from './core.js';
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW, sameExerciseName} from './exercises.js';
 import {itemRecs, planOf} from './engine/adapter.js';
@@ -274,8 +274,10 @@ export function weightFor(last, r) {
 export function coachWeight(it, field) {
   const fwt = field.wt || wtOf({ex: field.ex, w: field.w});
   if (it.wt !== 'total' || !['arm', 'leg'].includes(fwt)) return {w: it.w, note: ''};
-  if (field.nd === 2) return {w: Math.round(it.w / 2 * 100) / 100, note: `вес тренера: ${fmtKg(it.w)} кг всего = ${fmtKg(it.w / 2)} кг на гантель`};
-  if (field.nd === 1) return {w: it.w, note: `вес тренера: ${fmtKg(it.w)} кг всего на одной гантели`};
+  const p = weightPolicy({...field, wt:fwt});
+  const count = field.nd ?? p.count;
+  if (count === 2) return {w: Math.round(it.w / 2 * 100) / 100, note: `вес тренера: ${fmtKg(it.w)} кг всего = ${fmtKg(it.w / 2)} кг на гантель`};
+  if (count === 1) return {w: it.w, note: `вес тренера: ${fmtKg(it.w)} кг всего на одной гантели`};
   return {w: null, note: `вес тренера: ${fmtKg(it.w)} кг всего — укажи число гантелей, чтобы перевести в вес на гантель`};
 }
 const fmtKg = v => String(Math.round(v * 100) / 100).replace('.', ',');
@@ -425,7 +427,7 @@ export function ensureIds(p) {
 export function matchDay(day, w) { const m = new Map(); for (const [k, js] of matchDayAll(day, w)) if (js.length) m.set(k, js[0]); return m; }
 
 // Подходы записи по одному: [{w, r}] — внешний вес (с учётом числа гантелей)
-export const setsOfRec = i => (i.sets?.length ? i.sets.map(x => ({w: (+x.w || 0) * ndOf(i), r: +x.r || 0})) : Array.from({length: Math.max(0, +i.s || 0)}, () => ({w: extW(i) || 0, r: +i.r || 0})));
+export const setsOfRec = i => (i.sets?.length ? workoutFacts(i).map(x => ({w: exactExtW(x) || 0, r: +x.r || 0})) : Array.from({length: Math.max(0, +i.s || 0)}, () => ({w: exactExtW(i) || 0, r: +i.r || 0})));
 // Паросочетание (алгоритм Куна): наибольшее число плановых подходов можно закрыть фактическими, если
 // каждый фактический засчитывается один раз. Порядок выполнения не важен: пирамида 40×8, 50×8,
 // сделанная как 50×8, 40×8, — это два выполненных подхода (раздел 11.5).
@@ -463,9 +465,8 @@ export function setsDone(pl, recs, planW, opts = {}) {
 // Вес — внешний (вес одной гантели × число гантелей); тоннаж — с учётом сторон.
 export function sessProgress(rows) {
   // каждый фактический подход — отдельно (раздел 11.7): записи с массивом sets разворачиваются
-  const R = rows.filter(r=>!r.wu).flatMap(r => r.sets?.length
-    ? r.sets.filter(x=>!x.wu&&x.k!=='w').map(x => ({...r, sets: undefined, s: 1, w1: +x.w || 0, w: (+x.w || 0) * ndOf(r), r: +x.r || 0}))
-    : [{...r, w: extW(r) ?? r.w, w1: r.w}]);
+  const R = rows.flatMap(workoutFacts).filter(r=>!r.wu&&!ndAmb(r))
+    .map(r=>({...r,w1:r.w,w:exactExtW(r)??r.w}));
   const wt = R.some(r => r.w > 0), use = R.filter(r => r.r > 0 && (!wt || r.w > 0)), D = new Map();
   for (const r of use) {
     const v = wt ? (e1s(r.w, r.r) || 0) : r.r, t = wt ? tonOf({...r, w: r.w1}) : (r.s || 1) * r.r, c = D.get(r.wid || r.date);
@@ -582,7 +583,7 @@ function reportLongitudinal(rows) {
     if (r.wu || isAssistW(r) || ndAmb(r) || holdRe.test(r.ex || '') || !(r.r>0)) continue;
     const w=extW(r), id=r.wid||r.date;
     if (!(w>0)) continue;
-    const wt=wtOf(r), unit=wt==='leg'?'leg':wt==='arm'&&ndOf(r)===1?'arm':'total';
+    const unit=strengthWeightType(r);
     const entry={w,r:r.r,date:r.date,id,unit}, same=reps.get(r.r)||new Map();
     if (!same.has(id)||same.get(id).w<w) same.set(id,entry);
     reps.set(r.r,same);
