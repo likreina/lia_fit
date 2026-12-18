@@ -193,6 +193,13 @@ export const workoutTonUnsure=w=>(w.items||[]).reduce((n,i)=>n+(tonOf(i)==null?1
 export const legFromArms=r=>weightPolicy(r).carry&&r.w>0?exactExtW(r):null;
 export const strengthWeightType=r=>{const p=weightPolicy(r);return p.carry||p.wt==='leg'?'leg':p.sideRaise||p.wt==='arm'&&p.limbs==='each'?'arm':'total'};
 export const enteredWeightLabel=r=>{const p=weightPolicy(r);return p.input==='implement'?'за гантель':p.input==='perSide'?(p.side==='leg'?'на ногу':'на руку'):'общий'};
+// Для выгрузки сохраняем исходную единицу измерения и подтверждённое количество, не производный вес.
+export const exportedWeightLabel=r=>{
+  if(isAssistW(r))return 'помощь';
+  const p=weightPolicy(r),label=enteredWeightLabel(r);
+  const confirmed = r.nd===1||r.nd===2 ? r.nd : p.fixedCount;
+  return confirmed&&(p.wt==='arm'||p.wt==='total')?`${label} · ${confirmed===1?'1 гантель':'2 гантели'}`:label;
+};
 export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const p=weightPolicy(r),n=ndOf(r);if(p.carry&&w>0){const load=exactExtW({...r,w});return load==null?`${fmt(w)} кг за гантель`:`${fmt(load)} кг на ногу`;}return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+(WTL[p.wt]??'')};
 // строки истории → строки с внешним весом (w) и вписанным (w1): все расчёты силы — по внешнему весу
 export const asExt=r=>{if(r&&r.w1!=null)return r;const w=extW(r);return w===r.w?r:{...r,w1:r.w,w}};
@@ -202,7 +209,7 @@ export const badge=c=>c==null?'<span class="flat">—</span>':`<span class="${c>
 export function csv(W){
   const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const L=[['Дата','Зал','Упражнение','Тренажёр','Подходы','Повторы','Вес кг','Вес считается','≈1ПМ','Уровень','Заметка'].join(';')];
-  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),isAssistW(it)?'помощь':enteredWeightLabel(it),fmt(e1Rec(it)&&Math.round(e1Rec(it)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
+  for(const w of [...W].sort((a,b)=>a.date<b.date?-1:1))for(const it of w.items||[])L.push([dShort(w.date)+'.'+w.date.slice(0,4),w.gym,it.ex,it.m?'да':'',it.s,it.r,fmt(it.w),exportedWeightLabel(it),fmt(e1Rec(it)&&Math.round(e1Rec(it)*10)/10),it.l,[it.v,it.n].filter(Boolean).join(' · ')].map(q).join(';'));
   return '﻿'+L.join('\r\n');
 }
 export const b64e=str=>{const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=32768)x+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(x)};

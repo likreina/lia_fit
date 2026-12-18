@@ -71,3 +71,29 @@ test('A1.1 diary volume: empty through 1,024 entries with no record multiplicati
     assert.equal(new Set(all.map(x=>x.id)).size,n);
   }
 });
+
+test('A1.1 Excel journal format can import 1,024 sessions without losing known counts or raw weights',async()=>{
+  const {parseDiary}=await import('../../assets/js/diary.js');
+  const {buildWorkbook}=await import('../../assets/js/export.js');
+  const ExcelJS=(await import('exceljs')).default;
+  const source=[
+    {ex:'Болгарские выпады',w:7.5,wt:'arm',nd:2,s:3,r:8},
+    {ex:'Болгарские выпады',w:15,wt:'total',nd:2,s:3,r:8},
+    {ex:'Болгарские выпады',w:7.5,wt:'arm',nd:1,s:3,r:8},
+    {ex:'Болгарские выпады',w:7.5,wt:'arm',s:3,r:8},
+  ];
+  const first={id:'spreadsheet',date:'2026-12-10',gym:'QA',items:source};
+  const sheet=buildWorkbook(ExcelJS,{W:[first],today:first.date}).getWorksheet('Журнал');
+  const samples=[2,3,4,5].map(i=>sheet.getRow(i).values.slice(1));
+  assert.deepEqual(samples.map(r=>r[7]),['за гантель · 2 гантели','общий · 2 гантели','за гантель · 1 гантель','за гантель']);
+  const rows=[sheet.getRow(1).values.slice(1),...Array.from({length:1024},(_,i)=>{
+    const row=samples[i%4].slice();
+    row[0]=new Date(Date.UTC(2023,0,i+1)).toISOString().slice(0,10);
+    return row;
+  })];
+  const imported=parseDiary(rows);
+  assert.equal(imported.workouts.length,1024); assert.equal(imported.bad.length,0);
+  const modes=imported.workouts.slice(0,4).map(w=>w.items[0]);
+  assert.deepEqual(modes.map(r=>[r.w,r.wt,r.nd]),source.map(r=>[r.w,r.wt,r.nd]));
+  assert.deepEqual(modes.map(({name,...r})=>tonOf({...r,ex:name})),[720,720,360,null]);
+});
