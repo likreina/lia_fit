@@ -8,12 +8,10 @@
 // ?home — показать эту страницу всё равно.
 try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|library|food|journal|body)$/.test(location.hash);
   if(!q.has('home')&&(old||localStorage.getItem('lia_tok')||localStorage.getItem('lia_fit_v1')))location.replace('../app/'+location.hash);
-  // язык выбран раньше — открыть готовую страницу на нём (/en/, /de/)
-  const H=document.documentElement,cur=H.dataset.staticLang||'ru',sl=localStorage.getItem('lia_lang');
-  if(sl&&sl!==cur&&/^(ru|en|de)$/.test(sl))location.replace((cur==='ru'?'':'../')+(sl==='ru'?'':sl+'/')+location.search);
-  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}
+  // Язык страницы задаёт её адрес (/, /en/, /de/), а не сохранённый выбор: явно открытая версия
+  // не уводит на другую (SEO-04). Выбор в переключателе запоминается для дневника.
+  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 </script>
-<style>.i18n-wait body{visibility:hidden}</style>
 <title>STREBIVO — Training, Ernährung und Sportanalyse</title>
 <meta name="description" content="STREBIVO — Training, Ernährung und Sportanalyse in einer App: Kraft, Laufen, Schwimmen, CrossFit und andere Sportarten. Läuft auf Handy und Computer ohne Installation.">
 <link rel="canonical" href="https://likreina.github.io/lia_fit/de/">
@@ -38,7 +36,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/landing.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/de/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"de","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://likreina.github.io/lia_fit/#organization","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","logo":"https://likreina.github.io/lia_fit/assets/icons/icon-512.png"},{"@type":"WebSite","@id":"https://likreina.github.io/lia_fit/#website","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","inLanguage":["ru","en","de"],"publisher":{"@id":"https://likreina.github.io/lia_fit/#organization"}},{"@type":"WebPage","@id":"https://likreina.github.io/lia_fit/de/#webpage","url":"https://likreina.github.io/lia_fit/de/","name":"STREBIVO — Training, Ernährung und Sportanalyse","inLanguage":"de","isPartOf":{"@id":"https://likreina.github.io/lia_fit/#website"},"about":{"@id":"https://likreina.github.io/lia_fit/#app"}},{"@type":"WebApplication","@id":"https://likreina.github.io/lia_fit/#app","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","applicationCategory":"HealthApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","publisher":{"@id":"https://likreina.github.io/lia_fit/#organization"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -218,6 +216,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <span>© 2026 STREBIVO</span>
     <a href="../app/">Tagebuch</a>
     <a href="https://github.com/likreina/lia_fit" rel="noopener">Quellcode</a>
+    <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
+    <a href="../" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
+    <a href="../en/" hreflang="en" lang="en" translate="no" data-lang-link="en">English</a>
+    <a href="./" hreflang="de" lang="de" translate="no" data-lang-link="de" aria-current="page">Deutsch</a>
   </div>
 </footer>
 
@@ -241,8 +243,13 @@ s.onchange = () => {
   if (!lang) return;
   try { localStorage.setItem('lia_lang', lang); } catch (e) { /* приватный режим */ }
   const st = document.documentElement.dataset.staticLang;
-  location.href = (st ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
+  location.href = (st && st !== 'ru' ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
 };
+// ссылки на другие языки в подвале: запомнить выбор и сохранить параметры (?home)
+for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
+  try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
+  if (location.search) a.search = location.search;
+});
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {
   const l = getLang(), sfx = ['en', 'de'].includes(l) ? '.' + l : '', th = document.documentElement.dataset.theme;

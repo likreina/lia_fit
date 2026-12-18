@@ -7,7 +7,8 @@ const {chromium} = require('@playwright/test');
 const {spawn} = require('node:child_process');
 const fs = require('node:fs');
 
-const SITE = 'https://likreina.github.io/lia_fit/';
+// адрес сайта — один на проект (seo.json)
+const SITE = require('../seo.json').site;
 const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', browser: 'de-DE'}};
 
 (async () => {
@@ -19,8 +20,15 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
     const c = await b.newContext({locale: browser, reducedMotion: 'reduce'});
     // язык — из настроек браузера (lia_lang не задаём: иначе корень сам уведёт на /en/)
     const p = await c.newPage();
+    // Русская страница закреплена за своим языком (data-static-lang="ru": её не переводит язык браузера,
+    // иначе Googlebot с en-US видит английский текст по русскому адресу). Для перевода снимаем метку на лету.
+    await p.route(u => new URL(u).pathname === '/', async r => {
+      const res = await r.fetch();
+      await r.fulfill({response: res, body: (await res.text()).replace(' data-static-lang="ru"', '')});
+    });
     await p.goto(`http://localhost:${port}/?home`);
-    await p.waitForFunction(() => !document.documentElement.classList.contains('i18n-wait'));
+    // перевод закончен, когда модуль страницы заполнил переключатель языка (после initI18n)
+    await p.waitForFunction(l => document.documentElement.lang === l && document.querySelector('#langsel option'), lang);
     await p.waitForTimeout(300);
     let html = await p.evaluate(({lang, locale, SITE}) => {
       const d = document, h = d.documentElement;
@@ -31,12 +39,23 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
       h.dataset.staticLang = lang;
       d.querySelectorAll('.in').forEach(e => { e.classList.remove('in'); });
       d.getElementById('langsel').innerHTML = '';
+      // ссылки на языковые версии: страница лежит в /<lang>/
+      for (const a of d.querySelectorAll('a[data-lang-link]')) {
+        const l = a.dataset.langLink;
+        a.setAttribute('href', l === lang ? './' : l === 'ru' ? '../' : '../' + l + '/');
+        if (l === lang) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      }
       const set = (sel, attr, v) => { const e = d.querySelector(sel); if (e) e.setAttribute(attr, v); };
       set('link[rel=canonical]', 'href', SITE + lang + '/');
       set('meta[property="og:url"]', 'content', SITE + lang + '/');
       set('meta[property="og:locale"]', 'content', locale);
       const ld = d.querySelector('script[type="application/ld+json"]');
-      if (ld) { const j = JSON.parse(ld.textContent); j.inLanguage = lang; j.url = SITE + lang + '/'; j.name = d.querySelector('meta[property="og:site_name"]').content; ld.textContent = JSON.stringify(j); }
+      // JSON-LD: страница своя на каждом языке, организация, сайт и приложение — общие
+      if (ld) {
+        const j = JSON.parse(ld.textContent), url = SITE + lang + '/';
+        for (const n of j['@graph']) if (n['@type'] === 'WebPage') Object.assign(n, {'@id': url + '#webpage', url, name: d.title, inLanguage: lang});
+        ld.textContent = JSON.stringify(j);
+      }
       return '<!DOCTYPE html>\n' + h.outerHTML + '\n';
     }, {lang, locale, SITE});
     // пути: страница лежит на уровень глубже
