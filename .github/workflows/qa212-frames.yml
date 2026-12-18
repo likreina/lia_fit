@@ -1,4 +1,4 @@
-name: Extract approved QA frames from run 50183975150
+name: Extract approved QA frames from run 50267307904
 on:
   push:
     branches: [codex/qa212-frames]
@@ -16,11 +16,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/likreina/lia_fit/actions/artifacts/17176998994/zip > report.zip
-          echo '3c9d57a5aa250eeb3ec369d2417e58e915f1dc0687abae85d877a5047454d35c  report.zip' | sha256sum -c
+          gh api repos/likreina/lia_fit/actions/artifacts/17212583634/zip > report.zip
+          echo '8d2e75b0ccd92a4aec1e072c2db9a41c720f7748ed2d8b76c3432301797debc8  report.zip' | sha256sum -c
           python3 - <<'PYTHON'
           import zipfile, pathlib, hashlib
-          files = ['cycle-dark-content-mobile-linux.png', 'cycle-dark-desktop-linux.png', 'cycle-dark-mobile-linux.png', 'cycle-light-content-mobile-linux.png', 'cycle-light-desktop-linux.png', 'cycle-light-mobile-linux.png', 'de-food-dark-content-mobile-linux.png', 'de-journal-dark-content-mobile-linux.png', 'de-journal-light-content-mobile-linux.png', 'de-today-dark-content-mobile-linux.png', 'de-today-dark-mobile-linux.png', 'de-today-light-content-mobile-linux.png', 'de-today-light-mobile-linux.png', 'empty-dark-content-mobile-linux.png', 'empty-dark-desktop-linux.png', 'empty-dark-mobile-linux.png', 'empty-light-content-mobile-linux.png', 'empty-light-desktop-linux.png', 'empty-light-mobile-linux.png', 'en-food-dark-content-mobile-linux.png', 'en-journal-dark-content-mobile-linux.png', 'en-journal-light-content-mobile-linux.png', 'en-today-dark-content-mobile-linux.png', 'en-today-dark-mobile-linux.png', 'en-today-light-content-mobile-linux.png', 'en-today-light-mobile-linux.png', 'first-run-dark-desktop-linux.png', 'food-dark-content-mobile-linux.png', 'food-dark-desktop-linux.png', 'food-light-desktop-linux.png', 'journal-dark-content-mobile-linux.png', 'journal-dark-desktop-linux.png', 'journal-light-content-mobile-linux.png', 'journal-light-desktop-linux.png', 'library-dark-area-desktop-linux.png', 'library-dark-content-mobile-linux.png', 'library-dark-desktop-linux.png', 'library-dark-mobile-linux.png', 'library-light-area-desktop-linux.png', 'library-light-content-mobile-linux.png', 'library-light-desktop-linux.png', 'library-light-mobile-linux.png', 'live-dark-desktop-linux.png', 'menu-dark-mobile-linux.png', 'menu-light-mobile-linux.png', 'narrow-journal-dark-content-mobile-linux.png', 'narrow-journal-light-content-mobile-linux.png', 'narrow-library-dark-content-mobile-linux.png', 'narrow-library-dark-mobile-linux.png', 'narrow-library-light-content-mobile-linux.png', 'narrow-library-light-mobile-linux.png', 'narrow-today-dark-content-mobile-linux.png', 'narrow-today-light-content-mobile-linux.png', 'plan-fact-dark-area-desktop-linux.png', 'plan-fact-dark-content-mobile-linux.png', 'plan-fact-dark-desktop-linux.png', 'plan-fact-dark-mobile-linux.png', 'plan-fact-light-content-mobile-linux.png', 'plan-fact-light-desktop-linux.png', 'plan-fact-light-mobile-linux.png', 'profile-dark-content-mobile-linux.png', 'profile-dark-desktop-linux.png', 'profile-dark-mobile-linux.png', 'profile-light-content-mobile-linux.png', 'profile-light-desktop-linux.png', 'profile-light-mobile-linux.png', 'program-dark-content-mobile-linux.png', 'program-dark-desktop-linux.png', 'program-dark-mobile-linux.png', 'program-light-content-mobile-linux.png', 'program-light-desktop-linux.png', 'program-light-mobile-linux.png', 'program-report-dark-area-desktop-linux.png', 'program-report-dark-area-mobile-linux.png', 'program-report-dark-content-mobile-linux.png', 'program-report-dark-desktop-linux.png', 'program-report-dark-mobile-linux.png', 'program-report-light-area-desktop-linux.png', 'program-report-light-area-mobile-linux.png', 'program-report-light-content-mobile-linux.png', 'program-report-light-desktop-linux.png', 'program-report-light-mobile-linux.png', 'progress-dark-content-mobile-linux.png', 'progress-dark-desktop-linux.png', 'progress-dark-mobile-linux.png', 'progress-light-content-mobile-linux.png', 'progress-light-desktop-linux.png', 'progress-light-mobile-linux.png', 'today-dark-content-mobile-linux.png', 'today-dark-desktop-linux.png', 'today-dark-mobile-linux.png', 'today-light-content-mobile-linux.png', 'today-light-desktop-linux.png', 'today-light-mobile-linux.png', 'wellness-dark-area-desktop-linux.png', 'wellness-dark-area-mobile-linux.png', 'wellness-dark-content-mobile-linux.png', 'wellness-dark-desktop-linux.png', 'wellness-dark-mobile-linux.png', 'wellness-light-area-desktop-linux.png', 'wellness-light-area-mobile-linux.png', 'wellness-light-content-mobile-linux.png', 'wellness-light-desktop-linux.png', 'wellness-light-mobile-linux.png', 'workout-form-dark-desktop-linux.png']
+          files = ['plan-fact-light-area-desktop-linux.png', 'workout-form-light-desktop-linux.png', 'live-light-desktop-linux.png', 'first-run-light-desktop-linux.png', 'food-light-content-mobile-linux.png', 'library-light-area-mobile-linux.png', 'en-food-light-content-mobile-linux.png', 'de-food-light-content-mobile-linux.png', 'library-dark-area-mobile-linux.png']
           out=pathlib.Path('approved')
           out.mkdir()
           z=zipfile.ZipFile('report.zip')
@@ -36,7 +36,7 @@ jobs:
               assert data.startswith(b'\x89PNG\r\n\x1a\n')
               (out/f).write_bytes(data)
               print(hashlib.sha256(data).hexdigest(),f)
-          assert len(list(out.iterdir()))==105
+          assert len(list(out.iterdir()))==9
           PYTHON
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
