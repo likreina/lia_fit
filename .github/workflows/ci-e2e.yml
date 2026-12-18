@@ -29,13 +29,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: ${{ inputs.lane != '' && '0' || '1' }}
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: github.event_name == 'pull_request' && inputs.lane == 'develop'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
