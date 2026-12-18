@@ -102,7 +102,7 @@ export function renderProfile() {
   const act = ACTIVITY.find(a => a[0] === +P.act), first = B[0], last = B[B.length - 1];
   const wd = [...W].map(w => w.date).sort(), progs = P.programs || [];
   const wg = +P.wgoal || 3;
-  const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
+  const row = (k, v, cls = '') => `<div class="${cls}"><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
   const nFix = C.canWrite() ? legacyFixes(W)[1] : 0;
   $('#pf_edit').textContent = tr(P.onb ? 'Изменить анкету' : 'Заполнить анкету');
   C.setHTML($('#pf_body'), `
@@ -126,7 +126,7 @@ export function renderProfile() {
       <dl class="pfdl">
         ${row('Цель', GOALS[P.goal] || '')}
         ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
-        ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '')}
+        ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '', 'pf-training-mode')}
         ${row('Активность', act ? `${act[1]}: ${act[2]}` : '')}
       </dl>
     </div>

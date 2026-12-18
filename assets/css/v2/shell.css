@@ -24,6 +24,8 @@ body { padding-inline-start:calc(var(--rail) + env(safe-area-inset-left)); paddi
   .toasts .msg button { max-inline-size:100%; overflow-wrap:anywhere; }
   html.kbopen .toasts:not(:empty) { margin-block-end:env(safe-area-inset-bottom); }
   html.kbopen #dock { display:none; }
+  /* Native selectors do not open the text keyboard; keep navigation available. */
+  html:not(.kbopen):has(#appView select:focus):not(:has(.ov.on form)) #dock .tabs { visibility:visible; transition:none; }
 }
 @media(min-width:600px) {
   #dock { position:sticky; bottom:0; }
@@ -64,6 +66,8 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
   }
 }
 @media(max-width:599px) {
+  /* Expanded links scroll with the page rather than covering the last rows. */
+  #sectionHead:has(#subnav[data-group=progress]:not([hidden]) #subToggle[aria-expanded=true]) { position:relative; }
   html[data-tab=profile] #subnav[data-group=profile] #subw a[aria-current=page] { display:none; }
   #subnav[data-group=progress] { padding-block:var(--s1); }
   #subnav[data-group=progress] #subToggle {
@@ -524,6 +528,7 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 .profile-layout .pfcard .pfdl { margin:0; gap:var(--s1) var(--s2); }
 .profile-layout .pfcard .pfdl:not(.pf-pair) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .profile-layout .pfcard .pf-group .pfdl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.profile-layout .pfcard .pf-training-mode { grid-column:1/-1; }
 .profile-layout .pfcard .pf-completion { margin:0 0 var(--s2); }
 .profile-layout .pfcard > h3 { margin-block:0 var(--s0); }
 .profile-layout .pf-group { border-block-start:1px solid var(--line); margin-block-start:var(--s2); padding-block-start:var(--s2); }

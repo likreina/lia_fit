@@ -196,6 +196,8 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;borde
 
 /* ---------- тосты ---------- */
 .toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:32;display:grid;gap:8px;width:min(440px,calc(100% - 32px));pointer-events:none}
+.modal-msg{position:relative;margin-block:8px;overflow-wrap:anywhere}
+.modal-msg button{max-inline-size:100%;white-space:normal}
 .msg{padding:13px 18px;border-radius:var(--r);background:var(--ink);color:var(--bg);box-shadow:var(--sh2);font-weight:500;text-align:center}
 .msg.has-act{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;padding:6px 6px 6px 18px}
 .msg button{flex:none;min-height:44px;border:0;background:color-mix(in oklab,var(--bg) 16%,transparent);color:var(--bg);font-weight:700}
