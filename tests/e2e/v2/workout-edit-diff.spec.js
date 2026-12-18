@@ -41,15 +41,6 @@ async function openEditor(page,repo,lang,w,h){
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
   await expect.poll(()=>stored(page)).toEqual(original);
   await page.locator('#wk [data-card="'+id+'"]').press('Enter');
-  const menu=page.locator('#workoutDetailActions #routeMore');
-  if(await menu.isVisible()){
-    await menu.press('Enter');
-    const edit=page.locator('#routeMenu [data-ed="'+id+'"]');
-    await expect(edit).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(form(page)).toBeVisible();
-    return menu;
-  }
   const edit=page.locator('#workoutDetailBody [data-ed="'+id+'"]');
   await edit.press('Enter');
   await expect(form(page)).toBeVisible();

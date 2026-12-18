@@ -102,8 +102,10 @@ export async function startJournalWorkout(page) {
 
 // Команды карточки на компьютере — в её шапке; на телефоне прежние кнопки.
 export async function workoutAction(page, selector) {
-  const trigger = page.locator('#workoutDetailActions #routeMore');
-  if (await trigger.isVisible()) {
+  const visible = page.locator('#workoutDetailBody').locator(selector);
+  if (await visible.isVisible()) return visible;
+  const trigger = page.locator('#routeMore');
+  if (await page.locator('#routeMenu').locator(selector).count() && await trigger.isVisible()) {
     if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
     return page.locator('#routeMenu').locator(selector);
   }

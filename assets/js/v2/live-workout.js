@@ -11,7 +11,7 @@ const copy = {
   exit:['Выйти без сохранения','Exit without saving','Ohne Speichern verlassen'],
   settings:['Параметры тренировки','Workout details','Trainingsdetails'],
   settingsNamed:['{0} · Параметры тренировки','{0} · Workout details','{0} · Trainingsdetails'],
-  exercises:['Упражнения · любой порядок','Exercises · any order','Übungen · freie Reihenfolge'],
+  exercises:['Упражнения','Exercises','Übungen'],
   addExercise:['Упражнение','Exercise','Übung'], search:['Поиск','Search','Suchen'],
   progress:['{0} из {1}','{0} of {1}','{0} von {1}'], totals:['{0} из {1} подходов','{0} of {1} sets','{0} von {1} Sätzen'],
   started:['начато','started','begonnen'], ready:['готово','done','fertig'],
@@ -29,9 +29,10 @@ const copy = {
   noSets:['Все подходы сделаны','All sets done','Alle Sätze erledigt'],
   noSetsHint:['Перейди к следующему упражнению или добавь подход.','Go to the next exercise or add a set.','Wechsle zur nächsten Übung oder füge einen Satz hinzu.'],
   setsLabel:['Подходы упражнения','Exercise sets','Sätze der Übung'],
+  enterWeight:['Введи вес для этого подхода','Enter the weight for this set','Gib das Gewicht für diesen Satz ein'],
   next:['Далее','Next','Weiter'], nextExercise:['Следующее упражнение','Next exercise','Nächste Übung'],
   addSet:['Подход','Set','Satz'], addSetFeedback:['Подход добавлен','Set added','Satz hinzugefügt'],
-  coach:['Тренер','Coach','Trainer'], previous:['Прошлый раз','Last time','Letztes Mal'],
+  coach:['План тренера','Coach’s plan','Trainerplan'], previous:['Прошлый раз','Last time','Letztes Mal'],
   record:['Рекорд','Record','Rekord'], suggested:['Совет','Suggestion','Vorschlag'],
   mismatch:['Прошлый результат несопоставим','Previous result is not comparable','Der vorherige Eintrag ist nicht vergleichbar'],
   mismatchWhy:['Другой зал, оборудование или условия. Вес не подставлен.','Different gym, equipment or conditions. No weight was filled in.','Anderes Studio, Gerät oder andere Bedingungen. Kein Gewicht übernommen.'],
@@ -245,6 +246,6 @@ export function exerciseNavHtml(list,current) {
   return `<p class="lv-strip-label">${ue('exercises')}</p>${list.map((e,i)=>{
     const n=e.sets.filter(s=>s.done).length, total=e.sets.length;
     const state=total&&n===total?ux('ready'):n?ux('started'):'';
-    return `<button type="button" data-live-ex="${i}" aria-pressed="${i===current}"><b><span aria-hidden="true">${i+1}. </span>${esc(tr(e.ex))}</b><small>${ue('progress',n,total)}${state?' · '+esc(state):''}</small></button>`;
+    return `<button type="button" data-live-ex="${i}" aria-pressed="${i===current}"><b><span aria-hidden="true">${i+1}. </span>${esc(tr(e.ex))}</b><small class="lv-exercise-progress" title="${esc(state||ux('setsLabel'))}">${ue('progress',n,total)}</small></button>`;
   }).join('')}<button type="button" data-live-search><b>${uxIcon('plus')}${ue('addExercise')}</b><small>${ue('search')}</small></button>`;
 }

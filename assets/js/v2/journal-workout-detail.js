@@ -1,7 +1,8 @@
-import {esc,dLong,fmt,gymName,workoutTon,wTxt,sr,ndAmb} from '../core.js';
-import {condText,isAssistW} from '../exercises.js';
+import {esc,dLong,fmt,gymName,workoutTon,workoutTonUnsure,workSets,wTxt,sr,ndAmb} from '../core.js';
+import {isAssistW} from '../exercises.js';
+import {exerciseAssignment,exerciseConditionLabels} from '../exercise-annotations.js';
 import {VKEYS} from '../live-core.js';
-import {tr} from '../i18n.js';
+import {tr,t} from '../i18n.js';
 import {realLoad} from '../machines.js';
 import {fmtTon} from '../muscles.js';
 import {journalDuration} from './journal-units.js';
@@ -23,12 +24,16 @@ export function journalExerciseGroups(items) {
 const tag=(name,label,title)=>`<span class="tag ${name}" title="${esc(tr(title))}">${esc(tr(label))}</span>`;
 const note=value=>value?`<small class="journal-training-annotation">${esc(value)}</small>`:'';
 
-function exerciseCard(rows,machines){
-  const it=rows[0],variant=it.v||((it.src||VKEYS.some(key=>it[key]!=null))?condText(it).split(', ').map(tr).join(', '):'');
+function exerciseCard(rows,machines,previous,owner){
+  const it=rows[0], assignment=exerciseAssignment(it,previous);
+  const variant=(it.v||it.src||it.was||VKEYS.some(key=>it[key]!=null))?exerciseConditionLabels(it).map(tr).join(', '):'';
+  const uncertain=rows.map((row,i)=>({row,ii:owner.offset+i})).filter(({row})=>ndAmb(row));
+  const clarify=owner.can?uncertain.map(({row,ii})=>
+    `<button type="button" class="ghost sm journal-training-clarify" data-ie="${owner.id}" data-ii="${ii}" data-iex="${esc(row.ex)}">${esc(uncertain.length>1?t('Указать число гантелей · запись {0}',ii+1):tr('Указать число гантелей'))}</button>`).join(''):'';
   const conditions=[
-    it.was?`<p class="journal-training-callout">${esc(tr('Замена'))}: <span>${esc(it.was)}</span></p>`:'',
-    it.src?`<p class="journal-training-callout">${esc(tr('Другой вариант'))}: <span>${esc(variant||it.ex)}</span></p>`:variant?note(variant):'',
-    rows.some(ndAmb)?`<p class="journal-training-callout">${esc(tr('Не указано, одна гантель или две.'))}</p>`:'',
+    assignment?.kind==='replacement'?`<p class="journal-training-callout">${esc(tr('Замена'))}: <span>${esc(assignment.source)}</span></p>`:'',
+    note(variant),
+    uncertain.length?`<div class="journal-training-callout"><p>${esc(tr('Не указано, одна гантель или две.'))}</p>${clarify}</div>`:'',
   ].join('');
   let seq=0;
   const result=rows.flatMap(row=>{
@@ -49,19 +54,27 @@ function exerciseCard(rows,machines){
 export function renderJournalStrengthDetail(w,machines,can,named){
   const items=w.items||[],id=esc(w.id),date=dLong(w.date),gym=gymName(w.gym);
   const duration=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength');
-  const sets=items.reduce((n,it)=>n+(Array.isArray(it.sets)&&it.sets.length?it.sets.length:count(it)),0);
-  const ton=workoutTon(w);
+  // A1-D04: только рабочие подходы, разминка не считается (core.js: workSets); тоннаж без записей с неизвестным числом гантелей — с пометкой
+  const sets=items.reduce((n,it)=>n+workSets(it).length,0);
+  const ton=workoutTon(w),unsure=workoutTonUnsure(w),cards=journalExerciseGroups(items);
   const facts=[
     ['Упражнения',items.length?String(items.length):''],['Время',duration],
     ['Ккал',w.kcal>0?fmt(w.kcal):''],['Пульс ср.',w.hr>0?fmt(w.hr):''],
-    ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0?fmtTon(ton):''],
+    ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0||unsure?[ton>0?fmtTon(ton):'',unsure?tr(`тоннаж неполный: ${unsure} без числа гантелей`):''].filter(Boolean).join(' · '):''],
   ].filter(([,value])=>value);
+  let offset=0;
+  const exercises=cards.map((card,i)=>{
+    const html=exerciseCard(card.rows,machines,cards[i-1]?.rows.at(-1),{id,can,offset});
+    offset+=card.rows.length;
+    return '<li>'+html+'</li>';
+  }).join('');
   return `<article class="panel wkc work-detail journal-training${w.arch?' arch':''}" data-id="${id}">
     <div class="journal-training-summary">
       ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}${gym?`<p class="note">${esc(gym)}</p>`:''}
       ${w.arch?tag('tarch','архив','Архив: видно в истории, но не учитывается в советах, рекордах и целях'):''}${w.preg?tag('tpreg','🤰 беременность','Тренировка во время беременности'):''}
       ${facts.length?`<dl class="journal-facts">${facts.map(([label,value])=>`<div><dt>${esc(tr(label))}</dt><dd>${esc(tr(value))}</dd></div>`).join('')}</dl>`:''}
     </div>
-    ${items.length?`<ul class="journal-sets journal-training-exercises" role="list">${journalExerciseGroups(items).map(card=>'<li>'+exerciseCard(card.rows,machines)+'</li>').join('')}</ul>`:''}
-    ${can?`<div class="acts"><button type="button" data-ed="${id}">${esc(tr('Изменить'))}</button><button type="button" data-cp="${id}">${esc(tr('Повторить'))}</button><details class="xmore"><summary aria-label="${esc(tr('Ещё действия с тренировкой от '+date))}">${esc(tr('Ещё'))} <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" data-share="${id}">${esc(tr('Поделиться'))}</button><button type="button" data-tpl="${id}">${esc(tr('Сохранить как шаблон'))}</button><button type="button" data-del="${id}">${esc(tr('Удалить'))}</button></div></details></div>`:''}</article>`;
+    ${can?`<div class="acts"><button type="button" data-ed="${id}">${esc(tr('Изменить'))}</button><button type="button" data-cp="${id}">${esc(tr('Повторить'))}</button><details class="xmore"><summary aria-label="${esc(tr('Ещё действия с тренировкой от '+date))}">${esc(tr('Ещё'))} <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" data-share="${id}">${esc(tr('Поделиться'))}</button><button type="button" data-tpl="${id}">${esc(tr('Сохранить как шаблон'))}</button><button type="button" data-del="${id}">${esc(tr('Удалить'))}</button></div></details></div>`:''}
+    ${items.length?`<ul class="journal-sets journal-training-exercises" role="list">${exercises}</ul>`:''}
+  </article>`;
 }

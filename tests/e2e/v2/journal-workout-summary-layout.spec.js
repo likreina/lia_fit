@@ -16,7 +16,7 @@ const bounds=body=>body.evaluate(b=>{
 });
 
 for(const [theme,lang] of [['light','ru'],['dark','de']]){
-  test('UX-07 · сводка справа в широкой карточке, под шапкой в узкой '+lang,async({page,repo,errors},testInfo)=>{
+  test('UX-07 · сводка и действия перед подходами на всех ширинах '+lang,async({page,repo,errors},testInfo)=>{
     Object.assign(repo.data,{workouts:[record],profile:{acts:[activity],sports:[{id:'strength'},{id:'run'}]}});
     await page.setViewportSize({width:1280,height:800});
     await withToken(page);
@@ -36,18 +36,11 @@ for(const [theme,lang] of [['light','ru'],['dark','de']]){
       const {body,summary,exercises,actions,overflow}=await bounds(detail(page));
       expect(overflow).toBeLessThanOrEqual(0);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-      if(width>=1280){
-        expect(body).toBeGreaterThanOrEqual(576);
-        expect(Math.abs(summary.y-exercises.y)).toBeLessThanOrEqual(1);
-        expect(summary.x-exercises.x-exercises.w).toBeCloseTo(16,0);
-        expect(exercises.w).toBeGreaterThanOrEqual(279.5);
-        expect(summary.w).toBeGreaterThanOrEqual(279.5);
-        expect(actions.x).toBeCloseTo(summary.x,0);
-        expect(actions.y).toBeLessThan(exercises.y+exercises.h);
-      }else{
-        expect(summary.x).toBeCloseTo(exercises.x,0);
-        expect(exercises.y).toBeGreaterThan(summary.y);
-      }
+      expect(body).toBeGreaterThan(0);
+      expect(summary.x).toBeCloseTo(exercises.x,0);
+      expect(exercises.y).toBeGreaterThan(summary.y);
+      expect(actions.x).toBeCloseTo(summary.x,0);
+      expect(actions.y+actions.h).toBeLessThanOrEqual(exercises.y);
       if(width===1280||width===320){
         await page.screenshot({path:testInfo.outputPath('workout-summary-'+width+'.png')});
       }
@@ -55,21 +48,13 @@ for(const [theme,lang] of [['light','ru'],['dark','de']]){
     await page.setViewportSize({width:1280,height:800});
     // CSS viewport metrics can settle before the shell moves the shared menu
     // out of the phone header and closes it for the desktop breakpoint.
-    const desktopActions=page.locator('#workoutDetailActions');
-    const menu=desktopActions.locator('#routeMore'), options=desktopActions.locator('#routeMenu');
-    await expect(menu).toBeVisible();
-    await expect(menu).toHaveAttribute('aria-expanded','false');
-    await menu.press('Enter');
-    await expect(options).toBeVisible();
-    await expect(menu).toHaveAttribute('aria-expanded','true');
-    const edit=options.locator('[role=menuitem][data-ed="'+record.id+'"]');
+    const edit=detail(page).locator('.acts [data-ed="'+record.id+'"]');
     await expect(edit).toBeVisible();
-    await expect(edit).toBeFocused();
-    await page.keyboard.press('Enter');
+    await edit.press('Enter');
     await expect(page.locator('#ov.on')).toHaveAttribute('data-mode','edit');
     await expect(page.locator('#fd')).toHaveValue(record.date);
     await page.keyboard.press('Escape');
-    await expect(menu).toBeFocused();
+    await expect(edit).toBeFocused();
     await page.goBack();
     await expect(row(page,record.id)).toBeFocused();
     await row(page,'activity:'+activity.id).press('Enter');

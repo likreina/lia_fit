@@ -44,15 +44,8 @@ async function openWorkout(page,repo,lang='ru',initial=workout) {
   await expect.poll(()=>storageWorkout(page)).toEqual(initial);
   await expect(page.locator('#st')).toContainText({ru:'Сохранено',en:'Saved',de:'Gespeichert'}[lang]);
   await page.locator('#wk [data-card="'+id+'"]').press('Enter');
-  const desktop=await page.locator('#workoutDetailActions #routeMore').isVisible();
-  const opener=desktop?page.locator('#workoutDetailActions #routeMore'):page.locator('#workoutDetailBody [data-ed="'+id+'"]');
-  if(desktop){
-    await opener.press('Enter');
-    const edit=page.locator('#routeMenu [data-ed="'+id+'"]');
-    await expect(edit).toBeVisible();
-    await expect(edit).toBeFocused();
-    await page.keyboard.press('Enter');
-  }else await opener.press('Enter');
+  const opener=page.locator('#workoutDetailBody [data-ed="'+id+'"]');
+  await opener.press('Enter');
   await expect(page.locator('#ov.on')).toHaveAttribute('data-mode','edit');
   return opener;
 }

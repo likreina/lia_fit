@@ -1,3 +1,5 @@
+import {planWeightText} from './plan-weight-copy.js';
+import {isAssistW} from '../exercises.js';
 // Read-only layout of the authoritative program queue. All operations stay in program-ui.
 import {esc} from '../core.js';
 import {catalogEntry} from '../exercises.js';
@@ -33,10 +35,11 @@ function layoutRows(day,slot,items,risk){
     const sets=Array.isArray(cell?.sets)&&cell.sets.length&&cell.sets.every(x=>Number.isFinite(x?.w)&&Number.isFinite(x?.r))?cell.sets:null;
     const details=sets?sets.map(x=>`${kg(x.w)} × ${fmt.format(x.r)}`).join(' · '):cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:'');
     const load=(!sets&&Number.isFinite(it.w))?it.w:(!sets&&Number.isFinite(cell?.w)?cell.w:null);
-    const hint=load==null&&!sets&&matching?.prev&&matching.ex===name&&Number.isFinite(matching.w)&&matching.w>0
-      ?t('Подсказка по нагрузке: {0}',t('≈ {0} кг',fmt.format(matching.w))):'';
+    const advice=load==null&&!sets&&matching?.guide?matching.guide:null;
+    const copy=advice?planWeightText(advice,matching.wt,isAssistW(matching)):'';
+    const numeric=Number.isFinite(advice?.w);
     return {name,details:[details,load==null?'':kg(load)].filter(Boolean).join(' · '),
-      hint,s:sets?.length||cell?.s,risk:risk(name)};
+      hint:numeric?copy:'', guidance:numeric?'':copy,s:sets?.length||cell?.s,risk:risk(name)};
   });
 }
 
@@ -53,10 +56,10 @@ export function programNextHTML({program,slot,progress,items,dayName,risk,action
     <div class="ux08-day"><p class="ovpk">${esc(tr('Следующая'))} · ${esc(c.week(slot.w))}</p>
     <h3 id="pgnh" translate="no">${esc(title)}</h3><p class="note">${esc(c.count(rows.length,sets))}</p></div>
     ${progress.skipped?`<p class="ux08-skip-note"><b>${esc(c.skipped(progress.skipped))}</b> · ${esc(c.skippedNote)}</p>`:''}
-    <ol class="pglist ux08-exercises">${rows.map(({name,details,hint,risk},i)=>`<li>
+    <ol class="pglist ux08-exercises">${rows.map(({name,details,hint,guidance,risk},i)=>`<li>
       <div class="ux08-ex-name"><span aria-hidden="true">${i+1}.</span> ${literal(catalogEntry(name)?tr(name):name,'strong')}${risk}</div>
       ${details?`<p class="ux08-assigned">${clip}<span>${esc(tr('Назначено'))}: <b>${esc(details)}</b></span></p>`:''}
-      ${hint?`<p class="note ux08-load-hint">${esc(hint)}</p>`:''}
+      ${hint?`<p class="note ux08-load-hint">${esc(hint)}</p>`:guidance?`<p class="note ux08-load-reference" translate="no">${esc(guidance)}</p>`:''}
     </li>`).join('')}</ol>${actions?`<div class="ux08-actions">${actions}</div>`:''}</section>`;
 }
 

@@ -39,7 +39,7 @@ for(const [lang,fallback,month] of matrix){
     expect(box.width).toBeGreaterThanOrEqual(200);
     await row.press('Enter');
     await expect(detail).toBeVisible();
-    const paneTitle=width<1024?page.locator('#sectionTitle'):detail.locator('#workoutDetailTitle');
+    const paneTitle=page.locator('#sectionTitle');
     await expect(paneTitle).toHaveText('QA Lift');
     await expect(paneTitle).toBeFocused();
     await expect(detail.locator('[data-ed="qa-lift"]')).toHaveCount(1);
@@ -52,7 +52,7 @@ for(const [lang,fallback,month] of matrix){
     }
     else {
       await expect(row).toHaveAttribute('aria-expanded','true');
-      await row.click(); // текущая карточка не создаёт вторую запись в истории
+      await expect(journal).toBeHidden();
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.goBack();
@@ -127,5 +127,41 @@ test('UX-02 · точка графика открывает именно зап�
   await svg.click();
   await expect(page).toHaveURL(/#journal\?workout=qa-/);
   await expect(page.locator('#workoutDetailBody .journal-sets')).toBeVisible();
+  expect(repo.puts).toHaveLength(0);
+});
+
+test('Desktop workout has a distinct detail card, with metrics and actions before the sets',async({page,repo},info)=>{
+  fixtures(repo);
+  await page.setViewportSize({width:1680,height:900});
+  await withToken(page);
+  await page.addInitScript(()=>{localStorage.setItem('lia_theme','dark');localStorage.setItem('lia_disc','1');});
+  await page.goto('/app/#journal');
+  await page.locator('#wk [data-card="qa-lift"]').click();
+  const detail=page.locator('#workoutCard');
+  const metrics=detail.locator('.journal-training-summary'), exercise=detail.locator('.journal-training-exercise').first();
+  await expect(exercise).toBeVisible();
+  const [m,x]=await Promise.all([metrics.boundingBox(),exercise.boundingBox()]);
+  expect(m.y+m.height).toBeLessThanOrEqual(x.y);
+  expect(Math.abs(m.width-x.width)).toBeLessThanOrEqual(1);
+  expect(await detail.evaluate(el=>getComputedStyle(el).overflowY)).toBe('visible');
+  const [card,edit] = await Promise.all([detail.boundingBox(),detail.locator('[data-ed=qa-lift]').boundingBox()]);
+  await expect(page.locator('#journalSplit > .wkscroll')).toBeHidden();
+  await expect(page.locator('#jall')).toBeHidden();
+  await expect(page.locator('#jres')).toBeHidden();
+  await expect(page.getByRole('button',{name:'К журналу'})).toBeVisible();
+  expect(edit.y+edit.height).toBeLessThan(x.y);
+  expect(await detail.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('1px');
+  const write = await page.locator('#sectionHead .sectionRow').boundingBox();
+  expect(write.x+write.width).toBeLessThanOrEqual(1680);
+  expect(Math.abs(write.x-card.x)).toBeLessThanOrEqual(2);
+  await page.screenshot({path:info.outputPath('journal-dark-desktop.png')});
+  await page.getByRole('button',{name:'К журналу'}).click();
+  await expect(page.locator('#wk [data-card=qa-lift]')).toBeFocused();
+  await page.goForward();
+  await expect(detail).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(detail.locator('[data-ed=qa-lift]')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await page.screenshot({path:info.outputPath('journal-dark-mobile.png')});
   expect(repo.puts).toHaveLength(0);
 });

@@ -117,8 +117,8 @@
 #lv .ux04 :is(.lvmenu,.lvvar,.lvsteps,.lvamb,.lvwas) button { min-height:44px; min-width:44px; }
 #lv .ux04 .lvmenu { position:relative; z-index:1; padding:6px; border:1px solid var(--line); background:var(--card); border-radius:var(--r); margin-bottom:8px; }
 #lv .ux04 .lv-mode {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-height:44px; margin:4px 0 8px;
-  padding:2px; border:1px solid var(--line); border-radius:var(--rs);
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-height:44px; margin:8px 0 12px;
+  padding:4px; gap:4px; border:1px solid var(--line); border-radius:var(--rs);
 }
 #lv .ux04 .lv-mode button {
   min-height:44px; min-width:0; border:0; border-radius:var(--rs); padding:2px 6px;
@@ -134,11 +134,11 @@
 }
 #lv .ux04 .lv-set-heading { margin:0 0 6px; font-weight:700; font-size:var(--lv-body); line-height:20px; font-family:var(--display); }
 #lv .ux04 .lv-set-heading .note { margin:3px 0 0; font-weight:400; }
-#lv .ux04 .lv-guides { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:2px 0 6px; overflow-wrap:normal; }
+#lv .ux04 .lv-guides { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 10px; overflow-wrap:normal; }
 #lv .ux04 .lv-ref {
-  display:inline-flex; gap:3px; align-items:center; justify-content:center; flex:none;
+  display:inline-flex; gap:5px; align-items:center; justify-content:center; flex:0 0 auto; max-width:100%;
   min-height:28px; border-radius:var(--rs); border:1px solid var(--line); background:var(--soft); color:var(--ink);
-  padding:2px 5px; white-space:nowrap; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text);
+  padding:4px 8px; white-space:normal; overflow-wrap:anywhere; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text);
 }
 #lv .ux04 .lv-ref svg { width:15px; height:15px; }
 #lv .ux04 .lv-ref-coach { background:var(--ink); color:var(--bg); border-color:var(--ink); }
@@ -258,16 +258,27 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 }
 @media (min-width:900px) {
   #lv .dlg.ux04 {
-    grid-template:"strip head footer" var(--lv-header) "strip main footer" minmax(0,1fr) / 280px minmax(0,1fr) 320px;
+    grid-template:"strip head footer" var(--lv-header) "strip main footer" minmax(0,1fr) / 280px minmax(0,1fr) minmax(0,320px);
   }
   #lv .ux04 .lv-exercise-strip {
     display:flex; flex-direction:column; align-items:stretch; overflow:auto; gap:3px; padding:12px;
     border-bottom:0; border-inline-end:1px solid var(--line);
   }
   #lv .ux04 .lv-strip-label { display:block; margin:4px 0; color:var(--mute); font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
-  #lv .ux04 .lv-exercise-strip button { display:flex; justify-content:space-between; min-height:56px; max-width:none; gap:8px; border-radius:var(--rs); border:1px solid transparent; font-weight:600; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); }
+  #lv .ux04 .lv-exercise-strip button { display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center; min-height:56px; max-width:none; gap:8px; border-radius:var(--rs); border:1px solid transparent; font-weight:600; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); }
+  #lv .ux04 .lv-exercise-strip button b { white-space:normal; overflow-wrap:anywhere; text-align:start; }
+  #lv .ux04 .lv-exercise-strip .lv-exercise-progress {
+    min-width:8ch; overflow:visible; text-align:end; white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  #lv .ux04 .lvbar { gap:8px; }
+  #lv .ux04 .lv-set-action { flex:1 1 130px; white-space:normal; overflow-wrap:anywhere; }
   #lv .ux04 .lv-exercise-strip button[aria-pressed=true] { border-color:var(--line); color:var(--ink); background:var(--card); }
   #lv .ux04 .lv-content { padding:24px 32px; }
   #lv .ux04 .lvfoot { border-top:0; border-inline-start:1px solid var(--line); align-content:start; gap:8px; padding:18px 14px; }
   #lv .ux04 .lvrest { gap:6px; }
 }
+
+#lv .ux04 .lvwas { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:8px 0 12px; }
+#lv .ux04 .lvwas button { flex:0 1 auto; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+#lv .ux04 .lv-ref-plan-note { color:var(--mute); justify-content:flex-start; }
+#lv .ux04 .lv-ref svg { flex:none; }

@@ -79,7 +79,7 @@ test('цикл: только на устройстве, прогноз и ден
   await expect(page.locator('#cy_now')).toContainText('Следующие месячные');
   expect((await axe(page)).violations).toEqual([]);
   await page.goto('/app/');
-  await expect(page.locator('#ovtoday .cyline')).toContainText('День 12 цикла');
+  await expect(page.locator('.today-cycle-note .cyline')).toContainText('День 12 цикла');
   expect(JSON.stringify(repo.puts)).not.toContain('2026-11-01');
 });
 

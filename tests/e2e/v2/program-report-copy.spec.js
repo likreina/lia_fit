@@ -7,12 +7,12 @@ const planned = 'Ягодичный мост со штангой';
 const custom = 'Со штангой';
 const coach = 'Искусственный тестовый тренер';
 const copies = {
-  ru: {first:'Первый', latest:'Последний', single:'Первый результат', last:'Последний результат', score:'+25 % по ≈1ПМ',
-    equipment:'Со штангой', reps:'+2 повт.', load:'+25 % рабочего веса', kg:'кг', explanation:'подходы до 10 повторов', group:'Результаты упражнений'},
-  en: {first:'First', latest:'Latest', single:'First result', last:'Latest result', score:'+25 % by ≈1RM',
-    equipment:'With a barbell', reps:'+2 reps', load:'+25 % working weight', kg:'kg', explanation:'sets of up to 10 reps', group:'Exercise results'},
-  de: {first:'Erstes', latest:'Letztes', single:'Erstes Ergebnis', last:'Letztes Ergebnis', score:'+25 % nach ≈1RM',
-    equipment:'Mit Langhantel', reps:'+2 Wdh.', load:'+25 % Arbeitsgewicht', kg:'kg', explanation:'Sätze mit bis zu 10 Wiederholungen', group:'Übungsergebnisse'},
+  ru: {first:'Первый', latest:'Последний', single:'Первый результат', last:'Последний результат', score:'≈1ПМ: +25%',
+    equipment:'Со штангой', reps:'Повторы: +25%', load:'Рабочий вес: +25%', kg:'кг', explanation:'подходы до 10 повторов', group:'Результаты упражнений'},
+  en: {first:'First', latest:'Latest', single:'First result', last:'Latest result', score:'≈1RM: +25%',
+    equipment:'With a barbell', reps:'Reps: +25%', load:'Working weight: +25%', kg:'kg', explanation:'sets of up to 10 reps', group:'Exercise results'},
+  de: {first:'Erstes', latest:'Letztes', single:'Erstes Ergebnis', last:'Letztes Ergebnis', score:'≈1RM: +25%',
+    equipment:'Mit Langhantel', reps:'Wiederholungen: +25%', load:'Arbeitsgewicht: +25%', kg:'kg', explanation:'Sätze mit bis zu 10 Wiederholungen', group:'Übungsergebnisse'},
 };
 for (const [lang, labels] of Object.entries(copies)) {
   test(`UX-10 report copy and unchanged comparison · ${lang}`, async ({page, repo, errors}, info) => {
@@ -40,23 +40,27 @@ for (const [lang, labels] of Object.entries(copies)) {
     await expect(a.locator('.pgrxfl small')).toHaveText([labels.first,labels.latest]);
     await expect(a.locator('.pgrxfl')).toContainText(`40 ${labels.kg} × 8`);
     await expect(a.locator('.pgrxfl')).toContainText(`50 ${labels.kg} × 8`);
-    await expect(a.locator('.pgrxt')).toHaveText(labels.score);
-    await expect(row(reps).locator('.pgrxt')).toHaveText(labels.reps);
-    await expect(row(long).locator('.pgrxt')).toHaveText(labels.load);
+    await expect(a.locator('summary [data-metric=max]')).toHaveText(labels.score.replace(':',''));
+    await expect(row(reps).locator('summary [data-metric=reps]')).toHaveText(labels.reps.replace(':',''));
+    await expect(row(long).locator('summary [data-metric=weight]')).toHaveText(labels.load.replace(':',''));
     await expect(lone.locator('.pgrxn b')).toHaveText(custom);
     await expect(lone.locator('.pgrxfl small')).toHaveText([labels.single]);
     await expect(lone.locator('.pgrxfl')).not.toContainText('→');
     const expander = a.locator('summary');
-    const [more, less] = {ru: ['История вариантов', 'Скрыть историю вариантов'], en: ['Variation history', 'Hide variation history'], de: ['Variantenverlauf', 'Variantenverlauf ausblenden']}[lang];
+    const [more, less] = {ru: ['История тренировок', 'Скрыть историю тренировок'], en: ['Workout history', 'Hide workout history'], de: ['Trainingsverlauf', 'Trainingsverlauf ausblenden']}[lang];
     await expect(expander.locator('.pgvh-show')).toBeVisible();
     await expect(expander.locator('.pgvh-show')).toHaveText(more);
     await expander.click();
     await expect(expander.locator('.pgvh-hide')).toBeVisible();
     await expect(expander.locator('.pgvh-hide')).toHaveText(less);
     await expect(a.locator('.pgvh .pgvhn b')).toHaveText(labels.equipment);
-    await expect(a.locator('.pgvh .pgvhr b')).toHaveText(labels.score);
+    await expect(a.locator('.pgvh [data-metric=max]')).toHaveCount(0);
+    await expect(a.locator('.pg-session-history li')).toHaveCount(2);
     if (lang !== 'ru') await expect(report.locator('.pgtiles')).not.toContainText(/[А-Яа-яЁё]/);
-    await expect(report.locator(':scope > p.note:last-of-type')).toContainText(labels.explanation);
+    const criteria=report.locator('.pg-criteria');
+    await criteria.locator('summary').click();
+    await expect(criteria.locator('p').first()).toBeVisible();
+    await expect(criteria).toContainText(labels.explanation);
 
     const [pop]=await Promise.all([page.context().waitForEvent('page'),report.locator('[data-ppdf]').click()]);
     await expect(pop.locator('html')).toHaveAttribute('lang',lang);
@@ -88,8 +92,8 @@ for (const [lang, labels] of Object.entries(copies)) {
     ws.eachRow(r=>out.push(r.values));
     expect(ws.getCell('E1').text).toBe(labels.single);
     expect(ws.getCell('F1').text).toBe(labels.last);
-    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([custom,planned,`40 ${labels.kg} × 8`,`50 ${labels.kg} × 8`,labels.score])]));
-    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([reps,labels.reps]),expect.arrayContaining([long,labels.load])]));
+    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([custom,planned,`40 ${labels.kg} × 8`,`50 ${labels.kg} × 8`,expect.stringContaining(labels.score)])]));
+    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([reps,expect.stringContaining(labels.reps)]),expect.arrayContaining([long,expect.stringContaining(labels.load)])]));
     expect(out.find(a=>a[2]===custom)[6]||'').toBe('');
     expect(repo.puts).toHaveLength(0);
     expect(errors).toHaveLength(0);

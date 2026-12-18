@@ -30,7 +30,7 @@ for(const [width,height,lang,theme,keyword] of [
     const wide=width>=1024, list=page.locator('#libraryMaster'), first=openLibrary(page);
     await search.fill(keyword);
     const record=await page.evaluate(()=>history.length);
-    if(wide)await expect(page.locator('#libraryDetailEmpty')).toBeVisible();
+    if(wide)await expect(page.locator('#libraryDetailDock')).toBeHidden();
     const before=wide?await list.boundingBox():null;
     await search.press('ArrowDown');await expect(first).toBeFocused();await first.press('Enter');
     await expect(title).toBeFocused();await expect.poll(()=>routeName(page)).toBe(hip);
@@ -40,7 +40,8 @@ for(const [width,height,lang,theme,keyword] of [
       await expect(page.locator('#libraryDetailEmpty')).toBeHidden();
       await expect(search).toBeVisible();
       const left=await list.boundingBox(),right=await card.boundingBox();
-      expect(Math.abs(left.width-before.width)).toBeLessThanOrEqual(1);
+      expect(before.width).toBeGreaterThan(left.width);
+      expect(Math.abs(before.width-(left.width+16+right.width))).toBeLessThanOrEqual(2);
       expect(right.x-left.x-left.width).toBeCloseTo(16,0);
       expect(Math.abs(left.y-right.y)).toBeLessThanOrEqual(1);
       expect(await card.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);

@@ -20,3 +20,52 @@
 .pgrx .pgvh-details[open] .pgvh-show { display:none; }
 .pgrx .pgvh-details[open] .pgvh-hide { display:inline; }
 .pgrx .pgvh-details[open] .pgvh-action svg { transform:rotate(180deg); }
+
+.pgresh,.jresh { flex-wrap:wrap; }
+.pg-export-actions { display:flex; flex-wrap:wrap; gap:8px; margin-inline-start:auto; }
+.pg-export-actions button { min-inline-size:64px; min-block-size:44px; }
+
+.pgrxmetrics { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+.pgrxmetrics > small { color:var(--mute); }
+
+.pgrx .pg-session-history { display:grid; gap:4px; margin:8px 0 0; padding:0; list-style:none; }
+.pgrx .pg-session-history li { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:var(--caption); }
+.pgrx .pg-session-history a { color:var(--ink); }
+
+/* Keep the before/after values together instead of pushing the last one across the page. */
+.pgrx .pgrxfl { display:flex; inline-size:fit-content; max-inline-size:100%; align-items:flex-end; gap:8px 14px; }
+.pgrx .pgrxfl > span { min-width:0; overflow-wrap:anywhere; }
+.pgrx .pgrxfl > span[aria-hidden] { flex:none; }
+.pgrx .pgrx-statline { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr)); gap:8px 14px; max-inline-size:560px; }
+.pgrx .pgrx-stat { display:grid; gap:1px; align-content:start; font-size:var(--caption); color:var(--mute); }
+.pgrx .pgrx-stat b { color:var(--ink); font-size:var(--body); font-variant-numeric:tabular-nums; }
+.pgrx .pgvh-action { font-size:var(--caption); text-decoration:none; }
+.pgrx .pgvh-action:hover { text-decoration:underline; }
+.pgrx .pg-clarifications { display:flex; flex-wrap:wrap; gap:8px; padding:0 0 12px; }
+.pgrx .pg-clarifications button { min-block-size:44px; max-inline-size:100%; white-space:normal; }
+.pgrx .pgrxmetrics:empty, .pgrx .pgrxmetrics:has(> :only-child:empty) { display:none; }
+
+@media(max-width:599px) {
+  .pgrx .pgrx-statline { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Comparable results and dated workouts have one reading column. */
+.pgrx .pg-progress-track { display:grid; gap:0; inline-size:min(100%,560px); }
+.pgrx .pg-progress-row {
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;
+  align-items:baseline;
+  gap:4px 10px;
+  padding-block:8px;
+  border-block-end:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+}
+.pgrx .pg-progress-row > span:first-child { font-weight:600; }
+.pgrx .pg-progress-row small { display:block; color:var(--mute); font-size:var(--caption); font-weight:400; }
+.pgrx .pg-progress-row b { text-align:end; }
+.pgrx .pg-progress-detail { margin-block-end:8px; }
+.pgrx .pgvhr { display:grid; gap:4px; justify-content:stretch; }
+.pgrx .pg-session-history { max-inline-size:560px; gap:0; }
+.pgrx .pg-session-history li { padding-block:8px; border-block-end:1px solid var(--line); }
+.pgrx .pg-session-history li:last-child { border:0; }
+.pgrx .pg-session-history li > :first-child { min-inline-size:5.5ch; font-variant-numeric:tabular-nums; }

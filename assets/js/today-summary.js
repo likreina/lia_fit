@@ -3,7 +3,7 @@ import {esc,prTxt} from './core.js';
 import {entryTotals,MEALS} from './nutrition.js';
 import {fmtTon} from './muscles.js';
 import {fmtDist,fmtDur,mySports,overall,sessionsOf,sportOf,sportRecords,sportStats,totals} from './session.js';
-import {t} from './i18n.js';
+import {t,tr} from './i18n.js';
 
 // Отдельные фактические сессии дня. Очередь программы не содержит назначенных
 // дат, поэтому не добавляем по её nextSlot() фиктивную тренировку на сегодня.
@@ -89,12 +89,14 @@ export function todaySummaryHTML({week,food,foodVisible,target,mood,canWrite,kc,
 export function todayWeekHTML(week) {
   if(!week.historical) return '';
   const hi=week.highlight;
-  const detail=hi?t('Новый рекорд: {0} — {1}',hi.ex,prTxt(hi)):week.records?'Новые рекорды за неделю':week.recap.n?'Открыть прогресс':'На этой неделе пока нет тренировок';
+  const detail=week.records?'Новые рекорды за неделю':week.recap.n?'Открыть прогресс':'На этой неделе пока нет тренировок';
+  const href=hi?.wid?'#journal?workout='+encodeURIComponent(hi.wid):'#sports';
   const fields=[[week.volumeLabel,week.volume],['Рекорды',week.recap.n?String(week.records):''],['Время',week.time]].filter(([,v])=>v);
   return `<section class="panel today-week" aria-labelledby="today-week-title">
     <h3 id="today-week-title">Эта неделя</h3>
     ${fields.length?`<dl>${fields.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
-    <a href="#sports" class="today-week-link"><span class="trl">Главное</span> <span>${esc(detail)}</span><span aria-hidden="true">›</span></a>
+    ${hi?`<a href="${esc(href)}" class="today-week-link today-record-link"><span class="today-record-main"><small>${esc(tr('Новый рекорд'))}</small><b>${esc(hi.ex)}</b><span>${esc(prTxt(hi))}</span></span><span class="today-record-action">${esc(tr(hi.wid?'Открыть тренировку':'Открыть прогресс'))} <span aria-hidden="true">›</span></span></a>`:
+      `<a href="#sports" class="today-week-link today-record-link"><span>${esc(tr(detail))}</span><span aria-hidden="true">›</span></a>`}
   </section>`;
 }
 export function todayMealsHTML({day,entries,total,kc,canWrite}) {
