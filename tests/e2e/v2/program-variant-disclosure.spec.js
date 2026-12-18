@@ -3,10 +3,10 @@ import {test,expect,withToken} from '../fixtures.js';
 const main='Ягодичный мост со штангой', lone='Со штангой';
 const date=['2026-12-02','2026-12-09'];
 const variants=[
-  [320,568,'ru','light','История вариантов','Скрыть историю вариантов','кг','journal'],
-  [390,844,'de','dark','Variantenverlauf','Variantenverlauf ausblenden','kg','journal'],
-  [768,1024,'en','light','Variation history','Hide variation history','kg','growth'],
-  [1280,800,'ru','dark','История вариантов','Скрыть историю вариантов','кг','program'],
+  [320,568,'ru','light','История тренировок','Скрыть историю тренировок','кг','journal'],
+  [390,844,'de','dark','Trainingsverlauf','Trainingsverlauf ausblenden','kg','journal'],
+  [768,1024,'en','light','Workout history','Hide workout history','kg','growth'],
+  [1280,800,'ru','dark','История тренировок','Скрыть историю тренировок','кг','program'],
 ];
 
 async function ready(page,repo,{width,height,lang,theme,tab}){
@@ -70,7 +70,7 @@ for(const [width,height,lang,theme,show,hide,kg,tab] of variants){
     await expect(summary).toHaveAccessibleName(`${name} ${hide}`);
     if(width===320&&info.project.use.hasTouch)await summary.focus(); // physical tap and keyboard focus are separate actions
     await expect(summary).toBeFocused();
-    await expect(details).toContainText(`40 ${kg} × 8`);await expect(details).toContainText(`50 ${kg} × 8`);
+    await expect(details).toContainText(`1×8 · 40 ${kg}`);await expect(details).toContainText(`1×8 · 50 ${kg}`);
     if(width!==320){
       const style=await summary.evaluate(el=>({
         match:el.matches(':focus-visible'),outline:getComputedStyle(el).outlineStyle,w:getComputedStyle(el).outlineWidth,

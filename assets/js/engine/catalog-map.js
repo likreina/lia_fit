@@ -75,6 +75,7 @@ export function limbsOf(fid, uni, explicit) {
 export const NAME_FIX = {
   // в программах тренера «Отведения вбок» выполняются в наклоне — задняя дельта (этап 1, раздел H)
   'Отведения вбок': {fid: 'rear_delt', vid: 'db'},
+  'Отведения вбок в наклоне': {fid: 'rear_delt', vid: 'db'},
 };
 
 /**

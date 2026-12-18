@@ -33,7 +33,7 @@ export function recOf(it0, w, i) {
   // подход хранит все свои поля (manual, side, rL, rR, rir, rpe, t, k, неизвестные расширения); ядро только добавляет
   // нормализованные w/r/warm и постоянный ключ sid (свой id подхода или временный derivedSid до назначения)
   const sets = Array.isArray(it.sets) && it.sets.length
-    ? it.sets.filter(Boolean).map((s, k) => ({...s, w: s.w ?? it0.w ?? null, r: +s.r || 0, ...(s.wu || s.k === 'w' || it.wu ? {warm: true} : {}), sid: sidOf(s) ?? derivedSid(w.id, it.iid, k, s), ...(sidOf(s) ? {} : {sidKind: 'derived'})}))
+    ? it.sets.filter(Boolean).map((s, k) => ({...s, w: s.w ?? it0.w ?? null, r: +(s.r ?? it0.r) || 0, ...(s.wu || s.k === 'w' || it.wu ? {warm: true} : {}), sid: sidOf(s) ?? derivedSid(w.id, it.iid, k, s), ...(sidOf(s) ? {} : {sidKind: 'derived'})}))
     : Array.from({length: Math.max(1, +it.s || 1)}, (_, k) => ({w: it.w ?? null, r: +it.r || 0, ...(it.wu ? {warm: true} : {}), sid: derivedSid(w.id, it.iid, k, null), sidKind: 'derived'}));
   const byName = res({ex: it.ex, v: it.v, n: it.n, w: it.w, wt: it.wt, m: it.m});
   const nameEq = it.vid ? splitVid(byName.fid, byName.vid).eq : null;

@@ -102,3 +102,7 @@
     padding-block-end:env(safe-area-inset-bottom,0px);
   }
 }
+
+.ux-strength-comparison dl { display:grid; gap:8px; margin:0; }
+.ux-strength-comparison dl > div { display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; }
+.ux-strength-comparison dd { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0; font-variant-numeric:tabular-nums; }

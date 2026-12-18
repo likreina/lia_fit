@@ -2,7 +2,7 @@
 // Вход не нужен: без ключа GitHub изменения хранятся на этом устройстве.
 import {esc, fmt, num, legacyFixes, findRow, dShort, gymName, WTL} from './core.js';
 import {legacyChanges, fixApplicable} from './legacy-fix.js';
-import {t} from './i18n.js';
+import {t,tr} from './i18n.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, userName, openOnboard} from './onboard.js';
 import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
@@ -16,7 +16,8 @@ const lss = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (
 // R-05/П-10: исправления по залам — только после предпросмотра со списком записей и явного «Применить».
 // Одна построчная операция (legacy-fix.js): поздние правки тех же тренировок не затираются, отмена возвращает
 // прежние значения только тем строкам, которые с тех пор не меняли. Исходные значения остаются в записи (orig, gym0).
-function openLegacyFix() {
+export function openLegacyFix() {
+  if (!C?.canWrite()) return;
   const {op, undo, n, rows} = legacyChanges(C.W());
   if (!n) return;
   const cell = (ex, wt) => esc(ex) + (wt && WTL[wt] ? `<span class="note">${esc(WTL[wt])}</span>` : '');
@@ -107,7 +108,7 @@ export function renderProfile() {
   ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
   <section class="panel pfcard" aria-labelledby="pf_h">
     <div class="pfhd"><span class="pfav" aria-hidden="true">${esc((name || '☺').slice(0, 1).toUpperCase())}</span>
-      <div><h3 id="pf_h">${esc(name || 'Без имени')}</h3><p class="note">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p></div>
+      <div><h3 id="pf_h">${esc(tr('Анкета'))}</h3><p class="note">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p></div>
       <button type="button" class="primary" id="pf_edit">${P.onb ? 'Изменить анкету' : 'Заполнить анкету'}</button></div>
     <dl class="pfdl">
       ${row('Пол', P.sex === 'f' ? 'женский' : P.sex === 'm' ? 'мужской' : '')}
@@ -120,7 +121,7 @@ export function renderProfile() {
       ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
       ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '')}
     </dl>
-    <p class="note">Замеры и вес правятся в разделе <a href="#body">«Вес и замеры»</a>. Имя, цикл, БАДы и ограничения по здоровью хранятся зашифрованными — на телефоне и компьютере они одинаковые, если там введён один ключ GitHub.</p>
+    <p class="note"><a href="#body">Вес и замеры</a></p>
   </section>
   ${sportsHTML(P)}
   `);

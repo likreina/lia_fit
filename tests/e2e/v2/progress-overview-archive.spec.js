@@ -148,3 +148,25 @@ test('UX-11 quarter and year preserve the existing inclusive calendar bounds',as
   expect(repo.puts).toHaveLength(0);
   expect(errors).toHaveLength(0);
 });
+
+test('карточки показателей не резервируют пустые строки, даты идут с отдельными подписями',async({page,repo,errors})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.clock.setFixedTime(fixed);
+  repo.data.workouts=[workout('qa-card','2026-12-13',{dur:52})];
+  repo.data.body=[{date:'2026-12-04',w:58},{date:'2026-12-13',w:56.7}];
+  repo.data.profile.steps={'2026-11-25':5010};
+  await withToken(page);
+  await page.goto('/app/#sports');
+  const weight=page.locator('#overview-analytics .kpi[aria-label="Вес"]');
+  const steps=page.locator('#overview-analytics .kpi[aria-label="Шаги"]');
+  await expect(weight.locator('.kv')).toContainText('56,7');
+  await expect(steps.locator('.kv')).toHaveText('Нет записей');
+  const geometry=await page.locator('#overview-analytics .kpis').evaluate(n=>[...n.querySelectorAll('.kpi')].map(card=>{
+    const main=card.querySelector('.kv'), label=card.querySelector('.kl');
+    return {height:card.getBoundingClientRect().height,gap:main?main.getBoundingClientRect().top-label.getBoundingClientRect().bottom:null};
+  }));
+  expect(geometry.every(x=>x.height<220)).toBe(true);
+  expect(geometry.filter(x=>x.gap!=null).every(x=>x.gap>=7)).toBe(true);
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toEqual([]);
+});

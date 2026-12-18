@@ -48,14 +48,14 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   html[data-tab=library]:has(#tqv.on) #tab-library { margin-inline-end:0; }
   html[data-tab=library] #tab-library { padding-inline:24px; }
   #libraryWorkspace {
-    max-inline-size:1040px; margin-inline:auto;
+    max-inline-size:1240px; margin-inline:auto;
     display:grid; grid-template-columns:minmax(320px,1fr) minmax(0,1.5fr); gap:16px; align-items:start;
   }
   #libraryWorkspace:has(#llist[hidden]) { grid-template-columns:minmax(0,1fr); }
   #libraryWorkspace:has(#llist[hidden]) #libraryDetailDock { display:none; }
   /* The existing safety notice stays in the left lane and remains fully actionable. */
   html[data-tab=library]:has(#libraryDetailDock > #tqv.on) #appView > #discb:not([hidden]) {
-    --ux19-boundary:min(1040px,calc(100% - 48px));
+    --ux19-boundary:min(1240px,calc(100% - 48px));
     box-sizing:border-box;
     inline-size:max(320px,calc((var(--ux19-boundary) - 16px) * .4));
     margin-inline-start:max(24px,calc((100% - var(--ux19-boundary)) / 2));
@@ -136,3 +136,18 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   align-items:center;
 }
 #lbar :is(input,select,button) { min-width:0; max-width:100%; width:100%; min-height:44px; }
+
+/* No empty detail column: let search and the catalogue use the available width. */
+@media (min-width:1024px) {
+  #libraryWorkspace:not(:has(> #libraryDetailDock > #tqv.on)) { grid-template-columns:minmax(0,1fr); }
+  #libraryWorkspace:not(:has(> #libraryDetailDock > #tqv.on)) > #libraryDetailDock { display:none; }
+  html[data-tab=library] #tab-library #libraryWorkspace:not(:has(> #libraryDetailDock > #tqv.on)) #libraryMaster .lbar {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+/* Keep the catalog and its route title on the same content edge. */
+@media (min-width:1024px) {
+  html[data-tab=library] #sectionHead, #tab-library { padding-inline:24px; }
+  html[data-tab=library] #sectionHead .sectionRow { max-inline-size:1240px; margin-inline:auto; }
+}

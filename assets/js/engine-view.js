@@ -10,7 +10,7 @@ import {recommend} from './engine/recommend.js';
 import {modeOf} from './engine/load.js';
 import {dShort} from './core.js';
 import {buildHistories} from './engine/history.js';
-import {progressFacts, exactRecords, envelope, scopeSessions, sessionStats, markLines} from './engine/metrics.js';
+import {progressFacts, exactRecords, envelope, days, scopeSessions, sessionStats, markLines, strengthComparison} from './engine/metrics.js';
 
 /** @param {any[]} W @param {Array<{wid: string, ii: number}>} rows */
 function recsFor(W, rows) {
@@ -41,7 +41,7 @@ export function seriesView(W, rows, period = {}) {
   const env = envelope(cur).map(x => ({r: x.r, v: x.v, date: x.date, exactAt: x.exactAt}));
   const points = inP.map(s => { const st = sessionStats(s), at = s.sets.flatMap(x => x.pts).filter(p => p.L.v === st.minAssist);
     return {date: s.date, wid: s.wid, as: st.minAssist, r: Math.max(0, ...at.map(p => p.r)), sets: st.sets, arch: s.arch}; }).filter(p => p.as != null);
-  return {facts, records, env, points, prelim: grp.level === 'presumed'};
+  return {facts, records, env, points, comparison:strengthComparison({sessions:inP}), prelim: grp.level === 'presumed'};
 }
 /** Совместимое имя для гравитрона. */
 export const assistView = seriesView;
@@ -84,7 +84,7 @@ function lastRange(grp) {
  * Рекомендация рабочего веса на тренировке (П-7, П-8) по сопоставимым строкам (тот же зал, тренажёр, вариант).
  * Ядро решает: повысить, остаться или уточнить; здесь только сборка входа и перевод ответа в подсказку поля.
  * @param {any[]} W тренировки @param {Array<{wid: string, ii: number}>} rows
- * @param {{plan?: any, step?: number, today?: string, gym?: string, entry?: any}} [o]
+ * @param {{plan?: any, step?: number, today?: string, gym?: string, entry?: any, estimatePlanned?: boolean}} [o]
  *   entry — упражнение на тренировке (способ записи поля: на гантель / всего / помощь)
  * @returns {{w: number, r: number, why: string, rule: string, prelim: boolean}|null}
  */
@@ -104,6 +104,32 @@ export function autofillView(W, rows, o = {}) {
   const x = run(W, rows, o);
   return x ? {...x.out.autofill, why: dateText(x.out.autofill.why), notes: x.out.notes.map(dateText)} : null;
 }
+// A proposed weight for the current rep target, independent of what can be
+// autofilled. A relevant historical result is a starting point, not a promise.
+export function programLoadView(W, rows, o = {}) {
+  const target = planRange(o.plan);
+  if (!target) return {autofill:null, guide:{kind:'target'}};
+  const x = run(W, rows, {...o, estimatePlanned:true});
+  if (!x) return {autofill:null, guide:{kind:'missing'}};
+  const {rec, prev, autofill, workingEstimate} = x.out, reps = target.rLo, count = target.sets || 1;
+  const gap = date => date && o.today ? days(date, o.today) : 0;
+  const recent = date => gap(date) >= 0 && gap(date) <= 21;
+  const valid = w => Number.isFinite(w) && w >= 0;
+  let guide;
+  if (rec?.rule === 'pyramid') guide = {kind:'individual'};
+  else if (rec?.rule === 'up' && valid(rec.v)) {
+    const base=workingEstimate?.known&&recent(workingEstimate.date)?workingEstimate.w:0;
+    guide = {kind:rec.prelim?'conditional':'suggested', w:Math.max(base,rec.v), reps};
+  }
+  else if (rec?.rule === 'stay' && recent(prev?.date) && valid(prev?.w) &&
+    prev.reps?.length >= count && prev.reps.every(n=>n>=reps)) guide = {kind:rec.prelim?'conditional-reference':'hold', w:prev.w,reps};
+  else if (workingEstimate) guide = {...workingEstimate, kind:!recent(workingEstimate.date)?'older-estimate':workingEstimate.prelim?'conditional-estimate':'estimate'};
+  else if (rec?.rule === 'up' && rec.ask) guide = {kind:'step',reps};
+  else if (prev?.date && !recent(prev.date)) guide = {kind:'stale',reps};
+  else if (rec?.ask || (prev?.w==null && prev?.raw?.w>0)) guide = {kind:'conditions',reps};
+  else guide = {kind:'reps',reps};
+  return {autofill,guide};
+}
 const dateText = s => String(s || '').replace(/^(\d{4}-\d{2}-\d{2}): /, (_, d) => dShort(d) + ': ');
 function run(W, rows, o) {
   const recs = recsFor(W, rows);
@@ -118,7 +144,7 @@ function run(W, rows, o) {
   const t = o.entry ? itemRecs({...o.entry, s: 1, r: 1, w: 1, sets: undefined}, {id: '\u0001', date: o.today || rec0.date, gym: o.gym ?? rec0.gym}, 0)[0] : null;
   const target = t ? modeOf(t) : null, equip = {};
   if (st) for (const x of [rec0, target].filter(Boolean)) for (const k of ['m:' + x.machine, x.gym + ':' + x.eq, x.eq]) equip[k] = st;
-  return {plan, out: recommend(grp, plan, {equip, today: o.today, ...(target ? {target} : {})})};
+  return {plan, out: recommend(grp, plan, {equip, today: o.today, estimatePlanned: o.estimatePlanned, ...(target ? {target} : {})})};
 }
 /**
  * Та же рекомендация для упражнения целиком (подсказка в форме, «Тренировка дня», советы на обзоре):

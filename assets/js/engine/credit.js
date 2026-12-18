@@ -70,7 +70,10 @@ function loadCheck(plan, P, W, ctx) {
   const target = w => !(w > 0) ? null : plan.wt || ['assist', 'machine'].includes(EQ[plan.eq]?.k) ? loadOf(mode, /** @type {any} */ ({w}), ctx) : {kind: 'ext', unit: 'kg', v: w, exact: true};
   const sets = [];
   for (let i = 0; i < P.length; i++) {
-    const t = target(P[i].w), x = W[i];
+    const x = W[i];
+    let t = target(P[i].w);
+    // тренер не назвал вариант (eq 'any'), а подход сделан на тренажёре: вес тренера — в единицах этого тренажёра (A1-D01)
+    if (t && x && plan.eq === 'any' && x.L?.unit === 'rec') t = loadOf({...mode, eq: x.f.eq, machine: x.f.machine ?? null}, /** @type {any} */ ({w: P[i].w}), ctx);
     if (!t) continue;
     if (!x) { sets.push({i, plan: t.v, got: null, res: 'missing'}); continue; }
     if (!x.mk.assigned) { sets.push({i, plan: t.v, got: x.L.v, res: 'sub'}); continue; }
@@ -78,7 +81,7 @@ function loadCheck(plan, P, W, ctx) {
     const L = x.L; let res;
     // неизвестная фактическая помощь не подтверждает план: пустое поле — не «0 кг помощи»
     if (t.kind === 'assist') res = L.kind !== 'assist' || !L.exact ? 'unsure' : L.v <= t.v + 1e-9 ? 'ok' : 'low';
-    else if (L.kind !== 'ext' || L.unit !== t.unit || (L.unit === 'rec' && (x.f.eq !== plan.eq || (x.f.machine ?? null) !== (plan.machine ?? x.f.machine ?? null)))) res = 'unsure';   // единицы тренажёра сравнимы только на том же тренажёре
+    else if (L.kind !== 'ext' || L.unit !== t.unit || (L.unit === 'rec' && (x.f.eq !== (plan.eq === 'any' ? x.f.eq : plan.eq) || (x.f.machine ?? null) !== (plan.machine ?? x.f.machine ?? null)))) res = 'unsure';   // единицы тренажёра сравнимы только на том же тренажёре
     else if (L.exact) res = L.v >= t.v - 1e-9 ? 'ok' : 'low';
     else res = L.lo >= t.v - 1e-9 ? 'ok' : L.hi != null && L.hi < t.v - 1e-9 ? 'low' : 'unsure';
     sets.push({i, plan: t.v, got: L.exact ? L.v : null, lo: L.lo, hi: L.hi, res});

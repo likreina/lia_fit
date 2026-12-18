@@ -55,9 +55,7 @@ async function openEdit(page) {
   const row = page.locator('#wk [data-card]').first(), open = page.locator('#workoutDetailActions #routeMore, #workoutDetailBody [data-ed]');
   await expect(row.or(open).filter({visible:true}).first()).toBeVisible();
   if (!(await open.filter({visible:true}).first().isVisible())) await row.click();
-  const more = page.locator('#workoutDetailActions #routeMore');
-  if (await more.isVisible()) { await more.click(); await page.locator('#routeMenu [data-ed]').click(); }
-  else await page.locator('#workoutDetailBody [data-ed]').click();
+  await page.locator('#workoutDetailBody [data-ed]').click();
   await expect(page.locator('#rows .fw').first()).toBeVisible();
 }
 

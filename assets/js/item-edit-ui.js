@@ -2,7 +2,7 @@ import {patchItem} from './workout-patch.js';
 import {tr} from './i18n.js';
 import {inspectWorkoutRowEdit} from './v2/workout-edit-diff.js';
 // Правка одной записи упражнения — без открытия всей тренировки.
-import {num,fmt,dShort,dLong,gymName,wtOf,ndOf} from './core.js';
+import {num,fmt,dShort,dLong,gymName,wtOf,ndOf,ndAmb} from './core.js';
 
 const $=s=>document.querySelector(s);
 let C=null,ieRef=null;
@@ -17,7 +17,7 @@ export function openIE(wid,ii,ex){const w=C.W().find(x=>x.id===wid);if(!w)return
   const it=w.items[ii];ieRef={wid,ii,items:JSON.stringify(w.items)};
   $('#ievt').textContent=it.ex;$('#iesub').textContent=`${dLong(w.date)} · ${gymName(w.gym)}`;
   $('#ie_w').value=it.w!=null?fmt(it.w):'';$('#ie_s').value=it.s??'';$('#ie_r').value=it.r??'';$('#ie_l').value=it.l||'';$('#ie_n').value=it.n??'';
-  const wt=wtOf(it);$('#ie_wt').innerHTML=C.wtSeg(it.ex,wt,'data-iwt');$('#ie_wt').dataset.lw=wt==='total'?'':wt;{const n=ndOf(it);$('#ie_ndf').hidden=wt!=='arm';for(const x of $('#ie_nd').children)x.setAttribute('aria-pressed',+x.dataset.ind===n)}
+  const wt=wtOf(it);$('#ie_wt').innerHTML=C.wtSeg(it.ex,wt,'data-iwt');$('#ie_wt').dataset.lw=wt==='total'?'':wt;{const n=ndAmb(it)?null:ndOf(it);$('#ie_ndf').hidden=wt!=='arm';for(const x of $('#ie_nd').children)x.setAttribute('aria-pressed',+x.dataset.ind===n)}
   ieRef.before=values();ieRef.wt=$('#ie_wt [aria-pressed=true]')?.dataset.iwt;
   $('#ie_err').textContent='';C.openOv($('#iev'));(C.mob.matches?$('#ievt'):$('#ie_w')).focus({preventScroll:true})}
 export function initItemEdit(ctx){C=ctx;
@@ -52,7 +52,7 @@ $('#ieform').addEventListener('submit',e=>{e.preventDefault();const w=C.W().find
   const mode=$('#ie_wt [aria-pressed=true]')?.dataset.iwt;
   if(mode!==ieRef.wt)delta.wt=mode==='total'?'total':C.limbOf(it.ex)||$('#ie_wt').dataset.lw||'arm';
   const nd=Number($('#ie_nd [aria-pressed=true]')?.dataset.ind);
-  if(!$('#ie_ndf').hidden&&nd&&nd!==ndOf(it))delta.nd=nd;
+  if(!$('#ie_ndf').hidden&&nd&&(ndAmb(it)||nd!==ndOf(it)))delta.nd=nd;
   items[ieRef.ii]=patchItem(it,delta);
   if(JSON.stringify(items)===ieRef.items){C.closeOv($('#iev'));return}
   if(!C.record({t:'up',w:{...w,items}},$('#ie_err')))return;

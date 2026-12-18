@@ -84,9 +84,8 @@ test('очередь: следующая тренировка и вес под �
   assert.equal(slots(prog).length, 4);
   const it = planWorkout({...prog, done: [{w: 1, d: 0}, {w: 1, d: 1}]}, {w: 2, d: 0}, W)[0];
   assert.equal(it.s, 4); assert.equal(it.r, 12);
-  // П-7 (CALC-SPEC §7, R2): в поле — предыдущий рабочий вес в этих условиях; повторов меньше нового плана —
-  // остаться и добирать повторения. Пересчёт через 1ПМ под 12 повторов (раньше ≈21 кг) поле больше не задаёт.
-  assert.equal(it.w, 25);
+  assert.equal(it.prev.w, 25, 'история остаётся 25 кг на 8 повторений');
+  assert.equal(it.w, null, '25 кг не подставляются к новому плану на 12 повторений');
 });
 
 test('П-7: вес тренера не заменяется прошлой тренировкой, расчёт — в заметке; повышение — по шагу снаряда', () => {
@@ -145,4 +144,26 @@ test('B-02: после OCR вес не теряется и не становит
     assert.deepEqual(result.days[0].items.map(i => [i.src, i.plan[0].s, i.plan[0].r, i.w]),
       [['Присед в Смите', 3, 10, 20], ['Ягодичный мост', 4, 12, 25]]);
   }
+});
+
+test('назначение дня не заменяется последней вариацией по другому дню недели', () => {
+  const p={weeks:3,days:[
+    {items:[{ex:'Сгибания голени лежа',plan:[{s:3,r:10,raw:'3×10'}]}]},
+    {items:[{ex:'Сгибания голени сидя',plan:[{s:3,r:15,raw:'3×15'}]}]},
+    {items:[{ex:'Сгибания голени',plan:[{s:3,r:20,raw:'3×20'}]}]},
+    {items:[{ex:'Жим лёжа'}]}
+  ],done:[]};
+  const W=[
+    {id:'lying',date:'2026-12-15',gym:'A',items:[{ex:'Сгибания голени лежа',w:26,r:6,s:3}]},
+    {id:'sitting',date:'2026-12-16',gym:'A',items:[{ex:'Сгибания голени сидя',w:35,r:10,s:3}]},
+  ];
+  const [generic]=planWorkout(p,{w:3,d:2},W,'A');
+  assert.equal(generic.ex,'Сгибания голени');
+  assert.equal(generic.r,20);
+  assert.equal(generic.w,null);
+  assert.equal(generic.prev,null);
+  const [lying]=planWorkout(p,{w:3,d:0},W,'A');
+  assert.equal(lying.ex,'Сгибания голени лежа');
+  assert.equal(lying.prev.wid,'lying');
+  assert.equal(lying.w,null);
 });

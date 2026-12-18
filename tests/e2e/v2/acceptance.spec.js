@@ -10,9 +10,7 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
   const card=page.locator('#wk [data-card]').nth(11);
   const desktop=page.viewportSize().width>=1024;
   await size(card);
-  const pos=()=>page.evaluate(wide=>wide
-    ? document.querySelector('#journalSplit .wkscroll').scrollTop
-    : scrollY+document.querySelector('#appView').scrollTop,desktop);
+  const pos=()=>page.evaluate(()=>scrollY+document.querySelector('#appView').scrollTop);
   await card.scrollIntoViewIfNeeded();
   await expect.poll(pos).toBeGreaterThan(60);
   if(!desktop) await expect(page.locator('#sectionHead')).toHaveClass(/compact/);
@@ -21,14 +19,15 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
   const panel=page.locator('#workoutCard');
   await expect(panel).toBeVisible();
   const direct=page.url();
-  if(page.viewportSize().width<1024) await size(page.locator('#routeBack'));
-  else await expect(page.locator('#workoutDetailTitle')).toBeFocused();
+  await size(page.locator('#routeBack'));
+  await expect(page.locator('#sectionTitle')).toBeFocused();
   await size(page.locator('#routeMore'));
   await page.locator('#routeMore').click();
   if(desktop){
-    const edit=page.locator('#routeMenu [data-ed]');
+    const edit=page.locator('#workoutDetailBody [data-ed]');
     await size(edit);
     await size(page.locator('#routeMenu [data-share]'));
+    await page.locator('#routeMore').click();
     await edit.click();
     await expect(page.locator('#ov')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -41,7 +40,7 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
     await page.keyboard.press('Escape');
     await expect(page.locator('#helpv')).toBeHidden();
   }
-  await expect(page.locator('#routeMore')).toBeFocused();
+  await expect(desktop?panel.locator('[data-ed]'):page.locator('#routeMore')).toBeFocused();
   await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeFocused();
@@ -55,18 +54,14 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
   await expect(card).toBeFocused();
   await expect.poll(pos).toBeCloseTo(y,0);
   await card.click();
-  if(page.viewportSize().width<1024) await page.locator('#routeBack').click();
-  else {
-    await page.locator('#routeMore').click();
-    await size(page.locator('#routeCloseWorkout'));
-    await page.locator('#routeCloseWorkout').click();
-  }
+  await size(page.locator('#routeBack'));
+  await page.locator('#routeBack').click();
   await expect(card).toBeFocused();
   await page.goto('/app/');
   await page.goto(direct);
   await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#sectionTitle')).toBeFocused();
+  await expect(card).toBeFocused();
   await expect(page).toHaveURL(list);
 });
 

@@ -1,5 +1,6 @@
 // Today preview uses the same plan and start action as the existing program card.
 import {locale,t,tr} from '../i18n.js';
+import {planWeightText} from './plan-weight-copy.js';
 
 const id='todayPlanSheet';
 const textNode=(tag,value,cls='')=>{
@@ -21,10 +22,11 @@ function planList(rows) {
     li.append(name);
     if(scheme)li.append(textNode('b',scheme,'ovps'));
     if(row.weight!=null)li.append(textNode('small',kg(row.weight),'ovpw today-plan-assigned'));
-    if(row.hint!=null){
-      const estimate=t('≈ {0} кг',format.format(row.hint));
-      const hint=textNode('small',t('Подсказка по нагрузке: {0}',estimate),'ovpw today-plan-hint');
-      li.append(hint);
+    if(row.guide){
+      const cls=Number.isFinite(row.guide.w)?'ovpw today-plan-hint':'ovpw today-plan-reference';
+      const advice=textNode('small',planWeightText(row.guide,row.wt,row.assist),cls);
+      advice.translate=false;
+      li.append(advice);
     }
     list.append(li);
   }

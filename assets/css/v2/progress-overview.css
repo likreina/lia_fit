@@ -171,24 +171,58 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   .pvo-sheet-grab { display:none; }
 }
 
-#overview-analytics .kpis { align-items:start; }
+#overview-analytics .kpis { align-items:stretch; }
 #overview-analytics :is(.ks, .ks small, .kl, small.trx) {
   white-space:normal;
   overflow:visible;
   overflow-wrap:anywhere;
   height:auto;
 }
-#overview-analytics .kpi:not(.kring) {
+#overview-analytics .kpi {
   min-height:0;
-  display:grid;
-  grid-template-rows:auto auto minmax(32px,auto) minmax(36px,auto) auto;
-  row-gap:4px;
+  display:flex;
+  flex-direction:column;
+  gap:var(--s1,8px);
+  padding:var(--s2,16px);
 }
-#overview-analytics .kpi .ks { grid-row:4; margin:0; }
-#overview-analytics .kpi .spark { position:static; grid-row:5; justify-self:end; }
-#overview-analytics .kpi .kd { justify-self:start; }
+#overview-analytics .kpi :is(.ks,.kv,.kd) { margin:0; }
+#overview-analytics .kpi .kv { letter-spacing:normal; line-height:1.12; font-variant-numeric:tabular-nums; }
+#overview-analytics .kpi .kv small { margin-inline-start:.22em; }
+#overview-analytics .kpi .kpi-missing { font-family:var(--text); font-size:var(--body); font-weight:600; line-height:1.4; color:var(--mute); }
+#overview-analytics .kpi .spark { position:static; width:100%; height:38px; margin-block-start:auto; }
+#overview-analytics .pvo-metrics dd,
+#overview-analytics .trk dd { font-variant-numeric:tabular-nums; letter-spacing:normal; }
+#overview-analytics .pvo-metrics dd,
+#overview-analytics .trk dd:not(.trs) { margin-block-start:var(--s0,4px); }
+#overview-analytics .trk dd.trs:not(:empty) { margin-block-start:var(--s0,4px); }
 #overview-analytics .kring { container-type:inline-size; }
 #overview-analytics .rleg span { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
 @container (max-width: 10rem) {
   #overview-analytics .rings { flex-direction:column; align-items:start; }
 }
+
+@media (max-width:599px) {
+  /* Four metrics should not form a thin, three-across row and an orphan. */
+  #overview-analytics .trk { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #overview-analytics .trk > div { min-width:0; }
+  #overview-analytics .pvo-metrics dd { font-size:var(--body); line-height:var(--leading); }
+}
+
+#overview-analytics .pvo-ton-review summary {
+  min-height:44px;
+  margin-block-start:4px;
+  padding-block:10px;
+  color:var(--ink);
+  text-decoration:underline;
+  cursor:pointer;
+}
+#overview-analytics .pvo-ton-review ul { margin:8px 0 0; padding:0; list-style:none; display:grid; gap:8px; }
+#overview-analytics .pvo-ton-review button {
+  display:grid;
+  justify-items:start;
+  width:100%;
+  min-height:44px;
+  text-align:start;
+  overflow-wrap:anywhere;
+}
+#overview-analytics .pvo-ton-review button small { color:var(--mute); }

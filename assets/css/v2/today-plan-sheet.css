@@ -89,7 +89,7 @@ html:has(#todayPlanSheet[open]) #appView { overflow:hidden; }
 #todayPlanSheet .ovpl > li::before { content:none; }
 #todayPlanSheet .ovpl .ovpn { flex:1 1 52%; color:var(--ink); font-size:var(--caption); font-weight:400; white-space:normal; overflow:visible; }
 #todayPlanSheet .ovpl :is(.ovps,.ovpw) { color:var(--mute); font-size:var(--caption); white-space:normal; order:0; }
-#todayPlanSheet .ovpl .today-plan-hint { flex:0 1 100%; }
+#todayPlanSheet .ovpl :is(.today-plan-hint,.today-plan-reference) { flex:0 1 100%; }
 #todayPlanSheet .today-plan-start { width:100%; min-height:52px; margin-top:var(--s2); }
 @media (min-width:900px) {
   #todayPlanSheet { inset:0; width:440px; margin:auto; border-radius:var(--rl); }

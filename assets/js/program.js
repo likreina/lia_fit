@@ -2,13 +2,13 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts, wtOf} from './core.js';
+import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts, wtOf, sidesOf, wTxt, sr} from './core.js';
 import {CATALOG} from './catalog.js';
-import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW} from './exercises.js';
+import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW, sameExerciseName} from './exercises.js';
 import {itemRecs, planOf} from './engine/adapter.js';
 import {creditRow, maxMatch} from './engine/credit.js';
 import {programMatch} from './engine/identity.js';
-import {autofillView} from './engine-view.js';
+import {programLoadView} from './engine-view.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
 const SEP = "[*xхХX×'’`\"°:]";
@@ -285,23 +285,25 @@ const fmtKg = v => String(Math.round(v * 100) / 100).replace('.', ',');
 // условиями (вариант, тренажёр, число гантелей, степ, опора): вес без условий, при которых он был
 // поднят, переносить нельзя (раздел 11.8). Если тренер назначил конкретный вариант — только у него.
 // Вес в поле (П-7 autofill, CALC-SPEC §7): вес тренера > подтверждённая рекомендация ядра > предыдущий вес.
-// Пересчёта через 1ПМ под другое число повторов нет: повторов меньше плана — тот же вес, добирать повторения (R2).
+// Не переносим внешний вес на большее число повторений без подтверждённого результата.
 // o.stepOf — шаг снаряда (свой или по справке), o.today — для правила перерыва.
 export function planWorkout(p, slot, W, gym = null, o = {}) {
   const day = p.days[slot.d];
   return day.items.map((it, k) => {
     const pl = planAt(it, slot.w), ex = it.ex || it.src, P = resolve(it), strict = Object.keys(reqOf(it)).length > 0;
-    // R-06: у конкретного назначения берём только записи, где выполнены обязательные условия тренера
-    const fam = W.flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => !i.wu && resolve(i).fid === P.fid && (!strict || !reqMiss(it, i).length)).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii})))
+    // Предлагаем только строку этого дня плана, не последний вариант семейства из другого дня.
+    // История влияет на вес только для того же упражнения (или точного синонима) с условиями тренера.
+    const fam = W.flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => !i.wu && sameExerciseName(i.ex,ex) && resolve(i).fid === P.fid && (!strict || !reqMiss(it, i).length)).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii})))
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-    const last = fam.pop() || null;
+    const last = (gym ? fam.findLast(x=>x.gym===gym) : null) || fam.at(-1) || null;
     // вес переносится только вместе с условиями, при которых он поднят: тренажёр без номера в другом зале —
     // другая машина, вес не переносим; на гравитроне вес — помощь, её не пересчитываем по повторам
     const otherGym = !!(last && gym && last.gym && last.gym !== gym && compKey(last, last.gym) !== compKey(last, gym));
     // записи в условиях последнего раза (тот же тренажёр и вариант) — ядро само берёт их группу
-    const af = last && !otherGym ? autofillView(W, [...fam, last].filter(x => x.gym === last.gym), {plan: {r: pl.r, s: pl.s, raw: pl.raw}, today: o.today, gym: last.gym, step: o.stepOf?.(last), entry: last}) : null;
-    const w0 = !last || otherGym ? (it.w ?? null) : af ? af.v : last.w ?? null;
-    const same = last && last.ex !== ex ? last.ex : ex;
+    const load = last && !otherGym ? programLoadView(W, fam.filter(x => x.gym === last.gym && (compKey(x,x.gym)===compKey(last,last.gym))), {plan: {r: pl.r, s: pl.s, raw: pl.raw}, today: o.today, gym: last.gym, step: o.stepOf?.(last), entry: last}) : null;
+    const af=load?.autofill;
+    const w0 = !last || otherGym ? (it.w ?? null) : af?.v ?? null;
+    const same = ex;
     const keep = {};
     if (last) for (const f of ['nd', 'sp', 'st', 'rom', 'grip', 'band', 'mc', 'fid', 'vid']) if (last[f] != null && last[f] !== '' && !(otherGym && f === 'mc')) keep[f] = last[f];
     // обязательные условия тренера важнее прошлой записи
@@ -314,7 +316,11 @@ export function planWorkout(p, slot, W, gym = null, o = {}) {
     const w = fromCoach ? cw.w : w0;
     return {ex: same, m: last ? !!last.m : false, s: pl.s, r: pl.r || 10, w, wt: last?.wt || undefined, ...keep, pi: planId(it, k),
       l: last?.l || '', v: last?.v || '', n: [pl.raw && !/^\d+×\d+$/.test(pl.raw) ? `по плану ${pl.raw}` : '', it.note, cw?.note, calc, !fromCoach && af?.v == null && /уточн/.test(af?.why || '') ? af.why : ''].filter(Boolean).join(' · '), plan: pl.raw, prev: otherGym ? null : last,
-      ...(same !== ex ? {src: ex} : {})};
+      advice: !fromCoach && af?.source === 'recommendation' ? af.v : null,
+      guide: fromCoach && cw?.w == null ? {kind:'conditions'} : fromCoach ? null :
+        otherGym ? {kind:'gym'} : !it.plan?.length ? {kind:'target'} : load?.guide || {kind:'missing'},
+
+    };
   });
 }
 
@@ -330,7 +336,7 @@ export function reqOf(it) {
   const t = !ownEq && EQ_RE.test(it.src || '') ? it.src : it.ex || '';
   const x = {...paramsOfText(it.ex), ...paramsOfText(it.src)};
   if (it.vid || EQ_RE.test(t)) {
-    const P = resolve({ex: t, fid: resolve(it).fid, vid: it.vid});
+    const P = resolve({ex: t, src:it.src, fid: resolve(it).fid, vid: it.vid});
     if (P.vid && P.vid !== 'any') q.vid = P.vid === 'mc' && it.mc ? resolve(it).vid : P.vid;
   }
   if (it.mc) q.mc = it.mc;
@@ -457,21 +463,31 @@ export function setsDone(pl, recs, planW, opts = {}) {
 // Вес — внешний (вес одной гантели × число гантелей); тоннаж — с учётом сторон.
 export function sessProgress(rows) {
   // каждый фактический подход — отдельно (раздел 11.7): записи с массивом sets разворачиваются
-  const R = rows.flatMap(r => r.sets?.length
-    ? r.sets.map(x => ({...r, sets: undefined, s: 1, w1: +x.w || 0, w: (+x.w || 0) * ndOf(r), r: +x.r || 0}))
+  const R = rows.filter(r=>!r.wu).flatMap(r => r.sets?.length
+    ? r.sets.filter(x=>!x.wu&&x.k!=='w').map(x => ({...r, sets: undefined, s: 1, w1: +x.w || 0, w: (+x.w || 0) * ndOf(r), r: +x.r || 0}))
     : [{...r, w: extW(r) ?? r.w, w1: r.w}]);
   const wt = R.some(r => r.w > 0), use = R.filter(r => r.r > 0 && (!wt || r.w > 0)), D = new Map();
   for (const r of use) {
-    const v = wt ? (e1s(r.w, r.r) || 0) : r.r, t = wt ? tonOf({...r, w: r.w1}) : (r.s || 1) * r.r, c = D.get(r.date);
-    if (!c) D.set(r.date, {best: {...r, v}, top: r, ton: t}); else { c.ton += t; if (v > c.best.v || (v === c.best.v && r.w > c.best.w)) c.best = {...r, v}; if (r.w > c.top.w || (r.w === c.top.w && r.r > c.top.r)) c.top = r; }
+    const v = wt ? (e1s(r.w, r.r) || 0) : r.r, t = wt ? tonOf({...r, w: r.w1}) : (r.s || 1) * r.r, c = D.get(r.wid || r.date);
+    if (!c) D.set(r.wid || r.date, {best: {...r, v}, top: r, ton: t}); else { c.ton += t; if (v > c.best.v || (v === c.best.v && r.w > c.best.w)) c.best = {...r, v}; if (r.w > c.top.w || (r.w === c.top.w && r.r > c.top.r)) c.top = r; }
   }
-  const s = [...D.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(x => x[1]);
+  const s = [...D.values()].sort((x,y)=>x.best.date.localeCompare(y.best.date));
   if (s.length < 2) return null;
   const A = s[0], Z = s[s.length - 1];
   let pct, first = A.best, last = Z.best;
   if (!wt) pct = A.best.v > 0 ? Z.best.v / A.best.v - 1 : null;
   else if (A.best.v > 0 && Z.best.v > 0) pct = Z.best.v / A.best.v - 1;
-  else { first = A.top; last = Z.top; pct = first.r === last.r && first.w > 0 ? last.w / first.w - 1 : null; }
+  else {
+    first = A.top; last = Z.top;
+    const topOn = sample => {
+      const out = new Map();
+      for (const r of use) if ((r.wid || r.date) === (sample.wid || sample.date) && (!out.has(r.r) || out.get(r.r).w < r.w)) out.set(r.r,r);
+      return out;
+    };
+    const a = topOn(first), z = topOn(last), common = Math.max(0,...[...a.keys()].filter(r => z.has(r)));
+    if (common > 0) { first = a.get(common); last = z.get(common); }
+    pct = common > 0 && first.w > 0 ? last.w / first.w - 1 : null;
+  }
   return {pct, first, last, dw: wt ? Math.round((last.w - first.w) * 100) / 100 : null,
     e1a: wt && A.best.v > 0 ? A.best.v : null, e1z: wt && Z.best.v > 0 ? Z.best.v : null, ton: A.ton > 0 ? Z.ton / A.ton - 1 : null};
 }
@@ -483,25 +499,117 @@ export const specific = it => SPEC_RE.test(it.src || it.ex || '');
 const topBySession = list => { const by = new Map(); for (const r of list) { const id = r.wid || r.date, d = by.get(id); if (!d || (extW(r) || 0) > (extW(d) || 0) || ((extW(r) || 0) === (extW(d) || 0) && r.r > d.r)) by.set(id, r); } return [...by.values()].sort((a, b) => a.date.localeCompare(b.date)); };
 // строки из sessProgress уже несут внешний вес (w) и вписанный (w1) — второй раз не умножаем
 // гравитрон: вес — помощь (aw), поднятого веса нет (w: 0) — F-02
-const cut = r => { const a = isAssistW(r); return {w: a ? 0 : r.w1 != null ? r.w : extW(r), aw: a ? (r.aw ?? r.w) : null, w1: a ? 0 : r.w1 ?? r.w, r: r.r, s: r.s, date: r.date, wt: r.wt, nd: ndOf(r), ex: r.ex, v: r.v || '', name: varName(r), cond: condText(r)}; };
+const cut = r => { const a = isAssistW(r), mode = resolve(r); return {w: a ? 0 : r.w1 != null ? r.w : extW(r), aw: a ? (r.aw ?? r.w) : null, w1: a ? 0 : r.w1 ?? r.w, r: r.r, s: r.s, date: r.date, wt: r.wt, nd: ndOf(r), wid: r.wid, ii: r.ii, ex: r.ex, v: r.v || '', name: varName(r), cond: condText(r), amb: ndAmb({...r, w: r.w1 ?? r.w}), perLeg: mode.fid === 'bulgarian' && mode.vid === 'db'}; };
+// Сравниваем смысл старых и новых записей: отсутствующий формат/число сторон
+// должны давать тот же ключ, если расчёт внешнего веса и сторон совпадает.
+const reportGym = r => { const gym=String(r.gym || '').trim(); return /^[—–?-]+$/.test(gym) ? '' : gym; };
+const reportKey = r => {
+  const mode=resolve(r), wt=wtOf(r);
+  // Для двустороннего приседа с общим весом технические поля количества гантелей
+  // и сторон не описывают новый вариант и не разделяют силовую историю.
+  const smith=mode.fid==='squat'&&mode.vid==='sm'&&!mode.uni&&wt==='total';
+  const key=compKey({...r, nd:smith?undefined:r.nd, wt, sd:smith?1:sidesOf(r)}, reportGym(r)).split('|');
+  // Служебное число гантелей в формате «общий вес» не меняет внешнюю нагрузку.
+  // Явные одна/две в упражнениях, где это отдельное условие, остаются разными.
+  if (smith && !key[9] && r.rom==='norm') key[9]='norm';
+  if (key[1]==='db' && ['lateral_raise','rear_delt'].includes(key[0]) &&
+      !ndAmb(r) && (wtOf(r)==='total' || key[6]==='1' && ndOf(r)===1)) key[6]='';
+  return key.join('|');
+};
+function reportKeys(rows) {
+  const smithKeys = [...new Map(rows.filter(row => resolve(row).vid === 'sm')
+    .map(row => { const key=reportKey(row); return [JSON.stringify([key,reportGym(row)]), {key, parts:key.split('|'), gym:reportGym(row)}]; })).values()];
+  const keys=rows.map(reportKey), known=new Map();
+  const withoutGym=k=>{const p=k.split('|'); p[3]=''; return p.join('|');};
+  for (const key of keys) {
+    const gym=key.split('|')[3];
+    if (!gym.startsWith('g:') || gym==='g:?') continue;
+    const identity=withoutGym(key), choices=known.get(identity)||new Set();
+    choices.add(key);known.set(identity,choices);
+  }
+  return r=>{
+    const key=reportKey(r), parts=key.split('|'), choices=known.get(withoutGym(key));
+    if (parts[1]==='sm') {
+      // A missing station or gym field is not a different exercise. Pool only when
+      // every explicit machine/gym/range is compatible, and a single canonical key wins.
+      const gym=reportGym(r);
+      const peers=smithKeys.filter(x=>parts.every((v,j)=>j===2||j===3||j===9||v===x.parts[j]) &&
+        (!parts[2]||!x.parts[2]||parts[2]===x.parts[2]) &&
+        (!parts[9]||!x.parts[9]||parts[9]===x.parts[9]) &&
+        (!gym||!x.gym||gym===x.gym||(parts[2]&&parts[2]===x.parts[2])));
+      if ([2,9].some(j=>new Set(peers.map(x=>x.parts[j]).filter(Boolean)).size>1) ||
+        new Set(peers.flatMap(x=>x.gym?[x.gym]:[])).size>1 && !parts[2]) return key;
+      const rank=x=>Number(Boolean(x.parts[2]))*4+Number(Boolean(x.gym))*2+Number(Boolean(x.parts[9]));
+      const best=[...new Map(peers.sort((a,b)=>rank(a)-rank(b)).map(x=>[x.key,x])).values()].sort((a,b)=>rank(b)-rank(a));
+      if (best.length && (!best[1]||rank(best[0])>rank(best[1]))) return best[0].key;
+    }
+    return parts[3]==='g:?' && choices?.size===1 ? choices.values().next().value : key;
+  };
+}
+const reportStep = (a, b, bands) => {
+  const A = resolve(a), B = resolve(b);
+  // В Смите различие «полная» / «не указана» не доказывает, что амплитуда изменилась.
+  // Явное «обычная» (norm) в отличие от пропущенного поля остаётся доказательством.
+  if (A.vid === 'sm' && B.vid === 'sm' && A.fid === B.fid &&
+    (A.p.rom ?? (a.rom === 'norm' ? 'norm' : null)) !== (B.p.rom ?? (b.rom === 'norm' ? 'norm' : null)) &&
+    (!(A.p.rom || a.rom === 'norm') || !(B.p.rom || b.rom === 'norm'))) return 'variant';
+  return stepKind(a, b, bands);
+};
 // Результат одного варианта (одного ключа сопоставимости) за программу.
 // kind: 'strength' — по ≈1ПМ; 'weight' — вес при тех же повторах; 'reps' — повторы без веса или при том же весе; null — один раз.
 // F-01: записи с неизвестным числом гантелей — факты (видны в истории), но в силу, проценты и рекорды не входят.
 // F-02: гравитрон — сравниваются повторы при той же помощи; противовес не вес и не тоннаж.
+function reportSessions(rows) {
+  const out=new Map();
+  for (const row of rows) {
+    const wid=row.wid || row.date, day=out.get(wid)||{wid:row.wid||'',date:row.date,sets:[]};
+    const items=Array.isArray(row.sets)&&row.sets.length?
+      row.sets.filter(s=>!s.wu&&s.k!=='w').map(s=>({...row,...s,s:1})):[row];
+    for (const it of items) if (!it.wu&&it.r>0) {
+      const key=JSON.stringify([it.ex,it.r,wTxt(it)]), last=day.sets.at(-1);
+      if(last?.key===key) last.count+=it.s||1;
+      else day.sets.push({key,count:it.s||1,rep:it.r,weight:wTxt(it),ex:it.ex});
+    }
+    out.set(wid,day);
+  }
+  return [...out.values()].map(({sets,...day})=>({...day,lines:sets.map(x=>[sr({s:x.count,r:x.rep,ex:x.ex}),x.weight].filter(Boolean).join(' · '))})).filter(x=>x.lines.length);
+}
+// Across the full series: first and most recent result at each rep count.
+// Each workout contributes its heaviest working set at that rep count, never a warm-up.
+function reportLongitudinal(rows) {
+  const reps=new Map(), short=new Map();
+  for (const r of rows.flatMap(workoutFacts)) {
+    if (r.wu || isAssistW(r) || ndAmb(r) || holdRe.test(r.ex || '') || !(r.r>0)) continue;
+    const w=extW(r), id=r.wid||r.date;
+    if (!(w>0)) continue;
+    const wt=wtOf(r), unit=wt==='leg'?'leg':wt==='arm'&&ndOf(r)===1?'arm':'total';
+    const entry={w,r:r.r,date:r.date,id,unit}, same=reps.get(r.r)||new Map();
+    if (!same.has(id)||same.get(id).w<w) same.set(id,entry);
+    reps.set(r.r,same);
+    const estimate=e1s(w,r.r);
+    if (estimate && (!short.has(id)||short.get(id).w<estimate)) short.set(id,{...entry,w:estimate});
+  }
+  const pair=sessions=>{
+    const ordered=[...sessions.values()].sort((a,b)=>a.date.localeCompare(b.date));
+    return ordered.length>=2?{first:ordered[0],last:ordered.at(-1)}:null;
+  };
+  return {pairs:[...reps.values()].map(pair).filter(Boolean).sort((a,b)=>b.last.date.localeCompare(a.last.date)||a.last.r-b.last.r),
+    maximum:pair(short)};
+}
 function variantResult(rows) {
   const asW = rows.some(isAssistW), known = rows.filter(r => !ndAmb(r)),
     calc = (known.length ? known : []).map(r => asW ? {...r, aw: r.w, w: 0, sets: r.sets?.map(x => ({...x, w: 0}))} : r);
   const dates = new Set(rows.map(r => r.wid || r.date)).size, T = topBySession(calc.length ? calc : rows), wr = calc.filter(r => r.w > 0), use = wr.length >= 2 ? wr : calc;
-  const rp = new Set(use.map(r => r.date)).size >= 2 ? sessProgress(use) : null;
+  const rp = new Set(use.map(r => r.wid || r.date)).size >= 2 ? sessProgress(use) : null;
   let kind = null;
-  if (rp && rp.pct != null) kind = rp.e1a ? 'strength' : use.some(r => r.w > 0) ? 'weight' : 'reps';
+  if (rp && rp.pct != null) kind = rp.e1a != null && rp.e1z != null ? 'strength' : rp.first.w > 0 && rp.last.w > 0 ? 'weight' : 'reps';
   else if (rp && T.length >= 2 && extW(T[0]) === extW(T[T.length - 1])) kind = 'reps';
   // F-01: число гантелей неизвестно во всех записях — при том же весе видно изменение повторов (факт), без процента силы
   const amb = !known.length && T.length >= 2 && T[0].w === T[T.length - 1].w && T[0].r > 0;
   if (amb) kind = 'reps';
   const reps = amb || (rp && T.length >= 2 && (extW(T[0]) || 0) === (extW(T[T.length - 1]) || 0) && T[0].r > 0) ? T[T.length - 1].r / T[0].r - 1 : null;
   return {n: dates, first: cut(rp ? rp.first : T[0]), last: cut(rp ? rp.last : T[T.length - 1]), pct: rp?.pct ?? null, dw: rp?.dw ?? null,
-    e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: asW ? null : rp?.ton ?? null, reps, kind};
+    e1a: rp?.e1a ?? null, e1z: rp?.e1z ?? null, ton: asW ? null : rp?.ton ?? null, sessions:reportSessions(rows), longitudinal: asW ? null : reportLongitudinal(known), reps, kind};
 }
 // Итоги программы: по каждой строке плана — все подтверждённые варианты и замены.
 //   vars — история каждого варианта отдельно (ключ сопоставимости compKey): ранний прогресс не пропадает
@@ -524,25 +632,26 @@ export function programResults(p, W, opts = {}) {
   for (const x of real) {
     const w = byId.get(x.wid), day = p.days[x.d];
     if (!day) continue;
-    for (const [k, js] of matchDayAll(day, w)) for (const j of js) if (!w.items[j].wu) rowsBy.get(keyOf(day, k)).push({...w.items[j], date: w.date, gym: w.gym, wid: w.id});
+    for (const [k, js] of matchDayAll(day, w)) for (const j of js) if (!w.items[j].wu) rowsBy.get(keyOf(day, k)).push({...w.items[j], date: w.date, gym: w.gym, wid: w.id, ii: j});
   }
   const items = order.map(key => {
     const ex = nameOf.get(key), all = rowsBy.get(key).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), pl = planOf.get(key);
     if (!all.length) return {ex, key, src: srcOf.get(key), n: 0, sets: 0, vars: [], steps: []};
     // варианты по ключу сопоставимости, в порядке первого появления
-    const G = new Map();
-    for (const r of all) { const k = compKey(r); if (!G.has(k)) G.set(k, []); G.get(k).push(r); }
+    const G = new Map(), keyOfCondition = reportKeys(all);
+    for (const r of all) { const k = keyOfCondition(r); if (!G.has(k)) G.set(k, []); G.get(k).push(r); }
     const vars = [...G.entries()].map(([key, rows]) => ({key, name: varName(rows[0]), cond: condText(rows[0]), ex: rows[0].ex,
       sub: changeKind(pl, rows[0]) === 'sub', from: rows[0].date, to: rows[rows.length - 1].date, ...variantResult(rows)}));
     // переходы: по датам, когда менялся вариант (первый лучший подход дня)
     // R-08: «освоен новый вариант» — только впервые достигнутый более сложный вариант (амплитуда, без опоры,
     // меньше помощи); простая смена способа выполнения и возврат к уже бывшему варианту не считаются
     // П-5: у гравитрона история одна (vars), но смена помощи — отдельный шаг «освоен более сложный вариант» (R-08)
-    const stepKey = r => compKey(r) + (isAssistW(r) ? '|as:' + (+r.w || 0) : '');
-    const T = topBySession(all), steps = [], seen = new Set(T.length ? [stepKey(T[0])] : []);
+    const stepKey = r => keyOfCondition(r) + (isAssistW(r) ? '|as:' + (+r.w || 0) : '');
+    const work = all.flatMap(workoutFacts).filter(r => !r.wu);
+    const T = topBySession(work.length ? work : all), steps = [], seen = new Set(T.length ? [stepKey(T[0])] : []);
     let mastered = 0;
     for (let q = 1; q < T.length; q++) if (stepKey(T[q]) !== stepKey(T[q - 1])) {
-      const kind = stepKind(T[q - 1], T[q], bands), key = stepKey(T[q]);
+      const kind = reportStep(T[q - 1], T[q], bands), key = stepKey(T[q]);
       if (kind !== 'same') steps.push({kind, date: T[q].date, from: cut(T[q - 1]), to: cut(T[q])});
       if (['rom', 'tech', 'self'].includes(kind) && !seen.has(key)) mastered++;
       seen.add(key);
@@ -554,16 +663,18 @@ export function programResults(p, W, opts = {}) {
     const lastR = all[all.length - 1], back = subs.length > 0 && changeKind(pl, lastR) !== 'sub';
     // основной результат строки: вариант с наибольшим числом тренировок (при равенстве — последний)
     const main = vars.reduce((m, v) => (v.n > m.n || (v.n === m.n && v.to >= m.to) ? v : m), vars[0]);
-    const cmp = vars.filter(v => v.kind === 'strength').sort((a, b) => b.n - a.n || (a.to < b.to ? 1 : -1))[0] || null;
+    const comparable = vars.filter(v=>v.longitudinal?.maximum).sort((a,b)=>b.n-a.n||b.to.localeCompare(a.to))[0];
+    const cmp = comparable ? {...comparable,pct:comparable.longitudinal.maximum.last.w/comparable.longitudinal.maximum.first.w-1} : null;
     const f0 = T[0], l0 = T[T.length - 1], fv = stepKey(f0) !== stepKey(l0);
     const best = all.reduce((m, r) => (e1Rec(r) || 0) > (e1Rec(m) || 0) ? r : m, all[0]);
     return {ex, key, src: srcOf.get(key), n: all.length, sets: all.reduce((n, r) => n + setsOfRec(r).length, 0), sessions: new Set(all.map(r => r.wid || r.date)).size, used: lastR.ex, mastered, subs, subN, back, vars, steps,
       // краткий итог строки: первый и последний результат программы; прирост — только если вариант не менялся
       first: fv ? cut(f0) : main.first, last: fv ? cut(l0) : main.last, best: {w: extW(best), r: best.r},
       dw: fv ? null : main.dw, pct: fv ? null : main.pct, e1a: fv ? null : main.e1a, e1z: fv ? null : main.e1z, ton: fv ? null : main.ton,
-      kind: fv ? null : main.kind, same: !fv && main.n >= 2, nv: main.n, cmp,
+      kind: fv ? null : main.kind, longitudinal: fv ? null : main.longitudinal, same: !fv && main.n >= 2, nv: main.n, cmp,
       // смена варианта: первый результат программы против последнего — вес и техника, без вывода о силе
-      vchg: fv ? {from: cut(f0), to: cut(l0), dw: f0.w > 0 && l0.w > 0 && !isAssistW(f0) && !isAssistW(l0) && !ndAmb(f0) && !ndAmb(l0) ? extW(l0) / extW(f0) - 1 : null, kinds: [...new Set(steps.map(x => x.kind))]} : null};
+      vchg: fv ? {from: cut(f0), to: cut(l0), dw: f0.w > 0 && l0.w > 0 && !isAssistW(f0) && !isAssistW(l0) && !ndAmb(f0) && !ndAmb(l0) ? extW(l0) / extW(f0) - 1 : null, kind: reportStep(f0, l0, bands), kinds: [...new Set(steps.map(x => x.kind))],
+        comparableExternal: resolve(f0).fid === resolve(l0).fid && [f0, l0].every(r => resolve(r).vid === 'db' && !ndAmb(r))} : null};
   });
   const done = items.filter(i => i.n), withPct = items.filter(i => i.cmp && i.cmp.pct != null);
   const avg = withPct.length ? withPct.reduce((s, i) => s + i.cmp.pct, 0) / withPct.length : null;
@@ -670,17 +781,64 @@ export function planFact(p, W) {
 const pctS = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + ' %';
 const kgS = w => String(Math.round(w * 100) / 100).replace('.', ',');
 const holdRe = /планк|вис|удержан|стойк/i;
-export const resTxt = x => !x ? '—' : x.w != null && x.w > 0 ? `${kgS(x.w)} кг × ${x.r}` : holdRe.test(x.ex || '') ? `${x.r} с` : `${x.r} повт.${x.aw > 0 ? ` · помощь ${kgS(x.aw)} кг` : ''}`;
+export const resTxt = x => !x ? '—' : x.w != null && x.w > 0 ? x.amb ? `${kgS(x.w1)} кг за гантель × ${x.r} · число гантелей не указано` : x.perLeg ? `${kgS(x.w)} кг на ногу × ${x.r}` : `${kgS(x.w)} кг × ${x.r}` : holdRe.test(x.ex || '') ? `${x.r} с` : `${x.r} повт.${x.aw > 0 ? ` · помощь ${kgS(x.aw)} кг` : ''}`;
 const plur = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
 const trn = n => `${n} ${plur(n, 'тренировка', 'тренировки', 'тренировок')}`;
 // динамика одного варианта словами: «+20 % рабочего веса», «+3 повт.», «первый результат»
 function varChange(v) {
   if (v.n < 2) return {txt: 'первый результат', cls: ''};
+  if (v.kind == null && v.first.w > 0 && v.last.w > 0 && !v.first.amb && !v.last.amb) {
+    if (v.last.r !== v.first.r) {
+      const a=v.first,b=v.last,pct=pctS(b.w/a.w-1),comparison=[pct,a.r,b.r];
+      return {txt:`Вес в подходе: ${pct} · ${a.r} → ${b.r} повт.`, comparison, cls:''};
+    }
+  }
   if (v.kind == null) return {txt: resTxt(v.first) === resTxt(v.last) ? 'без изменений' : 'вес и повторы разные — прямое сравнение недоступно', cls: ''};
   if (v.kind === 'strength') return {txt: `${pctS(v.pct)} по ≈1ПМ`, cls: v.pct > 0 ? 'up' : v.pct < 0 ? 'down' : ''};
   if (v.kind === 'weight') return {txt: `${pctS(v.pct)} рабочего веса`, cls: v.pct > 0 ? 'up' : v.pct < 0 ? 'down' : ''};
   const d = v.last.r - v.first.r;
+  // A1-D08 (§3 F-02): у гравитрона меньше помощи при тех же или больших повторах — прогресс, больше помощи при тех же
+  // или меньших — регресс; встречные изменения показываются без оценки
+  const a0 = v.first.aw, a1 = v.last.aw, da = a0 > 0 || a1 > 0 ? (+a1 || 0) - (+a0 || 0) : 0;
+  if (da) return {txt: d ? `${v.first.r} → ${v.last.r} повт. · помощь ${kgS(+a0 || 0)} → ${kgS(+a1 || 0)} кг` : `${v.last.r} повт.: помощь ${kgS(+a0 || 0)} → ${kgS(+a1 || 0)} кг`,
+    cls: da < 0 && d >= 0 ? 'up' : da > 0 && d <= 0 ? 'down' : ''};
   return {txt: d ? `${d > 0 ? '+' : '−'}${Math.abs(d)} повт.` : 'без изменений', cls: d > 0 ? 'up' : d < 0 ? 'down' : ''};
+}
+const metricPct=x=>(x<0?'−':x>0?'+':'')+String(Math.round(Math.abs(x)*1000)/10).replace('.',',')+'%';
+function reportMetrics(v) {
+  if (v.n < 2 || !v.first || !v.last || v.first.amb || v.last.amb) return [];
+  const a=v.first,b=v.last, weighted=a.w>0&&b.w>0, reps=a.r>0&&b.r>0&&!holdRe.test(a.ex||'');
+  if (!weighted && !reps) return [];
+  return [
+    ...(weighted ? [{id:'max', label:'≈1ПМ', value:v.e1a>0&&v.e1z>0?metricPct(v.e1z/v.e1a-1):'—'},
+      {id:'weight', label:a.r===b.r?'Рабочий вес':'Вес снаряда', value:metricPct(b.w/a.w-1)}] : []),
+    ...(reps && (a.r!==b.r || !weighted) ? [{id:'reps',label:'Повторы',value:metricPct(b.r/a.r-1)}] : []),
+    ...(v.ton!=null ? [{id:'ton',label:'Тоннаж',value:metricPct(v.ton)}] : []),
+  ];
+}
+function comparableMetrics(v) {
+  const longitudinal=v.longitudinal;
+  if (!longitudinal?.pairs.length || v.first?.r===v.last?.r) return null;
+  const mk=({first,last},id)=>({id, reps:id==='same'?last.r:null, first:first.w, last:last.w, unit:first.unit===last.unit?first.unit:'total',
+    from:first.date, to:last.date, value:metricPct(last.w/first.w-1)});
+  return {series:longitudinal.pairs.map(pair=>mk(pair,'same')),
+    maximum:longitudinal.maximum?mk(longitudinal.maximum,'max'):null,
+    ton:v.ton==null?null:metricPct(v.ton)};
+}
+// Show why groups with the same public exercise/technique label are not pooled.
+function reportGroup(v, vars) {
+  const peers = vars.filter(x => x.cond === v.cond && (v.cond || x.ex === v.ex));
+  if (peers.length < 2) return null;
+  const k = v.key.split('|'), diff = j => peers.some(x => x.key.split('|')[j] !== k[j]);
+  const labels = [];
+  if (diff(2) || diff(3)) labels.push(k[2] ? 'Тренажёр указан' : k[3] !== 'g:?' && k[3] ? 'Тренажёр не указан, сравнение по залу' : 'Тренажёр и зал не указаны');
+  if (diff(4) || diff(5)) labels.push(k[4] === 'arm' ? 'Вес на руку' : k[4] === 'leg' ? 'Вес на ногу' : 'Общий вес');
+  if (diff(9)) labels.push(k[9] === 'deep' ? 'Полная амплитуда' : k[9] === 'partial' ? 'Неполная амплитуда' : 'Амплитуда не указана');
+  if (diff(11)) labels.push('Разная помощь резинки');
+  if (diff(12)) labels.push('Разная постановка ног');
+  if (diff(13)) labels.push('Разный акцент упражнения');
+  if (!labels.length) return null;
+  return {labels, from: v.from, to: v.to};
 }
 export function reportModel(r, F = null) {
   const rows = r.items.filter(i => i.n);
@@ -693,17 +851,27 @@ export function reportModel(r, F = null) {
   const items = rows.map(i => {
     const nv = i.vars.length, subN = i.subs.length;
     const head = subN ? 'Исходное назначение' : nv > 1 ? `По программе · ${nv} ${plur(nv, 'вариант', 'варианта', 'вариантов')}` : `По программе · ${trn(i.sessions)}`;
-    const kinds = [...new Set(i.steps.filter(x => x.kind !== 'sub').map(x => STEP_TXT[x.kind]))];
-    let verdict, cls = '';
+    let verdict, cls = '', comparison, separate = false;
     if (i.sessions < 2) verdict = 'Динамика — после повторного результата';
-    else if (i.vchg && i.pct == null) verdict = [...kinds, 'Прямое сравнение силы недоступно'].join('. ');
-    else { const c = varChange({n: i.nv, kind: i.kind, pct: i.pct, first: i.first, last: i.last}); verdict = c.txt; cls = c.cls; }
+    else if (i.vchg && i.pct == null) {
+      const {from, to, comparableExternal, kind} = i.vchg;
+      const loadUp = comparableExternal && from.r > 0 && from.r === to.r && from.w > 0 && to.w > from.w;
+      separate = true;
+      const unknownCount = from.amb || to.amb;
+      const reason = unknownCount ? 'Укажи число гантелей в старой записи, чтобы узнать общий вес' :
+        (kind === 'easier' || kind === 'variant') && from.cond === to.cond ? 'Не подтверждено, что условия совпадают' : STEP_TXT[kind];
+      verdict = [loadUp ? 'Вес вырос при тех же повторах' : '', reason, 'Прямое сравнение силы недоступно'].filter(Boolean).join('. ');
+      if (loadUp) cls = 'up';
+    }
+    else { const c = varChange({n: i.nv, kind: i.kind, pct: i.pct, first: i.first, last: i.last}); verdict = c.txt; comparison = c.comparison; cls = c.cls; }
     // V-06: одна запись — одна строка «Первый результат», без повтора последнего значения и пояснений
     const single = i.sessions < 2, history = !single || nv > 1 || subN > 0;
-    return {ex: i.ex, name: i.ex, head, single, history, first: resTxt(i.first), last: single ? '' : resTxt(i.last), verdict, cls,
+    const clarifications = [...new Map([i.first, i.last].filter(x => x.amb && x.wid && Number.isInteger(x.ii))
+      .map(x => [JSON.stringify([x.wid,x.ii]), {wid:x.wid, ii:x.ii, ex:x.ex, date:x.date}])).values()];
+    return {ex: i.ex, name: i.ex, head, single, history, clarifications, progress:separate ? null : comparableMetrics(i), metrics: separate ? [] : reportMetrics({...i,n:i.nv}), first: resTxt(i.first), last: single ? '' : resTxt(i.last), verdict, comparison, tonPct: i.ton == null ? '' : pctS(i.ton), separate, cls,
       subs: i.subs.map(s => ({name: s, n: i.subN[s]})), back: i.back,
       vars: i.vars.map(v => { const c = varChange(v); return {name: v.cond ? v.cond.replace(/^./, ch => ch.toUpperCase()) : v.ex, ex: v.ex, sub: v.sub, n: v.n, nTxt: trn(v.n),
-        first: resTxt(v.first), last: v.n > 1 ? resTxt(v.last) : '', change: c.txt, cls: c.cls, note: ''}; })};
+        progress:comparableMetrics(v), first: resTxt(v.first), last: v.n > 1 ? resTxt(v.last) : '', change: c.txt, comparison: c.comparison, metrics:reportMetrics(v), tonPct: v.ton == null ? '' : pctS(v.ton), sessions:v.sessions || [], cls: c.cls, note: '', group: reportGroup(v, i.vars)}; })};
   });
   const subs = items.flatMap(i => i.subs.map(s => ({orig: i.ex, sub: s.name, n: s.n, back: i.back})));
   const excessAssist = F?.sessions?.flatMap(s => s.rows || []).reduce((n, row) => n + (row.sets.excessAssist || 0), 0);

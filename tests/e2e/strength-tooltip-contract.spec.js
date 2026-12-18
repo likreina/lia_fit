@@ -42,7 +42,8 @@ for(const {name,start,end,count,expectedRoute,assist} of cases){
     await page.screenshot({path:info.outputPath(name+'-tooltip.png'),scale:'css'});
     await page.mouse.click(cx,cy);
     await expect.poll(()=>new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('workout')).toBe(expectedRoute);
-    await expect(page.locator('#workoutDetailTitle')).toBeFocused();
+    await expect(page.locator('#sectionTitle')).toBeFocused();
+    await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id',expectedRoute);
     console.log('UX12_TOOLTIP_EVIDENCE',JSON.stringify({name,growth,journal:page.url(),points:count,text,legend}));
     expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
     if(name==='all-11-plus'){

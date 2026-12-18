@@ -7,6 +7,7 @@
 // Записанные значения никогда не округляются и не меняются: округление — только у рекомендации.
 import {envelope, envAt, scopeSessions, days} from './metrics.js';
 import {EQ} from './catalog-map.js';
+import {loadAtReps} from './rep-curve.js';
 import {n as fmt, pl, modeOf, fromLoad, loadOf} from './load.js';
 
 /**
@@ -42,7 +43,7 @@ export function snapSafe(v, st, assist) {
  * @param {import('./history.js').Group} group группа сопоставимости, в которой будет выполняться упражнение
  * @param {{rLo: number, rHi?: number, sets?: number, w?: number|null, fixedW?: boolean}} plan
  *   w + fixedW — вес, заданный тренером (никогда не заменяется автоматически)
- * @param {import('./types.js').Ctx & {manual?: number|null, other?: import('./history.js').Group[]}} ctx
+ * @param {import('./types.js').Ctx & {manual?: number|null, other?: import('./history.js').Group[], estimatePlanned?: boolean}} ctx
  */
 export function recommend(group, plan, ctx = {}) {
   const S = scopeSessions(group?.sessions || [], {scope: 'current'}), last = S.at(-1), notes = [];
@@ -90,10 +91,23 @@ export function recommend(group, plan, ctx = {}) {
     fill(null, 'none', out.rec.basis); return finish();
   }
   const st = stepsFor({...rec0, ...target}, ctx), rHi = plan.rHi ?? plan.rLo, fixedReps = rHi === plan.rLo, n = plan.sets || topSets.length;
+  if (ctx.estimatePlanned && !assist) {
+    const e = historyEstimate(S, plan.rLo, n, st, toW, ctx.today || last.date);
+    if (e) out.workingEstimate = {...e, prelim: group.level === 'presumed'};
+  }
   const stay = basis => ({v: wTop, basis: `${last.date}: ${basis}`, rule: 'stay'});
   const gap = ctx.today ? days(last.date, ctx.today) : 0;
   const pyramid = new Set(W.map(Lof)).size > 1 && topSets.length < n;
-  const reached = x => minR(x) >= rHi && (!fixedReps || x.rir >= 2);
+  // Фактически выполненные лишние повторения — подтверждённый запас к более короткому плану.
+  const reserve = x => minR(x) - plan.rLo + (x.rir ?? 0) >= 2;
+  const reached = x => minR(x) >= rHi && (!fixedReps || reserve(x));
+  // Нельзя подставлять старый вес к более длинной серии, которую с ним не делали.
+  // Рабочий ориентир выше доступен отдельно; рекорды и автоподстановка не меняются.
+  if (!assist && !topSets.every(x => minR(x) >= plan.rLo)) {
+    out.rec = {v: null, rule: 'reps-unverified', basis: `${last.date}: на ${fmt(wTop)} сделано меньше плана: ${topSets.map(minR).join(', ')} при плане ${plan.rLo}${plan.rHi ? '–' + plan.rHi : ''}`};
+    fill(null, 'none', out.rec.basis);
+    return finish();
+  }
   let r;
   if (gap > (ctx.breakDays ?? 21)) r = stay(`перерыв ${gap} дн. — вес не повышается`);
   else if (W.length < n) r = stay(`выполнено ${W.length} из ${n} рабочих подходов — вес не повышается`);
@@ -105,9 +119,9 @@ export function recommend(group, plan, ctx = {}) {
       return {i: i + 1, w, r: minR(x), next: up ?? w, why: up != null ? `${minR(x)} повт. — можно ${assist ? 'уменьшить помощь' : 'повысить'} в этом подходе` : reached(x) ? 'шаг снаряда не указан' : 'добирать повторения'}; });
     r = {v: wTop, rule: 'pyramid', sets, basis: `${last.date}: пирамида — на верхнем весе ${fmt(wTop)} ${topSets.length} из ${n} ${pl(n, 'подхода', 'подходов', 'подходов')}; вес всей пирамиды по одному подходу не повышается, предложение — по каждому подходу`};
   }
-  else if (!topSets.every(x => minR(x) >= plan.rLo)) r = stay(`на ${fmt(wTop)} сделано меньше плана: ${topSets.map(minR).join(', ')} при плане ${plan.rLo}${plan.rHi ? '–' + plan.rHi : ''} — остаться и добирать повторения`);
+  else if (assist && !topSets.every(x => minR(x) >= plan.rLo)) r = stay(`на ${fmt(wTop)} сделано меньше плана: ${topSets.map(minR).join(', ')} при плане ${plan.rLo}${plan.rHi ? '–' + plan.rHi : ''}`);
   else if (!fixedReps && !topSets.every(x => minR(x) >= rHi)) r = stay(`на ${fmt(wTop)} в диапазоне ${plan.rLo}–${rHi} — добирать повторения`);
-  else if (fixedReps && !(topSets.every(x => x.rir >= 2) || twice(S, top, plan.rLo, n, assist))) r = stay(`план ${plan.rLo} повт. выполнен один раз — повышение после повторного выполнения или запаса ≥2 повт.`);
+  else if (fixedReps && !(topSets.every(reserve) || twice(S, top, plan.rLo, n, assist))) r = stay(`план ${plan.rLo} повт. выполнен один раз — повышение после повторного выполнения или запаса ≥2 повт.`);
   else {
     const v = assist ? nextDown(wTop, st) : nextUp(wTop, st), k = topSets.length;
     r = v == null ? {v: null, dir: assist ? -1 : 1, ask: true, rule: 'up', basis: `${last.date}: план выполнен; доступные веса для «${EQ[rec0.eq]?.n || rec0.eq}» не указаны — укажи шаг`}
@@ -119,6 +133,64 @@ export function recommend(group, plan, ctx = {}) {
   else fill(wTop, 'previous', r.prelim && r.rule === 'up' ? 'тренажёр не подтверждён — повышение только предварительное' : r.rule === 'pyramid' ? 'пирамида: веса подходов как в прошлый раз' : 'предыдущий рабочий вес');
   if (r.rule === 'pyramid') out.autofill.sets = r.sets.map(x => x.w);
   return finish();
+}
+// Выбираем реальную серию ближе к цели, а не только последний (часто силовой) подход.
+// Подтверждённый вес на нужное число повторов не уменьшаем из-за шага.
+function historyEstimate(S, reps, n, step, toW, today) {
+  if (!Number.isInteger(reps) || reps < 1 || reps > 50) return null;
+  const trials = S.flatMap(session => {
+    const age = days(session.date,today);
+    if (age < 0) return [];
+    const sets = session.sets.flatMap(x => {
+      if (!x.pts.length || !x.pts.every(p => p.L.kind==='ext' && p.L.exact && p.L.v>0 && Number.isInteger(p.r) && p.r>=1 && p.r<=50)) return [];
+      const r=Math.min(...x.pts.map(p=>p.r)), w=toW(Math.min(...x.pts.map(p=>p.L.v)));
+      return w>0 ? [{r,w,gap:Math.abs(reps-r)}] : [];
+    });
+    const actual=sets.filter(x=>x.r>=reps).sort((a,b)=>b.w-a.w);
+    const nearest=sets.filter(x=>x.r<reps).sort((a,b)=>a.gap-b.gap||b.w-a.w);
+    return [actual,nearest].flatMap((group,i)=>{
+      if (!group.length) return [];
+      const sample=group.slice(0,n), known=i===0;
+      const raw=Math.min(...sample.map(x=>known?x.w:loadAtReps(x.w,x.r,reps)));
+      return [{date:session.date,age,known,full:sample.length>=n,distance:Math.max(...sample.map(x=>x.gap)),raw}];
+    });
+  });
+  const pool=trials.some(x=>x.age<=21)?trials.filter(x=>x.age<=21):trials.filter(x=>x.age<=90);
+  const ordered=(pool.length?pool:trials).sort((a,b)=>Number(b.full)-Number(a.full)||Number(b.known)-Number(a.known)||
+    (a.known?b.raw-a.raw:a.distance-b.distance)||a.age-b.age||b.raw-a.raw);
+  const c=ordered[0];
+  if (!c) return null;
+  // Собственная кривая: две ближайшие измеренные серии с полным числом подходов.
+  // Если есть замеры по обе стороны цели — интерполяция, иначе не дальше 5 повторов
+  // от ближайшего замера. Только убывающая кривая; более сильный фактический
+  // результат на целевые повторы остаётся нижней границей подсказки.
+  const anchors=new Map();
+  for (const session of S) {
+    const age=days(session.date,today);
+    if(age<0||age>21)continue;
+    const byRep=new Map();
+    for(const set of session.sets){
+      const P=set.pts;
+      if(!P.length||!P.every(p=>p.L.exact&&p.L.kind==='ext'&&p.L.v>0&&Number.isInteger(p.r)&&p.r>=1&&p.r<=50))continue;
+      const r=Math.min(...P.map(p=>p.r)),w=toW(Math.min(...P.map(p=>p.L.v)));
+      if(!(w>0))continue;
+      const list=byRep.get(r)||[]; list.push(w);byRep.set(r,list);
+    }
+    for(const [r,values] of byRep)if(values.length>=n){
+      const w=values.sort((a,b)=>b-a)[n-1],old=anchors.get(r);
+      if(!old||w>old.w||w===old.w&&session.date>old.date)anchors.set(r,{r,w,date:session.date});
+    }
+  }
+  const points=[...anchors.values()].sort((a,b)=>a.r-b.r);
+  const under=points.filter(x=>x.r<reps), above=points.filter(x=>x.r>=reps);
+  const near=under.at(-1), low=above.length?near:under.at(-2), high=above[0]||near;
+  const personalized=low&&high&&high.r>low.r&&reps<=high.r+5&&low.w>=high.w?
+    high.w+(reps-high.r)*(high.w-low.w)/(high.r-low.r):null;
+  const raw=personalized>0?Math.max(c.known?c.raw:0,personalized):c.raw;
+  const sameFact=c.known&&raw===c.raw;
+  const down=step.kind==='unknown'?Math.floor(raw*10+1e-9)/10:snapSafe(raw,step,false);
+  const w=sameFact?raw:down>0&&down<=raw+1e-9?down:Math.floor(raw*100+1e-9)/100;
+  return w>0?{w,reps,date:c.date,known:sameFact}:null;
 }
 // фиксированные повторения выполнены во всех подходах в двух сессиях подряд на этом весе
 function twice(S, top, r, n, assist) {

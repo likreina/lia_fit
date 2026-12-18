@@ -68,8 +68,8 @@ test.describe('профиль, сводка, программы', () => {
     await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     await page.addInitScript(() => localStorage.setItem('lia_cycle', JSON.stringify({on: true, len: 28, plen: 5, periods: [{start: '2026-12-04'}]})));
     await page.goto('/app/');
-    await expect(page.locator('#ovtoday .cyline')).toContainText('День 2 цикла');
-    await expect(page.locator('#ovtoday .cyline')).toContainText('Лёгкий режим');
+    await expect(page.locator('.today-cycle-note .cyline')).toContainText('День 2 цикла');
+    await expect(page.locator('.today-cycle-note .cyline')).toContainText('Лёгкий режим');
     await page.goto('/app/#cycle');
     await expect(page.locator('.cytrain')).toContainText('Не поднимай максимальные веса');
   });
@@ -80,7 +80,7 @@ test.describe('профиль, сводка, программы', () => {
     await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     await page.addInitScript(() => { if (!localStorage.getItem('lia_cycle')) localStorage.setItem('lia_cycle', JSON.stringify({on: true, len: 28, plen: 5, periods: [{start: '2026-11-20'}]})); });
     await page.goto('/app/');
-    const ln = page.locator('#ovtoday .cyline');
+    const ln = page.locator('.today-cycle-note .cyline');
     // самочувствие — отдельная карточка на «Сегодня», отметка сохраняется и переживает перезагрузку
     await page.locator('.wmood [data-wmood="1"]').click();
     await expect(page.locator('[data-today-mood]')).toHaveText('плохо');
@@ -95,10 +95,11 @@ test.describe('профиль, сводка, программы', () => {
     // блок цикла в «Прогрессе» убран по просьбе: там он не нужен
     await expect(page.locator('.gcyc')).toHaveCount(0);
     await page.goto('/app/');
-    await page.locator('#ovtoday [data-cyhide]').click();
-    await expect(page.locator('#ovtoday .cyline')).toHaveCount(0);
+    await page.locator('.today-cycle-note summary').click();
+    await page.locator('.today-cycle-note [data-cyhide]').click();
+    await expect(page.locator('.today-cycle-note .cyline')).toHaveCount(0);
     await page.locator('.msg button', {hasText: 'Вернуть'}).click();
-    await expect(page.locator('#ovtoday .cyline')).toHaveCount(1);
+    await expect(page.locator('.today-cycle-note .cyline')).toHaveCount(1);
   });
 
   test('у мужчин нет подраздела «Цикл»', async ({page, repo, errors}) => {
@@ -181,7 +182,16 @@ test('другие тренировки: запись со справочник�
   await page.goto('/app/#journal');
   await page.locator('#wk [data-aid] [data-card]').click();
   const remove=await workoutAction(page,'[data-adel]');
-  if(await remove.getAttribute('role')==='menuitem')page.once('dialog',d=>d.accept());
+  if(await remove.getAttribute('role')==='menuitem'){
+    const puts=repo.puts.length;
+    page.once('dialog',d=>d.dismiss());
+    await remove.click();
+    await expect(page.locator('#routeMenu')).toBeHidden();
+    expect(repo.data.profile.acts).toHaveLength(1);
+    expect(repo.puts).toHaveLength(puts);
+    await workoutAction(page,'[data-adel]');
+    page.once('dialog',d=>d.accept());
+  }
   await remove.click();
   await expect.poll(() => repo.data.profile.acts.length).toBe(0);
 });
@@ -273,7 +283,7 @@ test('программа → активная тренировка: план и 
   await expect(page.locator('#lv_h')).toContainText('Неделя 2');
   const ex=await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead')).toBeVisible();
-  await expect(ex.locator('.lvs thead th')).toHaveText(['#','Тренер / Прошлый раз',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
+  await expect(ex.locator('.lvs thead th')).toHaveText(['#','План тренера / Прошлый раз',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
   await expect(ex.locator('tr[data-live-row="0"] .lv-table-plan')).toHaveText(/[1-9]/);
   await expect(ex).not.toContainText('Подставить');
@@ -281,8 +291,11 @@ test('программа → активная тренировка: план и 
   await ex.locator('[data-st="0"]').click();
   await expect(ex.locator('[data-st="0"]')).toHaveText('Р');
   await expect(ex.locator('[data-st="1"]')).toHaveText('1');
+  await ex.locator('[data-f=w][data-k="0"]').fill('10');
   await ex.locator('[data-ok="0"]').click();
+  await ex.locator('[data-f=w][data-k="1"]').fill('25');
   await ex.locator('[data-ok="1"]').click();
+  await expect(ex.locator('[data-ok="1"]')).toHaveAttribute('aria-pressed','true');
   // техника открывается поверх, подходы на месте
   const tech = ex.locator('[data-tech]');
   if (await tech.count()) {
@@ -344,6 +357,7 @@ test('активная тренировка: замена видна, ввод �
   // второе упражнение: «Отметить все подходы»
   const ex2=await chooseWorkoutExercise(page,1);
   for (const inp of await ex2.locator('[data-f=r]').all()) if (!(await inp.inputValue()) && !(await inp.getAttribute('placeholder'))) await inp.fill('8');
+  for(const weight of await ex2.locator('[data-f=w][data-weight-required]').all()) if(!await weight.inputValue())await weight.fill('8');
   await openWorkoutExerciseMenu(ex2);
   await ex2.locator('[data-all]').click();
   await expect(ex2.locator('.lvok[aria-pressed=false]')).toHaveCount(0);

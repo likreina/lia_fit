@@ -1,8 +1,18 @@
 // Prototype 05, Strength list. Present the existing grouping and comparison;
 // work-set facts are not a source of new estimates or comparison keys.
-import {badge,esc,gymName,lastTxt} from '../core.js';
+import {badge,esc,fmt,gymName,lastTxt} from '../core.js';
 import {condText} from '../exercises.js';
-import {tr} from '../i18n.js';
+import {tr,t} from '../i18n.js';
+
+export function strengthComparisonHTML(items) {
+  const label=x=>x.kind==='max'?'≈1ПМ':x.kind==='work'?t('Рабочий вес · {0} повт.',x.reps):
+    x.kind==='set'?t('Вес в подходе · {0} повт.',x.reps):tr('Тоннаж');
+  return `<div class="insight ux-strength-comparison"><dl>${items.map(x=>{
+    const pct=Math.round(Math.abs(x.pct)*100), sign=pct===0?'':x.pct>0?'+':'−', cls=pct===0?'':x.pct>0?'up':'down';
+    const value=w=>fmt(Math.round(w*10)/10);
+    return `<div data-metric="${x.kind}"><dt>${esc(label(x))}</dt><dd><span>${esc(t('{0} → {1} кг',value(x.from),value(x.to)))}</span><b class="${cls}">${sign}${pct} %</b></dd></div>`;
+  }).join('')}</dl></div>`;
+}
 
 export function strengthOverviewRow(group,{latest,change,selected,inProgram}){
   const kind=latest.asW?'Помощь':latest.amb?'Записанный вес':latest.w>0?'Рабочий вес':'Последняя запись';

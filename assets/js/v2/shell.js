@@ -49,14 +49,6 @@ export function createShell(app) {
     journalResize=requestAnimationFrame(()=>{
       const splitTop=journalSplit.getBoundingClientRect().top;
       const top=Math.max(splitTop,head.getBoundingClientRect().bottom,0);
-      const leftHead=head.querySelector('.sectionRow').getBoundingClientRect().top;
-      // Правый заголовок начинается у левого, пока раскрытая сводка/фильтр
-      // не используют общую ширину. Само содержимое обеих панелей не перемещаем.
-      const lift=!calendarJournal()&&!journalRight.hidden&&!journalFilter.open&&!$('#jsumout').offsetHeight
-        ? Math.max(0,splitTop-Math.max(0,leftHead)):0;
-      const inset=Math.round(lift)+'px';
-      if(journalSplit.style.getPropertyValue('--journal-detail-lift')!==inset)
-        journalSplit.style.setProperty('--journal-detail-lift',inset);
       // Сводка и кнопка показа всех записей остаются в обычном потоке страницы.
       const below=$('#jall').hidden?24:72;
       const live=$('#lvmini').hidden?0:$('#lvmini').offsetHeight;
@@ -80,7 +72,7 @@ export function createShell(app) {
   }
   function restoreJournalPanes() {
     cancelAnimationFrame(restoringPanes);
-    if(!desktopJournal()||!journalRestore)return;
+    if(!desktopJournal()||!journalRestore||(!calendarJournal()&&!journalRight.hidden))return;
     restoringPanes=requestAnimationFrame(()=>{
       const saved=journalRestore;
       if(!saved||saved.address!==location.hash)return;
@@ -133,7 +125,7 @@ export function createShell(app) {
     if (desktop.matches) active.after(sub);
     else head.append(sub);
     const p = params(), workout = t==='journal'&&p.has('workout')&&!$('#workoutCard').hidden;
-    const splitWorkout = workout && desktop.matches;
+    const splitWorkout = workout && desktop.matches && calendarJournal();
     const nested = t==='other'||(workout&&!splitWorkout)||(t==='growth'&&p.has('exercise'));
     head.classList.toggle('nested',nested);
     workoutHead.hidden = !splitWorkout;
@@ -145,9 +137,10 @@ export function createShell(app) {
     }
     const activity = t==='other';
     $('#routeBack').hidden = !nested;
-    $('#routeBack').textContent = activity ? '×' : '‹';
-    $('#routeBack').setAttribute('aria-label',tr(activity?'Закрыть':'Назад'));
+    $('#routeBack').textContent = activity ? '×' : workout && desktop.matches && !splitWorkout ? '‹ '+tr('Журнал') : '‹';
+    $('#routeBack').setAttribute('aria-label',tr(activity?'Закрыть':workout?'К журналу':'Назад'));
     more.hidden = activity || (!nested&&!splitWorkout);
+    more.textContent = workout && desktop.matches ? tr('Ещё')+' ⋯' : '⋯';
     $('#routeHelp').hidden = $('#routeTheme').hidden = splitWorkout;
     $('#routeCloseWorkout').hidden = !splitWorkout;
     $('#a_save').hidden = !activity || $('#aform').hidden;
@@ -211,11 +204,12 @@ export function createShell(app) {
     filters();
     remember();
     const p = params();
+    const journalListAddress=key==='workout'&&!p.has('workout')?url(p):null;
     if(key==='workout') replaceEntry({...history.state,opener:value});
     p.set(key,value);
     address = url(p);
     const panes=key==='workout'&&desktopJournal()?{journalLeft:journalLeft.scrollTop,journalRight:0,journalFilterOpen:journalFilter.open}:{};
-    pushEntry({child:true,y:key==='workout'&&desktop.matches ? position() : 0,...panes},address);
+    pushEntry({child:true,journalListAddress,y:key==='workout'&&desktop.matches&&calendarJournal() ? position() : 0,...panes},address);
     layout(tab(),activeGroup);
   }
   function journalCard() {
@@ -235,8 +229,8 @@ export function createShell(app) {
       body._journalWide=wide;
       if(wide) {
         // Переносим те же узлы и data-* обработчики, а не заводим второе меню
-        // с копиями команд. «Повторить» остаётся видимым в самой карточке.
-        for(const action of body.querySelectorAll('[data-ed],[data-aed],[data-share],[data-tpl],[data-del],[data-adel]')) {
+        // с копиями команд. «Изменить» и «Повторить» остаются видимыми в самой карточке.
+        for(const action of body.querySelectorAll('[data-share],[data-tpl],[data-del],[data-adel]')) {
           action.dataset.journalAction='';
           action.setAttribute('role','menuitem');
           action.tabIndex=-1;
@@ -264,6 +258,19 @@ export function createShell(app) {
       fitJournal();
       restoreJournalPanes();
     }
+  }
+  function closeJournalCard() {
+    const p=params(), opener=p.get('workout');
+    if(tab()!=='journal'||!opener)return;
+    p.delete('workout');
+    if(history.state?.journalListAddress===url(p)) {
+      back();
+      return;
+    }
+    // «Закрыть» убирает карточку, сохраняя текущие фильтры и режим списка.
+    // Предыдущая запись истории может быть другой тренировкой или другим фильтром.
+    replaceEntry({y:calendarJournal()?position():0,...journalPositions(),opener},url(p));
+    route();
   }
   function back() {
     const p = params();
@@ -546,13 +553,14 @@ export function createShell(app) {
     $('#routeBack').onclick=()=>{
       if(tab()==='other' && isFormSaving($('#aform')))return;
       if(dirtyPage())confirmExit(()=>{discardPage();back()});
+      else if(tab()==='journal' && params().has('workout')) closeJournalCard();
       else back();
     };
     // После обработчика меню фокус уже на видимой кнопке «⋯».
     $('#routeMenu').addEventListener('click',e=>{
       if(e.target.closest('#routeHelp')) $('#helpopen').click();
       if(e.target.closest('#routeTheme')) $('#thm').click();
-      if(e.target.closest('#routeCloseWorkout')) back();
+      if(e.target.closest('#routeCloseWorkout')) closeJournalCard();
     });
     $('#syncSettings').onclick=()=>$('#st').click();
     const scroll=()=>{
@@ -697,7 +705,7 @@ export function createShell(app) {
         if(params().get('workout')!==card.dataset.card)detail('workout',card.dataset.card);
         journalCard();
         headingFocus().focus({preventScroll:true});
-        if(!desktop.matches)viewport().scrollTo({top:0,behavior:'instant'});
+        if(!desktop.matches||!calendarJournal())viewport().scrollTo({top:0,behavior:'instant'});
         return;
       }
       const a=e.target.closest('a[href^="#"]');
@@ -723,7 +731,7 @@ export function createShell(app) {
       if(a.dataset.grp===activeGroup || a.closest('#subw') && a.hash==='#'+tab()) {
         e.preventDefault();
         if(!back()) {
-          if(desktopJournal())journalLeft.scrollTo({top:0,behavior:'instant'});
+          if(desktopJournal()&&calendarJournal())journalLeft.scrollTo({top:0,behavior:'instant'});
           else {viewport().scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});}
         }
       }

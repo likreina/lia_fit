@@ -1,7 +1,8 @@
 // Обзор: что делать сегодня (давность нагрузки, прогрессия), итоги недели и месяца, серии, перекосы.
-import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt} from './core.js';
+import {extW, workoutTon, e1, e1Rec, e1s, prsOf, repProgress, ndAmb, asExt, workoutFacts, workSets} from './core.js';
 import {resolve, compKey, condText, isAssistW} from './exercises.js';
 import {MUSCLES, profileOf, muscleTonnage, weekStart} from './muscles.js';
+import {inDates} from './date-window.js';
 
 const canSuggest = r => r.w > 0 && r.r > 0 && !r.wu && !r.asW && !r.amb && !isAssistW(r) && !ndAmb(r);
 const DAY = 864e5;
@@ -13,15 +14,28 @@ export function lastLoaded(W, overrides = {}) {
   const last = {};
   for (const w of W) for (const it of w.items || []) {
     const p = profileOf(it.ex, overrides);
-    if (!p) continue;
+    if (!p || !workoutFacts(it).some(r=>!r.wu&&r.r>0)) continue;
     for (const [k, pct] of Object.entries(p.m)) if (pct >= 20 && (!last[k] || w.date > last[k])) last[k] = w.date;
   }
   return last;
 }
 
+// Наличие упражнения не равно тоннажу: без отягощения и без замера массы нагрузка всё равно была.
+export function muscleCoverage(W, overrides, from, to) {
+  const worked = new Set();
+  for (const w of W) {
+    if (w.arch || w.date < from || w.date > to) continue;
+    for (const it of w.items||[]) {
+      if (!workoutFacts(it).some(r=>!r.wu&&r.r>0)) continue;
+      const p=profileOf(it.ex,overrides);
+      if (p) for (const [k,v] of Object.entries(p.m)) if (v>0) worked.add(k);
+    }
+  }
+  return worked;
+}
 // Мышцы по давности: [{k, days|null}] — сначала самые «забытые»; never — ни разу
 export function staleMuscles(W, overrides, today) {
-  const last = lastLoaded(W, overrides);
+  const last = lastLoaded(W.filter(w => !w.arch), overrides);   // A1-D05
   return MUSCLES.map(([k]) => ({k, last: last[k] || null, days: last[k] ? daysBetween(last[k], today) : null}))
     .sort((a, b) => (b.days ?? 1e9) - (a.days ?? 1e9));
 }
@@ -90,17 +104,23 @@ export function streak(W, goal, today) {
   return n;
 }
 
+// Тот же набор используется в счётчике и в списке уточнений.
+export const uncertainDumbbellRows = (W, from, to) => W.filter(w=>w.date>=from&&w.date<=to)
+  .flatMap(w=>(w.items||[]).flatMap((item,ii)=>!item.wu&&ndAmb(item)?[{wid:w.id,ii,date:w.date,item}]:[]));
 // Итоги периода длиной len дней, заканчивающегося today, и сравнение с предыдущим таким же периодом
 export function periodStats(W, B, overrides, machines, today, len) {
   const from = addDays(today, -(len - 1)), pFrom = addDays(from, -len), pTo = addDays(from, -1);
-  const inP = (w, a, b) => w.date >= a && w.date <= b;
-  const cur = W.filter(w => inP(w, from, today)), prev = W.filter(w => inP(w, pFrom, pTo));
+  // A1-D05: архивные тренировки (arch) в статистику не входят (DATA_MODEL.md)
+  const inP = (w, a, b) => !w.arch && w.date >= a && w.date <= b;
+  // P-4: окно по дате — двоичным поиском, а не перебором всего дневника
+  const cur = inDates(W, from, today).filter(w => inP(w, from, today)), prev = inDates(W, pFrom, pTo).filter(w => inP(w, pFrom, pTo));
   const t = muscleTonnage(W, B, overrides, from, today, machines);
   const prs = cur.flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})));
-  const missed = MUSCLES.filter(([k]) => !(t.per[k] > 0)).map(([k]) => k);
+  const covered=muscleCoverage(cur,overrides,from,today);
+  const missed = MUSCLES.filter(([k]) => !covered.has(k)).map(([k]) => k);
   return {from, to: today, workouts: cur.length, prevWorkouts: prev.length, tonnage: cur.reduce((a, w) => a + workoutTon(w), 0), prevTonnage: prev.reduce((a, w) => a + workoutTon(w), 0),
     // R16: записи с неизвестным числом гантелей в тоннаж не входят — сколько их, показывается рядом с тоннажем
-    tonUnsure: cur.reduce((a, w) => a + (w.items || []).filter(i => !i.wu && ndAmb(i)).length, 0),
+    tonUnsure: uncertainDumbbellRows(cur, from, today).length,
     prs, missed, per: t.per};
 }
 
@@ -148,13 +168,16 @@ export function goalProgress(W, g) {
 export function digest(W, B, overrides, machines, from, to) {
   const len = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
   const st = periodStats(W, B, overrides, machines, to, len);
-  const cur = W.filter(w => w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const cur = W.filter(w => !w.arch && w.date >= from && w.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1));
   const by = new Map();
   // сравниваются только сопоставимые записи: тот же вариант, тренажёр, число гантелей, степ, опора (раздел 10.2)
   // F-01: ключ — с залом; вес — внешний (2 гантели × вес); неизвестное число гантелей в силу не входит;
   // противовес гравитрона — не вес (сравниваются повторы)
   // гравитрон: история одна (П-5), но процент повторов в сводке честен только при одинаковой помощи
-  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym) + (isAssistW(it) ? '|as:' + (+it.w || 0) : ''), a = by.get(k) || []; a.push({...(isAssistW(it) ? {...it, w: 0} : asExt(it)), date: w.date}); by.set(k, a); }
+  // A1-D02: пирамида в sets[] — строка на каждый рабочий подход (разминка не входит), а не одна строка записи
+  for (const w of cur) for (const it of w.items || []) { if (it.wu || ndAmb(it)) continue; const k = compKey(it, w.gym) + (isAssistW(it) ? '|as:' + (+it.w || 0) : ''), a = by.get(k) || [];
+    const parts = it.sets?.length ? workSets(it).map(x => ({...it, sets: undefined, w: x.w, r: x.r, s: 1})) : [it];
+    for (const p of parts) a.push({...(isAssistW(p) ? {...p, w: 0} : asExt(p)), date: w.date}); by.set(k, a); }
   const names = new Map();
   for (const rows of by.values()) names.set(rows[0].ex, (names.get(rows[0].ex) || 0) + 1);
   const ex = [...by.values()].map(rows => { const rp = repProgress(rows, 1), c = condText(rows[0]), name = names.get(rows[0].ex) > 1 && c ? `${rows[0].ex}, ${c}` : rows[0].ex;
