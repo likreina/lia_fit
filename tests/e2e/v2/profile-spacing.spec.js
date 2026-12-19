@@ -28,3 +28,21 @@ for(const width of [390,1680]){
     expect(mx.viewport).toBeLessThanOrEqual(width);
   });
 }
+
+test('profile describes archived measurements and remembers the target mode on this device',async({page})=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('lia_lang','ru');
+    localStorage.setItem('lia_onb','later');
+    localStorage.setItem('lia_disc','1');
+  });
+  await page.goto('/app/#profile');
+  const profile=page.locator('#tab-profile');
+  await expect(profile.getByText('Первый замер веса в дневнике',{exact:true})).toBeVisible();
+  await expect(profile.getByText('Последний замер веса',{exact:true})).toBeVisible();
+  await expect(profile.getByText('Вес на старте',{exact:true})).toHaveCount(0);
+  const mode=profile.getByLabel('Совет по весу');
+  await expect(mode).toHaveValue('realistic');
+  await mode.selectOption('progress');
+  await page.reload();
+  await expect(mode).toHaveValue('progress');
+});

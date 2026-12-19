@@ -283,9 +283,9 @@ test('программа → активная тренировка: план и 
   await expect(page.locator('#lv_h')).toContainText('Неделя 2');
   const ex=await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead')).toBeVisible();
-  await expect(ex.locator('.lvs thead th')).toHaveText(['#','План тренера / Прошлый раз',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
+  await expect(ex.locator('.lvs thead th')).toHaveText(['#',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
-  await expect(ex.locator('tr[data-live-row="0"] .lv-table-plan')).toHaveText(/[1-9]/);
+  await expect(ex.locator('.lv-ref-coach [data-live-reference-value]').first()).toHaveText(/[1-9]/);
   await expect(ex).not.toContainText('Подставить');
   // первый подход — разминочный
   await ex.locator('[data-st="0"]').click();
@@ -335,7 +335,7 @@ test('активная тренировка: замена видна, ввод �
   await expect(ex.locator('h3')).toHaveText('Тяга гантели в наклоне');
   await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы/);
   await showWorkoutTable(page);
-  await expect(ex.locator('.lvs thead th').nth(2)).toHaveText('Вес, кг на руку');
+  await expect(ex.locator('.lvs thead .lvwc')).toHaveText('Вес, кг на руку');
   // шаг веса — явная кнопка с выбором
   await openWorkoutExerciseMenu(ex);
   await ex.locator('[data-stp]').click();
@@ -455,7 +455,7 @@ test('черновики и идущая тренировка — у каждо�
   await expect(page.locator('#lv_list h3').first()).toHaveText('Ягодичный мост');
 });
 
-test('тренировка: шаг веса, «не собрать», ккал с часов и дата начала', async ({page, repo, errors}) => {
+test('тренировка: отдельный шаг веса, точный ручной вес, ккал с часов и дата начала', async ({page, repo, errors}) => {
   await withToken(page);
   await page.clock.install({time: new Date('2026-09-16T23:40:00+03:00')});
   await page.goto('/app/#journal');
@@ -467,13 +467,18 @@ test('тренировка: шаг веса, «не собрать», ккал �
   const w = ex.locator('[data-f=w][data-k="0"]');
   await w.fill('31');
   await w.press('Tab');
-  await expect(ex.locator('.lvsnap')).toContainText('30');
-  await ex.locator('[data-snap="32.5"]').click();
-  await expect(w).toHaveValue('32,5');
+  await expect(w).toHaveValue('31');
+  await expect(ex.locator('[data-snap],.lvsnap')).toHaveCount(0);
   await ex.locator('[data-wd="1"][data-k="0"]').click();
-  await expect(w).toHaveValue('35');
+  await expect(w).toHaveValue('32,5');
+  await w.fill('33');
+  await w.press('Tab');
+  await expect(w).toHaveValue('33');
   await ex.locator('[data-f=r][data-k="0"]').fill('8');
   await page.locator('#lv_set_action').click();
+  await expect(page.locator('#lv').getByRole('button',{name:/^Завершить(?: тренировку)?$/})).toHaveCount(1);
+  await expect(page.locator('#lv_done')).toBeHidden();
+  await expect(page.locator('#lv_set_action')).toHaveAttribute('data-live-action','finish');
   await page.locator('#lv_title').click();
   await page.locator('.lvwatch summary').click();
   await page.locator('#lv_kc').fill('320');
@@ -483,6 +488,6 @@ test('тренировка: шаг веса, «не собрать», ккал �
   await expect(page.locator('#lv')).toBeHidden();
   await expect.poll(() => (repo.data.workouts || []).find(w => w.kcal === 320)?.date).toBe('2026-09-16');
   const w0 = repo.data.workouts.find(x => x.kcal === 320);
-  expect(w0.items[0]).toMatchObject({ex: 'Присед со штангой', w: 35, r: 8});
+  expect(w0.items[0]).toMatchObject({ex: 'Присед со штангой', w: 33, r: 8});
   expect(w0.dur).toBeGreaterThanOrEqual(39);
 });

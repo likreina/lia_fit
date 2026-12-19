@@ -1,5 +1,8 @@
 /* UX-04 / owner archive 03. All selectors are scoped to the existing workout and confirmation. */
 #lv.ov:has(.ux04) { align-items:start; justify-content:center; padding:0; }
+@media (pointer:coarse) {
+  #lv.ov:has(.ux04) { top:var(--lv-vv-top,0px); bottom:auto; height:var(--vvh,100dvh); overflow:hidden; }
+}
 #lv .dlg.ux04 {
   --lv-header:56px;
   --lv-strip:48px;
@@ -188,8 +191,8 @@
 }
 #lv .ux04 .lvw input::placeholder { opacity:1; color:var(--mute); }
 #lv .ux04 .lvw input[aria-invalid=true] { outline:2px solid var(--acc-ink); outline-offset:-2px; }
-#lv .ux04 [data-view=focus] .lvcr { display:block; text-align:center; }
-#lv .ux04 .lvsnap .link { min-width:44px; min-height:44px; }
+
+
 #lv .ux04 [data-reps-only] .lvwc { display:none; }
 #lv .ux04 [data-reps-only][data-view=focus] .lvs tr { grid-template-columns:minmax(0,1fr); }
 #lv .ux04 [data-reps-only][data-view=focus] .lvw { max-width:340px; margin-inline:auto; }
@@ -282,3 +285,7 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lv .ux04 .lvwas button { flex:0 1 auto; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
 #lv .ux04 .lv-ref-plan-note { color:var(--mute); justify-content:flex-start; }
 #lv .ux04 .lv-ref svg { flex:none; }
+
+#lv .ux04 .lv-reference-row { flex:0 0 100%; min-width:0; justify-content:space-between; align-items:flex-start; box-sizing:border-box; }
+#lv .ux04 .lv-reference-row span { display:flex; flex-wrap:wrap; gap:4px 8px; min-width:0; }
+#lv .ux04 .lv-reference-row span:last-child { justify-content:flex-end; }

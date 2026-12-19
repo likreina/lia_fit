@@ -67,7 +67,7 @@ test('TR-10: выполнение из календаря заменяет пл�
   await expect(page.locator('#lv')).toBeVisible();
   await expect(page.locator('#lv')).toContainText('Присед в Смите глубокий');
   await page.locator('#lv_set_action').click();
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_set_action[data-live-action=finish]').click();
   await page.locator('#lve_asis').click();
   await expect(page.locator('#lv')).toBeHidden();
   await expect.poll(()=>repo.data.workouts.length).toBe(2);

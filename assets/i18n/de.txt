@@ -3554,3 +3554,19 @@ Messwerte nur von diesem Gerät.
 Für ältere Markierungen sind keine Zeiten einzelner Runden verfügbar.
 Tatsächliche Pause, s
 Gespeicherte Schwimmstile beibehalten
+Berechnung: {0}
+Grundumsatz {0} × {1}
+Zielanpassung: {0} kcal
+Training: +{0} kcal
+Heute wurden noch keine Schritte erfasst
+Ziel: {0} Schritte
+Übertrage die Schrittzahl von deinem Handy oder deiner Uhr.
+Letzte Gewichtsmessung
+Erster Gewichtseintrag im Tagebuch
+Gewichtsempfehlung
+Schätzung für heute
+Ziel für Fortschritt
+Beide Modi nutzen Arbeitssätze. Der erste schätzt das Gewicht für die geplanten Wiederholungen, der zweite schlägt eine Belastung über deinem letzten Ergebnis vor.
+Vergleichbares Training
+Ziel: {0} × {1}
+Nach dem Eintrag vom {0}: {1} kg × {2} Wdh.

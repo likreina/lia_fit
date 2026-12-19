@@ -1,3 +1,4 @@
+import {adviceMode} from './advice-mode.js';
 // Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
 import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, secT} from './core.js';
@@ -413,7 +414,7 @@ function startNext(slot) {
   const day = p.days[s.d], title = `Неделя ${s.w} · ${dayName(p, s.d)}`;
   // план тренера и подсказка по нагрузке — раздельно: в поля идёт план, подсказка показывается рядом
   const history = C.WC(), gym = lastGym(history);
-  const items = planWorkout(p, s, history, gym, {stepOf: stepFor, today: C.today()}).map(({plan, prev, advice, guide, ...it}, i) => {
+  const items = planWorkout(p, s, history, gym, {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()}).map(({plan, prev, advice, guide, ...it}, i) => {
     void advice; void guide;
     const pl = planAt(day.items[i], s.w), assigned = day.items[i].w > 0;
     const src = day.items[i].src || (prev && it.src);
@@ -621,7 +622,7 @@ export function renderProgram() {
   let html = '';
   if (p) {
     const s = nextSlot(p), pr = progressOf(p), F = planFact(p, W), R = pr.done ? programResults(p, W, {bands: bandsOf()}) : null;
-    const items = s ? planWorkout(p, s, W, lastGym(W), {stepOf: stepFor, today: C.today()}) : [];
+    const items = s ? planWorkout(p, s, W, lastGym(W), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()}) : [];
     const used = new Set((p.done || []).map(x => x.wid));
     const recent = [...W].filter(w => !used.has(w.id) && w.date >= (p.start || '')).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
     const tab = pgTab;
@@ -677,7 +678,7 @@ export function overviewProgram(scheduled=null) {
   if ((!scheduled && (C.PR().mode || 'self') !== 'program') || !p) return null;
   const s = scheduled || nextSlot(p);
   if (!s) return {state:'program-end',html:`<div class="ovplan"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Программа пройдена 🏁</p><a class="btn primary" href="#journal">Смотреть итоги</a></div>`};
-  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today()});
+  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
   if (!scheduled && C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a>
     ${C.canWrite()?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`};

@@ -43,7 +43,7 @@ export function snapSafe(v, st, assist) {
  * @param {import('./history.js').Group} group группа сопоставимости, в которой будет выполняться упражнение
  * @param {{rLo: number, rHi?: number, sets?: number, w?: number|null, fixedW?: boolean}} plan
  *   w + fixedW — вес, заданный тренером (никогда не заменяется автоматически)
- * @param {import('./types.js').Ctx & {manual?: number|null, other?: import('./history.js').Group[], estimatePlanned?: boolean}} ctx
+ * @param {import('./types.js').Ctx & {manual?: number|null, other?: import('./history.js').Group[], estimatePlanned?: boolean, adviceMode?: 'realistic' | 'progress'}} ctx
  */
 export function recommend(group, plan, ctx = {}) {
   const S = scopeSessions(group?.sessions || [], {scope: 'current'}), last = S.at(-1), notes = [];
@@ -94,6 +94,10 @@ export function recommend(group, plan, ctx = {}) {
   if (ctx.estimatePlanned && !assist) {
     const e = historyEstimate(S, plan.rLo, n, st, toW, ctx.today || last.date);
     if (e) out.workingEstimate = {...e, prelim: group.level === 'presumed'};
+    if (e && ctx.adviceMode === 'progress' && group.level !== 'presumed') {
+      const t = historyProgressTarget(S, plan.rLo, n, toW, ctx.today || last.date);
+      if (t && t.w > e.w) out.progressTarget = t;
+    }
   }
   const stay = basis => ({v: wTop, basis: `${last.date}: ${basis}`, rule: 'stay'});
   const gap = ctx.today ? days(last.date, ctx.today) : 0;
@@ -134,6 +138,33 @@ export function recommend(group, plan, ctx = {}) {
   if (r.rule === 'pyramid') out.autofill.sets = r.sets.map(x => x.w);
   return finish();
 }
+// Только рабочие подходы одной группы: история уже отбросила разминку и
+// разделила условия/тренажёры. Неполные односторонние и неразрешимые веса не переносим.
+function historySets(session, toW) {
+  return session.sets.flatMap(x => {
+    if (!x.pts.length || (x.pts.length === 1 && x.pts[0].side !== 'B') || !x.pts.every(p => p.L.kind === 'ext' && p.L.exact && p.L.v > 0 && !p.approx &&
+      Number.isInteger(p.r) && p.r >= 1 && p.r <= 50)) return [];
+    const r = Math.min(...x.pts.map(p => p.r)), w = toW(Math.min(...x.pts.map(p => p.L.v)));
+    return w > 0 ? [{r, w, rir: x.rir}] : [];
+  });
+}
+
+// Добавить до двух повторов на уже поднятом весе, а не увеличивать
+// сами килограммы. Это цель, не оценка выполненного и не автоподстановка.
+function historyProgressTarget(S, reps, n, toW, today) {
+  for (const session of [...S].reverse()) {
+    const age = days(session.date, today);
+    if (!(age >= 0 && age <= 21)) continue;
+    const series = historySets(session, toW).filter(x => x.r >= reps - 2)
+      .sort((a, b) => b.w - a.w || b.r - a.r).slice(0, n);
+    if (series.length !== n || series.some(x => x.rir === 0)) continue;
+    const r = Math.min(...series.map(x => x.r)), w = Math.min(...series.map(x => x.w));
+    if (r < reps) return {w, reps, date: session.date, basedOnReps: r};
+    return null;
+  }
+  return null;
+}
+
 // Выбираем реальную серию ближе к цели, а не только последний (часто силовой) подход.
 // Подтверждённый вес на нужное число повторов не уменьшаем из-за шага.
 function historyEstimate(S, reps, n, step, toW, today) {
@@ -141,25 +172,27 @@ function historyEstimate(S, reps, n, step, toW, today) {
   const trials = S.flatMap(session => {
     const age = days(session.date,today);
     if (age < 0) return [];
-    const sets = session.sets.flatMap(x => {
-      if (!x.pts.length || !x.pts.every(p => p.L.kind==='ext' && p.L.exact && p.L.v>0 && Number.isInteger(p.r) && p.r>=1 && p.r<=50)) return [];
-      const r=Math.min(...x.pts.map(p=>p.r)), w=toW(Math.min(...x.pts.map(p=>p.L.v)));
-      return w>0 ? [{r,w,gap:Math.abs(reps-r)}] : [];
-    });
+    const sets = historySets(session, toW).map(x => ({...x, gap: Math.abs(reps - x.r)}));
     const actual=sets.filter(x=>x.r>=reps).sort((a,b)=>b.w-a.w);
     const nearest=sets.filter(x=>x.r<reps).sort((a,b)=>a.gap-b.gap||b.w-a.w);
     return [actual,nearest].flatMap((group,i)=>{
       if (!group.length) return [];
       const sample=group.slice(0,n), known=i===0;
-      const raw=Math.min(...sample.map(x=>known?x.w:loadAtReps(x.w,x.r,reps)));
-      return [{date:session.date,age,known,full:sample.length>=n,distance:Math.max(...sample.map(x=>x.gap)),raw}];
+      const scored=sample.map(x=>({...x, raw:known?x.w:loadAtReps(x.w,x.r,reps)})).sort((a,b)=>a.raw-b.raw);
+      const weakest=scored[0];
+      return [{date:session.date,age,known,full:sample.length>=n,distance:Math.max(...sample.map(x=>x.gap)),
+        raw:weakest.raw, observedW:weakest.w, observedR:weakest.r}];
     });
   });
-  const pool=trials.some(x=>x.age<=21)?trials.filter(x=>x.age<=21):trials.filter(x=>x.age<=90);
-  const ordered=(pool.length?pool:trials).sort((a,b)=>Number(b.full)-Number(a.full)||Number(b.known)-Number(a.known)||
+  const recent = trials.filter(x => x.age <= 21);
+  const close = x => x.known || x.distance <= 5;
+  const olderClose = trials.filter(x => x.age <= 90 && close(x));
+  const pool = recent.some(x => x.full && close(x)) ? recent :
+    olderClose.some(x => x.full) ? olderClose : recent.length ? recent : trials.filter(x => x.age <= 90);
+  const ordered=pool.sort((a,b)=>Number(b.full)-Number(a.full)||Number(b.known)-Number(a.known)||
     (a.known?b.raw-a.raw:a.distance-b.distance)||a.age-b.age||b.raw-a.raw);
   const c=ordered[0];
-  if (!c) return null;
+  if (!c || (!c.full && !c.known && c.distance > 5)) return null;
   // Собственная кривая: две ближайшие измеренные серии с полным числом подходов.
   // Если есть замеры по обе стороны цели — интерполяция, иначе не дальше 5 повторов
   // от ближайшего замера. Только убывающая кривая; более сильный фактический
@@ -169,11 +202,7 @@ function historyEstimate(S, reps, n, step, toW, today) {
     const age=days(session.date,today);
     if(age<0||age>21)continue;
     const byRep=new Map();
-    for(const set of session.sets){
-      const P=set.pts;
-      if(!P.length||!P.every(p=>p.L.exact&&p.L.kind==='ext'&&p.L.v>0&&Number.isInteger(p.r)&&p.r>=1&&p.r<=50))continue;
-      const r=Math.min(...P.map(p=>p.r)),w=toW(Math.min(...P.map(p=>p.L.v)));
-      if(!(w>0))continue;
+    for(const {r,w} of historySets(session, toW)){
       const list=byRep.get(r)||[]; list.push(w);byRep.set(r,list);
     }
     for(const [r,values] of byRep)if(values.length>=n){
@@ -184,13 +213,15 @@ function historyEstimate(S, reps, n, step, toW, today) {
   const points=[...anchors.values()].sort((a,b)=>a.r-b.r);
   const under=points.filter(x=>x.r<reps), above=points.filter(x=>x.r>=reps);
   const near=under.at(-1), low=above.length?near:under.at(-2), high=above[0]||near;
-  const personalized=low&&high&&high.r>low.r&&reps<=high.r+5&&low.w>=high.w?
+  const personalized=low&&high&&high.r>low.r&&reps<=high.r+5&&Math.min(Math.abs(reps-low.r),Math.abs(reps-high.r))<=5&&low.w>=high.w?
     high.w+(reps-high.r)*(high.w-low.w)/(high.r-low.r):null;
   const raw=personalized>0?Math.max(c.known?c.raw:0,personalized):c.raw;
   const sameFact=c.known&&raw===c.raw;
   const down=step.kind==='unknown'?Math.floor(raw*10+1e-9)/10:snapSafe(raw,step,false);
   const w=sameFact?raw:down>0&&down<=raw+1e-9?down:Math.floor(raw*100+1e-9)/100;
-  return w>0?{w,reps,date:c.date,known:sameFact}:null;
+  const farBasis = !c.known && c.distance > 5 && personalized == null ?
+    {date:c.date,w:c.observedW,reps:c.observedR} : null;
+  return w>0?{w,reps,date:c.date,known:sameFact,...(farBasis ? {farBasis} : {})}:null;
 }
 // фиксированные повторения выполнены во всех подходах в двух сессиях подряд на этом весе
 function twice(S, top, r, n, assist) {

@@ -8,6 +8,7 @@
 import {itemRecs} from './engine/adapter.js';
 import {recommend} from './engine/recommend.js';
 import {modeOf} from './engine/load.js';
+import {compareKey, historyKey} from './engine/identity.js';
 import {dShort} from './core.js';
 import {buildHistories} from './engine/history.js';
 import {progressFacts, exactRecords, envelope, days, scopeSessions, sessionStats, markLines, strengthComparison} from './engine/metrics.js';
@@ -84,7 +85,7 @@ function lastRange(grp) {
  * Рекомендация рабочего веса на тренировке (П-7, П-8) по сопоставимым строкам (тот же зал, тренажёр, вариант).
  * Ядро решает: повысить, остаться или уточнить; здесь только сборка входа и перевод ответа в подсказку поля.
  * @param {any[]} W тренировки @param {Array<{wid: string, ii: number}>} rows
- * @param {{plan?: any, step?: number, today?: string, gym?: string, entry?: any, estimatePlanned?: boolean}} [o]
+ * @param {{plan?: any, step?: number, today?: string, gym?: string, entry?: any, estimatePlanned?: boolean, adviceMode?: 'realistic' | 'progress'}} [o]
  *   entry — упражнение на тренировке (способ записи поля: на гантель / всего / помощь)
  * @returns {{w: number, r: number, why: string, rule: string, prelim: boolean}|null}
  */
@@ -111,7 +112,7 @@ export function programLoadView(W, rows, o = {}) {
   if (!target) return {autofill:null, guide:{kind:'target'}};
   const x = run(W, rows, {...o, estimatePlanned:true});
   if (!x) return {autofill:null, guide:{kind:'missing'}};
-  const {rec, prev, autofill, workingEstimate} = x.out, reps = target.rLo, count = target.sets || 1;
+  const {rec, prev, autofill, workingEstimate, progressTarget} = x.out, reps = target.rLo, count = target.sets || 1;
   const gap = date => date && o.today ? days(date, o.today) : 0;
   const recent = date => gap(date) >= 0 && gap(date) <= 21;
   const valid = w => Number.isFinite(w) && w >= 0;
@@ -123,6 +124,7 @@ export function programLoadView(W, rows, o = {}) {
   }
   else if (rec?.rule === 'stay' && recent(prev?.date) && valid(prev?.w) &&
     prev.reps?.length >= count && prev.reps.every(n=>n>=reps)) guide = {kind:rec.prelim?'conditional-reference':'hold', w:prev.w,reps};
+  else if (progressTarget) guide = {...progressTarget, kind:'progress-target'};
   else if (workingEstimate) guide = {...workingEstimate, kind:!recent(workingEstimate.date)?'older-estimate':workingEstimate.prelim?'conditional-estimate':'estimate'};
   else if (rec?.rule === 'up' && rec.ask) guide = {kind:'step',reps};
   else if (prev?.date && !recent(prev.date)) guide = {kind:'stale',reps};
@@ -135,16 +137,21 @@ function run(W, rows, o) {
   const recs = recsFor(W, rows);
   if (!recs.length) return null;
   const groups = [...buildHistories(recs, {scope: 'current'}).values()].flatMap(h => [...h.groups.values()]).filter(g => g.sessions.length);
-  // строки уже сопоставимы; если ядро делит строже (П-4), берём группу последней тренировки
-  const grp = groups.reduce((m, g) => !m || g.sessions.at(-1).date > m.sessions.at(-1).date ? g : m, null);
+  const latest = groups.reduce((m, g) => !m || g.sessions.at(-1).date > m.sessions.at(-1).date ? g : m, null);
+  if (!latest) return null;
+  const lastRec = latest.sessions.at(-1).recs[0];
+  const t = o.entry ? itemRecs({...o.entry, s: 1, r: 1, w: 1, sets: undefined}, {id: '\u0001', date: o.today || lastRec.date, gym: o.gym ?? lastRec.gym}, 0)[0] : null;
+  // Если указано оборудование на текущем подходе, выбираем именно его группу,
+  // не историю более новой тренировки на другом тренажёре.
+  const grp = o.estimatePlanned && t ?
+    groups.find(g => g.ck === compareKey(t) && historyKey(g.sessions[0].recs[0]) === historyKey(t)) : latest;
   if (!grp) return null;
   const pr = planRange(o.plan), plan = pr ? {...pr, ...(o.plan?.w > 0 && o.plan?.fixedW ? {w: o.plan.w, fixedW: true} : {})} : lastRange(grp);
   if (!plan) return null;
   const rec0 = grp.sessions.at(-1).recs[0], st = o.step > 0 ? {step: o.step} : null;
-  const t = o.entry ? itemRecs({...o.entry, s: 1, r: 1, w: 1, sets: undefined}, {id: '\u0001', date: o.today || rec0.date, gym: o.gym ?? rec0.gym}, 0)[0] : null;
   const target = t ? modeOf(t) : null, equip = {};
   if (st) for (const x of [rec0, target].filter(Boolean)) for (const k of ['m:' + x.machine, x.gym + ':' + x.eq, x.eq]) equip[k] = st;
-  return {plan, out: recommend(grp, plan, {equip, today: o.today, estimatePlanned: o.estimatePlanned, ...(target ? {target} : {})})};
+  return {plan, out: recommend(grp, plan, {equip, today: o.today, estimatePlanned: o.estimatePlanned, adviceMode: o.adviceMode, ...(target ? {target} : {})})};
 }
 /**
  * Та же рекомендация для упражнения целиком (подсказка в форме, «Тренировка дня», советы на обзоре):

@@ -46,7 +46,7 @@ export function createDialogLifecycle({getShell,RM,refreshLiveTimer,restoreExerc
   function bindDialogs(){
     // экранная клавиатура: iOS не уменьшает окно, поэтому высоту клавиатуры берём из visualViewport —
     // нижний лист поднимается над клавиатурой, его кнопки (сохранить, «Завершить») остаются видны
-    {const vv=window.visualViewport,de=document.documentElement;if(vv){const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));de.style.setProperty('--kb',kb+'px');de.style.setProperty('--vvh',Math.round(vv.height)+'px');de.classList.toggle('kbopen',kb>80)};vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd()}}
+    {const vv=window.visualViewport,de=document.documentElement;if(vv){const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));de.style.setProperty('--kb',kb+'px');de.style.setProperty('--vvh',Math.round(vv.height)+'px');const live=!!$('#lv.on .ux04')&&matchMedia('(pointer:coarse)').matches&&vv.scale===1;de.style.setProperty('--lv-vv-top',live?Math.round(vv.offsetTop)+'px':'0px');de.classList.toggle('kbopen',kb>80||(live&&innerHeight-vv.height>80))};vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd()}}
     // экранная клавиатура: поле в окне не прячется под ней (iOS не сжимает страницу — докручиваем сами)
     // React to actual keyboard geometry. A delayed scroll for an earlier field can move
     // the next button between pointerdown and click, especially on mobile WebKit.
@@ -55,15 +55,24 @@ export function createDialogLifecycle({getShell,RM,refreshLiveTimer,restoreExerc
       if(!vv||!t?.matches('input,select,textarea')||!t.closest('.dlg')||!matchMedia('(pointer:coarse)').matches)return;
       requestAnimationFrame(()=>{
         if(t!==document.activeElement||!t.isConnected)return;
-        const r=t.getBoundingClientRect();
+        const r=t.getBoundingClientRect(), pane=t.closest('#lv .lv-content');
+        if(pane){
+          const box=pane.getBoundingClientRect();
+          const top=Math.max(box.top,vv.offsetTop)+12, bottom=Math.min(box.bottom,vv.offsetTop+vv.height)-12;
+          if(bottom<=top)return;
+          if(r.bottom>bottom)pane.scrollTop+=r.bottom-bottom;
+          else if(r.top<top)pane.scrollTop+=r.top-top;
+          return;
+        }
         if(r.bottom>vv.offsetTop+vv.height-12||r.top<vv.offsetTop)
           t.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
       });
     }
     document.addEventListener('focusin',revealDialogField);
     window.visualViewport?.addEventListener('resize',revealDialogField);
+    window.visualViewport?.addEventListener('scroll',()=>{if(document.activeElement?.closest('#lv'))revealDialogField()});
     for(const ov of document.querySelectorAll('.ov')){
-      ov.addEventListener('pointerdown',e=>{if(e.target===ov)getShell().dismiss(ov)});
+      ov.addEventListener('pointerdown',e=>{if(e.target===ov&&!(ov.id==='lv'&&ov.querySelector('.ux04')))getShell().dismiss(ov)});
       ov.addEventListener('keydown',e=>{if(e.key==='Escape'){
           e.preventDefault();
           if(getShell().dismissTransient())return;

@@ -227,7 +227,7 @@ function renderSupps() {
   todayBox.closest('.spgrid').hidden=!S.list.length;
   C.setHTML(todayBox, doses.length ? `<p class="note">${taken} из ${doses.length} отмечено</p><ul class="sptoday">${doses.map(({s, t}) => {
     const on = (log[s.id] || []).includes(t);
-    return `<li><button type="button" class="spchk" data-spk="${esc(s.id)}" data-spt2="${t}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small>${TIMES[t]}${s.food ? ' · ' + FOOD[s.food] : ''}</small></span></button></li>`; }).join('')}</ul>`
+    return `<li><button type="button" class="spchk" data-spk="${esc(s.id)}" data-spt2="${esc(t)}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span><b>${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small>${TIMES[t]}${s.food ? ' · ' + FOOD[s.food] : ''}</small></span></button></li>`; }).join('')}</ul>`
     : '<p class="note">На сегодня ничего нет.</p>');
   if(active?.spk)[...todayBox.querySelectorAll('[data-spk]')].find(b=>b.dataset.spk===active.spk&&b.dataset.spt2===active.spt2)?.focus({preventScroll:true});
   const d7 = [...Array(7)].map((_, i) => addDays(td, i - 6));
