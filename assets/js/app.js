@@ -1,3 +1,6 @@
+import {createVaultSync} from './v2/vault-sync-runtime.js';
+import {createNutritionContext} from './v2/nutrition-context.js';
+import {bindMoreMenus} from './v2/more-menus.js';
 import {createDiarySyncUI} from './v2/diary-sync-ui.js';
 import {createFlash} from './v2/flash.js';
 import {createWorkoutEditor,restoreMovedWorkoutEditOpener} from './v2/workout-editor.js';
@@ -19,7 +22,7 @@ import {bindJournalEntryActions,createJournalControls} from './v2/journal-contro
 import {initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isDemo,profile} from './profiles.js';
-import {workoutTon,setGymNames,setLocale,esc,num,fmt,ndAmb,groups,migrate,live} from './core.js';
+import {workoutTon,setGymNames,setLocale,esc,fmt,ndAmb,groups,migrate,live} from './core.js';
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {createDiaryPersistence} from './diary-persistence.js';
 import {GH,getRemote,putRemote} from './github.js';
@@ -41,7 +44,7 @@ import {initProfile,renderProfile} from './profile-ui.js';
 import {initActivity,renderActivity,newAct} from './activity-ui.js';
 import {createWorkoutGymPicker} from './v2/workout-gym-picker.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
-import {reconcile,setOnTouch,touchLocal} from './vault.js';
+import {touchLocal} from './vault.js';
 import {initHelp,openHelp} from './help.js';
 import {mySports,onlyGym,sportOf,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
@@ -58,7 +61,7 @@ import {watchDates} from './datefield.js';
 watchDates();
 // язык — до первой отрисовки, чтобы интерфейс не «мигал» русским
 await initI18n();setLocale(locale());
-import {plan,ageAt,dayTotals} from './nutrition.js';
+import {dayTotals} from './nutrition.js';
 import {catalogOf,profileOf} from './muscles.js';
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,6 +79,7 @@ const gRange=(program=gProg)=>strengthFilters.range(program);
 const gKey=strengthFilters.key;
 installChartDismiss();
 let W=[],B=[],M={},MC=[],PR={},FD=[],WA={},jAll=false,jSp='all',sel=null,gymF='Все',canWrite=true;
+const {lastBW,nutPlan}=createNutritionContext({getBody:()=>B,getProfile:()=>PR,today:()=>today()});
 
 // ---- Спортивный контекст: выбранный вид спорта определяет содержание приложения ----
 // Выбирается один раз в шапке (если видов несколько); «Сегодня», «Прогресс», подразделы и библиотека подстраиваются.
@@ -252,14 +256,7 @@ const syncUI=createDiarySyncUI({query:$,root:document,isDemo,tr,openOv,closeOv,
   getPersistence:()=>persistence,getShell:()=>shell,getRepo:()=>GH.r,
   confirmReplace:message=>confirm(message),
 });
-// Личные данные между устройствами — зашифрованным «сейфом» в анкете (см. vault.js)
-let vBusy=false,vTimer=0;
-async function vaultSync(){if(!persistence.token||vBusy||persistence.syncing)return;vBusy=true;
-  try{const r=await reconcile(persistence.token,PR.vault);
-    if(r?.pulled){render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}
-    else if(r?.push)change({t:'prof',p:{vault:r.push}});
-    else if(r?.failed)console.warn('vault: не удалось расшифровать — другой ключ')}
-  catch(e){console.warn('vault',e)}finally{vBusy=false}}
+const {sync:vaultSync,bindTouch:bindVaultTouch}=createVaultSync({getPersistence:()=>persistence,getVault:()=>PR.vault,change,onPull:()=>{render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}});
 // повреждённые записи «другой тренировки» пропускаются только при показе: в GitHub они остаются как были (#123)
 let badNote='';
 const setNut=n=>{PR=n.profile||{};if(PR.acts!=null){const c=cleanActs(PR.acts);if(c.bad){PR={...PR,acts:c.acts};const t=`Пропущено повреждённых блоков в других тренировках: ${c.bad}. В дневнике ничего не изменено.`;if(t!==badNote){badNote=t;setTimeout(()=>flash(t),0)}}}setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
@@ -285,7 +282,7 @@ const persistence=createDiaryPersistence({
   flash,tr,t,locale,render,renderWellness,openActions:()=>profileHeader.openActions(),vaultSync,maybeOnboard,touchLocal,online:()=>navigator.onLine!==false,
   exportPending:(pending,unsaved)=>dl('strebivo-pending-'+today()+'.json',JSON.stringify({pending,unsaved}),'application/json'),
 });
-setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
+bindVaultTouch();
 const {changeBatch,remoteBase,sync}=persistence;
 // Registered Journal callbacks capture this delegate before persistence is constructed.
 function change(op){return persistence.change(op)}
@@ -311,9 +308,6 @@ workoutEditor.bindMachineAndHistory();
 
 /* ---------- питание ---------- */
 const kc=v=>Math.round(v).toLocaleString(locale());
-function lastBW(){const L=B.filter(m=>m.w>0).sort((a,b)=>a.date<b.date?-1:1);return L.length?L[L.length-1].w:null}
-function nutPlan(){const w=num(PR.w)||lastBW();
-  return w?plan({sex:PR.sex,age:ageAt(PR.by,today()),height:num(PR.h),weight:w,bf:num(PR.bf),act:+PR.act||1.375,goal:PR.goal||'keep',rate:+PR.rate||.5,formula:PR.f||'mifflin'}):{formula:null}}
 const trainedOn=d=>W.some(w=>w.date===d);
 /* ---------- быстрая запись и голос ---------- */
 const qNames=()=>[...exNames(),...CATALOG.map(c=>c.n).filter(n=>!knownM.has(n))];
@@ -356,7 +350,4 @@ if(!ls.get('lia_disc')){const db=$('#discb');db.hidden=false;
 persistence.startDiary(()=>shell.start());
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)
 {const sp=document.getElementById('splash'),t0=performance.now();if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},600)},Math.max(0,500-t0));else document.documentElement.classList.remove('boot')}
-// меню «Ещё ⋯»: закрывается после выбора пункта, по щелчку мимо и по Esc
-document.addEventListener('click',e=>{const m=e.target.closest('details.xmore');
-  document.querySelectorAll('details.xmore[open]').forEach(d=>{if(d!==m||e.target.closest('.morel button,.morel a'))d.open=false})});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const d=document.querySelector('details.xmore[open]');if(d){d.open=false;d.querySelector('summary').focus()}});
+bindMoreMenus(document);
