@@ -3,7 +3,7 @@ import {sumHTML,sumPDF} from '../journal-summary.js';
 import {JOURNAL_PREVIEW_LIMIT} from './journal-panel-ui.js';
 
 // Journal DOM controls and requested reports. State and history stay with the app and shell.
-export function createJournalControls({query:$,root,render,getExpanded,setExpanded,setSport,
+export function createJournalControls({query:$,root,render,getExpanded,setExpanded,setSport,getGym,setGym,
   getDiary,today,addDays,RM,setHTML}){
   function bindFilters(){
     $('#jf').addEventListener('change',render);
@@ -36,5 +36,22 @@ export function createJournalControls({query:$,root,render,getExpanded,setExpand
       else if(b.hasAttribute('data-jsumx')){summary=null;setHTML($('#jsumout'),'');$('#jsum').focus()}
     });
   }
-  return {bindFilters,bindSummary};
+  function revealWorkout(wid){let el=$(`#wk [data-id="${CSS.escape(wid)}"]`);
+    if(!el&&!getExpanded()){setExpanded(true);render();el=$(`#wk [data-id="${CSS.escape(wid)}"]`)}
+    if(!el&&getGym()!=='Все'){setGym('Все');render();el=$(`#wk [data-id="${CSS.escape(wid)}"]`)}
+    if(!el)return;el.scrollIntoView({block:'center',behavior:'instant'});el.querySelector('[data-card]')?.click()}
+  return {bindFilters,bindSummary,revealWorkout};
+}
+
+export function bindJournalEntryActions({query:$,getSport,canWrite,pickSport}){
+  $('#wk').addEventListener('click',e=>{
+    const action=e.target.closest('[data-journal-empty]')?.dataset.journalEmpty;
+    if(action==='reset'){
+      $('#jr').click();
+      if(getSport()!=='all')$('#jsp [data-jsp=all]')?.click();
+      $('#journalView [data-journal-view=list]')?.focus();
+    }else if(canWrite()&&(action==='start'||action==='past'))pickSport(action);
+    else if(canWrite()&&action==='import')$('#djopen2').click();
+  });
+  $('#jlive').onclick=()=>{const menu=$('#jlive').closest('details');menu.open=false;menu.querySelector('summary').focus();pickSport('start')};$('#jpast').onclick=()=>pickSport('past');
 }

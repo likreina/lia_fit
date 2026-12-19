@@ -1,3 +1,5 @@
+import {createDiarySyncUI} from './v2/diary-sync-ui.js';
+import {createFlash} from './v2/flash.js';
 import {createWorkoutEditor,restoreMovedWorkoutEditOpener} from './v2/workout-editor.js';
 import {installServiceWorkerUpdate} from './sw-update-ui.js';
 import {installResponsiveTables} from './v2/responsive-tables.js';
@@ -13,7 +15,7 @@ import {renderDiaryScreens} from './v2/diary-render.js';
 import {createChangePreview} from './v2/change-preview.js';
 import {createDialogLifecycle} from './v2/dialog-lifecycle.js';
 import {createJournalPresentationState} from './v2/journal-panel-ui.js';
-import {createJournalControls} from './v2/journal-controls.js';
+import {bindJournalEntryActions,createJournalControls} from './v2/journal-controls.js';
 import {initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isDemo,profile} from './profiles.js';
@@ -60,6 +62,7 @@ import {plan,ageAt,dayTotals} from './nutrition.js';
 import {catalogOf,profileOf} from './muscles.js';
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flash=createFlash({root:document,query:$,RM});
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
 const {openOv,closeOv,trap,bindDialogs}=createDialogLifecycle({
   getShell:()=>shell,RM,refreshLiveTimer,restoreExerciseOpener,restoreWorkoutOpener:restoreMovedWorkoutEditOpener,
@@ -187,16 +190,7 @@ const pickSport=bindWorkoutSportPicker({
   query:$,getProfile:()=>PR,setHTML,openOv,closeOv,liveActive,openLive,
   openStrengthForm:()=>openEd(null),startLive,newAct,
 });
-$('#wk').addEventListener('click',e=>{
-  const action=e.target.closest('[data-journal-empty]')?.dataset.journalEmpty;
-  if(action==='reset'){
-    $('#jr').click();
-    if(jSp!=='all')$('#jsp [data-jsp=all]')?.click();
-    $('#journalView [data-journal-view=list]')?.focus();
-  }else if(canWrite&&(action==='start'||action==='past'))pickSport(action);
-  else if(canWrite&&action==='import')$('#djopen2').click();
-});
-$('#jlive').onclick=()=>{const menu=$('#jlive').closest('details');menu.open=false;menu.querySelector('summary').focus();pickSport('start')};$('#jpast').onclick=()=>pickSport('past');
+bindJournalEntryActions({query:$,getSport:()=>jSp,canWrite:()=>canWrite,pickSport});
 {let lastY=0;const compactButton=()=>{const y=scrollY+$('#appView').scrollTop,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-16||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y};
   addEventListener('scroll',compactButton,{passive:true});$('#appView').addEventListener('scroll',compactButton,{passive:true})}
 workoutEditor.bindForm();
@@ -236,28 +230,12 @@ function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(
   if(t==='progress'&&window._ro){const c=$('#ch');if(c){delete c.dataset.drawn;window._ro.disconnect();window._ro.observe(c)}}}
 const journalControls=createJournalControls({
   query:$,root:document,render,getExpanded:()=>jAll,setExpanded:value=>{jAll=value},
-  setSport:value=>{jSp=value},getDiary:()=>({workouts:W,body:B,muscles:M,machines:MC}),
+  setSport:value=>{jSp=value},getGym:()=>gymF,setGym:value=>{gymF=value},getDiary:()=>({workouts:W,body:B,muscles:M,machines:MC}),
   today,addDays,RM,setHTML,
 });
 journalControls.bindFilters();
 
 strengthFilters.bindPeriod();
-function flash(t,act,{insideModal=false}={}){const el=document.createElement('div');el.className='msg';el.textContent=t;
-  if(act){const b=document.createElement('button');b.type='button';b.textContent=act.label;el.append(' ',b);el.classList.add('has-act');
-    b.onclick=()=>{act.fn();clearTimeout(tm);el.remove()}}
-  // An actionable notice in a modal belongs in its focus order, not over the Save button.
-  const modal = insideModal && act && $('.ov.on[aria-modal="true"]:not([inert],.out) > .dlg');
-  if (modal) {
-    const footer = modal.querySelector(':scope > :is(.dfoot,.lvbacts,.lvfoot)');
-    el.classList.add('modal-msg');
-    el.setAttribute('role','status');
-    modal.insertBefore(el,footer);
-  } else $('#msg').appendChild(el);
-  const hide=()=>{if(RM()){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),260)};
-  let tm=setTimeout(hide,act?7000:4200);
-  const pause=()=>clearTimeout(tm),resume=()=>{clearTimeout(tm);tm=setTimeout(hide,3000)};
-  el.addEventListener('pointerenter',pause);el.addEventListener('pointerleave',resume);el.addEventListener('focusin',pause);el.addEventListener('focusout',resume)}
-
 installResponsiveTables();
 // «Посмотреть на примере»: полоса сверху — что это и как завести свой дневник
 if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttribute('role','note');
@@ -270,8 +248,10 @@ else if(isTestBuild){const b=document.createElement('div');b.className='demobar 
   b.innerHTML=`<div class="wrap"><p><b>Тестовая версия.</b> <span class="dbx">Записи хранятся отдельно от основного дневника.</span></p><a class="primary" href="${esc(STABLE_APP)}">Основная версия</a></div>`;
   $('#appView').prepend(b)}
 const ls={read:k=>{try{return {ok:true,value:localStorage.getItem(k)}}catch(e){return {ok:false}}},get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-function setSt(t,bad){if(isDemo){t='Пример · ничего не сохраняется';bad=false}const e=$('#st');e.textContent=t;e.title=t+' — нажми, чтобы настроить запись';e.className='st'+(bad?' bad':'');e.dataset.s=bad?'bad':/…$/.test(t)?'busy':'ok';
-  shell.status({text:t,pending:persistence.pendingCount,local:t==='Сохраняю…',bad,demo:isDemo,connected:!!persistence.token})}
+const syncUI=createDiarySyncUI({query:$,root:document,isDemo,tr,openOv,closeOv,
+  getPersistence:()=>persistence,getShell:()=>shell,getRepo:()=>GH.r,
+  confirmReplace:message=>confirm(message),
+});
 // Личные данные между устройствами — зашифрованным «сейфом» в анкете (см. vault.js)
 let vBusy=false,vTimer=0;
 async function vaultSync(){if(!persistence.token||vBusy||persistence.syncing)return;vBusy=true;
@@ -301,7 +281,7 @@ const persistence=createDiaryPersistence({
   getState:()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
   setInitialState:n=>{B=n.body;M=n.muscles;MC=n.machines;PR=n.profile;FD=n.food;WA=n.water;setGymNames(PR.gymNames);W=migrate(n.workouts)[0]},
   setState:(n,raw=false)=>{W=n.workouts;B=n.body;M=raw?n.muscles:n.muscles||{};MC=raw?n.machines:n.machines||[];setNut(n)},
-  setSt,showRestoreActions:({undo,force})=>{$('#impundo').hidden=!undo;$('#impforce').hidden=!force},
+  setSt:syncUI.setSt,showRestoreActions:syncUI.showRestoreActions,
   flash,tr,t,locale,render,renderWellness,openActions:()=>profileHeader.openActions(),vaultSync,maybeOnboard,touchLocal,online:()=>navigator.onLine!==false,
   exportPending:(pending,unsaved)=>dl('strebivo-pending-'+today()+'.json',JSON.stringify({pending,unsaved}),'application/json'),
 });
@@ -309,19 +289,11 @@ setOnTouch(()=>{clearTimeout(vTimer);vTimer=setTimeout(vaultSync,1200)});
 const {changeBatch,remoteBase,sync}=persistence;
 // Registered Journal callbacks capture this delegate before persistence is constructed.
 function change(op){return persistence.change(op)}
-$('#impundo').onclick=persistence.undoRestore;
-$('#impforce').onclick=()=>{
-  if(confirm(tr('Дневник в облаке изменился на другом устройстве после загрузки копии. Заменить его копией? Изменения с другого устройства пропадут.')))persistence.forceRestore();
-};
+syncUI.bindRestore(persistence);
 persistence.finishRecovery();
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')persistence.syncIfStale()});
-$('#impl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#imp').click()}};
-const openSync=()=>{$('#tk').value=persistence.token;for(const e of document.querySelectorAll('.ghrepo'))e.textContent=GH.r;openOv($('#sv'));$('#tk').focus({preventScroll:true})};
-$('#st').onclick=openSync;
-$('#tkc').onclick=()=>shell.dismiss($('#sv'));
-$('#tkdel').onclick=()=>{persistence.setToken('');closeOv($('#sv'));sync()};
-$('#sform').addEventListener('submit',e=>{e.preventDefault();persistence.setToken($('#tk').value.trim());closeOv($('#sv'));sync()});
+syncUI.bindSync(persistence,sync);
 /* меню */
 $('#helpopen').onclick=()=>openHelp();
 const profileHeader=bindProfileHeader({
@@ -350,10 +322,7 @@ workoutEditor.bindQuick({browser:window,names:qNames});
 journalControls.bindSummary();
 /* «Тренировка дня»: форма заполнена по подходящей прошлой тренировке с прогрессией — остаётся проверить и сохранить */
 function jumpWorkout(wid){
-  const go=()=>{let el=$(`#wk [data-id="${CSS.escape(wid)}"]`);
-    if(!el&&!jAll){jAll=true;render();el=$(`#wk [data-id="${CSS.escape(wid)}"]`)}
-    if(!el&&gymF!=='Все'){gymF='Все';render();el=$(`#wk [data-id="${CSS.escape(wid)}"]`)}
-    if(!el)return;el.scrollIntoView({block:'center',behavior:'instant'});el.querySelector('[data-card]')?.click()};
+  const go=()=>journalControls.revealWorkout(wid);
   if(location.hash!=='#journal'){location.hash='journal';setTimeout(go,60)}else go()}
 function liveToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;startLive((src.items||[]).map(it=>({...it})),{gym:src.gym})}
 
