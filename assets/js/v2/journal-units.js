@@ -1,5 +1,5 @@
 // Форматируем только значения, которые создал журнал. Имена и заметки сюда не передаются.
-import {fmt} from '../core.js';
+import {fmt, secT} from '../core.js';
 import {getLang} from '../i18n.js';
 import {fmtDist, fmtDur, mmss} from '../session.js';
 
@@ -16,6 +16,13 @@ export function journalDuration(seconds, sport) {
   if (sport !== 'strength' || u === UNIT.ru) return display;
   return display.replace(/^(\d+) ч(?: (\d+) мин)?$/, (_, h, min) => min ? `${h} ${u.h} ${min} ${u.min}` : `${h} ${u.h}`)
     .replace(/^(\d+) мин$/, (_, min) => `${min} ${u.min}`);
+}
+
+export function journalHoldDuration(seconds) {
+  const display = secT(seconds), u = units();
+  // Unlike totals, set holds retain seconds; replace unit tokens without
+  // letting the translation template trim a separating space.
+  return u === UNIT.ru ? display : display.replace(' мин', ' ' + u.min).replace(/ с$/, ' s');
 }
 
 export function journalDistance(metres, sport) {

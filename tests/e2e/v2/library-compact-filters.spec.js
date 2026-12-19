@@ -1,6 +1,6 @@
 import {test, expect} from '../fixtures.js';
 
-for(const [lang, label] of [['ru','Фильтры'],['en','Filters'],['de','Filter']]){
+for(const [lang, label, search] of [['ru','Фильтры','Поиск'],['en','Filters','Search'],['de','Filter','Suche']]){
   test(`UX19 · доступные компактные фильтры (${lang})`, async ({page})=>{
     await page.addInitScript(language=>{
       localStorage.setItem('lia_lang',language);
@@ -12,6 +12,14 @@ for(const [lang, label] of [['ru','Фильтры'],['en','Filters'],['de','Filt
     const toggle=page.locator('#libraryFilterToggle'), panel=page.locator('#libraryRefinements');
     const eq=page.locator('#leq'), list=page.locator('#llist');
     await expect(toggle).toHaveText(label);
+    const searchbox=page.locator('#lq');
+    await expect(searchbox).toHaveAttribute('placeholder',search);
+    await expect(searchbox).toHaveAccessibleName(/\S+/);
+    expect(await searchbox.evaluate(el=>{
+      const s=getComputedStyle(el), cx=document.createElement('canvas').getContext('2d');
+      cx.font=s.font;
+      return cx.measureText(el.placeholder).width+parseFloat(s.paddingLeft)+parseFloat(s.paddingRight)<=el.clientWidth;
+    })).toBe(true);
     await expect(toggle).toHaveAttribute('aria-expanded','false');
     await expect(panel).toBeHidden();
     await expect(list.locator('[data-library-open]').first()).toBeVisible();
