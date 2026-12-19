@@ -1,3 +1,5 @@
+import {dLong,live} from '../core.js';
+import {recForExercise} from '../engine-view.js';
 import {createManualWorkoutEditor} from './manual-workout-editor.js';
 import {watchWorkoutEditDiff} from './workout-edit-diff.js';
 import {createManualWorkoutEdit} from './manual-workout-edit.js';
@@ -94,5 +96,15 @@ export function createWorkoutEditor({
     bindDraft();
   }
 
-  return {openEd,openFreshWorkout,readManualDraft,clearWorkoutDraft,mcMap,wtSeg,limbOf,bindForm,bindMachineAndHistory,bindQuick};
+  function startToday(wid){const src=getWorkouts().find(w=>w.id===wid);if(!src)return;
+    openFreshWorkout(()=>{
+      const items=(src.items||[]).map(it=>{const rows=live(getWorkouts()).flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=recForExercise(live(getWorkouts()),it.ex,{gym:src.gym,today:today(),stepOf});
+        const last=rows.sort((a,b)=>a.date<b.date?-1:1).pop()||it;return p?{...last,w:p.w,r:p.r}:{...last}});
+      openEd({...src,items},true);
+      $('#qmsg').textContent=`Тренировка дня: упражнения как ${dLong(src.date)}, веса и повторы — с учётом прогрессии. Проверь и нажми «Сохранить».`;
+      $('#dt').textContent='Тренировка дня'
+    });
+  }
+
+  return {openEd,openFreshWorkout,startToday,readManualDraft,clearWorkoutDraft,mcMap,wtSeg,limbOf,bindForm,bindMachineAndHistory,bindQuick};
 }

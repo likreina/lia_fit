@@ -17,7 +17,7 @@ import {createJournalControls} from './v2/journal-controls.js';
 import {initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isDemo,profile} from './profiles.js';
-import {workoutTon,setGymNames,setLocale,esc,num,fmt,dLong,ndAmb,groups,sr,wTxt,migrate,live} from './core.js';
+import {workoutTon,setGymNames,setLocale,esc,num,fmt,ndAmb,groups,migrate,live} from './core.js';
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {createDiaryPersistence} from './diary-persistence.js';
 import {GH,getRemote,putRemote} from './github.js';
@@ -50,8 +50,7 @@ import {createJournalCalendar,journalCalendarAddress} from './v2/journal-calenda
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {initOnboard,maybeOnboard} from './onboard.js';
 import {initI18n,getLang,locale,tr,t} from './i18n.js';
-import {ndTargets,ndChanges,ndApplicable,ndPreview} from './nd-clarify.js';
-import {recForExercise} from './engine-view.js';
+import {createBulkDumbbellClarification} from './v2/bulk-dumbbell-clarification.js';
 const t9n=t;
 import {watchDates} from './datefield.js';
 watchDates();
@@ -120,6 +119,7 @@ const journalWorkoutActions=createJournalWorkoutActions({
   flash,tonnage:w=>wTon(w),change,receipt,today:()=>today(),RM,setHTML,
 });
 const {renderTemplates}=journalWorkoutActions;
+const clarifyDumbbells=createBulkDumbbellClarification({getWorkouts:()=>W,change,flash,openFix:(...args)=>openFix(...args),tr,t9n});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.tq){openTQ(t.dataset.tq);return}
@@ -128,20 +128,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.mued){openMV(t.dataset.mued);return}
   if('back' in t.dataset){if(shell.back())return;const cur=document.querySelector('#list .ex[aria-current=true]');$('#tab-growth .main>.panel').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});cur&&cur.focus({preventScroll:true})}
   else if(t.dataset.k){shell.detail('exercise',t.dataset.k);sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
-  else if(t.dataset.ndall){
-    // П-10: групповое уточнение — только по нажатию, после предпросмотра со списком записей; одна операция, отмена не затирает поздние правки
-    const nd=+t.dataset.ndall,ex=t.dataset.ndex,T=ndTargets(W,W.flatMap(w=>(w.items||[]).map((it,ii)=>it.ex===ex?{wid:w.id,ii}:null).filter(Boolean)));
-    if(!T.length)return;
-    const P=ndPreview(ex,T,nd,t9n,{sets:it=>sr(it),weight:it=>it.w!=null?wTxt(it):'—'}),{op,undo,n}=ndChanges(T,nd);
-    openFix(P,()=>{
-      if(!change(op,true)){flash(tr('Не удалось сохранить на устройстве'));return false}
-      flash(t9n('Уточнено записей: {0}',n),{label:tr('Вернуть'),fn:()=>{
-        const k=ndApplicable(W,undo);
-        if(!k){flash(tr('Отменять нечего: эти записи уже изменены после уточнения'));return}
-        if(!change(undo,true)){flash(tr('Не удалось сохранить на устройстве'));return}
-        flash(k<n?t9n('Уточнение отменено в {0} из {1} записей, остальные уже изменены после него',k,n):tr('Уточнение отменено'))}});
-      return true});
-  }
+  else if(t.dataset.ndall)return clarifyDumbbells(t);
   else return journalWorkoutActions.dispatch(t);
 });
 strengthFilters.bindSearch();
@@ -156,7 +143,7 @@ const workoutEditor=createWorkoutEditor({
   change,record,receipt,flash,RM,stepOf:stepFor,
   focusCalendarEntry:id=>journalCalendar.focusEntry(id),resetCalendarRoute:()=>{calendarFormRoute=null;},
 });
-const {openEd,openFreshWorkout,readManualDraft,clearWorkoutDraft,mcMap,wtSeg,limbOf}=workoutEditor;
+const {openEd,openFreshWorkout,startToday,readManualDraft,clearWorkoutDraft,mcMap,wtSeg,limbOf}=workoutEditor;
 let calendarFormRoute=null;
 function calendarDateOffer(date){
   if(!canWrite||!date||date>today()||W.some(w=>w.date===date))return null;
@@ -369,15 +356,7 @@ function jumpWorkout(wid){
     if(!el)return;el.scrollIntoView({block:'center',behavior:'instant'});el.querySelector('[data-card]')?.click()};
   if(location.hash!=='#journal'){location.hash='journal';setTimeout(go,60)}else go()}
 function liveToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;startLive((src.items||[]).map(it=>({...it})),{gym:src.gym})}
-function startToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;
-  openFreshWorkout(()=>{
-    const items=(src.items||[]).map(it=>{const rows=live(W).flatMap(w=>(w.items||[]).filter(i=>i.ex===it.ex).map(i=>({...i,date:w.date})));const p=recForExercise(live(W),it.ex,{gym:src.gym,today:today(),stepOf:stepFor});
-      const last=rows.sort((a,b)=>a.date<b.date?-1:1).pop()||it;return p?{...last,w:p.w,r:p.r}:{...last}});
-    openEd({...src,items},true);
-    $('#qmsg').textContent=`Тренировка дня: упражнения как ${dLong(src.date)}, веса и повторы — с учётом прогрессии. Проверь и нажми «Сохранить».`;
-    $('#dt').textContent='Тренировка дня'
-  });
-}
+
 
 /* ---------- фото прогресса (только на устройстве) ---------- */
 /* ---------- шаблоны тренировок ---------- */

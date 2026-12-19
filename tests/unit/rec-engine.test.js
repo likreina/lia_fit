@@ -120,7 +120,9 @@ test('интерфейс подключён к ядру: тренировка, �
   assert.match(editor, /bindManualWorkoutHistory\(\{/);
   assert.match(manual, /import \{recView\} from '\.\.\/engine-view\.js'/);
   assert.match(manual, /recView\(workouts,h\.adviceRows,/);
-  assert.match(app, /recForExercise\(live\(W\),it\.ex,/);
+  assert.match(app, /const \{openEd,openFreshWorkout,startToday,/);
+  assert.match(app, /initOverview\(\{[^\n]+,startToday,today,/);
+  assert.match(editor, /recForExercise\(live\(getWorkouts\(\)\),it\.ex,/);
   assert.match(ov, /recForExercise\(pastWorkouts,it\.ex,/);
 });
 
