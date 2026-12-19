@@ -1,19 +1,11 @@
+import {createWorkoutEditor,restoreMovedWorkoutEditOpener} from './v2/workout-editor.js';
 import {installServiceWorkerUpdate} from './sw-update-ui.js';
 import {installResponsiveTables} from './v2/responsive-tables.js';
 import {createStrengthDetail,pctT} from './strength-detail-ui.js';
 import {installChartDismiss,tipify,lineChart} from './charts-ui.js';
 import {bindDiaryFileActions,downloadDiaryFile as dl} from './v2/diary-file-actions.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
-import {createManualWorkoutEditor} from './v2/manual-workout-editor.js';
-import {watchWorkoutEditDiff} from './v2/workout-edit-diff.js';
-import {createManualWorkoutEdit} from './v2/manual-workout-edit.js';
-import {createManualWorkoutDraft} from './v2/manual-workout-draft.js';
-import {createManualWorkoutRows} from './v2/manual-workout-rows.js';
-import {bindManualWorkoutPane} from './v2/manual-workout-pane.js';
-import {bindManualWorkoutHistory} from './v2/manual-workout-history.js';
 import {bindWorkoutSportPicker} from './v2/workout-sport-picker.js';
-import {createManualWorkoutSubmission} from './v2/manual-workout-submission.js';
-import {bindManualWorkoutSave} from './v2/manual-workout-save.js';
 import {bindProfileHeader,curProfileName} from './v2/profile-header.js';
 import {createStrengthFilters} from './v2/strength-filters.js';
 import {createShell} from './v2/shell.js';
@@ -30,7 +22,6 @@ import {largeDiary,releaseReplacement} from './large-diary.js';
 import {createDiaryPersistence} from './diary-persistence.js';
 import {GH,getRemote,putRemote} from './github.js';
 import {CATALOG} from './catalog.js';
-import {bindManualWorkoutQuick} from './v2/manual-workout-quick.js';
 import {initPhotos,renderPhotos} from './photos-ui.js';
 import {initTechnique,openTQ} from './technique-ui.js';
 import {initItemEdit,openIE} from './item-edit-ui.js';
@@ -67,22 +58,10 @@ watchDates();
 // язык — до первой отрисовки, чтобы интерфейс не «мигал» русским
 await initI18n();setLocale(locale());
 import {plan,ageAt,dayTotals} from './nutrition.js';
-import {createWorkoutMachineForm} from './v2/workout-machine-form.js';
 import {catalogOf,profileOf} from './muscles.js';
 const $=s=>document.querySelector(s);
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
-function restoreMovedWorkoutEditOpener(opener){
-  const id=opener?.dataset?.ed,card=$('#workoutCard');
-  if(!id||!card||card.hidden||card.dataset.workout!==id||document.documentElement.dataset.tab!=='journal')return false;
-  // A width change can rebuild the inline Edit button or move actions into the desktop menu.
-  const focus=[card.querySelector('#workoutDetailBody [data-ed="'+CSS.escape(id)+'"]'),
-    card.querySelector('#workoutDetailActions #routeMore')].find(el=>el?.getClientRects().length);
-  if(!focus)return false;
-  // This is a newly rebuilt control; allow the native focus scroll so it isn't off-screen.
-  focus.focus();
-  return true;
-}
 const {openOv,closeOv,trap,bindDialogs}=createDialogLifecycle({
   getShell:()=>shell,RM,refreshLiveTimer,restoreExerciseOpener,restoreWorkoutOpener:restoreMovedWorkoutEditOpener,
 });
@@ -94,7 +73,7 @@ const strengthFilters=createStrengthFilters({query:$,today:()=>today(),addDays,r
 const gRange=(program=gProg)=>strengthFilters.range(program);
 const gKey=strengthFilters.key;
 installChartDismiss();
-let W=[],B=[],M={},MC=[],PR={},FD=[],WA={},jAll=false,jSp='all',sel=null,gymF='Все',editId=null,canWrite=true;
+let W=[],B=[],M={},MC=[],PR={},FD=[],WA={},jAll=false,jSp='all',sel=null,gymF='Все',canWrite=true;
 
 // ---- Спортивный контекст: выбранный вид спорта определяет содержание приложения ----
 // Выбирается один раз в шапке (если видов несколько); «Сегодня», «Прогресс», подразделы и библиотека подстраиваются.
@@ -137,7 +116,7 @@ const strengthDetail=createStrengthDetail({root:$('#detail'),getState:()=>({work
 const renderDetail=strengthDetail.render;
 
 const journalWorkoutActions=createJournalWorkoutActions({
-  query:$,getWorkouts:()=>W,getProfile:()=>PR,canWrite:()=>canWrite,openEd,openFreshWorkout:open=>openFreshWorkout(open),
+  query:$,getWorkouts:()=>W,getProfile:()=>PR,canWrite:()=>canWrite,openEd:(...args)=>openEd(...args),openFreshWorkout:open=>openFreshWorkout(open),
   flash,tonnage:w=>wTon(w),change,receipt,today:()=>today(),RM,setHTML,
 });
 const {renderTemplates}=journalWorkoutActions;
@@ -169,36 +148,16 @@ strengthFilters.bindSearch();
 
 const {gymNames,renderGymPick}=createWorkoutGymPicker({query:$,getWorkouts:()=>W,getStorage:()=>ls,setHTML});
 function exNames(){return [...knownM.keys()].sort((a,b)=>a.localeCompare(b,'ru'))}
-const {limbOf,wtSeg,setWt,readWt,manualDumbbells,refreshDumbbells,workoutRow,renum}=createManualWorkoutRows({
-  query:$,getMuscles:()=>M,getSnapshot:()=>editSnapshot,getKnown:()=>knownM,exNames,tr,t,
+const workoutEditor=createWorkoutEditor({
+  query:$,getWorkouts:()=>W,getMuscles:()=>M,getMachines:()=>MC,getKnown:()=>knownM,
+  getStorage:()=>ls,readDraftRaw:()=>localStorage.getItem('lia_draft'),canWrite:()=>canWrite,
+  exNames,renderGymPick,tr,t,getLang,profile,isMobile:()=>mob.matches,today:()=>today(),
+  openOv,closeOv,dismiss:overlay=>shell.dismiss(overlay),liveActive,openLive,
+  change,record,receipt,flash,RM,stepOf:stepFor,
+  focusCalendarEntry:id=>journalCalendar.focusEntry(id),resetCalendarRoute:()=>{calendarFormRoute=null;},
 });
-const {mcMap,mcOf,fillMc,mcReal,initRows,bind:bindWorkoutMachineForm}=createWorkoutMachineForm({
-  query:$,getMachines:()=>MC,getWorkouts:()=>W,getKnown:()=>knownM,refreshDumbbells,openOv,closeOv,
-  dismiss:overlay=>shell.dismiss(overlay),change:op=>change(op),receipt:msg=>receipt(msg),
-});
-let saveHook=null,calendarForm=null,calendarFormRoute=null,editSnapshot=null;
-const {loadWatch,watchOf,editRowValues,snapshotEdit,boundedEditIntent,applyBoundedEdit,workoutEditDiffs}=createManualWorkoutEdit({
-  query:$,getContext:()=>({editId,editSnapshot,workouts:W}),readWt,mcOf:row=>mcOf(row),closeOv,translate:tr,
-});
-watchWorkoutEditDiff($('#ov'),workoutEditDiffs);
-const {openFreshWorkout,readManualDraft,captureDraft,draftUnchanged,draftChanged,clearWorkoutDraft,saveDraft,loadDraft,bindDraft,finishDraft}=createManualWorkoutDraft({
-  query:$,getContext:()=>({editId,calendarForm,canWrite}),getStorage:()=>ls,readDraftRaw:()=>localStorage.getItem('lia_draft'),
-  getLang,profile,liveActive,openLive,openNew:()=>openEd(null),flash,translate:tr,
-  limbOf,mcOf:row=>mcOf(row),renderGymPick,workoutRow,renum,fillMc,setWt,refreshDumbbells,mcReal,
-});
-const prepareManualWorkoutEditor=createManualWorkoutEditor({
-  query:$,getWorkouts:()=>W,today:()=>today(),loadWatch,renderGymPick,workoutRow,renum,initRows,
-  snapshotEdit,setEditSnapshot:value=>{editSnapshot=value},refreshDumbbells,loadDraft,openOv,isMobile:()=>mob.matches,
-});
-function openEd(w,copy,pre,hook,calendar=null){
-  saveHook=hook||null;
-  calendarForm=calendar;
-  editId=w&&!copy?w.id:null;
-  captureDraft();
-  const result=prepareManualWorkoutEditor({w,pre,editId,calendar});
-  refreshManualWorkoutHistory();
-  return result;
-}
+const {openEd,openFreshWorkout,readManualDraft,clearWorkoutDraft,mcMap,wtSeg,limbOf}=workoutEditor;
+let calendarFormRoute=null;
 function calendarDateOffer(date){
   if(!canWrite||!date||date>today()||W.some(w=>w.date===date))return null;
   if(jSp!=='strength'&&(jSp!=='all'||!onlyGym(PR)))return null;
@@ -253,22 +212,7 @@ $('#wk').addEventListener('click',e=>{
 $('#jlive').onclick=()=>{const menu=$('#jlive').closest('details');menu.open=false;menu.querySelector('summary').focus();pickSport('start')};$('#jpast').onclick=()=>pickSport('past');
 {let lastY=0;const compactButton=()=>{const y=scrollY+$('#appView').scrollTop,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-16||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y};
   addEventListener('scroll',compactButton,{passive:true});$('#appView').addEventListener('scroll',compactButton,{passive:true})}
-bindManualWorkoutPane({
-  query:$,rows:{workoutRow,renum,refreshDumbbells,setWt},fillMc,initRows,RM,
-  getSnapshot:()=>editSnapshot,getWorkouts:()=>W,saveDraft,renderGymPick,
-});
-const workoutFromFields=createManualWorkoutSubmission({
-  query:$,getContext:()=>({editId,workouts:W,editSnapshot,knownM}),
-  editRowValues,mcOf:row=>mcOf(row),readWt,manualDumbbells,watchOf,closeOv,translate:tr,
-});
-bindManualWorkoutSave({
-  query:$,getForm:()=>({editId,editSnapshot,calendarForm,saveHook}),getWorkouts:()=>W,
-  resetSubmittedState:()=>{saveHook=null;editSnapshot=null;},
-  resetCalendarRoute:()=>{calendarForm=null;calendarFormRoute=null;},
-  focusCalendarEntry:id=>journalCalendar.focusEntry(id),
-  boundedEditIntent,applyBoundedEdit,workoutFromFields,draftUnchanged,draftChanged,
-  record,finishDraft,closeOv,receipt,flash,RM,
-});
+workoutEditor.bindForm();
 
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 bindDiaryFileActions({
@@ -404,10 +348,7 @@ const profileHeader=bindProfileHeader({
 
 // Тоннаж одной тренировки одинаков для журнала, «Поделиться» и отчётов.
 const wTon=workoutTon;
-bindWorkoutMachineForm();
-const refreshManualWorkoutHistory=bindManualWorkoutHistory({
-  query:$,getWorkouts:()=>W,getSnapshot:()=>editSnapshot,readWt,manualDumbbells,refreshDumbbells,mcOf,stepOf:stepFor,saveDraft,
-});
+workoutEditor.bindMachineAndHistory();
 
 /* ---------- питание ---------- */
 const kc=v=>Math.round(v).toLocaleString(locale());
@@ -417,9 +358,7 @@ function nutPlan(){const w=num(PR.w)||lastBW();
 const trainedOn=d=>W.some(w=>w.date===d);
 /* ---------- быстрая запись и голос ---------- */
 const qNames=()=>[...exNames(),...CATALOG.map(c=>c.n).filter(n=>!knownM.has(n))];
-bindManualWorkoutQuick({query:$,browser:window,names:qNames,workoutRow,renum,fillMc,setWt,mcReal,refreshDumbbells,saveDraft});
-
-bindDraft();
+workoutEditor.bindQuick({browser:window,names:qNames});
 
 journalControls.bindSummary();
 /* «Тренировка дня»: форма заполнена по подходящей прошлой тренировке с прогрессией — остаётся проверить и сохранить */
