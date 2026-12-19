@@ -3570,3 +3570,6 @@ Beide Modi nutzen Arbeitssätze. Der erste schätzt das Gewicht für die geplant
 Vergleichbares Training
 Ziel: {0} × {1}
 Nach dem Eintrag vom {0}: {1} kg × {2} Wdh.
+mehr Wiederholungen
+schwerer als geplant
+weniger Unterstützung

@@ -3570,3 +3570,6 @@ Both modes use working sets. One estimates the weight for your planned reps; the
 Comparable workout
 Target: {0} × {1}
 Based on {0}: {1} kg × {2} reps
+more reps
+heavier than planned
+less assistance
