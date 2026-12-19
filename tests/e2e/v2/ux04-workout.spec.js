@@ -130,7 +130,8 @@ test('UX04 rest only starts for working sets; pause/minimize/reopen and remember
   await page.locator('#lv_rbtn').click();
   await expect(page.locator('#lv_rsel [data-rs="90"]')).toBeFocused();
   await page.keyboard.press('Escape');await expect(page.locator('#lv_rbtn')).toBeFocused();
-  expect(repo.puts).toHaveLength(0);
+  await expect.poll(()=>Object.values(repo.data.profile.trainingPreferences?.restByVariant||{})).toEqual([105]);
+  expect(repo.data.workouts).toEqual([]);
 });
 
 test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed workout',async({page,repo,errors})=>{

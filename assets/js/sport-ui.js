@@ -1,8 +1,10 @@
 // «Прогресс» для нескольких видов спорта: общие показатели за 4 недели и карточка каждого вида
 // (дистанция, лучший темп, раунды, рекорды, цель). Кто занимается только в зале — блока нет.
 import {esc, fmt, dLong} from './core.js';
-import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, mmss, METRICS, fmtDist, paceUnit} from './session.js';
-import {actKcal} from './activity-ui.js';
+import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, mmss, METRICS, fmtDist} from './session.js';
+import {ACTS,actKcal} from './activity-ui.js';
+import {sportMetricGoalProgress} from './sport-goals.js';
+import {comparableSportRecords} from './sport-records.js';
 import {t, tr} from './i18n.js';
 import {overviewMetrics} from './v2/progress-overview.js';
 import {runningSummaryHTML} from './v2/sport-running-summary.js';
@@ -13,6 +15,21 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDa
 // 0 и «нет данных» различаем: если длительность не записана, показываем «—», а не «0 мин»
 const hm = sec => { if (!(sec > 0)) return '—'; const m = Math.round(sec / 60); return m >= 60 ? t('{0} ч {1} мин', Math.floor(m / 60), m % 60) : t('{0} мин', m); };
 const dl = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
+
+const STYLE={free:'Вольный стиль',breast:'Брасс',back:'На спине',fly:'Баттерфляй',im:'Комплекс'};
+function comparableHTML(record,id) {
+  const sportMode=ACTS.find(a=>a.k===record.kind)?.n;
+  const pieces=[sportMode,record.label,record.mode==='fixed'?null:record.mode,
+    record.style?STYLE[record.style]||record.style:null,
+    record.pool?t('Бассейн: {0} м',fmt(record.pool)):null,
+    record.m?fmtDist(record.m,id):null,
+    record.work?t('Нагрузка: {0}',mmss(record.work)):null,
+    record.rest!=null?t('Отдых: {0}',mmss(record.rest)):null,
+    record.rounds?t('Раундов: {0}',record.rounds):null].filter(Boolean);
+  const amount=record.metric==='rounds'?t('Раундов: {0}',record.value)
+    +(record.extra>0?' · '+t('Доп. повторы: {0}',record.extra):''):mmss(record.value);
+  return `<li><span>${esc(tr(pieces.join(' · ')))}</span>: <b>${esc(amount)}</b> · ${esc(dLong(record.date))}</li>`;
+}
 
 export function sportProgressHTML(W, P, today, kg, f = 'all', period = null, training = null) {
   const acts = P.acts || [];
@@ -35,25 +52,35 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null, tra
     // строки карточки — по показателям вида спорта из реестра (sp.metrics), без проверок id на экране
     const g = parseGoal(my?.goal), gp = goalProgress(S, id, g), D = m => tr(fmtDist(m, id)), has = k => (sp.metrics || ['n', 'time']).includes(k);
     const val = {n: st.n ? String(st.n) : '', time: st.sec ? esc(hm(st.sec)) : '', dist: st.m ? esc(D(st.m)) : '',
-      pace: st.bestPace ? esc((sp.du === 'm' ? mmss(st.bestPace) : t('{0} мин/км', mmss(st.bestPace)))) : '', rounds: st.rounds ? String(st.rounds) : '', hold: st.hold ? esc(mmss(st.hold)) : ''};
+      pace: st.bestPace ? esc((sp.du === 'm' ? t('{0} на 100 м',mmss(st.bestPace)) : t('{0} мин/км', mmss(st.bestPace)))) : '', rounds: st.rounds ? String(st.rounds) : '', hold: st.hold ? esc(mmss(st.hold)) : '', maxHold:st.maxHold?esc(mmss(st.maxHold)):'',
+      speed:st.bestSpeed?esc(t('{0} км/ч',fmt(Math.round(st.bestSpeed*10)/10))):''};
     const label = k => k === 'pace' && sp.du === 'm' ? 'Лучший темп на 100 м' : METRICS[k];
     const rows = Object.keys(METRICS).filter(k => has(k) && (val[k] || k === 'n')).map(k => dl(label(k), val[k] || '0')).join('');
-    const recs = [has('dist') && rec.dist ? `<li>Самая длинная: <b>${esc(D(rec.dist.m))}</b> · ${esc(dLong(rec.dist.date))}</li>` : '',
-      has('pace') && rec.pace ? `<li>Лучший темп: <b>${esc(tr(mmss(rec.pace.v) + paceUnit(id)))}</b> · ${esc(dLong(rec.pace.date))}</li>` : '',
-      has('rounds') && rec.rounds ? `<li>Больше всего раундов: <b>${rec.rounds.n}</b> · ${esc(dLong(rec.rounds.date))}</li>` : ''].join('');
+    const recs=has('dist')&&rec.dist?`<li>Самая длинная: <b>${esc(D(rec.dist.m))}</b> · ${esc(dLong(rec.dist.date))}</li>`:'';
+    const comparable=comparableSportRecords(S,id).slice(0,8);
+    const comparisons=comparable.length?`<details class="sp-comparable"><summary>${esc(tr('Рекорды в сопоставимых условиях'))}</summary><ul class="sprec">${comparable.map(r=>comparableHTML(r,id)).join('')}</ul></details>`:'';
     const goal = my?.goal ? `<p class="spgoal"><span class="trl">Цель</span> ${esc(my.goal)}${gp ? gp.done ? ' — <b class="up">выполнена</b>'
       : [g.s && gp.fact ? ` — факт: <b>${esc(mmss(gp.fact))}</b> на ${esc(D(g.m))}` : '', g.s && gp.est ? ` — оценка по темпу: ≈ ${esc(mmss(gp.est))} <small>(не засчитывается)</small>` : '',
         !g.s && gp.longestOne ? ` — без остановки пока ${esc(D(gp.longestOne))}` : ''].join('') : ''}</p>` : '';
+    const metric=sportMetricGoalProgress(S,id,my?.metricGoal);
+    const metricGoal=metric?`<p class="spgoal"><span class="trl">${esc(tr(my.metricGoal.type==='hold'?'Цель по удержанию':'Цель по раундам'))}</span> ·
+      ${my.metricGoal.type==='hold'?`<span translate="no">${esc(my.metricGoal.movement)}</span> · ${esc(t('{0} с',metric.target))}`:
+        esc(t('Раундов: {0}',metric.target)+' · '+mmss(my.metricGoal.work)+' / '+mmss(my.metricGoal.rest))}
+      ${metric.done?`<b class="up">${esc(tr('выполнена'))}</b>`:
+        metric.value===null?'':`<span>${esc(t('Факт: {0}',my.metricGoal.type==='hold'?t('{0} с',metric.value):metric.value))}</span>`}
+    </p>`:'';
     const distanceRenderer = (id === 'run' || id === 'swim') && sportView(id) ? (id === 'run' ? runningSummaryHTML : swimmingSummaryHTML) : null;
     const archiveSummary = distanceRenderer ? distanceRenderer(st, st.sec > 0 ? hm(st.sec) : null) :
       id === holdingSport && st.n ? holdingSummaryHTML(id, st.n, overviewTime, holdingTimeFact(st.hold)) : null;
+    const longestHold = archiveSummary && id === holdingSport && val.maxHold ?
+      `<dl class="trk sp-hold-record">${dl(tr(METRICS.maxHold), val.maxHold)}</dl>` : '';
     return `<section class="panel spcard" aria-labelledby="sp_${id}"><h3 id="sp_${id}">${esc(sp.n)}</h3>
       ${st.n ? (archiveSummary ?? `<dl class="trk">${rows}</dl>`) : `<p class="note">${esc(tr(empty))}</p>`}
-      ${recs ? `<p class="ovl">${esc(tr(period ? 'Рекорды за всё время' : 'Рекорды'))}</p><ul class="sprec">${recs}</ul>` : ''}${goal}</section>`;
+      ${longestHold}${recs ? `<p class="ovl">${esc(tr(period ? 'Рекорды за всё время' : 'Рекорды'))}</p><ul class="sprec">${recs}</ul>` : ''}${comparisons}${goal}${metricGoal}</section>`;
   };
   const by = Object.entries(o.by).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...by.map(x => x[1]));
   // пустые карточки не показываем: вид без записей за 4 недели и без цели — только в списке «Активность»
-  const shown = ids.filter(id => sportStats(S, id, from, to).n || mySports(P).find(x => x.id === id)?.goal || f === id);
+  const shown = ids.filter(id => sportStats(S, id, from, to).n || mySports(P).find(x => x.id === id)?.goal || mySports(P).find(x => x.id === id)?.metricGoal || f === id);
   const title = period ? 'Итоги периода' : f === 'all' ? 'Все тренировки за 4 недели' : `${sportOf(f).n}: 4 недели`;
   // выбран один вид спорта — его карточка и есть сводка, общий блок не дублируем
   if (!period && f !== 'all' && f !== 'strength') return shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : '<p class="note">За 4 недели тренировок этого вида нет.</p>';

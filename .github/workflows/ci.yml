@@ -35,7 +35,7 @@ jobs:
     outputs:
       sha: ${{ steps.guard.outputs.sha }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: inputs.ref != '' && github.event_name != 'pull_request'
         with:
           ref: ${{ github.sha }}
@@ -94,13 +94,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: ${{ inputs.lane != '' && '0' || '1' }}
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request' && inputs.lane == 'develop'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -161,7 +161,7 @@ jobs:
       - name: Модульные тесты с покрытием и порогами
         run: npm run test:coverage
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: coverage-${{ needs.trust-ref.outputs.sha }}
@@ -226,13 +226,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request' && inputs.lane == 'develop'
         with:
           ref: ${{ github.event.pull_request.head.sha }}

@@ -50,9 +50,14 @@ export function recoveryHTML(facts,selected,latest){
   const selectedScales=SCALES.flatMap(([key,name,labels])=>{
     const value=row.scales[key];return value==null?[]:[`${text(name)}: ${text(labels[Number(value)-1])}`];
   });
-  const hasScales=facts.scaled>=RECOVERY_MARKS;
-  const scopes=hasScales?SCALES.map(([key,name])=>under(name,`${facts.scaleCounts[key]} / ${RECOVERY_DAYS}`)+strip(facts.days.map(x=>pill(x,key)).join(''))).join(''):
-    `<p class="note">${text('Покажем, когда появится неделя отметок')} · ${facts.scaled} / ${RECOVERY_DAYS}</p>`;
+  const hasScales=SCALES.some(([key])=>facts.scaleCounts[key]>=RECOVERY_MARKS);
+  const scopes=hasScales?SCALES.map(([key,name])=>{
+    const count=facts.scaleCounts[key];
+    return `<div data-rx-scale="${key}">${under(name,`${count} / ${RECOVERY_DAYS}`)}
+      ${count>=RECOVERY_MARKS?`<p class="note">${text('Предварительно')}</p>`+strip(facts.days.map(x=>pill(x,key)).join('')):
+      `<p class="note">${text('Покажем, когда появится неделя отметок')}</p>`}</div>`;
+  }).join(''):`<p class="note">${text('Покажем, когда появится неделя отметок')}</p>
+    ${SCALES.map(([key,name])=>under(name,`${facts.scaleCounts[key]} / ${RECOVERY_DAYS}`)).join('')}`;
   const button=(delta,label,off)=>`<button type="button" class="ghost" data-rx-day="${delta}" aria-label="${text(label)}"${off?' disabled':''}>${delta<0?'‹':'›'}</button>`;
   return head+`<div class="rx-grid${hasScales?' rx-grid-full':''}"><section class="rx-card"><h3>${text('Настроение')}</h3>
   ${under('Отмечено дней',`${facts.marked} / ${RECOVERY_DAYS}`)}${mood}${moodLegend()}

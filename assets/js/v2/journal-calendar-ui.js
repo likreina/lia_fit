@@ -1,13 +1,13 @@
 // UX-05/06. Calendar is a projection of journal facts, not a second journal.
 // The shell owns URL/history, filtering and the single workout detail view.
 import {esc} from '../core.js';
-import {getLang,locale} from '../i18n.js';
+import {getLang,locale,tr,t} from '../i18n.js';
 import {projectJournalMonth} from './journal-calendar-model.js';
 import {renderJournalCalendarGrid} from './journal-calendar-view.js';
 import {mountJournalToolbarOrder} from './journal-toolbar.js';
 import {mountJournalPeriodSheet} from './journal-period-sheet.js';
 
-/** @typedef {{key:string,date:string,sport:string,title:string,meta?:string}} CalendarEntry */
+/** @typedef {{key:string,date:string,sport:string,title:string,meta?:string,planned?:boolean,startable?:boolean}} CalendarEntry */
 /** @typedef {{view:'list'|'calendar',month:string,day:string}} CalendarAddress */
 /** @typedef {Record<string, string|null>} AddressPatch */
 /** @typedef {{mode:'create'|'live'|'draft'|'blocked',date?:string}} DateOffer */
@@ -87,9 +87,9 @@ const capitalize=s=>s.replace(/^./u,x=>x.toLocaleUpperCase(locale()));
 /**
  * Mount into the existing shell split so Calendar never creates a rival
  * detail view, a parallel history, or its own diary writes.
- * @param {{today:()=>string, route:(patch:AddressPatch)=>void, offerDate?:(date:string)=>DateOffer|null, openDate?:(date:string,mode:DateOffer['mode'])=>boolean}} callbacks
+ * @param {{today:()=>string, route:(patch:AddressPatch)=>void, offerDate?:(date:string)=>DateOffer|null, openDate?:(date:string,mode:DateOffer['mode'])=>boolean,openPlan?:(key:string,date:string)=>boolean}} callbacks
  */
-export function createJournalCalendar({today,route,offerDate,openDate}){
+export function createJournalCalendar({today,route,offerDate,openDate,openPlan}){
   const toolbar=document.querySelector('.journalToolbar'),split=document.querySelector('#journalSplit');
   const left=split?.querySelector('.wkscroll'),wk=left?.querySelector('#wk');
   const detail=split?.querySelector('#workoutCard'),more=document.querySelector('#jall');
@@ -176,7 +176,8 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
     const name=b.dataset.calendarAction;
     if(name!=='prev'&&name!=='next')return;
     const month=adjacentJournalMonth(address.month,name==='prev'?-1:1);
-    if(month)transition({month,day:null,workout:null},()=>grid.querySelector(`button[data-calendar-action="${name}"]:enabled`));
+    if(month)transition({month,day:null,workout:null},()=>grid.querySelector(`button[data-calendar-action="${name}"]:enabled`)
+      ||grid.querySelector('button[data-date][tabindex="0"]'));
   });
   grid.addEventListener('keydown',event=>{
     const current=event.target;
@@ -197,6 +198,10 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
     const current=event.target instanceof Element&&event.target.closest('button[data-calendar-action]');
     if(!(current instanceof HTMLButtonElement))return;
     const action=current.dataset.calendarAction;
+    if(action==='start-plan'){
+      if(current.dataset.planKey)openPlan?.(current.dataset.planKey,address.day);
+      return;
+    }
     if(action==='create'||action==='live'||action==='draft'){
       if(!openDate?.(address.day,action)){
         // The diary can sync or acquire a draft while the calendar is open.
@@ -250,8 +255,9 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
     const rows=projection.weeks.flat();
     const daySelected=rows.find(x=>x.inMonth&&x.date===address.day);
     const gridHtml=renderJournalCalendarGrid(projection,{weekdayLabels,formatMonth:monthName,
-      formatDayNumber:d=>digitFmt.format(Number(d.slice(8))),formatRecordTitle:r=>r.title,
-      formatDayLabel:(d,n)=>dayName(d)+(n?`; ${text.count(n)}`:''),
+      formatDayNumber:d=>digitFmt.format(Number(d.slice(8))),formatRecordTitle:r=>r.planned?tr('Запланировано')+': '+r.title:r.title,
+      isPlanned:r=>Boolean(r.planned),
+      formatDayLabel:(d,n,p)=>[dayName(d),n?text.count(n):'',p?t('Запланировано: {0}',p):''].filter(Boolean).join('; '),
       selectedDate:address.day,todayDate:activeToday});
     update(grid,`<div class="journal-calendar-heading">
       <button type="button" data-calendar-action="prev" aria-label="${text.previous}"${!adjacentJournalMonth(month,-1)?' disabled':''}>${chevron}</button>
@@ -280,9 +286,15 @@ export function createJournalCalendar({today,route,offerDate,openDate}){
     const status=noRecords?`<p>${noRecords}</p>${emptyMonthHelp}${action}${returnToday}`:'';
     day.hidden=!daySelected&&!status;
     const key=params.get('workout');
-    update(day,`${daySelected?`<h3><span>${esc(dayName(daySelected.date))}</span>${daySelected.records.length?`<span>${text.count(daySelected.records.length)}</span>`:''}</h3>`:''}
+    const planCount=daySelected?.records.filter(r=>r.planned).length||0;
+    const factCount=(daySelected?.records.length||0)-planCount;
+    const dayCounts=[factCount?text.count(factCount):'',planCount?t('Запланировано: {0}',planCount):''].filter(Boolean).join(' · ');
+    update(day,`${daySelected?`<h3><span>${esc(dayName(daySelected.date))}</span>${dayCounts?`<span>${esc(dayCounts)}</span>`:''}</h3>`:''}
       ${status?`<div class="journal-calendar-empty">${status}</div>`:''}
       ${daySelected?.records.length?`<ul class="journal-rows" role="list">${daySelected.records.map(r=>{
+        if(r.planned)return `<li><div class="journal-row journal-calendar-item journal-planned-item">
+          <span class="journal-row-text"><b dir="auto">${esc(r.title)}</b><span class="journal-meta">${esc(r.meta || tr('Запланировано'))}</span></span>
+          ${r.startable?`<button type="button" data-calendar-action="start-plan" data-plan-key="${esc(r.key)}">${esc(tr('Начать по плану'))}</button>`:''}</div></li>`;
         const kind=sportGroup(r.sport);
         return `<li><button type="button" class="journal-row journal-calendar-item" data-card="${esc(r.key)}" aria-expanded="${key===r.key}" aria-controls="workoutCard">
           <span class="journal-calendar-icon" data-calendar-kind="${kind}"><svg viewBox="0 0 24 24" aria-hidden="true">${sportIcon[kind]}</svg></span>

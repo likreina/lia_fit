@@ -196,10 +196,15 @@ test('F2 · конфликт устройств: замена не отправ�
 });
 
 test('F2 · приложение: проверка и предпросмотр до записи, замена — транзакцией, синхронизация проверяет версию облака',()=>{
-  const src=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
-  const h=src.slice(src.indexOf("$('#imp').onchange"),src.indexOf('// Пять разделов'));
-  const read=h.indexOf('readBackup('),prev=h.indexOf('restorePreview('),open=h.indexOf('openFix(P'),commit=h.indexOf('commitLocalRestore(');
+  const app=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
+  const src=readFileSync(new URL('../../assets/js/diary-persistence.js',import.meta.url),'utf8');
+  const h=app.slice(app.indexOf("$('#imp').onchange"),app.indexOf('// Пять разделов'));
+  const read=h.indexOf('readBackup('),prev=h.indexOf('restorePreview('),open=h.indexOf('openFix(P'),commit=h.indexOf('persistence.restoreBackup(');
   assert.ok(read>0&&prev>read&&open>prev&&commit>open,'порядок: проверка → предпросмотр → подтверждение → транзакция');
+  const entry=src.slice(src.indexOf('function restoreBackup('),src.indexOf('function setToken('));
+  assert.match(entry,/return restoreLock\(async\(\)=>\{/);
+  assert.match(entry,/await commitLocalRestore\(tx,\{saveUndo:u=>undoSt\.put\(u\)\}\)/);
+  assert.doesNotMatch(entry,/ls\.set\('lia_(cycle|well|supps)'/,'локальные разделы пишет только транзакция');
   assert.match(src,/await stageReplacement\(tx,largeKey,largeDiary\);\s*const previous=tx.undo\?await undoSt.get\(\):null;\s*const result=await commitRestore\(ls,tx,pend,options\)/);
   assert.doesNotMatch(h,/ls\.set\('lia_(cycle|well|supps)'/,'локальные разделы пишет только транзакция');
   const s=src.slice(src.indexOf('async function sync(){'),src.indexOf('function change('));
@@ -217,4 +222,10 @@ test('F2 · копия, которую делает само приложени�
   assert.doesNotThrow(()=>readBackup(empty));
   const full={...empty,local:{...empty.local,well:{v:1,days:{'2026-03-01':{mood:'3',sleep:'2'}}},supps:{list:[{id:'s1',name:'Тест'}],log:{}}}};
   assert.equal(Object.keys(readBackup(full).local).length,4);
+});
+
+test('восстановление сохраняет даты программы и отклоняет недопустимую дату до записи',()=>{
+  const schedule=[{id:'p',w:1,d:0,date:'2026-12-18'}];
+  assert.deepEqual(readBackup({...backup(),profile:{programDates:schedule}}).op.profile.programDates,schedule);
+  assert.throws(()=>readBackup({...backup(),profile:{programDates:[{...schedule[0],date:'2026-13-01'}]}}));
 });

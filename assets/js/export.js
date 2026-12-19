@@ -197,11 +197,24 @@ function addProgramResults(wb, programs, W, bands) {
       const M = localProgramReport(reportModel(programResults(p, W, {bands: bands}), planFact(p, W)));
       ps.addRow({p: p.name, ex: tr('Сводка'), t: M.tiles.map(([l, v, sm]) => `${l}: ${v}${sm ? ` (${sm})` : ''}`).join(' · ')}).font = {bold: true};
       for (const i of M.items) {
-        ps.addRow({p: p.name, ex: i.name, v: i.head, a: i.first, z: i.last, t: reportMetricText(i) || i.verdict, ton: i.tonPct}).font = {bold: true};
-        if (i.history) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (${tr('замена')}: ${v.ex})` : [v.name, v.note].filter(Boolean).join(' · '), n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: reportMetricText(v) || v.change, ton: v.tonPct});
+        const addResult=(row,fields,single)=>{
+          const out=ps.addRow({...fields,a:row.first,z:row.last});
+          const cell=out.getCell(single?'a':'z');
+          if(row.latestWork.length===1&&row.latestWork[0]!==cell.value)cell.note=row.latestWork[0];
+          return out;
+        };
+        addResult(i,{p:p.name,ex:i.name,v:i.head,t:reportMetricText(i)||i.verdict,ton:i.tonPct},i.single).font={bold:true};
+        if (i.history) for (const v of i.vars) addResult(v,{p:p.name,ex:i.name,v:v.sub ? `${v.name} (${tr('замена')}: ${v.ex})` : [v.name,v.note].filter(Boolean).join(' · '),n:v.n,t:reportMetricText(v)||v.change,ton:v.tonPct},v.n===1);
       }
       for (const x of M.subs) ps.addRow({p: p.name, ex: x.orig, v: `${tr('Замена')}: ${x.sub}`, n: x.n, t: x.back ? tr('возврат к исходному упражнению') : ''});
     }
+    for(const key of ['a','z'])ps.getColumn(key).eachCell((cell,num)=>{
+      if(num>1&&typeof cell.value==='string'&&cell.value.includes('\n')){
+        cell.alignment={...cell.alignment,wrapText:true};
+        const row=ps.getRow(num);
+        row.height=Math.max(row.height||20,16*cell.value.split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/(key==='a'?16:18))),0));
+      }
+    });
     finish(ps, ['n']);
   }
 }

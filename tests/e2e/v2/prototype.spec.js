@@ -8,7 +8,9 @@ test('Прототип · тема из хранилища и DOM не прев�
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/docs/ux-ui-v2/prototypes/03.html', route =>
     route.fulfill({contentType: 'text/html; charset=utf-8', body: prototype}));
-  await page.route('**/tests/preview/fonts.css', route => route.fulfill({contentType: 'text/css', body: ''}));
+  await page.route('**/tests/preview/fonts.css', route => route.fulfill({
+    contentType: 'text/css', path: new URL('../../preview/fonts.css', import.meta.url).pathname,
+  }));
   await page.route('**/tests/e2e/visual.spec.js-snapshots/*.png', route => {
     const name = new URL(route.request().url()).pathname.split('/').pop();
     if (!/^(today|live)-(light|dark)-mobile-linux\.png$/.test(name)) return route.abort();
@@ -17,6 +19,7 @@ test('Прототип · тема из хранилища и DOM не прев�
   const invalid = 'неизвестная" data-marker="test';
   await page.addInitScript(theme => localStorage.setItem('stv-proto3', JSON.stringify({theme})), invalid);
   await page.goto('/docs/ux-ui-v2/prototypes/03.html');
+  expect(await page.evaluate(async () => (await document.fonts.load('400 16px Inter', 'Сегодня')).some(face => face.status === 'loaded'))).toBe(true);
   const image = page.locator('#was img');
   await expect(image).toHaveAttribute('src', /\/today-light-mobile-linux\.png$/);
   await expect(page.locator('#was [data-marker]')).toHaveCount(0);

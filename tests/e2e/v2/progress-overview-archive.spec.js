@@ -9,9 +9,9 @@ const cases=[
   [1024,800,'en','dark'],[1440,900,'ru','light'],
 ];
 const labels={
-  ru:['Тренировки','Тоннаж','Продолжительность','Рекорды','Длительность не записана'],
-  en:['Workouts','Tonnage','Duration','Records','Duration not recorded'],
-  de:['Trainings','Tonnage','Dauer','Rekorde','Dauer nicht erfasst'],
+  ru:['Тренировки','Тоннаж','Время','Рекорды','Длительность не записана'],
+  en:['Workouts','Tonnage','Time','Records','Duration not recorded'],
+  de:['Trainings','Tonnage','Zeit','Rekorde','Dauer nicht erfasst'],
 };
 const workout=(id,date,metrics={})=>({id,date,gym:'QA',items:[{ex:'Ягодичный мост',w:35,r:8,s:3}],...metrics});
 const fixed=new Date('2026-12-14T13:00:00+03:00');
@@ -52,6 +52,11 @@ for(const [width,height,lang,theme] of cases){
     expect(g).toEqual({oneRow:true,ordered:true,hitSizes:true,noClipping:true,noInvisibleControls:true});
     const words=labels[lang];
     await expect(primary.locator('dt')).toHaveText(words.slice(0,4));
+    const timeLabel=primary.locator('dt').nth(2);
+    expect(await timeLabel.evaluate(label=>{
+      const range=document.createRange();range.selectNodeContents(label);
+      return range.getClientRects().length===1;
+    })).toBe(true);
     await expect(value(0)).toHaveText(/^2 \/ \d+$/);
     await expect(value(1)).toHaveText(/^1[,.]7/);
     await expect(value(2)).toHaveText(/52/);

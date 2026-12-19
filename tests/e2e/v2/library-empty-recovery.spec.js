@@ -19,6 +19,7 @@ for(const [width,lang,label] of [[320,'ru','Сбросить фильтры'],[3
     const q=page.locator('#lq');
     await q.fill('ягодичный мост');
     await expect(page.locator('#llist [data-library-open]').first()).toBeVisible();
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click();
     await page.locator('#leq').selectOption('db');
     const box=page.locator('#llist .ux19-library-empty');
     const reset=box.getByRole('button',{name:label,exact:true});

@@ -1,5 +1,10 @@
 import {resolve, compKey, isAssistW, famName, weightPolicy} from './exercises.js';
 import {repFactor} from './engine/rep-curve.js';
+import {completeProgramSlot,movePlanDate} from './program-schedule.js';
+import {completeSportOccurrence,updateSportSchedule} from './sport-schedule.js';
+import {upsertSportPlan} from './sport-plan.js';
+import {applySportSettings} from './sport-settings.js';
+import {applyTrainingPreference} from './training-preferences.js';
 import {loadOf, repsOf} from './engine/load.js';
 export {weightPolicy} from './exercises.js';
 // Чистая логика дневника: форматирование, статистика, миграции данных,
@@ -295,6 +300,13 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'bup':return {...S,body:up(b,o.m)};case 'bups':return {...S,body:o.list.reduce(up,b)};
   case 'aups':{const P={...(S.profile||{})};P.acts=o.list.reduce(up,P.acts||[]);return {...S,profile:P}}case 'bdel':return {...S,body:b.filter(x=>x.id!==o.id)};
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};
+  case 'program-complete':{if(!w.some(x=>x.id===o.wid))return S;const profile=completeProgramSlot(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'program-date':{const profile=movePlanDate(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'sport-schedule':{const profile=updateSportSchedule(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'sport-complete':{const profile=completeSportOccurrence(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'sport-plan':{const profile=upsertSportPlan(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'sport-settings':{const profile=applySportSettings(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'training-pref':{const profile=applyTrainingPreference(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'prof':return {...S,profile:{...(S.profile||{}),...o.p}};
   case 'fup':return {...S,food:up(S.food||[],o.e)};
   case 'fdel':return {...S,food:(S.food||[]).filter(x=>x.id!==o.id)};

@@ -5,7 +5,10 @@ import {legacyChanges, fixApplicable} from './legacy-fix.js';
 import {t,tr} from './i18n.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, openOnboard} from './onboard.js';
-import {SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
+import {changesForSport} from './sport-settings.js';
+import {ACTS} from './activity-ui.js';
+import {sportGoalKind,validSportMetricGoal} from './sport-goals.js';
+import {KIND_SPORT,SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
 
 let C = null;
 const spOpen = new Set(); // раскрытые карточки видов спорта не схлопываются после правки
@@ -69,6 +72,24 @@ export function initProfile(ctx) {
       e.target.querySelectorAll('[data-gymn]').forEach(i => { const v = i.value.trim().slice(0, 60); if (v && v !== i.dataset.gymn) m[i.dataset.gymn] = v; });
       if(!C.change({t: 'prof', p: {gymNames: m}}))return; C.receipt('Названия залов сохранены'); return;
     }
+    const metric=e.target.closest('[data-spmetric]');
+    if (metric) {
+      e.preventDefault();
+      const id=metric.dataset.spmetric, type=sportGoalKind(id);
+      if (e.submitter?.value==='clear') {
+        if (setSport(id,{metricGoal:null})) C.receipt('Цель снята');
+        return;
+      }
+      const raw=n=>metric.elements[n]?.value.trim()||'', val=n=>raw(n)===''?NaN:Number(raw(n));
+      const goal=type==='hold'?{type,movement:raw('movement'),seconds:val('seconds')}:
+        {type,kind:raw('kind'),count:val('count'),work:val('work'),rest:val('rest')};
+      if (!validSportMetricGoal(id,goal)) {
+        metric.querySelector('[role=alert]').textContent=tr('Проверь значения цели.');
+        return;
+      }
+      if (setSport(id,{metricGoal:goal})) C.receipt('Цель сохранена');
+      return;
+    }
     const f = e.target.closest('[data-spgoal]'); if (!f) return;
     e.preventDefault();
     const t = f.querySelector('[data-gt]')?.value || 'text', err = f.querySelector('[data-gerr]');
@@ -82,7 +103,7 @@ export function initProfile(ctx) {
       const d = `${fmt(v)} ${u === 'm' ? 'м' : 'км'}`;
       goal = t === 'time' ? `${d} за ${mmss(sec)}` : `${d} без остановки`;
     }
-    err.textContent = ''; setSport(f.dataset.spgoal, {goal}); C.receipt('Цель сохранена');
+    err.textContent = ''; if (setSport(f.dataset.spgoal, {goal})) C.receipt('Цель сохранена');
   });
   // те же ключи, что в тренировке и питании: переключатели синхронны
   root.addEventListener('change', e => {
@@ -126,8 +147,8 @@ export function renderProfile() {
       <dl class="pfdl">
         ${row('Цель', GOALS[P.goal] || '')}
         ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
-        ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '', 'pf-training-mode')}
-        ${row('Активность', act ? `${act[1]}: ${act[2]}` : '')}
+        ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '', 'pf-full-row')}
+        ${row('Активность', act ? `${act[1]}: ${act[2]}` : '', 'pf-full-row')}
       </dl>
     </div>
   </section>
@@ -155,13 +176,15 @@ export function renderProfile() {
 }
 
 // ---------- виды спорта ----------
-function saveSports(L) { if(!C.change({t: 'prof', p: {sports: L}}))return; }
 function toggleSport(id) {
-  const L = mySports(C.PR()), has = L.some(s => s.id === id);
-  if (has && L.length === 1) { C.flash('Нужен хотя бы один вид спорта'); return; }
-  saveSports(has ? L.filter(s => s.id !== id) : [...L, {id, exp: '', freq: 2, coach: false}]);
+  const current=mySports(C.PR()), has=current.some(s=>s.id===id);
+  if (has && current.length===1) {C.flash('Нужен хотя бы один вид спорта');return;}
+  C.change({t:'sport-settings',...(has?{remove:[id]}:{add:[id]})});
 }
-function setSport(id, patch) { saveSports(mySports(C.PR()).map(s => s.id === id ? {...s, ...patch} : s)); }
+function setSport(id, patch) {
+  const changes=changesForSport(C.PR(),id,patch);
+  return !changes.length || C.change({t:'sport-settings',changes});
+}
 // коды залов из журнала → полные названия; хранятся в профиле (в зашифрованном дневнике), не в коде
 function gymsHTML(P) {
   const codes = [...new Set(C.W().map(w => w.gym).filter(g => g && g !== '—'))].sort();
@@ -171,6 +194,18 @@ function gymsHTML(P) {
     <p class="note">Как зал называется в журнале и на графиках. Код остаётся в записях, меняется только подпись.</p>
     <form id="pf_gymf" class="pfgyms">${codes.map((g, i) => `<label class="f"><span>${esc(g)}</span><input data-gymn="${esc(g)}" value="${esc(N[g] || '')}" placeholder="${esc(g)}" maxlength="60" autocomplete="off"></label>`).join('')}
     <button type="submit">Сохранить названия</button></form></section>`;
+}
+function metricGoalForm(s) {
+  const kind=sportGoalKind(s.id);
+  if (!kind) return '';
+  const current=validSportMetricGoal(s.id,s.metricGoal)?s.metricGoal:null;
+  const n=(name,label,min,max,value)=>`<label class="f"><span>${esc(tr(label))}</span><input name="${name}" type="number" min="${min}" max="${max}" step="1" value="${esc(value??'')}" required></label>`;
+  const controls=kind==='hold'?`<label class="f"><span>${esc(tr('Название движения'))}</span><input name="movement" value="${esc(current?.movement||'')}" maxlength="80" required></label>
+    ${n('seconds','Удержание, с',1,86400,current?.seconds)}`:
+    `<label class="f"><span>${esc(tr('Вид единоборств'))}</span><select name="kind">${ACTS.filter(a=>KIND_SPORT[a.k]==='combat').map(a=>`<option value="${a.k}"${current?.kind===a.k?' selected':''}>${esc(tr(a.n))}</option>`).join('')}</select></label>
+    ${n('count','Раундов',1,100,current?.count)}${n('work','Нагрузка, с',1,86400,current?.work)}${n('rest','Отдых, с',0,86400,current?.rest??0)}`;
+  return `<details class="pfspg" ${current?'open':''}><summary>${esc(tr(kind==='hold'?'Цель по удержанию':'Цель по раундам'))}</summary><form data-spmetric="${s.id}">
+    <div class="pfgrow">${controls}</div><p class="note flag" role="alert"></p><div class="acts"><button type="submit">${esc(tr('Сохранить измеримую цель'))}</button>${current?`<button type="submit" value="clear" formnovalidate>${esc(tr('Снять цель'))}</button>`:''}</div></form></details>`;
 }
 function sportsHTML(P) {
   const L = mySports(P), on = new Set(L.map(s => s.id));
@@ -190,8 +225,9 @@ function sportsHTML(P) {
         <label class="f">Дистанция<input data-gm inputmode="decimal" value="${g ? esc(fmt(unit === 'm' ? g.m : g.m / 1000)) : ''}" placeholder="${unit === 'm' ? '2000' : '5'}"></label>
         <label class="f">Единицы<select data-gu><option value="km"${unit === 'km' ? ' selected' : ''}>км</option><option value="m"${unit === 'm' ? ' selected' : ''}>м</option></select></label>
         <label class="f" data-gtw>Время<input data-gs autocomplete="off" value="${g && g.s ? esc(mmss(g.s)) : ''}" placeholder="25:00"></label></div>` : ''}
-        <label class="f" data-gtx${sp.goal === 'dist' && gt !== 'text' ? ' hidden' : ''}>${sp.goal === 'dist' ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || !sp.goal === 'dist' ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
+        <label class="f" data-gtx${sp.goal === 'dist' && gt !== 'text' ? ' hidden' : ''}>${sp.goal === 'dist' ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || sp.goal !== 'dist' ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
         <p class="note flag" data-gerr role="alert"></p><button type="submit">Сохранить цель</button></form>
+      ${metricGoalForm(s)}
     </details></li>`; }).join('')}</ul>
   </section>`;
 }

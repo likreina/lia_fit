@@ -270,3 +270,10 @@
   .journal-calendar [aria-pressed="true"] .journal-calendar-record[data-sport=strength] { border-inline-start-color:currentcolor; }
   .journal-calendar-legend { padding-inline:0; }
 }
+
+#journalCalendar [data-planned] { background:none; border:1px dashed currentcolor; }
+#journalCalendarDay .journal-planned-item {
+  grid-template-columns:minmax(0,1fr);
+  border:1px dashed var(--mute);
+}
+#journalCalendarDay .journal-planned-item > button { justify-self:start; white-space:normal; }

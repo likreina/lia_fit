@@ -476,3 +476,25 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   html[data-tab=journal] #sectionHead.nested #routeMenu > button { justify-content:flex-start; text-align:start; }
   html[data-tab=journal] #sectionHead.nested #routeMenu :is([data-del],[data-adel]) { color:var(--err); }
 }
+
+/* Archive 04: narrow setup card rather than a message pointing to another menu. */
+#tab-journal .journal-empty {
+  display:grid;
+  gap:var(--s2,16px);
+  inline-size:min(100%,760px);
+  margin-inline:auto;
+  text-align:center;
+}
+
+#tab-journal .journal-empty h3 { margin:0; text-align:center; }
+#tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar]) > .wkscroll .journal-empty) .journalToolbar :is(#jsp,.jfilt) { display:none; }
+.journal-empty-actions { display:grid; gap:var(--s1,8px); }
+.journal-empty-actions > button { min-block-size:44px; white-space:normal; }
+#wk .empty [data-journal-empty=reset] { display:block; min-block-size:44px; margin:var(--s1,8px) auto 0; }
+
+.journal-empty-actions [data-journal-empty=import] {
+  border-color:transparent;
+  background:transparent;
+  text-decoration:underline;
+  text-underline-offset:.15em;
+}

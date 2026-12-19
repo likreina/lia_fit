@@ -29,13 +29,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name != 'pull_request' || inputs.lane == ''
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: ${{ inputs.lane != '' && '0' || '1' }}
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request' && inputs.lane == 'develop'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -96,7 +96,7 @@ jobs:
           npm run test:e2e -- --project="$PROJECT"
 
       # Оба отчёта остаются доступны при падении обоих проектов.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-report-${{ inputs.project }}-${{ inputs.ref }}

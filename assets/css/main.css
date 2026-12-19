@@ -495,16 +495,17 @@ button.sm{min-height:36px;padding:0 12px;font-size:14px}
 .ovstreak{font-weight:700;color:var(--acc-ink)}
 .ovgoals{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .ovgoals h4{margin:0 0 8px;font:500 15px var(--display)}
-/* цели — компактные строки: название и цель, процент, тонкая полоса; кнопки — маленькие иконки справа */
+/* цели — компактные строки со своей областью для кнопок */
 .ovgoals .gll{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .gl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"t p a" "b b a";align-items:center;gap:5px 10px;padding:8px 6px 9px 12px;border-radius:var(--r);background:var(--card2)}
-.gl .gt{grid-area:t;margin:0;min-width:0;font-size:14px;line-height:1.3}
+.gl .gt{grid-area:t;margin:0;min-width:0;font-size:14px;line-height:1.3;overflow-wrap:var(--goal-title-wrap,normal)}
 .gl .gt span{display:block;color:var(--mute);font-size:13px}
 .gl .gp{grid-area:p;font:500 14px var(--display);font-variant-numeric:tabular-nums;color:var(--acc-ink,var(--ink))}
 .gl.done .gp{color:var(--up,var(--acc))}
 .gl .fbar{grid-area:b;height:6px;margin:0}
-.gl .ga{grid-area:a;display:flex;gap:2px}
-.gl .ic{width:34px;height:34px;min-height:34px;padding:0;border-radius:var(--r);border-color:transparent;background:none;color:var(--mute);font-size:14px}
+.gl .ga{grid-area:a;display:flex;gap:var(--goal-action-gap,2px)}
+.gl .ic{width:var(--goal-action-size,34px);height:var(--goal-action-size,34px);min-height:var(--goal-action-size,34px);padding:0;border-radius:var(--r);border-color:transparent;background:none;color:var(--mute);font-size:14px}
+@media(max-width:599px),(pointer:coarse){.ovgoals{--goal-action-size:44px;--goal-action-gap:var(--s1,8px);--goal-title-wrap:anywhere}}
 @media(hover:hover){.gl .ic{opacity:.55}.gl:hover .ic,.gl .ic:focus-visible{opacity:1}.gl .ic:hover{color:var(--ink);background:var(--soft)}}
 .gnote{margin:8px 0 0}
 .ovgadd{margin-top:10px}.ovgadd summary{cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:var(--rs);border:1px dashed var(--line);font-size:14px;color:var(--mute);list-style:none}
@@ -658,12 +659,10 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in oklab,v
 .pgres{border-color:color-mix(in oklab,var(--acc) 35%,var(--line))}
 .pgresh{display:flex;gap:14px;align-items:center;margin-bottom:14px}.pgbadge{font-size:34px;line-height:1}
 .pgresh p{margin:4px 0 0}
-.pgkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .pgkpi>div{padding:12px 14px;border-radius:var(--r);background:var(--soft)}
 .pgkpi span{display:block;font-size:13px;color:var(--mute)}.pgkpi b{display:block;font:600 24px/1.2 var(--display);margin:4px 0 2px}.pgkpi b.pgtop{font-size:16px;line-height:1.3}
 .pgkpi small{font-size:12px;color:var(--mute)}
 .pgpaused{list-style:none;margin:0;padding:0}.pgpaused li{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-@media(max-width:600px){.pgkpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pgkpi>div:last-child{grid-column:1/-1}}
 /* окно проверки */
 .pgdlg{max-width:min(1100px,96vw)}
 .pgq{font-size:16px;line-height:1.5;margin:4px 0 14px}.pgu{color:light-dark(#92400e,#fbbf24)}
@@ -1670,10 +1669,9 @@ html.pdemo #st{display:none}
 .pgprog{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;margin:14px 0 4px}
 .pgprog b{font-size:22px}.pgprog small{grid-column:1/-1;color:var(--mute);font-size:13px}
 .pgprog .fbar{height:6px}
-.pgkpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px}
+.pgkpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 16px}
 .pgkpi>div{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--card2)}
 .pgkpi dt{font-size:13px;color:var(--mute)}.pgkpi dd{margin:4px 0 2px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.pgkpi small{font-size:13px;color:var(--mute)}
-@media(max-width:600px){.pgkpi{grid-template-columns:1fr 1fr}.pgkpi>div:last-child{grid-column:1/-1}}
 .pgtabs{margin-top:4px}
 .pgnext .pglist li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .pgnext .pglist li:last-child{border-bottom:0}
@@ -1732,9 +1730,14 @@ button.txt{background:none;border:0;color:var(--mute);min-height:44px;width:100%
 /* ---- Дневник питания: сначала записать еду, норма — одним блоком (аудит 4) ---- */
 .fsh{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 -6px}
 .fgear{min-width:40px;min-height:40px;font-size:18px}
-.fmh{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px}
+.fmh{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px}
 .fmh h3{margin:0;font-size:16px}.fmh .note{font-size:13px}
-.fmh .ic{min-width:40px;min-height:40px;font-size:20px}
+.fmh .ic{min-width:44px;min-height:44px;font-size:20px}
+@media(max-width:360px){
+  .fmh{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+  .fmh .note{grid-column:1;grid-row:2}
+  .fmh .ic{grid-column:2;grid-row:1/3}
+}
 .fempty{display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 8px;border:1px dashed var(--line);border-radius:var(--r)}
 .fempty .note{margin:0}
 .ovday{margin:4px 0 0;font-size:15px}.onblead{margin:0 0 8px}

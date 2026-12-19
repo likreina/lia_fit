@@ -30,8 +30,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="STREBIVO">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/inter.css">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="stylesheet" href="../assets/css/v2/nutrition-controls.css">
@@ -160,7 +159,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </details>
   <p class="note" id="lcount" aria-live="polite"></p>
   <div class="lgrid" id="llist"></div>
-  <section class="panel lsports" id="lsports" aria-labelledby="arh" style="margin-top:16px" hidden><h3 id="arh">Виды спорта</h3><p class="note">Что даёт каждый вид нагрузки и как делать его безопасно. Расход калорий — примерный, по таблицам MET и твоему весу. Если записала ккал с часов, берём их.</p><div class="arefs" id="a_ref"></div></section>
+  <section class="panel lsports" id="lsports" aria-labelledby="arh" style="margin-top:16px" hidden><h3 id="arh">Виды спорта</h3><p class="note">Что даёт каждый вид нагрузки и как делать его безопасно. Расход калорий — примерный, по таблицам MET и твоему весу. Если записала ккал с часов, берём их.</p><details class="panel pg-sport-panel" id="swim_reference"><summary>Техника плавания</summary>
+      <label class="f">Найти стиль плавания<input type="search" autocomplete="off" maxlength="100"></label>
+      <div class="arefs" data-swim-list></div></details><div class="arefs" id="a_ref"></div></section>
 </div></section>
 
 <section class="band" id="tab-recipes" hidden><div class="wrap">
@@ -187,7 +188,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <details class="panel fgoal" id="fgoal">
     <summary><span>Цель и норма калорий</span><small id="fgsum"></small></summary>
     <form id="pform" class="pform" novalidate>
-      <div class="f"><span class="lb">Пол</span><div class="seg" role="group" aria-label="Пол"><button type="button" data-sex="f" aria-pressed="true">женский</button><button type="button" data-sex="m" aria-pressed="false">мужской</button></div></div>
+      <div class="f"><span class="lb">Пол</span><div class="seg" role="group" aria-label="Пол"><button type="button" data-sex="f" aria-pressed="false">женский</button><button type="button" data-sex="m" aria-pressed="false">мужской</button></div></div>
       <label class="f">Год рождения<input id="p_by" inputmode="numeric" autocomplete="bday-year" placeholder="1995"></label>
       <label class="f">Рост, см<input id="p_h" inputmode="decimal" placeholder="168"></label>
       <label class="f">Вес, кг<input id="p_w" inputmode="decimal" aria-describedby="p_wsrc"></label>
@@ -236,7 +237,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="workout-detail-head ds" hidden><div><span id="workoutDetailDate" class="caption"></span><h2 id="workoutDetailTitle" tabindex="-1"></h2></div><div id="workoutDetailActions"></div></div>
     <div id="workoutDetailBody"></div>
   </aside></div>
-  <div class="more"><button type="button" id="jall">Показать все</button></div>
+  <div class="more"><button type="button" id="jall" aria-controls="wk" aria-expanded="false">Показать все</button></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
 </div></section>
@@ -284,6 +285,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <p class="note" id="pg_modehint"></p>
   <div id="pg_body"></div>
+  <div id="pg_sport_plans"></div>
   <details class="panel pgimp" id="pg_import" open>
     <summary>Загрузить программу</summary>
     <p class="note">Пришли программу так, как её дал тренер: файл PDF, таблицу Excel, фото или скриншот таблицы, или просто текст сообщения. Я распознаю дни, недели и подходы, покажу, что получилось, — и только после твоей проверки составлю план.</p>
@@ -291,6 +293,15 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <label class="btn primary" id="pg_lbl" role="button" tabindex="0">Выбрать файл или фото<input type="file" id="pg_file" accept=".pdf,.xlsx,.xls,.csv,.txt,.md,image/*,application/pdf" hidden></label>
       <span class="note">PDF · Excel · CSV · текст · фото. Можно перетащить файл сюда.</span>
     </div>
+    <details id="pg_ocr_offline" hidden>
+      <summary>Распознавание фото без интернета</summary>
+      <p class="note" id="pg_ocr_size"></p>
+      <div class="acts">
+        <button type="button" id="pg_ocr_download">Скачать для работы офлайн</button>
+        <button type="button" id="pg_ocr_remove" hidden>Удалить офлайн-пакет</button>
+      </div>
+      <p class="note" id="pg_ocr_status" role="status"></p>
+    </details>
     <label class="f pgtext">Или вставь текст программы<textarea id="pg_text" rows="5" placeholder="День 1&#10;Присед 3*8 4*12 3*8&#10;Верхний блок 3*12&#10;&#10;День 2&#10;Румынская тяга 3х12"></textarea></label>
     <div class="acts"><button type="button" id="pg_textgo">Распознать текст</button></div>
     <p class="note" id="pg_st" role="status" aria-live="polite"></p>
@@ -444,7 +455,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="lvtop"><div><h2 id="lv_h" tabindex="-1">Тренировка идёт</h2><p class="lvmeta"><label class="lvgym"><span class="sr">Зал</span><select id="lv_gym" aria-label="Зал"></select></label><span id="lv_prog"></span></p></div>
       <span class="acts"><button type="button" class="ghost" id="lv_min" aria-label="Свернуть тренировку">Свернуть</button><details class="lvset"><summary class="ghost" aria-label="Настройки тренировки">⋯</summary><div class="lvsetp">
         <p class="lvsh">Таймер отдыха</p><label class="fdonly lvra"><input type="checkbox" id="lv_ra"> Запускать после каждого подхода</label><label class="f">Отдых между подходами<select id="lv_rl"><option value="60">1 мин</option><option value="90">1,5 мин</option><option value="120">2 мин</option><option value="180">3 мин</option><option value="240">4 мин</option></select></label>
-        <hr><button type="button" class="ghost lvcx" id="lv_cancel">Отменить тренировку</button></div></details></span></div>
+        <p class="note">Горячие клавиши тренировки: Ctrl/⌘+Enter — отметить подход; Ctrl/⌘+Shift+Space — пауза или продолжение отдыха.</p><hr><button type="button" class="ghost lvcx" id="lv_cancel">Отменить тренировку</button></div></details></span></div>
     <p class="note flag" id="lv_err" role="alert"></p>
     <p class="note flag lvsave" id="lv_save" role="alert" hidden></p>
     <ol class="lvl" id="lv_list"></ol>
@@ -454,7 +465,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <datalist id="bandlist"><option value="Оранжевая / жёлтая резинка (2–15 кг)"></option><option value="Красная резинка (5–22 кг)"></option><option value="Фиолетовая резинка (12–36 кг)"></option><option value="Зелёная резинка (17–54 кг)"></option><option value="Синяя / чёрная резинка (23–77 кг)"></option></datalist>
     <details class="lvwatch"><summary>Данные с часов (по желанию)</summary><fieldset class="lvfin"><legend class="sr">Данные с часов</legend><label class="f">ккал<input id="lv_kc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Пульс ср.<input id="lv_hr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="lv_hm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset></details>
     <div class="lvfoot">
-    <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span><span id="lv_rl2">Отдых</span> <b id="lv_rv">1:30</b></span><button type="button" class="ghost" data-rpause id="lv_rpause">Пауза</button><button type="button" class="ghost" data-rd="30" aria-label="Отдых на 30 секунд больше">+30 с</button><button type="button" class="ghost" data-rskip>Стоп</button></div>
+    <div id="lv_hold" class="acts" role="group" aria-label="Таймер удержания" hidden><span>Удержание <b id="lv_hold_value" role="timer">00:00</b></span><button id="lv_hold_start" type="button" class="ghost" data-hold-clock="start">Начать отсчёт</button><button id="lv_hold_stop" type="button" class="ghost" data-hold-clock="stop" hidden>Подставить время</button><button id="lv_hold_cancel" type="button" class="ghost" data-hold-clock="cancel" hidden>Сбросить отсчёт</button></div>
+    <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span><span id="lv_rl2">Отдых</span> <b id="lv_rv">1:30</b></span><button type="button" class="ghost" data-rpause id="lv_rpause" aria-keyshortcuts="Control+Shift+Space Meta+Shift+Space">Пауза</button><button type="button" class="ghost" data-rd="30" aria-label="Отдых на 30 секунд больше">+30 с</button><button type="button" class="ghost" data-rskip>Стоп</button></div>
     <div class="lvrsel" id="lv_rsel" role="group" aria-label="Сколько отдыхать" hidden><button type="button" data-rs="60">60 с</button><button type="button" data-rs="90">90 с</button><button type="button" data-rs="120">120 с</button></div>
     <div class="lvbar"><span class="lvclock" id="lv_time" role="timer" aria-label="Время тренировки">0:00</span><button type="button" class="lvrbtn" id="lv_rbtn" aria-expanded="false" aria-controls="lv_rsel">Отдых</button><button type="button" class="primary" id="lv_done">Завершить</button></div>
     </div>
@@ -715,10 +727,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <fieldset class="onbs"><legend>Цель и тренировки</legend><div class="onbg">
     <div class="f wfull"><span class="lb" id="onb_goall">Цель</span><div class="chips onbch" role="group" aria-labelledby="onb_goall" id="onb_goal"></div></div>
     <label class="f wfull">Активность<select id="onb_act"></select></label>
-    <div class="f wfull"><span class="lb" id="onb_expl">Опыт тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_expl" id="onb_exp"></div></div>
-    <div class="f wfull"><span class="lb" id="onb_wgl">Тренировок в неделю — цель</span><div class="chips onbch" role="group" aria-labelledby="onb_wgl" id="onb_wg"></div></div>
-    <div class="f wfull"><span class="lb" id="onb_model">Как тренируешься</span><div class="chips onbch" role="group" aria-labelledby="onb_model" id="onb_mode"></div></div>
+    <div class="f wfull" data-onb-strength><span class="lb" id="onb_expl">Опыт тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_expl" id="onb_exp"></div></div>
+    <div class="f wfull" data-onb-strength><span class="lb" id="onb_wgl">Тренировок в неделю — цель</span><div class="chips onbch" role="group" aria-labelledby="onb_wgl" id="onb_wg"></div></div>
+    <div class="f wfull" data-onb-strength><span class="lb" id="onb_model">Как тренируешься</span><div class="chips onbch" role="group" aria-labelledby="onb_model" id="onb_mode"></div></div>
   </div></fieldset>
+  <div id="onb_sport_options"></div>
   <label class="fdonly onbok"><input type="checkbox" id="onb_ok"> Понимаю: сайт носит информационный характер, ответственность за тренировки на мне, а при заболеваниях, после операций и при беременности нужна консультация врача.</label>
   <p class="note flag" id="onb_err" role="alert"></p>
   <div class="dfoot"><button type="button" class="ghost" id="onb_later">Позже</button><span class="acts"><button class="primary" type="submit">Сохранить</button></span></div>

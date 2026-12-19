@@ -8,7 +8,7 @@ const rest=page=>page.locator('#lv_rest');
 const resting=page=>page.locator('#lv_rv');
 const draft=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('lia_live')).cur);
 const nav=page=>page.locator('#lv_exercises');
-async function start(page,repo,{width=390,height=844,lang='ru',theme='light',motion='reduce',clock='fixed',marked=false}={}){
+async function start(page,repo,{width=390,height=844,lang='ru',theme='light',motion='reduce',clock='fixed',marked=false,hold=false}={}){
   await page.setViewportSize({width,height});
   await page.emulateMedia({reducedMotion:motion});
   await page.clock.setFixedTime(t0);
@@ -19,16 +19,17 @@ async function start(page,repo,{width=390,height=844,lang='ru',theme='light',mot
     },ms,...args);
   });
   repo.data.workouts=[];
-  await page.addInitScript(({lang,theme,ts,day,title,marked})=>{
+  await page.addInitScript(({lang,theme,ts,day,title,marked,hold})=>{
     localStorage.setItem('lia_lang',lang);localStorage.setItem('lia_theme',theme);
     const current={v:2,title,t0:ts-120_000,day,acc:0,gym:'A',restEnd:0,restFor:0,
       list:[{ex:'Жим штанги лёжа',wt:'total',fid:'bench_press',vid:'bb',sets:[{w:42.5,r:8,k:'n',done:marked},{w:44,r:9,k:'n',done:false}]},
         {ex:'Ягодичный мост',wt:'total',fid:'glute_bridge',vid:'bb',sets:[{w:32,r:9,k:'n',done:false}]}]};
+    if(hold)current.list[0]={ex:'Планка',wt:'total',sets:[{w:'',r:'',k:'n',done:false},{w:'',r:'',k:'n',done:false}]};
     for(const prefix of ['','t:']){
       localStorage.setItem(prefix+'lia_live',JSON.stringify({ts,cur:current,drafts:[]}));
       localStorage.setItem(prefix+'lia_tok','synthetic-ux04');localStorage.setItem(prefix+'lia_disc','1');localStorage.setItem(prefix+'lia_onb','later');
     }
-  },{lang,theme,ts:t0.getTime(),day,title:workoutName,marked});
+  },{lang,theme,ts:t0.getTime(),day,title:workoutName,marked,hold});
   await page.goto('/app/#progress');
   await expect(page.locator('#splash')).toBeHidden();
   await page.locator('#ovtoday [data-qa=live]').click();
@@ -145,7 +146,8 @@ test('UX04 keyboard · refusal to remember rest is announced, clock and retry su
   await expect(page.locator('#lv_feedback')).toContainText('сохранена на устройстве');
   await expect(page.locator('#lv_rpause')).toBeFocused();
   expect(Object.values(await page.evaluate(()=>JSON.parse(localStorage.getItem('lia_rests'))))).toEqual([105]);
-  expect(repo.puts).toHaveLength(0);
+  await expect.poll(()=>Object.values(repo.data.profile.trainingPreferences?.restByVariant||{})).toEqual([105]);
+  expect(repo.data.workouts).toEqual([]);
 });
 
 for(const [motion,width,height,lang,theme] of [
@@ -174,3 +176,55 @@ for(const [motion,width,height,lang,theme] of [
     expect(await draft(page)).toEqual(before);expect(repo.puts).toHaveLength(0);
   });
 }
+
+test('TR-07 · shortcuts ignore text inputs and held keys',async({page,repo,errors})=>{
+  await start(page,repo,{width:1280,height:900});
+  const heading=panel(page).locator('#lv_h');
+  const action=page.locator('#lv_set_action');
+  const weight=workoutRow(page,0).locator('[data-f=w]');
+  await expect(action).toHaveAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');
+  await weight.focus();
+  await page.keyboard.press('Control+Enter');
+  expect((await draft(page)).list.flatMap(row=>row.sets).filter(set=>set.done)).toHaveLength(0);
+  await heading.focus();
+  await page.keyboard.down('Control');
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await page.keyboard.up('Control');
+  await expect.poll(async()=>(await draft(page)).list.flatMap(row=>row.sets).filter(set=>set.done).length).toBe(1);
+  if(!await rest(page).isVisible())await startRest(page);
+  await heading.focus();
+  await page.keyboard.press('Control+Shift+Space');
+  await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
+  await page.keyboard.press('Control+Shift+Space');
+  await expect(page.locator('#lv_rpause')).toHaveText('Пауза');
+  expect(repo.puts).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('TR-06 · timed sets use mm:ss and the hold clock leaves rest untouched',async({page,repo,errors})=>{
+  await start(page,repo,{width:390,height:844,hold:true});
+  const row=workoutRow(page,0), time=row.locator('[data-f=r]');
+  await expect(page.locator('#lv_hold')).toBeVisible();
+  await time.fill('01:60');
+  await expect(time).toHaveAttribute('aria-invalid','true');
+  await page.locator('#lv_set_action').click();
+  expect((await draft(page)).list[0].sets[0].done).toBe(false);
+  await time.fill('01:30');
+  await expect.poll(async()=>(await draft(page)).list[0].sets[0].r).toBe(90);
+  await startRest(page,120);
+  const before=(await draft(page)).restEnd;
+  await page.locator('#lv_hold_start').click();
+  await page.clock.setFixedTime(new Date(t0.getTime()+33_000));
+  await page.locator('#lv_hold_stop').click();
+  await expect(time).toHaveValue('00:33');
+  expect((await draft(page)).restEnd).toBe(before);
+  expect((await draft(page)).list[0].sets[0].done).toBe(false);
+  await rest(page).locator('[data-rskip]').click();
+  await expect(rest(page)).toBeHidden();
+  await page.locator('#lv_set_action').click();
+  await expect.poll(async()=>(await draft(page)).list[0].sets[0]).toMatchObject({r:33,done:true});
+  expect(repo.puts).toEqual([]);
+  expect(errors).toEqual([]);
+});

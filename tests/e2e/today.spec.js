@@ -16,7 +16,7 @@ test('сегодня: главная карточка сверху, быстры
   await page.goto('/app/#sports');
   await expect(page).toHaveURL(/#sports$/);
   await expect(page.locator('.trep h3')).toHaveText('Итоги периода');
-  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Продолжительность', 'Рекорды']);
+  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Время', 'Рекорды']);
   await page.locator('#overview-period').selectOption('30');
   await expect(page.locator('.pvo-goal')).toHaveText('Цель на месяц');
   await page.getByRole('link',{name:'Сегодня',exact:true}).click();

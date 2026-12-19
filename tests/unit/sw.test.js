@@ -77,3 +77,14 @@ test('стабильная версия не перехватывает запр
   globalThis.fetch = f0;
   assert.equal(answered, true);
 });
+
+test('OCR: обновление очищает только старый пакет языка в своём scope', async () => {
+  const s = run('new1', [], [
+    'strebivo-ocr:https://x.test/:old',
+    'strebivo-ocr:https://x.test/:',
+    'strebivo-ocr:https://x.test/test/:old',
+    'strebivo-ocr:https://y.test/:old',
+  ]);
+  await s.fire('activate');
+  assert.deepEqual(s.deleted, ['strebivo-ocr:https://x.test/:old']);
+});

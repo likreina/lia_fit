@@ -74,3 +74,16 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     expect(repo.puts).toEqual([]);expect(errors).toEqual([]);
   });
 }
+
+test('Q4 · each 28-day subscale independently requires 7 marks',async({page,repo,errors})=>{
+  const days=Object.fromEntries(Object.entries(moods).map(([date,r],i)=>[date,{...r,...(i<6?{energy:'2'}:{})}]));
+  await page.addInitScript(days=>{localStorage.setItem('lia_lang','ru');localStorage.setItem('lia_disc','1');localStorage.setItem('lia_well',JSON.stringify({v:1,days}))},days);
+  await page.clock.setFixedTime(new Date(end+'T12:00:00Z'));await page.goto('/app/#recovery');
+  const sleep=page.locator('[data-rx-scale=sleep]'),energy=page.locator('[data-rx-scale=energy]');
+  await expect(sleep.locator('[data-level]')).toHaveCount(28);
+  await expect(sleep.locator('[data-level=missing]')).toHaveCount(21);
+  await expect(sleep).toContainText('7 / 28');await expect(sleep).toContainText('Предварительно');
+  await expect(energy).toContainText('6 / 28');await expect(energy).toContainText('Покажем, когда появится неделя отметок');
+  await expect(energy.locator('[data-level]')).toHaveCount(0);
+  expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
+});

@@ -63,6 +63,7 @@ for(const [width,height,lang,theme,keyword,count,equipment,family] of [
     if(process.env.DOT_UX19_EVIDENCE)await page.screenshot({path:info.outputPath(`ux19-detail-${width}-${lang}-${theme}.png`)});
     await page.keyboard.press('Escape');
     await expect(page.locator('#tqv')).toBeHidden();await expect(open).toBeFocused();await expect(query).toHaveValue(keyword);
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click();
     await page.locator('#leq').selectOption('pl');
     await expect(card.locator('[data-ltq]')).toHaveCount(1);
     await expect(card.locator(`[data-ltq="${machine}"]`)).toBeVisible();

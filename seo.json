@@ -1,0 +1,5 @@
+{
+  "_": "Адрес сайта для поисковиков: canonical, hreflang, sitemap.xml, robots.txt, 404. Один на весь проект. Переезд на свой домен — только после решения владельца, порядок в docs/seo/README.md. verification — коды подтверждения прав из Google Search Console и Яндекс Вебмастера (не секрет: они видны в HTML); пусто — тег не добавляется.",
+  "site": "https://likreina.github.io/lia_fit/",
+  "verification": {"google": "", "yandex": ""}
+}

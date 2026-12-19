@@ -24,7 +24,7 @@ export function overviewMetrics({n, days}, duration, training=null) {
   return `<dl class="trk pvo-scoreboard">
     ${fact('Тренировки',count,`${countChange}${goal ? `<span class="pvo-goal">${esc(goalCaption)}</span>` : ''}`)}
     ${fact('Тоннаж',tonnage,tonnageChange)}
-    ${fact('Продолжительность',time)}
+    ${fact('Время',time)}
     ${fact('Рекорды',String(records))}
   </dl>`;
 }

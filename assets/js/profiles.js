@@ -39,7 +39,9 @@ export const PROFILES = [['main', 'Мой дневник'], ['test', 'Тесто
 export const profile = () => cur;
 
 if (!isMain && !isDemo) {
-  const pre = isTest ? 't:' : cur + ':';
+  // The optional TEST build under the STABLE origin must not use its test profile.
+  const sharedOriginTest = isTestBuild && document.documentElement.dataset.testStorage === 'isolated';
+  const pre = isTest ? (sharedOriginTest ? 'tb:' : 't:') : cur + ':';
   GH.p = isTestBuild ? 'data.json' : isTest ? 'data-test.json' : `data-${cur}.json`;
   const map = function (k) { return this === localStorage && typeof k === 'string' && k.startsWith('lia_') && !SHARED.has(k) ? pre + k : k; };
   S.getItem = function (k) { return get0.call(this, map.call(this, k)); };

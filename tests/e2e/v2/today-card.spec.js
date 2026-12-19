@@ -106,11 +106,12 @@ test('UX-03: быстрые действия идут за самочувств�
   expect(repo.puts).toHaveLength(0);
 });
 
-test('UX-03: настройки видимости локальны и не стирают записи',async({page,repo,errors})=>{
+test('UX-03: настройки видимости синхронизируются и не стирают записи',async({page,repo,errors})=>{
   await withToken(page);
   await page.clock.setFixedTime(dated);
   repo.data.water={'2026-12-15':1250};
   repo.data.food=[{date:'2026-12-15',n:'QA Meal',kcal:530}];
+  repo.data.machines=[];repo.data.muscles={}; // canonical empty collections on a normal synced diary
   const before=JSON.stringify(repo.data);
   await page.goto('/app/#progress');
   const panel=page.locator('#todayPrefs'), open=page.locator('#todayMore');
@@ -131,8 +132,10 @@ test('UX-03: настройки видимости локальны и не ст
   await panel.locator('[name=water]').selectOption('show');
   await panel.locator('button[type=submit]').click();
   await expect(page.locator('.today-water')).toContainText('1,25');
-  expect(repo.puts).toHaveLength(0);
-  expect(JSON.stringify(repo.data)).toBe(before);
+  await expect.poll(()=>repo.data.profile.trainingPreferences).toMatchObject({todayFood:'hide',todayWater:'show',todayMood:'hide'});
+  const after=structuredClone(repo.data);
+  delete after.profile.trainingPreferences;
+  expect(after).toEqual(JSON.parse(before));
 });
 
 test('UX-03: ошибка записи настроек не скрывает данные и не закрывает окно',async({page,repo,errors})=>{

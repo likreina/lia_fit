@@ -76,7 +76,7 @@ test('Программы: «Следующая» не называет прош�
   await page.goto('/app/#program');
   const li=page.locator('.ux08-exercises > li');
   await expect(li.nth(0)).toContainText('3×20');
-  await expect(li.nth(0).locator('.ux08-load-hint')).toHaveText('Совет: 22,5 кг');
+  await expect(li.nth(0).locator('.ux08-load-hint')).toHaveText('Совет (оценка): 22,5 кг');
   await expect(li.nth(0).locator('.ux08-load-hint')).not.toContainText('47 кг');
   await expect(li.nth(1).locator('.ux08-load-hint')).toContainText('15 кг');
   expect(repo.puts).toHaveLength(0);

@@ -4,9 +4,12 @@
 import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {touchLocal} from './vault.js';
-import {SPORTS_PICK as SPORTS, mySports} from './session.js';
+import {tr} from './i18n.js';
+import {getDiaryMode,setDiaryMode,modeControl,modeLabels} from './diary-mode.js';
+import {changesForSport,sportSettings} from './sport-settings.js';
+import {SPORTS_PICK as SPORTS, mySports, sportOf} from './session.js';
 
-let C = null, shown = false;
+let C = null, shown = false, initial=null, sportDraft=new Map();
 const $ = s => document.querySelector(s);
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }};
 export const userName = () => ls.get('lia_name') || '';
@@ -17,6 +20,21 @@ const pressed = name => document.querySelector(`[data-o${name}][aria-pressed=tru
 
 export function initOnboard(ctx) {
   C = ctx;
+  const prompt=modeControl('onb_diary_mode'), sports=$('#onb_sp');
+  const sportsHeading=$('#onb_s1 .onbq'), sportsNote=sportsHeading.nextElementSibling;
+  sportsHeading.before(prompt.label);
+  const update=()=>{const food=prompt.select.value==='nutrition';
+    sportsHeading.hidden=food;sportsNote.hidden=food;sports.hidden=food;spCount()};
+  prompt.select.onchange=update;
+  const options=modeControl('settings_diary_mode'),panel=document.createElement('section');
+  const status=document.createElement('p');status.setAttribute('role','status');status.className='note';status.hidden=true;
+  panel.className='panel';panel.append(options.label,status);$('#pf_settings').before(panel);
+  options.select.onchange=()=>{
+    const ok=setDiaryMode(options.select.value);
+    status.hidden=ok;status.textContent=ok?'':modeLabels()[3];
+    options.select.value=getDiaryMode();
+    if(ok){document.dispatchEvent(new Event('diarymodechange'));C.afterProfile?.()}
+  };
   $('#onbform').addEventListener('click', e => {
     const sp = e.target.closest('[data-osp]');
     if (sp) { sp.setAttribute('aria-pressed', sp.getAttribute('aria-pressed') !== 'true'); spCount(); return; }
@@ -24,8 +42,8 @@ export function initOnboard(ctx) {
     if (!b) return;
     for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b);
   });
-  $('#onb_next').onclick = () => { if (!document.querySelector('[data-osp][aria-pressed=true]')) { $('#onb_next').textContent = 'Выбери хотя бы один вид'; return; } step(2); };
-  $('#onb_back').onclick = () => step(1);
+  $('#onb_next').onclick = () => { if ($('#onb_diary_mode').value!=='nutrition'&&!document.querySelector('[data-osp][aria-pressed=true]')) { $('#onb_next').textContent = 'Выбери хотя бы один вид'; return; } step(2); };
+  $('#onb_back').onclick = () => {readSportQuestions();step(1);};
   $('#onb_later1').onclick = () => $('#onb_later').click();
   $('#onb_later').onclick = () => { ls.set('lia_onb', 'later'); C.closeOv($('#onbv')); };
   // анкету закрыли без согласия — вернуть плашку с предупреждением
@@ -44,6 +62,7 @@ export function maybeOnboard() {
 
 export function openOnboard(edit) {
   const P = C.PR(), B = [...C.B()].sort((a, b) => (a.date < b.date ? -1 : 1)), first = B[0], last = B[B.length - 1];
+  initial=structuredClone(P);sportDraft=new Map();
   $('#onb_name').value = userName();
   $('#onb_sex').innerHTML = seg('sex', [['f', 'Женский'], ['m', 'Мужской']], P.sex || '');
   $('#onb_by').value = P.by || ''; $('#onb_h').value = P.h ? fmt(P.h) : '';
@@ -53,7 +72,7 @@ export function openOnboard(edit) {
   const mine = new Set(mySports(P).map(s => s.id));
   // первый вход: сначала выбор спорта (шаг 1), потом анкета (шаг 2); при правке анкеты — сразу шаг 2
   $('#onb_sp').innerHTML = SPORTS.filter(s => s.id !== 'multi').map(s => `<button type="button" class="onbsp" data-osp="${s.id}" aria-pressed="${mine.has(s.id)}"><span>${esc(s.n)}</span><i aria-hidden="true">✓</i></button>`).join('');
-  spCount();
+  $('#onb_diary_mode').value=getDiaryMode();$('#onb_diary_mode').onchange();
   $('#onb_exp').innerHTML = seg('exp', EXP, P.exp || '');
   $('#onb_mode').innerHTML = seg('mode', MODES, P.mode || 'self');
   $('#onb_wg').innerHTML = seg('wg', [1, 2, 3, 4, 5, 6, 7].map(n => [String(n), String(n)]), String(P.wgoal || 3));
@@ -71,16 +90,42 @@ export function openOnboard(edit) {
   step(edit || P.onb ? 2 : 1);
 }
 
-function spCount() { const n = document.querySelectorAll('[data-osp][aria-pressed=true]').length; $('#onb_next').textContent = n ? `Продолжить · ${n}` : 'Продолжить'; }
+function spCount() { const n = $('#onb_diary_mode').value==='nutrition'?0:document.querySelectorAll('[data-osp][aria-pressed=true]').length; $('#onb_next').textContent = n ? `Продолжить · ${n}` : 'Продолжить'; }
 function step(n) {
   $('#onb_s1').hidden = n !== 1; $('#onb_s2').hidden = n !== 2;
-  (n === 1 ? $('#onb_sp [data-osp]') : $('#onb_name'))?.focus({preventScroll: true});
+  if (n===2) sportQuestions();
+  (n === 1 ? ($('#onb_diary_mode').value==='nutrition'?$('#onb_diary_mode'):$('#onb_sp [data-osp]')) : $('#onb_name'))?.focus({preventScroll: true});
+}
+
+const chosenSports=()=>[...document.querySelectorAll('[data-osp][aria-pressed=true]')].map(b=>b.dataset.osp);
+function readSportQuestions() {
+  for (const section of document.querySelectorAll('#onb_sport_options [data-onb-sport]')) {
+    const id=section.dataset.onbSport;
+    sportDraft.set(id,{exp:section.querySelector('[data-onb-exp]').value,
+      freq:Number(section.querySelector('[data-onb-freq]').value),coach:section.querySelector('[data-onb-coach]').checked,
+      goal:section.querySelector('[data-onb-goal]').value.trim()});
+  }
+}
+function sportQuestions() {
+  const ids=$('#onb_diary_mode').value==='nutrition'?[]:chosenSports();
+  for (const el of document.querySelectorAll('[data-onb-strength]')) el.hidden=!ids.includes('strength');
+  C.setHTML($('#onb_sport_options'),ids.filter(id=>id!=='strength').map(id=>{
+    const data=sportDraft.get(id)||sportSettings(initial||{},id), kind=sportOf(id);
+    const question=kind.dist?'Какую дистанцию хочешь осилить?':kind.blocks.includes('holds')&&!kind.blocks.includes('rounds')?
+      'Какое движение хочешь освоить?':kind.blocks.includes('rounds')?'Что хочешь улучшить в раундах?':'Чего хочешь добиться в этом виде спорта?';
+    return `<fieldset class="onbs" data-onb-sport="${id}"><legend>${esc(tr(kind.n))}</legend><div class="onbg">
+      <label class="f"><span>${esc(tr('Опыт тренировок'))}</span><select data-onb-exp><option value="">${esc(tr('Не указано'))}</option>
+        ${EXP.map(([key,label])=>`<option value="${key}"${data.exp===key?' selected':''}>${esc(tr(label))}</option>`).join('')}</select></label>
+      <label class="f"><span>${esc(tr('Тренировок в неделю'))}</span><select data-onb-freq>${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===(data.freq||2)?' selected':''}>${n}</option>`).join('')}</select></label>
+      <label class="fdonly wfull"><input type="checkbox" data-onb-coach${data.coach?' checked':''}> ${esc(tr('Есть тренер'))}</label>
+      <label class="f wfull"><span>${esc(tr(question))}</span><input data-onb-goal value="${esc(data.goal||'')}" maxlength="80"></label>
+    </div></fieldset>`;
+  }).join(''));
 }
 
 function save() {
   const err = t => { $('#onb_err').textContent = t; };
   const sex = pressed('sex'), by = num($('#onb_by').value), h = num($('#onb_h').value), y = +C.today().slice(0, 4);
-  if (!sex) return err('Выбери пол — от него зависят нормы калорий и раздел «Цикл».');
   if (by && (by < 1920 || by > y - 10)) { $('#onb_by').focus(); return err('Проверь год рождения.'); }
   if (h && (h < 100 || h > 230)) { $('#onb_h').focus(); return err('Проверь рост — в сантиметрах.'); }
   const m = {w: num($('#onb_w').value), waist: num($('#onb_waist').value), hips: num($('#onb_hips').value), thigh: num($('#onb_thigh').value)};
@@ -88,18 +133,30 @@ function save() {
   if (!$('#onb_ok').checked) { $('#onb_ok').focus(); return err('Отметь, что понимаешь: сайт информационный, при болезнях нужна консультация врача.'); }
   const was = !!C.PR().onb;
   const nm = $('#onb_name').value.trim().slice(0, 40), nmChanged = nm !== userName();
-  const p = {sex, goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', wgoal: +pressed('wg') || 3, onb: C.PR().onb || C.today()};
-  // виды спорта: уже заполненные настройки по каждому виду сохраняем, новые — с данными анкеты
-  const ids = [...document.querySelectorAll('[data-osp][aria-pressed=true]')].map(b => b.dataset.osp), was0 = mySports(C.PR());
-  if (ids.length) p.sports = ids.map(id => was0.find(s => s.id === id) || {id, exp: id === 'strength' ? p.exp : '', freq: id === 'strength' ? p.wgoal : 2, coach: id === 'strength' && p.mode === 'program'});
+  const p = {goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', wgoal: +pressed('wg') || 3, onb: C.PR().onb || C.today()};
+  readSportQuestions();
+  const ids=chosenSports(), prev=mySports(initial||{}).map(x=>x.id);
+  const mode=$('#onb_diary_mode').value, foodOnly=mode==='nutrition';
+  if (!foodOnly&&!ids.length) return err('Выбери хотя бы один вид');
+  const changes=[];
+  for (const [id,patch] of sportDraft) changes.push(...changesForSport(initial,id,patch));
+  if (ids.includes('strength')) changes.push(...changesForSport(initial,'strength',{exp:p.exp,freq:p.wgoal,coach:p.mode==='program'}));
+  if (sex) p.sex = sex;
   if (by) p.by = by;
   if (h) p.h = h;
-  const ops=[{t:'prof',p}];
+  if(foodOnly)for(const k of ['exp','mode','wgoal'])delete p[k];
+  const ops=[...(foodOnly?[]:[{t:'sport-settings',add:ids.filter(id=>!prev.includes(id)),remove:prev.filter(id=>!ids.includes(id)),changes}]),{t:'prof',p}];
   if (Object.values(m).some(v => v != null)) {
     const date = $('#onb_d').value || C.today();
     ops.push({t: 'bup', m: {id: 'm-' + date + '-' + Date.now().toString(36), date, ...m, n: 'анкета'}});
   }
-  if(!ls.set('lia_disc','1')||!ls.set('lia_name',nm)||!C.changeBatch(ops))return err('Не удалось сохранить на устройстве');
+  const beforeMode=getDiaryMode(),changedMode=beforeMode!==mode;
+  if(changedMode&&!setDiaryMode(mode))return err(modeLabels()[3]);
+  if(!ls.set('lia_disc','1')||!ls.set('lia_name',nm)||!C.changeBatch(ops)){
+    if(changedMode)setDiaryMode(beforeMode);return err('Не удалось сохранить на устройстве');
+  }
+  $('#settings_diary_mode').value=mode;
+  if(changedMode)document.dispatchEvent(new Event('diarymodechange'));
   if(nmChanged)touchLocal();
   const db=$('#discb');if(db)db.hidden=true;
   C.closeOv($('#onbv'));

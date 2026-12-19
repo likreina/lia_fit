@@ -43,7 +43,7 @@ const copy = {
   repsLeg:['Повторы на ногу','Reps per leg','Wdh. je Bein'], repsArm:['Повторы на руку','Reps per arm','Wdh. je Arm'],
   assistance:['Помощь, кг','Assistance, kg','Unterstützung, kg'],
   assistanceHint:['Меньше помощи — сильнее','Less assistance means more strength','Weniger Unterstützung heißt mehr Kraft'],
-  seconds:['Время, с','Duration, s','Dauer, s'], extra:['Доп. вес','Add weight','Zusatzgewicht'],
+  seconds:['Время, мм:сс','Duration, mm:ss','Dauer, mm:ss'], holdInvalid:['Укажи время в формате мм:сс, например 01:30','Use mm:ss, for example 01:30','Zeit als mm:ss eingeben, z. B. 01:30'], extra:['Доп. вес','Add weight','Zusatzgewicht'],
   labelSet:['{0}, подход {1}, {2}','{0}, set {1}, {2}','{0}, Satz {1}, {2}'],
   fromLast:['из прошлого раза','from last time','vom letzten Mal'],
   validation:['Впиши повторы этого подхода','Enter the reps for this set','Gib die Wiederholungen ein'],

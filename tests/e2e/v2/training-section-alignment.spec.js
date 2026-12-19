@@ -31,13 +31,13 @@ test('Programs and exercise search align with their route title at narrow and wi
   expect(repo.puts).toHaveLength(0);
 });
 
-test('Main sections share one content edge, one heading style and no horizontal overflow',async({page,repo})=>{
-  await withToken(page);
-  await page.addInitScript(()=>{localStorage.setItem('lia_lang','ru');localStorage.setItem('lia_disc','1');});
-  await page.goto('/app/#progress');
-  const routes=['progress','journal','program','library','growth','muscles','recovery','steps','food','profile','sports','body','cycle','supps','health','recipes'];
-  for(const width of [390,1680,2800]){
+for(const width of [390,1680,2800]){
+  test(`Main sections share one content edge, one heading style and no horizontal overflow · ${width}px`,async({page,repo})=>{
     await page.setViewportSize({width,height:900});
+    await withToken(page);
+    await page.addInitScript(()=>{localStorage.setItem('lia_lang','ru');localStorage.setItem('lia_disc','1');});
+    await page.goto('/app/#progress');
+    const routes=['progress','journal','program','library','growth','muscles','recovery','steps','food','profile','sports','body','cycle','supps','health','recipes'];
     const values=[];
     for(const tag of routes){
       await page.evaluate(t=>{location.hash='#'+t;},tag);
@@ -54,6 +54,6 @@ test('Main sections share one content edge, one heading style and no horizontal 
       values.push(data);
     }
     for (const x of values) expect(x).toEqual(values[0]);
-  }
-  expect(repo.puts).toHaveLength(0);
-});
+    expect(repo.puts).toHaveLength(0);
+  });
+}

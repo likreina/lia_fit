@@ -1,3 +1,4 @@
+import {sportScheduleEntries} from './sport-schedule.js';
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
@@ -102,11 +103,13 @@ export function initActivity(ctx) {
 }
 
 // новая запись вида (тип из справочника или вид спорта): открывает форму на отдельной странице
-export function newAct(kindOrSport, start = false) {
+let plannedActivity = null;
+export function newAct(kindOrSport, start = false, slot = null) {
   if (location.hash !== '#other') location.hash = '#other';
   resetAct();
   const k = ACTS.some(a => a.k === kindOrSport) ? kindOrSport : ACTS.find(a => KIND_SPORT[a.k] === kindOrSport)?.k;
   if (k) { $('#a_type').value = k; syncDist(); }
+  if (slot && k) { plannedActivity=slot; $('#a_d').value=slot.date; }
   $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
   if (start) { try { localStorage.setItem('lia_actlive', JSON.stringify({k: $('#a_type').value, t0: Date.now()})); } catch (e) { /* приватный режим */ } }
   liveTick();
@@ -165,7 +168,7 @@ function fillTypes() {
 }
 const segSport = sp => hasField(sp, 'segments');
 const segRow = (sp, x = {}) => `<div class="aseg"><label class="f">${sportOf(sp).du === 'm' ? 'Метров' : 'Км'}<input class="a_sm" inputmode="decimal" value="${x.m ? esc(fmt(sp === 'swim' ? x.m : x.m / 1000)) : ''}" placeholder="${sp === 'swim' ? '100' : '1'}"></label><label class="f">Время<input class="a_ss" inputmode="numeric" value="${x.s ? mmss(x.s) : ''}" placeholder="мм:сс"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать отрезок">✕</button></div>`;
-const holdRow = (x = {}) => `<div class="aseg"><label class="f">Поза или упражнение<input class="a_hn" maxlength="40" value="${esc(x.name || '')}" placeholder="Планка"></label><label class="f">Секунд<input class="a_hs" inputmode="numeric" value="${x.s || ''}" placeholder="60"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать позу">✕</button></div>`;
+const holdRow = (x = {}) => `<div class="aseg"><label class="f">Поза или упражнение<input class="a_hn" maxlength="40" value="${esc(x.name || '')}" placeholder="Планка"></label><label class="f">Секунд<input class="a_hs" inputmode="numeric" value="${esc(x.s || '')}" placeholder="60"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать позу">✕</button></div>`;
 function renderBlk(a = {}) {
   const k = $('#a_type').value, sp = KIND_SPORT[k] || 'other', b = (a.blocks || [])[0];
   let h = '';
@@ -187,7 +190,7 @@ function renderBlk(a = {}) {
   } else if (sp === 'combat') {
     const r = b?.kind === 'rounds' ? b : {n: '', work: 180, rest: 60};
     h = `<fieldset class="ablk"><legend>Раунды</legend><div class="arow"><label class="f">Раундов<input id="a_rn" inputmode="numeric" value="${r.n || ''}" placeholder="6"></label><label class="f">Раунд<input id="a_rw" inputmode="numeric" value="${mmss(r.work)}" placeholder="3:00"></label><label class="f">Отдых<input id="a_rr" inputmode="numeric" value="${mmss(r.rest)}" placeholder="1:00"></label></div><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
-  } else if (sp === 'mind') {
+  } else if (hasField(sp, 'holds')) {
     const items = b?.kind === 'holds' ? b.items : [{}];
     h = `<fieldset class="ablk"><legend>Позы и удержания <small>необязательно</small></legend><div id="a_segs">${items.map(holdRow).join('')}</div><button type="button" class="link" data-holdadd>+ Поза</button><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
   }
@@ -284,7 +287,7 @@ function collectBlk() {
     if (rest == null) return {err: 'Неверное время отдыха: мм:сс, секунды от 00 до 59, например 1:00', el: $('#a_rr')};
     return {blocks: [{kind: 'rounds', n, work, rest}]};
   }
-  if (sp === 'mind') {
+  if (hasField(sp, 'holds')) {
     const items = [];
     for (const r of document.querySelectorAll('#a_segs .aseg')) { const name = r.querySelector('.a_hn').value.trim(), s = Math.round(num(r.querySelector('.a_hs').value) || 0); if (s > 0) items.push({name: name || 'Удержание', s}); }
     return {blocks: items.length ? [{kind: 'holds', items}] : []};
@@ -304,7 +307,7 @@ function sumBlk() {
 function syncDist() { renderBlk(); syncName(); }
 function syncName() { const on = $('#a_type').value === 'other'; $('#a_namew').hidden = !on; if (!on) $('#a_name').value = ''; }
 function resetAct() {
-  aEdit = null; $('#a_d').value = C.today(); $('#a_min').value = ''; $('#a_km').value = ''; $('#a_note').value = ''; $('#a_name').value = ''; $('#a_kc').value = ''; $('#a_hr').value = ''; $('#a_err').textContent = '';
+  plannedActivity=null; aEdit = null; $('#a_d').value = C.today(); $('#a_min').value = ''; $('#a_km').value = ''; $('#a_note').value = ''; $('#a_name').value = ''; $('#a_kc').value = ''; $('#a_hr').value = ''; $('#a_err').textContent = '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === 'mid');
   for (const b of document.querySelectorAll('[data-arpe]')) b.setAttribute('aria-pressed', 'false');
   renderBlk();
@@ -312,7 +315,7 @@ function resetAct() {
 }
 function editAct(id) {
   const a = (C.PR().acts || []).find(x => x.id === id); if (!a) return;
-  aEdit = a.id; $('#a_type').value = a.type; $('#a_d').value = a.date; $('#a_min').value = a.sec > 0 ? (a.sec % 60 ? mmss(a.sec) : String(a.sec / 60)) : a.min || ''; $('#a_km').value = a.km ? fmt(a.km) : ''; $('#a_note').value = a.n || ''; $('#a_name').value = a.name || ''; $('#a_kc').value = a.kcal || ''; $('#a_hr').value = a.hr || '';
+  plannedActivity=null; aEdit = a.id; $('#a_type').value = a.type; $('#a_d').value = a.date; $('#a_min').value = a.sec > 0 ? (a.sec % 60 ? mmss(a.sec) : String(a.sec / 60)) : a.min || ''; $('#a_km').value = a.km ? fmt(a.km) : ''; $('#a_note').value = a.n || ''; $('#a_name').value = a.name || ''; $('#a_kc').value = a.kcal || ''; $('#a_hr').value = a.hr || '';
   for (const b of document.querySelectorAll('[data-alvl]')) b.setAttribute('aria-pressed', b.dataset.alvl === (a.lvl || 'mid'));
   for (const b of document.querySelectorAll('[data-arpe]')) b.setAttribute('aria-pressed', String(+b.dataset.arpe === a.rpe));
   renderBlk(a); syncName();
@@ -348,7 +351,13 @@ function saveAct() {
   const was = !!aEdit;
   const bad = validate(fromAct(a));
   if (bad.length) return bad_('Проверь поля: ' + bad.join(', '));
-  if (!C.record({t: 'aup', a}, $('#a_err'))) return;
+  let op = {t:'aup',a};
+  if (plannedActivity) {
+    const slot=sportScheduleEntries(C.PR()).find(r=>r.key===plannedActivity.key);
+    if (!slot || slot.date!==date || slot.sport!==sport) return bad_('План изменился. Открой тренировку из календаря ещё раз.');
+    op={t:'sport-complete',id:slot.id,a};
+  }
+  if (!C.record(op, $('#a_err'))) return;
   resetAct(); C.receipt(was ? 'Запись изменена' : 'Тренировка добавлена');
 }
 function saveSteps() {

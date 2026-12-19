@@ -85,13 +85,18 @@ function kcalChart(svg,days,target){
 let pFilled=false;
 function renderGoal(P){
   if(!pFilled||!$('#fgoal').open){pFilled=true;
-    for(const b of document.querySelectorAll('[data-sex]'))b.setAttribute('aria-pressed',b.dataset.sex===(C.PR().sex||'f'));
+    for(const b of document.querySelectorAll('[data-sex]'))b.setAttribute('aria-pressed',b.dataset.sex===C.PR().sex);
     for(const b of document.querySelectorAll('[data-goal]'))b.setAttribute('aria-pressed',b.dataset.goal===(C.PR().goal||'keep'));
     $('#p_by').value=C.PR().by||'';$('#p_h').value=C.PR().h?fmt(C.PR().h):'';$('#p_w').value=C.PR().w?fmt(C.PR().w):'';$('#p_bf').value=C.PR().bf?fmt(C.PR().bf):'';
     $('#p_act').value=String(C.PR().act||1.375);$('#p_rate').value=String(C.PR().rate||.5);$('#p_f').value=C.PR().f||'mifflin';$('#p_rate').disabled=(C.PR().goal||'keep')==='keep'}
   const bw=C.lastBW();$('#p_wsrc').textContent=bw?`Если вес не указан, берётся последний замер — ${fmt(bw)} кг.`:'';$('#p_w').placeholder=bw?fmt(bw):'60';
   $('#fgsum').textContent=goalSummaryCaption(GOALS[C.PR().goal||'keep'],P.target?C.kc(P.target):null);
-  if(!P.formula){C.setHTML($('#presult'),'<p class="note">Укажи год рождения, рост и вес (или сделай замер на вкладке «Тело»).</p>');return}
+  if(!P.formula){
+    const sex=C.PR().sex, known=sex==='f'||sex==='m';
+    const sexNote=known?'':`<p class="note" translate="no">${esc(tr('Пол'))}: ${esc(tr('Не указано'))}</p>`;
+    const dataNote=C.PR().by&&C.PR().h&&(C.PR().w||bw)?'':'<p class="note">Укажи год рождения, рост и вес (или сделай замер на вкладке «Тело»).</p>';
+    C.setHTML($('#presult'),sexNote+dataNote);return;
+  }
   C.setHTML($('#presult'),`<div class="ptwrap"><table class="ptab"><caption class="sr">Основной обмен по формулам</caption><thead><tr><th>Формула</th><th class="n">Обмен</th><th class="n">С активностью</th></tr></thead><tbody>
     ${Object.entries(FORMULAS).map(([k,n])=>`<tr class="${k===P.formula?'on':''}"><td>${esc(n)}${k===P.formula?' <span class="tag">основная</span>':''}</td><td class="n">${P.all[k]!=null?C.kc(P.all[k])+' ккал':'—'}</td><td class="n">${P.all[k]!=null?C.kc(P.all[k]*(+C.PR().act||1.375))+' ккал':'—'}</td></tr>`).join('')}</tbody></table></div>
     <div class="fpgrid ptarget">
@@ -237,7 +242,8 @@ $('#fsum').addEventListener('change',e=>{if(e.target.id==='fburn'){C.ls.set('lia
 $('#pform').addEventListener('click',e=>{const b=e.target.closest('[data-sex],[data-goal]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);
   if(b.dataset.goal)$('#p_rate').disabled=b.dataset.goal==='keep'});
 $('#pform').addEventListener('submit',e=>{e.preventDefault();
-  const p={sex:document.querySelector('[data-sex][aria-pressed=true]').dataset.sex,goal:document.querySelector('[data-goal][aria-pressed=true]').dataset.goal,
+  const sex=$('#pform [data-sex][aria-pressed=true]')?.dataset.sex;
+  const p={...(sex?{sex}:{}),goal:document.querySelector('[data-goal][aria-pressed=true]').dataset.goal,
     by:num($('#p_by').value),h:num($('#p_h').value),w:num($('#p_w').value),bf:num($('#p_bf').value),act:+$('#p_act').value,rate:+$('#p_rate').value,f:$('#p_f').value};
   if(p.by&&(p.by<1920||p.by>+C.today().slice(0,4)-10)){C.flash('Проверь год рождения');$('#p_by').focus();return}
   if(!C.change({t:'prof',p}))return;pFilled=false;C.receipt('Цель сохранена')});
