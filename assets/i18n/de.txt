@@ -3554,3 +3554,10 @@ Messwerte nur von diesem Gerät.
 Für ältere Markierungen sind keine Zeiten einzelner Runden verfügbar.
 Tatsächliche Pause, s
 Gespeicherte Schwimmstile beibehalten
+Berechnung: {0}
+Grundumsatz {0} × {1}
+Zielanpassung: {0} kcal
+Training: +{0} kcal
+Heute wurden noch keine Schritte erfasst
+Ziel: {0} Schritte
+Übertrage die Schrittzahl von deinem Handy oder deiner Uhr.

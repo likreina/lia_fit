@@ -2,7 +2,7 @@ import {sportScheduleEntries} from './sport-schedule.js';
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
-import {tr} from './i18n.js';
+import {locale,t,tr} from './i18n.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
 import {saveFromHeader} from './v2/full-form-header.js';
 import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
@@ -402,16 +402,18 @@ export function renderActivity(kg) {
   const avg = n => { const ds = [...Array(n)].map((_, i) => S[addDays(td, -i)]).filter(v => Number.isFinite(v) && v >= 0); return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; };
   const a7 = avg(7), a30 = avg(30), hit = d14.filter(d => (S[d] || 0) >= goal).length;
   $('#sform2').hidden = !can;
-  C.setHTML($('#s_today'), `<p class="ovpk">Сегодня</p><p class="stbig">${today == null ? '—' : nf(today)}<small> / ${nf(goal)}</small></p>
-    <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" ${today == null ? 'aria-hidden="true"' : `aria-valuenow="${today}"`}><i style="width:${Math.min(100, today / goal * 100).toFixed(1)}%"></i></div>
-    <p class="note">${today >= goal ? 'Цель на сегодня выполнена 🎉' : today != null ? `До цели ${nf(goal - today)}` : 'Сегодня шагов ещё нет'}${today && kg ? ` · ≈ ${nf(stepKcal(today, kg))} ккал` : ''}</p>`);
+  C.setHTML($('#s_today'), today == null
+    ? `<div class="stempty" translate="no"><p>${esc(tr('Сегодня шаги ещё не записаны'))}</p><p class="note">${esc(t('Цель: {0} шагов',Math.round(goal).toLocaleString(locale())))}</p></div>`
+    : `<p class="ovpk">Сегодня</p><p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
+    <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${today}"><i style="width:${Math.min(100,today/goal*100).toFixed(1)}%"></i></div>
+    <p class="note">${today >= goal?'Цель на сегодня выполнена 🎉':`До цели ${nf(goal-today)}`}${today&&kg?` · ≈ ${nf(stepKcal(today,kg))} ккал`:''}</p>`);
   C.setHTML($('#s_kpi'), `<div><dt>Среднее · 7 дней</dt><dd>${a7 != null ? nf(a7) : '—'}</dd></div><div><dt>Среднее · 30 дней</dt><dd>${a30 != null ? nf(a30) : '—'}</dd></div><div><dt>Цель · 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
   C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const v = S[d] || 0, h = v ? Math.max(3, v / mx * 96) : 0;
     return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${S[d] == null ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
     <line x1="0" x2="280" y1="${104 - goal / mx * 96}" y2="${104 - goal / mx * 96}" class="goal"/></svg>`);
   C.setHTML($('#s_goal'), [5000, 6000, 8000, 10000, 12000].map(g => `<button type="button" class="chip" data-sgoal="${g}" aria-pressed="${g === goal}">${nf(g)}</button>`).join(''));
   const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
-  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><span class="ai" aria-hidden="true">👣</span><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}">✕</button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Пока пусто. Перепиши число шагов из телефона или часов.</p>');
+  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><span class="ai" aria-hidden="true">👣</span><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}">✕</button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Перепиши число шагов из телефона или часов.</p>');
 }
 
 // что видно в списке: дистанция и темп, раунды, удержания

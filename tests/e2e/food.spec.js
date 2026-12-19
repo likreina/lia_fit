@@ -24,7 +24,10 @@ test.describe('питание', () => {
     await page.locator('#pform button[type=submit]').click();
     await expect(page.locator('#presult .ptab tbody tr')).toHaveCount(3);
     await expect(page.locator('#presult')).toContainText('Норма для цели');
-    await expect(page.locator('#fsum')).toContainText('из');
+    await expect(page.locator('#fsum')).toHaveAttribute('data-state','empty');
+    await expect(page.locator('#fsum .fkc b')).toHaveText(/^[\d\s]+ ккал$/);
+    await expect(page.locator('#fsum .fcalc')).toContainText('Миффлин');
+    await expect(page.locator('#fsum .fcalc')).toContainText('Поправка на цель: −550 ккал');
     await expect.poll(() => repo.data.profile?.goal).toBe('lose');
     // еда из базы продуктов
     await page.locator('[data-fadd=breakfast]').click();
@@ -36,6 +39,7 @@ test.describe('питание', () => {
     await page.locator('#fdform button[type=submit]').click();
     await expect(page.locator('#fmeals')).toContainText('Гречка, варёная');
     await expect(page.locator('#fsum .fkc b')).toHaveText('220');
+    await expect(page.locator('#fsum .fkc .note').last()).toContainText('из');
     // только калории
     await page.locator('[data-fadd=snack]').click();
     await page.locator('#fd_q').fill('Пирожное');

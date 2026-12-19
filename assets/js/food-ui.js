@@ -28,8 +28,20 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     C.setHTML(week,foodWeekHTML(fDay,C.FD()));
     if(focus) [...week.querySelectorAll('[data-food-date]')].find(el=>el.dataset.foodDate===focus)?.focus({preventScroll:true});}
   $('#fsum').dataset.state=t.n?(target?'logged':'no-target'):'empty';
-  C.setHTML($('#fsum'),`<div class="fsh"><span class="note" translate="no">${esc(dailyGoalCaption(P.target?GOALS[C.PR().goal]:null))}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div><div class="fkc"><span class="note">Съедено</span><b>${t.n?C.kc(t.kcal):'—'}</b><span class="note" translate="no">${esc(calorieTargetCaption(target?C.kc(target):null))}</span></div>
-    ${!t.n?`<p class="fleft"><b>${text('За этот день ничего не записано')}</b></p><p class="note">${text('Это не ноль калорий — просто записей нет.')}</p>`:target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}" translate="no">${esc(translateTemplate(left>=0?'Осталось {0} ккал':'Больше нормы на {0} ккал',C.kc(Math.abs(left))))}</p>`:'<p class="note">Задай цель — нажми ⚙, чтобы видеть норму и остаток.</p>'}
+  const formula=P.formula&&target?(()=>{
+    // Show the inputs of the same calculation, without recomputing the target.
+    const factor=(+C.PR().act||1.375).toLocaleString(locale(),{maximumFractionDigits:4});
+    const terms=[translateTemplate('Основной обмен {0} × {1}',P.bmr.toLocaleString(locale(),{maximumFractionDigits:2}),factor)];
+    if(P.delta)terms.push(translateTemplate('Поправка на цель: {0} ккал',(P.delta<0?'−':'+')+C.kc(Math.abs(P.delta))));
+    if(addB&&burn)terms.push(translateTemplate('Тренировки: +{0} ккал',C.kc(burn)));
+    return `<div class="fcalc note" translate="no"><p>${esc(translateTemplate('Расчёт: {0}',tr(FORMULAS[P.formula])))}</p><p>${esc(terms.join(' · '))}</p></div>`;
+  })():'';
+  const intake=t.n
+    ?`<div class="fkc"><span class="note">Съедено</span><b>${C.kc(t.kcal)}</b><span class="note" translate="no">${esc(calorieTargetCaption(target?C.kc(target):null))}</span></div>`
+    :target?`<div class="fkc"><b translate="no">${esc(calorieAmount(C.kc(target)))}</b></div>`:'';
+  C.setHTML($('#fsum'),`<div class="fsh"><span class="note" translate="no">${esc(dailyGoalCaption(P.target?GOALS[C.PR().goal]:null))}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий">⚙</button></div>${intake}
+    ${!t.n?`<p class="fleft" translate="no">${esc(text('За этот день ничего не записано'))}</p>`:target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}" translate="no">${esc(translateTemplate(left>=0?'Осталось {0} ккал':'Больше нормы на {0} ккал',C.kc(Math.abs(left))))}</p>`:'<p class="note">Задай цель — нажми ⚙, чтобы видеть норму и остаток.</p>'}
+    ${formula}
     ${burn?`<p class="fburn">Расход на тренировках: <b>${C.kc(burn)} ккал</b> <label class="fdonly"><input type="checkbox" id="fburn" ${addB?'checked':''}> добавлять к норме</label></p>`:''}
     ${t.u?`<p class="note flag fnod">⚠ БЖУ нет данных у ${t.u} ${plural(t.u,'продукта','продуктов','продуктов')} — белки, жиры и углеводы ниже занижены.</p>`:''}
     ${t.n?`<div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`:''}`);

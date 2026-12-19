@@ -3554,3 +3554,10 @@ Measurements from this device only.
 Individual round times are unavailable for older marks.
 Actual rest, s
 Keep recorded styles
+Calculation: {0}
+Basal metabolism {0} × {1}
+Goal adjustment: {0} kcal
+Workouts: +{0} kcal
+No steps logged today
+Goal: {0} steps
+Copy the step count from your phone or watch.

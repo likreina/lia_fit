@@ -37,7 +37,9 @@ test('UX20 · weekly food detects a real zero, missing day and recorded-only ave
   const sums=page.locator('#fsum'),nutrition=page.locator('#tab-food');
   await expect(nutrition).toBeVisible();
   await expect(sums).toHaveAttribute('data-state','empty');
-  await expect(sums.locator('.fkc b')).toHaveText('—');
+  await expect(sums.locator('.fkc')).toHaveCount(0);
+  await expect(sums.locator('.fleft')).toHaveText('За этот день ничего не записано');
+  await expect(sums.locator('.fcalc')).toHaveCount(0);
   await expect(dateButton(page,prior)).toHaveAccessibleName(/Есть записи/);
   await dateButton(page,prior).press('Enter');
   await expect(dateButton(page,prior)).toBeFocused();
