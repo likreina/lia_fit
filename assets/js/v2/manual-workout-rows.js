@@ -5,7 +5,7 @@ import {resolve as resolveEx} from '../exercises.js';
 
 // Keep row rendering and labels together. Diary state and save handlers are
 // injected; constructing or repainting a row cannot persist anything.
-export function createManualWorkoutRows({query:$,getMuscles,getSnapshot,getKnown,exNames,hintFor,tr,t}){
+export function createManualWorkoutRows({query:$,getMuscles,getSnapshot,getKnown,exNames,tr,t}){
   // Вес: «на 1 руку/ногу» или «общий»; рука это или нога — по справочнику, иначе по мышцам упражнения
   const LEGM=new Set(['quads','hams','adductors','calves','glutes','gmed']);
   function limbOf(ex){if(!ex)return null;const c=catalogOf(ex);if(c?.wt==='arm'||c?.wt==='leg')return c.wt;const p=profileOf(ex,getMuscles());if(!p)return null;
@@ -80,7 +80,6 @@ export function createManualWorkoutRows({query:$,getMuscles,getSnapshot,getKnown
     row.querySelector('.mcf').dataset.mc=it.mc||'';
     for(const [selector,v] of [['.exn',isNew?it.ex:''],['.fw',it.w==null?'':fmt(it.w)],['.fs',it.s??''],['.fr',it.r??''],['.fl',it.l??''],['.fn',[it.v,it.n].filter(Boolean).join(' · ')]])
       row.querySelector(selector).value=v;
-    row.querySelector('.hint').textContent=known?hintFor(it.ex):'';
     row.querySelector('.fnd .lb').textContent=tr('Гантели');
     row.querySelector('.fnd .seg').setAttribute('aria-label',tr('Гантели'));
     row.querySelector('[data-fnd="1"]').textContent=tr('Одна');

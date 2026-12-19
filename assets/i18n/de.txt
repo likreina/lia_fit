@@ -3553,3 +3553,4 @@ Die Screenshots zeigen fiktive Daten.
 Messwerte nur von diesem Gerät.
 Für ältere Markierungen sind keine Zeiten einzelner Runden verfügbar.
 Tatsächliche Pause, s
+Gespeicherte Schwimmstile beibehalten

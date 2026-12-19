@@ -119,12 +119,13 @@ export function renderOverview(){if(!C)return;
     program?.state||(latest?'self':noHistory?'new':'unplanned');
   const action=(label,attrs)=>can?`<button type="button" class="primary today-day-action" ${attrs}>${esc(label)}</button>`:'';
   const start=()=>sport?action(t('Записать: {0}',sportLabel()),'data-qa="sport"'):action('Начать тренировку','data-qa="live"');
+  const foodHiddenNote='<p class="today-hidden-note">Питание скрыто с «Сегодня» · <button type="button" class="ghost sm" data-qa="today-prefs">Настроить</button></p>';
   const hero=running?`<div class="today-running">
       <p class="ovpk"><span class="today-running-dot" aria-hidden="true"></span><span>Тренировка идёт</span><span aria-hidden="true"> · </span><span id="today-running-time">${esc(running.elapsed)}</span></p>
       <p class="ovpt">${esc(running.title)}</p>
       <p class="note today-running-progress"><span id="today-running-sets">${esc(t('{0} из {1} подходов',running.done,running.total))}</span><span id="today-running-exercise"${running.exercise?'':' hidden'}> <span aria-hidden="true">·</span> <span data-current-live-exercise>${running.exercise?esc(t('Сейчас: {0}',running.exercise)):''}</span></span></p>
       ${action('Продолжить тренировку','data-qa="live"')}
-    </div>`:foodOnly?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true}):
+    </div>`:foodOnly?(prefs.food==='hide'?foodHiddenNote:todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true})):
     scheduled&&scheduled.sport!=='strength'?`<div class="ovplan"><p class="ovpt">${esc(scheduled.time+' · '+sportOf(scheduled.sport).n)}</p>${action('Начать тренировку',`data-qa="scheduled-sport" data-slot="${esc(scheduled.key)}"`)}</div>`:
     program?program.html:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
     title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
@@ -194,13 +195,13 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
 `:''}
   </div>
   <div class="today-aside">
-  ${!foodOnly&&prefs.food==='hide'?'<p class="panel bwide today-hidden-note">Питание скрыто с «Сегодня» · <button type="button" class="ghost sm" data-qa="today-prefs">Настроить</button></p>':''}
+  ${!foodOnly&&prefs.food==='hide'?'<section class="panel bwide">'+foodHiddenNote+'</section>':''}
   ${waterVisible?`<section class="panel bwide today-water" aria-labelledby="today-water-title"><h3 id="today-water-title">Вода</h3>
     <p class="note">${C.WA()[td]>0?esc(t('{0} л',(C.WA()[td]/1000).toLocaleString(locale(),{maximumFractionDigits:2}))):'Сегодня вода не записана'}</p>
     <a href="#food?day=${esc(td)}&amp;view=water" class="btn ghost sm">Открыть учёт воды</a></section>`:''}
 
 
-  ${(foodOnly?running:foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can}):''}
+  ${(foodOnly?running&&prefs.food!=='hide':foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can}):''}
   ${nutritionWeek?todayNutritionWeekHTML(nutritionWeek,C.kc):todayWeekHTML(week)}
   </div>
 `);

@@ -2,7 +2,7 @@
 //
 // Sitemap не пишется руками: в него попадают только собранные страницы, которые можно индексировать —
 // без noindex и с canonical на самих себя. Языковые версии берутся из hreflang в <head>
-// и проверяются на взаимность: если en ссылается на de, а de на en — нет, сборка падает.
+// и сверяются с адресом каждой языковой версии и главной страницей по умолчанию.
 // Адрес сайта — один на весь проект, в seo.json (переезд на свой домен — правка этого файла,
 // canonical и hreflang в index.html и перегенерация en/de: docs/seo/README.md).
 import {readFile, readdir} from 'node:fs/promises';
@@ -145,6 +145,35 @@ export function verificationMeta(v = SEO.verification || {}) {
 
 /** Языковые версии лендинга, без которых сборка основной версии не проходит. */
 export const REQUIRED_LANGS = ['ru', 'en', 'de', 'x-default'];
+const LANDING = {ru: 'index.html', en: 'en/index.html', de: 'de/index.html'};
+
+async function checkLanding(out, site, test) {
+  const expected = {ru: site, en: site + 'en/', de: site + 'de/', 'x-default': site};
+  const errors = [];
+  for (const [lang, path] of Object.entries(LANDING)) {
+    const html = await readFile(join(out, path), 'utf8');
+    const info = headInfo(html);
+    const links = tags(html, 'link');
+    if (tags(html, 'html')[0]?.lang !== lang) errors.push(path + ': неверный html lang — ожидается ' + lang);
+    if (links.filter(a => a.rel === 'canonical').length !== 1 || info.canonical !== expected[lang]) {
+      errors.push(path + ': неверный canonical');
+    }
+    if (info.noindex !== test) errors.push(path + ': неверный noindex для канала');
+    const alternates = links.filter(a => a.rel === 'alternate' && a.hreflang);
+    if (alternates.length !== REQUIRED_LANGS.length || REQUIRED_LANGS.some(key => info.alternates[key] !== expected[key])) {
+      errors.push(path + ': неверный набор или адрес hreflang');
+    }
+  }
+  const landingPaths = new Set(Object.values(LANDING));
+  for (const f of await walk(out)) {
+    if (!f.endsWith('.html')) continue;
+    const path = relative(out, f).split(sep).join('/');
+    if (!landingPaths.has(path) && !headInfo(await readFile(f, 'utf8')).noindex) {
+      errors.push(path + ': служебная страница без noindex');
+    }
+  }
+  if (errors.length) throw new Error(errors.join('\n'));
+}
 
 /**
  * Все файлы для роботов одной сборки.
@@ -152,7 +181,10 @@ export const REQUIRED_LANGS = ['ru', 'en', 'de', 'x-default'];
  */
 export async function seoFiles(out, {test, site = SEO.site}) {
   const files = {'robots.txt': robotsTxt({site, test}), '404.html': notFoundHtml({home: test ? '/' : site})};
-  if (test) return files;
+  if (test) {
+    await checkLanding(out, site, true);
+    return files;
+  }
   const pages = await indexablePages(out, site);
   if (!pages.length) throw new Error('sitemap: нет ни одной индексируемой страницы (canonical на себя и без noindex)');
   const errors = checkAlternates(pages);
@@ -161,6 +193,7 @@ export async function seoFiles(out, {test, site = SEO.site}) {
   if (!home) errors.push(`${site}: главной нет среди индексируемых (noindex или canonical не на себя)`);
   else for (const l of REQUIRED_LANGS) if (!home.alternates[l]) errors.push(`${site}: нет обязательной языковой версии hreflang="${l}"`);
   if (errors.length) throw new Error('hreflang:\n' + errors.join('\n'));
+  await checkLanding(out, site, false);
   files['sitemap.xml'] = sitemapXml(pages);
   return files;
 }

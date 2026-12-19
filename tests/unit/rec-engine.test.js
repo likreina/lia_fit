@@ -110,12 +110,14 @@ test('recForExercise: зал и условия последней трениро
 
 test('интерфейс подключён к ядру: тренировка, подсказка формы, «Тренировка дня», обзор', () => {
   const src = f => readFileSync(new URL('../../assets/js/' + f, import.meta.url), 'utf8');
-  const live = src('live-ui.js'), app = src('app.js'), ov = src('overview-ui.js');
+  const live = src('live-ui.js'), app = src('app.js'), ov = src('overview-ui.js'), manual = src('v2/manual-workout-history.js');
   assert.match(live, /import \{recView\} from '\.\/engine-view\.js'/);
   assert.match(live, /function recFor\(e\) \{[\s\S]{0,400}recView\(/);
   assert.doesNotMatch(live, /Math\.ceil\(e\.rec\.w/, 'подсказка не округляется вверх');
-  for (const s of [live, app, ov]) assert.doesNotMatch(s, /\bprogression\(|\bloadFor\(/);
-  assert.match(app, /recForExercise\(live\(W\),ex,/);
+  for (const s of [live, app, ov, manual]) assert.doesNotMatch(s, /\bprogression\(|\bloadFor\(/);
+  assert.match(app, /bindManualWorkoutHistory\(\{/);
+  assert.match(manual, /import \{recView\} from '\.\.\/engine-view\.js'/);
+  assert.match(manual, /recView\(workouts,h\.adviceRows,/);
   assert.match(app, /recForExercise\(live\(W\),it\.ex,/);
   assert.match(ov, /recForExercise\(pastWorkouts,it\.ex,/);
 });

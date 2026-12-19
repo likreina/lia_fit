@@ -27,7 +27,7 @@ export function createWorkoutGymPicker({query:$,getWorkouts,getStorage,setHTML})
   function gfHideSug(){const u=$('#gf_sug');if(u){u.hidden=true;$('#gf_city').setAttribute('aria-expanded','false')}}
   $('#fgf').addEventListener('click',e=>{const b=e.target.closest('button,[data-gfc]');if(!b)return;
     if(b.dataset.gfc!=null){const c=gfSugs[+b.dataset.gfc];gfPlace=c;$('#gf_city').value=c.name;gfSearch();return}
-    if(b.dataset.gfp){$('#fg').value=b.dataset.gfp;for(const x of document.querySelectorAll('[data-gfp]'))x.setAttribute('aria-pressed',x===b);return}
+    if(b.dataset.gfp){$('#fg').value=b.dataset.gfp;for(const x of document.querySelectorAll('[data-gfp]'))x.setAttribute('aria-pressed',x===b);$('#fg').dispatchEvent(new Event('change',{bubbles:true}));return}
     if(b.id==='gf_go')gfSearch()});
   let gfSugs=[];
   $('#fgf').addEventListener('input',e=>{const t=e.target;

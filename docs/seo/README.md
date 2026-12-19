@@ -14,7 +14,7 @@ SEO-05 интеграция с новым лендингом → SEO-06 подк
 | `/` (RU), `/en/`, `/de/` | Да, в sitemap | Лендинг. Canonical на себя, взаимные hreflang и x-default → `/` |
 | `/app/` и любые параметры (`?demo`, `?sport=`) | Нет: `noindex` | Личный дневник и демо — экраны приложения, а не страницы для поиска |
 | `/404.html` и несуществующие адреса | Нет: статус 404 и `noindex` | Своя страница 404 со ссылками на главную на трёх языках |
-| `/test/` на основном адресе | Нет: `noindex` | Перенаправление на отдельный адрес TEST |
+| Старые `/test/` и `/test/app/` на основном адресе | Не публикуются (404) | Открывать прямой адрес TEST; эта выкладка не очищает локальные данные |
 | TEST: `test.strebivo.com`, `*.strebivo-test.pages.dev`, PR-превью | Нет: `X-Robots-Tag: noindex, nofollow` и `noindex` в каждой странице | Тестовая версия и превью |
 | `docs/`, `tests/`, `scripts/`, прототипы UX/UI 2.0, контрольная форма `ui/` | Не публикуются (форма — только в PR-превью с noindex) | Сборка копирует только `index.html`, `en`, `de`, `app`, `assets` |
 
@@ -28,7 +28,7 @@ SEO-05 интеграция с новым лендингом → SEO-06 подк
 | Адрес сайта | [`seo.json`](../../seo.json) → `site` | Один на проект. Тест сверяет его с canonical в `index.html` |
 | Title, Description, canonical, hreflang, Open Graph, JSON-LD | `index.html` (RU) | `en/`, `de/` создаёт `node scripts/prerender.cjs`, руками не править |
 | Язык страницы | `<html lang="ru" data-static-lang="ru">` | Страница не переводится языком браузера: по каждому адресу один язык |
-| `robots.txt`, `sitemap.xml`, `404.html` | [`scripts/seo.mjs`](../../scripts/seo.mjs), вызывает `scripts/build.js` | Sitemap — из собранных страниц без `noindex` и с canonical на себя; hreflang проверяется на взаимность, иначе сборка падает |
+| `robots.txt`, `sitemap.xml`, `404.html` | [`scripts/seo.mjs`](../../scripts/seo.mjs), вызывает `scripts/build.js` | Sitemap — из собранных страниц без `noindex` и с canonical на себя; проверяются взаимность и точные адреса hreflang, а у остальных страниц обязателен noindex |
 | `noindex` для `/app/` | `scripts/build.js` | Только при сборке: исходник дневника не меняется |
 | `noindex` для TEST | `scripts/build.js` (`CHANNEL=test`) | meta в каждой странице и заголовок `X-Robots-Tag` (`_headers`) |
 | Коды подтверждения Google и Яндекса | `seo.json` → `verification` | meta-тег на главной основной версии; пусто — тега нет |

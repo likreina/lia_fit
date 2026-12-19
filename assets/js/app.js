@@ -1,7 +1,8 @@
 import {installServiceWorkerUpdate} from './sw-update-ui.js';
+import {installResponsiveTables} from './v2/responsive-tables.js';
 import {createStrengthDetail,pctT} from './strength-detail-ui.js';
 import {installChartDismiss,tipify,lineChart} from './charts-ui.js';
-import {readBackup,restorePreview} from './backup-restore.js';
+import {bindDiaryFileActions,downloadDiaryFile as dl} from './v2/diary-file-actions.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
 import {createManualWorkoutEditor} from './v2/manual-workout-editor.js';
 import {watchWorkoutEditDiff} from './v2/workout-edit-diff.js';
@@ -9,6 +10,8 @@ import {createManualWorkoutEdit} from './v2/manual-workout-edit.js';
 import {createManualWorkoutDraft} from './v2/manual-workout-draft.js';
 import {createManualWorkoutRows} from './v2/manual-workout-rows.js';
 import {bindManualWorkoutPane} from './v2/manual-workout-pane.js';
+import {bindManualWorkoutHistory} from './v2/manual-workout-history.js';
+import {bindWorkoutSportPicker} from './v2/workout-sport-picker.js';
 import {createManualWorkoutSubmission} from './v2/manual-workout-submission.js';
 import {bindManualWorkoutSave} from './v2/manual-workout-save.js';
 import {bindProfileHeader,curProfileName} from './v2/profile-header.js';
@@ -22,7 +25,7 @@ import {createJournalControls} from './v2/journal-controls.js';
 import {initStrengthSort} from './v2/strength-overview.js';
 // Интерфейс дневника: отрисовка, формы, синхронизация с GitHub.
 import {isTestBuild,isDemo,profile} from './profiles.js';
-import {workoutTon,setGymNames,setLocale,esc,num,fmt,dShort,dLong,ndAmb,groups,raz,sr,wTxt,recsOf,lastTxt,migrate,live} from './core.js';
+import {workoutTon,setGymNames,setLocale,esc,num,fmt,dLong,ndAmb,groups,sr,wTxt,migrate,live} from './core.js';
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {createDiaryPersistence} from './diary-persistence.js';
 import {GH,getRemote,putRemote} from './github.js';
@@ -47,7 +50,7 @@ import {createWorkoutGymPicker} from './v2/workout-gym-picker.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
 import {reconcile,setOnTouch,touchLocal} from './vault.js';
 import {initHelp,openHelp} from './help.js';
-import {mySports,onlyGym,sportOf,SPORTS_PICK,cleanActs} from './session.js';
+import {mySports,onlyGym,sportOf,cleanActs} from './session.js';
 import {sportProgressHTML} from './sport-ui.js';
 import {initWellness,renderWellness,loadCycle,loadWell,loadSupps} from './wellness-ui.js';
 import {loadHealth} from './health.js';
@@ -166,17 +169,8 @@ strengthFilters.bindSearch();
 
 const {gymNames,renderGymPick}=createWorkoutGymPicker({query:$,getWorkouts:()=>W,getStorage:()=>ls,setHTML});
 function exNames(){return [...knownM.keys()].sort((a,b)=>a.localeCompare(b,'ru'))}
-function lastUse(ex){const gym=$('#fg').value.trim();let best=null,same=null;
-  for(const w of live(W))for(const it of w.items||[])if(it.ex===ex){const r={...it,date:w.date,gym:w.gym};if(!best||r.date>best.date)best=r;if(w.gym===gym&&(!same||r.date>same.date))same=r}
-  return same||best}
-function hintFor(ex){if(!ex)return '';const gym=$('#fg').value.trim();
-  const rows=live(W).flatMap(w=>(w.items||[]).filter(i=>i.ex===ex).map(i=>({...i,date:w.date,gym:w.gym})));
-  const l=lastUse(ex);if(!l)return '';
-  const rc=recsOf(rows).map(r=>`${r.r} ${raz(r.r)} — ${fmt(r.w)}`).join(' · ');
-  const pg=recForExercise(live(W),ex,{gym:gym||l.gym,today:today(),stepOf:stepFor});
-  return `Прошлый раз ${dShort(l.date)} (${l.gym}): ${lastTxt(l)}`+(rc?`\nРекорды: ${rc} кг`:'')+(pg?`\nСовет: ${fmt(pg.w)} кг × ${pg.r} — ${pg.why}`:'')}
 const {limbOf,wtSeg,setWt,readWt,manualDumbbells,refreshDumbbells,workoutRow,renum}=createManualWorkoutRows({
-  query:$,getMuscles:()=>M,getSnapshot:()=>editSnapshot,getKnown:()=>knownM,exNames,hintFor,tr,t,
+  query:$,getMuscles:()=>M,getSnapshot:()=>editSnapshot,getKnown:()=>knownM,exNames,tr,t,
 });
 const {mcMap,mcOf,fillMc,mcReal,initRows,bind:bindWorkoutMachineForm}=createWorkoutMachineForm({
   query:$,getMachines:()=>MC,getWorkouts:()=>W,getKnown:()=>knownM,refreshDumbbells,openOv,closeOv,
@@ -190,7 +184,7 @@ watchWorkoutEditDiff($('#ov'),workoutEditDiffs);
 const {openFreshWorkout,readManualDraft,captureDraft,draftUnchanged,draftChanged,clearWorkoutDraft,saveDraft,loadDraft,bindDraft,finishDraft}=createManualWorkoutDraft({
   query:$,getContext:()=>({editId,calendarForm,canWrite}),getStorage:()=>ls,readDraftRaw:()=>localStorage.getItem('lia_draft'),
   getLang,profile,liveActive,openLive,openNew:()=>openEd(null),flash,translate:tr,
-  limbOf,mcOf:row=>mcOf(row),renderGymPick,workoutRow,renum,fillMc,setWt,refreshDumbbells,hintFor,mcReal,
+  limbOf,mcOf:row=>mcOf(row),renderGymPick,workoutRow,renum,fillMc,setWt,refreshDumbbells,mcReal,
 });
 const prepareManualWorkoutEditor=createManualWorkoutEditor({
   query:$,getWorkouts:()=>W,today:()=>today(),loadWatch,renderGymPick,workoutRow,renum,initRows,
@@ -201,7 +195,9 @@ function openEd(w,copy,pre,hook,calendar=null){
   calendarForm=calendar;
   editId=w&&!copy?w.id:null;
   captureDraft();
-  return prepareManualWorkoutEditor({w,pre,editId,calendar});
+  const result=prepareManualWorkoutEditor({w,pre,editId,calendar});
+  refreshManualWorkoutHistory();
+  return result;
 }
 function calendarDateOffer(date){
   if(!canWrite||!date||date>today()||W.some(w=>w.date===date))return null;
@@ -241,23 +237,10 @@ const mob=matchMedia('(max-width:700px)');
 const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.tab==='journal'?'Записать':document.documentElement.dataset.tab==='body'&&mob.matches?'Записать замер':'Записать тренировку'};
 mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):pickSport('past');
-// Новая тренировка: сначала вид спорта, потом «Начать» или «Записать прошедшую». Только зал — сразу силовая, как раньше.
-let spkSel='strength';
-function pickSport(mode){
-  if(liveActive())return openLive();
-  if(onlyGym(PR))return mode==='past'?openEd(null):startLive();
-  const mine=mySports(PR).map(s=>s.id),rest=SPORTS_PICK.map(s=>s.id).filter(id=>!mine.includes(id));
-  spkSel=mine[0]||'strength';
-  const btn=id=>`<button type="button" class="spk" data-spk="${esc(id)}" aria-pressed="${id===spkSel}">${esc(sportOf(id).n)}</button>`;
-  setHTML($('#spk_list'),`<div class="spkg">${mine.map(btn).join('')}</div><details class="spkmore"><summary>Другие виды</summary><div class="spkg">${rest.map(btn).join('')}</div></details>`);
-  $('#spk_sel').textContent='Выбран вид: '+sportOf(spkSel).n;
-  openOv($('#spkv'));$('#spk_list [aria-pressed=true]')?.focus()}
-$('#spk_list').addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(!b)return;spkSel=b.dataset.spk;
-  for(const x of $('#spk_list').querySelectorAll('[data-spk]'))x.setAttribute('aria-pressed',String(x===b));$('#spk_sel').textContent='Выбран вид: '+sportOf(spkSel).n});
-function spkGo(mode){const id=spkSel;closeOv($('#spkv'),false,id!=='strength');
-  if(id==='strength')return mode==='start'?startLive():openEd(null);
-  newAct(id,mode==='start')}
-$('#spk_start').onclick=()=>spkGo('start');$('#spk_past').onclick=()=>spkGo('past');
+const pickSport=bindWorkoutSportPicker({
+  query:$,getProfile:()=>PR,setHTML,openOv,closeOv,liveActive,openLive,
+  openStrengthForm:()=>openEd(null),startLive,newAct,
+});
 $('#wk').addEventListener('click',e=>{
   const action=e.target.closest('[data-journal-empty]')?.dataset.journalEmpty;
   if(action==='reset'){
@@ -272,7 +255,7 @@ $('#jlive').onclick=()=>{const menu=$('#jlive').closest('details');menu.open=fal
   addEventListener('scroll',compactButton,{passive:true});$('#appView').addEventListener('scroll',compactButton,{passive:true})}
 bindManualWorkoutPane({
   query:$,rows:{workoutRow,renum,refreshDumbbells,setWt},fillMc,initRows,RM,
-  getSnapshot:()=>editSnapshot,getWorkouts:()=>W,saveDraft,hintFor,lastUse,renderGymPick,
+  getSnapshot:()=>editSnapshot,getWorkouts:()=>W,saveDraft,renderGymPick,
 });
 const workoutFromFields=createManualWorkoutSubmission({
   query:$,getContext:()=>({editId,workouts:W,editSnapshot,knownM}),
@@ -287,28 +270,12 @@ bindManualWorkoutSave({
   record,finishDraft,closeOv,receipt,flash,RM,
 });
 
-function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-async function exportXlsx(){flash('Готовлю таблицу…');
-  try{const {buildWorkbook,loadExcelJS}=await import('./export.js'),X=await loadExcelJS(),wb=buildWorkbook(X,{W,B,FD,WA,M,MC,PR,today:today()});
-    const buf=await wb.xlsx.writeBuffer();dl('dnevnik-sily-'+today()+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    flash('Таблица скачана. Для Google Таблиц: sheets.new → Файл → Импорт → Загрузка')}
-  catch(e){flash('Не получилось сделать таблицу — проверь соединение и попробуй ещё раз')}}
-$('#exp2').onclick=exportXlsx;
-// в копию попадают и данные только с устройства (цикл, БАДы, здоровье) — чтобы перенести их на новый телефон
-$('#bk').onclick=()=>dl('lia-fit-'+today()+'.json',JSON.stringify({v:2,workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA,local:{cycle:loadCycle(),well:loadWell(),supps:loadSupps(),health:loadHealth()}}),'application/json');
-$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  let parsed;
-  try{parsed=readBackup(JSON.parse(await f.text()),W)}
-  catch(err){flash('Это не похоже на файл резервной копии дневника.');e.target.value='';return}
-  e.target.value='';
-  // F2: проверка и предпросмотр до любых записей; замена — одной транзакцией с точкой отмены
-  const snapshot=()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA});
-  const state=structuredClone(snapshot()),previewBase=remoteBase();
-  const P=restorePreview({state,parsed,...persistence.restoreContext()},t);
-  P.ok='Заменить';
-  P.html=`<table><thead><tr><th></th><th class="n">${esc(tr('Сейчас'))}</th><th class="n">${esc(tr('В копии'))}</th></tr></thead><tbody>${P.rows.map(([l,a,b])=>`<tr><td>${esc(l)}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`).join('')}</tbody></table>`;
-  openFix(P,()=>persistence.restoreBackup({state,parsed,previewBase}))};
+bindDiaryFileActions({
+  query:$,today,flash,t,openFix,loadCycle,loadWell,loadSupps,loadHealth,
+  getState:()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
+  getRestore:()=>persistence,remoteBase:()=>remoteBase(),
+});
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Программы'],['library','Упражнения'],['other','Новая тренировка']]],
@@ -360,16 +327,7 @@ function flash(t,act,{insideModal=false}={}){const el=document.createElement('di
   const pause=()=>clearTimeout(tm),resume=()=>{clearTimeout(tm);tm=setTimeout(hide,3000)};
   el.addEventListener('pointerenter',pause);el.addEventListener('pointerleave',resume);el.addEventListener('focusin',pause);el.addEventListener('focusout',resume)}
 
-/* таблицы на телефоне показываются карточками: каждой ячейке — подпись из заголовка столбца */
-let cardRaf=0;
-function cardify(){for(const t of document.querySelectorAll('.tscroll table')){
-  // длинные списки на телефоне: первые 8 карточек и кнопка «Показать все»
-  const wrap=t.closest('.tscroll'),n=t.tBodies[0]?.rows.length||0;
-  if(n>10&&!wrap.dataset.open){wrap.classList.add('clip');let b=wrap.nextElementSibling;if(!b?.classList.contains('tmore2')){b=document.createElement('button');b.type='button';b.className='ghost tmore2';wrap.after(b);b.onclick=()=>{wrap.dataset.open='1';wrap.classList.remove('clip');b.remove()}}b.textContent=`Показать все (${n})`}
-  else if(n<=10){wrap.classList.remove('clip');const b=wrap.nextElementSibling;if(b?.classList.contains('tmore2'))b.remove()}const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());
-  for(const tr of t.querySelectorAll('tbody tr'))[...tr.children].forEach((td,i)=>{const btn=!!td.querySelector('button,a.btn'),l=td.colSpan>1||btn?'':hs[i]||'',e=/^[—–-]?$/.test(td.textContent.trim())&&!btn?'1':'';
-    if(td.dataset.l!==l)td.dataset.l=l;if((td.dataset.e||'')!==e)td.dataset.e=e;if(btn!==td.classList.contains('tact'))td.classList.toggle('tact',btn)})}}
-new MutationObserver(()=>{cancelAnimationFrame(cardRaf);cardRaf=requestAnimationFrame(cardify)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+installResponsiveTables();
 // «Посмотреть на примере»: полоса сверху — что это и как завести свой дневник
 if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttribute('role','note');
   b.innerHTML='<div class="wrap"><p><b>Пример дневника.</b> <span class="dbx">Данные выдуманные, ничего не сохранится.</span></p><a class="primary" href="./">Создать дневник</a></div>';
@@ -447,6 +405,9 @@ const profileHeader=bindProfileHeader({
 // Тоннаж одной тренировки одинаков для журнала, «Поделиться» и отчётов.
 const wTon=workoutTon;
 bindWorkoutMachineForm();
+const refreshManualWorkoutHistory=bindManualWorkoutHistory({
+  query:$,getWorkouts:()=>W,getSnapshot:()=>editSnapshot,readWt,manualDumbbells,refreshDumbbells,mcOf,stepOf:stepFor,saveDraft,
+});
 
 /* ---------- питание ---------- */
 const kc=v=>Math.round(v).toLocaleString(locale());

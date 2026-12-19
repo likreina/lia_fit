@@ -2,7 +2,7 @@
 // calendar eligibility, history and reopening versus navigation.
 export function createManualWorkoutDraft({
   query:$,getContext,getStorage,readDraftRaw,getLang,profile,liveActive,openLive,openNew,
-  flash,translate:tr,limbOf,mcOf,renderGymPick,workoutRow,renum,fillMc,setWt,refreshDumbbells,hintFor,mcReal,
+  flash,translate:tr,limbOf,mcOf,renderGymPick,workoutRow,renum,fillMc,setWt,refreshDumbbells,mcReal,
 }){
   const draftExpired=t=>Date.now()-t>36*3600e3;
   const readManualDraft=()=>{try{return {raw:readDraftRaw()}}catch{return null}};
@@ -75,7 +75,7 @@ export function createManualWorkoutDraft({
       fillMc(r,x.mc||'');for(const [c,v] of [['.fw',x.w],['.fs',x.s],['.fr',x.r],['.fl',x.l],['.fn',x.n]])r.querySelector(c).value=v||'';
       if(x.wt)setWt(r,x.wt,x.sel==='__new'?x.exn:x.sel);
       if(x.nd===1||x.nd===2)r.dataset.nd=String(x.nd);refreshDumbbells(r);
-      const h=r.querySelector('.hint');if(x.sel&&x.sel!=='__new')h.textContent=hintFor(x.sel);mcReal(r)});
+      mcReal(r)});
     return true}
   function bindDraft(){
     $('#form').addEventListener('input',saveDraft);$('#form').addEventListener('change',saveDraft);

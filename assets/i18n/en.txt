@@ -3553,3 +3553,4 @@ The screenshots show fictional data.
 Measurements from this device only.
 Individual round times are unavailable for older marks.
 Actual rest, s
+Keep recorded styles

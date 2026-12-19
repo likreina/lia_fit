@@ -58,3 +58,43 @@ test('PS02 · an active workout stays first in nutrition mode',async({page,repo,
   await expect(page.locator('#lv [data-f=w]').first()).toHaveValue('40');
   expect(errors).toHaveLength(0);
 });
+
+for(const active of [false,true]){
+  test(`PS01 · hide meals is reversible in nutrition mode (active live: ${active})`,async({page,repo,errors})=>{
+    fixture(repo);
+    const original=structuredClone(repo.data);
+    await withToken(page);
+    await page.clock.setFixedTime(now);
+    await page.addInitScript(({active,ts})=>{
+      localStorage.setItem('lia_diary_mode','nutrition');
+      if(active){
+        const cur={v:2,title:'QA live',day:'2026-12-15',t0:ts,gym:'A',list:[{ex:'Жим',sets:[{w:40,r:8,done:true,k:'n'}]}]};
+        localStorage.setItem('lia_live',JSON.stringify({ts,cur,drafts:[]}));
+      }
+    },{active,ts:now.getTime()});
+    await page.goto('/app/#progress');
+    await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+    const hero=page.locator('#ovtoday'), meals=page.locator('#bento .today-meals');
+    await expect(hero).toHaveAttribute('data-today-state',active?'live':'nutrition');
+    await expect(meals).toContainText('320');
+    const options=page.locator('#todayPrefs');
+    const visibility=async mode=>{
+      await page.locator('#todayMore').click();
+      await options.locator('select[name=food]').selectOption(mode);
+      await options.locator('button[type=submit]').click();
+      await expect(options).toBeHidden();
+    };
+    await visibility('hide');
+    await expect(meals).toHaveCount(0);
+    await expect(hero).toHaveAttribute('data-today-state',active?'live':'nutrition');
+    await visibility('show');
+    await expect(meals).toContainText('320');
+    if(active){
+      await hero.getByRole('button',{name:'Продолжить тренировку'}).click();
+      await expect(page.locator('#lv [data-f=w]').first()).toHaveValue('40');
+    }
+    expect(repo.data.food).toEqual(original.food);
+    expect(repo.data.workouts).toEqual(original.workouts);
+    expect(errors).toHaveLength(0);
+  });
+}

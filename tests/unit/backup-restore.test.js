@@ -198,7 +198,9 @@ test('F2 · конфликт устройств: замена не отправ�
 test('F2 · приложение: проверка и предпросмотр до записи, замена — транзакцией, синхронизация проверяет версию облака',()=>{
   const app=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
   const src=readFileSync(new URL('../../assets/js/diary-persistence.js',import.meta.url),'utf8');
-  const h=app.slice(app.indexOf("$('#imp').onchange"),app.indexOf('// Пять разделов'));
+  assert.match(app,/bindDiaryFileActions\(\{/);
+  const fileActions=readFileSync(new URL('../../assets/js/v2/diary-file-actions.js',import.meta.url),'utf8');
+  const h=fileActions.slice(fileActions.indexOf("$('#imp').onchange"));
   const read=h.indexOf('readBackup('),prev=h.indexOf('restorePreview('),open=h.indexOf('openFix(P'),commit=h.indexOf('persistence.restoreBackup(');
   assert.ok(read>0&&prev>read&&open>prev&&commit>open,'порядок: проверка → предпросмотр → подтверждение → транзакция');
   const entry=src.slice(src.indexOf('function restoreBackup('),src.indexOf('function setToken('));

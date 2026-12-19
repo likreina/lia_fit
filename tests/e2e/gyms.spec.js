@@ -64,7 +64,11 @@ test.describe('залы', () => {
     await expect(page.locator('#fgp button', {hasText: other})).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#fgp button[aria-pressed=true]')).toHaveCount(1);
     const row = page.locator('#rows .row').first();
-    await row.locator('select.exs').selectOption({index: 3});
+    await row.locator('select.exs').selectOption('Боковые отведения');
+    // These cases test gym persistence, not carrying a prescription across gyms.
+    await row.locator('.fw').fill('5');
+    await row.locator('.fs').fill('2');
+    await row.locator('.fr').fill('10');
     await page.locator('#form button[type=submit]').click();
     const ids = new Set(DATA.workouts.map(w => w.id));
     await expect.poll(() => repo.data.workouts.find(w => !ids.has(w.id))?.gym).toBe(other);
@@ -77,7 +81,11 @@ test.describe('залы', () => {
     await page.locator('#fgp button', {hasText: 'Новый зал'}).click();
     await expect(page.locator('#fg')).toBeFocused();
     const row = page.locator('#rows .row').first();
-    await row.locator('select.exs').selectOption({index: 3});
+    await row.locator('select.exs').selectOption('Боковые отведения');
+    // These cases test gym persistence, not carrying a prescription across gyms.
+    await row.locator('.fw').fill('5');
+    await row.locator('.fs').fill('2');
+    await row.locator('.fr').fill('10');
     await page.locator('#form button[type=submit]').click();
     await expect(page.locator('#ferr')).toHaveText('Впиши название нового зала');
     await page.locator('#fg').fill('Зал у дома');
@@ -86,4 +94,35 @@ test.describe('залы', () => {
     await addBtn(page).click();
     await expect(page.locator('#fgp button', {hasText: 'Зал у дома'})).toHaveAttribute('aria-pressed', 'true');
   });
+});
+
+
+test('ручная форма: автоподстановка остаётся только в сопоставимом зале',async({page,repo,errors})=>{
+  const ex='Присед в Смите', item={ex,wt:'total',w:15,s:2,r:8};
+  repo.data.workouts=[
+    {id:'qa-old-bf',date:'2026-12-11',gym:'BF',items:[item]},
+    {id:'qa-other-gym',date:'2026-12-12',gym:'HM',items:[{ex:'Ягодичный мост',s:2,r:8,w:95}]},
+  ];
+  await withToken(page);
+  await page.clock.setFixedTime(new Date('2026-12-18T09:00:00Z'));
+  await page.goto('/app/#journal');
+  await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  await addBtn(page).click();
+  const row=page.locator('#rows .row').first(),pick=()=>row.locator('.exs').selectOption(ex);
+  await expect(page.locator('#fgp [data-pg=HM]')).toHaveAttribute('aria-pressed','true');
+  await pick();
+  for(const f of ['.fw','.fs','.fr'])await expect(row.locator(f)).toHaveValue('');
+  await page.locator('#fgp [data-pg=BF]').click();
+  await row.locator('.exs').selectOption('');
+  await pick();
+  await expect(row.locator('.fw')).toHaveValue('15');
+  await expect(row.locator('.fs')).toHaveValue('2');
+  await expect(row.locator('.fr')).toHaveValue('8');
+  await row.locator('.fw').fill('17');
+  await page.locator('#fgp [data-pg=HM]').click();
+  await expect(row.locator('.fw')).toHaveValue('17');
+  await expect(row.locator('.fs')).toHaveValue('');
+  await expect(row.locator('.fr')).toHaveValue('');
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toHaveLength(0);
 });

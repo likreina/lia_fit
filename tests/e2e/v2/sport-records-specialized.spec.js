@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,workoutAction} from '../fixtures.js';
 
 test('SP-10: walking interval and yoga pose are entered and recorded from the real forms',async({page,repo,errors})=>{
   repo.data.profile.sports=[{id:'walk'},{id:'yoga'}];
@@ -33,4 +33,35 @@ test('SP-11: progress shows the repeatable pool record, not a faster result from
   await expect(record.locator('li')).toContainText('Бассейн: 25 м');
   await expect(record.locator('li b')).toHaveText('1:20');
   await expect(record.locator('li')).not.toContainText('Бассейн: 50 м');
+});
+
+test('SP-11: a swim note edit preserves each interval style and the unknown pool',async({page,repo,errors})=>{
+  const items=[{m:100,s:90,style:'free'},{m:100,s:80,style:'back'},{m:50,s:50}];
+  const id='swim-mixed';
+  repo.data.profile.sports=[{id:'swim'}];
+  repo.data.profile.acts=[{id,date:'2026-12-13',type:'swim',sport:'swim',sec:220,blocks:[{kind:'intervals',items}]}];
+  await withToken(page);
+  await page.clock.setFixedTime(new Date('2026-12-18T09:00:00Z'));
+  const byId=()=>repo.data.profile.acts.find(a=>a.id===id);
+  const edit=async()=>{
+    await page.goto('/app/#journal');
+    await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+    await page.locator('#wk [data-card="activity:'+id+'"]').click();
+    await (await workoutAction(page,'[data-aed="'+id+'"]')).click();
+  };
+  await edit();
+  await expect(page.locator('#a_style')).toHaveValue('');
+  await expect(page.locator('#a_pool [aria-pressed=true]')).toHaveCount(0);
+  await page.locator('#a_note').fill('QA: только заметка');
+  await page.locator('#a_save').click();
+  await expect.poll(()=>byId()?.n).toBe('QA: только заметка');
+  expect(byId()?.blocks[0]?.items).toEqual(items);
+  expect(byId()).not.toHaveProperty('pool');
+  await edit();
+  await page.locator('#a_segs .aseg').nth(1).locator('[data-segdel]').click();
+  await page.locator('#a_pool [data-pool="50"]').click();
+  await page.locator('#a_save').click();
+  await expect.poll(()=>byId()?.pool).toBe(50);
+  expect(byId()?.blocks[0]?.items).toEqual([items[0],items[2]]);
+  expect(errors).toHaveLength(0);
 });

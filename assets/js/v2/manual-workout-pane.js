@@ -1,9 +1,9 @@
-import {fmt,live,num,weightPolicy,wtOf} from '../core.js';
+import {fmt,num,wtOf} from '../core.js';
 import {catalogOf} from '../muscles.js';
 
 // Bind only the manual form pane and keep the delegated listener order.
 // The app owns draft and save policies and supplies a callback for each.
-export function bindManualWorkoutPane({query:$,rows,fillMc,initRows,RM,getSnapshot,getWorkouts,saveDraft,hintFor,lastUse,renderGymPick}){
+export function bindManualWorkoutPane({query:$,rows,fillMc,initRows,RM,getSnapshot,getWorkouts,saveDraft,renderGymPick}){
   const {workoutRow,renum,refreshDumbbells,setWt}=rows;
   $('#addrow').onclick=()=>{$('#rows').append(workoutRow());renum();fillMc($('#rows').lastElementChild);const r=$('#rows').lastElementChild;r.classList.add('rin');r.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});r.querySelector('select').focus({preventScroll:true})};
   $('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -21,21 +21,13 @@ export function bindManualWorkoutPane({query:$,rows,fillMc,initRows,RM,getSnapsh
     if(old?.sets)old.sets.box.hidden=v!==old.item.ex;
     row.classList.toggle('new',v==='__new');
     if(v==='__new'){row.querySelector('.hint').textContent='';refreshDumbbells(row);row.querySelector('.exn').focus();return}
-    row.querySelector('.hint').textContent=hintFor(v);
-    const l=lastUse(v)||live(getWorkouts()).flatMap(w=>w.items||[]).reverse().find(i=>i.ex===v);
-    const defaultWt=catalogOf(v)?.wt||'total', standard=weightPolicy({ex:v,wt:defaultWt}).standard;
-    const selectedWt=old?.item.ex===v?wtOf(old.item):standard?defaultWt:l?wtOf(l):defaultWt;
-    setWt(row,selectedWt,v);
-    if(l){
-      const f=row.querySelector('.fw'),fs=row.querySelector('.fs'),fr=row.querySelector('.fr');
-      if(!f.value&&!fs.value&&!fr.value){if(l.w!=null&&wtOf(l)===selectedWt)f.value=fmt(l.w);if(l.s)fs.value=l.s;if(l.r)fr.value=l.r;
-        for(const i of [f,fs,fr])i.closest('.stp').removeAttribute('aria-invalid')}}
+    const defaultWt=catalogOf(v)?.wt||'total';
+    setWt(row,old?.item.ex===v?wtOf(old.item):defaultWt,v);
     refreshDumbbells(row);
   });
   $('#fgp').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;
     if(b.dataset.pg){$('#fg').value=b.dataset.pg;renderGymPick(false)}
     else{$('#fg').value='';renderGymPick(true);$('#fg').focus()}
-    $('#fg').dispatchEvent(new Event('change'))});
-  $('#fg').addEventListener('change',()=>{for(const r of $('#rows').children){const v=r.querySelector('.exs').value;if(v&&v!=='__new')r.querySelector('.hint').textContent=hintFor(v)}});
+    $('#fg').dispatchEvent(new Event('change',{bubbles:true}))});
   $('#fc').onchange=e=>{const w=getWorkouts().find(x=>x.id===e.target.value);if(w){$('#rows').replaceChildren(...(w.items||[]).map(it=>workoutRow({...it,wt:wtOf(it)})));renum();initRows();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
 }
