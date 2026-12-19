@@ -26,14 +26,16 @@ test('SEO-08: public language pages and the app load the bundled Latin and Cyril
 
 test.describe('versioned font offline',()=>{
   test.use({serviceWorkers:'allow'});
-  test('SEO-08: a fresh offline view still loads Inter from the service-worker cache',async({page,context,repo,errors})=>{
-    repo.data.profile.onb='2026-12-10';
+  // This fresh, unsigned context needs no diary API mock. Its network routing
+  // interferes with offline service-worker navigation in Playwright Firefox.
+  test('SEO-08: a fresh offline view still loads Inter from the service-worker cache',async({page,context,errors})=>{
     await page.goto('/app/#progress');
     await page.evaluate(()=>navigator.serviceWorker.ready);
     await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller))).toBe(true);
     await context.setOffline(true);
     try {
       await page.reload();
+      expect(await page.evaluate(()=>navigator.onLine)).toBe(false);
       const faces=await page.evaluate(async()=>{
         const local=await document.fonts.load('700 18px Inter','Тренировки');
         return local.filter(f=>f.status==='loaded').length;

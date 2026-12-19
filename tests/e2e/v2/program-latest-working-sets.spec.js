@@ -11,7 +11,8 @@ test('program latest result lists all working sets and never counts warmups as t
     days:[{items:[{id,ex,plan:[{s:3,r:8,raw:'3×8'}]}]}],done:dates.map((date,i)=>({date,w:i+1,d:0,wid:`qa-sets-${i}`}))}];
   await withToken(page);
   await page.addInitScript(()=>{localStorage.setItem('lia_lang','ru');localStorage.setItem('lia_disc','1');});
-  if(info.project.name==='mobile')await page.setViewportSize({width:320,height:740});
+  const exportRoute=info.project.name==='desktop';
+  if(!exportRoute)await page.setViewportSize({width:320,height:740});
   await page.goto('/app/#journal');
   const report=page.locator('#jres .gprog').first(), summary=report.locator('.pgrx>li summary').first();
   const facts=summary.locator('[data-qa=latest-work-sets], .pgrxfl > span:last-child').last();
@@ -19,8 +20,9 @@ test('program latest result lists all working sets and never counts warmups as t
   for(const expected of ['75 кг','85 кг'])await expect(facts).toContainText(expected);
   await expect(facts).not.toContainText(/(?:22|26|36) кг/);
   expect(repo.puts).toHaveLength(0);
-  if(info.project.name!=='desktop'){
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  if(!exportRoute){
+    expect(await page.evaluate(()=>({viewport:window.innerWidth,content:document.documentElement.scrollWidth})))
+      .toEqual({viewport:320,content:320});
     return; // print and XLSX exercise the desktop export route
   }
   const [download]=await Promise.all([page.waitForEvent('download'),report.locator('[data-pxlsx]').click()]);
