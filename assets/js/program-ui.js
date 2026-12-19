@@ -14,7 +14,7 @@ import {assistanceNote, localProgramReport, PERIOD_NOTE, reportMetricText} from 
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
 import {stepFor} from './live-ui.js';
-import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';
+import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, restDaysOf, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';
 import {sportScheduleEntries} from './sport-schedule.js';
 import {sportPlanContract} from './sport-plan.js';
 import {SPORTS} from './session.js';
@@ -57,6 +57,13 @@ export function initProgram(ctx) {
   });
   $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus(); } }, true);
   const programBody = $('#pg_body');
+  programBody.addEventListener('click', e => {
+    const b = e.target.closest('[data-rest-clear]'), p = activeProgram();
+    if (!b || !p || !C.canWrite()) return;
+    if (!C.change({t: 'program-rest', id: p.id, date: b.dataset.restClear, on: false})) return;
+    $('#pg_rest [name="restDate"]')?.focus();
+    C.receipt('День отдыха снят');
+  });
   programBody.addEventListener('change', e => {
     if (e.target.name !== 'slot' || e.target.form?.id !== 'pg_schedule') return;
     scheduleSelection = e.target.value;
@@ -64,6 +71,15 @@ export function initProgram(ctx) {
   });
   programBody.addEventListener('submit', e => {
     if (e.target.id === 'pg_sport_schedule') { handleSportSchedule(e); return; }
+    if (e.target.id === 'pg_rest') {
+      e.preventDefault();
+      const p = activeProgram(), date = e.target.elements.restDate.value;
+      if (!p || !C.canWrite() || !scheduleDate(date)) return;
+      if (!C.change({t: 'program-rest', id: p.id, date, on: true})) return;
+      $('#pg_rest [name="restDate"]')?.focus();
+      C.receipt('День отдыха отмечен');
+      return;
+    }
     if (e.target.id !== 'pg_schedule') return;
     e.preventDefault();
     const form = e.target, p = activeProgram(), [w,d] = scheduleSelection.split(':').map(Number);
@@ -355,7 +371,16 @@ function scheduleHTML(p, can) {
     <label class="f">Время (необязательно)<input type="time" name="time" value="${esc(time || '')}"></label></div>
     <label class="ch"><input type="checkbox" name="weekly"> Повторять в этот день недели, если дата ещё не назначена</label>
     <div class="acts"><button class="primary" type="submit" value="save">Сохранить дату</button><button class="ghost" type="submit" value="clear" formnovalidate${value?'':' hidden'}>Снять дату</button></div></form>` : ''}
+    ${restHTML(p, can)}
   </section>`;
+}
+// UX-03 · Q3: день отдыха отмечается явно; без отметки «Сегодня» не выдаёт пустой день за отдых
+function restHTML(p, can) {
+  const days = restDaysOf(C.PR(), p.id).filter(d => d >= C.today());
+  return `<div class="pg-rest" data-pg-rest><h4>Дни отдыха</h4>
+    ${days.length ? `<ul class="pg-schedule-list">${days.map(d=>`<li><time datetime="${esc(d)}">${esc(dLong(d))}</time><span>День отдыха</span>${can ? `<button class="ghost sm" type="button" data-rest-clear="${esc(d)}">Снять</button>` : ''}</li>`).join('')}</ul>` : '<p class="note">Дни отдыха не отмечены. «Сегодня» покажет день отдыха только в отмеченную дату.</p>'}
+    ${can ? `<form id="pg_rest"><label class="f">Дата дня отдыха<input type="date" name="restDate" min="${esc(C.today())}" required></label>
+    <div class="acts"><button class="ghost" type="submit">Отметить день отдыха</button></div></form>` : ''}</div>`;
 }
 const calendarSports = SPORTS.filter(s=>sportPlanContract(s.id)?.version===1);
 const workoutSportName = id => calendarSports.find(s=>s.id===id)?.n || '';
@@ -539,6 +564,9 @@ const plTxt = pl => pl.raw || `${pl.s}×${pl.r}`;
 const partTxt = x => x.sets?.length ? x.sets.map(q => `${q.r}${+q.w > 0 ? `×${fmt(+q.w)}` : ''}`).join(', ') : `${x.s} × ${isHold(x.ex) ? secT(x.r) : x.r}${x.w > 0 ? ` · ${fmt(x.w)} кг` : ''}`;
 const ST = {ok: ['✓', 'по плану'], dev: ['≈', 'с отклонением от плана'], nodata: ['?', 'нет данных о весе'], under: ['↓', 'меньше плана'], miss: ['—', 'не сделано']};
 const SS = {done: ['Выполнена', 'up'], part: ['Частично', 'warn']};
+// UX-10: перевыполнение видно отдельно от «по плану»; объём и соблюдение условий не меняются
+const overTxt = o => t('Сверх плана: {0}', [o.sets > 0 ? `+${o.sets} ${plural(o.sets, 'подход', 'подхода', 'подходов')}` : '', o.reps ? 'больше повторов' : '',
+  o.w ? (o.assist ? 'меньше помощи' : 'вес выше плана') : ''].filter(Boolean).join(', '));
 function factHTML(p, W) {
   const F = planFact(p, W);
   if (!F.sessions.length) return '<p class="note">План и факт появятся после первой тренировки по программе.</p>';
@@ -546,7 +574,7 @@ function factHTML(p, W) {
     <p class="note">Выполненный объём: <b>${F.volume} из ${F.setsPlan}</b>${F.volumePct != null ? ` (${Math.round(F.volumePct * 100)} %)` : ''} · Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)} %)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
     ${[...F.sessions].reverse().map(s => `<article class="panel pfs" aria-label="${esc(dLong(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}">
       <div class="pfsh"><div><h4>${esc(dLong(s.date))}</h4><p class="note">Неделя ${s.w} · ${esc(dayName(p, s.d))}</p></div><span class="pfst ${SS[s.status][1]}">${SS[s.status][0]}</span></div>
-      <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}"><div class="pfn"><b>${esc(r.ex)}</b>${r.sub?.from ? `<small class="pgsub">${esc(t('у тренера: {0}', r.sub.from))}</small>` : ''}${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${whyTxt(r) ? `<small class="pgsub">${esc(whyTxt(r))}</small>` : ''}${r.notes?.length ? `<small class="pgsub">${esc(r.notes.join(' · '))}</small>` : ''}${r.sets.dev ? `<small class="pgsub">${esc(r.sets.excessAssist ? assistanceNote(r.sets.excessAssist) : t('{0} подх. с меньшим весом', r.sets.dev))}</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
+      <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}${r.over ? ' pf-over' : ''}"><div class="pfn"><b>${esc(r.ex)}</b>${r.over ? `<small class="pgsub pgover">${esc(overTxt(r.over))}</small>` : ''}${r.sub?.from ? `<small class="pgsub">${esc(t('у тренера: {0}', r.sub.from))}</small>` : ''}${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${whyTxt(r) ? `<small class="pgsub">${esc(whyTxt(r))}</small>` : ''}${r.notes?.length ? `<small class="pgsub">${esc(r.notes.join(' · '))}</small>` : ''}${r.sets.dev ? `<small class="pgsub">${esc(r.sets.excessAssist ? assistanceNote(r.sets.excessAssist) : t('{0} подх. с меньшим весом', r.sets.dev))}</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
         <span class="pfm" title="${ST[r.st][1]}"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></span>
         <dl class="pfpf"><div><dt>План</dt><dd>${esc(plTxt(r.plan))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
           <div><dt>Подходы</dt><dd>${r.sets.done} / ${r.sets.plan}</dd></div></dl></li>`).join('')}</ul>

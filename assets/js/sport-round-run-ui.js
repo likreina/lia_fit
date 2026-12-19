@@ -1,8 +1,9 @@
-// Local round runner isolated by the existing profile and test-channel key mapping.
+// Round runner. The device copy keeps the timer between reloads; the diary copy (SP-08, round-run)
+// syncs the marks between devices. The further state wins, so a replay never doubles a round.
 import {esc} from './core.js';
 import {tr,t} from './i18n.js';
 import {mmss} from './session.js';
-import {elapsedRound,observedRoundReview,initialRoundRun,roundAt,stepRoundRun,totalRounds,validRoundRun} from './sport-round-run.js';
+import {elapsedRound,observedRoundReview,initialRoundRun,readRoundRun,roundAt,roundRunOp,roundRunStep,stepRoundRun,totalRounds,validRoundRun} from './sport-round-run.js';
 
 export function openSportRoundRun(root,C,entry,close) {
   const rows=entry.plan.rows, goal=totalRounds(rows), key='lia_sport_round_'+entry.id;
@@ -11,9 +12,12 @@ export function openSportRoundRun(root,C,entry,close) {
     const saved=JSON.parse(localStorage.getItem(key)||'null');
     if (saved?.rev===entry.rev && (saved.v===undefined||saved.v===1) && validRoundRun(rows,saved.run)) state=saved.run;
   } catch { local=false; }
-  function store() {
+  const synced=readRoundRun(C.PR(),entry);
+  if (synced && roundRunStep(synced)>roundRunStep(state)) state=synced;
+  function store(reset=false,prior=null) {
     try {localStorage.setItem(key,JSON.stringify({v:1,rev:entry.rev,run:state}));local=true;}
     catch {local=false;}
+    if (C.canWrite()) C.change(roundRunOp(entry,state,prior,reset));
   }
   function draw(action) {
     clearInterval(timer);
@@ -24,7 +28,7 @@ export function openSportRoundRun(root,C,entry,close) {
     const observed=observedRoundReview(rows,state);
     const count=state.full+state.partial+state.skipped;
     const amount=n=>n===undefined?'—':String(n);
-    const comparison=!comparing?'':`<section aria-label="${esc(tr('План и факт'))}"><p class="note">${esc(tr('Измерения только с этого устройства.'))}</p>
+    const comparison=!comparing?'':`<section aria-label="${esc(tr('План и факт'))}"><p class="note">${esc(tr('Время раундов — с того устройства, где их отмечали.'))}</p>
       ${count>observed.length?`<p class="note">${esc(tr('Для старых отметок время отдельных раундов недоступно.'))}</p>`:''}
       ${observed.length?`<div style="overflow:auto"><table data-round-observed><thead><tr>${['Движение','Номер повтора','План, с','Факт, с','Отдых по плану, с','Отдых, факт, с','Статус'].map(x=>`<th scope="col">${esc(tr(x))}</th>`).join('')}</tr></thead><tbody>${observed.map(({fact,row})=>`<tr>
         <th scope="row">${esc(row.label||t('Раунд {0}',rows.indexOf(row)+1))}</th><td>${fact.occurrence}</td>
@@ -69,7 +73,7 @@ export function openSportRoundRun(root,C,entry,close) {
       if (a==='compare') {comparing=!comparing;draw(a);return;}
       if (a==='close') {clearInterval(timer);close();return;}
       const next=a==='restart'?initialRoundRun():stepRoundRun(rows,state,a,Date.now());
-      if (next!==state) {state=next;store();draw(a);}
+      if (next!==state) {state=next;store(a==='restart',readRoundRun(C.PR(),entry));draw(a);}
     });
     const focus=action==='compare'?'[data-act=compare]':action==='start'?'[data-act=partial]':phase==='rest'?'[data-act=advance]':'[data-act=start], [data-act=close]';
     panel.querySelector(focus)?.focus();
