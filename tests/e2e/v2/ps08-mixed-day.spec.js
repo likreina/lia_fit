@@ -45,7 +45,7 @@ test('PS08 strength and run appear in time order and completion consumes each sl
   await page.locator('[data-pgstart]').click();
   await expect(page.locator('#lv')).toContainText('Присед в Смите глубокий');
   await page.locator('#lv_set_action').click();
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_set_action[data-live-action=finish]').click();
   await page.locator('#lve_asis').click();
   await expect.poll(()=>repo.data.workouts.length).toBe(2);
   await page.goto('/app/#progress');

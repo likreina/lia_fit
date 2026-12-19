@@ -15,7 +15,7 @@ test('история 47×5 не подставляется к 20 повторе�
   await withToken(page);
   await page.goto('/app/');
   await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
-  await expect(page.locator('#lv .lv-ref-past')).toContainText('47×5');
+  await expect(page.locator('#lv .lv-ref-past')).toContainText('47 кг × 5 повторов');
   await expect(page.locator('#lv .lv-ref-rec')).toHaveCount(0);
   const w = page.locator('#lv [data-f=w]').first();
   await expect(w).toHaveAttribute('placeholder', '');
@@ -54,7 +54,7 @@ test('использует следующий доступный вес на т�
   await page.goto('/app/#program');
   await page.locator('[data-pgo]').first().click();
   const rec=page.locator('#lv .lv-ref-rec');
-  await expect(page.locator('#lv .lv-ref-past')).toContainText('12,5×15');
+  await expect(page.locator('#lv .lv-ref-past')).toContainText(/12,5 кг(?: на ногу)? × 15 повторов/);
   await expect(rec).toContainText('15 кг');
   await rec.click();
   await expect(page.locator('#lv [data-f=w]').first()).toHaveValue('15');
@@ -76,8 +76,7 @@ test('Программы: «Следующая» не называет прош�
   await page.goto('/app/#program');
   const li=page.locator('.ux08-exercises > li');
   await expect(li.nth(0)).toContainText('3×20');
-  await expect(li.nth(0).locator('.ux08-load-hint')).toHaveText('Совет (оценка): 22,5 кг');
-  await expect(li.nth(0).locator('.ux08-load-hint')).not.toContainText('47 кг');
+  await expect(li.nth(0).locator('.ux08-load-hint')).toHaveText('Совет (оценка): 22,5 кг · По записи от 10.12: 47 кг × 5 повт.');
   await expect(li.nth(1).locator('.ux08-load-hint')).toContainText('15 кг');
   expect(repo.puts).toHaveLength(0);
 });

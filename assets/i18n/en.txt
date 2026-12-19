@@ -3561,3 +3561,12 @@ Workouts: +{0} kcal
 No steps logged today
 Goal: {0} steps
 Copy the step count from your phone or watch.
+Latest weight measurement
+First weight recorded in the diary
+Weight advice
+Estimate for today
+Target for progress
+Both modes use working sets. One estimates the weight for your planned reps; the other suggests a load above your recent result.
+Comparable workout
+Target: {0} × {1}
+Based on {0}: {1} kg × {2} reps

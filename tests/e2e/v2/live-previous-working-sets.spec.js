@@ -18,7 +18,7 @@ for(const nested of [false,true])test(`Live previous result shows only working s
   await page.goto('/app/#progress');
   await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
   const visible=await showWorkoutTable(page);
-  await expect(visible.locator('[data-live-row] .lv-table-ref > span')).toHaveText(['—','65×8','75×6','85×4']);
+  await expect(visible.locator('.lv-ref-past [data-live-reference-value]')).toHaveText(['65 кг × 8 повторов','75 кг × 6 повторов','85 кг × 4 повтора']);
   for(const field of await visible.locator('[data-live-row] [data-f=w]').all())await expect(field).toHaveValue('');
   expect(repo.puts).toHaveLength(0);
   expect(errors).toEqual([]);

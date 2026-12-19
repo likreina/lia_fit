@@ -3,6 +3,7 @@
 import {esc, fmt, num, legacyFixes, findRow, dShort, gymName, WTL} from './core.js';
 import {legacyChanges, fixApplicable} from './legacy-fix.js';
 import {t,tr} from './i18n.js';
+import {adviceMode, saveAdviceMode} from './advice-mode.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, openOnboard} from './onboard.js';
 import {changesForSport} from './sport-settings.js';
@@ -110,6 +111,8 @@ export function initProfile(ctx) {
     const t = e.target;
     if (t.matches('[data-gt]')) { const f = t.closest('form'), tx = t.value === 'text'; f.querySelector('[data-gtx]').hidden = !tx; f.querySelector('[data-gtw]').hidden = t.value !== 'time'; for (const x of f.querySelectorAll('[data-gm],[data-gu]')) x.closest('.f').hidden = tx; return; }
     if (t.id === 'pf_rest') { lss('lia_restauto', t.checked ? '1' : '0'); C.flash(t.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'); }
+    else if (t.id === 'pf_advice') { if (saveAdviceMode(t.value)) C.localReceipt('Сохранено');
+      else { t.value = adviceMode(); C.flash('Не удалось сохранить на устройстве'); } }
     else if (t.id === 'pf_burn') { if (lss('lia_addburn', t.checked ? '1' : '0')) C.localReceipt('Сохранено');
       else { t.checked = !t.checked; C.flash('Не удалось сохранить на устройстве'); } }
   });
@@ -138,8 +141,8 @@ export function renderProfile() {
     <div class="pf-group">
       <h4><a href="#body">Вес и замеры</a></h4>
       <dl class="pfdl pf-pair">
-        ${row('Вес сейчас', last ? `${fmt(last.w)} кг · ${dD(last.date)}` : '')}
-        ${row('Вес на старте', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : '')}
+        ${row('Последний замер веса', last ? `${fmt(last.w)} кг · ${dD(last.date)}` : '')}
+        ${row('Первый замер веса в дневнике', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : '')}
       </dl>
     </div>
     <div class="pf-group">
@@ -162,6 +165,14 @@ export function renderProfile() {
     <p class="note">Итоги программы — в разделе «Тренировки → Журнал», там же сводка за любой период.</p>
     <p class="ovl" id="pf_wgl">Тренировок в неделю — цель</p>
     <div class="chips pfchips" role="group" aria-labelledby="pf_wgl">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="chip" data-pfwg="${n}" aria-pressed="${n === wg}">${n}</button>`).join('')}</div>
+    <div class="f">
+      <label for="pf_advice">Совет по весу</label>
+      <select id="pf_advice" aria-describedby="pf_advice_hint">
+        <option value="realistic" ${adviceMode() === 'realistic' ? 'selected' : ''}>Оценка на сегодня</option>
+        <option value="progress" ${adviceMode() === 'progress' ? 'selected' : ''}>Цель для роста</option>
+      </select>
+      <p class="note" id="pf_advice_hint">Оба режима учитывают рабочие подходы. Первый оценивает вес на нужное число повторов, второй предлагает нагрузку выше недавнего результата.</p>
+    </div>
     <label class="fdonly"><input type="checkbox" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}> Таймер отдыха запускается сам после подхода</label>
     <label class="fdonly"><input type="checkbox" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}> Добавлять расход на тренировках к норме калорий</label>
   </section>

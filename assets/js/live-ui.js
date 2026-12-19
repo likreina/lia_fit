@@ -12,11 +12,12 @@ import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
 export {liveItems};
 import {recView} from './engine-view.js';
 import {programLoadView} from './engine-view.js';
+import {adviceMode} from './advice-mode.js';
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
-import {tr,t} from './i18n.js';
+import {getLang,tr,t} from './i18n.js';
 import {profile,isDemo} from './profiles.js';
 import {mountWorkoutLayout,exerciseNavHtml,ux,ue,uxIcon,workoutConditions} from './v2/live-workout.js';
 
@@ -127,12 +128,6 @@ export const WT_HEAD = {arm: 'кг на руку', leg: 'кг на ногу', to
 const stepOf = e => fallback(pref('stepByMachine',stepKey(e)),stepsMap()[stepKey(e)]) || defaultStep(e.ex);
 /** Шаг веса упражнения: свой (по упражнению и тренажёру) или по снаряду из справки. */
 export const stepFor = stepOf;
-// ближайшие собираемые веса: 31 при шаге 2,5 → [30, 32.5]; кратный шагу → null
-export function snapPair(w, step) {
-  if (!(w > 0) || !(step > 0)) return null;
-  const q = w / step, lo = Math.floor(q + 1e-9) * step, hi = Math.ceil(q - 1e-9) * step;
-  return Math.abs(q - Math.round(q)) < 1e-6 ? null : [+lo.toFixed(3), +hi.toFixed(3)];
-}
 // Выбранный подход известен только в текущей вкладке; в сохранённом черновике нет курсора.
 const overviewSelection = new WeakMap();
 function selectOverviewExercise(target) {
@@ -196,7 +191,7 @@ function dismissWorkoutInner(field) {
     trigger?.focus();return true;
   }
   if(!$('#lv_details').hidden){titlePanel(false);return true;}
-  if(document.documentElement.classList.contains('kbopen')&&field.matches('input,textarea')){field.blur();return true;}
+  if((document.documentElement.classList.contains('kbopen')&&field.matches('input,textarea'))||field.matches('#lv input[data-f]:not([readonly])')){field.blur();return true;}
   if(correction?.session===S&&correction){closeCorrection();return true;}
   return false;
 }
@@ -283,13 +278,18 @@ function hist(e) {
   return {rows: same.length ? same : all, exact: !!same.length || !all.length};
 }
 const workingFacts = row => workoutFacts(row).filter(set => !set.wu && set.k !== 'w' && set.r > 0);
-function lastWorkout(rows) {
+function lastWorkout(rows, targetReps=0) {
   const eligible = rows.map(row => ({row, facts: workingFacts(row)})).filter(x => x.facts.length);
   if (!eligible.length) return null;
-  const d = eligible.reduce((m, {row:r}) => r.date > m.date || (r.date === m.date && r.wid > m.wid) ? r : m, eligible[0].row);
-  const sets = eligible.filter(({row:r}) => r.wid === d.wid).flatMap(({facts}) =>
+  const latest = eligible.reduce((m, {row:r}) => r.date > m.date || (r.date === m.date && r.wid > m.wid) ? r : m, eligible[0].row);
+  const distance=(facts)=>Math.min(...facts.map(s=>Math.abs(s.r-targetReps)));
+  const lastFacts=eligible.filter(x=>x.row.wid===latest.wid).flatMap(x=>x.facts);
+  const close=targetReps>0?eligible.filter(x=>distance(x.facts)<=Math.max(2,targetReps/4)&&Date.parse(latest.date)-Date.parse(x.row.date)<=21*86400000):[];
+  const d=close.sort((a,b)=>distance(a.facts)-distance(b.facts)||b.row.date.localeCompare(a.row.date)||String(b.row.wid).localeCompare(String(a.row.wid)))[0]?.row||latest;
+  const picked=distance(lastFacts)<=Math.max(2,targetReps/4)?latest:d;
+  const sets = eligible.filter(({row:r}) => r.wid === picked.wid).flatMap(({facts}) =>
     facts.flatMap(s => Array.from({length: Math.max(1, s.s || 1)}, () => ({w:s.w, r:s.r}))));
-  return {date:d.date, gym:d.gym, sets};
+  return {date:picked.date, gym:picked.gym, sets, comparable:picked.wid!==latest.wid};
 }
 const sx = s => s && s.r > 0 ? (s.w > 0 ? `${fmt(s.w)}×${s.r}` : `${s.r}`) : '—';
 
@@ -397,10 +397,26 @@ function recordValue(e,h,selected) {
   if(!(reps>0))return 0;
   return h.rows.reduce((best,x)=>Math.max(best,...(x.sets?.length?x.sets:[x]).filter(r=>r.w>0&&r.r>=reps).map(r=>r.w)),0);
 }
-function guide(e,selected,h,pv,pp,lw,index) {
+function referenceRow(key,icon,sets,units,repeat=1,date='') {
+  const values=new Map();
+  const lang=getLang(), i=lang==='en'?1:lang==='de'?2:0, rule=new Intl.PluralRules(lang);
+  const scope={arm:['на руку','per arm','je Arm'],leg:['на ногу','per leg','je Bein'],
+    implementWeight:['за гантель','per dumbbell','je Hantel'],assistance:['помощи','assistance','Unterstützung']};
+  const plural=(n,ru,en,de)=>[ru[rule.select(n)]||ru.other,en[n===1?0:1],de[n===1?0:1]][i];
+  for(const set of sets){
+    const r=Number(set?.r), w=Number(set?.w);if(!(r>0))continue;
+    const side=units.r==='repsLeg'?scope.leg[i]:units.r==='repsArm'?scope.arm[i]:'';
+    const reps=units.r==='seconds'?formatHoldDuration(r):fmt(r)+' '+plural(r,{one:'повтор',few:'повтора',other:'повторов'},['rep','reps'],['Wiederholung','Wiederholungen'])+(side?' '+side:'');
+    const hasWeight=set.w!=null&&set.w!==''&&Number.isFinite(w)&&(w>0||units.w==='assistance');
+    const value=(hasWeight?fmt(w)+' '+tr('кг')+(scope[units.w]?' '+scope[units.w][i]:'')+' × ':'')+reps;
+    values.set(value,(values.get(value)||0)+repeat);
+  }
+  if(!values.size)return '';
+  return `<div class="lv-ref lv-reference-row ${key==='coach'?'lv-ref-coach':'lv-ref-past'}"><span>${uxIcon(icon)} ${key==='comparable'?esc(tr('Сопоставимая тренировка')):ue(key)}${date?' · '+esc(dShort(date)):''}:</span><span>${[...values].map(([value,n])=>`<b data-live-reference-value>${esc((n>1?fmt(n)+' '+plural(n,{one:'подход',few:'подхода',other:'подходов'},['set','sets'],['Satz','Sätze'])+' · ':'')+value)}</b>`).join('')}</span></div>`;
+}
+function guide(e,selected,h,pp,index) {
   const best=recordValue(e,h,selected);
   const reference=(key,icon,value,cls='')=>`<span class="lv-ref ${cls}">${uxIcon(icon)}${ue(key)}: <b>${esc(value)}</b></span>`;
-  const prev=pv&&h.exact?`<span class="lv-ref lv-ref-past">${uxIcon('clock')}${ue('previous')}${lw?.date?' '+dShort(lw.date):''}: <b>${esc(sx(pv))}</b></span>`:'';
   let rec='';
   if(selected&&!selected.done&&selected.k!=='w'){
     if(pp?.r>0){
@@ -410,7 +426,7 @@ function guide(e,selected,h,pv,pp,lw,index) {
       else if(guide.kind!=='coach') rec=`<span class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</span>`;
     }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></button>`;
   }
-  return [pp&&pp.r>0?reference('coach','clip',pp.w==null?pp.r:`${fmt(pp.w)} × ${pp.r}`,'lv-ref-coach'):'',rec,prev,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
+  return [rec,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
 }
 function stepHTML(e, i, step) {
   const other = !STEPS.includes(step);
@@ -456,7 +472,7 @@ function plannedLoad(e,k,h=hist(e)) {
   const fixed=pp?.w??e.plan?.w;
   const plan=reps>0?{s:sets,r:reps,raw:pp?'':e.plan?.raw}:null;
   const guide=fixed!=null&&fixed!==''&&Number.isFinite(Number(fixed))?{kind:'coach',w:Number(fixed)}:
-    programLoadView(liveW(C.W()),h.exact?h.rows:[],{plan,step:stepOf(e),today:C.today(),gym:S?.gym,entry:e}).guide;
+    programLoadView(liveW(C.W()),h.exact?h.rows:[],{plan,step:stepOf(e),today:C.today(),gym:S?.gym,entry:e,adviceMode:adviceMode()}).guide;
   return {plan,guide};
 }
 function showNext(e,i) {
@@ -467,23 +483,11 @@ function showNext(e,i) {
     ${count?`<small data-next-plan translate="no">${esc(t('План: {0}',count))}</small>`:''}
     <small data-next-weight translate="no">${esc(planWeightText(guide,wtOf(e),isAssistW(e),e))}</small></span>${uxIcon('right')}</button>`;
 }
-function snapHint(pair,k) {
-  if(!pair)return '';
-  return `<small class="lvsnap">${esc(tr('Не собрать'))}: <button type="button" class="link" data-snap="${pair[0]}" data-k="${k}">${esc(fmt(pair[0]))}</button> · <button type="button" class="link" data-snap="${pair[1]}" data-k="${k}">${esc(fmt(pair[1]))}</button></small>`;
-}
-function updateSnap(ex,k,li) {
-  const set=ex.sets[k], row=li.querySelector(`[data-live-snap="${k}"]`);
-  if(!row||!set)return;
-  const e=editFor(ex,set)?.value||set, pair=snapPair(num(e.w),stepOf(ex));
-  row.hidden=!pair;
-  const html=snapHint(pair,k), target=row.querySelector('td:last-child');
-  if(target.innerHTML!==html)target.innerHTML=html;
-}
 function exHTML(e, i) {
   const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected), timed=isHold(e.ex);
   const base=resolve(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
   const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0);
-  const h=hist(e), lw=lastWorkout(h.rows), plans=planSets(e.plan)||[], last=h.exact?(lw?.sets || []):[];
+  const h=hist(e), lw=lastWorkout(h.rows,Number(e.plan?.r)||0), plans=planSets(e.plan)||[], last=h.exact?(lw?.sets || []):[];
   const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
   let previousIndex=0;
   const previous=e.sets.map(set=>set.k==='w'?null:last[previousIndex++]);
@@ -491,7 +495,11 @@ function exHTML(e, i) {
   const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;
   const assignment=exerciseAssignment(e);
   const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',workoutConditions(exerciseConditionLabels(e).join(', '))].filter(Boolean).join(' · ');
-  const tech=C.hasTech?.(e.ex), guideHTML=relevant>=0?guide(e,selected,h,prevAt(relevant),planAt(relevant),lw,relevant):'';
+  const tech=C.hasTech?.(e.ex), guideHTML=[
+    referenceRow('coach','clip',plans.length?plans:[planAt(0)],units,plans.length?1:Math.max(1,Number(e.plan?.s)||1)),
+    referenceRow(lw?.comparable?'comparable':'previous','clock',last,units,1,lw?.date),
+    relevant>=0?guide(e,selected,h,planAt(relevant),relevant):'',
+  ].join('');
   const amb=e.sets.some(s=>C.ndAmb({...e,w:s.w}));
   let wn=0;
   return `<li class="lvx" id="lv_ex_${i}" data-i="${i}" ${active?'':'hidden'}>
@@ -523,18 +531,17 @@ function exHTML(e, i) {
       `<div class="lv-set-heading"><strong>${ue('noSets')}</strong><p class="note">${ue('noSetsHint')}</p></div>`):''}
     ${guideHTML?`<div class="lv-guides">${guideHTML}</div>`:''}
     ${focus?`<div class="lv-set-badges" role="group" aria-label="${ue('setsLabel')}">${e.sets.map((set,k)=>{
-      const pv=prevAt(k), pp=planAt(k), label=set.k==='w'?tr('Р'):set.k==='d'?tr('Д'):'';
-      return `<button type="button" data-live-select-set="${k}" aria-pressed="${set===selected}" aria-label="${ue(set.done?'editSet':'selectSet',k+1)}" class="${set.done?'is-done':!pp?'is-estimate':''}">${label?`<i>${esc(label)}</i>`:''}${esc(set.done?sx(set):pp?sx(pp):pv?sx(pv):sx(set))}</button>`;
+      const pp=planAt(k), label=set.k==='w'?tr('Р'):set.k==='d'?tr('Д'):String(numberOf(e,k));
+      return `<button type="button" data-live-select-set="${k}" aria-pressed="${set===selected}" aria-label="${ue(set.done?'editSet':'selectSet',k+1)}" class="${set.done?'is-done':!pp?'is-estimate':''}">${label?`<i>${esc(label)}</i>`:''}${set.done?esc(sx(set)):''}</button>`;
     }).join('')}</div>`:''}
     ${catalogOf(e.ex)?.band?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands||[]).length
       ?C.PR().bands.map(x=>`<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band===x.id}" title="${esc(x.n)}: ${x.lo?esc(fmt(x.lo))+'–':'до '}${esc(fmt(x.hi))} кг">${esc(x.n)} · ${x.lo?esc(fmt(x.lo))+'–':''}${esc(fmt(x.hi))} кг</button>`).join('')
       :BANDS.map(([k,n,lo,hi,c])=>`<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band||bandOf(e))===k}"><i style="background:${c}"></i>${esc(tr(n.split(' ')[0]))} · ${lo}–${hi} ${esc(tr('кг'))}</button>`).join('')}</div>`:''}
     ${!weightOn&&e.sets.length?`<button type="button" class="lv-add-weight ghost" data-live-weight>+ ${ue('extra')}</button>`:''}
-    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col">${ue('coach')} / ${ue('previous')}</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
+    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
     ${e.sets.map((s,k)=>{
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
-      const sp=!free&&!readonly?snapPair(num(source.w),step):null;
       const needWeight=!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0;
       const placeholderW=!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
       const holdText=timed?invalidHold.get(buffer||s):undefined;
@@ -542,17 +549,15 @@ function exHTML(e, i) {
       const hintReps=timed?formatHoldDuration(placeholderR):placeholderR;
       const rowHidden=focus&&s!==selected;
       return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><button type="button" class="lvst" data-st="${k}" ${s.done?'disabled':''} aria-label="${esc(t('Подход {0}: {1}. Сменить тип',k+1,SET_T[sk]))}">${lab}</button></th>
-        <td class="lv-table-ref">${pp?.r>0?`<b class="lv-table-plan">${esc(sx(pp))}</b>`:''}<span>${esc(sx(pv))}</span></td>
         <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
           <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
-          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w===''?'':fmt(source.w))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
+          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w==null?'':String(source.w).replace('.',fmt(0.5).charAt(1)))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
           <button type="button" class="lvpm" data-wd="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' +'+fmt(step),k+1,tr(e.ex))}">+</button></div></td>
         <td class="lvrc"><span class="lv-field-label">${ue(units.r)}</span><div class="lvw lv-rep-step">
           <button type="button" class="lvpm" data-rep-step="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' −1',k+1,tr(e.ex))}">−</button>
           <input inputmode="${timed?'text':'numeric'}" enterkeyhint="done" data-f="r" data-k="${k}" value="${esc(shownReps)}" placeholder="${esc(hintReps)}" ${readonly?'readonly':''} aria-invalid="${holdText!==undefined}" aria-label="${ue('labelSet',ux(units.r),k+1,tr(e.ex))}">
           <button type="button" class="lvpm" data-rep-step="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' +1',k+1,tr(e.ex))}">+</button></div>${timed?`<small class="note flag" data-hold-error ${holdText===undefined?'hidden':''}>${ue('holdInvalid')}</small>`:''}</td>
-        <td class="lv-table-check"><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="${ue(buffer?'saveEdit':s.done?'editSet':sk==='w'?'markedWarm':sk==='d'?'markedDrop':'mark',s.done?k+1:numberOf(e,k))}">${uxIcon('check')}</button></td></tr>
-        <tr class="lvcr" data-live-snap="${k}" ${!sp||rowHidden?'hidden':''}><td></td><td colspan="4">${snapHint(sp,k)}</td></tr>`;
+        <td class="lv-table-check"><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="${ue(buffer?'saveEdit':s.done?'editSet':sk==='w'?'markedWarm':sk==='d'?'markedDrop':'mark',s.done?k+1:numberOf(e,k))}">${uxIcon('check')}</button></td></tr>`;
     }).join('')}
     </tbody></table>
     ${focus&&selected&&!selected.done&&(prevAt(si)?.r>0)?`<p class="note lv-placeholder-note">${ue('placeholders')}</p>`:''}
@@ -589,8 +594,10 @@ function renderAction(){
   btn.hidden=!ex;cancel.hidden=!editing;
   $('#lv .lvfoot').classList.toggle('lv-correcting',editing);
   cancel.textContent=ux('cancelEdit');
+  const action=ex?editingAction(ex,s):null;
+  $('#lv_done').hidden=action==='finish'&&workoutIds().every(set=>set.done);
   if(!ex)return;
-  const k=ex.sets.indexOf(s), another=nextExerciseIndex(ex), action=editingAction(ex,s);
+  const k=ex.sets.indexOf(s), another=nextExerciseIndex(ex);
   const label=action==='correct'?'saveEdit':s?s.k==='w'?'markedWarm':s.k==='d'?'markedDrop':'mark':another>=0?'nextExercise':'finishLong';
   const icon=s&&action!=='correct'?uxIcon('check'):'';
   btn.innerHTML=icon+ue(label,k>=0?numberOf(ex,k):0);
@@ -923,7 +930,6 @@ function updateSetInput(input) {
   if(!valid)return;
   (copy?.value||set)[field]=raw===''?'':num(raw);
   if(!copy)save();
-  if(field==='w')updateSnap(ex,+input.dataset.k,li);
 }
 function changeStep(e,k,field,delta) {
   const s=e.sets[k], copy=editFor(e,s);if(!s||s.done&&!copy)return;
@@ -939,7 +945,6 @@ function changeStep(e,k,field,delta) {
     input.value=field==='w'?fmt(v[field]):timed?formatHoldDuration(v[field]):String(v[field]);
     input.setAttribute('aria-invalid','false');
     if(timed){const error=input.closest('td').querySelector('[data-hold-error]');if(error)error.hidden=true;}
-    if(field==='w')updateSnap(e,k,input.closest('.lvx'));
   }
   $('#lv_say').textContent=ux(exerciseUnits(e)[field])+' '+fmt(v[field]);
 }
@@ -1120,14 +1125,6 @@ export function initLive(ctx) {
     if(b.hasAttribute('data-step-reset')&&correction?.session!==S){setStep(ex,null);focusIn(i,'[data-stp]');return;}
     if(b.dataset.ok!=null){mark(ex,+b.dataset.ok,'table');return;}
     if(b.dataset.wd!=null||b.dataset.repStep!=null){changeStep(ex,+b.dataset.k,b.dataset.wd!=null?'w':'r',+(b.dataset.wd??b.dataset.repStep));return;}
-    if(b.dataset.snap!=null){
-      const k=+b.dataset.k, set=ex.sets[k], copy=editFor(ex,set);
-      if(set.done&&!copy)return;
-      (copy?.value||set).w=+b.dataset.snap;
-      if(copy)copy.badWeight=false;else save();
-      render();focusFields(i,k,'w');
-      $('#lv_say').textContent=ux(exerciseUnits(ex).w)+' '+fmt(+b.dataset.snap);return;
-    }
     if(correction?.session===S&&!b.hasAttribute('data-more')){
       $('#lv_say').textContent=ux('pendingCorrection');return;
     }

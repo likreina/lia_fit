@@ -17,7 +17,11 @@ for(const [lang,copy,value] of [
       localStorage.setItem('lia_lang',language);localStorage.setItem('lia_theme','dark');localStorage.setItem('lia_disc','1');
       localStorage.setItem('lia_steps',JSON.stringify({[key]:2.5}));
     },[lang,pull+'|'+mc]);
-    const record=pane=>expect(pane).toHaveText(copy);
+    const record=async pane=>{
+      await expect(pane).toContainText(copy+' · ');
+      await expect(pane).toContainText(lang==='ru'?'47 кг × 5 повт.':lang==='en'?'47 kg × 5 reps':'47 kg × 5 Wdh.');
+      await expect(pane).toContainText(/13/);
+    };
     await page.goto('/app/#program');
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
     await record(page.locator('.ux08-exercises li').nth(1).locator('.ux08-load-hint'));

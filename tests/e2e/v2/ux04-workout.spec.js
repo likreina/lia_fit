@@ -278,7 +278,7 @@ test('UX04 late IndexedDB read cannot overwrite a valid edit made after the read
 
 test('UX04 finishing inside Journal removes both workout layers without pushing another Journal',async({page,repo,errors})=>{
   const base=await setup(page,repo,{route:'journal',list:[exercise(A,[set(42,8,true)])]});
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_set_action[data-live-action=finish]').click();
   await page.locator('#lve_asis').click();
   await expect(page.locator('#lv')).toBeHidden();await expect(page.locator('#lvend')).toBeHidden();
   await expect.poll(()=>page.evaluate(()=>({step:history.state?.shellStep||0,path:location.hash}))).toEqual(base);

@@ -58,6 +58,20 @@ function exerciseCard(rows,machines,previous,owner){
   return `<section class="journal-training-exercise"><h3>${esc(it.ex)}</h3>${conditions}<table class="journal-training-sets" aria-label="${esc(it.ex)}"><tbody>${result}</tbody></table></section>`;
 }
 
+export function renderJournalStrengthPreview(items){
+  const groups=journalExerciseGroups(items);
+  if(!groups.length)return '';
+  return '<ul class="journal-row-preview" role="list">'+groups.map(({rows})=>{
+    const results=rows.flatMap(workoutFacts).map(part=>{
+      const raw=part.w1??part.w, weight=raw==null||raw===''?'':wTxt(part);
+      const reps=part.r==null||part.r===''||!count(part)?'':sr(part);
+      const kind=part.wu||part.k==='w'?tr('Разминка'):part.dr||part.k==='d'?tr('Дроп-сет'):'';
+      return [kind,reps,weight&&(isAssistW(part)?tr('Помощь')+': '+weight:weight),part.l].filter(Boolean).join(' · ');
+    }).filter(Boolean);
+    return '<li><strong>'+esc(tr(rows[0].ex))+'</strong>'+results.map(result=>'<small>'+esc(tr(result))+'</small>').join('')+'</li>';
+  }).join('')+'</ul>';
+}
+
 export function renderJournalStrengthDetail(w,machines,can,named){
   const items=w.items||[],id=esc(w.id),date=dLong(w.date),gym=gymName(w.gym);
   const duration=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength');

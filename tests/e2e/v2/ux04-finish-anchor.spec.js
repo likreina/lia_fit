@@ -67,7 +67,7 @@ for(const [width,height,targetY,userScroll,internalOrigin] of [[390,844,178,fals
         await page.mouse.click(point.x,point.y);
       }else await startJournalWorkout(page);
       expect(await page.evaluate(()=>history.state?.y??0)).toBe(targetY);
-      await page.locator('#lv_done').click();
+      await page.locator('#lv_set_action[data-live-action=finish]').click();
       await page.locator('#lve_asis').click();
       await expect(page.locator('#lv.on,#lvend.on,#lvmini:visible')).toHaveCount(0);
       await expect(page.locator('#sectionTitle')).toBeFocused();

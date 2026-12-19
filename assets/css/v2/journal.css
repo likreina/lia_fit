@@ -498,3 +498,10 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   text-decoration:underline;
   text-underline-offset:.15em;
 }
+
+#wk .journal-row-preview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px 16px; list-style:none; margin:0; padding:0 16px 12px; }
+#wk .journal-row-preview > li { display:grid; align-content:start; gap:2px; min-width:0; overflow-wrap:anywhere; }
+#wk .journal-row-preview small { color:var(--mute); font-size:var(--journal-caption); }
+@media (max-width:1023px) {
+  #wk .journal-row-preview { grid-template-columns:minmax(0,1fr); }
+}

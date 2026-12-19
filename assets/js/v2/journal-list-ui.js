@@ -5,7 +5,7 @@ import {fromAct,sportOf} from '../session.js';
 import {actCard} from '../activity-ui.js';
 import {journalDuration} from './journal-units.js';
 import {projectJournalWeeks,renderJournalWeekGroups} from './journal-week-groups.js';
-import {renderJournalStrengthDetail} from './journal-workout-detail.js';
+import {renderJournalStrengthDetail,renderJournalStrengthPreview} from './journal-workout-detail.js';
 
 export const journalKey=w=>w._act?'activity:'+w.id:String(w.id);
 export const journalPresentation=(w,can,machines,weight)=>w._act?actCard(w,can,weight):strengthJournal(w,machines,can);
@@ -52,7 +52,7 @@ export function renderJournalRows(records, allFiltered, can, machines, weight) {
         <span class="journal-row-sport" data-journal-sport-mark="${kind}" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">${icons[kind]}</svg></span>
         <span class="journal-row-text"><b${e.literal?' translate="no"':''}>${esc(e.title)}</b><span class="journal-meta">${esc(text)}</span>${sportText}</span>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
-      </button></article></li>`;
+      </button>${w._act?'':renderJournalStrengthPreview(w.items||[])}</article></li>`;
     },
   });
   return {html,entries};

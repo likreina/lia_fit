@@ -302,7 +302,7 @@ export function planWorkout(p, slot, W, gym = null, o = {}) {
     // другая машина, вес не переносим; на гравитроне вес — помощь, её не пересчитываем по повторам
     const otherGym = !!(last && gym && last.gym && last.gym !== gym && compKey(last, last.gym) !== compKey(last, gym));
     // записи в условиях последнего раза (тот же тренажёр и вариант) — ядро само берёт их группу
-    const load = last && !otherGym ? programLoadView(W, fam.filter(x => x.gym === last.gym && (compKey(x,x.gym)===compKey(last,last.gym))), {plan: {r: pl.r, s: pl.s, raw: pl.raw}, today: o.today, gym: last.gym, step: o.stepOf?.(last), entry: last}) : null;
+    const load = last && !otherGym ? programLoadView(W, fam.filter(x => x.gym === last.gym && (compKey(x,x.gym)===compKey(last,last.gym))), {plan: {r: pl.r, s: pl.s, raw: pl.raw}, today: o.today, gym: last.gym, step: o.stepOf?.(last), entry: last, adviceMode: o.adviceMode}) : null;
     const af=load?.autofill;
     const w0 = !last || otherGym ? (it.w ?? null) : af?.v ?? null;
     const same = ex;

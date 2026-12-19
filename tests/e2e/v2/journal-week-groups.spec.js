@@ -80,3 +80,29 @@ test('Archive 04 week totals honor date and sport URL filters through Back/Forwa
   expect(repo.puts).toHaveLength(0);
   expect(errors).toEqual([]);
 });
+
+test('list shows exact saved exercise sets before opening a workout on phone and desktop',async({page,repo,errors})=>{
+  await prepare(page,repo,320);
+  repo.data.workouts[0].items=[
+    {ex:'Жим штанги лёжа',sets:[{w:42.5,r:8},{w:35,r:11}]},
+    {ex:'Гравитрон',w:30,s:3,r:7},
+    {ex:'Нижний блок',w:20,s:3,r:6,wt:'arm'},
+    {ex:'Отжимания',w:null,s:2,r:6},
+  ];
+  await page.goto('/app/#journal');
+  await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
+  const item=page.locator('#wk [data-id="qa-jan-0"]');
+  const preview=item.locator('.journal-row-preview');
+  await expect(preview).toBeVisible();
+  await expect(item.locator('[data-card]')).toHaveAttribute('aria-expanded','false');
+  await expect(preview.locator('strong')).toHaveText(['Жим штанги лёжа','Гравитрон','Нижний блок','Отжимания']);
+  await expect(preview.locator('small')).toHaveText(['1×8 · 42,5 кг','1×11 · 35 кг','3×7 · Помощь: 30 кг','3×6 · 20 кг на руку','2×6']);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.setViewportSize({width:1280,height:800});
+  await expect(preview).toBeVisible();
+  await item.locator('[data-card]').click();
+  await expect(item.locator('[data-card]')).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('#workoutCard')).toBeVisible();
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toEqual([]);
+});
