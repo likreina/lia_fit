@@ -106,7 +106,8 @@ jobs:
     name: ${{ matrix.project }}
     needs: prepare
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The complete suite exceeded 30 minutes on the smallest WebKit profile.
+    timeout-minutes: ${{ matrix.project == 'iphone-se' && 45 || 30 }}
     env:
       EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
       PW_BROWSER: ${{ matrix.browser }}
@@ -381,6 +382,17 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+      # Keep the full forensic report; expose a small set for pixel review.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: visual-triplets
+          path: |
+            test-results/**/*-actual.png
+            test-results/**/*-expected.png
+            test-results/**/*-diff.png
+          if-no-files-found: warn
+          retention-days: 7
 
   release-evidence:
     name: Браузеры · проверка выпуска
