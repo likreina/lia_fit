@@ -106,8 +106,8 @@ jobs:
     name: ${{ matrix.project }}
     needs: prepare
     runs-on: ubuntu-24.04
-    # The complete suite exceeded 30 minutes on the smallest WebKit profile.
-    timeout-minutes: ${{ matrix.project == 'iphone-se' && 45 || 30 }}
+    # Both iPhone WebKit suites have reached the 30-minute cap on hosted runners.
+    timeout-minutes: ${{ matrix.browser == 'webkit' && 45 || 30 }}
     env:
       EXPECTED_SHA: ${{ needs.prepare.outputs.sha }}
       PW_BROWSER: ${{ matrix.browser }}

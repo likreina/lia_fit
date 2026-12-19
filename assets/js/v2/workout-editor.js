@@ -13,16 +13,19 @@ import {bindManualWorkoutQuick} from './manual-workout-quick.js';
 import {createWorkoutMachineForm} from './workout-machine-form.js';
 
 // On resize, the journal may rebuild Edit or move it into the desktop action menu.
-export function restoreMovedWorkoutEditOpener(opener){
+export function restoreMovedWorkoutEditOpener(opener,refreshJournal){
   const id=opener?.dataset?.ed,card=document.querySelector('#workoutCard');
   if(!id||!card||card.hidden||card.dataset.workout!==id||document.documentElement.dataset.tab!=='journal')return false;
+  // Render for the current breakpoint before resolving the focus target.
+  // Its media-query notification can still be queued when the dialog closes.
+  refreshJournal();
   // A width change can rebuild the inline Edit button or move actions into the desktop menu.
   const focus=[card.querySelector('#workoutDetailBody [data-ed="'+CSS.escape(id)+'"]'),
     card.querySelector('#workoutDetailActions #routeMore')].find(el=>el?.getClientRects().length);
   if(!focus)return false;
-  // This is a newly rebuilt control; allow the native focus scroll so it isn't off-screen.
-  focus.focus();
-  return true;
+  // Preserve scroll for the same opener; reveal a replacement as needed.
+  focus.focus(focus===opener?{preventScroll:true}:undefined);
+  return document.activeElement===focus;
 }
 
 // The editor owns dialog state and controls; the app supplies routes and persistence callbacks.
