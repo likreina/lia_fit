@@ -99,7 +99,7 @@ export function todayWeekHTML(week) {
       `<a href="#sports" class="today-week-link today-record-link"><span>${esc(tr(detail))}</span><span aria-hidden="true">›</span></a>`}
   </section>`;
 }
-export function todayMealsHTML({day,entries,total,kc,canWrite}) {
+export function todayMealsHTML({day,entries,total,kc,canWrite,primary=false}) {
   const byMeal=new Map(MEALS.map(([id,name])=>[id,{name,n:0,kcal:0}]));
   const extra={name:'Другие записи',n:0,kcal:0};
   for(const e of entries) {
@@ -107,10 +107,11 @@ export function todayMealsHTML({day,entries,total,kc,canWrite}) {
     const m=byMeal.get(e.meal)||extra;
     m.n++;m.kcal+=entryTotals(e).kcal;
   }
-  return `<section class="panel tfood today-meals" aria-labelledby="tfh">
+  const section=primary?'div':'section';
+  return `<${section} class="${primary?'':'panel '}tfood today-meals" aria-labelledby="tfh">
     <h3 id="tfh">Приёмы пищи${total.n?` <span class="note">${esc(kc(total.kcal))} ккал</span>`:''}</h3>
     ${total.n?`<dl>${[...byMeal.values(),extra].filter(m=>m.n).map(m=>`<div><dt>${esc(m.name)}</dt><dd>${esc(kc(m.kcal))} ккал</dd></div>`).join('')}</dl>`:
       '<p class="note">Сегодня ещё ничего не записано</p>'}
-    <a class="ks" href="#food?day=${esc(day)}${!total.n&&canWrite?'&amp;form=food':''}">${!total.n&&canWrite?'Добавить первый приём пищи':'Дневник питания'}</a>
-  </section>`;
+    <a class="${primary&&canWrite?'btn primary':'ks'}" href="#food?day=${esc(day)}${(primary||!total.n)&&canWrite?'&amp;form=food':''}">${primary&&canWrite?'Добавить еду':!total.n&&canWrite?'Добавить первый приём пищи':'Дневник питания'}</a>
+  </${section}>`;
 }

@@ -13,7 +13,19 @@ body { padding-inline-start:calc(var(--rail) + env(safe-area-inset-left)); paddi
   #main > .band { padding-block-end:var(--s2); }
   #appView .appfoot { padding-block-end:var(--s2); }
   #bento { margin-block-end:0; }
+  /* Receipts are a separate row, not a layer on top of fields or list entries. */
+  .toasts {
+    position:static; inset:auto; transform:none; flex:none;
+    width:min(440px,calc(100% - 32px)); margin:0 auto;
+    overflow:auto; max-block-size:30dvh; pointer-events:auto;
+  }
+  .toasts .msg { padding:var(--s1,8px) var(--s2,16px); overflow-wrap:anywhere; }
+  .toasts .msg.has-act { flex-wrap:wrap; gap:var(--s0,4px) var(--s1,8px); }
+  .toasts .msg button { max-inline-size:100%; overflow-wrap:anywhere; }
+  html.kbopen .toasts:not(:empty) { margin-block-end:env(safe-area-inset-bottom); }
   html.kbopen #dock { display:none; }
+  /* Native selectors do not open the text keyboard; keep navigation available. */
+  html:not(.kbopen):has(#appView select:focus):not(:has(.ov.on form)) #dock .tabs { visibility:visible; transition:none; }
 }
 @media(min-width:600px) {
   #dock { position:sticky; bottom:0; }
@@ -22,7 +34,9 @@ html.lock #appView { overflow:hidden; }
 #dock > * { pointer-events:auto; }
 #dock .lvmini { margin:8px auto; max-width:100%; min-height:48px; }
 html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
-body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(safe-area-inset-bottom)); }
+@media(min-width:600px) {
+  body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + env(safe-area-inset-bottom)); }
+}
 .tabs { background:var(--card); color:var(--ink); }
 .rail { display:flex; align-items:stretch; }
 .rail > a, .hact > a[data-grp] { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--mute); text-decoration:none; border-radius:var(--r); }
@@ -33,15 +47,54 @@ body:has(.lvmini:not([hidden])) .toasts { bottom:calc(72px + var(--dock) + env(s
 .hact > a[data-grp] span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
 #sectionHead { position:sticky; top:env(safe-area-inset-top); z-index:4; padding:8px max(5vw,16px); }
 .sectionRow { position:relative; display:flex; align-items:center; gap:8px; max-width:1200px; margin:auto; }
-#sectionTitle { font-size:var(--heading); line-height:1.25; font-weight:700; }
-#sectionHead.compact #sectionTitle, #sectionHead.nested #sectionTitle { font-size:var(--section); }
-#sectionHead.nested #sectionTitle { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }
+#sectionTitle { font-weight:700; }
+#sectionHead.nested #sectionTitle { flex:1; }
 #sectionHead .sectionRow > button { padding:0; border:none; font-size:var(--section); }
 #sectionHead .sectionRow [hidden], #subnav[hidden] { display:none; }
 #subw { display:flex; position:relative; overflow-x:auto; gap:8px; max-width:1200px; margin:auto; padding-block:6px; scrollbar-width:none; }
 #subw a { white-space:nowrap; flex:none; padding:0 12px; border:1px solid var(--line); border-radius:var(--r); color:var(--ink); background:var(--card); font-size:var(--caption); text-decoration:none; min-height:44px; }
 #subw a[aria-current=page] { color:var(--bg); background:var(--ink); }
 #subw a:focus-visible { outline-offset:-4px; }
+#subToggle { display:none; }
+@media(max-width:1023px) {
+  #subnav:is([data-group=profile],[data-group=progress]) #subw { flex-wrap:wrap; overflow:visible; }
+  #subnav:is([data-group=profile],[data-group=progress]) #subw a {
+    min-inline-size:var(--tap); max-inline-size:100%;
+    padding-block:var(--s0); white-space:normal; overflow-wrap:anywhere;
+    line-height:1.4;
+  }
+}
+@media(max-width:359px) {
+  /* Keep all training destinations visible instead of auto-scrolling a label
+     partially off screen. Longer translations may take a second row. */
+  #subnav[data-group=train] #subw { flex-wrap:wrap; overflow:visible; gap:4px; }
+  #subnav[data-group=train] #subw a {
+    min-inline-size:var(--tap);
+    max-inline-size:100%;
+    padding-inline:var(--s1);
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+}
+@media(max-width:599px) {
+  /* Expanded links scroll with the page rather than covering the last rows. */
+  #sectionHead:has(#subnav[data-group=progress]:not([hidden]) #subToggle[aria-expanded=true]) { position:relative; }
+  html[data-tab=profile] #subnav[data-group=profile] #subw a[aria-current=page] { display:none; }
+  #subnav[data-group=progress] { padding-block:var(--s1); }
+  #subnav[data-group=progress] #subToggle {
+    display:inline-flex; justify-content:space-between; gap:var(--s1);
+    max-inline-size:100%; min-inline-size:var(--tap); min-block-size:var(--tap);
+    border:1px solid var(--line); padding:var(--s0) var(--s1);
+    text-align:start; line-height:1.4; overflow-wrap:anywhere;
+  }
+  #subToggle svg { flex:none; }
+  #subToggle[aria-expanded=true] svg { transform:rotate(180deg); }
+  #subnav[data-group=progress] #subToggle[aria-expanded=false] + #subw { display:none; }
+  #subnav[data-group=progress] #subw {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    padding-block:var(--s1) 0;
+  }
+}
 #wk [data-card] { margin-top:8px; min-height:48px; min-width:44px; }
 #sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
 #workoutCard[hidden] { display:none; }
@@ -482,17 +535,48 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 .profile-layout .pfgrow { flex:1 1 100%; min-inline-size:0; }
 .profile-layout .pfgrow select { inline-size:100%; }
 
-/* Размер анкеты зависит от ширины панели внутри профиля. */
-.profile-layout .pfcard .pfdl {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9rem,calc((100% - 48px) / 3))),1fr));
+/* Сетка определяется данными каждой группы, а не общей длиной анкеты. */
+.profile-layout .pfcard .pfdl { margin:0; gap:var(--s1) var(--s2); }
+.profile-layout .pfcard .pfdl:not(.pf-pair) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.profile-layout .pfcard .pf-group .pfdl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.profile-layout .pfcard .pf-full-row { grid-column:1/-1; }
+.profile-layout .pfcard .pf-completion { margin:0 0 var(--s2); }
+.profile-layout .pfcard > h3 { margin-block:0 var(--s0); }
+.profile-layout .pf-group { border-block-start:1px solid var(--line); margin-block-start:var(--s2); padding-block-start:var(--s2); }
+.profile-layout .pf-group h4 { font-family:var(--text); font-size:var(--body); font-weight:650; line-height:1.4; margin:0 0 var(--s1); }
+.profile-layout .pf-group a {
+  color:var(--ink); display:inline-flex; align-items:center; min-block-size:var(--tap,44px);
+  text-decoration:underline; text-underline-offset:.19em;
 }
 .cygrid2 > .cynow { align-self:start; }
 
-#bento .today-clarify > summary { cursor:pointer; min-block-size:44px; align-content:center; font-weight:700; }
-#bento .today-clarify h3 { margin-block:8px; }
-#bento .today-clarify ul { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
-#bento .today-clarify button { display:flex; width:100%; flex-wrap:wrap; min-block-size:44px; gap:8px; align-items:center; justify-content:space-between; text-align:start; white-space:normal; }
-#bento .today-clarify small { color:var(--mute); }
+/* A1.1: компактная карточка истории и независимый экран уточнений. */
+#bento .today-clarify h3 { margin-block:0 6px; }
+#bento .today-clarify p { margin-block:0 8px; }
+#bento .history-review-card-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#bento .today-clarify button { min-block-size:44px; white-space:normal; }
+.history-review-dialog { max-inline-size:640px; }
+#historyReviewTitle { padding-inline-end:48px; }
+.history-review-groups,
+.history-review-rows,
+.history-review-rows ul { list-style:none; margin:0; padding:0; }
+.history-review-groups { display:grid; gap:8px; }
+.history-review-groups button { display:grid; justify-items:start; gap:4px; inline-size:100%; min-block-size:44px; white-space:normal; text-align:start; }
+.history-review-groups small,
+.history-review-rows small { color:var(--mute); }
+.history-review-options { display:grid; gap:4px; min-inline-size:0; margin:12px 0; padding:8px; }
+.history-review-options label,
+.history-review-rows label { display:flex; align-items:center; min-block-size:44px; gap:8px; }
+.history-review-options input,
+.history-review-rows input { flex:none; inline-size:20px; block-size:20px; min-block-size:0; margin:0; padding:0; accent-color:var(--acc); }
+.history-review-period { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:8px; }
+.history-review-period input { min-inline-size:0; max-inline-size:100%; }
+#historyReviewExclusions summary { min-block-size:44px; align-content:center; cursor:pointer; }
+.history-review-rows > li { padding-block:4px; border-block-start:1px solid var(--line); }
+.history-review-rows ul { padding-inline-start:24px; }
+.history-review-rows ul li { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#historyReviewBody > .acts { display:flex; flex-wrap:wrap; }
+#historyReviewBody > .acts button { min-block-size:44px; white-space:normal; }
 
 #tab-muscles #msum { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 12px; margin-block:16px; }
 #tab-muscles #msum .mdl { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
@@ -502,8 +586,6 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 #appView :is(.today-week,.journal-training,.pfgrid,.rx-card) :is(dt,.note) { font-family:var(--text); font-size:var(--caption); line-height:1.4; }
 #appView :is(.today-week,.pfgrid,.rx-card) :is(dd,.today-stat-value) { font-family:var(--text); font-variant-numeric:tabular-nums; }
 #appView :is(.today-week,.pfgrid) .panel > h3,#appView :is(.today-week,.rx-card) > h3 { font-family:var(--text); font-size:var(--section); line-height:1.3; }
-
-#tab-profile #profileTools .hdates { border:0; background:transparent; padding-inline:0; color:var(--mute); font-size:var(--caption); }
 
 /* Today: action first, a single weekly number does not fill an entire row vertically. */
 #bento .today-summary:has(> :only-child) { padding-block:var(--s1,8px); }
@@ -523,3 +605,6 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
   font-size:var(--caption);
   line-height:1.4;
 }
+
+/* Food-only Today: tracked-day labels can wrap independently of workout KPIs. */
+.today-nutrition-week dd { white-space:normal; overflow-wrap:anywhere; }

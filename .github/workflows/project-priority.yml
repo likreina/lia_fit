@@ -1,0 +1,42 @@
+name: Приоритет задач проекта
+
+on:
+  issues:
+    types: [labeled, unlabeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Номер задачи для проверки без записи
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strebivo-project-priority-${{ github.event.issue.number || inputs.issue_number }}
+  cancel-in-progress: false
+
+jobs:
+  priority:
+    if: >-
+      github.repository == 'likreina/lia_fit' &&
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name == 'workflow_dispatch' ||
+       (vars.STREBIVO_PROJECT_PRIORITY_ENABLED == 'true' &&
+        contains(fromJSON('["P0","P1","P2","P3"]'), github.event.label.name)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Проверить приоритет карточки
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+          EVENT_NAME: ${{ github.event_name }}
+          STREBIVO_PROJECT_TOKEN: ${{ secrets.STREBIVO_PROJECT_TOKEN }}
+        run: |
+          args=("$ISSUE_NUMBER")
+          if [[ "$EVENT_NAME" == issues ]]; then args+=(--apply); fi
+          node scripts/project-priority.mjs "${args[@]}"

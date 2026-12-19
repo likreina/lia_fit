@@ -28,10 +28,10 @@ export function bmr(p, formula) {
   if (!(w > 0)) return null;
   switch (formula) {
     case 'mifflin':
-      if (!(h > 0 && age > 0)) return null;
+      if (!(h > 0 && age > 0) || (sex !== 'm' && sex !== 'f')) return null;
       return 10 * w + 6.25 * h - 5 * age + (sex === 'm' ? 5 : -161);
     case 'harris':
-      if (!(h > 0 && age > 0)) return null;
+      if (!(h > 0 && age > 0) || (sex !== 'm' && sex !== 'f')) return null;
       return sex === 'm' ? 88.362 + 13.397 * w + 4.799 * h - 5.677 * age : 447.593 + 9.247 * w + 3.098 * h - 4.330 * age;
     case 'katch':
       if (!(bf > 0 && bf < 70)) return null;
@@ -57,7 +57,7 @@ export function plan(p) {
   const warn = [];
   if (target < base) warn.push('Цель ниже основного обмена — так худеть тяжело и рискованно. Снизь темп.');
   if (p.goal === 'lose' && rate > w * .01) warn.push('Темп больше 1 % веса в неделю — высокий риск потерять мышцы.');
-  if (target < (p.sex === 'm' ? 1500 : 1200)) warn.push(`Меньше ${p.sex === 'm' ? 1500 : 1200} ккал в день без врача не рекомендуется.`);
+  if ((p.sex === 'm' || p.sex === 'f') && target < (p.sex === 'm' ? 1500 : 1200)) warn.push(`Меньше ${p.sex === 'm' ? 1500 : 1200} ккал в день без врача не рекомендуется.`);
   return {all, formula, bmr: base, tdee, delta, target, protein, fat, carbs, warn,
     weeksPerKg: rate ? 1 / rate : null};
 }

@@ -151,3 +151,24 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   html[data-tab=library] #sectionHead, #tab-library { padding-inline:24px; }
   html[data-tab=library] #sectionHead .sectionRow { max-inline-size:1240px; margin-inline:auto; }
 }
+
+/* Keep search and results visible on compact screens; desktop keeps every filter in view. */
+#libraryRefinements:not([hidden]) { display:contents; }
+@media (max-width:599px) {
+  #tab-library #lbar:not([hidden]) { grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+  #tab-library #lbar #lq { grid-column:auto; }
+  #tab-library #lbar #libraryFilterToggle:not([hidden]) { inline-size:auto; justify-self:start; }
+  #libraryRefinements:not([hidden]) {
+    grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:8px;
+  }
+}
+
+/* Keep the selected-count disclosure on its own compact, contained line. */
+#tab-library #lpick > summary::after {
+  flex:none;
+  margin-inline-end:5px;
+}
+#tab-library #lpick > summary > small {
+  min-inline-size:0;
+  overflow-wrap:anywhere;
+}

@@ -27,6 +27,7 @@ test.describe('справочник', () => {
     await expect(first.locator('.lroles div').first()).toContainText('Основные')
     await expect(first.locator('.mchip.on')).toContainText('Средняя ягодичная');
     for (const card of (await page.locator('#llist .lcard').all()).slice(0, 10)) await expect(card.locator('.mchip.on')).toHaveCount(1);
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click();
     await page.locator('#ldone').selectOption('done');
     for (const card of await page.locator('#llist .lcard').all()) await expect(card).toHaveClass(/done/);
     await page.locator('#lreset').click();

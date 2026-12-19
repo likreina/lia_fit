@@ -33,6 +33,10 @@ export const reportMetricText = row => row.progress
     .concat(row.progress.ton?[t('Тоннаж: {0}',row.progress.ton)]:[]).join(' · ')
   : row.metrics?.length ? row.metrics.map(x=>x.label+': '+x.value).join(' · ') : '';
 
+const localResults = (row,single) => {
+  const latestWork=(row.latestWork||[]).map(tr), text=row.latestBrief?tr(row.latestBrief):latestWork.join('\n');
+  return {first:single?text||'—':tr(row.first),last:single?'':text,latestWork};
+};
 export function localProgramReport(model) {
   return {
     ...model,
@@ -41,9 +45,9 @@ export function localProgramReport(model) {
         ? [tr(detail), assistanceNote(model.excessAssist)].filter(Boolean).join(' · ')
         : tr(detail), cls]),
     items: model.items.map(i => ({
-      ...i, progress:localProgress(i.progress), metrics:localMetrics(i.metrics), head: tr(i.head), first: tr(i.first), last: tr(i.last), verdict: localChange(i.verdict, i.comparison),
+      ...i, progress:localProgress(i.progress), metrics:localMetrics(i.metrics), head: tr(i.head), ...localResults(i,i.single), verdict: localChange(i.verdict, i.comparison),
       vars: i.vars.map(v => ({...v, progress:localProgress(v.progress), metrics:localMetrics(v.metrics), name: localVariant(v.name, v.ex), nTxt: tr(v.nTxt),
-        first: tr(v.first), last: tr(v.last), change: localChange(v.change, v.comparison), note: localGroup(v.group) || tr(v.note)})),
+        ...localResults(v,v.n===1), change: localChange(v.change, v.comparison), note: localGroup(v.group) || tr(v.note)})),
     })),
   };
 }

@@ -59,3 +59,31 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     expect(repo.puts).toEqual([]);expect(errors).toEqual([]);
   });
 }
+
+test('UX20 narrow German meal headings fit without covering the status or add action', async ({page,repo}) => {
+  await page.setViewportSize({width:320,height:568});
+  repo.data.food=[];
+  await page.clock.setFixedTime(new Date(today+'T12:00:00Z'));
+  await page.addInitScript(()=>{
+    localStorage.setItem('lia_lang','de');
+    localStorage.setItem('lia_disc','1');
+  });
+  await page.goto('/app/#food');
+  await expect(page.locator('html')).toHaveAttribute('lang','de');
+  const cells=page.locator('#fmeals .fmh');
+  await expect(cells).toHaveCount(4);
+  await expect(cells.nth(1).locator('h3')).toHaveText('Mittagessen');
+  await expect(cells.nth(2).locator('h3')).toHaveText('Abendessen');
+  for (const cell of await cells.all()) {
+    const positions=await cell.evaluate(el=>{
+      const h=el.querySelector('h3'), n=el.querySelector('.note'), b=el.querySelector('button');
+      const label=document.createRange();
+      label.selectNodeContents(h);
+      const t=label.getBoundingClientRect(), title=h.getBoundingClientRect(), note=n.getBoundingClientRect(), action=b.getBoundingClientRect();
+      return {fits:t.right<=title.right+1, separate:note.top>=title.bottom-1&&note.right<=action.left,
+        large:action.width>=44&&action.height>=44};
+    });
+    expect(positions).toEqual({fits:true,separate:true,large:true});
+  }
+  expect(repo.puts).toHaveLength(0);
+});

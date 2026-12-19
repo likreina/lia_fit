@@ -1,47 +1,63 @@
-/* UX-11: a single responsive filter before the saved progress metrics. */
+/* Progress: the period and sport fit in one row; custom dates sit below. */
 #overview-analytics > .pvo-toolbar,
 #overview-analytics > #spt,
-#overview-analytics > .pvo-detail-heading {
+#overview-analytics > .pvo-trends {
   --pvo-caption:var(--caption,14px);
   --pvo-value:var(--section,20px);
   grid-column:1/-1;
   min-width:0;
 }
-.pvo-toolbar,
-.pvo-filter-rail,
-.pvo-periods,
-.pvo-dates {
+.pvo-toolbar {
+  display:grid;
+  justify-items:start;
+  gap:var(--s1);
+}
+.pvo-filter-rail {
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  gap:var(--s1,8px);
-  min-width:0;
+  gap:var(--s1);
+  max-width:100%;
 }
-.pvo-toolbar { padding-block-end:var(--s1,8px); }
-.pvo-filter-rail { max-width:100%; }
-.pvo-filter-rail > .pvo-sport { flex:none; }
-.pvo-periods > button, .pvo-sport-open, .pvo-toolbar select, .pvo-toolbar input { min-height:var(--tap,44px); min-width:var(--tap,44px); }
-.pvo-periods > button[aria-pressed=true] {
-  color:var(--bg);
-  background:var(--ink);
-  border-color:var(--ink);
+.pvo-dates {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--s1);
+  width:min(100%,370px);
+}
+.pvo-dates label {
+  display:grid;
+  gap:var(--s0);
+  min-width:0;
+  color:var(--mute);
+  font-size:var(--caption);
+}
+.pvo-toolbar :is(button,select,input) {
+  min-height:var(--tap,44px);
+  max-width:100%;
 }
 .pvo-toolbar :is(button,select,input):focus-visible {
   outline:2px solid var(--acc);
   outline-offset:2px;
 }
+.pvo-toolbar select {
+  width:auto;
+  min-width:var(--tap,44px);
+  font-size:var(--body);
+}
+.pvo-toolbar input {
+  width:100%;
+  min-width:0;
+  padding-inline:var(--s1);
+  font-size:var(--body);
+}
 .pvo-sport {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
-  gap:var(--s0,4px) var(--s1,8px);
+  gap:var(--s0) var(--s1);
   min-width:0;
   max-width:100%;
-}
-.pvo-toolbar :is(select,input) {
-  width:auto;
-  max-width:100%;
-  min-width:0;
 }
 /* Archive 05: exactly three adjacent facts with separators, not three cards
    that wrap according to the shared analytics grid's minimum width. */
@@ -69,31 +85,15 @@
   grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));
 }
 #overview-analytics .pvo-metrics-range { color:var(--mute); }
-#overview-analytics .pvo-detail-heading { color:var(--mute); font-size:var(--pvo-caption); }
-@media (max-width:599px) {
-  .pvo-toolbar { align-items:start; flex-direction:column; }
-  .pvo-filter-rail {
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    overscroll-behavior-inline:contain;
-    scrollbar-width:thin;
-    scroll-padding-inline:4px;
-    padding:4px;
-  }
-  .pvo-filter-rail > .pvo-periods, .pvo-filter-rail > .pvo-sport {
-    flex:none;
-    flex-wrap:nowrap;
-  }
-  .pvo-periods button, .pvo-sport { white-space:nowrap; }
-}
-
-/* Archive 05: the sport chip shares the rail and opens a native top layer. */
+/* Sport choice retains the native modal and fallback select. */
 .pvo-sport-open {
   flex:none;
   display:inline-flex;
   align-items:center;
   gap:var(--s1,8px);
-  white-space:nowrap;
+  min-width:var(--tap,44px);
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 .pvo-sport-open > svg { width:20px; height:20px; flex:none; }
 html:has(#overviewSportSheet[open]),
@@ -171,43 +171,127 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   .pvo-sheet-grab { display:none; }
 }
 
-#overview-analytics .kpis { align-items:stretch; }
-#overview-analytics :is(.ks, .ks small, .kl, small.trx) {
-  white-space:normal;
-  overflow:visible;
+#overview-analytics .pvo-scoreboard {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  margin-block-start:var(--s1);
+}
+#overview-analytics .pvo-scoreboard > div {
+  min-width:0;
+  padding:var(--s1);
   overflow-wrap:anywhere;
-  height:auto;
 }
-#overview-analytics .kpi {
+#overview-analytics :is(.pvo-scoreboard,.pvo-metrics) dt {
+  font-size:var(--caption);
+}
+#overview-analytics :is(.pvo-scoreboard,.pvo-metrics) dd {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:normal;
+}
+#overview-analytics .pvo-scoreboard dd:not(.trs) {
+  margin-block-start:var(--s0);
+}
+#overview-analytics .pvo-scoreboard .trs:not(:empty) {
+  margin-block-start:var(--s0);
+}
+#overview-analytics .pvo-scoreboard .kd {
+  margin:0;
+}
+.pvo-unavailable {
+  font-family:var(--text);
+  font-size:var(--caption);
+  font-weight:500;
+  line-height:1.4;
+  color:var(--mute);
+}
+.pvo-inline-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:var(--tap,44px);
+  color:var(--ink);
+  font-size:var(--caption);
+  text-decoration:underline;
+}
+.pvo-goal { display:block; }
+#overview-analytics .pvo-active-days,
+#overview-analytics .pvo-metrics-range { margin-block:var(--s0) 0; }
+#overview-analytics #spall_h { margin-block-end:0; }
+#overview-analytics .pvo-trends {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));
+  align-items:start;
+  gap:var(--s1);
+}
+#overview-analytics .pvo-trends .kpi {
+  min-width:0;
   min-height:0;
-  display:flex;
-  flex-direction:column;
-  gap:var(--s1,8px);
-  padding:var(--s2,16px);
+  gap:var(--s1);
+  padding:var(--s2);
 }
-#overview-analytics .kpi :is(.ks,.kv,.kd) { margin:0; }
+#overview-analytics .pvo-trends :is(h3,.note,.kv,.pvo-inline-link) { margin:0; }
+#overview-analytics .pvo-weight-fact { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s1); }
 #overview-analytics .kpi .kv { letter-spacing:normal; line-height:1.12; font-variant-numeric:tabular-nums; }
 #overview-analytics .kpi .kv small { margin-inline-start:.22em; }
-#overview-analytics .kpi .kpi-missing { font-family:var(--text); font-size:var(--body); font-weight:600; line-height:1.4; color:var(--mute); }
-#overview-analytics .kpi .spark { position:static; width:100%; height:38px; margin-block-start:auto; }
-#overview-analytics .pvo-metrics dd,
-#overview-analytics .trk dd { font-variant-numeric:tabular-nums; letter-spacing:normal; }
-#overview-analytics .pvo-metrics dd,
-#overview-analytics .trk dd:not(.trs) { margin-block-start:var(--s0,4px); }
-#overview-analytics .trk dd.trs:not(:empty) { margin-block-start:var(--s0,4px); }
-#overview-analytics .kring { container-type:inline-size; }
-#overview-analytics .rleg span { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
-@container (max-width: 10rem) {
-  #overview-analytics .rings { flex-direction:column; align-items:start; }
+#overview-analytics :is(.kpi,.pvo-extra) .spark {
+  position:static;
+  width:100%;
+  height:38px;
+  margin:0;
 }
-
+#overview-analytics .pvo-extra .spark { max-width:280px; display:block; }
+#overview-analytics .pvo-result :is(p,h3),
+#overview-analytics .pvo-recovery .trmood { margin:0; }
+#overview-analytics .pvo-result-fact {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:var(--s0) var(--s1);
+  overflow-wrap:anywhere;
+}
+#overview-analytics .pvo-result-fact a {
+  display:inline-flex;
+  min-height:var(--tap,44px);
+  align-items:center;
+  color:var(--ink);
+  text-decoration:underline;
+}
+#overview-analytics .pvo-period-detail {
+  padding-block:0;
+}
+#overview-analytics .pvo-period-detail summary {
+  align-content:center;
+  min-height:var(--tap,44px);
+  cursor:pointer;
+}
+#overview-analytics .pvo-period-detail details[open] {
+  padding-block-end:var(--s1);
+}
+#overview-analytics .recl .rn {
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#overview-analytics .recl li {
+  grid-template-columns:max-content minmax(0,1fr);
+}
+#overview-analytics .recl b {
+  grid-column:2;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
 @media (max-width:599px) {
-  /* Four metrics should not form a thin, three-across row and an orphan. */
-  #overview-analytics .trk { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #overview-analytics .trk > div { min-width:0; }
+  #overview-analytics .pvo-scoreboard { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #overview-analytics .pvo-metrics dd { font-size:var(--body); line-height:var(--leading); }
-}
+  .pvo-filter-rail:has(> .pvo-sport-open) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    width:min(100%,370px);
+  }
+  .pvo-filter-rail:has(> .pvo-sport-open) select { width:100%; padding-inline:8px; }
+  .pvo-sport-open { gap:4px; padding-inline:8px; justify-content:space-between; }
+  .pvo-sport-open > svg:first-child { display:none; }
+  .pvo-sport-open > svg:last-child { width:16px; height:16px; }
 
+}
 #overview-analytics .pvo-ton-review summary {
   min-height:44px;
   margin-block-start:4px;

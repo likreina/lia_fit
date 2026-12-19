@@ -1,7 +1,7 @@
 // Тоннаж по мышцам: каждое упражнение раскладывается на мышцы в процентах.
 // Доли — приблизительные оценки по типовой биомеханике упражнения; их можно
 // переопределить для любого упражнения (хранится в data.json → muscles).
-import {fmt, tonOf, workSets} from './core.js';
+import {fmt, tonOf, tonnageDetail, workSets} from './core.js';
 import {isAssistW} from './exercises.js';
 import {CATALOG} from './catalog.js';
 import {inDates} from './date-window.js';
@@ -130,20 +130,19 @@ export function itemTonnage(it, prof, _bwKg, _mach) {
 // total — тоннаж, распределённый по мышцам; unalloc — тоннаж журнала, который распределить нельзя (упражнение без
 // разметки мышц или доли в сумме меньше 100 %); journal = total + unalloc равен тоннажу журнала за тот же период (A1-D06).
 // Мышцы для неразмеченного упражнения не назначаются.
-export function muscleTonnage(W, B, overrides = {}, from = '', to = '', machines = {}) {
+export function muscleTonnage(W, _B, overrides = {}, from = '', to = '', _machines = {}) {
   const per = Object.fromEntries(MUSCLES.map(([k]) => [k, 0]));
-  const byEx = {}, unknown = new Set(), unallocBy = {};
+  const byEx = {}, bySide = {}, unknown = new Set(), unallocBy = {};
   let total = 0, unalloc = 0;
   const leave = (ex, t) => { unalloc += t; unallocBy[ex] = (unallocBy[ex] || 0) + t; };
   for (const w of inDates(W, from, to)) {   // P-4: окно по дате двоичным поиском
     if (w.arch || (from && w.date < from) || (to && w.date > to)) continue;   // A1-D05: архив не входит
-    const bw = bodyWeightAt(B, w.date);
     for (const it of w.items || []) {
       const prof = profileOf(it.ex, overrides);
       if (!prof) unknown.add(it.ex);
       if (isAssistW(it)) continue;
       if (!prof) { const t = tonOf(it) || 0; if (t) leave(it.ex, t); continue; }
-      const t = itemTonnage(it, prof, bw, machines[it.mc]);
+      const detail = tonnageDetail(it), t = detail?.total;
       if (!t) continue;
       let used = 0;
       for (const [k, pct] of Object.entries(prof.m)) {
@@ -152,12 +151,17 @@ export function muscleTonnage(W, B, overrides = {}, from = '', to = '', machines
         used += part;
         per[k] = (per[k] || 0) + part;
         ((byEx[k] ||= {})[it.ex] = (byEx[k][it.ex] || 0) + part);
+        if (k === 'frontdelt' && (detail.inclineLeft || detail.inclineRight)) {
+          const split = bySide[k] ||= {left:0,right:0};
+          split.left += detail.inclineLeft * pct / 100;
+          split.right += detail.inclineRight * pct / 100;
+        }
       }
       total += used;
       if (t - used > 1e-9) leave(it.ex, t - used);
     }
   }
-  return {per, byEx, total, unalloc, unallocBy, journal: total + unalloc, unknown: [...unknown].sort((a, b) => a.localeCompare(b, 'ru'))};
+  return {per, byEx, bySide, total, unalloc, unallocBy, journal: total + unalloc, unknown: [...unknown].sort((a, b) => a.localeCompare(b, 'ru'))};
 }
 
 // Нагрузка на мышцы в рабочих подходах — основная мера (решение владелицы 17.12.2026, A1-D06).

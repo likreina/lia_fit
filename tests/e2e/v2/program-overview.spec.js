@@ -38,6 +38,7 @@ for(const [width,height,lang,theme,week,assignment,weight,skip] of [
   [768,1024,'en','light','Week 2','Prescribed','12.5 kg','Skipped: 1'],
   [1024,768,'de','light','Woche 2','Vorgegeben','12,5 kg','Übersprungen: 1'],
   [1280,800,'ru','dark','Неделя 2','Назначено','12,5 кг','Пропущено: 1'],
+  [1920,1080,'de','dark','Woche 2','Vorgegeben','12,5 kg','Übersprungen: 1'],
 ]){
   test(`UX08 keeps real slot and archive layout · ${width} ${lang} ${theme}`,async({page,repo,errors},info)=>{
     await boot(page,repo,{width,height,lang,theme});
@@ -57,6 +58,17 @@ for(const [width,height,lang,theme,week,assignment,weight,skip] of [
     await expect(next.locator('.ux08-assigned').nth(1)).toContainText('× 8');
     await expect(next.locator('.ux08-assigned').nth(1)).toContainText('× 7');
     await expect(start).toHaveCount(1);await expect(start).toHaveAttribute('data-pgo','2:0');
+    // Four KPIs are an even pair of rows in the narrow program summary,
+    // including the desktop sidebar. No legacy last-card span or lone tile.
+    const tiles=await head.locator('.pgkpi > div').evaluateAll(els=>els.map(el=>{
+      const {x,y,width}=el.getBoundingClientRect();
+      return {x:Math.round(x),y:Math.round(y),width:Math.round(width)};
+    }));
+    expect(tiles).toHaveLength(4);
+    expect(tiles[0].y).toBe(tiles[1].y);expect(tiles[2].y).toBe(tiles[3].y);
+    expect(tiles[2].y).toBeGreaterThan(tiles[0].y);
+    expect(tiles[0].x).toBe(tiles[2].x);expect(tiles[1].x).toBe(tiles[3].x);
+    expect(Math.max(...tiles.map(t=>t.width))-Math.min(...tiles.map(t=>t.width))).toBeLessThanOrEqual(1);
     const a=await head.boundingBox(),b=await next.boundingBox();
     if(width>=1024){
       expect(b.x+b.width).toBeLessThan(a.x);expect(b.y).toBeLessThan(a.y+a.height);
@@ -145,6 +157,7 @@ test('UX08 completed or paused is not an actionable next slot',async({page,repo,
   await page.reload();
   await expect(page.locator('#splash')).toBeHidden();
   await expect(ui(page).getByRole('heading',{name:'Нет активной программы',exact:true})).toBeVisible();
+  await expect(ui(page).getByRole('heading',{name:'Приостановленные программы',exact:true})).toBeVisible();
   await expect(ui(page).locator('[data-pres]')).toBeVisible();
   expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
 });

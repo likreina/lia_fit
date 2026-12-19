@@ -119,3 +119,27 @@ test('Журнал · месяцы, фильтр, указатель и возв
   expect(repo.puts).toHaveLength(0);
   expect(errors).toEqual([]);
 });
+
+test('Calendar gives focus to the date grid when the month arrow becomes disabled',async({page,repo,errors})=>{
+  repo.data.workouts=[];
+  await withToken(page);
+  await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
+  const grid=page.locator('#journalCalendar');
+  for(const [before,action,after,firstDay] of [
+    ['0000-03','prev','0000-02','0000-02-01'],
+    ['9999-10','next','9999-11','9999-11-01'],
+  ]){
+    await page.goto('/app/#journal?view=calendar&month='+before);
+    await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+    const arrow=grid.locator(`[data-calendar-action="${action}"]`);
+    await expect(arrow).toBeEnabled();
+    await arrow.press('Enter');
+    await expect(page).toHaveURL(new RegExp('month='+after));
+    await expect(arrow).toBeDisabled();
+    await expect(grid.locator('button[data-date="'+firstDay+'"]')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(grid.locator('button[data-date="'+after+'-02"]')).toBeFocused();
+  }
+  expect(repo.puts).toEqual([]);
+  expect(errors).toEqual([]);
+});

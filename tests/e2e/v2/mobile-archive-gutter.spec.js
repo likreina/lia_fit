@@ -1,4 +1,4 @@
-import {test, expect} from '../fixtures.js';
+import {test, expect, revealProgressSubnav} from '../fixtures.js';
 
 for (const viewport of [{width:320,height:568},{width:390,height:844}]) {
   test.describe(`mobile archive ${viewport.width}`,()=>{
@@ -35,6 +35,7 @@ for (const viewport of [{width:320,height:568},{width:390,height:844}]) {
       const active=page.locator(':focus-visible');
       await expect(active).toHaveCount(1);
       expect(await active.evaluate(x=>getComputedStyle(x).outlineStyle)).not.toBe('none');
+      await revealProgressSubnav(page);
       const rail=page.locator('#subw'), steps=rail.locator('a[href="#steps"]');
       await steps.tap();
       const date=await page.locator('#s_d').boundingBox(), count=await page.locator('#s_n').boundingBox();

@@ -220,19 +220,16 @@ test('кнопка записи всегда с одной подписью', as
   await expect(button).toHaveAccessibleName(/^Записать (тренировку|замер)$/);
 });
 
-test('обзор: показатели с изменением, кольца недели, календарь регулярности, рекорды', async ({page, repo, errors}) => {
+test('обзор: показатели с изменением, цель недели, календарь регулярности, рекорды', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
   await page.goto('/app/#sports');
   // еда не ведётся — карточки калорий нет, колец белка и воды тоже
-  // V-05: тренировки и тоннаж — только в сводке периода, повторных карточек нет
-  await expect(page.locator('#overview-analytics .kpi')).toHaveCount(2);
-  await expect(page.locator('#overview-analytics .kpi').nth(0)).toContainText('Цель на неделю');
-  await expect(page.locator('#overview-analytics .kpi', {hasText: 'Тоннаж'})).toHaveCount(0);
-  await expect(page.locator('#overview-analytics .trep .trk .kd').first()).toBeVisible();
-  await expect(page.locator('#overview-analytics .rleg li')).toHaveCount(1);
-  await expect(page.locator('#orh')).toHaveText('Цель на неделю');
-  await expect(page.locator('#overview-analytics .kpi .spark').first()).toBeVisible();
-  await expect(page.locator('#overview-analytics .rings svg')).toHaveAttribute('aria-label', /Тренировки \d+ из \d+/);
+  // The weekly target and training count share one tile.
+  await expect(page.locator('#overview-analytics .pvo-scoreboard')).toHaveCount(1);
+  await expect(page.locator('#overview-analytics .pvo-goal')).toHaveText('Цель на неделю');
+  await expect(page.locator('#overview-analytics .pvo-scoreboard .kd').first()).toBeVisible();
+  await expect(page.locator('#overview-analytics .pvo-scoreboard > div').first().locator('dd').first()).toHaveText(/^\d+ \/ \d+$/);
+  await expect(page.locator('#overview-analytics .pvo-load .spark')).toBeVisible();
   expect(await page.locator('#jheat .hm rect.on').count()).toBeGreaterThan(10);
   expect(await page.locator('#overview-analytics .recl li').count()).toBeGreaterThan(0);
   await openProfile(page);

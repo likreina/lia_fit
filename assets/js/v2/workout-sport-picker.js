@@ -1,0 +1,40 @@
+import {esc} from '../core.js';
+import {mySports,onlyGym,sportOf,SPORTS_PICK} from '../session.js';
+
+// Own the picker state and modal presentation; the app supplies the route actions.
+export function bindWorkoutSportPicker({query:$,getProfile,setHTML,openOv,closeOv,liveActive,openLive,openStrengthForm,startLive,newAct}){
+  let selected='strength';
+  const list=$('#spk_list'), dialog=$('#spkv');
+  const updateSelection=()=>{$('#spk_sel').textContent='Выбран вид: '+sportOf(selected).n;};
+
+  function pickSport(mode){
+    if(liveActive())return openLive();
+    const profile=getProfile();
+    if(onlyGym(profile))return mode==='past'?openStrengthForm():startLive();
+    const mine=mySports(profile).map(s=>s.id),rest=SPORTS_PICK.map(s=>s.id).filter(id=>!mine.includes(id));
+    selected=mine[0]||'strength';
+    const button=id=>`<button type="button" class="spk" data-spk="${esc(id)}" aria-pressed="${id===selected}">${esc(sportOf(id).n)}</button>`;
+    setHTML(list,`<div class="spkg">${mine.map(button).join('')}</div><details class="spkmore"><summary>Другие виды</summary><div class="spkg">${rest.map(button).join('')}</div></details>`);
+    updateSelection();
+    openOv(dialog);
+    list.querySelector('[aria-pressed=true]')?.focus();
+  }
+
+  list.addEventListener('click',e=>{
+    const button=e.target.closest('[data-spk]');
+    if(!button)return;
+    selected=button.dataset.spk;
+    for(const option of list.querySelectorAll('[data-spk]'))option.setAttribute('aria-pressed',String(option===button));
+    updateSelection();
+  });
+
+  function go(mode){
+    const id=selected;
+    closeOv(dialog,false,id!=='strength');
+    if(id==='strength')return mode==='start'?startLive():openStrengthForm();
+    newAct(id,mode==='start');
+  }
+  $('#spk_start').onclick=()=>go('start');
+  $('#spk_past').onclick=()=>go('past');
+  return pickSport;
+}

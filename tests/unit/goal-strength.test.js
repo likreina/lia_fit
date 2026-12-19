@@ -34,3 +34,18 @@ test('B-01: другой вариант или тренажёр не подтв�
   assert.equal(goal(8, {w: 55, r: 12, vid: 'smith'}).done, false);
   assert.equal(goal(8, {w: 55, r: 12, mc: '2'}, {mc: '1'}).done, false);
 });
+
+test('TR-04: подтверждённый синоним засчитывается только в сопоставимых условиях', () => {
+  const target = {ex:'Ягодичный мост', w:60, r:8, gym:'BF'};
+  const attempt = (item, gym='BF', goalConditions={}) =>
+    goalProgress([{gym,items:[{ex:'Хип-траст',w:60,r:8,s:1,...item}]}],{...target,...goalConditions}).done;
+  assert.equal(attempt({}),true);
+  assert.equal(attempt({},'HM'),false);
+  assert.equal(attempt({ex:'Присед в Смите'}),false);
+  assert.equal(attempt({vid:'mc'}),false);
+  assert.equal(attempt({sp:1}),false);
+  assert.equal(attempt({mc:'B'},'BF',{mc:'A'}),false);
+  assert.equal(attempt({sets:[{w:60,r:8,k:'w'},{w:55,r:8}]}),false);
+  assert.equal(attempt({sets:[{w:60,r:8,sp:1}]}),false);
+  assert.equal(attempt({sets:[{w:60,r:8}]}),true);
+});

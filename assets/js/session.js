@@ -4,7 +4,7 @@
 // Хранение не ломаем: силовые тренировки остаются в data.workouts, остальные — в profile.acts
 // (там же, где «Другие тренировки»). Эти записи и есть сессии: старые читаются как есть,
 // новые получают поля sport, kind, blocks, rpe, src. Всё считается на устройстве — дневник шифруется.
-import {ndOf, sidesOf, fmt} from './core.js';
+import {exactExtW, fmt, sidesOf, tonOf, workSets} from './core.js';
 import {isAssistW} from './exercises.js';
 export const SCHEMA = 3;
 
@@ -19,13 +19,13 @@ const BASE = ['dur', 'rpe', 'hr', 'kcal'], CARDIO = ['n', 'time', 'dist', 'pace'
 export const SPORTS = [
   {id: 'strength', n: 'Силовые', blocks: ['sets'], fields: ['dur', 'sets', 'rpe', 'kcal'], metrics: ['n', 'time'], goal: 'text', plan: 'sets', ah: 'traditionalStrengthTraining', hc: 'EXERCISE_TYPE_STRENGTH_TRAINING', fit: 'training'},
   {id: 'run', n: 'Бег', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'running', hc: 'EXERCISE_TYPE_RUNNING', fit: 'running'},
-  {id: 'walk', n: 'Ходьба', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'walking', hc: 'EXERCISE_TYPE_WALKING', fit: 'walking'},
-  {id: 'bike', n: 'Велоспорт', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'cycling', hc: 'EXERCISE_TYPE_BIKING', fit: 'cycling'},
+  {id: 'walk', n: 'Ходьба', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'walking', hc: 'EXERCISE_TYPE_WALKING', fit: 'walking'},
+  {id: 'bike', n: 'Велоспорт', blocks: ['intervals'], dist: true, du: 'km', fields: [...BASE, 'dist', 'segments'], metrics: [...CARDIO,'speed'], goal: 'dist', plan: null, ah: 'cycling', hc: 'EXERCISE_TYPE_BIKING', fit: 'cycling'},
   {id: 'swim', n: 'Плавание', blocks: ['intervals'], dist: true, pool: true, du: 'm', fields: [...BASE, 'dist', 'segments', 'pool'], metrics: CARDIO, goal: 'dist', plan: null, ah: 'swimming', hc: 'EXERCISE_TYPE_SWIMMING_POOL', fit: 'swimming'},
   {id: 'crossfit', n: 'Кроссфит', blocks: ['rounds', 'sets'], fields: [...BASE, 'rounds', 'sets'], metrics: ['n', 'time', 'rounds'], goal: 'text', plan: null, ah: 'crossTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'training'},
   {id: 'hiit', n: 'HIIT', blocks: ['rounds', 'sets', 'holds'], fields: [...BASE, 'rounds', 'sets', 'holds'], metrics: ['n', 'time', 'rounds', 'hold'], goal: 'text', plan: null, ah: 'highIntensityIntervalTraining', hc: 'EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING', fit: 'hiit'},
-  {id: 'yoga', n: 'Йога', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], goal: 'text', plan: null, ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
-  {id: 'pilates', n: 'Пилатес', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], goal: 'text', plan: null, ah: 'pilates', hc: 'EXERCISE_TYPE_PILATES', fit: 'training'},
+  {id: 'yoga', n: 'Йога', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold','maxHold'], goal: 'text', plan: null, ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
+  {id: 'pilates', n: 'Пилатес', blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold','maxHold'], goal: 'text', plan: null, ah: 'pilates', hc: 'EXERCISE_TYPE_PILATES', fit: 'training'},
   {id: 'combat', n: 'Единоборства', blocks: ['rounds'], fields: [...BASE, 'rounds'], metrics: ['n', 'time', 'rounds'], goal: 'text', plan: null, ah: 'boxing', hc: 'EXERCISE_TYPE_BOXING', fit: 'boxing'},
   {id: 'racket', n: 'Ракеточные', blocks: [], fields: BASE, metrics: ['n', 'time'], goal: 'text', plan: null, ah: 'tennis', hc: 'EXERCISE_TYPE_TENNIS', fit: 'tennis'},
   {id: 'team', n: 'Командные игры', blocks: [], fields: BASE, metrics: ['n', 'time'], goal: 'text', plan: null, ah: 'soccer', hc: 'EXERCISE_TYPE_SOCCER', fit: 'soccer'},
@@ -33,11 +33,11 @@ export const SPORTS = [
   {id: 'multi', n: 'Смешанная тренировка', blocks: ['intervals', 'sets', 'rounds', 'holds'], du: 'km', fields: [...BASE, 'dist', 'sets', 'rounds', 'holds'], metrics: ['n', 'time', 'dist', 'rounds', 'hold'], goal: 'text', plan: null, ah: 'mixedCardio', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'multisport'},
   {id: 'other', n: 'Другой спорт', blocks: [], fields: BASE, metrics: ['n', 'time'], goal: 'text', plan: null, ah: 'other', hc: 'EXERCISE_TYPE_OTHER_WORKOUT', fit: 'generic'},
   // старое объединённое значение: читается, но в выборе не показывается
-  {id: 'mind', n: 'Йога и пилатес', legacy: true, blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold'], goal: 'text', plan: null, ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
+  {id: 'mind', n: 'Йога и пилатес', legacy: true, blocks: ['holds'], fields: [...BASE, 'holds'], metrics: ['n', 'time', 'hold','maxHold'], goal: 'text', plan: null, ah: 'yoga', hc: 'EXERCISE_TYPE_YOGA', fit: 'training'},
 ];
 // Словари контракта: поля формы записи и показатели прогресса
 export const FIELDS = {dur: 'Длительность', dist: 'Дистанция', segments: 'Отрезки', pool: 'Бассейн', sets: 'Подходы', rounds: 'Раунды', holds: 'Удержания', rpe: 'RPE', hr: 'Пульс', kcal: 'Ккал'};
-export const METRICS = {n: 'Тренировок', time: 'Время', dist: 'Дистанция', pace: 'Лучший темп', rounds: 'Раундов', hold: 'В удержаниях'};
+export const METRICS = {n: 'Тренировок', time: 'Время', dist: 'Дистанция', pace: 'Лучший темп', rounds: 'Раундов', hold: 'В удержаниях', maxHold:'Самое долгое удержание', speed:'Скорость на отрезке'};
 export const hasField = (id, f) => (sportOf(id).fields || []).includes(f);
 // дистанция и темп в единицах вида спорта: плавание — метры и темп на 100 м, остальное — км и темп на 1 км
 export const pacePer = id => sportOf(id).du === 'm' ? 100 : 1000;
@@ -112,11 +112,10 @@ export function fromWorkout(w) {
   return {
     id: w.id, date: w.date, sport: 'strength', kind: 'gym', place: w.gym || '', src: w.src || 'manual',
     dur: w.sec > 0 ? w.sec : w.dur > 0 ? w.dur * 60 : w.min > 0 ? w.min * 60 : null, kcal: w.kcal || null, hr: w.hr || null, rpe: w.rpe || null, plan: w.plan || null,
-    // вес подхода — внешний (вес одной гантели × число гантелей), k — стороны (на каждую ногу/руку) для тоннажа
-    blocks: items.map(it => { const n = isAssistW(it) ? 0 : ndOf(it), k = sidesOf(it);
-      return it.sets?.length
-        ? {kind: 'sets', ex: it.ex, sets: it.sets.map(s => ({w: (+s.w || 0) * n, r: +s.r || 0, ...(k > 1 ? {k} : {})}))}
-        : {kind: 'sets', ex: it.ex, sets: Array.from({length: Math.max(1, +it.s || 1)}, () => ({w: (+it.w || 0) * n, r: +it.r || 0, ...(k > 1 ? {k} : {})}))}; }),
+    blocks: items.map(it => ({kind:'sets',ex:it.ex,ton:tonOf(it),sets:workSets(it).map(s=>{
+      const f={...it,...s,sets:undefined}, k=sidesOf(f);
+      return {w:isAssistW(f)?0:exactExtW(f),r:+f.r||0,...(k>1?{k}:{})};
+    })})),
     legacy: 'workout',
   };
 }
@@ -128,7 +127,7 @@ export function fromAct(a) {
   return {
     id: a.id, date: a.date, sport, kind, place: a.place || '', src: a.src || 'manual',
     dur: a.sec > 0 ? a.sec : (a.min ? a.min * 60 : null), kcal: a.kcal || null, hr: a.hr || null, rpe: a.rpe || null, lvl: a.lvl || null,
-    note: a.n || '', blocks, legacy: a.blocks ? null : 'act',
+    note: a.n || '', blocks, ...(a.pool>0?{pool:a.pool}:{}), legacy: a.blocks ? null : 'act',
   };
 }
 // все сессии дневника, новые сверху
@@ -180,7 +179,11 @@ export function totals(s) {
   let m = 0, sInt = 0, ton = 0, sets = 0, rounds = 0, hold = 0;
   for (const b of s.blocks || []) {
     if (b.kind === 'intervals') for (const x of b.items || []) { m += x?.m || 0; sInt += x?.s || 0; }
-    if (b.kind === 'sets') for (const x of b.sets || []) { sets++; ton += (x.w || 0) * (x.r || 0) * (x.k || 1); }
+    if (b.kind === 'sets') {
+      const xs=b.sets || [];
+      sets+=xs.length;
+      ton+=Object.hasOwn(b,'ton')?(b.ton??0):xs.reduce((sum,x)=>sum+(x.w||0)*(x.r||0)*(x.k||1),0);
+    }
     if (b.kind === 'rounds') { rounds += b.n; }
     if (b.kind === 'holds') for (const x of b.items || []) hold += x?.s || 0;
   }
@@ -218,13 +221,20 @@ export function sportStats(S, sport, from, to) {
   const L = S.filter(s => s.sport === sport && s.date >= from && s.date <= to);
   const minM = pacePer(sport);
   let m = 0, sec = 0, rounds = 0, hold = 0, best = null;
+  let bestSpeed=null,maxHold=null;
   for (const s of L) {
     const t = totals(s); m += t.m; sec += t.dur || 0; rounds += t.rounds; hold += t.hold;
-    for (const b of s.blocks || []) if (b.kind === 'intervals') for (const x of b.items) {
-      if (x.m >= minM && x.s > 0) { const p = pace(x.m, x.s, pacePer(sport)); if (best == null || p < best) best = p; }
+    for (const b of s.blocks || []) {
+      if (b.kind === 'intervals') for (const x of b.items) {
+        if (x.m >= minM && x.s > 0) { const p = pace(x.m, x.s, pacePer(sport)); if (best == null || p < best) best = p; }
+        if (sport==='bike' && !s.legacy && x.m>0 && x.s>0) bestSpeed=Math.max(bestSpeed??0,x.m/x.s*3.6);
+      }
+      if (b.kind==='holds') for (const x of b.items||[]) {
+        if (x.s>0) maxHold=Math.max(maxHold??0,x.s);
+      }
     }
   }
-  return {n: L.length, m, sec, rounds, hold, bestPace: best};
+  return {n: L.length, m, sec, rounds, hold, bestPace: best, bestSpeed, maxHold};
 }
 // Рекорды вида спорта за всё время: самая длинная дистанция за тренировку, лучший темп, больше всего раундов
 export function sportRecords(S, sport) {

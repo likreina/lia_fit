@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1k, e1s, e1Rec, extW, ndOf, ndAmb, tonOf, workoutFacts, wtOf, sidesOf, wTxt, sr} from './core.js';
+import {e1k, e1s, e1Rec, extW, exactExtW, ndOf, ndAmb, tonOf, workoutFacts, wtOf, sidesOf, wTxt, sr, weightPolicy, strengthWeightType} from './core.js';
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW, sameExerciseName} from './exercises.js';
 import {itemRecs, planOf} from './engine/adapter.js';
@@ -274,8 +274,10 @@ export function weightFor(last, r) {
 export function coachWeight(it, field) {
   const fwt = field.wt || wtOf({ex: field.ex, w: field.w});
   if (it.wt !== 'total' || !['arm', 'leg'].includes(fwt)) return {w: it.w, note: ''};
-  if (field.nd === 2) return {w: Math.round(it.w / 2 * 100) / 100, note: `вес тренера: ${fmtKg(it.w)} кг всего = ${fmtKg(it.w / 2)} кг на гантель`};
-  if (field.nd === 1) return {w: it.w, note: `вес тренера: ${fmtKg(it.w)} кг всего на одной гантели`};
+  const p = weightPolicy({...field, wt:fwt});
+  const count = field.nd ?? p.count;
+  if (count === 2) return {w: Math.round(it.w / 2 * 100) / 100, note: `вес тренера: ${fmtKg(it.w)} кг всего = ${fmtKg(it.w / 2)} кг на гантель`};
+  if (count === 1) return {w: it.w, note: `вес тренера: ${fmtKg(it.w)} кг всего на одной гантели`};
   return {w: null, note: `вес тренера: ${fmtKg(it.w)} кг всего — укажи число гантелей, чтобы перевести в вес на гантель`};
 }
 const fmtKg = v => String(Math.round(v * 100) / 100).replace('.', ',');
@@ -425,7 +427,7 @@ export function ensureIds(p) {
 export function matchDay(day, w) { const m = new Map(); for (const [k, js] of matchDayAll(day, w)) if (js.length) m.set(k, js[0]); return m; }
 
 // Подходы записи по одному: [{w, r}] — внешний вес (с учётом числа гантелей)
-export const setsOfRec = i => (i.sets?.length ? i.sets.map(x => ({w: (+x.w || 0) * ndOf(i), r: +x.r || 0})) : Array.from({length: Math.max(0, +i.s || 0)}, () => ({w: extW(i) || 0, r: +i.r || 0})));
+export const setsOfRec = i => (i.sets?.length ? workoutFacts(i).map(x => ({w: exactExtW(x) || 0, r: +x.r || 0})) : Array.from({length: Math.max(0, +i.s || 0)}, () => ({w: exactExtW(i) || 0, r: +i.r || 0})));
 // Паросочетание (алгоритм Куна): наибольшее число плановых подходов можно закрыть фактическими, если
 // каждый фактический засчитывается один раз. Порядок выполнения не важен: пирамида 40×8, 50×8,
 // сделанная как 50×8, 40×8, — это два выполненных подхода (раздел 11.5).
@@ -463,9 +465,8 @@ export function setsDone(pl, recs, planW, opts = {}) {
 // Вес — внешний (вес одной гантели × число гантелей); тоннаж — с учётом сторон.
 export function sessProgress(rows) {
   // каждый фактический подход — отдельно (раздел 11.7): записи с массивом sets разворачиваются
-  const R = rows.filter(r=>!r.wu).flatMap(r => r.sets?.length
-    ? r.sets.filter(x=>!x.wu&&x.k!=='w').map(x => ({...r, sets: undefined, s: 1, w1: +x.w || 0, w: (+x.w || 0) * ndOf(r), r: +x.r || 0}))
-    : [{...r, w: extW(r) ?? r.w, w1: r.w}]);
+  const R = rows.flatMap(workoutFacts).filter(r=>!r.wu&&!ndAmb(r))
+    .map(r=>({...r,w1:r.w,w:exactExtW(r)??r.w}));
   const wt = R.some(r => r.w > 0), use = R.filter(r => r.r > 0 && (!wt || r.w > 0)), D = new Map();
   for (const r of use) {
     const v = wt ? (e1s(r.w, r.r) || 0) : r.r, t = wt ? tonOf({...r, w: r.w1}) : (r.s || 1) * r.r, c = D.get(r.wid || r.date);
@@ -559,20 +560,25 @@ const reportStep = (a, b, bands) => {
 // kind: 'strength' — по ≈1ПМ; 'weight' — вес при тех же повторах; 'reps' — повторы без веса или при том же весе; null — один раз.
 // F-01: записи с неизвестным числом гантелей — факты (видны в истории), но в силу, проценты и рекорды не входят.
 // F-02: гравитрон — сравниваются повторы при той же помощи; противовес не вес и не тоннаж.
-function reportSessions(rows) {
+function reportSessions(rows, assignment = null) {
   const out=new Map();
   for (const row of rows) {
     const wid=row.wid || row.date, day=out.get(wid)||{wid:row.wid||'',date:row.date,sets:[]};
-    const items=Array.isArray(row.sets)&&row.sets.length?
-      row.sets.filter(s=>!s.wu&&s.k!=='w').map(s=>({...row,...s,s:1})):[row];
+    const items=workoutFacts(row).filter(s=>!s.wu&&s.k!=='w');
     for (const it of items) if (!it.wu&&it.r>0) {
-      const key=JSON.stringify([it.ex,it.r,wTxt(it)]), last=day.sets.at(-1);
+      const key=JSON.stringify([it.ex,compKey(it,it.gym),it.r,wTxt(it)]), last=day.sets.at(-1);
       if(last?.key===key) last.count+=it.s||1;
-      else day.sets.push({key,count:it.s||1,rep:it.r,weight:wTxt(it),ex:it.ex});
+      else day.sets.push({key,count:it.s||1,rep:it.r,weight:wTxt(it),ex:it.ex,fact:it});
     }
     out.set(wid,day);
   }
-  return [...out.values()].map(({sets,...day})=>({...day,lines:sets.map(x=>[sr({s:x.count,r:x.rep,ex:x.ex}),x.weight].filter(Boolean).join(' · '))})).filter(x=>x.lines.length);
+  const line=x=>[sr({s:x.count,r:x.rep,ex:x.ex}),x.weight].filter(Boolean).join(' · ');
+  const prefix=x=>assignment&&normName(x.ex)!==normName(assignment)?x.ex:'';
+  const brief=x=>[prefix(x),resTxt(cut(x.fact))].filter(Boolean).join(' · ');
+  return [...out.values()].map(({sets,...day})=>({...day,lines:sets.map(line),
+    facts:sets.map(x=>x.count===1?brief(x):[prefix(x),line(x)].filter(Boolean).join(' · ')),
+    brief:sets.length===1?brief(sets[0]):'',
+  })).filter(x=>x.lines.length);
 }
 // Across the full series: first and most recent result at each rep count.
 // Each workout contributes its heaviest working set at that rep count, never a warm-up.
@@ -582,7 +588,7 @@ function reportLongitudinal(rows) {
     if (r.wu || isAssistW(r) || ndAmb(r) || holdRe.test(r.ex || '') || !(r.r>0)) continue;
     const w=extW(r), id=r.wid||r.date;
     if (!(w>0)) continue;
-    const wt=wtOf(r), unit=wt==='leg'?'leg':wt==='arm'&&ndOf(r)===1?'arm':'total';
+    const unit=strengthWeightType(r);
     const entry={w,r:r.r,date:r.date,id,unit}, same=reps.get(r.r)||new Map();
     if (!same.has(id)||same.get(id).w<w) same.set(id,entry);
     reps.set(r.r,same);
@@ -667,9 +673,11 @@ export function programResults(p, W, opts = {}) {
     const cmp = comparable ? {...comparable,pct:comparable.longitudinal.maximum.last.w/comparable.longitudinal.maximum.first.w-1} : null;
     const f0 = T[0], l0 = T[T.length - 1], fv = stepKey(f0) !== stepKey(l0);
     const best = all.reduce((m, r) => (e1Rec(r) || 0) > (e1Rec(m) || 0) ? r : m, all[0]);
+    const lastSession=reportSessions(all,pl.ex||pl.src).at(-1);
     return {ex, key, src: srcOf.get(key), n: all.length, sets: all.reduce((n, r) => n + setsOfRec(r).length, 0), sessions: new Set(all.map(r => r.wid || r.date)).size, used: lastR.ex, mastered, subs, subN, back, vars, steps,
       // краткий итог строки: первый и последний результат программы; прирост — только если вариант не менялся
       first: fv ? cut(f0) : main.first, last: fv ? cut(l0) : main.last, best: {w: extW(best), r: best.r},
+      latestWork: lastSession?.facts||[], latestBrief:lastSession?.brief||'',
       dw: fv ? null : main.dw, pct: fv ? null : main.pct, e1a: fv ? null : main.e1a, e1z: fv ? null : main.e1z, ton: fv ? null : main.ton,
       kind: fv ? null : main.kind, longitudinal: fv ? null : main.longitudinal, same: !fv && main.n >= 2, nv: main.n, cmp,
       // смена варианта: первый результат программы против последнего — вес и техника, без вывода о силе
@@ -868,10 +876,11 @@ export function reportModel(r, F = null) {
     const single = i.sessions < 2, history = !single || nv > 1 || subN > 0;
     const clarifications = [...new Map([i.first, i.last].filter(x => x.amb && x.wid && Number.isInteger(x.ii))
       .map(x => [JSON.stringify([x.wid,x.ii]), {wid:x.wid, ii:x.ii, ex:x.ex, date:x.date}])).values()];
-    return {ex: i.ex, name: i.ex, head, single, history, clarifications, progress:separate ? null : comparableMetrics(i), metrics: separate ? [] : reportMetrics({...i,n:i.nv}), first: resTxt(i.first), last: single ? '' : resTxt(i.last), verdict, comparison, tonPct: i.ton == null ? '' : pctS(i.ton), separate, cls,
+    const latestWork=i.latestWork||[], latestBrief=i.latestBrief||'', display=latestBrief||latestWork.join('\n');
+    return {ex: i.ex, name: i.ex, head, single, history, clarifications, progress:separate ? null : comparableMetrics(i), metrics: separate ? [] : reportMetrics({...i,n:i.nv}), first: single ? display||'—' : resTxt(i.first), last: single ? '' : display, latestWork,latestBrief, verdict, comparison, tonPct: i.ton == null ? '' : pctS(i.ton), separate, cls,
       subs: i.subs.map(s => ({name: s, n: i.subN[s]})), back: i.back,
-      vars: i.vars.map(v => { const c = varChange(v); return {name: v.cond ? v.cond.replace(/^./, ch => ch.toUpperCase()) : v.ex, ex: v.ex, sub: v.sub, n: v.n, nTxt: trn(v.n),
-        progress:comparableMetrics(v), first: resTxt(v.first), last: v.n > 1 ? resTxt(v.last) : '', change: c.txt, comparison: c.comparison, metrics:reportMetrics(v), tonPct: v.ton == null ? '' : pctS(v.ton), sessions:v.sessions || [], cls: c.cls, note: '', group: reportGroup(v, i.vars)}; })};
+      vars: i.vars.map(v => { const c = varChange(v), lastSession=v.sessions?.at(-1), latestWork=lastSession?.facts||[], latestBrief=lastSession?.brief||'', display=latestBrief||latestWork.join('\n'); return {name: v.cond ? v.cond.replace(/^./, ch => ch.toUpperCase()) : v.ex, ex: v.ex, sub: v.sub, n: v.n, nTxt: trn(v.n),
+        progress:comparableMetrics(v), first: v.n===1 ? display||'—' : resTxt(v.first), last: v.n > 1 ? display : '', latestWork,latestBrief, change: c.txt, comparison: c.comparison, metrics:reportMetrics(v), tonPct: v.ton == null ? '' : pctS(v.ton), sessions:v.sessions || [], cls: c.cls, note: '', group: reportGroup(v, i.vars)}; })};
   });
   const subs = items.flatMap(i => i.subs.map(s => ({orig: i.ex, sub: s.name, n: s.n, back: i.back})));
   const excessAssist = F?.sessions?.flatMap(s => s.rows || []).reduce((n, row) => n + (row.sets.excessAssist || 0), 0);

@@ -15,10 +15,10 @@ test('сегодня: главная карточка сверху, быстры
   await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id','w-2026-11-30');
   await page.goto('/app/#sports');
   await expect(page).toHaveURL(/#sports$/);
-  await expect(page.locator('.trep h3')).toHaveText('Твоя неделя в цифрах');
-  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Рекорды', 'Лучший рост']);
-  await page.locator('[data-op="30"]').click();
-  await expect(page.locator('.trep h3')).toHaveText('Твой месяц в цифрах');
+  await expect(page.locator('.trep h3')).toHaveText('Итоги периода');
+  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Время', 'Рекорды']);
+  await page.locator('#overview-period').selectOption('30');
+  await expect(page.locator('.pvo-goal')).toHaveText('Цель на месяц');
   await page.getByRole('link',{name:'Сегодня',exact:true}).click();
   await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
   await page.locator('#ovtoday button[data-qa="w"]').click();

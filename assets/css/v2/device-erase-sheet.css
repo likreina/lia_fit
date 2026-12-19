@@ -1,0 +1,59 @@
+dialog.device-erase-sheet {
+  width: min(29rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1rem;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--rl);
+  overflow: auto;
+}
+
+dialog.device-erase-sheet[open] {
+  display: grid;
+  gap: .75rem;
+}
+
+dialog.device-erase-sheet::backdrop {
+  background: var(--scrim);
+}
+
+.device-erase-sheet .device-erase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+.device-erase-sheet .device-erase-actions button {
+  min-height: 44px;
+  padding: .375rem .875rem;
+}
+
+.device-erase-sheet .device-erase-confirm {
+  text-decoration: none;
+}
+
+.device-erase-sheet [role="status"]:empty {
+  margin: -.75rem 0 0;
+}
+
+@media (max-width: 360px) {
+  .device-erase-sheet .device-erase-actions button {
+    flex: 1 0 100%;
+  }
+}
+
+.device-erase-sheet .device-erase-check:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 44px;
+}
+
+.device-erase-sheet .device-erase-check input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}

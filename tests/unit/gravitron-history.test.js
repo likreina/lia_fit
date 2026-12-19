@@ -79,7 +79,9 @@ test('П-5: карточка гравитрона берёт прогресс и
 });
 
 test('П-5: карточка упражнения подключена к ядру для гравитрона', () => {
-  const src = readFileSync(new URL('../../assets/js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../../assets/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const strengthDetail=createStrengthDetail\(/, 'приложение подключает карточку');
+  const src = readFileSync(new URL('../../assets/js/strength-detail-ui.js', import.meta.url), 'utf8');
   assert.match(src, /const SV=cs\?seriesView\(W,rs,\{from:gF,to:gT\}\):null,AV=SV&&cs\.rows\.some\(r=>r\.asW\)\?SV:null/);
   assert.match(src, /const MK=marksView\(W,all,\{from:gF,to:gT\}\)/, 'отметки смены условий П-6 — в карточке');
   assert.match(src, /AV\?assistHTML\(AV\):insightHTML\(g,rsP\)/);

@@ -87,3 +87,21 @@ test('UX15 · empty diary retains the editor and new extra measurement appears a
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('t:lia_pend')||'[]').filter(op=>op.t==='bup').length)).toBe(1);
   expect(repo.puts).toEqual([]);expect(errors).toEqual([]);
 });
+
+test('UX15 · chart gaps are not filled between measured dates',async({page,repo,errors})=>{
+  await setup(page,repo,{width:390,height:844,lang:'ru',theme:'dark',body:[
+    {id:'one',date:'2026-12-10',w:51.5,waist:66.5},
+    {id:'two',date:'2026-12-11',w:51.25,waist:66.25},
+    {id:'missing',date:'2026-12-12',hips:92},
+    {id:'three',date:'2026-12-14',w:51,waist:66},
+  ]});
+  const weight=page.locator('#bw path[pathLength]'),waist=page.locator('.mcard[data-mk="waist"] .mspark');
+  await expect(weight).toHaveAttribute('d',/^M[^ML]+L[^ML]+M[^ML]+$/);
+  await expect(page.locator('#bw g > circle')).toHaveCount(3);
+  await expect(waist.locator('path[fill="none"]')).toHaveCount(1);
+  await expect(waist.locator('circle')).toHaveCount(1);
+  const single=page.locator('.mcard[data-mk="hips"] .mspark');
+  await expect(single.locator('path,line')).toHaveCount(0);
+  await expect(single.locator('circle')).toHaveCount(1);
+  expect(repo.puts).toHaveLength(0);
+});

@@ -19,9 +19,33 @@ assert.match(getStep(e2e,'suite').run,/playwright test --project="\$PW_PROJECT" 
 assert.match(getStep(visual,'suite').run,/--project=desktop --project=mobile --update-snapshots=none --reporter=list,html,json/);
 assert.ok(getStep(visual,'baselines'));
 assert.deepEqual(workflow.jobs['release-evidence'].needs,['prepare','e2e','visual']);
-const checkout = '${{ needs.prepare.outputs.sha }}';
+// Lock the lazy event selection and test the exact-case shell guards below.
+const checkout = "${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.ref != '' && github.ref == 'refs/heads/dot/browser-ci-infrastructure' && github.event.repository.default_branch != 'dot/browser-ci-infrastructure')) && needs.prepare.outputs.sha || github.sha }}";
 assert.equal(getStep(e2e,'checkout').with.ref, checkout);
 assert.equal(getStep(visual,'checkout').with.ref, checkout);
+for(const job of [e2e,visual]) {
+  assert.equal(getStep(job,'checkout').with['persist-credentials'],false);
+  assert.equal(job.env.EXPECTED_SHA,'${{ needs.prepare.outputs.sha }}');
+}
+const prepare=workflow.jobs.prepare;
+const manual=prepare.steps.find(step=>step.name==='Изолировать ручной запуск чужой ревизии');
+assert.equal(manual.if,"github.event_name == 'workflow_dispatch' && inputs.ref != ''");
+const pr=prepare.steps.find(step=>step.name==='Проверить точное имя рабочей ветки');
+assert.equal(pr.if,"github.event_name == 'pull_request'");
+const guard=(step,env)=>spawnSync('bash',['-eu','-c',step.run],{env:{...process.env,...env}}).status;
+const workflowBranch='refs/heads/dot/browser-ci-infrastructure';
+assert.equal(guard(manual,{WORKFLOW_REF:workflowBranch,DEFAULT_BRANCH:'main'}),0);
+for(const [WORKFLOW_REF,DEFAULT_BRANCH] of [['refs/heads/main','main'],
+  [workflowBranch,'dot/browser-ci-infrastructure'],[workflowBranch,''],
+  ['refs/heads/DOT/browser-ci-infrastructure','main']]) {
+  assert.equal(guard(manual,{WORKFLOW_REF,DEFAULT_BRANCH}),1);
+}
+for(const [BASE_REF,HEAD_REF,APPROVED_HEADS,status] of [
+  ['main','develop','',0],['main','Develop','',1],['main','qa/allowed','qa/allowed',1],
+  ['develop','qa/allowed','qa/other,qa/allowed',0],['develop','QA/allowed','qa/allowed',1]]) {
+  assert.equal(guard(pr,{BASE_REF,HEAD_REF,APPROVED_HEADS}),status);
+}
+
 
 const dir = mkdtempSync(join(tmpdir(),'strebivo-browser-diag-'));
 try {

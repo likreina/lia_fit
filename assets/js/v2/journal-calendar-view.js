@@ -8,8 +8,9 @@
  *   weekdayLabels: readonly string[],
  *   formatMonth: (month: string) => string,
  *   formatDayNumber: (date: string) => string,
- *   formatDayLabel: (date: string, recordCount: number) => string,
+ *   formatDayLabel: (date: string, recordCount: number, plannedCount: number) => string,
  *   formatRecordTitle: (record: T) => string,
+ *   isPlanned?: (record: T) => boolean,
  *   selectedDate?: string,
  *   todayDate?: string
  * }} CalendarViewOptions
@@ -34,7 +35,7 @@ const escaped = text => text.replace(/[&<>"']/g, character => entities[character
  * @returns {string}
  */
 export function renderJournalCalendarGrid(projection, {
-  weekdayLabels, formatMonth, formatDayNumber, formatDayLabel, formatRecordTitle, selectedDate, todayDate,
+  weekdayLabels, formatMonth, formatDayNumber, formatDayLabel, formatRecordTitle, isPlanned, selectedDate, todayDate,
 }) {
   if (weekdayLabels.length !== 7) throw new RangeError('Calendar requires seven Monday-to-Sunday labels');
   const columns = weekdayLabels.map(label => `<th scope="col">${escaped(label)}</th>`).join('');
@@ -45,10 +46,11 @@ export function renderJournalCalendarGrid(projection, {
     const number = `<time datetime="${iso}">${escaped(formatDayNumber(date))}</time>`;
     if (!inMonth) return `<td class="journal-calendar-padding">${number}</td>`;
 
-    const label = escaped(formatDayLabel(date, records.length));
+    const plannedCount = isPlanned ? records.filter(isPlanned).length : 0;
+    const label = escaped(formatDayLabel(date, records.length-plannedCount, plannedCount));
     const current = todayDate === date ? ' aria-current="date"' : '';
     const markers = records.length ? `<span class="journal-calendar-records" aria-hidden="true">${records.map(record =>
-      `<span class="journal-calendar-record" data-sport="${escaped(record.sport)}">${escaped(formatRecordTitle(record))}</span>`,
+      `<span class="journal-calendar-record" data-sport="${escaped(record.sport)}"${isPlanned?.(record)?' data-planned':''}>${escaped(formatRecordTitle(record))}</span>`,
     ).join('')}</span>` : '';
     const descriptionId='journal-calendar-records-'+iso;
     const description=records.length?`<span hidden id="${descriptionId}">${escaped(records.map(formatRecordTitle).join('; '))}</span>`:'';
