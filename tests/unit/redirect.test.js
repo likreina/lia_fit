@@ -14,7 +14,7 @@ test('Переезд TEST не читает и не изменяет общие 
   for(const [file,path] of [['index.html','/'],['app/index.html','/app/']]) {
     const to = base + path;
     const html = readFileSync(join(dir,file), 'utf8');
-    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
     assert.equal(scripts.length,1);
     assert.ok(html.includes('<a href="'+to+'">'));
     assert.ok(html.includes('name="robots" content="noindex"'));
