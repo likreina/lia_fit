@@ -3550,7 +3550,7 @@ Bewegung
 Noch keine Einträge im Tagebuch.
 # UX23 · Screenshot disclosure
 Die Screenshots zeigen fiktive Daten.
-Messwerte nur von diesem Gerät.
+Rundenzeiten stammen vom Gerät, auf dem sie markiert wurden.
 Für ältere Markierungen sind keine Zeiten einzelner Runden verfügbar.
 Tatsächliche Pause, s
 Gespeicherte Schwimmstile beibehalten

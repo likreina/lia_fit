@@ -5,6 +5,7 @@ import {completeSportOccurrence,updateSportSchedule} from './sport-schedule.js';
 import {upsertSportPlan} from './sport-plan.js';
 import {applySportSettings} from './sport-settings.js';
 import {applyTrainingPreference} from './training-preferences.js';
+import {applyRoundRun} from './sport-round-run.js';
 import {loadOf, repsOf} from './engine/load.js';
 export {weightPolicy} from './exercises.js';
 // Чистая логика дневника: форматирование, статистика, миграции данных,
@@ -307,6 +308,7 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'sport-plan':{const profile=upsertSportPlan(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'sport-settings':{const profile=applySportSettings(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'training-pref':{const profile=applyTrainingPreference(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'round-run':{const profile=applyRoundRun(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'prof':return {...S,profile:{...(S.profile||{}),...o.p}};
   case 'fup':return {...S,food:up(S.food||[],o.e)};
   case 'fdel':return {...S,food:(S.food||[]).filter(x=>x.id!==o.id)};

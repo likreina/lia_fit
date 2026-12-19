@@ -3550,7 +3550,7 @@ Movement
 No records in the journal yet.
 # UX23 · Screenshot disclosure
 The screenshots show fictional data.
-Measurements from this device only.
+Round times come from the device where they were marked.
 Individual round times are unavailable for older marks.
 Actual rest, s
 Keep recorded styles

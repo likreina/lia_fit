@@ -8,6 +8,7 @@ import {validSportSchedule} from './sport-schedule.js';
 import {validScheduleEntries} from './program-schedule.js';
 import {validSportPlans} from './sport-plan.js';
 import {validTrainingPreferences} from './training-preferences.js';
+import {validRoundRunsShape} from './sport-round-run.js';
 import {validSportMetricGoal} from './sport-goals.js';
 
 const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -137,6 +138,7 @@ function profileOk(profile) {
   if ('programDates' in profile && !validScheduleEntries(profile.programDates)) return false;
   if ('sportSchedule' in profile && !validSportSchedule(profile.sportSchedule)) return false;
   if ('sportPlans' in profile && !validSportPlans(profile.sportPlans)) return false;
+  if ('roundRuns' in profile && !validRoundRunsShape(profile.roundRuns)) return false;
   if (!textFields(profile,['sex','goal','exp','mode','f']) || !optionalDate(profile.onb) ||
     !['by','h','w','bf','act','rate','wgoal','stepGoal'].every(key=>profileNumber(profile[key])) ||
     !vaultOk(profile.vault)) return false;
