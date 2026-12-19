@@ -8,8 +8,19 @@ for(const mode of ['incomplete','available']){
     await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'));
     await withToken(page);
     await page.goto('/app/#food');
-    const target=page.locator('#fsum .fkc .note').last();
-    await expect(target).toHaveText(mode==='available'?'из 1\u00a0845 ккал':'ккал');
+    const summary=page.locator('#fsum'), target=summary.locator('.fkc b'), formula=summary.locator('.fcalc');
+    const expectEmptyTarget=async()=>{
+      await expect(summary).toHaveAttribute('data-state','empty');
+      await expect(summary.locator('.fleft')).toHaveText('За этот день ничего не записано');
+      if(mode==='available'){
+        await expect(target).toHaveText('1\u00a0845 ккал');
+        await expect(formula).toContainText('Кэтч — Макардл');
+      }else{
+        await expect(target).toHaveCount(0);
+        await expect(formula).toHaveCount(0);
+      }
+    };
+    await expectEmptyTarget();
     const form=page.locator('#pform');
     await page.locator('#fgoal summary').click();
     await expect(form.locator('[data-sex][aria-pressed=true]')).toHaveCount(0);
@@ -20,13 +31,14 @@ for(const mode of ['incomplete','available']){
     expect(repo.data.profile).toMatchObject(profile);
     expect(repo.data.profile.sex).toBeUndefined();
     await page.reload();
-    await expect(target).toHaveText(mode==='available'?'из 1\u00a0845 ккал':'ккал');
+    await expectEmptyTarget();
     if(mode==='incomplete'){
       await page.locator('#fgoal summary').click();
       await form.locator('[data-sex=m]').click();
       await form.locator('[type=submit]').click();
       await expect.poll(()=>repo.data.profile.sex).toBe('m');
-      await expect(target).toHaveText(/из .* ккал/);
+      await expect(target).toHaveText('2\u00a0002 ккал');
+      await expect(formula).toContainText('Миффлин — Сан Жеор');
     }
   });
 }
