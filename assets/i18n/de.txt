@@ -3573,3 +3573,13 @@ Nach dem Eintrag vom {0}: {1} kg × {2} Wdh.
 mehr Wiederholungen
 schwerer als geplant
 weniger Unterstützung
+Ruhetage
+Ruhetag
+Entfernen
+Keine Ruhetage markiert. „Heute“ zeigt einen Ruhetag nur an einem markierten Datum.
+Datum des Ruhetags
+Ruhetag markieren
+Ruhetag markiert
+Ruhetag entfernt
+So im Trainingsplan markiert.
+Trotzdem trainieren

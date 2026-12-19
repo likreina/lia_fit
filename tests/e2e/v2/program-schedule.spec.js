@@ -114,3 +114,28 @@ test('TR-11: existing workout links once from program and remains a single journ
   await page.goto(journal(iso));
   await expect(page.locator('#journalCalendarDay [data-card]')).toHaveCount(1);
 });
+
+test('UX-03 · Q3: день отдыха только по явной отметке в расписании программы',async({page,repo,errors})=>{
+  await setup(page,repo);
+  const rest=page.locator('#pg_rest');
+  await rest.locator('[name="restDate"]').fill(iso);
+  await rest.getByRole('button',{name:'Отметить день отдыха'}).click();
+  await expect.poll(()=>repo.data.profile.programRest).toEqual([{id:'p-schedule',date:iso}]);
+  await expect(page.locator('[data-pg-rest] .pg-schedule-list')).toContainText('День отдыха');
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  const today=page.locator('[data-today-rest]');
+  await expect(today).toContainText('День отдыха');
+  await expect(today.locator('[data-qa="live"]')).toBeVisible();
+  expect(repo.data.workouts.map(w=>w.id)).toEqual(['already']);
+  expect(repo.data.profile.programs[0].done).toEqual([old]);
+
+  await page.goto('/app/#program');
+  await page.locator('#pg_body [data-pgtab="cal"]').click();
+  await page.locator(`[data-rest-clear="${iso}"]`).click();
+  await expect.poll(()=>repo.data.profile.programRest).toEqual([]);
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  await expect(page.locator('[data-today-rest]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

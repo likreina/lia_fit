@@ -3573,3 +3573,13 @@ Based on {0}: {1} kg × {2} reps
 more reps
 heavier than planned
 less assistance
+Rest days
+Rest day
+Remove
+No rest days marked. Today shows a rest day only on a marked date.
+Rest day date
+Mark rest day
+Rest day marked
+Rest day removed
+Marked in the programme schedule.
+Train anyway

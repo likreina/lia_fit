@@ -14,7 +14,7 @@ import {assistanceNote, localProgramReport, PERIOD_NOTE, reportMetricText} from 
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
 import {stepFor} from './live-ui.js';
-import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';
+import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, restDaysOf, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';
 import {sportScheduleEntries} from './sport-schedule.js';
 import {sportPlanContract} from './sport-plan.js';
 import {SPORTS} from './session.js';
@@ -57,6 +57,13 @@ export function initProgram(ctx) {
   });
   $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus(); } }, true);
   const programBody = $('#pg_body');
+  programBody.addEventListener('click', e => {
+    const b = e.target.closest('[data-rest-clear]'), p = activeProgram();
+    if (!b || !p || !C.canWrite()) return;
+    if (!C.change({t: 'program-rest', id: p.id, date: b.dataset.restClear, on: false})) return;
+    $('#pg_rest [name="restDate"]')?.focus();
+    C.receipt('День отдыха снят');
+  });
   programBody.addEventListener('change', e => {
     if (e.target.name !== 'slot' || e.target.form?.id !== 'pg_schedule') return;
     scheduleSelection = e.target.value;
@@ -64,6 +71,15 @@ export function initProgram(ctx) {
   });
   programBody.addEventListener('submit', e => {
     if (e.target.id === 'pg_sport_schedule') { handleSportSchedule(e); return; }
+    if (e.target.id === 'pg_rest') {
+      e.preventDefault();
+      const p = activeProgram(), date = e.target.elements.restDate.value;
+      if (!p || !C.canWrite() || !scheduleDate(date)) return;
+      if (!C.change({t: 'program-rest', id: p.id, date, on: true})) return;
+      $('#pg_rest [name="restDate"]')?.focus();
+      C.receipt('День отдыха отмечен');
+      return;
+    }
     if (e.target.id !== 'pg_schedule') return;
     e.preventDefault();
     const form = e.target, p = activeProgram(), [w,d] = scheduleSelection.split(':').map(Number);
@@ -355,7 +371,16 @@ function scheduleHTML(p, can) {
     <label class="f">Время (необязательно)<input type="time" name="time" value="${esc(time || '')}"></label></div>
     <label class="ch"><input type="checkbox" name="weekly"> Повторять в этот день недели, если дата ещё не назначена</label>
     <div class="acts"><button class="primary" type="submit" value="save">Сохранить дату</button><button class="ghost" type="submit" value="clear" formnovalidate${value?'':' hidden'}>Снять дату</button></div></form>` : ''}
+    ${restHTML(p, can)}
   </section>`;
+}
+// UX-03 · Q3: день отдыха отмечается явно; без отметки «Сегодня» не выдаёт пустой день за отдых
+function restHTML(p, can) {
+  const days = restDaysOf(C.PR(), p.id).filter(d => d >= C.today());
+  return `<div class="pg-rest" data-pg-rest><h4>Дни отдыха</h4>
+    ${days.length ? `<ul class="pg-schedule-list">${days.map(d=>`<li><time datetime="${esc(d)}">${esc(dLong(d))}</time><span>День отдыха</span>${can ? `<button class="ghost sm" type="button" data-rest-clear="${esc(d)}">Снять</button>` : ''}</li>`).join('')}</ul>` : '<p class="note">Дни отдыха не отмечены. «Сегодня» покажет день отдыха только в отмеченную дату.</p>'}
+    ${can ? `<form id="pg_rest"><label class="f">Дата дня отдыха<input type="date" name="restDate" min="${esc(C.today())}" required></label>
+    <div class="acts"><button class="ghost" type="submit">Отметить день отдыха</button></div></form>` : ''}</div>`;
 }
 const calendarSports = SPORTS.filter(s=>sportPlanContract(s.id)?.version===1);
 const workoutSportName = id => calendarSports.find(s=>s.id===id)?.n || '';

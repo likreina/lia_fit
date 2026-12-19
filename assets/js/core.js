@@ -1,6 +1,6 @@
 import {resolve, compKey, isAssistW, famName, weightPolicy} from './exercises.js';
 import {repFactor} from './engine/rep-curve.js';
-import {completeProgramSlot,movePlanDate} from './program-schedule.js';
+import {completeProgramSlot,movePlanDate, setRestDay} from './program-schedule.js';
 import {completeSportOccurrence,updateSportSchedule} from './sport-schedule.js';
 import {upsertSportPlan} from './sport-plan.js';
 import {applySportSettings} from './sport-settings.js';
@@ -303,6 +303,7 @@ export const applyOps=(st,ops)=>ops.reduce((S,o)=>{const w=S.workouts,b=S.body;s
   case 'mc':return {...S,machines:up(S.machines||[],o.m)};
   case 'program-complete':{if(!w.some(x=>x.id===o.wid))return S;const profile=completeProgramSlot(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'program-date':{const profile=movePlanDate(S.profile,o);return profile===S.profile?S:{...S,profile}}
+  case 'program-rest':{const profile=setRestDay(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'sport-schedule':{const profile=updateSportSchedule(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'sport-complete':{const profile=completeSportOccurrence(S.profile,o);return profile===S.profile?S:{...S,profile}}
   case 'sport-plan':{const profile=upsertSportPlan(S.profile,o);return profile===S.profile?S:{...S,profile}}

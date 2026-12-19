@@ -1,4 +1,5 @@
 import {nextScheduledToday,sportScheduleEntries} from './sport-schedule.js';
+import {isRestDay} from './program-schedule.js';
 // «Сегодня»: показатели, что сегодня, кольца, регулярность, рекорды, цели; переключатель периода.
 import {spark} from './v2/sparkline.js';
 import {fmtTon} from './muscles.js';
@@ -112,11 +113,14 @@ export function renderOverview(){if(!C)return;
   const foodOnly=getDiaryMode()==='nutrition';
   const now=new Date();
   const scheduled=running||foodOnly?null:nextScheduledToday(C.PR(),td,now.toTimeString().slice(0,5));
+  // UX-03 · Q3: «День отдыха» — только при явной отметке в расписании активной программы
+  const restToday=!running&&!foodOnly&&!sport&&!completed.length&&!scheduled&&(C.PR().mode||'self')==='program'&&
+    (C.PR().programs||[]).some(p=>p.status==='active'&&isRestDay(C.PR(),p.id,td));
   const program=scheduled?.sport==='strength'?overviewProgram(scheduled):
-    running||foodOnly||sport||completed.length||scheduled?null:overviewProgram();
+    restToday||running||foodOnly||sport||completed.length||scheduled?null:overviewProgram();
   // Идущая тренировка всегда первая. Список дня отражает только записи журнала.
   const title=running?'live':foodOnly?'nutrition':completed.length>1?'multiple':completed.length===1?'done':
-    program?.state||(latest?'self':noHistory?'new':'unplanned');
+    restToday?'rest':program?.state||(latest?'self':noHistory?'new':'unplanned');
   const action=(label,attrs)=>can?`<button type="button" class="primary today-day-action" ${attrs}>${esc(label)}</button>`:'';
   const start=()=>sport?action(t('Записать: {0}',sportLabel()),'data-qa="sport"'):action('Начать тренировку','data-qa="live"');
   const foodHiddenNote='<p class="today-hidden-note">Питание скрыто с «Сегодня» · <button type="button" class="ghost sm" data-qa="today-prefs">Настроить</button></p>';
@@ -127,7 +131,8 @@ export function renderOverview(){if(!C)return;
       ${action('Продолжить тренировку','data-qa="live"')}
     </div>`:foodOnly?(prefs.food==='hide'?foodHiddenNote:todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true})):
     scheduled&&scheduled.sport!=='strength'?`<div class="ovplan"><p class="ovpt">${esc(scheduled.time+' · '+sportOf(scheduled.sport).n)}</p>${action('Начать тренировку',`data-qa="scheduled-sport" data-slot="${esc(scheduled.key)}"`)}</div>`:
-    program?program.html:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
+    program?program.html:title==='rest'?`<div class="ovplan ovrest today-rest" data-today-rest><p class="ovpt">День отдыха</p>
+      <p class="note">Так отмечено в расписании программы.</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
     title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
       <p class="note today-first-intro">Три шага — и здесь появится сводка недели</p>
       <ol class="today-first-steps">

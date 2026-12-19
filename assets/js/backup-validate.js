@@ -5,7 +5,7 @@
 import {MEAS_KEYS} from './core.js';
 import {cleanActs} from './session.js';
 import {validSportSchedule} from './sport-schedule.js';
-import {validScheduleEntries} from './program-schedule.js';
+import {validRestDays,validScheduleEntries} from './program-schedule.js';
 import {validSportPlans} from './sport-plan.js';
 import {validTrainingPreferences} from './training-preferences.js';
 import {validRoundRunsShape} from './sport-round-run.js';
@@ -136,6 +136,7 @@ const profileNumber = x => x==null || ((typeof x==='number' || (typeof x==='stri
 function profileOk(profile) {
   if ('trainingPreferences' in profile && !validTrainingPreferences(profile.trainingPreferences)) return false;
   if ('programDates' in profile && !validScheduleEntries(profile.programDates)) return false;
+  if ('programRest' in profile && !validRestDays(profile.programRest)) return false;
   if ('sportSchedule' in profile && !validSportSchedule(profile.sportSchedule)) return false;
   if ('sportPlans' in profile && !validSportPlans(profile.sportPlans)) return false;
   if ('roundRuns' in profile && !validRoundRunsShape(profile.roundRuns)) return false;
