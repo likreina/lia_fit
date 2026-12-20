@@ -27,7 +27,7 @@ export function dateAt(text) {
 
 const HEAD = {
   date: /^(дата|date|день тренировки)$/i, ex: /упражнени|exercise|название|движение/i, s: /^(подход|sets?)/i, r: /^(повтор|reps?|раз$)/i,
-  w: /^(вес|weight|кг|kg|нагрузка)/i, gym: /^(зал|gym|место)/i, wt: /вес считается|тип веса/i, n: /заметк|note|коммент|примечан/i, l: /уровень|резинк|level/i,
+  w: /^(вес|weight|кг|kg|нагрузка)/i, gym: /^(зал|gym|место)/i, wk: /^(тренировка|workout|session)$/i, wt: /вес считается|тип веса/i, n: /заметк|note|коммент|примечан/i, l: /уровень|резинк|level/i,
 };
 function headerOf(cells) {
   const map = {};
@@ -35,7 +35,7 @@ function headerOf(cells) {
     const t = clean(c);
     if (!t) return;
     if (HEAD.wt.test(t)) { map.wt = map.wt ?? i; return; }
-    for (const k of ['date', 'ex', 's', 'r', 'w', 'gym', 'n', 'l']) if (map[k] == null && HEAD[k].test(t)) { map[k] = i; return; }
+    for (const k of ['date', 'ex', 's', 'r', 'w', 'gym', 'wk', 'n', 'l']) if (map[k] == null && HEAD[k].test(t)) { map[k] = i; return; }
   });
   return map.date != null && map.ex != null ? map : null;
 }
@@ -47,8 +47,9 @@ const WT = v => /общ|total/i.test(v) ? 'total' : /ног|leg/i.test(v) ? 'leg
 export function parseDiary(rows) {
   const out = [], bad = [], byDay = new Map();
   let head = null, cur = null, noYear = false;
-  const day = (date, gym) => {
-    const key = JSON.stringify([date,gym || '']);
+  // «Тренировка» в листе «Журнал» — номер тренировки за день: две тренировки одного дня в одном зале не склеиваются
+  const day = (date, gym, wk = '') => {
+    const key = JSON.stringify([date,gym || '',wk || '']);
     let w = byDay.get(key);
     if (!w) { w = {date, gym: gym || '', items: []}; byDay.set(key,w); out.push(w); }
     return w;
@@ -67,7 +68,7 @@ export function parseDiary(rows) {
       const sr = String(cells[head.s] || '').match(/(\d+)\s*[x×х*]\s*(\d+)/);
       if (sr) { s = +sr[1]; r = +sr[2]; }
       if (!s || !r) { bad.push(cells.filter(Boolean).join(' · ')); continue; }
-      cur = day(d.date, head.gym != null ? cells[head.gym] : '');
+      cur = day(d.date, head.gym != null ? cells[head.gym] : '', head.wk != null ? cells[head.wk] : '');
       const notation=head.wt!=null?cells[head.wt]||'':'', nd=Number(ND(notation));
       cur.items.push({name, s: Math.round(s), r: Math.round(r), w: head.w != null ? numv(cells[head.w]) : null,
         wt: WT(notation), ...(nd?{nd}:{}), l: head.l != null ? cells[head.l] : '', n: head.n != null ? cells[head.n] : ''});

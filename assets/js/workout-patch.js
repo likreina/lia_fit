@@ -42,7 +42,7 @@ export function setEditor(row,item){
     const line=document.createElement('div');
     const control=(k,label)=>{
       const input=document.createElement('input');
-      input.inputMode=k==='w'?'decimal':'numeric';
+      input.inputMode=k==='w'?'decimal':'numeric';input.autocomplete='off';
       input.placeholder=tr(label);input.setAttribute('aria-label',tr(label));
       input.className='set-'+k;input.defaultValue=original?.[k]??'';
       line.append(input);return input;

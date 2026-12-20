@@ -2,6 +2,11 @@
 #lv.ov:has(.ux04) { align-items:start; justify-content:center; padding:0; }
 @media (pointer:coarse) {
   #lv.ov:has(.ux04) { top:var(--lv-vv-top,0px); bottom:auto; height:var(--vvh,100dvh); overflow:hidden; }
+  /* Окно тренировки повторяет видимую область над клавиатурой. На iPhone с полосой автозаполнения над клавиатурой
+     между окном и клавиатурой, а иногда и над шапкой, просвечивала страница «Сегодня» (скрин Лии 20.12).
+     Обводка цвета фона закрывает экран вокруг окна, что бы ни сообщил visualViewport (обводка не обрезается overflow
+     и не зависит от фильтра размытия, который делает окно контейнером для position:fixed). */
+  #lv.ov:has(.ux04) { outline:100vmax solid var(--bg); }
 }
 #lv .dlg.ux04 {
   --lv-header:56px;
@@ -82,8 +87,9 @@
 #lv .ux04 .lv-exercise-strip {
   grid-area:strip; display:flex; gap:8px; align-items:start; min-width:0;
   padding:8px; border-bottom:1px solid var(--line); background:var(--bg);
-  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin;
+  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; scroll-padding-inline:8px;
 }
+@media (max-width:899px) { #lv .ux04 .lv-exercise-strip::-webkit-scrollbar { display:none; } }
 #lv .ux04 .lv-strip-label { display:none; }
 #lv .ux04 .lv-exercise-strip button {
   display:grid; align-content:center; gap:1px; text-align:left; flex:0 0 auto;
@@ -127,7 +133,8 @@
   min-height:44px; min-width:0; border:0; border-radius:var(--rs); padding:2px 6px;
   color:var(--mute); background:transparent; overflow-wrap:anywhere; font-weight:600; font-size:var(--lv-chip); line-height:17px; font-family:var(--text);
 }
-#lv .ux04 .lv-mode button[aria-pressed=true] { background:var(--soft); color:var(--ink); }
+/* как в утверждённом прототипе 03: выбранный вид — заливка цветом текста; мягкая подложка в тёмной теме почти не отличалась */
+#lv .ux04 .lv-mode button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
 #lv .ux04 .lv-compact-control { display:none; }
 #lv .ux04 .lv-mismatch { margin:0 0 8px; padding:5px 10px; border:1px solid var(--line); border-inline-start:3px solid var(--warn,var(--err)); border-radius:var(--rs); background:var(--soft); font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
 #lv .ux04 .lv-mismatch p { margin:0; color:var(--mute); }
@@ -264,7 +271,7 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
     grid-template:"strip head footer" var(--lv-header) "strip main footer" minmax(0,1fr) / 280px minmax(0,1fr) minmax(0,320px);
   }
   #lv .ux04 .lv-exercise-strip {
-    display:flex; flex-direction:column; align-items:stretch; overflow:auto; gap:3px; padding:12px;
+    display:flex; flex-direction:column; align-items:stretch; overflow:auto; gap:3px; padding:12px; scrollbar-width:thin;
     border-bottom:0; border-inline-end:1px solid var(--line);
   }
   #lv .ux04 .lv-strip-label { display:block; margin:4px 0; color:var(--mute); font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }

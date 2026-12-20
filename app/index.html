@@ -190,9 +190,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <form id="pform" class="pform" novalidate>
       <div class="f"><span class="lb">Пол</span><div class="seg" role="group" aria-label="Пол"><button type="button" data-sex="f" aria-pressed="false">женский</button><button type="button" data-sex="m" aria-pressed="false">мужской</button></div></div>
       <label class="f">Год рождения<input id="p_by" inputmode="numeric" autocomplete="bday-year" placeholder="1995"></label>
-      <label class="f">Рост, см<input id="p_h" inputmode="decimal" placeholder="168"></label>
-      <label class="f">Вес, кг<input id="p_w" inputmode="decimal" aria-describedby="p_wsrc"></label>
-      <label class="f">% жира (необязательно)<input id="p_bf" inputmode="decimal" placeholder="для формулы Кэтча — Макардла"></label>
+      <label class="f">Рост, см<input autocomplete="off" id="p_h" inputmode="decimal" placeholder="168"></label>
+      <label class="f">Вес, кг<input autocomplete="off" id="p_w" inputmode="decimal" aria-describedby="p_wsrc"></label>
+      <label class="f">% жира (необязательно)<input autocomplete="off" id="p_bf" inputmode="decimal" placeholder="для формулы Кэтча — Макардла"></label>
       <label class="f pw">Активность<select id="p_act"></select></label>
       <div class="f wfull"><span class="lb">Цель</span><div class="seg" role="group" aria-label="Цель" id="p_goal"></div></div>
       <label class="f">Темп, кг в неделю<select id="p_rate"><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="0.75">0,75</option><option value="1">1</option></select></label>
@@ -322,8 +322,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="cygrid2">
     <div class="panel"><h3>История циклов</h3><div id="cy_hist"></div></div>
     <form class="panel cyset" id="cy_set"><h3>Настройки</h3>
-      <label class="f">Обычная длина цикла, дней<input id="cy_len" inputmode="numeric" placeholder="28"></label>
-      <label class="f">Месячные длятся, дней<input id="cy_plen" inputmode="numeric" placeholder="5"></label>
+      <label class="f">Обычная длина цикла, дней<input autocomplete="off" id="cy_len" inputmode="numeric" placeholder="28"></label>
+      <label class="f">Месячные длятся, дней<input autocomplete="off" id="cy_plen" inputmode="numeric" placeholder="5"></label>
       <label class="fdonly swl"><input type="checkbox" role="switch" class="sw" id="cy_on"> Показывать день цикла на экране «Сегодня»</label>
       <p class="note">Пока записано меньше двух циклов, прогноз строится по этим цифрам, потом — по твоей истории.</p>
     </form>
@@ -375,10 +375,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <label class="f">Вид<select id="a_type"></select></label>
       <label class="f" id="a_namew" hidden>Название вида спорта<input id="a_name" maxlength="40" autocomplete="off" placeholder="Например, скалолазание"></label>
       <div id="a_blk"></div>
-      <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Длительность<input id="a_min" autocomplete="off" placeholder="45 или 25:30" aria-describedby="a_err"></label><label class="f" id="a_kmw">Км<input id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
+      <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Длительность<input id="a_min" autocomplete="off" placeholder="45 или 25:30" aria-describedby="a_err"></label><label class="f" id="a_kmw">Км<input autocomplete="off" id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
       <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
       <div class="f"><span class="lb" id="a_rpel">Насколько тяжело по шкале 1–10 (RPE)</span><div class="chips arpe" id="a_rpe" role="group" aria-labelledby="a_rpel"></div></div>
-      <div class="arow"><label class="f">ккал с часов<input id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Пульс ср.<input id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
+      <div class="arow"><label class="f">ккал с часов<input autocomplete="off" id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Пульс ср.<input autocomplete="off" id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
       <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
     </form>
     <div hidden><dl id="a_sum"></dl><div id="a_list"></div></div>
@@ -388,7 +388,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="mhead"><h2>Шаги</h2></div>
   <div class="agrid">
     <section class="panel" aria-label="Шаги сегодня"><div id="s_today"></div>
-      <form class="sform" id="sform2"><label class="f">Дата<input type="date" id="s_d"></label><label class="f">Шагов за день<input id="s_n" inputmode="numeric" placeholder="например, 8500"></label>
+      <form class="sform" id="sform2"><label class="f">Дата<input type="date" id="s_d"></label><label class="f">Шагов за день<input autocomplete="off" id="s_n" inputmode="numeric" placeholder="например, 8500"></label>
         <div class="chips sadd"><button type="button" class="chip" data-sadd="1000">+1 000</button><button type="button" class="chip" data-sadd="5000">+5 000</button></div>
         <button type="submit" class="primary">Сохранить</button><p class="note flag" id="s_err" role="alert"></p></form>
       <p class="ovl" id="s_gl">Цель в день</p><div class="chips pfchips" id="s_goal" role="group" aria-labelledby="s_gl"></div>
@@ -559,10 +559,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 id="bvt" tabindex="-1">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div class="bform">
     <label class="f">Дата<input type="date" id="b_d"></label>
-    <label class="f">Вес, кг<input id="b_w" inputmode="decimal" placeholder="57,6"></label>
-    <label class="f">Талия, см<input id="b_a" inputmode="decimal" placeholder="61"></label>
-    <label class="f">Бёдра, см<input id="b_h" inputmode="decimal" placeholder="90"></label>
-    <label class="f">Одно бедро, см<input id="b_t" inputmode="decimal" placeholder="50,5"></label>
+    <label class="f">Вес, кг<input autocomplete="off" id="b_w" inputmode="decimal" placeholder="57,6"></label>
+    <label class="f">Талия, см<input autocomplete="off" id="b_a" inputmode="decimal" placeholder="61"></label>
+    <label class="f">Бёдра, см<input autocomplete="off" id="b_h" inputmode="decimal" placeholder="90"></label>
+    <label class="f">Одно бедро, см<input autocomplete="off" id="b_t" inputmode="decimal" placeholder="50,5"></label>
     <label class="f">Заметка<input id="b_n" placeholder="утром, натощак…"></label>
   </div>
   <details class="bmore" id="bmore"><summary>Ещё замеры: грудь, живот, рука…</summary><div class="bform" id="bextra"></div></details>
@@ -607,8 +607,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div class="ov" id="rcv" role="dialog" aria-modal="true" aria-labelledby="rcvt"><form class="dlg" id="rcform" style="max-width:640px" novalidate>
   <h2 id="rcvt" tabindex="-1">Новый рецепт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div class="rctop"><label class="f rcwide">Название блюда<input id="rc_name" autocomplete="off" placeholder="например, овсянка с бананом"></label>
-    <label class="f">Порций<input id="rc_serv" inputmode="decimal"></label>
-    <label class="f">Готовый вес, г<input id="rc_yield" inputmode="decimal" placeholder="необязательно" aria-describedby="rc_yh"></label></div>
+    <label class="f">Порций<input autocomplete="off" id="rc_serv" inputmode="decimal"></label>
+    <label class="f">Готовый вес, г<input autocomplete="off" id="rc_yield" inputmode="decimal" placeholder="необязательно" aria-describedby="rc_yh"></label></div>
   <p class="note" id="rc_yh">Готовый вес — если блюдо уваривается или ужаривается. Без него считаем по сумме сырых продуктов.</p>
   <p class="lb" id="rc_il">Продукты</p>
   <ul class="rcrows" id="rc_rows" aria-labelledby="rc_il"></ul><datalist id="rc_names"></datalist>
@@ -629,14 +629,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="note" id="fd_off" role="status"></p>
   <p class="note" id="fd_hint">Товары производителей — из открытой базы Open Food Facts. Значения на 100 г — сверь с упаковкой, можно ввести свои.</p>
   <div class="fdnums">
-    <label class="f">Граммы<input id="fd_g" inputmode="decimal"></label>
-    <label class="f">Ккал на 100 г<input id="fd_k" inputmode="decimal"></label>
-    <label class="f">Белки<input id="fd_p" inputmode="decimal"></label>
-    <label class="f">Жиры<input id="fd_f" inputmode="decimal"></label>
-    <label class="f">Углеводы<input id="fd_c" inputmode="decimal"></label>
+    <label class="f">Граммы<input autocomplete="off" id="fd_g" inputmode="decimal"></label>
+    <label class="f">Ккал на 100 г<input autocomplete="off" id="fd_k" inputmode="decimal"></label>
+    <label class="f">Белки<input autocomplete="off" id="fd_p" inputmode="decimal"></label>
+    <label class="f">Жиры<input autocomplete="off" id="fd_f" inputmode="decimal"></label>
+    <label class="f">Углеводы<input autocomplete="off" id="fd_c" inputmode="decimal"></label>
   </div>
   <label class="fdonly"><input type="checkbox" id="fd_only"> Знаю только калории порции</label>
-  <label class="f fdkcal" hidden>Калории порции<input id="fd_kc" inputmode="decimal"></label>
+  <label class="f fdkcal" hidden>Калории порции<input autocomplete="off" id="fd_kc" inputmode="decimal"></label>
   <p class="fdtot" id="fd_tot" aria-live="polite"></p>
   <p class="note flag" id="fd_err" role="alert"></p>
   <div class="dfoot"><button type="button" id="fd_del" class="ghost" hidden>Удалить</button><span class="acts"><button type="button" id="fd_cancel" class="ghost">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
@@ -645,9 +645,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 id="ievt" tabindex="-1">Изменить запись</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <p class="note" id="iesub"></p>
   <div class="iegrid">
-    <label class="f"><span id="ie_w_label">Вес, кг</span><input id="ie_w" inputmode="decimal"></label>
-    <label class="f">Подходы<input id="ie_s" inputmode="numeric"></label>
-    <label class="f"><span id="ie_r_label">Повторов</span><input id="ie_r" inputmode="numeric"></label>
+    <label class="f"><span id="ie_w_label">Вес, кг</span><input autocomplete="off" id="ie_w" inputmode="decimal"></label>
+    <label class="f">Подходы<input autocomplete="off" id="ie_s" inputmode="numeric"></label>
+    <label class="f"><span id="ie_r_label">Повторов</span><input autocomplete="off" id="ie_r" inputmode="numeric"></label>
     <div class="f iewide" id="ie_wtf"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес" id="ie_wt"><button type="button" data-iwt="one" aria-pressed="false">на 1 руку/ногу</button><button type="button" data-iwt="total" aria-pressed="true">общий</button></div></div>
     <div class="f iewide" id="ie_ndf" hidden><span class="lb">Гантелей в руках</span><div class="seg" role="group" aria-label="Сколько гантелей" id="ie_nd"><button type="button" data-ind="1" aria-pressed="false">одна</button><button type="button" data-ind="2" aria-pressed="false">две</button></div></div>
     <p class="note iewide" id="ie_load" aria-live="polite" hidden></p>
@@ -714,15 +714,15 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <label class="f">Имя<input id="onb_name" autocomplete="given-name" maxlength="40" aria-describedby="onb_nn"><small class="note" id="onb_nn">Только на этом устройстве</small></label>
     <div class="f"><span class="lb" id="onb_sexl">Пол</span><div class="chips onbch" role="group" aria-labelledby="onb_sexl" id="onb_sex"></div></div>
     <label class="f">Год рождения<input id="onb_by" inputmode="numeric" autocomplete="bday-year" placeholder="1995"></label>
-    <label class="f">Рост, см<input id="onb_h" inputmode="decimal" placeholder="168"></label>
+    <label class="f">Рост, см<input autocomplete="off" id="onb_h" inputmode="decimal" placeholder="168"></label>
   </div></fieldset>
   <fieldset class="onbs"><legend>Исходные данные</legend>
     <p class="note" id="onb_start"></p><div class="onbg onbm">
     <label class="f">Дата<input type="date" id="onb_d"></label>
-    <label class="f">Вес, кг<input id="onb_w" inputmode="decimal"></label>
-    <label class="f">Талия, см<input id="onb_waist" inputmode="decimal"></label>
-    <label class="f">Бёдра, см<input id="onb_hips" inputmode="decimal"></label>
-    <label class="f">Одно бедро, см<input id="onb_thigh" inputmode="decimal"></label>
+    <label class="f">Вес, кг<input autocomplete="off" id="onb_w" inputmode="decimal"></label>
+    <label class="f">Талия, см<input autocomplete="off" id="onb_waist" inputmode="decimal"></label>
+    <label class="f">Бёдра, см<input autocomplete="off" id="onb_hips" inputmode="decimal"></label>
+    <label class="f">Одно бедро, см<input autocomplete="off" id="onb_thigh" inputmode="decimal"></label>
   </div></fieldset>
   <fieldset class="onbs"><legend>Цель и тренировки</legend><div class="onbg">
     <div class="f wfull"><span class="lb" id="onb_goall">Цель</span><div class="chips onbch" role="group" aria-labelledby="onb_goall" id="onb_goal"></div></div>

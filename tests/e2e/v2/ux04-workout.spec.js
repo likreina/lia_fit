@@ -76,6 +76,25 @@ for(const [width,height,lang,theme] of [[320,568,'ru','light'],[390,844,'de','da
   });
 }
 
+test('TR-02: тип выполненного подхода меняется в правке этого подхода, отмена его не меняет',async({page,repo,errors})=>{
+  await setup(page,repo,{list:[exercise(A,[set(40,8,true,'d'),set(40,8)])]});
+  const kind=k=>page.locator(`#lv_list .lvx:visible [data-set-kind="${k}"][data-k="0"]`);
+  const menu=()=>page.locator('#lv_list .lvx:visible [data-more]').click();
+  await page.locator('[data-live-select-set="0"]:visible').click();
+  await menu();
+  await expect(kind('d')).toHaveAttribute('aria-pressed','true');
+  await kind('n').click();
+  expect((await draft(page)).list[0].sets[0].k).toBe('d');
+  await page.locator('#lv_cancel_correction').click();
+  expect((await draft(page)).list[0].sets[0]).toMatchObject({w:40,r:8,done:true,k:'d'});
+  await page.locator('[data-live-select-set="0"]:visible').click();
+  await menu();
+  await kind('n').click();
+  await expect(kind('n')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#lv_set_action').click();
+  expect((await draft(page)).list[0].sets[0]).toMatchObject({w:40,r:8,done:true,k:'n'});
+  expect((await draft(page)).list[0].sets[1]).toMatchObject({done:false,k:'n'});
+});
 test('UX04 exact history placeholders, Enter, correction rollback and confirmed correction, switch/reload',async({page,repo,errors})=>{
   await setup(page,repo,{list:[exercise(A,[set(),set()]),exercise(B,[set(50,10)])],history:true});
   const w=row(page,0).locator('[data-f=w]'),r=row(page,0).locator('[data-f=r]');
