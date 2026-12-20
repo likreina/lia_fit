@@ -128,7 +128,8 @@
   min-height:44px; min-width:0; border:0; border-radius:var(--rs); padding:2px 6px;
   color:var(--mute); background:transparent; overflow-wrap:anywhere; font-weight:600; font-size:var(--lv-chip); line-height:17px; font-family:var(--text);
 }
-#lv .ux04 .lv-mode button[aria-pressed=true] { background:var(--soft); color:var(--ink); }
+/* как в утверждённом прототипе 03: выбранный вид — заливка цветом текста; мягкая подложка в тёмной теме почти не отличалась */
+#lv .ux04 .lv-mode button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
 #lv .ux04 .lv-compact-control { display:none; }
 #lv .ux04 .lv-mismatch { margin:0 0 8px; padding:5px 10px; border:1px solid var(--line); border-inline-start:3px solid var(--warn,var(--err)); border-radius:var(--rs); background:var(--soft); font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
 #lv .ux04 .lv-mismatch p { margin:0; color:var(--mute); }
