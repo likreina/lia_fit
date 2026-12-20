@@ -233,7 +233,7 @@ function sportsHTML(P) {
       <p class="ovl">Тренер</p>${seg('spc', s.id, [['0', 'Без тренера'], ['1', 'Есть тренер']], s.coach ? '1' : '0', 'Тренер: ' + n)}
       <form class="pfspg" data-spgoal="${s.id}"><p class="ovl">Цель</p>
         ${sp.goal === 'dist' ? `<div class="pfgrow"><label class="f">Тип<select data-gt><option value="time"${gt === 'time' ? ' selected' : ''}>Дистанция за время</option><option value="dist"${gt === 'dist' ? ' selected' : ''}>Дистанция без остановки</option><option value="text"${gt === 'text' ? ' selected' : ''}>Своими словами</option></select></label>
-        <label class="f">Дистанция<input data-gm inputmode="decimal" value="${g ? esc(fmt(unit === 'm' ? g.m : g.m / 1000)) : ''}" placeholder="${unit === 'm' ? '2000' : '5'}"></label>
+        <label class="f">Дистанция<input autocomplete="off" data-gm inputmode="decimal" value="${g ? esc(fmt(unit === 'm' ? g.m : g.m / 1000)) : ''}" placeholder="${unit === 'm' ? '2000' : '5'}"></label>
         <label class="f">Единицы<select data-gu><option value="km"${unit === 'km' ? ' selected' : ''}>км</option><option value="m"${unit === 'm' ? ' selected' : ''}>м</option></select></label>
         <label class="f" data-gtw>Время<input data-gs autocomplete="off" value="${g && g.s ? esc(mmss(g.s)) : ''}" placeholder="25:00"></label></div>` : ''}
         <label class="f" data-gtx${sp.goal === 'dist' && gt !== 'text' ? ' hidden' : ''}>${sp.goal === 'dist' ? 'Цель своими словами' : 'Цель'}<input data-gx value="${esc(gt === 'text' || sp.goal !== 'dist' ? s.goal || '' : '')}" maxlength="80" placeholder="${s.id === 'combat' ? 'Например, 6 раундов по 3 минуты' : 'Например, 3 тренировки в неделю'}"></label>
@@ -254,8 +254,8 @@ function bandsHTML(P) {
       <label class="f"><span>Название</span><input name="n" placeholder="Резинка № 1" maxlength="40"></label>
       <label class="f"><span>Производитель</span><input name="brand" maxlength="40"></label>
       <label class="f"><span>Цвет</span><input name="color" placeholder="зелёный" maxlength="20"></label>
-      <label class="f"><span>Сопротивление от, кг</span><input name="lo" inputmode="decimal" placeholder="17"></label>
-      <label class="f"><span>до, кг</span><input name="hi" inputmode="decimal" placeholder="54"></label>
+      <label class="f"><span>Сопротивление от, кг</span><input autocomplete="off" name="lo" inputmode="decimal" placeholder="17"></label>
+      <label class="f"><span>до, кг</span><input autocomplete="off" name="hi" inputmode="decimal" placeholder="54"></label>
       <label class="f"><span>Как используешь</span><select name="use"><option value="">—</option>${BUSE.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
       <p class="ferr" role="alert"></p>
       <button type="submit" class="ghost">Добавить резинку</button></form></details>`;

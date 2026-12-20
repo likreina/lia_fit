@@ -26,10 +26,10 @@ export function renderRecipes() {
 const mv = v => v != null && v !== '' ? esc(fmt(v)) : '';
 const rowHTML = (it = {}) => `<li class="rcrow">
   <input class="rcn" list="rc_names" value="${esc(it.name || '')}" placeholder="Продукт" aria-label="Продукт">
-  <input class="rcg" inputmode="decimal" value="${it.g ? esc(fmt(it.g)) : ''}" placeholder="г" aria-label="Граммы">
-  <input class="rck" inputmode="decimal" value="${mv(it.k100)}" placeholder="ккал/100 г" aria-label="Калорий на 100 г">
+  <input autocomplete="off" class="rcg" inputmode="decimal" value="${it.g ? esc(fmt(it.g)) : ''}" placeholder="г" aria-label="Граммы">
+  <input autocomplete="off" class="rck" inputmode="decimal" value="${mv(it.k100)}" placeholder="ккал/100 г" aria-label="Калорий на 100 г">
   <button type="button" class="ghost ic" data-rrm aria-label="Убрать продукт">✕</button>
-  <span class="rcm"><span class="rcml" aria-hidden="true">на 100 г:</span><input class="rcp" inputmode="decimal" value="${mv(it.p100)}" placeholder="Б" aria-label="Белки на 100 г"><input class="rcf" inputmode="decimal" value="${mv(it.f100)}" placeholder="Ж" aria-label="Жиры на 100 г"><input class="rcc" inputmode="decimal" value="${mv(it.c100)}" placeholder="У" aria-label="Углеводы на 100 г"></span></li>`;
+  <span class="rcm"><span class="rcml" aria-hidden="true">на 100 г:</span><input autocomplete="off" class="rcp" inputmode="decimal" value="${mv(it.p100)}" placeholder="Б" aria-label="Белки на 100 г"><input autocomplete="off" class="rcf" inputmode="decimal" value="${mv(it.f100)}" placeholder="Ж" aria-label="Жиры на 100 г"><input autocomplete="off" class="rcc" inputmode="decimal" value="${mv(it.c100)}" placeholder="У" aria-label="Углеводы на 100 г"></span></li>`;
 
 function readForm() {
   const items = [...document.querySelectorAll('#rc_rows .rcrow')].map(li => {

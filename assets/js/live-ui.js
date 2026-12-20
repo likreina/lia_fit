@@ -8,7 +8,7 @@ import {newWorkoutItem} from './workout-patch.js';
 import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from './hold-duration.js';
 import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from './exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from './exercise-annotations.js';
-import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
+import {liveItems, vpick, replaceEntry, setCond, carriedVariant} from './live-core.js';
 export {liveItems};
 import {recView} from './engine-view.js';
 import {programLoadView} from './engine-view.js';
@@ -200,6 +200,21 @@ function showWorkoutName() {
   displayText($('#lv_h'),name);
   $('#lv_title').setAttribute('aria-label',ux('settingsNamed',name));
 }
+// Активная вкладка упражнения всегда видна целиком: после «Дальше» и отметки подхода список вкладок
+// перерисовывается, и выбранная вкладка оставалась обрезанной у края. Прокручиваем только саму ленту, не экран.
+function keepActiveChip() {
+  const strip=$('#lv_exercises'), on=strip?.querySelector('[aria-pressed="true"]');
+  if(!on)return;
+  const box=strip.getBoundingClientRect(), r=on.getBoundingClientRect(), gap=8;
+  if(strip.scrollWidth>strip.clientWidth){
+    if(r.left<box.left+gap)strip.scrollLeft-=box.left+gap-r.left;
+    else if(r.right>box.right-gap)strip.scrollLeft+=r.right-(box.right-gap);
+  }
+  if(strip.scrollHeight>strip.clientHeight){
+    if(r.top<box.top+gap)strip.scrollTop-=box.top+gap-r.top;
+    else if(r.bottom>box.bottom-gap)strip.scrollTop+=r.bottom-(box.bottom-gap);
+  }
+}
 function selectExercise(index,focus) {
   const e=S?.list[index];if(!e)return;
   if(correction?.session===S&&correction.entry!==e){$('#lv_say').textContent=ux('pendingCorrection');$('#lv_cancel_correction').focus();return;}
@@ -239,7 +254,7 @@ function applyCorrection(e,k) {
   if(invalidHold.has(copy)){ $('#lv_say').textContent=ux('holdInvalid');focusFields(S.list.indexOf(e),k);return;}
   if(!(num(copy.value.r)>0)){ $('#lv_say').textContent=ux('validation');focusFields(S.list.indexOf(e),k);return;}
   if(copy.badWeight){$('#lv_say').textContent=ux('invalidWeight');focusFields(S.list.indexOf(e),k,'w');return;}
-  Object.assign(copy.set,{w:copy.value.w,r:copy.value.r});closeCorrection();save();feedback('correctionSaved');
+  Object.assign(copy.set,{w:copy.value.w,r:copy.value.r,k:copy.value.k||'n'});closeCorrection();save();feedback('correctionSaved');
 }
 export const liveActive = () => !!S;
 export function liveOverview() {
@@ -276,7 +291,11 @@ function hist(e) {
   // П-5: у гравитрона помощь — нагрузка, а не условие: прошлые подходы при любой помощи — та же история
   const ck=compKey(e,gym), variant=resolve(e), known=variant.known&&variant.vid!=='any';
   const same=all.filter(r=>(!gym||r.gym===gym)&&compKey(r,r.gym)===ck&&(known||(r.v||'')===(e.v||'')));
-  return {rows: same.length ? same : all, exact: !!same.length || !all.length};
+  // A1-D03: в старых записях число гантелей не отмечено — причина не «другой зал или снаряд», а пропуск в записи
+  // (две гантели «на руку» в ключе пишутся как общий вес, поэтому сравниваем без числа гантелей и записи веса)
+  const anyNd=k=>{const a=k.split('|');if(a[4]==='arm')a[4]='';a[6]='?';return a.join('|');};
+  const ndUnknown=!same.length&&all.some(r=>(!gym||r.gym===gym)&&C.ndAmb(r)&&anyNd(compKey(r,r.gym))===anyNd(ck));
+  return {rows: same.length ? same : all, exact: !!same.length || !all.length, ndUnknown};
 }
 const workingFacts = row => workoutFacts(row).filter(set => !set.wu && set.k !== 'w' && set.r > 0);
 function lastWorkout(rows, targetReps=0) {
@@ -331,6 +350,7 @@ function exEntry(ex, it = null) {
     // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
   if(e.vid) e.vid=resolve(e).vid;
+  {const vid=carriedVariant(e,last);if(vid)e.vid=vid;}
   const candidate={...e,nd:it?.nd??e.nd}, variant=resolve(candidate), policy=weightPolicy(candidate);
   // D03: новая запись с гантелями — по умолчанию две. Но если упражнение в прошлый раз делалось без внешнего
   // веса и без числа гантелей, «две гантели» не подставляем: иначе прошлый результат становится несопоставимым.
@@ -437,7 +457,7 @@ function stepHTML(e, i, step) {
   return `<div class="lvsteps" id="lvsteps-${i}" role="group" aria-label="Шаг веса для «${esc(e.ex)}»" hidden>
     ${STEPS.map(v => `<button type="button" class="chip" data-stv="${v}" aria-pressed="${v === step}">${esc(fmt(v))} кг</button>`).join('')}
     <button type="button" class="chip" data-stother="${i}" aria-pressed="${other}">${other ? `${esc(fmt(step))} кг` : 'Другой'}</button>
-    <form class="lvstf" data-stf="${i}" hidden><label class="sr" for="lvstin-${i}">Свой шаг, кг</label><input id="lvstin-${i}" inputmode="decimal" placeholder="напр. 4,5" value="${other ? esc(fmt(step)) : ''}"><button type="submit" class="ghost sm">ОК</button></form>
+    <form class="lvstf" data-stf="${i}" hidden><label class="sr" for="lvstin-${i}">Свой шаг, кг</label><input autocomplete="off" id="lvstin-${i}" inputmode="decimal" placeholder="напр. 4,5" value="${other ? esc(fmt(step)) : ''}"><button type="submit" class="ghost sm">ОК</button></form>
     ${pref('stepByMachine',stepKey(e)) || stepsMap()[stepKey(e)]?`<button type="button" class="ghost sm" data-step-reset>${esc(tr('Шаг по умолчанию'))}</button>`:''}
     <button type="button" class="link lvhelp" data-help="step">Какой шаг у какого снаряда</button></div>`;
 }
@@ -538,7 +558,8 @@ function exHTML(e, i) {
       <button type="button" class="ghost ic" data-more="${i}" aria-expanded="false" aria-controls="lvmenu-${i}" aria-label="${esc(t('Ещё: {0}',e.ex))}">⋯</button></span></div>
     <div class="lvmenu" id="lvmenu-${i}" hidden>
       ${kindAt>=0?`<div class="lvmgrp" role="group" aria-label="${esc(t('Тип подхода {0}',kindAt+1))}"><span class="lvmcap">${esc(t('Тип подхода {0}',kindAt+1))}</span>
-        ${['n','w','d'].map(k=>`<button type="button" class="chip" data-set-kind="${k}" data-k="${kindAt}" aria-pressed="${(e.sets[kindAt].k||'n')===k}" ${e.sets[kindAt].done?'disabled':''}>${esc(tr(SET_NAME[k]))}</button>`).join('')}</div>`:''}
+        ${(()=>{const set=e.sets[kindAt], edit=editFor(e,set), cur=(edit?edit.value.k:set.k)||'n';
+          return ['n','w','d'].map(k=>`<button type="button" class="chip" data-set-kind="${k}" data-k="${kindAt}" aria-pressed="${cur===k}" ${set.done&&!edit?'disabled':''}>${esc(tr(SET_NAME[k]))}</button>`).join('');})()}</div>`:''}
       <div class="lvmgrp" role="group" aria-label="${esc(tr('Подходы'))}"><span class="lvmcap">${esc(tr('Подходы'))}</span>
         <button type="button" class="ghost sm" data-all="${i}">${esc(tr('Отметить все выполненными'))}</button>
         <button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">${esc(tr('Записать строкой: 5×12, 6×10'))}</button>
@@ -555,7 +576,7 @@ function exHTML(e, i) {
     ${amb?`<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Уточни: одна или две гантели?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>`:''}
     ${assignment?.kind==='replacement'?`<p class="lvwas">${esc(t('Замена: вместо «{0}» из программы',assignment.source))} <button type="button" class="link" data-ret="${i}">${esc(t('Вернуться к «{0}»',assignment.source))}</button></p>`
       :''}
-    ${lw&&!h.exact?`<div class="lv-mismatch ds"><strong>${ue('mismatch')}</strong><p>${ue('mismatchWhy')}</p></div>`:''}
+    ${lw&&!h.exact?`<div class="lv-mismatch ds"><strong>${ue('mismatch')}</strong><p>${ue(h.ndUnknown?'mismatchNd':'mismatchWhy')}</p></div>`:''}
     <div class="lv-mode" role="group" aria-label="${ue('mode')}"><button type="button" data-live-mode="focus" aria-pressed="${focus}">${ue('focus')}</button><button type="button" data-live-mode="table" aria-pressed="${!focus}">${ue('table')}</button></div>
     <div class="lv-set-card" data-view="${focus?'focus':'table'}" ${weightOn?'':'data-reps-only'}>
     ${focus?(selected?`<h4 class="lv-set-heading">${ue(editing?'edit':selected.k==='w'?'warm':selected.k==='d'?'drop':'set',editing?si+1:numberOf(e,si),repNums)}</h4>`:
@@ -582,11 +603,11 @@ function exHTML(e, i) {
       return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><span class="lvst" data-st="${k}" title="${esc(tr(SET_NAME[sk]))}">${lab}</span></th>
         <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
           <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
-          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w==null?'':String(source.w).replace('.',fmt(0.5).charAt(1)))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
+          <input autocomplete="off" inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w==null?'':String(source.w).replace('.',fmt(0.5).charAt(1)))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
           <button type="button" class="lvpm" data-wd="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' +'+fmt(step),k+1,tr(e.ex))}">+</button></div></td>
         <td class="lvrc"><span class="lv-field-label">${ue(units.r)}</span><div class="lvw lv-rep-step">
           <button type="button" class="lvpm" data-rep-step="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' −1',k+1,tr(e.ex))}">−</button>
-          <input inputmode="${timed?'text':'numeric'}" enterkeyhint="done" data-f="r" data-k="${k}" value="${esc(shownReps)}" placeholder="${esc(hintReps)}" ${readonly?'readonly':''} aria-invalid="${holdText!==undefined}" aria-label="${ue('labelSet',ux(units.r),k+1,tr(e.ex))}">
+          <input autocomplete="off" inputmode="${timed?'text':'numeric'}" enterkeyhint="done" data-f="r" data-k="${k}" value="${esc(shownReps)}" placeholder="${esc(hintReps)}" ${readonly?'readonly':''} aria-invalid="${holdText!==undefined}" aria-label="${ue('labelSet',ux(units.r),k+1,tr(e.ex))}">
           <button type="button" class="lvpm" data-rep-step="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' +1',k+1,tr(e.ex))}">+</button></div>${timed?`<small class="note flag" data-hold-error ${holdText===undefined?'hidden':''}>${ue('holdInvalid')}</small>`:''}</td>
         <td class="lv-table-check"><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="${ue(buffer?'saveEdit':s.done?'editSet':sk==='w'?'markedWarm':sk==='d'?'markedDrop':'mark',s.done?k+1:numberOf(e,k))}">${uxIcon('check')}</button></td></tr>`;
     }).join('')}
@@ -652,6 +673,7 @@ function render() {
   info.hidden=!gym.disabled;info.textContent=gym.disabled?ux('gymLock'):'';
   $('#lv_prog').textContent=progTxt();
   $('#lv_exercises').innerHTML=exerciseNavHtml(S.list,S.list.indexOf(st.entry));
+  keepActiveChip();
   homeEntry();
   $('#lv_list').innerHTML=S.list.map(exHTML).join('');
   if(replaceAt>=0)entryUnder($('#lv_list').children[replaceAt]);
@@ -1164,6 +1186,14 @@ export function initLive(ctx) {
     if(b.hasAttribute('data-step-reset')&&correction?.session!==S){setStep(ex,null);focusIn(i,'[data-stp]');return;}
     if(b.dataset.ok!=null){mark(ex,+b.dataset.ok,'table');return;}
     if(b.dataset.wd!=null||b.dataset.repStep!=null){changeStep(ex,+b.dataset.k,b.dataset.wd!=null?'w':'r',+(b.dataset.wd??b.dataset.repStep));return;}
+    // TR-02: у выполненного подхода тип меняется только в режиме правки этого подхода и сохраняется вместе с весом и повторами
+    if (b.dataset.setKind != null && correction?.session===S) {
+      const k=+b.dataset.k, s=ex.sets[k], kind=b.dataset.setKind, edit=editFor(ex,s);
+      if(!edit||!Object.hasOwn(SET_T,kind)){$('#lv_say').textContent=ux('pendingCorrection');return;}
+      edit.value.k=kind;render();focusIn(i,'[data-more]');
+      $('#lv_say').textContent=`Подход ${k + 1}: ${SET_T[kind]}`;
+      return;
+    }
     if(correction?.session===S&&!b.hasAttribute('data-more')){
       $('#lv_say').textContent=ux('pendingCorrection');return;
     }

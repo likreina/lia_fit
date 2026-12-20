@@ -1,11 +1,21 @@
 // Активная тренировка без интерфейса: превращение подходов в записи журнала и замена упражнения.
 // Вынесено из live-ui.js, чтобы проверять тестами (DATA-01, PG-04, PG-05).
 import {num, ndAmb} from './core.js';
-import {changeKind} from './exercises.js';
+import {changeKind, resolve} from './exercises.js';
 
 // условия варианта, которые переходят из записи в запись: число гантелей, стороны, степ, опора, амплитуда, хват, резинка
 export const VKEYS = ['nd', 'sd', 'sp', 'st', 'rom', 'grip', 'band', 'fid', 'vid'];
 export const vpick = o => { const r = {}; if (o) for (const k of VKEYS) if (o[k] != null && o[k] !== '') r[k] = o[k]; return r; };
+// Снаряд из прошлой записи. Если в названии снаряд не указан («Болгарские со степом и поддержкой одной рукой»),
+// он угадывается по весу: запись с весом — гантели, новая тренировка до ввода веса — «без веса».
+// Тогда прошлый результат и совет по весу пропадали. Новая запись берёт снаряд последней записи того же упражнения.
+const loaded = it => Number(it?.w) > 0 || (Array.isArray(it?.sets) && it.sets.some(s => Number(s?.w) > 0));
+export function carriedVariant(entry, last) {
+  if (!last || entry?.vid || !loaded(last) || loaded(entry)) return null;
+  const was = resolve(last), now = resolve(entry);
+  if (!was.known || was.fid !== now.fid || now.vid !== 'bw' || was.vid === 'bw' || was.vid === 'any') return null;
+  return was.vid;
+}
 
 // Подходы → строки записи: подряд одинаковые (вес, повторы, тип) складываются в «3×10».
 // Число гантелей, условия варианта и строка программы (pi) сохраняются в записи (раздел 11.1).
