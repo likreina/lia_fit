@@ -3584,3 +3584,10 @@ Ruhetag markiert
 Ruhetag entfernt
 So im Trainingsplan markiert.
 Trotzdem trainieren
+Ohne Zusatzgewicht — Ziel {0} Wdh.
+Ohne Zusatzgewicht — Fortschritt über Wiederholungen
+Satztyp {0}
+Alle als erledigt markieren
+Als Zeile eingeben: 5×12, 6×10
+Gewichtsschritt für Vorschläge und ±-Tasten
+Arbeitssatz

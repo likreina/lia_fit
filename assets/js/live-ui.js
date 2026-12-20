@@ -267,6 +267,7 @@ function warnSave(on) {
 }
 
 const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'};
+const SET_NAME = {n: 'Рабочий', w: 'Разминка', d: 'Дроп-сет'};
 // История упражнения с учётом зала, тренажёра и варианта: сначала точные совпадения, иначе все записи
 function rowsOf(ex) { return liveW(C.W()).flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => sameExerciseName(i.ex,ex) && !i.wu).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii}))); }
 function hist(e) {
@@ -331,7 +332,10 @@ function exEntry(ex, it = null) {
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
   if(e.vid) e.vid=resolve(e).vid;
   const candidate={...e,nd:it?.nd??e.nd}, variant=resolve(candidate), policy=weightPolicy(candidate);
-  if(policy.countSelectable&&policy.wt!=='total')e.nd=variant.p.sp===1?1:policy.count??2;
+  // D03: новая запись с гантелями — по умолчанию две. Но если упражнение в прошлый раз делалось без внешнего
+  // веса и без числа гантелей, «две гантели» не подставляем: иначе прошлый результат становится несопоставимым.
+  const noLoadBefore=!!last&&last.nd==null&&!(Number(last.w)>0)&&!(last.sets||[]).some(x=>Number(x?.w)>0);
+  if(policy.countSelectable&&policy.wt!=='total'&&!(noLoadBefore&&candidate.nd==null))e.nd=variant.p.sp===1?1:policy.count??2;
   // подсказка не округляется вверх (П-8): повышение — следующий доступный вес по шагу снаряда, «остаться» — вес,
   // который уже был поднят; записи не меняются
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
@@ -441,11 +445,35 @@ function stepHTML(e, i, step) {
 // «Изменить вариант» не делает замену; «Заменить упражнение» — другое основное упражнение.
 const ROM = new Set(['squat', 'front_squat', 'plie_squat', 'hack_squat', 'leg_press', 'bulgarian', 'lunge', 'reverse_lunge', 'split_squat', 'step_up', 'romanian_dl', 'single_leg_rdl', 'stiff_leg_dl', 'hip_thrust', 'glute_bridge', 'calf_raise', 'pushup', 'dip', 'bench_press', 'incline_press', 'chest_fly']);
 const GRIP = new Set(['pullup', 'lat_pulldown', 'seated_row', 'bent_row', 'tbar_row', 'australian_row', 'biceps_curl', 'bench_press', 'upright_row']);
+// Свои названия упражнений по семействам, последние сначала; пересчёт — только при смене дневника
+const ownVariantCache = new WeakMap();
+function ownVariants(fid) {
+  const W = C.W();
+  let byFid = ownVariantCache.get(W);
+  if (!byFid) {
+    byFid = new Map();
+    for (const w of liveW(W).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)))
+      for (const x of w.items || []) {
+        if (x.wu || !x.ex) continue;
+        const f = resolve(x).fid;
+        if (!f) continue;
+        if (!byFid.has(f)) byFid.set(f, []);
+        const list = byFid.get(f);
+        if (!list.includes(x.ex)) list.push(x.ex);
+      }
+    ownVariantCache.set(W, byFid);
+  }
+  return byFid.get(fid) || [];
+}
 function varHTML(e, i) {
   const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p, policy=weightPolicy(e);
   const chip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cv="${v}" aria-pressed="${on}">${t}</button>`;
   const schip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cs="${v}" aria-pressed="${on}">${t}</button>`;
   const names = vs.flatMap(v => v.names.slice(0, 1).map(n => ({n, on: resolve({ex: n}).vid === r.vid && n === e.ex})));
+  // свои варианты того же упражнения из дневника («Болгарские со степом и поддержкой…»): последние сначала
+  const own = ownVariants(r.fid).filter(n => !names.some(x => x.n === n)).slice(0, 6);
+  names.push(...own.map(n => ({n, on: n === e.ex})));
+  if (names.length && !names.some(x => x.on) && !names.some(x => x.n === e.ex)) names.unshift({n: e.ex, on: true});
   const rows = [
     names.length > 1 ? `<div class="lvvr"><span>Вариант</span><div class="chips">${names.map(x => `<button type="button" class="chip" data-vex="${esc(x.n)}" aria-pressed="${x.on}">${esc(x.n)}</button>`).join('')}</div></div>` : '',
     policy.countSelectable && policy.wt!=='total' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, esc(tr('Одна')), p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, esc(tr('Две')), p.nd === 2)}</div></div>` : '',
@@ -501,6 +529,7 @@ function exHTML(e, i) {
     relevant>=0?guide(e,selected,h,planAt(relevant),relevant):'',
   ].join('');
   const amb=e.sets.some(s=>C.ndAmb({...e,w:s.w}));
+  const kindAt=si>=0?si:relevant;
   let wn=0;
   return `<li class="lvx" id="lv_ex_${i}" data-i="${i}" ${active?'':'hidden'}>
     <div class="lvh"><div class="lv-ex-name"><h3 tabindex="-1">${esc(tr(e.ex))}</h3>
@@ -508,17 +537,19 @@ function exHTML(e, i) {
       <button type="button" class="ghost ic" data-rep="${i}" aria-label="${esc(tr('Заменить упражнение'))}">${uxIcon('swap')}</button>
       <button type="button" class="ghost ic" data-more="${i}" aria-expanded="false" aria-controls="lvmenu-${i}" aria-label="${esc(t('Ещё: {0}',e.ex))}">⋯</button></span></div>
     <div class="lvmenu" id="lvmenu-${i}" hidden>
-      ${tech?`<button type="button" class="ghost sm" data-tech="${i}">${esc(tr('Техника'))}</button>`:''}
-      <button type="button" class="ghost sm" data-up="${i}" ${i?'':'disabled'}>Выше</button>
-      <button type="button" class="ghost sm" data-down="${i}" ${i<S.list.length-1?'':'disabled'}>Ниже</button>
-      ${!free?`<button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}">${esc(t('Шаг {0} кг',fmt(step)))}</button>`:''}
-      ${si>=0?`<button type="button" class="ghost sm" data-live-cycle-type="${si}" ${selected.done?'disabled':''}>${esc(tr('Сменить тип'))}</button>`:''}
-      <button type="button" class="ghost sm lv-compact-control" data-live-mode="${focus?'table':'focus'}">${ue(focus?'table':'focus')}</button>
-      <button type="button" class="ghost sm lv-compact-control" data-live-menu-add>+ ${ue('addSet')}</button>
-      ${nextExerciseIndex(e)>=0?`<button type="button" class="ghost sm lv-compact-control" data-live-next="${nextExerciseIndex(e)}">${ue('nextExercise')}</button>`:''}
-      <button type="button" class="ghost sm" data-xdel="${i}">Убрать</button>
-      ${e.sets.length>1?`<button type="button" class="ghost sm" data-sdel="${i}" ${e.sets.at(-1).done?'disabled':''}>− ${ue('addSet')}</button>`:''}
-      <button type="button" class="ghost sm" data-all="${i}">Отметить все подходы</button><button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">Ввести все подходы сразу</button>
+      ${kindAt>=0?`<div class="lvmgrp" role="group" aria-label="${esc(t('Тип подхода {0}',kindAt+1))}"><span class="lvmcap">${esc(t('Тип подхода {0}',kindAt+1))}</span>
+        ${['n','w','d'].map(k=>`<button type="button" class="chip" data-set-kind="${k}" data-k="${kindAt}" aria-pressed="${(e.sets[kindAt].k||'n')===k}" ${e.sets[kindAt].done?'disabled':''}>${esc(tr(SET_NAME[k]))}</button>`).join('')}</div>`:''}
+      <div class="lvmgrp" role="group" aria-label="${esc(tr('Подходы'))}"><span class="lvmcap">${esc(tr('Подходы'))}</span>
+        <button type="button" class="ghost sm" data-all="${i}">${esc(tr('Отметить все выполненными'))}</button>
+        <button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">${esc(tr('Записать строкой: 5×12, 6×10'))}</button>
+        <button type="button" class="ghost sm lv-compact-control" data-live-menu-add>+ ${ue('addSet')}</button>
+        ${e.sets.length>1?`<button type="button" class="ghost sm" data-sdel="${i}" ${e.sets.at(-1).done?'disabled':''}>− ${ue('addSet')}</button>`:''}</div>
+      <div class="lvmgrp" role="group" aria-label="${esc(tr('Упражнение'))}"><span class="lvmcap">${esc(tr('Упражнение'))}</span>
+        ${tech?`<button type="button" class="ghost sm" data-tech="${i}">${esc(tr('Техника'))}</button>`:''}
+        ${!free?`<button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}" title="${esc(tr('Шаг веса для советов и кнопок ±'))}">${esc(t('Шаг {0} кг',fmt(step)))}</button>`:''}
+        <button type="button" class="ghost sm lv-compact-control" data-live-mode="${focus?'table':'focus'}">${ue(focus?'table':'focus')}</button>
+        ${nextExerciseIndex(e)>=0?`<button type="button" class="ghost sm lv-compact-control" data-live-next="${nextExerciseIndex(e)}">${ue('nextExercise')}</button>`:''}
+        <button type="button" class="ghost sm" data-xdel="${i}">${esc(tr('Убрать упражнение'))}</button></div>
     </div>
     ${varHTML(e,i)}
     ${amb?`<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Уточни: одна или две гантели?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>`:''}
@@ -548,7 +579,7 @@ function exHTML(e, i) {
       const shownReps=timed?holdText??formatHoldDuration(source.r):source.r;
       const hintReps=timed?formatHoldDuration(placeholderR):placeholderR;
       const rowHidden=focus&&s!==selected;
-      return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><button type="button" class="lvst" data-st="${k}" ${s.done?'disabled':''} aria-label="${esc(t('Подход {0}: {1}. Сменить тип',k+1,SET_T[sk]))}">${lab}</button></th>
+      return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><span class="lvst" data-st="${k}" title="${esc(tr(SET_NAME[sk]))}">${lab}</span></th>
         <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
           <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
           <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w==null?'':String(source.w).replace('.',fmt(0.5).charAt(1)))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
@@ -1128,11 +1159,12 @@ export function initLive(ctx) {
     if(correction?.session===S&&!b.hasAttribute('data-more')){
       $('#lv_say').textContent=ux('pendingCorrection');return;
     }
-    if (b.dataset.st != null||b.dataset.liveCycleType!=null) {
-      const k=b.dataset.st??b.dataset.liveCycleType, s = ex.sets[+k];if(s.done)return;s.k = {n: 'w', w: 'd', d: 'n'}[s.k || 'n'];
+    // тип подхода меняется только явным выбором в меню «⋯»: номер подхода больше не переключает тип по нажатию
+    if (b.dataset.setKind != null) {
+      const k=+b.dataset.k, s = ex.sets[k], kind=b.dataset.setKind;if(!s||s.done||!Object.hasOwn(SET_T,kind))return;s.k = kind;
       save(); render();
-      focusIn(i,viewStyle()==='focus'?'[data-more]':`[data-st="${k}"]`);
-      $('#lv_say').textContent = `Подход ${+k + 1}: ${SET_T[s.k]}`;
+      focusIn(i,'[data-more]');
+      $('#lv_say').textContent = `Подход ${k + 1}: ${SET_T[s.k]}`;
       return;
     }
     if (b.dataset.band) {

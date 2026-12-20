@@ -287,8 +287,11 @@ test('программа → активная тренировка: план и 
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
   await expect(ex.locator('.lv-ref-coach [data-live-reference-value]').first()).toHaveText(/[1-9]/);
   await expect(ex).not.toContainText('Подставить');
-  // первый подход — разминочный
+  // первый подход — разминочный: тип выбирается явно в меню «⋯», номер подхода тип не переключает
   await ex.locator('[data-st="0"]').click();
+  await expect(ex.locator('[data-st="0"]')).toHaveText('1');
+  await ex.locator('[data-more]').click();
+  await ex.locator('[data-set-kind="w"][data-k="0"]').click();
   await expect(ex.locator('[data-st="0"]')).toHaveText('Р');
   await expect(ex.locator('[data-st="1"]')).toHaveText('1');
   await ex.locator('[data-f=w][data-k="0"]').fill('10');

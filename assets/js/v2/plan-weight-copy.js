@@ -22,6 +22,7 @@ export function planWeightText(guide, wt, assist, item=null) {
     case 'stale':return tr('Нет свежих результатов для совета по весу.');
     case 'conditions':return tr('Для совета по весу нужно уточнить условия.');
     case 'target':return tr('Укажи повторы, чтобы получить совет по весу.');
+    case 'bodyweight':return guide.reps?t('Без внешнего веса — ориентир {0} повт.',guide.reps):tr('Без внешнего веса — ориентир по повторам');
     case 'reps':return tr('Нет данных для расчёта веса');
     default:return tr('Нет сопоставимых данных для совета по весу.');
   }
