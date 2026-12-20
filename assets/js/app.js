@@ -68,7 +68,7 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flash=createFlash({root:document,query:$,RM});
 const setHTML=(el,html)=>{if(el._h===html)return false;el._h=html;el.innerHTML=html;return true};
 const {openOv,closeOv,trap,bindDialogs}=createDialogLifecycle({
-  getShell:()=>shell,RM,refreshLiveTimer,restoreExerciseOpener,restoreWorkoutOpener:restoreMovedWorkoutEditOpener,
+  getShell:()=>shell,RM,refreshLiveTimer,restoreExerciseOpener,restoreWorkoutOpener:opener=>restoreMovedWorkoutEditOpener(opener,()=>shell.journalCard()),
 });
 const openFix=createChangePreview({root:document,setHTML,openOverlay:openOv,dismissOverlay:ov=>shell.dismiss(ov)});
 bindDialogs();

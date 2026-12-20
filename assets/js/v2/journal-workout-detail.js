@@ -1,11 +1,11 @@
-import {esc,dLong,fmt,gymName,workoutTon,workoutTonUnsure,workSets,workoutFacts,wTxt,sr,ndAmb} from '../core.js';
+import {esc,dLong,fmt,gymName,workoutTon,workoutTonUnsure,workSets,workoutFacts,wTxt,sr,ndAmb,isHold} from '../core.js';
 import {isAssistW} from '../exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from '../exercise-annotations.js';
 import {VKEYS} from '../live-core.js';
 import {tr,t} from '../i18n.js';
 import {realLoad} from '../machines.js';
 import {fmtTon} from '../muscles.js';
-import {journalDuration} from './journal-units.js';
+import {journalDuration,journalHoldDuration} from './journal-units.js';
 
 const groupKey=it=>JSON.stringify([it.ex,it.pi,it.was,it.src,it.mc,it.wt,it.v,...VKEYS.map(key=>it[key])]);
 const count=it=>Number.isInteger(Number(it.s))&&Number(it.s)>0?Number(it.s):0;
@@ -64,7 +64,7 @@ export function renderJournalStrengthPreview(items){
   return '<ul class="journal-row-preview" role="list">'+groups.map(({rows})=>{
     const results=rows.flatMap(workoutFacts).map(part=>{
       const raw=part.w1??part.w, weight=raw==null||raw===''?'':wTxt(part);
-      const reps=part.r==null||part.r===''||!count(part)?'':sr(part);
+      const reps=part.r==null||part.r===''||!count(part)?'':isHold(part.ex)?`${part.s} × ${journalHoldDuration(part.r)}`:sr(part);
       const kind=part.wu||part.k==='w'?tr('Разминка'):part.dr||part.k==='d'?tr('Дроп-сет'):'';
       return [kind,reps,weight&&(isAssistW(part)?tr('Помощь')+': '+weight:weight),part.l].filter(Boolean).join(' · ');
     }).filter(Boolean);

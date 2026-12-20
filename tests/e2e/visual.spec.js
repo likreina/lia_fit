@@ -182,7 +182,16 @@ async function shoot(page, repo, info, scheme, sc) {
     await page.locator(sc.area).evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
     await expect(page.locator('#sectionHead')).toHaveClass(/\bcompact\b/);
   }
-  if (sc.area) await expect.soft(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
+  if (sc.area) {
+    // The full-page shot above still tests the real sticky shell. For the
+    // desktop report component, don't let an unrelated sticky header slide
+    // over a working set when Playwright positions the locator for capture.
+    const isolate = sc.area === '.pgres' && info.project.name === 'desktop'
+      ? await page.addStyleTag({content: '#sectionHead{position:static}'}) : null;
+    try {
+      await expect.soft(page.locator(sc.area).first()).toHaveScreenshot(`${sc.name}-${scheme}-area.png`, opts);
+    } finally { if (isolate) await isolate.evaluate(el => el.remove()); }
+  }
   expect(await lowContrast(page), 'низкий контраст текста').toEqual([]);
 }
 

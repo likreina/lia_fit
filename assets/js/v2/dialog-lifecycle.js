@@ -35,7 +35,7 @@ export function createDialogLifecycle({getShell,RM,refreshLiveTimer,restoreExerc
         restoreExerciseOpener();
         return;
       }
-      if(!now&&wasTop&&!next&&ov.id==='ov'&&!opener?.isConnected&&restoreWorkoutOpener(opener))return;
+      if(!now&&wasTop&&!next&&ov.id==='ov'&&restoreWorkoutOpener(opener))return;
       if(!now&&wasTop&&opener?.isConnected&&(!next||next.contains(opener))) {
         opener.focus?.({preventScroll:true});
       }

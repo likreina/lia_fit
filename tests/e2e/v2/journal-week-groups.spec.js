@@ -5,17 +5,17 @@ const run={id:'qa-run',date:'2027-01-02',name:'QA Run',type:'run',sport:'run',se
 const group=(p,date)=>p.locator(`#wk [data-week-start="${date}"]`);
 const cards=group=>group.locator('button[data-card]');
 
-async function prepare(page,repo,width){
+async function prepare(page,repo,width,lang='ru'){
   await page.setViewportSize({width,height:800});
   await page.clock.setFixedTime(new Date('2027-01-03T12:00:00Z'));
   await withToken(page);
-  await page.addInitScript(()=>{
-    localStorage.setItem('lia_lang','ru');
+  await page.addInitScript(language=>{
+    localStorage.setItem('lia_lang',language);
     localStorage.setItem('lia_disc','1');
     localStorage.setItem('t:lia_tok','test-token');
     localStorage.setItem('t:lia_onb','later');
     localStorage.setItem('t:lia_disc','1');
-  });
+  },lang);
   repo.data.workouts=[
     ...Array.from({length:8},(_,i)=>lift('qa-jan-'+i,'2027-01-03',600)),
     lift('qa-jan-first','2027-01-01',600),lift('qa-dec-last','2026-12-31',600),
@@ -106,3 +106,21 @@ test('list shows exact saved exercise sets before opening a workout on phone and
   expect(repo.puts).toHaveLength(0);
   expect(errors).toEqual([]);
 });
+
+for (const [lang,expected] of [
+  ['ru',['3 × 1 мин 20 с','2 × 30 с','1 × 1 мин']],
+  ['en',['3 × 1 min 20 s','2 × 30 s','1 × 1 min']],
+  ['de',['3 × 1 Min. 20 s','2 × 30 s','1 × 1 Min.']],
+]) {
+  test(`Journal preview preserves held minutes and seconds · ${lang}`,async({page,repo,errors})=>{
+    await prepare(page,repo,320,lang);
+    repo.data.workouts[0].items=[{ex:'Планка',s:3,r:80},{ex:'Планка',s:2,r:30},{ex:'Планка',s:1,r:60}];
+    await page.goto('/app/#journal');
+    await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
+    await expect(page.locator('html')).toHaveAttribute('lang',lang);
+    const preview=page.locator('#wk [data-id="qa-jan-0"] .journal-row-preview');
+    await expect(preview.locator('small')).toHaveText(expected);
+    expect(repo.puts).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
+}

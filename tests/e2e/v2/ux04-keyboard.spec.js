@@ -229,34 +229,40 @@ test('TR-06 · timed sets use mm:ss and the hold clock leaves rest untouched',as
   expect(errors).toEqual([]);
 });
 
-test('UX04 keeps the draft open when the mobile keyboard pans the viewport',async({page,repo,errors},info)=>{
-  test.skip(info.project.name==='desktop','Mobile viewport and coarse pointer only');
-  await page.addInitScript(()=>{
-    const vv=window.visualViewport;
-    let height=0,top=0;
-    Object.defineProperties(vv,{
-      height:{get:()=>window.innerHeight-height},
-      offsetTop:{get:()=>top},
+test.describe('UX04 touch keyboard',()=>{
+  // The keyboard geometry is synthetic even on mobile projects. Set touch
+  // on this scenario across engines, independent of the project's name.
+  test.use({hasTouch:true});
+
+  test('UX04 keeps the draft open when the mobile keyboard pans the viewport',async({page,repo,errors})=>{
+    await page.addInitScript(()=>{
+      const vv=window.visualViewport;
+      let height=0,top=0;
+      Object.defineProperties(vv,{
+        height:{get:()=>window.innerHeight-height},
+        offsetTop:{get:()=>top},
+      });
+      window.qaSetKeyboard=(shrink,offset)=>{
+        height=shrink;top=offset;
+        vv.dispatchEvent(new Event('resize'));vv.dispatchEvent(new Event('scroll'));
+      };
     });
-    window.qaSetKeyboard=(shrink,offset)=>{
-      height=shrink;top=offset;
-      vv.dispatchEvent(new Event('resize'));vv.dispatchEvent(new Event('scroll'));
-    };
+    await start(page,repo);
+    expect(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches)).toBe(true);
+    const weight=workoutRow(page,0).locator('[data-f=w]');
+    await weight.focus();
+    await page.evaluate(()=>window.qaSetKeyboard(280,230));
+    await expect(page.locator('html')).toHaveClass(/kbopen/);
+    await expect.poll(()=>panel(page).evaluate(el=>Math.round(el.getBoundingClientRect().top))).toBe(230);
+    await weight.fill('33,125');
+    await page.evaluate(()=>window.qaSetKeyboard(0,0));
+    await expect(page.locator('html')).not.toHaveClass(/kbopen/);
+    await expect(panel(page)).toBeVisible();
+    await expect(weight).toHaveValue('33,125');
+    await weight.press('Escape');
+    await expect(panel(page)).toBeVisible();
+    await expect.poll(async()=>(await draft(page)).list[0].sets[0].w).toBe(33.125);
+    expect(repo.puts).toHaveLength(0);
+    expect(errors).toEqual([]);
   });
-  await start(page,repo);
-  const weight=workoutRow(page,0).locator('[data-f=w]');
-  await weight.focus();
-  await page.evaluate(()=>window.qaSetKeyboard(280,230));
-  await expect(page.locator('html')).toHaveClass(/kbopen/);
-  await expect.poll(()=>panel(page).evaluate(el=>Math.round(el.getBoundingClientRect().top))).toBe(230);
-  await weight.fill('33,125');
-  await page.evaluate(()=>window.qaSetKeyboard(0,0));
-  await expect(page.locator('html')).not.toHaveClass(/kbopen/);
-  await expect(panel(page)).toBeVisible();
-  await expect(weight).toHaveValue('33,125');
-  await weight.press('Escape');
-  await expect(panel(page)).toBeVisible();
-  await expect.poll(async()=>(await draft(page)).list[0].sets[0].w).toBe(33.125);
-  expect(repo.puts).toHaveLength(0);
-  expect(errors).toEqual([]);
 });
