@@ -90,6 +90,13 @@ for(const [width,height,targetY,userScroll,internalOrigin] of [[390,844,178,fals
       if(userScroll){
         await scroll(page,pending.y+37);
         await expect.poll(async()=>(await geometry(page)).y).toBe(pending.y+37);
+        // A quick Back can arrive before WebKit delivers the scroll event from
+        // removing the strip. Keep that event out of this history round trip.
+        await page.evaluate(settledY=>{
+          addEventListener('scroll',event=>{
+            if(event.target===document&&scrollY===settledY)event.stopImmediatePropagation();
+          },{capture:true});
+        },targetY+37);
       }
       const visual=await geometry(page);
       release();

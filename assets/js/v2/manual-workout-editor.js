@@ -6,7 +6,7 @@ export function createManualWorkoutEditor({
   query:$,getWorkouts,today,loadWatch,renderGymPick,workoutRow,renum,initRows,
   snapshotEdit,setEditSnapshot,refreshDumbbells,loadDraft,openOv,isMobile,
 }){
-  return ({w,pre,editId,calendar})=>{
+  return ({w,pre,editId,calendar,opener})=>{
     $('#ov').dataset.mode=editId?'edit':'create';
     $('#dt').textContent=editId?'Изменить тренировку':workoutFormTitle();
     $('#fd').value=editId?w.date:calendar?.date??today();
@@ -21,6 +21,6 @@ export function createManualWorkoutEditor({
     $('#qmsg').textContent='Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.';$('#qin').value='';
     if(!w&&!pre&&(calendar?(calendar.draft&&loadDraft(calendar.draft)):loadDraft()))$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
     // На телефоне не открываем клавиатуру/календарь сразу.
-    openOv($('#ov'));(isMobile()?$('#dt'):$('#fd')).focus({preventScroll:true});
+    openOv($('#ov'),opener);(isMobile()?$('#dt'):$('#fd')).focus({preventScroll:true});
   };
 }

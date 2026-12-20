@@ -5,7 +5,10 @@ import {shareWorkout} from '../share.js';
 // decisions stay with the caller; dispatch keeps the existing priority.
 export function createJournalWorkoutActions({query:$,getWorkouts,getProfile,canWrite,openEd,openFreshWorkout,flash,tonnage,change,receipt,today,RM,setHTML}){
   async function dispatch(t){
-    if(t.dataset.ed)openEd(getWorkouts().find(w=>w.id===t.dataset.ed),false);
+    if(t.dataset.ed){
+      const source=getWorkouts().find(w=>w.id===t.dataset.ed);
+      if(source)openEd(source,false,undefined,undefined,undefined,t);
+    }
     else if(t.dataset.cp){const source=getWorkouts().find(w=>w.id===t.dataset.cp);if(source)openFreshWorkout(()=>openEd(source,true));}
     else if(t.dataset.share){const w=getWorkouts().find(x=>x.id===t.dataset.share);if(w)shareWorkout(w,getWorkouts(),flash,tonnage(w))}
     else if(t.dataset.tpl){const w=getWorkouts().find(x=>x.id===t.dataset.tpl);if(w){const name=(w.items||[]).slice(0,2).map(i=>i.ex.split(',')[0]).join(' + ')+((w.items||[]).length>2?' и др.':'');

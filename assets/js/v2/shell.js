@@ -525,6 +525,8 @@ export function createShell(app) {
       // Read after layout; engines which already anchor the content report no shift.
       const moved=anchor.getBoundingClientRect().top-before;
       if(moved) view.scrollTo({top:position()+moved,behavior:'instant'});
+      // Back can run before the browser dispatches the resulting scroll event.
+      if(!restoring)remember();
     }
   }
   // Встроенные формы живут внутри раздела. Снимок остаётся только в памяти страницы.
