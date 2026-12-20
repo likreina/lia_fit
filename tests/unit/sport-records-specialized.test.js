@@ -57,3 +57,25 @@ test('SP-11: fixed tasks and modes have their own winner, named holds compare on
   assert.deepEqual(comparableSportRecords(data,'crossfit').map(x=>[x.id,x.value,x.extra]),[['fast',480,undefined],['amrap2',6,8]]);
   assert.deepEqual(comparableSportRecords(data,'yoga').map(x=>[x.id,x.value]),[['hold2',45]]);
 });
+test('SP-10: walking, winter, HIIT, CrossFit and mixed workouts give the documented values on a fixed series',()=>{
+  const data=[
+    act('walk','2026-12-03','walk',I({m:2000,s:1200},{m:500,s:0})),
+    act('ski','2026-12-04','xcski',I({m:5000,s:1500})),
+    fromAct({id:'hiit',date:'2026-12-05',type:'hiit',blocks:[R({n:8,work:20,rest:10}),H({name:'Планка',s:60})]}),
+    act('cross','2026-12-06','cross',R({mode:'amrap',work:600,n:6})),
+    fromAct({id:'mix',date:'2026-12-07',type:'mixed',blocks:[I({m:1000,s:300}),R({n:3,work:60,rest:30}),H({name:'Мост',s:45})]}),
+  ];
+  const walk=sportStats(data,'walk',...between);
+  assert.deepEqual([walk.n,walk.m,walk.sec,walk.bestPace],[1,2500,1200,600]);
+  const winter=sportStats(data,'winter',...between);
+  assert.deepEqual([winter.n,winter.m,winter.sec,winter.bestPace],[1,5000,1500,300]);
+  const hiit=sportStats(data,'hiit',...between);
+  assert.deepEqual([hiit.n,hiit.rounds,hiit.hold,hiit.sec,hiit.m],[1,8,60,230,0]);
+  const cross=sportStats(data,'crossfit',...between);
+  assert.deepEqual([cross.n,cross.rounds,cross.sec,cross.hold],[1,6,600,0]);
+  const mix=sportStats(data,'multi',...between);
+  assert.deepEqual([mix.n,mix.m,mix.rounds,mix.hold,mix.sec,mix.bestPace],[1,1000,3,45,300,300]);
+  // нет отрезков с дистанцией — нет темпа, а не ноль
+  assert.equal(sportStats(data,'hiit',...between).bestPace,null);
+  assert.equal(sportStats(data,'crossfit',...between).bestPace,null);
+});

@@ -1810,7 +1810,7 @@ all time to {0}
 vs the same span before
 Grey muscles on the map weren't worked in this period — add exercises for them.
 The richer the colour, the more recent the load: bright muscles are still recovering (1–2 days). Grey ones haven't been worked for over a week.
-The richer the colour, the more tonnage over {0}.
+The richer the colour, the more working sets. Period: {0}.
 {0} — {1}
 Period start
 Period end
@@ -3550,7 +3550,7 @@ Movement
 No records in the journal yet.
 # UX23 · Screenshot disclosure
 The screenshots show fictional data.
-Measurements from this device only.
+Round times come from the device where they were marked.
 Individual round times are unavailable for older marks.
 Actual rest, s
 Keep recorded styles
@@ -3570,3 +3570,16 @@ Both modes use working sets. One estimates the weight for your planned reps; the
 Comparable workout
 Target: {0} × {1}
 Based on {0}: {1} kg × {2} reps
+more reps
+heavier than planned
+less assistance
+Rest days
+Rest day
+Remove
+No rest days marked. Today shows a rest day only on a marked date.
+Rest day date
+Mark rest day
+Rest day marked
+Rest day removed
+Marked in the programme schedule.
+Train anyway

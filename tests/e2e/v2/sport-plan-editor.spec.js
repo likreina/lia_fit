@@ -214,7 +214,9 @@ for (const sport of ['hiit','crossfit','combat']) test(`SP-05/07: ${sport} resto
   await expect(table.locator('tbody tr').nth(2).locator('td').nth(2)).toHaveText('—');
   await expect(table.locator('tbody tr').nth(2).locator('td').nth(4)).toHaveText('—');
 
-  expect(repo.puts).toHaveLength(1);
+  // SP-08: отметки раундов уходят в дневник и доступны другому устройству; тренировка в журнал не добавляется
+  const planId=repo.data.profile.sportPlans[0].id;
+  await expect.poll(()=>{const r=repo.data.profile.roundRuns?.[planId]?.run;return r&&[r.full,r.partial,r.skipped,r.phase];}).toEqual([1,1,1,'done']);
   expect(repo.data.profile.acts??[]).toEqual([]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -327,4 +329,24 @@ test('a profile without strength can reach Programs from the training navigation
   if (!(await tab.isVisible())) await page.locator('#subToggle').click();
   await tab.click();
   await expect(page.locator('#pg_sport_plans')).toBeVisible();
+});
+
+test('SP-08: round marks saved on another device continue here without doubling',async({page,repo,errors})=>{
+  const rows=[{id:'a',kind:'rounds',label:'Работа А',work:5,rest:7,repeat:2},{id:'b',kind:'rounds',label:'Работа Б',work:20,rest:0,repeat:1}];
+  repo.data.profile.sportPlans=[{id:'plan-sync',rev:'r1',title:'Раунды',plan:{v:1,sport:'hiit',rows}}];
+  // на другом устройстве: раунд 1 выполнен, раунд 2 частично, идёт отдых
+  repo.data.profile.roundRuns={'plan-sync':{rev:'r1',run:{index:1,phase:'rest',started:null,full:1,partial:1,skipped:0,
+    observed:[{rowId:'a',occurrence:1,status:'full',work:5,rest:7},{rowId:'a',occurrence:2,status:'partial',work:3}]}}};
+  await withToken(page);
+  const panel=await open(page);
+  await panel.locator('[data-sp-rounds]').click();
+  const review=panel.locator('[data-sp-review]');
+  await expect(review.locator('.pg-sport-row')).toContainText('Раунд 2 из 3 · Отдых');
+  await expect(review.locator('dl dd')).toHaveText(['1','1','0']);
+  await review.locator('[data-act=advance]').click();
+  await review.locator('[data-act=skipped]').click();
+  await expect(review.getByRole('status')).toContainText('Раунды закончились');
+  await expect.poll(()=>{const r=repo.data.profile.roundRuns?.['plan-sync']?.run;return r&&[r.full,r.partial,r.skipped,r.phase];}).toEqual([1,1,1,'done']);
+  expect(repo.data.profile.acts??[]).toEqual([]);
+  expect(errors).toEqual([]);
 });

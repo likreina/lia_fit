@@ -113,3 +113,19 @@ export function fixYear(workouts, year, today) {
     return {...w, date: d};
   });
 }
+
+/**
+ * Что делать с загружаемыми тренировками, если на ту же дату уже есть записи (окно «Загрузить дневник»).
+ * skip — пропустить такую дату, add — добавить рядом, replace — заменить записанные этой даты (каждую один раз).
+ * @returns {{add: object[], del: object[], skipped: object[]}}
+ */
+export function importPlan(existing, incoming, dup) {
+  const add = [], del = [], skipped = [];
+  for (const w of incoming) {
+    const same = existing.filter(x => x.date === w.date);
+    if (same.length && dup === 'skip') { skipped.push(w); continue; }
+    if (same.length && dup === 'replace') for (const x of same) if (!del.includes(x)) del.push(x);
+    add.push(w);
+  }
+  return {add, del, skipped};
+}

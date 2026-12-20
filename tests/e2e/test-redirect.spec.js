@@ -31,10 +31,12 @@ test('TEST перенаправляет без доступа к общим хр
       server.listen(0,'127.0.0.1',resolve);
     });
     const origin='http://127.0.0.1:'+server.address().port;
+    const blocked=[];
     for(const ctx of [context,noJsContext])await ctx.route('**/*',route=>{
       const target=new URL(route.request().url());
       if(target.origin===origin)return route.continue();
       if(target.origin===base)return route.fulfill({contentType:'text/html',body:'<title>QA destination</title>'});
+      blocked.push(target.href);
       return route.abort();
     });
     const page=await context.newPage(), fallback=await noJsContext.newPage();
@@ -74,6 +76,8 @@ test('TEST перенаправляет без доступа к общим хр
       await expect(fallback).toHaveTitle('QA destination');
     }
     expect(calls).toEqual([]);
+    // TD-09: страница перенаправления не обращается к дневнику в GitHub
+    expect(blocked.filter(u=>/lia_fit-data|api\.github\.com/.test(u))).toEqual([]);
     expect(errors).toEqual([]);
   } finally {
     await Promise.all([context.close(),noJsContext.close()]);

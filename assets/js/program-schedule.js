@@ -89,3 +89,29 @@ export function completeProgramSlot(profile, op) {
   return {...profile,programs:programs.map(x=>x === p ? {...p,done,...(fin ?
     {status:'done',finished:op.date,...(op.result ? {result:op.result} : {})} : {})} : x)};
 }
+
+// UX-03 · Q3: день отдыха — только явная отметка в расписании программы (решение владельца 19.12.2026).
+// Отметка — дата и программа; тренировку, слот и факт она не создаёт и не меняет.
+const rests = p => Array.isArray(p?.programRest) ? p.programRest : [];
+export const MAX_REST_DAYS = 2000;
+export function validRestDays(list) {
+  if (!Array.isArray(list) || list.length > MAX_REST_DAYS) return false;
+  const keys = new Set();
+  for (const x of list) {
+    if (!x || typeof x.id !== 'string' || !x.id || x.id.length > 200 || !scheduleDate(x.date) || Object.keys(x).some(k => k !== 'id' && k !== 'date')) return false;
+    const key = x.id + ' ' + x.date;
+    if (keys.has(key)) return false;
+    keys.add(key);
+  }
+  return true;
+}
+export const restDaysOf = (profile, id) => rests(profile).filter(x => x?.id === id && scheduleDate(x.date)).map(x => x.date).sort();
+export const isRestDay = (profile, id, date) => rests(profile).some(x => x?.id === id && x.date === date);
+export function setRestDay(profile, op) {
+  if (typeof op?.id !== 'string' || !scheduleDate(op.date) || typeof op.on !== 'boolean') return profile;
+  if (!(profile?.programs || []).some(p => p.id === op.id)) return profile;
+  const list = rests(profile);
+  if (!validRestDays(list) || isRestDay(profile, op.id, op.date) === op.on) return profile;
+  const next = op.on ? [...list, {id: op.id, date: op.date}] : list.filter(x => !(x.id === op.id && x.date === op.date));
+  return validRestDays(next) ? {...profile, programRest: next} : profile;
+}

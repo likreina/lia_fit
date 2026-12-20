@@ -83,3 +83,38 @@ export function stepRoundRun(rows,s,action,now) {
   if (action!=='skipped' && row.rest>0 && s.index+1<totalRounds(rows)) return {...result,phase:'rest',started:now};
   return next(result);
 }
+
+// SP-08 · синхронизация отметок раундов (решение владельца 19.12.2026). В анкете хранится
+// одно состояние на план: profile.roundRuns[planId] = {rev, run}. Операция несёт полное
+// состояние, а применяется только если оно ушло дальше сохранённого: повтор операции,
+// старая вкладка или второе устройство не откатывают и не удваивают отметки.
+export const MAX_ROUND_RUNS = 200;
+const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const okId=x=>typeof x==='string'&&x.length>0&&x.length<=200&&!['__proto__','constructor','prototype'].includes(x);
+/** @param {RoundRun} s */
+export const roundRunStep=s=>s.index*3+(s.phase==='rest'?2:s.phase==='work'&&s.started!==null?1:0);
+/** Структура без плана: для резервной копии. Полная проверка — validRoundRun с планом. */
+export function validRoundRunsShape(map) {
+  if (!obj(map)||Object.keys(map).length>MAX_ROUND_RUNS) return false;
+  return Object.entries(map).every(([id,x])=>okId(id)&&obj(x)&&okId(x.rev)&&obj(x.run)&&
+    ['index','full','partial','skipped'].every(k=>Number.isInteger(x.run[k])&&x.run[k]>=0)&&['work','rest','done'].includes(x.run.phase));
+}
+/** @returns {RoundRun|null} */
+export function readRoundRun(profile,entry) {
+  const x=obj(profile?.roundRuns)&&Object.hasOwn(profile.roundRuns,entry?.id)?profile.roundRuns[entry.id]:null;
+  return x&&x.rev===entry.rev&&validRoundRun(entry.plan?.rows||[],x.run)?x.run:null;
+}
+/** @param {{id:string,rev:string}} entry @param {RoundRun} run @param {RoundRun|null} prior */
+export const roundRunOp=(entry,run,prior=null,reset=false)=>({t:'round-run',id:entry.id,rev:entry.rev,run,
+  ...(reset?{reset:true,prior:prior?roundRunStep(prior):null}:{})});
+export function applyRoundRun(profile,op) {
+  const plan=(profile?.sportPlans||[]).find(p=>p?.id===op?.id);
+  if (!plan||!okId(op.rev)||plan.rev!==op.rev||!validRoundRun(plan.plan?.rows||[],op.run)) return profile;
+  const old=obj(profile.roundRuns)?profile.roundRuns:{};
+  if (!validRoundRunsShape(old)) return profile;
+  const cur=Object.hasOwn(old,op.id)&&old[op.id].rev===op.rev&&validRoundRun(plan.plan.rows,old[op.id].run)?old[op.id].run:null;
+  if (op.reset) { if ((cur?roundRunStep(cur):null)!==op.prior) return profile; }
+  else if (cur&&roundRunStep(op.run)<=roundRunStep(cur)) return profile;
+  const next={...old,[op.id]:{rev:op.rev,run:op.run}};
+  return Object.keys(next).length>MAX_ROUND_RUNS?profile:{...profile,roundRuns:next};
+}

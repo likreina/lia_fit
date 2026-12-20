@@ -70,3 +70,15 @@ for (const [lang, phrase] of [['ru','остальным задействован
     expect(errors).toEqual([]);
   });
 }
+
+for (const [lang, phrase] of [['en','the more working sets'],['de','desto mehr Arbeitssätze']]) {
+  test('UX-14 · подпись схемы в режиме нагрузки переведена · '+lang,async({page,errors})=>{
+    await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
+    await page.goto('/app/#muscles');
+    const legend=page.locator('#mbleg');
+    await expect(page.locator('#mmode [data-mm=load]')).toHaveAttribute('aria-pressed','true');
+    await expect(legend).toContainText(phrase);
+    await expect(legend).not.toContainText(/[А-Яа-яЁё]/);
+    expect(errors).toEqual([]);
+  });
+}
