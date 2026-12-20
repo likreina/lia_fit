@@ -40,3 +40,11 @@ test('TR-03: смена варианта после последнего под�
   assert.equal(list[1].vid, 'incline');
   assert.deepEqual(list[1].sets.map(s => s.done), [false]);
 });
+
+test('вес 0 кг в журнале не показывается: упражнение без веса', async () => {
+  const {wTxt} = await import('../../assets/js/core.js');
+  assert.equal(wTxt({ex:'Подъем ног к турнику', w:0, wt:'total'}), '');
+  assert.equal(wTxt({ex:'Зашагивания', w:0, wt:'leg'}), '');
+  assert.equal(wTxt({ex:'Зашагивания', w:null, wt:'leg'}), '');
+  assert.match(wTxt({ex:'Зашагивания', w:5, wt:'leg'}), /^5 кг/);
+});

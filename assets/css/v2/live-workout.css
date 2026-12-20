@@ -202,7 +202,6 @@
 
 #lv .ux04 [data-reps-only] .lvwc { display:none; }
 #lv .ux04 [data-reps-only][data-view=focus] .lvs tr { grid-template-columns:minmax(0,1fr); }
-#lv .ux04 [data-reps-only][data-view=focus] .lvw { max-width:340px; margin-inline:auto; }
 #lv .ux04 .lv-add-set, #lv .ux04 .lv-add-weight {
   display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px;
   border:0; border-radius:var(--rs); background:transparent; color:var(--ink); margin:6px auto 0;

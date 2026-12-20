@@ -172,3 +172,9 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   min-inline-size:0;
   overflow-wrap:anywhere;
 }
+
+/* Variants disclosure uses the app chevron instead of the browser triangle. */
+#tab-library .lvars > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); }
+#tab-library .lvars > summary::-webkit-details-marker { display:none; }
+#tab-library .lvars > summary::after { content:"›"; color:var(--mute); font-size:var(--section); line-height:1; transform:rotate(90deg); transition:transform .18s; }
+#tab-library .lvars[open] > summary::after { transform:rotate(-90deg); }

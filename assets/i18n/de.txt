@@ -3595,3 +3595,4 @@ Eine neue Version ist bereit.
 Aktualisieren
 Eine neue Version ist geladen. Sie wird aktiv, sobald du den Eintrag beendest.
 Demo
+Studio „{0}“

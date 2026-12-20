@@ -60,8 +60,12 @@
   gap:var(--s1,8px);
   margin-block-end:var(--s1,8px);
 }
-#tab-program #pg_mode { order:-1; width:auto; max-inline-size:100%; }
-#tab-program #pg_mode button { min-height:var(--tap,44px); }
+#tab-program #pg_mode { order:-1; flex:1 1 240px; max-inline-size:380px; }
+#tab-program #pg_mode button { min-height:var(--tap,44px); font-size:var(--caption); padding-inline:var(--s1,8px); white-space:nowrap; }
+/* Program and day titles share one weight; finished-program tiles use the same labels and numbers as the current program. */
+#pg_body :is(.pghead,.ux08-next) h3 { font-weight:700; }
+.pgtiles dt { font-family:var(--text); font-size:var(--caption); font-weight:400; letter-spacing:0; text-transform:none; color:var(--mute); }
+.pgtiles dd { font-family:var(--text); font-size:var(--section); font-weight:700; line-height:1.2; letter-spacing:0; }
 #tab-program [data-help=program] { min-width:var(--tap,44px); min-height:var(--tap,44px); }
 #pg_modehint { margin-block:var(--s1,8px) var(--s2,16px); }
 #pg_body .pghead .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
