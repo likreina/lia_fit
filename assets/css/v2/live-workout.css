@@ -2,6 +2,11 @@
 #lv.ov:has(.ux04) { align-items:start; justify-content:center; padding:0; }
 @media (pointer:coarse) {
   #lv.ov:has(.ux04) { top:var(--lv-vv-top,0px); bottom:auto; height:var(--vvh,100dvh); overflow:hidden; }
+  /* Окно тренировки повторяет видимую область над клавиатурой. На iPhone с полосой автозаполнения над клавиатурой
+     между окном и клавиатурой, а иногда и над шапкой, просвечивала страница «Сегодня» (скрин Лии 20.12).
+     Обводка цвета фона закрывает экран вокруг окна, что бы ни сообщил visualViewport (обводка не обрезается overflow
+     и не зависит от фильтра размытия, который делает окно контейнером для position:fixed). */
+  #lv.ov:has(.ux04) { outline:100vmax solid var(--bg); }
 }
 #lv .dlg.ux04 {
   --lv-header:56px;
