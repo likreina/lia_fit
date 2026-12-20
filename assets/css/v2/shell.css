@@ -78,8 +78,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 }
 @media(max-width:599px) {
   /* Expanded links scroll with the page rather than covering the last rows. */
-  /* The open list stays under the sticky header and scrolls inside itself when it is taller than the screen. */
-  #subnav[data-group=progress] #subToggle[aria-expanded=true] + #subw { max-block-size:calc(100dvh - 160px); overflow-y:auto; }
+  #sectionHead:has(#subnav[data-group=progress]:not([hidden]) #subToggle[aria-expanded=true]) { position:relative; }
   html[data-tab=profile] #subnav[data-group=profile] #subw a[aria-current=page] { display:none; }
   #subnav[data-group=progress] { padding-block:var(--s1); }
   #subnav[data-group=progress] #subToggle {

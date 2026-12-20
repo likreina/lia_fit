@@ -31,7 +31,7 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
   const formula=P.formula&&target?(()=>{
     // Show the inputs of the same calculation, without recomputing the target.
     const factor=(+C.PR().act||1.375).toLocaleString(locale(),{maximumFractionDigits:4});
-    const terms=[translateTemplate('Основной обмен {0} × {1}',P.bmr.toLocaleString(locale(),{maximumFractionDigits:0}),factor)];
+    const terms=[translateTemplate('Основной обмен {0} × {1}',P.bmr.toLocaleString(locale(),{maximumFractionDigits:2}),factor)];
     if(P.delta)terms.push(translateTemplate('Поправка на цель: {0} ккал',(P.delta<0?'−':'+')+C.kc(Math.abs(P.delta))));
     if(addB&&burn)terms.push(translateTemplate('Тренировки: +{0} ккал',C.kc(burn)));
     return `<div class="fcalc note" translate="no"><p>${esc(translateTemplate('Расчёт: {0}',tr(FORMULAS[P.formula])))}</p><p>${esc(terms.join(' · '))}</p></div>`;
