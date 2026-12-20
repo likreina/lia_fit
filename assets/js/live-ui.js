@@ -523,6 +523,14 @@ function plannedLoad(e,k,h=hist(e)) {
     programLoadView(liveW(C.W()),h.exact?h.rows:[],{plan,step:stepOf(e),today:C.today(),gym:S?.gym,entry:e,adviceMode:adviceMode()}).guide;
   return {plan,guide};
 }
+// The weight shown on the «Совет» chip for set k, or null when the screen offers no advice.
+function adviceWeight(e,k,h,pp) {
+  if(pp?.r>0){
+    const g=plannedLoad(e,k,h).guide;
+    return ['suggested','hold','reference','estimate'].includes(g?.kind)&&Number.isFinite(g.w)&&g.w>0?g.w:null;
+  }
+  return h.exact&&Number.isFinite(e.rec?.w)&&e.rec.w>0?e.rec.w:null;
+}
 function showNext(e,i) {
   if(!e||i<0)return '';
   const {plan,guide}=plannedLoad(e,e.sets.findIndex(s=>!s.done));
@@ -594,10 +602,11 @@ function exHTML(e, i) {
     ${e.sets.map((s,k)=>{
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
-      // Прошлый вес подставляется серым и при плане тренера (решение владельца 20.12), но только для того же числа повторов:
-      // вес с 5 повторов к плану на 20 не подставляется, его вводят сами.
-      const needWeight=!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0&&Number(pv.r)!==Number(pp.r);
-      const placeholderW=!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
+      // Серым подставляется совет по весу (решение владельца 20.12: «не прошлый вес, а совет веса»), тот же, что на кнопке «Совет».
+      // Без совета остаётся прежнее правило: при плане тренера поле пустое, без плана — прошлый вес.
+      const advice=!s.done&&!isAssistW(e)?adviceWeight(e,k,h,pp):null;
+      const needWeight=advice==null&&!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0;
+      const placeholderW=advice!=null?fmt(advice):!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
       const holdText=timed?invalidHold.get(buffer||s):undefined;
       const shownReps=timed?holdText??formatHoldDuration(source.r):source.r;
       const hintReps=timed?formatHoldDuration(placeholderR):placeholderR;
