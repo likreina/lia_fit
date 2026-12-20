@@ -1,5 +1,6 @@
 import {markLibrarySelection,rememberExerciseOpener} from './v2/exercise-detail.js';
 // Справочник упражнений: фильтры по мышцам, оборудованию, сложности; семейства и варианты; избранное.
+import {initSwimReference} from './swim-reference.js';
 import {esc,dShort} from './core.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
@@ -15,6 +16,40 @@ const canUseLibraryAdd=()=>C.canWrite()&&!C.demoNotice;
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const lSel=new Set();
 let C=null;
+let updateFilterLabel=()=>{};
+function initCompactFilters(){
+  const bar=$('#lbar'), search=$('#lq'), panel=document.createElement('div'), toggle=document.createElement('button');
+  const narrow=matchMedia('(max-width:599px)');
+  let open=false;
+  panel.id='libraryRefinements';
+  toggle.id='libraryFilterToggle';
+  toggle.type='button';
+  toggle.className='ghost';
+  toggle.setAttribute('aria-controls',panel.id);
+  toggle.setAttribute('translate','no');
+  const selects=['#leq','#llv','#ldone'].map($);
+  panel.append(...selects,$('#lreset'));
+  bar.append(toggle,panel);
+  updateFilterLabel=()=>{
+    const count=selects.filter(select=>select.value).length;
+    toggle.textContent=tr('Фильтры')+(count?' · '+count:'');
+  };
+  function sync(){
+    if(!narrow.matches && document.activeElement===toggle)search.focus();
+    if(narrow.matches && panel.contains(document.activeElement))open=true;
+    toggle.hidden=!narrow.matches;
+    panel.hidden=narrow.matches&&!open;
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+  }
+  toggle.addEventListener('click',()=>{open=!open;sync()});
+  panel.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||!narrow.matches||panel.hidden)return;
+    e.preventDefault();e.stopPropagation();
+    toggle.focus();open=false;sync();
+  });
+  narrow.addEventListener('change',sync);
+  sync();
+}
 function libItems(){
   // справочник + свои упражнения из дневника, которых в нём нет
   const stat=new Map();
@@ -33,7 +68,10 @@ export function renderLibrary(){
   if(!C)return;
   for(const b of $('#lmus').querySelectorAll('[data-lm]'))b.setAttribute('aria-pressed',lSel.has(b.dataset.lm));
   $('#lbody').innerHTML=bodyMap({},lSel,'Схема мышц: нажми на мышцу, чтобы выбрать');
-  $('#lpsum').textContent=lSel.size?[...lSel].map(k=>MNAME[k]).join(', '):'все';
+  const labels=libraryLabels(), muscle=lSel.size===1?tr(MNAME[lSel.values().next().value]):'';
+  // Multiple selections are already named by the pressed chips inside the filter.
+  $('#lpsum').textContent=lSel.size>1?labels.muscleSelection(lSel.size):muscle||tr('все');
+  updateFilterLabel();
   const q=$('#lq').value.trim(),eq=$('#leq').value,dn=$('#ldone').value,lv=$('#llv').value,fav=new Set(C.PR().favEx||[]),d30=addDays(C.today(),-30);
   const inventory=libItems();
   let L=inventory.map(x=>({...x,score:lSel.size?[...lSel].reduce((s,k)=>s+(x.m[k]||0),0):0}));
@@ -41,14 +79,14 @@ export function renderLibrary(){
   L.sort((a,b)=>b.score-a.score||(!!b.st-!!a.st)||a.n.localeCompare(b.n,'ru'));
   const key=[...lSel].join()+'|'+q+'|'+eq+'|'+dn+'|'+lv;if(key!==lKey){lKey=key;lLim=12}
   // Filters constrain variants; a text match opens the entire eligible family.
-  const groups=libraryGroups(L,q,inventory), labels=libraryLabels();
+  const groups=libraryGroups(L,q,inventory);
   const all=groups.length,nv=groups.reduce((n,g)=>n+g.xs.length,0);
   const done=groups.filter(g=>g.xs.some(x=>x.st)).length,GG=groups.slice(0,lLim);
   const hiddenByFilters=!all&&(lSel.size||eq||dn||lv)&&libraryGroups(inventory,q).length>0;
   const empty=()=>`<div class="empty ux19-library-empty" translate="no"><strong>${esc(labels.none)}</strong>
     <p class="note">${esc(hiddenByFilters?labels.noFilterMatch:labels.noQueryMatch)}</p>
     <button type="button" class="ghost" data-library-recover="${hiddenByFilters?'filters':'search'}">${esc(hiddenByFilters?labels.resetFilters:labels.editSearch)}</button></div>`;
-  $('#lcount').textContent=`${all} ${labels.families(all)}`+(nv?` · ${nv} ${labels.variants(nv)} · ${labels.logged}: ${done}`:'')+(lSel.size?` · ${labels.muscles}: ${[...lSel].map(k=>tr(MNAME[k]).toLowerCase()).join(', ')}`:'');
+  $('#lcount').textContent=`${all} ${labels.families(all)}`+(nv?` · ${nv} ${labels.variants(nv)} · ${labels.logged}: ${done}`:'')+(muscle?` · ${labels.muscles}: ${muscle.toLowerCase()}`:'');
   const equipment=x=>x.eq?esc(tr(EQ[x.eq])):esc(tr('своё'));
   const displayName=x=>esc(x.own?x.n:libraryDisplayName(x.n));
   const used=x=>esc(labels.used(x.st.workouts.size,dShort(x.st.last)));
@@ -133,6 +171,8 @@ export function renderLibraryDrilldown(ex) {
   markLibrarySelection();
 }
 export function initLibrary(ctx){C=ctx;
+  initSwimReference($('#swim_reference'),C.setHTML);
+  initCompactFilters();
 if(matchMedia('(max-width:700px)').matches)$('#lpick').open=false;
 {const groups=[...new Set(MUSCLES.map(m=>m[2]))];
  $('#lmus').innerHTML=groups.map(g=>`<div class="lpg"><span class="lpgn">${esc(g)}</span>${MUSCLES.filter(m=>m[2]===g).map(([k,n])=>`<button type="button" class="chip" data-lm="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>`).join('');

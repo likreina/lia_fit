@@ -1,8 +1,9 @@
 /* Archive 04, program overview and next scheduled day only. */
 #pg_body .ux08-overview, #pg_body .ux08-queue { display:grid; gap:16px; align-items:start; min-width:0; }
 #pg_body .ux08-overview > .pghead, #pg_body .ux08-queue > .panel { margin:0; min-width:0; overflow-wrap:anywhere; }
-#pg_body .ux08-queue .pgtabs { margin:0; width:100%; }
-#pg_body .ux08-queue .pgtabs button { flex:1; min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+/* Keep all three destinations at one location, outside view-specific panels. */
+#pg_body > .pgtabs { margin:0 0 var(--s2,16px); inline-size:100%; }
+#pg_body > .pgtabs button { flex:1; min-inline-size:0; min-block-size:44px; white-space:normal; overflow-wrap:anywhere; }
 #pg_body .ux08-next { padding:0; }
 #pg_body .ux08-day { padding:var(--s2); }
 #pg_body :is(.ux08-next,.ux08-empty) h3 { margin:0; font-size:var(--section); line-height:28px; overflow-wrap:anywhere; }
@@ -41,11 +42,10 @@
 #pg_body .ux08-empty .note { max-width:380px; margin:var(--s0) auto var(--s2); }
 #pg_body .ux08-empty .primary { width:min(100%,320px); min-height:52px; }
 @media (min-width:1024px) {
-  #pg_body .ux08-overview { grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); }
+  #pg_body .ux08-overview { grid-template-columns:minmax(0,1.6fr) minmax(336px,1fr); }
   #pg_body .ux08-overview > .pghead { grid-area:1 / 2; position:sticky; top:24px; }
   #pg_body .ux08-queue { grid-area:1 / 1; }
   #pg_body .ux08-overview > .pghead .pgkpi {
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));
     gap:8px;
   }
 }
@@ -64,9 +64,7 @@
 #tab-program #pg_mode button { min-height:var(--tap,44px); }
 #tab-program [data-help=program] { min-width:var(--tap,44px); min-height:var(--tap,44px); }
 #pg_modehint { margin-block:var(--s1,8px) var(--s2,16px); }
-#pg_body > .pghead .pgkpi { grid-template-columns:repeat(2,minmax(0,1fr)); }
-#pg_body > .pghead .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
-#pg_body > .pghead .pgkpi > div:last-child { grid-column:auto; }
+#pg_body .pghead .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
 @media (min-width:800px) {
   #pg_body > .pghead .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
@@ -77,3 +75,20 @@
     margin-inline:auto;
   }
 }
+
+/* Dated program slots: fields share one baseline and stack on narrow screens. */
+.pg-schedule-list{list-style:none;margin:0 0 var(--s3);padding:0}
+.pg-schedule-list li{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);padding:var(--s1) 0}
+.pg-schedule-list time{font-variant-numeric:tabular-nums;font-weight:600}
+.pg-schedule-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--s2)}
+
+.pg-sport-panel{margin-block:var(--s3)}
+.pg-sport-list{list-style:none;padding:0;margin-block:var(--s2)}
+.pg-sport-list li{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding-block:var(--s1);overflow-wrap:anywhere}
+.pg-sport-list small{display:block}
+.pg-sport-actions,.pg-sport-form{margin-block-start:var(--s2)}
+.pg-sport-fields{min-width:0;border:0;margin:0 0 var(--s2);padding:0}
+.pg-sport-row{min-width:0;margin:var(--s2) 0;padding:var(--s1) var(--s2)}
+.pg-sport-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:var(--s2)}
+.pg-sport-grid input{width:100%;min-width:0}
+.pg-sport-clock{font-variant-numeric:tabular-nums;font-size:var(--section)}

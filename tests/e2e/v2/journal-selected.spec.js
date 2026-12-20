@@ -65,6 +65,22 @@ test('UX-02 · действия карточки в desktop ⋯ без дубл�
   expect(repo.puts).toHaveLength(0);
 });
 
+test('UX-02 · закрытие редактора восстанавливает фокус после пересборки карточки',async({page,repo,errors})=>{
+  await selected(page,repo);
+  const editor=page.locator('#ov');
+  const edit=page.locator('#workoutDetailBody [data-ed]');
+  const original=await edit.elementHandle();
+  await edit.click();
+  await expect(editor).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect.poll(()=>original.evaluate(node=>node.isConnected)).toBe(false);
+  await expect(editor).toBeVisible();
+  await page.locator('#cancel').click();
+  await expect(editor).toBeHidden();
+  await expect(edit).toBeFocused();
+  expect(repo.puts).toHaveLength(0);
+});
+
 test('UX-02 · удаление из ⋯ и отмена сохраняют исходную синтетику',async({page,repo,errors})=>{
   await selected(page,repo);
   const row=page.locator('#wk [data-card="'+record.id+'"]');

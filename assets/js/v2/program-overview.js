@@ -36,7 +36,7 @@ function layoutRows(day,slot,items,risk){
     const details=sets?sets.map(x=>`${kg(x.w)} × ${fmt.format(x.r)}`).join(' · '):cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:'');
     const load=(!sets&&Number.isFinite(it.w))?it.w:(!sets&&Number.isFinite(cell?.w)?cell.w:null);
     const advice=load==null&&!sets&&matching?.guide?matching.guide:null;
-    const copy=advice?planWeightText(advice,matching.wt,isAssistW(matching)):'';
+    const copy=advice?planWeightText(advice,matching.wt,isAssistW(matching),matching):'';
     const numeric=Number.isFinite(advice?.w);
     return {name,details:[details,load==null?'':kg(load)].filter(Boolean).join(' · '),
       hint:numeric?copy:'', guidance:numeric?'':copy,s:sets?.length||cell?.s,risk:risk(name)};

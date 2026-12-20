@@ -58,3 +58,32 @@ test('стабильная версия без плашки и с основны
   await expect(page.locator('.testbar')).toHaveCount(0);
   expect(urls.every(u => u.includes('/lia_fit-data/contents/data.json'))).toBe(true);
 });
+
+test('TD-09: TEST на общем адресе не читает и не меняет локальный тестовый профиль STABLE', async ({page, repo, errors}) => {
+  // Маркер содержит только резервная сборка TEST на одном origin со STABLE.
+  await page.route('**/test/app/', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace('data-channel="test"', 'data-channel="test" data-test-storage="isolated"');
+    await route.fulfill({response, body});
+  });
+  const requests=[];
+  page.on('request', q => {
+    if(q.url().startsWith('https://api.github.com/')) requests.push([q.url(),q.headers().authorization || '']);
+  });
+  const stable={'t:lia_tok':'stable-test-token','t:lia_pend':'stable-test-pending','t:lia_well':'stable-test-well'};
+  await page.addInitScript(({stable}) => {
+    for(const [key,value] of Object.entries(stable)) localStorage.setItem(key,value);
+    localStorage.setItem('tb:lia_tok','fallback-test-token');
+    localStorage.setItem('tb:lia_onb','later');
+  },{stable});
+  await page.goto('/test/app/');
+  await expect(page.locator('html')).toHaveAttribute('data-test-storage','isolated');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  expect(requests.length).toBeGreaterThan(0);
+  expect(requests.every(([url,auth])=>url.includes('/lia_fit-qa-data/') && auth==='Bearer fallback-test-token')).toBe(true);
+  const data=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(stable));
+  expect(data).toEqual(stable);
+  expect(await page.evaluate(()=>localStorage.getItem('tb:lia_fit_v1'))).not.toBeNull();
+  expect(repo.puts).toEqual([]);
+  expect(errors).toEqual([]);
+});

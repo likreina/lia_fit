@@ -51,6 +51,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     else await opener.press('Enter');
     await expect(page.getByRole('dialog',{name:plannedDay,exact:true})).toBeVisible();
     await expect(heading).toBeFocused();
+    await expect(heading).toHaveCSS('outline-style','none');
     await expect(popup.locator('li .ovpn')).toHaveText(exercises.map(([ex])=>ex));
     await expect(popup.locator('li .ovps')).toHaveText(exercises.map(([,s,r])=>`${s}×${r}`));
     await expect(popup.locator('.today-plan-heading .note')).toContainText(plan.coach);
@@ -99,6 +100,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     else await cancel.click();
     await expect(popup).toBeHidden();
     await expect(opener).toBeFocused();
+    await expect(opener).toHaveCSS('outline-style','none');
     await expect(page.locator('#lv')).toBeHidden();
     expect(await flags(page)).toEqual(before);
     expect(await page.evaluate(()=>history.length)).toBe(base);
@@ -217,7 +219,7 @@ test('план, «Далее» и активный подход показыва
   await openButton(page).click();
   const rows=sheet(page).locator('li');
   await expect(rows.nth(0).locator('.today-plan-hint')).toHaveText('Совет: 12,5 кг');
-  await expect(rows.nth(1).locator('.today-plan-hint')).toHaveText('Совет: 27,5 кг');
+  await expect(rows.nth(1).locator('.today-plan-hint')).toHaveText('Совет (оценка): 27,5 кг');
   await expect(rows.nth(1)).not.toContainText('47 кг');
   await expect(rows.nth(2).locator('.today-plan-hint')).toHaveText('Совет: 15 кг на ногу');
   await expect(sheet(page)).not.toContainText('Прошлый раз');
@@ -226,11 +228,11 @@ test('план, «Далее» и активный подход показыва
   await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec')).toHaveText('Совет: 12,5 кг');
   const next=page.locator('#lv_next');
   await expect(next).toContainText('План: 3×20');
-  await expect(next.locator('[data-next-weight]')).toHaveText('Совет: 27,5 кг');
+  await expect(next.locator('[data-next-weight]')).toHaveText('Совет (оценка): 27,5 кг');
   await expect(next).not.toContainText(/Прошлый раз|47×5/);
   await next.getByRole('button').click();
   await expect(next.locator('[data-next-weight]')).toHaveText('Совет: 15 кг на ногу');
-  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec')).toHaveText('Совет: 27,5 кг');
+  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec')).toHaveText('Совет (оценка): 27,5 кг');
   expect(repo.puts).toHaveLength(0);
   expect(errors).toEqual([]);
 });

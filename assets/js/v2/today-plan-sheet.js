@@ -24,7 +24,7 @@ function planList(rows) {
     if(row.weight!=null)li.append(textNode('small',kg(row.weight),'ovpw today-plan-assigned'));
     if(row.guide){
       const cls=Number.isFinite(row.guide.w)?'ovpw today-plan-hint':'ovpw today-plan-reference';
-      const advice=textNode('small',planWeightText(row.guide,row.wt,row.assist),cls);
+      const advice=textNode('small',planWeightText(row.guide,row.wt,row.assist,row.loadItem),cls);
       advice.translate=false;
       li.append(advice);
     }
@@ -47,15 +47,17 @@ export function todayPlanSheet() {
   const title=sheet.querySelector('h2'), meta=sheet.querySelector('.note');
   const closeButton=sheet.querySelector('.today-plan-close'), startButton=sheet.querySelector('.today-plan-start');
   const rows=sheet.querySelector('.today-plan-rows');
-  let source=null, opener=null, preview=null, digest='', backdrop=false;
+  let source=null, opener=null, preview=null, digest='', backdrop=false, pointer=false;
   function close(restoreFocus) {
     if(!sheet.open)return;
+    if(restoreFocus&&pointer)opener?.setAttribute('data-pointer-restore','');
     sheet.close();
     rows.replaceChildren();
     if(restoreFocus&&opener?.isConnected) opener.focus({preventScroll:true});
   }
-  function open() {
+  function open(event) {
     if(sheet.open||!preview||!source?.isConnected||!opener?.isConnected)return;
+    pointer=event.detail>0;
     const start=source.closest('.ovplan')?.querySelector('[data-pgstart]');
     title.textContent=preview.title;
     const coach=preview.coach?[document.createTextNode(` · ${t('Тренер:')} `),textNode('span',preview.coach)]:[];
@@ -73,9 +75,10 @@ export function todayPlanSheet() {
   }
   closeButton.addEventListener('click',()=>close(true));
   sheet.addEventListener('cancel',event=>{event.preventDefault();close(true)});
-  sheet.addEventListener('pointerdown',event=>{backdrop=event.target===sheet});
+  sheet.addEventListener('pointerdown',event=>{pointer=true;backdrop=event.target===sheet});
   sheet.addEventListener('click',event=>{if(event.target===sheet&&backdrop)close(true);backdrop=false});
   sheet.addEventListener('keydown',event=>{
+    pointer=false;
     if(event.key!=='Tab')return;
     const first=closeButton, last=startButton.hidden?first:startButton;
     if(event.shiftKey&&(document.activeElement===title||document.activeElement===first)){
@@ -115,6 +118,7 @@ export function todayPlanSheet() {
     const accessibleLabel=document.createElement('span');
     accessibleLabel.append(document.createTextNode(before),exactTitle,document.createTextNode(after));
     opener.append(accessibleLabel);
+    for(const signal of ['keydown','blur'])opener.addEventListener(signal,event=>event.currentTarget.removeAttribute('data-pointer-restore'));
     opener.addEventListener('click',open);
     source.after(opener);
     source.hidden=true;

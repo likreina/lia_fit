@@ -2,7 +2,7 @@
 @import "./measurement-editor.css";
 
 /* UX-20: diary controls, facts and history keep their original handlers. */
-#tab-food .ux-nutrition { display:grid; gap:16px; }
+#tab-food .ux-nutrition { display:grid; gap:16px; container:food-diary / inline-size; }
 #tab-food .ux-nutrition > *, #tab-food .ux-food-log { min-width:0; }
 #tab-food .ux-nutrition :is(.fhead,.fsum,.fmeals,.fwater,.fgoal,.fper,.faddm) { margin:0; }
 #tab-food .ux-food-log { display:grid; align-content:start; gap:8px; }
@@ -28,6 +28,13 @@
 #tab-food .ux-food-week button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
 #tab-food .ux-food-week button[aria-pressed=true] small { color:var(--bg); }
 #tab-food .ux-food-week button:focus-visible { outline-offset:-3px; }
+/* A 332px row is the minimum for seven 44px targets and six 4px gaps.
+   Below it, show all dates without a sideways scroll or an empty grid cell. */
+@container food-diary (width < 332px) {
+  #tab-food .ux-food-week { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  #tab-food .ux-food-week > button { grid-column:span 3; }
+  #tab-food .ux-food-week > button:nth-child(n+5) { grid-column:span 4; }
+}
 .ux-food-mark { width:4px; height:4px; justify-self:center; border-radius:var(--round); background:currentcolor; }
 #tab-food .fper #fperb { display:flex; flex-wrap:wrap; gap:4px; }
 #tab-food .fper #fperb button { min-width:44px; min-height:44px; }

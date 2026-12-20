@@ -1,0 +1,26 @@
+import {dShort,esc,gymName,wtOf} from '../core.js';
+import {workoutFormTitle} from './full-form-header.js';
+
+// The caller owns navigation and draft identity; this module prepares the view.
+export function createManualWorkoutEditor({
+  query:$,getWorkouts,today,loadWatch,renderGymPick,workoutRow,renum,initRows,
+  snapshotEdit,setEditSnapshot,refreshDumbbells,loadDraft,openOv,isMobile,
+}){
+  return ({w,pre,editId,calendar,opener})=>{
+    $('#ov').dataset.mode=editId?'edit':'create';
+    $('#dt').textContent=editId?'Изменить тренировку':workoutFormTitle();
+    $('#fd').value=editId?w.date:calendar?.date??today();
+    loadWatch(w);
+    const W=getWorkouts();
+    $('#fg').value=w?.gym||([...W].sort((a,b)=>a.date<b.date?1:-1)[0]?.gym||'');renderGymPick();
+    $('#fc').disabled=!!editId;
+    $('#fc').innerHTML='<option value="">— пусто —</option>'+[...W].sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(x=>`<option value="${esc(x.id)}">${esc(dShort(x.date)+' '+gymName(x.gym)+': '+(x.items||[]).slice(0,2).map(i=>i.ex).join(', '))}</option>`).join('');
+    const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
+    $('#rows').replaceChildren(...items.map(workoutRow));renum();initRows();$('#ferr').textContent='';
+    setEditSnapshot(editId?snapshotEdit(w):null);for(const row of $('#rows').children)refreshDumbbells(row);
+    $('#qmsg').textContent='Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.';$('#qin').value='';
+    if(!w&&!pre&&(calendar?(calendar.draft&&loadDraft(calendar.draft)):loadDraft()))$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
+    // На телефоне не открываем клавиатуру/календарь сразу.
+    openOv($('#ov'),opener);(isMobile()?$('#dt'):$('#fd')).focus({preventScroll:true});
+  };
+}

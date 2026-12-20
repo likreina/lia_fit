@@ -146,14 +146,19 @@ export function goalProgress(W, g) {
   const reps = g.r || 1, target = e1s(g.w, reps), goal = resolve(g);
   let best = 0, weight = 0;
   for (const w of W) for (const i of w.items || []) {
-    if (w.arch || i.wu || i.ex !== g.ex || isAssistW(i)) continue;
-    const v = resolve(i);
-    if (goal.fid !== v.fid || goal.vid !== v.vid || (g.mc && g.mc !== i.mc) || (g.gym && g.gym !== w.gym)) continue;
-    if (['st', 'sp', 'grip', 'rom', 'band', 'nd'].some(k => goal.p[k] != null && goal.p[k] !== v.p[k])) continue;
+    if (w.arch || i.wu || !i.ex || (g.gym && g.gym !== w.gym)) continue;
+    const alias = i.ex !== g.ex;
     for (const set of i.sets?.length ? i.sets : [i]) {
       if (set.wu || set.k === 'w') continue;
       const row = set === i ? i : {...i, ...set};
-      if (!(row.w > 0) || ndAmb(row)) continue;
+      if (!(row.w > 0) || ndAmb(row) || isAssistW(row)) continue;
+      const v = resolve(row);
+      if (goal.fid !== v.fid || goal.vid !== v.vid || (g.mc && g.mc !== row.mc)) continue;
+      // Different labels must resolve to the same known, specific variant. An
+      // unclassified name/variant is not permission to count the whole family.
+      if (alias && (!goal.known || !v.known || goal.vid === 'any')) continue;
+      if (['st','sp','grip','rom','band'].some(k => (alias || goal.p[k] != null) && goal.p[k] !== v.p[k])) continue;
+      if (goal.p.nd != null && goal.p.nd !== v.p.nd) continue;
       if (row.r >= reps) weight = Math.max(weight, extW(row));
       best = Math.max(best, e1Rec(row) || 0);
     }

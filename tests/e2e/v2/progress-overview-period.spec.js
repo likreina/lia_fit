@@ -22,16 +22,18 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced',{timeout:20000});
     await expect(page.locator('#ctxs')).toHaveValue('all');
     await page.locator('#dock a[data-grp=progress]').click();
-    const view=page.locator('#overview-analytics'), toolbar=view.locator('.pvo-toolbar'), periods=toolbar.getByRole('group',{name:language[lang].period});
+    const view=page.locator('#overview-analytics'), toolbar=view.locator('.pvo-toolbar'), periods=toolbar.getByRole('combobox',{name:language[lang].period});
     const sport=toolbar.locator('#overview-sport-button'), range=view.locator('.pvo-metrics-range'), results=view.locator('#spt .spall');
     const numbers=results.locator('.pvo-metrics dd');
     await expect(resultTitle()).toHaveText(language[lang].summary);
     await expect(periods).toHaveCount(1);await expect(sport).toHaveCount(1);
     await expect(sport).toHaveAttribute('data-sport','all');
     await expect(range).toHaveAttribute('data-from','2026-12-08');await expect(range).toHaveAttribute('data-to','2026-12-14');
-    await expect(numbers.nth(0)).toHaveText('3');await expect(numbers.nth(2)).toHaveText('2');
-    await expect(numbers.nth(1)).toContainText(/1.*27/);
-    if (lang==='de') await expect(results.locator('.pvo-metrics')).not.toContainText(/[А-Яа-яЁё]/);
+    const strength=results.locator('.pvo-scoreboard > div');
+    await expect(strength.nth(0).locator('dd').first()).toHaveText(/^3 \/ \d+$/);
+    await expect(strength.nth(2).locator('dd')).toContainText(/1.*27/);
+    await expect(results.locator('.pvo-active-days')).toContainText('2');
+    if (lang==='de') await expect(results.locator('.pvo-scoreboard')).not.toContainText(/[А-Яа-яЁё]/);
     if (env.DOT_QA_CAPTURE) await page.screenshot({path:info.outputPath('overview-week.png'),scale:'css'});
     const mobileGeometry=await toolbar.evaluate(n=>{
       const v=n.getBoundingClientRect(),rail=n.querySelector('.pvo-filter-rail').getBoundingClientRect();
@@ -44,10 +46,10 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     expect(mobileGeometry).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
 
-    await periods.locator('[data-op="30"]').click();
-    await expect(periods.locator('[data-op="30"]')).toBeFocused();
+    await periods.selectOption('30');
+    await expect(periods).toBeFocused();
     await expect(range).toHaveAttribute('data-from','2026-11-15');
-    await expect(numbers.nth(0)).toHaveText('5');await expect(numbers.nth(2)).toHaveText('4');
+    await expect(strength.first().locator('dd').first()).toHaveText(/^5 \/ \d+$/);await expect(results.locator('.pvo-active-days')).toContainText('4');
     await sport.click();
     await expect(page.locator('#overviewSportSheet [data-pvo-choice]')).toHaveCount(4);
     await page.locator('#overviewSportSheet [data-pvo-choice=run]').click();
@@ -58,15 +60,15 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(view.locator('.trep')).toHaveCount(0);
     await expect(page.locator('#ctxs')).toHaveValue('all');
 
-    await periods.locator('[data-op="custom"]').click();
-    await expect(periods.locator('[data-op="custom"]')).toBeFocused();
+    await periods.selectOption('custom');
+    await expect(periods).toBeFocused();
     await view.locator('#op_f').fill('2026-12-10');
     await view.locator('#op_t').fill('2026-12-10');
     await expect(range).toHaveAttribute('data-from','2026-12-10');await expect(range).toHaveAttribute('data-to','2026-12-10');
     await expect(numbers.nth(0)).toHaveText('1');await expect(numbers.nth(1)).toContainText('30');await expect(numbers.nth(2)).toHaveText('1');
     await view.locator('#op_f').fill('2026-12-09');
     await view.locator('#op_t').fill('2026-12-09');
-    await expect(numbers.nth(0)).toHaveText('0');await expect(numbers.nth(1)).toHaveText('—');await expect(numbers.nth(2)).toHaveText('0');
+    await expect(numbers.nth(0)).toHaveText('0');await expect(numbers.nth(1)).toHaveText(/nicht erfasst|не записана/);await expect(numbers.nth(2)).toHaveText('0');
     await page.locator('#dock a[data-grp=today]').click();
     await expect(page.locator('#ovtoday')).toBeVisible();await expect(page.locator('#ctxs')).toHaveValue('all');
     await page.goBack();

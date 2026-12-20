@@ -3,10 +3,10 @@
 // Тяжёлые библиотеки загружаются только когда нужны.
 import {loadExcelJS} from './export.js';
 import {rowsFromText} from './program.js';
+import {hasOfflineOcr, ocrDir, ocrScriptUrl} from './ocr-offline.js';
 
 const here = p => new URL(p + new URL(import.meta.url).search, import.meta.url).href;
-const ocrDir = new URL('../vendor/ocr', import.meta.url).href;
-const TESSERACT_URL = here('../vendor/ocr/tesseract.min.js');
+
 
 const cellText = v => {
   if (v == null) return '';
@@ -88,14 +88,15 @@ export async function readPdf(buf, onStep) {
     await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
     out.push(await ocrCanvas(c, onStep));
   }
-  return {rows: rowsFromText(out.join('\n'), true), ocr: true};
+  const text=out.join('\n');
+  return {rows: rowsFromText(text, true), ocr: true, text};
 }
 
 function loadTesseract() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = TESSERACT_URL;
+    s.src = ocrScriptUrl;
     s.crossOrigin = 'anonymous';
     s.onload = () => (window.Tesseract ? res(window.Tesseract) : rej(new Error('ocr')));
     s.onerror = () => rej(new Error('ocr'));
@@ -140,12 +141,13 @@ export function prepare(src, scale) {
 
 async function ocrCanvas(canvas, onStep) {
   let worker;
+  if (!navigator.onLine && !await hasOfflineOcr().catch(() => false)) throw new Error('ocr-offline');
   try {
     const T = await loadTesseract();
     // При ошибке языковой модели Tesseract 7 вызывает errorHandler, но может не завершить createWorker.
     worker = await new Promise((resolve, reject) => T.createWorker('rus+eng', 1, {
       errorHandler: reject,
-      workerPath: ocrDir + '/worker.min.js', workerBlobURL: false, corePath: ocrDir, langPath: ocrDir,
+      workerPath: ocrDir + '/worker.min.js', workerBlobURL: false, cacheMethod: 'none', corePath: ocrDir, langPath: ocrDir,
       logger: m => { if (onStep && m.status === 'recognizing text') onStep(`Распознаю текст… ${Math.round(m.progress * 100)}%`); },
     }).then(resolve, reject));
     const {data} = await worker.recognize(canvas);
@@ -159,7 +161,7 @@ export async function readImage(file, onStep) {
   const bmp = await createImageBitmap(file);
   const c = prepare(bmp);
   bmp.close && bmp.close();
-  onStep && onStep('Загружаю распознавание текста (один раз ~10 МБ)…');
+  onStep && onStep('Запускаю распознавание текста…');
   const text = await ocrCanvas(c, onStep);
   return {rows: rowsFromText(text, true), ocr: true, text};
 }
@@ -175,7 +177,10 @@ export async function readProgramFile(file, onStep) {
     const t = await file.text(), sep = (t.match(/;/g) || []).length >= (t.match(/,/g) || []).length ? ';' : ',';
     return {rows: t.split(/\r?\n/).map(l => l.split(sep).map(c => c.replace(/^"|"$/g, ''))), ocr: false, kind: 'csv'};
   }
-  if (/^text\//.test(type) || /\.(txt|md|text)$/.test(name)) return {rows: rowsFromText(await file.text()), ocr: false, kind: 'text'};
+  if (/^text\//.test(type) || /\.(txt|md|text)$/.test(name)) {
+    const text=await file.text();
+    return {rows:rowsFromText(text),ocr:false,kind:'text',text};
+  }
   if (/\.docx?$/.test(name)) throw Object.assign(new Error('doc'), {code: 'doc'});
   throw Object.assign(new Error('type'), {code: 'type'});
 }

@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken, revealProgressSubnav} from '../fixtures.js';
 
 const size=async locator=>{
   await expect(locator).toBeVisible();
@@ -81,8 +81,8 @@ for(const [lang,notice] of [['ru','исчезнет'],['en','disappear'],['de','
     await expect(page.locator('#s_today .stbar')).toHaveAttribute('aria-valuenow','2468');
     await page.reload();
     await expect(page.locator('#st')).toHaveAttribute('data-sync','demo',{timeout:20000});
-    await expect(page.locator('#s_today .stbar')).toBeVisible();
-    await expect(page.locator('#s_today .stbar')).not.toHaveAttribute('aria-valuenow','2468');
+    await expect(page.locator('#s_today .stbar')).toHaveCount(0);
+    await expect(page.locator('#s_today .stempty')).toContainText({ru:'Сегодня шаги ещё не записаны',en:'No steps logged today',de:'Heute wurden noch keine Schritte erfasst'}[lang]);
     await page.goto('/app/?demo#body?form=measure');
     await page.locator('#b_w').fill('77');
     await page.locator('#bform button[type=submit]').click();
@@ -195,6 +195,7 @@ for(const lang of ['ru','en','de']) for(const theme of ['dark','light']){
     for(const [width,height] of [[320,568],[390,844],[768,1024],[1280,800],[1920,1080]]){
       await page.setViewportSize({width,height});
       await expect(page.locator((width<600?'header':'.tabs')+' [data-grp=profile]')).toBeVisible();
+      await revealProgressSubnav(page);
       await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a').first()).toBeVisible();
       const targets=await page.locator('[data-grp]:visible,#subw a:visible').evaluateAll(nodes=>nodes.map(el=>{
         const {width,height}=el.getBoundingClientRect();

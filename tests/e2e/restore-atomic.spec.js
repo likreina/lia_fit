@@ -210,3 +210,21 @@ test('F2/F5 · отказ только очереди не создаёт лож
   expect(repo.puts).toHaveLength(writes);
   expect(errors).toEqual([]);
 });
+
+test('F2 · старый массив заменяет только тренировки и только после подтверждения', async ({page, repo, errors}) => {
+  repo.data.body = [{id:'keep-measurement',date:'2026-02-01',kg:62}];
+  repo.data.water = {'2026-02-01':750};
+  await withToken(page);
+  await page.goto('/app/#journal');
+  await saved(page);
+  const before=structuredClone(repo.data), writes=repo.puts.length;
+  const dlg=await load(page,backup.workouts);
+  expect(repo.puts).toHaveLength(writes);
+  expect(repo.data).toEqual(before);
+  await dlg.locator('#fixok').click();
+  await expect(dlg).toBeHidden();
+  await expect.poll(()=>repo.data.workouts.map(w=>w.id)).toEqual(['b1']);
+  expect(repo.data.body).toEqual(before.body);
+  expect(repo.data.water).toEqual(before.water);
+  expect(repo.data.profile).toEqual(before.profile);
+});

@@ -43,7 +43,7 @@ for (const [width,height,lang,theme,labels,time,hold,unit,empty] of cases) {
       await expect(picker).toHaveAttribute('data-sport',key);
     };
     await choose('yoga');
-    await controls.locator('[data-op="7"]').click();
+    await controls.locator('#overview-period').selectOption('7');
     const card=controls.locator('section[aria-labelledby=sp_yoga]'),strip=card.locator('.ux-yoga-summary');
     const values=strip.locator('.ux-distance-value'),sr=strip.locator('dd .sr'),summaryTime=controls.locator('.pvo-metrics dd').nth(1);
     await expect(strip.locator('dt')).toHaveText(labels);
@@ -66,12 +66,12 @@ for (const [width,height,lang,theme,labels,time,hold,unit,empty] of cases) {
     })).toBe(true);
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('yoga-summary-filled.png'),scale:'css'});
-    await controls.locator('[data-op=custom]').click();
+    await controls.locator('#overview-period').selectOption('custom');
     const from=controls.locator('#op_f'),to=controls.locator('#op_t');
     const setDate=async day=>{await from.fill(day); await to.fill(day);};
     await setDate('2026-11-11');
     await expect(values).toHaveText(['1','—','0:25']);
-    await expect(summaryTime).toHaveText('—');
+    await expect(summaryTime).toHaveText(/not recorded|nicht erfasst|не записана/);
     await expect(sr).toHaveCount(1);
     await setDate('2026-11-12');
     await expect(values).toHaveText(['1','—','—']);
@@ -80,7 +80,7 @@ for (const [width,height,lang,theme,labels,time,hold,unit,empty] of cases) {
     await setDate('2026-11-13');
     await expect(strip).toHaveCount(0);
     await expect(card.getByText(empty,{exact:true})).toBeVisible();
-    await controls.locator('[data-op="7"]').click();
+    await controls.locator('#overview-period').selectOption('7');
     await choose('all');
     await expect(card).toBeVisible(); await expect(strip).toHaveCount(0);
     expect(repo.puts).toEqual([]); expect(errors).toEqual([]);

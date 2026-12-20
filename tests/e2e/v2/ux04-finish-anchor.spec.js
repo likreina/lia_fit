@@ -67,7 +67,7 @@ for(const [width,height,targetY,userScroll,internalOrigin] of [[390,844,178,fals
         await page.mouse.click(point.x,point.y);
       }else await startJournalWorkout(page);
       expect(await page.evaluate(()=>history.state?.y??0)).toBe(targetY);
-      await page.locator('#lv_done').click();
+      await page.locator('#lv_set_action[data-live-action=finish]').click();
       await page.locator('#lve_asis').click();
       await expect(page.locator('#lv.on,#lvend.on,#lvmini:visible')).toHaveCount(0);
       await expect(page.locator('#sectionTitle')).toBeFocused();
@@ -90,6 +90,13 @@ for(const [width,height,targetY,userScroll,internalOrigin] of [[390,844,178,fals
       if(userScroll){
         await scroll(page,pending.y+37);
         await expect.poll(async()=>(await geometry(page)).y).toBe(pending.y+37);
+        // A quick Back can arrive before WebKit delivers the scroll event from
+        // removing the strip. Keep that event out of this history round trip.
+        await page.evaluate(settledY=>{
+          addEventListener('scroll',event=>{
+            if(event.target===document&&scrollY===settledY)event.stopImmediatePropagation();
+          },{capture:true});
+        },targetY+37);
       }
       const visual=await geometry(page);
       release();

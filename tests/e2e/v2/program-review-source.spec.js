@@ -77,6 +77,8 @@ for(const [width,height,lang,theme,title] of [
   [320,568,'ru','light','Текст из источника'],
   [390,844,'de','dark','Text aus der Quelle'],
   [1280,800,'en','light','Source text'],
+  [768,1024,'ru','dark','Текст из источника'],
+  [1920,1080,'de','light','Text aus der Quelle'],
 ]){
   test(`UX09 actual review source aligns and preserves edit/Cancel · ${width} ${lang}`,async({page,repo,errors},info)=>{
     await boot(page,repo,{width,height,lang,theme});

@@ -114,3 +114,20 @@ test('UX-03: незавершённая тренировка сохраняет 
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('lia_live')).cur.t0)).toBe(before);
   expect(repo.puts).toHaveLength(0);
 });
+
+for(const v of ['auto','show','hide']){
+  test('PS01 permissions: active workout accessible under '+v,async({page,repo,errors})=>{
+    repo.data.profile={sports,acts:[running],trainingPreferences:{todayFood:v,todayWater:v,todayMood:v==='hide'?'hide':'show'}};
+    repo.data.workouts=[strength()];
+    await page.addInitScript(({ts,date})=>{
+      const cur={v:2,title:'QA remains accessible',day:date,t0:ts,gym:'A',list:[{ex:'Жим',sets:[{w:40,r:8,done:true,k:'n'}]}]};
+      localStorage.setItem('lia_live',JSON.stringify({ts,cur,drafts:[]}));
+    },{ts:now.getTime(),date});
+    await boot(page);
+    await expect(hero(page)).toHaveAttribute('data-today-state','live');
+    await hero(page).getByRole('button',{name:'Продолжить тренировку'}).press('Enter');
+    await expect(page.locator('#lv [data-f=w]').first()).toHaveValue('40');
+    expect(repo.puts).toHaveLength(0);
+    expect(errors).toHaveLength(0);
+  });
+}

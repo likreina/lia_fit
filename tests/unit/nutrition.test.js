@@ -90,3 +90,16 @@ test('реальный расход: калории минус тренд вес
   assert.equal(adaptiveTDEE(food.slice(0, 5), B, '2026-11-30').ok, false);
   assert.equal(adaptiveTDEE(food, [{date: '2026-11-28', w: 59}, {date: '2026-11-30', w: 59}], '2026-11-30').ok, false);
 });
+
+test('missing sex does not estimate sex-dependent calorie goals; Katch remains available', () => {
+  const measurements = {age:30, height:165, weight:60, act:1.375, goal:'keep'};
+  assert.equal(bmr(measurements, 'mifflin'), null);
+  assert.equal(bmr(measurements, 'harris'), null);
+  assert.equal(plan({...measurements, formula:'mifflin'}).formula, null);
+  assert.equal(plan({...measurements, formula:'harris'}).target, undefined);
+  const valid = plan({...measurements, formula:'katch', bf:25});
+  assert.equal(valid.formula, 'katch');
+  assert.equal(valid.bmr, 370 + 21.6 * 45);
+  assert.equal(plan({...measurements, formula:'mifflin', sex:'f'}).formula, 'mifflin');
+  assert.equal(plan({...measurements, formula:'harris', sex:'m'}).formula, 'harris');
+});

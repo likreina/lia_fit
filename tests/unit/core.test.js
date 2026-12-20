@@ -316,14 +316,19 @@ test('архив: виден в истории, но не участвует в 
 });
 
 import {migrate as mig2, legacyFixes as fix2, wTxt as wTxt2} from '../../assets/js/core.js';
-test('болгарские: гантель — на руку (на ногу вдвое больше), прежний «общий» вес — это Смит с упором (только по согласию)', () => {
-  const [L, ch] = fix2([{id: 'a', date: '2026-11-01', gym: 'BF', items: [{ex: 'Болгарские выпады', s: 3, r: 10, w: 5, wt: 'leg'}, {ex: 'Болгарские выпады', s: 3, r: 10, w: 20, wt: 'total'}]}]);
-  assert.equal(ch, 2);
-  assert.deepEqual(L[0].items.map(i => [i.ex, i.wt]), [['Болгарские выпады', 'arm'], ['Болгарские в Смите', 'total']]);
-  // число гантелей не указано — вес не удваивается (повторный аудит 1А/1Б, раздел 16)
-  assert.equal(wTxt2(L[0].items[0]), '5 кг на руку');
-  assert.equal(wTxt2({...L[0].items[0], nd: 2}), '5 кг × 2 гантели = 10 кг');
-  assert.equal(wTxt2(L[0].items[1]), '20 кг');
-  assert.equal(fix2(L)[1], 0, 'повтор ничего не меняет');
-  assert.equal(mig2(L)[1], false);
+test('A1.1 болгарские: прежний общий вес и вес на ногу сохраняются; Смит только по явному признаку', () => {
+  const before=[{id:'a',date:'2026-11-01',gym:'BF',items:[
+    {ex:'Болгарские выпады',s:3,r:10,w:5,wt:'leg'},
+    {ex:'Болгарские выпады',s:3,r:10,w:20,wt:'total'},
+    {ex:'Болгарские выпады',s:3,r:10,w:15,wt:'total',vid:'sm'}]}];
+  const [L,n]=fix2(before);
+  assert.equal(n,1);
+  assert.equal(L[0].items[0],before[0].items[0]);
+  assert.equal(L[0].items[1],before[0].items[1]);
+  assert.equal(L[0].items[2].ex,'Болгарские в Смите');
+  assert.equal(wTxt2({...L[0].items[0],wt:'arm'}),'5 кг за гантель');
+  assert.equal(wTxt2({...L[0].items[0],wt:'arm',nd:2}),'10 кг на ногу');
+  assert.equal(wTxt2(L[0].items[2]),'15 кг на ногу');
+  assert.equal(fix2(L)[1],0);
+  assert.equal(mig2(L)[1],false);
 });

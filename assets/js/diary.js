@@ -40,15 +40,17 @@ function headerOf(cells) {
   return map.date != null && map.ex != null ? map : null;
 }
 const numv = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
-const WT = v => /ног|leg/i.test(v) ? 'leg' : /рук|arm/i.test(v) ? 'arm' : /общ|total/i.test(v) ? 'total' : null;
+const ND = v => /(?:^|\s)(1|2)\s+гантел/i.exec(v)?.[1] ?? null;
+const WT = v => /общ|total/i.test(v) ? 'total' : /ног|leg/i.test(v) ? 'leg' : /рук|arm|за гантель/i.test(v) || ND(v) ? 'arm' : null;
 
 // rows — строки таблицы (массивы ячеек) или строки текста. Возвращает тренировки с «сырыми» названиями.
 export function parseDiary(rows) {
-  const out = [], bad = [];
+  const out = [], bad = [], byDay = new Map();
   let head = null, cur = null, noYear = false;
   const day = (date, gym) => {
-    let w = out.find(x => x.date === date && (x.gym || '') === (gym || ''));
-    if (!w) { w = {date, gym: gym || '', items: []}; out.push(w); }
+    const key = JSON.stringify([date,gym || '']);
+    let w = byDay.get(key);
+    if (!w) { w = {date, gym: gym || '', items: []}; byDay.set(key,w); out.push(w); }
     return w;
   };
   for (const raw of rows) {
@@ -66,8 +68,9 @@ export function parseDiary(rows) {
       if (sr) { s = +sr[1]; r = +sr[2]; }
       if (!s || !r) { bad.push(cells.filter(Boolean).join(' · ')); continue; }
       cur = day(d.date, head.gym != null ? cells[head.gym] : '');
+      const notation=head.wt!=null?cells[head.wt]||'':'', nd=Number(ND(notation));
       cur.items.push({name, s: Math.round(s), r: Math.round(r), w: head.w != null ? numv(cells[head.w]) : null,
-        wt: head.wt != null ? WT(cells[head.wt]) : null, l: head.l != null ? cells[head.l] : '', n: head.n != null ? cells[head.n] : ''});
+        wt: WT(notation), ...(nd?{nd}:{}), l: head.l != null ? cells[head.l] : '', n: head.n != null ? cells[head.n] : ''});
       continue;
     }
     // текст: строка с датой открывает тренировку, остальное после даты — зал
@@ -109,4 +112,20 @@ export function fixYear(workouts, year, today) {
     if (today && d > today && !String(year).length) d = d.replace(String(year), String(year - 1));
     return {...w, date: d};
   });
+}
+
+/**
+ * Что делать с загружаемыми тренировками, если на ту же дату уже есть записи (окно «Загрузить дневник»).
+ * skip — пропустить такую дату, add — добавить рядом, replace — заменить записанные этой даты (каждую один раз).
+ * @returns {{add: object[], del: object[], skipped: object[]}}
+ */
+export function importPlan(existing, incoming, dup) {
+  const add = [], del = [], skipped = [];
+  for (const w of incoming) {
+    const same = existing.filter(x => x.date === w.date);
+    if (same.length && dup === 'skip') { skipped.push(w); continue; }
+    if (same.length && dup === 'replace') for (const x of same) if (!del.includes(x)) del.push(x);
+    add.push(w);
+  }
+  return {add, del, skipped};
 }

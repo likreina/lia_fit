@@ -130,7 +130,8 @@ test('UX04 rest only starts for working sets; pause/minimize/reopen and remember
   await page.locator('#lv_rbtn').click();
   await expect(page.locator('#lv_rsel [data-rs="90"]')).toBeFocused();
   await page.keyboard.press('Escape');await expect(page.locator('#lv_rbtn')).toBeFocused();
-  expect(repo.puts).toHaveLength(0);
+  await expect.poll(()=>Object.values(repo.data.profile.trainingPreferences?.restByVariant||{})).toEqual([105]);
+  expect(repo.data.workouts).toEqual([]);
 });
 
 test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed workout',async({page,repo,errors})=>{
@@ -277,7 +278,7 @@ test('UX04 late IndexedDB read cannot overwrite a valid edit made after the read
 
 test('UX04 finishing inside Journal removes both workout layers without pushing another Journal',async({page,repo,errors})=>{
   const base=await setup(page,repo,{route:'journal',list:[exercise(A,[set(42,8,true)])]});
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_set_action[data-live-action=finish]').click();
   await page.locator('#lve_asis').click();
   await expect(page.locator('#lv')).toBeHidden();await expect(page.locator('#lvend')).toBeHidden();
   await expect.poll(()=>page.evaluate(()=>({step:history.state?.shellStep||0,path:location.hash}))).toEqual(base);

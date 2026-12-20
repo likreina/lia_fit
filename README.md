@@ -4,7 +4,7 @@
 Запись тренировок и программы тренера, спортивная аналитика, питание и восстановление — в браузере на телефоне
 и компьютере, без установки.
 
-**Сайт:** https://likreina.github.io/lia_fit/ · **Демо:** https://likreina.github.io/lia_fit/app/?demo · **Тестовая версия:** https://likreina.github.io/lia_fit/test/app/
+**Сайт:** https://likreina.github.io/lia_fit/ · **Демо:** https://likreina.github.io/lia_fit/app/?demo · **Тестовая версия:** https://test.strebivo.com/app/
 
 [![CI](https://github.com/likreina/lia_fit/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/likreina/lia_fit/actions/workflows/ci.yml)
 [![Deploy](https://github.com/likreina/lia_fit/actions/workflows/deploy.yml/badge.svg)](https://github.com/likreina/lia_fit/actions/workflows/deploy.yml)

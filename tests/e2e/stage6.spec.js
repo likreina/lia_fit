@@ -118,7 +118,7 @@ test('бренд: знак в меню, в заставке — значок, м
   await page.clock.resume();
   await openProfileActions(page);
   await page.locator('#helpopen').click();
-  await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и перенос', 'Ответственность и условия', 'Частые вопросы']);
+  await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и удаление данных', 'Если что-то не работает', 'Ответственность и условия', 'Частые вопросы']);
   await expect(page.locator('#helpv img[src*=fox]')).toHaveCount(0);
   // поиск по справке
   await page.locator('#hq').fill('штрихкод');

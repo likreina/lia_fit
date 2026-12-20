@@ -4,6 +4,12 @@
 // Неизвестные поля не удаляются; отсутствующие старые разделы не подменяются.
 import {MEAS_KEYS} from './core.js';
 import {cleanActs} from './session.js';
+import {validSportSchedule} from './sport-schedule.js';
+import {validRestDays,validScheduleEntries} from './program-schedule.js';
+import {validSportPlans} from './sport-plan.js';
+import {validTrainingPreferences} from './training-preferences.js';
+import {validRoundRunsShape} from './sport-round-run.js';
+import {validSportMetricGoal} from './sport-goals.js';
 
 const object = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const records = value => Array.isArray(value) && value.every(object);
@@ -115,7 +121,7 @@ function activityBlockOk(block) {
 // Profile UI, workout and reports all consume this array. A plain object is not an empty list.
 const bandOk = b => textFields(b,['id','n','brand','color','use']) && fieldsNonnegative(b,['lo','hi']);
 const sportOk = sport => textFields(sport,['id','sport','name','exp','goal']) &&
-  nonnegative(sport.freq) && optionalBoolean(sport.coach);
+  nonnegative(sport.freq) && optionalBoolean(sport.coach) && (sport.metricGoal==null || validSportMetricGoal(sport.id,sport.metricGoal));
 // Imported vault content remains opaque and authenticated only by the existing vault reader.
 const b64Size = text => {
   if (typeof text!=='string'||!text.length||text.length%4||/[^A-Za-z0-9+/=]/.test(text)) return -1;
@@ -128,11 +134,17 @@ const vaultOk = vault => vault==null || (object(vault) && vault.v===1 && integer
 const profileNumber = x => x==null || ((typeof x==='number' || (typeof x==='string' && x.trim()!=='')) &&
   Number.isFinite(Number(x)) && Number(x)>=0);
 function profileOk(profile) {
+  if ('trainingPreferences' in profile && !validTrainingPreferences(profile.trainingPreferences)) return false;
+  if ('programDates' in profile && !validScheduleEntries(profile.programDates)) return false;
+  if ('programRest' in profile && !validRestDays(profile.programRest)) return false;
+  if ('sportSchedule' in profile && !validSportSchedule(profile.sportSchedule)) return false;
+  if ('sportPlans' in profile && !validSportPlans(profile.sportPlans)) return false;
+  if ('roundRuns' in profile && !validRoundRunsShape(profile.roundRuns)) return false;
   if (!textFields(profile,['sex','goal','exp','mode','f']) || !optionalDate(profile.onb) ||
     !['by','h','w','bf','act','rate','wgoal','stepGoal'].every(key=>profileNumber(profile[key])) ||
     !vaultOk(profile.vault)) return false;
   for (const key of ['acts','programs','templates','recipes','goals','bands']) if (key in profile && (!records(profile[key])||!uniqueIds(profile[key]))) return false;
-  if (profile.sports!=null && (!records(profile.sports) || !profile.sports.every(sportOk))) return false;
+  for (const k of ['sports','sportPrefs']) if (profile[k]!=null && (!records(profile[k]) || !profile[k].every(sportOk))) return false;
   if (profile.bands && !profile.bands.every(bandOk)) return false;
   if (profile.favEx!=null && !strings(profile.favEx)) return false;
   if (profile.steps!=null && !stepsOk(profile.steps)) return false;

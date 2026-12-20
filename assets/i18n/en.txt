@@ -286,7 +286,7 @@ Share over all time
 Other
 Another date
 Another start date
-Other programs
+Paused programs
 Other — for yourself (does not affect the lists)
 If weight is not given, the latest measurement is used — {0} kg.
 has an entry
@@ -1810,7 +1810,7 @@ all time to {0}
 vs the same span before
 Grey muscles on the map weren't worked in this period — add exercises for them.
 The richer the colour, the more recent the load: bright muscles are still recovering (1–2 days). Grey ones haven't been worked for over a week.
-The richer the colour, the more tonnage over {0}.
+The richer the colour, the more working sets. Period: {0}.
 {0} — {1}
 Period start
 Period end
@@ -1851,7 +1851,7 @@ Before / after photos
 Compare any two dates with a slider. Photos stay on your device and are never uploaded.
 What works
 Strength up, waist down, calories on target — you see it at once, without spreadsheets or manual maths.
-Your plan is already in the diary: today's workout, last time's weights, results for every exercise and a report for your coach.
+After adding a strength programme, your diary shows: today's workout, last time's weights, results for every exercise and a report for your coach.
 An exercise library with technique, muscle load and hints on what you haven't trained for a while. No guesswork — just your numbers.
 Weight, measurements and photos next to nutrition and strength. See what works and what to change.
 Short hints when something's unclear, and a summary after each workout. Plain, friendly language.
@@ -2751,7 +2751,7 @@ STREBIVO is for information only and does not replace a doctor or a coach.
 · strength not comparable
 · symptoms: {0}
 Pain
-Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's strength programme from Excel, PDF or a photo.
+Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Import a strength programme from an Excel (.xlsx) table, a PDF or a photo. Review the exercises and sets before saving.
 Exercise variant
 Weight, measurements and photos next to nutrition and strength. Compare periods with each other.
 Recovery
@@ -2850,6 +2850,11 @@ recalculated from last time {0}×{1}{2}
 partly
 ✓ done · ◐ partly · ✕ skipped · ● next
 Protein
+Weight of one dumbbell, kg
+Reps per leg
+Per working leg: {0} kg
+Per dumbbell
+Delete this exercise from the workout?
 Dumbbells in hand
 How many dumbbells
 one
@@ -3320,6 +3325,7 @@ Average · 7 days
 Average · 30 days
 Goal · 14 days
 Suggested: {0}
+Suggested: approx. {0}
 New record
 Set weight: {0} · {1} → {2} reps
 Set weight · {0} reps
@@ -3340,3 +3346,241 @@ incomplete tonnage: {0} without dumbbell count
 One
 Two
 Working sets for {0}
+
+# A1.1 review training history
+Review training history
+Groups to review: {0}
+Entries: {0}
+Review
+Weight per dumbbell, used one
+Weight per dumbbell, used two
+Combined dumbbell weight
+It varied over time
+No more entries to review
+Back to review groups
+How did you record the weight?
+Select one date range, then choose the weight format. Other entries will remain unchanged.
+Select or exclude workouts
+Entries selected: {0}
+Preview
+Your history has changed. Select a group again.
+Some entries are identical. Open them individually.
+Apply ({0})
+Recorded weights stay unchanged. Tonnage and records will be recalculated.
+Tonnage: {0} kg
+# A1.1-06: Progress overview
+Active days: {0}
+Duration
+Target for the period
+Compared with {0} – {1}
+Weight trend
+Training load trend
+Tonnage by day
+Tonnage by week
+Highlight
+No external load
+Records in this period
+More stats for this period
+Weekly workout target: {0}
+All time
+Not enough data
+Custom dates
+
+Sets have their own weight settings. View them in the workout; batch review is disabled.
+Workout shortcuts: Ctrl/⌘+Enter marks a set; Ctrl/⌘+Shift+Space pauses or resumes rest.
+Hold timer
+Hold
+Start timing
+Use time
+Reset timer
+Photo recognition offline
+Download for offline use
+Remove offline package
+Russian and English · {0} MB
+You can recognize photos without internet.
+Connect to the internet to download the package.
+Downloading offline package…
+Could not download the package. Check your connection and free space.
+Could not remove the package.
+The offline package is not installed. Connect and download it, or paste the program as text.
+Starting text recognition…
+# PS08 · multiple workouts on one date
+Other sports schedule
+Time (optional)
+Schedule workout
+New date
+Reschedule: {0} · {1}
+Workout schedule
+No dates assigned yet.
+Workout date
+Repeat on this weekday when no date is assigned
+Save date
+Remove date
+Workout date removed
+Workout date saved
+Scheduled
+Start planned workout
+Reschedule
+Scheduled: {0}
+Running, walking and swimming
+Interval {0}
+Distance, m
+Work, s
+Rest, s
+Workout name
+Pool length, m
+Add interval
+Cancel without saving
+Enter a work time or distance for each interval.
+The plan has changed. Reopen it before saving.
+{0} m planned
+{0} km planned
+Compare with journal
+Leave unassigned
+Extra intervals
+Unrecorded
+Repeat number
+Unassigned: {0}
+Several entries use the same repeat. It counts only once.
+Check the repeat number.
+Entry {0}
+Planned interval
+Mark a skipped interval
+Add skipped interval
+The comparison does not change your journal entries.
+Workout from journal
+Select a workout
+The journal has no workouts with intervals for this sport yet.
+Repeat {0}
+Plans by sport
+Actual: {0} km/h
+Round {0}
+Add round
+Remove round
+Hold {0}
+Add hold
+Remove hold
+Movement name
+Hold, s
+Type of work
+Enter a movement name and hold time.
+Enter a work time for each round.
+Planned rounds
+Round {0} of {1}
+Next round
+Mark complete
+Mark partial
+Skip round
+Rounds finished
+Round marks do not add a workout to your journal.
+Could not save progress on this device.
+Start again
+Add rows from a file
+Plan file or photo
+Units are required. Check the rows before saving.
+Reading the plan file…
+Could not read rows with units. The plan was not changed.
+The plan has too many rows.
+Rows added to the draft. Check the units and save the plan.
+The offline recognition package is not downloaded.
+Could not read the file. The plan was not changed.
+Unassigned
+Plan, m
+Plan, km
+Plan, s
+Actual, m
+Actual, km
+Actual, s
+Could not export the report.
+Rest: {0} s
+Planned rest, s
+Speed on a recorded interval
+Longest hold
+Records under comparable conditions
+Pool: {0} m
+Work: {0}
+Rest: {0}
+Rounds: {0}
+Extra reps: {0}
+Check the goal values.
+Goal removed
+Combat sport
+Hold goal
+Round goal
+Save measurable goal
+Remove goal
+Actual: {0}
+What distance would you like to cover?
+What movement would you like to master?
+What would you like to improve in your rounds?
+What would you like to achieve in this sport?
+Swimming technique
+Find a swimming stroke
+Front crawl
+Backstroke
+Keep your body long and nearly horizontal.
+Turn your head with your body to breathe rather than lifting it forward. Exhale into the water.
+Look up and keep your head neutral, without tucking your chin or tilting back.
+Look forward and keep your head aligned with your body.
+Separate the arm pull, the kick and the short glide.
+Source: Swim England
+No swimming techniques match that search.
+Default rest
+Could not save workout preferences.
+Workout Log, Nutrition & Progress Tracker — STREBIVO
+Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.
+Workouts, nutrition and recovery — in one log
+Workout log: training weights, personal records, nutrition and body measurements.
+Diary mode
+Training, nutrition and measurements
+Nutrition and measurements only
+No workouts match this filter
+# Current-product support instructions
+Backups and deleting data
+Go to Profile → ⋯ → Backup. Keep the JSON file somewhere safe: it may contain personal data. The backup does not include progress photos.
+To restore your log, choose Restore backup. Review what will change, then choose Replace or Cancel. This replaces your entries rather than merging them.
+Before clearing site data in your browser, download a backup and save any photos you want to keep separately. Clearing site data removes this browser’s local data, including unsynced changes, but does not delete copies on other devices or in GitHub.
+Export, restore, clear browser data
+If something isn’t working
+You don’t need to sign in to use the local log. To sync, go to Profile → Data and sync → Sync settings. Enter your GitHub token only there.
+When reporting an issue, include the screen, steps, expected and actual results, browser and device. If possible, demonstrate the issue in the test profile.
+Do not send tokens, passwords, backup files or personal entries. Before sharing a screenshot, hide personal information and any URL containing a token.
+Sync and safe issue reporting
+Movement
+No records in the journal yet.
+# UX23 · Screenshot disclosure
+The screenshots show fictional data.
+Round times come from the device where they were marked.
+Individual round times are unavailable for older marks.
+Actual rest, s
+Keep recorded styles
+Calculation: {0}
+Basal metabolism {0} × {1}
+Goal adjustment: {0} kcal
+Workouts: +{0} kcal
+No steps logged today
+Goal: {0} steps
+Copy the step count from your phone or watch.
+Latest weight measurement
+First weight recorded in the diary
+Weight advice
+Estimate for today
+Target for progress
+Both modes use working sets. One estimates the weight for your planned reps; the other suggests a load above your recent result.
+Comparable workout
+Target: {0} × {1}
+Based on {0}: {1} kg × {2} reps
+more reps
+longer hold
+heavier than planned
+less assistance
+Rest days
+Rest day
+Remove
+No rest days marked. Today shows a rest day only on a marked date.
+Rest day date
+Mark rest day
+Rest day marked
+Rest day removed
+Marked in the programme schedule.
+Train anyway

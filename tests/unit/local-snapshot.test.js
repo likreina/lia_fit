@@ -72,7 +72,7 @@ test('F5 · после переноса в IndexedDB старый снимок �
 });
 
 test('F5 · приложение очищает очередь только после записи подтверждённого состояния',()=>{
-  const src=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
+  const src=readFileSync(new URL('../../assets/js/diary-persistence.js',import.meta.url),'utf8');
   // оба пути синхронизации: быстрый и с загрузкой файла
   const acks=[...src.matchAll(/ack\(n0\)/g)];
   assert.equal(acks.length,2);
@@ -112,8 +112,11 @@ test('F5 · IndexedDB тоже отказал: очередь не считае�
 });
 
 test('F5 · приложение освобождает место, если очереди не хватило места, и не применяет правку формы до записи',()=>{
-  const src=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
-  assert.match(src,/const moveBase=\(\)=>persistBase\(\{workouts:W,[^}]*\},undefined,true\);/);
+  const src=readFileSync(new URL('../../assets/js/diary-persistence.js',import.meta.url),'utf8');
+  const app=readFileSync(new URL('../../assets/js/app.js',import.meta.url),'utf8');
+  const wiring=app.slice(app.indexOf('const persistence=createDiaryPersistence('),app.indexOf('function change(op)'));
+  assert.match(wiring,/getState:\(\)=>\(\{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA\}\)/);
+  assert.match(src,/const moveBase=\(\)=>persistBase\(getState\(\),undefined,true\);/);
   assert.match(src,/if\(queueBlocked\|\|restoring\|\|prior!==encodeQueue\(pend\)\|\|!ls\.set\('lia_pend',raw\)\)\{/);
   // отказ формы переносит базу только при нехватке места (пробная запись того же размера не проходит), иначе ничего не меняет (UX-07)
   assert.match(src,/const noRoom=n=>\{const k='lia_room_probe',ok=ls\.set\(k,'x'\.repeat\(n\)\);ls\.del\(k\);return !ok\};/);

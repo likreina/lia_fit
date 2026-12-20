@@ -90,3 +90,55 @@ for(const [lang,theme,text] of [
     expect(errors).toEqual([]);
   });
 }
+
+test('UX-06 · условия и типы подходов сохраняются внутри сгруппированной записи',async({page,repo,errors})=>{
+  repo.data.workouts=[{...record,items:[{ex,pi:'a',rom:'deep',w:40,s:3,r:8,sets:[
+    {w:15,r:12,k:'w'},{w:42,r:8,rom:'partial'},{w:25,r:10,k:'d'},
+  ]}]}];
+  await withToken(page);
+  await page.addInitScript(()=>{
+    localStorage.setItem('lia_lang','ru');
+    localStorage.setItem('lia_disc','1');
+  });
+  await page.goto('/app/#journal');
+  await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
+  await selectCard(page,id).press('Enter');
+  const card=list(page).locator('.journal-training-exercise');
+  await expect(card).toHaveCount(1);
+  const rows=card.locator('tr');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0).locator('th')).toContainText('Разминка');
+  await expect(rows.nth(1).locator('th')).toHaveText('1');
+  await expect(rows.nth(1)).toContainText('42');
+  await expect(rows.nth(1)).toContainText('неполная амплитуда');
+  await expect(rows.nth(0)).not.toContainText('неполная амплитуда');
+  await expect(rows.nth(2)).not.toContainText('неполная амплитуда');
+  await expect(rows.nth(2).locator('th')).toContainText('Дроп-сет');
+  await expect(rows.nth(2)).toContainText('25');
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toEqual([]);
+});
+
+test('UX-06 · ручная форма не смешивает залы и показывает прошлые рабочие подходы',async({page,repo,errors})=>{
+  const item={ex:'Присед в Смите',wt:'total',w:17.5,s:1,r:8};
+  const earlier={...record,id:'qa-preceding',date:'2026-12-01',gym:'BF',items:[{...item,sets:[
+    {w:10,r:12,k:'w'},{w:15,r:8},{w:17.5,r:6},{w:17.5,r:6},
+  ]}]};
+  repo.data.workouts=[earlier,{...record,id:'qa-other-gym',gym:'HM',date:'2026-12-02',items:[{...item,w:95}]},{...record,gym:'BF',items:[item]}];
+  await withToken(page);
+  await page.addInitScript(()=>{
+    localStorage.setItem('lia_lang','ru');
+    localStorage.setItem('lia_disc','1');
+  });
+  await page.goto('/app/#journal');
+  await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
+  await selectCard(page,id).press('Enter');
+  await page.locator('[data-ed="'+id+'"]').press('Enter');
+  const hint=page.locator('#rows .row .hint').first();
+  await expect(hint).toContainText('15 кг × 8');
+  await expect(hint).toContainText('2× (17,5 кг × 6');
+  await expect(hint).not.toContainText('95');
+  await expect(hint).not.toContainText('10 кг × 12');
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toEqual([]);
+});

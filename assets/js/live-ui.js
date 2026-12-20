@@ -2,19 +2,22 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, BANDS, bandOf, isHold} from './core.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, weightPolicy, BANDS, bandOf, isHold, workoutFacts} from './core.js';
+import {readTrainingPreference,trainingPreferenceOp} from './training-preferences.js';
 import {newWorkoutItem} from './workout-patch.js';
+import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from './hold-duration.js';
 import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from './exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from './exercise-annotations.js';
 import {liveItems, vpick, replaceEntry, setCond} from './live-core.js';
 export {liveItems};
 import {recView} from './engine-view.js';
 import {programLoadView} from './engine-view.js';
+import {adviceMode} from './advice-mode.js';
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {parseSet} from './quick.js';
 import {catalogOf} from './muscles.js';
 import {shareWorkout} from './share.js';
-import {tr,t} from './i18n.js';
+import {getLang,tr,t} from './i18n.js';
 import {profile,isDemo} from './profiles.js';
 import {mountWorkoutLayout,exerciseNavHtml,ux,ue,uxIcon,workoutConditions} from './v2/live-workout.js';
 
@@ -23,6 +26,7 @@ const $ = s => document.querySelector(s);
 const VKEY='lia_live_view';
 const RMAP='lia_rests';
 const viewState=new WeakMap(), finishState=new WeakMap(), sessionWatch=new WeakMap();
+const invalidHold=new WeakMap();
 let correction=null, hydration=null, startAfterLoad=null, localRevision=0, feedbackTimer=0, viewChoice=null;
 const editFor=(entry,set)=>correction?.session===S&&correction.entry===entry&&correction.set===set?correction:null;
 const viewStyle=()=>viewChoice||(ls.get(VKEY)==='table'?'table':'focus');
@@ -69,7 +73,20 @@ const shelve=x=>{
   return next;
 };
 const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
-const restLen=()=>{const seconds=+ls.get(RKEY);return Number.isInteger(seconds)&&seconds>=1&&seconds<=3600?seconds:90;};
+const pref=(kind,key=null)=>readTrainingPreference(C?.PR?.(),kind,key);
+const fallback=(value,local)=>value===undefined?local:value;
+function persistPreference(kind,key,value,localKey,localValue) {
+  if (!C?.canWrite?.() && pref(kind,key)!==undefined) return false;
+  const before=ls.get(localKey);
+  if (!ls.set(localKey,localValue)) return false;
+  const op=trainingPreferenceOp(C?.PR?.(),kind,key,value);
+  if (op && C?.canWrite?.() && !C.change(op)) {
+    if (before===null) ls.del(localKey);else ls.set(localKey,before);
+    return false;
+  }
+  return true;
+}
+const restLen=()=>{const seconds=fallback(pref('restSeconds'),+ls.get(RKEY));return Number.isInteger(seconds)&&seconds>=1&&seconds<=3600?seconds:90;};
 const parseRestPreferences=()=>{try {const data=JSON.parse(ls.get(RMAP)||'{}');return data&&!Array.isArray(data)&&typeof data==='object'?data:{};} catch{ return {}; }};
 function restKey(e) {
   if(!e)return '';
@@ -77,11 +94,11 @@ function restKey(e) {
   return JSON.stringify([r.fid,r.vid,e.mc||'',e.mc?'':S?.gym||'']);
 }
 const configuredRest=e=>{
-  const v=parseRestPreferences()[restKey(e)];
+  const key=restKey(e),v=fallback(pref('restByVariant',key),parseRestPreferences()[key]);
   return Number.isInteger(v)&&v>=1&&v<=3600?v:restLen();
 };
 // таймер отдыха после подхода — по желанию (по умолчанию выключен)
-const restAuto = () => ls.get(AKEY) === '1';
+const restAuto = () => fallback(pref('autoRest'),ls.get(AKEY)==='1')===true;
 
 /* ---------- шаг веса ---------- */
 // Шаг зависит от снаряда: штанга нагружается с двух концов (блин 1,25 → +2,5 к общему весу),
@@ -108,15 +125,9 @@ export function defaultStep(ex) {
 }
 // подпись колонки веса: на одну руку, на одну ногу или общий
 export const WT_HEAD = {arm: 'кг на руку', leg: 'кг на ногу', total: 'кг всего'};
-const stepOf = e => stepsMap()[stepKey(e)] || defaultStep(e.ex);
+const stepOf = e => fallback(pref('stepByMachine',stepKey(e)),stepsMap()[stepKey(e)]) || defaultStep(e.ex);
 /** Шаг веса упражнения: свой (по упражнению и тренажёру) или по снаряду из справки. */
 export const stepFor = stepOf;
-// ближайшие собираемые веса: 31 при шаге 2,5 → [30, 32.5]; кратный шагу → null
-export function snapPair(w, step) {
-  if (!(w > 0) || !(step > 0)) return null;
-  const q = w / step, lo = Math.floor(q + 1e-9) * step, hi = Math.ceil(q - 1e-9) * step;
-  return Math.abs(q - Math.round(q)) < 1e-6 ? null : [+lo.toFixed(3), +hi.toFixed(3)];
-}
 // Выбранный подход известен только в текущей вкладке; в сохранённом черновике нет курсора.
 const overviewSelection = new WeakMap();
 function selectOverviewExercise(target) {
@@ -180,7 +191,7 @@ function dismissWorkoutInner(field) {
     trigger?.focus();return true;
   }
   if(!$('#lv_details').hidden){titlePanel(false);return true;}
-  if(document.documentElement.classList.contains('kbopen')&&field.matches('input,textarea')){field.blur();return true;}
+  if((document.documentElement.classList.contains('kbopen')&&field.matches('input,textarea'))||field.matches('#lv input[data-f]:not([readonly])')){field.blur();return true;}
   if(correction?.session===S&&correction){closeCorrection();return true;}
   return false;
 }
@@ -225,6 +236,7 @@ function closeCorrection() {
 }
 function applyCorrection(e,k) {
   const copy=editFor(e,e.sets[k]);if(!copy)return;
+  if(invalidHold.has(copy)){ $('#lv_say').textContent=ux('holdInvalid');focusFields(S.list.indexOf(e),k);return;}
   if(!(num(copy.value.r)>0)){ $('#lv_say').textContent=ux('validation');focusFields(S.list.indexOf(e),k);return;}
   if(copy.badWeight){$('#lv_say').textContent=ux('invalidWeight');focusFields(S.list.indexOf(e),k,'w');return;}
   Object.assign(copy.set,{w:copy.value.w,r:copy.value.r});closeCorrection();save();feedback('correctionSaved');
@@ -265,13 +277,20 @@ function hist(e) {
   const same=all.filter(r=>(!gym||r.gym===gym)&&compKey(r,r.gym)===ck&&(known||(r.v||'')===(e.v||'')));
   return {rows: same.length ? same : all, exact: !!same.length || !all.length};
 }
-function lastWorkout(rows) {
-  if (!rows.length) return null;
-  const d = rows.reduce((m, r) => r.date > m.date || (r.date === m.date && r.wid > m.wid) ? r : m, rows[0]);
-  return {date: d.date, gym: d.gym, rows: rows.filter(r => r.wid === d.wid)};
+const workingFacts = row => workoutFacts(row).filter(set => !set.wu && set.k !== 'w' && set.r > 0);
+function lastWorkout(rows, targetReps=0) {
+  const eligible = rows.map(row => ({row, facts: workingFacts(row)})).filter(x => x.facts.length);
+  if (!eligible.length) return null;
+  const latest = eligible.reduce((m, {row:r}) => r.date > m.date || (r.date === m.date && r.wid > m.wid) ? r : m, eligible[0].row);
+  const distance=(facts)=>Math.min(...facts.map(s=>Math.abs(s.r-targetReps)));
+  const lastFacts=eligible.filter(x=>x.row.wid===latest.wid).flatMap(x=>x.facts);
+  const close=targetReps>0?eligible.filter(x=>distance(x.facts)<=Math.max(2,targetReps/4)&&Date.parse(latest.date)-Date.parse(x.row.date)<=21*86400000):[];
+  const d=close.sort((a,b)=>distance(a.facts)-distance(b.facts)||b.row.date.localeCompare(a.row.date)||String(b.row.wid).localeCompare(String(a.row.wid)))[0]?.row||latest;
+  const picked=distance(lastFacts)<=Math.max(2,targetReps/4)?latest:d;
+  const sets = eligible.filter(({row:r}) => r.wid === picked.wid).flatMap(({facts}) =>
+    facts.flatMap(s => Array.from({length: Math.max(1, s.s || 1)}, () => ({w:s.w, r:s.r}))));
+  return {date:picked.date, gym:picked.gym, sets, comparable:picked.wid!==latest.wid};
 }
-// подходы прошлой тренировки по одному: 3×10 → [10, 10, 10]
-const flatSets = lw => lw ? lw.rows.flatMap(r => r.sets?.length?r.sets.map(s=>({w:s.w,r:s.r})):Array.from({length: Math.max(1, r.s || 1)}, () => ({w: r.w, r: r.r}))) : [];
 const sx = s => s && s.r > 0 ? (s.w > 0 ? `${fmt(s.w)}×${s.r}` : `${s.r}`) : '—';
 
 // Рекомендация рабочего веса — отдельно от плана тренера (П-7, П-8): расчётное ядро (engine/recommend через recView)
@@ -294,7 +313,7 @@ function planSets(plan) {
   return null;
 }
 function setsFor(e, it) {
-  const h = hist(e), prev = h.exact ? flatSets(lastWorkout(h.rows)) : [], plan = e.plan, rec = e.rec;
+  const h = hist(e), prev = h.exact ? (lastWorkout(h.rows)?.sets || []) : [], plan = e.plan, rec = e.rec;
   const ps = planSets(plan);
   if (ps) return ps.map(x => ({w: x.w ?? '', r: x.r, done: false, k: 'n'}));
   if (!plan && !rec && !it && !prev.length) return [{w: '', r: '', done: false, k: 'n'}];
@@ -311,8 +330,8 @@ function exEntry(ex, it = null) {
     // условия последнего раза запоминаются — форму не нужно заполнять перед каждой тренировкой
     ...vpick(it ? {...vpick(last), ...it} : last), ...(it?.pi ? {pi: it.pi} : {})};
   if(e.vid) e.vid=resolve(e).vid;
-  const variant=resolve({...e,nd:it?.nd});
-  if(e.wt==='arm'&&variant.vid==='db')e.nd=variant.p.sp===1||variant.p.nd===1?1:2;
+  const candidate={...e,nd:it?.nd??e.nd}, variant=resolve(candidate), policy=weightPolicy(candidate);
+  if(policy.countSelectable&&policy.wt!=='total')e.nd=variant.p.sp===1?1:policy.count??2;
   // подсказка не округляется вверх (П-8): повышение — следующий доступный вес по шагу снаряда, «остаться» — вес,
   // который уже был поднят; записи не меняются
   e.rec = it && 'rec' in it ? it.rec : recFor(e);
@@ -378,28 +397,44 @@ function recordValue(e,h,selected) {
   if(!(reps>0))return 0;
   return h.rows.reduce((best,x)=>Math.max(best,...(x.sets?.length?x.sets:[x]).filter(r=>r.w>0&&r.r>=reps).map(r=>r.w)),0);
 }
-function guide(e,selected,h,pv,pp,lw,index) {
+function referenceRow(key,icon,sets,units,repeat=1,date='') {
+  const values=new Map();
+  const lang=getLang(), i=lang==='en'?1:lang==='de'?2:0, rule=new Intl.PluralRules(lang);
+  const scope={arm:['на руку','per arm','je Arm'],leg:['на ногу','per leg','je Bein'],
+    implementWeight:['за гантель','per dumbbell','je Hantel'],assistance:['помощи','assistance','Unterstützung']};
+  const plural=(n,ru,en,de)=>[ru[rule.select(n)]||ru.other,en[n===1?0:1],de[n===1?0:1]][i];
+  for(const set of sets){
+    const r=Number(set?.r), w=Number(set?.w);if(!(r>0))continue;
+    const side=units.r==='repsLeg'?scope.leg[i]:units.r==='repsArm'?scope.arm[i]:'';
+    const reps=units.r==='seconds'?formatHoldDuration(r):fmt(r)+' '+plural(r,{one:'повтор',few:'повтора',other:'повторов'},['rep','reps'],['Wiederholung','Wiederholungen'])+(side?' '+side:'');
+    const hasWeight=set.w!=null&&set.w!==''&&Number.isFinite(w)&&(w>0||units.w==='assistance');
+    const value=(hasWeight?fmt(w)+' '+tr('кг')+(scope[units.w]?' '+scope[units.w][i]:'')+' × ':'')+reps;
+    values.set(value,(values.get(value)||0)+repeat);
+  }
+  if(!values.size)return '';
+  return `<div class="lv-ref lv-reference-row ${key==='coach'?'lv-ref-coach':'lv-ref-past'}"><span>${uxIcon(icon)} ${key==='comparable'?esc(tr('Сопоставимая тренировка')):ue(key)}${date?' · '+esc(dShort(date)):''}:</span><span>${[...values].map(([value,n])=>`<b data-live-reference-value>${esc((n>1?fmt(n)+' '+plural(n,{one:'подход',few:'подхода',other:'подходов'},['set','sets'],['Satz','Sätze'])+' · ':'')+value)}</b>`).join('')}</span></div>`;
+}
+function guide(e,selected,h,pp,index) {
   const best=recordValue(e,h,selected);
   const reference=(key,icon,value,cls='')=>`<span class="lv-ref ${cls}">${uxIcon(icon)}${ue(key)}: <b>${esc(value)}</b></span>`;
-  const prev=pv&&h.exact?`<span class="lv-ref lv-ref-past">${uxIcon('clock')}${ue('previous')}${lw?.date?' '+dShort(lw.date):''}: <b>${esc(sx(pv))}</b></span>`:'';
   let rec='';
   if(selected&&!selected.done&&selected.k!=='w'){
     if(pp?.r>0){
       const {guide}=plannedLoad(e,index,h);
-      const copy=planWeightText(guide,wtOfE(e),isAssistW(e));
+      const copy=planWeightText(guide,wtOf(e),isAssistW(e),e);
       if(['suggested','hold','reference','estimate'].includes(guide.kind)) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" translate="no">${uxIcon('bulb')}${esc(copy)}</button>`;
       else if(guide.kind!=='coach') rec=`<span class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</span>`;
     }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></button>`;
   }
-  return [pp&&pp.r>0?reference('coach','clip',pp.w==null?pp.r:`${fmt(pp.w)} × ${pp.r}`,'lv-ref-coach'):'',rec,prev,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
+  return [rec,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
 }
-const wtOfE = e => e.wt === 'leg' || e.wt === 'arm' ? e.wt : 'total';
 function stepHTML(e, i, step) {
   const other = !STEPS.includes(step);
   return `<div class="lvsteps" id="lvsteps-${i}" role="group" aria-label="Шаг веса для «${esc(e.ex)}»" hidden>
     ${STEPS.map(v => `<button type="button" class="chip" data-stv="${v}" aria-pressed="${v === step}">${esc(fmt(v))} кг</button>`).join('')}
     <button type="button" class="chip" data-stother="${i}" aria-pressed="${other}">${other ? `${esc(fmt(step))} кг` : 'Другой'}</button>
     <form class="lvstf" data-stf="${i}" hidden><label class="sr" for="lvstin-${i}">Свой шаг, кг</label><input id="lvstin-${i}" inputmode="decimal" placeholder="напр. 4,5" value="${other ? esc(fmt(step)) : ''}"><button type="submit" class="ghost sm">ОК</button></form>
+    ${pref('stepByMachine',stepKey(e)) || stepsMap()[stepKey(e)]?`<button type="button" class="ghost sm" data-step-reset>${esc(tr('Шаг по умолчанию'))}</button>`:''}
     <button type="button" class="link lvhelp" data-help="step">Какой шаг у какого снаряда</button></div>`;
 }
 // Компактная форма варианта (раздел 8): варианты того же упражнения и условия, влияющие на расчёт.
@@ -407,13 +442,13 @@ function stepHTML(e, i, step) {
 const ROM = new Set(['squat', 'front_squat', 'plie_squat', 'hack_squat', 'leg_press', 'bulgarian', 'lunge', 'reverse_lunge', 'split_squat', 'step_up', 'romanian_dl', 'single_leg_rdl', 'stiff_leg_dl', 'hip_thrust', 'glute_bridge', 'calf_raise', 'pushup', 'dip', 'bench_press', 'incline_press', 'chest_fly']);
 const GRIP = new Set(['pullup', 'lat_pulldown', 'seated_row', 'bent_row', 'tbar_row', 'australian_row', 'biceps_curl', 'bench_press', 'upright_row']);
 function varHTML(e, i) {
-  const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p;
+  const r = resolve(e), vs = variantsOf(r.fid), uni = r.uni, p = r.p, policy=weightPolicy(e);
   const chip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cv="${v}" aria-pressed="${on}">${t}</button>`;
   const schip = (k, v, t, on) => `<button type="button" class="chip" data-cond="${k}" data-cs="${v}" aria-pressed="${on}">${t}</button>`;
   const names = vs.flatMap(v => v.names.slice(0, 1).map(n => ({n, on: resolve({ex: n}).vid === r.vid && n === e.ex})));
   const rows = [
     names.length > 1 ? `<div class="lvvr"><span>Вариант</span><div class="chips">${names.map(x => `<button type="button" class="chip" data-vex="${esc(x.n)}" aria-pressed="${x.on}">${esc(x.n)}</button>`).join('')}</div></div>` : '',
-    r.vid === 'db' && wtOfE(e) === 'arm' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, esc(tr('Одна')), p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, esc(tr('Две')), p.nd === 2)}</div></div>` : '',
+    policy.countSelectable && policy.wt!=='total' ? `<div class="lvvr"><span>Гантели</span><div class="chips">${chip('nd', 1, esc(tr('Одна')), p.nd === 1)}${p.sp === 1 ? `<button type="button" class="chip" disabled aria-disabled="true" title="С опорой рукой — только одна гантель">Две</button>` : chip('nd', 2, esc(tr('Две')), p.nd === 2)}</div></div>` : '',
     uni ? `<div class="lvvr"><span>Степ</span><div class="chips">${chip('st', 0, 'Без степа', !p.st)}${chip('st', 1, 'Со степа', !!p.st)}</div></div>` : '',
     uni ? `<div class="lvvr"><span>Опора рукой</span><div class="chips">${chip('sp', 0, 'Без опоры', p.sp !== 1)}${chip('sp', 1, 'С опорой', p.sp === 1)}</div></div>` : '',
     // R-08: амплитуда и хват — тоже условия варианта (входят в ключ сопоставимости)
@@ -424,9 +459,10 @@ function varHTML(e, i) {
     <p class="note">Уже сделанные подходы сохранятся с прежними условиями.</p></div>`;
 }
 function exerciseUnits(e) {
-  const kind=wtOfE(e), r=resolve(e);
-  return {w:isAssistW(e)?'assistance':kind==='arm'?'arm':kind==='leg'?'leg':'weight',
-    r:isHold(e.ex)?'seconds':r.uni&&kind==='leg'?'repsLeg':r.uni&&kind==='arm'?'repsArm':'reps'};
+  const policy=weightPolicy(e), kind=policy.wt, r=resolve(e);
+  return {w:isAssistW(e)?'assistance':kind==='total'?'weight':policy.input==='implement'?'implementWeight':kind==='arm'?'arm':kind==='leg'?'leg':'weight',
+    r:isHold(e.ex)?'seconds':(r.uni||policy.carry)&&policy.side==='leg'?'repsLeg':r.uni&&policy.side==='arm'?'repsArm':'reps'};
+
 }
 const numberOf=(e,k)=>e.sets.slice(0,k+1).filter(s=>!s.k||s.k==='n').length;
 function plannedLoad(e,k,h=hist(e)) {
@@ -436,7 +472,7 @@ function plannedLoad(e,k,h=hist(e)) {
   const fixed=pp?.w??e.plan?.w;
   const plan=reps>0?{s:sets,r:reps,raw:pp?'':e.plan?.raw}:null;
   const guide=fixed!=null&&fixed!==''&&Number.isFinite(Number(fixed))?{kind:'coach',w:Number(fixed)}:
-    programLoadView(liveW(C.W()),h.exact?h.rows:[],{plan,step:stepOf(e),today:C.today(),gym:S?.gym,entry:e}).guide;
+    programLoadView(liveW(C.W()),h.exact?h.rows:[],{plan,step:stepOf(e),today:C.today(),gym:S?.gym,entry:e,adviceMode:adviceMode()}).guide;
   return {plan,guide};
 }
 function showNext(e,i) {
@@ -445,31 +481,25 @@ function showNext(e,i) {
   const count=e.plan?.raw&&plan?e.plan.raw:plan?`${plan.s}×${plan.r}`:'';
   return `<button type="button" data-live-next="${i}" class="lv-next"><span><small>${ue('next')}</small><b>${esc(tr(e.ex))}</b>
     ${count?`<small data-next-plan translate="no">${esc(t('План: {0}',count))}</small>`:''}
-    <small data-next-weight translate="no">${esc(planWeightText(guide,wtOfE(e),isAssistW(e)))}</small></span>${uxIcon('right')}</button>`;
-}
-function snapHint(pair,k) {
-  if(!pair)return '';
-  return `<small class="lvsnap">${esc(tr('Не собрать'))}: <button type="button" class="link" data-snap="${pair[0]}" data-k="${k}">${esc(fmt(pair[0]))}</button> · <button type="button" class="link" data-snap="${pair[1]}" data-k="${k}">${esc(fmt(pair[1]))}</button></small>`;
-}
-function updateSnap(ex,k,li) {
-  const set=ex.sets[k], row=li.querySelector(`[data-live-snap="${k}"]`);
-  if(!row||!set)return;
-  const e=editFor(ex,set)?.value||set, pair=snapPair(num(e.w),stepOf(ex));
-  row.hidden=!pair;
-  const html=snapHint(pair,k), target=row.querySelector('td:last-child');
-  if(target.innerHTML!==html)target.innerHTML=html;
+    <small data-next-weight translate="no">${esc(planWeightText(guide,wtOf(e),isAssistW(e),e))}</small></span>${uxIcon('right')}</button>`;
 }
 function exHTML(e, i) {
-  const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected);
+  const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected), timed=isHold(e.ex);
   const base=resolve(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
   const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0);
-  const h=hist(e), lw=lastWorkout(h.rows), plans=planSets(e.plan)||[], last=h.exact?flatSets(lw):[];
+  const h=hist(e), lw=lastWorkout(h.rows,Number(e.plan?.r)||0), plans=planSets(e.plan)||[], last=h.exact?(lw?.sets || []):[];
   const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
-  const prevAt=k=>h.exact&&(e.sets[k]?.k||'n')==='n'?last[k]:null;
+  let previousIndex=0;
+  const previous=e.sets.map(set=>set.k==='w'?null:last[previousIndex++]);
+  const prevAt=k=>h.exact&&(e.sets[k]?.k||'n')==='n'?previous[k]:null;
   const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;
   const assignment=exerciseAssignment(e);
   const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',workoutConditions(exerciseConditionLabels(e).join(', '))].filter(Boolean).join(' · ');
-  const tech=C.hasTech?.(e.ex), guideHTML=relevant>=0?guide(e,selected,h,prevAt(relevant),planAt(relevant),lw,relevant):'';
+  const tech=C.hasTech?.(e.ex), guideHTML=[
+    referenceRow('coach','clip',plans.length?plans:[planAt(0)],units,plans.length?1:Math.max(1,Number(e.plan?.s)||1)),
+    referenceRow(lw?.comparable?'comparable':'previous','clock',last,units,1,lw?.date),
+    relevant>=0?guide(e,selected,h,planAt(relevant),relevant):'',
+  ].join('');
   const amb=e.sets.some(s=>C.ndAmb({...e,w:s.w}));
   let wn=0;
   return `<li class="lvx" id="lv_ex_${i}" data-i="${i}" ${active?'':'hidden'}>
@@ -501,33 +531,33 @@ function exHTML(e, i) {
       `<div class="lv-set-heading"><strong>${ue('noSets')}</strong><p class="note">${ue('noSetsHint')}</p></div>`):''}
     ${guideHTML?`<div class="lv-guides">${guideHTML}</div>`:''}
     ${focus?`<div class="lv-set-badges" role="group" aria-label="${ue('setsLabel')}">${e.sets.map((set,k)=>{
-      const pv=prevAt(k), pp=planAt(k), label=set.k==='w'?tr('Р'):set.k==='d'?tr('Д'):'';
-      return `<button type="button" data-live-select-set="${k}" aria-pressed="${set===selected}" aria-label="${ue(set.done?'editSet':'selectSet',k+1)}" class="${set.done?'is-done':!pp?'is-estimate':''}">${label?`<i>${esc(label)}</i>`:''}${esc(set.done?sx(set):pp?sx(pp):pv?sx(pv):sx(set))}</button>`;
+      const pp=planAt(k), label=set.k==='w'?tr('Р'):set.k==='d'?tr('Д'):String(numberOf(e,k));
+      return `<button type="button" data-live-select-set="${k}" aria-pressed="${set===selected}" aria-label="${ue(set.done?'editSet':'selectSet',k+1)}" class="${set.done?'is-done':!pp?'is-estimate':''}">${label?`<i>${esc(label)}</i>`:''}${set.done?esc(sx(set)):''}</button>`;
     }).join('')}</div>`:''}
     ${catalogOf(e.ex)?.band?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands||[]).length
       ?C.PR().bands.map(x=>`<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band===x.id}" title="${esc(x.n)}: ${x.lo?esc(fmt(x.lo))+'–':'до '}${esc(fmt(x.hi))} кг">${esc(x.n)} · ${x.lo?esc(fmt(x.lo))+'–':''}${esc(fmt(x.hi))} кг</button>`).join('')
       :BANDS.map(([k,n,lo,hi,c])=>`<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band||bandOf(e))===k}"><i style="background:${c}"></i>${esc(tr(n.split(' ')[0]))} · ${lo}–${hi} ${esc(tr('кг'))}</button>`).join('')}</div>`:''}
     ${!weightOn&&e.sets.length?`<button type="button" class="lv-add-weight ghost" data-live-weight>+ ${ue('extra')}</button>`:''}
-    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col">${ue('coach')} / ${ue('previous')}</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
+    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
     ${e.sets.map((s,k)=>{
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
-      const sp=!free&&!readonly?snapPair(num(source.w),step):null;
       const needWeight=!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0;
       const placeholderW=!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
+      const holdText=timed?invalidHold.get(buffer||s):undefined;
+      const shownReps=timed?holdText??formatHoldDuration(source.r):source.r;
+      const hintReps=timed?formatHoldDuration(placeholderR):placeholderR;
       const rowHidden=focus&&s!==selected;
       return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><button type="button" class="lvst" data-st="${k}" ${s.done?'disabled':''} aria-label="${esc(t('Подход {0}: {1}. Сменить тип',k+1,SET_T[sk]))}">${lab}</button></th>
-        <td class="lv-table-ref">${pp?.r>0?`<b class="lv-table-plan">${esc(sx(pp))}</b>`:''}<span>${esc(sx(pv))}</span></td>
         <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
           <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
-          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w===''?'':fmt(source.w))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
+          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w==null?'':String(source.w).replace('.',fmt(0.5).charAt(1)))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
           <button type="button" class="lvpm" data-wd="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' +'+fmt(step),k+1,tr(e.ex))}">+</button></div></td>
         <td class="lvrc"><span class="lv-field-label">${ue(units.r)}</span><div class="lvw lv-rep-step">
           <button type="button" class="lvpm" data-rep-step="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' −1',k+1,tr(e.ex))}">−</button>
-          <input inputmode="numeric" enterkeyhint="done" data-f="r" data-k="${k}" value="${esc(source.r)}" placeholder="${esc(placeholderR)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.r),k+1,tr(e.ex))}">
-          <button type="button" class="lvpm" data-rep-step="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' +1',k+1,tr(e.ex))}">+</button></div></td>
-        <td class="lv-table-check"><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="${ue(buffer?'saveEdit':s.done?'editSet':sk==='w'?'markedWarm':sk==='d'?'markedDrop':'mark',s.done?k+1:numberOf(e,k))}">${uxIcon('check')}</button></td></tr>
-        <tr class="lvcr" data-live-snap="${k}" ${!sp||rowHidden?'hidden':''}><td></td><td colspan="4">${snapHint(sp,k)}</td></tr>`;
+          <input inputmode="${timed?'text':'numeric'}" enterkeyhint="done" data-f="r" data-k="${k}" value="${esc(shownReps)}" placeholder="${esc(hintReps)}" ${readonly?'readonly':''} aria-invalid="${holdText!==undefined}" aria-label="${ue('labelSet',ux(units.r),k+1,tr(e.ex))}">
+          <button type="button" class="lvpm" data-rep-step="1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.r)+' +1',k+1,tr(e.ex))}">+</button></div>${timed?`<small class="note flag" data-hold-error ${holdText===undefined?'hidden':''}>${ue('holdInvalid')}</small>`:''}</td>
+        <td class="lv-table-check"><button type="button" class="lvok" data-ok="${k}" aria-pressed="${!!s.done}" aria-label="${ue(buffer?'saveEdit':s.done?'editSet':sk==='w'?'markedWarm':sk==='d'?'markedDrop':'mark',s.done?k+1:numberOf(e,k))}">${uxIcon('check')}</button></td></tr>`;
     }).join('')}
     </tbody></table>
     ${focus&&selected&&!selected.done&&(prevAt(si)?.r>0)?`<p class="note lv-placeholder-note">${ue('placeholders')}</p>`:''}
@@ -536,11 +566,15 @@ function exHTML(e, i) {
     <form class="lvline" id="lvline-${i}" data-lf="${i}" hidden><label for="lvlin-${i}">Все подходы одной строкой</label><div class="lvlr"><input id="lvlin-${i}" autocomplete="off" placeholder="3 × 10 по 40"><button type="submit">Записать</button></div><p class="note" id="lvlerr-${i}" role="alert"></p></form></li>`;
 }
 function setStep(ex, v) {
-  const m = stepsMap(); m[stepKey(ex)] = v; ls.set(SKEY, JSON.stringify(m));
+  const m=stepsMap(), key=stepKey(ex);
+  if (v===null) delete m[key];else m[key]=v;
+  if (!persistPreference('stepByMachine',key,v,SKEY,JSON.stringify(m))) {
+    $('#lv_say').textContent=tr('Не удалось сохранить настройки тренировки.');return;
+  }
   // подсказку и ещё не сделанные подходы с ней — под новый шаг
   if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, nr = recFor(ex); ex.rec = nr; if (nr) { for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = nr.w; } save(); }
   render();
-  $('#lv_say').textContent = `Шаг веса ${fmt(v)} кг`;
+  $('#lv_say').textContent = `Шаг веса ${fmt(stepOf(ex))} кг`;
 }
 const focusIn = (i, sel) => $('#lv_list').children[i]?.querySelector(sel)?.focus();
 function progTxt() {
@@ -560,12 +594,16 @@ function renderAction(){
   btn.hidden=!ex;cancel.hidden=!editing;
   $('#lv .lvfoot').classList.toggle('lv-correcting',editing);
   cancel.textContent=ux('cancelEdit');
+  const action=ex?editingAction(ex,s):null;
+  $('#lv_done').hidden=action==='finish'&&workoutIds().every(set=>set.done);
   if(!ex)return;
-  const k=ex.sets.indexOf(s), another=nextExerciseIndex(ex), action=editingAction(ex,s);
+  const k=ex.sets.indexOf(s), another=nextExerciseIndex(ex);
   const label=action==='correct'?'saveEdit':s?s.k==='w'?'markedWarm':s.k==='d'?'markedDrop':'mark':another>=0?'nextExercise':'finishLong';
   const icon=s&&action!=='correct'?uxIcon('check'):'';
   btn.innerHTML=icon+ue(label,k>=0?numberOf(ex,k):0);
   btn.dataset.liveAction=action;
+  if(action==='mark')btn.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');
+  else btn.removeAttribute('aria-keyshortcuts');
 }
 function editingAction(e,s) {
   return editFor(e,s)?'correct':s?'mark':nextExerciseIndex(e)>=0?'next':'finish';
@@ -593,10 +631,23 @@ function render() {
 }
 
 const displayText=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+function renderHoldClock(){
+  const box=$('#lv_hold'), st=currentView();
+  if(st.hold&&(!S.list.includes(st.hold.entry)||!st.hold.entry.sets.includes(st.hold.set)||st.hold.set.done))st.hold=null;
+  const timer=st.hold;
+  const ready=st.entry&&isHold(st.entry.ex)&&st.set&&!st.set.done;
+  box.hidden=!timer&&!ready;
+  if(box.hidden)return;
+  displayText($('#lv_hold_value'),formatHoldDuration(timer?Math.min(MAX_HOLD_SECONDS,Math.max(0,Math.floor((Date.now()-timer.start)/1000))):0));
+  $('#lv_hold_start').hidden=!!timer;
+  $('#lv_hold_stop').hidden=!timer;
+  $('#lv_hold_cancel').hidden=!timer;
+}
 export function renderTimer() {
   if (!S) { $('#lvmini').hidden = true; return; }
   const el = Math.floor(activeSec()), rest = S.restEnd ? Math.ceil((S.restEnd - Date.now()) / 1000) : 0;
   displayText($('#lv_time'),mmss(el));
+  renderHoldClock();
   const todayTime=$('#today-running-time'), todaySets=$('#today-running-sets');
   if(todayTime&&todaySets&&!document.querySelector('#tab-progress')?.hidden){
     const card=liveOverview();
@@ -645,8 +696,21 @@ function startRest(sec,entry=currentView().entry) {
   $('#lv_say').textContent=ux('rest')+' '+mmss(duration);
 }
 
+function syncRestControls() {
+  const control=$('#lv_rl'), enabled=restAuto(), seconds=restLen();
+  control.querySelector('[data-custom-rest]')?.remove();
+  if (![...control.options].some(o=>Number(o.value)===seconds)) {
+    const option=document.createElement('option');
+    option.dataset.customRest='';option.value=String(seconds);option.textContent=mmss(seconds);
+    control.append(option);
+  }
+  control.value=String(seconds);control.disabled=!enabled;
+  $('#lv_ra').checked=enabled;
+}
+
 export function openLive() {
   if (!S) return;
+  syncRestControls();
   restoreWatch();
   $('#lv_names').innerHTML = C.names().map(n => `<option value="${esc(n)}"></option>`).join('');
   render();
@@ -737,7 +801,8 @@ function commitFinish(lease) {
   finishState.set(current,{status:'busy'});btn.disabled=true;err.textContent='';
   const dialog=$('#lvend');dialog.setAttribute('aria-busy','true');
   try {
-    const result=C.record({t:'up',w},err);
+    const completion=current.prog && C.programCompletion?.(current.prog,w);
+    const result=C.record({t:'up',w},err,completion?[completion]:[]);
     if(result===false){
       finishState.delete(current);btn.disabled=false;err.focus();return;
     }
@@ -753,8 +818,8 @@ function commitFinish(lease) {
   }
   C.onLocal();
   C.receipt(t('Тренировка записана 💪 · {0} мин',mins),{label:tr('Поделиться'),fn:()=>shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
-  if(prog&&C.progDone){
-    try{C.progDone(prog,w);}catch{C.flash(tr('Тренировка записана, но программу не удалось обновить.'));}
+  if(prog&&(C.programCompletionReceipt||C.progDone)){
+    try{(C.programCompletionReceipt||C.progDone)(prog,w);}catch{C.flash(tr('Тренировка записана, но программу не удалось обновить.'));}
   }
   for(const p of prsOf(records,w).slice(0,3))C.flash(`🏆 ${tr('Рекорд')}: ${p.ex} — ${prTxt(p)}`);
 }
@@ -817,7 +882,7 @@ function flagSet(ex,k,li) {
   if(!s||s.done)return false;
   const inR=info.querySelector('[data-f=r]'), inW=info.querySelector('[data-f=w]');
   if(inW.getAttribute('aria-invalid')==='true'||(inW.hasAttribute('data-weight-required')&&num(s.w)==null))return false;
-  const r=num(s.r)||((s.r===''||s.r==null)?num(inR.placeholder):null);
+  const r=num(s.r)||((s.r===''||s.r==null)?(isHold(ex.ex)?parseHoldDuration(inR.placeholder):num(inR.placeholder)):null);
   if(!(r>0)||inR.getAttribute('aria-invalid')==='true')return false;
   s.r=r;if((s.w===''||s.w==null)&&inW.placeholder)s.w=num(inW.placeholder);
   s.done=true;
@@ -830,7 +895,7 @@ function mark(e,k,opener) {
     const weight=li.querySelector(`[data-f="w"][data-k="${k}"]`);
     const required=weight?.hasAttribute('data-weight-required')&&num(s.w)==null;
     const invalid=weight?.getAttribute('aria-invalid')==='true';
-    $('#lv_say').textContent=ux(required?'enterWeight':invalid?'invalidWeight':'validation');
+    $('#lv_say').textContent=ux(required?'enterWeight':invalid?'invalidWeight':isHold(e.ex)?'holdInvalid':'validation');
     focusFields(i,k,required||invalid?'w':'r');return;
   }
   const st=currentView();
@@ -847,26 +912,39 @@ function updateSetInput(input) {
   if(!S||!li||!field||input.readOnly)return;
   const ex=S.list[+li.dataset.i], set=ex.sets[+input.dataset.k], copy=editFor(ex,set);
   if(set.done&&!copy)return;
-  const raw=input.value.trim(), valid=raw===''||(field==='w'?/^\d+(?:[.,]\d*)?$/.test(raw)||/^[.,]\d+$/.test(raw):/^\d+$/.test(raw))&&num(raw)!=null;
+  const raw=input.value.trim(), timed=field==='r'&&isHold(ex.ex), seconds=timed?parseHoldDuration(raw):null;
+  if(timed){
+    const invalid=raw!==''&&seconds==null;
+    input.setAttribute('aria-invalid',String(invalid));
+    const error=input.closest('td').querySelector('[data-hold-error]');
+    if(error)error.hidden=!invalid;
+    if(invalid){invalidHold.set(copy||set,raw);$('#lv_say').textContent=ux('holdInvalid');return;}
+    invalidHold.delete(copy||set);$('#lv_say').textContent='';
+    (copy?.value||set).r=seconds??'';
+    if(!copy)save();
+    return;
+  }
+  const valid=raw===''||(field==='w'?/^\d+(?:[.,]\d*)?$/.test(raw)||/^[.,]\d+$/.test(raw):/^\d+$/.test(raw))&&num(raw)!=null;
   input.setAttribute('aria-invalid',String(!valid));
   if(copy&&field==='w')copy.badWeight=!valid;
   if(!valid)return;
   (copy?.value||set)[field]=raw===''?'':num(raw);
   if(!copy)save();
-  if(field==='w')updateSnap(ex,+input.dataset.k,li);
 }
 function changeStep(e,k,field,delta) {
   const s=e.sets[k], copy=editFor(e,s);if(!s||s.done&&!copy)return;
   const i=S.list.indexOf(e), v=copy?.value||s, input=$('#lv_list').children[i]?.querySelector(`[data-f="${field}"][data-k="${k}"]`);
-  const current=num(v[field])??num(input?.placeholder)??0, step=field==='w'?stepOf(e):1;
+  const timed=field==='r'&&isHold(e.ex);
+  const current=num(v[field])??(timed?parseHoldDuration(input?.placeholder):num(input?.placeholder))??0, step=field==='w'?stepOf(e):1;
   const next=delta>0?Math.floor(current/step+1e-9)*step+step:Math.ceil(current/step-1e-9)*step-step;
-  v[field]=Math.max(0,+next.toFixed(3));
+  v[field]=Math.max(0,timed?Math.min(MAX_HOLD_SECONDS,next):+next.toFixed(3));
+  if(timed)invalidHold.delete(copy||s);
   if(copy&&field==='w')copy.badWeight=false;
   if(!copy)save();
   if(input){
-    input.value=field==='w'?fmt(v[field]):String(v[field]);
+    input.value=field==='w'?fmt(v[field]):timed?formatHoldDuration(v[field]):String(v[field]);
     input.setAttribute('aria-invalid','false');
-    if(field==='w')updateSnap(e,k,input.closest('.lvx'));
+    if(timed){const error=input.closest('td').querySelector('[data-hold-error]');if(error)error.hidden=true;}
   }
   $('#lv_say').textContent=ux(exerciseUnits(e)[field])+' '+fmt(v[field]);
 }
@@ -875,16 +953,32 @@ export function initLive(ctx) {
   C=ctx;
   mountWorkoutLayout();
   load();
-  $('#lv_rl').value = String(restLen());
-  $('#lv_rl').addEventListener('change', e => ls.set(RKEY, e.target.value));
-  $('#lv_ra').checked = restAuto(); $('#lv_rl').disabled = !restAuto();
-  $('#lv_ra').addEventListener('change', e => { ls.set(AKEY, e.target.checked ? '1' : '0'); $('#lv_rl').disabled = !e.target.checked; $('#lv_say').textContent = e.target.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'; });
+  syncRestControls();
+  $('#lv_rl').addEventListener('change',e=>{
+    const seconds=Number(e.target.value);
+    if (!persistPreference('restSeconds',null,seconds,RKEY,String(seconds))) {
+      $('#lv_say').textContent=tr('Не удалось сохранить настройки тренировки.');
+    }
+    syncRestControls();
+  });
+  $('#lv_ra').addEventListener('change',e=>{
+    const enabled=e.target.checked;
+    const ok=persistPreference('autoRest',null,enabled,AKEY,enabled?'1':'0');
+    syncRestControls();
+    $('#lv_say').textContent=tr(ok?(enabled?'Таймер отдыха включён':'Таймер отдыха выключен'):'Не удалось сохранить настройки тренировки.');
+  });
   $('#lv_rbtn').onclick=e=>{
     if(!S)return;
     const panel=$('#lv_rsel'), on=panel.hidden;
     panel.hidden=!on;e.currentTarget.setAttribute('aria-expanded',String(on));
     if(!on)return;
     panel.querySelector('[data-preferred-rest]')?.remove();
+    panel.querySelector('[data-reset-variant-rest]')?.remove();
+    const key=restKey(currentView().entry);
+    if (key && fallback(pref('restByVariant',key),parseRestPreferences()[key])) {
+      const button=document.createElement('button');
+      button.type='button';button.dataset.resetVariantRest='';button.textContent=tr('Отдых по умолчанию');panel.append(button);
+    }
     const preferred=configuredRest(currentView().entry);
     let opener=panel.querySelector(`[data-rs="${preferred}"]`);
     if(!opener){
@@ -894,6 +988,14 @@ export function initLive(ctx) {
     opener.focus();
   };
   $('#lv_rsel').addEventListener('click',e=>{
+    if (e.target.closest('[data-reset-variant-rest]') && S) {
+      const key=restKey(currentView().entry), all=parseRestPreferences();
+      delete all[key];
+      if (persistPreference('restByVariant',key,null,RMAP,JSON.stringify(all))) {
+        $('#lv_rsel').hidden=true;$('#lv_rbtn').setAttribute('aria-expanded','false');$('#lv_rbtn').focus();
+      } else $('#lv_say').textContent=tr('Не удалось сохранить настройки тренировки.');
+      return;
+    }
     const b=e.target.closest('[data-rs]');if(!b||!S)return;
     $('#lv_rbtn').setAttribute('aria-expanded','false');startRest(+b.dataset.rs);$('#lv_rpause').focus();
   });
@@ -924,6 +1026,21 @@ export function initLive(ctx) {
   };
   $('#lv').addEventListener('keydown',e=>{
     if(e.isComposing||e.defaultPrevented)return;
+    // TR-07: reuse existing actions; shortcuts never submit a workout or fire
+    // again while held, even if the focused set changes after marking it.
+    const modified=(e.ctrlKey||e.metaKey)&&!e.altKey;
+    const markKey=modified&&!e.shiftKey&&e.code==='Enter';
+    const restKey=modified&&e.shiftKey&&e.code==='Space';
+    if(markKey||restKey){
+      if(!S||$('#lv').inert||!$('#lv').classList.contains('on')||
+        e.target.closest('input,textarea,select,[contenteditable],[role=textbox],[role=combobox]'))return;
+      const button=markKey?$('#lv_set_action'):$('#lv_rpause');
+      if(button.disabled||!button.getClientRects().length||(markKey&&button.dataset.liveAction!=='mark'))return;
+      e.preventDefault();
+      e.stopPropagation();
+      if(!e.repeat)button.click();
+      return;
+    }
     const input=e.target.closest('[data-f]');
     if(e.key==='Enter'&&input){
       e.preventDefault();e.stopPropagation();
@@ -1005,16 +1122,9 @@ export function initLive(ctx) {
     if(b.dataset.liveSelectSet!=null){
       const k=+b.dataset.liveSelectSet;selectSet(ex,k,!!ex.sets[k]?.done);return;
     }
+    if(b.hasAttribute('data-step-reset')&&correction?.session!==S){setStep(ex,null);focusIn(i,'[data-stp]');return;}
     if(b.dataset.ok!=null){mark(ex,+b.dataset.ok,'table');return;}
     if(b.dataset.wd!=null||b.dataset.repStep!=null){changeStep(ex,+b.dataset.k,b.dataset.wd!=null?'w':'r',+(b.dataset.wd??b.dataset.repStep));return;}
-    if(b.dataset.snap!=null){
-      const k=+b.dataset.k, set=ex.sets[k], copy=editFor(ex,set);
-      if(set.done&&!copy)return;
-      (copy?.value||set).w=+b.dataset.snap;
-      if(copy)copy.badWeight=false;else save();
-      render();focusFields(i,k,'w');
-      $('#lv_say').textContent=ux(exerciseUnits(ex).w)+' '+fmt(+b.dataset.snap);return;
-    }
     if(correction?.session===S&&!b.hasAttribute('data-more')){
       $('#lv_say').textContent=ux('pendingCorrection');return;
     }
@@ -1125,6 +1235,26 @@ export function initLive(ctx) {
     const active=S.list.indexOf(currentView().entry);
     if(active>=0)focusIn(active,'[data-more]');else revealEntry();
   });
+  $('#lv_hold').addEventListener('click',e=>{
+    const command=e.target.closest('[data-hold-clock]')?.dataset.holdClock;
+    if(!S||!command)return;
+    const st=currentView(),timer=st.hold;
+    if(command==='start'&&!timer&&st.entry&&isHold(st.entry.ex)&&st.set&&!st.set.done){
+      st.hold={entry:st.entry,set:st.set,start:Date.now()};
+      renderHoldClock();$('#lv_hold_stop').focus({preventScroll:true});return;
+    }
+    if(!timer)return;
+    st.hold=null;
+    if(command==='stop'&&S.list.includes(timer.entry)&&timer.entry.sets.includes(timer.set)&&!timer.set.done){
+      timer.set.r=Math.max(1,Math.min(MAX_HOLD_SECONDS,Math.floor((Date.now()-timer.start)/1000)));
+      invalidHold.delete(timer.set);
+      save();render();
+      focusFields(S.list.indexOf(timer.entry),timer.entry.sets.indexOf(timer.set));return;
+    }
+    renderHoldClock();
+    if(!$('#lv_hold').hidden)$('#lv_hold_start').focus({preventScroll:true});
+    else $('#lv_h').focus({preventScroll:true});
+  });
   $('#lv_rest').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||!S)return;
     // A trusted click can arrive between the deadline and the next scheduled paint.
@@ -1145,7 +1275,7 @@ export function initLive(ctx) {
     }else if(b.dataset.rremember!=null){
       if(!rest?.key||!rest.changed||rest.remembered)return;
       const all=parseRestPreferences();all[rest.key]=rest.duration;
-      const ok=ls.set(RMAP,JSON.stringify(all));rest.remembered=ok;
+      const ok=persistPreference('restByVariant',rest.key,rest.duration,RMAP,JSON.stringify(all));rest.remembered=ok;
       feedback(ok?'remembered':'notRemembered');
       if(ok)$('#lv_rpause').focus();
     }else return;

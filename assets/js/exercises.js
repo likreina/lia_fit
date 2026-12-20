@@ -8,7 +8,7 @@
 //   • засчитывается ли в программу — решает program.js по fid и обязательным параметрам тренера;
 //   • можно ли сравнивать веса напрямую — compKey(): совпадает только при тех же варианте и условиях.
 // Без DOM — покрыто модульными тестами (tests/unit/exercises.test.js).
-import {EQ, splitVid} from './engine/catalog-map.js';
+import {CARRY, EQ, splitVid} from './engine/catalog-map.js';
 import {CATALOG} from './catalog.js';
 
 // Семейства: n — название, uni — выполняется на каждую сторону отдельно, subs — разумные замены
@@ -226,6 +226,7 @@ const MAP = {
   'Отведения в сторону в кроссовере': ['lateral_raise', 'cb', 'В кроссовере'],
   'Отведения в тренажёре': ['lateral_raise', 'mc', 'В тренажёре'],
   'Подъёмы гантелей перед собой': ['front_raise', 'db', 'С гантелями'],
+  'Подъём одной гантели перед собой двумя руками': ['front_raise', 'db_shared', 'Одна гантель двумя руками'],
   'Тяга штанги к подбородку': ['upright_row', 'bb', 'Со штангой'],
   'Разведения в наклоне': ['rear_delt', 'db', 'С гантелями в наклоне'],
   'Обратная бабочка': ['rear_delt', 'mc', 'Обратная бабочка'],
@@ -449,8 +450,43 @@ function resolveRaw(it) {
   const supportedStep = fid === 'bulgarian' && p.st === 1 && /поддержкой/.test(low(it?.v || ''));
   if (p.nd == null && p.sp === 1 && vid === 'db' && (it?.sp === 1 || /опор\S*\s+рук/.test(t) || supportedStep)) p.nd = 1;
   const amb = [];
-  if (it?.wt === 'arm' && hasW(it) && p.nd == null && vid === 'db') amb.push('nd');
+  const load = resolvedWeight(it, fid, vid, p, !!FAMILIES[fid]?.uni);
+  if (load.countSelectable && load.wt === 'arm' && hasW(it) && load.count == null) amb.push('nd');
   return {fid, vid: vid || 'any', vn, p, known, amb, uni: !!FAMILIES[fid]?.uni};
+}
+
+const STANDARD_DB = new Set(['lateral_raise', 'rear_delt', 'front_raise', 'incline_press']);
+const SIDE_RAISE = new Set(['lateral_raise', 'rear_delt', 'front_raise']);
+const LEGACY_MIXED_DB = new Set(['bulgarian','romanian_dl','single_leg_rdl']);
+const twoHandsOne = it => /(?:одн\S*\s+(?:гантел|снаряд)\S*.{0,24}(?:двумя|обеими)\s+рук|(?:двумя|обеими)\s+рук\S*.{0,24}одн\S*\s+(?:гантел|снаряд)|one\s+dumbbell.{0,24}both\s+hands)/iu.test([it?.ex, it?.v, it?.n].filter(Boolean).join(' '));
+
+// Значение в поле, физические снаряды и работающие стороны — независимые характеристики.
+// Сохранённое wt/nd не исправляем по каталогу: правило каталога заполняет только неизвестное.
+function resolvedWeight(it, fid, vid, p, uni) {
+  const sv = splitVid(fid, vid), db = sv.eq === 'db', carry = CARRY.has(fid);
+  const machine = ['machine', 'assist'].includes(EQ[sv.eq]?.k);
+  const shared = db && it?.nd!==2 && (fid === 'front_raise' && (vid==='db_shared'||twoHandsOne(it)) ||
+    fid === 'bent_row' && /^тяга гантели в наклоне двумя руками$/u.test(low(it?.ex || '')));
+  const standard = db && vid === 'db' && STANDARD_DB.has(fid) && !shared;
+  const fixedCount = shared ? 1 : standard ? 2 : sv.nd;
+  const explicit = it?.wt || (/на ногу/.test(it?.n || '') ? 'leg' : /на (каждую )?руку/.test(it?.n || '') ? 'arm' : '');
+  const wt = shared ? 'total' : machine && carry && explicit === 'arm' ? 'total' : explicit || (standard || (db && LEGACY_MIXED_DB.has(fid) && hasW(it)) ? 'arm' : 'total');
+  const count = shared ? 1 : p.nd === 1 || p.nd === 2 ? p.nd : fixedCount;
+  const side = carry || wt === 'leg' ? 'leg' : wt === 'arm' ? 'arm' : null;
+  // Отведения одной и той же гантелью по очереди — два повторения на разные руки, не один с удвоенным весом.
+  // Для стандартной пары последовательное выполнение также можно записать отдельными подходами по сторонам.
+  const separate = !!(it?.side === 'L' || it?.side === 'R' || it?.rL != null || it?.rR != null);
+  const sideRaise = db && SIDE_RAISE.has(fid) && !shared;
+  const limbs = carry ? 'carry' : shared ? 'both' : sv.limbs || (uni || wt === 'leg' || sideRaise || (wt === 'arm' && !machine && (separate || count === 1)) ? 'each' : 'both');
+  const notation = sideRaise && wt === 'total' ? 'sum' : wt;
+  const countSelectable = db && !fixedCount;
+  const input = wt === 'arm' ? carry || fid === 'incline_press' || (db && !standard && limbs !== 'each') ? 'implement' : 'perSide' : wt === 'leg' ? 'perSide' : 'total';
+  return {wt, notation, input, count, countSelectable, fixedCount, carry, side, limbs, shared, standard, sideRaise, machine, exercise:fid, variant:vid};
+}
+
+export function weightPolicy(it) {
+  const r = resolve(it);
+  return resolvedWeight(it, r.fid, r.vid, r.p, r.uni);
 }
 // резинка: явное поле или цвет в пометке («Зелёная резинка (17–54 кг)»); свой справочник — по id
 /** @type {Array<[string, RegExp]>} */
@@ -481,11 +517,14 @@ const MV = new Map();
 const isMachineVid = (fid, vid) => { const k = fid + ':' + vid; let v = MV.get(k); if (v == null) MV.set(k, v = MACH.has(vid) || ['machine', 'assist'].includes(EQ[splitVid(fid, vid).eq]?.k)); return v; };
 export function compKey(it, gym = it?.gym) {
   const r = resolve(it), p = r.p, n = it?.n || '', w0 = it?.wt || (/на ногу/.test(n) ? 'leg' : /на (каждую )?руку/.test(n) ? 'arm' : '');
+  const load = resolvedWeight(it, r.fid, r.vid, p, r.uni);
   // П-2: две гантели «на руку» и их сумма «общим весом» — одна нагрузка (asExt: вес × 2) и одна история
-  const pair = w0 === 'arm' && p.nd === 2, wt = w0 === 'total' || pair ? '' : w0;
+  const pair = load.wt === 'arm' && load.count === 2 && load.limbs !== 'each';
+  const wt = load.shared ? 'shared' : load.sideRaise ? 'arm' : load.standard || load.carry ? (load.wt === 'total' || pair ? '' : load.wt) : w0 === 'total' || pair ? '' : w0;
   // П-4: тренажёр без указанного id — «вероятно тот же» только в этом зале (блоки, рычажные, Смит, гравитрон)
   const where = isMachineVid(r.fid, r.vid) && !it?.mc ? 'g:' + (gym || '?') : '';
-  const nd = pair ? '' : p.nd ?? (r.amb.includes('nd') ? '?' : '');
+  const nd = load.shared ? 1 : load.sideRaise ? '' : load.carry && load.countSelectable ? load.count??'?' :
+    (load.standard && load.count === 2) || pair ? '' : p.nd ?? (r.amb.includes('nd') ? '?' : '');
   return [r.fid, r.vid, it?.mc || '', where, wt, it?.sd === 1 || it?.sd === 2 ? 'sd' + it.sd : '', nd, p.sp ?? 0, p.st ?? 0, p.rom || '', p.grip || '', p.band || '', p.stance || '', p.focus || '', ''].join('|');
 }
 // вес на гравитроне — помощь (противовес): меньше помощи — сложнее

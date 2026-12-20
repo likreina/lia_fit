@@ -10,10 +10,16 @@ const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTC
 const mainFields=[['b_w','w'],['b_a','waist'],['b_h','hips'],['b_t','thigh']];
 let C=null,bEdit=null,visibleMeasurements=[],bPer=(()=>{try{return localStorage.getItem('lia_bper')||'365'}catch(e){return '365'}})(),bpF='',bpT='';
 // мини-график для карточки замера: без осей, линия + мягкая заливка, точки начала и конца
-function sparkSVG(pts){const n=pts.length;if(n<2)return '<svg class="mspark" viewBox="0 0 200 56" aria-hidden="true"><line x1="0" x2="200" y1="28" y2="28" stroke="var(--line)" stroke-dasharray="4 5"/></svg>';
+function sparkSVG(pts){const n=pts.length;if(n===0)return '';
   const vs=pts.map(p=>p.v);let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}
-  const X=(p,k)=>6+k/(n-1)*188,Y=v=>6+(1-(v-lo)/(hi-lo))*44,d=pts.map((p,k)=>(k?'L':'M')+X(p,k).toFixed(1)+' '+Y(p.v).toFixed(1)).join('');
-  return `<svg class="mspark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L194 56L6 56Z" fill="var(--acc)" opacity=".10"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+  const start=Date.parse(pts[0].d),span=Date.parse(pts[n-1].d)-start;
+  const X=p=>span?6+(Date.parse(p.d)-start)/span*188:100,Y=v=>6+(1-(v-lo)/(hi-lo))*44;
+  const parts=[];for(const p of pts){if(!parts.length||p.breakBefore)parts.push([]);parts.at(-1).push(p)}
+  const shape=parts.map(seg=>{const first=X(seg[0]).toFixed(1),last=X(seg.at(-1)).toFixed(1);
+    if(seg.length===1)return `<circle cx="${first}" cy="${Y(seg[0].v).toFixed(1)}" r="2.5" fill="var(--acc)"/>`;
+    const d=seg.map((p,k)=>(k?'L':'M')+X(p).toFixed(1)+' '+Y(p.v).toFixed(1)).join('');
+    return `<path d="${d}L${last} 56L${first} 56Z" fill="var(--acc)" opacity=".10"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`}).join('');
+  return `<svg class="mspark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true">${shape}</svg>`}
 /* «До и после» за выбранный период: тело, сила, тренировки и питание рядом */
 function renderBA(L,pf,pt){const P=L.filter(m=>m.date>=pf&&m.date<=pt),el=$('#bba');
   const rows=[...MEAS_MAIN.map(([k,t,u])=>[k,t,u]),...MEAS_EXTRA.map(([k,t])=>[k,t,'см'])].map(([k,t,u])=>{const a=P.filter(m=>m[k]!=null);return a.length>1&&a[0].date!==a[a.length-1].date?{t,u,from:a[0][k],to:a[a.length-1][k],fd:a[0].date,td:a[a.length-1].date}:null}).filter(Boolean);
@@ -29,7 +35,7 @@ function renderBA(L,pf,pt){const P=L.filter(m=>m.date>=pf&&m.date<=pt),el=$('#bb
       <p class="note">Зелёным — изменения в сторону уменьшения объёмов и роста силы. Что считать хорошим, зависит от твоей цели.</p></div></div>`)}
 export function renderBody(){if(!C)return;
   const L=[...C.B()].sort((a,b)=>a.date<b.date?-1:1);
-  const ser=k=>L.filter(m=>m[k]!=null).map(m=>({d:m.date,v:m[k]}));
+  const ser=k=>L.filter(m=>m[k]!=null).map((m,i,a)=>({d:m.date,v:m[k],breakBefore:i>0&&Date.parse(m.date)-Date.parse(a[i-1].date)>864e5}));
   const chg=(a,u)=>{const f=a[0],l=a[a.length-1],d=Math.round((l.v-f.v)*10)/10;return `<small class="${d<0?'up':d>0?'down':'flat'}">${d>0?'+':d<0?'−':''}${esc(fmt(Math.abs(d)))} ${u}</small>`};
   // период сравнения: 3 месяца / год / всё время / свои даты — и график, и «было → стало» считаются внутри него
   const td=C.today(),[pf,pt]=bPer==='custom'?[bpF||'0000',bpT||td]:[bPer==='all'?'0000':addDays(td,-+bPer+(['7','30'].includes(bPer)?1:0)),td];

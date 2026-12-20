@@ -1,8 +1,8 @@
-import {isAssistW, condText} from './exercises.js';
+import {condText} from './exercises.js';
 // Выгрузка дневника в Excel (.xlsx) с оформлением: листы журнала, тренировок, недель, упражнений,
 // мышц, тела и питания. Файл открывается в Excel, Numbers и Google Таблицах (Файл → Импорт).
 // ExcelJS передаётся снаружи: в браузере — из assets/vendor (загружается по требованию), в тестах — из node_modules.
-import {tonOf, workoutTon, groups, wtOf, e1Rec, e1s, repProgress, prsOf, MEAS_EXTRA, live, workoutFacts, workSets, fmt, isHold, secT} from './core.js';
+import {tonOf, workoutTon, groups, exportedWeightLabel, externalWeight, strengthWeightType, e1Rec, e1s, repProgress, prsOf, MEAS_EXTRA, live, workoutFacts, workSets, fmt, isHold, secT} from './core.js';
 import {MUSCLES, profileOf, muscleTonnage, muscleSets, bodyWeightAt, weekStart} from './muscles.js';
 import {dayTotals, waterNorm} from './nutrition.js';
 import {programResults, planFact, reportModel} from './program.js';
@@ -21,7 +21,6 @@ const setsText = (F, ex) => {
   return (asW ? 'помощь ' : '') + F.map(f => (w(f) > 0 ? `${fmt(w(f))}×` : '') + rep(f.r)).join(', ') + (kg ? ' кг' : '');
 };
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-const WT = {total: 'общий', leg: 'на ногу', arm: 'на руку'};
 const C = {head: 'FF0E100E', headText: 'FFF1F4EE', acc: 'FFC6FF3D', band: 'FFF4F7EF', rec: 'FFE9FBC8', line: 'FFE2E6DD', mute: 'FF5B6357'};
 const D = iso => new Date(iso + 'T00:00:00Z');
 const r1 = v => v == null ? null : Math.round(v * 10) / 10;
@@ -75,7 +74,7 @@ export function buildWorkbook(ExcelJS, data) {
       const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
       const isPr = !it.wu && prSet.has(w.id + '|' + it.ex);   // разминка рекордом не бывает (A1-D07)
       const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
-        wt: isAssistW(it) ? 'помощь' : WT[wtOf(it)], t: Math.round(tonOf(it)) || null, e: r1(bestE1(it)),
+        wt: exportedWeightLabel(it), t: Math.round(tonOf(it)) || null, e: r1(bestE1(it)),
         pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
       if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
       if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
@@ -114,7 +113,7 @@ export function buildWorkbook(ExcelJS, data) {
 
   // 4. Упражнения — прогресс
   const ex = sheet(wb, 'Упражнения', [['Упражнение', 'ex', 38], ['Тренировок', 'n', 11], ['Первая', 'a', 12, 'dd.mm.yyyy'], ['Последняя', 'b', 12, 'dd.mm.yyyy'],
-    ['Лучший внешний вес, кг', 'bw', 20, '0.##'], ['Лучшая сила ≈1ПМ', 'be', 16, '0.0'], ['Рост силы', 'chg', 11, '+0%;-0%;0%'], ['Последний раз', 'last', 26], ['Залы', 'gyms', 16]]);
+    ['Лучший внешний вес, кг', 'bw', 20, '0.##'], ['Лучшая сила ≈1ПМ', 'be', 16, '0.0'], ['Рост силы', 'chg', 11, '+0%;-0%;0%'], ['Последний раз', 'last', 26], ['Залы', 'gyms', 16], ['Лучший вес на сторону, кг', 'bs', 23, '0.##']]);
   // A1-D10: «Тренировок» — число разных тренировок (пирамида записями не умножает счёт); вес — внешний (2 гантели × вес);
   // A1-D05: архивные тренировки в эту статистику не входят.
   // A1-D09 (решение владелицы 17.12.2026): разные вариации (штанга и гантели, тренажёр в другом зале, гравитрон и резинка)
@@ -133,13 +132,14 @@ export function buildWorkbook(ExcelJS, data) {
       const rp = x.amb || (F.some(f => f.asW) && new Set(F.map(f => f.aw)).size > 1) ? null : repProgress(F);
       const nm = t => String(t || '').toLowerCase().replace(/ё/g, 'е'), ct = condText(lf);
       const label = parts.length > 1 ? [ct && !nm(g.ex).includes(nm(ct)) ? ct : !ct && lf.ex !== g.ex ? lf.ex : '', lf.ck.includes('|g:') ? lf.gym : '', x.amb ? 'число гантелей не указано' : ''].filter(Boolean).join(', ') : '';
+      const perSide=wr.filter(f=>strengthWeightType(f)!=='total').map(f=>f.w);
       const row = ex.addRow({ex: label ? `${g.ex} · ${label}` : g.ex, n: new Set(F.map(f => f.wid)).size, a: D(F[0].date), b: D(lf.date),
-        bw: wr.length ? Math.max(...wr.map(f => f.w)) : null, be: e.length ? r1(Math.max(...e)) : null, chg: rp ? rp.pct : null,
+        bw: wr.length ? Math.max(...wr.map(f => externalWeight({...f,w:f.w1??f.w})||0)) : null, bs:perSide.length?Math.max(...perSide):null, be: e.length ? r1(Math.max(...e)) : null, chg: rp ? rp.pct : null,
         last: setsText(lastSets, lf.ex) + (x.amb ? ' — уточнить число гантелей' : ''), gyms: [...new Set(F.map(f => f.gym).filter(Boolean))].join(', ')});
       if (rp) row.getCell('chg').font = {color: {argb: rp.pct >= 0 ? 'FF166534' : 'FFB42318'}, bold: true};
     }
   }
-  finish(ex, ['n', 'bw', 'be', 'chg']);
+  finish(ex, ['n', 'bw', 'bs', 'be', 'chg']);
 
   // 5. Мышцы
   const from28 = (() => { const d = D(today); d.setUTCDate(d.getUTCDate() - 27); return d.toISOString().slice(0, 10); })();
@@ -197,11 +197,24 @@ function addProgramResults(wb, programs, W, bands) {
       const M = localProgramReport(reportModel(programResults(p, W, {bands: bands}), planFact(p, W)));
       ps.addRow({p: p.name, ex: tr('Сводка'), t: M.tiles.map(([l, v, sm]) => `${l}: ${v}${sm ? ` (${sm})` : ''}`).join(' · ')}).font = {bold: true};
       for (const i of M.items) {
-        ps.addRow({p: p.name, ex: i.name, v: i.head, a: i.first, z: i.last, t: reportMetricText(i) || i.verdict, ton: i.tonPct}).font = {bold: true};
-        if (i.history) for (const v of i.vars) ps.addRow({p: p.name, ex: i.name, v: v.sub ? `${v.name} (${tr('замена')}: ${v.ex})` : [v.name, v.note].filter(Boolean).join(' · '), n: v.n, a: v.first, z: v.n > 1 ? v.last : '', t: reportMetricText(v) || v.change, ton: v.tonPct});
+        const addResult=(row,fields,single)=>{
+          const out=ps.addRow({...fields,a:row.first,z:row.last});
+          const cell=out.getCell(single?'a':'z');
+          if(row.latestWork.length===1&&row.latestWork[0]!==cell.value)cell.note=row.latestWork[0];
+          return out;
+        };
+        addResult(i,{p:p.name,ex:i.name,v:i.head,t:reportMetricText(i)||i.verdict,ton:i.tonPct},i.single).font={bold:true};
+        if (i.history) for (const v of i.vars) addResult(v,{p:p.name,ex:i.name,v:v.sub ? `${v.name} (${tr('замена')}: ${v.ex})` : [v.name,v.note].filter(Boolean).join(' · '),n:v.n,t:reportMetricText(v)||v.change,ton:v.tonPct},v.n===1);
       }
       for (const x of M.subs) ps.addRow({p: p.name, ex: x.orig, v: `${tr('Замена')}: ${x.sub}`, n: x.n, t: x.back ? tr('возврат к исходному упражнению') : ''});
     }
+    for(const key of ['a','z'])ps.getColumn(key).eachCell((cell,num)=>{
+      if(num>1&&typeof cell.value==='string'&&cell.value.includes('\n')){
+        cell.alignment={...cell.alignment,wrapText:true};
+        const row=ps.getRow(num);
+        row.height=Math.max(row.height||20,16*cell.value.split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/(key==='a'?16:18))),0));
+      }
+    });
     finish(ps, ['n']);
   }
 }

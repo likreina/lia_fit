@@ -63,3 +63,43 @@ for(const {name,start,end,count,expectedRoute,assist} of cases){
     }
   });
 }
+
+test('UX12 · keyboard selects the original workout among two sessions on one date',async({page,repo,errors})=>{
+  await page.clock.setFixedTime(fixed);
+  repo.data.workouts=['early','late'].map((id,i)=>({id,date:'2026-12-13',gym:'Север',items:[press(60+i*5,8)]}));
+  await withToken(page);
+  await page.goto('/app/#growth');
+  await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  await page.locator('#list [data-k=leg_press]').click();
+  const points=page.locator('#detail #ch [data-chart-point]'),tip=page.locator('#detail .fig .tip.on');
+  await expect(points).toHaveCount(2);
+  await points.first().focus();
+  await expect(tip).toBeVisible();
+  const first=await tip.innerText();
+  await page.keyboard.press('ArrowRight');
+  await expect(points.last()).toBeFocused();
+  await expect(tip).not.toHaveText(first);
+  const weight=(await tip.innerText()).includes('65 кг')?65:60;
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id',weight===65?'late':'early');
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toHaveLength(0);
+});
+
+for(const width of [390,1280]){
+  test('UX12 · ineligible middle session breaks trend at '+width,async({page,repo})=>{
+    await page.setViewportSize({width,height:844});await page.clock.setFixedTime(fixed);await withToken(page);
+    await page.addInitScript(()=>localStorage.setItem('lia_disc','1'));
+    repo.data.workouts=[8,8,12,8,8].map((reps,i)=>({id:'gap-'+i,date:'2026-12-'+(9+i).toString().padStart(2,'0'),gym:'Север',items:[press(60+i,reps)]}));
+    await page.goto('/app/#growth');await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+    await page.locator('#list [data-k=leg_press]').click();
+    const chart=page.locator('#detail #ch');
+    await expect(chart.locator('[data-chart-point]')).toHaveCount(4);
+    await expect(chart.locator('path[pathLength]')).toHaveAttribute('d',/^M[^ML]+L[^ML]+M[^ML]+L[^ML]+$/);
+    await chart.scrollIntoViewIfNeeded();
+    const c=await chart.locator('[data-chart-point]').nth(2).locator('circle').boundingBox();
+    await page.mouse.click(c.x+c.width/2,c.y+c.height/2);
+    await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id','gap-3');
+    expect(repo.puts).toHaveLength(0);
+  });
+}

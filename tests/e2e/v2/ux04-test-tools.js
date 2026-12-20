@@ -24,7 +24,7 @@ export async function openWorkoutExerciseMenu(exercise){
   await expect(exercise.locator('.lvmenu')).toBeVisible();
 }
 export async function confirmLiveWorkout(page){
-  await page.locator('#lv_done').click();
+  await page.locator('#lv_done:visible, #lv_set_action[data-live-action="finish"]:visible').first().click();
   await expect(page.locator('#lvend')).toBeVisible();
   await expect(page.locator('#lve_h')).toHaveText('Завершить тренировку?');
   await page.locator('#lve_asis').click();

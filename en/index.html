@@ -8,14 +8,12 @@
 // ?home — показать эту страницу всё равно.
 try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|library|food|journal|body)$/.test(location.hash);
   if(!q.has('home')&&(old||localStorage.getItem('lia_tok')||localStorage.getItem('lia_fit_v1')))location.replace('../app/'+location.hash);
-  // язык выбран раньше — открыть готовую страницу на нём (/en/, /de/)
-  const H=document.documentElement,cur=H.dataset.staticLang||'ru',sl=localStorage.getItem('lia_lang');
-  if(sl&&sl!==cur&&/^(ru|en|de)$/.test(sl))location.replace((cur==='ru'?'':'../')+(sl==='ru'?'':sl+'/')+location.search);
-  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t;const l=localStorage.getItem('lia_lang');if(l&&l!=='ru'){const h=document.documentElement;h.classList.add('i18n-wait');if(l==='ar')h.dir='rtl';setTimeout(()=>h.classList.remove('i18n-wait'),3000)}}catch(e){}
+  // Язык страницы задаёт её адрес (/, /en/, /de/), а не сохранённый выбор: явно открытая версия
+  // не уводит на другую (SEO-04). Выбор в переключателе запоминается для дневника.
+  const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 </script>
-<style>.i18n-wait body{visibility:hidden}</style>
-<title>STREBIVO — workouts, nutrition and sports analytics</title>
-<meta name="description" content="STREBIVO — workouts, nutrition and sports analytics in one app: strength, running, swimming, CrossFit and other sports. Works on phone and computer, nothing to install.">
+<title>Workout Log, Nutrition &amp; Progress Tracker — STREBIVO</title>
+<meta name="description" content="Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.">
 <link rel="canonical" href="https://likreina.github.io/lia_fit/en/">
 <link rel="alternate" hreflang="ru" href="https://likreina.github.io/lia_fit/">
 <link rel="alternate" hreflang="en" href="https://likreina.github.io/lia_fit/en/">
@@ -25,20 +23,24 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:site_name" content="STREBIVO">
-<meta property="og:title" content="STREBIVO — workouts, nutrition and sports analytics">
-<meta property="og:description" content="Workouts, nutrition and sports analytics in one app">
+<meta property="og:title" content="Workout Log, Nutrition &amp; Progress Tracker — STREBIVO">
+<meta property="og:description" content="Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.">
 <meta property="og:url" content="https://likreina.github.io/lia_fit/en/">
-<meta property="og:image" content="https://likreina.github.io/lia_fit/assets/img/og.jpg">
+<meta property="og:image" content="https://likreina.github.io/lia_fit/assets/img/og.en.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Workouts, nutrition and recovery — in one log">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Workout Log, Nutrition &amp; Progress Tracker — STREBIVO">
+<meta name="twitter:description" content="Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.">
+<meta name="twitter:image" content="https://likreina.github.io/lia_fit/assets/img/og.en.jpg">
+<meta name="twitter:image:alt" content="Workouts, nutrition and recovery — in one log">
 <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/inter.css">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/landing.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/en/","applicationCategory":"HealthApplication","operatingSystem":"Any","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://likreina.github.io/lia_fit/#organization","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","logo":"https://likreina.github.io/lia_fit/assets/icons/icon-512.png"},{"@type":"WebSite","@id":"https://likreina.github.io/lia_fit/#website","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","inLanguage":["ru","en","de"],"publisher":{"@id":"https://likreina.github.io/lia_fit/#organization"}},{"@type":"WebPage","@id":"https://likreina.github.io/lia_fit/en/#webpage","url":"https://likreina.github.io/lia_fit/en/","name":"Workout Log, Nutrition & Progress Tracker — STREBIVO","inLanguage":"en","isPartOf":{"@id":"https://likreina.github.io/lia_fit/#website"},"about":{"@id":"https://likreina.github.io/lia_fit/#app"}},{"@type":"WebApplication","@id":"https://likreina.github.io/lia_fit/#app","name":"STREBIVO","url":"https://likreina.github.io/lia_fit/","applicationCategory":"HealthApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","publisher":{"@id":"https://likreina.github.io/lia_fit/#organization"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -59,28 +61,31 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <h1>Train. Analyze. Progress.</h1>
-      <p class="lead">Workouts, nutrition and sports analytics in one app</p>
+      <h1>Workouts, nutrition and recovery — in one log</h1>
+      <p class="lead">Workout log: training weights, personal records, nutrition and body measurements.</p>
       <div class="cta">
         <a class="btn primary" href="../app/">Try it free</a>
         <a class="btn ghost" href="../app/?demo">View the demo</a>
       </div>
       <ul class="bens"><li>Different sports</li><li>On any device</li><li>Nothing to install</li></ul>
     </div>
-    <div class="shots">
-      <figure class="shot desk">
-        <picture>
-          <source srcset="../assets/img/app-desktop-dark.en.webp" media="(prefers-color-scheme: dark)">
-          <img src="../assets/img/app-desktop-light.en.webp" width="1920" height="1200" alt="Diary on a computer: a list of exercises with growth percentages and a squat progress chart" fetchpriority="high">
-        </picture>
-      </figure>
-      <figure class="shot phone">
-        <picture>
-          <source srcset="../assets/img/app-phone-dark.en.webp" media="(prefers-color-scheme: dark)">
-          <img src="../assets/img/app-phone-light.en.webp" width="780" height="1328" alt="Diary on a phone: body weight and measurements with a chart" loading="lazy">
-        </picture>
-      </figure>
-    </div>
+    <figure class="hero-preview">
+      <div class="shots">
+        <figure class="shot desk">
+          <picture>
+            <source srcset="../assets/img/app-desktop-dark.en.webp" media="(prefers-color-scheme: dark)">
+            <img src="../assets/img/app-desktop-light.en.webp" width="1920" height="1200" alt="Diary on a computer: a list of exercises with growth percentages and a squat progress chart" fetchpriority="high">
+          </picture>
+        </figure>
+        <figure class="shot phone">
+          <picture>
+            <source srcset="../assets/img/app-phone-dark.en.webp" media="(prefers-color-scheme: dark)">
+            <img src="../assets/img/app-phone-light.en.webp" width="780" height="1328" alt="Diary on a phone: body weight and measurements with a chart" loading="lazy">
+          </picture>
+        </figure>
+      </div>
+      <figcaption>The screenshots show fictional data.</figcaption>
+    </figure>
   </div>
 </header>
 
@@ -119,7 +124,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
           <h3>Workouts and programmes</h3>
-          <p>Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Your coach's strength programme from Excel, PDF or a photo.</p>
+          <p>Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Import a strength programme from an Excel (.xlsx) table, a PDF or a photo. Review the exercises and sets before saving.</p>
         </article>
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></div>
@@ -175,7 +180,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="w-h" class="rv">Who it's for</h2>
       <div class="grid3">
-        <article class="card rv"><h3>You train with a coach</h3><p>Your plan is already in the diary: today's workout, last time's weights, results for every exercise and a report for your coach.</p></article>
+        <article class="card rv"><h3>You train with a coach</h3><p>After adding a strength programme, your diary shows: today's workout, last time's weights, results for every exercise and a report for your coach.</p></article>
         <article class="card rv"><h3>You train on your own</h3><p>An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.</p></article>
         <article class="card rv"><h3>Working on your fitness</h3><p>Weight, measurements and photos next to nutrition and strength. Compare periods with each other.</p></article>
       </div>
@@ -218,6 +223,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <span>© 2026 STREBIVO</span>
     <a href="../app/">Diary</a>
     <a href="https://github.com/likreina/lia_fit" rel="noopener">Source code</a>
+    <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
+    <a href="../" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
+    <a href="./" hreflang="en" lang="en" translate="no" data-lang-link="en" aria-current="page">English</a>
+    <a href="../de/" hreflang="de" lang="de" translate="no" data-lang-link="de">Deutsch</a>
   </div>
 </footer>
 
@@ -241,8 +250,13 @@ s.onchange = () => {
   if (!lang) return;
   try { localStorage.setItem('lia_lang', lang); } catch (e) { /* приватный режим */ }
   const st = document.documentElement.dataset.staticLang;
-  location.href = (st ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
+  location.href = (st && st !== 'ru' ? '../' : '') + (lang === 'ru' ? '' : lang + '/') + location.search;
 };
+// ссылки на другие языки в подвале: запомнить выбор и сохранить параметры (?home)
+for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
+  try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
+  if (location.search) a.search = location.search;
+});
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {
   const l = getLang(), sfx = ['en', 'de'].includes(l) ? '.' + l : '', th = document.documentElement.dataset.theme;

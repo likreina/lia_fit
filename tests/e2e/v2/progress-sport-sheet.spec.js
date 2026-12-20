@@ -41,7 +41,7 @@ for(const [width,height,lang,theme] of cases){
     await expect(open).toHaveAttribute('aria-haspopup','dialog');
     await expect(open).toHaveAttribute('aria-expanded','false');
     await expect(page.locator('#overview-sport')).toHaveCount(0);
-    await expect(primary.nth(0)).toHaveText('2');
+    await expect(page.locator('.pvo-scoreboard > div').first().locator('dd').first()).toHaveText(/^2 \/ \d+$/);
     await expect(range).toHaveAttribute('data-from','2026-12-08');
 
     await open.tap(); // exercises trusted touch input in Playwright (not hardware)
@@ -84,7 +84,7 @@ for(const [width,height,lang,theme] of cases){
     await expect(choice('all')).toBeFocused();
     await cancel.tap();
     await expect(sheet).toBeHidden();await expect(open).toBeFocused();
-    await expect(primary.nth(0)).toHaveText('2');
+    await expect(page.locator('.pvo-scoreboard > div').first().locator('dd').first()).toHaveText(/^2 \/ \d+$/);
 
     await open.tap();await choice('run').tap();
     await expect(sheet).toBeHidden();await expect(open).toBeFocused();

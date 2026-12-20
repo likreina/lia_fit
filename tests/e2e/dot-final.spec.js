@@ -16,7 +16,7 @@ for (const mixed of [false, true]) {
     await expect(page.locator('#st')).toContainText('Сохранено');
     const kg = mixed ? '320 кг' : '—';
     await page.goto('/app/#sports');
-    await expect(page.locator('#overview-analytics .trk > div').nth(1).locator('dd').first()).toHaveText(kg);
+    await expect(page.locator('#overview-analytics .trk > div').nth(1).locator('dd').first()).toHaveText(mixed ? kg : 'Нет внешнего веса');
     const calendar = page.locator('#jheat rect.on title').first();
     await expect(calendar).toContainText('тренировка');
     await expect(calendar).not.toContainText('440');

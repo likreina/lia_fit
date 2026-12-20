@@ -1,11 +1,11 @@
-import {esc,dLong,fmt,gymName,workoutTon,workoutTonUnsure,workSets,wTxt,sr,ndAmb} from '../core.js';
+import {esc,dLong,fmt,gymName,workoutTon,workoutTonUnsure,workSets,workoutFacts,wTxt,sr,ndAmb,isHold} from '../core.js';
 import {isAssistW} from '../exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from '../exercise-annotations.js';
 import {VKEYS} from '../live-core.js';
 import {tr,t} from '../i18n.js';
 import {realLoad} from '../machines.js';
 import {fmtTon} from '../muscles.js';
-import {journalDuration} from './journal-units.js';
+import {journalDuration,journalHoldDuration} from './journal-units.js';
 
 const groupKey=it=>JSON.stringify([it.ex,it.pi,it.was,it.src,it.mc,it.wt,it.v,...VKEYS.map(key=>it[key])]);
 const count=it=>Number.isInteger(Number(it.s))&&Number(it.s)>0?Number(it.s):0;
@@ -26,7 +26,10 @@ const note=value=>value?`<small class="journal-training-annotation">${esc(value)
 
 function exerciseCard(rows,machines,previous,owner){
   const it=rows[0], assignment=exerciseAssignment(it,previous);
-  const variant=(it.v||it.src||it.was||VKEYS.some(key=>it[key]!=null))?exerciseConditionLabels(it).map(tr).join(', '):'';
+  const factsByRow=rows.map(workoutFacts);
+  const shared=(it.v||it.src||it.was||VKEYS.some(key=>it[key]!=null))?exerciseConditionLabels(it):[];
+  const headingConditions=new Set(shared.filter(value=>factsByRow.every(facts=>facts.every(part=>exerciseConditionLabels(part).includes(value)))));
+  const variant=[...headingConditions].map(tr).join(', ');
   const uncertain=rows.map((row,i)=>({row,ii:owner.offset+i})).filter(({row})=>ndAmb(row));
   const clarify=owner.can?uncertain.map(({row,ii})=>
     `<button type="button" class="ghost sm journal-training-clarify" data-ie="${owner.id}" data-ii="${ii}" data-iex="${esc(row.ex)}">${esc(uncertain.length>1?t('Указать число гантелей · запись {0}',ii+1):tr('Указать число гантелей'))}</button>`).join(''):'';
@@ -36,19 +39,37 @@ function exerciseCard(rows,machines,previous,owner){
     uncertain.length?`<div class="journal-training-callout"><p>${esc(tr('Не указано, одна гантель или две.'))}</p>${clarify}</div>`:'',
   ].join('');
   let seq=0;
-  const result=rows.flatMap(row=>{
-    const entries=Array.isArray(row.sets)&&row.sets.length?row.sets.map(part=>({...row,...part,s:1})):[row];
+  const result=rows.flatMap((row,rowIndex)=>{
+    const entries=factsByRow[rowIndex];
     return entries.map((part,i)=>{
       const n=count(part),actualWeight=wTxt(part);
-      const label=part.wu?'Р':part.dr?'Д':n>1?`${seq+1}–${seq+n}`:n?String(seq+1):'—';
-      if(!part.wu)seq+=n;
-      return `<tr><th scope="row">${esc(label)}${part.wu?'<span class="sr"> '+esc(tr('Разминка'))+'</span>':part.dr?'<span class="sr"> '+esc(tr('Дроп-сет'))+'</span>':''}</th><td>
+      const warm=part.wu||part.k==='w',drop=part.dr||part.k==='d';
+      const perSet=part===row&&shared.length===headingConditions.size?'':exerciseConditionLabels(part)
+        .filter(value=>!headingConditions.has(value)).map(tr).join(', ');
+      const label=warm?'Р':drop?'Д':n>1?`${seq+1}–${seq+n}`:n?String(seq+1):'—';
+      if(!warm)seq+=n;
+      return `<tr><th scope="row">${esc(label)}${warm?'<span class="sr"> '+esc(tr('Разминка'))+'</span>':drop?'<span class="sr"> '+esc(tr('Дроп-сет'))+'</span>':''}</th><td>
         ${esc([sr(part),actualWeight&&(isAssistW(part)?tr('Помощь')+': '+actualWeight:actualWeight),part.l].filter(Boolean).join(' · '))}
+        ${note(perSet)}
         ${part.mc&&machines[part.mc]&&part.w!=null?note(tr('реально '+fmt(realLoad(part.w,machines[part.mc]))+' кг')):''}
         ${i===0?note(row.n):''}</td></tr>`;
     });
   }).join('');
   return `<section class="journal-training-exercise"><h3>${esc(it.ex)}</h3>${conditions}<table class="journal-training-sets" aria-label="${esc(it.ex)}"><tbody>${result}</tbody></table></section>`;
+}
+
+export function renderJournalStrengthPreview(items){
+  const groups=journalExerciseGroups(items);
+  if(!groups.length)return '';
+  return '<ul class="journal-row-preview" role="list">'+groups.map(({rows})=>{
+    const results=rows.flatMap(workoutFacts).map(part=>{
+      const raw=part.w1??part.w, weight=raw==null||raw===''?'':wTxt(part);
+      const reps=part.r==null||part.r===''||!count(part)?'':isHold(part.ex)?`${part.s} × ${journalHoldDuration(part.r)}`:sr(part);
+      const kind=part.wu||part.k==='w'?tr('Разминка'):part.dr||part.k==='d'?tr('Дроп-сет'):'';
+      return [kind,reps,weight&&(isAssistW(part)?tr('Помощь')+': '+weight:weight),part.l].filter(Boolean).join(' · ');
+    }).filter(Boolean);
+    return '<li><strong>'+esc(tr(rows[0].ex))+'</strong>'+results.map(result=>'<small>'+esc(tr(result))+'</small>').join('')+'</li>';
+  }).join('')+'</ul>';
 }
 
 export function renderJournalStrengthDetail(w,machines,can,named){

@@ -123,7 +123,9 @@ test('анкета при первом входе: исходные данные
   await page.locator('#onb_next').click();
   await expect(page.locator('#onb_s2')).toBeVisible();
   await page.locator('#onbform button[type=submit]').click();
-  await expect(page.locator('#onb_err')).toContainText('пол');
+  await expect(page.locator('#onb_err')).toContainText('сайт информационный');
+  await expect(page.locator('#onb_ok')).toBeFocused();
+  expect(repo.puts).toHaveLength(0);
   await page.locator('#onb_name').fill('Алекс');
   await page.locator('[data-osex=m]').click();
   await page.locator('#onb_by').fill('1990');

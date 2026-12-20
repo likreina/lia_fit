@@ -44,7 +44,7 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
       await expect(sport).toHaveAttribute('data-sport',key);
     };
     await chooseSport('run');
-    await controls.locator('[data-op="7"]').click();
+    await controls.locator('#overview-period').selectOption('7');
     const run=controls.locator('section[aria-labelledby="sp_run"]');
     await run.scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('running-summary-filled.png'),scale:'css'});
@@ -74,7 +74,7 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
     await expect(run.locator('.ux-run-summary-time dd')).not.toBeEmpty();
     await expect(controls.locator('section[aria-labelledby="sp_bike"]')).toHaveCount(0);
 
-    await controls.locator('[data-op=custom]').click();
+    await controls.locator('#overview-period').selectOption('custom');
     const from=controls.locator('#op_f'),to=controls.locator('#op_t');
     await from.fill('2026-11-12'); await to.fill('2026-11-12');
     await expect(strip.locator('dd .ux-run-summary-value')).toHaveText(['1',lang==='en'?'1.9 km':lang==='de'?'1,9 km':'1,9 км','—']);
@@ -91,7 +91,7 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
     await chooseSport('bike');
     await expect(run).toHaveCount(0);
     await expect(controls.locator('section[aria-labelledby="sp_bike"]')).toBeVisible();
-    await controls.locator('[data-op="7"]').click();
+    await controls.locator('#overview-period').selectOption('7');
     await chooseSport('all');
     await expect(run).toBeVisible();
     await expect(strip).toHaveCount(0);

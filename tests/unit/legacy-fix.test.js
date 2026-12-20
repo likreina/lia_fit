@@ -45,11 +45,11 @@ test('правка тех же тренировок с другого устро
 
 test('если строку уже переименовали, уточнение её не трогает', () => {
   const W = W0(), {op} = legacyChanges(W);
-  const other = W.map(w => w.id === 'c' ? {...w, items: [{...w.items[0], ex: 'Болгарские в Смите'}, w.items[1]]} : w);
-  const c = applyOps(st(other), [op]).workouts.find(w => w.id === 'c');
-  assert.equal(c.items[0].ex, 'Болгарские в Смите');
-  assert.equal(c.items[0].orig, undefined);
-  assert.equal(c.items[1].wt, 'arm');
+  const other = W.map(w => w.id === 'b' ? {...w, items: [{...w.items[0], ex: 'Жим ногами'}, w.items[1]]} : w);
+  const b = applyOps(st(other), [op]).workouts.find(w => w.id === 'b');
+  assert.equal(b.items[0].ex, 'Жим ногами');
+  assert.equal(b.items[0].orig, undefined);
+  assert.equal(b.items[1].wt, 'total');
 });
 
 test('отмена возвращает дневник как был; правки после уточнения остаются', () => {
