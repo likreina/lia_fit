@@ -2,7 +2,8 @@
 const {chromium} = require('@playwright/test');
 const {readFileSync} = require('node:fs');
 const out = [
-  ['assets/icons/icon.svg', 'assets/icons/apple-touch-icon.png', 180, false],
+  // iOS сам скругляет иконку и показывает её квадратом в «Предложениях» Safari — углы должны быть залиты цветом, не тёмным фоном
+  ['assets/icons/apple-touch-icon.svg', 'assets/icons/apple-touch-icon.png', 180, false],
   ['assets/icons/icon.svg', 'assets/icons/icon-192.png', 192, true],
   ['assets/icons/icon.svg', 'assets/icons/icon-512.png', 512, true],
   ['assets/icons/maskable.svg', 'assets/icons/maskable-512.png', 512, false],

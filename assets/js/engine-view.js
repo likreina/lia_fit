@@ -6,7 +6,8 @@
 //  П-7/П-8 рекомендация рабочего веса на тренировке (recView): перерывы, неполные подходы, отказ, пирамиды,
 //        шаг снаряда; повышение по непроверенному тренажёру — только предварительное.
 import {itemRecs} from './engine/adapter.js';
-import {recommend} from './engine/recommend.js';
+import {recommend, nextUp} from './engine/recommend.js';
+import {isAssistW} from './exercises.js';
 import {modeOf} from './engine/load.js';
 import {compareKey, historyKey} from './engine/identity.js';
 import {dShort} from './core.js';
@@ -127,9 +128,17 @@ export function programLoadView(W, rows, o = {}) {
   else if (progressTarget) guide = {...progressTarget, kind:'progress-target'};
   else if (workingEstimate) guide = {...workingEstimate, kind:!recent(workingEstimate.date)?'older-estimate':workingEstimate.prelim?'conditional-estimate':'estimate'};
   else if (rec?.rule === 'up' && rec.ask) guide = {kind:'step',reps};
+  // упражнение делается без внешнего веса: данные есть, но совет по весу не нужен — ориентир по повторам
+  else if (rec?.v == null && /^без внешнего веса/.test(rec?.basis || '')) guide = {kind:'bodyweight',reps};
   else if (prev?.date && !recent(prev.date)) guide = {kind:'stale',reps};
   else if (rec?.ask || (prev?.w==null && prev?.raw?.w>0)) guide = {kind:'conditions',reps};
   else guide = {kind:'reps',reps};
+  // #216, режим «Цель для роста»: вместо «держать вес» — следующий доступный вес на те же повторы.
+  // «Оценка на сегодня» остаётся как есть. Без шага снаряда и для помощи (гравитрон) цель не строится.
+  if (o.adviceMode === 'progress' && guide.kind === 'hold' && o.step > 0 && !(o.entry && isAssistW(o.entry))) {
+    const up = nextUp(guide.w, {kind:'step', step:o.step});
+    if (Number.isFinite(up) && up > guide.w) guide = {kind:'progress-target', w:up, reps, from:guide.w};
+  }
   return {autofill,guide};
 }
 const dateText = s => String(s || '').replace(/^(\d{4}-\d{2}-\d{2}): /, (_, d) => dShort(d) + ': ');

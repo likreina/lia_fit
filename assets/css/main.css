@@ -1364,8 +1364,7 @@ body:has(.lvmini:not([hidden])) #add{display:none}
 .lvplan b{color:var(--ink,inherit);font-weight:600}
 .lvplan .link{background:none;border:0;padding:0 2px;min-height:32px;color:var(--acc-ink);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .lvs .lvp{font-size:13px;color:var(--mute);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
-.lvst{width:40px;min-height:40px;padding:0;border-radius:var(--rs);background:none;border:0;font:700 15px var(--display);color:inherit;cursor:pointer}
-.lvst:hover{background:var(--card)}
+.lvst{display:inline-grid;place-items:center;width:40px;min-height:40px;padding:0;font:700 15px var(--display);color:inherit}
 .st-w .lvst{color:var(--warn,#c98a12)}.st-d .lvst{color:var(--acc-ink)}
 .st-w input{font-style:italic}
 .lvsa{flex-wrap:wrap}.lvsa .lvrep{margin-inline-start:auto}
@@ -1414,6 +1413,9 @@ dl.rdk div{display:flex;flex-direction:column-reverse}
 .fburn{margin:6px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 /* открыта экранная клавиатура (телефон): окно поднимается над ней и помещается в видимую часть */
 @media(max-width:700px){.kbopen .ov{bottom:var(--kb,0px)}.kbopen .dlg{max-height:calc(var(--vvh,100dvh) - 8px)}.kbopen .lvfoot{padding-block:6px}.kbopen .lvrest .lvrb{display:none}}
+/* Ввод на телефоне: пока открыта экранная клавиатура, нижняя панель тренировки («Отдых», «Подход готов», «Выйти без сохранения»)
+   скрыта — иначе она занимает треть видимой области и закрывает поле ввода. После закрытия клавиатуры панель возвращается. */
+@media(max-width:700px) and (pointer:coarse){.kbopen #lv .lvfoot{display:none}}
 
 /* ---------- этап 1Б: ничего не шире экрана ---------- */
 /* страница и окна не ездят вбок: лишнее обрезается, а не прокручивается */
@@ -1427,7 +1429,9 @@ h1,h2,h3,h4,p,dd,dt,li,td,th,label,legend,summary{overflow-wrap:break-word}
 .lvh{align-items:flex-start}
 .lvh h3{flex:1;min-width:0;overflow-wrap:anywhere;hyphens:auto;padding-top:8px}
 .lvmenu{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.lvmenu [data-xdel]{margin-inline-start:auto;color:var(--down)}
+.lvmenu [data-xdel]{color:var(--down)}
+.lvmgrp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:0 0 100%}
+.lvmcap{flex:0 0 100%;font-size:12px;color:var(--mute)}
 .lvwas{margin:4px 0 0;font-size:13px;color:var(--acc-ink);font-weight:600}
 .lvwas.note{color:var(--mute)}
 .lvwas .link{font-weight:500;margin-inline-start:4px}
