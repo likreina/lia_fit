@@ -56,16 +56,6 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #subw a[aria-current=page] { color:var(--bg); background:var(--ink); }
 #subw a:focus-visible { outline-offset:-4px; }
 #subToggle { display:none; }
-/* Подразделы на телефоне и планшете — вкладки с подчёркиванием, как красная метка подраздела на компьютере.
-   Раньше это были такие же чёрные плашки, как фильтры и переключатели под ними: три ряда одного вида. */
-@media(max-width:1023px) {
-  #subw { gap:2px; padding-block:0; border-bottom:1px solid var(--line); }
-  #subw a {
-    display:inline-flex; align-items:center; padding:0 10px;
-    border:0; border-bottom:2px solid transparent; border-radius:var(--shell-square); background:none; color:var(--mute);
-  }
-  #subw a[aria-current=page] { color:var(--ink); background:none; border-bottom-color:var(--acc); font-weight:600; }
-}
 @media(max-width:1023px) {
   #subnav:is([data-group=profile],[data-group=progress]) #subw { flex-wrap:wrap; overflow:visible; }
   #subnav:is([data-group=profile],[data-group=progress]) #subw a {
@@ -286,8 +276,6 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 
 /* UX-03 · макет 03 / plan: одна рамка, план раскрывается прежним <summary>. */
 #ovtoday[data-today-state=planned] { padding:var(--s2); }
-/* «По твоим тренировкам» — тоже одна рамка на любой ширине (раньше на планшете и компьютере — карточка в карточке) */
-#ovtoday[data-today-state=self] > .today-self { --sh1:none; background:none; border:0; margin:0; padding:0; }
 #ovtoday[data-today-state=planned] > .ovplan {
   --sh1:none;
   background:none;
