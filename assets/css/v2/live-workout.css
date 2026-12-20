@@ -145,10 +145,13 @@
   padding:4px 8px; white-space:normal; overflow-wrap:anywhere; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text);
 }
 #lv .ux04 .lv-ref svg { width:15px; height:15px; }
-#lv .ux04 .lv-ref-coach { background:var(--ink); color:var(--bg); border-color:var(--ink); }
-#lv .ux04 .lv-ref-past { color:var(--mute); border-color:transparent; }
-#lv .ux04 .lv-ref-record { border-color:var(--ink); }
-#lv .ux04 .lv-ref-rec { min-height:44px; min-width:44px; border-style:dashed; }
+/* Справка (план, прошлый раз) — тихие строки одного вида; совет — единственное действие, акцентом; рекорд — нейтрально.
+   Раньше план был залит цветом текста (в тёмной теме — белая полоса), а совет и рекорд — разными рамками. */
+#lv .ux04 .lv-ref-coach { border-color:transparent; }
+#lv .ux04 .lv-ref-past { border-color:transparent; }
+#lv .ux04 .lv-reference-row span:first-child { color:var(--mute); }
+#lv .ux04 .lv-ref-record { background:transparent; }
+#lv .ux04 .lv-ref-rec { min-height:44px; min-width:44px; background:transparent; border-color:var(--acc); color:var(--acc-ink); }
 #lv .ux04 .lv-set-badges { display:flex; align-items:center; gap:6px; overflow:auto; scrollbar-width:thin; padding:2px; }
 #lv .ux04 .lv-set-badges button {
   min-width:44px; min-height:44px; padding:0 6px; flex:0 0 auto; white-space:nowrap;
@@ -156,7 +159,7 @@
 }
 #lv .ux04 .lv-set-badges button i { margin-inline-end:3px; font-style:normal; }
 #lv .ux04 .lv-set-badges button.is-done { background:var(--ink); color:var(--bg); border-color:var(--ink); }
-#lv .ux04 .lv-set-badges button.is-estimate:not([aria-pressed=true]) { border-style:dashed; color:var(--mute); }
+#lv .ux04 .lv-set-badges button.is-estimate:not([aria-pressed=true]) { background:transparent; color:var(--mute); }
 #lv .ux04 .lv-set-badges button[aria-pressed=true] { border:2px solid var(--ink); }
 #lv .ux04 .lvband { display:flex; gap:6px; overflow:auto; flex-wrap:nowrap; padding:2px; margin:4px 0; }
 #lv .ux04 .lvband button { flex:none; min-height:44px; min-width:44px; }

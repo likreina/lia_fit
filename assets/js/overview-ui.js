@@ -152,7 +152,7 @@ export function renderOverview(){if(!C)return;
         <p class="ovpt">${esc(t('Последняя тренировка: {0}',dLong(latest.date)))}</p>
         ${names.length?`<p class="note">${esc([reference.date===latest.date?'':dLong(reference.date),gymName(reference.gym),names.join(', ')].filter(Boolean).join(' · '))}</p>`:''}
         ${reference&&reference===sw&&tips.length?`<ul class="ovtips">${tips.map(tip=>`<li><b>${esc(tip.ex)}</b>: ${esc(fmt(tip.p.w))} кг × ${tip.p.r}<small> — ${esc(tip.p.why)}</small></li>`).join('')}</ul>`:''}
-        ${can&&reference&&names.length?`<div class="qrow">${action('Повторить тренировку',`data-ovday="${esc(reference.id)}"`)}<button type="button" class="ghost sm" data-qa="live">Пустая тренировка</button><button type="button" class="lnk" data-ovform="${esc(reference.id)}">Записать формой</button></div>`:
+        ${can&&reference&&names.length?`<div class="qrow">${action('Повторить тренировку',`data-ovday="${esc(reference.id)}"`)}<button type="button" class="ghost sm" data-qa="live">Пустая тренировка</button><button type="button" class="ghost sm" data-ovform="${esc(reference.id)}">Записать формой</button></div>`:
           action(label,sport?'data-qa="sport"':'data-qa="live"')}
       </div>`;
     })():

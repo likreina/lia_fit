@@ -3,30 +3,30 @@
   display:inline-grid;
   grid-auto-flow:column;
   grid-auto-columns:minmax(44px,1fr);
+  gap:4px;
+  padding:4px;
   border:1px solid var(--line);
-  border-radius:var(--r);
+  border-radius:var(--rs);
+  background:var(--card);
   margin-block-end:var(--s1);
   max-width:100%;
 }
+/* Переключатель вида — как «Фокус на подходе / Все подходы»: выбранный вид — мягкая подложка, а не чёрная заливка */
 .journal-view-switch button {
   min-height:var(--tap);
   min-width:var(--tap);
   padding:0 var(--s2);
   border:0;
-  border-radius:var(--shell-square);
-  background:var(--card);
-  color:var(--ink);
+  border-radius:var(--rs);
+  background:transparent;
+  color:var(--mute);
   font-size:var(--caption);
-  font-weight:500;
+  font-weight:600;
 }
-.journal-view-switch button:first-child { border-start-start-radius:var(--r); border-end-start-radius:var(--r); }
-.journal-view-switch button:last-child { border-start-end-radius:var(--r); border-end-end-radius:var(--r); }
-.journal-view-switch button+button { border-inline-start:1px solid var(--line); }
-.journal-view-switch [aria-pressed="true"] { color:var(--bg); background:var(--ink); }
+.journal-view-switch [aria-pressed="true"] { color:var(--ink); background:var(--soft); }
 .journal-view-switch button:focus-visible,
 #journalCalendar button:focus-visible,
 #journalCalendarDay button:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
-.journal-view-switch [aria-pressed="true"]:focus-visible,
 #journalCalendar .journal-calendar-day[aria-pressed="true"]:focus-visible { outline-color:var(--bg); }
 
 #journalSplit[data-journal-view=calendar] { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--journal-gap,16px); }
