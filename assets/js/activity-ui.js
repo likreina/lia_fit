@@ -167,8 +167,8 @@ function fillTypes() {
   if (cur && ACTS.some(a => a.k === cur)) $('#a_type').value = cur;
 }
 const segSport = sp => hasField(sp, 'segments');
-const segRow = (sp, x = {}) => `<div class="aseg"${sp==='swim'&&x.style?' data-recorded-style="'+esc(x.style)+'"':''}><label class="f">${sportOf(sp).du === 'm' ? 'Метров' : 'Км'}<input class="a_sm" inputmode="decimal" value="${x.m ? esc(fmt(sp === 'swim' ? x.m : x.m / 1000)) : ''}" placeholder="${sp === 'swim' ? '100' : '1'}"></label><label class="f">Время<input class="a_ss" inputmode="numeric" value="${x.s ? mmss(x.s) : ''}" placeholder="мм:сс"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать отрезок">✕</button></div>`;
-const holdRow = (x = {}) => `<div class="aseg"><label class="f">Поза или упражнение<input class="a_hn" maxlength="40" value="${esc(x.name || '')}" placeholder="Планка"></label><label class="f">Секунд<input class="a_hs" inputmode="numeric" value="${esc(x.s || '')}" placeholder="60"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать позу">✕</button></div>`;
+const segRow = (sp, x = {}) => `<div class="aseg"${sp==='swim'&&x.style?' data-recorded-style="'+esc(x.style)+'"':''}><label class="f">${sportOf(sp).du === 'm' ? 'Метров' : 'Км'}<input autocomplete="off" class="a_sm" inputmode="decimal" value="${x.m ? esc(fmt(sp === 'swim' ? x.m : x.m / 1000)) : ''}" placeholder="${sp === 'swim' ? '100' : '1'}"></label><label class="f">Время<input autocomplete="off" class="a_ss" inputmode="numeric" value="${x.s ? mmss(x.s) : ''}" placeholder="мм:сс"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать отрезок">✕</button></div>`;
+const holdRow = (x = {}) => `<div class="aseg"><label class="f">Поза или упражнение<input class="a_hn" maxlength="40" value="${esc(x.name || '')}" placeholder="Планка"></label><label class="f">Секунд<input autocomplete="off" class="a_hs" inputmode="numeric" value="${esc(x.s || '')}" placeholder="60"></label><button type="button" class="ghost sm" data-segdel aria-label="Убрать позу">✕</button></div>`;
 function renderBlk(a = {}) {
   const k = $('#a_type').value, sp = KIND_SPORT[k] || 'other', b = (a.blocks || [])[0];
   let h = '';
@@ -191,7 +191,7 @@ function renderBlk(a = {}) {
       <div id="a_wodf">${wodFields(r.mode || 'amrap', r)}</div><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
   } else if (sp === 'combat') {
     const r = b?.kind === 'rounds' ? b : {n: '', work: 180, rest: 60};
-    h = `<fieldset class="ablk"><legend>Раунды</legend><div class="arow"><label class="f">Раундов<input id="a_rn" inputmode="numeric" value="${r.n || ''}" placeholder="6"></label><label class="f">Раунд<input id="a_rw" inputmode="numeric" value="${mmss(r.work)}" placeholder="3:00"></label><label class="f">Отдых<input id="a_rr" inputmode="numeric" value="${mmss(r.rest)}" placeholder="1:00"></label></div><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
+    h = `<fieldset class="ablk"><legend>Раунды</legend><div class="arow"><label class="f">Раундов<input autocomplete="off" id="a_rn" inputmode="numeric" value="${r.n || ''}" placeholder="6"></label><label class="f">Раунд<input autocomplete="off" id="a_rw" inputmode="numeric" value="${mmss(r.work)}" placeholder="3:00"></label><label class="f">Отдых<input autocomplete="off" id="a_rr" inputmode="numeric" value="${mmss(r.rest)}" placeholder="1:00"></label></div><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
   } else if (hasField(sp, 'holds')) {
     const items = b?.kind === 'holds' ? b.items : [{}];
     h = `<fieldset class="ablk"><legend>Позы и удержания <small>необязательно</small></legend><div id="a_segs">${items.map(holdRow).join('')}</div><button type="button" class="link" data-holdadd>+ Поза</button><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;

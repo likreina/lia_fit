@@ -35,6 +35,7 @@ const copy = {
   coach:['План тренера','Coach’s plan','Trainerplan'], previous:['Прошлый раз','Last time','Letztes Mal'],
   record:['Рекорд','Record','Rekord'], suggested:['Совет','Suggestion','Vorschlag'],
   mismatch:['Прошлый результат несопоставим','Previous result is not comparable','Der vorherige Eintrag ist nicht vergleichbar'],
+  mismatchNd:['В прошлый раз не отмечено, сколько было гантелей: одна или две. Вес не подставлен.','Last time it was not noted whether you used one dumbbell or two. No weight was filled in.','Beim letzten Mal war nicht vermerkt, ob eine oder zwei Kurzhanteln. Kein Gewicht übernommen.'],
   mismatchWhy:['Другой зал, оборудование или условия. Вес не подставлен.','Different gym, equipment or conditions. No weight was filled in.','Anderes Studio, Gerät oder andere Bedingungen. Kein Gewicht übernommen.'],
   placeholders:['Серые цифры — из прошлого раза. Они не считаются выполнением, пока ты не отметишь подход.','Grey numbers are from last time. They do not count until you mark the set.','Graue Zahlen stammen vom letzten Mal. Sie zählen erst nach dem Abhaken.'],
   implementWeight:['Вес одной гантели, кг','Weight of one dumbbell, kg','Gewicht je Hantel, kg'],

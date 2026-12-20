@@ -82,8 +82,9 @@
 #lv .ux04 .lv-exercise-strip {
   grid-area:strip; display:flex; gap:8px; align-items:start; min-width:0;
   padding:8px; border-bottom:1px solid var(--line); background:var(--bg);
-  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin;
+  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; scroll-padding-inline:8px;
 }
+@media (max-width:899px) { #lv .ux04 .lv-exercise-strip::-webkit-scrollbar { display:none; } }
 #lv .ux04 .lv-strip-label { display:none; }
 #lv .ux04 .lv-exercise-strip button {
   display:grid; align-content:center; gap:1px; text-align:left; flex:0 0 auto;
@@ -264,7 +265,7 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
     grid-template:"strip head footer" var(--lv-header) "strip main footer" minmax(0,1fr) / 280px minmax(0,1fr) minmax(0,320px);
   }
   #lv .ux04 .lv-exercise-strip {
-    display:flex; flex-direction:column; align-items:stretch; overflow:auto; gap:3px; padding:12px;
+    display:flex; flex-direction:column; align-items:stretch; overflow:auto; gap:3px; padding:12px; scrollbar-width:thin;
     border-bottom:0; border-inline-end:1px solid var(--line);
   }
   #lv .ux04 .lv-strip-label { display:block; margin:4px 0; color:var(--mute); font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }

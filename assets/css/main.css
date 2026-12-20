@@ -1796,6 +1796,8 @@ details:not([open]) > .morel{display:none}
 /* ---- новая версия сайта (D-08) ---- */
 .updbar{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
 .updbar button{background:var(--bg);color:var(--ink);border:0}
+/* во время тренировки плашка закрывала кнопку «Подход готов»; обновление всё равно ждёт конца записи */
+html:has(#lv.on) .updbar{display:none}
 @media(min-width:900px){.updbar{inset-inline:auto 24px;bottom:24px;max-width:420px}}
 
 }

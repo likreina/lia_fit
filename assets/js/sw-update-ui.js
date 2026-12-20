@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 export function installServiceWorkerUpdate(liveActive) {
   // офлайн-режим: сервис-воркер есть только в собранном сайте (scripts/build.js)
   // D-08: новая версия включается только когда ни в одной вкладке нет незавершённой работы:
@@ -11,7 +12,8 @@ export function installServiceWorkerUpdate(liveActive) {
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../sw.js',{scope:'../'}).then(reg=>{if(!reg)return;
     let bar=null,asked=false;
     const show=busy=>{if(!bar){bar=document.createElement('div');bar.className='updbar';bar.setAttribute('role','status');document.body.appendChild(bar)}
-      bar.innerHTML=busy?'Новая версия загружена — включится, когда закончишь запись.':'Новая версия готова. <button type="button" class="sm" data-upd>Обновить</button>';
+      bar.replaceChildren();const text=document.createElement('span');text.textContent=tr(busy?'Новая версия загружена — включится, когда закончишь запись.':'Новая версия готова.');bar.append(text);
+      if(!busy){const b=document.createElement('button');b.type='button';b.className='sm';b.dataset.upd='';b.textContent=tr('Обновить');bar.append(b)}
       bar.querySelector('[data-upd]')?.addEventListener('click',()=>apply(true))};
     const apply=async reload=>{if(!reg.waiting)return;if(await busyAll()){show(true);return}asked=reload;reg.waiting.postMessage('skip')};
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});

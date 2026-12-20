@@ -3591,3 +3591,7 @@ Alle als erledigt markieren
 Als Zeile eingeben: 5×12, 6×10
 Gewichtsschritt für Vorschläge und ±-Tasten
 Arbeitssatz
+Eine neue Version ist bereit.
+Aktualisieren
+Eine neue Version ist geladen. Sie wird aktiv, sobald du den Eintrag beendest.
+Demo

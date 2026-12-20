@@ -129,7 +129,7 @@ period.setAttribute('aria-label',text('Период'));period.querySelector('.pb
 for(const [id,label] of [['91','3 месяца'],['365','Год'],['all','Всё время'],['custom','Свои даты']])presets.querySelector('[data-bp="'+id+'"]').textContent=text(label);
 $('#bper').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b)return;bPer=b.dataset.bp;try{localStorage.setItem('lia_bper',bPer)}catch(x){}delete $('#bw').dataset.drawn;renderBody()});
 for(const id of ['bp_f','bp_t'])$('#'+id).addEventListener('change',()=>{bpF=$('#bp_f').value;bpT=$('#bp_t').value;delete $('#bw').dataset.drawn;renderBody()});
-$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см<input id="bx_${k}" inputmode="decimal"></label>`).join('');
+$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см<input autocomplete="off" id="bx_${k}" inputmode="decimal"></label>`).join('');
 $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>C.dismiss($('#bv'));
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.be)openB(C.B().find(m=>m.id===t.dataset.be));
