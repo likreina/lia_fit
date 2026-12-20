@@ -254,7 +254,7 @@ function applyCorrection(e,k) {
   if(invalidHold.has(copy)){ $('#lv_say').textContent=ux('holdInvalid');focusFields(S.list.indexOf(e),k);return;}
   if(!(num(copy.value.r)>0)){ $('#lv_say').textContent=ux('validation');focusFields(S.list.indexOf(e),k);return;}
   if(copy.badWeight){$('#lv_say').textContent=ux('invalidWeight');focusFields(S.list.indexOf(e),k,'w');return;}
-  Object.assign(copy.set,{w:copy.value.w,r:copy.value.r});closeCorrection();save();feedback('correctionSaved');
+  Object.assign(copy.set,{w:copy.value.w,r:copy.value.r,k:copy.value.k||'n'});closeCorrection();save();feedback('correctionSaved');
 }
 export const liveActive = () => !!S;
 export function liveOverview() {
@@ -558,7 +558,8 @@ function exHTML(e, i) {
       <button type="button" class="ghost ic" data-more="${i}" aria-expanded="false" aria-controls="lvmenu-${i}" aria-label="${esc(t('Ещё: {0}',e.ex))}">⋯</button></span></div>
     <div class="lvmenu" id="lvmenu-${i}" hidden>
       ${kindAt>=0?`<div class="lvmgrp" role="group" aria-label="${esc(t('Тип подхода {0}',kindAt+1))}"><span class="lvmcap">${esc(t('Тип подхода {0}',kindAt+1))}</span>
-        ${['n','w','d'].map(k=>`<button type="button" class="chip" data-set-kind="${k}" data-k="${kindAt}" aria-pressed="${(e.sets[kindAt].k||'n')===k}" ${e.sets[kindAt].done?'disabled':''}>${esc(tr(SET_NAME[k]))}</button>`).join('')}</div>`:''}
+        ${(()=>{const set=e.sets[kindAt], edit=editFor(e,set), cur=(edit?edit.value.k:set.k)||'n';
+          return ['n','w','d'].map(k=>`<button type="button" class="chip" data-set-kind="${k}" data-k="${kindAt}" aria-pressed="${cur===k}" ${set.done&&!edit?'disabled':''}>${esc(tr(SET_NAME[k]))}</button>`).join('');})()}</div>`:''}
       <div class="lvmgrp" role="group" aria-label="${esc(tr('Подходы'))}"><span class="lvmcap">${esc(tr('Подходы'))}</span>
         <button type="button" class="ghost sm" data-all="${i}">${esc(tr('Отметить все выполненными'))}</button>
         <button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">${esc(tr('Записать строкой: 5×12, 6×10'))}</button>
@@ -1185,6 +1186,14 @@ export function initLive(ctx) {
     if(b.hasAttribute('data-step-reset')&&correction?.session!==S){setStep(ex,null);focusIn(i,'[data-stp]');return;}
     if(b.dataset.ok!=null){mark(ex,+b.dataset.ok,'table');return;}
     if(b.dataset.wd!=null||b.dataset.repStep!=null){changeStep(ex,+b.dataset.k,b.dataset.wd!=null?'w':'r',+(b.dataset.wd??b.dataset.repStep));return;}
+    // TR-02: у выполненного подхода тип меняется только в режиме правки этого подхода и сохраняется вместе с весом и повторами
+    if (b.dataset.setKind != null && correction?.session===S) {
+      const k=+b.dataset.k, s=ex.sets[k], kind=b.dataset.setKind, edit=editFor(ex,s);
+      if(!edit||!Object.hasOwn(SET_T,kind)){$('#lv_say').textContent=ux('pendingCorrection');return;}
+      edit.value.k=kind;render();focusIn(i,'[data-more]');
+      $('#lv_say').textContent=`Подход ${k + 1}: ${SET_T[kind]}`;
+      return;
+    }
     if(correction?.session===S&&!b.hasAttribute('data-more')){
       $('#lv_say').textContent=ux('pendingCorrection');return;
     }
