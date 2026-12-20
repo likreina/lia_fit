@@ -652,7 +652,9 @@ function render() {
   info.hidden=!gym.disabled;info.textContent=gym.disabled?ux('gymLock'):'';
   $('#lv_prog').textContent=progTxt();
   $('#lv_exercises').innerHTML=exerciseNavHtml(S.list,S.list.indexOf(st.entry));
+  homeEntry();
   $('#lv_list').innerHTML=S.list.map(exHTML).join('');
+  if(replaceAt>=0)entryUnder($('#lv_list').children[replaceAt]);
   const next=nextExerciseIndex(st.entry);
   $('#lv_next').innerHTML=showNext(S.list[next],next);
   $('#lv_empty').hidden=!!S.list.length;
@@ -882,7 +884,11 @@ function addEx(name) {
   const li = $('#lv_list').children[at];
   li?.querySelector('h3')?.focus({preventScroll:true});
 }
-function resetReplace() { replaceAt = -1;delete $('#lv_entry').dataset.from; $('#lv_q').placeholder = 'Поиск: присед, жим, мост…'; $('#lv_qb').textContent = 'Добавить упражнение'; }
+function resetReplace() { replaceAt = -1;delete $('#lv_entry').dataset.from; $('#lv_q').placeholder = 'Поиск: присед, жим, мост…'; $('#lv_qb').textContent = 'Добавить упражнение'; homeEntry(); }
+// Поле «Чем заменить» стоит сразу под названием заменяемого упражнения: в конце списка (под «Далее»)
+// его не видно, когда открыта клавиатура. После замены или отмены поле возвращается на место.
+function homeEntry() { const entry = $('#lv_entry'), next = $('#lv_next'); if (entry && next && entry.previousElementSibling !== next) next.after(entry); }
+function entryUnder(li) { const head = li?.querySelector('.lvh'); if (head) head.after($('#lv_entry')); }
 
 function apply(a) {
   S = a?.cur || null; DR = Array.isArray(a?.drafts) ? a.drafts : [];
@@ -1098,7 +1104,9 @@ export function initLive(ctx) {
   // Safari при открытых подсказках (datalist) по Enter только выбирает подсказку и форму не отправляет —
   // упражнение добавлялось лишь со второго нажатия. Если отправки не было, отправляем сами.
   let qSent = false;
-  $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); qSent = true; addEx($('#lv_q').value); });
+  // поле поиска может стоять внутри карточки упражнения (замена): его нажатия и отправка не доходят до обработчиков списка
+  $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); qSent = true; addEx($('#lv_q').value); });
+  $('#lv_entry').addEventListener('click', e => { if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); });
   $('#lv_q').addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.isComposing) return;
     qSent = false;
@@ -1248,6 +1256,7 @@ export function initLive(ctx) {
     }
     if (b.dataset.rep != null) {
       replaceAt = i; li.querySelector('.lvmenu').hidden = true; $('#lv_q').placeholder = `Чем заменить «${ex.ex}»?`; $('#lv_qb').textContent = 'Заменить';
+      entryUnder(li);
       revealEntry(`#lv_list [data-i="${i}"] [data-rep]`); $('#lv_say').textContent = `Выбери упражнение вместо «${ex.ex}»`;
       return;
     }

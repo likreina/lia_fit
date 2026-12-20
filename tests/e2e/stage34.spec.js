@@ -333,10 +333,14 @@ test('активная тренировка: замена видна, ввод �
   // кнопки ↑ ↓ ✕ спрятаны в «⋯», название упражнения — во всю ширину
   await expect(ex.locator('[data-up]')).toBeHidden();
   await ex.locator('[data-rep]').click();
+  // поле «Чем заменить» — в карточке заменяемого упражнения, сразу под названием, а не в конце списка
+  await expect(ex.locator('#lv_q')).toBeFocused();
+  expect(await ex.locator('.lvh + #lv_entry').count()).toBe(1);
   await page.locator('#lv_q').fill('Тяга гантели в наклоне');
   await page.locator('#lv_q').press('Enter');
   await expect(ex.locator('h3')).toHaveText('Тяга гантели в наклоне');
   await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы/);
+  expect(await page.locator('#lv_next + #lv_entry').count()).toBe(1);
   await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead .lvwc')).toHaveText('Вес, кг на руку');
   // шаг веса — явная кнопка с выбором
