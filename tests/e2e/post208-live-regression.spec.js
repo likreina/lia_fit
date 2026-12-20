@@ -139,3 +139,22 @@ test('A1.1: активная тренировка различает вес га
   await expect(current.locator('[data-cond="nd"]')).toHaveCount(0);
   expect(repo.puts).toHaveLength(0);
 });
+
+test('при плане тренера прошлый вес с тем же числом повторов подставлен серым', async ({page, repo}) => {
+  const ex = 'Верхний блок, обратный хват';
+  repo.data.workouts = [{id: 'qa-same-reps', date: '2026-12-10', gym: 'A', items: [{ex, w: 33, r: 20, s: 3, sets: rows(33, 20)}]}];
+  await page.addInitScript(ex => {
+    const cur = {t0: Date.now(), gym: 'A', list: [{
+      ex, plan: {s: 3, r: 20},
+      sets: Array.from({length: 3}, () => ({w: '', r: 20, k: 'n', done: false}))
+    }]};
+    localStorage.setItem('lia_live', JSON.stringify({ts: Date.now(), cur, drafts: []}));
+  }, ex);
+  await withToken(page);
+  await page.goto('/app/');
+  await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
+  const w = page.locator('#lv [data-f=w]').first();
+  await expect(w).toHaveValue('');
+  await expect(w).toHaveAttribute('placeholder', '33');
+  await expect(w).not.toHaveAttribute('data-weight-required', '');
+});

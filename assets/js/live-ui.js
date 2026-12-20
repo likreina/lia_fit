@@ -594,7 +594,9 @@ function exHTML(e, i) {
     ${e.sets.map((s,k)=>{
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
-      const needWeight=!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0;
+      // Прошлый вес подставляется серым и при плане тренера (решение владельца 20.12), но только для того же числа повторов:
+      // вес с 5 повторов к плану на 20 не подставляется, его вводят сами.
+      const needWeight=!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0&&Number(pv.r)!==Number(pp.r);
       const placeholderW=!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
       const holdText=timed?invalidHold.get(buffer||s):undefined;
       const shownReps=timed?holdText??formatHoldDuration(source.r):source.r;
