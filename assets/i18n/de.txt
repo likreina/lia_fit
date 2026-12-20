@@ -3571,6 +3571,7 @@ Vergleichbares Training
 Ziel: {0} × {1}
 Nach dem Eintrag vom {0}: {1} kg × {2} Wdh.
 mehr Wiederholungen
+länger gehalten
 schwerer als geplant
 weniger Unterstützung
 Ruhetage
