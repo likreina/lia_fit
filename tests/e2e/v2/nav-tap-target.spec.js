@@ -19,7 +19,11 @@ for (const size of [{width: 375, height: 667}, {width: 390, height: 844}]) {
     await expect(links.first()).toBeVisible();
     for (const href of await links.evaluateAll(as => as.map(a => a.getAttribute('href')))) {
       await page.locator(`#dock .rail > a[href="${href}"]`).click();
-      await page.mouse.wheel(0, 2000);
+      // прокрутка в самый низ без колёсика мыши: mobile WebKit его не поддерживает
+      await page.evaluate(() => {
+        for (const el of [document.scrollingElement, ...document.querySelectorAll('main, main *')])
+          if (el && el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) || el === document.scrollingElement) el.scrollTop = el.scrollHeight;
+      });
       expect(await covered(page), href).toEqual([]);
     }
     expect(errors).toEqual([]);
