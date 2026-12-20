@@ -28,3 +28,15 @@ test('обратные скручивания: прямая и наклонна�
   assert.equal(resolve({ex: 'Обратные скручивания на наклонной скамье'}).vid, 'incline');
   assert.equal(resolve({ex: 'Обратные скручивания'}).fid, 'reverse_crunch');
 });
+
+test('TR-03: смена варианта после последнего подхода — новая строка для следующего подхода, сделанное не меняется', async () => {
+  const {liveItems, setCond} = await import('../../assets/js/live-core.js');
+  const list = [{ex: 'Обратные скручивания на прямой скамье', wt: 'total', sets: [{r: 15, w: '', done: true}, {r: 15, w: '', done: true}]}];
+  const before = liveItems(list);
+  const at = setCond(list, 0, 'vid', 'incline');
+  assert.equal(at, 1);
+  assert.deepEqual(liveItems(list), before, 'пустая строка не попадает в запись и не меняет нагрузку');
+  assert.equal(list[0].vid, undefined);
+  assert.equal(list[1].vid, 'incline');
+  assert.deepEqual(list[1].sets.map(s => s.done), [false]);
+});
