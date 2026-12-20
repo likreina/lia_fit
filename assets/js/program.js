@@ -292,7 +292,11 @@ const fmtKg = v => String(Math.round(v * 100) / 100).replace('.', ',');
 export function planWorkout(p, slot, W, gym = null, o = {}) {
   const day = p.days[slot.d];
   return day.items.map((it, k) => {
-    const pl = planAt(it, slot.w), ex = it.ex || it.src, P = resolve(it), strict = Object.keys(reqOf(it)).length > 0;
+    const pl = planAt(it, slot.w), P = resolve(it), strict = Object.keys(reqOf(it)).length > 0;
+    // Пункт плана предлагается в том варианте, который владелица делала за него в прошлый раз
+    // (то же упражнение тренера, другой вариант того же семейства): совет по весу — по этому варианту.
+    // Если тренер задал обязательные условия, вариант не меняется.
+    const ex = (!strict && doneVariant(p, it, k, slot.d, W, P.fid)) || it.ex || it.src;
     // Предлагаем только строку этого дня плана, не последний вариант семейства из другого дня.
     // История влияет на вес только для того же упражнения (или точного синонима) с условиями тренера.
     const fam = W.flatMap(w => (w.items || []).map((i, ii) => ({i, ii})).filter(({i}) => !i.wu && sameExerciseName(i.ex,ex) && resolve(i).fid === P.fid && (!strict || !reqMiss(it, i).length)).map(({i, ii}) => ({...i, date: w.date, gym: w.gym, wid: w.id, ii})))
@@ -324,6 +328,24 @@ export function planWorkout(p, slot, W, gym = null, o = {}) {
 
     };
   });
+}
+
+// Вариант, сделанный за пункт плана в последней связанной с программой тренировке: запись с тем же
+// идентификатором пункта, с тем же текстом тренера или единственное упражнение того же семейства
+// в тот же день программы. Только то же семейство (fid) — замена на другое упражнение сюда не входит.
+export function doneVariant(p, it, k, d, W, fid) {
+  if (!fid) return null;
+  const byId = new Map((W || []).map(w => [w.id, w]));
+  const id = planId(it, k), same = i => !i.wu && resolve(i).fid === fid;
+  const done = (p.done || []).map(x => ({x, w: byId.get(x.wid)})).filter(o => o.w)
+    .sort((a, b) => (a.w.date < b.w.date ? 1 : a.w.date > b.w.date ? -1 : 0));
+  for (const {x, w} of done) {
+    const items = (w.items || []).filter(same);
+    const hit = items.find(i => i.pi && i.pi === id) || (it.src ? items.find(i => i.src === it.src) : null) ||
+      (x.d === d && items.length === 1 ? items[0] : null);
+    if (hit?.ex) return hit.ex;
+  }
+  return null;
 }
 
 // R-06: обязательные условия назначения — только то, что тренер указал явно: снаряд или тренажёр в названии

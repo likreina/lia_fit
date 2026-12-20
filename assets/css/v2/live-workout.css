@@ -288,4 +288,8 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 
 #lv .ux04 .lv-reference-row { flex:0 0 100%; min-width:0; justify-content:space-between; align-items:flex-start; box-sizing:border-box; }
 #lv .ux04 .lv-reference-row span { display:flex; flex-wrap:wrap; gap:4px 8px; min-width:0; }
-#lv .ux04 .lv-reference-row span:last-child { justify-content:flex-end; }
+#lv .ux04 .lv-reference-row span:last-child { justify-content:flex-end; text-align:end; flex:1 1 auto; }
+/* Подпись строки («Прошлый раз · 05.12:») — в одну строку со значком; переносится только значение справа */
+#lv .ux04 .lv-reference-row { flex-wrap:wrap; column-gap:12px; }
+#lv .ux04 .lv-reference-row span:first-child { flex:none; flex-wrap:nowrap; align-items:center; white-space:nowrap; max-width:100%; }
+@media (max-width:380px) { #lv .ux04 .lv-reference-row span:first-child { white-space:normal; } }

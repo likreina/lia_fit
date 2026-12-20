@@ -3584,3 +3584,10 @@ Rest day marked
 Rest day removed
 Marked in the programme schedule.
 Train anyway
+No external weight — target {0} reps
+No external weight — progress by reps
+Set {0} type
+Mark all as done
+Enter as a line: 5×12, 6×10
+Weight step for suggestions and ± buttons
+Working
