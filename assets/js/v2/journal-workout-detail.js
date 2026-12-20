@@ -91,7 +91,7 @@ export function renderJournalStrengthDetail(w,machines,can,named){
   }).join('');
   return `<article class="panel wkc work-detail journal-training${w.arch?' arch':''}" data-id="${id}">
     <div class="journal-training-summary">
-      ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}${gym?`<p class="note">${esc(gym)}</p>`:''}
+      ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}${gym?`<p class="note">${esc(t('Зал «{0}»',gym))}</p>`:''}
       ${w.arch?tag('tarch','архив','Архив: видно в истории, но не учитывается в советах, рекордах и целях'):''}${w.preg?tag('tpreg','🤰 беременность','Тренировка во время беременности'):''}
       ${facts.length?`<dl class="journal-facts">${facts.map(([label,value])=>`<div><dt>${esc(tr(label))}</dt><dd>${esc(tr(value))}</dd></div>`).join('')}</dl>`:''}
     </div>

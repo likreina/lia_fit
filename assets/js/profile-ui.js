@@ -181,7 +181,7 @@ export function renderProfile() {
       ${row('Тренировок', W.length ? String(W.length) : '')}
       ${row('Первая', wd.length ? dD(wd[0]) : '')}
       ${row('Последняя', wd.length ? dD(wd[wd.length - 1]) : '')}
-      ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)}<small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
+      ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)} <small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
     </dl>
   </section>`);
 }

@@ -3595,3 +3595,4 @@ A new version is ready.
 Update
 A new version is downloaded. It will turn on when you finish the entry.
 Demo
+Gym “{0}”
