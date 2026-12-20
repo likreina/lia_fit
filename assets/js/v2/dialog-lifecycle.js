@@ -11,12 +11,12 @@ export function createDialogLifecycle({getShell,RM,refreshLiveTimer,restoreExerc
     document.documentElement.classList.toggle('lock',!!ov);
     $('header').inert=!!ov;for(const el of document.body.children)if(!/^(SCRIPT|DATALIST)$/.test(el.tagName)&&!['msg','leave'].includes(el.id))el.inert=!!ov&&el!==ov}
   // системная кнопка «Назад» (Android) и свайп назад (iOS) закрывают верхнее окно, а не уводят со страницы
-  function openOv(ov){
+  function openOv(ov,opener=document.activeElement){
     const shell=getShell();
     if(ov.classList.contains('on')&&!ov.classList.contains('out')){shell.refreshCard(ov);return}
     if(ov.classList.contains('out')){
       clearTimeout(ov._ct);ov.classList.remove('out');
-    }else overlayFocus.set(ov,document.activeElement);
+    }else overlayFocus.set(ov,opener);
     ov.classList.add('on');trap(ov);shell.open(ov)
   }
   // now — закрыть без анимации и не возвращать фокус (дальше фокус уходит в другое место)

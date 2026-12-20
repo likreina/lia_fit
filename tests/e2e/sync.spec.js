@@ -24,6 +24,12 @@ async function addWorkout(page, date) {
   await row.locator('.fr').fill('8');
   await page.locator('#form button[type=submit]').click();
   await expect(page).toHaveURL(/#journal$/);
+}
+
+// The pending sync chip is in flow above the Journal. Assert the injected
+// sync outcome before opening the row, so the chip cannot move the tap target
+// between Playwright's hit test and the WebKit click.
+async function openWorkout(page, date) {
   const localDate = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(date));
   const entry = page.locator(`#wk [data-week-start="${journalCivilWeek(date).start}"] [data-card]`, {
     has: page.locator('.journal-meta', {hasText: new RegExp(`^${localDate} ${date.slice(0, 4)}(?: ·|$)`)}),
@@ -49,6 +55,7 @@ for (const [status, text] of [[500, 'GitHub не отвечает'], [429, 'GitH
     expect(st.hits).toBeGreaterThan(0);
     expect(await pending(page)).toBeGreaterThan(0);
     expect(count(repo, '2030-02-01')).toBe(0);
+    await openWorkout(page, '2030-02-01');
     // после перезагрузки запись не пропала
     const openedWorkout = page.url();
     await page.reload();
@@ -75,6 +82,7 @@ test('конфликт 409: дневник скачивается заново, 
   expect(st.hits).toBe(1);
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(repo.data.workouts).toHaveLength(DATA.workouts.length + 1);
+  await openWorkout(page, '2030-02-02');
 });
 
 test('нет доступа к lia_fit-data: старое публичное место не читается, данные на устройстве', async ({page, repo, errors}) => {
@@ -100,6 +108,7 @@ test('без сети: запись ждёт, при появлении сети
   await addWorkout(page, '2030-02-03');
   await expect(page.locator('#st')).toContainText('Нет интернета');
   expect(repo.puts.length).toBe(before);
+  await openWorkout(page, '2030-02-03');
   offline = false;
   await context.setOffline(false);
   await expect.poll(() => count(repo, '2030-02-03')).toBe(1);
@@ -131,16 +140,21 @@ test('R-13: два устройства, очередь, конфликт вер
     // Обе вкладки получили одну версию. Вторая пишет до получения изменений первой.
     await addWorkout(page, '2030-03-01');
     await expect.poll(() => count(repo, '2030-03-01')).toBe(1);
+    await expect(page.locator('#st')).toHaveAttribute('data-sync', 'synced');
+    await openWorkout(page, '2030-03-01');
     await page.goBack();
     await expect(page).toHaveURL(/#journal$/);
     await expect(page.locator('#workoutCard')).toBeHidden();
     await addWorkout(b, '2030-03-02');
     await expect.poll(() => count(repo, '2030-03-02')).toBe(1);
     expect(conflicts).toBeGreaterThan(0);
+    await expect(b.locator('#st')).toHaveAttribute('data-sync', 'synced');
+    await openWorkout(b, '2030-03-02');
     expired = true;
     await addWorkout(page, '2030-03-03');
     await expect(page.locator('#st')).toContainText('Ключ доступа не подошёл');
     expect(await pending(page)).toBeGreaterThan(0);
+    await openWorkout(page, '2030-03-03');
     await expect(page.locator('#st')).toBeVisible();
     await page.locator('#st').click();
     await page.locator('#tk').fill('renewed-test');
@@ -152,9 +166,12 @@ test('R-13: два устройства, очередь, конфликт вер
     expired = false;
     await b.reload();
     await expect(b.locator('#st')).toContainText('Сохранено');
-    for (const date of ['2030-03-01', '2030-03-02', '2030-03-03']) {
-      expect(count(repo, date)).toBe(1);
-      for (const p of [page, b]) await expect.poll(() => p.evaluate(d => JSON.parse(localStorage.lia_fit_v1).filter(w => w.date === d).length, date)).toBe(1);
-    }
+    const dates = ['2030-03-01', '2030-03-02', '2030-03-03'];
+    expect(dates.map(date => count(repo, date))).toEqual([1, 1, 1]);
+    // Check each device's cached diary in a single browser round trip.
+    await Promise.all([page, b].map(p => expect.poll(() => p.evaluate(expectedDates => {
+      const workouts = JSON.parse(localStorage.lia_fit_v1);
+      return expectedDates.map(date => workouts.filter(w => w.date === date).length);
+    }, dates)).toEqual([1, 1, 1])));
   } finally { await other.close(); }
 });

@@ -15,17 +15,25 @@ import {createWorkoutMachineForm} from './workout-machine-form.js';
 // On resize, the journal may rebuild Edit or move it into the desktop action menu.
 export function restoreMovedWorkoutEditOpener(opener,refreshJournal){
   const id=opener?.dataset?.ed,card=document.querySelector('#workoutCard');
-  if(!id||!card||card.hidden||card.dataset.workout!==id||document.documentElement.dataset.tab!=='journal')return false;
-  // Render for the current breakpoint before resolving the focus target.
-  // Its media-query notification can still be queued when the dialog closes.
-  refreshJournal();
-  // A width change can rebuild the inline Edit button or move actions into the desktop menu.
-  const focus=[card.querySelector('#workoutDetailBody [data-ed="'+CSS.escape(id)+'"]'),
-    card.querySelector('#workoutDetailActions #routeMore')].find(el=>el?.getClientRects().length);
-  if(!focus)return false;
-  // Preserve scroll for the same opener; reveal a replacement as needed.
-  focus.focus(focus===opener?{preventScroll:true}:undefined);
-  return document.activeElement===focus;
+  const sameCard=()=>card&&!card.hidden&&card.dataset.workout===id&&document.documentElement.dataset.tab==='journal';
+  if(!id||!sameCard())return false;
+  function restore(){
+    if(!sameCard())return;
+    // The media-query notification can still be queued as the dialog closes.
+    refreshJournal();
+    const focus=[card.querySelector('#workoutDetailBody [data-ed="'+CSS.escape(id)+'"]'),
+      card.querySelector('#workoutDetailActions #routeMore')].find(el=>el?.getClientRects().length);
+    if(focus&&document.activeElement!==focus)
+      focus.focus({preventScroll:focus===opener});
+  }
+  restore();
+  // WebKit can keep focus on a now-hidden editor field through the next frame.
+  // Retry only from that editor or the body, not after the user moved elsewhere.
+  requestAnimationFrame(()=>{
+    const active=document.activeElement;
+    if((active===document.body||active?.closest('#ov'))&&!document.querySelector('.ov.on,dialog[open]'))restore();
+  });
+  return true;
 }
 
 // The editor owns dialog state and controls; the app supplies routes and persistence callbacks.
@@ -56,12 +64,12 @@ export function createWorkoutEditor({
     query:$,getWorkouts,today,loadWatch,renderGymPick,workoutRow,renum,initRows,
     snapshotEdit,setEditSnapshot:value=>{editSnapshot=value},refreshDumbbells,loadDraft,openOv,isMobile,
   });
-  function openEd(w,copy,pre,hook,calendar=null){
+  function openEd(w,copy,pre,hook,calendar=null,opener){
     saveHook=hook||null;
     calendarForm=calendar;
     editId=w&&!copy?w.id:null;
     captureDraft();
-    const result=prepareManualWorkoutEditor({w,pre,editId,calendar});
+    const result=prepareManualWorkoutEditor({w,pre,editId,calendar,opener});
     refreshManualWorkoutHistory();
     return result;
   }
