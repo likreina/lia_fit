@@ -13,7 +13,7 @@ export function createBulkDumbbellClarification({getWorkouts,change,flash,openFi
         const k=ndApplicable(getWorkouts(),undo);
         if(!k){flash(tr('Отменять нечего: эти записи уже изменены после уточнения'));return}
         if(!change(undo,true)){flash(tr('Не удалось сохранить на устройстве'));return}
-        flash(k<n?t9n('Уточнение отменено в {0} из {1} записей, остальные уже изменены после него',k,n):tr('Уточнение отменено'))}});
+        flash(k<n?t9n('Отмена выполнена для {0} из {1} записей. Остальные уже изменились.',k,n):tr('Уточнение отменено'))}});
       return true});
   };
 }

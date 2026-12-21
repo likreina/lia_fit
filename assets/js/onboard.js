@@ -83,7 +83,7 @@ export function openOnboard(edit) {
     : 'Это исходная точка: от неё будут считаться изменения веса и замеров.';
   $('#onb_ok').checked = !!ls.get('lia_disc');
   $('#onb_err').textContent = '';
-  $('#onbvt').textContent = P.onb ? 'Анкета' : 'Давай познакомимся';
+  $('#onbvt').textContent = P.onb ? 'Анкета' : 'Настрой дневник';
   // в анкете есть своё согласие — плашку на это время прячем
   $('#discb').hidden = true;
   C.openOv($('#onbv'));

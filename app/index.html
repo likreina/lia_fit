@@ -132,7 +132,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="msum" id="msum"></p>
   <div class="mhint" id="mhint"></div>
   <div class="mgrid">
-    <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Давность</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p></div>
+    <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Когда была нагрузка</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p></div>
     <div class="panel mresults"><div class="mlist" id="mlist"></div></div>
     <div class="panel" id="mdetail"></div>
   </div>
@@ -219,8 +219,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <section class="band" id="tab-journal" hidden><div class="wrap">
   <div class="journalToolbar">
   <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" tabindex="-1" hidden></div>
-  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><details class="xmore"><summary class="ghost sm">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" id="jlive">Начать тренировку</button><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Загрузить из файла или текста</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
-  <details class="jfilt"><summary>Период и сводка</summary>
+  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><details class="xmore"><summary class="ghost sm">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" id="jlive">Начать тренировку</button><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Импорт из файла или текста</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
+  <details class="jfilt"><summary>Даты и итоги</summary>
   <section class="panel jsumbox" aria-labelledby="jsh">
     <div class="phd"><div><h3 id="jsh">Сводка и фильтр по датам</h3><p class="note jsumh">Выбери даты для журнала и сводки. По умолчанию сводка охватывает последние 4 недели.</p></div><span class="note" id="jc"></span></div>
     <div class="jbar">
@@ -378,7 +378,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Длительность<input id="a_min" autocomplete="off" placeholder="45 или 25:30" aria-describedby="a_err"></label><label class="f" id="a_kmw">Км<input autocomplete="off" id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
       <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
       <div class="f"><span class="lb" id="a_rpel">Оцени усилие от 1 до 10 (RPE)</span><div class="chips arpe" id="a_rpe" role="group" aria-labelledby="a_rpel"></div></div>
-      <div class="arow"><label class="f">ккал с часов<input autocomplete="off" id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Пульс ср.<input autocomplete="off" id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
+      <div class="arow"><label class="f">ккал с часов<input autocomplete="off" id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Средний пульс, уд/мин<input autocomplete="off" id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
       <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
     </form>
     <div hidden><dl id="a_sum"></dl><div id="a_list"></div></div>
@@ -463,7 +463,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <form class="lvq" id="lv_qf" role="search"><label class="sr" for="lv_q">Найти упражнение</label><input id="lv_q" list="lv_names" autocomplete="off" placeholder="Поиск: присед, жим, мост…"><button type="submit" id="lv_qb">Добавить упражнение</button></form>
     <datalist id="lv_names"></datalist>
     <datalist id="bandlist"><option value="Оранжевая / жёлтая резинка (2–15 кг)"></option><option value="Красная резинка (5–22 кг)"></option><option value="Фиолетовая резинка (12–36 кг)"></option><option value="Зелёная резинка (17–54 кг)"></option><option value="Синяя / чёрная резинка (23–77 кг)"></option></datalist>
-    <details class="lvwatch"><summary>Данные с часов (по желанию)</summary><fieldset class="lvfin"><legend class="sr">Данные с часов</legend><label class="f">ккал<input id="lv_kc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Пульс ср.<input id="lv_hr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="lv_hm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset></details>
+    <details class="lvwatch"><summary>Данные с часов (по желанию)</summary><fieldset class="lvfin"><legend class="sr">Данные с часов</legend><label class="f">ккал<input id="lv_kc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Средний пульс, уд/мин<input id="lv_hr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="lv_hm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset></details>
     <div class="lvfoot">
     <div id="lv_hold" class="acts" role="group" aria-label="Таймер удержания" hidden><span>Удержание <b id="lv_hold_value" role="timer">00:00</b></span><button id="lv_hold_start" type="button" class="ghost" data-hold-clock="start">Начать отсчёт</button><button id="lv_hold_stop" type="button" class="ghost" data-hold-clock="stop" hidden>Подставить время</button><button id="lv_hold_cancel" type="button" class="ghost" data-hold-clock="cancel" hidden>Сбросить отсчёт</button></div>
     <div class="lvrest" id="lv_rest" hidden><div class="lvrb"><i id="lv_rbar"></i></div><span><span id="lv_rl2">Отдых</span> <b id="lv_rv">1:30</b></span><button type="button" class="ghost" data-rpause id="lv_rpause" aria-keyshortcuts="Control+Shift+Space Meta+Shift+Space">Пауза</button><button type="button" class="ghost" data-rd="30" aria-label="Отдых на 30 секунд больше">+30 с</button><button type="button" class="ghost" data-rskip>Стоп</button></div>
@@ -515,7 +515,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <p class="note" id="qmsg" aria-live="polite">Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.</p>
     </div>
     <div class="rows" id="rows"></div>
-    <fieldset class="lvfin fwatch"><legend>Длительность и данные с часов (по желанию)</legend><label class="f">Минут<input id="fdur" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">ккал<input id="fkc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Пульс ср.<input id="fhr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="fhm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
+    <fieldset class="lvfin fwatch"><legend>Длительность и данные с часов (по желанию)</legend><label class="f">Минут<input id="fdur" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">ккал<input id="fkc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Средний пульс, уд/мин<input id="fhr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="fhm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
     <p class="note">Упражнения с одинаковым названием могут относиться к разным тренажёрам. Уточни зал и оборудование перед сравнением. Дробный вес можно ввести через запятую.</p>
     <div class="dfoot">
       <button type="button" id="addrow">+ Упражнение</button>
@@ -698,7 +698,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot"><button type="button" class="ghost" id="dj_back" hidden>← Назад</button><span class="acts"><button type="button" class="ghost" id="dj_cancel">Отмена</button><button type="button" id="dj_go">Распознать</button><button class="primary" type="submit" id="dj_ok" hidden>Загрузить</button></span></div>
 </form></div>
 <div class="ov" id="onbv" role="dialog" aria-modal="true" aria-labelledby="onbvt"><form class="dlg onbdlg" id="onbform" novalidate>
-  <h2 id="onbvt" tabindex="-1">Давай познакомимся</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <h2 id="onbvt" tabindex="-1">Настрой дневник</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div id="onb_s1" class="onbs1">
     <p class="onbstep"><span>Шаг 1 из 2</span><i aria-hidden="true"><b style="width:50%"></b></i></p>
     <h3 class="onbq">Каким спортом ты занимаешься?</h3>
@@ -728,7 +728,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="f wfull"><span class="lb" id="onb_goall">Цель</span><div class="chips onbch" role="group" aria-labelledby="onb_goall" id="onb_goal"></div></div>
     <label class="f wfull">Активность<select id="onb_act"></select></label>
     <div class="f wfull" data-onb-strength><span class="lb" id="onb_expl">Опыт тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_expl" id="onb_exp"></div></div>
-    <div class="f wfull" data-onb-strength><span class="lb" id="onb_wgl">Тренировок в неделю — цель</span><div class="chips onbch" role="group" aria-labelledby="onb_wgl" id="onb_wg"></div></div>
+    <div class="f wfull" data-onb-strength><span class="lb" id="onb_wgl">Цель на неделю, тренировок</span><div class="chips onbch" role="group" aria-labelledby="onb_wgl" id="onb_wg"></div></div>
     <div class="f wfull" data-onb-strength><span class="lb" id="onb_model">Как тренируешься</span><div class="chips onbch" role="group" aria-labelledby="onb_model" id="onb_mode"></div></div>
   </div></fieldset>
   <div id="onb_sport_options"></div>

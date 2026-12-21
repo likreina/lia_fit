@@ -141,7 +141,7 @@ export function actCard(a, can, kg) {
     const extra=detail(a,{journal:true}).replace(/^ · /,'');
     const facts=[
       ['Время',dur],['Дистанция',dist],['Ккал',k?`${a.kcal>0?'':'≈ '}${nf(k)}`:''],
-      ['Пульс ср.',a.hr>0?nf(a.hr):''],['RPE',a.rpe>0?nf(a.rpe):''],
+      ['Средний пульс, уд/мин',a.hr>0?nf(a.hr):''],['RPE',a.rpe>0?nf(a.rpe):''],
       ['Интенсивность',LVL.find(x=>x[0]===a.lvl)?.[1]],
     ];
     return `<article class="panel wkc wact work-detail" data-aid="${id}">

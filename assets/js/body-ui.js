@@ -49,8 +49,8 @@ export function renderBody(){if(!C)return;
   const wAll=ser('w'),wP=inP(wAll);
   empty.hidden=rows.length>0;
   if(!rows.length)C.setHTML(empty,L.length?
-    `<h3>${text('За выбранный период замеров нет')}</h3><p class="note">${text('Выбери другой период, чтобы увидеть записи.')}</p>`:
-    `<h3>${text('Замеров пока нет')}</h3><p class="note">${text('Вес, талия, бёдра — что удобно. Изменения появятся со второго замера.')}</p>
+    `<h3>${text('За выбранный период замеров нет')}</h3><p class="note">${text('Выбери другой период.')}</p>`:
+    `<h3>${text('Замеров пока нет')}</h3><p class="note">${text('Добавь вес или любой замер. После второй записи можно будет сравнить результаты.')}</p>
       ${C.canWrite()?`<button type="button" class="primary" data-body-empty-add>${text('Записать замер')}</button>`:''}`);
   $('#bw').closest('.bwpan').hidden=rows.length===0;
   const table=$('#btb').closest('.tscroll');
@@ -119,7 +119,7 @@ const cancel=$('#bcancel');form.querySelector('[type=submit]').after(cancel);
 const period=$('#bper'),empty=document.createElement('section'),hint=document.createElement('p');
 empty.id='uxBodyEmpty';empty.className='panel ux-body-empty';empty.hidden=true;period.after(empty);
 empty.addEventListener('click',e=>{if(e.target.closest('[data-body-empty-add]'))openB(null)});
-hint.id='uxBodyOne';hint.className='note';hint.textContent=text('Один замер — изменение появится со второго.');hint.hidden=true;$('#bw').closest('.fig').after(hint);
+hint.id='uxBodyOne';hint.className='note';hint.textContent=text('Пока один замер. Изменение появится после второго.');hint.hidden=true;$('#bw').closest('.fig').after(hint);
 const table=$('#btb').closest('.tscroll'),title=table.previousElementSibling;
 title.id='uxBodyRecords';title.textContent=text('Записи за период');table.setAttribute('role','region');table.setAttribute('aria-labelledby',title.id);table.tabIndex=0;
 const presets=period.querySelector('.chips');for(const [id,label] of [['30','Месяц'],['7','Неделя']]){

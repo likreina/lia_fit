@@ -1,7 +1,7 @@
 import {test,expect} from './fixtures.js';
 
 const pages=[
-  ['ru','/','Дневник тренировок, питания и прогресса — STREBIVO','Веди дневник тренировок, отслеживай рабочие веса, рекорды и нагрузку на мышцы. Записывай питание и замеры тела. На телефоне и компьютере.','Тренировки, питание и восстановление — в одном дневнике','og.jpg'],
+  ['ru','/','Дневник тренировок, питания и прогресса — STREBIVO','Веди дневник тренировок, отслеживай рабочие веса, рекорды и нагрузку на мышцы. Записывай питание и замеры тела. На телефоне и компьютере.','Дневник тренировок и питания','og.jpg'],
   ['en','/en/','Workout Log, Nutrition & Progress Tracker — STREBIVO','Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.','Workouts, nutrition and recovery — in one log','og.en.jpg'],
   ['de','/de/','Trainingstagebuch für Training und Ernährung – STREBIVO','Dokumentiere dein Training, Gewichte und Bestleistungen. Behalte Muskelbelastung, Ernährung und Körpermaße im Blick – direkt im Browser.','Training, Ernährung und Regeneration – in einem Tagebuch','og.de.jpg'],
 ];

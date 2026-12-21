@@ -8,7 +8,7 @@ const workouts=['2026-12-01','2026-12-02','2026-12-03','2026-12-07'].map((date,i
   id:'qa-recovery-'+i,date,gym:'Synthetic gym',items:[{ex:i===3?'Подтягивания в гравитроне':'Ягодичный мост',s:1,r:8,w:42}],
 }));
 const strings={
-  ru:['Обозначения графика','Чем выше точка, тем лучше самочувствие','Нет отметки — не ноль','Тренировка','Сила по фазам цикла','Фаза','% от лучшего','Тренировок','Менструальная','Фолликулярная','Мало данных','Предыдущий день'],
+  ru:['Обозначения графика','Чем выше точка, тем лучше самочувствие','Пропуски не учитываем','Тренировка','Сила по фазам цикла','Фаза','% от лучшего','Тренировок','Менструальная','Фолликулярная','Мало данных','Предыдущий день'],
   en:['Chart legend','Height: poor → excellent','Missing entry, not zero','Workout','Strength by cycle phase','Phase','% of best result','Workouts','Menstrual','Follicular','Not enough data','Previous day'],
   de:['Diagrammlegende','Höhe: schlecht → ausgezeichnet','Kein Eintrag, nicht null','Training','Kraft nach Zyklusphase','Phase','% vom Bestwert','Trainings','Menstruation','Follikelphase','Nicht genügend Daten','Vorheriger Tag'],
 };
@@ -83,7 +83,7 @@ test('Q4 · each 28-day subscale independently requires 7 marks',async({page,rep
   await expect(sleep.locator('[data-level]')).toHaveCount(28);
   await expect(sleep.locator('[data-level=missing]')).toHaveCount(21);
   await expect(sleep).toContainText('7 / 28');await expect(sleep).toContainText('Предварительно');
-  await expect(energy).toContainText('6 / 28');await expect(energy).toContainText('Покажем, когда появится неделя отметок');
+  await expect(energy).toContainText('6 / 28');await expect(energy).toContainText('Итоги появятся после недели отметок');
   await expect(energy.locator('[data-level]')).toHaveCount(0);
   expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
 });

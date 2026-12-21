@@ -45,7 +45,7 @@ async function assertDates(page){
 }
 
 for(const [width,height,lang,label] of [
-  [320,568,'ru','Период и сводка'],
+  [320,568,'ru','Даты и итоги'],
   [390,844,'de','Zeitraum und Übersicht'],
 ]){
   test('UX-05 · filtered deep links leave list and calendar interactive · '+lang,async({page,repo,errors},info)=>{

@@ -12,11 +12,11 @@ test('UX-22 · local first run can skip, act in the empty journal and return to 
   });
   await page.addInitScript(()=>localStorage.setItem('lia_lang','ru'));
   await page.goto('/app/#journal');
-  const onboarding=page.getByRole('dialog',{name:'Давай познакомимся'});
+  const onboarding=page.getByRole('dialog',{name:'Настрой дневник'});
   await expect(onboarding).toBeVisible();
   await onboarding.getByRole('button',{name:'Позже',exact:true}).click();
   await expect(onboarding).toBeHidden();
-  const start=page.locator('#wk .journal-empty').getByRole('button',{name:'Загрузить из файла или текста',exact:true});
+  const start=page.locator('#wk .journal-empty').getByRole('button',{name:'Импорт из файла или текста',exact:true});
   await expect(start).toBeVisible();
   await start.click();
   await expect(page.locator('#djv')).toBeVisible();
@@ -52,7 +52,7 @@ test('UX-22 · choosing a sport is sufficient without entering personal measurem
     localStorage.setItem('lia_tok','synthetic-onboard-token');
   });
   await page.goto('/app/');
-  const onboarding=page.getByRole('dialog',{name:'Давай познакомимся'});
+  const onboarding=page.getByRole('dialog',{name:'Настрой дневник'});
   await expect(onboarding).toBeVisible();
   await onboarding.locator('[data-osp=run]').click();
   await onboarding.locator('#onb_next').click();

@@ -464,7 +464,7 @@ export function programCompletion(pr, nw) {
 export function programCompletionReceipt(pr, nw) {
   const p = progs().find(x => x.id === pr.id);
   if (!(p?.done || []).some(x=>x.w===pr.w&&x.d===pr.d&&x.wid===nw.id)) {
-    C.flash('Тренировка записана, но программу не удалось обновить.');
+    C.flash('Тренировка сохранена. Проверь программу — обновить её не удалось.');
     return;
   }
   if (p.status === 'done') C.flash(`🎉 Программа «${p.name}» пройдена! Итоги — на вкладке «Программа»`);
@@ -554,7 +554,7 @@ function programPDF(p) {
       rows: M.items.map(i => [`${esc(i.name)}<small>${esc(i.head)}</small>`, i.single ? printReportResult(i) : esc(i.first), i.single ? '—' : printReportResult(i), c(i.cls, reportMetricText(i) || i.verdict, i.metrics.length ? '' : i.tonPct)])},
     {h: tr('История вариантов'), cols: [[tr('Упражнение')], [tr('Вариант')], [tr('Тренировок'), 'n'], [tr('Было → стало')], [tr('Динамика')]],
       rows: M.items.filter(i => i.history).flatMap(i => i.vars.map(v => [esc(i.name), `${esc(v.name)}${v.note ? `<small>${esc(v.note)}</small>` : ''}${v.sub ? `<small>${esc(tr('замена'))}: <span${literalName(v.ex)}>${esc(v.ex)}</span></small>` : ''}`, String(v.n), v.n > 1 ? `${esc(v.first)} → ${printReportResult(v)}` : printReportResult(v), c(v.cls, reportMetricText(v) || v.change, v.metrics.length ? '' : v.tonPct)]))},
-    ...(M.subs.length ? [{h: tr('Замены'), cols: [[tr('Назначено')], [tr('Фактически')], [tr('Тренировок'), 'n'], [tr('Возврат')]], rows: M.subs.map(x => [esc(x.orig), esc(x.sub), String(x.n), x.back ? tr('вернулась к исходному') : '—'])}] : [])],
+    ...(M.subs.length ? [{h: tr('Замены'), cols: [[tr('По плану')], [tr('Фактически')], [tr('Тренировок'), 'n'], [tr('Возврат')]], rows: M.subs.map(x => [esc(x.orig), esc(x.sub), String(x.n), x.back ? tr('вернулась к исходному') : '—'])}] : [])],
     notes: esc(tr(PERIOD_NOTE)),
   });
 }

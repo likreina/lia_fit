@@ -113,7 +113,7 @@ export function createDiaryPersistence({
         if(!data&&(large||W.length||B.length||pend.length))throw new Error('Existing diary unavailable');
         // F2: копия загружена поверх версии base; если файл с тех пор изменили на другом устройстве — не перезаписывать молча
         if(data&&tok&&conflictOf(pend,sha)){const first=!restoreHeld;held=true;restoreHeld=true;refreshRestoreUi();
-          setSt(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве'),true);
+          setSt(tr('В облаке есть изменения с другого устройства. Копия не отправлена.'),true);
           if(first)flash(tr('Копия не отправлена. На другом устройстве изменили дневник. Верни прежний дневник или замени облачную версию копией.'),{label:tr('Выбрать версию'),fn:openActions});break}
         // правки, сделанные пока идёт запись, не теряются: из очереди убираем только отправленные
         const n0=pend.length;

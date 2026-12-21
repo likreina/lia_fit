@@ -33,7 +33,7 @@ export function renderJournalPanel({query:$,setHTML,workouts:W,profile:PR,jSp,jA
       ${canWrite?`<div class="journal-empty-actions">
         <button type="button" class="primary" data-journal-empty="start">${esc(tr('Начать тренировку'))}</button>
         <button type="button" class="ghost" data-journal-empty="past">${esc(tr('Записать прошлую тренировку'))}</button>
-        <button type="button" class="link" data-journal-empty="import">${esc(tr('Загрузить из файла или текста'))}</button>
+        <button type="button" class="link" data-journal-empty="import">${esc(tr('Импорт из файла или текста'))}</button>
       </div>`:''}</section>`
     : `<div class="empty"><b>${esc(tr(filt?'За эти даты тренировок нет':'Нет тренировок с этим фильтром'))}</b>
       <button type="button" class="ghost" data-journal-empty="reset">${esc(tr('Сбросить'))}</button></div>`;

@@ -80,7 +80,7 @@ export function renderJournalStrengthDetail(w,machines,can,named){
   const ton=workoutTon(w),unsure=workoutTonUnsure(w),cards=journalExerciseGroups(items);
   const facts=[
     ['Упражнения',items.length?String(items.length):''],['Время',duration],
-    ['Ккал',w.kcal>0?fmt(w.kcal):''],['Пульс ср.',w.hr>0?fmt(w.hr):''],
+    ['Ккал',w.kcal>0?fmt(w.kcal):''],['Средний пульс, уд/мин',w.hr>0?fmt(w.hr):''],
     ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0||unsure?[ton>0?fmtTon(ton):'',unsure?tr(`тоннаж неполный: ${unsure} без числа гантелей`):''].filter(Boolean).join(' · '):''],
   ].filter(([,value])=>value);
   let offset=0;

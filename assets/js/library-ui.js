@@ -114,7 +114,7 @@ export function renderLibrary(){
 
 const cardAddLabel={ru:'Добавить в тренировку',en:'Add to workout',de:'Zum Training hinzufügen'};
 const addDraftCopy={
-  ru:['Сначала закончи текущую тренировку.','Продолжить тренировку','Есть незавершённый черновик. Новое упражнение пока не добавлено.','Продолжить черновик','Не удалось проверить черновик. Новая запись не открыта.'],
+  ru:['Сначала закончи текущую тренировку.','Продолжить тренировку','Есть незавершённый черновик. Новое упражнение пока не добавлено.','Продолжить черновик','Не удалось проверить черновик. Попробуй открыть его ещё раз.'],
   en:['Finish your current workout first.','Continue workout','An unfinished draft already exists. This exercise was not added.','Continue draft','Could not check the draft. No new workout was opened.'],
   de:['Beende zuerst dein laufendes Training.','Training fortsetzen','Es gibt einen offenen Entwurf. Die Übung wurde noch nicht hinzugefügt.','Entwurf fortsetzen','Der Entwurf konnte nicht geprüft werden. Es wurde kein neues Training geöffnet.'],
 };

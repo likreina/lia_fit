@@ -122,12 +122,12 @@ export function renderOverview(){if(!C)return;
   const title=running?'live':foodOnly?'nutrition':completed.length>1?'multiple':completed.length===1?'done':
     restToday?'rest':program?.state||(latest?'self':noHistory?'new':'unplanned');
   const action=(label,attrs)=>can?`<button type="button" class="primary today-day-action" ${attrs}>${esc(label)}</button>`:'';
-  const start=()=>sport?action(t('Записать: {0}',sportLabel()),'data-qa="sport"'):action('Начать тренировку','data-qa="live"');
+  const start=()=>sport?action(t('Записать · {0}',sportLabel()),'data-qa="sport"'):action('Начать тренировку','data-qa="live"');
   const foodHiddenNote='<p class="today-hidden-note">Питание скрыто с «Сегодня» · <button type="button" class="ghost sm" data-qa="today-prefs">Настроить</button></p>';
   const hero=running?`<div class="today-running">
       <p class="ovpk"><span class="today-running-dot" aria-hidden="true"></span><span>Тренировка идёт</span><span aria-hidden="true"> · </span><span id="today-running-time">${esc(running.elapsed)}</span></p>
       <p class="ovpt">${esc(running.title)}</p>
-      <p class="note today-running-progress"><span id="today-running-sets">${esc(t('{0} из {1} подходов',running.done,running.total))}</span><span id="today-running-exercise"${running.exercise?'':' hidden'}> <span aria-hidden="true">·</span> <span data-current-live-exercise>${running.exercise?esc(t('Сейчас: {0}',running.exercise)):''}</span></span></p>
+      <p class="note today-running-progress"><span id="today-running-sets">${esc(t('Подходы · {0} из {1}',running.done,running.total))}</span><span id="today-running-exercise"${running.exercise?'':' hidden'}> <span aria-hidden="true">·</span> <span data-current-live-exercise>${running.exercise?esc(t('Сейчас: {0}',running.exercise)):''}</span></span></p>
       ${action('Продолжить тренировку','data-qa="live"')}
     </div>`:foodOnly?(prefs.food==='hide'?foodHiddenNote:todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true})):
     scheduled&&scheduled.sport!=='strength'?`<div class="ovplan"><p class="ovpt">${esc(scheduled.time+' · '+sportOf(scheduled.sport).n)}</p>${action('Начать тренировку',`data-qa="scheduled-sport" data-slot="${esc(scheduled.key)}"`)}</div>`:
@@ -136,7 +136,7 @@ export function renderOverview(){if(!C)return;
     title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
       <p class="note today-first-intro">Выбери, с чего начать. Остальное можно настроить позже.</p>
       <ol class="today-first-steps">
-        <li>${can?`<button type="button" data-qa="w"><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></button>`:`<span><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></span>`}</li>
+        <li>${can?`<button type="button" data-qa="w"><b>Запиши первую тренировку</b><small>Можно добавить и прошлую тренировку</small></button>`:`<span><b>Запиши первую тренировку</b><small>Можно добавить и прошлую тренировку</small></span>`}</li>
         <li><a href="#profile"><b>Задай цель на неделю</b><small>Сколько раз в неделю хочешь тренироваться?</small></a></li>
         <li><a href="#program"><b>Загрузи программу тренера</b><small>Если у тебя есть готовый план</small></a></li>
       </ol>
@@ -147,7 +147,7 @@ export function renderOverview(){if(!C)return;
       // необязательна; если её нет, фактом остаётся дата последней тренировки.
       const reference=!sport?(sw||pastWorkouts.reduce((last,w)=>!last||w.date>last.date?w:last,null)):null;
       const names=(reference?.items||[]).map(i=>i.ex).filter(Boolean).slice(0,3);
-      const label=sport?t('Записать: {0}',sportLabel()):'Начать тренировку';
+      const label=sport?t('Записать · {0}',sportLabel()):'Начать тренировку';
       return `<div class="ovplan today-self"><p class="ovpk">По прошлым тренировкам</p>
         <p class="ovpt">${esc(t('Последняя тренировка: {0}',dLong(latest.date)))}</p>
         ${names.length?`<p class="note">${esc([reference.date===latest.date?'':dLong(reference.date),gymName(reference.gym),names.join(', ')].filter(Boolean).join(' · '))}</p>`:''}

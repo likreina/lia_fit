@@ -33,11 +33,11 @@ async function boot(page,repo,{width,height,lang,theme,programs=[p0]}){
 }
 
 for(const [width,height,lang,theme,week,assignment,weight,skip] of [
-  [320,568,'ru','light','Неделя 2','Назначено','12,5 кг','Пропущено: 1'],
+  [320,568,'ru','light','Неделя 2','По плану','12,5 кг','Пропущено: 1'],
   [390,844,'de','dark','Woche 2','Vorgegeben','12,5 kg','Übersprungen: 1'],
   [768,1024,'en','light','Week 2','Prescribed','12.5 kg','Skipped: 1'],
   [1024,768,'de','light','Woche 2','Vorgegeben','12,5 kg','Übersprungen: 1'],
-  [1280,800,'ru','dark','Неделя 2','Назначено','12,5 кг','Пропущено: 1'],
+  [1280,800,'ru','dark','Неделя 2','По плану','12,5 кг','Пропущено: 1'],
   [1920,1080,'de','dark','Woche 2','Vorgegeben','12,5 kg','Übersprungen: 1'],
 ]){
   test(`UX08 keeps real slot and archive layout · ${width} ${lang} ${theme}`,async({page,repo,errors},info)=>{

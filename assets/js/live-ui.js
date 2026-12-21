@@ -634,7 +634,7 @@ function setStep(ex, v) {
   const m=stepsMap(), key=stepKey(ex);
   if (v===null) delete m[key];else m[key]=v;
   if (!persistPreference('stepByMachine',key,v,SKEY,JSON.stringify(m))) {
-    $('#lv_say').textContent=tr('Не удалось сохранить настройки тренировки.');return;
+    $('#lv_say').textContent=tr('Настройки тренировки не сохранены. Попробуй ещё раз.');return;
   }
   // подсказку и ещё не сделанные подходы с ней — под новый шаг
   if (ex.rec && ex.rec.w > 0) { const old = ex.rec.w, nr = recFor(ex); ex.rec = nr; if (nr) { for (const s of ex.sets) if (!s.done && num(s.w) === old) s.w = nr.w; } save(); }
@@ -719,7 +719,7 @@ export function renderTimer() {
   const todayTime=$('#today-running-time'), todaySets=$('#today-running-sets');
   if(todayTime&&todaySets&&!document.querySelector('#tab-progress')?.hidden){
     const card=liveOverview();
-    displayText(todayTime,card.elapsed);displayText(todaySets,t('{0} из {1} подходов',card.done,card.total));
+    displayText(todayTime,card.elapsed);displayText(todaySets,t('Подходы · {0} из {1}',card.done,card.total));
     const detail=$('#today-running-exercise');
     if(detail){
       const name=card.exercise?t('Сейчас: {0}',card.exercise):'';
@@ -887,7 +887,7 @@ function commitFinish(lease) {
   C.onLocal();
   C.receipt(t('Тренировка сохранена · {0} мин',mins),{label:tr('Поделиться'),fn:()=>shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
   if(prog&&(C.programCompletionReceipt||C.progDone)){
-    try{(C.programCompletionReceipt||C.progDone)(prog,w);}catch{C.flash(tr('Тренировка записана, но программу не удалось обновить.'));}
+    try{(C.programCompletionReceipt||C.progDone)(prog,w);}catch{C.flash(tr('Тренировка сохранена. Проверь программу — обновить её не удалось.'));}
   }
   for(const p of prsOf(records,w).slice(0,3))C.flash(`🏆 ${tr('Рекорд')}: ${p.ex} — ${prTxt(p)}`);
 }
@@ -1029,7 +1029,7 @@ export function initLive(ctx) {
   $('#lv_rl').addEventListener('change',e=>{
     const seconds=Number(e.target.value);
     if (!persistPreference('restSeconds',null,seconds,RKEY,String(seconds))) {
-      $('#lv_say').textContent=tr('Не удалось сохранить настройки тренировки.');
+      $('#lv_say').textContent=tr('Настройки тренировки не сохранены. Попробуй ещё раз.');
     }
     syncRestControls();
   });
@@ -1037,7 +1037,7 @@ export function initLive(ctx) {
     const enabled=e.target.checked;
     const ok=persistPreference('autoRest',null,enabled,AKEY,enabled?'1':'0');
     syncRestControls();
-    $('#lv_say').textContent=tr(ok?(enabled?'Таймер отдыха включён':'Таймер отдыха выключен'):'Не удалось сохранить настройки тренировки.');
+    $('#lv_say').textContent=tr(ok?(enabled?'Таймер отдыха включён':'Таймер отдыха выключен'):'Настройки тренировки не сохранены. Попробуй ещё раз.');
   });
   $('#lv_rbtn').onclick=e=>{
     if(!S)return;
@@ -1065,7 +1065,7 @@ export function initLive(ctx) {
       delete all[key];
       if (persistPreference('restByVariant',key,null,RMAP,JSON.stringify(all))) {
         $('#lv_rsel').hidden=true;$('#lv_rbtn').setAttribute('aria-expanded','false');$('#lv_rbtn').focus();
-      } else $('#lv_say').textContent=tr('Не удалось сохранить настройки тренировки.');
+      } else $('#lv_say').textContent=tr('Настройки тренировки не сохранены. Попробуй ещё раз.');
       return;
     }
     const b=e.target.closest('[data-rs]');if(!b||!S)return;

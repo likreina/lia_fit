@@ -28,11 +28,11 @@ for(const [width,height] of [[390,844],[1280,800]]){
       expect(dimensions.x+dimensions.width).toBeLessThanOrEqual(width);
     }
     if(process.env.DOT_ARCHIVE_VISUAL_EVIDENCE) await page.screenshot({path:info.outputPath(`archive04-empty-${width}.png`),scale:'css'});
-    await card.getByRole('button',{name:'Загрузить из файла или текста'}).click();
+    await card.getByRole('button',{name:'Импорт из файла или текста'}).click();
     await expect(page.locator('#djv')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#djv')).toBeHidden();
-    await expect(card.getByRole('button',{name:'Загрузить из файла или текста'})).toBeFocused();
+    await expect(card.getByRole('button',{name:'Импорт из файла или текста'})).toBeFocused();
     await card.getByRole('button',{name:'Записать прошлую тренировку'}).click();
     await expect(page.locator('#spkv')).toBeVisible();
     await page.keyboard.press('Escape');

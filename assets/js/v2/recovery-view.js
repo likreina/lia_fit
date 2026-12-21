@@ -23,7 +23,7 @@ function moodLegend(){
   const copy=historyCopy();
   return `<ul class="rx-mood-legend" aria-label="${copy.legend}">
     <li><i class="rx-key-height" aria-hidden="true"></i>${copy.height}</li>
-    <li><i class="rx-key-missing" aria-hidden="true"></i>${text('Нет отметки — не ноль')}</li>
+    <li><i class="rx-key-missing" aria-hidden="true"></i>${text('Пропуски не учитываем')}</li>
     <li><i class="rx-key-training" aria-hidden="true"></i>${text('Тренировка')}</li>
   </ul>`;
 }
@@ -36,7 +36,7 @@ function strengthHTML(title,rows,phase=false){
     const enough=row.n>=RECOVERY_WORKOUTS&&row.str!=null;
     return `<tr><th scope="row">${index>=0?`<i class="rx-phase-key" data-phase="${index+1}" aria-hidden="true"></i>`:''}<span class="rx-strength-name">${esc(name)}</span></th>
       <td>${enough?`${esc(fmt(Math.round(row.str*100)))} %`:'—'}</td><td>${row.n}${enough?'':`<small>${text('Мало данных')}</small>`}</td></tr>`;
-  }).join('')}</tbody></table></div><p class="note rx-strength-method">${text('Это совпадение по датам, а не причина.')}</p></section>`;
+  }).join('')}</tbody></table></div><p class="note rx-strength-method">${text('Совпадение по датам не объясняет причину изменений.')}</p></section>`;
 }
 export const recoveryLinkHTML=()=>`<a class="rx-link" href="#recovery">${text('Восстановление')}</a>`;
 
@@ -55,17 +55,17 @@ export function recoveryHTML(facts,selected,latest){
     const count=facts.scaleCounts[key];
     return `<div data-rx-scale="${key}">${under(name,`${count} / ${RECOVERY_DAYS}`)}
       ${count>=RECOVERY_MARKS?`<p class="note">${text('Предварительно')}</p>`+strip(facts.days.map(x=>pill(x,key)).join('')):
-      `<p class="note">${text('Покажем, когда появится неделя отметок')}</p>`}</div>`;
-  }).join(''):`<p class="note">${text('Покажем, когда появится неделя отметок')}</p>
+      `<p class="note">${text('Итоги появятся после недели отметок')}</p>`}</div>`;
+  }).join(''):`<p class="note">${text('Итоги появятся после недели отметок')}</p>
     ${SCALES.map(([key,name])=>under(name,`${facts.scaleCounts[key]} / ${RECOVERY_DAYS}`)).join('')}`;
   const button=(delta,label,off)=>`<button type="button" class="ghost" data-rx-day="${delta}" aria-label="${text(label)}"${off?' disabled':''}>${delta<0?'‹':'›'}</button>`;
   return head+`<div class="rx-grid${hasScales?' rx-grid-full':''}"><section class="rx-card"><h3>${text('Настроение')}</h3>
   ${under('Отмечено дней',`${facts.marked} / ${RECOVERY_DAYS}`)}${mood}${moodLegend()}
   <div class="rx-day" role="group" aria-label="${text('Настроение')}">${button(-1,'Предыдущий день',position<=0)}
-    <output role="status" aria-live="polite">${esc([d(row.date),selectedMood?text(selectedMood):text('Нет отметки — не ноль'),row.trained?text('Тренировка'):'',...selectedScales].filter(Boolean).join(' · '))}</output>
+    <output role="status" aria-live="polite">${esc([d(row.date),selectedMood?text(selectedMood):text('Пропуски не учитываем'),row.trained?text('Тренировка'):'',...selectedScales].filter(Boolean).join(' · '))}</output>
     ${button(1,'Следующий день',position>=facts.days.length-1)}</div></section>
   <section class="rx-card rx-scales"><h3>${text('Сон, энергия, мышцы, стресс')}</h3>${scopes}</section></div>
-  ${facts.strength?strengthHTML('Сила в дни с разной оценкой',facts.strength.moods):`<section class="rx-card"><h3>${text('Сила в дни с разной оценкой')}</h3><p class="note">${text('Мало данных')} · ${facts.observations} / ${RECOVERY_MARKS}</p></section>`}
+  ${facts.strength?strengthHTML('Сила и самочувствие',facts.strength.moods):`<section class="rx-card"><h3>${text('Сила и самочувствие')}</h3><p class="note">${text('Мало данных')} · ${facts.observations} / ${RECOVERY_MARKS}</p></section>`}
   ${!facts.cycleOn?`<section class="rx-card"><h3>${text('Цикл не отслеживается')}</h3><p class="note">${text('История самочувствия доступна и без цикла.')}</p></section>`:facts.strength?strengthHTML('Сила по фазам цикла',facts.strength.phases,true):''}`;
 }
 
@@ -73,7 +73,7 @@ export function fillRecoveryEmpty(root){
   const target=root.querySelector('[data-rx-empty]');
   if(!target||target.firstChild)return;
   target.append(createRecoveryEmptyCard(root.ownerDocument,{
-    heading:text('Отметок самочувствия нет'),explanation:text('Отмечай настроение на «Сегодня» — здесь появится история. Нули не рисуем.'),
+    heading:text('Пока нет отметок самочувствия'),explanation:text('Отметь самочувствие на экране «Сегодня». Здесь появится история.'),
     actionLabel:text('Отметить сейчас'),todayHref:'#progress',
   }));
 }

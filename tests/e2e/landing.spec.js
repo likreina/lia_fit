@@ -5,7 +5,7 @@ test.describe('лендинг', () => {
   test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toHaveText('Тренировки, питание и восстановление — в одном дневнике');
+    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
     const cta = page.locator('.hero-copy a.primary');
     await expect(cta).toHaveAttribute('href', 'app/');
     for (const img of await page.locator('.shots img').all()) {
@@ -77,7 +77,7 @@ test.describe('перенаправления', () => {
     await openProfileActions(page);
     await page.locator('#mnp').getByRole('link', {name: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Тренировки, питание и восстановление — в одном дневнике');
+    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
   });
 });
 
@@ -134,7 +134,7 @@ test.describe('лендинг на других языках', () => {
       await expect(p).toHaveURL(/\/$/);
       await p.waitForLoadState('networkidle');
       await expect(p.locator('html')).toHaveAttribute('lang', 'ru');
-      await expect(p.locator('h1')).toHaveText('Тренировки, питание и восстановление — в одном дневнике');
+      await expect(p.locator('h1')).toHaveText('Дневник тренировок и питания');
       await expect(p).toHaveTitle("Дневник тренировок, питания и прогресса — STREBIVO");
       await expect(p.locator('.shots img').first()).toHaveAttribute('src', /app-desktop-light\.webp/);
       // перейти на свой язык можно в один шаг — переключателем
@@ -152,7 +152,7 @@ test.describe('лендинг на других языках', () => {
     expect(await page.evaluate(() => localStorage.getItem('lia_lang'))).toBe('de');
     await page.locator('#langsel').selectOption('ru');
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Тренировки, питание и восстановление — в одном дневнике');
+    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
   });
 
   // SEO-04: язык задаёт адрес. Сохранённый выбор другого языка не уводит с явно открытой версии.

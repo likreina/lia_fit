@@ -58,7 +58,7 @@ export function programNextHTML({program,slot,progress,items,dayName,risk,action
     ${progress.skipped?`<p class="ux08-skip-note"><b>${esc(c.skipped(progress.skipped))}</b> · ${esc(c.skippedNote)}</p>`:''}
     <ol class="pglist ux08-exercises">${rows.map(({name,details,hint,guidance,risk},i)=>`<li>
       <div class="ux08-ex-name"><span aria-hidden="true">${i+1}.</span> ${literal(catalogEntry(name)?tr(name):name,'strong')}${risk}</div>
-      ${details?`<p class="ux08-assigned">${clip}<span>${esc(tr('Назначено'))}: <b>${esc(details)}</b></span></p>`:''}
+      ${details?`<p class="ux08-assigned">${clip}<span>${esc(tr('По плану'))}: <b>${esc(details)}</b></span></p>`:''}
       ${hint?`<p class="note ux08-load-hint">${esc(hint)}</p>`:guidance?`<p class="note ux08-load-reference" translate="no">${esc(guidance)}</p>`:''}
     </li>`).join('')}</ol>${actions?`<div class="ux08-actions">${actions}</div>`:''}</section>`;
 }

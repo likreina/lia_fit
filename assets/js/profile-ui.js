@@ -34,7 +34,7 @@ export function openLegacyFix() {
       const k = fixApplicable(C.W(), undo, findRow);
       if (!k) { C.flash(t('Отменять нечего: эти записи уже изменены после уточнения')); return; }
       if (!C.change(undo, true)) { C.flash(t('Не удалось сохранить на устройстве')); return; }
-      C.flash(k < undo.ch.length ? t('Уточнение отменено в {0} из {1} записей, остальные уже изменены после него', k, undo.ch.length) : t('Уточнение отменено'));
+      C.flash(k < undo.ch.length ? t('Отмена выполнена для {0} из {1} записей. Остальные уже изменились.', k, undo.ch.length) : t('Уточнение отменено'));
     }});
     return true;
   });
@@ -163,13 +163,13 @@ export function renderProfile() {
   ${bandsHTML(P)}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>
     <p class="note">Итоги программы смотри в «Тренировки» → «Программы» → «Результаты». Сводка за даты есть в журнале.</p>
-    <p class="ovl" id="pf_wgl">Тренировок в неделю — цель</p>
+    <p class="ovl" id="pf_wgl">Цель на неделю, тренировок</p>
     <div class="chips pfchips" role="group" aria-labelledby="pf_wgl">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="chip" data-pfwg="${n}" aria-pressed="${n === wg}">${n}</button>`).join('')}</div>
     <div class="f">
       <label for="pf_advice">Совет по весу</label>
       <select id="pf_advice" aria-describedby="pf_advice_hint">
-        <option value="realistic" ${adviceMode() === 'realistic' ? 'selected' : ''}>Оценка на сегодня</option>
-        <option value="progress" ${adviceMode() === 'progress' ? 'selected' : ''}>Цель для роста</option>
+        <option value="realistic" ${adviceMode() === 'realistic' ? 'selected' : ''}>Вес на сегодня</option>
+        <option value="progress" ${adviceMode() === 'progress' ? 'selected' : ''}>Следующая цель</option>
       </select>
       <p class="note" id="pf_advice_hint">«Вес на сегодня» учитывает план повторов и прошлые рабочие подходы. «Следующая цель» предлагает вес выше недавнего результата.</p>
     </div>

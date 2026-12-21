@@ -18,7 +18,7 @@ const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 &
 /* ================= цикл ================= */
 export const loadCycle = () => { try { return normCycle(JSON.parse(ls.get('lia_cycle') || 'null')); } catch (e) { return normCycle(null); } };
 // запись проверяется: подтверждение показываем, только если данные действительно сохранились
-const saveCycle = c => { const j = JSON.stringify(c); ls.set('lia_cycle', j); const ok = ls.get('lia_cycle') === j; if (ok) touchLocal(); renderCycle(); C.onLocal(); if (!ok) C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
+const saveCycle = c => { const j = JSON.stringify(c); ls.set('lia_cycle', j); const ok = ls.get('lia_cycle') === j; if (ok) touchLocal(); renderCycle(); C.onLocal(); if (!ok) C.flash('Браузер не сохранил запись. Проверь доступ к хранилищу и свободное место.'); return ok; };
 // Самочувствие — отдельная сущность для любого вида спорта (wellness.js), не часть цикла.
 // При первом открытии старые отметки переносятся из lia_cycle. Только на устройстве и в зашифрованной копии.
 export const loadWell = () => {
@@ -28,7 +28,7 @@ export const loadWell = () => {
   if (Object.keys(w.days).length) ls.set(WELL_KEY, JSON.stringify(w));
   return w;
 };
-const saveWell = w => { const j = JSON.stringify(normWell(w)); ls.set(WELL_KEY, j); const ok = ls.get(WELL_KEY) === j; if (ok) { touchLocal(); C.onLocal(); } else C.flash('Не удалось сохранить: браузер не даёт записывать данные (приватный режим?)'); return ok; };
+const saveWell = w => { const j = JSON.stringify(normWell(w)); ls.set(WELL_KEY, j); const ok = ls.get(WELL_KEY) === j; if (ok) { touchLocal(); C.onLocal(); } else C.flash('Браузер не сохранил запись. Проверь доступ к хранилищу и свободное место.'); return ok; };
 const setWell = (iso, patch) => { const w = loadWell(), d = {...(w.days[iso] || {}), ...patch}; for (const k of Object.keys(d)) if (!d[k]) delete d[k]; w.days[iso] = d; return saveWell(w); };
 // Отметка не зависит от того, была ли тренировка
 export function moodTodayHTML(td, cyc) {
