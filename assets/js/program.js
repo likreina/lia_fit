@@ -2,7 +2,7 @@
 // сопоставление названий с упражнениями дневника, очередь тренировок и итоги.
 // Без DOM — покрыто модульными тестами. Чтение файлов (Excel, PDF, фото) — в program-ui.js:
 // оно превращает любой источник в строки таблицы (массив ячеек), а дальше всё одинаково.
-import {e1k, e1s, e1Rec, extW, exactExtW, ndOf, ndAmb, tonOf, workoutFacts, wtOf, sidesOf, wTxt, sr, weightPolicy, strengthWeightType} from './core.js';
+import {e1k, e1s, e1Rec, extW, exactExtW, ndOf, ndAmb, tonOf, workoutFacts, wtOf, sidesOf, wTxt, sr, weightPolicy, strengthWeightType, isHold} from './core.js';
 import {CATALOG} from './catalog.js';
 import {resolve, compKey, changeKind, condText, stepKind, paramsOfText, isAssistW, sameExerciseName} from './exercises.js';
 import {itemRecs, planOf} from './engine/adapter.js';
@@ -771,6 +771,17 @@ function stOf(c, unmet) {
 // Каждый плановый подход сравнивается с фактическим (setsDone).
 // st: 'ok' — все плановые подходы сделаны, 'under' — часть, 'miss' — упражнения не было.
 // Тренировка: 'done' — всё по плану, 'part' — частично. Пропущенные слоты — отдельно (skipped).
+// Повторения строки плана: плановые подходы и фактические рабочие подходы сортируются по повторам и сопоставляются по порядку.
+// До плана идёт не больше плановых повторов подхода, остальное — «сверх плана». Удержания (секунды) и план без числа повторов не считаются.
+function repsOf(pl, work, name) {
+  if (isHold(name || '')) return {done: 0, plan: 0, over: 0};
+  const planned = (pl.sets?.length ? pl.sets.map(x => +x.r || 0) : Array.from({length: Math.max(0, +pl.s || 0)}, () => +pl.r || 0)).filter(r => r > 0).sort((a, b) => b - a);
+  if (!planned.length) return {done: 0, plan: 0, over: 0};
+  const facts = work.flatMap(setsOfRec).map(x => x.r).filter(r => r > 0).sort((a, b) => b - a);
+  let done = 0, over = 0;
+  facts.forEach((r, i) => { const cap = planned[i] ?? 0; done += Math.min(r, cap); over += Math.max(0, r - cap); });
+  return {done, plan: planned.reduce((a, r) => a + r, 0), over};
+}
 export function planFact(p, W) {
   const byId = new Map(W.map(w => [w.id, w]));
   const out = [];
@@ -806,17 +817,21 @@ export function planFact(p, W) {
       // R12: в программе владелица связала упражнение тренера (src) со своим другим упражнением — замена видна в отчёте,
       // но это её выбор при составлении программы, а не отклонение (как R11)
       const own = it.src && it.ex && it.src !== it.ex && resolve({ex: it.src}).known && resolve({ex: it.src}).fid !== resolve({ex: it.ex}).fid ? {from: it.src, to: it.ex} : null;
-      return {ex: name, plan: pl, fact, parts, sets: {...sd, met: sd.done, done: c?.sets.done ?? Math.min(sd.total,sd.plan)}, st, ...(st === 'ok' && sd.over ? {over: sd.over} : {}), ...(own ? {sub: own} : {}), ...(c && st !== 'ok' ? {why: c.reasons} : {}), ...(c?.notes?.length ? {notes: c.notes} : {}), ...(unmet.length ? {offVar: true, miss: unmet} : {})};
+      // Реестр A11: повторения отдельно от подходов — до плана засчитываем не больше плановых повторов в подходе, сверх плана — отдельно
+      const reps = repsOf(pl, work, name);
+      return {ex: name, plan: pl, fact, parts, reps, sets: {...sd, met: sd.done, done: c?.sets.done ?? Math.min(sd.total,sd.plan)}, st, ...(st === 'ok' && sd.over ? {over: sd.over} : {}), ...(own ? {sub: own} : {}), ...(c && st !== 'ok' ? {why: c.reasons} : {}), ...(c?.notes?.length ? {notes: c.notes} : {}), ...(unmet.length ? {offVar: true, miss: unmet} : {})};
     });
     const sp = rows.reduce((a, r) => a + r.sets.plan, 0), sdn = rows.reduce((a, r) => a + r.sets.met, 0), ok = rows.filter(r => r.st === 'ok').length;
     const reasons = rows.filter(r => r.st !== 'ok').map(r => ({ex: r.ex, why: r.why?.length ? r.why : r.st === 'miss' ? ['не выполнено'] : r.offVar ? ['не выполнено условие тренера'] : []}));
     out.push({w: x.w, d: x.d, date: w.date, wid: w.id, rows, extra: (w.items || []).filter((_, j) => !used.has(j)).map(i => i.ex), subs: rows.filter(r => r.fact?.sub).length,
-      ok, over: rows.filter(r => r.over).length, n: rows.length, volume: rows.reduce((sum, r) => sum + Math.min(r.sets.total, r.sets.plan), 0), setsDone: sdn, setsPlan: sp, reasons, status: ok === rows.length ? 'done' : 'part'});
+      ok, over: rows.filter(r => r.over).length, n: rows.length, repsDone: rows.reduce((a, r) => a + (r.reps?.done || 0), 0), repsPlan: rows.reduce((a, r) => a + (r.reps?.plan || 0), 0), repsOver: rows.reduce((a, r) => a + (r.reps?.over || 0), 0), volume: rows.reduce((sum, r) => sum + Math.min(r.sets.total, r.sets.plan), 0), setsDone: sdn, setsPlan: sp, reasons, status: ok === rows.length ? 'done' : 'part'});
   }
   const n = out.reduce((a, s) => a + s.n, 0), ok = out.reduce((a, s) => a + s.ok, 0);
   const sp = out.reduce((a, s) => a + s.setsPlan, 0), sd = out.reduce((a, s) => a + s.setsDone, 0);
   const volume = out.reduce((a, s) => a + s.volume, 0);
-  return {sessions: out, volume, volumePct: sp ? volume / sp : null, n, ok, pct: n ? ok / n : null, setsDone: sd, setsPlan: sp, setsPct: sp ? sd / sp : null};
+  const rd = out.reduce((a, s) => a + s.repsDone, 0), rp = out.reduce((a, s) => a + s.repsPlan, 0), ro = out.reduce((a, s) => a + s.repsOver, 0);
+  return {sessions: out, volume, volumePct: sp ? volume / sp : null, n, ok, pct: n ? ok / n : null, setsDone: sd, setsPlan: sp, setsPct: sp ? sd / sp : null,
+    repsDone: rd, repsPlan: rp, repsOver: ro, repsPct: rp ? rd / rp : null};
 }
 
 // ---------- Отчёт по программе: одна модель для экрана, PDF и Excel (раздел 12, UI-02) ----------
@@ -887,6 +902,7 @@ export function reportModel(r, F = null) {
   const tiles = [
     ['Тренировки', `${r.sessions} / ${r.planned}`, [r.skipped ? `пропущено ${r.skipped}` : '', F?.sessions?.some(s => s.status === 'part') ? 'Частично' : ''].filter(Boolean).join(' · '), ''],
     ['Рабочие подходы', F?.volumePct != null ? `${Math.round(F.volumePct * 100)} %` : '—', F?.setsPlan ? `${F.volume} из ${F.setsPlan}` : '', ''],
+    ['Повторения', F?.repsPct != null ? `${Math.round(F.repsPct * 100)} %` : '—', F?.repsPlan ? `${F.repsDone} из ${F.repsPlan}${F.repsOver ? ` · сверх плана +${F.repsOver}` : ''}` : '', ''],
     ['По условиям тренера', F?.setsPct != null ? `${Math.round(F.setsPct * 100)} %` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
     ['Изменение силы', r.avgPct != null ? pctS(r.avgPct) : '—', r.avgOf ? `${r.avgN} из ${r.avgOf} ${plur(r.avgOf, 'упражнения', 'упражнений', 'упражнений')} сопоставимы` : '', r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''],
     ['Новые варианты', String(r.newVars || 0), '', '']];

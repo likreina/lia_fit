@@ -16,7 +16,7 @@ test('UX-22 · local first run can skip, act in the empty journal and return to 
   await expect(onboarding).toBeVisible();
   await onboarding.getByRole('button',{name:'Позже',exact:true}).click();
   await expect(onboarding).toBeHidden();
-  const start=page.locator('#wk .journal-empty').getByRole('button',{name:'Импорт из файла или текста',exact:true});
+  const start=page.locator('#wk .journal-empty').getByRole('button',{name:'Добавить тренировки из файла',exact:true});
   await expect(start).toBeVisible();
   await start.click();
   await expect(page.locator('#djv')).toBeVisible();

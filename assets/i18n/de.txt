@@ -2344,7 +2344,7 @@ Nur aus dem Programm
 % — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
 Mehr
 Vergangenes Training hinzufügen
-Aus Datei oder Text laden
+Trainings aus Datei hinzufügen
 Als Excel herunterladen
 STREBIVO dient nur der Information und ersetzt weder Arzt noch Trainer. Für dein Training und deine Gesundheit bist du selbst verantwortlich: Bei Krankheit, nach Operationen und Verletzungen oder in der Schwangerschaft zuerst ärztlichen Rat einholen.
 30 s
@@ -3606,3 +3606,6 @@ Tag {0}
 {0} Sätze
 {0} Sätze
 Die Intensität dient zur Kalorienschätzung. Die Anstrengung ist optional: wie schwer es sich angefühlt hat.
+Wiederholungen
+über Plan +{0}
+Wiederholungen {0} von {1}

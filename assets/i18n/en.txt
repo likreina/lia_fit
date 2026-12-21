@@ -2344,7 +2344,7 @@ Program only
 % — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
 More
 Add a past workout
-Import from a file or text
+Add workouts from a file
 Download as Excel
 STREBIVO is for information only and does not replace a doctor or coach. You are responsible for your training and health: with illness, after surgery or injury, or during pregnancy, see a doctor first.
 30 s
@@ -3606,3 +3606,6 @@ day {0}
 {0} sets
 {0} sets
 Intensity is used to estimate calories. The effort rating is optional: how hard it felt.
+Reps
+above plan +{0}
+Reps {0} of {1}
