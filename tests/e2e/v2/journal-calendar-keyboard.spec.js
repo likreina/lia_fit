@@ -1,5 +1,5 @@
 // UX-05: native table date buttons, one date Tab stop; JS focus is not selection.
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,pickJournalSport} from '../fixtures.js';
 
 const iso='2026-12-02',now='2026-12-14';
 const url='#journal?view=calendar&month=2026-12&day='+iso+'&startDate=2026-12-01&endDate=2026-12-31&sport=run';
@@ -95,9 +95,9 @@ test('Журнал · месяцы, фильтр, указатель и возв
   await assertStop(page,iso);
   await page.keyboard.press('ArrowRight');
   await assertStop(page,'2026-12-03');
-  await page.locator('#jsp [data-jsp=all]').click();
+  await pickJournalSport(page,'all');
   await assertStop(page,'2026-12-03',false);
-  await page.locator('#jsp [data-jsp=run]').click();
+  await pickJournalSport(page,'run');
   await assertStop(page,'2026-12-03',false);
   await expect(current(page)).toHaveAttribute('data-date',iso);
   expect(await params(page)).toEqual(initial);

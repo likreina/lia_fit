@@ -3609,3 +3609,4 @@ Die Intensität dient zur Kalorienschätzung. Die Anstrengung ist optional: wie 
 Wiederholungen
 über Plan +{0}
 Wiederholungen {0} von {1}
+Filter · {0}

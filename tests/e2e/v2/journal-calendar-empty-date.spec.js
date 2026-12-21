@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,pickJournalSport} from '../fixtures.js';
 
 const iso='2026-12-03',savedDate='2026-12-04',fixed=new Date('2026-12-14T14:00:00+03:00');
 const gym='A',exercise='Присед со штангой';
@@ -178,7 +178,7 @@ test('Календарь · свёрнутая тренировка продол
 test('Календарь · запись не маскируется под бег, черновик из другой вкладки не заменяется',async({page,context,repo,errors,isMobile,baseURL})=>{
   await setup({page,repo,isMobile,sport:'run'});
   await expect(CTA(page,'Записать силовую на 3 декабря')).toHaveCount(0);
-  await page.locator('#jsp [data-jsp=strength]').click();
+  await pickJournalSport(page,'strength');
   const begin=CTA(page,'Записать силовую на 3 декабря');
   await expect(begin).toBeVisible();
   await begin.click();
