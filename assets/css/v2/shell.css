@@ -621,3 +621,12 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 .profile-layout .pfcard .pfdl > div:not(.pf-full-row) { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:var(--s0,4px); }
 .profile-layout .pfcard .pfdl > div > dt { align-self:end; }
 .profile-layout .pfcard .pfdl > .pf-full-row { grid-column:1 / -1; }
+/* Footer note starts on the same left line as the screen content on desktop (sections use 24 px there). */
+@media (min-width:1024px) {
+  #appView .appfoot { padding-inline:24px; }
+}
+/* Summary facts (.jresk: steps, journal period summary) sit on the card's left line like «Итоги периода»: no v1 inner boxes. */
+#main .jresk { gap:var(--s2,16px) var(--s3,24px); }
+#main .jresk > div { padding:0; background:none; gap:var(--s0,4px); }
+#main .jresk dt { font-size:var(--caption); line-height:20px; color:var(--mute); }
+#main .jresk dd { margin:0; font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; }
