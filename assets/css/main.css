@@ -68,7 +68,7 @@ input[type=search]{padding-inline-start:40px;background:var(--card) no-repeat 13
 .st:empty{display:none}
 .st::before{content:"";display:inline-block;vertical-align:1px;margin-inline-end:8px;width:8px;height:8px;border-radius:50%;background:#4fd19b;box-shadow:0 0 0 3px rgb(79 209 155/.18)}
 .st[data-s=busy]::before{background:#ffd166;box-shadow:0 0 0 3px rgb(255 209 102/.2)}
-.st.bad{color:#ffc4b5}.st.bad::before{background:#ff8f70;box-shadow:0 0 0 3px rgb(255 143 112/.2)}
+.st.bad{color:var(--ink)}.st.bad::before{background:#ff8f70;box-shadow:0 0 0 3px rgb(255 143 112/.2)}
 
 /* ---------- меню ---------- */
 .mnp{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:var(--sh2);min-width:240px}
