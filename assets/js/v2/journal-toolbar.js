@@ -64,6 +64,10 @@ export function mountJournalToolbarOrder(toolbar) {
   phone.addEventListener('change',layout);
   for(const field of [from,to])field?.addEventListener('change',label);
   addEventListener('hashchange',()=>requestAnimationFrame(label));
+  // Даты из адреса ставятся без события change: подпись обновляется вместе с отрисовкой списка,
+  // чтобы строка активного фильтра не появлялась позже и не сдвигала прокрутку при возврате из карточки.
+  const list=document.getElementById('wk');
+  if(list)new MutationObserver(label).observe(list,{childList:true});
   new MutationObserver(label).observe(sports,{subtree:true,attributes:true,attributeFilter:['aria-pressed'],childList:true});
   return layout;
 }
