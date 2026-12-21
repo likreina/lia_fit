@@ -98,7 +98,7 @@
 #main .pg-growth { display:grid; margin:0 0 var(--s3); padding:var(--s1) var(--s2); list-style:none; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); }
 #main .pg-growth li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 4.5rem; gap:var(--s1); align-items:center; min-block-size:40px; font-size:var(--caption); }
 #main .pg-growth li > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.pg-growth-bar { display:block; block-size:var(--s1); overflow:hidden; background:var(--soft); border-radius:var(--r); }
+.pg-growth-bar { display:block; block-size:var(--s1); overflow:hidden; background:var(--line); border-radius:var(--r); }
 .pg-growth-bar i { display:block; block-size:100%; background:var(--acc); }
 #main .pg-growth b { text-align:end; font-weight:600; font-variant-numeric:tabular-nums; }
 #main .pg-growth b.up { color:var(--up); }
