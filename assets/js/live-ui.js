@@ -230,6 +230,8 @@ function selectExercise(index,focus) {
 }
 function selectSet(e,k,edit=false) {
   const set=e?.sets[k];if(!set)return;
+  // Аудит 21.12: нетронутую правку другого подхода закрываем молча, чтобы можно было перейти к соседнему подходу.
+  if(correction?.session===S&&!editFor(e,set)&&correctionUntouched())correction=null;
   if(correction?.session===S&&!editFor(e,set)){
     $('#lv_say').textContent=ux('pendingCorrection');$('#lv_cancel_correction').focus();return;
   }
@@ -242,6 +244,11 @@ function selectSet(e,k,edit=false) {
   if(edit)focusFields(ei,k,num(set.w)!=null?'w':'r');
   else focusIn(ei,`[data-live-select-set="${k}"]`);
 }
+const correctionUntouched=()=>{
+  const c=correction;if(!c)return true;
+  const same=(a,b)=>String(a??'')===String(b??'');
+  return !c.badWeight&&!invalidHold.has(c)&&same(c.value.w,c.set.w)&&same(c.value.r,c.set.r)&&(c.value.k||'n')===(c.set.k||'n');
+};
 function closeCorrection() {
   if(!correction)return;
   const {entry,set}=correction;correction=null;
@@ -254,6 +261,8 @@ function applyCorrection(e,k) {
   if(invalidHold.has(copy)){ $('#lv_say').textContent=ux('holdInvalid');focusFields(S.list.indexOf(e),k);return;}
   if(!(num(copy.value.r)>0)){ $('#lv_say').textContent=ux('validation');focusFields(S.list.indexOf(e),k);return;}
   if(copy.badWeight){$('#lv_say').textContent=ux('invalidWeight');focusFields(S.list.indexOf(e),k,'w');return;}
+  // Лия 21.12: подход с весом нельзя молча пересохранить без веса.
+  if(num(copy.value.w)==null&&num(copy.set.w)>0&&!isAssistW(e)){$('#lv_say').textContent=ux('enterWeight');focusFields(S.list.indexOf(e),k,'w');return;}
   Object.assign(copy.set,{w:copy.value.w,r:copy.value.r,k:copy.value.k||'n'});closeCorrection();save();feedback('correctionSaved');
 }
 export const liveActive = () => !!S;
@@ -1180,6 +1189,13 @@ export function initLive(ctx) {
   $('#lv_list').addEventListener('click',e=>{
     if(!S)return;
     selectOverviewExercise(e.target);
+    // Аудит 21.12: нажатие на вес или повторы готового подхода сразу открывает его исправление.
+    const field=e.target.closest('input[data-f][readonly]');
+    if(field){
+      const fi=+(field.closest('.lvx')?.dataset.i??-1),fe=S.list[fi],fk=+field.dataset.k;
+      if(fe?.sets[fk]?.done){selectSet(fe,fk,true);if(editFor(fe,fe.sets[fk]))focusFields(fi,fk,field.dataset.f);}
+      return;
+    }
     const b=e.target.closest('button');if(!b)return;
     const li=b.closest('.lvx'),i=+(li?.dataset.i??-1),ex=S.list[i];if(!ex)return;
     if(b.dataset.liveNext!=null){selectExercise(+b.dataset.liveNext,'name');return;}

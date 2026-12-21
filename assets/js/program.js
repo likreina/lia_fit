@@ -609,10 +609,11 @@ function reportSessions(rows, assignment = null) {
   const line=x=>[sr({s:x.count,r:x.rep,ex:x.ex}),x.weight].filter(Boolean).join(' · ');
   const prefix=x=>assignment&&normName(x.ex)!==normName(assignment)?x.ex:'';
   const brief=x=>[prefix(x),resTxt(cut(x.fact))].filter(Boolean).join(' · ');
-  return [...out.values()].map(({sets,...day})=>({...day,lines:sets.map(line),
-    facts:sets.map(x=>x.count===1?brief(x):[prefix(x),line(x)].filter(Boolean).join(' · ')),
-    brief:sets.length===1?brief(sets[0]):'',
-  })).filter(x=>x.lines.length);
+  // Лия 21.12: «Последний результат» сравнивается с «Первым» без числа подходов — «вес × повторы».
+  return [...out.values()].map(({sets,...day})=>{
+    const facts=[...new Set(sets.map(brief))];
+    return {...day,lines:sets.map(line),facts,brief:facts.length===1?facts[0]:''};
+  }).filter(x=>x.lines.length);
 }
 // Across the full series: first and most recent result at each rep count.
 // Each workout contributes its heaviest working set at that rep count, never a warm-up.
