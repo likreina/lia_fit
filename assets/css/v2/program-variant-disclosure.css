@@ -87,7 +87,7 @@
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b { text-align:start; color:var(--ink); font-size:var(--caption); }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b.up { color:var(--up); }
 /* «Первый / Последний» без пары для сравнения — две строки «подпись · значение», без стрелки. */
-.pgrx .pgrxfl { display:grid; inline-size:100%; gap:var(--s0); font-size:var(--body); line-height:24px; }
+.pgrx .pgrxfl { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; inline-size:100%; gap:var(--s0); font-size:var(--body); line-height:24px; }
 .pgrx .pgrxfl > span[aria-hidden] { display:none; }
 .pgrx .pgrxfl > span:not([aria-hidden]) { display:grid; grid-template-columns:6.5rem minmax(0,1fr); column-gap:var(--s1); align-items:baseline; }
 .pgrx .pgrxfl small { font-size:var(--caption); font-weight:400; }
