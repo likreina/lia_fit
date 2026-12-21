@@ -47,7 +47,9 @@ export function initOnboard(ctx) {
   $('#onb_later1').onclick = () => $('#onb_later').click();
   $('#onb_later').onclick = () => { ls.set('lia_onb', 'later'); C.closeOv($('#onbv')); };
   // анкету закрыли без согласия — вернуть плашку с предупреждением
-  new MutationObserver(() => { if (!$('#onbv').classList.contains('on') && !ls.get('lia_disc')) $('#discb').hidden = false; })
+  // Закрыли анкету крестиком или Esc — это то же «Позже»: иначе любая перезагрузка (смена языка, профиля)
+  // открывала её снова. Заполнить её можно в профиле.
+  new MutationObserver(() => { if ($('#onbv').classList.contains('on')) return; if (!C.PR().onb && !ls.get('lia_onb')) ls.set('lia_onb', 'later'); if (!ls.get('lia_disc')) $('#discb').hidden = false; })
     .observe($('#onbv'), {attributes: true, attributeFilter: ['class']});
   $('#onbform').addEventListener('submit', e => { e.preventDefault(); save(); });
 }

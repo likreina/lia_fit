@@ -920,7 +920,7 @@ export function reportModel(r, F = null) {
       const reason = unknownCount ? 'Уточни количество гантелей для расчёта общего веса' :
         (kind === 'easier' || kind === 'variant') && from.cond === to.cond ? 'Не подтверждено, что условия совпадают' : STEP_TXT[kind];
       verdict = [loadUp ? 'Вес вырос при тех же повторах' : '', reason, 'Для сравнения нужны одинаковые условия'].filter(Boolean).join('. ');
-      if (loadUp) cls = 'up';
+      // Разные варианты не сравниваем — пояснение остаётся серым, зелёным только подтверждённый рост
     }
     else { const c = varChange({n: i.nv, kind: i.kind, pct: i.pct, first: i.first, last: i.last}); verdict = c.txt; comparison = c.comparison; cls = c.cls; }
     // V-06: одна запись — одна строка «Первый результат», без повтора последнего значения и пояснений
@@ -928,7 +928,7 @@ export function reportModel(r, F = null) {
     const clarifications = [...new Map([i.first, i.last].filter(x => x.amb && x.wid && Number.isInteger(x.ii))
       .map(x => [JSON.stringify([x.wid,x.ii]), {wid:x.wid, ii:x.ii, ex:x.ex, date:x.date}])).values()];
     const latestWork=i.latestWork||[], latestBrief=i.latestBrief||'', display=latestBrief||latestWork.join('\n');
-    return {ex: i.ex, name: i.ex, head, single, history, clarifications, progress:separate ? null : comparableMetrics(i), metrics: separate ? [] : reportMetrics({...i,n:i.nv}), first: single ? display||'—' : resTxt(i.first), last: single ? '' : display, latestWork,latestBrief, verdict, comparison, tonPct: i.ton == null ? '' : pctS(i.ton), separate, cls,
+    return {ex: i.ex, name: i.ex, head, single, history, clarifications, pct: separate || i.pct == null ? null : i.pct, pctTxt: separate || i.pct == null ? '' : pctS(i.pct), progress:separate ? null : comparableMetrics(i), metrics: separate ? [] : reportMetrics({...i,n:i.nv}), first: single ? display||'—' : resTxt(i.first), last: single ? '' : display, latestWork,latestBrief, verdict, comparison, tonPct: i.ton == null ? '' : pctS(i.ton), separate, cls,
       subs: i.subs.map(s => ({name: s, n: i.subN[s]})), back: i.back,
       vars: i.vars.map(v => { const c = varChange(v), lastSession=v.sessions?.at(-1), latestWork=lastSession?.facts||[], latestBrief=lastSession?.brief||'', display=latestBrief||latestWork.join('\n'); return {name: v.cond ? v.cond.replace(/^./, ch => ch.toUpperCase()) : v.ex, ex: v.ex, sub: v.sub, n: v.n, nTxt: trn(v.n),
         progress:comparableMetrics(v), first: v.n===1 ? display||'—' : resTxt(v.first), last: v.n > 1 ? display : '', latestWork,latestBrief, change: c.txt, comparison: c.comparison, metrics:reportMetrics(v), tonPct: v.ton == null ? '' : pctS(v.ton), sessions:v.sessions || [], cls: c.cls, note: '', group: reportGroup(v, i.vars)}; })};

@@ -38,6 +38,24 @@ test.describe('ширина страницы равна ширине экран�
     }
   });
 
+  // Лия 21.12: «Силовые» на узком планшете (между телефоном и боковым меню) уезжали вбок.
+  // С активной программой в «Рост за» пять кнопок — так было на дневнике Лии.
+  for (const w of [360, 390, 480, 500, 540]) test(`${w} px: Прогресс → Силовые с программой`, async ({page, repo, errors}) => {
+    const ex = 'Присед в Смите глубокий', dates = ['2026-11-27', '2026-12-08', '2026-12-15'];
+    repo.data.workouts = [...repo.data.workouts, ...dates.map((date, i) => ({id: 'w-prog-' + i, date, gym: 'BF', items: [{ex, pi: 'sq', s: 3, r: 8, w: 15 + i * 2.5}]}))];
+    repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f', programs: [{id: 'p-width', name: 'Программа', status: 'active', weeks: 4, start: dates[0],
+      days: [{items: [{id: 'sq', ex, plan: [{s: 3, r: 8, raw: '3×8'}]}]}], done: dates.map((date, i) => ({date, w: i + 1, d: 0, wid: 'w-prog-' + i}))}]};
+    await page.setViewportSize({width: w, height: 900});
+    await page.addInitScript(() => localStorage.setItem('lia_disc', '1'));
+    await withToken(page);
+    await page.goto('/app/#growth');
+    await expect(page.locator('#tab-growth')).toBeVisible();
+    await expect(page.locator('#gper [data-gp="prog"]')).toBeVisible();
+    const r = await overflow(page);
+    expect(r.sw, `Силовые ${w} px: ${r.bad.join(', ')}`).toBeLessThanOrEqual(r.W);
+    expect(r.bad, `Силовые ${w} px`).toEqual([]);
+  });
+
   for (const w of WIDTHS) test(`${w} px: тренировка с длинными названиями`, async ({page, repo, errors}) => {
     await page.setViewportSize({width: w, height: 760});
     await page.addInitScript(() => localStorage.setItem('lia_disc', '1'));

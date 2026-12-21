@@ -2911,7 +2911,7 @@ Could not save on this device
 Waiting to sync
 Back
 Demo. This change will disappear on reload.
-Resume
+Continue
 Rest finished
 Next set
 Another workout
@@ -3611,3 +3611,8 @@ above plan +{0}
 Reps {0} of {1}
 Filters · {0}
 Selected: {0}
+Change by exercise
+No access to {0}. Give the key access; changes stay on this device for now
+For assisted pull-ups and push-ups
+Under the foot
+Under the knee
