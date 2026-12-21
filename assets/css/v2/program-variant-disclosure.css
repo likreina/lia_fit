@@ -110,7 +110,7 @@
 #main .pg-growth b { text-align:end; font-weight:600; font-variant-numeric:tabular-nums; }
 #main .pg-growth b.up { color:var(--up); }
 @media (min-width:900px) {
-  #main .pg-growth li { grid-template-columns:minmax(0,18rem) minmax(0,1fr) 4.5rem; grid-template-areas:'n b v'; padding-block:0; min-block-size:40px; }
+  #main .pg-growth li { grid-template-columns:minmax(0,min(24rem,45%)) minmax(0,1fr) 4.5rem; grid-template-areas:'n b v'; padding-block:0; min-block-size:40px; }
   #main .pg-growth li > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #main .pgrx { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); align-items:start; }
 }
