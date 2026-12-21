@@ -22,6 +22,12 @@ test('Report shows actual lower-row changes, distinguishes Smith groups and open
   await expect(rows.nth(1).locator('.pgvh')).toContainText('Тренажёр указан');
   await expect(rows.nth(1)).not.toContainText('Условия облегчены');
   await expect(rows.nth(0).locator('summary .pgrxmetrics')).toContainText('Тоннаж +150%');
+  // Числа показателей на одной линии, даже если подпись переносится на узком экране
+  const vp=page.viewportSize();
+  await page.setViewportSize({width:360,height:740});
+  const statTops=await rows.nth(0).locator('summary .pgrxmetrics b').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().top));
+  expect(Math.max(...statTops)-Math.min(...statTops)).toBeLessThanOrEqual(1);
+  await page.setViewportSize(vp);
   const exp=page.locator('#jres .gprog [data-pxlsx]').first();
   await expect(exp).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent('download'),exp.click()]);
@@ -50,8 +56,11 @@ test('Smith report ignores the original plan’s stale equipment code in the sam
   await page.goto('/app/#journal');
   const row=page.locator('#jres .pgrx > li').first();
   await expect(row.locator('summary [data-metric=weight]')).toHaveText('Рабочий вес +16,7%');
+  // Макет «Силовые» (Лия, 21.12): «Первый» и «Последний» — две выровненные строки, стрелка не нужна.
   const ends=await row.locator('summary .pgrxfl > span').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect()));
-  expect(ends[2].left-ends[1].right).toBeLessThanOrEqual(16);
+  expect(Math.abs(ends[2].left-ends[0].left)).toBeLessThanOrEqual(1);
+  expect(ends[2].top).toBeGreaterThanOrEqual(ends[0].bottom-1);
+  await expect(row.locator('summary .pgrxfl > span[aria-hidden]')).toBeHidden();
   await row.locator('summary').click();
   await expect(row.locator('.pgvh > li')).toHaveCount(1);
   await expect(row.locator('summary .pgrxn')).toContainText('3 тренировки');
@@ -84,6 +93,13 @@ test('Six workouts: progress uses matching reps and history does not repeat head
   await expect(row.locator('.pgvh .pg-session-history li')).toHaveCount(6);
   await page.setViewportSize({width:320,height:740});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  const pairTops=await row.locator('summary .pg-progress-track > .pg-progress-row:not(.sr) > b').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().top));
+  expect(pairTops.length).toBeGreaterThan(1);
+  expect(Math.max(...pairTops)-Math.min(...pairTops)).toBeLessThanOrEqual(1);
+  // «было → стало» и процент не наезжают друг на друга
+  const pair=row.locator('summary .pg-progress-track [data-reps="15"]');
+  const wBox=await pair.locator(':scope > span').nth(1).boundingBox(), pBox=await pair.locator(':scope > b').boundingBox();
+  expect(wBox.y+wBox.height).toBeLessThanOrEqual(pBox.y+1);
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#jres [data-pxlsx]').first().click()]);
   const wb=new ExcelJS.Workbook();
   await wb.xlsx.load(readFileSync(await dl.path()));

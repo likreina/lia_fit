@@ -69,3 +69,48 @@
 .pgrx .pg-session-history li { padding-block:8px; border-block-end:1px solid var(--line); }
 .pgrx .pg-session-history li:last-child { border:0; }
 .pgrx .pg-session-history li > :first-child { min-inline-size:5.5ch; font-variant-numeric:tabular-nums; }
+
+/* Макет «Прогресс → Силовые» (Лия, 21.12): карточки упражнений, крупная строка «было → стало»,
+   остальные показатели столбцами, полосы роста силы. */
+#main .pgrx { display:grid; gap:var(--s1); }
+#main .pgrx > li { padding-inline:var(--s2); background:var(--card); border:1px solid var(--line); border-radius:var(--rl); }
+.pgrx .pgrx-lead { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:var(--s1); }
+.pgrx .pgrx-big { font-size:var(--title); line-height:var(--leading); font-weight:600; font-variant-numeric:tabular-nums; }
+.pgrx .pgrx-delta { font-size:var(--body); font-weight:600; font-variant-numeric:tabular-nums; }
+.pgrx .pgrx-delta.up { color:var(--up); }
+.pgrx .pgrx-lead small { flex-basis:100%; color:var(--mute); font-size:var(--caption); line-height:20px; }
+.pgrx .pgrxv > .pg-progress-track { grid-template-columns:none; grid-template-rows:auto auto auto; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); inline-size:100%; border-block-start:1px solid var(--line); }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row { grid-template-columns:minmax(0,1fr); grid-row:span 3; grid-template-rows:subgrid; align-content:start; gap:0; padding:var(--s1) var(--s1) var(--s0) 0; border:0; }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row:not(.sr) ~ .pg-progress-row:not(.sr) { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > span:first-child { color:var(--mute); font-size:var(--caption); font-weight:400; }
+.pgrx .pgrxv > .pg-progress-track small { display:none; }
+/* подпись — 1-я строка, «было → стало» — 2-я, процент — 3-я: у «Тоннажа» процент встаёт на ту же линию */
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b { grid-row:3; text-align:start; color:var(--ink); font-size:var(--caption); }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b.up { color:var(--up); }
+/* «Первый / Последний» без пары для сравнения — две строки «подпись · значение», без стрелки. */
+.pgrx .pgrxfl { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; inline-size:100%; gap:var(--s0); font-size:var(--body); line-height:24px; }
+.pgrx .pgrxfl > span[aria-hidden] { display:none; }
+.pgrx .pgrxfl > span:not([aria-hidden]) { display:grid; grid-template-columns:6.5rem minmax(0,1fr); column-gap:var(--s1); align-items:baseline; }
+.pgrx .pgrxfl small { font-size:var(--caption); font-weight:400; }
+/* ≈1ПМ, рабочий вес, тоннаж — те же столбцы, что у карточек с крупной строкой. */
+#main .pgrx .pgrx-statline { grid-template-columns:none; grid-template-rows:auto auto; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0; inline-size:100%; max-inline-size:none; margin-block-start:var(--s1); border-block-start:1px solid var(--line); }
+/* подписи — общая первая строка, значения — общая вторая: числа на одной линии, даже если подпись в две строки */
+#main .pgrx .pgrx-stat { grid-row:span 2; grid-template-rows:subgrid; align-content:start; padding:var(--s1) var(--s1) var(--s0) 0; }
+#main .pgrx .pgrx-stat + .pgrx-stat { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
+#main .pgrx .pgrx-stat b { font-size:var(--caption); }
+#main .pgrx .pgrx-stat b.up { color:var(--up); }
+#main .pg-growth { display:grid; margin:0 0 var(--s3); padding:var(--s1) var(--s2); list-style:none; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); }
+/* телефон: название и процент строкой, полоса под ними на всю ширину — длинные названия не обрезаются */
+#main .pg-growth li { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'n v' 'b b'; gap:var(--s0) var(--s1); align-items:center; padding-block:var(--s1); font-size:var(--caption); }
+#main .pg-growth li > span:first-child { grid-area:n; }
+#main .pg-growth li > .pg-growth-bar { grid-area:b; }
+#main .pg-growth li > b { grid-area:v; }
+.pg-growth-bar { display:block; block-size:var(--s1); overflow:hidden; background:var(--line); border-radius:var(--r); }
+.pg-growth-bar i { display:block; block-size:100%; background:var(--acc); }
+#main .pg-growth b { text-align:end; font-weight:600; font-variant-numeric:tabular-nums; }
+#main .pg-growth b.up { color:var(--up); }
+@media (min-width:900px) {
+  #main .pg-growth li { grid-template-columns:minmax(0,min(24rem,45%)) minmax(0,1fr) 4.5rem; grid-template-areas:'n b v'; padding-block:0; min-block-size:40px; }
+  #main .pg-growth li > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #main .pgrx { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); align-items:start; }
+}

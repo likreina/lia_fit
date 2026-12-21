@@ -45,7 +45,7 @@ export function localProgramReport(model) {
         ? [tr(detail), assistanceNote(model.excessAssist)].filter(Boolean).join(' · ')
         : tr(detail), cls]),
     items: model.items.map(i => ({
-      ...i, progress:localProgress(i.progress), metrics:localMetrics(i.metrics), head: tr(i.head), ...localResults(i,i.single), verdict: localChange(i.verdict, i.comparison),
+      ...i, pctTxt: localPct(i.pctTxt || ''), progress:localProgress(i.progress), metrics:localMetrics(i.metrics), head: tr(i.head), ...localResults(i,i.single), verdict: localChange(i.verdict, i.comparison),
       vars: i.vars.map(v => ({...v, progress:localProgress(v.progress), metrics:localMetrics(v.metrics), name: localVariant(v.name, v.ex), nTxt: tr(v.nTxt),
         ...localResults(v,v.n===1), change: localChange(v.change, v.comparison), note: localGroup(v.group) || tr(v.note)})),
     })),

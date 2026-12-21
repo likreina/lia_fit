@@ -114,3 +114,6 @@
 .pg-sport-clock{font-variant-numeric:tabular-nums;font-size:var(--section)}
 /* «Результаты упражнений» and «Замены» are section titles, like «Упражнения» in prototype 04 (t-h2 20/28 600). */
 #main .pgrxh { font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink); margin:var(--s3,24px) 0 var(--s1,8px); }
+/* Шесть плиток итогов: 3 × 2 на планшете и ноутбуке, одним рядом на широком экране (Лия, 21.12). */
+@media (min-width:900px) { .pgtiles:has(> div:nth-child(6):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1400px) { .pgtiles:has(> div:nth-child(6):last-child) { grid-template-columns:repeat(6,minmax(0,1fr)); } }

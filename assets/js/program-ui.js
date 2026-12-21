@@ -592,23 +592,31 @@ function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h
 // история вариантов, отдельный блок реальных замен. Те же данные — в PDF и Excel (reportModel).
 const literalName = n => catalogEntry(n) ? '' : ' translate="no"';
 const metricsHTML = (row, fallback) => row.metrics.length
-  ? `<span class="pgrxmetrics pgrx-statline">${row.metrics.map(x=>`<span data-metric="${x.id}" class="pgrx-stat"><span>${esc(x.label)}</span> <b>${esc(x.value)}</b></span>`).join('')}</span>`
+  ? `<span class="pgrxmetrics pgrx-statline">${row.metrics.map(x=>`<span data-metric="${x.id}" class="pgrx-stat"><span>${esc(x.label)}</span> <b${String(x.value).startsWith('+') ? ' class="up"' : ''}>${esc(x.value)}</b></span>`).join('')}</span>`
   : `<span class="pgrxmetrics"><span class="pgrxt ${row.cls}">${esc(fallback)}</span>${row.tonPct ? `<small>${esc(t('Тоннаж: {0}',row.tonPct))}</small>` : ''}</span>`;
-const progressPairHTML = p => `<span class="pg-progress-row" data-metric="${p.id}"${p.reps ? ` data-reps="${p.reps}"` : ''}>
-  <span>${esc(p.label)}<small>${esc(p.dates)}</small></span><span>${esc(p.weights)}</span><b>${esc(p.value)}</b></span>`;
-const benchmarkHTML = row => `<span class="pg-progress-track">${row.progress.series.slice(0,2).map(progressPairHTML).join('')}
-  ${row.progress.ton ? `<span class="pg-progress-row" data-metric="ton"><span>${esc(tr('Тоннаж'))}</span><small>${esc(tr('Первая и последняя тренировка'))}</small><b>${esc(row.progress.ton)}</b></span>` : ''}</span>`;
+const progressPairHTML = (p, lead = false) => `<span class="pg-progress-row${lead ? ' sr' : ''}" data-metric="${p.id}"${p.reps ? ` data-reps="${p.reps}"` : ''}>
+  <span>${esc(p.label)}<small>${esc(p.dates)}</small></span><span>${esc(p.weights)}</span><b${String(p.value).startsWith('+') ? ' class="up"' : ''}>${esc(p.value)}</b></span>`;
+// Макет «Силовые» (Лия, 21.12): первый показатель крупной строкой, остальные — столбцами.
+// Строка для чтения с экрана остаётся в столбцах, крупная строка только для глаз.
+const leadHTML = row => { const p = row.progress?.series[0]; return p ? `<span class="pgrx-lead" aria-hidden="true">
+  <span class="pgrx-big">${esc(p.weights)}</span><b class="pgrx-delta ${p.value.startsWith('+') ? 'up' : ''}">${esc(p.value)}</b>
+  <small>${esc(p.label)} · ${esc(p.dates)}</small></span>` : ''; };
+const benchmarkHTML = (row, lead = false) => `<span class="pg-progress-track">${row.progress.series.slice(0,2).map((p, k) => progressPairHTML(p, lead && k === 0)).join('')}
+  ${row.progress.ton ? `<span class="pg-progress-row" data-metric="ton"><span>${esc(tr('Тоннаж'))}</span><small>${esc(tr('Первая и последняя тренировка'))}</small><b${String(row.progress.ton).startsWith('+') ? ' class="up"' : ''}>${esc(row.progress.ton)}</b></span>` : ''}</span>`;
 const moreBenchmarks = (row, start) => row.progress
   ? `<div class="pg-progress-track pg-progress-detail">${row.progress.series.slice(start).map(progressPairHTML).join('')}
     ${row.progress.maximum ? progressPairHTML(row.progress.maximum) : ''}</div>` : '';
 function reportBody(M, pid, scope='program') {
   const tiles = `<dl class="pgtiles">${M.tiles.map(([l, v, sm, c]) => `<div><dt>${esc(l)}</dt><dd class="${c}">${esc(v)}</dd>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`).join('')}</dl>`;
   if (!M.items.length) return tiles + '<p class="note">По программе ещё не было тренировок.</p>';
+  const grown = M.items.filter(i => i.pct != null).sort((a, b) => b.pct - a.pct), top = Math.max(...grown.map(i => i.pct), 0);
+  const growth = grown.length > 1 ? `<h4 class="pgrxh">${esc(tr('Изменение по упражнениям'))}</h4><ul class="pg-growth">${grown.map(i =>
+    `<li><span${literalName(i.name)}>${esc(i.name)}</span><span class="pg-growth-bar" aria-hidden="true"><i style="width:${top > 0 && i.pct > 0 ? Math.max(2, Math.round(i.pct / top * 100)) : 0}%"></i></span><b class="${i.pct > 0 ? 'up' : ''}">${esc(i.pctTxt)}</b></li>`).join('')}</ul>` : '';
   const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map((i,index) => {
     const id=reportHistoryId(scope,pid,index);
     return `<li>${i.history ? `<details class="pgvh-details"><summary class="pgvh-summary" aria-labelledby="${id}-name ${id}-action" aria-describedby="${id}-results" aria-controls="${id}">` : '<div class="pgsingle">'}
       <span class="pgrxn"><b${i.history?` id="${id}-name"`:''}${literalName(i.name)}>${esc(i.name)}</b><small>${esc(i.head)}</small></span>
-      <span class="pgrxv"${i.history?` id="${id}-results"`:''}>${i.progress ? benchmarkHTML(i)+(i.latestWork.length>1?`<span class="note" data-qa="latest-work-sets"><small>${esc(tr('Последний результат'))}</small> ${esc(actualReportResult(i,i.last))}</span>`:'') : `<span class="pgrxfl">${i.single ? `<span><small>${esc(tr('Первый результат'))}</small>${esc(i.latestWork.length===1?i.first:actualReportResult(i,'—'))}</span>` : `<span><small>${esc(tr('Первый'))}</small>${esc(i.first)}</span><span aria-hidden="true">${i.separate ? '·' : '→'}</span><span><small>${esc(tr('Последний'))}</small>${esc(i.latestWork.length===1?i.last:actualReportResult(i,'—'))}</span>`}</span>
+      <span class="pgrxv"${i.history?` id="${id}-results"`:''}>${i.progress ? leadHTML(i)+benchmarkHTML(i,true)+(i.latestWork.length>1?`<span class="note" data-qa="latest-work-sets"><small>${esc(tr('Последний результат'))}</small> ${esc(actualReportResult(i,i.last))}</span>`:'') : `<span class="pgrxfl">${i.single ? `<span><small>${esc(tr('Первый результат'))}</small>${esc(i.latestWork.length===1?i.first:actualReportResult(i,'—'))}</span>` : `<span><small>${esc(tr('Первый'))}</small>${esc(i.first)}</span><span aria-hidden="true">${i.separate ? '·' : '→'}</span><span><small>${esc(tr('Последний'))}</small>${esc(i.latestWork.length===1?i.last:actualReportResult(i,'—'))}</span>`}</span>
       ${metricsHTML(i,i.clarifications.length ? '' : i.verdict)}`}</span>${i.history ? reportHistoryAction(id,!i.separate&&i.vars.length===1)+'</summary>' : '</div>'}
       ${!i.history ? '' : `<ol id="${id}" class="pgvh" aria-label="${esc(tr(i.vars.length===1&&!i.separate?'Тренировки':'История вариантов'))}: ${esc(i.name)}">${i.vars.map(v => `<li>${i.vars.length===1&&!i.separate ? v.name!==v.ex ? `<p class="pgvhn"><b>${esc(v.name)}</b></p>` : '' : `<p class="pgvhn"><b${v.name === v.ex ? literalName(v.ex) : ''}>${esc(v.name)}</b>${v.sub ? ` <small class="pgsub">${esc(tr('замена'))}: <span${literalName(v.ex)}>${esc(v.ex)}</span></small>` : ''}<small>${esc(v.nTxt)}</small></p>
         <p class="pgvhr"><span>${v.n > 1 ? `${esc(v.first)} → ${esc(v.last)}` : esc(v.first)}</span>${v.progress?benchmarkHTML(v):metricsHTML(v,v.change)}</p>`}${moreBenchmarks(v,2)}${v.note ? `<p class="note">${esc(v.note)}</p>` : ''}
@@ -619,7 +627,7 @@ function reportBody(M, pid, scope='program') {
       `<button type="button" class="ghost sm" data-ie="${esc(x.wid)}" data-ii="${x.ii}" data-iex="${esc(x.ex)}">${esc(t('Уточнить количество гантелей · {0}', dShort(x.date)))}</button>`).join('') + '</div>' : ''}</li>`;
   }).join('')}</ul>`;
   const subs = M.subs.length ? `<h4 class="pgrxh">Замены</h4><ul class="pgsubs">${M.subs.map(x => `<li><b${literalName(x.orig)}>${esc(x.orig)}</b><span>Использовалась замена: <span${literalName(x.sub)}>${esc(x.sub)}</span> · ${x.n} ${plural(x.n, 'тренировка', 'тренировки', 'тренировок')}${x.back ? ' · возврат к исходному упражнению' : ''}</span></li>`).join('')}</ul>` : '';
-  return `${tiles}${items}${subs}<details class="pg-criteria"><summary>${esc(tr('Как считается'))}</summary><p class="note">${esc(tr(PERIOD_NOTE))}</p><p class="note">${esc(tr('Вес сравниваем при одинаковых повторах в первой и последней подходящих тренировках. Тоннаж — по всем рабочим подходам первой и последней тренировок.'))}</p></details>`;
+  return `${tiles}${growth}${items}${subs}<details class="pg-criteria"><summary>${esc(tr('Как считается'))}</summary><p class="note">${esc(tr(PERIOD_NOTE))}</p><p class="note">${esc(tr('Вес сравниваем при одинаковых повторах в первой и последней подходящих тренировках. Тоннаж — по всем рабочим подходам первой и последней тренировок.'))}</p></details>`;
 }
 function resultsHTML(p, r, interim, acts = '') {
   if (!r) return '';
