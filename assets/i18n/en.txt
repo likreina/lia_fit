@@ -3609,3 +3609,4 @@ Intensity is used to estimate calories. The effort rating is optional: how hard 
 Reps
 above plan +{0}
 Reps {0} of {1}
+Selected: {0}
