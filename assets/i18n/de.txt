@@ -3611,3 +3611,4 @@ Wiederholungen
 Wiederholungen {0} von {1}
 Filter · {0}
 Ausgewählt: {0}
+Kraftzuwachs nach Übung

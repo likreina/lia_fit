@@ -3611,3 +3611,4 @@ above plan +{0}
 Reps {0} of {1}
 Filters · {0}
 Selected: {0}
+Strength gain by exercise
