@@ -2941,7 +2941,7 @@ Fortschritt ansehen
 Weitere Einträge
 Neue Bestleistung: {0} — {1}
 Drei Schritte, dann erscheint hier deine Wochenübersicht
-+ Schlaf, Energie, Muskeln, Stress
+Schlaf, Energie, Muskeln und Stress
 Mehr zum Wohlbefinden
 Heutige Trainings
 Sätze: {0}
