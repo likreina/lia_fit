@@ -366,14 +366,14 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 }
 
 /* UX-03: чтение в порядке DOM, на широком экране — 8/12 и 4/12. */
-#bento { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:var(--s3); }
+#bento { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:var(--s1); }
 .today-main,.today-aside { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; align-content:start; gap:var(--s1); }
 /* Старое правило .btoday span 2 рассчитано на прежнюю плоскую сетку. */
 #bento .today-main > .btoday { grid-column:1/-1; }
 #bento :is(.today-main,.today-aside) > .panel { margin-block:0; }
 .today-aside:not(:has(> *)) { display:none; }
 @media(min-width:900px) {
-  #bento { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+  #bento { grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:var(--s3); }
 }
 /* Геометрия шапки «Сегодня» из макета 03; ширина общего sidebar из макета 02. */
 html[data-tab=progress] #sectionHead { padding:16px max(5vw,16px) 8px; }
