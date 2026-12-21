@@ -609,3 +609,7 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 
 /* Food-only Today: tracked-day labels can wrap independently of workout KPIs. */
 .today-nutrition-week dd { white-space:normal; overflow-wrap:anywhere; }
+
+/* Legacy v1 set section and card headings to weight 400 (main.css: h1,h2,h3{400}, .band h3{400}).
+   Prototype headings are 600 with no tightened tracking, so every v2 screen uses one heading weight. */
+#main :is(h2,h3,h4) { font-weight:600; letter-spacing:0; }

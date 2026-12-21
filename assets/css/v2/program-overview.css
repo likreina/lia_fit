@@ -70,14 +70,15 @@
 /* Report tiles follow prototype 04 «kpi»: card with a line, label 14/20, value 28/36, note 14/20.
    Subgrid keeps labels, values and notes of one row on the same lines even when a label wraps. */
 .pgtiles { gap:var(--s1,8px); margin-block:0 var(--s3,24px); grid-auto-rows:auto; }
-.pgtiles > div { display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:var(--s0,4px); align-content:start; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); padding:var(--s2,16px); }
-.pgtiles > div:last-child:nth-child(odd) { grid-column:1 / -1; }
-.pgtiles dt { font-family:var(--text); font-size:var(--caption); line-height:20px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--mute); align-self:end; }
-.pgtiles dd { font-family:var(--text); font-size:var(--title); font-weight:600; line-height:var(--leading); letter-spacing:0; }
-.pgtiles small { font-size:var(--caption); line-height:20px; color:var(--mute); }
+#main .pgkpi { gap:var(--s1,8px); grid-auto-rows:auto; }
+#main :is(.pgtiles,.pgkpi) > div { display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:var(--s0,4px); align-content:start; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); padding:var(--s2,16px); }
+#main :is(.pgtiles,.pgkpi) > div:last-child:nth-child(odd) { grid-column:1 / -1; }
+#main :is(.pgtiles,.pgkpi) dt { margin:0; font-family:var(--text); font-size:var(--caption); line-height:20px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--mute); align-self:end; }
+#main :is(.pgtiles,.pgkpi) dd { margin:0; font-family:var(--text); font-size:var(--title); font-weight:600; line-height:var(--leading); letter-spacing:0; }
+#main :is(.pgtiles,.pgkpi) small { font-size:var(--caption); line-height:20px; color:var(--mute); }
 @media (min-width:900px) {
   .pgtiles:has(> div:nth-child(5):last-child) { grid-template-columns:repeat(5,minmax(0,1fr)); }
-  .pgtiles > div:last-child:nth-child(odd) { grid-column:auto; }
+  #main :is(.pgtiles,.pgkpi) > div:last-child:nth-child(odd) { grid-column:auto; }
 }
 #tab-program [data-help=program] { min-width:var(--tap,44px); min-height:var(--tap,44px); }
 #pg_modehint { margin-block:var(--s1,8px) var(--s2,16px); }
