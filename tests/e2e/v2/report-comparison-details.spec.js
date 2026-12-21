@@ -29,7 +29,7 @@ test('Report shows actual lower-row changes, distinguishes Smith groups and open
   await wb.xlsx.load(readFileSync(await dl.path()));
   expect(wb.worksheets.map(s=>s.name)).toEqual(['Итоги программ']);
   expect(JSON.stringify(wb.worksheets[0].getSheetValues())).toContain('Вес снаряда: −25%');
-  const clarify=rows.nth(2).getByRole('button',{name:/Указать число гантелей/});
+  const clarify=rows.nth(2).getByRole('button',{name:/Уточнить количество гантелей/});
   await expect(clarify).toHaveAttribute('data-ie','report-0');
   await expect(clarify).toHaveAttribute('data-ii','2');
   await clarify.click();

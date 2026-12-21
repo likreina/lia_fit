@@ -2,7 +2,7 @@ import {test,expect} from '../fixtures.js';
 
 const date='2026-12-10',yesterday='2026-12-09';
 const text={
-  ru:['Недавние','Мои','Рецепты','Нет сети.','Записать калории вручную'],
+  ru:['Недавние','Мои','Рецепты','Без интернета доступны','Записать калории вручную'],
   de:['Zuletzt','Meine','Rezepte','Offline.','Kalorien manuell eingeben'],
 };
 const pending=page=>page.evaluate(()=>JSON.parse(localStorage['t:lia_pend']||'[]'));

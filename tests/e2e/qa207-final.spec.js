@@ -17,7 +17,7 @@ for (const w of [25, 30, 35]) test('B02 · помощь ' + w + ' кг в пла
     return new DOMParser().parseFromString(html, 'text/html').body.textContent;
   });
   for (const text of [await fact.innerText(), print]) {
-    expect(text).not.toContain('с меньшим весом');
+    expect(text).not.toContain('с весом ниже плана');
     expect(text.includes('Подходов с помощью выше плана — 2')).toBe(w > 30);
   }
 });

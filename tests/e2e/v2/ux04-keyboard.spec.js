@@ -143,7 +143,7 @@ test('UX04 keyboard · refusal to remember rest is announced, clock and retry su
   expect(await page.evaluate(()=>localStorage.getItem('lia_rests'))).toBeNull();
   await page.evaluate(()=>{window.qaFailRest=false;});
   await remember.press('Enter');
-  await expect(page.locator('#lv_feedback')).toContainText('сохранена на устройстве');
+  await expect(page.locator('#lv_feedback')).toContainText('сохранено на устройстве');
   await expect(page.locator('#lv_rpause')).toBeFocused();
   expect(Object.values(await page.evaluate(()=>JSON.parse(localStorage.getItem('lia_rests'))))).toEqual([105]);
   await expect.poll(()=>Object.values(repo.data.profile.trainingPreferences?.restByVariant||{})).toEqual([105]);

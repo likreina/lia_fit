@@ -56,7 +56,7 @@ test.describe('просмотр', () => {
   test('работает без сети: показывает стартовые данные и сообщает об ошибке', async ({page, repo, errors}) => {
     repo.status = 500;
     await page.goto('/app/');
-    await expect(page.locator('#st')).toContainText('GitHub не отвечает');
+    await expect(page.locator('#st')).toContainText('GitHub недоступен');
     await expect(page.locator('#bento .today-summary, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
   });
 
@@ -141,6 +141,6 @@ test.describe('запись', () => {
     await withToken(page, 'bad');
     repo.status = 401;
     await page.goto('/app/');
-    await expect(page.locator('#st')).toContainText('Ключ доступа не подошёл');
+    await expect(page.locator('#st')).toContainText('Ключ не подошёл');
   });
 });

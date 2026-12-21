@@ -32,9 +32,9 @@ for(const same of [false,true]) test('D01 · 409 '+(same?'конфликт ве�
   await expect.poll(()=>rejected).toBe(1);
   const queue=()=>page.evaluate(()=>JSON.parse(localStorage.lia_pend));
   if(same){
-    await expect(page.locator('#st')).toContainText('Конфликт');
+    await expect(page.locator('#st')).toContainText('изменили на другом устройстве');
     await page.reload();
-    await expect(page.locator('#st')).toContainText('Конфликт');
+    await expect(page.locator('#st')).toContainText('изменили на другом устройстве');
     expect((await queue())[0].w.items[0].w).toBe(47);
     expect(repo.puts).toHaveLength(0);
     expect(repo.data.workouts).toEqual([other]);
@@ -142,7 +142,7 @@ test('D01 · ручная запись с нуля: две правки посл
   await submit();
   for(const reload of [false,true]){
     if(reload)await page.reload();
-    await expect(page.locator('#st')).toContainText('Конфликт');
+    await expect(page.locator('#st')).toContainText('изменили на другом устройстве');
     await expect(page.locator('#st')).not.toContainText('Сохранено');
     expect((await queue()).map(op=>op.w)).toEqual([pending]);
     expect(repo.data.workouts).toEqual(expected);

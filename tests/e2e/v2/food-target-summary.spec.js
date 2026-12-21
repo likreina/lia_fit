@@ -31,7 +31,7 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     await expect(summary.locator('.fleft')).toHaveText({ru:'За этот день нет записей о еде',en:'Nothing logged for this day',de:'Für diesen Tag gibt es keine Einträge'}[lang]);
     await expect(summary.locator('.fkc .note')).toHaveCount(0);
     await expect(summary.locator('.fcalc')).toContainText({ru:'Миффлин — Сан Жеор',en:'Mifflin',de:'Mifflin'}[lang]);
-    await expect(summary.locator('.fcalc p').last()).toHaveText({ru:'Основной обмен 1 290,25 × 1,375',en:'Basal metabolism 1,290.25 × 1.375',de:'Grundumsatz 1.290,25 × 1,375'}[lang]);
+    await expect(summary.locator('.fcalc p').last()).toHaveText({ru:'Основной обмен · 1 290,25 × 1,375',en:'Basal metabolism 1,290.25 × 1.375',de:'Grundumsatz 1.290,25 × 1,375'}[lang]);
     await summary.screenshot({path:info.outputPath('target-summary.png')});
     await expect(summary.locator('.fsh .note')).toHaveText(title);
     await page.locator('[data-food-date="'+prior+'"]').click();

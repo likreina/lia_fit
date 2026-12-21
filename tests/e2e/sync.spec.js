@@ -44,7 +44,7 @@ async function openWorkout(page, date) {
 const pending = page => page.evaluate(() => JSON.parse(localStorage.getItem('lia_pend') || '[]').length);
 const count = (repo, date) => repo.data.workouts.filter(w => w.date === date).length;
 
-for (const [status, text] of [[500, 'GitHub не отвечает'], [429, 'GitHub не отвечает'], [401, 'Ключ доступа не подошёл'], [403, 'Ключ доступа не подошёл']]) {
+for (const [status, text] of [[500, 'GitHub недоступен'], [429, 'GitHub недоступен'], [401, 'Ключ не подошёл'], [403, 'Ключ не подошёл']]) {
   test(`ошибка ${status} при записи: тренировка остаётся на устройстве, после повтора — одна запись`, async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/');
@@ -106,7 +106,7 @@ test('без сети: запись ждёт, при появлении сети
   await page.route('https://api.github.com/**', r => offline ? r.abort('internetdisconnected') : r.fallback());
   await context.setOffline(true);
   await addWorkout(page, '2030-02-03');
-  await expect(page.locator('#st')).toContainText('Нет интернета');
+  await expect(page.locator('#st')).toContainText('Отправим при подключении к сети');
   expect(repo.puts.length).toBe(before);
   await openWorkout(page, '2030-02-03');
   offline = false;
@@ -152,7 +152,7 @@ test('R-13: два устройства, очередь, конфликт вер
     await openWorkout(b, '2030-03-02');
     expired = true;
     await addWorkout(page, '2030-03-03');
-    await expect(page.locator('#st')).toContainText('Ключ доступа не подошёл');
+    await expect(page.locator('#st')).toContainText('Ключ не подошёл');
     expect(await pending(page)).toBeGreaterThan(0);
     await openWorkout(page, '2030-03-03');
     await expect(page.locator('#st')).toBeVisible();

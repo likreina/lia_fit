@@ -188,7 +188,7 @@ test('F5 · отказ IndexedDB до подтверждения транзак�
   await page.evaluate(()=>sessionStorage.setItem('qa_noidb','1'));
   await page.locator('#imp').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify([{...W0,id:'replace'}]))});
   await page.locator('#fixok').click();
-  await expect(page.locator('.msg',{hasText:'Не хватает места'})).toBeVisible();
+  await expect(page.locator('.msg',{hasText:'Недостаточно места'})).toBeVisible();
   await expect(page.locator('#fixv')).toBeVisible();
   expect(await local(page)).toEqual(before);
   expect(repo.puts).toHaveLength(0);

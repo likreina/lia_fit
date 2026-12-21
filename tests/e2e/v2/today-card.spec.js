@@ -171,7 +171,7 @@ test('UX-03: сводка, приёмы пищи и фиксированная �
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
   const summary=page.locator('#bento .today-summary');
   await expect(summary.locator('.today-stat')).toHaveCount(2);
-  await expect(summary.locator('#today-stat-train + .today-stat-value .sr')).toHaveText('Тренировки 1 из 3');
+  await expect(summary.locator('#today-stat-train + .today-stat-value .sr')).toHaveText('Тренировок за неделю · 1 из 3');
   await expect(summary.locator('#today-stat-food + .today-stat-value')).toHaveText('380 ккал');
   await expect(page.locator('#bento .today-meals h3')).toContainText('380 ккал');
   await expect(page.locator('#bento .today-meals dl dd')).toHaveText(['120 ккал','260 ккал']);

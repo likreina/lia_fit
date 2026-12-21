@@ -10,7 +10,7 @@ test('пример с лендинга: данные есть, анкеты не
   await page.goto('/?home');
   await page.locator('.hero-copy a', {hasText: 'Смотреть демо'}).click();
   await expect(page).toHaveURL(/\/app\/\?demo$/);
-  await expect(page.locator('.demobar')).toContainText('Пример дневника');
+  await expect(page.locator('.demobar')).toContainText('Демо · без сохранения');
   await expect(page.locator('#bento .today-summary').first()).toBeVisible();
   await expect(page.locator('#sub')).toContainText('30 тренировок');
   await expect(page.locator('#st')).toHaveText('Демо · записи не сохраняются');

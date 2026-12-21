@@ -286,7 +286,8 @@ test('программа → активная тренировка: план и 
   await expect(ex.locator('.lvs thead th')).toHaveText(['#',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
   await expect(ex.locator('.lv-ref-coach [data-live-reference-value]').first()).toHaveText(/[1-9]/);
-  await expect(ex).not.toContainText('Подставить');
+  // Решение 21.12 (аудит D05): «Подставить» есть только у строки совета, в таблице подходов его нет.
+  await expect(ex.locator('.lvs')).not.toContainText('Подставить');
   // первый подход — разминочный: тип выбирается явно в меню «⋯», номер подхода тип не переключает
   await ex.locator('[data-st="0"]').click();
   await expect(ex.locator('[data-st="0"]')).toHaveText('1');
@@ -339,7 +340,7 @@ test('активная тренировка: замена видна, ввод �
   await page.locator('#lv_q').fill('Тяга гантели в наклоне');
   await page.locator('#lv_q').press('Enter');
   await expect(ex.locator('h3')).toHaveText('Тяга гантели в наклоне');
-  await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы/);
+  await expect(ex.locator('.lvwas')).toHaveText(/^В плане было «.+»/);
   expect(await page.locator('#lv_next + #lv_entry').count()).toBe(1);
   await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead .lvwc')).toHaveText('Вес на руку, кг');

@@ -1,7 +1,7 @@
 import {test, expect, openProfileActions} from '../fixtures.js';
 
 for (const [lang, backup, replace, warning, support, secrets] of [
-  ['ru','Резервная копия и удаление данных','Это замена, а не объединение','неотправленные изменения','Если что-то не работает','Не отправляй ключи'],
+  ['ru','Резервная копия и удаление данных','Записи из копии заменят текущие','неотправленные изменения','Если что-то не работает','Не отправляй ключи'],
   ['en','Backups and deleting data','rather than merging','unsynced changes','If something isn’t working','Do not send tokens'],
   ['de','Sicherung und Datenlöschung','nicht zusammengeführt','nicht synchronisierter Änderungen','Wenn etwas nicht funktioniert','Sende keine Tokens'],
 ]) {
