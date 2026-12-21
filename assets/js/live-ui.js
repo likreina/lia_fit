@@ -278,7 +278,7 @@ function save() {
 function warnSave(on) {
   saveErr = on;
   const el = $('#lv_save');
-  if (el) { el.hidden = !on; el.textContent = on ? 'Не получается сохранить черновик на устройстве — не закрывай вкладку и заверши тренировку, чтобы ничего не потерять.' : ''; }
+  if (el) { el.hidden = !on; el.textContent = on ? 'Не удалось сохранить черновик. Оставь вкладку открытой и попробуй завершить тренировку.' : ''; }
 }
 
 const SET_T = {n: 'рабочий', w: 'разминка', d: 'дроп-сет'};
@@ -436,7 +436,7 @@ function referenceRow(key,icon,sets,units,repeat=1,date='') {
     values.set(value,(values.get(value)||0)+repeat);
   }
   if(!values.size)return '';
-  return `<div class="lv-ref lv-reference-row ${key==='coach'?'lv-ref-coach':'lv-ref-past'}"><span>${uxIcon(icon)} ${key==='comparable'?esc(tr('Сопоставимая тренировка')):ue(key)}${date?' · '+esc(dShort(date)):''}:</span><span>${[...values].map(([value,n])=>`<b data-live-reference-value>${esc((n>1?fmt(n)+' '+plural(n,{one:'подход',few:'подхода',other:'подходов'},['set','sets'],['Satz','Sätze'])+' · ':'')+value)}</b>`).join('')}</span></div>`;
+  return `<div class="lv-ref lv-reference-row ${key==='coach'?'lv-ref-coach':'lv-ref-past'}"><span>${uxIcon(icon)} ${key==='comparable'?esc(tr('В тех же условиях')):ue(key)}${date?' · '+esc(dShort(date)):''}:</span><span>${[...values].map(([value,n])=>`<b data-live-reference-value>${esc((n>1?fmt(n)+' '+plural(n,{one:'подход',few:'подхода',other:'подходов'},['set','sets'],['Satz','Sätze'])+' · ':'')+value)}</b>`).join('')}</span></div>`;
 }
 function guide(e,selected,h,pp,index) {
   const best=recordValue(e,h,selected);
@@ -502,7 +502,7 @@ function varHTML(e, i) {
     // R-08: амплитуда и хват — тоже условия варианта (входят в ключ сопоставимости)
     ROM.has(r.fid) ? `<div class="lvvr"><span>Амплитуда</span><div class="chips">${schip('rom', '', 'Обычная', !p.rom)}${schip('rom', 'deep', 'Полная', p.rom === 'deep')}${schip('rom', 'partial', 'Неполная', p.rom === 'partial')}</div></div>` : '',
     GRIP.has(r.fid) ? `<div class="lvvr"><span>Хват</span><div class="chips">${schip('grip', '', 'Обычный', !p.grip)}${schip('grip', 'wide', 'Широкий', p.grip === 'wide')}${schip('grip', 'neutral', 'Параллельный', p.grip === 'neutral')}${schip('grip', 'reverse', 'Обратный', p.grip === 'reverse')}</div></div>` : ''].filter(Boolean);
-  if (!rows.length) return `<div class="lvvar" id="lvvar-${i}" hidden><p class="note">У этого упражнения нет вариантов в справочнике. Чтобы сделать другое упражнение, выбери «Заменить упражнение».</p></div>`;
+  if (!rows.length) return `<div class="lvvar" id="lvvar-${i}" hidden><p class="note">У этого упражнения нет других вариантов. Можно выбрать «Заменить упражнение».</p></div>`;
   return `<div class="lvvar" id="lvvar-${i}" hidden role="group" aria-label="Вариант: ${esc(e.ex)}">${rows.join('')}
     <p class="note">Уже сделанные подходы сохранятся с прежними условиями.</p></div>`;
 }
@@ -570,19 +570,19 @@ function exHTML(e, i) {
           return ['n','w','d'].map(k=>`<button type="button" class="chip" data-set-kind="${k}" data-k="${kindAt}" aria-pressed="${cur===k}" ${set.done&&!edit?'disabled':''}>${esc(tr(SET_NAME[k]))}</button>`).join('');})()}</div>`:''}
       <div class="lvmgrp" role="group" aria-label="${esc(tr('Подходы'))}"><span class="lvmcap">${esc(tr('Подходы'))}</span>
         <button type="button" class="ghost sm" data-all="${i}">${esc(tr('Отметить все выполненными'))}</button>
-        <button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">${esc(tr('Записать строкой: 5×12, 6×10'))}</button>
+        <button type="button" class="ghost sm" data-line="${i}" aria-expanded="false" aria-controls="lvline-${i}">${esc(tr('Ввести строкой · 5×12, 6×10'))}</button>
         <button type="button" class="ghost sm lv-compact-control" data-live-menu-add>+ ${ue('addSet')}</button>
         ${e.sets.length>1?`<button type="button" class="ghost sm" data-sdel="${i}" ${e.sets.at(-1).done?'disabled':''}>− ${ue('addSet')}</button>`:''}</div>
       <div class="lvmgrp" role="group" aria-label="${esc(tr('Упражнение'))}"><span class="lvmcap">${esc(tr('Упражнение'))}</span>
         ${tech?`<button type="button" class="ghost sm" data-tech="${i}">${esc(tr('Техника'))}</button>`:''}
-        ${!free?`<button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}" title="${esc(tr('Шаг веса для советов и кнопок ±'))}">${esc(t('Шаг {0} кг',fmt(step)))}</button>`:''}
+        ${!free?`<button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}" title="${esc(tr('Шаг веса для подсказок и кнопок − и +'))}">${esc(t('Шаг {0} кг',fmt(step)))}</button>`:''}
         <button type="button" class="ghost sm lv-compact-control" data-live-mode="${focus?'table':'focus'}">${ue(focus?'table':'focus')}</button>
         ${nextExerciseIndex(e)>=0?`<button type="button" class="ghost sm lv-compact-control" data-live-next="${nextExerciseIndex(e)}">${ue('nextExercise')}</button>`:''}
         <button type="button" class="ghost sm" data-xdel="${i}">${esc(tr('Убрать упражнение'))}</button></div>
     </div>
     ${varHTML(e,i)}
-    ${amb?`<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Уточни: одна или две гантели?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>`:''}
-    ${assignment?.kind==='replacement'?`<p class="lvwas">${esc(t('Замена: вместо «{0}» из программы',assignment.source))} <button type="button" class="link" data-ret="${i}">${esc(t('Вернуться к «{0}»',assignment.source))}</button></p>`
+    ${amb?`<div class="lvamb" role="group" aria-label="Сколько гантелей: ${esc(e.ex)}"><span>Сколько гантелей было в подходе?</span><button type="button" class="chip" data-cond="nd" data-cv="1">Одна</button><button type="button" class="chip" data-cond="nd" data-cv="2">Две</button></div>`:''}
+    ${assignment?.kind==='replacement'?`<p class="lvwas">${esc(t('В плане было «{0}»',assignment.source))} <button type="button" class="link" data-ret="${i}">${esc(t('Вернуться к «{0}»',assignment.source))}</button></p>`
       :''}
     ${lw&&!h.exact?`<div class="lv-mismatch ds"><strong>${ue('mismatch')}</strong><p>${ue(h.ndUnknown?'mismatchNd':'mismatchWhy')}</p></div>`:''}
     <div class="lv-mode" role="group" aria-label="${ue('mode')}"><button type="button" data-live-mode="focus" aria-pressed="${focus}">${ue('focus')}</button><button type="button" data-live-mode="table" aria-pressed="${!focus}">${ue('table')}</button></div>
@@ -885,7 +885,7 @@ function commitFinish(lease) {
     location.hash='journal';
   }
   C.onLocal();
-  C.receipt(t('Тренировка записана 💪 · {0} мин',mins),{label:tr('Поделиться'),fn:()=>shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
+  C.receipt(t('Тренировка сохранена · {0} мин',mins),{label:tr('Поделиться'),fn:()=>shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
   if(prog&&(C.programCompletionReceipt||C.progDone)){
     try{(C.programCompletionReceipt||C.progDone)(prog,w);}catch{C.flash(tr('Тренировка записана, но программу не удалось обновить.'));}
   }
@@ -1159,7 +1159,7 @@ export function initLive(ctx) {
     }
     if (f.dataset.lf != null) {
       const inp = f.querySelector('input'), p = parseSet(inp.value);
-      if (!(p.s > 0 && p.r > 0)) { $(`#lvlerr-${i}`).textContent = 'Не поняла. Пример: 3 × 10 по 40'; inp.focus(); return; }
+      if (!(p.s > 0 && p.r > 0)) { $(`#lvlerr-${i}`).textContent = 'Не удалось разобрать запись. Пример — 3 × 10 по 40'; inp.focus(); return; }
       const n = Math.min(20, p.s), w = p.w ?? (ex.sets.find(x => x.w !== '')?.w ?? '');
       // подходы, которые уже отмечены, остаются; несделанные заменяются строкой
       const kept = ex.sets.filter(x => x.done);
@@ -1277,7 +1277,7 @@ export function initLive(ctx) {
       save();render();
       $('#lv_list').children[at].querySelector('.lvvar').hidden=false;
       $('#lv_list').children[at].querySelector('[data-var]').setAttribute('aria-expanded','true');
-      $('#lv_say').textContent = at !== i ? 'Новые условия — для оставшихся подходов, сделанные сохранены' : 'Условия варианта изменены';
+      $('#lv_say').textContent = at !== i ? 'Новые условия действуют со следующего подхода. Прошлые остались без изменений.' : 'Условия варианта изменены';
       focusIn(at, str ? `[data-cond="${key}"][data-cs="${v || ''}"]` : `[data-cond="${key}"][data-cv="${v}"]`);
       return;
     }

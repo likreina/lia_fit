@@ -835,7 +835,7 @@ function varChange(v) {
       return {txt:`Вес в подходе: ${pct} · ${a.r} → ${b.r} повт.`, comparison, cls:''};
     }
   }
-  if (v.kind == null) return {txt: resTxt(v.first) === resTxt(v.last) ? 'без изменений' : 'вес и повторы разные — прямое сравнение недоступно', cls: ''};
+  if (v.kind == null) return {txt: resTxt(v.first) === resTxt(v.last) ? 'без изменений' : 'изменились и вес, и повторы', cls: ''};
   if (v.kind === 'strength') return {txt: `${pctS(v.pct)} по ≈1ПМ`, cls: v.pct > 0 ? 'up' : v.pct < 0 ? 'down' : ''};
   if (v.kind === 'weight') return {txt: `${pctS(v.pct)} рабочего веса`, cls: v.pct > 0 ? 'up' : v.pct < 0 ? 'down' : ''};
   const d = v.last.r - v.first.r;
@@ -873,7 +873,7 @@ function reportGroup(v, vars) {
   if (peers.length < 2) return null;
   const k = v.key.split('|'), diff = j => peers.some(x => x.key.split('|')[j] !== k[j]);
   const labels = [];
-  if (diff(2) || diff(3)) labels.push(k[2] ? 'Тренажёр указан' : k[3] !== 'g:?' && k[3] ? 'Тренажёр не указан, сравнение по залу' : 'Тренажёр и зал не указаны');
+  if (diff(2) || diff(3)) labels.push(k[2] ? 'Тренажёр указан' : k[3] !== 'g:?' && k[3] ? 'Тренажёр не указан. Сравнение только по залу.' : 'Тренажёр и зал не указаны');
   if (diff(4) || diff(5)) labels.push(k[4] === 'arm' ? 'Вес на руку' : k[4] === 'leg' ? 'Вес на ногу' : 'Общий вес');
   if (diff(9)) labels.push(k[9] === 'deep' ? 'Полная амплитуда' : k[9] === 'partial' ? 'Неполная амплитуда' : 'Амплитуда не указана');
   if (diff(11)) labels.push('Разная помощь резинки');
@@ -889,20 +889,20 @@ export function reportModel(r, F = null) {
     ['Рабочие подходы', F?.volumePct != null ? `${Math.round(F.volumePct * 100)} %` : '—', F?.setsPlan ? `${F.volume} из ${F.setsPlan}` : '', ''],
     ['По условиям тренера', F?.setsPct != null ? `${Math.round(F.setsPct * 100)} %` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
     ['Изменение силы', r.avgPct != null ? pctS(r.avgPct) : '—', r.avgOf ? `${r.avgN} из ${r.avgOf} ${plur(r.avgOf, 'упражнения', 'упражнений', 'упражнений')} сопоставимы` : '', r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''],
-    ['Освоены новые варианты', String(r.newVars || 0), '', '']];
+    ['Новые варианты', String(r.newVars || 0), '', '']];
   const items = rows.map(i => {
     const nv = i.vars.length, subN = i.subs.length;
     const head = subN ? 'Исходное назначение' : nv > 1 ? `По программе · ${nv} ${plur(nv, 'вариант', 'варианта', 'вариантов')}` : `По программе · ${trn(i.sessions)}`;
     let verdict, cls = '', comparison, separate = false;
-    if (i.sessions < 2) verdict = 'Динамика — после повторного результата';
+    if (i.sessions < 2) verdict = 'Сравнение появится после следующего сопоставимого результата';
     else if (i.vchg && i.pct == null) {
       const {from, to, comparableExternal, kind} = i.vchg;
       const loadUp = comparableExternal && from.r > 0 && from.r === to.r && from.w > 0 && to.w > from.w;
       separate = true;
       const unknownCount = from.amb || to.amb;
-      const reason = unknownCount ? 'Укажи число гантелей в старой записи, чтобы узнать общий вес' :
+      const reason = unknownCount ? 'Уточни количество гантелей для расчёта общего веса' :
         (kind === 'easier' || kind === 'variant') && from.cond === to.cond ? 'Не подтверждено, что условия совпадают' : STEP_TXT[kind];
-      verdict = [loadUp ? 'Вес вырос при тех же повторах' : '', reason, 'Прямое сравнение силы недоступно'].filter(Boolean).join('. ');
+      verdict = [loadUp ? 'Вес вырос при тех же повторах' : '', reason, 'Для сравнения нужны одинаковые условия'].filter(Boolean).join('. ');
       if (loadUp) cls = 'up';
     }
     else { const c = varChange({n: i.nv, kind: i.kind, pct: i.pct, first: i.first, last: i.last}); verdict = c.txt; comparison = c.comparison; cls = c.cls; }

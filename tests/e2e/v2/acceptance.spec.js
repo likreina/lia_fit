@@ -82,7 +82,7 @@ for(const [lang,notice] of [['ru','исчезнет'],['en','disappear'],['de','
     await page.reload();
     await expect(page.locator('#st')).toHaveAttribute('data-sync','demo',{timeout:20000});
     await expect(page.locator('#s_today .stbar')).toHaveCount(0);
-    await expect(page.locator('#s_today .stempty')).toContainText({ru:'Сегодня шаги ещё не записаны',en:'No steps logged today',de:'Heute wurden noch keine Schritte erfasst'}[lang]);
+    await expect(page.locator('#s_today .stempty')).toContainText({ru:'За сегодня нет записи о шагах',en:'No steps logged today',de:'Heute wurden noch keine Schritte erfasst'}[lang]);
     await page.goto('/app/?demo#body?form=measure');
     await page.locator('#b_w').fill('77');
     await page.locator('#bform button[type=submit]').click();

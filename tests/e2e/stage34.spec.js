@@ -342,7 +342,7 @@ test('активная тренировка: замена видна, ввод �
   await expect(ex.locator('.lvwas')).toHaveText(/^Замена: вместо «.+» из программы/);
   expect(await page.locator('#lv_next + #lv_entry').count()).toBe(1);
   await showWorkoutTable(page);
-  await expect(ex.locator('.lvs thead .lvwc')).toHaveText('Вес, кг на руку');
+  await expect(ex.locator('.lvs thead .lvwc')).toHaveText('Вес на руку, кг');
   // шаг веса — явная кнопка с выбором
   await openWorkoutExerciseMenu(ex);
   await ex.locator('[data-stp]').click();

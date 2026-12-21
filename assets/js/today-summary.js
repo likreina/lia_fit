@@ -73,7 +73,7 @@ function meter(pct,kind){
 export function todaySummaryHTML({week,food,foodVisible,target,mood,canWrite,kc,today}){
   const training=week.historical?`<section class="today-stat" aria-labelledby="today-stat-train">
     <span id="today-stat-train">${week.sport==='all'?'Активность':'Тренировки'}</span>
-    ${week.goal?`<div class="today-stat-value">${meter(100*week.recap.n/week.goal,'train')}<span class="sr">${esc(t('Тренировки {0} из {1}',week.recap.n,week.goal))}</span><b aria-hidden="true">${week.recap.n}/${week.goal}</b></div>`:
+    ${week.goal?`<div class="today-stat-value">${meter(100*week.recap.n/week.goal,'train')}<span class="sr">${esc(t('Тренировок за неделю · {0} из {1}',week.recap.n,week.goal))}</span><b aria-hidden="true">${week.recap.n}/${week.goal}</b></div>`:
       `<div class="today-stat-value"><b>${week.recap.n}</b></div><a href="#profile">Задать цель</a>`}
   </section>`:'';
   const nutrition=foodVisible&&food.n?`<section class="today-stat" aria-labelledby="today-stat-food"><span id="today-stat-food">Питание</span>
@@ -89,7 +89,7 @@ export function todaySummaryHTML({week,food,foodVisible,target,mood,canWrite,kc,
 export function todayWeekHTML(week) {
   if(!week.historical) return '';
   const hi=week.highlight;
-  const detail=week.records?'Новые рекорды за неделю':week.recap.n?'Открыть прогресс':'На этой неделе пока нет тренировок';
+  const detail=week.records?'Новые рекорды за неделю':week.recap.n?'Открыть прогресс':'На этой неделе пока нет записей о тренировках';
   const href=hi?.wid?'#journal?workout='+encodeURIComponent(hi.wid):'#sports';
   const fields=[[week.volumeLabel,week.volume],['Рекорды',week.recap.n?String(week.records):''],['Время',week.time]].filter(([,v])=>v);
   return `<section class="panel today-week" aria-labelledby="today-week-title">
@@ -111,7 +111,7 @@ export function todayMealsHTML({day,entries,total,kc,canWrite,primary=false}) {
   return `<${section} class="${primary?'':'panel '}tfood today-meals" aria-labelledby="tfh">
     <h3 id="tfh">Приёмы пищи${total.n?` <span class="note">${esc(kc(total.kcal))} ккал</span>`:''}</h3>
     ${total.n?`<dl>${[...byMeal.values(),extra].filter(m=>m.n).map(m=>`<div><dt>${esc(m.name)}</dt><dd>${esc(kc(m.kcal))} ккал</dd></div>`).join('')}</dl>`:
-      '<p class="note">Сегодня ещё ничего не записано</p>'}
+      '<p class="note">За сегодня нет записей о питании</p>'}
     <a class="${primary&&canWrite?'btn primary':!total.n&&canWrite?'btn ghost sm':'ks'}" href="#food?day=${esc(day)}${(primary||!total.n)&&canWrite?'&amp;form=food':''}">${primary&&canWrite?'Добавить еду':!total.n&&canWrite?'Добавить первый приём пищи':'Дневник питания'}</a>
   </${section}>`;
 }

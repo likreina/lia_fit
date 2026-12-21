@@ -31,8 +31,8 @@ export function renderMuscles(){
   if(!mSel)mSel=rows[0].k;
   for(const b of $('#mmode').children)b.setAttribute('aria-pressed',b.dataset.mm===mMode);
   if(mMode==='rest'){const st=staleMuscles(C.W(),C.M(),to),vals=Object.fromEntries(st.map(x=>[x.k,x.days==null?0:Math.max(0,1-x.days/7)]));
-    $('#mbody').innerHTML=bodyMap(vals,new Set([mSel]),'Давность нагрузки: чем ярче, тем недавнее');
-    $('#mbleg').textContent='Чем насыщеннее цвет, тем недавнее была нагрузка: яркие мышцы ещё восстанавливаются (1–2 дня). Серые — не нагружались больше недели.'}
+    $('#mbody').innerHTML=bodyMap(vals,new Set([mSel]),'Чем ярче цвет, тем меньше дней прошло с тренировки');
+    $('#mbleg').textContent='Чем ярче цвет, тем меньше дней прошло с нагрузки. Серый означает перерыв больше недели.'}
   else{$('#mbody').innerHTML=bodyMap(Object.fromEntries(rows.map(r=>[r.k,r.v/max])),new Set([mSel]),`Тепловая карта нагрузки за ${pn()}`);
     $('#mbleg').textContent=`Чем насыщеннее цвет, тем больше рабочих подходов за ${pn()}.`}
   const d=prev&&prev.total&&cs.total?cs.total/prev.total-1:null;
@@ -55,7 +55,7 @@ export function renderMuscles(){
     <span class="mbar" aria-hidden="true"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></span>
     ${r.v&&r.p!=null?`<span class="md">${badge(r.p?r.v/r.p-1:null)}</span>`:''}</button>`).join('')+
     (cs.unalloc?`<p class="note flag mun">Без разметки, не распределено по мышцам: ${esc(fmtSets(cs.unalloc))} ${setsWord(cs.unalloc)}${cur.unalloc?`, ${esc(fmtTon(cur.unalloc))}`:''} — ${Object.keys(cs.unallocBy).sort((a,b)=>a.localeCompare(b,'ru')).map(esc).join(', ')}. Открой упражнение на вкладке «Прогресс» и нажми «Задать мышцы».</p>`:'')+
-    `<p class="note">Каждый рабочий подход засчитывается мышцам упражнения: основной — целый подход, вспомогательным — половина. Разминка не считается, вес тела и помощь не влияют.</p>`);
+    `<p class="note">Основной мышце засчитываем 1 рабочий подход, остальным — по 0,5. Разминку не учитываем. Вес тела и помощь на число подходов не влияют.</p>`);
   renderMDetail(cs,cur,sum);
 }
 function renderMDetail(cs,cur,sum){
@@ -67,10 +67,10 @@ function renderMDetail(cs,cur,sum){
   <div class="phd"><div><p class="ovpk">${esc(grp)}</p><h3>${esc(name)}</h3></div></div>
   <div class="mstat"><div><span>Рабочих подходов за ${pn()}</span><b>${tot?esc(fmtSets(tot)):'—'}</b></div><div><span>Тоннаж по внешнему весу</span><b>${kg?esc(fmtTon(kg)):'—'}</b></div><div><span>Доля всех подходов</span><b>${tot?share+'%':'—'}</b></div><div><span>Последняя нагрузка</span><b>${!st||st.days==null?'не было':st.days===0?'сегодня':st.days<=60?`${st.days} ${plural(st.days,'день','дня','дней')} назад`:esc(dLong(st.last))}</b></div></div>
   <h4 class="sub">Рабочие подходы по неделям · последние 12 недель</h4>
-  ${any?`<div class="fig" style="min-height:220px"><svg id="mch" role="img" aria-label="Рабочие подходы по неделям: ${esc(name)}"></svg></div><p class="note">Столбик — подходы за неделю, рыжий — текущая неделя.</p>
+  ${any?`<div class="fig" style="min-height:220px"><svg id="mch" role="img" aria-label="Рабочие подходы по неделям: ${esc(name)}"></svg></div><p class="note">Каждый столбец — неделя. Текущая неделя выделена цветом.</p>
   <table class="sr"><caption>Рабочие подходы по неделям: ${esc(name)}</caption><tbody>${wk.map(p=>`<tr><th>Неделя с ${esc(dLong(p.d))}</th><td>${esc(fmtSets(p.v))}</td></tr>`).join('')}</tbody></table>`:`<p class="empty mempty">За последние 12 недель упражнений на эту мышцу не было</p>`}
   <h4 class="sub">Упражнения за ${pn()}</h4>
-  ${ex.length?`<table class="mext"><thead><tr><th>Упражнение</th><th class="n">Подходов</th><th class="n">Доля</th></tr></thead><tbody>${ex.map(([e,v])=>{const pc=Math.round(v/tot*100);return `<tr><td><button type="button" class="lnk" data-goex="${esc(e)}">${esc(e)}</button></td><td class="n">${esc(fmtSets(v))}</td><td class="n"><span class="pcb" aria-hidden="true"><i style="width:${pc}%"></i></span>${pc}%</td></tr>`}).join('')}</tbody></table><p class="note">Доля — какая часть подходов на эту мышцу пришлась на упражнение.</p>`:'<p class="empty">За этот период нагрузки на эту мышцу не было</p>'}`;
+  ${ex.length?`<table class="mext"><thead><tr><th>Упражнение</th><th class="n">Подходов</th><th class="n">Доля</th></tr></thead><tbody>${ex.map(([e,v])=>{const pc=Math.round(v/tot*100);return `<tr><td><button type="button" class="lnk" data-goex="${esc(e)}">${esc(e)}</button></td><td class="n">${esc(fmtSets(v))}</td><td class="n"><span class="pcb" aria-hidden="true"><i style="width:${pc}%"></i></span>${pc}%</td></tr>`}).join('')}</tbody></table><p class="note">Доля показывает, сколько подходов на эту мышцу пришлось на упражнение.</p>`:'<p class="empty">За этот период нагрузки на эту мышцу не было</p>'}`;
   const el=$('#mdetail');const same=el._k===k;el._k=k;
   if(C.setHTML(el,html)){const svg=$('#mch');if(svg){if(same)svg.dataset.drawn=1;barChart(svg,wk)}}
 }
@@ -115,7 +115,7 @@ $('#mrows').addEventListener('click',e=>{const b=e.target.closest('[data-ms]');i
 $('#mcancel').onclick=()=>C.dismiss($('#mv'));
 $('#mreset').onclick=()=>{C.change({t:'mus',ex:mvEx,map:null});C.closeOv($('#mv'));C.flash('Мышцы сброшены к стандартной разметке')};
 $('#mform').addEventListener('submit',e=>{e.preventDefault();const m=mvMap(),bw=num($('#mbw').value);
-  if(!validMap(m)){$('#merr').textContent='Сумма процентов должна быть ровно 100 %';return}
+  if(!validMap(m)){$('#merr').textContent='В сумме должно быть 100 %';return}
   if(bw!=null&&(bw<0||bw>150)){$('#merr').textContent='Доля веса тела — от 0 до 150 %';$('#mbw').focus();return}
   if(!C.change({t:'mus',ex:mvEx,map:{m,bw:bw?bw/100:0}}))return;C.closeOv($('#mv'));C.receipt(`Мышцы для «${mvEx}» сохранены`)});
 }

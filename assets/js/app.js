@@ -243,7 +243,7 @@ strengthFilters.bindPeriod();
 installResponsiveTables();
 // «Посмотреть на примере»: полоса сверху — что это и как завести свой дневник
 if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttribute('role','note');
-  b.innerHTML='<div class="wrap"><p><b>Пример дневника.</b> <span class="dbx">Данные выдуманные, ничего не сохранится.</span></p><a class="primary" href="./">Создать дневник</a></div>';
+  b.innerHTML='<div class="wrap"><p><b>Демо · без сохранения</b> <span class="dbx">Здесь можно менять записи. После перезагрузки изменения исчезнут.</span></p><a class="primary" href="./">Открыть свой дневник</a></div>';
   $('#appView').prepend(b)}
 // тестовая версия (/test/): видно сразу, что это не основной дневник
 else if(isTestBuild){const b=document.createElement('div');b.className='demobar testbar';b.setAttribute('role','note');
@@ -260,7 +260,7 @@ const {sync:vaultSync,bindTouch:bindVaultTouch}=createVaultSync({getPersistence:
 // повреждённые записи «другой тренировки» пропускаются только при показе: в GitHub они остаются как были (#123)
 let badNote='';
 const setNut=n=>{PR=n.profile||{};if(PR.acts!=null){const c=cleanActs(PR.acts);if(c.bad){PR={...PR,acts:c.acts};const t=`Пропущено повреждённых блоков в других тренировках: ${c.bad}. В дневнике ничего не изменено.`;if(t!==badNote){badNote=t;setTimeout(()=>flash(t),0)}}}setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
-const demoNotice=()=>tr('Демо. Изменение исчезнет после перезагрузки.');
+const demoNotice=()=>tr('Это демо. После перезагрузки изменения исчезнут.');
 function receipt(message,action){
   if(persistence.localFailed) return flash(tr('Не удалось сохранить на устройстве'));
   localReceipt(message,action);

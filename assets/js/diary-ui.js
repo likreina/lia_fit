@@ -80,7 +80,7 @@ function render() {
     <div class="chips">${C.gyms().map(g => `<button type="button" class="chip" data-djgym="${esc(g)}" aria-pressed="${g === st.gym}">${esc(gymName(g))}</button>`).join('')}</div>
     <label class="f"><span class="sr">Свой вариант</span><input id="dj_gym" value="${esc(C.gyms().includes(st.gym) ? '' : st.gym)}" placeholder="другой зал" aria-label="Другой зал"></label></li>`);
   if (dups.length) qs.push(`<li><p class="qq">${dups.length} ${plural(dups.length, 'тренировка приходится', 'тренировки приходятся', 'тренировок приходятся')} на даты, где в дневнике уже есть записи (${esc(dups.slice(0, 4).map(w => dShort(w.date)).join(', '))}${dups.length > 4 ? '…' : ''}). Что сделать?</p>
-    <div class="djr">${[['skip', 'Пропустить их — оставить то, что уже записано'], ['add', 'Добавить как отдельные тренировки'], ['replace', 'Заменить записанные на загружаемые']].map(([k, t]) => `<label class="fdonly"><input type="radio" name="dj_dup" value="${k}" ${st.dup === k ? 'checked' : ''}> ${t}</label>`).join('')}</div></li>`);
+    <div class="djr">${[['skip', 'Оставить существующие записи'], ['add', 'Добавить как отдельные тренировки'], ['replace', 'Заменить существующие записи']].map(([k, t]) => `<label class="fdonly"><input type="radio" name="dj_dup" value="${k}" ${st.dup === k ? 'checked' : ''}> ${t}</label>`).join('')}</div></li>`);
   if (unknown.length) qs.push(`<li><p class="qq">${unknown.length === 1 ? 'Этого упражнения' : 'Этих упражнений'} нет в дневнике. С чем ${unknown.length === 1 ? 'его' : 'их'} связать? Пусто — добавить как новое.</p>
     <div class="djmap">${unknown.map(([n, v]) => `<label class="f"><span>${esc(n)}</span><input data-djmap="${esc(n)}" list="pgexlist" value="${esc(v.ex)}" class="${v.sug ? 'chk' : ''}" placeholder="новое: ${esc(n)}" aria-label="Связать «${esc(n)}» с упражнением"></label>`).join('')}</div></li>`);
   const hasDb = all.some(w => w.items.some(it => !it.wt && catalogOf(st.map[it.name]?.ex || it.name)?.wt));
@@ -120,7 +120,7 @@ function commit() {
     });
     list.push({id: 'w-' + w.date + '-' + Date.now().toString(36) + list.length, date: w.date, gym: w.gym || st.gym || '—', items: items.map(newWorkoutItem)});
   }
-  if (!list.length) { C.flash('Нечего загружать — все тренировки уже есть в дневнике'); return; }
+  if (!list.length) { C.flash('Все тренировки из файла уже есть в журнале.'); return; }
   // заменяются только тренировки, которые с момента выбора не меняли: правки с другого устройства не теряются
   if(!C.changeBatch([{t:'ups',list,del,dfp},{t:'prof',p:{alias}}]))return;
   C.closeOv($('#djv'));

@@ -22,7 +22,7 @@ export async function renderPhotos(){
     cmp.hidden=false;cmp.innerHTML=`<h4>${esc(dLong(a.date))} → ${esc(dLong(b.date))} · ${daysBetweenUI(a.date,b.date)} ${plural(daysBetweenUI(a.date,b.date),'день','дня','дней')}</h4>
       <div class="phslide" style="--x:50%;aspect-ratio:${b.w}/${b.h}"><img src="${ua}" alt="До: ${esc(dLong(a.date))}"><img class="phtop" src="${ub}" alt="После: ${esc(dLong(b.date))}"><span class="phline" aria-hidden="true"></span></div>
       <label class="phrange"><span class="sr">Граница между фото</span><input type="range" min="0" max="100" value="50" id="ph_rng"></label>
-      <p class="note">${ch.length?`По замерам рядом с этими датами: ${esc(ch.join(', '))}.`:'Замеров рядом с этими датами нет — добавь их на этой вкладке, чтобы видеть изменения в цифрах.'}</p>`}
+      <p class="note">${ch.length?`По замерам рядом с этими датами: ${esc(ch.join(', '))}.`:'Рядом с выбранными датами нет замеров. Добавь замер или выбери другие даты.'}</p>`}
   else{cmp.hidden=true;cmp.innerHTML=''}
 }
 const daysBetweenUI=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);

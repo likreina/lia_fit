@@ -233,7 +233,7 @@ test('UX-03: авто показывает воду при известной н
   await withToken(page);
   await page.goto('/app/#progress');
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
-  await expect(page.locator('#bento .today-water')).toContainText('Сегодня вода не записана');
+  await expect(page.locator('#bento .today-water')).toContainText('За сегодня нет записей о воде');
   await expect(page.locator('#bento .today-water')).not.toContainText('0 л');
 });
 

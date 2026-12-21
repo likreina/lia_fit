@@ -33,7 +33,7 @@ export function bindDiaryFileActions({query:$,getState,getRestore,remoteBase,tod
     if(!f)return;
     let parsed;
     try{parsed=readBackup(JSON.parse(await f.text()),getState().workouts);}
-    catch(err){flash('Это не похоже на файл резервной копии дневника.');e.target.value='';return;}
+    catch(err){flash('Файл не распознан. Выбери резервную копию дневника в формате JSON.');e.target.value='';return;}
     e.target.value='';
     // F2: verification and preview before any write; replacement is one cancellable transaction.
     const state=structuredClone(getState()),previewBase=remoteBase(),persistence=getRestore();

@@ -34,7 +34,7 @@ async function keyboardMenu(page,more,menu,count){
   await expect(menu.getByRole('link').first()).toBeFocused();
 }
 for(const [width,lang,failure] of [
-  [320,'ru','Не удалось загрузить иллюстрацию. Подсказки по технике и ссылки остаются доступны.'],
+  [320,'ru','Иллюстрация не загрузилась. Техника и ссылки доступны ниже.'],
   [1280,'de','Die Illustration konnte nicht geladen werden. Hinweise zur Technik und Links bleiben verfügbar.'],
 ]){
   test(`broken local illustration does not offer a dead keyboard link and recovers across cards · ${lang}`,async({page,repo,errors})=>{

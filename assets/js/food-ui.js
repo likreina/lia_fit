@@ -31,8 +31,8 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
   const formula=P.formula&&target?(()=>{
     // Show the inputs of the same calculation, without recomputing the target.
     const factor=(+C.PR().act||1.375).toLocaleString(locale(),{maximumFractionDigits:4});
-    const terms=[translateTemplate('Основной обмен {0} × {1}',P.bmr.toLocaleString(locale(),{maximumFractionDigits:2}),factor)];
-    if(P.delta)terms.push(translateTemplate('Поправка на цель: {0} ккал',(P.delta<0?'−':'+')+C.kc(Math.abs(P.delta))));
+    const terms=[translateTemplate('Основной обмен · {0} × {1}',P.bmr.toLocaleString(locale(),{maximumFractionDigits:2}),factor)];
+    if(P.delta)terms.push(translateTemplate('С учётом цели · {0} ккал',(P.delta<0?'−':'+')+C.kc(Math.abs(P.delta))));
     if(addB&&burn)terms.push(translateTemplate('Тренировки: +{0} ккал',C.kc(burn)));
     return `<div class="fcalc note" translate="no"><p>${esc(translateTemplate('Расчёт: {0}',tr(FORMULAS[P.formula])))}</p><p>${esc(terms.join(' · '))}</p></div>`;
   })():'';
@@ -72,8 +72,8 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     <div><span>В среднем в день</span><b>${C.kc(S.avg)} ккал</b><small>учтено дней: ${S.logged} из ${fPer}</small></div>
     ${S.balance!=null?`<div><span>${S.balance===0?'Баланс':S.balance<0?'Дефицит':'Профицит'} за период</span><b>${C.kc(Math.abs(S.balance))} ккал</b>${S.balance!==0?`<small>≈ ${fmt(Math.round(Math.abs(S.fatKg)*100)/100)} кг жира ${S.balance<0?'сожжено':'набрано'}</small>`:''}</div>`:''}
     <div><span>Вес по замерам</span><b>${wc?`${wc.kg>0?'+':wc.kg<0?'−':''}${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг`:'—'}</b><small>${wc?`${esc(dShort(wc.from.date))} → ${esc(dShort(wc.to.date))}`:'нужно 2 замера в периоде'}</small></div>
-    <div><span>Норма воды</span><b>${wdays} из ${fPer} дн.</b><small>дней, когда выпито достаточно</small></div>
-  </div><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь первый приём пищи, чтобы увидеть историю калорий и БЖУ.</p></div>');
+    <div><span>Норма воды</span><b>${wdays} из ${fPer} дн.</b><small>дней с выполненной целью по воде</small></div>
+  </div><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь еду, чтобы увидеть калории и БЖУ по дням.</p></div>');
   kcalChart($('#fch'),S.days,target);
   // цель и норма
   renderGoal(P);
@@ -116,7 +116,7 @@ function renderGoal(P){
       <div><span>Белки / жиры / углеводы</span><b>${Math.round(P.protein)} / ${Math.round(P.fat)} / ${Math.round(P.carbs)} г</b><small>белок ${C.PR().goal==='lose'?'2':'1,8'} г, жиры 0,9 г на кг</small></div>
       ${P.weeksPerKg?`<div><span>Темп</span><b>1 кг за ${fmt(Math.round(P.weeksPerKg*10)/10)} нед.</b><small>${fmt(+C.PR().rate||.5)} кг × ${C.kc(KCAL_PER_KG_FAT)} ккал / 7 дней</small></div>`:''}
     </div>${P.warn.map(w=>`<p class="note flag">⚠ ${esc(w)}</p>`).join('')}
-    ${(()=>{const A=adaptiveTDEE(C.FD(),C.B(),C.today());return A.ok?`<div class="adapt"><h4>Реальный расход по твоим данным</h4><p><b>≈ ${C.kc(A.tdee)} ккал в день</b> — за 3 недели: в среднем ${C.kc(A.avg)} ккал, вес ${A.slopeWeek>0?'+':A.slopeWeek<0?'−':''}${fmt(Math.abs(Math.round(A.slopeWeek*100)/100))} кг в неделю (${A.logged} дн. с записями, ${A.weighIns} замера).</p><p class="note">Формула даёт ${C.kc(P.tdee)} ккал. Для цели по реальному расходу: <b>${C.kc(A.tdee+P.delta)} ккал</b>. Считай всё съеденное — пропуски занижают расход.</p></div>`:`<p class="note adapt">Реальный расход по весу и еде появится, когда будет ${esc(A.need)} (сейчас: ${A.logged} дн. с записями, ${A.weighIns} замера).</p>`})()}
+    ${(()=>{const A=adaptiveTDEE(C.FD(),C.B(),C.today());return A.ok?`<div class="adapt"><h4>Оценка расхода по записям</h4><p><b>≈ ${C.kc(A.tdee)} ккал в день</b> — за 3 недели: в среднем ${C.kc(A.avg)} ккал, вес ${A.slopeWeek>0?'+':A.slopeWeek<0?'−':''}${fmt(Math.abs(Math.round(A.slopeWeek*100)/100))} кг в неделю (${A.logged} дн. с записями, ${A.weighIns} замера).</p><p class="note">Формула даёт ${C.kc(P.tdee)} ккал. Для цели по реальному расходу: <b>${C.kc(A.tdee+P.delta)} ккал</b>. Считай всё съеденное — пропуски занижают расход.</p></div>`:`<p class="note adapt">Реальный расход по весу и еде появится, когда будет ${esc(A.need)} (сейчас: ${A.logged} дн. с записями, ${A.weighIns} замера).</p>`})()}
     <p class="note" translate="no">${esc(tr('Формулы дают оценку: реальный расход отличается на 10–15 %. Через 2–3 недели сверь итоги с изменением веса и поправь активность.'))}</p>`);
 }
 export const myFoods0=()=>{const m=new Map();for(const e of [...C.FD()].sort((a,b)=>a.date<b.date?1:-1))if(e.name&&e.k100!=null&&!m.has(e.name.toLowerCase()))m.set(e.name.toLowerCase(),[e.name,e.k100,e.p100??null,e.f100??null,e.c100??null,true]);return [...m.values()]};
@@ -313,7 +313,7 @@ $('#fdform').addEventListener('submit',ev=>{ev.preventDefault();
     if(!C.record({t:'fup',e:next},$('#fd_err')))return;
   }else{
     const e=fdEntry();
-    if(!e){$('#fd_err').textContent=only?'Укажи калории порции':'Укажи граммы и калории на 100 г (или выбери продукт из списка)';return}
+    if(!e){$('#fd_err').textContent=only?'Укажи калории порции':'Выбери продукт или укажи вес порции в граммах и калории на 100 г.';return}
     if(!e.name&&!only){$('#fd_err').textContent='Напиши, что это за продукт';$('#fd_q').focus();return}
     if(!C.record({t:'fup',e:{...e,id:'f-'+fDay+'-'+Date.now().toString(36),date:fDay}},$('#fd_err')))return;
   }

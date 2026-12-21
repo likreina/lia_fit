@@ -3,7 +3,7 @@ import {esc} from '../core.js';
 import {locale,t,tr} from '../i18n.js';
 
 const strings={
-  ru:{title:'Текст из источника',description:'Названия, извлечённые из источника. Это не копия всего документа.',go:'К упражнению: '},
+  ru:{title:'Текст из источника',description:'Здесь только названия из исходной программы.',go:'К упражнению: '},
   en:{title:'Source text',description:'Names extracted from the source. This is not a copy of the full document.',go:'Go to exercise: '},
   de:{title:'Text aus der Quelle',description:'Aus der Quelle gelesene Namen. Dies ist keine Kopie des vollständigen Dokuments.',go:'Zur Übung: '},
 };

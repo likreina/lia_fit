@@ -51,6 +51,6 @@ for (const w of [25, 30, 35]) test('B02 · помощь ' + w + ' кг в XLSX',
   const saved = await new ExcelJS.Workbook().xlsx.load(await wb.xlsx.writeBuffer());
   const summary = saved.worksheets.at(-1).getRow(2).values.join(' ');
   assert.ok(summary.includes('По условиям тренера: ' + (w > 30 ? '0 % (0 из 2' : '100 % (2 из 2')), summary);
-  assert.equal(summary.includes('2 подх. с большей помощью'), w > 30);
+  assert.equal(summary.includes('Подходов с помощью выше плана — 2'), w > 30);
   assert.doesNotMatch(summary, /с меньшим весом/);
 });

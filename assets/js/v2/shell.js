@@ -526,7 +526,7 @@ export function createShell(app) {
     const before=anchor?.getBoundingClientRect().top;
     indicator.dataset.sync=state;
     const note=local&&!demo ? tr('Сохранено на устройстве') : text;
-    $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает синхронизации')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
+    $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает отправки')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
     if(anchor) {
       // Read after layout; engines which already anchor the content report no shift.
       const moved=anchor.getBoundingClientRect().top-before;

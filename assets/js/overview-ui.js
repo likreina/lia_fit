@@ -132,13 +132,13 @@ export function renderOverview(){if(!C)return;
     </div>`:foodOnly?(prefs.food==='hide'?foodHiddenNote:todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true})):
     scheduled&&scheduled.sport!=='strength'?`<div class="ovplan"><p class="ovpt">${esc(scheduled.time+' · '+sportOf(scheduled.sport).n)}</p>${action('Начать тренировку',`data-qa="scheduled-sport" data-slot="${esc(scheduled.key)}"`)}</div>`:
     program?program.html:title==='rest'?`<div class="ovplan ovrest today-rest" data-today-rest><p class="ovpt">День отдыха</p>
-      <p class="note">Так отмечено в расписании программы.</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
+      <p class="note">День отдыха по расписанию</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
     title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
-      <p class="note today-first-intro">Три шага — и здесь появится сводка недели</p>
+      <p class="note today-first-intro">Выбери, с чего начать. Остальное можно настроить позже.</p>
       <ol class="today-first-steps">
         <li>${can?`<button type="button" data-qa="w"><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></button>`:`<span><b>Запиши первую тренировку</b><small>Можно прошлую — по памяти</small></span>`}</li>
-        <li><a href="#profile"><b>Задай цель на неделю</b><small>Сколько тренировок ты планируешь</small></a></li>
-        <li><a href="#program"><b>Загрузи программу тренера</b><small>Если занимаешься по программе</small></a></li>
+        <li><a href="#profile"><b>Задай цель на неделю</b><small>Сколько раз в неделю хочешь тренироваться?</small></a></li>
+        <li><a href="#program"><b>Загрузи программу тренера</b><small>Если у тебя есть готовый план</small></a></li>
       </ol>
       ${start()}
     </div>`:
@@ -148,11 +148,11 @@ export function renderOverview(){if(!C)return;
       const reference=!sport?(sw||pastWorkouts.reduce((last,w)=>!last||w.date>last.date?w:last,null)):null;
       const names=(reference?.items||[]).map(i=>i.ex).filter(Boolean).slice(0,3);
       const label=sport?t('Записать: {0}',sportLabel()):'Начать тренировку';
-      return `<div class="ovplan today-self"><p class="ovpk">Без программы · по твоим тренировкам</p>
+      return `<div class="ovplan today-self"><p class="ovpk">По прошлым тренировкам</p>
         <p class="ovpt">${esc(t('Последняя тренировка: {0}',dLong(latest.date)))}</p>
         ${names.length?`<p class="note">${esc([reference.date===latest.date?'':dLong(reference.date),gymName(reference.gym),names.join(', ')].filter(Boolean).join(' · '))}</p>`:''}
         ${reference&&reference===sw&&tips.length?`<ul class="ovtips">${tips.map(tip=>`<li><b>${esc(tip.ex)}</b>: ${esc(fmt(tip.p.w))} кг × ${tip.p.r}<small> — ${esc(tip.p.why)}</small></li>`).join('')}</ul>`:''}
-        ${can&&reference&&names.length?`<div class="qrow">${action('Повторить тренировку',`data-ovday="${esc(reference.id)}"`)}<button type="button" class="ghost sm" data-qa="live">Пустая тренировка</button><button type="button" class="lnk" data-ovform="${esc(reference.id)}">Записать формой</button></div>`:
+        ${can&&reference&&names.length?`<div class="qrow">${action('Повторить тренировку',`data-ovday="${esc(reference.id)}"`)}<button type="button" class="ghost sm" data-qa="live">Начать с нуля</button><button type="button" class="lnk" data-ovform="${esc(reference.id)}">Записать формой</button></div>`:
           action(label,sport?'data-qa="sport"':'data-qa="live"')}
       </div>`;
     })():
@@ -202,8 +202,8 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
   <div class="today-aside">
   ${!foodOnly&&prefs.food==='hide'?'<section class="panel bwide">'+foodHiddenNote+'</section>':''}
   ${waterVisible?`<section class="panel bwide today-water" aria-labelledby="today-water-title"><h3 id="today-water-title">Вода</h3>
-    <p class="note">${C.WA()[td]>0?esc(t('{0} л',(C.WA()[td]/1000).toLocaleString(locale(),{maximumFractionDigits:2}))):'Сегодня вода не записана'}</p>
-    <a href="#food?day=${esc(td)}&amp;view=water" class="btn ghost sm">Открыть учёт воды</a></section>`:''}
+    <p class="note">${C.WA()[td]>0?esc(t('{0} л',(C.WA()[td]/1000).toLocaleString(locale(),{maximumFractionDigits:2}))):'За сегодня нет записей о воде'}</p>
+    <a href="#food?day=${esc(td)}&amp;view=water" class="btn ghost sm">Записать воду</a></section>`:''}
 
 
   ${(foodOnly?running&&prefs.food!=='hide':foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can}):''}
@@ -221,7 +221,7 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
   const tonReviewOpen=$('#overview-analytics #tonReview')?.open;
   const tonReview=S.tonUnsure&&C.canWrite()
     ?`<details id="tonReview" class="pvo-ton-review"${tonReviewOpen?' open':''}><summary>${esc(tr('Уточнить записи'))}</summary>
-      <p class="note">${esc(tr('Укажи число гантелей у нужных записей. После сохранения они войдут в тоннаж.'))}</p>
+      <p class="note">${esc(tr('Укажи, сколько было гантелей. После сохранения эти записи войдут в тоннаж.'))}</p>
       <ul>${uncertainDumbbellRows(C.W(),S.from,oEnd).sort((a,b)=>b.date.localeCompare(a.date)).map(({wid,ii,date,item})=>
         `<li><button type="button" class="ghost sm" data-ie="${esc(wid)}" data-ii="${ii}" data-iex="${esc(item.ex)}"><span>${esc(item.ex)}</span><small>${esc(dShort(date))} · ${esc(t('{0} кг на руку',fmt(item.w)))}</small></button></li>`).join('')}</ul></details>`:'';
   // The overall weekly goal belongs to all logged sports, not an isolated sport.
@@ -268,7 +268,7 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
       `<small class="pvo-unavailable">${esc(tr(S.tonUnsure?'Недостаточно данных':recentStrength.length?'Нет внешнего веса':'Нет записей'))}</small>`,
     tonnageChange,previousCaption:countChange||tonnageChange?previousCaption:'',
     records:recsP.length,
-    tonnageNote:S.tonUnsure?`<p class="note">${esc(t('Записей без числа гантелей: {0}. Пока не учтены в тоннаже.',S.tonUnsure))}</p>${tonReview}`:'',
+    tonnageNote:S.tonUnsure?`<p class="note">${esc(t('Вне тоннажа · {0} зап. Уточни количество гантелей.',S.tonUnsure))}</p>${tonReview}`:'',
   } : null;
   C.setHTML($('#overview-analytics'),`${noData?'<section class="panel bwide"><h3>Здесь появится прогресс</h3><p class="note">Итоги появятся после первой тренировки.</p><button type="button" data-qa="w">Записать тренировку</button></section>':overviewControls({period:oPer,from:S.from,to:oEnd,today:td,sport:f,sports:overviewSports})}
     <div id="spt">${C.progressSports({from:S.from,to:oEnd},f,!noData,training)}</div>
@@ -285,7 +285,7 @@ ${noData||!strengthDetails?'':`
     ${stAvg!=null?`<div class="pvo-extra"><b>Шаги в день</b> ${esc(Math.round(stAvg).toLocaleString(locale()))} · ${esc(t('Цель: {0}',stepGoal(C.PR()).toLocaleString(locale())))}${spark(stepSeries,'s2')}</div>`:''}
   </details></section>`:''}
 
-  <section class="panel bgoals ovgoals bwide str" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3><p class="note">${esc(tr('За всё время'))}</p>${goals.length?`<ul class="gll">${goals.map(g=>{const p=g.done?100:Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${esc(g.r)}</span></p><span class="gp" title="${g.done?'Цель достигнута':g.by==='weight'?'по рабочему весу':'по расчётной силе'}">${g.done?'✓':g.pct==null?'—':g.by==='e1'?'≈'+p+'%':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${C.canWrite()?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`}).join('')}</ul><p class="note gnote" title="✓ — вес и повторы выполнены в одном подходе. ≈ — оценка по 1ПМ до 10 повторов. Для длинных подходов показан процент рабочего веса при достаточных повторах.">✓ — цель достигнута. ≈ — по 1ПМ. % без ≈ — по весу.</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
+  <section class="panel bgoals ovgoals bwide str" aria-labelledby="ogh"><h3 id="ogh">Цели по упражнениям</h3><p class="note">${esc(tr('За всё время'))}</p>${goals.length?`<ul class="gll">${goals.map(g=>{const p=g.done?100:Math.round(g.pct*100);return `<li class="gl${g.done?' done':''}"><p class="gt"><b>${esc(g.ex)}</b><span><span class="sr"> — </span>${esc(fmt(g.w))} кг × ${esc(g.r)}</span></p><span class="gp" title="${g.done?'Цель достигнута':g.by==='weight'?'по рабочему весу':'по расчётной силе'}">${g.done?'✓':g.pct==null?'—':g.by==='e1'?'≈'+p+'%':p+'%'}</span><span class="fbar" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i></span><span class="ga">${C.canWrite()?`<button type="button" class="ghost ic" data-ged="${esc(g.id)}" aria-label="Изменить цель ${esc(g.ex)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>`:''}<button type="button" class="ghost ic" data-gdel="${esc(g.id)}" aria-label="Удалить цель ${esc(g.ex)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`}).join('')}</ul><p class="note gnote" title="Галочка означает, что вес и повторы достигнуты в одном подходе. Знак ≈ показывает оценку по 1ПМ до 10 повторов. В длинных подходах сравниваем вес при достаточном числе повторов.">✓ — цель достигнута. ≈ — по 1ПМ. % без ≈ — по весу.</p>`:'<p class="note">Например, «Ягодичный мост 80 кг × 8».</p>'}
     ${C.canWrite()?`<details class="ovgadd" id="ovgadd"${goals.length?'':' open'}><summary>+ Добавить цель</summary><form class="ovgf" id="ovgf"><select id="og_ex" aria-label="Упражнение">${C.exNames().map(e=>`<option>${esc(e)}</option>`).join('')}</select><input autocomplete="off" id="og_w" inputmode="decimal" placeholder="кг" aria-label="Целевой вес, кг"><input autocomplete="off" id="og_r" inputmode="numeric" placeholder="повт." aria-label="Повторов"><button type="submit" class="sm">Добавить</button></form></details>`:''}</section>
 `}`);
   syncOverviewSport?.(f,overviewSports);

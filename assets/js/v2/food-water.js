@@ -3,7 +3,7 @@ import {locale} from '../i18n.js';
 
 const GLASS=250, MAX_BUTTONS=8;
 const copy={
-  ru:{title:'Вода',empty:'Вода не записана',ml:'мл',of:'из',glass:'Стакан',total:'Записано',plus:'Добавить 250 мл',plusTwo:'Добавить 500 мл',minus:'Убрать 250 мл',exact:'Стакан — 250 мл. Нажми, чтобы отметить или снять.',part:'Неполный стакан'},
+  ru:{title:'Вода',empty:'Вода не записана',ml:'мл',of:'из',glass:'Стакан',total:'Записано',plus:'Добавить 250 мл',plusTwo:'Добавить 500 мл',minus:'Убрать 250 мл',exact:'Нажми на стакан, чтобы добавить или убрать 250 мл.',part:'Неполный стакан'},
   en:{title:'Water',empty:'No water logged',ml:'ml',of:'of',glass:'Glass',total:'Logged',plus:'Add 250 ml',plusTwo:'Add 500 ml',minus:'Remove 250 ml',exact:'One glass is 250 ml. Tap to add or remove.',part:'Partial glass'},
   de:{title:'Wasser',empty:'Kein Wasser eingetragen',ml:'ml',of:'von',glass:'Glas',total:'Erfasst',plus:'250 ml hinzufügen',plusTwo:'500 ml hinzufügen',minus:'250 ml abziehen',exact:'Ein Glas entspricht 250 ml. Tippe zum Hinzufügen oder Entfernen.',part:'Teilweise gefülltes Glas'},
 };

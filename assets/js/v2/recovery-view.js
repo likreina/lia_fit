@@ -13,7 +13,7 @@ const strip=rows=>`<div class="rx-bars" aria-hidden="true">${rows}</div>`;
 const under=(key,list)=>`<p class="note"><b>${text(key)}</b> ${list}</p>`;
 const direction=(step,label,off=false)=>`<button type="button" class="ghost" data-rx-step="${step}" aria-label="${text(label)}"${off?' disabled':''}>${step<0?'‹':'›'}</button>`;
 const historyLanguage={
-  ru:{legend:'Обозначения графика',height:'Высота: плохо → отлично',phase:'Фаза',relative:'% от лучшего',phases:['Менструальная','Фолликулярная','Овуляция','Лютеиновая']},
+  ru:{legend:'Обозначения графика',height:'Чем выше точка, тем лучше самочувствие',phase:'Фаза',relative:'% от лучшего',phases:['Менструальная','Фолликулярная','Овуляция','Лютеиновая']},
   en:{legend:'Chart legend',height:'Height: poor → excellent',phase:'Phase',relative:'% of best result',phases:['Menstrual','Follicular','Ovulation','Luteal']},
   de:{legend:'Diagrammlegende',height:'Höhe: schlecht → ausgezeichnet',phase:'Phase',relative:'% vom Bestwert',phases:['Menstruation','Follikelphase','Eisprung','Lutealphase']},
 };

@@ -8,7 +8,7 @@ test('UX-03: шкалы открываются без записи, сохран
   const stored = () => page.evaluate(() => JSON.parse(localStorage.lia_well || '{}').days?.['2026-12-10'] || {});
   const moods = page.locator('.wmood [data-wmood]');
   await expect(moods).toHaveText(['отлично', 'хорошо', 'так себе', 'плохо']);
-  await expect(more).toHaveText('+ сон, энергия, мышцы, стресс');
+  await expect(more).toHaveText('Сон, энергия, мышцы и стресс');
   await more.focus();
   await page.keyboard.press('Enter');
   await expect(sheet).toBeVisible();

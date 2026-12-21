@@ -32,7 +32,7 @@ function renderBA(L,pf,pt){const P=L.filter(m=>m.date>=pf&&m.date<=pt),el=$('#bb
     <div><p class="ovl">За это время</p><ul class="bbal"><li><span>Тренировок</span><b class="n">${dg.workouts}</b></li>
       <li><span>Сила в среднем</span><b class="n ${dg.avgPct>0?'up':dg.avgPct<0?'down':''}">${dg.avgPct!=null?esc(C.pctT(dg.avgPct)):'—'}${dg.avgN?`<small> · ${dg.avgN} из ${dg.avgOf}</small>`:''}</b></li>
       ${FS.logged?`<li><span>Калории в день</span><b class="n">${esc(C.kc(FS.avg))}</b></li>`:''}</ul>
-      <p class="note">Зелёным — изменения в сторону уменьшения объёмов и роста силы. Что считать хорошим, зависит от твоей цели.</p></div></div>`)}
+      <p class="note">Изменения показаны относительно начальной даты. Оцени их с учётом своей цели.</p></div></div>`)}
 export function renderBody(){if(!C)return;
   const L=[...C.B()].sort((a,b)=>a.date<b.date?-1:1);
   const ser=k=>L.filter(m=>m[k]!=null).map((m,i,a)=>({d:m.date,v:m[k],breakBefore:i>0&&Date.parse(m.date)-Date.parse(a[i-1].date)>864e5}));
@@ -62,7 +62,7 @@ export function renderBody(){if(!C)return;
   // замеры: карточка на каждый, у кого есть значения в периоде
   const MS=[['waist','Талия'],['hips','Бёдра'],['thigh','Одно бедро'],...MEAS_EXTRA].map(([k,t])=>({k,t,pts:inP(ser(k))})).filter(x=>x.pts.length);
   $('#bmp').hidden=!MS.length;
-  C.setHTML($('#bmc'),MS.length?MS.map(x=>{const a=x.pts,l=a[a.length-1];return `<div class="mcard" data-mk="${x.k}"><div class="mch"><span>${esc(x.t)}</span><b>${esc(fmt(l.v))}<small> см</small></b></div>${sparkSVG(a)}<div class="mcf">${a.length>1?chg(a,'см'):''}<span>${a.length>1?`${esc(dAxis(a[0].d,0))} (${esc(fmt(a[0].v))}) → ${esc(dAxis(l.d,0))}`:esc(dLong(l.d))} · ${a.length} ${plural(a.length,'замер','замера','замеров')}</span></div></div>`}).join(''):'<p class="empty">За выбранный период замеров нет — выбери период побольше</p>');
+  C.setHTML($('#bmc'),MS.length?MS.map(x=>{const a=x.pts,l=a[a.length-1];return `<div class="mcard" data-mk="${x.k}"><div class="mch"><span>${esc(x.t)}</span><b>${esc(fmt(l.v))}<small> см</small></b></div>${sparkSVG(a)}<div class="mcf">${a.length>1?chg(a,'см'):''}<span>${a.length>1?`${esc(dAxis(a[0].d,0))} (${esc(fmt(a[0].v))}) → ${esc(dAxis(l.d,0))}`:esc(dLong(l.d))} · ${a.length} ${plural(a.length,'замер','замера','замеров')}</span></div></div>`}).join(''):'<p class="empty">В этом периоде нет замеров. Выбери другие даты.</p>');
   const ext=m=>MEAS_EXTRA.filter(([k])=>m[k]!=null).map(([k,t])=>`${t.toLowerCase()} ${fmt(m[k])}`).join(', ');
   const v=x=>x==null?'—':esc(fmt(x));
   $('#btb').closest('table').classList.toggle('nox',!L.some(m=>ext(m)));

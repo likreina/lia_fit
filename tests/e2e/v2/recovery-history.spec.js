@@ -8,7 +8,7 @@ const workouts=['2026-12-01','2026-12-02','2026-12-03','2026-12-07'].map((date,i
   id:'qa-recovery-'+i,date,gym:'Synthetic gym',items:[{ex:i===3?'Подтягивания в гравитроне':'Ягодичный мост',s:1,r:8,w:42}],
 }));
 const strings={
-  ru:['Обозначения графика','Высота: плохо → отлично','Нет отметки — не ноль','Тренировка','Сила по фазам цикла','Фаза','% от лучшего','Тренировок','Менструальная','Фолликулярная','Мало данных','Предыдущий день'],
+  ru:['Обозначения графика','Чем выше точка, тем лучше самочувствие','Нет отметки — не ноль','Тренировка','Сила по фазам цикла','Фаза','% от лучшего','Тренировок','Менструальная','Фолликулярная','Мало данных','Предыдущий день'],
   en:['Chart legend','Height: poor → excellent','Missing entry, not zero','Workout','Strength by cycle phase','Phase','% of best result','Workouts','Menstrual','Follicular','Not enough data','Previous day'],
   de:['Diagrammlegende','Höhe: schlecht → ausgezeichnet','Kein Eintrag, nicht null','Training','Kraft nach Zyklusphase','Phase','% vom Bestwert','Trainings','Menstruation','Follikelphase','Nicht genügend Daten','Vorheriger Tag'],
 };

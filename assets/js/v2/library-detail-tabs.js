@@ -6,7 +6,7 @@ import {libraryDiaryHTML} from './library-diary-view.js';
 const $=s=>document.querySelector(s);
 const keys=['technique','muscles','diary'];
 const labels={
-  ru:['Карточка упражнения','Техника','Мышцы','В журнале','Доли — приблизительная оценка мышечной нагрузки.','Для этого упражнения мышцы пока не размечены.'],
+  ru:['Карточка упражнения','Техника','Мышцы','В журнале','Доли — приблизительная оценка мышечной нагрузки.','Для этого упражнения пока не указаны мышцы.'],
   en:['Exercise card','Technique','Muscles','In the diary','Muscle shares are estimates of the training load.','Muscles have not been mapped for this exercise yet.'],
   de:['Übungskarte','Technik','Muskeln','Im Tagebuch','Die Anteile sind eine Schätzung der Muskelbelastung.','Für diese Übung sind noch keine Muskeln zugeordnet.'],
 };

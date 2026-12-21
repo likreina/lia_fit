@@ -35,7 +35,7 @@ export function moodTodayHTML(td, cyc) {
   const md = loadWell().days[td]?.mood;
   return `<section class="panel wmood bwide" aria-labelledby="wmh"><h3 id="wmh">Как самочувствие?</h3>
     <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, , n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}">${esc(n)}</button>`).join('')}</div>
-    <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">+ сон, энергия, мышцы, стресс</button>
+    <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">Сон, энергия, мышцы и стресс</button>
     <dialog id="well-scales" aria-labelledby="well-title">
       <h2 id="well-title">Подробнее о самочувствии</h2>
       ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
@@ -112,7 +112,7 @@ export function cycleLoadHTML(workouts) {
   const tbl = (h, a) => a.length ? `<table class="cyload"><caption>${h}</caption><thead><tr><th scope="col"></th><th scope="col" class="n">Тренировок</th><th scope="col" class="n">Сила</th><th scope="col">Объём за тренировку</th></tr></thead><tbody>${a.map(tr).join('')}</tbody></table>` : '';
   return `<section class="panel gcyc" aria-labelledby="gcyh"><h3 id="gcyh">${c.on ? 'Цикл, самочувствие и тренировки' : 'Самочувствие и тренировки'}</h3>
     ${tbl('По фазам цикла', P)}${tbl('По самочувствию в день тренировки', M)}
-    ${missing ? '<p class="note">Недостаточно данных. Нужны тренировки в отмеченные дни. Для оценки силы нужен известный внешний вес и от 1 до 10 повторов.</p>' : ''}
+    ${missing ? '<p class="note">Для сравнения нужны тренировки в дни с отметками. Для оценки силы укажи внешний вес и от 1 до 10 повторов.</p>' : ''}
     <p class="note">Сила — расчётный максимум в процентах от твоего лучшего результата в этом же упражнении (подходы до 10 повторов). Объём — вес × повторы × подходы. Это наблюдение по твоим записям, а не правило.</p></section>`;
 }
 // «Прогресс»: история самочувствия за 4 недели — точки по дням, без привязки к тренировкам и циклу
