@@ -66,7 +66,7 @@ export function buildWorkbook(ExcelJS, data) {
   // 1. Журнал — строка на каждое упражнение
   const j = sheet(wb, 'Журнал', [['Дата', 'date', 12, 'dd.mm.yyyy'], ['День', 'dow', 6], ['Зал', 'gym', 10], ['Упражнение', 'ex', 38],
     ['Подходы', 's', 9], ['Повторы', 'r', 9], ['Вес, кг', 'w', 9, '0.##'], ['Вес считается', 'wt', 13], ['Тоннаж, кг', 't', 11, '#,##0'],
-    ['≈1ПМ, кг', 'e', 10, '0.0'], ['Рекорд', 'pr', 8], ['Главная мышца', 'mus', 20], ['Заметка', 'n', 30], ['Тренировка', 'wk', 11]]);
+    ['≈1ПМ, кг', 'e', 10, '0.0'], ['Рекорд', 'pr', 8], ['Главная мышца', 'mus', 20], ['Заметка', 'n', 30], ['Тренировка', 'wk', 11], ['Тип подхода', 'kind', 12]]);
   // номер тренировки за день: по нему загрузка файла не склеивает две тренировки одного дня и зала
   const nth = new Map(), perDay = new Map();
   for (const w of sorted) { const n = (perDay.get(w.date) || 0) + 1; perDay.set(w.date, n); nth.set(w, n); }
@@ -76,11 +76,19 @@ export function buildWorkbook(ExcelJS, data) {
     for (const it of w.items || []) {
       const p = profileOf(it.ex, M), top = p ? Object.entries(p.m).sort((a, b) => b[1] - a[1])[0] : null;
       const isPr = !it.wu && prSet.has(w.id + '|' + it.ex);   // разминка рекордом не бывает (A1-D07)
-      const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', wk: nth.get(w), ex: it.ex, s: it.s, r: it.r, w: it.w ?? null,
-        wt: exportedWeightLabel(it), t: Math.round(tonOf(it)) || null, e: r1(bestE1(it)),
-        pr: isPr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
-      if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
-      if (isPr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
+      // Реестр A20: запись с отдельными подходами (sets) выгружается строкой на подход, у каждой строки — тип подхода,
+      // чтобы разминка и дроп-сет после повторной загрузки остались собой, а подходы не пропали.
+      const rows = Array.isArray(it.sets) && it.sets.length ? workoutFacts(it).map(f => ({...f, dr: !!(it.dr || f.k === 'd')})) : [it];
+      let marked = false;
+      for (const x of rows) {
+        const pr = isPr && !x.wu && !marked;
+        if (pr) marked = true;
+        const row = j.addRow({date: D(w.date), dow: DOW[D(w.date).getUTCDay()], gym: w.gym || '', wk: nth.get(w), ex: it.ex, s: x.s, r: x.r, w: x.w ?? null,
+          wt: exportedWeightLabel(it), t: Math.round(tonOf(x)) || null, e: r1(bestE1(x)), kind: x.wu ? 'Разминка' : x.dr ? 'Дроп-сет' : 'Рабочий',
+          pr: pr ? '🏆' : '', mus: top ? `${MN[top[0]].n} ${top[1]}%` : '', n: [it.v, it.l, it.n].filter(Boolean).join(' · ')});
+        if (band) row.eachCell({includeEmpty: true}, c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.band}}; });
+        if (pr) row.getCell('pr').fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: C.rec}};
+      }
     }
   }
   finish(j, ['s', 'r', 'w', 't', 'e']);
