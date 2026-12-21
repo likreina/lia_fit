@@ -2686,7 +2686,7 @@ Technische Schwierigkeit
 Gemischtes Training
 Demo ansehen
 Snowboarden
-Tagebuch anlegen
+Mein Tagebuch
 Ziel speichern
 Stabilisatoren
 Trage Kämpfe als Runden ein.

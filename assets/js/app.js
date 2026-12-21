@@ -243,7 +243,7 @@ strengthFilters.bindPeriod();
 installResponsiveTables();
 // «Посмотреть на примере»: полоса сверху — что это и как завести свой дневник
 if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttribute('role','note');
-  b.innerHTML='<div class="wrap"><p><b>Демо · без сохранения</b> <span class="dbx">Здесь можно менять записи. После перезагрузки изменения исчезнут.</span></p><a class="primary" href="./">Открыть свой дневник</a></div>';
+  b.innerHTML='<div class="wrap"><p><b>Демо · без сохранения</b> <span class="dbx">Здесь можно менять записи. После перезагрузки изменения исчезнут.</span></p><a class="primary" href="./">Мой дневник</a></div>';
   $('#appView').prepend(b)}
 // тестовая версия (/test/): видно сразу, что это не основной дневник
 else if(isTestBuild){const b=document.createElement('div');b.className='demobar testbar';b.setAttribute('role','note');

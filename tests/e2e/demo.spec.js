@@ -22,7 +22,7 @@ test('пример с лендинга: данные есть, анкеты не
   expect(gh).toEqual([]);
   // свой дневник — без ?demo
   await page.goto('/app/?demo');
-  await page.locator('.demobar a', {hasText: 'Открыть свой дневник'}).click();
+  await page.locator('.demobar a', {hasText: 'Мой дневник'}).click();
   await expect(page).toHaveURL(/\/app\/$/);
   await expect(page.locator('.demobar')).toHaveCount(0);
   expect(errors).toEqual([]);
