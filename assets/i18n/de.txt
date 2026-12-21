@@ -3605,3 +3605,4 @@ Tag {0}
 {0} Satz
 {0} Sätze
 {0} Sätze
+Die Intensität dient zur Kalorienschätzung. Die Anstrengung ist optional: wie schwer es sich angefühlt hat.

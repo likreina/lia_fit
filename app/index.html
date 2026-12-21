@@ -377,7 +377,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div id="a_blk"></div>
       <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Длительность<input id="a_min" autocomplete="off" placeholder="45 или 25:30" aria-describedby="a_err"></label><label class="f" id="a_kmw">Км<input autocomplete="off" id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
       <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
-      <div class="f"><span class="lb" id="a_rpel">Оцени усилие от 1 до 10 (RPE)</span><div class="chips arpe" id="a_rpe" role="group" aria-labelledby="a_rpel"></div></div>
+      <div class="f"><span class="lb" id="a_rpel">Оцени усилие от 1 до 10 (RPE)</span><div class="chips arpe" id="a_rpe" role="group" aria-labelledby="a_rpel" aria-describedby="a_rpen"></div><p class="note" id="a_rpen">Интенсивность нужна для расчёта калорий. Оценка усилия — по желанию: насколько тяжело было по ощущениям.</p></div>
       <div class="arow"><label class="f">ккал с часов<input autocomplete="off" id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Средний пульс, уд/мин<input autocomplete="off" id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
       <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
     </form>

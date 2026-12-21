@@ -3605,3 +3605,4 @@ day {0}
 {0} set
 {0} sets
 {0} sets
+Intensity is used to estimate calories. The effort rating is optional: how hard it felt.

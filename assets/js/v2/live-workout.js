@@ -37,7 +37,7 @@ const copy = {
   mismatch:['Условия изменились','Previous result is not comparable','Der vorherige Eintrag ist nicht vergleichbar'],
   mismatchNd:['В прошлой записи нет количества гантелей. Укажи одну или две, чтобы сравнить вес.','Last time it was not noted whether you used one dumbbell or two. No weight was filled in.','Beim letzten Mal war nicht vermerkt, ob eine oder zwei Kurzhanteln. Kein Gewicht übernommen.'],
   mismatchWhy:['Изменились зал, оборудование или вариант упражнения. Введи вес вручную.','Different gym, equipment or conditions. No weight was filled in.','Anderes Studio, Gerät oder andere Bedingungen. Kein Gewicht übernommen.'],
-  placeholders:['Серые цифры — совет по весу или прошлый раз. Они не считаются выполнением, пока ты не отметишь подход.','Grey numbers are the weight advice or last time. They do not count until you mark the set.','Graue Zahlen sind der Gewichtstipp oder das letzte Mal. Sie zählen erst, wenn du den Satz abhakst.'],
+  placeholders:['Серые цифры — подсказка. Проверь вес и повторы перед отметкой подхода.','Grey numbers are a hint. Check the weight and reps before marking the set.','Graue Zahlen sind ein Hinweis. Prüfe Gewicht und Wiederholungen, bevor du den Satz abhakst.'],
   implementWeight:['Вес одной гантели, кг','Weight of one dumbbell, kg','Gewicht je Hantel, kg'],
   weight:['Вес, кг','Weight, kg','Gewicht, kg'], arm:['Вес на руку, кг','Weight, kg per arm','Gewicht, kg je Arm'],
   leg:['Вес на ногу, кг','Weight, kg per leg','Gewicht, kg je Bein'], reps:['Повторы','Reps','Wiederholungen'],
