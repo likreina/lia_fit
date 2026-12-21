@@ -17,7 +17,7 @@ test('UX-03: текущая тренировка важнее плана и от
   await page.goto('/app/#progress');
   await expect(hero(page)).toHaveAttribute('data-today-state','live');
   await expect(hero(page).locator('.ovpt')).toHaveText('QA UX03 Live');
-  await expect(hero(page).locator('#today-running-sets')).toHaveText('1 из 1 подходов');
+  await expect(hero(page).locator('#today-running-sets')).toHaveText('Подходы · 1 из 1');
   await expect(hero(page).locator('.primary')).toHaveCount(1);
   await expect(page.locator('[data-pgstart], .qacts [data-qa=live]')).toHaveCount(0);
   await expect(page.locator('#lvmini')).toBeHidden();

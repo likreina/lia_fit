@@ -8,7 +8,7 @@ test('пример с лендинга: данные есть, анкеты не
   await page.route('https://fonts.gstatic.com/**', r => r.abort());
   await page.route('https://api.github.com/**', r => { gh.push(r.request().url()); return r.abort(); });
   await page.goto('/?home');
-  await page.locator('.hero-copy a', {hasText: 'Смотреть демо'}).click();
+  await page.locator('.hero-copy a', {hasText: 'Посмотреть пример'}).click();
   await expect(page).toHaveURL(/\/app\/\?demo$/);
   await expect(page.locator('.demobar')).toContainText('Демо · без сохранения');
   await expect(page.locator('#bento .today-summary').first()).toBeVisible();
