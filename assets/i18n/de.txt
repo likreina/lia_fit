@@ -2911,7 +2911,7 @@ Speichern auf diesem Gerät fehlgeschlagen
 Synchronisierung ausstehend
 Zurück
 Demo. Diese Änderung geht beim Neuladen verloren.
-Fortsetzen
+Weiter
 Pause beendet
 Nächster Satz
 Weiteres Training
@@ -3612,3 +3612,7 @@ Wiederholungen {0} von {1}
 Filter · {0}
 Ausgewählt: {0}
 Veränderung nach Übung
+Kein Zugriff auf {0}. Gib dem Schlüssel Zugriff; Änderungen bleiben vorerst auf dem Gerät
+Für unterstützte Klimmzüge und Liegestütze
+Unter dem Fuß
+Unter dem Knie
