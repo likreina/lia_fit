@@ -119,7 +119,8 @@ test('анкета при первом входе: исходные данные
   await page.locator('#onbv').evaluate(e => Promise.all(e.getAnimations({subtree: true}).filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished)));
   expect((await axe(page)).violations).toEqual([]);
   // шаг 1 — вид спорта (силовые выбраны по умолчанию), шаг 2 — анкета
-  await expect(page.locator('#onb_next')).toHaveText('Продолжить · 1');
+  await expect(page.locator('#onb_next')).toHaveText('Продолжить');
+  await expect(page.locator('#onb_count')).toHaveText('Выбрано: 1');
   await page.locator('#onb_next').click();
   await expect(page.locator('#onb_s2')).toBeVisible();
   await page.locator('#onbform button[type=submit]').click();

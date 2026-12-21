@@ -90,7 +90,8 @@ export function openOnboard(edit) {
   step(edit || P.onb ? 2 : 1);
 }
 
-function spCount() { const n = $('#onb_diary_mode').value==='nutrition'?0:document.querySelectorAll('[data-osp][aria-pressed=true]').length; $('#onb_next').textContent = n ? `Продолжить · ${n}` : 'Продолжить'; }
+// Аудит D15: число выбранных — у вопроса, на кнопке только «Продолжить»
+function spCount() { const food = $('#onb_diary_mode').value==='nutrition', n = food?0:document.querySelectorAll('[data-osp][aria-pressed=true]').length, c = $('#onb_count'); $('#onb_next').textContent = 'Продолжить'; if (c) { c.textContent = n ? `Выбрано: ${n}` : ''; c.hidden = !n || food; } }
 function step(n) {
   $('#onb_s1').hidden = n !== 1; $('#onb_s2').hidden = n !== 2;
   if (n===2) sportQuestions();

@@ -664,3 +664,7 @@ body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(76px + 64px + env(sa
 #a_lvl .chip { min-width:0; min-height:var(--tap,44px); padding:0 var(--s1,8px); justify-content:center; text-align:center; white-space:normal; overflow-wrap:anywhere; }
 #a_rpe { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--s1,8px); }
 #a_rpe .chip { min-width:0; min-height:var(--tap,44px); padding:0; justify-content:center; }
+
+/* Аудит D15: между выбором режима и вопросом о спорте 16 px; число выбранных — у вопроса. */
+#onb_s1 > label:has(#onb_diary_mode) { margin-block-end:var(--s2); }
+#onb_s1 .onbcount { margin:var(--s1) 0 0; color:var(--ink); font-weight:600; }

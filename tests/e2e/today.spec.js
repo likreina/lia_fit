@@ -78,7 +78,7 @@ test('тренировка идёт: подходы с галочками, от�
   await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
   await expect(page.locator('#lvmini')).toBeHidden();
-  await expect(page.locator('.msg').first()).toContainText('Тренировка записана');
+  await expect(page.locator('.msg').first()).toContainText('Тренировка сохранена');
   await expect(page).toHaveURL(/#journal$/);
 });
 

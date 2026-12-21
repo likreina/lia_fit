@@ -44,7 +44,7 @@ for (const on of [false, true]) {
 }
 
 for (const [lang, label, note] of [
-  ['ru', 'Тренировок за неделю · 2 из 3', 'Для 11 и более'],
+  ['ru', 'Тренировок за неделю · 2 из 3', 'для длинных подходов'],
   ['en', 'Workouts 2 of 3', 'For 11 or more'],
   ['de', 'Trainings 2 von 3', 'Ab 11 Wiederholungen'],
 ]) {

@@ -112,7 +112,7 @@ test('Сегодня собирает уточнения за всю истор�
 
   await page.goto('/app/#journal');
   await page.locator('#wk [data-card=qa-need-old]').click();
-  const action=page.locator('#workoutCard').getByRole('button',{name:'Уточнить количество гантелей',exact:true});
+  const action=page.locator('#workoutCard').getByRole('button',{name:'Указать число гантелей',exact:true});
   await expect(action).toHaveAttribute('data-ii','1');
   await action.click();
   const edit=page.locator('#iev');

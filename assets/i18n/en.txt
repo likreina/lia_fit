@@ -2941,7 +2941,7 @@ View progress
 Other entries
 New record: {0} — {1}
 Three steps and your weekly summary will appear here
-+ Sleep, energy, muscles, stress
+Sleep, energy, muscles and stress
 More about how you feel
 Today's workouts
 Sets: {0}
@@ -3610,3 +3610,4 @@ Reps
 above plan +{0}
 Reps {0} of {1}
 Filters · {0}
+Selected: {0}
