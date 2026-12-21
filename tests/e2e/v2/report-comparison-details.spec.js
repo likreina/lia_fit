@@ -50,8 +50,11 @@ test('Smith report ignores the original plan’s stale equipment code in the sam
   await page.goto('/app/#journal');
   const row=page.locator('#jres .pgrx > li').first();
   await expect(row.locator('summary [data-metric=weight]')).toHaveText('Рабочий вес +16,7%');
+  // Макет «Силовые» (Лия, 21.12): «Первый» и «Последний» — две выровненные строки, стрелка не нужна.
   const ends=await row.locator('summary .pgrxfl > span').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect()));
-  expect(ends[2].left-ends[1].right).toBeLessThanOrEqual(16);
+  expect(Math.abs(ends[2].left-ends[0].left)).toBeLessThanOrEqual(1);
+  expect(ends[2].top).toBeGreaterThanOrEqual(ends[0].bottom-1);
+  await expect(row.locator('summary .pgrxfl > span[aria-hidden]')).toBeHidden();
   await row.locator('summary').click();
   await expect(row.locator('.pgvh > li')).toHaveCount(1);
   await expect(row.locator('summary .pgrxn')).toContainText('3 тренировки');
