@@ -60,12 +60,25 @@
   gap:var(--s1,8px);
   margin-block-end:var(--s1,8px);
 }
-#tab-program #pg_mode { order:-1; flex:1 1 240px; max-inline-size:380px; }
-#tab-program #pg_mode button { min-height:var(--tap,44px); font-size:var(--caption); padding-inline:var(--s1,8px); white-space:nowrap; }
+/* Mode switch is the prototype segment (01-components «Сегмент 44»): adjoining halves, one weight, ink fill for the chosen one. */
+#tab-program #pg_mode { order:-1; display:inline-grid; grid-auto-flow:column; grid-auto-columns:1fr; flex:0 0 auto; inline-size:auto; max-inline-size:100%; padding:0; gap:0; background:none; }
+#tab-program #pg_mode button { min-height:var(--tap,44px); font-size:var(--caption); font-weight:500; padding-inline:var(--s2,16px); white-space:nowrap; color:var(--ink); }
+#tab-program #pg_mode button + button { border-inline-start:1px solid var(--line); }
+#tab-program #pg_mode button[aria-pressed=true] { background:var(--ink); color:var(--bg); font-weight:500; }
 /* Program and day titles share one weight; finished-program tiles use the same labels and numbers as the current program. */
 #pg_body :is(.pghead,.ux08-next) h3 { font-weight:700; }
-.pgtiles dt { font-family:var(--text); font-size:var(--caption); font-weight:400; letter-spacing:0; text-transform:none; color:var(--mute); }
-.pgtiles dd { font-family:var(--text); font-size:var(--section); font-weight:700; line-height:1.2; letter-spacing:0; }
+/* Report tiles follow prototype 04 «kpi»: card with a line, label 14/20, value 28/36, note 14/20.
+   Subgrid keeps labels, values and notes of one row on the same lines even when a label wraps. */
+.pgtiles { gap:var(--s1,8px); margin-block:0 var(--s3,24px); grid-auto-rows:auto; }
+.pgtiles > div { display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:var(--s0,4px); align-content:start; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); padding:var(--s2,16px); }
+.pgtiles > div:last-child:nth-child(odd) { grid-column:1 / -1; }
+.pgtiles dt { font-family:var(--text); font-size:var(--caption); line-height:20px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--mute); align-self:end; }
+.pgtiles dd { font-family:var(--text); font-size:var(--title); font-weight:600; line-height:var(--leading); letter-spacing:0; }
+.pgtiles small { font-size:var(--caption); line-height:20px; color:var(--mute); }
+@media (min-width:900px) {
+  .pgtiles:has(> div:nth-child(5):last-child) { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .pgtiles > div:last-child:nth-child(odd) { grid-column:auto; }
+}
 #tab-program [data-help=program] { min-width:var(--tap,44px); min-height:var(--tap,44px); }
 #pg_modehint { margin-block:var(--s1,8px) var(--s2,16px); }
 #pg_body .pghead .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
