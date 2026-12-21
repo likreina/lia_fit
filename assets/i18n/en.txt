@@ -2770,7 +2770,7 @@ A daily wellbeing diary — with or without training. Health conditions are flag
 Add: {0}
 Add your first meal to see your calorie and macro history.
 No workouts of this sport in 4 weeks.
-Set a goal — tap ⚙ to see your target and what is left.
+Set a goal with the settings button on the right to see your target and what is left.
 Log: {0}
 Workout logging: distance, time and intensity.
 External weight change

@@ -310,3 +310,26 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   overflow-wrap:anywhere;
 }
 #overview-analytics .pvo-ton-review button small { color:var(--mute); }
+
+/* Facts inside «Итоги периода» start on the card's left line: no inner tile box (v1 .trk div)
+   and the change badge (v1 .kd) sits under its number without its own padding. */
+#overview-analytics .pvo-scoreboard { gap:var(--s2,16px) var(--s3,24px); }
+#overview-analytics .pvo-scoreboard > div { padding:0; background:none; }
+#overview-analytics .pvo-scoreboard .kd { padding:0; background:none; margin:0; font-family:var(--text); font-size:var(--caption); font-weight:600; line-height:20px; }
+/* «Рекорды периода» is a plain list on the card's left line, like prototype list rows: line between rows, no inner boxes. */
+#overview-analytics .brecs .recl { grid-template-columns:minmax(0,1fr); gap:0; }
+#overview-analytics .brecs .recl li { padding:var(--s1,8px) 0; background:none; column-gap:var(--s2,16px); border-block-start:1px solid var(--line); }
+#overview-analytics .brecs .recl li:first-child { border-block-start:0; }
+#overview-analytics .brecs .recl .rd { font-size:var(--caption); line-height:20px; }
+#overview-analytics .brecs .recl b { font-family:var(--text); font-size:var(--caption); font-weight:600; line-height:20px; }
+/* Goals: rows on the card's left line with a line between them; edit and delete are 44 px icon buttons in ink. */
+#main .ovgoals .gll { gap:0; }
+#main .ovgoals .gl { padding:var(--s1,8px) 0; background:none; border-block-start:1px solid var(--line); }
+#main .ovgoals .gl:first-child { border-block-start:0; }
+#main .ovgoals .gl .ga button { min-width:var(--tap,44px); min-height:var(--tap,44px); padding:0; color:var(--ink); }
+/* «Регулярность» facts: on the card's left line, label 14/20, number 600, unit on the next line so nothing wraps mid-phrase. */
+#main .hmst { gap:var(--s2,16px) var(--s3,24px); }
+#main .hmst > div { padding:0; background:none; min-width:0; }
+#main .hmst dt { font-size:var(--caption); line-height:20px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--mute); }
+#main .hmst dd { margin:var(--s0,4px) 0 0; font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; }
+#main .hmst dd small { display:block; font-size:var(--caption); line-height:20px; font-weight:400; }

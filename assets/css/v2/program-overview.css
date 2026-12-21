@@ -18,7 +18,9 @@
   border-bottom:0;
 }
 #pg_body .ux08-exercises :is(.ux08-ex-name,b) { white-space:normal; overflow-wrap:anywhere; }
-#pg_body .ux08-assigned { display:flex; align-items:flex-start; gap:var(--s1); color:var(--mute); }
+#pg_body .ux08-assigned { display:flex; align-items:flex-start; gap:var(--s1); color:var(--mute); font-size:var(--caption); line-height:20px; margin:var(--s0,4px) 0 0; }
+/* Prototype 04 «.asg»: assignment and load advice share one 14/20 line style under the exercise name. */
+#pg_body .ux08-exercises :is(.ux08-load-hint,.ux08-load-reference) { font-size:var(--caption); line-height:20px; margin:var(--s0,4px) 0 0; padding-inline-start:calc(20px + var(--s1,8px)); }
 #pg_body .ux08-assigned svg { flex:none; }
 #pg_body .ux08-assigned span { min-width:0; }
 #pg_body .ux08-assigned b { color:var(--ink); }
@@ -26,7 +28,7 @@
 #pg_body .ux08-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:var(--s1); padding:var(--s2); }
 #pg_body .ux08-actions :is(.pgskipb,summary,select,button) { min-height:44px; max-width:100%; }
 #pg_body .ux08-actions .pggo { width:100%; min-height:52px; }
-#pg_body .ux08-actions .pgskipb { width:auto; border:0; padding-inline:var(--s1); }
+#pg_body .ux08-actions .pgskipb { width:auto; border:0; padding-inline:0; }
 #pg_body .ux08-actions .pglinkd { max-width:100%; }
 #pg_body .ux08-actions .pglink { flex-wrap:wrap; max-width:100%; }
 #pg_body .ux08-empty { width:100%; max-width:760px; margin-inline:auto; padding:var(--s3) var(--s2); text-align:center; }
@@ -110,3 +112,5 @@
 .pg-sport-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:var(--s2)}
 .pg-sport-grid input{width:100%;min-width:0}
 .pg-sport-clock{font-variant-numeric:tabular-nums;font-size:var(--section)}
+/* «Результаты упражнений» and «Замены» are section titles, like «Упражнения» in prototype 04 (t-h2 20/28 600). */
+#main .pgrxh { font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink); margin:var(--s3,24px) 0 var(--s1,8px); }

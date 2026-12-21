@@ -2770,7 +2770,7 @@ Ein tägliches Befindlichkeitstagebuch — mit und ohne Training. Gesundheitlich
 Hinzufügen: {0}
 Füge deine erste Mahlzeit hinzu, um den Verlauf von Kalorien und Makros zu sehen.
 In 4 Wochen keine Trainings dieser Sportart.
-Lege ein Ziel fest — tippe auf ⚙, um Bedarf und Rest zu sehen.
+Lege mit der Einstellungstaste rechts ein Ziel fest, um Bedarf und Rest zu sehen.
 Erfassen: {0}
 Trainingserfassung: Distanz, Zeit und Intensität.
 Änderung des Zusatzgewichts
