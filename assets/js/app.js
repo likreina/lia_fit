@@ -349,5 +349,5 @@ if(!ls.get('lia_disc')){const db=$('#discb');db.hidden=false;
   $('#discok').onclick=()=>{ls.set('lia_disc','1');db.hidden=true}}
 persistence.startDiary(()=>shell.start());
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)
-{const sp=document.getElementById('splash'),t0=performance.now();if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},600)},Math.max(0,500-t0));else document.documentElement.classList.remove('boot')}
+{const sp=document.getElementById('splash');if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:250)},0);else document.documentElement.classList.remove('boot')}
 bindMoreMenus(document);
