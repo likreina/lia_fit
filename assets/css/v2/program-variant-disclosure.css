@@ -80,7 +80,7 @@
 .pgrx .pgrx-delta.up { color:var(--up); }
 .pgrx .pgrx-lead small { flex-basis:100%; color:var(--mute); font-size:var(--caption); line-height:20px; }
 .pgrx .pgrxv > .pg-progress-track { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); inline-size:100%; border-block-start:1px solid var(--line); }
-.pgrx .pgrxv > .pg-progress-track > .pg-progress-row { grid-template-columns:minmax(0,1fr); align-content:start; gap:0; padding:var(--s1) var(--s1) var(--s0) 0; border:0; }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row { grid-template-columns:minmax(0,1fr); grid-template-rows:1fr auto; align-content:stretch; gap:0; padding:var(--s1) var(--s1) var(--s0) 0; border:0; }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row:not(.sr) ~ .pg-progress-row:not(.sr) { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > span:first-child { color:var(--mute); font-size:var(--caption); font-weight:400; }
 .pgrx .pgrxv > .pg-progress-track small { display:none; }
@@ -93,7 +93,7 @@
 .pgrx .pgrxfl small { font-size:var(--caption); font-weight:400; }
 /* ≈1ПМ, рабочий вес, тоннаж — те же столбцы, что у карточек с крупной строкой. */
 #main .pgrx .pgrx-statline { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0; inline-size:100%; max-inline-size:none; margin-block-start:var(--s1); border-block-start:1px solid var(--line); }
-#main .pgrx .pgrx-stat { padding:var(--s1) var(--s1) var(--s0) 0; }
+#main .pgrx .pgrx-stat { grid-template-rows:1fr auto; align-content:stretch; padding:var(--s1) var(--s1) var(--s0) 0; }
 #main .pgrx .pgrx-stat + .pgrx-stat { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
 #main .pgrx .pgrx-stat b { font-size:var(--caption); }
 #main .pgrx .pgrx-stat b.up { color:var(--up); }
