@@ -22,6 +22,12 @@ test('Report shows actual lower-row changes, distinguishes Smith groups and open
   await expect(rows.nth(1).locator('.pgvh')).toContainText('Тренажёр указан');
   await expect(rows.nth(1)).not.toContainText('Условия облегчены');
   await expect(rows.nth(0).locator('summary .pgrxmetrics')).toContainText('Тоннаж +150%');
+  // Числа показателей на одной линии, даже если подпись переносится на узком экране
+  const vp=page.viewportSize();
+  await page.setViewportSize({width:360,height:740});
+  const statTops=await rows.nth(0).locator('summary .pgrxmetrics b').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().top));
+  expect(Math.max(...statTops)-Math.min(...statTops)).toBeLessThanOrEqual(1);
+  await page.setViewportSize(vp);
   const exp=page.locator('#jres .gprog [data-pxlsx]').first();
   await expect(exp).toBeVisible();
   const [dl] = await Promise.all([page.waitForEvent('download'),exp.click()]);
@@ -87,6 +93,9 @@ test('Six workouts: progress uses matching reps and history does not repeat head
   await expect(row.locator('.pgvh .pg-session-history li')).toHaveCount(6);
   await page.setViewportSize({width:320,height:740});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  const pairTops=await row.locator('summary .pg-progress-track > .pg-progress-row:not(.sr) > b').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().top));
+  expect(pairTops.length).toBeGreaterThan(1);
+  expect(Math.max(...pairTops)-Math.min(...pairTops)).toBeLessThanOrEqual(1);
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#jres [data-pxlsx]').first().click()]);
   const wb=new ExcelJS.Workbook();
   await wb.xlsx.load(readFileSync(await dl.path()));
