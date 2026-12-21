@@ -96,6 +96,7 @@
 #main .pgrx .pgrx-stat { padding:var(--s1) var(--s1) var(--s0) 0; }
 #main .pgrx .pgrx-stat + .pgrx-stat { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
 #main .pgrx .pgrx-stat b { font-size:var(--caption); }
+#main .pgrx .pgrx-stat b.up { color:var(--up); }
 #main .pg-growth { display:grid; margin:0 0 var(--s3); padding:var(--s1) var(--s2); list-style:none; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); }
 #main .pg-growth li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 4.5rem; gap:var(--s1); align-items:center; min-block-size:40px; font-size:var(--caption); }
 #main .pg-growth li > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }

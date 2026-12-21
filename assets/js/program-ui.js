@@ -592,7 +592,7 @@ function plural(n, a, b, c) { const m = n % 10, h = n % 100; return m === 1 && h
 // история вариантов, отдельный блок реальных замен. Те же данные — в PDF и Excel (reportModel).
 const literalName = n => catalogEntry(n) ? '' : ' translate="no"';
 const metricsHTML = (row, fallback) => row.metrics.length
-  ? `<span class="pgrxmetrics pgrx-statline">${row.metrics.map(x=>`<span data-metric="${x.id}" class="pgrx-stat"><span>${esc(x.label)}</span> <b>${esc(x.value)}</b></span>`).join('')}</span>`
+  ? `<span class="pgrxmetrics pgrx-statline">${row.metrics.map(x=>`<span data-metric="${x.id}" class="pgrx-stat"><span>${esc(x.label)}</span> <b${String(x.value).startsWith('+') ? ' class="up"' : ''}>${esc(x.value)}</b></span>`).join('')}</span>`
   : `<span class="pgrxmetrics"><span class="pgrxt ${row.cls}">${esc(fallback)}</span>${row.tonPct ? `<small>${esc(t('Тоннаж: {0}',row.tonPct))}</small>` : ''}</span>`;
 const progressPairHTML = (p, lead = false) => `<span class="pg-progress-row${lead ? ' sr' : ''}" data-metric="${p.id}"${p.reps ? ` data-reps="${p.reps}"` : ''}>
   <span>${esc(p.label)}<small>${esc(p.dates)}</small></span><span>${esc(p.weights)}</span><b${String(p.value).startsWith('+') ? ' class="up"' : ''}>${esc(p.value)}</b></span>`;
