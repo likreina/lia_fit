@@ -397,7 +397,8 @@ test('активная тренировка: замена видна, ввод �
   await expect(page.locator('#lvend')).toBeVisible();
   await page.locator('#lvend [data-lve="back"]').click();
   await expect(page.locator('#lv')).toBeVisible();
-  // отмена тренировки — с подтверждением и возвратом
+  // отмена тренировки — с подтверждением и возвратом; выход лежит в меню тренировки (аудит D08)
+  await page.locator('#lv_title').click();
   await page.locator('#lv_cancel').click();
   await expect(page.locator('#lve_h')).toHaveText('Выйти без сохранения?');
   await page.locator('#lvend [data-lve="drop"]').click();

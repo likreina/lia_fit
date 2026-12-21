@@ -237,7 +237,7 @@
 #lv .ux04 .lv-set-action:is(:hover,:active),#lvend.ux04-end #lve_asis:is(:hover,:active) { background:var(--acc); color:var(--on-acc); }
 #lv .ux04 .lv-set-action svg { flex:none; }
 #lv .ux04 .lv-correction-cancel { width:100%; min-height:44px; }
-#lv .ux04 .lv-exit { color:var(--mute); background:transparent; border:0; border-radius:var(--rs); min-height:44px; line-height:18px; padding:0; }
+#lv .ux04 .lv-exit { width:100%; color:var(--acc-ink); background:transparent; border:0; border-radius:var(--rs); min-height:44px; line-height:18px; padding:0; font-weight:600; text-align:start; }
 #lv .ux04 .lv-resting:not(.lv-correcting) :is(.lv-set-action,.lv-correction-cancel) { display:none; }
 #lv .ux04 .lvrest { position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding-top:4px; }
 #lv .ux04 .lv-rest-owner { display:block; color:var(--mute); font-weight:500; font-size:var(--lv-note); line-height:14px; font-family:var(--text); }

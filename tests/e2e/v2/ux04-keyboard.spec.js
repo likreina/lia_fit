@@ -171,6 +171,7 @@ for(const [motion,width,height,lang,theme] of [
     await page.keyboard.press('Shift+Tab');await expect(back).toBeFocused();
     await page.keyboard.press('Escape');await expect(message).toBeHidden();await expect(op).toBeFocused();
     const exit=page.locator('#lv_cancel');
+    await page.locator('#lv_title').press('Enter');
     await exit.press('Enter');await expect(heading).toBeFocused();
     await back.press('Enter');await expect(message).toBeHidden();await expect(exit).toBeFocused();
     expect(await draft(page)).toEqual(before);expect(repo.puts).toHaveLength(0);

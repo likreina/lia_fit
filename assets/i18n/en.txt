@@ -2191,7 +2191,7 @@ Nothing: entries are saved in the browser on this device right away. To see them
 Cable, crossover
 Cable machine
 “Progress” shows how strength and training volume change across phases and with how you feel.
-At the end tap “Finish”. Changed your mind? Tap “Cancel workout”; you can bring it back with “Undo” for a few seconds.
+Tap “Finish”, check the number of marked sets and choose “Finish and save”. To leave without saving, tap the workout name at the top and choose “Exit without saving”.
 At the end of the program you get a summary: workouts done, how weights grew and what was substituted.
 For exercises with two dumbbells or on one leg, you log the weight of one. Tonnage and totals count both sides.
 Restore suggestion: {0} kg

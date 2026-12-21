@@ -2191,7 +2191,7 @@ Nichts: Einträge werden sofort im Browser auf diesem Gerät gespeichert. Um sie
 Kabelzug, Crossover
 Kabelgerät
 Unter „Fortschritt“ siehst du, wie sich Kraft und Volumen in den Phasen und je nach Befinden ändern.
-Am Ende tippe auf „Beenden“. Doch anders entschieden? Tippe auf „Training abbrechen“; mit „Rückgängig“ holst du es ein paar Sekunden lang zurück.
+Tippe auf „Beenden“, prüfe die Zahl der markierten Sätze und wähle „Beenden und speichern“. Um ohne Speichern zu gehen, tippe oben auf den Trainingsnamen und wähle „Ohne Speichern verlassen“.
 Am Ende des Programms siehst du die Bilanz: erledigte Trainings, Gewichtszuwachs und was ersetzt wurde.
 Bei Übungen mit zwei Kurzhanteln oder einbeinig trägst du das Gewicht einer Seite ein. Tonnage und Bilanz zählen beide Seiten.
 Vorschlag zurück: {0} kg

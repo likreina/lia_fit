@@ -228,7 +228,11 @@ export function mountWorkoutLayout() {
   const restOwner=node('small','lv-rest-owner','lv_rest_owner');rest.querySelector('#lv_rv').after(restOwner);
   const remember=node('button','ghost lv-rest-remember','lv_rremember');remember.type='button';remember.dataset.rremember='';remember.hidden=true;rest.append(remember);
   const quit=panel.querySelector('#lv_cancel');
-  quit.textContent=ux('exit');quit.className='lv-exit ghost';footer.append(quit);
+  // Аудит D08: у большого пальца остаются «Отдых» и основная кнопка; выход без записи — последним пунктом меню тренировки.
+  quit.textContent=ux('exit');quit.className='lv-exit ghost';
+  const rule=panel.querySelector('hr');
+  if(rule)panel.append(rule);
+  panel.append(quit);
   const finder=by('lv_names'), bands=by('bandlist'), sr=by('lv_say');
   dlg.replaceChildren(header,nav,main,footer,finder,bands,sr);
   const finish=by('lvend');

@@ -195,6 +195,10 @@ test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed 
 test('UX04 explicit discard confirmation keeps a draft on Cancel and does not put on Exit',async({page,repo,errors})=>{
   await setup(page,repo,{list:[exercise(A,[set(42,9,true)])]});
   const before=await draft(page), exit=page.locator('#lv_cancel'), confirm=page.locator('#lvend');
+  // Аудит D08: выход без записи — в меню тренировки, не у основной кнопки.
+  await expect(page.locator('.lvfoot #lv_cancel')).toHaveCount(0);
+  await expect(exit).toBeHidden();
+  await page.locator('#lv_title').click();
   await onScreen(exit);
   await exit.click();
   await expect(confirm).toBeVisible();
