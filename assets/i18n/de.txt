@@ -3597,3 +3597,11 @@ Eine neue Version ist geladen. Sie wird aktiv, sobald du den Eintrag beendest.
 Demo
 Studio „{0}“
 Geplant war „{0}“
+Plan ansehen
+Tag {0}
+{0} Übung
+{0} Übungen
+{0} Übungen
+{0} Satz
+{0} Sätze
+{0} Sätze

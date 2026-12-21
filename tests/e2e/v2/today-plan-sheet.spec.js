@@ -33,10 +33,10 @@ async function boot(page,repo,{width,height,lang,theme,program=plan,workouts=[]}
 }
 
 for(const [width,height,lang,theme,prefix,label,close] of [
-  [320,568,'ru','light','Сегодня по плану:','Начать тренировку','Закрыть'],
-  [390,844,'de','dark','Heute laut Plan:','Training starten','Schließen'],
-  [768,1024,'en','light','Today’s plan:','Start workout','Close'],
-  [1280,800,'ru','dark','Сегодня по плану:','Начать тренировку','Закрыть'],
+  [320,568,'ru','light','Посмотреть план','Начать тренировку','Закрыть'],
+  [390,844,'de','dark','Plan ansehen','Training starten','Schließen'],
+  [768,1024,'en','light','View plan','Start workout','Close'],
+  [1280,800,'ru','dark','Посмотреть план','Начать тренировку','Закрыть'],
 ]){
   test(`UX-03 plan opens without writes · ${width} ${lang} ${theme}`,async({page,repo,errors},info)=>{
     await boot(page,repo,{width,height,lang,theme});
@@ -44,6 +44,9 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     const opener=openButton(page), popup=sheet(page), heading=popup.getByRole('heading',{name:plannedDay,exact:true});
     const start=popup.getByRole('button',{name:label,exact:true}), cancel=popup.getByRole('button',{name:close,exact:true});
     await expect(opener).toContainText(prefix);
+    // Аудит D17: тренер и программа только в подробностях, на карточке — неделя, день и объём.
+    await expect(root(page).locator('.today-plan-count')).toBeVisible();
+    await expect(root(page).locator('.ovplan > :is(.today-plan-day,.today-plan-count)')).not.toContainText(plan.coach);
     await expect(root(page).locator('button.primary')).toHaveCount(1);
     await expect(popup).toBeHidden();
     if(width===320&&info.project.use.hasTouch) await opener.tap();
@@ -58,7 +61,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     if(lang!=='ru'){
       const translatedCoach=lang==='de'?'Trainer:':'Coach:';
       await expect(popup.locator('.today-plan-heading .note')).toContainText(translatedCoach);
-      await expect(root(page).locator('.ovpk')).toContainText(translatedCoach);
+      await expect(root(page).locator('.today-plan-day')).toContainText(lang==='de'?'Woche':'Week');
     }
     await expect(popup.locator('.today-plan-assigned')).toHaveText(lang==='en'?'12.5 kg':lang==='de'?'12,5 kg':'12,5 кг');
     await expect(popup.locator('.today-plan-hint')).toHaveCount(0);

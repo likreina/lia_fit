@@ -3597,3 +3597,11 @@ A new version is downloaded. It will turn on when you finish the entry.
 Demo
 Gym “{0}”
 Planned: “{0}”
+View plan
+day {0}
+{0} exercise
+{0} exercises
+{0} exercises
+{0} set
+{0} sets
+{0} sets

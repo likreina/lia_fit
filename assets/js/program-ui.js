@@ -710,7 +710,12 @@ export function overviewProgram(scheduled=null) {
   if (!scheduled && C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a>
     ${C.canWrite()?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`};
-  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpk"><span translate="no">${esc(p.name)}</span>${p.coach?` · <span>${esc(tr('Тренер:'))}</span> <span translate="no">${esc(p.coach)}</span>`:''} · <span>неделя ${s.w} из ${p.weeks}</span></p><details class="today-plan"><summary class="ovpt">${scheduled?.time ? esc(scheduled.time)+' · ' : ''}Сегодня по плану: ${esc(dayName(p, s.d))}</summary>
+  // Аудит D17: сначала неделя и день, затем объём; программа и тренер — в подробностях плана.
+  const sets = items.reduce((n, it) => n + (Number(it.s) > 0 ? Number(it.s) : 0), 0);
+  const day = p.days[s.d]?.name && !/^день \d+$/i.test(p.days[s.d].name) ? p.days[s.d].name : `день ${s.d + 1}`;
+  const counts = items.length ? `<p class="ovpk today-plan-count"><span>${items.length} ${plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</span>${sets ? ` · <span>${sets} ${plural(sets, 'подход', 'подхода', 'подходов')}</span>` : ''}</p>` : '';
+  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpt today-plan-day">${scheduled?.time ? `<span>${esc(scheduled.time)}</span> · ` : ''}<span>Неделя ${s.w} · ${esc(day)}</span></p>${counts}<details class="today-plan"><summary class="ovpt">Посмотреть план</summary>
+    <p class="note today-plan-source"><span translate="no">${esc(p.name)}</span>${p.coach?` · <span>${esc(tr('Тренер:'))}</span> <span translate="no">${esc(p.coach)}</span>`:''}</p>
     <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.guide ? `<small class="ovpw" translate="no">${esc(planWeightText(it.guide,it.wt,isAssistW(it),it))}</small>` : ''}</li>`).join('')}</ol></details>
     ${C.canWrite() ? `<button type="button" class="primary ovpgo" data-pgstart="${s.w}:${s.d}">Начать тренировку</button>` : ''}</div>`};
 }

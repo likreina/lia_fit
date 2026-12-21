@@ -318,6 +318,18 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 #ovtoday[data-today-state=planned] .today-plan[open] > summary::after { transform:rotate(45deg); }
 #ovtoday[data-today-state=planned] .today-plan > summary:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
 #ovtoday[data-today-state=planned] .ovpgo { margin:0; line-height:24px; }
+/* Аудит D17: «Неделя 3 · день 4», ниже объём дня; план открывается явной ссылкой. */
+#ovtoday[data-today-state=planned] .today-plan-day {
+  margin:0;
+  font-family:var(--text);
+  font-size:var(--section);
+  font-weight:600;
+  line-height:28px;
+  letter-spacing:normal;
+  overflow-wrap:anywhere;
+}
+#ovtoday[data-today-state=planned] .today-plan-count { color:var(--mute); }
+#ovtoday[data-today-state=planned] .today-plan-source { margin:0 0 var(--s1); }
 /* Dark desktop hover keeps the approved red fill for white-text contrast.
    The existing border changes color instead of lightening the background. */
 @media (hover:hover) and (pointer:fine) {
