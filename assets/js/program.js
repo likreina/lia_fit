@@ -886,9 +886,9 @@ export function reportModel(r, F = null) {
   const rows = r.items.filter(i => i.n);
   const tiles = [
     ['Тренировки', `${r.sessions} / ${r.planned}`, [r.skipped ? `пропущено ${r.skipped}` : '', F?.sessions?.some(s => s.status === 'part') ? 'Частично' : ''].filter(Boolean).join(' · '), ''],
-    ['Выполненный объём', F?.volumePct != null ? `${Math.round(F.volumePct * 100)} %` : '—', F?.setsPlan ? `${F.volume} из ${F.setsPlan}` : '', ''],
-    ['Условия тренера', F?.setsPct != null ? `${Math.round(F.setsPct * 100)} %` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
-    ['Силовой прогресс', r.avgPct != null ? pctS(r.avgPct) : '—', r.avgOf ? `${r.avgN} из ${r.avgOf} ${plur(r.avgOf, 'упражнения', 'упражнений', 'упражнений')} сопоставимы` : '', r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''],
+    ['Рабочие подходы', F?.volumePct != null ? `${Math.round(F.volumePct * 100)} %` : '—', F?.setsPlan ? `${F.volume} из ${F.setsPlan}` : '', ''],
+    ['По условиям тренера', F?.setsPct != null ? `${Math.round(F.setsPct * 100)} %` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
+    ['Изменение силы', r.avgPct != null ? pctS(r.avgPct) : '—', r.avgOf ? `${r.avgN} из ${r.avgOf} ${plur(r.avgOf, 'упражнения', 'упражнений', 'упражнений')} сопоставимы` : '', r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''],
     ['Освоены новые варианты', String(r.newVars || 0), '', '']];
   const items = rows.map(i => {
     const nv = i.vars.length, subN = i.subs.length;

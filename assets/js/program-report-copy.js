@@ -41,7 +41,7 @@ export function localProgramReport(model) {
   return {
     ...model,
     tiles: model.tiles.map(([label, value, detail, cls]) => [tr(label), value,
-      label === 'Условия тренера' && model.excessAssist
+      label === 'По условиям тренера' && model.excessAssist
         ? [tr(detail), assistanceNote(model.excessAssist)].filter(Boolean).join(' · ')
         : tr(detail), cls]),
     items: model.items.map(i => ({

@@ -2885,9 +2885,9 @@ Hoch
 Mittel
 Niedrig
 {0} heute
-Erledigte Sätze
+Arbeitssätze
 Erledigte Sätze:
-Trainervorgaben
+Nach Trainervorgaben
 Es zählen Arbeitssätze bis zur geplanten Anzahl. Für die Vorgaben müssen Wiederholungen, Gewicht und Variante stimmen.
 Trainings {0} von {1}
 Eiweiß an {0} von {1} Tagen
@@ -2991,7 +2991,7 @@ Nach Plan · {0} Varianten
 Nach Plan · {0} Varianten
 Variantenverlauf: {0}
 Der Kraftfortschritt wird nur innerhalb derselben Variante berechnet: Übung, Gerät, Zahl der Hanteln, Step, Stütze und Bandunterstützung müssen übereinstimmen. Die Kraft basiert auf dem geschätzten 1RM (Brzycki-Formel, Sätze mit bis zu 10 Wiederholungen). Ändert sich die Variante, stehen erstes und letztes Ergebnis nebeneinander, doch es wird kein Kraftfortschritt in Prozent berechnet: Weniger Gewicht auf einem Step bedeutet mehr Bewegungsumfang, keinen Rückschritt.
-Kraftfortschritt
+Kraftveränderung
 Neue Varianten gemeistert
 {0} von {1} Übungen sind vergleichbar
 {0} von {1} Übungen sind vergleichbar

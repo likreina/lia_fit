@@ -2885,9 +2885,9 @@ High
 Moderate
 Low
 {0} today
-Sets completed
+Working sets
 Sets completed:
-Coach’s requirements
+By coach’s requirements
 Completed sets count up to the planned total. To meet the requirements, match the reps, weight and exercise variation.
 Workouts {0} of {1}
 Protein {0} of {1} days
@@ -2991,7 +2991,7 @@ From the program · {0} variations
 From the program · {0} variations
 Variation history: {0}
 Strength progress is calculated only within the same variation: the same exercise, equipment, number of dumbbells, step, support and band assistance. Strength is based on estimated 1RM (Brzycki formula, sets of up to 10 reps). If the variation changes, the first and latest results are shown together but no strength percentage is calculated: less weight with a step means greater range of motion, not a setback.
-Strength progress
+Strength change
 New variations mastered
 {0} of {1} exercises are comparable
 {0} of {1} exercises are comparable
