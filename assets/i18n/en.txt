@@ -2686,7 +2686,7 @@ Technique difficulty
 Mixed workout
 See the demo
 Snowboarding
-Create a diary
+My diary
 Save goal
 Stabilisers
 Log bouts as rounds.
@@ -3609,4 +3609,5 @@ Intensity is used to estimate calories. The effort rating is optional: how hard 
 Reps
 above plan +{0}
 Reps {0} of {1}
+Filters · {0}
 Selected: {0}

@@ -113,7 +113,8 @@ export function initProgram(ctx) {
     const p = progs().find(q => q.id === (b.dataset.ppdf || b.dataset.pxlsx));
     if (p) { if (b.dataset.pxlsx) void programExcel(p, b); else programPDF(p); }
   });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-pgstart]'); if (b) { const [w,d]=b.dataset.pgstart.split(':').map(Number); startNext(Number.isSafeInteger(d)?{w,d}:undefined); } });
+  // Аудит D47: нажатие видно сразу, повторное нажатие в ту же секунду не запускает второй старт
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pgstart]'); if (!b || b.dataset.starting) return; b.dataset.starting = '1'; b.setAttribute('aria-busy', 'true'); setTimeout(() => { delete b.dataset.starting; b.removeAttribute('aria-busy'); }, 1200); const [w,d]=b.dataset.pgstart.split(':').map(Number); startNext(Number.isSafeInteger(d)?{w,d}:undefined); });
   // окно проверки
   $('#pgform').addEventListener('input', onDraftInput);
   $('#pgform').addEventListener('click', onDraftClick);

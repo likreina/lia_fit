@@ -668,3 +668,5 @@ body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(76px + 64px + env(sa
 /* Аудит D15: между выбором режима и вопросом о спорте 16 px; число выбранных — у вопроса. */
 #onb_s1 > label:has(#onb_diary_mode) { margin-block-end:var(--s2); }
 #onb_s1 .onbcount { margin:var(--s1) 0 0; color:var(--ink); font-weight:600; }
+/* Аудит D47: старт тренировки отвечает на нажатие сразу */
+[data-pgstart][data-starting] { opacity:.7; cursor:progress; }

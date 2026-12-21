@@ -1,5 +1,5 @@
 // UX-05/06. Real Journal routes in the normal app with the synthetic repository.
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,pickJournalSport} from '../fixtures.js';
 
 const today='2026-12-14', picked='2026-12-02';
 const win={mobile:[320,568],wide:[1280,800]};
@@ -127,9 +127,9 @@ test('Журнал · период/вид не теряются, пустой д
   await expect(page.locator('#jsp [data-jsp=run]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#jf')).toHaveValue('2026-12-01');
   await expect(page.locator('#jt')).toHaveValue('2026-12-31');
-  await page.locator('#jsp [data-jsp=all]').click();
+  await pickJournalSport(page,'all');
   await expect(titles(page)).toHaveText(['QA Archived Lift','QA Run']);
-  await page.locator('#jsp [data-jsp=run]').click();
+  await pickJournalSport(page,'run');
   await expect(titles(page)).toHaveText(['QA Run']);
   expect(await params(page)).toEqual(filterAddress);
   const before=await historyInfo(page);

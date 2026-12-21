@@ -2686,7 +2686,7 @@ Technische Schwierigkeit
 Gemischtes Training
 Demo ansehen
 Snowboarden
-Tagebuch anlegen
+Mein Tagebuch
 Ziel speichern
 Stabilisatoren
 Trage Kämpfe als Runden ein.
@@ -3609,4 +3609,5 @@ Die Intensität dient zur Kalorienschätzung. Die Anstrengung ist optional: wie 
 Wiederholungen
 über Plan +{0}
 Wiederholungen {0} von {1}
+Filter · {0}
 Ausgewählt: {0}
