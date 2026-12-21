@@ -630,3 +630,20 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 #main .jresk > div { padding:0; background:none; gap:var(--s0,4px); }
 #main .jresk dt { font-size:var(--caption); line-height:20px; color:var(--mute); }
 #main .jresk dd { margin:0; font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; }
+/* Remaining v1 numbers with display weight 400 and tight tracking (main.css .bwnow, .mch, .mstat, dialog h2)
+   use the prototype number style: weight 600, normal tracking. */
+#main :is(.bwnow b,.mch b,.mstat b), dialog h2, .dlg > h2 { font-weight:600; letter-spacing:0; }
+#main .bwnow small { padding:0; background:none; font-size:var(--caption); }
+/* «Последняя нагрузка» rows on the card's left line, like other lists (v1 gave each row its own inset box). */
+#main .ovstale { gap:0 var(--s3,24px); }
+#main .ovstale li { padding:var(--s1,8px) 0; background:none; border-block-end:1px solid var(--line); }
+/* Period chips (.seg2): v1 squeezed them into a 4-column grid on phones with 4 px padding and 13 px text,
+   so labels touched the edges. Chips keep their own width and wrap, like prototype chips. */
+#main .seg2 { display:flex; flex-wrap:wrap; gap:var(--s1,8px); width:auto; }
+#main .seg2 .chip { flex:none; min-height:var(--tap,44px); padding:0 var(--s2,16px); font-size:var(--caption); white-space:nowrap; }
+/* «Новая версия загружена» sat on top of the «Тренировка идёт» bar (main.css .updbar bottom:76px / 24px).
+   While that bar is shown, the update notice moves up by its height (48 px + 8 px margins). */
+body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(76px + 64px + env(safe-area-inset-bottom)); }
+@media (min-width:900px) {
+  body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(24px + 64px); }
+}
