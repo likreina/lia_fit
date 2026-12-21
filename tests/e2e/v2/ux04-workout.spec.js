@@ -327,6 +327,8 @@ test('UX04 · шаг веса сохраняет DOM, фокус, соседни
 
 test('Аудит 21.12: нажатие на готовый подход открывает его исправление, вес нельзя стереть молча',async({page,repo,errors})=>{
   await setup(page,repo,{list:[exercise(A,[set(42.5,8,true),set(42.5,8,true),set(45,8,true)]),exercise(B,[set(50,10)])]});
+  // все подходы первого упражнения готовы, поэтому экран открывается на втором — переходим к первому
+  await page.locator('[data-live-ex="0"]').click();
   await page.locator('#lv_list .lvx:visible .lv-mode [data-live-mode="table"]').click();
   const w=k=>row(page,k).locator('[data-f=w]');
   await expect(w(2)).toHaveAttribute('readonly','');
