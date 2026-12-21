@@ -613,10 +613,9 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 /* Legacy v1 set section and card headings to weight 400 (main.css: h1,h2,h3{400}, .band h3{400}).
    Prototype headings are 600 with no tightened tracking, so every v2 screen uses one heading weight. */
 #main :is(h2,h3,h4) { font-weight:600; letter-spacing:0; }
-/* Profile: both group titles look the same (one was a link, one grey), and a long label doesn't push its value off the row. */
+/* Profile: both group titles use ink (one was grey); «Вес и замеры» stays underlined because it is a link.
+   A long label doesn't push its value off the row. */
 .profile-layout .pf-group h4, .profile-layout .pf-group h4 a { color:var(--ink); }
-.profile-layout .pf-group h4 a { text-decoration:none; }
-.profile-layout .pf-group h4 a::after { content:" ›"; color:var(--mute); }
 .profile-layout .pfcard .pfdl { grid-auto-rows:auto; }
 .profile-layout .pfcard .pfdl > div:not(.pf-full-row) { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:var(--s0,4px); }
 .profile-layout .pfcard .pfdl > div > dt { align-self:end; }
