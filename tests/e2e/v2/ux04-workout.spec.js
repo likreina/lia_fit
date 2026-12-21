@@ -324,3 +324,31 @@ test('UX04 · шаг веса сохраняет DOM, фокус, соседни
   await expect(reps).toHaveValue('8');
   await expect(row(page,0).locator('[data-f=w]')).not.toHaveValue('42,5');
 });
+
+test('Аудит 21.12: нажатие на готовый подход открывает его исправление, вес нельзя стереть молча',async({page,repo,errors})=>{
+  await setup(page,repo,{list:[exercise(A,[set(42.5,8,true),set(42.5,8,true),set(45,8,true)]),exercise(B,[set(50,10)])]});
+  await page.locator('#lv_list .lvx:visible .lv-mode [data-live-mode="table"]').click();
+  const w=k=>row(page,k).locator('[data-f=w]');
+  await expect(w(2)).toHaveAttribute('readonly','');
+  await w(2).click();
+  await expect(w(2)).not.toHaveAttribute('readonly','');
+  await expect(w(2)).toBeFocused();
+  await w(2).fill('');
+  await page.locator('#lv_set_action').click();
+  expect((await draft(page)).list[0].sets[2]).toMatchObject({w:45,r:8,done:true});
+  await expect(w(2)).toBeFocused();
+  // изменённую правку молча не бросаем
+  await w(0).click();
+  await expect(w(0)).toHaveAttribute('readonly','');
+  await page.locator('#lv_cancel_correction').click();
+  // нетронутая правка закрывается сама при переходе к соседнему подходу
+  await w(0).click();
+  await expect(w(0)).not.toHaveAttribute('readonly','');
+  await w(1).click();
+  await expect(w(1)).not.toHaveAttribute('readonly','');
+  await expect(w(0)).toHaveAttribute('readonly','');
+  await w(1).fill('47,5');
+  await page.locator('#lv_set_action').click();
+  expect((await draft(page)).list[0].sets[1]).toMatchObject({w:47.5,r:8,done:true});
+  expect(repo.puts).toHaveLength(0);expect(errors).toEqual([]);
+});
