@@ -96,6 +96,10 @@ test('Six workouts: progress uses matching reps and history does not repeat head
   const pairTops=await row.locator('summary .pg-progress-track > .pg-progress-row:not(.sr) > b').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().top));
   expect(pairTops.length).toBeGreaterThan(1);
   expect(Math.max(...pairTops)-Math.min(...pairTops)).toBeLessThanOrEqual(1);
+  // «было → стало» и процент не наезжают друг на друга
+  const pair=row.locator('summary .pg-progress-track [data-reps="15"]');
+  const wBox=await pair.locator(':scope > span').nth(1).boundingBox(), pBox=await pair.locator(':scope > b').boundingBox();
+  expect(wBox.y+wBox.height).toBeLessThanOrEqual(pBox.y+1);
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#jres [data-pxlsx]').first().click()]);
   const wb=new ExcelJS.Workbook();
   await wb.xlsx.load(readFileSync(await dl.path()));

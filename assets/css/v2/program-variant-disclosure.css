@@ -79,12 +79,13 @@
 .pgrx .pgrx-delta { font-size:var(--body); font-weight:600; font-variant-numeric:tabular-nums; }
 .pgrx .pgrx-delta.up { color:var(--up); }
 .pgrx .pgrx-lead small { flex-basis:100%; color:var(--mute); font-size:var(--caption); line-height:20px; }
-.pgrx .pgrxv > .pg-progress-track { grid-template-columns:none; grid-template-rows:auto auto; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); inline-size:100%; border-block-start:1px solid var(--line); }
-.pgrx .pgrxv > .pg-progress-track > .pg-progress-row { grid-template-columns:minmax(0,1fr); grid-row:span 2; grid-template-rows:subgrid; align-content:start; gap:0; padding:var(--s1) var(--s1) var(--s0) 0; border:0; }
+.pgrx .pgrxv > .pg-progress-track { grid-template-columns:none; grid-template-rows:auto auto auto; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); inline-size:100%; border-block-start:1px solid var(--line); }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row { grid-template-columns:minmax(0,1fr); grid-row:span 3; grid-template-rows:subgrid; align-content:start; gap:0; padding:var(--s1) var(--s1) var(--s0) 0; border:0; }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row:not(.sr) ~ .pg-progress-row:not(.sr) { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > span:first-child { color:var(--mute); font-size:var(--caption); font-weight:400; }
 .pgrx .pgrxv > .pg-progress-track small { display:none; }
-.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b { text-align:start; color:var(--ink); font-size:var(--caption); }
+/* подпись — 1-я строка, «было → стало» — 2-я, процент — 3-я: у «Тоннажа» процент встаёт на ту же линию */
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b { grid-row:3; text-align:start; color:var(--ink); font-size:var(--caption); }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b.up { color:var(--up); }
 /* «Первый / Последний» без пары для сравнения — две строки «подпись · значение», без стрелки. */
 .pgrx .pgrxfl { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; inline-size:100%; gap:var(--s0); font-size:var(--body); line-height:24px; }
