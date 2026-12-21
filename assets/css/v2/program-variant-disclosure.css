@@ -85,15 +85,24 @@
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > span:first-child { color:var(--mute); font-size:var(--caption); font-weight:400; }
 .pgrx .pgrxv > .pg-progress-track small { display:none; }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b { text-align:start; color:var(--up); font-size:var(--caption); }
-.pgrx .pgrxfl { flex-wrap:wrap; font-size:var(--section); line-height:28px; }
-.pgrx .pgrxfl > span:not([aria-hidden]) { flex:1 1 12ch; }
+/* «Первый / Последний» без пары для сравнения — две строки «подпись · значение», без стрелки. */
+.pgrx .pgrxfl { display:grid; inline-size:100%; gap:var(--s0); font-size:var(--body); line-height:24px; }
+.pgrx .pgrxfl > span[aria-hidden] { display:none; }
+.pgrx .pgrxfl > span:not([aria-hidden]) { display:grid; grid-template-columns:6.5rem minmax(0,1fr); column-gap:var(--s1); align-items:baseline; }
+.pgrx .pgrxfl small { font-size:var(--caption); font-weight:400; }
+/* ≈1ПМ, рабочий вес, тоннаж — те же столбцы, что у карточек с крупной строкой. */
+#main .pgrx .pgrx-statline { grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:0; inline-size:100%; max-inline-size:none; margin-block-start:var(--s1); border-block-start:1px solid var(--line); }
+#main .pgrx .pgrx-stat { padding:var(--s1) var(--s1) var(--s0) 0; }
+#main .pgrx .pgrx-stat + .pgrx-stat { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
+#main .pgrx .pgrx-stat b { font-size:var(--caption); }
 #main .pg-growth { display:grid; margin:0 0 var(--s3); padding:var(--s1) var(--s2); list-style:none; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); }
-#main .pg-growth li { display:grid; grid-template-columns:minmax(0,16rem) minmax(0,1fr) 4.5rem; gap:var(--s1); align-items:center; min-block-size:40px; font-size:var(--caption); }
+#main .pg-growth li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 4.5rem; gap:var(--s1); align-items:center; min-block-size:40px; font-size:var(--caption); }
 #main .pg-growth li > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .pg-growth-bar { display:block; block-size:var(--s1); overflow:hidden; background:var(--soft); border-radius:var(--r); }
 .pg-growth-bar i { display:block; block-size:100%; background:var(--acc); }
 #main .pg-growth b { text-align:end; font-weight:600; font-variant-numeric:tabular-nums; }
 #main .pg-growth b.up { color:var(--up); }
 @media (min-width:900px) {
+  #main .pg-growth li { grid-template-columns:minmax(0,18rem) minmax(0,1fr) 4.5rem; }
   #main .pgrx { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); align-items:start; }
 }

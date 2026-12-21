@@ -38,6 +38,19 @@ test.describe('ширина страницы равна ширине экран�
     }
   });
 
+  // Лия 21.12: «Силовые» на узком планшете (между телефоном и боковым меню) уезжали вбок.
+  for (const w of [480, 500, 540]) test(`${w} px: Прогресс → Силовые`, async ({page, repo, errors}) => {
+    repo.data.profile = {wgoal: 3, pseed: 2, sex: 'f'};
+    await page.setViewportSize({width: w, height: 900});
+    await page.addInitScript(() => localStorage.setItem('lia_disc', '1'));
+    await withToken(page);
+    await page.goto('/app/#growth');
+    await expect(page.locator('#tab-growth')).toBeVisible();
+    const r = await overflow(page);
+    expect(r.sw, `Силовые ${w} px: ${r.bad.join(', ')}`).toBeLessThanOrEqual(r.W);
+    expect(r.bad, `Силовые ${w} px`).toEqual([]);
+  });
+
   for (const w of WIDTHS) test(`${w} px: тренировка с длинными названиями`, async ({page, repo, errors}) => {
     await page.setViewportSize({width: w, height: 760});
     await page.addInitScript(() => localStorage.setItem('lia_disc', '1'));
