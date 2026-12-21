@@ -920,7 +920,7 @@ export function reportModel(r, F = null) {
       const reason = unknownCount ? 'Уточни количество гантелей для расчёта общего веса' :
         (kind === 'easier' || kind === 'variant') && from.cond === to.cond ? 'Не подтверждено, что условия совпадают' : STEP_TXT[kind];
       verdict = [loadUp ? 'Вес вырос при тех же повторах' : '', reason, 'Для сравнения нужны одинаковые условия'].filter(Boolean).join('. ');
-      if (loadUp) cls = 'up';
+      // Разные варианты не сравниваем — пояснение остаётся серым, зелёным только подтверждённый рост
     }
     else { const c = varChange({n: i.nv, kind: i.kind, pct: i.pct, first: i.first, last: i.last}); verdict = c.txt; comparison = c.comparison; cls = c.cls; }
     // V-06: одна запись — одна строка «Первый результат», без повтора последнего значения и пояснений
