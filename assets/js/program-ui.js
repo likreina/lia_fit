@@ -610,7 +610,7 @@ function reportBody(M, pid, scope='program') {
   const tiles = `<dl class="pgtiles">${M.tiles.map(([l, v, sm, c]) => `<div><dt>${esc(l)}</dt><dd class="${c}">${esc(v)}</dd>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`).join('')}</dl>`;
   if (!M.items.length) return tiles + '<p class="note">По программе ещё не было тренировок.</p>';
   const grown = M.items.filter(i => i.pct != null).sort((a, b) => b.pct - a.pct), top = Math.max(...grown.map(i => i.pct), 0);
-  const growth = grown.length > 1 ? `<h4 class="pgrxh">${esc(tr('Рост силы по упражнениям'))}</h4><ul class="pg-growth">${grown.map(i =>
+  const growth = grown.length > 1 ? `<h4 class="pgrxh">${esc(tr('Изменение по упражнениям'))}</h4><ul class="pg-growth">${grown.map(i =>
     `<li><span${literalName(i.name)}>${esc(i.name)}</span><span class="pg-growth-bar" aria-hidden="true"><i style="width:${top > 0 && i.pct > 0 ? Math.max(2, Math.round(i.pct / top * 100)) : 0}%"></i></span><b class="${i.pct > 0 ? 'up' : ''}">${esc(i.pctTxt)}</b></li>`).join('')}</ul>` : '';
   const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map((i,index) => {
     const id=reportHistoryId(scope,pid,index);
