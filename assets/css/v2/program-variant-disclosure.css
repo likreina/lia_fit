@@ -98,13 +98,17 @@
 #main .pgrx .pgrx-stat b { font-size:var(--caption); }
 #main .pgrx .pgrx-stat b.up { color:var(--up); }
 #main .pg-growth { display:grid; margin:0 0 var(--s3); padding:var(--s1) var(--s2); list-style:none; background:var(--card); border:1px solid var(--line); border-radius:var(--rl); }
-#main .pg-growth li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 4.5rem; gap:var(--s1); align-items:center; min-block-size:40px; font-size:var(--caption); }
-#main .pg-growth li > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+/* телефон: название и процент строкой, полоса под ними на всю ширину — длинные названия не обрезаются */
+#main .pg-growth li { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'n v' 'b b'; gap:var(--s0) var(--s1); align-items:center; padding-block:var(--s1); font-size:var(--caption); }
+#main .pg-growth li > span:first-child { grid-area:n; }
+#main .pg-growth li > .pg-growth-bar { grid-area:b; }
+#main .pg-growth li > b { grid-area:v; }
 .pg-growth-bar { display:block; block-size:var(--s1); overflow:hidden; background:var(--line); border-radius:var(--r); }
 .pg-growth-bar i { display:block; block-size:100%; background:var(--acc); }
 #main .pg-growth b { text-align:end; font-weight:600; font-variant-numeric:tabular-nums; }
 #main .pg-growth b.up { color:var(--up); }
 @media (min-width:900px) {
-  #main .pg-growth li { grid-template-columns:minmax(0,18rem) minmax(0,1fr) 4.5rem; }
+  #main .pg-growth li { grid-template-columns:minmax(0,18rem) minmax(0,1fr) 4.5rem; grid-template-areas:'n b v'; padding-block:0; min-block-size:40px; }
+  #main .pg-growth li > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #main .pgrx { grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); align-items:start; }
 }
