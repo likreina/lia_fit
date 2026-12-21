@@ -1195,6 +1195,8 @@ main{min-height:50svh}
 #gpd{margin-top:10px}
 /* «Рост за» в узкой колонке: кнопки переносятся, а не уезжают за край */
 #gper,#gper .chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
+/* при активной программе кнопок пять: ряд не шире колонки (на телефоне flex-shrink:0 из .pbar растягивал его за край) */
+#gper .chips{flex-shrink:1;min-inline-size:0;max-inline-size:100%}
 .pbd{align-items:center}.pbdash{color:var(--mute)}
 #mper .chip{white-space:nowrap}
 /* лиса — только в подсказках и пустых состояниях, без постоянной анимации */
