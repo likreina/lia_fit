@@ -595,14 +595,14 @@ const metricsHTML = (row, fallback) => row.metrics.length
   ? `<span class="pgrxmetrics pgrx-statline">${row.metrics.map(x=>`<span data-metric="${x.id}" class="pgrx-stat"><span>${esc(x.label)}</span> <b>${esc(x.value)}</b></span>`).join('')}</span>`
   : `<span class="pgrxmetrics"><span class="pgrxt ${row.cls}">${esc(fallback)}</span>${row.tonPct ? `<small>${esc(t('Тоннаж: {0}',row.tonPct))}</small>` : ''}</span>`;
 const progressPairHTML = (p, lead = false) => `<span class="pg-progress-row${lead ? ' sr' : ''}" data-metric="${p.id}"${p.reps ? ` data-reps="${p.reps}"` : ''}>
-  <span>${esc(p.label)}<small>${esc(p.dates)}</small></span><span>${esc(p.weights)}</span><b>${esc(p.value)}</b></span>`;
+  <span>${esc(p.label)}<small>${esc(p.dates)}</small></span><span>${esc(p.weights)}</span><b${String(p.value).startsWith('+') ? ' class="up"' : ''}>${esc(p.value)}</b></span>`;
 // Макет «Силовые» (Лия, 21.12): первый показатель крупной строкой, остальные — столбцами.
 // Строка для чтения с экрана остаётся в столбцах, крупная строка только для глаз.
 const leadHTML = row => { const p = row.progress?.series[0]; return p ? `<span class="pgrx-lead" aria-hidden="true">
   <span class="pgrx-big">${esc(p.weights)}</span><b class="pgrx-delta ${p.value.startsWith('+') ? 'up' : ''}">${esc(p.value)}</b>
   <small>${esc(p.label)} · ${esc(p.dates)}</small></span>` : ''; };
 const benchmarkHTML = (row, lead = false) => `<span class="pg-progress-track">${row.progress.series.slice(0,2).map((p, k) => progressPairHTML(p, lead && k === 0)).join('')}
-  ${row.progress.ton ? `<span class="pg-progress-row" data-metric="ton"><span>${esc(tr('Тоннаж'))}</span><small>${esc(tr('Первая и последняя тренировка'))}</small><b>${esc(row.progress.ton)}</b></span>` : ''}</span>`;
+  ${row.progress.ton ? `<span class="pg-progress-row" data-metric="ton"><span>${esc(tr('Тоннаж'))}</span><small>${esc(tr('Первая и последняя тренировка'))}</small><b${String(row.progress.ton).startsWith('+') ? ' class="up"' : ''}>${esc(row.progress.ton)}</b></span>` : ''}</span>`;
 const moreBenchmarks = (row, start) => row.progress
   ? `<div class="pg-progress-track pg-progress-detail">${row.progress.series.slice(start).map(progressPairHTML).join('')}
     ${row.progress.maximum ? progressPairHTML(row.progress.maximum) : ''}</div>` : '';

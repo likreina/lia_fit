@@ -84,7 +84,8 @@
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row:not(.sr) ~ .pg-progress-row:not(.sr) { padding-inline-start:var(--s1); border-inline-start:1px solid var(--line); }
 .pgrx .pgrxv > .pg-progress-track > .pg-progress-row > span:first-child { color:var(--mute); font-size:var(--caption); font-weight:400; }
 .pgrx .pgrxv > .pg-progress-track small { display:none; }
-.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b { text-align:start; color:var(--up); font-size:var(--caption); }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b { text-align:start; color:var(--ink); font-size:var(--caption); }
+.pgrx .pgrxv > .pg-progress-track > .pg-progress-row > b.up { color:var(--up); }
 /* «Первый / Последний» без пары для сравнения — две строки «подпись · значение», без стрелки. */
 .pgrx .pgrxfl { display:grid; inline-size:100%; gap:var(--s0); font-size:var(--body); line-height:24px; }
 .pgrx .pgrxfl > span[aria-hidden] { display:none; }
