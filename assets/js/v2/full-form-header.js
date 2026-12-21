@@ -1,10 +1,10 @@
 import {getLang,tr} from '../i18n.js';
 
 const copies = {
-  en: {title:'Log workout',busy:'Saving…'},
-  de: {title:'Training nachtragen',busy:'Wird gespeichert…'},
+  en: {title:'Workout',busy:'Saving…'},
+  de: {title:'Training',busy:'Wird gespeichert…'},
 };
-const copy = () => copies[getLang()] || {title:'Запись тренировки',busy:'Сохраняю…'};
+const copy = () => copies[getLang()] || {title:'Тренировка',busy:'Сохраняю…'};
 export const workoutFormTitle = () => copy().title;
 export const isFormSaving = form => form?.getAttribute('aria-busy') === 'true';
 

@@ -646,3 +646,9 @@ body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(76px + 64px + env(sa
 @media (min-width:900px) {
   body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(24px + 64px); }
 }
+/* Audit D12–D13: run intensity used the profile 7-column chip grid (main.css .pfchips ≤600 px), so «Лёгкая / Средняя / Высокая»
+   overlapped. Intensity gets three equal columns; RPE 1–10 gets 5 + 5, every target at least 44 px. */
+#a_lvl.pfchips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1,8px); }
+#a_lvl .chip { min-width:0; min-height:var(--tap,44px); padding:0 var(--s1,8px); justify-content:center; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+#a_rpe { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--s1,8px); }
+#a_rpe .chip { min-width:0; min-height:var(--tap,44px); padding:0; justify-content:center; }

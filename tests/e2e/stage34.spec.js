@@ -378,9 +378,9 @@ test('активная тренировка: замена видна, ввод �
   const replaced=page.locator('#workoutDetailBody .journal-training-exercise').filter({
     has:page.getByRole('heading',{name:'Тяга гантели в наклоне',exact:true}),
   });
-  const replacement=replaced.locator('.journal-training-callout').filter({hasText:/^Замена:/});
+  const replacement=replaced.locator('.journal-training-callout').filter({hasText:/^В плане было/});
   await expect(replacement).toBeVisible();
-  await expect(replacement).toHaveText('Замена: Румынская тяга');
+  await expect(replacement).toHaveText('В плане было «Румынская тяга»');
   // Карточка — вложенный экран: возвращаемся настоящим действием шапки, не нажимаем скрытое меню.
   const back=page.locator('#routeBack');
   if(await back.isVisible())await back.click();

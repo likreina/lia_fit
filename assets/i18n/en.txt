@@ -2817,7 +2817,7 @@ Workouts done
 Skip workout
 Tell us a bit about yourself — targets and hints will be more accurate.
 Results
-On my own
+No plan
 Wellbeing today
 Wellbeing: 4 weeks
 No entries yet today: {0}
@@ -3596,3 +3596,4 @@ Update
 A new version is downloaded. It will turn on when you finish the entry.
 Demo
 Gym “{0}”
+Planned: “{0}”

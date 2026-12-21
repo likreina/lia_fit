@@ -36,9 +36,11 @@ for(const [lang,copy,value] of [
     const live=page.locator('#lv .lvx:visible');
     await record(live.locator('.lv-ref-rec'));
     const w=live.locator('[data-f=w]:visible').first();
-    // Решение владельца 20.12: совет по весу стоит в поле серым, но в подход не записан, пока его не отметили.
     await expect(w).toHaveValue('');
-    await expect(w).toHaveAttribute('placeholder',value);
+    await expect(w).toHaveAttribute('placeholder','');
+    await page.locator('#lv_set_action').click();
+    await expect(w).toBeFocused();
+    await expect(w).toHaveValue('');
     await live.locator('.lv-ref-rec').click();
     await expect(w).toHaveValue(value);
     expect(repo.puts).toHaveLength(0);

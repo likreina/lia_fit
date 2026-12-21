@@ -2817,7 +2817,7 @@ Erledigte Trainings
 Training auslassen
 Erzähl ein wenig über dich — so werden Bedarf und Hinweise genauer.
 Ergebnisse
-Selbstständig
+Ohne Plan
 Befinden heute
 Befinden: 4 Wochen
 Heute noch keine Einträge: {0}
@@ -3596,3 +3596,4 @@ Aktualisieren
 Eine neue Version ist geladen. Sie wird aktiv, sobald du den Eintrag beendest.
 Demo
 Studio „{0}“
+Geplant war „{0}“

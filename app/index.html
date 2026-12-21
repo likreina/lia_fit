@@ -281,7 +281,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-program" hidden><div class="wrap">
   <div class="mhead"><h2>Программа тренировок</h2><button type="button" class="qhelp" data-help="program" aria-label="Справка: программа тренера">?</button>
-    <div class="seg pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" data-pmode="self" aria-pressed="true">Сама по себе</button><button type="button" data-pmode="program" aria-pressed="false">По программе</button></div>
+    <div class="seg pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" data-pmode="self" aria-pressed="true">Без плана</button><button type="button" data-pmode="program" aria-pressed="false">По программе</button></div>
   </div>
   <p class="note" id="pg_modehint"></p>
   <div id="pg_body"></div>
@@ -495,7 +495,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <form class="dlg" id="form" novalidate>
     <div class="full-form-bar ds">
       <button type="button" class="full-form-close" id="cancel" aria-label="Закрыть" data-close>×</button>
-      <h2 id="dt" tabindex="-1">Запись тренировки</h2>
+      <h2 id="dt" tabindex="-1">Тренировка</h2>
       <button class="ghost" type="submit">Сохранить</button>
     </div>
     <div class="full-form-content">

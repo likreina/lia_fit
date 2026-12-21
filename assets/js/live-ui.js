@@ -446,9 +446,9 @@ function guide(e,selected,h,pp,index) {
     if(pp?.r>0){
       const {guide}=plannedLoad(e,index,h);
       const copy=planWeightText(guide,wtOf(e),isAssistW(e),e);
-      if(['suggested','hold','reference','estimate'].includes(guide.kind)) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" translate="no">${uxIcon('bulb')}${esc(copy)}</button>`;
+      if(['suggested','hold','reference','estimate'].includes(guide.kind)) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" translate="no">${uxIcon('bulb')}<span>${esc(copy)}</span><span class="lv-ref-apply">${esc(tr('Подставить'))}</span></button>`;
       else if(guide.kind!=='coach') rec=`<span class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</span>`;
-    }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></button>`;
+    }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}<span>${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></span><span class="lv-ref-apply">${esc(tr('Подставить'))}</span></button>`;
   }
   return [rec,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
 }
@@ -605,8 +605,10 @@ function exHTML(e, i) {
       // Серым подставляется совет по весу (решение владельца 20.12: «не прошлый вес, а совет веса»), тот же, что на кнопке «Совет».
       // Без совета остаётся прежнее правило: при плане тренера поле пустое, без плана — прошлый вес.
       const advice=!s.done&&!isAssistW(e)?adviceWeight(e,k,h,pp):null;
-      const needWeight=advice==null&&!s.done&&!isAssistW(e)&&pv?.w>0&&pp?.r>0;
-      const placeholderW=advice!=null?fmt(advice):!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
+      // Решение Лии 21.12 (аудит D05–D06): совет стоит строкой с «Подставить», поле веса остаётся пустым и обязательным.
+      // Без совета и без плана тренера серым остаётся прошлый вес (решение 20.12 «как сейчас»).
+      const needWeight=!s.done&&!isAssistW(e)&&(advice!=null||(pv?.w>0&&pp?.r>0));
+      const placeholderW=!needWeight&&!s.done&&pv?.w!=null&&pv?.r>0?fmt(pv.w):'', placeholderR=!s.done&&pv?.r>0?pv.r:'';
       const holdText=timed?invalidHold.get(buffer||s):undefined;
       const shownReps=timed?holdText??formatHoldDuration(source.r):source.r;
       const hintReps=timed?formatHoldDuration(placeholderR):placeholderR;

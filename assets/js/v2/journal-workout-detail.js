@@ -34,7 +34,7 @@ function exerciseCard(rows,machines,previous,owner){
   const clarify=owner.can?uncertain.map(({row,ii})=>
     `<button type="button" class="ghost sm journal-training-clarify" data-ie="${owner.id}" data-ii="${ii}" data-iex="${esc(row.ex)}">${esc(uncertain.length>1?t('Указать число гантелей · запись {0}',ii+1):tr('Указать число гантелей'))}</button>`).join(''):'';
   const conditions=[
-    assignment?.kind==='replacement'?`<p class="journal-training-callout">${esc(tr('Замена'))}: <span>${esc(assignment.source)}</span></p>`:'',
+    assignment?.kind==='replacement'?`<p class="journal-training-callout">${esc(t('В плане было «{0}»',assignment.source))}</p>`:'',
     note(variant),
     uncertain.length?`<div class="journal-training-callout"><p>${esc(tr('Не указано, одна гантель или две.'))}</p>${clarify}</div>`:'',
   ].join('');

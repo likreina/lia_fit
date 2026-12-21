@@ -225,14 +225,14 @@ test('план, «Далее» и активный подход показыва
   await expect(sheet(page)).not.toContainText('Прошлый раз');
   expect(repo.puts).toHaveLength(0);
   await sheet(page).getByRole('button',{name:'Начать тренировку',exact:true}).click();
-  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec')).toHaveText('Совет: 12,5 кг');
+  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec > span:not(.lv-ref-apply)')).toHaveText('Совет: 12,5 кг');
   const next=page.locator('#lv_next');
   await expect(next).toContainText('План: 3×20');
   await expect(next.locator('[data-next-weight]')).toHaveText('Совет (оценка): 27,5 кг');
   await expect(next).not.toContainText(/Прошлый раз|47×5/);
   await next.getByRole('button').click();
   await expect(next.locator('[data-next-weight]')).toHaveText('Совет: 15 кг на ногу');
-  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec')).toHaveText('Совет (оценка): 27,5 кг');
+  await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec > span:not(.lv-ref-apply)')).toHaveText('Совет (оценка): 27,5 кг');
   expect(repo.puts).toHaveLength(0);
   expect(errors).toEqual([]);
 });
