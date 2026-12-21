@@ -58,7 +58,7 @@ export function createManualWorkoutSubmission({query:$,getContext,editRowValues,
     }).filter(Boolean);
     if(bad){$('#ferr').textContent=bad;firstBad&&firstBad.focus();return}
     if(!date){$('#ferr').textContent='Укажи дату';return}
-    if(!gym&&(!current||editSnapshot.gym!==gym)){$('#ferr').textContent=$('#fg').hidden?'Выбери зал — от него зависит прогресс на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
+    if(!gym&&(!current||editSnapshot.gym!==gym)){$('#ferr').textContent=$('#fg').hidden?'Выбери зал для сравнения результатов на тренажёрах':'Впиши название нового зала';($('#fg').hidden?$('#fgp button'):$('#fg')).focus();return}
     if(!items.length){$('#ferr').textContent='Добавь хотя бы одно упражнение';return}
     const id=editId||('w-'+date+'-'+Date.now().toString(36));
     const next=watchOf(current?{...current,date,items}:{id,date,gym,items});

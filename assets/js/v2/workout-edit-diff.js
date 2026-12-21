@@ -18,7 +18,7 @@ export function inspectWorkoutRowEdit(item,raw){
   }
   // When individual sets are the source of facts, scalar weight/reps cannot replace them.
   if(('w' in delta||'r' in delta)&&item.sets!=null&&(!Array.isArray(item.sets)||item.sets.length>0))
-    return invalid('w' in delta?'.fw':'.fr',tr('Вес и повторы здесь нельзя изменить: у упражнения сохранены отдельные подходы.'));
+    return invalid('w' in delta?'.fw':'.fr',tr('Изменить вес и повторы можно в отдельных подходах.'));
   if('w' in delta&&wtOf(item)!==wtOf({...item,w:delta.w}))
     return invalid('.fw',tr('Вес здесь нельзя изменить: в старой записи не указан способ его учёта.'));
   return {delta};

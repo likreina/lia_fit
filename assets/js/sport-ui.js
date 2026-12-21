@@ -92,6 +92,6 @@ export function sportProgressHTML(W, P, today, kg, f = 'all', period = null, tra
     ? `${overviewMetrics(o,overviewTime,training)}${training ? `<p class="note pvo-active-days">${esc(t('Активных дней: {0}',o.days))}</p>${training.previousCaption?`<p class="note pvo-compare-range">${esc(training.previousCaption)}</p>`:''}${training.tonnageNote}` : ''}${additional ? `<dl class="trk pvo-extra-metrics">${additional}</dl>` : ''}`
     : `<dl class="trk">${dl('Тренировок', String(o.n))}${dl('Активное время', o.sec > 0 ? esc(hm(o.sec)) : '<span title="Длительность не записана">—</span>')}${additional}</dl>`}
     ${f === 'all' && by.length > 1 ? `<p class="ovl">Активность по видам спорта</p><ul class="spbars">${by.map(([k, n]) => `<li><span>${esc(sportOf(k).n)}</span><i style="--w:${(n / mx * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n}</b></li>`).join('')}</ul>` : !o.n ? `<p class="note">${esc(tr(empty))}</p>` : ''}
-    ${o.load ? '<p class="note">Нагрузка — минуты × RPE (насколько тяжело по шкале 1–10). Считается по тренировкам, где RPE отмечен.</p>' : ''}</section>`
+    ${o.load ? '<p class="note">Нагрузка — длительность в минутах × оценка усилия от 1 до 10. Учитываем только тренировки с оценкой.</p>' : ''}</section>`
     + (shown.length ? `<div class="spgrid">${shown.map(card).join('')}</div>` : '');
 }

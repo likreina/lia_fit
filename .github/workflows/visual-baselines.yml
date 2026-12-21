@@ -1,0 +1,64 @@
+name: Обновить визуальные эталоны
+run-name: Эталоны · ${{ github.ref_name }}
+
+# Только по просьбе владельца: снимает визуальные эталоны в той же среде,
+# что «Браузеры · Визуальные эталоны», и кладёт их коммитом в эту же ветку.
+# Ветки develop и main не трогает; в develop эталоны попадают только через PR.
+on:
+  push:
+    branches: ['claude-duet/visual-baselines']
+    paths-ignore: ['tests/e2e/visual.spec.js-snapshots/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visual-baselines-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22.23.5'
+  PLAYWRIGHT_VERSION: '1.66.0'
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+jobs:
+  update:
+    name: Снять новые эталоны
+    if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PW_BROWSER: chromium
+      PW_VISUAL_NATIVE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci
+      # Та же среда, что у проверки эталонов в «Браузерах».
+      - name: Установить Chromium в среде исходных эталонов
+        shell: bash
+        run: |
+          visual_path="$(realpath -- "${RUNNER_TEMP:?}")/strebivo-visual-browsers"
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$visual_path" >> "${GITHUB_ENV:?}"
+          PLAYWRIGHT_BROWSERS_PATH="$visual_path" npx --no-install playwright install --with-deps chromium
+      - name: Снять эталоны, которые изменились
+        shell: bash
+        env:
+          PW_VISUAL: '1'
+          PLAYWRIGHT_HTML_OPEN: never
+        run: npx --no-install playwright test visual --project=desktop --project=mobile --update-snapshots=changed --reporter=list
+      - name: Закоммитить новые эталоны в эту ветку
+        shell: bash
+        run: |
+          git add -A -- tests/e2e/visual.spec.js-snapshots/
+          if git diff --cached --quiet; then
+            echo "Эталоны не изменились"
+            exit 0
+          fi
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Визуальные эталоны: снимки из CI для ${GITHUB_SHA::7}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

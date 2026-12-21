@@ -42,6 +42,16 @@ test('тренировка идёт: подходы с галочками, от�
   // Прошлые значения видны серым и становятся фактом только по кнопке.
   await expect(ex.locator('[data-f=r]').first()).toHaveValue('');
   await expect(ex.locator('[data-f=r]').first()).toHaveAttribute('placeholder', /[1-9]/);
+  // Решение 21.12 (аудит D05): совет стоит строкой с «Подставить», поле веса пустое.
+  // Нажатие без веса не отмечает подход и переводит в поле веса; «Подставить» заполняет вес и не отмечает.
+  const weight = ex.locator('[data-f=w]').first();
+  await expect(weight).toHaveValue('');
+  await page.locator('#lv_set_action').click();
+  await expect(ex.locator('[data-ok="0"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(weight).toBeFocused();
+  await ex.locator('.lv-ref-rec').click();
+  await expect(weight).not.toHaveValue('');
+  await expect(ex.locator('[data-ok="0"]')).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#lv_set_action').click();
   await expect(ex.locator('[data-ok="0"]')).toHaveAttribute('aria-pressed', 'true');
   // таймер отдыха по умолчанию выключен: сам не запускается, есть ручная кнопка
@@ -68,7 +78,7 @@ test('тренировка идёт: подходы с галочками, от�
   await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
   await expect(page.locator('#lvmini')).toBeHidden();
-  await expect(page.locator('.msg').first()).toContainText('Тренировка записана');
+  await expect(page.locator('.msg').first()).toContainText('Тренировка сохранена');
   await expect(page).toHaveURL(/#journal$/);
 });
 

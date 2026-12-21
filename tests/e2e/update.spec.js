@@ -43,7 +43,7 @@ test('во время тренировки новая версия ждёт, п�
   const restore = await release(page, 1, true);
   try {
     // идёт тренировка: только сообщение, без перезагрузки и без кнопки
-    await expect(page.locator('.updbar')).toContainText('включится, когда закончишь');
+    await expect(page.locator('.updbar')).toContainText('включится после завершения записи');
     await expect(page.locator('.updbar [data-upd]')).toHaveCount(0);
     await expect(page.locator('#lv')).toBeVisible();
     expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
@@ -69,7 +69,7 @@ test('черновик записи в другой вкладке не даёт
   await expect(other.locator('.ov.on').first()).toBeVisible();
   await release(page, 2);
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.locator('.updbar')).toContainText('включится, когда закончишь');
+  await expect(page.locator('.updbar')).toContainText('включится после завершения записи');
   await expect(page.locator('.updbar [data-upd]')).toHaveCount(0);
   // вторая вкладка закрыла форму — можно обновляться
   await expect(async () => { await other.keyboard.press('Escape'); await expect(other.locator('.ov.on')).toHaveCount(0, {timeout: 500}); }).toPass();

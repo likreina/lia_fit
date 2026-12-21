@@ -6,8 +6,8 @@ const begin='2026-12-01',finish='2026-12-12';
 const nav=page=>page.evaluate(()=>({length:history.length,params:Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))}));
 
 for(const [width,height,lang,theme,label] of [
-  [320,568,'ru','light','Период и сводка'],
-  [390,844,'de','dark','Zeitraum und Übersicht'],
+  [320,568,'ru','light','Фильтры'],
+  [390,844,'de','dark','Filter'],
 ]){
   test('UX-05 · нижний лист периода: тап, фокус, сброс и настоящая сводка '+lang,async({page,repo,errors},info)=>{
     repo.data.workouts=[work];
@@ -53,6 +53,10 @@ for(const [width,height,lang,theme,label] of [
     await expect(reset).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(close).toBeFocused();
+    // Аудит D21: после «Закрыть» в листе «Фильтры» идут виды спорта, затем даты
+    const chips=sheet.locator('#jsp [data-jsp]');
+    await expect(chips).toHaveCount(3);
+    for(let i=0;i<3;i++){await page.keyboard.press('Tab');await expect(chips.nth(i)).toBeFocused();}
     await page.keyboard.press('Tab');
     await expect(start).toBeFocused();
     await start.fill(begin);

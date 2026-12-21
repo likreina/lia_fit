@@ -51,5 +51,5 @@ test('упражнение без внешнего веса: «без внешн
   const W = [{id: 'w1', date: '2026-12-15', gym: 'G', items: [{ex: 'Подъем ног к турнику', pi: 'a', s: 4, r: 15, w: 0, wt: 'total'}]}];
   const [row] = planWorkout(P, {w: 2, d: 0}, W, 'G', {today: '2026-12-20'});
   assert.equal(row.guide.kind, 'bodyweight');
-  assert.equal(planWeightText(row.guide, row.wt, false, row), 'Без внешнего веса — ориентир 15 повт.');
+  assert.equal(planWeightText(row.guide, row.wt, false, row), 'Без дополнительного веса · 15 повт.');
 });

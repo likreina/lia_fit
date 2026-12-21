@@ -38,10 +38,10 @@ test('F2 · предпросмотр показывает, что сейчас �
   const p=restorePreview({state:state(),parsed,unsynced:3,connected:true},fill);
   assert.deepEqual(p.rows[0],['Тренировки',2,1]);
   assert.deepEqual(p.rows.find(r=>r[0]==='Замеры тела'),['Замеры тела',1,0]);
-  assert.match(p.effect,/ещё не отправленных в облако: 3/);
-  assert.match(p.effect,/заменятся разделы: 2/);
-  assert.match(p.effect,/в облаке заменится/);
-  assert.match(p.effect,/в течение суток/);
+  assert.match(p.effect,/Ещё не отправлено изменений — 3/);
+  assert.match(p.effect,/будут заменены разделы — 2/);
+  assert.match(p.effect,/копия заменит дневник в облаке/);
+  assert.match(p.effect,/в течение 24 часов/);
   const quiet=restorePreview({state:state(),parsed:readBackup([w('x','2026-02-01')]),unsynced:0,connected:false},fill);
   assert.doesNotMatch(quiet.effect,/облак/);
   assert.equal(quiet.rows.length,1,'разделов, которых нет в копии, в таблице нет: они не заменяются');

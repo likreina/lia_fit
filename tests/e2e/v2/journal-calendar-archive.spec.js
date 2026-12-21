@@ -1,7 +1,7 @@
 import {test,expect,withToken} from '../fixtures.js';
 
 const messages={
-  ru:'Листай месяцы стрелками или вернись к сегодняшнему дню.',
+  ru:'Переключай месяцы стрелками. Кнопка «Сегодня» вернёт к текущей дате.',
   en:'Use the arrows to browse months or return to today.',
   de:'Blättere mit den Pfeilen durch die Monate oder gehe zurück zu heute.',
 };

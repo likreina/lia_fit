@@ -8,9 +8,9 @@ import {planAt} from '../program.js';
 
 const strings={
   ru:{empty:'Программы пока нет',inactive:'Нет активной программы',ready:'Программа пройдена',
-    describe:'Загрузи программу тренера из Excel, PDF, фото или текста. Перед сохранением ты сможешь проверить распознанный план.',
+    describe:'Загрузи файл Excel, PDF, фото или вставь текст. Проверь план перед сохранением.',
     programPart:'программы',week:n=>`Неделя ${n}`,count:(ex,sets)=>`Упражнений: ${ex}${sets==null?'':` · Подходов: ${sets}`}`,
-    skipped:n=>`Пропущено: ${n}`,skippedNote:'Следующая тренировка остаётся в порядке программы.'},
+    skipped:n=>`Пропущено: ${n}`,skippedNote:'Порядок тренировок в программе сохранён.'},
   en:{empty:'No program yet',inactive:'No active program',ready:'Program completed',
     describe:'Import a coach’s program from Excel, PDF, a photo or text. You can review the plan before saving.',
     programPart:'of the program',week:n=>`Week ${n}`,count:(ex,sets)=>`Exercises: ${ex}${sets==null?'':` · Sets: ${sets}`}`,
@@ -48,7 +48,7 @@ export function programNextHTML({program,slot,progress,items,dayName,risk,action
   if(!slot)return `<section class="panel ds pgnext ux08-next" aria-labelledby="pgnh" data-queue-state="complete">
     <h3 id="pgnh">${esc(progress.skipped?c.ready:tr('Все тренировки программы сделаны'))}</h3>
     ${progress.skipped?`<p class="note">${esc(c.skipped(progress.skipped))}</p>`:''}
-    <p>${esc(tr('Можно подвести итоги — в меню ⋯.'))}</p></section>`;
+    <p>${esc(tr('Открой меню «Ещё», чтобы посмотреть итоги.'))}</p></section>`;
   const day=program.days[slot.d], title=day.name||tr(dayName(program,slot.d));
   const rows=layoutRows(day,slot,items,risk);
   const sets=rows.length&&rows.every(r=>countOf(r)!=null)?rows.reduce((n,r)=>n+countOf(r),0):null;
@@ -58,7 +58,7 @@ export function programNextHTML({program,slot,progress,items,dayName,risk,action
     ${progress.skipped?`<p class="ux08-skip-note"><b>${esc(c.skipped(progress.skipped))}</b> · ${esc(c.skippedNote)}</p>`:''}
     <ol class="pglist ux08-exercises">${rows.map(({name,details,hint,guidance,risk},i)=>`<li>
       <div class="ux08-ex-name"><span aria-hidden="true">${i+1}.</span> ${literal(catalogEntry(name)?tr(name):name,'strong')}${risk}</div>
-      ${details?`<p class="ux08-assigned">${clip}<span>${esc(tr('Назначено'))}: <b>${esc(details)}</b></span></p>`:''}
+      ${details?`<p class="ux08-assigned">${clip}<span>${esc(tr('По плану'))}: <b>${esc(details)}</b></span></p>`:''}
       ${hint?`<p class="note ux08-load-hint">${esc(hint)}</p>`:guidance?`<p class="note ux08-load-reference" translate="no">${esc(guidance)}</p>`:''}
     </li>`).join('')}</ol>${actions?`<div class="ux08-actions">${actions}</div>`:''}</section>`;
 }

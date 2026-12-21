@@ -40,3 +40,5 @@
 @media (max-width:700px) {
   #fgoal .ux-food-target-rate { grid-column:1/-1; }
 }
+/* Calorie number uses the prototype «big» number (600) instead of the light v1 display weight. */
+#tab-food .fkc b { font-family:var(--text); font-size:var(--title); line-height:var(--leading); font-weight:600; letter-spacing:0; }

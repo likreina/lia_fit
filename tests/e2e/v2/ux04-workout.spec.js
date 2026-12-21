@@ -157,7 +157,7 @@ test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed 
   const routeBefore=await setup(page,repo,{list:[exercise(A,[set(40,8,true),set(42,9)],{fid:'bench_press',rom:'norm'})]});
   const confirm=page.locator('#lvend'), open=page.locator('#lv_done'), apply=page.locator('#lve_asis');
   await open.click();await expect(confirm).toBeVisible();
-  await expect(confirm).toContainText('В журнал попадут только отмеченные подходы');
+  await expect(confirm).toContainText('Только они попадут в журнал');
   await expect(page.locator('#lve_h')).toBeFocused();
   await page.keyboard.press('Escape');await expect(confirm).toBeHidden();await expect(open).toBeFocused();
   await open.click();await page.goBack();await expect(confirm).toBeHidden();await expect(open).toBeFocused();
@@ -195,6 +195,10 @@ test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed 
 test('UX04 explicit discard confirmation keeps a draft on Cancel and does not put on Exit',async({page,repo,errors})=>{
   await setup(page,repo,{list:[exercise(A,[set(42,9,true)])]});
   const before=await draft(page), exit=page.locator('#lv_cancel'), confirm=page.locator('#lvend');
+  // Аудит D08: выход без записи — в меню тренировки, не у основной кнопки.
+  await expect(page.locator('.lvfoot #lv_cancel')).toHaveCount(0);
+  await expect(exit).toBeHidden();
+  await page.locator('#lv_title').click();
   await onScreen(exit);
   await exit.click();
   await expect(confirm).toBeVisible();
@@ -319,4 +323,34 @@ test('UX04 · шаг веса сохраняет DOM, фокус, соседни
   expect(await button.evaluate(b=>b===window.stepButton&&b.closest('.lv-content').scrollTop)).toBe(initial);
   await expect(reps).toHaveValue('8');
   await expect(row(page,0).locator('[data-f=w]')).not.toHaveValue('42,5');
+});
+
+test('Аудит 21.12: нажатие на готовый подход открывает его исправление, вес нельзя стереть молча',async({page,repo,errors})=>{
+  await setup(page,repo,{list:[exercise(A,[set(42.5,8,true),set(42.5,8,true),set(45,8,true)]),exercise(B,[set(50,10)])]});
+  // все подходы первого упражнения готовы, поэтому экран открывается на втором — переходим к первому
+  await page.locator('[data-live-ex="0"]').click();
+  await page.locator('#lv_list .lvx:visible .lv-mode [data-live-mode="table"]').click();
+  const w=k=>row(page,k).locator('[data-f=w]');
+  await expect(w(2)).toHaveAttribute('readonly','');
+  await w(2).click();
+  await expect(w(2)).not.toHaveAttribute('readonly','');
+  await expect(w(2)).toBeFocused();
+  await w(2).fill('');
+  await page.locator('#lv_set_action').click();
+  expect((await draft(page)).list[0].sets[2]).toMatchObject({w:45,r:8,done:true});
+  await expect(w(2)).toBeFocused();
+  // изменённую правку молча не бросаем
+  await w(0).click();
+  await expect(w(0)).toHaveAttribute('readonly','');
+  await page.locator('#lv_cancel_correction').click();
+  // нетронутая правка закрывается сама при переходе к соседнему подходу
+  await w(0).click();
+  await expect(w(0)).not.toHaveAttribute('readonly','');
+  await w(1).click();
+  await expect(w(1)).not.toHaveAttribute('readonly','');
+  await expect(w(0)).toHaveAttribute('readonly','');
+  await w(1).fill('47,5');
+  await page.locator('#lv_set_action').click();
+  expect((await draft(page)).list[0].sets[1]).toMatchObject({w:47.5,r:8,done:true});
+  expect(repo.puts).toHaveLength(0);expect(errors).toEqual([]);
 });

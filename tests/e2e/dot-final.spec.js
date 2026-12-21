@@ -61,13 +61,13 @@ test('R-06 и V-06: два подхода, один без степа, один 
   await page.locator('#pg_body [data-pgtab=res]').click();
   const report = page.locator('#tab-program .pgres').first();
   await expect(page.locator('#tab-program .pfst')).toContainText('Частично');
-  await expect(report.locator('.pgtiles')).toContainText(/Выполненный объём\s*100 %\s*2 из 2/);
-  await expect(report.locator('.pgtiles')).toContainText(/Условия тренера\s*50 %\s*1 из 2/);
+  await expect(report.locator('.pgtiles')).toContainText(/Рабочие подходы\s*100 %\s*2 из 2/);
+  await expect(report.locator('.pgtiles')).toContainText(/По условиям тренера\s*50 %\s*1 из 2/);
   await expect(report.locator('.pgrxfl')).not.toContainText('→');
   await expect(report.locator('.pgvh li')).toHaveCount(2);
   const [pop] = await Promise.all([page.context().waitForEvent('page'), page.locator('#tab-program [data-ppdf]:visible').first().click()]);
-  await expect(pop.locator('body')).toContainText(/Условия тренера\s*50 %\s*1 из 2/);
-  await expect(pop.locator('body')).toContainText(/Выполненный объём\s*100 %/);
+  await expect(pop.locator('body')).toContainText(/По условиям тренера\s*50 %\s*1 из 2/);
+  await expect(pop.locator('body')).toContainText(/Рабочие подходы\s*100 %/);
   await expect(pop.locator('body')).toContainText('Частично');
   await pop.close();
   await page.goto('/app/#journal');
@@ -77,7 +77,7 @@ test('R-06 и V-06: два подхода, один без степа, один 
   await wb.xlsx.load(readFileSync(await dl.path()));
   const sheet = wb.getWorksheet('Итоги программ');
   expect(sheet.getCell('G2').value).toContain('Частично');
-  expect(sheet.getCell('G2').value).toContain('Условия тренера: 50 % (1 из 2)');
-  expect(sheet.getCell('G2').value).toContain('Выполненный объём: 100 % (2 из 2)');
+  expect(sheet.getCell('G2').value).toContain('По условиям тренера: 50 % (1 из 2)');
+  expect(sheet.getCell('G2').value).toContain('Рабочие подходы: 100 % (2 из 2)');
   expect(sheet.getCell('F3').value || '').toBe('');
 });

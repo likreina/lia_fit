@@ -92,7 +92,7 @@ export function initSportPlanEditor(root,C) {
           ${draft.plan.sport==='swim'?field('pool','Длина бассейна, м',draft.plan.poolM,{min:1,max:200,step:0.5}):''}
           ${can?`<details class="pg-sport-import"><summary>${esc(tr('Добавить строки из файла'))}</summary>
             <label class="f"><span>${esc(tr('Файл или фото плана'))}</span><input type="file" data-sp-file accept=".pdf,.xlsx,.csv,.txt,.md,image/*"></label>
-            <p class="note">${esc(tr('Нужны явные единицы. Проверь строки перед сохранением.'))}</p>
+            <p class="note">${esc(tr('Укажи единицы измерения в отмеченных строках.'))}</p>
             <p class="note" role="status" data-sp-import-status></p></details>`:''}
           ${draft.plan.rows.map((r,i)=>rowHTML(r,i,draft.plan.sport,draft.plan.rows.length)).join('')}
           ${can?`<div class="acts">${draft.plan.rows.length<1000?`<button type="button" class="ghost" data-sp-add>${esc(tr(ROW_COPY[firstKind(draft.plan.sport)].add))}</button>`:''}<button class="primary" type="submit">${esc(tr('Сохранить'))}</button></div>`:''}
@@ -118,7 +118,7 @@ export function initSportPlanEditor(root,C) {
       const value=await readProgramFile(file,status);
       if (!current()) return;
       const imported=parseSportImport(sport,value);
-      if (!imported) {status('Не удалось распознать строки с единицами. План не изменён.');return;}
+      if (!imported) {status('Не удалось определить единицы. Проверь строки и повтори. План не изменён.');return;}
       const form=root.querySelector('#pg_sport_form'), state=read(form);
       const kept=state.plan.rows.filter(r=>['s','m','work','label'].some(k=>r[k]!==undefined) || r.rest>0 || r.repeat>1);
       if (kept.length+imported.length>1000) {status('В плане слишком много строк.');return;}

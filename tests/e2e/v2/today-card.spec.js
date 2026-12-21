@@ -17,7 +17,7 @@ test('UX-03: текущая тренировка важнее плана и от
   await page.goto('/app/#progress');
   await expect(hero(page)).toHaveAttribute('data-today-state','live');
   await expect(hero(page).locator('.ovpt')).toHaveText('QA UX03 Live');
-  await expect(hero(page).locator('#today-running-sets')).toHaveText('1 из 1 подходов');
+  await expect(hero(page).locator('#today-running-sets')).toHaveText('Подходы · 1 из 1');
   await expect(hero(page).locator('.primary')).toHaveCount(1);
   await expect(page.locator('[data-pgstart], .qacts [data-qa=live]')).toHaveCount(0);
   await expect(page.locator('#lvmini')).toBeHidden();
@@ -171,7 +171,7 @@ test('UX-03: сводка, приёмы пищи и фиксированная �
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
   const summary=page.locator('#bento .today-summary');
   await expect(summary.locator('.today-stat')).toHaveCount(2);
-  await expect(summary.locator('#today-stat-train + .today-stat-value .sr')).toHaveText('Тренировки 1 из 3');
+  await expect(summary.locator('#today-stat-train + .today-stat-value .sr')).toHaveText('Тренировок за неделю · 1 из 3');
   await expect(summary.locator('#today-stat-food + .today-stat-value')).toHaveText('380 ккал');
   await expect(page.locator('#bento .today-meals h3')).toContainText('380 ккал');
   await expect(page.locator('#bento .today-meals dl dd')).toHaveText(['120 ккал','260 ккал']);
@@ -233,7 +233,7 @@ test('UX-03: авто показывает воду при известной н
   await withToken(page);
   await page.goto('/app/#progress');
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
-  await expect(page.locator('#bento .today-water')).toContainText('Сегодня вода не записана');
+  await expect(page.locator('#bento .today-water')).toContainText('За сегодня нет записей о воде');
   await expect(page.locator('#bento .today-water')).not.toContainText('0 л');
 });
 

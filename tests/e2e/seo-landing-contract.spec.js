@@ -2,7 +2,7 @@ import {test, expect} from './fixtures.js';
 import {SEO} from '../../scripts/seo.mjs';
 
 const pages=[
-  {lang:'ru', path:'', h1:'Тренировки, питание и восстановление — в одном дневнике',title:'Дневник тренировок, питания и прогресса — STREBIVO',desc:'Веди дневник тренировок, отслеживай рабочие веса, рекорды и нагрузку на мышцы. Записывай питание и замеры тела. На телефоне и компьютере.',caption:'Данные на снимках вымышлены.',image:'og.jpg'},
+  {lang:'ru', path:'', h1:'Дневник тренировок и питания',title:'Дневник тренировок, питания и прогресса — STREBIVO',desc:'Веди дневник тренировок, отслеживай рабочие веса, рекорды и нагрузку на мышцы. Записывай питание и замеры тела. На телефоне и компьютере.',caption:'На снимках — примеры записей.',image:'og.jpg'},
   {lang:'en', path:'en/', h1:'Workouts, nutrition and recovery — in one log',title:'Workout Log, Nutrition & Progress Tracker — STREBIVO',desc:'Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.',caption:'The screenshots show fictional data.',image:'og.en.jpg'},
   {lang:'de', path:'de/', h1:'Training, Ernährung und Regeneration – in einem Tagebuch',title:'Trainingstagebuch für Training und Ernährung – STREBIVO',desc:'Dokumentiere dein Training, Gewichte und Bestleistungen. Behalte Muskelbelastung, Ernährung und Körpermaße im Blick – direkt im Browser.',caption:'Die Screenshots zeigen fiktive Daten.',image:'og.de.jpg'}
 ];

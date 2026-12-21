@@ -27,7 +27,7 @@ test.describe('питание', () => {
     await expect(page.locator('#fsum')).toHaveAttribute('data-state','empty');
     await expect(page.locator('#fsum .fkc b')).toHaveText(/^[\d\s]+ ккал$/);
     await expect(page.locator('#fsum .fcalc')).toContainText('Миффлин');
-    await expect(page.locator('#fsum .fcalc')).toContainText('Поправка на цель: −550 ккал');
+    await expect(page.locator('#fsum .fcalc')).toContainText('С учётом цели · −550 ккал');
     await expect.poll(() => repo.data.profile?.goal).toBe('lose');
     // еда из базы продуктов
     await page.locator('[data-fadd=breakfast]').click();

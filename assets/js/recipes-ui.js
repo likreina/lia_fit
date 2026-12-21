@@ -20,7 +20,7 @@ export function renderRecipes() {
   C.setHTML($('#frec'), `<div class="mhead"><h3>Мои рецепты</h3>${C.canWrite() ? '<button type="button" class="ghost sm" data-rnew>+ Новый рецепт</button>' : ''}</div>
     ${L.length ? `<ul class="rcl">${L.map(r => { const t = recipeTotals(r); return `<li><div><b>${esc(r.name)}</b><small>${kc(t.k100)} ккал на 100 г · порция ${t.portion} г — ${kc(t.kcal / t.serv)} ккал · Б ${fmt(Math.round(t.p / t.serv))} г · Ж ${fmt(Math.round(t.f / t.serv))} г · У ${fmt(Math.round(t.c / t.serv))} г</small></div>
       <span class="acts">${C.canWrite() ? `<button type="button" class="sm" data-radd="${esc(r.id)}">+ Порция</button><button type="button" class="ghost sm" data-red="${esc(r.id)}" aria-label="Изменить рецепт ${esc(r.name)}">✎</button><button type="button" class="ghost sm" data-rdel="${esc(r.id)}" aria-label="Удалить рецепт ${esc(r.name)}">✕</button>` : ''}</span></li>`; }).join('')}</ul>`
-      : '<p class="note">Собери блюдо из продуктов — дневник посчитает калории и БЖУ на порцию, а блюдо появится в поиске продуктов.</p>'}`);
+      : '<p class="note">Добавь ингредиенты и укажи количество порций. Готовое блюдо появится в поиске с калориями и БЖУ на порцию.</p>'}`);
 }
 
 const mv = v => v != null && v !== '' ? esc(fmt(v)) : '';
@@ -130,7 +130,7 @@ export function renderPicks() {
     <div class="chips rflt" role="group" aria-label="Фильтры">${left != null && left > 0 ? `<button type="button" class="chip" data-pfit aria-pressed="${pFit}">Помещается в остаток</button>` : ''}<button type="button" class="chip" data-ptag="hp" aria-pressed="${pTag === 'hp'}">Много белка</button><button type="button" class="chip" data-ptag="veg" aria-pressed="${pTag === 'veg'}">Без мяса и рыбы</button><button type="button" class="chip" data-ptime="20" aria-pressed="${pTime === 20}">До 20 минут</button></div>
     <details class="ralg" open><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${ALLERGENS.map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details></details>
     ${L.length ? `<ul class="rgrid">${L.slice(0, pN).map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg')}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>${L.length > pN ? `<button type="button" class="ghost rmore" data-pmore>Показать ещё (${L.length - pN})</button>` : ''}`
-      : `<p class="note">${all ? 'Целая порция не помещается в остаток. Сними фильтр «Помещается в остаток» — в карточке рецепта можно взять половину порции.' : q ? 'По этому запросу рецептов нет — попробуй другое слово или ингредиент.' : 'Под эти фильтры рецептов нет.'}</p>`}`);
+      : `<p class="note">${all ? 'На целую порцию калорий не хватает. Сними фильтр «Помещается в остаток» и выбери половину порции в рецепте.' : q ? 'По этому запросу рецептов нет — попробуй другое слово или ингредиент.' : 'Под эти фильтры рецептов нет.'}</p>`}`);
 }
 
 function renderPickDlg() {
@@ -143,7 +143,7 @@ function renderPickDlg() {
     <div class="f rdsc"><span class="lb" id="rd_scl">Порция</span><div class="chips" role="group" aria-labelledby="rd_scl">${[0.5, 0.75, 1, 1.5, 2].map(x => `<button type="button" class="chip" data-sc="${x}" aria-pressed="${x === k}">${x === 1 ? '1 порция' : String(x).replace('.', ',') + '×'}</button>`).join('')}</div></div>
     <p class="note ralgl">${r.alg.length ? `Аллергены: <b>${esc(r.alg.map(x => ALG_NAME[x]).join(', '))}</b>` : 'Основных аллергенов в составе нет'}${r.unk.length ? ` · нет данных: ${esc(r.unk.join(', '))}` : ''}. Проверяй упаковку: состав у производителей разный.</p>
     <h3>Ингредиенты</h3><ul class="rdi">${r.items.map(it => `<li><span>${esc(it.name)}</span><b>${Math.round(it.g * k)} г</b></li>`).join('')}</ul>
-    <p class="note">КБЖУ рассчитаны по базе продуктов и примерные: точные значения зависят от марки и способа приготовления.</p>
+    <p class="note">Калории и БЖУ рассчитаны приблизительно. Значения зависят от продукта и способа приготовления.</p>
     <h3>Как готовить</h3><ol class="rds">${r.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
     ${RECIPE_CREDITS[r.id] ? `<p class="note rdcr">Фото: ${esc(RECIPE_CREDITS[r.id].a || 'автор не указан')}, <a href="${esc(RECIPE_CREDITS[r.id].u)}" target="_blank" rel="noopener">${esc(RECIPE_CREDITS[r.id].l)}</a>, Wikimedia Commons</p>` : ''}`;
   $('#rd_meal').innerHTML = MEALS.map(([m, n]) => `<option value="${m}" ${m === (pMeal || mealNow()) ? 'selected' : ''}>${n}</option>`).join('');

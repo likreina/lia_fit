@@ -318,6 +318,18 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 #ovtoday[data-today-state=planned] .today-plan[open] > summary::after { transform:rotate(45deg); }
 #ovtoday[data-today-state=planned] .today-plan > summary:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
 #ovtoday[data-today-state=planned] .ovpgo { margin:0; line-height:24px; }
+/* Аудит D17: «Неделя 3 · день 4», ниже объём дня; план открывается явной ссылкой. */
+#ovtoday[data-today-state=planned] .today-plan-day {
+  margin:0;
+  font-family:var(--text);
+  font-size:var(--section);
+  font-weight:600;
+  line-height:28px;
+  letter-spacing:normal;
+  overflow-wrap:anywhere;
+}
+#ovtoday[data-today-state=planned] .today-plan-count { color:var(--mute); }
+#ovtoday[data-today-state=planned] .today-plan-source { margin:0 0 var(--s1); }
 /* Dark desktop hover keeps the approved red fill for white-text contrast.
    The existing border changes color instead of lightening the background. */
 @media (hover:hover) and (pointer:fine) {
@@ -359,20 +371,21 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 #todayPrefs select { min-height:44px; }
 .today-hidden-note { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s1); }
 .today-water .note { margin-block:var(--s1); }
+:is(.today-water,.today-meals) a.btn { text-decoration:none; }
 @media(max-width:599px) {
   #todayPrefs { align-items:flex-end; }
   #todayPrefs .today-prefs-form { border-radius:var(--shell-square); border-start-start-radius:var(--rl); border-start-end-radius:var(--rl); }
 }
 
 /* UX-03: чтение в порядке DOM, на широком экране — 8/12 и 4/12. */
-#bento { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:var(--s3); }
+#bento { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:var(--s1); }
 .today-main,.today-aside { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; align-content:start; gap:var(--s1); }
 /* Старое правило .btoday span 2 рассчитано на прежнюю плоскую сетку. */
 #bento .today-main > .btoday { grid-column:1/-1; }
 #bento :is(.today-main,.today-aside) > .panel { margin-block:0; }
 .today-aside:not(:has(> *)) { display:none; }
 @media(min-width:900px) {
-  #bento { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+  #bento { grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:var(--s3); }
 }
 /* Геометрия шапки «Сегодня» из макета 03; ширина общего sidebar из макета 02. */
 html[data-tab=progress] #sectionHead { padding:16px max(5vw,16px) 8px; }
@@ -608,3 +621,52 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 
 /* Food-only Today: tracked-day labels can wrap independently of workout KPIs. */
 .today-nutrition-week dd { white-space:normal; overflow-wrap:anywhere; }
+
+/* Legacy v1 set section and card headings to weight 400 (main.css: h1,h2,h3{400}, .band h3{400}).
+   Prototype headings are 600 with no tightened tracking, so every v2 screen uses one heading weight. */
+#main :is(h2,h3,h4) { font-weight:600; letter-spacing:0; }
+/* Profile: both group titles use ink (one was grey); «Вес и замеры» stays underlined because it is a link.
+   A long label doesn't push its value off the row. */
+.profile-layout .pf-group h4, .profile-layout .pf-group h4 a { color:var(--ink); }
+.profile-layout .pfcard .pfdl { grid-auto-rows:auto; }
+.profile-layout .pfcard .pfdl > div:not(.pf-full-row) { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:var(--s0,4px); }
+.profile-layout .pfcard .pfdl > div > dt { align-self:end; }
+.profile-layout .pfcard .pfdl > .pf-full-row { grid-column:1 / -1; }
+/* Footer note starts on the same left line as the screen content on desktop (sections use 24 px there). */
+@media (min-width:1024px) {
+  #appView .appfoot { padding-inline:24px; }
+}
+/* Summary facts (.jresk: steps, journal period summary) sit on the card's left line like «Итоги периода»: no v1 inner boxes. */
+#main .jresk { gap:var(--s2,16px) var(--s3,24px); }
+#main .jresk > div { padding:0; background:none; gap:var(--s0,4px); }
+#main .jresk dt { font-size:var(--caption); line-height:20px; color:var(--mute); }
+#main .jresk dd { margin:0; font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; }
+/* Remaining v1 numbers with display weight 400 and tight tracking (main.css .bwnow, .mch, .mstat, dialog h2)
+   use the prototype number style: weight 600, normal tracking. */
+#main :is(.bwnow b,.mch b,.mstat b), dialog h2, .dlg > h2 { font-weight:600; letter-spacing:0; }
+#main .bwnow small { padding:0; background:none; font-size:var(--caption); }
+/* «Последняя нагрузка» rows on the card's left line, like other lists (v1 gave each row its own inset box). */
+#main .ovstale { gap:0 var(--s3,24px); }
+#main .ovstale li { padding:var(--s1,8px) 0; background:none; border-block-end:1px solid var(--line); }
+/* Period chips (.seg2): v1 squeezed them into a 4-column grid on phones with 4 px padding and 13 px text,
+   so labels touched the edges. Chips keep their own width and wrap, like prototype chips. */
+#main .seg2 { display:flex; flex-wrap:wrap; gap:var(--s1,8px); width:auto; }
+#main .seg2 .chip { flex:none; min-height:var(--tap,44px); padding:0 var(--s2,16px); font-size:var(--caption); white-space:nowrap; }
+/* «Новая версия загружена» sat on top of the «Тренировка идёт» bar (main.css .updbar bottom:76px / 24px).
+   While that bar is shown, the update notice moves up by its height (48 px + 8 px margins). */
+body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(76px + 64px + env(safe-area-inset-bottom)); }
+@media (min-width:900px) {
+  body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(24px + 64px); }
+}
+/* Audit D12–D13: run intensity used the profile 7-column chip grid (main.css .pfchips ≤600 px), so «Лёгкая / Средняя / Высокая»
+   overlapped. Intensity gets three equal columns; RPE 1–10 gets 5 + 5, every target at least 44 px. */
+#a_lvl.pfchips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1,8px); }
+#a_lvl .chip { min-width:0; min-height:var(--tap,44px); padding:0 var(--s1,8px); justify-content:center; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+#a_rpe { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--s1,8px); }
+#a_rpe .chip { min-width:0; min-height:var(--tap,44px); padding:0; justify-content:center; }
+
+/* Аудит D15: между выбором режима и вопросом о спорте 16 px; число выбранных — у вопроса. */
+#onb_s1 > label:has(#onb_diary_mode) { margin-block-end:var(--s2); }
+#onb_s1 .onbcount { margin:var(--s1) 0 0; color:var(--ink); font-weight:600; }
+/* Аудит D47: старт тренировки отвечает на нажатие сразу */
+[data-pgstart][data-starting] { opacity:.7; cursor:progress; }

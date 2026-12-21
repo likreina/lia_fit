@@ -2,15 +2,18 @@
 #ovtoday[data-today-state=planned] .today-plan-open {
   display:flex;
   align-items:center;
-  justify-content:space-between;
+  justify-content:flex-start;
   gap:var(--s1);
-  width:100%;
+  width:fit-content;
+  max-width:100%;
   min-height:44px;
   margin:0 0 var(--s1);
   padding:0;
   border:0;
   background:transparent;
   color:var(--ink);
+  text-decoration:underline;
+  text-underline-offset:3px;
   font-family:var(--text);
   font-size:var(--body);
   font-weight:600;

@@ -26,7 +26,7 @@ for (const on of [false, true]) {
     const section=page.locator('#recoveryView');
     await expect(section).toBeVisible();
     await expect(section.getByRole('heading',{name:'Сила по фазам цикла'})).toHaveCount(on?1:0);
-    const mood=section.getByRole('table',{name:'Сила в дни с разной оценкой',exact:true});
+    const mood=section.getByRole('table',{name:'Сила и самочувствие',exact:true});
     // Archive 05 presents result before observations; check both facts by named mood.
     for(const [label,result] of [['отлично','—'],['хорошо','—'],['так себе','—'],['плохо','100 %']]){
       const row=mood.getByRole('row',{name:new RegExp('^'+label+'\\s')});
@@ -44,7 +44,7 @@ for (const on of [false, true]) {
 }
 
 for (const [lang, label, note] of [
-  ['ru', 'Тренировки 2 из 3', 'Для 11 и более'],
+  ['ru', 'Тренировок за неделю · 2 из 3', 'для длинных подходов'],
   ['en', 'Workouts 2 of 3', 'For 11 or more'],
   ['de', 'Trainings 2 von 3', 'Ab 11 Wiederholungen'],
 ]) {

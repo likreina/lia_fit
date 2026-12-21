@@ -144,7 +144,7 @@ export function initExerciseDetail() {
   imageFailure.hidden=true;
   caption.before(imageFailure);
   const failureText={
-    ru:'Не удалось загрузить иллюстрацию. Подсказки по технике и ссылки остаются доступны.',
+    ru:'Иллюстрация не загрузилась. Техника и ссылки доступны ниже.',
     en:'The illustration could not be loaded. Technique tips and links are still available.',
     de:'Die Illustration konnte nicht geladen werden. Hinweise zur Technik und Links bleiben verfügbar.',
   };

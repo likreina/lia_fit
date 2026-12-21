@@ -25,12 +25,12 @@ export function createManualWorkoutDraft({
     else ordinarySnapshot={raw};
     return true;
   }
-  const draftChanged=()=>({ru:'Черновик изменился в другой вкладке. Новые данные не заменят его.',en:'The draft changed in another tab. Your new information will not replace it.',de:'Der Entwurf wurde in einem anderen Tab geändert. Neue Daten ersetzen ihn nicht.'}[getLang()]);
+  const draftChanged=()=>({ru:'Черновик изменился в другой вкладке. Мы оставили его без изменений.',en:'The draft changed in another tab. Your new information will not replace it.',de:'Der Entwurf wurde in einem anderen Tab geändert. Neue Daten ersetzen ihn nicht.'}[getLang()]);
   function openFreshWorkout(open){
     const ls=getStorage();
     if(!getContext().canWrite)return;
     if(liveActive()){openLive();return}
-    const blocked=()=>flash('Не удалось проверить черновик. Новая запись не открыта.');
+    const blocked=()=>flash('Не удалось проверить черновик. Попробуй открыть его ещё раз.');
     const result=ls.read('lia_draft');
     if(!result.ok){blocked();return}
     const raw=result.value;
@@ -43,7 +43,7 @@ export function createManualWorkoutDraft({
     }
     if(draftExpired(draft.t)){open();return}
     const currentProfile=profile();
-    flash('Есть незавершённый черновик. Сначала продолжи его.',{label:'Продолжить черновик',fn:()=>{
+    flash('Сначала продолжи незавершённую тренировку.',{label:'Продолжить черновик',fn:()=>{
       const latest=ls.read('lia_draft');
       if(!getContext().canWrite||profile()!==currentProfile||liveActive()||document.querySelector('.ov.on')||
         !latest.ok||latest.value!==raw||draftExpired(draft.t)){blocked();return}

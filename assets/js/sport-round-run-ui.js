@@ -28,9 +28,9 @@ export function openSportRoundRun(root,C,entry,close) {
     const observed=observedRoundReview(rows,state);
     const count=state.full+state.partial+state.skipped;
     const amount=n=>n===undefined?'—':String(n);
-    const comparison=!comparing?'':`<section aria-label="${esc(tr('План и факт'))}"><p class="note">${esc(tr('Время раундов — с того устройства, где их отмечали.'))}</p>
+    const comparison=!comparing?'':`<section aria-label="${esc(tr('План и факт'))}"><p class="note">${esc(tr('Время раундов доступно на устройстве, где их отмечали.'))}</p>
       ${count>observed.length?`<p class="note">${esc(tr('Для старых отметок время отдельных раундов недоступно.'))}</p>`:''}
-      ${observed.length?`<div style="overflow:auto"><table data-round-observed><thead><tr>${['Движение','Номер повтора','План, с','Факт, с','Отдых по плану, с','Отдых, факт, с','Статус'].map(x=>`<th scope="col">${esc(tr(x))}</th>`).join('')}</tr></thead><tbody>${observed.map(({fact,row})=>`<tr>
+      ${observed.length?`<div style="overflow:auto"><table data-round-observed><thead><tr>${['Движение','Номер повтора','План, с','Факт, с','Отдых по плану, с','Отдых между раундами, с','Статус'].map(x=>`<th scope="col">${esc(tr(x))}</th>`).join('')}</tr></thead><tbody>${observed.map(({fact,row})=>`<tr>
         <th scope="row">${esc(row.label||t('Раунд {0}',rows.indexOf(row)+1))}</th><td>${fact.occurrence}</td>
         <td>${row.work}</td><td>${amount(fact.work)}</td><td>${amount(row.rest)}</td><td>${amount(fact.rest)}</td>
         <td>${esc(tr({full:'Выполнено',partial:'Частично',skipped:'Пропущено'}[fact.status]))}</td></tr>`).join('')}</tbody></table></div>`:''}
@@ -52,7 +52,7 @@ export function openSportRoundRun(root,C,entry,close) {
         </div>
       </div>`:`<p role="status">${esc(tr('Раунды закончились'))}</p>`}
       <p class="note">${esc(tr('Отметки раундов не добавляют тренировку в журнал.'))}</p>
-      ${!local?`<p class="flag" role="alert">${esc(tr('Не удалось сохранить состояние на устройстве.'))}</p>`:''}
+      ${!local?`<p class="flag" role="alert">${esc(tr('Отметка не сохранилась на устройстве. Проверь раунд и повтори.'))}</p>`:''}
       <div class="acts">${button('close','Закрыть')}${count?button('compare','План и факт'):''}${phase==='done'?button('restart','Начать заново'):''}</div>
       ${comparison}
     </section>`);

@@ -16,14 +16,14 @@ export function planWeightText(guide, wt, assist, item=null) {
     return basis?advice+' · '+t('По записи от {0}: {1} кг × {2} повт.',dShort(basis.date),format.format(basis.w),basis.reps):advice;
   }
   switch(guide.kind){
-    case 'step':return tr('Для повышения укажи доступный шаг веса.');
-    case 'individual':return tr('Вес подбирается для каждого подхода.');
-    case 'gym':return tr('Для этого зала нет подтверждённого веса.');
-    case 'stale':return tr('Нет свежих результатов для совета по весу.');
-    case 'conditions':return tr('Для совета по весу нужно уточнить условия.');
-    case 'target':return tr('Укажи повторы, чтобы получить совет по весу.');
-    case 'bodyweight':return guide.reps?t('Без внешнего веса — ориентир {0} повт.',guide.reps):tr('Без внешнего веса — ориентир по повторам');
+    case 'step':return tr('Укажи шаг веса, чтобы получить совет.');
+    case 'individual':return tr('Для каждого подхода свой вес.');
+    case 'gym':return tr('Для этого зала пока нет данных о рабочем весе.');
+    case 'stale':return tr('Нет недавних подходов для расчёта веса.');
+    case 'conditions':return tr('Уточни условия упражнения для расчёта веса.');
+    case 'target':return tr('Укажи число повторов для расчёта веса.');
+    case 'bodyweight':return guide.reps?t('Без дополнительного веса · {0} повт.',guide.reps):tr('Без дополнительного веса · сравнение по повторам');
     case 'reps':return tr('Нет данных для расчёта веса');
-    default:return tr('Нет сопоставимых данных для совета по весу.');
+    default:return tr('Пока нет подходов в тех же условиях.');
   }
 }

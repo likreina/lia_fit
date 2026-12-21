@@ -144,7 +144,7 @@ async function shoot(page, repo, info, scheme, sc) {
   const nav = page.locator('nav.tabs');
   if (report) {
     await expect(nav).toBeVisible();
-    const tile = page.locator('.pgres .pgtiles > div').filter({hasText: 'Условия тренера'});
+    const tile = page.locator('.pgres .pgtiles > div').filter({hasText: 'По условиям тренера'});
     await tile.evaluate(e => e.scrollIntoView({block: 'center', behavior: 'instant'}));
     await expect.poll(() => tile.evaluate(e => {
       const r = e.getBoundingClientRect(), bar = document.querySelector('nav.tabs').getBoundingClientRect();

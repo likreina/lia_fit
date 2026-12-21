@@ -11,7 +11,7 @@ const catalog=new Map(CATALOG.map(c=>[c.n,c]));
 const labels={
   ru:{variants:n=>n%10===1&&n%100!==11?'вариант':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'варианта':'вариантов',
     families:n=>n%10===1&&n%100!==11?'семейство':n%10>=2&&n%10<=4&&!(n%100>=12&&n%100<=14)?'семейства':'семейств',
-    logged:'в дневнике',muscles:'на',muscleSelection:n=>`Выбрано: ${n}`,picker:'Варианты выполнения',choose:'Выбери упражнение, чтобы посмотреть технику.',none:'Ничего не нашлось',noQueryMatch:'Попробуй другое название или часть слова.',noFilterMatch:'Поиск с этими фильтрами ничего не нашёл. Сбрось фильтры, чтобы увидеть упражнения.',resetFilters:'Сбросить фильтры',editSearch:'Изменить запрос',
+    logged:'в дневнике',muscles:'на',muscleSelection:n=>`Выбрано: ${n}`,picker:'Варианты выполнения',choose:'Выбери упражнение, чтобы посмотреть технику.',none:'Ничего не нашлось',noQueryMatch:'Попробуй другое название или введи часть слова.',noFilterMatch:'По этим фильтрам упражнений нет. Сбрось фильтры или измени запрос.',resetFilters:'Сбросить фильтры',editSearch:'Изменить запрос',
     family:'Семейство',variant:'Вариант',conditions:'Условия',atEntry:'Выбираются при записи подхода',
     used:(n,date)=>`В дневнике ${n} ${raz(n)}, последний ${date}`,addFavorite:'В избранное',removeFavorite:'Убрать из избранного'},
   en:{variants:n=>n===1?'variant':'variants',families:n=>n===1?'family':'families',logged:'in the diary',muscles:'muscles',muscleSelection:n=>`Selected: ${n}`,

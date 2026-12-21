@@ -34,7 +34,7 @@ function exerciseCard(rows,machines,previous,owner){
   const clarify=owner.can?uncertain.map(({row,ii})=>
     `<button type="button" class="ghost sm journal-training-clarify" data-ie="${owner.id}" data-ii="${ii}" data-iex="${esc(row.ex)}">${esc(uncertain.length>1?t('Указать число гантелей · запись {0}',ii+1):tr('Указать число гантелей'))}</button>`).join(''):'';
   const conditions=[
-    assignment?.kind==='replacement'?`<p class="journal-training-callout">${esc(tr('Замена'))}: <span>${esc(assignment.source)}</span></p>`:'',
+    assignment?.kind==='replacement'?`<p class="journal-training-callout">${esc(t('В плане было «{0}»',assignment.source))}</p>`:'',
     note(variant),
     uncertain.length?`<div class="journal-training-callout"><p>${esc(tr('Не указано, одна гантель или две.'))}</p>${clarify}</div>`:'',
   ].join('');
@@ -80,7 +80,7 @@ export function renderJournalStrengthDetail(w,machines,can,named){
   const ton=workoutTon(w),unsure=workoutTonUnsure(w),cards=journalExerciseGroups(items);
   const facts=[
     ['Упражнения',items.length?String(items.length):''],['Время',duration],
-    ['Ккал',w.kcal>0?fmt(w.kcal):''],['Пульс ср.',w.hr>0?fmt(w.hr):''],
+    ['Ккал',w.kcal>0?fmt(w.kcal):''],['Средний пульс, уд/мин',w.hr>0?fmt(w.hr):''],
     ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0||unsure?[ton>0?fmtTon(ton):'',unsure?tr(`тоннаж неполный: ${unsure} без числа гантелей`):''].filter(Boolean).join(' · '):''],
   ].filter(([,value])=>value);
   let offset=0;
@@ -91,7 +91,7 @@ export function renderJournalStrengthDetail(w,machines,can,named){
   }).join('');
   return `<article class="panel wkc work-detail journal-training${w.arch?' arch':''}" data-id="${id}">
     <div class="journal-training-summary">
-      ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}${gym?`<p class="note">${esc(gym)}</p>`:''}
+      ${named?`<p class="note journal-mobile-date">${esc(date)}</p>`:''}${gym?`<p class="note">${esc(t('Зал «{0}»',gym))}</p>`:''}
       ${w.arch?tag('tarch','архив','Архив: видно в истории, но не учитывается в советах, рекордах и целях'):''}${w.preg?tag('tpreg','🤰 беременность','Тренировка во время беременности'):''}
       ${facts.length?`<dl class="journal-facts">${facts.map(([label,value])=>`<div><dt>${esc(tr(label))}</dt><dd>${esc(tr(value))}</dd></div>`).join('')}</dl>`:''}
     </div>

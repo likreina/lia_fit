@@ -69,7 +69,7 @@ const steps=async page=>{
   await page.locator('#s_n').fill('2468');
   await page.locator('#sform2 button[type=submit]').click();
 };
-for(const [lang,notice] of [['ru','исчезнет'],['en','disappear'],['de','Neuladen']]){
+for(const [lang,notice] of [['ru','исчезнут'],['en','disappear'],['de','Neuladen']]){
   test('UX02-02 · временная запись в демо '+lang,async({page,repo,errors})=>{
     test.setTimeout(90000);
     await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
@@ -82,7 +82,7 @@ for(const [lang,notice] of [['ru','исчезнет'],['en','disappear'],['de','
     await page.reload();
     await expect(page.locator('#st')).toHaveAttribute('data-sync','demo',{timeout:20000});
     await expect(page.locator('#s_today .stbar')).toHaveCount(0);
-    await expect(page.locator('#s_today .stempty')).toContainText({ru:'Сегодня шаги ещё не записаны',en:'No steps logged today',de:'Heute wurden noch keine Schritte erfasst'}[lang]);
+    await expect(page.locator('#s_today .stempty')).toContainText({ru:'За сегодня нет записи о шагах',en:'No steps logged today',de:'Heute wurden noch keine Schritte erfasst'}[lang]);
     await page.goto('/app/?demo#body?form=measure');
     await page.locator('#b_w').fill('77');
     await page.locator('#bform button[type=submit]').click();
@@ -123,7 +123,7 @@ test('UX02-02 · отказ записи, повтор, очередь и под
   repo.status=503;
   await steps(page);
   await expect(page.locator('#syncStatus')).toContainText('Сохранено на устройстве');
-  await expect(status).toContainText('GitHub не отвечает');
+  await expect(status).toContainText('GitHub недоступен');
   await expect(status).toHaveAttribute('data-sync','pending');
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('lia_pend')))).toMatchObject([{n:2468}]);
   repo.status=null;

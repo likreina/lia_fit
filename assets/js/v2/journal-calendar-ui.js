@@ -14,13 +14,13 @@ import {mountJournalPeriodSheet} from './journal-period-sheet.js';
 
 
 const labels={
-  ru:{emptyMonthHelp:'Листай месяцы стрелками или вернись к сегодняшнему дню.',view:'Вид журнала',list:'Список',calendar:'Календарь',previous:'Предыдущий месяц',next:'Следующий месяц',
+  ru:{emptyMonthHelp:'Переключай месяцы стрелками. Кнопка «Сегодня» вернёт к текущей дате.',view:'Вид журнала',list:'Список',calendar:'Календарь',previous:'Предыдущий месяц',next:'Следующий месяц',
     today:'К сегодня',strength:'Силовые',run:'Бег',other:'Другое',none:'В этом месяце тренировок нет',
     noDay:'В этот день тренировок нет',filtered:'Нет тренировок с этим фильтром',loading:'Загрузка тренировок…',
     recordOn:(/** @type {string} */ d)=>`Записать силовую на ${d}`, resumeLive:'Продолжить тренировку', resumeDraft:'Продолжить черновик',
-    liveNotice:'Есть незавершённая тренировка. Продолжи её, чтобы не потерять подходы.',
+    liveNotice:'Продолжи начатую тренировку, чтобы сохранить подходы.',
     draftNotice:(/** @type {string} */ d)=>d?`Есть черновик от ${d}. Его дата не изменится.`:'Есть черновик. Его дата не изменится.',
-    blocked:'Сохранённый черновик не удалось открыть. Он не будет заменён.',
+    blocked:'Не удалось открыть черновик. Он остался без изменений.',
     count:(/** @type {number} */ n)=>`Тренировок: ${n}`},
   en:{emptyMonthHelp:'Use the arrows to browse months or return to today.',view:'Journal view',list:'List',calendar:'Calendar',previous:'Previous month',next:'Next month',
     today:'Go to today',strength:'Strength',run:'Running',other:'Other',none:'No workouts this month',
@@ -106,8 +106,8 @@ export function createJournalCalendar({today,route,offerDate,openDate,openPlan})
   day.className='journal-calendar-facts ds';
   day.setAttribute('aria-live','polite');
   toolbar.before(switcher);
-  mountJournalToolbarOrder(toolbar);
-  mountJournalPeriodSheet(toolbar);
+  const relayout=mountJournalToolbarOrder(toolbar);
+  mountJournalPeriodSheet(toolbar,relayout);
   wk.after(grid);
   detail.before(day);
   grid.hidden=day.hidden=true;

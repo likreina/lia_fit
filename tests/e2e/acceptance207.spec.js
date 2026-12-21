@@ -8,7 +8,7 @@ test('U09 · missing and recorded zero survive saving, reload and deletion',asyn
   const avg=page.locator('#s_kpi dd').first(), today=page.locator('#s_today .stbig');
   await expect(avg).toHaveText(/8\s*000/);
   const empty=page.locator('#s_today .stempty');
-  await expect(empty).toContainText('Сегодня шаги ещё не записаны');
+  await expect(empty).toContainText('За сегодня нет записи о шагах');
   await expect(empty).toContainText(/Цель: 8\s*000 шагов/);
   await expect(today).toHaveCount(0);
   await expect(page.locator('#s_today .stbar')).toHaveCount(0);
@@ -23,7 +23,7 @@ test('U09 · missing and recorded zero survive saving, reload and deletion',asyn
   await expect(avg).toHaveText(/4\s*000/);
   await page.locator('[data-sdel="2026-12-17"]').click();
   await expect(today).toHaveCount(0);
-  await expect(empty).toContainText('Сегодня шаги ещё не записаны');
+  await expect(empty).toContainText('За сегодня нет записи о шагах');
   await expect(avg).toHaveText(/8\s*000/);
   await expect.poll(()=>repo.data.profile.steps['2026-12-17']).toBeUndefined();
 });
@@ -47,6 +47,8 @@ test('390 · open exercise on first touch while search has focus',async({page})=
 test('U02 · keyboard access to every sport filter without horizontal scrolling',async({page})=>{
   await page.goto('/app/?demo#journal');
   const chips=page.locator('#jsp .chip');
+  // Аудит D21: на телефоне виды спорта открываются в листе «Фильтры»
+  if(await page.locator('.jfilt[data-period-sheet] > summary').isVisible()) await page.locator('.jfilt > summary').click();
   await expect(chips.last()).toBeVisible();
   expect(await chips.count()).toBeGreaterThan(3);
   await chips.first().focus();

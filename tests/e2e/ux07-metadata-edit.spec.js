@@ -174,7 +174,7 @@ test('UX-07 · numeric correction changes only the second same-name row',async({
 });
 
 for(const [lang,selector,value,message] of [
-  ['ru','.fw','47,5','Вес и повторы здесь нельзя изменить: у упражнения сохранены отдельные подходы.'],
+  ['ru','.fw','47,5','Изменить вес и повторы можно в отдельных подходах.'],
   ['de','.fr','11','Gewicht und Wiederholungen lassen sich hier nicht ändern, weil für diese Übung einzelne Sätze erfasst wurden.'],
 ])test('UX-07 · numeric correction refuses to overwrite stored individual sets · '+lang,async({page,repo,errors})=>{
   await openWorkout(page,repo,lang);

@@ -30,7 +30,13 @@ export function createShell(app) {
   const profile = $('[data-grp=profile]'), head = $('#sectionHead'), sub = $('#subnav');
   const subToggle = $('#subToggle'), subLinks = $('#subw'), subCurrent = $('#subCurrent');
   const setSubOpen = open => subToggle.setAttribute('aria-expanded',String(open));
-  subToggle.addEventListener('click',()=>setSubOpen(subToggle.getAttribute('aria-expanded')!=='true'));
+  subToggle.addEventListener('click',()=>{
+    const open=subToggle.getAttribute('aria-expanded')!=='true';
+    setSubOpen(open);
+    // The open list scrolls with the page (it must not cover the last rows), so bring the header back into view;
+    // otherwise, opened after scrolling down, the list appears above the screen and looks like nothing happened.
+    if(open)head.scrollIntoView({block:'start',behavior:'instant'});
+  });
   sub.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||subToggle.getAttribute('aria-expanded')!=='true')return;
     event.stopPropagation();
@@ -520,7 +526,7 @@ export function createShell(app) {
     const before=anchor?.getBoundingClientRect().top;
     indicator.dataset.sync=state;
     const note=local&&!demo ? tr('Сохранено на устройстве') : text;
-    $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает синхронизации')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
+    $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает отправки')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
     if(anchor) {
       // Read after layout; engines which already anchor the content report no shift.
       const moved=anchor.getBoundingClientRect().top-before;

@@ -15,9 +15,9 @@ const selectCard=(p,key)=>p.locator('#wk [data-card="'+key+'"]');
 const f=p=>p.locator('#ov.on');
 
 for(const [lang,theme,text] of [
-  ['ru','light',{sub:'Замена',var:'Другой вариант',help:'Помощь',rom:'неполная амплитуда',ton:'Тоннаж'}],
-  ['de','dark',{sub:'Ersatzübung',var:'Andere Variante',help:'Unterstützung',rom:'verkürzter Bewegungsumfang',ton:'Tonnage'}],
-  ['en','light',{sub:'Substitution',var:'Different variation',help:'Assistance',rom:'partial range of motion',ton:'Tonnage'}],
+  ['ru','light',{sub:'В плане было',var:'Другой вариант',help:'Помощь',rom:'неполная амплитуда',ton:'Тоннаж'}],
+  ['de','dark',{sub:'Geplant war',var:'Andere Variante',help:'Unterstützung',rom:'verkürzter Bewegungsumfang',ton:'Tonnage'}],
+  ['en','light',{sub:'Planned:',var:'Different variation',help:'Assistance',rom:'partial range of motion',ton:'Tonnage'}],
 ]){
   test('UX-07 · фактические строки, варианты и фокус '+lang,async({page,repo,errors,isMobile},testInfo)=>{
     const width=isMobile?320:1280;

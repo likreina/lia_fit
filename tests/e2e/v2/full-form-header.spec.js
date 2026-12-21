@@ -1,9 +1,9 @@
 import {test,expect,withToken,workoutAction} from '../fixtures.js';
 
 for(const [lang,title,save,close] of [
-  ['ru','Запись тренировки','Сохранить','Закрыть'],
-  ['en','Log workout','Save','Close'],
-  ['de','Training nachtragen','Speichern','Schließen'],
+  ['ru','Тренировка','Сохранить','Закрыть'],
+  ['en','Workout','Save','Close'],
+  ['de','Training','Speichern','Schließen'],
 ]) for(const theme of ['light','dark']){
   test('UX-02 · полноэкранная запись '+lang+' '+theme,async({page,repo,errors},info)=>{
     test.skip(info.project.name==='mobile','Браузерная раскладка одинаковых точных размеров проверяется один раз');
@@ -107,7 +107,7 @@ test('UX-02 · одна запись после повторной попытк�
 test('UX-02 · запись бега: кнопка × подтверждает отмену и сохраняет черновик при отказе',async({page,repo,errors})=>{
   await page.goto('/app/?demo#other');
   const form=page.locator('#aform'), header=page.locator('#sectionHead');
-  await expect(header.locator('#sectionTitle')).toHaveText('Запись тренировки');
+  await expect(header.locator('#sectionTitle')).toHaveText('Тренировка');
   await expect(header.locator('#routeBack')).toHaveAccessibleName('Закрыть');
   await expect(header.locator('#routeMore')).toBeHidden();
   await expect(header.locator('#a_save')).toBeVisible();

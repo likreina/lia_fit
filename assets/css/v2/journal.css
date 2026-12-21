@@ -260,6 +260,7 @@
 .journal-training-sets :is(th,td) {
   height:36px;
   border:0;
+  padding-inline:0 var(--s2,16px);
   padding-block:var(--journal-detail-unit);
   text-align:start;
 }
@@ -298,9 +299,16 @@
 }
 
 @media (max-width:599px) {
-  /* The DOM matches this sequence; period disclosure and ⋯ stay native. */
-  #tab-journal .journalToolbar :is(.jfilt,.jhead) { grid-row:1; }
-  #tab-journal .journalToolbar #jsp { grid-row:2; }
+  /* Аудит D21 / реестр A10: одна строка «Список / Календарь», «Фильтры» и «⋯»; виды спорта и даты — в листе «Фильтры». */
+  #tab-journal .journalToolbar { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--s1); margin-block-end:var(--s1); }
+  #tab-journal .journalToolbar > #journalView { margin:0; grid-column:1; grid-row:1; grid-auto-columns:auto; }
+  #tab-journal .journalToolbar > #journalView button { padding:0 var(--s1); }
+  #tab-journal .journalToolbar > .jfilt { margin:0; grid-column:2; grid-row:1; min-width:0; }
+  #tab-journal .journalToolbar > .jfilt > summary { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #tab-journal .journalToolbar > .jhead { margin:0; grid-column:3; grid-row:1; }
+  #tab-journal .journalToolbar > #jsp { display:none; }
+  #tab-journal .journalToolbar > .journal-active-filters { grid-column:1/-1; grid-row:2; margin:0; }
+  #journalPeriodSheet #jsp:not([hidden]) { display:flex; gap:var(--s1); margin-block-end:var(--s2); }
 }
 
 /* Archive 04 mobile period sheet; native dialog and existing live controls. */

@@ -34,7 +34,7 @@ test('escape historical text and preserve archived, variant and per-row notes',(
   const html=renderJournalStrengthDetail(data,{},false,true);
   assert.match(html,/tarch/);
   assert.match(html,/tpreg/);
-  assert.match(html,/Замена.*план &lt;b&gt;/);
+  assert.match(html,/В плане было «план &lt;b&gt;»/);
   assert.match(html,/вариант &lt;i&gt;/);
   assert.match(html,/&lt;script&gt;/);
   assert.doesNotMatch(html,/<(?:script|svg)\b|data-share\s*=/i);

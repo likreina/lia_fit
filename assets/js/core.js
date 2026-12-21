@@ -206,7 +206,7 @@ export const exportedWeightLabel=r=>{
   const confirmed = r.nd===1||r.nd===2 ? r.nd : p.fixedCount;
   return confirmed&&(p.wt==='arm'||p.wt==='total')?`${label} · ${confirmed===1?'1 гантель':'2 гантели'}`:label;
 };
-export const wTxt=r=>{const w=r.w1??r.w;if(w==null)return '';const p=weightPolicy(r),n=ndOf(r);if(p.carry&&w>0){const load=exactExtW({...r,w});return load==null?`${fmt(w)} кг за гантель`:`${fmt(load)} кг на ногу`;}return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+(WTL[p.wt]??'')};
+export const wTxt=r=>{const w=r.w1??r.w;if(w==null||!(Number(w)>0))return '';const p=weightPolicy(r),n=ndOf(r);if(p.carry&&w>0){const load=exactExtW({...r,w});return load==null?`${fmt(w)} кг за гантель`:`${fmt(load)} кг на ногу`;}return n===2&&w>0?`${fmt(w)} кг × 2 гантели = ${fmt(w*2)} кг`:fmt(w)+' кг'+(WTL[p.wt]??'')};
 // строки истории → строки с внешним весом (w) и вписанным (w1): все расчёты силы — по внешнему весу
 export const asExt=r=>{if(r&&r.w1!=null)return r;const w=extW(r);return w===r.w?r:{...r,w1:r.w,w}};
 export function recsOf(rows){const m=new Map();for(const r0 of rows.flatMap(workoutFacts)){if(r0.wu||ndAmb(r0))continue;const r=asExt(r0);if(!(r.w>0))continue;const c=m.get(r.r);if(!c||r.w>c.w||(r.w===c.w&&r.date<c.date))m.set(r.r,r)}return [...m.values()].sort((a,b)=>a.r-b.r)}

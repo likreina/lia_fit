@@ -34,7 +34,7 @@ export function openLegacyFix() {
       const k = fixApplicable(C.W(), undo, findRow);
       if (!k) { C.flash(t('Отменять нечего: эти записи уже изменены после уточнения')); return; }
       if (!C.change(undo, true)) { C.flash(t('Не удалось сохранить на устройстве')); return; }
-      C.flash(k < undo.ch.length ? t('Уточнение отменено в {0} из {1} записей, остальные уже изменены после него', k, undo.ch.length) : t('Уточнение отменено'));
+      C.flash(k < undo.ch.length ? t('Отмена выполнена для {0} из {1} записей. Остальные уже изменились.', k, undo.ch.length) : t('Уточнение отменено'));
     }});
     return true;
   });
@@ -162,16 +162,16 @@ export function renderProfile() {
   ${gymsHTML(P)}
   ${bandsHTML(P)}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>
-    <p class="note">Итоги программы — в разделе «Тренировки → Журнал», там же сводка за любой период.</p>
-    <p class="ovl" id="pf_wgl">Тренировок в неделю — цель</p>
+    <p class="note">Итоги программы смотри в «Тренировки» → «Программы» → «Результаты». Сводка за даты есть в журнале.</p>
+    <p class="ovl" id="pf_wgl">Цель на неделю, тренировок</p>
     <div class="chips pfchips" role="group" aria-labelledby="pf_wgl">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="chip" data-pfwg="${n}" aria-pressed="${n === wg}">${n}</button>`).join('')}</div>
     <div class="f">
       <label for="pf_advice">Совет по весу</label>
       <select id="pf_advice" aria-describedby="pf_advice_hint">
-        <option value="realistic" ${adviceMode() === 'realistic' ? 'selected' : ''}>Оценка на сегодня</option>
-        <option value="progress" ${adviceMode() === 'progress' ? 'selected' : ''}>Цель для роста</option>
+        <option value="realistic" ${adviceMode() === 'realistic' ? 'selected' : ''}>Вес на сегодня</option>
+        <option value="progress" ${adviceMode() === 'progress' ? 'selected' : ''}>Следующая цель</option>
       </select>
-      <p class="note" id="pf_advice_hint">Оба режима учитывают рабочие подходы. Первый оценивает вес на нужное число повторов, второй предлагает нагрузку выше недавнего результата.</p>
+      <p class="note" id="pf_advice_hint">«Вес на сегодня» учитывает план повторов и прошлые рабочие подходы. «Следующая цель» предлагает вес выше недавнего результата.</p>
     </div>
     <label class="fdonly"><input type="checkbox" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}> Таймер отдыха запускается сам после подхода</label>
     <label class="fdonly"><input type="checkbox" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}> Добавлять расход на тренировках к норме калорий</label>
@@ -181,7 +181,7 @@ export function renderProfile() {
       ${row('Тренировок', W.length ? String(W.length) : '')}
       ${row('Первая', wd.length ? dD(wd[0]) : '')}
       ${row('Последняя', wd.length ? dD(wd[wd.length - 1]) : '')}
-      ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)}<small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
+      ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)} <small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
     </dl>
   </section>`);
 }
@@ -248,8 +248,8 @@ function sportsHTML(P) {
 const BUSE = [['foot', 'Под стопу'], ['knee', 'Под колено']];
 function bandsHTML(P) {
   const L = P.bands || [];
-  return `<details class="panel pfbands"${L.length ? ' open' : ''}><summary><h3 id="pf_bh">Мои резинки</h3><small class="note">${L.length ? `${L.length}` : 'для подтягиваний и отжиманий с помощью'}</small></summary>
-    ${L.length ? `<ul class="pfbl">${L.map(b => `<li><span><b>${esc(b.n)}</b><small>${esc([b.brand, b.color, `${b.lo ? fmt(b.lo) + '–' : 'до '}${fmt(b.hi)} кг`, (BUSE.find(u => u[0] === b.use) || [])[1]].filter(Boolean).join(' · '))}</small></span><button type="button" class="ghost sm" data-bdel="${esc(b.id)}" aria-label="Удалить ${esc(b.n)}">Удалить</button></li>`).join('')}</ul>` : '<p class="note">Цвет резинки у разных производителей значит разное. Добавь свои — в отчёте программы будет видно, как уменьшалась помощь.</p>'}
+  return `<details class="panel pfbands"${L.length ? ' open' : ''}><summary><h3 id="pf_bh">Мои резинки</h3><small class="note">${L.length ? `${L.length}` : 'Для подтягиваний и отжиманий с поддержкой'}</small></summary>
+    ${L.length ? `<ul class="pfbl">${L.map(b => `<li><span><b>${esc(b.n)}</b><small>${esc([b.brand, b.color, `${b.lo ? fmt(b.lo) + '–' : 'до '}${fmt(b.hi)} кг`, (BUSE.find(u => u[0] === b.use) || [])[1]].filter(Boolean).join(' · '))}</small></span><button type="button" class="ghost sm" data-bdel="${esc(b.id)}" aria-label="Удалить ${esc(b.n)}">Удалить</button></li>`).join('')}</ul>` : '<p class="note">Цвет резинки зависит от производителя. Укажи свои резинки, чтобы отслеживать изменение помощи.</p>'}
     <form id="pf_bandf" class="pfbf" novalidate>
       <label class="f"><span>Название</span><input name="n" placeholder="Резинка № 1" maxlength="40"></label>
       <label class="f"><span>Производитель</span><input name="brand" maxlength="40"></label>
