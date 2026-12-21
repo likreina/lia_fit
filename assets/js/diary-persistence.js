@@ -44,7 +44,7 @@ export function createDiaryPersistence({
     const bytes=size??new TextEncoder().encode(JSON.stringify(state)).length;
     if(storageWarning(bytes)&&!warned){
       warned=true;
-      flash(tr('Дневник близок к ограничению GitHub. Сохрани резервную копию.'));
+      flash(tr('Размер дневника близок к лимиту GitHub. Скачай резервную копию.'));
     }
     if(!large&&!force&&bytes<1024*1024)return;
     try{
@@ -113,14 +113,14 @@ export function createDiaryPersistence({
         if(!data&&(large||W.length||B.length||pend.length))throw new Error('Existing diary unavailable');
         // F2: копия загружена поверх версии base; если файл с тех пор изменили на другом устройстве — не перезаписывать молча
         if(data&&tok&&conflictOf(pend,sha)){const first=!restoreHeld;held=true;restoreHeld=true;refreshRestoreUi();
-          setSt(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве'),true);
-          if(first)flash(tr('Копия не отправлена: дневник в облаке изменился на другом устройстве. Можно вернуть прежний дневник или всё равно заменить облачный.'),{label:tr('Решить'),fn:openActions});break}
+          setSt(tr('В облаке есть изменения с другого устройства. Копия не отправлена.'),true);
+          if(first)flash(tr('Копия не отправлена. На другом устройстве изменили дневник. Верни прежний дневник или замени облачную версию копией.'),{label:tr('Выбрать версию'),fn:openActions});break}
         // правки, сделанные пока идёт запись, не теряются: из очереди убираем только отправленные
         const n0=pend.length;
         const base=data?{workouts:data.workouts,body:data.body||B,muscles:data.muscles||M,machines:data.machines||MC,profile:data.profile||PR,food:data.food||FD,water:data.water||WA}:{workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA};
         const next=data?applyRemoteOps(base,pend):base;const [mw,mch]=migrate(next.workouts);next.workouts=mw;
         if(!tok){if(data){await persistBase(base,bytes);setState(next);cache();render()}
-          setSt(pend.length?'Изменения не отправлены — подключи запись':data?'Только просмотр · подключить запись':'Данных пока нет — подключи запись',!!pend.length);break}
+          setSt(pend.length?'Изменения не отправлены. Настроить синхронизацию':data?'Только просмотр. Настроить синхронизацию':'Нет записей. Настроить синхронизацию',!!pend.length);break}
         let nsha=sha;
         if(!data||pend.length||!data.body||mch){try{nsha=await putRemote(tok,next,sha)}catch(e){if(e.status===409||e.status===422){continue}throw e}}
         await persistBase(next);
@@ -131,7 +131,7 @@ export function createDiaryPersistence({
       if(tok&&!done&&!held&&pend.length&&!again)throw new Error('Conflict');
     }catch(e){
       rem=null;
-      setSt(e instanceof WorkoutConflict?tr('Конфликт тренировки. Правка осталась на устройстве, облачная версия не изменена.'):e.status===413?tr('Дневник превышает ограничение GitHub. Сохрани резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ доступа не подошёл — нажми, чтобы проверить':e.status===404?`Нет доступа к ${repo} — дай ключу доступ, изменения пока на устройстве`:!online()?'Нет интернета — всё сохранено на телефоне, отправлю позже':'GitHub не отвечает — всё сохранено на устройстве',true)}
+      setSt(e instanceof WorkoutConflict?tr('Эту тренировку изменили на другом устройстве. Твоя правка осталась здесь. Облачная версия не изменилась.'):e.status===413?tr('Размер дневника превышает лимит GitHub. Скачай резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ не подошёл. Проверить настройки':e.status===404?`Нет доступа к ${repo} — дай ключу доступ, изменения пока на устройстве`:!online()?'Сохранено на устройстве. Отправим при подключении к сети.':'Сохранено на устройстве. GitHub недоступен.',true)}
     syncing=false;if(afterSync){const resume=afterSync;afterSync=null;resume();return}if(again){again=false;sync()}else{if(rem)vaultSync();setTimeout(maybeOnboard,300)}
   }
   const moveBase=()=>persistBase(getState(),undefined,true);
@@ -157,7 +157,7 @@ export function createDiaryPersistence({
   function adopt(op){const n=applyOps(getState(),[op]);setState(n);pend.push(op);localFailed=false;cache();render();renderWellness();
     setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
   async function refreshRestoreUi(){const u=isDemo?null:await undoSt.get().catch(()=>null);hasUndo=!!u;showRestoreActions({undo:!!u,force:restoreHeld&&pend.some(guarded)})}
-  const restoreFail=r=>tr(r==='tab'?'Дневник изменился в другой вкладке или не сохранился на устройстве. Обнови страницу и повтори.':r==='busy'?'Предыдущая замена ещё не завершена. Обнови страницу.':r==='space'?'Не хватает места на устройстве для точки отмены. Сохрани резервную копию и освободи место.':'Не удалось сохранить на устройстве');
+  const restoreFail=r=>tr(r==='tab'?'Дневник изменился в другой вкладке или не сохранился на устройстве. Обнови страницу и повтори.':r==='busy'?'Предыдущая замена ещё не завершена. Обнови страницу.':r==='space'?'Недостаточно места для отмены замены. Скачай резервную копию и освободи место.':'Не удалось сохранить на устройстве');
   const remoteBase=()=>rem?.sha||ls.get('lia_rsha')||undefined;
   async function commitLocalRestore(tx,options){
     try{
@@ -191,7 +191,7 @@ export function createDiaryPersistence({
   function undoRestore(){return restoreLock(undoLocked)}
   async function undoLocked(){
     const u=await undoSt.get().catch(()=>null);
-    if(!u){flash(tr('Отменить замену уже нельзя: прошло больше суток или точки отмены нет.'));await refreshRestoreUi();return}
+    if(!u){flash(tr('Отмена недоступна. Прошло больше 24 часов или прежняя версия не сохранилась.'));await refreshRestoreUi();return}
     const {tx,state:st,kept,lost}=planUndo({ls,undo:u,applyOps,base:remoteBase(),pend});
     // неотправленная замена убирается из очереди; снимок на устройстве пишется до этого (см. restore-tx.js)
     const r=await commitLocalRestore(tx,{beforeCommit:tx.drop&&!large?()=>writeSnapshot(ls,KEY,st):null});
@@ -200,7 +200,7 @@ export function createDiaryPersistence({
     if(tx.drop){pend=queueAfter(tx,pend);setState(st);localFailed=false;cache();render();renderWellness();setSt('Сохраняю…');clearTimeout(syncT);syncT=setTimeout(sync,600)}
     else adopt(tx.op);
     if(Object.keys(tx.next).length)touchLocal();await refreshRestoreUi();
-    const notes=[tr('Дневник возвращён к состоянию до загрузки копии, правки после неё сохранены.')];
+    const notes=[tr('Прежний дневник восстановлен. Новые правки сохранены.')];
     if(kept.length)notes.push(t('Разделы, изменённые после замены, оставлены как есть: {0}.',kept.length));
     if(lost)notes.push(t('Уточнений записей из копии, которых больше нет: {0}.',lost));
     flash(notes.join(' '))}
@@ -211,7 +211,7 @@ export function createDiaryPersistence({
   }
   // F2: итог доведения незавершённой замены и кнопки «Вернуть» / «Заменить в облаке»
   async function finishRecovery(){if(restoreRecovered){if(restoreRecovered.dir==='back'){const u=await undoSt.get().catch(()=>null);if(u&&u.id===restoreRecovered.id)await undoSt.del()}
-    setTimeout(()=>flash(tr(restoreRecovered.dir==='back'?'Замена копией прервалась при прошлом запуске. Дневник оставлен как был.':'Замена копией завершена после перезапуска.')),0)}
+    setTimeout(()=>flash(tr(restoreRecovered.dir==='back'?'Замена прервалась. Прежний дневник сохранился.':'Замена копией завершена после перезапуска.')),0)}
     await refreshRestoreUi()}
 
   function restoreBackup({state,parsed,previewBase}){

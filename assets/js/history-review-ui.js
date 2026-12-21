@@ -112,7 +112,7 @@ function undoLast(){
   const {op,n}=lastUndo,k=ndApplicable(C.W(),op);
   if(!k){lastUndo=null;renderGroups(tr('Отменять нечего: эти записи уже изменены после уточнения'));return}
   if(!C.change(op,true))return;
-  const message=k<n?t('Уточнение отменено в {0} из {1} записей, остальные уже изменены после него',k,n):tr('Уточнение отменено');
+  const message=k<n?t('Отмена выполнена для {0} из {1} записей. Остальные уже изменились.',k,n):tr('Уточнение отменено');
   lastUndo=null;reset();renderGroups(message);$('#historyReviewTitle').focus({preventScroll:true});
 }
 

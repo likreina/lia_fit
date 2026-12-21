@@ -60,8 +60,8 @@ export function crossCheck(data, opts = {}) {
     const tile = name => m.tiles.find(t => t[0] === name);
     check('программа · сессии', F.sessions.length === r.sessions, {planFact: F.sessions.length, results: r.sessions, id: p.id});
     if (F.setsPlan) {
-      check('программа · объём в отчёте', tile('Выполненный объём')?.[2] === `${F.volume} из ${F.setsPlan}`, {tile: tile('Выполненный объём')?.[2], id: p.id});
-      check('программа · условия в отчёте', tile('Условия тренера')?.[2] === `${F.setsDone} из ${F.setsPlan}`, {tile: tile('Условия тренера')?.[2], id: p.id});
+      check('программа · объём в отчёте', tile('Рабочие подходы')?.[2] === `${F.volume} из ${F.setsPlan}`, {tile: tile('Рабочие подходы')?.[2], id: p.id});
+      check('программа · условия в отчёте', tile('По условиям тренера')?.[2] === `${F.setsDone} из ${F.setsPlan}`, {tile: tile('По условиям тренера')?.[2], id: p.id});
       check('программа · объём не выше плана', F.volume <= F.setsPlan && F.setsDone <= F.setsPlan, {volume: F.volume, done: F.setsDone, plan: F.setsPlan, id: p.id});
     }
   }

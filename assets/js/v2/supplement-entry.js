@@ -2,7 +2,7 @@ import {esc} from '../core.js';
 import {locale} from '../i18n.js';
 
 const labels={
-  ru:{add:'Добавить',empty:'Добавок нет',hint:'Запиши, что уже принимаешь.',privateList:'Список — для себя. Мы не советуем дозировки.'},
+  ru:{add:'Добавить',empty:'Список пока пуст',hint:'Добавь то, что уже принимаешь.',privateList:'Список — для себя. Мы не советуем дозировки.'},
   en:{add:'Add',empty:'No supplements',hint:'List what you already take.',privateList:'This list is for you. We do not recommend doses.'},
   de:{add:'Hinzufügen',empty:'Keine Präparate',hint:'Notiere, was du bereits einnimmst.',privateList:'Diese Liste ist für dich. Wir empfehlen keine Dosierungen.'},
 };

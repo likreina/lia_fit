@@ -157,7 +157,7 @@ test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed 
   const routeBefore=await setup(page,repo,{list:[exercise(A,[set(40,8,true),set(42,9)],{fid:'bench_press',rom:'norm'})]});
   const confirm=page.locator('#lvend'), open=page.locator('#lv_done'), apply=page.locator('#lve_asis');
   await open.click();await expect(confirm).toBeVisible();
-  await expect(confirm).toContainText('В журнал попадут только отмеченные подходы');
+  await expect(confirm).toContainText('Только они попадут в журнал');
   await expect(page.locator('#lve_h')).toBeFocused();
   await page.keyboard.press('Escape');await expect(confirm).toBeHidden();await expect(open).toBeFocused();
   await open.click();await page.goBack();await expect(confirm).toBeHidden();await expect(open).toBeFocused();
@@ -195,6 +195,10 @@ test('UX04 finish Cancel/Back, ordinary queue failure and exactly one confirmed 
 test('UX04 explicit discard confirmation keeps a draft on Cancel and does not put on Exit',async({page,repo,errors})=>{
   await setup(page,repo,{list:[exercise(A,[set(42,9,true)])]});
   const before=await draft(page), exit=page.locator('#lv_cancel'), confirm=page.locator('#lvend');
+  // Аудит D08: выход без записи — в меню тренировки, не у основной кнопки.
+  await expect(page.locator('.lvfoot #lv_cancel')).toHaveCount(0);
+  await expect(exit).toBeHidden();
+  await page.locator('#lv_title').click();
   await onScreen(exit);
   await exit.click();
   await expect(confirm).toBeVisible();

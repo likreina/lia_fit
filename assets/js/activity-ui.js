@@ -141,7 +141,7 @@ export function actCard(a, can, kg) {
     const extra=detail(a,{journal:true}).replace(/^ · /,'');
     const facts=[
       ['Время',dur],['Дистанция',dist],['Ккал',k?`${a.kcal>0?'':'≈ '}${nf(k)}`:''],
-      ['Пульс ср.',a.hr>0?nf(a.hr):''],['RPE',a.rpe>0?nf(a.rpe):''],
+      ['Средний пульс, уд/мин',a.hr>0?nf(a.hr):''],['RPE',a.rpe>0?nf(a.rpe):''],
       ['Интенсивность',LVL.find(x=>x[0]===a.lvl)?.[1]],
     ];
     return `<article class="panel wkc wact work-detail" data-aid="${id}">
@@ -250,7 +250,7 @@ function collectMix() {
     if (k === 'intervals') { const m = Math.round((num(v) || 0) * 1000); out.push({kind: 'intervals', label: lab, dur, items: [{m, s: dur}]}); }
     else if (k === 'sets') out.push({kind: 'sets', label: lab, dur, ex: x || 'Силовые', sets: [{w: 0, r: 0}]});
     else if (k === 'rounds') { const n = Math.round(num(v) || 0) || 1, wr = (r.querySelector('.a_mwr').value.trim() || '').split('/'), work = wr[0] ? parseTime(wr[0]) : Math.round(dur / n), rest = wr[1] ? parseTime(wr[1]) : 0;
-      if (!work || rest == null) return {err: 'Работа / отдых — как 0:40/0:20', el: r.querySelector('.a_mwr')}; out.push({kind: 'rounds', label: lab, dur, n, work, rest}); }
+      if (!work || rest == null) return {err: 'Работа и отдых, например 00:40 / 00:20', el: r.querySelector('.a_mwr')}; out.push({kind: 'rounds', label: lab, dur, n, work, rest}); }
     else out.push({kind: 'holds', label: lab, dur, items: [{name: x || 'Растяжка', s: dur}]});
   }
   return {blocks: out};
@@ -358,7 +358,7 @@ function saveAct() {
   let op = {t:'aup',a};
   if (plannedActivity) {
     const slot=sportScheduleEntries(C.PR()).find(r=>r.key===plannedActivity.key);
-    if (!slot || slot.date!==date || slot.sport!==sport) return bad_('План изменился. Открой тренировку из календаря ещё раз.');
+    if (!slot || slot.date!==date || slot.sport!==sport) return bad_('План изменился. Открой тренировку в календаре заново.');
     op={t:'sport-complete',id:slot.id,a};
   }
   if (!C.record(op, $('#a_err'))) return;
@@ -403,17 +403,17 @@ export function renderActivity(kg) {
   const a7 = avg(7), a30 = avg(30), hit = d14.filter(d => (S[d] || 0) >= goal).length;
   $('#sform2').hidden = !can;
   C.setHTML($('#s_today'), today == null
-    ? `<div class="stempty" translate="no"><p>${esc(tr('Сегодня шаги ещё не записаны'))}</p><p class="note">${esc(t('Цель: {0} шагов',Math.round(goal).toLocaleString(locale())))}</p></div>`
+    ? `<div class="stempty" translate="no"><p>${esc(tr('За сегодня нет записи о шагах'))}</p><p class="note">${esc(t('Цель: {0} шагов',Math.round(goal).toLocaleString(locale())))}</p></div>`
     : `<p class="ovpk">Сегодня</p><p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
     <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${today}"><i style="width:${Math.min(100,today/goal*100).toFixed(1)}%"></i></div>
-    <p class="note">${today >= goal?'Цель на сегодня выполнена 🎉':`До цели ${nf(goal-today)}`}${today&&kg?` · ≈ ${nf(stepKcal(today,kg))} ккал`:''}</p>`);
+    <p class="note">${today >= goal?'Цель на сегодня выполнена':`До цели ${nf(goal-today)}`}${today&&kg?` · ≈ ${nf(stepKcal(today,kg))} ккал`:''}</p>`);
   C.setHTML($('#s_kpi'), `<div><dt>Среднее · 7 дней</dt><dd>${a7 != null ? nf(a7) : '—'}</dd></div><div><dt>Среднее · 30 дней</dt><dd>${a30 != null ? nf(a30) : '—'}</dd></div><div><dt>Цель · 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
   C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const v = S[d] || 0, h = v ? Math.max(3, v / mx * 96) : 0;
     return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${S[d] == null ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
     <line x1="0" x2="280" y1="${104 - goal / mx * 96}" y2="${104 - goal / mx * 96}" class="goal"/></svg>`);
   C.setHTML($('#s_goal'), [5000, 6000, 8000, 10000, 12000].map(g => `<button type="button" class="chip" data-sgoal="${g}" aria-pressed="${g === goal}">${nf(g)}</button>`).join(''));
   const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
-  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><span class="ai" aria-hidden="true">👣</span><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}">✕</button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Перепиши число шагов из телефона или часов.</p>');
+  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Введи количество шагов с телефона или часов.</p>');
 }
 
 // что видно в списке: дистанция и темп, раунды, удержания

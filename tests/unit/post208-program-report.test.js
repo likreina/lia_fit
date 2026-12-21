@@ -38,7 +38,7 @@ test('Post208 #8: two × 5 → one × 15 gives 10 → 15 per working leg, factua
   assert.equal(row.first, '10 кг на ногу × 12');
   assert.equal(row.last, '15 кг на ногу × 12');
   assert.match(row.verdict, /Вес вырос при тех же повторах/);
-  assert.match(row.verdict, /Прямое сравнение силы недоступно/);
+  assert.match(row.verdict, /Для сравнения нужны одинаковые условия/);
   assert.equal(result.items[0].pct, null);
   assert.equal(result.avgPct, null);
 });

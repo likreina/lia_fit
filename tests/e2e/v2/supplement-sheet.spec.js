@@ -2,7 +2,7 @@ import {test,expect} from '../fixtures.js';
 
 const day='2026-12-10';
 const names={
-  ru:['Добавок нет','Добавить','Новая добавка','Изменить добавку','Отмена','Вернуть'],
+  ru:['Список пока пуст','Добавить','Новая добавка','Изменить добавку','Отмена','Вернуть'],
   de:['Keine Präparate','Hinzufügen','Neues Präparat','Präparat bearbeiten','Abbrechen','Rückgängig'],
 };
 const cache=page=>page.evaluate(()=>localStorage['t:lia_supps']??null);

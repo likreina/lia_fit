@@ -1,7 +1,7 @@
 // Presentation only: the report model and all comparison/state values stay unchanged.
 import {getLang, t, tr} from './i18n.js';
 
-export const PERIOD_NOTE = 'Силовой прогресс считается только внутри одного варианта: то же упражнение, оборудование, число гантелей, степ, опора и помощь резинки. Сила — по расчётному максимуму (≈1ПМ, формула Бжицки, подходы до 10 повторов). Если вариант изменился, первый и последний результат показаны рядом, но процент силы не считается: меньший вес со степа — это увеличение амплитуды, а не регресс.';
+export const PERIOD_NOTE = 'Сравниваем один вариант упражнения при одинаковых условиях, включая оборудование, опору и помощь. Если они изменились, показываем оба результата без процента. Для подходов до 10 повторов можно рассчитать максимум на один повтор.';
 const equipment = {en: 'With a barbell', de: 'Mit Langhantel'};
 const localVariant = (name, ex) => name === ex ? name : name.split(', ').map((part, i) =>
   i === 0 && part === 'Со штангой' ? equipment[getLang()] || part : tr(part)).join(', ');
@@ -14,7 +14,7 @@ const localChange = (txt, comparison) => comparison ? t('Вес в подход�
   ? txt.slice(0, -'по ≈1ПМ'.length) + tr('по ≈1ПМ')
   : txt.split('. ').map(tr).join('. ');
 
-export const assistanceNote = count => t('{0} подх. с большей помощью', count);
+export const assistanceNote = count => t('Подходов с помощью выше плана — {0}', count);
 
 // Translate only generated report fields. Exercise/program names and linked substitution names
 // are user data and must not be passed through the language dictionary.
@@ -41,7 +41,7 @@ export function localProgramReport(model) {
   return {
     ...model,
     tiles: model.tiles.map(([label, value, detail, cls]) => [tr(label), value,
-      label === 'Условия тренера' && model.excessAssist
+      label === 'По условиям тренера' && model.excessAssist
         ? [tr(detail), assistanceNote(model.excessAssist)].filter(Boolean).join(' · ')
         : tr(detail), cls]),
     items: model.items.map(i => ({

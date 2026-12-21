@@ -107,7 +107,7 @@ export function openSportPlanComparison(root,C,entry,close) {
       button.disabled=true;
       void exportSportReview(latest).catch(()=>{
         const error=form.querySelector('[data-sp-export-error]');
-        if (error) error.textContent=tr('Не удалось выгрузить отчёт.');
+        if (error) error.textContent=tr('Отчёт не скачан. Повтори попытку.');
       }).finally(()=>{button.disabled=false;});
       return;
     }

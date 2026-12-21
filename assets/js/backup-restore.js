@@ -34,9 +34,9 @@ export function restorePreview({state, parsed, unsynced, connected}, t) {
     op.profile ? [t('Программы'), n(state.profile?.programs), n(op.profile.programs)] : null,
   ].filter(Boolean);
   const notes = [];
-  if (unsynced) notes.push(t('Изменений, ещё не отправленных в облако: {0}. Они войдут в точку отмены.', unsynced));
-  if (Object.keys(local).length) notes.push(t('На устройстве заменятся разделы: {0}.', Object.keys(local).length));
-  if (connected) notes.push(t('Дневник в облаке заменится при синхронизации; если его успеют изменить на другом устройстве, замена не отправится без твоего решения.'));
-  notes.push(t('Вернуть прежний дневник можно в течение суток, правки после замены сохранятся.'));
+  if (unsynced) notes.push(t('Ещё не отправлено изменений — {0}. Их можно будет вернуть при отмене замены.', unsynced));
+  if (Object.keys(local).length) notes.push(t('На устройстве будут заменены разделы — {0}.', Object.keys(local).length));
+  if (connected) notes.push(t('При синхронизации копия заменит дневник в облаке. Если на другом устройстве есть новые изменения, сначала предложим выбрать версию.'));
+  notes.push(t('Замену можно отменить в течение 24 часов. Более поздние правки сохранятся.'));
   return {title: t('Заменить дневник копией?'), effect: notes.join(' '), rows};
 }

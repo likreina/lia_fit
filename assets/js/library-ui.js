@@ -105,16 +105,16 @@ export function renderLibrary(){
     <dl class="lroles">${musRoles(g.x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
     <details class="lvars"${q?' open':''}><summary>${esc(labels.picker)}${g.xs.some(x=>x.st)?' · '+esc(labels.logged):''}</summary><ul>${g.xs.map(varLi).join('')}</ul></details>
   </article>`:{...g.x,libraryFamily:g.f}).map(x=>typeof x==='string'?x:`<article data-library-family="${esc(x.libraryFamily)}" class="lcard${x.st?' done':''}">
-    <div class="lt"><h3>${opener(x,displayName(x))}${riskBadge(x.n)}</h3>${favBtn(x)}<span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.wt==='arm'||x.wt==='leg'?`<span class="tag" title="Вес записывается ${x.wt==='arm'?'на одну руку':'на одну ногу'}, в тоннаже считается дважды">${x.wt==='arm'?'кг на руку':'кг на ногу'}</span>`:''}</div>
+    <div class="lt"><h3>${opener(x,displayName(x))}${riskBadge(x.n)}</h3><span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.wt==='arm'||x.wt==='leg'?`<span class="tag" title="Вес записывается ${x.wt==='arm'?'на одну руку':'на одну ногу'}, в тоннаже считается дважды">${x.wt==='arm'?'кг на руку':'кг на ногу'}</span>`:''}</div>
     <dl class="lroles">${musRoles(x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
-    <div class="lf">${x.st?`<span class="ldone" translate="no">${used(x)}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canUseLibraryAdd()?`<button type="button" class="ghost sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
+    <div class="lf">${favBtn(x)}${x.st?`<span class="ldone" translate="no">${used(x)}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canUseLibraryAdd()?`<button type="button" class="ghost sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join('')+(all>GG.length?`<button type="button" class="ghost lmore" data-lmore>Показать ещё (${all-GG.length})</button>`:''):empty());
   markLibrarySelection();
 }
 
 const cardAddLabel={ru:'Добавить в тренировку',en:'Add to workout',de:'Zum Training hinzufügen'};
 const addDraftCopy={
-  ru:['Сначала закончи текущую тренировку.','Продолжить тренировку','Есть незавершённый черновик. Новое упражнение пока не добавлено.','Продолжить черновик','Не удалось проверить черновик. Новая запись не открыта.'],
+  ru:['Сначала закончи текущую тренировку.','Продолжить тренировку','Есть незавершённый черновик. Новое упражнение пока не добавлено.','Продолжить черновик','Не удалось проверить черновик. Попробуй открыть его ещё раз.'],
   en:['Finish your current workout first.','Continue workout','An unfinished draft already exists. This exercise was not added.','Continue draft','Could not check the draft. No new workout was opened.'],
   de:['Beende zuerst dein laufendes Training.','Training fortsetzen','Es gibt einen offenen Entwurf. Die Übung wurde noch nicht hinzugefügt.','Entwurf fortsetzen','Der Entwurf konnte nicht geprüft werden. Es wurde kein neues Training geöffnet.'],
 };

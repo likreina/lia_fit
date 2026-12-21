@@ -27,6 +27,6 @@ test('реальный расход по весу и еде показывает
   await page.clock.setFixedTime(new Date('2026-11-30T12:00:00'));
   await page.goto('/app/#food');
   await page.locator('#fgoal summary').click();
-  await expect(page.locator('#presult .adapt h4')).toHaveText('Реальный расход по твоим данным');
+  await expect(page.locator('#presult .adapt h4')).toHaveText('Оценка расхода по записям');
   await expect(page.locator('#presult .adapt')).toContainText('ккал в день');
 });

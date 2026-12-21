@@ -143,7 +143,7 @@ test('UX04 keyboard · refusal to remember rest is announced, clock and retry su
   expect(await page.evaluate(()=>localStorage.getItem('lia_rests'))).toBeNull();
   await page.evaluate(()=>{window.qaFailRest=false;});
   await remember.press('Enter');
-  await expect(page.locator('#lv_feedback')).toContainText('сохранена на устройстве');
+  await expect(page.locator('#lv_feedback')).toContainText('сохранено на устройстве');
   await expect(page.locator('#lv_rpause')).toBeFocused();
   expect(Object.values(await page.evaluate(()=>JSON.parse(localStorage.getItem('lia_rests'))))).toEqual([105]);
   await expect.poll(()=>Object.values(repo.data.profile.trainingPreferences?.restByVariant||{})).toEqual([105]);
@@ -171,6 +171,7 @@ for(const [motion,width,height,lang,theme] of [
     await page.keyboard.press('Shift+Tab');await expect(back).toBeFocused();
     await page.keyboard.press('Escape');await expect(message).toBeHidden();await expect(op).toBeFocused();
     const exit=page.locator('#lv_cancel');
+    await page.locator('#lv_title').press('Enter');
     await exit.press('Enter');await expect(heading).toBeFocused();
     await back.press('Enter');await expect(message).toBeHidden();await expect(exit).toBeFocused();
     expect(await draft(page)).toEqual(before);expect(repo.puts).toHaveLength(0);

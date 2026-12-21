@@ -11,7 +11,7 @@ test('UX-03: пустой профиль — главный блок и комп
   await expect(hero).toHaveAttribute('data-today-state','new');
   await expect(page.locator('.today-aside')).toBeHidden();
   await expect(quick.locator('a svg[aria-hidden=true]')).toHaveCount(4);
-  await expect(hero.locator('.today-first-intro')).toContainText('Три шага');
+  await expect(hero.locator('.today-first-intro')).toContainText('Выбери, с чего начать');
   await expect(hero.locator('[data-qa=w]')).toHaveCount(1);
   const geometry=async(width)=>{
     await page.setViewportSize({width,height:width>=1280?1092:844});

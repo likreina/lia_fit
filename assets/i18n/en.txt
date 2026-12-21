@@ -2191,7 +2191,7 @@ Nothing: entries are saved in the browser on this device right away. To see them
 Cable, crossover
 Cable machine
 “Progress” shows how strength and training volume change across phases and with how you feel.
-At the end tap “Finish”. Changed your mind? Tap “Cancel workout”; you can bring it back with “Undo” for a few seconds.
+Tap “Finish”, check the number of marked sets and choose “Finish and save”. To leave without saving, tap the workout name at the top and choose “Exit without saving”.
 At the end of the program you get a summary: workouts done, how weights grew and what was substituted.
 For exercises with two dumbbells or on one leg, you log the weight of one. Tonnage and totals count both sides.
 Restore suggestion: {0} kg
@@ -2344,7 +2344,7 @@ Program only
 % — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
 More
 Add a past workout
-Import from a file or text
+Add workouts from a file
 Download as Excel
 STREBIVO is for information only and does not replace a doctor or coach. You are responsible for your training and health: with illness, after surgery or injury, or during pregnancy, see a doctor first.
 30 s
@@ -2770,7 +2770,7 @@ A daily wellbeing diary — with or without training. Health conditions are flag
 Add: {0}
 Add your first meal to see your calorie and macro history.
 No workouts of this sport in 4 weeks.
-Set a goal — tap ⚙ to see your target and what is left.
+Set a goal with the settings button on the right to see your target and what is left.
 Log: {0}
 Workout logging: distance, time and intensity.
 External weight change
@@ -2817,7 +2817,7 @@ Workouts done
 Skip workout
 Tell us a bit about yourself — targets and hints will be more accurate.
 Results
-On my own
+No plan
 Wellbeing today
 Wellbeing: 4 weeks
 No entries yet today: {0}
@@ -2885,9 +2885,9 @@ High
 Moderate
 Low
 {0} today
-Sets completed
+Working sets
 Sets completed:
-Coach’s requirements
+By coach’s requirements
 Completed sets count up to the planned total. To meet the requirements, match the reps, weight and exercise variation.
 Workouts {0} of {1}
 Protein {0} of {1} days
@@ -2941,7 +2941,7 @@ View progress
 Other entries
 New record: {0} — {1}
 Three steps and your weekly summary will appear here
-+ Sleep, energy, muscles, stress
+Sleep, energy, muscles and stress
 More about how you feel
 Today's workouts
 Sets: {0}
@@ -2991,7 +2991,7 @@ From the program · {0} variations
 From the program · {0} variations
 Variation history: {0}
 Strength progress is calculated only within the same variation: the same exercise, equipment, number of dumbbells, step, support and band assistance. Strength is based on estimated 1RM (Brzycki formula, sets of up to 10 reps). If the variation changes, the first and latest results are shown together but no strength percentage is calculated: less weight with a step means greater range of motion, not a setback.
-Strength progress
+Strength change
 New variations mastered
 {0} of {1} exercises are comparable
 {0} of {1} exercises are comparable
@@ -3596,3 +3596,17 @@ Update
 A new version is downloaded. It will turn on when you finish the entry.
 Demo
 Gym “{0}”
+Planned: “{0}”
+View plan
+day {0}
+{0} exercise
+{0} exercises
+{0} exercises
+{0} set
+{0} sets
+{0} sets
+Intensity is used to estimate calories. The effort rating is optional: how hard it felt.
+Reps
+above plan +{0}
+Reps {0} of {1}
+Selected: {0}

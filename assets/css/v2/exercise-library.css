@@ -34,7 +34,7 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 }
 #libraryDetailOverview .ux19-variant-open > small { color:var(--mute); }
 #tab-library #llist .ux19-family-open {
-  inline-size:100%; min-block-size:44px; min-inline-size:44px; padding:4px 8px;
+  inline-size:100%; min-block-size:44px; min-inline-size:44px; padding:4px 0;
   display:flex; justify-content:space-between; align-items:center; gap:4px; text-align:start;
   white-space:normal; border:0; background:transparent; font-size:var(--body); overflow-wrap:anywhere;
 }
@@ -174,7 +174,10 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 }
 
 /* Variants disclosure uses the app chevron instead of the browser triangle. */
-#tab-library .lvars > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); }
-#tab-library .lvars > summary::-webkit-details-marker { display:none; }
-#tab-library .lvars > summary::after { content:"›"; color:var(--mute); font-size:var(--section); line-height:1; transform:rotate(90deg); transition:transform .18s; }
-#tab-library .lvars[open] > summary::after { transform:rotate(-90deg); }
+#tab-library #llist .lvars > summary { list-style:none; padding-inline:0; display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); }
+#tab-library #llist .lvars > summary::-webkit-details-marker { display:none; }
+#tab-library #llist .lvars > summary::after { content:"›"; color:var(--mute); font-size:var(--section); line-height:1; transform:rotate(90deg); transition:transform .18s; }
+#tab-library #llist .lvars[open] > summary::after { transform:rotate(-90deg); }
+/* Every card's title row spans the full width, so the open chevron sits on the same right edge in single and family cards;
+   the favourite star now lives in the action row, like in variant rows. */
+#tab-library #llist .lt > :is(h3,.tag) { grid-column:1 / -1; }

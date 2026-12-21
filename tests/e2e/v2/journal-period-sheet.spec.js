@@ -6,7 +6,7 @@ const begin='2026-12-01',finish='2026-12-12';
 const nav=page=>page.evaluate(()=>({length:history.length,params:Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))}));
 
 for(const [width,height,lang,theme,label] of [
-  [320,568,'ru','light','Период и сводка'],
+  [320,568,'ru','light','Даты и итоги'],
   [390,844,'de','dark','Zeitraum und Übersicht'],
 ]){
   test('UX-05 · нижний лист периода: тап, фокус, сброс и настоящая сводка '+lang,async({page,repo,errors},info)=>{

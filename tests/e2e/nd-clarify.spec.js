@@ -66,7 +66,7 @@ test('из тоннажа открываются только неуточнён
   await withToken(page);
   await page.goto('/app/#sports');
   const ton=page.locator('#tonReview');
-  await expect(page.locator('#overview-analytics .spall')).toContainText('Записей без числа гантелей: 2');
+  await expect(page.locator('#overview-analytics .spall')).toContainText('Вне тоннажа · 2 зап.');
   await ton.getByText('Уточнить записи',{exact:true}).click();
   await expect(ton.locator('[data-ie]')).toHaveCount(2);
   const one=ton.locator('[data-ie=qa-count-a]');

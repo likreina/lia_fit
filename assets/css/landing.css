@@ -329,3 +329,17 @@ body{font-family:Inter,system-ui,sans-serif;font-size:16px;color:var(--ink)}
 
 .hero-preview{margin:0;min-inline-size:0}
 .hero-preview>figcaption{margin-block-start:24px;text-align:center;color:var(--mute);font-size:14px}
+
+/* Аудит D32: низкий экран (телефон горизонтально) — обе кнопки входа видны целиком без прокрутки. */
+@media (max-height:500px) and (orientation:landscape){
+  .nav{min-height:56px}
+  .hero-in{padding-top:16px;gap:16px}
+  .hero h1{font-size:28px;line-height:32px;margin:0 0 8px;max-width:none}
+  .lead{margin:0 0 12px}
+  .cta{flex-wrap:nowrap;gap:8px}
+  .cta .btn{flex:0 1 auto}
+  .bens{margin-top:12px}
+}
+@media (max-height:500px) and (orientation:landscape) and (min-width:740px){
+  .hero-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}

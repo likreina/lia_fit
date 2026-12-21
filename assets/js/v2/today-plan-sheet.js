@@ -111,13 +111,8 @@ export function todayPlanSheet() {
     opener.className='today-plan-open';
     opener.setAttribute('aria-haspopup','dialog');
     opener.setAttribute('aria-controls',id);
-    const marker='STREBIVO_PLAN_DAY',label=t('Сегодня по плану: {0}',marker);
-    const exactTitle=textNode('span',preview.title);
-    exactTitle.translate=false;
-    const [before,after='']=label.split(marker);
-    const accessibleLabel=document.createElement('span');
-    accessibleLabel.append(document.createTextNode(before),exactTitle,document.createTextNode(after));
-    opener.append(accessibleLabel);
+    // Аудит D17: явная ссылка, план открывается без старта.
+    opener.append(textNode('span',t('Посмотреть план')));
     for(const signal of ['keydown','blur'])opener.addEventListener(signal,event=>event.currentTarget.removeAttribute('data-pointer-restore'));
     opener.addEventListener('click',open);
     source.after(opener);

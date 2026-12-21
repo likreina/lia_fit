@@ -11,7 +11,7 @@ const menu=page=>page.locator('.jhead summary');
 const all=page=>page.locator('#jsp [data-jsp=all]');
 
 for(const [width,height,lang,theme,caption] of [
-  [320,568,'ru','light','Период и сводка'],
+  [320,568,'ru','light','Даты и итоги'],
   [390,844,'de','dark','Zeitraum und Übersicht'],
 ]){
   test('UX-05 · порядок фильтра на телефоне, клавиатура и диапазон '+lang,async({page,repo,errors},testInfo)=>{

@@ -42,7 +42,7 @@ export function mountJournalPeriodSheet(toolbar) {
   /** @param {HTMLElement} [focus] */
   function open(focus){
     if(sheet.open||!phone.matches||!trigger.getClientRects().length)return;
-    title.textContent=tr('Период и сводка');
+    title.textContent=tr('Даты и итоги');
     closeButton.textContent='×';
     closeButton.setAttribute('aria-label',tr('Закрыть'));
     period.open=false;

@@ -166,7 +166,7 @@ export function adaptiveTDEE(food, B, today, days = 21) {
   const pts = (B || []).filter(m => m.w > 0 && m.date >= f && m.date <= today).map(m => [Date.parse(m.date) / 864e5, m.w]);
   if (logged < 10 || pts.length < 2) return {ok: false, logged, weighIns: pts.length, need: 'нужно ≥ 10 дней с записями еды и ≥ 2 замера веса за 3 недели'};
   const span = pts[pts.length - 1][0] - pts[0][0];
-  if (Math.abs(span) < 10) return {ok: false, logged, weighIns: pts.length, need: 'замеры веса должны быть разнесены хотя бы на 10 дней'};
+  if (Math.abs(span) < 10) return {ok: false, logged, weighIns: pts.length, need: 'между замерами веса должно пройти не меньше 10 дней'};
   const n = pts.length, mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n;
   const slope = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0); // кг в день
   const avg = Object.values(byDay).reduce((s, v) => s + v, 0) / logged;

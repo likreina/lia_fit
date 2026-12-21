@@ -36,7 +36,7 @@ test('F2 · предпросмотр до записи: «Отмена» не м
   const first = dlg.locator('#fixl tbody tr').first();
   await expect(first.locator('td').nth(1)).toHaveText(String(DATA.workouts.length));
   await expect(first.locator('td').nth(2)).toHaveText('1');
-  await expect(dlg.locator('#fixe')).toContainText('в течение суток');
+  await expect(dlg.locator('#fixe')).toContainText('в течение 24 часов');
   await expect(page.locator('#fixno')).toBeFocused();
   await page.locator('#fixno').click();
   await expect(dlg).toBeHidden();
@@ -52,7 +52,7 @@ test('F2 · битый файл отклоняется до предпросмо
   await saved(page);
   const puts = repo.puts.length;
   await page.locator('#imp').setInputFiles(file({v: 2, workouts: [{date: '2026-13-40', items: []}]}));
-  await expect(page.locator('.msg', {hasText: 'не похоже на файл резервной копии'})).toBeVisible();
+  await expect(page.locator('.msg', {hasText: 'Файл не распознан'})).toBeVisible();
   await expect(page.locator('#fixv')).toBeHidden();
   expect(repo.puts.length).toBe(puts);
 });
@@ -84,7 +84,7 @@ test('F2 · «Вернуть» возвращает прежний дневни�
   await openProfileActions(page);
   await expect(page.locator('#impundo')).toBeVisible();
   await page.locator('#impundo').click();
-  await expect(page.locator('.msg', {hasText: 'правки после неё сохранены'})).toBeVisible();
+  await expect(page.locator('.msg', {hasText: 'Новые правки сохранены'})).toBeVisible();
   await expect.poll(() => repo.data.workouts.map(w => w.id).sort()).toEqual(DATA.workouts.map(w => w.id).sort());
   expect(repo.data.body).toHaveLength(DATA.body.length + 1);
   expect(repo.data.body.some(m => m.date === day && m.w === 61.4)).toBe(true);
@@ -110,7 +110,7 @@ test('F2 · облако изменили на другом устройстве
   // явное решение — замена облака копией
   await openProfileActions(page);
   await expect(page.locator('#impforce')).toBeVisible();
-  page.once('dialog', d => { expect(d.message()).toContain('Изменения с другого устройства пропадут'); d.accept(); });
+  page.once('dialog', d => { expect(d.message()).toContain('Эти изменения будут потеряны'); d.accept(); });
   await page.locator('#impforce').click();
   await expect.poll(() => repo.data.workouts.map(w => w.id)).toEqual(['b1']);
   await saved(page);
@@ -162,7 +162,7 @@ test('F2 · замена прервалась до фиксации: перез�
     localStorage.setItem('lia_restore_tx', JSON.stringify({id: 'r-test', kind: 'restore', next: {lia_cycle: '{"len":28}'}, prev: {lia_cycle: '{"len":30}'}}));
   });
   await page.reload();
-  await expect(page.locator('.msg', {hasText: 'Дневник оставлен как был'})).toBeVisible();
+  await expect(page.locator('.msg', {hasText: 'Прежний дневник сохранился'})).toBeVisible();
   await saved(page);
   expect(diary(repo.data)).toBe(before);
   expect(repo.data.workouts.some(w => w.id === 'b1')).toBe(false);
@@ -180,7 +180,7 @@ test('F2 · нет места на устройстве: замена не на�
   });
   await load(page);
   await page.locator('#fixok').click();
-  await expect(page.locator('.msg', {hasText: 'Не хватает места'})).toBeVisible();
+  await expect(page.locator('.msg', {hasText: 'Недостаточно места'})).toBeVisible();
   await expect(page.locator('#fixv')).toBeVisible();
   expect(repo.puts.length).toBe(puts);
   expect(JSON.stringify(repo.data)).toBe(before);
@@ -201,7 +201,7 @@ test('F2/F5 · отказ только очереди не создаёт лож
     };
   });
   await page.locator('#fixok').click();
-  await expect(page.locator('.msg',{hasText:'Не хватает места'})).toBeVisible();
+  await expect(page.locator('.msg',{hasText:'Недостаточно места'})).toBeVisible();
   await expect(page.locator('#fixv')).toBeVisible();
   expect(await snapshot()).toEqual(before);
   await page.reload();

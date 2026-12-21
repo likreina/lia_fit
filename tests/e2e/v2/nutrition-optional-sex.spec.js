@@ -11,7 +11,7 @@ for(const mode of ['incomplete','available']){
     const summary=page.locator('#fsum'), target=summary.locator('.fkc b'), formula=summary.locator('.fcalc');
     const expectEmptyTarget=async()=>{
       await expect(summary).toHaveAttribute('data-state','empty');
-      await expect(summary.locator('.fleft')).toHaveText('За этот день ничего не записано');
+      await expect(summary.locator('.fleft')).toHaveText('За этот день нет записей о еде');
       if(mode==='available'){
         await expect(target).toHaveText('1\u00a0845 ккал');
         await expect(formula).toContainText('Кэтч — Макардл');

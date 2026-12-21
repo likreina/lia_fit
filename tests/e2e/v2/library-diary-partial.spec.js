@@ -1,8 +1,8 @@
 import {test,expect} from '../fixtures.js';
 
 const family='Ягодичный мост', smith='Ягодичный мост в Смите', machine='Ягодичный мост (тренажёр)';
-const warmup='Разминка не считается рабочим подходом. Рабочего веса и рекорда пока нет.';
-const archived='Здесь только архивные тренировки. Они остаются в истории, но не учитываются в текущем рабочем весе и рекордах.';
+const warmup='В истории только разминка. Для рабочего веса и рекордов нужен рабочий подход.';
+const archived='Архивные тренировки видны в истории. В текущий рабочий вес и рекорды они не входят.';
 async function open(page,repo,{width,height,lang='ru',theme='light',arch=false,mixed=false}){
   await page.clock.setFixedTime(new Date('2026-12-15T12:00:00+03:00'));
   await page.setViewportSize({width,height});

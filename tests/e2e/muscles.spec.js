@@ -39,7 +39,7 @@ test.describe('вкладка «Мышцы»', () => {
     await page.locator('#mrows [data-mk=glutes]').fill('50');
     await expect(page.locator('#msumv')).toContainText('не хватает 20%');
     await page.locator('#mform button[type=submit]').click();
-    await expect(page.locator('#merr')).toContainText('ровно 100');
+    await expect(page.locator('#merr')).toContainText('В сумме должно быть 100');
     await page.locator('#mrows [data-mk=gmed]').fill('20');
     await page.locator('#mform button[type=submit]').click();
     await expect(page.locator('#mv')).toBeHidden();
@@ -56,11 +56,11 @@ test('схема: режим «Давность» показывает, когд
   await page.goto('/app/#muscles');
   await page.locator('#mmode [data-mm=rest]').click();
   await expect(page.locator('#mmode [data-mm=rest]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#mbleg')).toContainText('недавнее');
+  await expect(page.locator('#mbleg')).toContainText('меньше дней прошло');
   expect(await page.locator('#mbody .bm.hot').count()).toBeGreaterThan(0);
 });
 
-for (const [lang, phrase] of [['ru','остальным задействованным мышцам — как 0,5'],['en','0.5 for each other muscle involved'],['de','jeden weiteren beteiligten Muskel als 0,5']]) {
+for (const [lang, phrase] of [['ru','остальным — по 0,5'],['en','0.5 for each other muscle involved'],['de','jeden weiteren beteiligten Muskel als 0,5']]) {
   test('A1 · подсказка о рабочих подходах · '+lang,async({page,errors})=>{
     await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
     await page.goto('/app/#muscles');

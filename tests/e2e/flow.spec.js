@@ -33,7 +33,7 @@ test('R-13: импорт → программа → запись → смена 
   await ex.locator('[data-ok="1"]').click();
   await ex.locator('[data-var]').click();
   await ex.locator('[data-cond="st"][data-cv="1"]').click();
-  await expect(page.locator('#lv_say')).toContainText('сделанные сохранены');
+  await expect(page.locator('#lv_say')).toContainText('Прошлые остались без изменений');
   const ex2 = page.locator('#lv_list .lvx').nth(1);
   await expect(ex2.locator('h3')).toContainText('Болгарские');
   await ex2.locator('[data-ok="0"]').click();
@@ -86,16 +86,16 @@ test('R-13: самочувствие без цикла, работа без се
   await expect.poll(() => repo.puts.length).toBeGreaterThan(0);
   await page.goto('/app/#profile');
   await expect(page.locator('#subw a', {hasText: 'Цикл'})).toHaveCount(0);
-  // без сети: GitHub не отвечает — запись остаётся на устройстве и видна после перезагрузки
+  // без сети: GitHub недоступен — запись остаётся на устройстве и видна после перезагрузки
   repo.status = 500;
   await page.goto('/app/');
-  await expect(page.locator('#st')).toContainText('GitHub не отвечает');
+  await expect(page.locator('#st')).toContainText('GitHub недоступен');
   await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
   // сеть вернулась, повторный вход (ключ введён заново) — данные на месте
   repo.status = null;
   await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/token|tok/i.test(k)) localStorage.removeItem(k); });
   await withToken(page);
   await page.goto('/app/');
-  await expect(page.locator('#st')).not.toContainText('GitHub не отвечает');
+  await expect(page.locator('#st')).not.toContainText('GitHub недоступен');
   await expect(page.locator('[data-today-mood]')).toHaveText('хорошо');
 });

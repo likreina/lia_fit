@@ -62,7 +62,7 @@ test('UX-03: одна карточка продолжения, явный выб
   await table.locator('[data-ok]').first().click();
   await page.locator('#lv_min').click();
   await expect(cursor).toBeHidden();
-  await expect(page.locator('#today-running-sets')).toHaveText('2 из 3 подходов');
+  await expect(page.locator('#today-running-sets')).toHaveText('Подходы · 2 из 3');
   const after=await identity(page);
   expect(after.t0).toBe(before.t0);
   expect(after.restEnd).toBe(before.restEnd);

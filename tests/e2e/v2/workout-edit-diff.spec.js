@@ -189,7 +189,7 @@ test('UX-07 · unsupported item correction is not presented as a pending value',
   await expect(marker(weight,'weight')).toHaveCount(0);
   await expect(weight).not.toHaveAttribute('aria-describedby',/.+/);
   await edit.locator('button[type=submit]').press('Enter');
-  await expect(edit.locator('#ferr')).toContainText('сохранены отдельные подходы');
+  await expect(edit.locator('#ferr')).toContainText('можно в отдельных подходах');
   await expect(weight).toBeFocused();
   expect(await stored(page)).toEqual(original);
   expect(await pend(page)).toEqual([]);

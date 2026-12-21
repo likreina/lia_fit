@@ -8,7 +8,7 @@ const custom = 'Со штангой';
 const coach = 'Искусственный тестовый тренер';
 const copies = {
   ru: {first:'Первый', latest:'Последний', single:'Первый результат', last:'Последний результат', score:'≈1ПМ: +25%',
-    equipment:'Со штангой', reps:'Повторы: +25%', load:'Рабочий вес: +25%', kg:'кг', explanation:'подходы до 10 повторов', group:'Результаты упражнений'},
+    equipment:'Со штангой', reps:'Повторы: +25%', load:'Рабочий вес: +25%', kg:'кг', explanation:'Для подходов до 10 повторов', group:'Результаты упражнений'},
   en: {first:'First', latest:'Latest', single:'First result', last:'Latest result', score:'≈1RM: +25%',
     equipment:'With a barbell', reps:'Reps: +25%', load:'Working weight: +25%', kg:'kg', explanation:'sets of up to 10 reps', group:'Exercise results'},
   de: {first:'Erstes', latest:'Letztes', single:'Erstes Ergebnis', last:'Letztes Ergebnis', score:'≈1RM: +25%',

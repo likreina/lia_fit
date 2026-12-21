@@ -52,9 +52,9 @@ function fixture({lang = 'ru', hasPending = true, result, backup} = {}) {
 test('scoped warning, safe initial focus, no deletion on backup or cancel', async () => {
   const {doc, opener, calls, dialog, input, remove, cancel, download} = fixture();
   assert.equal(doc.activeElement, cancel);
-  assert.match(dialog.children[2].textContent, /Другие дневники.*GitHub/);
+  assert.match(dialog.children[2].textContent, /Остальные дневники.*GitHub/);
   assert.equal(dialog.children[1].textContent, '<selected>');
-  assert.match(dialog.children[3].textContent, /Неотправленные изменения исчезнут/);
+  assert.match(dialog.children[3].textContent, /Неотправленные изменения будут потеряны/);
   assert.match(dialog.attributes.get('aria-describedby'), /-effect .*?-pending$/);
   assert.equal(remove.disabled, true);
   await remove.click();

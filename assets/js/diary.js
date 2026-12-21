@@ -27,7 +27,7 @@ export function dateAt(text) {
 
 const HEAD = {
   date: /^(дата|date|день тренировки)$/i, ex: /упражнени|exercise|название|движение/i, s: /^(подход|sets?)/i, r: /^(повтор|reps?|раз$)/i,
-  w: /^(вес|weight|кг|kg|нагрузка)/i, gym: /^(зал|gym|место)/i, wk: /^(тренировка|workout|session)$/i, wt: /вес считается|тип веса/i, n: /заметк|note|коммент|примечан/i, l: /уровень|резинк|level/i,
+  w: /^(вес|weight|кг|kg|нагрузка)/i, gym: /^(зал|gym|место)/i, wk: /^(тренировка|workout|session)$/i, wt: /вес считается|тип веса/i, kind: /^(тип подхода|set type|satztyp)$/i, n: /заметк|note|коммент|примечан/i, l: /уровень|резинк|level/i,
 };
 function headerOf(cells) {
   const map = {};
@@ -35,11 +35,14 @@ function headerOf(cells) {
     const t = clean(c);
     if (!t) return;
     if (HEAD.wt.test(t)) { map.wt = map.wt ?? i; return; }
+    if (HEAD.kind.test(t)) { map.kind = map.kind ?? i; return; }
     for (const k of ['date', 'ex', 's', 'r', 'w', 'gym', 'wk', 'n', 'l']) if (map[k] == null && HEAD[k].test(t)) { map[k] = i; return; }
   });
   return map.date != null && map.ex != null ? map : null;
 }
 const numv = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
+// Реестр A20: тип подхода из выгрузки — разминка и дроп-сет возвращаются флагами записи, неизвестное значение не угадываем
+const KIND = v => /^(разминка|warm-?up|aufwärmen)$/i.test(String(v || '').trim()) ? {wu: true} : /^(дроп-?сет|drop ?set|dropsatz)$/i.test(String(v || '').trim()) ? {dr: true} : {};
 const ND = v => /(?:^|\s)(1|2)\s+гантел/i.exec(v)?.[1] ?? null;
 const WT = v => /общ|total/i.test(v) ? 'total' : /ног|leg/i.test(v) ? 'leg' : /рук|arm|за гантель/i.test(v) || ND(v) ? 'arm' : null;
 
@@ -71,7 +74,7 @@ export function parseDiary(rows) {
       cur = day(d.date, head.gym != null ? cells[head.gym] : '', head.wk != null ? cells[head.wk] : '');
       const notation=head.wt!=null?cells[head.wt]||'':'', nd=Number(ND(notation));
       cur.items.push({name, s: Math.round(s), r: Math.round(r), w: head.w != null ? numv(cells[head.w]) : null,
-        wt: WT(notation), ...(nd?{nd}:{}), l: head.l != null ? cells[head.l] : '', n: head.n != null ? cells[head.n] : ''});
+        wt: WT(notation), ...(nd?{nd}:{}), ...KIND(head.kind != null ? cells[head.kind] : ''), l: head.l != null ? cells[head.l] : '', n: head.n != null ? cells[head.n] : ''});
       continue;
     }
     // текст: строка с датой открывает тренировку, остальное после даты — зал
