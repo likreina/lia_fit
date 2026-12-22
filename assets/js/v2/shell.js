@@ -27,7 +27,7 @@ const workoutSnapshot = root => JSON.stringify([
 const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 
 export function createShell(app) {
-  const profile = $('[data-grp=profile]'), head = $('#sectionHead'), sub = $('#subnav');
+  const head = $('#sectionHead'), sub = $('#subnav');
   const subToggle = $('#subToggle'), subLinks = $('#subw'), subCurrent = $('#subCurrent');
   const setSubOpen = open => subToggle.setAttribute('aria-expanded',String(open));
   subToggle.addEventListener('click',()=>{
@@ -141,8 +141,6 @@ export function createShell(app) {
   function layout(t,group) {
     activeGroup = group;
     const active = $('[data-grp="'+group+'"]');
-    if (mobile.matches) $('#profileShortcut').append(profile);
-    else $('#sfoot').before(profile);
     if (desktop.matches) active.after(sub);
     else head.append(sub);
     const p = params(), workout = t==='journal'&&p.has('workout')&&!$('#workoutCard').hidden;
@@ -166,7 +164,6 @@ export function createShell(app) {
     $('#routeCloseWorkout').hidden = !splitWorkout;
     $('#a_save').hidden = !activity || $('#aform').hidden;
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
-    $('#profileShortcut').hidden = !mobile.matches || nested || group==='profile';
     $('#add').hidden = nested || (t!=='journal' && t!=='body');
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;

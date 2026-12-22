@@ -5,8 +5,8 @@ test('UX-02 · четыре раздела, профиль и подраздел
   for(const width of [320,390,599,600,768,1023,1024,1280,1920]){
     await page.setViewportSize({width,height:width===320?568:844});
     const nav=page.locator('nav.tabs');
-    await expect(nav.locator('a[data-grp]')).toHaveCount(width<600?4:5);
-    await expect(page.locator((width<600?'header':'.tabs')+' a[data-grp=profile]')).toBeVisible();
+    await expect(nav.locator('a[data-grp]')).toHaveCount(5);
+    await expect(page.locator('.tabs a[data-grp=profile]')).toBeVisible();
     await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a')).toHaveText(['Журнал','Программы','Упражнения']);
     await expect(page.locator('#sectionTitle')).toHaveText(width<1024?'Тренировки':'Журнал');
     if(width<1024) await expect(page.locator('#sectionGroup')).toBeHidden();

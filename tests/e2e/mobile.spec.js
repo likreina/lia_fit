@@ -11,7 +11,7 @@ async function accessibleHeaderAction(page, name) {
     const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
     const separate=other=>{const b=other.getBoundingClientRect();return !b.width||!b.height||
       r.right<=b.left+1||r.left>=b.right-1||r.bottom<=b.top+1||r.top>=b.bottom-1;};
-    return (hit===el||el.contains(hit))&&[...document.querySelectorAll('#sectionTitle,#profileShortcut a,nav.tabs')].every(separate);
+    return (hit===el||el.contains(hit))&&[...document.querySelectorAll('#sectionTitle,nav.tabs')].every(separate);
   })).toBe(true);
   return {action,box};
 }
@@ -25,11 +25,11 @@ test.describe('телефон', () => {
     const bar = await page.locator('nav.tabs').boundingBox();
     expect(bar.y + bar.height).toBeGreaterThanOrEqual(vh - 1);
     for (const a of await page.locator('.tabs a').all()) await expect(a).toBeInViewport({ratio: 1});
-    await expect(page.locator('.tabs a')).toHaveCount(4);
-    await expect(page.locator('header a[data-grp=profile]')).toHaveAccessibleName('Профиль');
+    await expect(page.locator('.tabs a')).toHaveCount(5);
+    await expect(page.locator('nav.tabs a[data-grp=profile]')).toHaveAccessibleName('Профиль');
   });
 
-  test('действия дневника открываются через профиль в шапке', async ({page, repo, errors}) => {
+  test('действия дневника открываются через вкладку профиля', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page.locator('#ovtoday')).toBeVisible();
     await expect(page.getByRole('button', {name: 'Ещё действия', exact: true})).toBeHidden();

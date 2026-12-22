@@ -52,7 +52,7 @@ test('UX-02 the phone dock still hides on search focus',async({page,repo,errors}
   await page.goto('/app/?demo#library');
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
   const rail=page.locator('#dock nav.tabs');
-  await expect(rail.locator('.rail > a[data-grp]:visible')).toHaveCount(4);
+  await expect(rail.locator('.rail > a[data-grp]:visible')).toHaveCount(5);
   await page.locator('#lq').click();
   await expect(page.locator('#lq')).toBeFocused();
   await expect(rail).toBeHidden();

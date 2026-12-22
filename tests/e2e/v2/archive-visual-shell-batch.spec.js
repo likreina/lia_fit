@@ -20,7 +20,7 @@ for(const [width,height,lang,theme] of [[320,568,'de','dark'],[390,844,'ru','lig
     await page.addInitScript(([l,t])=>{localStorage.setItem('lia_lang',l);localStorage.setItem('lia_theme',t);},[lang,theme]);
     await page.goto('/app/?demo#journal');await ready(page);
     const dock=page.locator('#dock nav.tabs');
-    await expect(dock.locator('a[data-grp]:visible')).toHaveCount(width<600?4:5);
+    await expect(dock.locator('a[data-grp]:visible')).toHaveCount(5);
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
     const active=dock.locator('a[data-grp=train][aria-current=page]');
@@ -36,7 +36,7 @@ for(const [width,height,lang,theme] of [[320,568,'de','dark'],[390,844,'ru','lig
       const tabs=await dock.locator('a[data-grp]:visible').all();
       const t=await Promise.all(tabs.map(measure));
       expect(t.every(r=>r.w>=44&&r.h>=44&&r.hittable&&r.internalOverflow===0)).toBe(true);
-      await expect(page.locator('#profileShortcut a[data-grp=profile]')).toBeVisible();
+      await expect(page.locator('#dock a[data-grp=profile]')).toBeVisible();
     }else if(width>=1024){
       const a=await measure(selected),next=await measure(page.locator('#subw a[href="#library"]'));
       expect(a).toMatchObject({color:ink,background:'rgba(0, 0, 0, 0)',weight:'600',border:'rgb(214, 45, 32)',borderWidth:'2px'});

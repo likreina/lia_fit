@@ -194,7 +194,9 @@ for(const lang of ['ru','en','de']) for(const theme of ['dark','light']){
     };
     for(const [width,height] of [[320,568],[390,844],[768,1024],[1280,800],[1920,1080]]){
       await page.setViewportSize({width,height});
-      await expect(page.locator((width<600?'header':'.tabs')+' [data-grp=profile]')).toBeVisible();
+      // Профиль теперь вкладка нижнего меню: при открытой клавиатуре оно скрыто целиком.
+      await page.evaluate(()=>document.activeElement?.blur());
+      await expect(page.locator('.tabs [data-grp=profile]')).toBeVisible();
       await revealProgressSubnav(page);
       await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a').first()).toBeVisible();
       const targets=await page.locator('[data-grp]:visible,#subw a:visible').evaluateAll(nodes=>nodes.map(el=>{
