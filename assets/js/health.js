@@ -3,7 +3,7 @@
 // по типичным рекомендациям, а не назначение: решение всегда за врачом.
 // Выбор пользователя хранится только на устройстве (localStorage) — data.json публичный.
 import {catalogOf} from './muscles.js';
-import {CATALOG} from './catalog.js';
+import {PICKABLE} from './catalog.js';
 import {esc} from './core.js';
 import {touchLocal} from './vault.js';
 
@@ -123,7 +123,7 @@ export function assess(ex, ids) {
 
 // Список упражнений справочника (и своих) с риском для выбранных состояний
 export function riskyList(ids, extra = []) {
-  const names = [...new Set([...CATALOG.map(c => c.n), ...extra.filter(n => !catalogOf(n))])];
+  const names = [...new Set([...PICKABLE.map(c => c.n), ...extra.filter(n => !catalogOf(n))])];
   return names.map(n => ({ex: n, ...assess(n, ids)})).filter(x => x.level)
     .sort((a, b) => (a.level === b.level ? a.ex.localeCompare(b.ex, 'ru') : a.level === 'avoid' ? -1 : 1));
 }

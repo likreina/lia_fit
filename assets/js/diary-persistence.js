@@ -144,7 +144,7 @@ export function createDiaryPersistence({
     if(queueBlocked||restoring||prior!==encodeQueue(pend)||!ls.set('lia_pend',raw)){
       localFailed=true;setSt('Не удалось сохранить на устройстве',true);
       if(!queueBlocked&&!restoring&&!large&&!isDemo&&prior===encodeQueue(pend)&&noRoom(raw.length))moveBase().catch(()=>{});
-      if(!isDemo)flash(tr('Не удалось сохранить на устройстве'),{label:tr('Экспорт правок'),fn:()=>exportPending(pend,ops)},{insideModal:true});
+      if(!isDemo)flash(tr('Не удалось сохранить на устройстве'),{label:tr('Экспорт правок'),fn:()=>exportPending(pend,ops)},{insideModal:true,kind:'err'});
       return false;
     }
     const n=applyOps(getState(),ops);
@@ -176,7 +176,7 @@ export function createDiaryPersistence({
     }catch{return {ok:false,reason:'space'}}
   }
   async function restoreLock(fn){
-    if(queueBlocked){flash(tr('Не удалось сохранить на устройстве'));return false}
+    if(queueBlocked){flash(tr('Не удалось сохранить на устройстве'),undefined,{kind:'err'});return false}
     if(restoring)return false;
     restoring=true;
     try{
@@ -206,7 +206,7 @@ export function createDiaryPersistence({
     flash(notes.join(' '))}
   function forceRestore(){
     const i=pend.findIndex(guarded);if(i<0)return;const next=pend.map((o,k)=>k===i?{...o,force:true}:o);
-    if(!queueCurrent()||!ls.set('lia_pend',encodeQueue(next))){flash(tr('Не удалось сохранить на устройстве'));return}
+    if(!queueCurrent()||!ls.set('lia_pend',encodeQueue(next))){flash(tr('Не удалось сохранить на устройстве'),undefined,{kind:'err'});return}
     pend=next;restoreHeld=false;refreshRestoreUi();sync()
   }
   // F2: итог доведения незавершённой замены и кнопки «Вернуть» / «Заменить в облаке»

@@ -92,19 +92,19 @@ test('PS-06: Today visibility appears on a second browser and resetting it respe
     return p.locator('#today-prefs-form');
   };
   const first=await open(page);
-  await first.locator('[name=food]').selectOption('hide');
-  await first.locator('[name=water]').selectOption('show');
+  await first.locator('[name=food][value=hide]').check();
+  await first.locator('[name=water][value=show]').check();
   await first.locator('[type=submit]').click();
   await expect.poll(()=>repo.data.profile.trainingPreferences).toMatchObject({todayFood:'hide',todayWater:'show'});
   const c=await isolated(browser,repo,baseURL);
   try {
     const other=await c.newPage(), second=await open(other);
-    await expect(second.locator('[name=food]')).toHaveValue('hide');
-    await expect(second.locator('[name=water]')).toHaveValue('show');
+    await expect(second.locator('[name=food][value=hide]')).toBeChecked();
+    await expect(second.locator('[name=water][value=show]')).toBeChecked();
     // The other client changes an unrelated preference while this form is open.
     repo.data.profile.trainingPreferences.todayMood='hide';
     repo.sha='stale-pref-test';
-    await second.locator('[name=food]').selectOption('auto');
+    await second.locator('[name=food][value=auto]').check();
     await second.locator('[type=submit]').click();
     await expect.poll(()=>repo.data.profile.trainingPreferences).toMatchObject({todayFood:'auto',todayWater:'show',todayMood:'hide'});
     expect(repo.conflicts).toBe(1);
@@ -133,13 +133,13 @@ test('PS-06: offline queue preserves the remote winner for the same preference, 
     await load(first);
     await load(page);
     const left=await open(first);
-    await expect(left.locator('[name=food]')).toHaveValue('show');
-    await expect(left.locator('[name=water]')).toHaveValue('hide');
+    await expect(left.locator('[name=food][value=show]')).toBeChecked();
+    await expect(left.locator('[name=water][value=hide]')).toBeChecked();
     offline=true;
     await firstContext.setOffline(true);
     expect(await first.evaluate(()=>navigator.onLine)).toBe(false);
-    await left.locator('[name=food]').selectOption('auto');
-    await left.locator('[name=mood]').selectOption('hide');
+    await left.locator('[name=food][value=auto]').check();
+    await left.locator('[name=mood][value=hide]').check();
     await left.locator('[type=submit]').click();
     const queue=()=>first.evaluate(()=>JSON.parse(localStorage.getItem('lia_pend')||'[]'));
     await expect.poll(queue).toEqual([
@@ -149,7 +149,7 @@ test('PS-06: offline queue preserves the remote winner for the same preference, 
     expect(repo.puts).toHaveLength(0);
 
     const right=await open(page);
-    await right.locator('[name=food]').selectOption('hide');
+    await right.locator('[name=food][value=hide]').check();
     await right.locator('[type=submit]').click();
     await expect.poll(()=>repo.data.profile.trainingPreferences.todayFood).toBe('hide');
 
@@ -163,9 +163,9 @@ test('PS-06: offline queue preserves the remote winner for the same preference, 
     await first.reload();
     await expect(first.locator('#st')).toHaveAttribute('data-sync','synced');
     const restored=await open(first);
-    await expect(restored.locator('[name=food]')).toHaveValue('hide');
-    await expect(restored.locator('[name=mood]')).toHaveValue('hide');
-    await expect(restored.locator('[name=water]')).toHaveValue('hide');
+    await expect(restored.locator('[name=food][value=hide]')).toBeChecked();
+    await expect(restored.locator('[name=mood][value=hide]')).toBeChecked();
+    await expect(restored.locator('[name=water][value=hide]')).toBeChecked();
     expect(firstErrors).toEqual([]);
   } finally {await firstContext.close();}
 });

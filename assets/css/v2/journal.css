@@ -1,5 +1,7 @@
 /* UX-02, вариант A: одна цель касания на запись, детали только в карточке. */
 #wk, #workoutDetailBody { --journal-caption:var(--caption,14px); }
+/* Размеры из макета «Журнал»: день в колонке даты, неделя в сетке программы, числа итогов. */
+#tab-journal { --journal-xs:12px; --journal-sm:13px; --journal-lg:20px; --journal-xl:22px; --journal-cell:4px; --journal-caption:var(--caption,14px); }
 #wk { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
 .journal-period > h3 {
   margin:0 0 8px;
@@ -16,14 +18,14 @@
 }
 .journal-week-summary { white-space:nowrap; }
 .journal-rows {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--s2,16px);
   list-style:none;
   margin:0;
   padding:0;
-  border:1px solid var(--line);
-  border-radius:var(--rl);
-  background:var(--card);
 }
-.journal-rows > li+li { border-block-start:1px solid var(--line); }
+.journal-rows .journal-item { border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
 .journal-row {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
@@ -38,27 +40,10 @@
   color:var(--ink);
   border-radius:var(--r);
 }
-#wk .journal-row:has(> .journal-row-sport) { grid-template-columns:40px minmax(0,1fr) auto; }
-.journal-row-sport {
-  display:grid;
-  place-items:center;
-  width:40px;
-  height:40px;
-  border-radius:var(--round);
-  background:var(--soft);
-  color:var(--d4);
-}
-.journal-row-sport[data-journal-sport-mark="strength"] { color:var(--d1); }
-.journal-row-sport[data-journal-sport-mark="run"] { color:var(--d2); }
-.journal-row-sport svg {
-  width:24px;
-  height:24px;
-  fill:none;
-  stroke:currentcolor;
-  stroke-width:1.5;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
+#wk .journal-row:has(> .journal-row-date) { grid-template-columns:48px minmax(0,1fr) auto; gap:16px; padding-block:16px 8px; }
+.journal-row-date { display:grid; justify-items:center; line-height:1.25; }
+.journal-row-date span { color:var(--mute); font-size:var(--journal-xs); font-weight:500; }
+.journal-row-date .journal-row-day { color:var(--ink); font-size:var(--journal-xl); font-weight:700; line-height:32px; }
 .journal-row-text { display:grid; min-width:0; gap:4px; line-height:1.25; }
 .journal-row-text b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .journal-row .journal-meta { color:var(--mute); font-size:var(--journal-caption); overflow-wrap:anywhere; }
@@ -301,14 +286,13 @@
 @media (max-width:599px) {
   /* Аудит D21 / реестр A10: одна строка «Список / Календарь», «Фильтры» и «⋯»; виды спорта и даты — в листе «Фильтры». */
   #tab-journal .journalToolbar { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--s1); margin-block-end:var(--s1); }
-  #tab-journal .journalToolbar > #journalView { margin:0; grid-column:1; grid-row:1; grid-auto-columns:auto; }
+  #tab-journal .journalToolbar > #journalView { margin:0; grid-column:1; grid-row:2; grid-auto-columns:auto; }
   #tab-journal .journalToolbar > #journalView button { padding:0 var(--s1); }
-  #tab-journal .journalToolbar > .jfilt { margin:0; grid-column:2; grid-row:1; min-width:0; }
+  #tab-journal .journalToolbar > .jfilt { margin:0; grid-column:2; grid-row:2; min-width:0; }
   #tab-journal .journalToolbar > .jfilt > summary { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #tab-journal .journalToolbar > .jhead { margin:0; grid-column:3; grid-row:1; }
-  #tab-journal .journalToolbar > #jsp { display:none; }
-  #tab-journal .journalToolbar > .journal-active-filters { grid-column:1/-1; grid-row:2; margin:0; }
-  #journalPeriodSheet #jsp:not([hidden]) { display:flex; gap:var(--s1); margin-block-end:var(--s2); }
+  #tab-journal .journalToolbar > .jhead { margin:0; grid-column:3; grid-row:2; }
+  #tab-journal .journalToolbar > #jsp:not([hidden]) { display:flex; grid-column:1/-1; grid-row:1; gap:var(--s1); margin:0; padding:0; }
+  #tab-journal .journalToolbar > .journal-active-filters { grid-column:1/-1; grid-row:3; margin:0; }
 }
 
 /* Archive 04 mobile period sheet; native dialog and existing live controls. */
@@ -510,6 +494,81 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 #wk .journal-row-preview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px 16px; list-style:none; margin:0; padding:0 16px 12px; }
 #wk .journal-row-preview > li { display:grid; align-content:start; gap:2px; min-width:0; overflow-wrap:anywhere; }
 #wk .journal-row-preview small { color:var(--mute); font-size:var(--journal-caption); }
+#wk .journal-row-preview { padding:0 16px 16px; }
+#wk .journal-row-preview > li { padding-block-start:8px; border-block-start:1px solid var(--line); }
+#wk .journal-row-preview > :is(.journal-more-narrow,.journal-more-wide) { grid-column:1/-1; border:0; padding:0; color:var(--mute); font-size:var(--journal-caption); }
+#wk .journal-row-preview > .journal-more-wide { display:none; }
+@media (max-width:1023px) {
+  #wk .journal-row-preview > li:nth-child(n+3):not(.journal-more-narrow) { display:none; }
+}
+@media (min-width:1024px) {
+  #wk .journal-row-preview > .journal-more-narrow { display:none; }
+  #wk .journal-row-preview > .journal-more-wide { display:block; }
+}
 @media (max-width:1023px) {
   #wk .journal-row-preview { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Выбор месяца и вида спорта — на широком экране; на телефоне виды спорта остаются чипами. */
+.jselect { min-height:44px; max-width:100%; }
+@media (max-width:1023px) { #tab-journal .journalToolbar > .jselect { display:none; } }
+@media (min-width:1024px) {
+  #tab-journal .journalToolbar > #jsp { display:none; }
+  #tab-journal .journalToolbar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1,8px); }
+  #tab-journal .journalToolbar > #journalView { flex:none; width:auto; margin:0; margin-inline-end:auto; }
+  #tab-journal .journalToolbar > .jselect { width:auto; }
+  #tab-journal .journalToolbar > .jhead { margin:0; }
+  #tab-journal .journalToolbar > .jfilt { order:5; flex-basis:100%; margin:0; }
+}
+
+/* Кнопка следующей недели: на телефоне ссылка, на широком экране — строка с итогом недели. */
+#jweek { min-height:44px; border:0; background:none; color:var(--acc-ink); font-weight:500; }
+#jweek .jweek-facts { display:none; }
+@media (min-width:1024px) {
+  #jweek { display:flex; width:100%; justify-content:space-between; align-items:center; gap:var(--s2,16px); padding:var(--s2,16px) 20px; border-radius:var(--rl); background:var(--card); color:var(--ink); }
+  #jweek .jweek-facts { display:block; }
+  #jweek .jweek-go { font-weight:400; text-decoration:underline; }
+  #jweek .jweek-range { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+#tab-journal .jmorebox { display:grid; justify-items:center; gap:var(--s1,8px); margin-block:var(--s2,16px) var(--s3,24px); }
+#tab-journal .jmorebox:not(:has(> :not([hidden]))) { display:none; }
+
+/* Карточка текущей программы: на телефоне краткая строка, на широком экране — колонка справа от списка. */
+#journalProgram[hidden] { display:none; }
+.jpbrief { display:grid; gap:var(--s1,8px); margin-block-end:var(--s2,16px); padding:var(--s2,16px); border-radius:var(--rl); background:var(--card); color:var(--ink); text-decoration:none; }
+.jpbrief > span:first-child { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1,8px); font-size:var(--journal-caption); }
+.jpbrief > span:first-child > span { color:var(--mute); }
+.jpcard { display:none; }
+#journalSplit:has(> #workoutCard:not([hidden])) > #journalProgram,
+#journalSplit[data-journal-view=calendar] > #journalProgram { display:none; }
+@media (min-width:1024px) {
+  .jpbrief { display:none; }
+  .jpcard { display:grid; gap:var(--s2,16px); align-content:start; padding:var(--s3,24px); border-radius:var(--rl); background:var(--card); }
+  .jpcard > * { margin:0; min-width:0; }
+  .jpcard h3 { font-size:var(--journal-lg); overflow-wrap:anywhere; }
+  .jpk, .jpmeta { color:var(--mute); font-size:var(--journal-caption); }
+  .jpk + h3, .jpcard h3 + .jpmeta { margin-block-start:-14px; }
+  .jpgrid { display:grid; gap:6px; }
+  .jpweek { display:grid; grid-template-columns:28px; grid-auto-flow:column; grid-auto-columns:minmax(0,44px); gap:6px; }
+  .jpweek span { color:var(--mute); font-size:var(--journal-xs); font-weight:500; line-height:20px; }
+  .jpweek.cur span { color:var(--ink); }
+  .jpweek i { height:20px; border:1px solid var(--line); border-radius:var(--journal-cell); }
+  .jpweek i.done { border-color:var(--ink); background:var(--ink); }
+  .jpweek i.skip { border-style:dashed; border-color:var(--mute); }
+  .jpweek i.next { border:2px solid var(--acc); }
+  .jpstats { display:flex; flex-wrap:wrap; gap:var(--s3,24px); }
+  .jpstats > div { display:flex; flex-direction:column-reverse; }
+  .jpstats dt { color:var(--mute); font-size:var(--journal-sm); }
+  .jpstats dd { margin:0; font-size:var(--journal-xl); font-weight:700; }
+  .jpacts { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+  .jpacts > button { flex:1; min-height:40px; }
+  #journalSplit:not([data-journal-view=calendar]):has(> #journalProgram:not([hidden])):not(:has(> #workoutCard:not([hidden]))) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,300px); gap:var(--s3,24px); align-items:start;
+  }
+  #journalSplit:not([data-journal-view=calendar]) > #journalProgram { grid-column:2; grid-row:1; }
+  #journalSplit:not([data-journal-view=calendar]) > .wkscroll { grid-column:1; grid-row:1; }
+}
+@media (min-width:1280px) {
+  #journalSplit:not([data-journal-view=calendar]):has(> #journalProgram:not([hidden])):not(:has(> #workoutCard:not([hidden]))) { grid-template-columns:minmax(0,1fr) minmax(0,360px); }
+}
+#tab-journal .wrap:has(.journal-empty) #journalProgram { display:none; }

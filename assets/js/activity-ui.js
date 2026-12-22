@@ -5,6 +5,7 @@ import {esc, fmt, num, dLong, dShort} from './core.js';
 import {locale,t,tr} from './i18n.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
 import {saveFromHeader} from './v2/full-form-header.js';
+import {INTERVAL_DEFAULTS, bindIntervalTimer} from './v2/interval-timer.js';
 import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
 
 let C = null, aEdit = null;
@@ -75,6 +76,8 @@ export function initActivity(ctx) {
   $('#aform').addEventListener('strebivo:discard', resetAct);
   $('#a_lstop').onclick = () => liveStop(true);
   $('#a_lx').onclick = () => liveStop(false);
+  showInterval = bindIntervalTimer({query: $, load: actLive, store: storeLive, openOv: C.openOv, closeOv: C.closeOv, finish: finishInterval});
+  $('#a_liv').onclick = () => showInterval();
   const onAct = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aed) { if (location.hash !== '#other') location.hash = '#other'; setTimeout(() => editAct(b.dataset.aed), 0); }
@@ -111,16 +114,28 @@ export function newAct(kindOrSport, start = false, slot = null) {
   if (k) { $('#a_type').value = k; syncDist(); }
   if (slot && k) { plannedActivity=slot; $('#a_d').value=slot.date; }
   $('#aform').dispatchEvent(new Event('strebivo:baseline',{bubbles:true}));
-  if (start) { try { localStorage.setItem('lia_actlive', JSON.stringify({k: $('#a_type').value, t0: Date.now()})); } catch (e) { /* приватный режим */ } }
+  const interval = start && KIND_SPORT[$('#a_type').value] === 'hiit';
+  if (start) { storeLive({k: $('#a_type').value, t0: Date.now(), ...(interval ? {iv: {...INTERVAL_DEFAULTS, off: 0, paused: 0, skip: 0}} : {})}); }
   liveTick();
-  setTimeout(() => { $('#aform').scrollIntoView({behavior: 'smooth', block: 'start'}); $('#a_min').focus({preventScroll: true}); }, 0);
+  setTimeout(() => { if (interval) { showInterval(); return; } $('#aform').scrollIntoView({behavior: 'smooth', block: 'start'}); $('#a_min').focus({preventScroll: true}); }, 0);
 }
 // секундомер «Начать тренировку» для бега, плавания и других видов: время идёт, «Закончить» подставляет длительность
 let liveT = null;
 const actLive = () => { try { return JSON.parse(localStorage.getItem('lia_actlive') || 'null'); } catch (e) { return null; } };
+const storeLive = L => { try { localStorage.setItem('lia_actlive', JSON.stringify(L)); } catch (e) { /* приватный режим */ } };
+let showInterval = () => {};
+// «Завершить» в таймере: прежнее завершение плюс пройденные раунды в полях записи
+function finishInterval({n, work, rest, sec}) {
+  liveStop(true);
+  $('#a_min').value = mmss(sec);
+  // Работа, отдых и число раундов хранятся тем же блоком, что и режим «Табата».
+  document.querySelector('[data-wod=tabata]')?.click();
+  for (const [id, v] of [['#a_wn', n || ''], ['#a_wcap', mmss(work)], ['#a_wrest', mmss(rest)]]) if ($(id)) $(id).value = v;
+}
 function liveTick() {
   const L = actLive(), box = $('#a_live'); if (!box) return;
   box.hidden = !L; clearInterval(liveT);
+  $('#a_liv').hidden = !L?.iv;
   if (!L) return;
   const upd = () => { $('#a_lt').textContent = mmss(Math.max(0, (Date.now() - L.t0) / 1000)); };
   upd(); liveT = setInterval(upd, 1000);

@@ -30,7 +30,7 @@ export function createManualWorkoutDraft({
     const ls=getStorage();
     if(!getContext().canWrite)return;
     if(liveActive()){openLive();return}
-    const blocked=()=>flash('Не удалось проверить черновик. Попробуй открыть его ещё раз.');
+    const blocked=()=>flash('Не удалось проверить черновик. Попробуй открыть его ещё раз.',undefined,{kind:'err'});
     const result=ls.read('lia_draft');
     if(!result.ok){blocked();return}
     const raw=result.value;

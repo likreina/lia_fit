@@ -44,23 +44,7 @@
 #main > .band:not(#tab-other) > .wrap > h2,
 #main > .band:not(#tab-other) > .wrap > :is(.jhead,.mhead,.fhead,.bhead) > h2,
 #main > .band:not(#tab-other) > .wrap > .mhead:has(>h2:only-child) { display:none; }
-#sectionHead .sectionRow > button, #profileShortcut { flex:none; }
-#profileShortcut a {
-  display:grid;
-  place-items:center;
-  width:var(--tap);
-  height:var(--tap);
-  padding:0;
-  border:none;
-  color:var(--ink);
-}
-#profileShortcut span {
-  position:absolute;
-  width:1px;
-  height:1px;
-  clip-path:inset(50%);
-  overflow:hidden;
-}
+#sectionHead .sectionRow > button { flex:none; }
 #sectionSport:empty { display:none; }
 #sectionSport .ctxs { max-width:100%; }
 #sectionSport select { max-width:100%; min-height:var(--tap); font-size:var(--caption); }

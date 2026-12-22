@@ -53,10 +53,8 @@ for(const [width,height,lang,theme,label] of [
     await expect(reset).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(close).toBeFocused();
-    // Аудит D21: после «Закрыть» в листе «Фильтры» идут виды спорта, затем даты
-    const chips=sheet.locator('#jsp [data-jsp]');
-    await expect(chips).toHaveCount(3);
-    for(let i=0;i<3;i++){await page.keyboard.press('Tab');await expect(chips.nth(i)).toBeFocused();}
+    // Виды спорта стоят чипами на экране: в листе только даты и итоги
+    await expect(sheet.locator('#jsp')).toHaveCount(0);
     await page.keyboard.press('Tab');
     await expect(start).toBeFocused();
     await start.fill(begin);

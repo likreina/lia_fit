@@ -46,7 +46,7 @@ async function openJournal(page,repo,isMobile,hash='#journal'){
 
 test('Журнал · все факты до лимита, один переход в нужную карточку и возврат',async({page,repo,errors,isMobile})=>{
   await openJournal(page,repo,isMobile);
-  await expect(page.locator('#wk .journal-row')).toHaveCount(9);
+  await expect(page.locator('#wk .journal-row')).toHaveCount(2); // открыты две последние недели
   await expect(page.locator('#wk [data-card$="qa-shared"]')).toHaveCount(0);
   await expect(page.locator('#wk')).toBeVisible();
   const beforeView=await historyInfo(page);
@@ -79,6 +79,7 @@ test('Журнал · все факты до лимита, один перехо
 
   const opener=record(page,'activity:qa-shared');
   await opener.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300); // прокрутка успевает устояться до замера
   const previousScroll=await y(page);
   if(isMobile)expect(previousScroll).toBeGreaterThan(0);
   const calendarAddress=await params(page);

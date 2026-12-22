@@ -30,6 +30,8 @@ async function start(page,repo,{width=390,height=844,lang='ru',theme='light',mot
       localStorage.setItem(prefix+'lia_tok','synthetic-ux04');localStorage.setItem(prefix+'lia_disc','1');localStorage.setItem(prefix+'lia_onb','later');
     }
   },{lang,theme,ts:t0.getTime(),day,title:workoutName,marked,hold});
+  // Эти проверки — про вид «Один подход»; по умолчанию теперь открыта таблица.
+  await page.addInitScript(()=>{for(const k of ['lia_live_view','t:lia_live_view'])if(!localStorage.getItem(k))localStorage.setItem(k,'focus')});
   await page.goto('/app/#progress');
   await expect(page.locator('#splash')).toBeHidden();
   await page.locator('#ovtoday [data-qa=live]').click();

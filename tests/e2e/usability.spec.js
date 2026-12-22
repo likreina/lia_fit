@@ -228,8 +228,12 @@ test('обзор: показатели с изменением, цель нед�
   // The weekly target and training count share one tile.
   await expect(page.locator('#overview-analytics .pvo-scoreboard')).toHaveCount(1);
   await expect(page.locator('#overview-analytics .pvo-goal')).toHaveText('Цель на неделю');
-  await expect(page.locator('#overview-analytics .pvo-scoreboard .kd').first()).toBeVisible();
+  // Текущая неделя ещё идёт: вместо процентов — итог прошлой недели.
+  await expect(page.locator('#overview-analytics .pvo-scoreboard .kd')).toHaveCount(0);
+  await expect(page.locator('#overview-analytics .pvo-active-days')).toContainText('прошлая неделя');
   await expect(page.locator('#overview-analytics .pvo-scoreboard > div').first().locator('dd').first()).toHaveText(/^\d+ \/ \d+$/);
+  await page.locator('#overview-period').selectOption('30');
+  await expect(page.locator('#overview-analytics .pvo-scoreboard .kd').first()).toBeVisible();
   await expect(page.locator('#overview-analytics .pvo-load .spark')).toBeVisible();
   expect(await page.locator('#jheat .hm rect.on').count()).toBeGreaterThan(10);
   expect(await page.locator('#overview-analytics .recl li').count()).toBeGreaterThan(0);

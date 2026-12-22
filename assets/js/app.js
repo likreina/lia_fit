@@ -26,7 +26,7 @@ import {workoutTon,setGymNames,setLocale,esc,fmt,ndAmb,groups,migrate,live} from
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {createDiaryPersistence} from './diary-persistence.js';
 import {GH,getRemote,putRemote} from './github.js';
-import {CATALOG} from './catalog.js';
+import {PICKABLE} from './catalog.js';
 import {initPhotos,renderPhotos} from './photos-ui.js';
 import {initTechnique,openTQ} from './technique-ui.js';
 import {initItemEdit,openIE} from './item-edit-ui.js';
@@ -35,7 +35,7 @@ import {initMuscles,renderMuscles,openMV} from './muscles-ui.js';
 import {initBody,renderBody,openB} from './body-ui.js';
 import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
-import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout} from './program-ui.js';
+import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard} from './program-ui.js';
 import {allScheduleEntries} from './sport-schedule.js';
 import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './live-ui.js';
 import {createJournalWorkoutActions} from './v2/journal-workout-actions.js';
@@ -107,11 +107,16 @@ function render(){
     catalogGym:()=>gymF,applyCatalog:result=>({gymF,knownM}=result),
     strengthOptions:()=>({gymF,gRange,...strengthFilters.values(),sel}),
     applyStrengthSelection:result=>{gProg=result.gProg;sel=result.sel},renderDetail,
-    refreshJournal:()=>journalView.render({query:$,setHTML,workouts:W,profile:PR,jSp,jAll,machines:mcMap(),lastBW,canWrite,routeHash:location.hash,today},{
-      setSport:value=>{jSp=value},
-      renderCalendar:(facts,options)=>journalCalendar.render(facts,options),
-      renderSelectedCard:()=>shell.journalCard(),
-    }),
+    refreshJournal:()=>{
+      journalView.render({query:$,setHTML,workouts:W,profile:PR,jSp,jAll,machines:mcMap(),lastBW,canWrite,routeHash:location.hash,today},{
+        setSport:value=>{jSp=value},
+        renderCalendar:(facts,options)=>journalCalendar.render(facts,options),
+        renderSelectedCard:()=>shell.journalCard(),
+      });
+      // Карточка программы относится к силовым: при фильтре по другому виду её нет.
+      const card=jSp==='all'||jSp==='strength'?journalProgramCard():'';
+      setHTML($('#journalProgram'),card);$('#journalProgram').hidden=!card;
+    },
     secondary:[renderBody,renderTemplates,renderMuscles,renderLibrary,renderFood,renderProgram,renderProfile],
     renderActivity,lastBW,renderWellness,renderOverview,
   });
@@ -187,7 +192,7 @@ function reopenWorkoutForm(w){
   openEd(w);
 }
 const mob=matchMedia('(max-width:700px)');
-const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.tab==='journal'?'Записать':document.documentElement.dataset.tab==='body'&&mob.matches?'Записать замер':'Записать тренировку'};
+const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.tab==='journal'?'Записать тренировку':document.documentElement.dataset.tab==='body'&&mob.matches?'Записать замер':'Записать тренировку'};
 mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):pickSport('past');
 const pickSport=bindWorkoutSportPicker({
@@ -262,11 +267,11 @@ let badNote='';
 const setNut=n=>{PR=n.profile||{};if(PR.acts!=null){const c=cleanActs(PR.acts);if(c.bad){PR={...PR,acts:c.acts};const t=`Пропущено повреждённых блоков в других тренировках: ${c.bad}. В дневнике ничего не изменено.`;if(t!==badNote){badNote=t;setTimeout(()=>flash(t),0)}}}setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
 const demoNotice=()=>tr('Это демо. После перезагрузки изменения исчезнут.');
 function receipt(message,action){
-  if(persistence.localFailed) return flash(tr('Не удалось сохранить на устройстве'));
+  if(persistence.localFailed) return flash(tr('Не удалось сохранить на устройстве'),undefined,{kind:'err'});
   localReceipt(message,action);
 }
 function localReceipt(message,action){
-  flash(isDemo?demoNotice():message,action);
+  flash(isDemo?demoNotice():message,action,isDemo?undefined:{kind:'ok'});
 }
 function record(op,error,after=[]){
   if(changeBatch([op,...after])) return true;
@@ -310,7 +315,7 @@ workoutEditor.bindMachineAndHistory();
 const kc=v=>Math.round(v).toLocaleString(locale());
 const trainedOn=d=>W.some(w=>w.date===d);
 /* ---------- быстрая запись и голос ---------- */
-const qNames=()=>[...exNames(),...CATALOG.map(c=>c.n).filter(n=>!knownM.has(n))];
+const qNames=()=>[...exNames(),...PICKABLE.map(c=>c.n).filter(n=>!knownM.has(n))];
 workoutEditor.bindQuick({browser:window,names:qNames});
 
 journalControls.bindSummary();

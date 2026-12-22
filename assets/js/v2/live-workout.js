@@ -22,7 +22,7 @@ const copy = {
   cancelEdit:['Отменить изменения','Cancel correction','Korrektur verwerfen'],
   editSet:['Исправить подход {0}','Edit set {0}','Satz {0} korrigieren'],
   selectSet:['Открыть подход {0}','Open set {0}','Satz {0} öffnen'],
-  mark:['Отметить подход {0}','Mark set {0} done','Satz {0} abhaken'],
+  mark:['Готово: подход {0}','Mark set {0} done','Satz {0} abhaken'],
   warm:['Разминка','Warm-up','Aufwärmsatz'], drop:['Дроп-сет','Drop set','Drop-Satz'],
   markedWarm:['Отметить разминку','Mark warm-up done','Aufwärmsatz abhaken'],
   markedDrop:['Отметить дроп-сет','Mark drop set done','Drop-Satz abhaken'],
@@ -202,7 +202,7 @@ export function mountWorkoutLayout() {
   const gymTip=node('p','lv-gym-lock note');gymTip.hidden=true;
   const nameLabel=node('label','f');nameLabel.textContent=tr('Название тренировки');
   const nameField=node('input','','lv_name_edit');nameField.maxLength=80;nameField.autocomplete='off';nameLabel.append(nameField);
-  panel.prepend(nameLabel,gym,gymTip);panel.append(watch);
+  panel.prepend(panel.querySelector('.lvsh'),nameLabel,gym,gymTip);panel.append(watch);
   details.append(settings);
   settings.open=false;
   settings.addEventListener('toggle',()=>{

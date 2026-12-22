@@ -38,7 +38,7 @@ for(const [width,height,targetY,userScroll,internalOrigin] of [[390,844,178,fals
     if(internalOrigin) await page.locator('a[data-grp=train]').click();
     await expect(page.locator('#tab-journal')).toBeVisible();
     await expect(page.locator('#lvmini')).toBeVisible();
-    if(width===810) await page.locator('#jall').click(); // Long document uses window scrolling on tablet.
+    if(width<1024) await page.locator('#jall').click(); // Свёрнутый список из двух недель короче прокрутки: раскрываем.
     await scroll(page,targetY);
     await expect.poll(()=>page.evaluate(()=>history.state?.y??0)).toBe(targetY);
     const before=await geometry(page);

@@ -49,7 +49,7 @@ test('UX-03: день с силовой и бегом показывает ро�
   await expect(rows(page).nth(1)).toContainText('24:00');
   await expect(hero(page).locator('.primary, [data-pgstart]')).toHaveCount(0);
   await expect(hero(page)).not.toContainText('QA Train');
-  await expect(page.locator('#today-stat-train + .today-stat-value .sr')).toHaveText('Тренировок за неделю · 2 из 5');
+  await expect(page.locator('[data-qa=week-goal] .sr')).toHaveText('Тренировок за неделю · 2 из 5');
   await rows(page).getByRole('link',{name:'Бег'}).click();
   await expect(page).toHaveURL(/#journal\?sport=run&startDate=2026-12-15&endDate=2026-12-15$/);
   await expect(page.locator('#wk .wact')).toHaveCount(1);

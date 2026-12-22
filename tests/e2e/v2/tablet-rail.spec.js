@@ -10,7 +10,7 @@ async function bounds(el) {
 }
 
 for(const [width,height,lang,theme] of [[640,900,'de','dark'],[768,1024,'ru','light'],[768,1024,'en','dark']]){
-  test(`UX-02 tablet rail · archive 02 and real search focus · ${width} ${lang}`,async({page,repo,errors})=>{
+  test(`UX-02 tablet bottom tabs · content 632px and real search focus · ${width} ${lang}`,async({page,repo,errors})=>{
     await page.setViewportSize({width,height});
     await page.addInitScript(([l,t])=>{
       localStorage.setItem('lia_lang',l);
@@ -30,12 +30,17 @@ for(const [width,height,lang,theme] of [[640,900,'de','dark'],[768,1024,'ru','li
     await expect(rail).toBeVisible();
     await expect(profile).toBeVisible();
     await field.fill('QA');
-    expect(await bounds(rail)).toMatchObject({w:104,right:104});
-    expect(await bounds(a)).toMatchObject({w:96,h:56,weight:'600',background:'rgba(0, 0, 0, 0)',hit:true});
-    const r=await bounds(icon);
-    expect([r.w,r.h]).toEqual([56,32]);
-    expect(r.background).not.toBe('rgba(0, 0, 0, 0)');
-    expect(r.color).not.toBe((await bounds(a)).color);
+    // Макет iPad: вкладки внизу во всю ширину, колонка контента не шире 632px.
+    const dock=await rail.boundingBox();
+    expect(Math.round(dock.width)).toBe(width);
+    expect(Math.round(dock.y+dock.height)).toBe(height);
+    expect(await bounds(a)).toMatchObject({weight:'600',hit:true});
+    const tab=await bounds(a);
+    expect(tab.h).toBeGreaterThanOrEqual(44);
+    expect((await bounds(icon)).color).not.toBe(tab.color);
+    const content=await page.locator('#tab-library > .wrap').boundingBox();
+    expect(content.width).toBeLessThanOrEqual(632);
+    expect(Math.abs(content.x-(width-content.x-content.width))).toBeLessThanOrEqual(1);
     expect((await bounds(profile)).hit).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
     await profile.click();
@@ -52,7 +57,7 @@ test('UX-02 the phone dock still hides on search focus',async({page,repo,errors}
   await page.goto('/app/?demo#library');
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
   const rail=page.locator('#dock nav.tabs');
-  await expect(rail.locator('.rail > a[data-grp]:visible')).toHaveCount(4);
+  await expect(rail.locator('.rail > a[data-grp]:visible')).toHaveCount(5);
   await page.locator('#lq').click();
   await expect(page.locator('#lq')).toBeFocused();
   await expect(rail).toBeHidden();

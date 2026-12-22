@@ -5,11 +5,11 @@ test('сегодня: главная карточка сверху, быстры
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
   await page.goto('/app/');
   const first = page.locator('#bento .today-main > *').first();
-  await expect(first).toHaveClass(/today-summary/);
-  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(4);
-  await expect(page.locator('.qacts .primary')).toHaveCount(0);
+  await expect(first).toHaveAttribute('id','ovtoday');
+  await expect(page.locator('.today-quick a, .today-quick button')).toHaveCount(4);
+  await expect(page.locator('.today-quick .primary')).toHaveCount(0);
   await expect(page.locator('#ovtoday[data-today-state=done]')).toBeVisible();
-  await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
+  await expect(page.locator('.today-quick')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
   await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
   await page.locator('#bento .today-week-link').click();
   await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id','w-2026-11-30');

@@ -19,18 +19,18 @@ const E = (n, eq, m, o = {}) => ({n, eq, m, ...o});
 
 export const CATALOG = [
   // ---------- ноги: приседания и жимы ----------
-  E('Присед со штангой', 'bb', {quads: 45, glutes: 30, adductors: 15, erectors: 10}, {a: ['Приседания со штангой', 'Присед']}),
-  E('Фронтальный присед', 'bb', {quads: 60, glutes: 20, adductors: 10, erectors: 5, abs: 5}),
-  E('Присед в Смите', 'sm', {quads: 50, glutes: 30, adductors: 15, erectors: 5}, {mt: 'smith'}),
-  E('Присед в Смите глубокий', 'sm', {quads: 45, glutes: 35, adductors: 15, erectors: 5}, {mt: 'smith'}),
-  E('Гоблет-присед', 'db', {quads: 50, glutes: 30, adductors: 15, abs: 5}, {a: ['Кубковый присед']}),
-  E('Присед с гирей', 'kb', {quads: 50, glutes: 30, adductors: 15, abs: 5}),
-  E('Присед плие с гантелью', 'db', {adductors: 35, quads: 35, glutes: 30}, {a: ['Плие', 'Сумо-присед']}),
+  E('Присед со штангой', 'bb', {quads: 45, glutes: 30, adductors: 15, erectors: 10}, {a: ['Приседания со штангой', 'Присед'], legband: true}),
+  E('Фронтальный присед', 'bb', {quads: 60, glutes: 20, adductors: 10, erectors: 5, abs: 5}, {legband: true}),
+  E('Присед в Смите', 'sm', {quads: 50, glutes: 30, adductors: 15, erectors: 5}, {mt: 'smith', legband: true}),
+  E('Присед в Смите глубокий', 'sm', {quads: 45, glutes: 35, adductors: 15, erectors: 5}, {mt: 'smith', legband: true, hidden: true}),
+  E('Гоблет-присед', 'db', {quads: 50, glutes: 30, adductors: 15, abs: 5}, {a: ['Кубковый присед'], legband: true}),
+  E('Присед с гирей', 'kb', {quads: 50, glutes: 30, adductors: 15, abs: 5}, {legband: true}),
+  E('Присед плие с гантелью', 'db', {adductors: 35, quads: 35, glutes: 30}, {a: ['Плие', 'Сумо-присед'], legband: true}),
   E('Обратный гакк-присед', 'mc', {glutes: 50, quads: 35, hams: 10, adductors: 5}, {mt: 'hack', a: ['Обратные приседания в гакке']}),
   E('Пистолетик с опорой', 'bw', {quads: 55, glutes: 30, adductors: 10, calves: 5}, {uni: true, bw: .85, wt: 'leg', a: ['Приседания на 1 ноге']}),
   E('Гакк-присед', 'mc', {quads: 65, glutes: 25, adductors: 10}, {mt: 'hack', a: ['Гакк-машина']}),
   E('Присед в тренажёре (маятник)', 'mc', {quads: 60, glutes: 30, adductors: 10}, {mt: 'lever'}),
-  E('Присед без веса', 'bw', {quads: 50, glutes: 35, adductors: 15}, {bw: .7, a: ['Воздушные приседания']}),
+  E('Присед без веса', 'bw', {quads: 50, glutes: 35, adductors: 15}, {bw: .7, a: ['Воздушные приседания'], legband: true}),
   E('Жим ногами 45°', 'pl', {quads: 55, glutes: 30, adductors: 10, hams: 5}, {mt: 'legpress', a: ['Жим ногами', 'Жим платформы']}),
   E('Жим ногами горизонтальный', 'mc', {quads: 55, glutes: 30, adductors: 10, hams: 5}, {mt: 'stack'}),
   E('Жим ногами, высокая постановка', 'pl', {glutes: 45, quads: 35, hams: 15, adductors: 5}, {mt: 'legpress'}),
@@ -67,12 +67,12 @@ export const CATALOG = [
   E('Скандинавские сгибания', 'bw', {hams: 90, glutes: 10}, {bw: .6}),
 
   // ---------- ягодицы ----------
-  E('Фрогги (лягушачий мост)', 'bw', {glutes: 80, adductors: 10, hams: 10}, {bw: .3, a: ['Лягушачий мост', 'Фрогги']}),
-  E('Ягодичный мост', 'bb', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {a: ['Ягодичный мост со штангой', 'Хип-траст', 'Hip thrust']}),
-  E('Ягодичный мост (тренажёр)', 'pl', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {mt: 'lever'}),
-  E('Ягодичный мост в Смите', 'sm', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {mt: 'smith'}),
-  E('Ягодичный мост на одной ноге', 'bw', {glutes: 65, hams: 20, gmed: 10, quads: 5}, {uni: true, bw: .4}),
-  E('Ягодичный мостик лёжа на полу', 'bw', {glutes: 70, hams: 20, abs: 10}, {bw: .3, a: ['Глют-бридж']}),
+  E('Фрогги (лягушачий мост)', 'bw', {glutes: 80, adductors: 10, hams: 10}, {bw: .3, a: ['Лягушачий мост', 'Фрогги'], legband: true}),
+  E('Ягодичный мост', 'bb', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {a: ['Ягодичный мост со штангой', 'Хип-траст', 'Hip thrust'], legband: true}),
+  E('Ягодичный мост (тренажёр)', 'pl', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {mt: 'lever', legband: true}),
+  E('Ягодичный мост в Смите', 'sm', {glutes: 70, hams: 15, quads: 10, adductors: 5}, {mt: 'smith', legband: true}),
+  E('Ягодичный мост на одной ноге', 'bw', {glutes: 65, hams: 20, gmed: 10, quads: 5}, {uni: true, bw: .4, legband: true}),
+  E('Ягодичный мостик лёжа на полу', 'bw', {glutes: 70, hams: 20, abs: 10}, {bw: .3, a: ['Глют-бридж'], legband: true}),
   E('Скорпион', 'bw', {glutes: 70, hams: 15, erectors: 15}, {uni: true, wt: 'leg'}),
   E('Скорпион (тренажёр)', 'mc', {glutes: 70, hams: 15, erectors: 15}, {uni: true, mt: 'stack', wt: 'leg'}),
   E('Махи ногой на четвереньках', 'bw', {glutes: 75, hams: 15, erectors: 10}, {uni: true, bw: .15, wt: 'leg', a: ['Махи вверх на четвереньках']}),
@@ -198,3 +198,6 @@ export const CATALOG = [
   E('Ролик для пресса', 'bw', {abs: 75, lats: 15, obliques: 10}, {bw: .4}),
   E('Вакуум', 'bw', {abs: 100}),
 ];
+
+// Что предлагать в списках выбора. Скрытые названия остаются в CATALOG: по ним читаются старые записи.
+export const PICKABLE = CATALOG.filter(c => !c.hidden);

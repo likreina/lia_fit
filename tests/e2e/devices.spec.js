@@ -20,12 +20,15 @@ for (const [name, dev] of LIST) {
         await page.goto('/app/#' + t);
         await expect(page.locator('#tab-' + t)).toBeVisible();
         const r = await page.evaluate(() => {
+          // Меню внизу до 1023px; на планшете прокручивается документ, поэтому меряем у конца страницы.
+          const bottomTabs = innerWidth < 1024;
+          if (innerWidth >= 600 && bottomTabs) window.scrollTo(0, document.documentElement.scrollHeight);
           const tabs = document.querySelector('nav.tabs').getBoundingClientRect();
           const view = document.querySelector('#appView');
           const content = view.getBoundingClientRect();
           return {sw: document.documentElement.scrollWidth, w: innerWidth, overflow: view.scrollWidth - view.clientWidth,
-            gap: innerWidth < 600 ? tabs.top - content.bottom : content.left - tabs.right,
-            edge: innerWidth < 600 ? innerHeight - tabs.bottom : tabs.left, height: tabs.height};
+            gap: bottomTabs ? tabs.top - content.bottom : content.left - tabs.right,
+            edge: bottomTabs ? innerHeight - tabs.bottom : tabs.left, height: tabs.height};
         });
         expect(r.sw, `${t}: ширина`).toBeLessThanOrEqual(r.w);
         expect(r.overflow, t).toBeLessThanOrEqual(1);

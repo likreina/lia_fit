@@ -88,6 +88,7 @@ test('старые «Другие тренировки» открываются 
   await withToken(page);
   await page.goto('/app/#journal');
   const entry = page.locator('#wk [data-card="activity:a1"]');
+  await page.locator('#jall').click(); // запись старше двух последних недель
   await expect(entry).toContainText('5 км');
   await entry.click();
   await expect(page.locator('#workoutDetailBody')).toBeVisible();

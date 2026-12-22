@@ -40,7 +40,7 @@ export function moodTodayHTML(td, cyc) {
       <h2 id="well-title">Подробнее о самочувствии</h2>
       ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
       <p role="alert" hidden>Не удалось сохранить на устройстве</p>
-      <div class="well-actions"><button type="button" data-wcancel>Отмена</button><button type="button" class="primary" data-wsave>Сохранить</button></div>
+      <div class="well-actions"><button type="button" class="primary" data-wsave>Сохранить</button><button type="button" data-wcancel>Отмена</button></div>
     </dialog>
     ${md && cyc ? '<a class="well-cycle" href="#cycle">Симптомы и заметка</a>' : ''}</section>`;
 }
@@ -213,7 +213,7 @@ export const loadSupps = () => { try { const x = JSON.parse(ls.get('lia_supps') 
 const saveSupps = x => {
   const json = JSON.stringify(x);
   ls.set('lia_supps', json);
-  if (ls.get('lia_supps') !== json) { C.flash('Не удалось сохранить на устройстве'); return false; }
+  if (ls.get('lia_supps') !== json) { C.flash('Не удалось сохранить на устройстве',undefined,{kind:'err'}); return false; }
   touchLocal(); renderSupps(); return true;
 };
 let spEdit = null,supplementEntry;

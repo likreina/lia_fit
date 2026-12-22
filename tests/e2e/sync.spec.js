@@ -32,7 +32,7 @@ async function addWorkout(page, date) {
 async function openWorkout(page, date) {
   const localDate = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(date));
   const entry = page.locator(`#wk [data-week-start="${journalCivilWeek(date).start}"] [data-card]`, {
-    has: page.locator('.journal-meta', {hasText: new RegExp(`^${localDate} ${date.slice(0, 4)}(?: ·|$)`)}),
+    has: page.locator('.journal-row-text .sr', {hasText: new RegExp(`^${localDate}(?: ${date.slice(0, 4)})?$`)}),
   });
   await expect(entry).toHaveCount(1);
   await entry.click();

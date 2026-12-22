@@ -74,7 +74,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     expect(styles.scrollWidth).toBeLessThanOrEqual(bounds.width);
     expect(styles.padX).toBeGreaterThanOrEqual(16);
     expect(styles.padBottom).toBeGreaterThanOrEqual(16);
-    expect(styles.scrim).toBe(theme==='dark'?'rgba(0, 0, 0, 0.6)':'rgba(0, 0, 0, 0.4)');
+    expect(styles.scrim).toBe(theme==='dark'?'rgba(0, 0, 0, 0.72)':'rgba(0, 0, 0, 0.52)');
     if(width>=900){
       expect(bounds.width).toBe(440);
       expect(bounds.x*2+bounds.width).toBe(width);

@@ -80,7 +80,7 @@ for(const active of [false,true]){
     const options=page.locator('#todayPrefs');
     const visibility=async mode=>{
       await page.locator('#todayMore').click();
-      await options.locator('select[name=food]').selectOption(mode);
+      await options.locator('[name=food][value='+mode+']').check();
       await options.locator('button[type=submit]').click();
       await expect(options).toBeHidden();
     };

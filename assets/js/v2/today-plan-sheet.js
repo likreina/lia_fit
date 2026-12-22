@@ -1,3 +1,4 @@
+import {plural} from '../core.js';
 // Today preview uses the same plan and start action as the existing program card.
 import {locale,t,tr} from '../i18n.js';
 import {planWeightText} from './plan-weight-copy.js';
@@ -67,7 +68,7 @@ export function todayPlanSheet() {
     meta.replaceChildren(document.createTextNode(`${t('По программе')} · ${t('неделя {0}',preview.week)} · `),program,...coach);
     closeButton.textContent='×';
     closeButton.setAttribute('aria-label',t('Закрыть'));
-    startButton.textContent=start?.textContent||t('Начать тренировку');
+    startButton.textContent=t('Начать тренировку');
     startButton.hidden=!start||start.disabled;
     rows.replaceChildren(planList(preview.rows));
     sheet.showModal();
@@ -112,7 +113,8 @@ export function todayPlanSheet() {
     opener.setAttribute('aria-haspopup','dialog');
     opener.setAttribute('aria-controls',id);
     // Аудит D17: явная ссылка, план открывается без старта.
-    opener.append(textNode('span',t('Посмотреть план')));
+    const more=(plan?.rows.length||0)-4;
+    opener.append(textNode('span',more>0?t('+ ещё {0} {1}',more,plural(more,'упражнение','упражнения','упражнений')):t('Посмотреть план')));
     for(const signal of ['keydown','blur'])opener.addEventListener(signal,event=>event.currentTarget.removeAttribute('data-pointer-restore'));
     opener.addEventListener('click',open);
     source.after(opener);

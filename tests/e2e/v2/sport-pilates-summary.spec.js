@@ -9,7 +9,7 @@ const holds=s=>[{kind:'holds',items:[{s}]}];
 const testChannel=process.env.UX18_TEST_CHANNEL==='1';
 const route=testChannel?'/test/app/#sports':'/app/#sports';
 const init=async(page,lang,theme)=>{
-  await page.clock.setFixedTime(new Date('2026-12-14T13:00:00+03:00'));
+  await page.clock.setFixedTime(new Date('2026-12-13T13:00:00+03:00' /* воскресенье: записи 12–13 декабря в текущей неделе */));
   await page.route('**/*',r=>['localhost','127.0.0.1','api.github.com'].includes(new URL(r.request().url()).hostname)?r.fallback():r.abort());
   await page.addInitScript(({lang,theme})=>Object.assign(localStorage,{lia_lang:lang,lia_theme:theme,
     lia_tok:'test-token',lia_disc:'1',lia_onb:'later','t:lia_tok':'test-token','t:lia_disc':'1','t:lia_onb':'later'}),{lang,theme});

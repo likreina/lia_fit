@@ -47,8 +47,11 @@ test('390 · open exercise on first touch while search has focus',async({page})=
 test('U02 · keyboard access to every sport filter without horizontal scrolling',async({page})=>{
   await page.goto('/app/?demo#journal');
   const chips=page.locator('#jsp .chip');
-  // Аудит D21: на телефоне виды спорта открываются в листе «Фильтры»
-  if(await page.locator('.jfilt[data-period-sheet] > summary').isVisible()) await page.locator('.jfilt > summary').click();
+  // На компьютере вместо чипов список выбора: все виды доступны из него.
+  if(page.viewportSize().width>=1024){
+    expect(await page.locator('#jsport option').count()).toBeGreaterThan(3);
+    await page.setViewportSize({width:390,height:844});
+  }
   await expect(chips.last()).toBeVisible();
   expect(await chips.count()).toBeGreaterThan(3);
   await chips.first().focus();

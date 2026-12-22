@@ -212,6 +212,10 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   text-decoration:underline;
 }
 .pvo-goal { display:block; }
+#overview-analytics .pvo-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--s0); list-style:none; margin:0; padding:0; }
+#overview-analytics .pvo-days li { display:grid; grid-template-rows:64px auto; align-items:end; text-align:center; color:var(--mute); font-size:var(--caption); }
+#overview-analytics .pvo-days i { display:block; height:max(2px,var(--h)); background:var(--line); margin-block-end:var(--s0); }
+#overview-analytics .pvo-days i:not([style="--h:0.0%"]) { background:var(--acc); }
 #overview-analytics .pvo-active-days,
 #overview-analytics .pvo-metrics-range { margin-block:var(--s0) 0; }
 #overview-analytics #spall_h { margin-block-end:0; }

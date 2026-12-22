@@ -29,11 +29,11 @@ export function openLegacyFix() {
     ? `<tr><td class="d">${esc(dShort(r.date))}</td><td>${esc(r.from)}</td><td>${esc(r.from)}</td><td>${esc(gymName(r.to))}</td></tr>`
     : `<tr><td class="d">${esc(dShort(r.date))}</td><td>${esc(gymName(r.gym))}</td><td>${cell(r.from, r.fromWt !== r.toWt ? r.fromWt : '')}</td><td>${cell(r.to, r.fromWt !== r.toWt ? r.toWt : '')}</td></tr>`).join('')}</tbody></table>`;
   C.openFix({title: t('Уточнить {0} старых записей?', n), effect: ['Упражнения в залах HM, DDX, BF и болгарские с общим весом до 12.12.2026 (это Смит).', 'Исходные значения сохранятся в записи.', 'Сразу после изменения его можно отменить.'].map(x => t(x)).join(' '), html, rows}, () => {
-    if (!C.change(op, true)) { C.flash(t('Не удалось сохранить на устройстве')); return false; }
+    if (!C.change(op, true)) { C.flash(t('Не удалось сохранить на устройстве'),undefined,{kind:'err'}); return false; }
     C.flash(t('Уточнено записей: {0}', n), {label: t('Вернуть'), fn: () => {
       const k = fixApplicable(C.W(), undo, findRow);
       if (!k) { C.flash(t('Отменять нечего: эти записи уже изменены после уточнения')); return; }
-      if (!C.change(undo, true)) { C.flash(t('Не удалось сохранить на устройстве')); return; }
+      if (!C.change(undo, true)) { C.flash(t('Не удалось сохранить на устройстве'),undefined,{kind:'err'}); return; }
       C.flash(k < undo.ch.length ? t('Отмена выполнена для {0} из {1} записей. Остальные уже изменились.', k, undo.ch.length) : t('Уточнение отменено'));
     }});
     return true;
@@ -112,9 +112,9 @@ export function initProfile(ctx) {
     if (t.matches('[data-gt]')) { const f = t.closest('form'), tx = t.value === 'text'; f.querySelector('[data-gtx]').hidden = !tx; f.querySelector('[data-gtw]').hidden = t.value !== 'time'; for (const x of f.querySelectorAll('[data-gm],[data-gu]')) x.closest('.f').hidden = tx; return; }
     if (t.id === 'pf_rest') { lss('lia_restauto', t.checked ? '1' : '0'); C.flash(t.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'); }
     else if (t.id === 'pf_advice') { if (saveAdviceMode(t.value)) C.localReceipt('Сохранено');
-      else { t.value = adviceMode(); C.flash('Не удалось сохранить на устройстве'); } }
+      else { t.value = adviceMode(); C.flash('Не удалось сохранить на устройстве',undefined,{kind:'err'}); } }
     else if (t.id === 'pf_burn') { if (lss('lia_addburn', t.checked ? '1' : '0')) C.localReceipt('Сохранено');
-      else { t.checked = !t.checked; C.flash('Не удалось сохранить на устройстве'); } }
+      else { t.checked = !t.checked; C.flash('Не удалось сохранить на устройстве',undefined,{kind:'err'}); } }
   });
   renderProfile();
 }

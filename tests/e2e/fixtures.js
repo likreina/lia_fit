@@ -120,13 +120,9 @@ export async function workoutAction(page, selector) {
   return action;
 }
 
-// Аудит D21: на телефоне виды спорта журнала — в листе «Фильтры». Открывает лист, если чипы скрыты,
-// нажимает вид спорта и закрывает лист; на широком экране — обычное нажатие.
+// Виды спорта журнала: на телефоне и планшете — чипы, на компьютере — список выбора.
 export async function pickJournalSport(page, sport) {
   const chip = page.locator(`#jsp [data-jsp="${sport}"]`);
-  const sheet = page.locator('#journalPeriodSheet');
-  const viaSheet = !(await chip.isVisible());
-  if (viaSheet) { await page.locator('.jfilt > summary').click(); await expect(chip).toBeVisible(); }
-  await chip.click();
-  if (viaSheet) { await sheet.locator('.journal-period-close').click(); await expect(sheet).toHaveJSProperty('open', false); }
+  if (await chip.isVisible()) await chip.click();
+  else await page.locator('#jsport').selectOption(sport);
 }

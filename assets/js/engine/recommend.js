@@ -94,9 +94,10 @@ export function recommend(group, plan, ctx = {}) {
   if (ctx.estimatePlanned && !assist) {
     const e = historyEstimate(S, plan.rLo, n, st, toW, ctx.today || last.date);
     if (e) out.workingEstimate = {...e, prelim: group.level === 'presumed'};
-    if (e && ctx.adviceMode === 'progress' && group.level !== 'presumed') {
+    if (e && group.level !== 'presumed') {
+      // Оценка по кривой не снижает недавний рабочий вес, если план короче того, что на нём уже сделано.
       const t = historyProgressTarget(S, plan.rLo, n, toW, ctx.today || last.date);
-      if (t && t.w > e.w) out.progressTarget = t;
+      if (t && t.w > e.w && (ctx.adviceMode === 'progress' || n * plan.rLo <= t.volume)) out.progressTarget = {w: t.w, reps: t.reps, date: t.date, basedOnReps: t.basedOnReps};
     }
   }
   const stay = basis => ({v: wTop, basis: `${last.date}: ${basis}`, rule: 'stay'});
@@ -159,7 +160,8 @@ function historyProgressTarget(S, reps, n, toW, today) {
       .sort((a, b) => b.w - a.w || b.r - a.r).slice(0, n);
     if (series.length !== n || series.some(x => x.rir === 0)) continue;
     const r = Math.min(...series.map(x => x.r)), w = Math.min(...series.map(x => x.w));
-    if (r < reps) return {w, reps, date: session.date, basedOnReps: r};
+    if (r < reps) return {w, reps, date: session.date, basedOnReps: r,
+      volume: historySets(session, toW).filter(x => x.w >= w).reduce((sum, x) => sum + x.r, 0)};
     return null;
   }
   return null;
