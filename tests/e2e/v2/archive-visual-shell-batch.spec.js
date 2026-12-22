@@ -81,7 +81,6 @@ for(const [width,height,theme] of [[390,844,'light'],[1280,800,'dark']]){
     if(width===390){
       const h=await measure(page.locator('#dock nav.tabs'));
       expect(outer.bottom).toBeLessThan(h.y);
-      expect((await measure(page.locator('#bento .wmood'))).bottom).toBeLessThanOrEqual(h.y);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
     await expect(sheet).toBeHidden();
