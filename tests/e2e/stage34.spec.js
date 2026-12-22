@@ -212,9 +212,10 @@ test('программа: название и тренер меняются, п�
   await page.goto('/app/');
   const recorded=repo.data.workouts.find(w=>w.date===lastDate);
   expect(recorded).toBeTruthy();
-  await expect(page.locator('#ovtoday .ovplan')).toContainText('Тренировка записана');
-  await expect(page.locator('#ovtoday .today-completed-list a').first()).toHaveAttribute('href','#journal?workout='+encodeURIComponent(recorded.id));
-  await expect(page.locator('#ovtoday [data-pgstart]')).toHaveCount(0);
+  await expect(page.locator('#ovtoday .today-done')).toContainText('Сегодня тренировка записана');
+  await expect(page.locator('#ovtoday .today-done a').first()).toHaveAttribute('href','#journal?workout='+encodeURIComponent(recorded.id));
+  // Макет: под записанной тренировкой показан уже следующий день программы.
+  await expect(page.locator('#ovtoday [data-pgstart]')).toHaveCount(1);
 });
 
 test('поиск зала по стране и городу (OpenStreetMap)', async ({page, repo, errors}) => {

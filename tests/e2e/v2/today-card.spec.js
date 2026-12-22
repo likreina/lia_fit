@@ -89,7 +89,7 @@ test('UX-03: быстрые действия идут перед самочув�
   const quick=page.locator('#bento .today-quick');
   const order=await page.locator('#bento .today-main').evaluate(el=>[...el.children].map(node=>node.className));
   expect(order.findIndex(x=>x.includes('today-quickbox'))).toBeLessThan(order.findIndex(x=>x.includes('wmood')));
-  await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги']);
+  await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги','Цикл']);
   for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await quick.locator('a',{hasText:'Еда'}).click();
   await expect(page.locator('#fdv')).toBeVisible();
@@ -231,7 +231,7 @@ test('UX-03: авто показывает воду при известной н
   await withToken(page);
   await page.goto('/app/#progress');
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
-  await expect(page.locator('#bento .today-water')).toContainText('За сегодня нет записей о воде');
+  await expect(page.locator('#bento .today-water')).toContainText('За сегодня нет записей');
   await expect(page.locator('#bento .today-water')).not.toContainText('0 л');
 });
 

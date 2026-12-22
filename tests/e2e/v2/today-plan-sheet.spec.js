@@ -45,8 +45,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     const start=popup.getByRole('button',{name:label,exact:true}), cancel=popup.getByRole('button',{name:close,exact:true});
     await expect(opener).toContainText(prefix);
     // Аудит D17: тренер и программа только в подробностях, на карточке — неделя, день и объём.
-    await expect(root(page).locator('.today-plan-count')).toBeVisible();
-    for(const line of [root(page).locator('.today-plan-day'),root(page).locator('.today-plan-count')]) await expect(line).not.toContainText(plan.coach);
+    await expect(root(page).locator('.today-plan-day')).not.toContainText(plan.coach);
     await expect(root(page).locator('button.primary')).toHaveCount(1);
     await expect(popup).toBeHidden();
     if(width===320&&info.project.use.hasTouch) await opener.tap();

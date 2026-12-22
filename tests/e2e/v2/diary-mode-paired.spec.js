@@ -17,7 +17,7 @@ for(const multiple of [false,true]){
     const hero=page.locator('#ovtoday');
     const selection=()=>hero.evaluate(el=>({
       mode:el.dataset.todayState,sport:document.body.dataset.ctx,
-      links:[...el.querySelectorAll('.today-completed-list a')].map(a=>a.getAttribute('href'))
+      links:[...el.querySelectorAll('.today-done a')].map(a=>a.getAttribute('href'))
     }));
     // Record the live, unmodified default before either mode is changed.
     const baseline=await selection();
@@ -30,7 +30,7 @@ for(const multiple of [false,true]){
       await page.goto('/app/#progress');
     };
     await toggle('nutrition');await expect(hero).toHaveAttribute('data-today-state','nutrition');
-    await expect(page.locator('.today-completed-list li')).toHaveCount(2);
+    await expect(page.locator('.today-done-row')).toHaveCount(2);
     await expect(page.locator('.today-body-weight')).toContainText('62,25');
     await page.reload();await expect(hero).toHaveAttribute('data-today-state','nutrition');
     await toggle('training');
@@ -47,7 +47,7 @@ test('PS02 · view originating workout and measurement without changing the diar
   await withToken(page);await page.clock.setFixedTime(now);
   await page.addInitScript(()=>localStorage.setItem('lia_diary_mode','nutrition'));
   await page.goto('/app/#progress');
-  await page.locator('.today-completed-list a').click();
+  await page.locator('.today-done a').click();
   await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id','mode-view');
   await page.goBack();await expect(page.locator('#ovtoday')).toHaveAttribute('data-today-state','nutrition');
   await page.locator('.today-body-weight a').click();

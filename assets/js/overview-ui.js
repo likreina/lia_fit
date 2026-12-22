@@ -294,7 +294,7 @@ ${noData||!strengthDetails?'':`
 // Вода на «Сегодня»: стакан — 250 мл, всего стаканов по норме; кнопки пишут ту же запись, что и в дневнике питания.
 const todayWaterHTML=(ml,target,day,can)=>{
   const fmtMl=v=>v.toLocaleString(locale()),cups=Math.min(16,Math.ceil((target||2000)/250)),full=Math.floor(ml/250);
-  const note=(ml>0?t('{0} мл',fmtMl(ml)):t('За сегодня нет записей'))+(target?' · '+t('норма {0} мл',fmtMl(target)):'');
+  const note=(ml>0?t('{0} л',(ml/1000).toLocaleString(locale(),{maximumFractionDigits:2})):t('За сегодня нет записей'))+(target?' · '+t('норма {0} мл',fmtMl(target)):'');
   return `<section class="panel bwide today-water" aria-labelledby="today-water-title"><h3 id="today-water-title"><a href="#food?day=${esc(day)}&amp;view=water">Вода</a></h3>
     <p class="note">${esc(note)}</p>
     <div class="today-cups" aria-hidden="true">${Array.from({length:cups},(_,i)=>`<i${i<full?' class="on"':''}></i>`).join('')}</div>

@@ -72,15 +72,17 @@ for(const [width,height,theme] of [[390,844,'light'],[1280,800,'dark']]){
     const hero=page.locator('#ovtoday[data-today-state=planned]'), cta=hero.locator('button[data-pgstart]'),
       summary=hero.locator('.today-plan-open'),past=hero.locator('.today-past'),sheet=page.locator('#todayPlanSheet');
     await expect(hero).toBeVisible();await expect(cta).toHaveCount(1);
-    const outer=await measure(hero),inner=hero.locator(':scope > .ovplan');
+    const inner=hero.locator(':scope > .ovplan');
     await expect(inner).toHaveCSS('border-top-width','0px');
     await expect(inner).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-    expect((await measure(cta)).h).toBeGreaterThanOrEqual(52);
+    expect((await measure(cta)).h).toBeGreaterThanOrEqual(48); // высота главной кнопки по макету Figma
     expect((await measure(past)).h).toBeGreaterThanOrEqual(44);
     expect((await measure(summary)).h).toBeGreaterThanOrEqual(44);
     if(width===390){
       const h=await measure(page.locator('#dock nav.tabs'));
-      expect(outer.bottom).toBeLessThan(h.y);
+      // Макет: карточка программы выше экрана; главная кнопка доезжает над нижним меню.
+      await cta.evaluate(el=>el.scrollIntoView({block:'center'}));
+      expect((await measure(cta)).bottom).toBeLessThan(h.y);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
     await expect(sheet).toBeHidden();

@@ -19,8 +19,8 @@ test('две силовые за одну дату — две отдельные
 test('каждая тренировка показывает свои подходы, без сложения в одну', () => {
   const W = [w('morning', 'Ягодичный мост', 3), w('evening', 'Жим ногами', 4)];
   const {completed} = todayTrainingFacts(W, [], 'strength', day, wTon);
-  const sets = completed.map(c => c.details.find(d => /Подходы/.test(d))).sort();
-  assert.deepEqual(sets, ['Подходы: 3', 'Подходы: 4']);
+  const sets = completed.map(c => c.details.find(d => /подход/.test(d))).sort();
+  assert.deepEqual(sets, ['3 подхода', '4 подхода']);
 });
 
 test('архивная тренировка того же дня не попадает в сводку', () => {

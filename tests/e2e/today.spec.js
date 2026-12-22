@@ -141,9 +141,9 @@ test('после тренировки «Сегодня» показывает е
   await page.goto('/app/');
   const today=page.locator('#ovtoday');
   await expect(today).toHaveAttribute('data-today-state','done');
-  const rows=today.locator('.today-completed-list > li');
+  const rows=today.locator('.today-done-row');
   await expect(rows).toHaveCount(1);
-  await expect(rows.locator('.note')).toContainText('Объём: 3,4 т');
+  await expect(rows.locator('p')).toContainText('3,4 т');
   await expect(rows.getByRole('link')).toHaveAttribute('href','#journal?workout=w-2026-09-16');
   await expect(today.locator('.primary, img')).toHaveCount(0);
 });

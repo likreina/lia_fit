@@ -15,7 +15,7 @@ test('PS02 · explicit onboarding choice without sport; reversible setting prese
   await page.goto('/app/#progress');
   const hero=page.locator('#ovtoday'), reading=()=>hero.evaluate(el=>({
     state:el.dataset.todayState,context:document.body.dataset.ctx,
-    links:[...el.querySelectorAll('.today-completed-list a')].map(a=>a.getAttribute('href'))
+    links:[...el.querySelectorAll('.today-done a')].map(a=>a.getAttribute('href'))
   }));
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
   const before=await reading();expect(before.links).toContain('#journal?workout=mode-strength');
@@ -29,7 +29,7 @@ test('PS02 · explicit onboarding choice without sport; reversible setting prese
   await dialog.locator('button[type=submit]').click();await expect(dialog).toBeHidden();
   await expect(hero).toHaveAttribute('data-today-state','nutrition');
   await expect(hero.getByRole('link',{name:'Добавить еду'})).toHaveAttribute('href',/form=food/);
-  await expect(page.locator('.today-completed-list li')).toHaveCount(2);
+  await expect(page.locator('.today-done-row')).toHaveCount(2);
   await expect(page.locator('.today-body-weight')).toContainText('62,5');
   await page.goto('/app/#profile');
   const settings=page.locator('#settings_diary_mode');
@@ -53,7 +53,7 @@ test('PS02 · an active workout stays first in nutrition mode',async({page,repo,
   await page.goto('/app/#progress');
   const first=page.locator('.today-main > section').first();
   await expect(first).toHaveAttribute('data-today-state','live');
-  await expect(page.locator('.today-completed-list li')).toHaveCount(2);
+  await expect(page.locator('.today-done-row')).toHaveCount(2);
   await first.getByRole('button',{name:'Продолжить тренировку'}).click();
   await expect(page.locator('#lv [data-f=w]').first()).toHaveValue('40');
   expect(errors).toHaveLength(0);
