@@ -93,6 +93,8 @@ test('БАДы: предупреждение, добавление и отмет
   await page.locator('#sp_form button[type=submit]').click();
   await expect(page.locator('#sp_list')).toContainText('Витамин D');
   await expect(page.locator('#sp_today')).toContainText('Витамин D');
+  // Проверяем доступность сверху страницы: кнопка, уехавшая под липкую шапку, видна axe лишь полоской.
+  await page.evaluate(() => { scrollTo(0, 0); document.querySelector('#appView').scrollTop = 0; });
   expect((await axe(page)).violations).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('lia_supps'))).toContain('Витамин D');
 });
