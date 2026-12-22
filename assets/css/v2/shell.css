@@ -291,7 +291,7 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
   .today-table .today-adv { display:table-cell; width:40%; }
   .today-table small { display:none; }
 }
-.today-links { display:flex; flex-wrap:wrap; gap:0 var(--s2); }
+.today-links { display:flex; flex-wrap:wrap; gap:0 var(--s1); }
 .today-links > button { min-height:44px; padding:0; border:0; background:none; text-decoration:none; font-size:var(--caption); font-weight:600; color:var(--mute); }
 .today-links > .today-other { color:var(--acc-ink); }
 .today-program { margin-block-start:var(--s1); padding-block-start:var(--s1); border-top:1px solid var(--line); }
