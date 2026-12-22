@@ -142,6 +142,15 @@ export function riskBadge(ex) {
   const why = [...new Set(a.reasons.map(r => r.c.n))].join('; ');
   return ` <span class="risk ${a.level}" title="${esc((a.level === 'avoid' ? 'Может быть опасно: ' : 'С осторожностью: ') + why)}"><span aria-hidden="true">${a.level === 'avoid' ? '⛔' : '⚠'}</span> ${a.level === 'avoid' ? 'не рекомендуется' : 'осторожно'}<span class="sr">: ${esc(why)} (из раздела «Здоровье»)</span></span>`;
 }
+// Строкой на всю ширину карточки справочника: предупреждение и из-за чего оно.
+export function riskLine(ex) {
+  const ids = loadHealth().ids;
+  if (!ids.length || !ex) return '';
+  const a = assess(ex, ids);
+  if (!a.level) return '';
+  const why = [...new Set(a.reasons.map(r => r.c.n))].map(esc).join('</span>; <span>');
+  return `<p class="risk lrisk ${a.level}"><span aria-hidden="true">${a.level === 'avoid' ? '⛔' : '⚠'}</span> <span>${a.level === 'avoid' ? 'Не рекомендуется' : 'Осторожно'}</span>: <span>${why}</span></p>`;
+}
 // То же развёрнуто, для карточки упражнения: что именно и откуда (раздел «Особенности здоровья»)
 export function riskNote(ex) {
   const ids = loadHealth().ids;

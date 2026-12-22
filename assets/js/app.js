@@ -257,6 +257,10 @@ else if(isTestBuild){const b=document.createElement('div');b.className='demobar 
   b.innerHTML=`<div class="wrap"><p><b>Тестовая версия.</b> <span class="dbx">Записи хранятся отдельно от основного дневника.</span></p><a class="primary" href="${esc(STABLE_APP)}">Основная версия</a></div>`;
   $('#appView').prepend(b)}
 const ls={read:k=>{try{return {ok:true,value:localStorage.getItem(k)}}catch(e){return {ok:false}}},get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+// «⋯» в шапке «Журнала» открывает переключатель вида, даты, действия и отчёт программы; выбор запоминается на устройстве.
+const journalTools=open=>{$('#tab-journal').classList.toggle('jtools',open);$('#journalMore').setAttribute('aria-expanded',String(open))};
+journalTools(ls.get('lia_jtools')==='1');
+$('#journalMore').addEventListener('click',()=>{const open=!$('#tab-journal').classList.contains('jtools');journalTools(open);ls.set('lia_jtools',open?'1':'0')});
 const syncUI=createDiarySyncUI({query:$,root:document,isDemo,tr,openOv,closeOv,
   getPersistence:()=>persistence,getShell:()=>shell,getRepo:()=>GH.r,
   confirmReplace:message=>confirm(message),

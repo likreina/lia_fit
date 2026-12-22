@@ -28,7 +28,7 @@ export function renderJournalPanel({query:$,setHTML,workouts:W,profile:PR,jSp,jA
   $('#jsp').hidden=spIn.length<2;
   const ALL=[...(jSp==='all'||jSp==='strength'?sorted:[]),...(jSp==='strength'?[]:AC.filter(a=>jSp==='all'||a._sp===jSp))].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   const jl=ALL.filter(w=>(!jf||w.date>=jf)&&(!jt||w.date<=jt));
-  journalMonthSelect($('#jmonth'),ALL,jf,jt);
+  journalMonthSelect($('#jmonth'),ALL,jf,jt,jAll?'':String(typeof today==='function'?today():today||'').slice(0,7));
   const filterKey=jSp+'|'+jf+'|'+jt;
   if(openFor!==filterKey){openFor=filterKey;openWeeks=JOURNAL_PREVIEW_WEEKS;}
   const weekOf=w=>journalCivilWeek(w.date)?.start??'';

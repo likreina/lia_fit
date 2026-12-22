@@ -11,6 +11,7 @@ for(const [lang,theme,width] of [['ru','dark',320],['de','light',390]]){
     },[lang,theme]);
     await page.goto('/app/#library');
     await expect(page.locator('#splash')).toHaveCount(0);
+    if(await page.locator('#libraryFilterToggle').isVisible())await page.locator('#libraryFilterToggle').click(); // на телефоне мышцы — внутри «Фильтры»
     const picker=page.locator('#lpick'), summary=picker.locator('summary');
     const start=await summary.boundingBox();
     if(!await picker.evaluate(n=>n.open)) await summary.press('Enter');

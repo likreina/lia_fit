@@ -1,6 +1,9 @@
 /* Archive 04, program overview and next scheduled day only. */
 #pg_body .ux08-overview, #pg_body .ux08-queue { display:grid; gap:16px; align-items:start; min-width:0; }
-#pg_body .ux08-overview > .pghead, #pg_body .ux08-queue > .panel { margin:0; min-width:0; overflow-wrap:anywhere; }
+#pg_body .ux08-overview > .pgkpibox, #pg_body .ux08-queue > .panel { margin:0; min-width:0; overflow-wrap:anywhere; }
+/* Показатели программы — плитки без общей подложки. */
+#pg_body .pgkpibox { padding:0; border:0; background:none; }
+#pg_body .pgkpibox .pgkpi { margin:0; }
 /* Keep all three destinations at one location, outside view-specific panels. */
 #pg_body > .pgtabs { margin:0 0 var(--s2,16px); inline-size:100%; }
 #pg_body > .pgtabs button { flex:1; min-inline-size:0; min-block-size:44px; white-space:normal; overflow-wrap:anywhere; }
@@ -45,11 +48,8 @@
 #pg_body .ux08-empty .primary { width:min(100%,320px); min-height:52px; }
 @media (min-width:1024px) {
   #pg_body .ux08-overview { grid-template-columns:minmax(0,1.6fr) minmax(336px,1fr); }
-  #pg_body .ux08-overview > .pghead { grid-area:1 / 2; position:sticky; top:24px; }
+  #pg_body .ux08-overview > .pgkpibox { grid-area:1 / 2; position:sticky; top:24px; }
   #pg_body .ux08-queue { grid-area:1 / 1; }
-  #pg_body .ux08-overview > .pghead .pgkpi {
-    gap:8px;
-  }
 }
 
 /* The Programs header, settings and report share the same horizontal grid. */
@@ -84,9 +84,9 @@
 }
 #tab-program [data-help=program] { min-width:var(--tap,44px); min-height:var(--tap,44px); }
 #pg_modehint { margin-block:var(--s1,8px) var(--s2,16px); }
-#pg_body .pghead .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
+#pg_body .pgkpibox .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
 @media (min-width:800px) {
-  #pg_body > .pghead .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #pg_body > .pgkpibox .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 @media (min-width:1024px) {
   html[data-tab=program] #sectionHead, #tab-program { padding-inline:24px; }

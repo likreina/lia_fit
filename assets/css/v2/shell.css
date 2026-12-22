@@ -724,7 +724,6 @@ html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
 #bento .today-meals a.today-wide { display:flex; align-items:center; justify-content:center; min-height:44px; font-size:var(--fs-15); font-weight:600; text-decoration:none; }
 @media (max-width:1023px) {
   html[data-tab=progress] #today-date { font-size:var(--caption); }
-  html[data-tab=progress] #sectionTitle { font-size:var(--fs-34); line-height:41px; }
   html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:var(--s2); }
   html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionRow { flex-wrap:wrap; }
   html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionHeading { flex:1 0 100%; }
@@ -752,4 +751,58 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 }
 @media (min-width:1024px) {
   #main > .band, #sectionHead, html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:40px; }
+}
+
+/* «Программы» по макету Figma («Тренировки · Программы · iPhone») */
+#tab-program > .wrap { display:flex; flex-direction:column; gap:var(--s2); }
+#tab-program > .wrap > * { margin-block:0; min-width:0; }
+#tab-program #pg_body { order:-1; display:flex; flex-direction:column; gap:var(--s2); }
+#tab-program #pg_body > * { margin:0; }
+#tab-program .pghead { display:flex; flex-direction:column; gap:12px; padding:var(--s2); border:0; border-radius:var(--rl); }
+#tab-program .pghead > * { margin:0; }
+#tab-program .pgbadge { margin:0; color:var(--ok); font-size:var(--fs-12); font-weight:600; text-transform:uppercase; }
+#tab-program .pghead h3 { margin:0; font-size:var(--fs-20); font-weight:700; overflow-wrap:anywhere; }
+#tab-program .pgmeta { font-size:var(--caption); }
+#tab-program .pgprog { display:grid; gap:12px; margin:0; }
+#tab-program .pgprog p { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1); margin:0; font-size:var(--caption); }
+#tab-program .pgprog p span { color:var(--mute); }
+#tab-program .pgprog .fbar { display:block; height:6px; }
+#tab-program .pgprog .fbar i { background:var(--ink); }
+.pgweeks { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; padding:0; list-style:none; }
+.pgweeks li { display:flex; align-items:center; justify-content:center; min-height:36px; border:1px solid transparent; border-radius:var(--rl); background:var(--card2); font-size:var(--caption); font-weight:600; }
+.pgweeks li.done { background:var(--ink); color:var(--card); }
+.pgweeks li.light { border:1px dashed var(--mute); }
+.pgweeks li.cur { border:2px solid var(--acc); color:var(--acc-ink); }
+#tab-program .pgsec { margin:0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+#tab-program .pgdays { padding:var(--s0) var(--s2); border:0; border-radius:var(--rl); }
+.pgday + .pgday { border-top:1px solid var(--line); }
+.pgday > summary, .pgfin > summary { display:flex; align-items:center; gap:12px; min-height:44px; padding-block:12px; list-style:none; cursor:pointer; }
+.pgday > summary::-webkit-details-marker, .pgfin > summary::-webkit-details-marker { display:none; }
+.pgday > summary::after, .pgfin > summary::after { content:"›"; margin-inline-start:auto; color:var(--mute); font-size:var(--fs-20); }
+.pgday[open] > summary::after, .pgfin[open] > summary::after { transform:rotate(90deg); }
+.pgday > summary > span, .pgfin > summary > span { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.pgday > summary b, .pgfin > summary b { font-size:var(--body); font-weight:600; }
+.pgday > summary em { margin-inline-start:var(--s1); color:var(--acc-ink); font-size:var(--fs-13); font-style:normal; }
+.pgday > summary > span > span, .pgfin > summary > span > span { color:var(--mute); font-size:var(--caption); }
+.pgday ol { margin:0 0 12px; padding-inline-start:20px; font-size:var(--caption); }
+.pgday li { padding-block:6px; }
+.pgday li b { float:inline-end; }
+.pgfin { padding-inline:var(--s2); border-radius:var(--rl); background:var(--card); }
+.pgfin > .panel { padding-inline:0; border:0; }
+#tab-program #pg_import:not([open]) > summary { justify-content:center; min-height:48px; border:1px solid var(--ink); border-radius:var(--rs); font-weight:600; list-style:none; }
+#tab-program .pgprog p b { font-size:var(--caption); font-weight:600; }
+#tab-program .pgprog > p { width:100%; }
+#tab-program .pgprog .fbar { width:100%; border-radius:var(--rs); background:var(--line); overflow:hidden; }
+#tab-program .pgprog .fbar i { display:block; height:6px; }
+#tab-program .pgdays > details.pgday { margin:0; padding:0; border-width:0 0 0; background:none; }
+#tab-program .pgdays > details.pgday + details.pgday { border-block-start-width:1px; }
+#tab-program #pg_import:not([open]) { padding:0; border:0; background:none; }
+
+/* Отступы между блоками по макетам: 16 px на телефоне и iPad. */
+@media (max-width:1023px) {
+  #subnav[data-group=train] #subw { margin-block:var(--s2) var(--s1); }
+  html[data-tab=journal] #tab-journal .journalToolbar > #jsp:not([hidden]) { margin-block:0 var(--s1); }
+  html[data-tab=journal] #tab-journal > .wrap, #tab-program > .wrap { padding-block-start:var(--s1); }
+  html[data-tab=progress] #sectionHead { padding-block-end:var(--s2); }
+  html[data-tab=progress] #sectionHead .sectionRow { row-gap:var(--s2); }
 }

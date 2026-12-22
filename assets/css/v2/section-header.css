@@ -27,7 +27,7 @@
 /* У старого логотипа в main.css жёстко заданы 17px до 360px. */
 @layer ovr {
   @media (max-width:360px) {
-    #sectionHead #sectionTitle { font-size:var(--title) !important; }
+    #sectionHead #sectionTitle { font-size:var(--fs-34) !important; }
     #sectionHead:is(.nested,.compact) #sectionTitle { font-size:var(--section) !important; }
   }
 }
@@ -36,6 +36,10 @@
   line-height:var(--s3);
 }
 #sectionHead.nested #sectionTitle { overflow-wrap:anywhere; }
+/* Крупный заголовок по макетам Figma на телефоне и iPad. */
+@media (max-width:1023px) {
+  #sectionHead:not(.nested):not(.compact) #sectionTitle { font-size:var(--fs-34); line-height:41px; }
+}
 #sectionHead .sectionHeading .caption { display:block; }
 #sectionHead .sectionHeading [hidden], #sectionHead.compact .sectionHeading .caption,
 #sectionHead.compact #sectionSport { display:none; }

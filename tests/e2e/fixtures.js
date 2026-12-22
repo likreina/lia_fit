@@ -34,6 +34,13 @@ export const test = base.extend({
     });
     await use(repo);
   },
+  // Даты, действия и отчёт «Журнала» открываются по «⋯»; сценарии про них начинают с открытыми инструментами.
+  // Закрытое состояние по умолчанию проверяет journal-tools.spec.js.
+  journalTools: [async ({page}, use) => {
+    await page.addInitScript(() => { // тестовая сборка /test/ хранит ключи с приставкой t:
+      try { const key = (location.pathname.startsWith('/test/') ? 't:' : '') + 'lia_jtools'; if (localStorage.getItem(key) === null) localStorage.setItem(key, '1'); } catch (e) { /* хранилище недоступно */ } });
+    await use();
+  }, {auto: true}],
   // ошибки JS на странице валят тест
   errors: async ({page}, use) => {
     const errors = [];
@@ -101,7 +108,11 @@ export async function openProfileActions(page) {
 // Архивная шапка журнала оставляет одну основную кнопку; старт — в меню.
 export async function startJournalWorkout(page) {
   const start = page.locator('#jlive');
-  if (!(await start.isVisible())) await page.locator('#tab-journal .jhead .xmore summary').click();
+  if (!(await start.isVisible())) {
+    const menu = page.locator('#tab-journal .jhead .xmore summary');
+    if (!(await menu.isVisible())) await page.locator('#journalMore').click(); // действия журнала спрятаны за «⋯» в шапке
+    await menu.click();
+  }
   await expect(start).toBeVisible();
   await start.click();
 }

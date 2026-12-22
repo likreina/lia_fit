@@ -83,6 +83,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
+<button type="button" id="journalMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="tab-journal">⋯</button>
 <button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden>⋯</button>
 <button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden>⋯</button>
 <div id="routeMenu" class="menu" role="menu" aria-labelledby="routeMore" hidden>
@@ -142,9 +143,10 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-library" hidden><div class="wrap">
   <h2>Справочник упражнений</h2>
-  <div class="chips lsp" role="group" aria-label="Раздел справочника"><button type="button" class="chip" data-lsp="ex" aria-pressed="true">Силовые упражнения</button><button type="button" class="chip" data-lsp="sp" aria-pressed="false">Виды спорта</button></div>
+  <div class="chips lsp" role="group" aria-label="Раздел справочника"><button type="button" class="chip" data-lsp="ex" aria-pressed="true"><span class="lsp-long">Силовые упражнения</span><span class="lsp-short">Силовые</span></button><button type="button" class="chip" data-lsp="sp" aria-pressed="false">Виды спорта</button></div>
+  <div class="lfilters">
     <div class="lbar" id="lbar">
-      <input id="lq" type="search" placeholder="Поиск" aria-label="Поиск по справочнику">
+      <input id="lq" type="search" placeholder="Найти упражнение" aria-label="Поиск по справочнику">
       <select id="leq" aria-label="Оборудование"></select>
       <select id="llv" aria-label="Сложность техники"><option value="">Любая сложность</option><option value="beg">Начальная</option><option value="mid">Средняя</option><option value="adv">Высокая</option></select>
       <select id="ldone" aria-label="Показывать">
@@ -156,6 +158,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <summary>Мышцы <small id="lpsum">все</small></summary>
     <div class="lpwrap"><div class="lbody" id="lbody"></div><div class="lpgroups" id="lmus" role="group" aria-label="Мышцы"></div></div>
   </details>
+  </div>
+  <div class="chips ldchips" id="ldchips" role="group" aria-label="Показывать"></div>
   <p class="note" id="lcount" aria-live="polite"></p>
   <div class="lgrid" id="llist"></div>
   <section class="panel lsports" id="lsports" aria-labelledby="arh" style="margin-top:16px" hidden><h3 id="arh">Виды спорта</h3><p class="note">Выбери вид спорта, чтобы посмотреть технику. Расход калорий оцениваем по весу и виду нагрузки. Если указаны калории с часов, используем их.</p><details class="panel pg-sport-panel" id="swim_reference"><summary>Техника плавания</summary>

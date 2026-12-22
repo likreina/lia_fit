@@ -43,7 +43,10 @@ for(const [width,height,lang,theme,caption] of [
     // первая запись журнала начинается выше, чем раньше: на 360×640 — не ниже 300 px (критерий D21)
     if(width===320){
       await page.setViewportSize({width:360,height:640});
+      // меряем обычный вид: даты и действия спрятаны за «⋯» в шапке
+      await page.locator('#journalMore').click();
       const first=await page.locator('#wk [data-card]').first().boundingBox();
+      await page.locator('#journalMore').click();
       // По макету «Журнал» над списком стоят чипы видов спорта (6 видов — в три ряда), поэтому порог выше прежних 300 px (D21).
       expect(first.y).toBeLessThanOrEqual(400);
       await page.setViewportSize({width,height});

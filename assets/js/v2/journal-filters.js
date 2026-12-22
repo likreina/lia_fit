@@ -22,20 +22,23 @@ export function journalSportSelect(select,options,value){
   fill(select,options.map(([key,label])=>[key,tr(label)]),value);
 }
 
-export function journalMonthSelect(select,records,from,to){
+// Пока период не выбран, в поле стоит текущий месяц (макет «Журнал»): в свёрнутом списке видны именно его недели.
+let allTime=false;
+export function journalMonthSelect(select,records,from,to,month=''){
   if(!select)return;
   const months=[...new Set(records.map(w=>String(w.date||'').slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)))];
   const current=months.find(m=>{const [a,b]=bounds(m);return a===from&&b===to});
   const custom=!current&&(from||to);
   select.hidden=!months.length;
   fill(select,[['',tr('Всё время')],...(custom?[['custom',tr('Свои даты')]]:[]),...months.map(m=>[m,monthName(m)])],
-    current||(custom?'custom':''));
+    current||(custom?'custom':!allTime&&months.includes(month)&&String(records[0]?.date).slice(0,7)===month?month:''));
 }
 
 export function bindJournalSelects({query:$,render,setSport,setExpanded}){
   $('#jsport')?.addEventListener('change',e=>{setSport(e.target.value);setExpanded(false);render()});
   $('#jmonth')?.addEventListener('change',e=>{
     if(e.target.value==='custom')return;
+    allTime=!e.target.value;
     const [from,to]=e.target.value?bounds(e.target.value):['',''];
     $('#jf').value=from;$('#jt').value=to;setExpanded(false);
     $('#jf').dispatchEvent(new Event('change'));

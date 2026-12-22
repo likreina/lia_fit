@@ -18,6 +18,7 @@ test.describe('справочник', () => {
   test('выбор мышц: упражнения на них, самые подходящие сверху', async ({page, repo, errors}) => {
     await page.goto('/app/#library');
     // на телефоне выбор мышц свёрнут
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click(); // на телефоне мышцы — внутри «Фильтры»
     if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lmus [data-lm=gmed]').click();
     await expect(page.locator('#lpsum')).toHaveText('Средняя ягодичная');
@@ -27,8 +28,9 @@ test.describe('справочник', () => {
     await expect(first.locator('.lroles div').first()).toContainText('Основные')
     await expect(first.locator('.mchip.on')).toContainText('Средняя ягодичная');
     for (const card of (await page.locator('#llist .lcard').all()).slice(0, 10)) await expect(card.locator('.mchip.on')).toHaveCount(1);
-    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click();
-    await page.locator('#ldone').selectOption('done');
+    // на телефоне выбор списка — чипами, на широком экране — списком
+    if (await page.locator('#ldchips').isVisible()) await page.locator('#ldchips [data-v=done]').click();
+    else await page.locator('#ldone').selectOption('done');
     for (const card of await page.locator('#llist .lcard').all()) await expect(card).toHaveClass(/done/);
     await page.locator('#lreset').click();
     await expect(page.locator('#lmus [aria-pressed=true]')).toHaveCount(0);
@@ -38,6 +40,7 @@ test.describe('справочник', () => {
     await withToken(page);
     await page.goto('/app/#library');
     await expect(page.locator('#st')).toContainText('Сохранено');
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click(); // на телефоне мышцы — внутри «Фильтры»
     if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lq').fill('фронтальный');
     await page.locator('#llist .lcard [data-ladd]').first().click();
@@ -50,6 +53,7 @@ test.describe('справочник', () => {
     await page.locator('#form button[type=submit]').click();
     await expect.poll(() => repo.data.workouts.some(w => w.items.some(i => i.ex === 'Фронтальный присед' && i.w === 30))).toBe(true);
     await page.goto('/app/#library');
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click(); // на телефоне мышцы — внутри «Фильтры»
     if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lq').fill('фронтальный');
     await expect(page.locator('#llist .lcard').first()).toHaveClass(/done/);
@@ -58,6 +62,7 @@ test.describe('справочник', () => {
 
 test('схема тела: нажатие на мышцу выбирает её, на «Мышцах» — тепловая карта', async ({page, repo, errors}) => {
   await page.goto('/app/#library');
+  if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click(); // на телефоне мышцы — внутри «Фильтры»
   if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
   await page.locator('#lbody [data-bm=glutes]').first().click();
   await expect(page.locator('#lmus [data-lm=glutes]')).toHaveAttribute('aria-pressed', 'true');
