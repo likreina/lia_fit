@@ -82,7 +82,7 @@
 #lv .ux04 .lv-finish-link {
   min-inline-size:44px;
   color:var(--ink); border:1px solid var(--ink); background:transparent; border-radius:var(--r);
-  padding:0 var(--s1); font-weight:600; font-size:var(--lv-caption); line-height:18px; font-family:var(--text); white-space:nowrap;
+  padding:0 8px; font-weight:600; font-size:var(--lv-caption); line-height:18px; font-family:var(--text); white-space:nowrap;
 }
 #lv .ux04 .lv-exercise-strip {
   grid-area:strip; display:flex; gap:8px; align-items:start; min-width:0;
