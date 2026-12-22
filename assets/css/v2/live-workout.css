@@ -110,6 +110,15 @@
 #lv .ux04 .lv-details .lvwatch { margin:0; }
 #lv .ux04 .lv-details input:not([type=checkbox]), #lv .ux04 .lv-details select { min-height:44px; }
 #lv .ux04 .lv-gym-lock { margin:0; }
+#lv .ux04 .lvsh { margin:0; font-size:var(--section); font-weight:600; line-height:1.3; }
+#lv .ux04 .lvseg { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); padding:4px; border-radius:var(--r); background:var(--line); }
+#lv .ux04 .lvseg button { min-height:44px; min-width:0; padding:0 2px; border:1px solid transparent; border-radius:var(--r); background:none; color:var(--ink); font-size:var(--caption); }
+#lv .ux04 .lvseg button[aria-pressed=true] { background:var(--card); font-weight:700; }
+#lv .ux04 .lvra { justify-content:space-between; min-height:44px; flex-direction:row-reverse; }
+#lv .ux04 .lvra input { appearance:none; flex:none; position:relative; width:52px; height:32px; margin:0; padding:0; border:0; border-radius:var(--r-pill); background:var(--line); cursor:pointer; }
+#lv .ux04 .lvra input::after { content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:var(--r-pill); background:var(--card); }
+#lv .ux04 .lvra input:checked { background:var(--up); }
+#lv .ux04 .lvra input:checked::after { left:23px; }
 #lv .ux04 #lv_err:empty { display:none; }
 #lv .ux04 .lvl { padding:0; }
 #lv .ux04 .lvx { min-width:0; padding:0; background:transparent; overflow-wrap:anywhere; }

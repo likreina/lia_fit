@@ -806,6 +806,8 @@ function syncRestControls() {
   }
   control.value=String(seconds);control.disabled=!enabled;
   $('#lv_ra').checked=enabled;
+  // Сегменты повторяют варианты списка; значение и сохранение остаются у списка.
+  $('#lv_rest_seg').innerHTML=[...control.options].map(o=>`<button type="button" data-restset="${esc(o.value)}" aria-pressed="${o.selected}"${enabled?'':' disabled'}>${esc(o.textContent)}</button>`).join('');
 }
 
 export function openLive() {
@@ -1072,6 +1074,12 @@ export function initLive(ctx) {
       $('#lv_say').textContent=tr('Настройки тренировки не сохранены. Попробуй ещё раз.');
     }
     syncRestControls();
+  });
+  $('#lv_rest_seg').addEventListener('click',e=>{
+    const b=e.target.closest('[data-restset]');if(!b)return;
+    const control=$('#lv_rl'), value=b.dataset.restset;
+    control.value=value;control.dispatchEvent(new Event('change',{bubbles:true}));
+    $(`#lv_rest_seg [data-restset="${value}"]`)?.focus({preventScroll:true});
   });
   $('#lv_ra').addEventListener('change',e=>{
     const enabled=e.target.checked;

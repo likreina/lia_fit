@@ -202,7 +202,7 @@ export function mountWorkoutLayout() {
   const gymTip=node('p','lv-gym-lock note');gymTip.hidden=true;
   const nameLabel=node('label','f');nameLabel.textContent=tr('Название тренировки');
   const nameField=node('input','','lv_name_edit');nameField.maxLength=80;nameField.autocomplete='off';nameLabel.append(nameField);
-  panel.prepend(nameLabel,gym,gymTip);panel.append(watch);
+  panel.prepend(panel.querySelector('.lvsh'),nameLabel,gym,gymTip);panel.append(watch);
   details.append(settings);
   settings.open=false;
   settings.addEventListener('toggle',()=>{

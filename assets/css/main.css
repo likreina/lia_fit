@@ -254,6 +254,7 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;borde
   .seg button{font-size:13px;padding:0 2px;white-space:nowrap}
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.stats>div>span{font-size:11px;line-height:1.3;display:block}
   .dfoot .acts{flex-direction:column-reverse;width:100%}.dfoot .primary{min-height:50px}
+  .dfoot button[data-close]{border-color:transparent;background:none;color:var(--acc-ink)}
 }
 @media(max-width:600px){table{font-size:13px}.bform{grid-template-columns:repeat(2,minmax(0,1fr))}.jbar label.f{width:calc(50% - 7px)}.jbar .note{margin:0;width:100%}.panel{padding:16px;border-radius:20px}}
 
