@@ -1,5 +1,5 @@
 /* Archive 03: read-only plan preview, opening from the planning card. */
-#ovtoday[data-today-state=planned] .today-plan-open {
+#ovtoday .today-plan-open {
   display:flex;
   align-items:center;
   justify-content:flex-start;

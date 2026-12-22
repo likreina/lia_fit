@@ -665,3 +665,80 @@ html.kbopen #dock .actbar, html:has(.ov.on) #dock .actbar { display:none; }
   @media(max-width:359px) { #subnav[data-group=train] #subw a { font-size:var(--nav-label); letter-spacing:-.01em; padding:0 2px; } }
   #subnav[data-group=train] #subw a[aria-current=page] { background:var(--seg-on); color:var(--ink); font-weight:600; }
 }
+
+/* «Сегодня» по макету Figma («Сегодня · iPhone», «Сегодня · Desktop») */
+html[data-tab=progress] #bento :is(.today-main,.today-aside) { gap:var(--s2); }
+html[data-tab=progress] #bento .panel { padding:var(--s2); border:0; border-radius:var(--rl); }
+html[data-tab=progress] #bento .panel h3 { margin:0; font-family:var(--text); font-size:var(--fs-17); font-weight:600; line-height:1.25; letter-spacing:normal; }
+html[data-tab=progress] #bento .panel h3 a { display:inline-flex; align-items:center; color:inherit; text-decoration:none; }
+html[data-tab=progress] #bento :is(.today-quickbox,.today-water,.today-meals,.today-week,.today-mood) { display:flex; flex-direction:column; align-items:stretch; gap:14px; }
+html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
+.today-weekbar .today-head { margin-block-end:12px; }
+.today-weekbar .note { font-size:var(--caption); }
+#bento .today-bar { display:block; height:6px; border-radius:var(--rs); background:var(--line); overflow:hidden; }
+#bento .today-bar > i { display:block; height:6px; border-radius:var(--rs); }
+.today-done { display:grid; gap:var(--s1); margin-block:12px 0; padding:14px; border-radius:var(--rl); background:var(--ok-soft); }
+.today-done-row { display:flex; align-items:center; gap:12px; }
+.today-done-row p { flex:1; min-width:0; display:grid; gap:2px; margin:0; overflow-wrap:anywhere; font-size:var(--fs-13); line-height:1.25; }
+.today-done-row b { color:var(--ok); font-size:var(--fs-15); font-weight:600; }
+.today-done-row a { display:inline-flex; flex:none; align-items:center; gap:4px; min-height:44px; color:var(--acc-ink); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+#ovtoday > .ovplan { --sh1:none; margin:0; padding:0; border:0; background:none; }
+#ovtoday > .today-done + .ovplan { margin-block-start:12px; padding-block-start:12px; border-top:1px solid var(--line); }
+#ovtoday .ovplan .ovpk { margin:0; font-size:var(--fs-13); line-height:1.25; }
+#ovtoday .ovpgo { margin:0; width:100%; min-height:48px; font-size:var(--fs-15); font-weight:600; }
+#ovtoday .today-next { font-size:var(--fs-13); }
+#ovtoday[data-today-state] .today-plan-day { margin-block:12px 0; font-size:var(--fs-20); font-weight:700; line-height:1.25; }
+#ovtoday .today-deload { display:inline-block; margin:12px 0 0; padding:6px 10px; border-radius:var(--rs); background:var(--card2); font-size:var(--fs-13); font-weight:500; line-height:1.25; }
+#ovtoday .today-table { margin:var(--s1) 0 0; }
+#ovtoday .today-table th { padding-block:4px 12px; font-size:var(--fs-12); }
+#ovtoday .today-table td { padding-block:12px; font-size:var(--fs-15); font-weight:500; line-height:1.25; }
+#ovtoday .today-table td b { font-weight:600; }
+#ovtoday .today-table small, #ovtoday .today-table .today-adv { margin-block-start:2px; font-size:var(--fs-13); font-weight:400; }
+#ovtoday .today-table tbody tr:last-child td { border-bottom:0; }
+#ovtoday .today-plan-open { margin:0 0 12px; min-height:28px; color:var(--mute); font-size:var(--fs-13); font-weight:400; text-decoration:none; }
+#ovtoday .today-plan-open::after { content:none; }
+#ovtoday .today-links { gap:4px 20px; margin-block-start:var(--s1); }
+#ovtoday .today-links > button { font-size:var(--fs-15); }
+#ovtoday .today-program { margin-block-start:var(--s1); padding-block-start:12px; }
+#ovtoday .today-program p { margin-block-end:12px; font-size:var(--fs-13); }
+#bento .today-quick > :is(a,button) { padding-inline:var(--s2); border-radius:var(--r-pill); font-size:var(--caption); font-weight:600; }
+#bento .wmood :is(a,.wmore) { color:var(--acc-ink); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+#bento .today-week dl { gap:var(--s1); margin:0; }
+#bento .today-week dl > div { padding:12px; border-radius:var(--rl); background:var(--card2); }
+#bento .today-week dd { font-size:var(--fs-20); }
+#bento .today-week dt { font-size:var(--fs-13); }
+#bento .today-record-link { display:grid; gap:12px; padding:0; border:0; }
+#bento .today-record-main { gap:2px; }
+#bento .today-record-main > small { font-size:var(--fs-12); font-weight:600; }
+#bento .today-record-main > b { font-size:var(--fs-15); font-weight:600; }
+#bento .today-record-action { display:flex; gap:4px; align-items:center; min-height:44px; font-size:var(--fs-15); }
+#bento .today-water .note, #bento .today-meals .note { margin:0; font-size:var(--caption); }
+.today-cups { display:flex; gap:6px; }
+.today-cups > i { flex:1; min-width:0; height:28px; border:1px solid var(--line); border-radius:var(--rs); background:var(--card2); }
+.today-cups > i.on { border-color:var(--ink); background:var(--ink); }
+.today-water-add { display:flex; gap:var(--s1); }
+.today-water-add > button { flex:1; min-height:44px; font-size:var(--fs-15); font-weight:600; }
+#bento .today-meals a.today-wide { display:flex; align-items:center; justify-content:center; min-height:44px; font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+@media (max-width:599px) {
+  html[data-tab=progress] #today-date { font-size:var(--caption); }
+  html[data-tab=progress] #sectionTitle { font-size:var(--fs-34); line-height:41px; }
+  html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:var(--s2); }
+  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionRow { flex-wrap:wrap; }
+  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionHeading { flex:1 0 100%; }
+  html[data-tab=progress] #sectionSport:not([hidden]) { flex:1; min-width:0; }
+  html[data-tab=progress] #sectionSport :is(select,button) { width:100%; }
+  html[data-tab=progress] #sectionSport:not([hidden]) ~ #todayMore { margin-inline-start:0; }
+}
+#appView #bento .panel :is(h3,h3 a) { font-size:var(--fs-17); }
+#ovtoday[data-today-state] .today-plan-open { margin:0 0 12px; min-height:28px; color:var(--mute); font-size:var(--fs-13); font-weight:400; line-height:1.25; text-decoration:none; }
+@media (max-width:599px) {
+  html[data-tab=progress] #sectionHead #sectionSport:not([hidden]) { order:1; }
+  html[data-tab=progress] #sectionHead #sectionSport:not([hidden]) ~ #todayMore { order:2; }
+  html[data-tab=progress] #sectionHead #sectionSport > * { width:100%; max-width:none; }
+}
+#ovtoday[data-today-state] .today-plan-open::after { content:none; }
+html[data-tab=progress] #bento { gap:var(--s2); }
+#appView #bento .wmood { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+#appView #bento .wmood > * { margin:0; }
+#appView #bento .wmood .wmore { align-self:flex-start; padding-inline:0; }
+#appView #bento .today-record-link { grid-template-columns:minmax(0,1fr); }

@@ -9,7 +9,7 @@ import {PICKABLE} from './catalog.js';
 import {catalogEntry,isAssistW} from './exercises.js';
 import {riskBadge} from './health.js';
 import {printReport} from './report.js';
-import {getLang, tr,t} from './i18n.js';
+import {getLang,locale,tr,t} from './i18n.js';
 import {assistanceNote, localProgramReport, PERIOD_NOTE, reportMetricText} from './program-report-copy.js';
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
@@ -708,6 +708,12 @@ function previewForSlot(p,s,items) {
       return {name,known:!!catalogEntry(name),scheme,sets,weight,guide,wt:items[i].wt,assist:isAssistW(items[i]),loadItem:items[i]};
     })};
 }
+// Разгрузка по самому плану: на этой неделе у всех упражнений дня одно число подходов, и оно меньше, чем неделей раньше.
+function deloadSets(p, week, d) {
+  const cells = p.days[d].items.map(it => [it.plan?.[week - 1]?.s, it.plan?.[week - 2]?.s]);
+  const n = cells[0]?.[0];
+  return week > 1 && n > 0 && cells.every(([now, was]) => now === n && was > now) ? n : 0;
+}
 // «Сегодня»: первые упражнения дня с планом и советом по весу; полный план — в листе «Посмотреть план».
 const TODAY_ROWS = 4;
 function todayAdvice(source, item) {
@@ -724,22 +730,21 @@ function todayTableHTML(sources, items) {
   }).join('')}</tbody></table>`;
 }
 // Для «Обзора»: следующая тренировка по программе (в режиме «по программе тренера»)
-export function overviewProgram(scheduled=null) {
+export function overviewProgram(scheduled=null,again=false) {
   if (!C) return null;
   const p = activeProgram();
   if ((!scheduled && (C.PR().mode || 'self') !== 'program') || !p) return null;
   const s = scheduled || nextSlot(p);
   if (!s) return {state:'program-end',html:`<div class="ovplan"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Программа пройдена 🏁</p><a class="btn primary" href="#journal">Смотреть итоги</a></div>`};
   const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
-  if (!scheduled && C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
+  if (!scheduled && !again && C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a>
     ${C.canWrite()?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`};
   // Аудит D17: сначала неделя и день, затем объём; программа и тренер — в подробностях плана.
-  const sets = items.reduce((n, it) => n + (Number(it.s) > 0 ? Number(it.s) : 0), 0);
   const day = p.days[s.d]?.name && !/^день \d+$/i.test(p.days[s.d].name) ? p.days[s.d].name : `день ${s.d + 1}`;
-  const counts = items.length ? `<p class="ovpk today-plan-count"><span>${items.length} ${plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</span>${sets ? ` · <span>${sets} ${plural(sets, 'подход', 'подхода', 'подходов')}</span>` : ''}</p>` : '';
+  const light = deloadSets(p, s.w, s.d);
   const done = progressOf(p);
-  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpk today-next">Следующая по программе</p><p class="ovpt today-plan-day">${scheduled?.time ? `<span>${esc(scheduled.time)}</span> · ` : ''}<span>Неделя ${s.w} · ${esc(day)}</span></p>${counts}${todayTableHTML(p.days[s.d].items, items)}<details class="today-plan"><summary class="ovpt">Посмотреть план</summary>
+  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpk today-next">Следующая по программе</p><p class="ovpt today-plan-day">${scheduled?.time ? `<span>${esc(scheduled.time)}</span> · ` : ''}<span>Неделя ${s.w} · ${esc(day.charAt(0).toLocaleUpperCase(locale())+day.slice(1))}</span></p>${light?`<p class="today-deload">${esc(t('Разгрузочная неделя: по {0} {1}',light,plural(light,'подход','подхода','подходов')))}</p>`:''}${todayTableHTML(p.days[s.d].items, items)}<details class="today-plan"><summary class="ovpt">Посмотреть план</summary>
     <p class="note today-plan-source"><span translate="no">${esc(p.name)}</span>${p.coach?` · <span>${esc(tr('Тренер:'))}</span> <span translate="no">${esc(p.coach)}</span>`:''}</p>
     <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.guide ? `<small class="ovpw" translate="no">${esc(planWeightText(it.guide,it.wt,isAssistW(it),it))}</small>` : ''}</li>`).join('')}</ol></details>
     ${C.canWrite() ? `<button type="button" class="primary ovpgo" data-pgstart="${s.w}:${s.d}">${esc(day === `день ${s.d + 1}` ? t('Начать День {0}', s.d + 1) : tr('Начать тренировку'))}</button>

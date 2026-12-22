@@ -22,8 +22,8 @@ export function todayTrainingFacts(workouts,acts,sport,day,tonOf) {
     const duration=m.dur>0?fmtDur(m.dur,m.dur<30?'':s.sport):'';
     const details=[
       duration,
-      workout&&m.sets>0?t('Подходы: {0}',m.sets):'',
-      ton>0?t('Объём: {0}',fmtTon(ton)):'',
+      workout&&m.sets>0?`${m.sets} ${tr(plural(m.sets,'подход','подхода','подходов'))}`:'',
+      ton>0?fmtTon(ton):'',
       !workout&&m.m>0?fmtDist(m.m,s.sport):''
     ].filter(Boolean);
     return {name,where,details};
@@ -31,20 +31,13 @@ export function todayTrainingFacts(workouts,acts,sport,day,tonOf) {
   return {completed,latest:selected.find(s=>s.date<day)||null};
 }
 
-export function todayCompletedHTML(completed,canWrite,moreAttrs) {
+// Сегодня уже записано: зелёный блок с одной строкой фактов и ссылкой на запись.
+export function todayCompletedHTML(completed) {
   const single=completed.length===1;
-  const rows=completed.map(({name,where,details})=>`<li>
-    <a href="${esc(where)}" class="lnk"><b dir="auto">${esc(name)}</b></a>
-    ${details.length?`<p class="note">${details.map(esc).join(' · ')}</p>`:''}
-  </li>`).join('');
-  return `<div class="ovplan ovdone today-completed">
-    <p class="ovpt">${single?'Тренировка записана':'Тренировки сегодня'}</p>
-    <ul class="today-completed-list">${rows}</ul>
-    ${canWrite?`<div class="qrow">
-      <button type="button" class="ghost sm" ${moreAttrs}>Ещё тренировка</button>
-      <button type="button" class="ghost sm" data-qa="activity">Записать активность</button>
-    </div>`:''}
-  </div>`;
+  return `<div class="today-done">${completed.map(({name,where,details},i)=>`<div class="today-done-row">
+    <p>${i?'':`<b><span aria-hidden="true">✓ </span>${single?'Сегодня тренировка записана':'Тренировки сегодня'}</b>`}<span dir="auto">${[name,...details].map(esc).join(' · ')}</span></p>
+    <a href="${esc(where)}" aria-label="${esc(t('Открыть: {0}',name))}"><span>Открыть</span> <span aria-hidden="true">›</span></a>
+  </div>`).join('')}</div>`;
 }
 
 export function todayWeek(workouts,profile,sport,from,to,records,tonOf) {
@@ -91,7 +84,7 @@ export function todayWeekHTML(week) {
   return `<section class="panel today-week" aria-labelledby="today-week-title">
     <div class="today-head"><h3 id="today-week-title">Эта неделя</h3>${week.range?`<span class="note" translate="no">${esc(week.range)}</span>`:''}</div>
     ${fields.length?`<dl>${fields.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
-    ${hi?`<a href="${esc(href)}" class="today-week-link today-record-link"><span class="today-record-main"><small>${esc(tr('Новый рекорд'))}</small><b>${esc(hi.ex)}</b><span>${esc(prTxt(hi))}</span></span><span class="today-record-action">${esc(tr(hi.wid?'Открыть тренировку':'Открыть прогресс'))} <span aria-hidden="true">›</span></span></a>`:
+    ${hi?`<a href="${esc(href)}" class="today-week-link today-record-link"><span class="today-record-main"><small>${esc(tr('Новый рекорд'))}</small><b><span translate="no">${esc(hi.ex)}</span> · <span>${esc(prTxt(hi))}</span></b></span><span class="today-record-action">${esc(tr(hi.wid?'Открыть тренировку':'Открыть прогресс'))} <span aria-hidden="true">›</span></span></a>`:
       `<a href="#sports" class="today-week-link today-record-link"><span>${esc(tr(detail))}</span><span aria-hidden="true">›</span></a>`}
   </section>`;
 }
@@ -107,8 +100,8 @@ export function todayMealsHTML({day,entries,total,kc,canWrite,primary=false,targ
   return `<${section} class="${primary?'':'panel '}tfood today-meals" aria-labelledby="tfh">
     <h3 id="tfh">Приёмы пищи${total.n?` <span class="note">${esc(kc(total.kcal))} ккал</span>`:''}</h3>
     ${total.n?`<dl>${[...byMeal.values(),extra].filter(m=>m.n).map(m=>`<div><dt>${esc(m.name)}</dt><dd>${esc(kc(m.kcal))} ккал</dd></div>`).join('')}</dl>`:
-      `<p class="note">${esc(t('За сегодня нет записей о питании'))}${target?' · '+esc(t('норма {0} ккал',kc(target))):''}</p>`}
+      `<p class="note">${esc(t('За сегодня нет записей'))}${target?' · '+esc(t('норма {0} ккал',kc(target))):''}</p>`}
     ${total.n&&target?`<p class="note" data-qa="kcal-left">${esc(total.kcal<=target?t('Осталось {0} ккал',kc(target-total.kcal)):t('Больше нормы на {0} ккал',kc(total.kcal-target)))}</p>`:''}
-    <a class="${primary&&canWrite?'btn primary':!total.n&&canWrite?'btn ghost sm':'ks'}" href="#food?day=${esc(day)}${(primary||!total.n)&&canWrite?'&amp;form=food':''}">${primary&&canWrite?'Добавить еду':!total.n&&canWrite?'Добавить первый приём пищи':'Дневник питания'}</a>
+    <a class="${primary&&canWrite?'btn primary':!total.n&&canWrite?'btn ghost today-wide':'ks'}" href="#food?day=${esc(day)}${(primary||!total.n)&&canWrite?'&amp;form=food':''}">${primary&&canWrite?'Добавить еду':!total.n&&canWrite?'Добавить первый приём пищи':'Дневник питания'}</a>
   </${section}>`;
 }

@@ -98,7 +98,7 @@ export function todayPlanSheet() {
   });
   window.addEventListener('hashchange',()=>close(false));
   return (bento,plan)=>{
-    const next=plan?bento.querySelector('#ovtoday[data-today-state="planned"] .today-plan'):null;
+    const next=plan?bento.querySelector('#ovtoday .today-plan'):null;
     const signature=JSON.stringify(plan||null);
     if(next===source&&signature===digest)return;
     close(next===source);

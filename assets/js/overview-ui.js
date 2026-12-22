@@ -109,8 +109,10 @@ export function renderOverview(){if(!C)return;
   // UX-03 · Q3: «День отдыха» — только при явной отметке в расписании активной программы
   const restToday=!running&&!foodOnly&&!sport&&!completed.length&&!scheduled&&(C.PR().mode||'self')==='program'&&
     (C.PR().programs||[]).some(p=>p.status==='active'&&isRestDay(C.PR(),p.id,td));
+  // Записано сегодня — под зелёным блоком всё равно показываем следующий день программы.
   const program=scheduled?.sport==='strength'?overviewProgram(scheduled):
-    restToday||running||foodOnly||sport||completed.length||scheduled?null:overviewProgram();
+    restToday||running||foodOnly||sport||scheduled?null:overviewProgram(null,completed.length>0);
+  const nextDay=completed.length&&program?.state==='planned'?program:null;
   // Идущая тренировка всегда первая. Список дня отражает только записи журнала.
   const title=running?'live':foodOnly?'nutrition':completed.length>1?'multiple':completed.length===1?'done':
     restToday?'rest':program?.state||(latest?'self':noHistory?'new':'unplanned');
@@ -124,8 +126,10 @@ export function renderOverview(){if(!C)return;
       ${action('Продолжить тренировку','data-qa="live"')}
     </div>`:foodOnly?(prefs.food==='hide'?foodHiddenNote:todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true,target:foodTargetOn(td)})):
     scheduled&&scheduled.sport!=='strength'?`<div class="ovplan"><p class="ovpt">${esc(scheduled.time+' · '+sportOf(scheduled.sport).n)}</p>${action('Начать тренировку',`data-qa="scheduled-sport" data-slot="${esc(scheduled.key)}"`)}</div>`:
+    completed.length?todayCompletedHTML(completed)+(nextDay?nextDay.html:
+      can?`<div class="today-links">${sport?`<button type="button" data-qa="sport-start">Ещё тренировка</button><button type="button" data-qa="activity">Записать активность</button>`:'<button type="button" data-qa="live">Ещё тренировка</button><button type="button" class="today-other" data-qa="other-sport">+ Другой вид спорта</button>'}<button type="button" data-qa="w">Записать прошедшую</button></div>`:''):
     program?program.html:title==='rest'?`<div class="ovplan ovrest today-rest" data-today-rest><p class="ovpt">День отдыха</p>
-      <p class="note">День отдыха по расписанию</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
+      <p class="note">День отдыха по расписанию</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:
     title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
       <p class="note today-first-intro">Выбери, с чего начать. Остальное можно настроить позже.</p>
       <ol class="today-first-steps">
@@ -164,7 +168,8 @@ export function renderOverview(){if(!C)return;
     from:wkStart,to:td,proteinTarget:P.protein,waterWeight:num(C.PR().w)||C.lastBW(),trainedOn:C.trainedOn}):null;
   const foodFacts=foodOnly?todayTrainingFacts(C.W(),ACT,'all',td,C.wTon).completed:[];
   const foodTarget=foodVisible?foodTargetOn(td):null;
-  $('#today-date').textContent=new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'});
+  const dayLabel=new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'});
+  $('#today-date').textContent=dayLabel.charAt(0).toLocaleUpperCase(locale())+dayLabel.slice(1);
   const pending=can?uncertainDumbbellRows(C.W(),'0000-01-01','9999-12-31').sort((a,b)=>b.date.localeCompare(a.date)):[];
   const legacyCount=can?legacyFixes(C.W())[1]:0;
   const clarify=historyReviewCard(pending,legacyCount)+(can?smithCard(C.W(),C.PR()):'');
@@ -173,10 +178,10 @@ export function renderOverview(){if(!C)return;
   <section class="panel btoday bwide ${running?'today-livecard':'thero'}" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3>
     ${foodOnly?'':todayWeekBarHTML(week)}
     ${hero}
-    ${can&&!foodOnly&&!running&&title!=='new'&&title!=='planned'?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
+    ${can&&!foodOnly&&!running&&!completed.length&&title!=='new'&&title!=='planned'?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
   </section>
   ${title==='planned'?clarify:''}
-  ${foodOnly&&foodFacts.length?`<section class="panel">${todayCompletedHTML(foodFacts,false,'')}</section>`:''}
+  ${foodOnly&&foodFacts.length?`<section class="panel">${todayCompletedHTML(foodFacts)}</section>`:''}
   ${latestWeight?`<section class="panel today-body-weight"><h3>${esc(tr('Вес'))}</h3><a href="#body"><b>${esc(fmt(latestWeight.w))} ${esc(tr('кг'))}</b> · ${esc(dLong(latestWeight.date))}</a>${todayNutritionWeightHTML(nutritionWeek?.weight)}</section>`:''}
   <section class="panel today-quickbox bwide" aria-labelledby="today-quick-title"><h3 id="today-quick-title">Быстро записать</h3>
   <nav class="today-quick" aria-label="Быстрые действия">
@@ -184,6 +189,7 @@ export function renderOverview(){if(!C)return;
     <a href="#food?day=${esc(td)}&amp;view=water"><span>Вода</span></a>
     <a href="${can?'#body?form=measure':'#body'}"><span>Замер</span></a>
     <a href="#steps"><span>Шаги</span></a>
+    ${C.PR().sex==='f'?'<a href="#cycle"><span>Цикл</span></a>':''}
   </nav></section>
   ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):mood?todayMoodHTML(mood,can):''}
   ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
@@ -195,9 +201,7 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
   <div class="today-aside">
   ${nutritionWeek?todayNutritionWeekHTML(nutritionWeek,C.kc):todayWeekHTML(week)}
   ${!foodOnly&&prefs.food==='hide'?'<section class="panel bwide">'+foodHiddenNote+'</section>':''}
-  ${waterVisible?`<section class="panel bwide today-water" aria-labelledby="today-water-title"><h3 id="today-water-title">Вода</h3>
-    <p class="note">${C.WA()[td]>0?esc(t('{0} л',(C.WA()[td]/1000).toLocaleString(locale(),{maximumFractionDigits:2}))):esc(t('За сегодня нет записей о воде'))+(waterTarget?' · '+esc(t('норма {0} мл',waterTarget.toLocaleString(locale()))):'')}</p>
-    <a href="#food?day=${esc(td)}&amp;view=water" class="btn ghost sm">Записать воду</a></section>`:''}
+  ${waterVisible?todayWaterHTML(C.WA()[td]||0,waterTarget,td,can):''}
 
 
   ${(foodOnly?running&&prefs.food!=='hide':foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,target:foodTarget}):''}
@@ -287,6 +291,15 @@ ${noData||!strengthDetails?'':`
     <dl class="hmst"><div><dt>В среднем</dt><dd>${esc(fmt(avgW))}<small>${esc(tr(' в неделю'))}</small></dd></div><div><dt>Лучшая неделя</dt><dd>${bestWk}<small> ${plural(bestWk,'тренировка','тренировки','тренировок')}</small></dd></div><div><dt>Серия</dt><dd>${sk}<small> ${esc(t('{0} {1} с целью','',tr(plural(sk,'неделя','недели','недель'))).trimStart())}</small></dd></div></dl></div></section>`);
   {const hw=document.querySelector('#jheat .hmwrap');if(hw)requestAnimationFrame(()=>{hw.scrollLeft=hw.scrollWidth})}
 }
+// Вода на «Сегодня»: стакан — 250 мл, всего стаканов по норме; кнопки пишут ту же запись, что и в дневнике питания.
+const todayWaterHTML=(ml,target,day,can)=>{
+  const fmtMl=v=>v.toLocaleString(locale()),cups=Math.min(16,Math.ceil((target||2000)/250)),full=Math.floor(ml/250);
+  const note=(ml>0?t('{0} мл',fmtMl(ml)):t('За сегодня нет записей'))+(target?' · '+t('норма {0} мл',fmtMl(target)):'');
+  return `<section class="panel bwide today-water" aria-labelledby="today-water-title"><h3 id="today-water-title"><a href="#food?day=${esc(day)}&amp;view=water">Вода</a></h3>
+    <p class="note">${esc(note)}</p>
+    <div class="today-cups" aria-hidden="true">${Array.from({length:cups},(_,i)=>`<i${i<full?' class="on"':''}></i>`).join('')}</div>
+    ${can?`<div class="today-water-add">${[250,500].map(v=>`<button type="button" class="ghost" data-twater="${v}">+ ${v} мл</button>`).join('')}</div>`:''}</section>`;
+};
 // Неделя по дням: подписи «пн 21 … вс 27», будущие дни пустые.
 const weekBars=(from,values,today)=>{
   const max=Math.max(1,...values);
@@ -341,6 +354,7 @@ $('#overview-analytics').addEventListener('change',e=>{
 const onOverviewClick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ovday)C.liveToday(b.dataset.ovday);
   else if(b.dataset.ovform)C.startToday(b.dataset.ovform);
+  else if(b.dataset.twater){const day=C.today();C.change({t:'wat',date:day,ml:(C.WA()[day]||0)+Number(b.dataset.twater)});}
   else if(b.dataset.qa==='w')C.pickSport('past');
   else if(b.dataset.qa==='other-sport')C.pickSport('start',true);
   else if(b.dataset.qa==='live')C.pickSport('start');
