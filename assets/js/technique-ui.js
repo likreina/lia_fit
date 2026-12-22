@@ -5,6 +5,7 @@ import {placeLibraryDetail} from './v2/exercise-detail.js';
 import {renderLibraryDrilldown} from './library-ui.js';
 import {initLibraryDetailTabs} from './v2/library-detail-tabs.js';
 import {bodyMap} from './bodymap.js';
+import {riskNote} from './health.js';
 import {catalogOf,MNAME,profileOf} from './muscles.js';
 import {saveVideo,getVideo,deleteVideo} from './photos.js';
 
@@ -26,6 +27,7 @@ export async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl,illOf}=aw
   $('#tqinfo').innerHTML=`${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
     ${p&&!library?`<dl class="lroles">${C.musRoles(p.m).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>esc(MNAME[k]||k)).join(', ')}</dd></div>`).join('')}</dl>`:''}
     ${t?`<h3>Как делать</h3><ol class="tqc">${t.cues.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h3>Частые ошибки</h3><ul class="tqm">${t.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note">Для этого упражнения памятки пока нет — посмотри технику на YouTube.</p>'}`;
+  $('#tqinfo').insertAdjacentHTML('beforeend',riskNote(ex));
   $('#tqyt').href=youtubeUrl(ex);$('#tq_err').textContent='';renderTQVideo();renderLibraryDrilldown(ex);
   detailTabs({inside:library,ex,profile:p,musRoles:C.musRoles,workouts:C.W()});
   placeLibraryDetail();C.openOv($('#tqv'));$('#tqvt').focus({preventScroll:true})}
