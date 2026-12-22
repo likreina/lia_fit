@@ -213,7 +213,7 @@ export const loadSupps = () => { try { const x = JSON.parse(ls.get('lia_supps') 
 const saveSupps = x => {
   const json = JSON.stringify(x);
   ls.set('lia_supps', json);
-  if (ls.get('lia_supps') !== json) { C.flash('Не удалось сохранить на устройстве'); return false; }
+  if (ls.get('lia_supps') !== json) { C.flash('Не удалось сохранить на устройстве',undefined,{kind:'err'}); return false; }
   touchLocal(); renderSupps(); return true;
 };
 let spEdit = null,supplementEntry;

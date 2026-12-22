@@ -8,11 +8,11 @@ export function createBulkDumbbellClarification({getWorkouts,change,flash,openFi
     if(!T.length)return;
     const P=ndPreview(ex,T,nd,t9n,{sets:it=>sr(it),weight:it=>wTxt(it)||'—'}),{op,undo,n}=ndChanges(T,nd);
     openFix(P,()=>{
-      if(!change(op,true)){flash(tr('Не удалось сохранить на устройстве'));return false}
+      if(!change(op,true)){flash(tr('Не удалось сохранить на устройстве'),undefined,{kind:'err'});return false}
       flash(t9n('Уточнено записей: {0}',n),{label:tr('Вернуть'),fn:()=>{
         const k=ndApplicable(getWorkouts(),undo);
         if(!k){flash(tr('Отменять нечего: эти записи уже изменены после уточнения'));return}
-        if(!change(undo,true)){flash(tr('Не удалось сохранить на устройстве'));return}
+        if(!change(undo,true)){flash(tr('Не удалось сохранить на устройстве'),undefined,{kind:'err'});return}
         flash(k<n?t9n('Отмена выполнена для {0} из {1} записей. Остальные уже изменились.',k,n):tr('Уточнение отменено'))}});
       return true});
   };

@@ -531,7 +531,7 @@ async function programExcel(p, button) {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch {
-    C.flash(tr('Не удалось скачать Excel. Повтори попытку.'));
+    C.flash(tr('Не удалось скачать Excel. Повтори попытку.'),undefined,{kind:'err'});
   } finally { button.disabled = false; }
 }
 const actualReportResult = (row,fallback) => row.latestWork.length ? row.latestWork.join(' / ') : fallback;

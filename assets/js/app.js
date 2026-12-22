@@ -262,11 +262,11 @@ let badNote='';
 const setNut=n=>{PR=n.profile||{};if(PR.acts!=null){const c=cleanActs(PR.acts);if(c.bad){PR={...PR,acts:c.acts};const t=`Пропущено повреждённых блоков в других тренировках: ${c.bad}. В дневнике ничего не изменено.`;if(t!==badNote){badNote=t;setTimeout(()=>flash(t),0)}}}setGymNames(PR.gymNames);FD=n.food||[];WA=n.water||{}};
 const demoNotice=()=>tr('Это демо. После перезагрузки изменения исчезнут.');
 function receipt(message,action){
-  if(persistence.localFailed) return flash(tr('Не удалось сохранить на устройстве'));
+  if(persistence.localFailed) return flash(tr('Не удалось сохранить на устройстве'),undefined,{kind:'err'});
   localReceipt(message,action);
 }
 function localReceipt(message,action){
-  flash(isDemo?demoNotice():message,action);
+  flash(isDemo?demoNotice():message,action,isDemo?undefined:{kind:'ok'});
 }
 function record(op,error,after=[]){
   if(changeBatch([op,...after])) return true;

@@ -19,10 +19,12 @@ body { padding-inline-start:calc(var(--rail) + env(safe-area-inset-left)); paddi
     width:min(440px,calc(100% - 32px)); margin:0 auto;
     overflow:auto; max-block-size:30dvh; pointer-events:auto;
   }
-  .toasts .msg { padding:var(--s1,8px) var(--s2,16px); overflow-wrap:anywhere; }
+  .toasts .msg { overflow-wrap:anywhere; }
   .toasts .msg.has-act { flex-wrap:wrap; gap:var(--s0,4px) var(--s1,8px); }
   .toasts .msg button { max-inline-size:100%; overflow-wrap:anywhere; }
   html.kbopen .toasts:not(:empty) { margin-block-end:env(safe-area-inset-bottom); }
+  /* открыта шторка: уведомление уходит наверх и не закрывает кнопки подвала */
+  body:has(.ov.on:not(.out)) .toasts { position:fixed; inset:max(8px,env(safe-area-inset-top)) 16px auto; width:auto; margin:0; }
   html.kbopen #dock { display:none; }
   /* Native selectors do not open the text keyboard; keep navigation available. */
   html:not(.kbopen):has(#appView select:focus):not(:has(.ov.on form)) #dock .tabs { visibility:visible; transition:none; }
@@ -111,7 +113,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #syncPanel { margin-block:16px; }
 #syncStatus { overflow-wrap:anywhere; }
 @media(max-width:599px) {
-  :root { --dock:64px; }
+  :root { --dock:64px; --nav-label:11px; }
   .tabs { padding-bottom:env(safe-area-inset-bottom); border-top:1px solid var(--line); }
   .rail { justify-content:space-evenly; gap:2px; }
   /* Archive 02: the active icon is red, while its label uses foreground contrast. */
@@ -129,10 +131,17 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
   header.band h1 { max-width:30px; overflow:hidden; }
   header.band h1 .hlogo { flex:none; }
   html:has(main :is(input,textarea,select):focus) #dock .lvmini { display:none; }
-  .ov:has(> form.dlg) { padding:0; align-items:stretch; }
-  .ov > form.dlg { width:100%; max-width:none; border-radius:var(--shell-square); max-height:var(--vvh,100dvh); padding-top:max(16px,env(safe-area-inset-top)); padding-bottom:max(16px,env(safe-area-inset-bottom)); }
+  /* шторка снизу: сверху остаётся полоса затемнения */
+  .ov:has(> form.dlg) { padding:0; align-items:flex-end; }
+  .ov > form.dlg { width:100%; max-width:none; max-height:calc(var(--vvh,100dvh) - 16px - env(safe-area-inset-top)); padding-bottom:max(16px,env(safe-area-inset-bottom)); }
   .ov > form.dlg > h2:first-child { padding-inline-end:44px; }
+  /* подвал прижат к краю шторки: под ним ничего не просвечивает */
+  .ov > form.dlg:has(.dfoot) { padding-bottom:0; }
+  .ov > form.dlg .dfoot { margin-bottom:0; }
   #dock:has(.lvmini:not([hidden])) { background:var(--bg); }
+}
+@media(max-width:359px) {
+  :root { --nav-label:10px; }
 }
 @media(min-width:600px) {
   :root { --rail:112px; }
@@ -643,7 +652,7 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 #main .jresk dd { margin:0; font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; }
 /* Remaining v1 numbers with display weight 400 and tight tracking (main.css .bwnow, .mch, .mstat, dialog h2)
    use the prototype number style: weight 600, normal tracking. */
-#main :is(.bwnow b,.mch b,.mstat b), dialog h2, .dlg > h2 { font-weight:600; letter-spacing:0; }
+#main :is(.bwnow b,.mch b,.mstat b) { font-weight:600; letter-spacing:0; }
 #main .bwnow small { padding:0; background:none; font-size:var(--caption); }
 /* «Последняя нагрузка» rows on the card's left line, like other lists (v1 gave each row its own inset box). */
 #main .ovstale { gap:0 var(--s3,24px); }
