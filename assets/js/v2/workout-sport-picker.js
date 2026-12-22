@@ -14,7 +14,7 @@ export function bindWorkoutSportPicker({query:$,getProfile,setHTML,openOv,closeO
     const mine=mySports(profile).map(s=>s.id),rest=SPORTS_PICK.map(s=>s.id).filter(id=>!mine.includes(id));
     selected=(other?[...mine,...rest].find(id=>id!=='strength'):mine[0])||'strength';
     const button=id=>`<button type="button" class="spk" data-spk="${esc(id)}" aria-pressed="${id===selected}">${esc(sportOf(id).n)}</button>`;
-    setHTML(list,`<div class="spkg">${mine.map(button).join('')}</div><details class="spkmore"${other?' open':''}><summary>Другие виды</summary><div class="spkg">${rest.map(button).join('')}</div></details>`);
+    setHTML(list,`<p class="spkcap">Мои виды</p><div class="spkg">${mine.map(button).join('')}</div><details class="spkmore"${other?' open':''}><summary>Другие виды</summary><div class="spkg">${rest.map(button).join('')}</div></details>`);
     updateSelection();
     openOv(dialog);
     list.querySelector('[aria-pressed=true]')?.focus();

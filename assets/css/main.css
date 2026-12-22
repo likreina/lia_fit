@@ -1580,8 +1580,8 @@ body::before{display:none}
 .aseg+.aseg{margin-top:8px}
 .ablk .link{margin-top:8px}
 .arpe .chip{min-width:40px;justify-content:center}
-.spkl{display:grid;gap:8px;margin-top:16px}
-.spk{min-height:52px;justify-content:flex-start;text-align:start;padding:0 16px;font:500 16px var(--text)}
+.spkl{display:grid;gap:8px}
+.spkcap{margin:0;color:var(--mute);font:600 var(--caption)/20px var(--text);text-transform:uppercase}
 /* «Прогресс»: виды спорта */
 .spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin:16px 0}
 .sprec{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
@@ -1951,7 +1951,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .pfspl{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}.pfspl>li{border-bottom:1px solid var(--line)}.pfsp{border:0;padding:0;margin:0}.pfsp>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 0;cursor:pointer}.pfsp>summary::-webkit-details-marker{display:none}.pfsp>summary::after{content:"›";font-size:22px;color:var(--mute);transition:transform .15s}.pfsp[open]>summary::after{transform:rotate(90deg)}.pfsp>summary span{display:grid;gap:2px}.pfsp>summary small{color:var(--mute);font-size:14px}.pfsp[open]{padding-bottom:16px}
 .pfgrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 12px}
 
-.spkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spk{min-height:48px;justify-content:flex-start;text-align:start;padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:500 15px/20px var(--text)}.spk[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.spkmore{margin-top:12px}.spkmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}.spkact{display:grid;gap:8px;margin-top:12px}.spkact button{width:100%}
+.spkg{display:flex;flex-wrap:wrap;gap:8px}.spk{min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r);font:600 15px/20px var(--text)}.spkmore .spk{border-color:transparent;background:var(--soft);font-weight:500}.spk[aria-pressed=true],.spkmore .spk[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.spkmore{margin-top:4px}.spkmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute);font:600 var(--caption)/20px var(--text);text-transform:uppercase}.spkact{display:grid;gap:8px;margin-top:12px}.spkact button{width:100%}
 
 .alive{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;margin:8px 0 12px;border:1px solid var(--acc);border-radius:8px}.alive span{flex:1;min-width:140px}.alive b{font-variant-numeric:tabular-nums;font-size:20px;color:var(--acc);margin-inline-start:6px}
 
