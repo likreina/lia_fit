@@ -552,6 +552,7 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   .jpweek { display:grid; grid-template-columns:28px; grid-auto-flow:column; grid-auto-columns:minmax(0,44px); gap:6px; }
   .jpweek span { color:var(--mute); font-size:var(--journal-xs); font-weight:500; line-height:20px; }
   .jpweek.cur span { color:var(--ink); }
+  .jpweek em { align-self:center; color:var(--mute); font-size:var(--journal-xs); font-style:normal; white-space:nowrap; }
   .jpweek i { height:20px; border:1px solid var(--line); border-radius:var(--journal-cell); }
   .jpweek i.done { border-color:var(--ink); background:var(--ink); }
   .jpweek i.skip { border-style:dashed; border-color:var(--mute); }
@@ -572,3 +573,54 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   #journalSplit:not([data-journal-view=calendar]):has(> #journalProgram:not([hidden])):not(:has(> #workoutCard:not([hidden]))) { grid-template-columns:minmax(0,1fr) minmax(0,360px); }
 }
 #tab-journal .wrap:has(.journal-empty) #journalProgram { display:none; }
+
+/* «Журнал» по макету Figma («Журнал тренировок · iPhone», «… · Desktop») */
+#tab-journal #wk article.journal-item { border:0; border-radius:var(--rl); }
+#tab-journal #wk .journal-week > h3 { margin-block-end:12px; align-items:center; font-size:var(--fs-15); font-weight:600; line-height:22px; }
+#tab-journal #wk .journal-week > h3 .journal-week-summary { font-size:var(--caption); font-weight:400; line-height:20px; }
+#tab-journal #wk ul.journal-rows { gap:12px; }
+#tab-journal #wk .journal-row { margin:0; padding:var(--s2) var(--s2) 12px; }
+#tab-journal #wk .journal-row-text { gap:2px; }
+#tab-journal #wk .journal-row-text > b { font-size:var(--fs-17); font-weight:600; line-height:25px; }
+#tab-journal #wk .journal-row-text > .journal-meta { color:var(--mute); font-size:var(--caption); font-weight:400; line-height:20px; }
+#tab-journal #wk .journal-row-preview > li { gap:2px; padding:10px 0 0; }
+#tab-journal #wk .journal-row-preview strong { font-size:var(--fs-15); font-weight:600; line-height:22px; }
+#tab-journal #wk .journal-row-preview small { line-height:20px; }
+@media (max-width:1023px) {
+  html[data-tab=journal] #sectionHead, #main > #tab-journal { padding-inline:var(--s2); }
+  html[data-tab=journal] #today-date { font-size:var(--caption); }
+  html[data-tab=journal] #sectionTitle { font-size:var(--fs-34); line-height:41px; }
+  /* В макете над списком только виды спорта: переключатель «Список / Календарь», даты и «⋯» стоят под списком. */
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) { display:flex; flex-wrap:wrap; align-content:flex-start; align-items:flex-start; column-gap:var(--s1); }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > * { flex:0 0 100%; min-width:0; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar { display:contents; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > * { order:-1; flex:0 0 100%; min-width:0; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > #jsp { margin-block-end:var(--s2); }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > :is(#journalView,.jfilt,.jhead) { order:1; flex:0 0 auto; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt[open] { flex-basis:100%; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > #journalView { order:1; flex:0 0 auto; width:auto; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > :is(#jres,#tpls) { order:2; }
+}
+@media (min-width:1024px) {
+  html[data-tab=journal] #sectionHead { padding:32px 40px 16px; }
+  #main > #tab-journal { padding-inline:40px; }
+  #tab-journal #wk .journal-row-preview { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tab-journal #wk .journal-row-preview > .journal-more-wide { display:none; }
+  #tab-journal .jmorebox { grid-template-columns:minmax(0,1fr); }
+  #tab-journal #jweek { justify-self:stretch; }
+  /* В макете сверху только «Список / Календарь» и выбор вида и месяца; даты и «Ещё» стоят под списком. */
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) { display:flex; flex-wrap:wrap; align-content:flex-start; align-items:flex-start; column-gap:var(--s1); }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > * { flex:0 0 100%; min-width:0; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar { display:contents; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > * { order:-1; flex:0 0 auto; min-width:0; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > :is(.jfilt,.jhead) { order:1; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > #journalView { order:-2; flex:0 0 auto; width:auto; margin:0; margin-inline-end:auto; }
+  #subnav[data-group=train] #subw { background:none; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) :is(#journalView,.jselect) { margin-block-end:var(--s2); }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt[open] { flex-basis:100%; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .journal-active-filters { order:-1; flex-basis:100%; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > :is(#jres,#tpls) { order:2; }
+}
+@media (min-width:1280px) {
+  #tab-journal .wrap:has(#journalProgram:not([hidden])) #journalSplit:not([data-journal-view=calendar]):not(:has(> #workoutCard:not([hidden]))) ~ .jmorebox { margin-inline-end:calc(360px + var(--s3)); }
+}

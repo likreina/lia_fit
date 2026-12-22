@@ -784,7 +784,7 @@ export function journalProgramCard() {
   const grid = Array.from({length: p.weeks}, (_, w) => `<span class="jpweek${w + 1 === week ? ' cur' : ''}"><span>${esc(t('Н{0}', w + 1))}</span>${p.days.map((_, d) => {
     const x = slots.get(slotKey(w + 1, d));
     return `<i class="${x ? x.skip ? 'skip' : 'done' : next && next.w === w + 1 && next.d === d ? 'next' : ''}"></i>`;
-  }).join('')}</span>`).join('');
+  }).join('')}${p.days.every((_, d) => deloadSets(p, w + 1, d)) ? `<em>${esc(tr('разгрузка'))}</em>` : ''}</span>`).join('');
   const meta = [p.coach ? `<span translate="no">${esc(p.coach)}</span>` : '', p.start ? `<span>${esc(t('с {0}', dLong(p.start).replace(/\s*\d{4}\s*г\.$/, '')))}</span>` : '',
     `<span>${esc(tr(`${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}`))}</span>`].filter(Boolean).join(' · ');
   return `<a class="jpbrief" href="#program"><span><b>${esc(t('{0} · неделя {1} из {2}', p.name, week, p.weeks))}</b><span>${esc(count)}</span></span><span class="today-bar" aria-hidden="true"><i style="width:${(done.pct * 100).toFixed(0)}%"></i></span></a>
