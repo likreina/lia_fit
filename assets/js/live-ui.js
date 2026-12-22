@@ -200,6 +200,7 @@ function showWorkoutName() {
   displayText($('#lv_h'),name);
   $('#lv_title').setAttribute('aria-label',ux('settingsNamed',name));
 }
+let shownEntry=null;
 // Активная вкладка упражнения всегда видна целиком: после «Дальше» и отметки подхода список вкладок
 // перерисовывается, и выбранная вкладка оставалась обрезанной у края. Прокручиваем только саму ленту, не экран.
 function keepActiveChip() {
@@ -719,6 +720,10 @@ function render() {
   $('#lv_prog').textContent=progTxt();
   $('#lv_exercises').innerHTML=exerciseNavHtml(S.list,S.list.indexOf(st.entry));
   keepActiveChip();
+  // Safari дорисовывает ленту после кадра: без повтора выбранная вкладка остаётся обрезанной.
+  requestAnimationFrame(keepActiveChip);
+  // Другое упражнение открывается с начала: название не должно прятаться под лентой.
+  if(shownEntry!==st.entry){shownEntry=st.entry;const content=$('#lv .lv-content');if(content)content.scrollTop=0;}
   homeEntry();
   $('#lv_list').innerHTML=S.list.map(exHTML).join('');
   if(replaceAt>=0)entryUnder($('#lv_list').children[replaceAt]);

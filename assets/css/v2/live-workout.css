@@ -92,13 +92,14 @@
 @media (max-width:899px) { #lv .ux04 .lv-exercise-strip::-webkit-scrollbar { display:none; } }
 #lv .ux04 .lv-strip-label { display:none; }
 #lv .ux04 .lv-exercise-strip button {
-  display:grid; align-content:center; gap:1px; text-align:left; flex:0 0 auto;
-  min-height:var(--lv-strip); min-width:44px; max-width:min(170px,65vw); padding:0 8px;
+  display:grid; align-content:center; gap:1px; text-align:left; flex:0 0 auto; align-self:stretch;
+  min-height:var(--lv-strip); min-width:44px; max-width:min(200px,70vw); padding:4px 8px;
   border:1px solid var(--line); border-radius:var(--rs); background:transparent; color:var(--ink);
 }
 #lv .ux04 .lv-exercise-strip button[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+/* Названия упражнений не обрезаются: длинное переносится на следующую строку. */
 #lv .ux04 .lv-exercise-strip button b,
-#lv .ux04 .lv-exercise-strip button small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#lv .ux04 .lv-exercise-strip button small { display:block; white-space:normal; overflow-wrap:anywhere; }
 #lv .ux04 .lv-exercise-strip button b { font-weight:600; font-size:var(--lv-caption); line-height:17px; font-family:var(--text); }
 #lv .ux04 .lv-exercise-strip button small { font-weight:500; font-size:var(--lv-chip); line-height:16px; font-family:var(--text); color:var(--mute); }
 #lv .ux04 .lv-exercise-strip button[aria-pressed=true] small { color:inherit; }
@@ -287,7 +288,7 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 @media (max-height:640px) {
   #lv .dlg.ux04 { --lv-header:48px; --lv-strip:44px; --lv-step:52px; }
   #lv .ux04 .lv-content { padding:6px 8px 10px; }
-  #lv .ux04 .lvh h3 { font-size:var(--lv-timer-text); line-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lv .ux04 .lvh h3 { font-size:var(--lv-timer-text); line-height:24px; overflow-wrap:anywhere; }
   #lv .ux04 :is(.lv-mode,.lv-add-set,.lv-next-slot) { display:none; }
   #lv .ux04 .lv-compact-control { display:inline-flex; }
   #lv .ux04 .lv-guides { flex-wrap:nowrap; overflow:auto; padding:1px; scrollbar-width:thin; }
