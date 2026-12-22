@@ -2,7 +2,7 @@ import {test, expect} from '../fixtures.js';
 
 const labels={ru:'Повторить тренировку',en:'Repeat workout',de:'Training wiederholen'};
 const sizes=[[320,568],[390,844],[412,839],[768,1024]];
-const lastLink='.today-week-link';
+const lastLink='.today-meals > a';
 
 const measure=page=>page.evaluate(()=>{
   const app=document.querySelector('#appView'), dock=document.querySelector('#dock');
@@ -19,7 +19,7 @@ const measure=page=>page.evaluate(()=>{
   return {width:innerWidth,height:innerHeight,scroll:app.scrollTop+scrollY,
     overflow:[document.documentElement.scrollWidth-document.documentElement.clientWidth,app.scrollWidth-app.clientWidth],
     primary:bounds(document.querySelector('#ovtoday .today-day-action')),
-    week:bounds(document.querySelector('.today-weekbar .today-head')), last:bounds(document.querySelector('.today-week-link')),
+    week:bounds(document.querySelector('.today-weekbar .today-head')), last:bounds(document.querySelector('.today-meals > a')),
     mood:bounds(document.querySelector('#bento .wmood'))};
 });
 
