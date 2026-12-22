@@ -28,7 +28,7 @@ for(const [lang,fallback,month] of matrix){
     await expect(journal.locator('.journal-period').first().locator('h3')).toContainText(new RegExp(month,'i'));
     await expect(journal.locator('[data-week-start="2026-12-14"] [data-card]')).toHaveAttribute('data-card','qa-lift');
     await expect(journal.locator('[data-week-start="2026-12-07"] [data-card]')).toHaveAttribute('data-card','activity:qa-run');
-    await expect(journal.locator('[data-card="qa-sep"] b')).toHaveText(fallback);
+    await expect(journal.locator('[data-card="qa-sep"] b')).toContainText(fallback+' · ');
     expect((await journal.locator('[data-card="qa-lift"] .journal-meta').innerText())).not.toMatch(/0:00|44|52/);
     expect((await journal.locator('[data-card="qa-sep"] .journal-meta').innerText())).toContain('52');
     await expect(journal.locator('[data-ed],[data-cp],[data-aed],.journal-sets')).toHaveCount(0);
@@ -125,7 +125,7 @@ test('UX-02 · точка графика открывает именно зап�
   const svg=page.locator('#detail #ch');
   await expect(svg.locator('circle.pt,circle.hotp')).not.toHaveCount(0);
   await svg.click();
-  await expect(page).toHaveURL(/#journal\?workout=qa-/);
+  await expect(page).toHaveURL(/#journal\?(all=1&)?workout=qa-/);
   await expect(page.locator('#workoutDetailBody .journal-sets')).toBeVisible();
   expect(repo.puts).toHaveLength(0);
 });

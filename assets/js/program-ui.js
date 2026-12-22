@@ -769,6 +769,25 @@ export function programExercises() {
   for (const w of C.WC()) for (const i of w.items || []) if (i.was && set.has(normName(i.was))) set.add(normName(i.ex));
   return {name: p.name, from: p.start || programResults(p, C.WC()).from || '', has: ex => set.has(normName(ex))};
 }
+// «Журнал»: краткая карточка текущей программы — неделя, сделанные тренировки, изменение силы и выгрузки.
+export function journalProgramCard() {
+  const p = C && activeProgram();
+  if (!p) return '';
+  const done = progressOf(p), next = nextSlot(p), r = resOf(p), week = next ? next.w : p.weeks;
+  const slots = new Map((p.done || []).map(x => [slotKey(x.w, x.d), x]));
+  const count = t('{0} из {1}', done.done, done.all), label = t('Пройдено {0} из {1}', done.done, done.all);
+  const grid = Array.from({length: p.weeks}, (_, w) => `<span class="jpweek${w + 1 === week ? ' cur' : ''}"><span>${esc(t('Н{0}', w + 1))}</span>${p.days.map((_, d) => {
+    const x = slots.get(slotKey(w + 1, d));
+    return `<i class="${x ? x.skip ? 'skip' : 'done' : next && next.w === w + 1 && next.d === d ? 'next' : ''}"></i>`;
+  }).join('')}</span>`).join('');
+  const meta = [p.coach ? `<span translate="no">${esc(p.coach)}</span>` : '', p.start ? `<span>${esc(t('с {0}', dLong(p.start).replace(/\s*\d{4}\s*г\.$/, '')))}</span>` : '',
+    `<span>${esc(tr(`${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}`))}</span>`].filter(Boolean).join(' · ');
+  return `<a class="jpbrief" href="#program"><span><b>${esc(t('{0} · неделя {1} из {2}', p.name, week, p.weeks))}</b><span>${esc(count)}</span></span><span class="today-bar" aria-hidden="true"><i style="width:${(done.pct * 100).toFixed(0)}%"></i></span></a>
+    <section class="jpcard" aria-labelledby="jpname"><p class="jpk">${esc(tr('Текущая программа'))}</p><h3 id="jpname" translate="no">${esc(p.name)}</h3><p class="jpmeta">${meta}</p>
+    <div class="jpgrid" role="img" aria-label="${esc(label)}">${grid}</div>
+    <dl class="jpstats"><div><dt>${esc(tr('тренировок'))}</dt><dd>${esc(count)}</dd></div>${r.avgPct != null ? `<div><dt>${esc(tr('изменение силы'))}</dt><dd>${esc(pct(r.avgPct))}</dd></div>` : ''}</dl>
+    ${r.sessions ? `<div class="jpacts"><button type="button" class="ghost" data-ppdf="${esc(p.id)}">${esc(tr('Отчёт PDF'))}</button><button type="button" class="ghost" data-pxlsx="${esc(p.id)}">Excel</button></div>` : ''}</section>`;
+}
 // журнал: та же картина, что в «Прогрессе» — первой текущая программа, прошлые свёрнуты; у каждой выгрузка в PDF
 function journalResults() {
   const el = $('#jres');

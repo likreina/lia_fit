@@ -20,7 +20,7 @@ for(const width of [320,768]){
     const row=page.locator('#wk button[data-card="qa-journal-title"]');
     const heading=row.locator('b');
     await expect(heading).toHaveText(title);
-    await expect(row).toContainText('1 упр.');
+    await expect(row).toContainText('1 упражнение');
     const box=await heading.evaluate(node=>{
       const range=document.createRange();
       range.selectNodeContents(node);

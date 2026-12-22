@@ -218,6 +218,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <section class="band" id="tab-journal" hidden><div class="wrap">
   <div class="journalToolbar">
   <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" tabindex="-1" hidden></div>
+  <select class="jselect" id="jsport" aria-label="Вид спорта" hidden></select>
+  <select class="jselect" id="jmonth" aria-label="Месяц" hidden></select>
   <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><details class="xmore"><summary class="ghost sm">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" id="jlive">Начать тренировку</button><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Добавить тренировки из файла</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
   <details class="jfilt"><summary>Даты и итоги</summary>
   <section class="panel jsumbox" aria-labelledby="jsh">
@@ -232,11 +234,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </details>
   </div>
   <div id="jsumout" aria-live="polite"></div>
-  <div id="journalSplit"><div class="wkscroll"><div class="wk" id="wk"></div></div><aside id="workoutCard" aria-labelledby="workoutDetailTitle" hidden>
+  <div id="journalSplit"><aside id="journalProgram" hidden></aside><div class="wkscroll"><div class="wk" id="wk"></div></div><aside id="workoutCard" aria-labelledby="workoutDetailTitle" hidden>
     <div class="workout-detail-head ds" hidden><div><span id="workoutDetailDate" class="caption"></span><h2 id="workoutDetailTitle" tabindex="-1"></h2></div><div id="workoutDetailActions"></div></div>
     <div id="workoutDetailBody"></div>
   </aside></div>
-  <div class="more"><button type="button" id="jall" aria-controls="wk" aria-expanded="false">Показать все</button></div>
+  <div class="more jmorebox"><button type="button" id="jweek" aria-controls="wk" hidden></button><button type="button" id="jall" aria-controls="wk" aria-expanded="false">Показать все</button></div>
   <div id="jres"></div>
   <div class="tpls" id="tpls"></div>
 </div></section>

@@ -2,8 +2,8 @@
 // summary and its original result location; this module never changes a route.
 import {tr} from '../i18n.js';
 
-/** @param {Element} toolbar @param {() => void} [relayout] */
-export function mountJournalPeriodSheet(toolbar,relayout) {
+/** @param {Element} toolbar */
+export function mountJournalPeriodSheet(toolbar) {
   const period=toolbar.querySelector('.jfilt'), trigger=period?.querySelector('summary'), panel=period?.querySelector('.jsumbox');
   const output=document.querySelector('#jsumout');
   if(!(period instanceof HTMLDetailsElement&&trigger instanceof HTMLElement&&panel instanceof HTMLElement&&output instanceof HTMLElement))return;
@@ -31,14 +31,10 @@ export function mountJournalPeriodSheet(toolbar,relayout) {
   const title=sheet.querySelector('h2'), controls=sheet.querySelector('.journal-period-controls');
   const closeButton=sheet.querySelector('.journal-period-close');
   let backdrop=false,desktopRequested=false;
-
-  // Аудит D21: на телефоне в листе «Фильтры» сначала виды спорта, затем даты и итоги
-  const sports=toolbar.querySelector('#jsp');
   function close(focus=true){
     if(!sheet.open)return;
     sheet.close();
     period.append(panel);
-    if(sports&&sports.parentElement!==toolbar){toolbar.append(sports);relayout?.();}
     trigger.setAttribute('aria-expanded','false');
     if(focus&&trigger.getClientRects().length)trigger.focus({preventScroll:true});
   }
@@ -49,7 +45,6 @@ export function mountJournalPeriodSheet(toolbar,relayout) {
     closeButton.textContent='×';
     closeButton.setAttribute('aria-label',tr('Закрыть'));
     period.open=false;
-    if(sports)controls.append(sports);
     controls.append(panel);
     trigger.setAttribute('aria-expanded','true');
     sheet.showModal();

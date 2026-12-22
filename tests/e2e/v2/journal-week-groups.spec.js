@@ -24,32 +24,32 @@ async function prepare(page,repo,width,lang='ru'){
   repo.data.profile={sports:[{id:'strength'},{id:'run'}],acts:[run]};
 }
 
-test('Archive 04 week rollup survives the nine-row limit and crosses December–January',async({page,repo,errors})=>{
+test('two weeks are open, the next one is a button, and the rollup crosses December–January',async({page,repo,errors})=>{
   await prepare(page,repo,320);
+  repo.data.workouts.push(lift('qa-old','2026-12-18',600));
   await page.goto('/app/#journal');
   await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
-  const current=group(page,'2026-12-28'), previous=group(page,'2026-12-21');
+  const current=group(page,'2026-12-28'), previous=group(page,'2026-12-21'), older=group(page,'2026-12-14');
   await expect(current).toHaveAttribute('data-week-end','2027-01-03',{timeout:2000});
-  await expect(cards(current)).toHaveCount(9);
-  await expect(current.locator('.journal-week-summary')).toHaveText('11 · 2 ч');
-  await expect(previous).toHaveCount(0);
-  await expect(current.locator('h3')).toContainText(/28.*2026.*3.*2027/);
-  const more=page.locator('#jall');
-  await expect(more).toHaveAttribute('aria-expanded','false');
-  await more.press('Enter');
-  await expect(more).toHaveAttribute('aria-expanded','true');
-  await expect(page.locator('#wk [data-card]').nth(9)).toBeFocused();
-  await expect(page.locator('#wk [data-card]').nth(9)).toBeInViewport();
   await expect(cards(current)).toHaveCount(11);
+  await expect(current.locator('.journal-week-summary')).toHaveText('11 тренировок · 2 ч');
   await expect(cards(previous)).toHaveCount(1);
-  await expect(current.locator('.journal-week-summary')).toHaveText('11 · 2 ч');
-  await expect(previous.locator('.journal-week-summary')).toHaveText('1');
-  await expect(cards(current).last()).toHaveAttribute('data-card','qa-dec-last');
+  await expect(previous.locator('.journal-week-summary')).toHaveText('1 тренировка');
+  await expect(older).toHaveCount(0);
+  await expect(current.locator('h3')).toContainText(/28.*2026.*3.*2027/);
+  const week=page.locator('#jweek'), more=page.locator('#jall');
+  await expect(week).toContainText('14–20 декабря');
+  await week.press('Enter');
+  await expect(cards(older)).toHaveCount(1);
+  await expect(older.locator('[data-card]')).toBeFocused();
+  await expect(week).toBeHidden();
+  await expect(more).toHaveAttribute('aria-expanded','true');
   await more.press('Enter');
+  await expect(older).toHaveCount(0);
+  await expect(week).toBeFocused();
   await expect(more).toHaveAttribute('aria-expanded','false');
-  await expect(more).toBeFocused();
-  await expect(more).toBeInViewport();
-  await expect(cards(current)).toHaveCount(9);
+  await more.press('Enter');
+  await expect(cards(older)).toHaveCount(1);
   expect(repo.puts).toHaveLength(0);
   expect(errors).toEqual([]);
 });
@@ -61,7 +61,7 @@ test('Archive 04 week totals honor date and sport URL filters through Back/Forwa
   await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
   const current=group(page,'2026-12-28'), row=current.locator('button[data-card="qa-jan-first"]');
   await expect(cards(current)).toHaveCount(9,{timeout:2000});
-  await expect(current.locator('.journal-week-summary')).toHaveText('9 · 1 ч 30 мин');
+  await expect(current.locator('.journal-week-summary')).toHaveText('9 тренировок · 1 ч 30 мин');
   await expect(current.locator('[data-card="qa-dec-last"], [data-card="activity:qa-run"]')).toHaveCount(0);
   const hash=()=>page.evaluate(()=>location.hash);
   const before=await hash(), steps=await page.evaluate(()=>history.length);
@@ -74,7 +74,7 @@ test('Archive 04 week totals honor date and sport URL filters through Back/Forwa
   await expect(page.locator('#workoutCard')).toHaveAttribute('data-workout','qa-jan-first');
   await page.goBack();
   await expect(row).toBeFocused();
-  await expect(current.locator('.journal-week-summary')).toHaveText('9 · 1 ч 30 мин');
+  await expect(current.locator('.journal-week-summary')).toHaveText('9 тренировок · 1 ч 30 мин');
   expect(await hash()).toBe(before);
   expect(await page.evaluate(()=>history.length)).toBe(steps+1);
   expect(repo.puts).toHaveLength(0);
@@ -96,7 +96,7 @@ test('list shows exact saved exercise sets before opening a workout on phone and
   await expect(preview).toBeVisible();
   await expect(item.locator('[data-card]')).toHaveAttribute('aria-expanded','false');
   await expect(preview.locator('strong')).toHaveText(['Жим штанги лёжа','Гравитрон','Нижний блок','Отжимания']);
-  await expect(preview.locator('small')).toHaveText(['1×8 · 42,5 кг','1×11 · 35 кг','3×7 · Помощь: 30 кг','3×6 · 20 кг на руку','2×6']);
+  await expect(preview.locator('small')).toHaveText(['1 × 8 · 42,5 кг','1 × 11 · 35 кг','3 × 7 · Помощь: 30 кг','3 × 6 · 20 кг на руку','2 × 6']);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.setViewportSize({width:1280,height:800});
   await expect(preview).toBeVisible();

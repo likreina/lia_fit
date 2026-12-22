@@ -138,6 +138,20 @@ export function createShell(app) {
   const more = $('#routeMore'), menu = $('#routeMenu');
   const workoutHead = $('.workout-detail-head'), workoutPanelTitle = $('#workoutDetailTitle'), workoutDate = $('#workoutDetailDate');
   const headingFocus=()=>!workoutHead.hidden ? workoutPanelTitle : title;
+  // «Записать тренировку» в «Журнале»: на телефоне и планшете — панель действий над меню вкладок.
+  const add=$('#add'), addHome=document.createComment('add'), addBar=document.createElement('div');
+  add.after(addHome);
+  addBar.className='actbar';
+  function placeAdd(t) {
+    add.classList.toggle('primary',t==='journal');
+    add.classList.toggle('ghost',t!=='journal');
+    if(t==='journal'&&!desktop.matches&&!add.hidden){
+      if(add.parentElement!==addBar){addBar.append(add);$('#dock').prepend(addBar);}
+    }else{
+      if(add.parentElement===addBar)addHome.before(add);
+      addBar.remove();
+    }
+  }
   function layout(t,group) {
     activeGroup = group;
     const active = $('[data-grp="'+group+'"]');
@@ -165,12 +179,14 @@ export function createShell(app) {
     $('#a_save').hidden = !activity || $('#aform').hidden;
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
     $('#add').hidden = nested || (t!=='journal' && t!=='body');
+    placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
     subCurrent.textContent = current ? tr(current.textContent.trim()) : '';
     setSubOpen(false);
     const section = active.textContent.trim();
-    const subsection = !nested && t!=='sports' && desktop.matches && current ? tr(current.textContent.trim()) : '';
+    // У тренировок название подраздела стоит заголовком на всех ширинах (макет «Журнал · iPhone»).
+    const subsection = !nested && t!=='sports' && (desktop.matches||group==='train') && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
     eyebrow.hidden = !subsection || subsection===section;
     eyebrow.textContent = eyebrow.hidden ? '' : section;
@@ -719,10 +735,10 @@ export function createShell(app) {
       if(next) next.focus(); else e.target.blur();
     });
     for(const type of ['input','change']) document.addEventListener(type,e=>{
-      if(Object.values(fields[tab()]||{}).includes(e.target.id)||e.target.matches('#gp_f,#gp_t,#gonly')) filters();
+      if(Object.values(fields[tab()]||{}).includes(e.target.id)||e.target.matches('#gp_f,#gp_t,#gonly,#jsport')) filters();
     });
     document.addEventListener('click',e=>{
-      if(e.target.closest('#lreset,[data-lm],[data-bm],[data-lsp],[data-lmore],#jr,#jall,[data-jsp],[data-gp],[data-pmore],[data-pm],[data-pfit],[data-ptag],[data-ptime],[data-pno],#fprev,#fnext,#ftoday,[data-fp]')) filters();
+      if(e.target.closest('#lreset,[data-lm],[data-bm],[data-lsp],[data-lmore],#jr,#jall,#jweek,[data-jsp],[data-gp],[data-pmore],[data-pm],[data-pfit],[data-ptag],[data-ptime],[data-pno],#fprev,#fnext,#ftoday,[data-fp]')) filters();
       const card=e.target.closest('#wk [data-card],#journalCalendarDay [data-card]');
       if(card){
         if(params().get('workout')!==card.dataset.card)detail('workout',card.dataset.card);

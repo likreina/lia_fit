@@ -106,8 +106,8 @@ export function createJournalCalendar({today,route,offerDate,openDate,openPlan})
   day.className='journal-calendar-facts ds';
   day.setAttribute('aria-live','polite');
   toolbar.before(switcher);
-  const relayout=mountJournalToolbarOrder(toolbar);
-  mountJournalPeriodSheet(toolbar,relayout);
+  mountJournalToolbarOrder(toolbar);
+  mountJournalPeriodSheet(toolbar);
   wk.after(grid);
   detail.before(day);
   grid.hidden=day.hidden=true;

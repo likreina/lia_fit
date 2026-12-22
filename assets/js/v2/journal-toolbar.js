@@ -1,5 +1,4 @@
-// Archive 04 + аудит D21 / реестр A10: на телефоне одна строка «Список / Календарь», «Фильтры» с числом и «⋯».
-// Виды спорта и даты открываются в листе «Фильтры»; активный выбор виден строкой под рядом.
+// Макет «Журнал»: на телефоне виды спорта — чипы, под ними «Список / Календарь», «Фильтры» (даты и итоги) и «⋯».
 // Move the original controls, rather than creating duplicate interactive nodes.
 import {tr,t} from '../i18n.js';
 
@@ -32,13 +31,11 @@ export function mountJournalToolbarOrder(toolbar) {
       if(trigger.dataset.filterLabel!=null){trigger.textContent=caption;delete trigger.dataset.filterLabel;}
       active.hidden=true;return;
     }
-    const sport=sports.querySelector('[aria-pressed="true"]:not([data-jsp="all"])');
-    const dates=!!(from?.value||to?.value), n=(sport?1:0)+(dates?1:0);
+    const dates=!!(from?.value||to?.value), n=dates?1:0;
     const text=n?t('Фильтры · {0}',n):tr('Фильтры');
     if(trigger.dataset.filterLabel!==text){trigger.textContent=text;trigger.dataset.filterLabel=text;}
-    const parts=[sport?.textContent?.trim()||'',dates?`${short(from?.value)||'…'} – ${short(to?.value)||'…'}`:''].filter(Boolean);
-    active.textContent=parts.join(' · ');
-    active.hidden=!parts.length;
+    active.textContent=dates?`${short(from?.value)||'…'} – ${short(to?.value)||'…'}`:'';
+    active.hidden=!dates;
   }
   function layout(){
     // Leave the native disclosure (including the active date input) attached: it is never moved.
@@ -48,8 +45,7 @@ export function mountJournalToolbarOrder(toolbar) {
     if(phone.matches){
       if(view&&period.previousElementSibling!==view)period.before(view);
       if(period.nextElementSibling!==more)period.after(more);
-      // A sport strip moved into the open «Фильтры» sheet stays there until the sheet closes.
-      if(sports.parentElement===toolbar&&more.nextElementSibling!==sports)more.after(sports);
+      if(more.nextElementSibling!==sports)more.after(sports);
       moreLabel?.classList.add('sr');
     }else{
       if(view&&toolbar.previousElementSibling!==view)toolbar.before(view);
@@ -68,6 +64,5 @@ export function mountJournalToolbarOrder(toolbar) {
   // чтобы строка активного фильтра не появлялась позже и не сдвигала прокрутку при возврате из карточки.
   const list=document.getElementById('wk');
   if(list)new MutationObserver(label).observe(list,{childList:true});
-  new MutationObserver(label).observe(sports,{subtree:true,attributes:true,attributeFilter:['aria-pressed'],childList:true});
   return layout;
 }

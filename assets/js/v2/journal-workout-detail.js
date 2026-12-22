@@ -21,6 +21,7 @@ export function journalExerciseGroups(items) {
   return cards;
 }
 
+const word=n=>{const m=n%10,h=n%100;return m===1&&h!==11?'упражнение':m>=2&&m<=4&&(h<12||h>14)?'упражнения':'упражнений'};
 const tag=(name,label,title)=>`<span class="tag ${name}" title="${esc(tr(title))}">${esc(tr(label))}</span>`;
 const note=value=>value?`<small class="journal-training-annotation">${esc(value)}</small>`:'';
 
@@ -61,15 +62,17 @@ function exerciseCard(rows,machines,previous,owner){
 export function renderJournalStrengthPreview(items){
   const groups=journalExerciseGroups(items);
   if(!groups.length)return '';
-  return '<ul class="journal-row-preview" role="list">'+groups.map(({rows})=>{
+  // Телефон показывает два упражнения, широкий экран — четыре; остальные открываются в карточке.
+  const hidden=(limit,name)=>groups.length>limit?`<li class="${name}">${esc(t('+ ещё {0}',(groups.length-limit)+' '+word(groups.length-limit)))}</li>`:'';
+  return '<ul class="journal-row-preview" role="list">'+groups.slice(0,4).map(({rows})=>{
     const results=rows.flatMap(workoutFacts).map(part=>{
       const raw=part.w1??part.w, weight=raw==null||raw===''?'':wTxt(part);
       const reps=part.r==null||part.r===''||!count(part)?'':isHold(part.ex)?`${part.s} × ${journalHoldDuration(part.r)}`:sr(part);
       const kind=part.wu||part.k==='w'?tr('Разминка'):part.dr||part.k==='d'?tr('Дроп-сет'):'';
-      return [kind,reps,weight&&(isAssistW(part)?tr('Помощь')+': '+weight:weight),part.l].filter(Boolean).join(' · ');
+      return [kind,reps.replace(/(\d)×(\d)/g,'$1 × $2'),weight&&(isAssistW(part)?tr('Помощь')+': '+weight:weight),part.l].filter(Boolean).join(' · ');
     }).filter(Boolean);
     return '<li><strong>'+esc(tr(rows[0].ex))+'</strong>'+results.map(result=>'<small>'+esc(tr(result))+'</small>').join('')+'</li>';
-  }).join('')+'</ul>';
+  }).join('')+hidden(2,'journal-more-narrow')+hidden(4,'journal-more-wide')+'</ul>';
 }
 
 export function renderJournalStrengthDetail(w,machines,can,named){

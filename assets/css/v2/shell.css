@@ -650,3 +650,18 @@ body:has(#dock .lvmini:not([hidden])) .updbar { bottom:calc(76px + 64px + env(sa
 #onb_s1 .onbcount { margin:var(--s1) 0 0; color:var(--ink); font-weight:600; }
 /* Аудит D47: старт тренировки отвечает на нажатие сразу */
 [data-pgstart][data-starting] { opacity:.7; cursor:progress; }
+
+/* Панель действий над меню вкладок: главное действие раздела на телефоне и планшете. */
+#dock .actbar { padding:10px 16px; border-block-start:1px solid var(--line); background:var(--card); }
+#dock .actbar > #add { display:flex; position:static; justify-content:center; align-items:center; gap:var(--s1,8px); width:100%; max-width:600px; min-height:52px; margin:0 auto; border-radius:var(--r); }
+#dock .actbar > #add .lab { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
+#dock .actbar > #add .plus { font-size:var(--section); }
+html.kbopen #dock .actbar, html:has(.ov.on) #dock .actbar { display:none; }
+
+/* Подразделы «Тренировок» на телефоне и планшете — сегментированный переключатель. */
+@media(max-width:1023px) {
+  #subnav[data-group=train] #subw { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; margin-block:var(--s1); border-radius:var(--rl); background:var(--seg-track); }
+  #subnav[data-group=train] #subw a { display:flex; align-items:center; justify-content:center; min-width:0; padding:0 4px; border:0; background:none; color:var(--ink); text-align:center; white-space:normal; overflow-wrap:anywhere; font-weight:500; }
+  @media(max-width:359px) { #subnav[data-group=train] #subw a { font-size:var(--nav-label); letter-spacing:-.01em; padding:0 2px; } }
+  #subnav[data-group=train] #subw a[aria-current=page] { background:var(--seg-on); color:var(--ink); font-weight:600; }
+}

@@ -25,28 +25,29 @@ for(const [width,lang,theme] of [[320,'ru','light'],[768,'de','dark']]){
     await page.goto('/app/#journal?startDate=2026-12-01&endDate=2026-12-31');
     await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
     const row=key=>page.locator(`#wk button[data-card="${key}"]`);
-    const label=async sport=>(await page.locator(`#jsp [data-jsp="${sport}"]`).innerText()).trim();
+    const label=async sport=>(await page.locator(`#jsp [data-jsp="${sport}"]`).textContent()).split(' · ')[0].trim();
     const archived=row('qa-row-archive'), active=row('qa-row-lift'), runner=row('activity:qa-row-run'), wellness=row('activity:qa-row-yoga');
 
-    for(const [entry,icon,identity,pathStart] of [
-      [archived,'strength','strength','M6.5 6.5v11'],
-      [active,'strength','strength','M6.5 6.5v11'],
-      [runner,'run','run','M6 20l4-5'],
-      [wellness,'other','yoga','M12 20s-7'],
+    for(const [entry,icon,identity] of [
+      [archived,'strength','strength'],
+      [active,'strength','strength'],
+      [runner,'run','run'],
+      [wellness,'other','yoga'],
     ]){
-      const mark=entry.locator(`.journal-row-sport[data-journal-sport-mark="${icon}"]`);
+      const mark=entry.locator(`.journal-row-date[data-journal-sport-mark="${icon}"]`);
       await expect(mark).toHaveAttribute('aria-hidden','true',{timeout:1500});
-      await expect(mark.locator('svg path')).toHaveAttribute('d',new RegExp('^'+pathStart.replace('.','\\.')));
       const title=await entry.locator('b').innerText(), meta=await entry.locator('.journal-meta').innerText();
       const sport=await label(identity);
-      await expect(entry).toHaveAccessibleName(title===sport?`${title} ${meta}`:`${title} ${meta} ${sport}`);
+      // Дата для чтения с экрана стоит между названием и фактами: колонка числа декоративная.
+      const day=await entry.locator('.journal-row-text > .sr').first().innerText();
+      await expect(entry).toHaveAccessibleName([title,day,meta,...(title===sport||title.endsWith('· '+sport)?[]:[sport])].join(' '));
       const layout=await mark.evaluate(el=>{
         const b=el.getBoundingClientRect(), button=el.closest('button').getBoundingClientRect();
         const text=el.closest('button').querySelector('.journal-row-text').getBoundingClientRect();
         return {w:b.width,h:b.height,within:b.left>=button.left&&b.right<=text.left,
           overflow:document.documentElement.scrollWidth>innerWidth};
       });
-      expect(layout).toEqual({w:40,h:40,within:true,overflow:false});
+      expect(layout).toMatchObject({w:48,within:true,overflow:false});
     }
     expect((await archived.locator('.journal-meta').innerText()).match(/архив|archiv/gi)).toHaveLength(1);
     await expect(active.locator('.journal-meta')).not.toContainText(/архив|archiv/i);
