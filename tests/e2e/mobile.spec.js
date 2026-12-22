@@ -58,28 +58,24 @@ test.describe('телефон', () => {
     await expect(page.locator('#bv')).toBeHidden();
     await page.locator('.tabs a[data-grp=train]').click();
     await expect(page).toHaveURL(/#journal$/);
-    const {action: workout}=await accessibleHeaderAction(page,'Записать');
-    await workout.click();
+    await page.locator('#dock #add').click(); // по макету действие журнала — в панели над меню
     await expect(page.locator('#ov')).toBeVisible();
   });
 
-  test('компактное действие в шапке при прокрутке, сохраняя имя и зону касания', async ({page, repo, errors}) => {
+  test('действие журнала остаётся в панели над меню при прокрутке', async ({page, repo, errors}) => {
     await page.goto('/app/#journal');
     await expect(page.locator('#wk article').first()).toBeVisible();
     await expect(page.locator('#splash')).toHaveCount(0);
-    const {box: expanded}=await accessibleHeaderAction(page,'Записать');
+    const add=page.locator('#dock #add');
+    const before=await add.boundingBox();
+    expect(before.height).toBeGreaterThanOrEqual(44);
     const viewport=await page.locator('#appView').boundingBox();
     await page.mouse.move(viewport.x+viewport.width/2, viewport.y+viewport.height/2);
     await page.mouse.wheel(0,800);
     await expect.poll(()=>page.locator('#appView').evaluate(el=>el.scrollTop)).toBeGreaterThan(160);
-    await expect(page.locator('html')).toHaveClass(/fabmin/);
-    const {box: compact}=await accessibleHeaderAction(page,'Записать');
-    expect(compact.width).toBeLessThan(70);
-    expect(compact.width).toBeCloseTo(expanded.width,1);
-    await page.mouse.wheel(0,-800);
-    await expect(page.locator('html')).not.toHaveClass(/fabmin/);
-    const {box: restored}=await accessibleHeaderAction(page,'Записать');
-    expect(restored.width).toBeCloseTo(expanded.width,1);
+    const after=await add.boundingBox();
+    expect(after.width).toBeCloseTo(before.width,1);
+    expect(after.y).toBeCloseTo(before.y,1);
   });
 
   test('из упражнения можно вернуться к списку', async ({page, repo, errors}) => {

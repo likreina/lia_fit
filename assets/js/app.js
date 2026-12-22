@@ -26,7 +26,7 @@ import {workoutTon,setGymNames,setLocale,esc,fmt,ndAmb,groups,migrate,live} from
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {createDiaryPersistence} from './diary-persistence.js';
 import {GH,getRemote,putRemote} from './github.js';
-import {CATALOG} from './catalog.js';
+import {PICKABLE} from './catalog.js';
 import {initPhotos,renderPhotos} from './photos-ui.js';
 import {initTechnique,openTQ} from './technique-ui.js';
 import {initItemEdit,openIE} from './item-edit-ui.js';
@@ -315,7 +315,7 @@ workoutEditor.bindMachineAndHistory();
 const kc=v=>Math.round(v).toLocaleString(locale());
 const trainedOn=d=>W.some(w=>w.date===d);
 /* ---------- быстрая запись и голос ---------- */
-const qNames=()=>[...exNames(),...CATALOG.map(c=>c.n).filter(n=>!knownM.has(n))];
+const qNames=()=>[...exNames(),...PICKABLE.map(c=>c.n).filter(n=>!knownM.has(n))];
 workoutEditor.bindQuick({browser:window,names:qNames});
 
 journalControls.bindSummary();

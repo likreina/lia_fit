@@ -608,6 +608,7 @@ function exHTML(e, i) {
     ${catalogOf(e.ex)?.band?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands||[]).length
       ?C.PR().bands.map(x=>`<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band===x.id}" title="${esc(x.n)}: ${x.lo?esc(fmt(x.lo))+'–':'до '}${esc(fmt(x.hi))} кг">${esc(x.n)} · ${x.lo?esc(fmt(x.lo))+'–':''}${esc(fmt(x.hi))} кг</button>`).join('')
       :BANDS.map(([k,n,lo,hi,c])=>`<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band||bandOf(e))===k}"><i style="background:${c}"></i>${esc(tr(n.split(' ')[0]))} · ${lo}–${hi} ${esc(tr('кг'))}</button>`).join('')}</div>`:''}
+    ${catalogOf(e.ex)?.legband?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}"><button type="button" class="chip" data-band="legs" aria-pressed="${e.band==='legs'}">${esc(tr('Резинка на ногах'))}</button></div>`:''}
     ${!weightOn&&e.sets.length?`<button type="button" class="lv-add-weight ghost" data-live-weight>+ ${ue('extra')}</button>`:''}
     <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col" class="lv-table-ref">Совет</th><th scope="col" class="lv-plan-col">План</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
     ${e.sets.map((s,k)=>{
@@ -1286,13 +1287,13 @@ export function initLive(ctx) {
     }
     if (b.dataset.band) {
       // своя резинка (из профиля) или цвет по умолчанию; сделанные подходы остаются с прежней резинкой
-      const own = (C.PR().bands || []).find(x => x.id === b.dataset.band), B = own ? null : BANDS.find(x => x[0] === b.dataset.band);
-      const key = own ? own.id : B[0], off = (ex.band || bandOf(ex)) === key;
+      const own = (C.PR().bands || []).find(x => x.id === b.dataset.band), legs = b.dataset.band === 'legs', B = own || legs ? null : BANDS.find(x => x[0] === b.dataset.band);
+      const key = own ? own.id : legs ? 'legs' : B[0], off = (ex.band || bandOf(ex)) === key;
       const at = setCond(S.list, i, 'band', off ? null : key), e2 = S.list[at];
-      e2.l = off ? '' : own ? `${own.n} (${own.lo ? fmt(own.lo) + '–' : 'до '}${fmt(own.hi)} кг)` : `${B[1]} резинка (${B[2]}–${B[3]} кг)`;
+      e2.l = off ? '' : legs ? 'Резинка на ногах' : own ? `${own.n} (${own.lo ? fmt(own.lo) + '–' : 'до '}${fmt(own.hi)} кг)` : `${B[1]} резинка (${B[2]}–${B[3]} кг)`;
       e2.rec=recFor(e2);const st=currentView();st.entry=e2;st.set=e2.sets.find(s=>!s.done)||null;
       save(); render(); $('#lv_list').children[at]?.querySelector(`[data-band="${key}"]`)?.focus();
-      $('#lv_say').textContent = e2.l ? `Резинка: ${own ? own.n : B[1]}${at !== i ? ' · сделанные подходы сохранены' : ''}` : 'Резинка не выбрана'; return;
+      $('#lv_say').textContent = e2.l ? `Резинка: ${own ? own.n : legs ? 'на ногах' : B[1]}${at !== i ? ' · сделанные подходы сохранены' : ''}` : 'Резинка не выбрана'; return;
     }
     if (b.dataset.tech != null) { C.openTech && C.openTech(ex.ex); return; }
     if (b.dataset.stp != null || b.dataset.more != null || b.dataset.line != null) {

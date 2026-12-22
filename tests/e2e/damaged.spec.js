@@ -18,6 +18,7 @@ test('повреждённые блоки «другой тренировки» 
   await expect(page.locator('#st')).toContainText('Сохранено');
   await expect(page.locator('.msg').filter({hasText: 'повреждён'})).toBeVisible();
   await page.goto('/app/#journal');
+  await page.locator('#jall').click();
   await expect(page.locator('#wk')).toContainText('1 км'); // уцелевший отрезок смешанной тренировки
   await page.goto('/app/#progress');
   await expect(page.locator('#st')).toContainText('Сохранено');

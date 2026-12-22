@@ -55,7 +55,7 @@ function libItems(){
   const stat=new Map();
   for(const w of C.W())for(const it of w.items||[]){const c=catalogOf(it.ex),k=c?c.n:it.ex,o=stat.get(k)||{workouts:new Set(),last:'',names:new Set()};
     o.workouts.add(w);if(w.date>o.last)o.last=w.date;o.names.add(it.ex);stat.set(k,o)}
-  const items=CATALOG.map(c=>({n:c.n,eq:c.eq,wt:c.wt,m:(C.M()[c.n]?.m)||c.m,st:stat.get(c.n)}));
+  const items=CATALOG.filter(c=>!c.hidden||stat.has(c.n)).map(c=>({n:c.n,eq:c.eq,wt:c.wt,m:(C.M()[c.n]?.m)||c.m,st:stat.get(c.n)}));
   for(const [k,o] of stat)if(!catalogOf(k)){const p=profileOf(k,C.M());items.push({n:k,eq:'',m:p?.m||{},st:o,own:true})}
   return items}
 let lLim=12,lKey='';

@@ -276,14 +276,14 @@ function ndOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get
     return items?{...w,items}:w})}
 // R-05/П-10: уточнение старых записей (legacy-fix.js) — меняются только поля ex, m, v, wt строки и зал тренировки,
 // и только если они всё ещё равны from: поздние правки тех же тренировок сохраняются, повтор ничего не меняет
-const FXK=['ex','m','v','wt'];
+const FXK=['ex','m','v','wt','rom'];
 function fixOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get(c.wid)||by.set(c.wid,[]).get(c.wid)).push(c);
   return W.map(w=>{const L=by.get(w.id);if(!L)return w;let items=null,r=null;
     for(const c of L){
       if(c.gym){if((w.gym??null)===(c.gym.from??null)){r=r||{};r.gym=c.gym.to;r.g0=c.g0}continue}
       if(!Array.isArray(w.items))continue;const i=findRow(items||w.items,c);if(i<0)continue;const it=(items||w.items)[i];
-      if(!FXK.every(k=>(it[k]??null)===(c.from?.[k]??null)))continue;
-      const n={...it};for(const k of FXK){if(c.to?.[k]==null)delete n[k];else n[k]=c.to[k]}
+      const K=FXK.filter(k=>k in (c.from||{}));if(!K.every(k=>(it[k]??null)===(c.from[k]??null)))continue;
+      const n={...it};for(const k of K){if(c.to?.[k]==null)delete n[k];else n[k]=c.to[k]}
       if(c.orig===null)delete n.orig;else if(c.orig&&!n.orig)n.orig=c.orig;
       items=items||[...w.items];items[i]=n}
     if(!items&&!r)return w;const o={...w,...(items?{items}:{})};

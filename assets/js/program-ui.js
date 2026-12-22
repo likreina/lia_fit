@@ -5,7 +5,7 @@ import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, secT} from './core.
 import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact, reportModel, ensureIds} from './program.js';
 import {readProgramFile} from './readers.js';
 import {canStoreOfflineOcr, hasOfflineOcr, downloadOfflineOcr, removeOfflineOcr, ocrPackageBytes} from './ocr-offline.js';
-import {CATALOG} from './catalog.js';
+import {PICKABLE} from './catalog.js';
 import {catalogEntry,isAssistW} from './exercises.js';
 import {riskBadge} from './health.js';
 import {printReport} from './report.js';
@@ -250,7 +250,7 @@ function renderDraft(resetReviewSource=false) {
       <td><button type="button" class="ghost sm" data-pgdel="${ii}" aria-label="Убрать «${esc(it.src)}»">✕</button></td></tr>`).join('')}
     </tbody></table></div>
     <button type="button" class="ghost sm" data-pgadd="${di}">+ Упражнение</button></section>`).join('');
-  $('#pgexlist').innerHTML = [...new Set([...C.exNames(), ...CATALOG.map(c => c.n)])].map(n => `<option value="${esc(n)}">`).join('');
+  $('#pgexlist').innerHTML = [...new Set([...C.exNames(), ...PICKABLE.map(c => c.n)])].map(n => `<option value="${esc(n)}">`).join('');
   $('#pg_notes').hidden = !d.notes.length;
   renderReviewSource?.(d,resetReviewSource);
   $('#pg_notes').innerHTML = d.notes.length ? `<summary>Пояснения из файла (${d.notes.length})</summary><ul>${d.notes.slice(0, 30).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
