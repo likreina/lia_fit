@@ -2,7 +2,7 @@ import {test,expect,withToken} from '../fixtures.js';
 
 for (const sport of ['yoga','pilates']) {
   test(`SP-10 · ${sport} shows the longest measured hold separately from the sum`, async ({page,repo,errors}) => {
-    await page.clock.setFixedTime(new Date('2026-12-14T13:00:00+03:00'));
+    await page.clock.setFixedTime(new Date('2026-12-13T13:00:00+03:00' /* воскресенье: записи 12–13 декабря в текущей неделе */));
     repo.data.workouts=[];
     repo.data.profile.sports=[{id:sport},{id:'swim'}];
     repo.data.profile.acts=[

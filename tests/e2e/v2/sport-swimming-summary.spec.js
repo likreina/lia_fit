@@ -1,6 +1,6 @@
 import {test,expect,withToken} from '../fixtures.js';
 
-const fixed = new Date('2026-12-14T13:00:00+03:00');
+const fixed = new Date('2026-12-13T13:00:00+03:00' /* воскресенье: записи 12–13 декабря в текущей неделе */);
 const cases = [
   [320,568,'ru','light',['Тренировок','Дистанция','Лучший темп'],'1225 м','на 100 м','За выбранный период тренировок нет.'],
   [390,844,'de','dark',['Trainings','Distanz','Bestes Tempo'],'1225 m','pro 100 m','Im ausgewählten Zeitraum gab es keine Trainings.'],

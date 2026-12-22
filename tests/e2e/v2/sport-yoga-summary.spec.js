@@ -12,7 +12,7 @@ const yoga=(id,date,sec,blocks=[])=>({id,date,sport:'yoga',sec,blocks});
 for (const [width,height,lang,theme,labels,time,hold,unit,empty] of cases) {
   test(`UX-18 yoga summary · ${width} ${lang} ${theme}`,async ({page,repo,errors},info)=>{
     await page.setViewportSize({width,height});
-    await page.clock.setFixedTime(new Date('2026-12-14T13:00:00+03:00'));
+    await page.clock.setFixedTime(new Date('2026-12-13T13:00:00+03:00' /* воскресенье: записи 12–13 декабря в текущей неделе */));
     await page.route('**/*',route=>['localhost','127.0.0.1','api.github.com'].includes(new URL(route.request().url()).hostname)
       ? route.fallback() : route.abort());
     repo.data.workouts=[];
