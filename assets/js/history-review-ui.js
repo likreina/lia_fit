@@ -33,8 +33,8 @@ function reset(){
   group=null;from='';to='';choice='';excluded=new Set();exclusionsOpen=false;
 }
 const options=[
-  ['1','Вес одной гантели, использовала одну'],
-  ['2','Вес одной гантели, использовала две'],
+  ['1','Вес одной гантели, работа с одной гантелью'],
+  ['2','Вес одной гантели, работа с двумя гантелями'],
   ['total','Суммарный вес гантелей'],
   ['period','В разные периоды по-разному'],
 ];
@@ -68,7 +68,7 @@ function renderGroup(message=''){
   ${button('К списку вопросов','groups')}
   <h3 id="historyGroupHeading" tabindex="-1">${esc(name)}</h3>
   <p class="note">${esc(t('Записей: {0}',group.rows.length))} · ${esc(dates(group))}</p>
-  ${group.individual?'<p class="note">'+esc(tr('У подходов свои настройки веса. Их можно посмотреть в тренировке; групповое уточнение отключено.'))+'</p>':`<fieldset class="history-review-options"><legend>${esc(tr('Как ты записывала вес?'))}</legend>
+  ${group.individual?'<p class="note">'+esc(tr('У подходов свои настройки веса. Их можно посмотреть в тренировке; групповое уточнение отключено.'))+'</p>':`<fieldset class="history-review-options"><legend>${esc(tr('Как записан вес?'))}</legend>
     ${options.map(([key,label])=>`<label><input type="radio" name="history-format" value="${key}"${choice===key?' checked':''}> ${esc(tr(label))}</label>`).join('')}
   </fieldset>`}
   ${choice==='period'?'<p class="note">'+esc(tr('Выбери даты одного периода, затем укажи формат веса. Остальные записи останутся без изменений.'))+'</p>':''}

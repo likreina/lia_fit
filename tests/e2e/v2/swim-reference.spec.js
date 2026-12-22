@@ -15,7 +15,7 @@ test('SP-14: searchable swim technique and source are reachable from the existin
   await expect(card).toContainText('Держи тело вытянутым');
   await expect(card.getByRole('link')).toHaveAttribute('href','https://www.swimming.org/justswim/getting-backstroke-right/');
   await search.fill('прыжки');
-  await expect(reference.getByRole('status')).toContainText('Не нашла технику');
+  await expect(reference.getByRole('status')).toContainText('Техника по этому запросу не найдена');
   await search.fill('кроль');
   await expect(reference.locator('article')).toHaveCount(2);
 });
