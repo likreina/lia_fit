@@ -31,7 +31,7 @@ export function initSwimReference(root,setHTML) {
     setHTML(results,list.length?list.map(x=>`<article class="aref" data-swim-technique="${x.id}">
       <h4>${esc(tr(x.title))}</h4><ul>${x.tips.map(y=>`<li>${esc(tr(y))}</li>`).join('')}</ul>
       <a href="${x.url}" target="_blank" rel="noopener noreferrer">${esc(tr('Источник: Swim England'))}</a>
-    </article>`).join(''):`<p class="note" role="status">${esc(tr('Не нашла технику по этому запросу.'))}</p>`);
+    </article>`).join(''):`<p class="note" role="status">${esc(tr('Техника по этому запросу не найдена.'))}</p>`);
   }
   input.addEventListener('input',render);
   render();

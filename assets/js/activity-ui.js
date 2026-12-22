@@ -236,7 +236,7 @@ function collectWod() {
   const work = tm('a_wcap');
   if (!work) return {err: 'Неверное время: мм:сс, секунды от 00 до 59', el: $('#a_wcap')};
   if (m === 'tabata') { const rest = tm('a_wrest'); if (rest == null) return {err: 'Неверное время отдыха', el: $('#a_wrest')}; return {blocks: [{kind: 'rounds', mode: m, n: n || 8, work, rest, ...(task ? {task} : {})}]}; }
-  if (m === 'amrap') { const reps = Math.round(num(v('a_wr')) || 0); if (!n) return {err: 'Сколько полных раундов успела сделать?', el: $('#a_wn')}; return {blocks: [{kind: 'rounds', mode: m, n, work, rest: 0, ...(reps ? {reps} : {}), ...(task ? {task} : {})}]}; }
+  if (m === 'amrap') { const reps = Math.round(num(v('a_wr')) || 0); if (!n) return {err: 'Сколько полных раундов получилось сделать?', el: $('#a_wn')}; return {blocks: [{kind: 'rounds', mode: m, n, work, rest: 0, ...(reps ? {reps} : {}), ...(task ? {task} : {})}]}; }
   return {blocks: [{kind: 'rounds', mode: m, n: n || 1, work, rest: 0, ...(task ? {task} : {})}]};
 }
 export const wodText = b => { const M = Object.fromEntries(WOD); const t = b.mode === 'amrap' ? `AMRAP ${mmss(b.work)}: ${b.n} ${b.n === 1 ? 'раунд' : b.n < 5 ? 'раунда' : 'раундов'}${b.reps ? ` + ${b.reps}` : ''}`
@@ -249,7 +249,7 @@ function mixRow(b = {}) {
   const f = k === 'intervals' ? `${fld('Дистанция, км', '', it.m ? fmt(it.m / 1000) : '', '2', 'decimal')}`
     : k === 'sets' ? `<label class="f">Упражнения<input class="a_mx" maxlength="80" value="${esc(b.ex || '')}" placeholder="Присед, жим, тяга"></label>`
     : k === 'rounds' ? `${fld('Раундов', '', b.n || '', '8')}<label class="f">Работа / отдых<input class="a_mwr" autocomplete="off" value="${b.work ? `${mmss(b.work)}/${mmss(b.rest || 0)}` : ''}" placeholder="0:40/0:20"></label>`
-    : `<label class="f">Что делала<input class="a_mx" maxlength="80" value="${esc(b.items?.[0]?.name || '')}" placeholder="Растяжка ног"></label>`;
+    : `<label class="f">Занятие<input class="a_mx" maxlength="80" value="${esc(b.items?.[0]?.name || '')}" placeholder="Растяжка ног"></label>`;
   return `<li class="aseg amixr" data-mk="${k}"><label class="f">Блок<select class="a_mk">${MIX.map(([v, n]) => `<option value="${v}"${v === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     ${f.replace(/<input id=""/g, '<input class="a_mv"')}<label class="f">Время<input class="a_mt" autocomplete="off" value="${b.dur ? mmss(b.dur) : ''}" placeholder="10:00"></label>
     <button type="button" class="ghost sm" data-segdel aria-label="Убрать блок">✕</button></li>`;
