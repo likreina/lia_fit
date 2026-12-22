@@ -11,7 +11,7 @@ import {foodTargetOn} from './food-ui.js';
 import {todayCompletedHTML,todayMealsHTML,todayMoodHTML,todayWeekBarHTML,todayTrainingFacts,todayWeek,todayWeekHTML} from './today-summary.js';
 import {dLong,dShort,esc,fmt,gymName,legacyFixes,live,num,plural,prTxt,prsOf} from './core.js';
 import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
-import {digest,goalProgress,periodStats,uncertainDumbbellRows,streak,suggestWorkout} from './summary.js';
+import {calendarWeek,digest,goalProgress,periodStats,uncertainDumbbellRows,streak,suggestWorkout} from './summary.js';
 import {recForExercise} from './engine-view.js';
 import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft,stepFor} from './live-ui.js';
 import {locale,t,tr} from './i18n.js';
@@ -19,6 +19,7 @@ import {newAct,stepGoal} from './activity-ui.js';
 import {overviewProgram} from './program-ui.js';
 import {sportOf} from './session.js';
 import {openLegacyFix} from './profile-ui.js';
+import {openSmithMerge,smithCard} from './v2/smith-merge-ui.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
 import {historyReviewCard,initHistoryReview} from './history-review-ui.js';
 import {overviewControls, overviewPeriodLength, overviewSportOptions} from './v2/progress-overview.js';
@@ -58,7 +59,7 @@ export function renderOverview(){if(!C)return;
   const sportLabel=()=>{const n=sportOf(C.ctxSport()).n;return locale()==='ru'?n.toLowerCase():n};
   const td=C.today(),MM=C.mcMap(),goal=+C.PR().wgoal||3,ACT=(C.PR().acts||[]).filter(a=>a.date),WA_=[...C.W().filter(w=>!w.arch),...ACT],sk=streak(WA_,goal,td);
   // Сравнение — с таким же отрезком прямо перед выбранным периодом.
-  const oc=oPer==='custom',oEnd=oc?(opT&&opT<td?opT:td):td,oLen=oc?Math.max(1,Math.min(731,Math.round((new Date(oEnd)-new Date(opF||addDays(oEnd,-29)))/864e5)+1)):overviewPeriodLength(oPer),S=periodStats(C.W(),C.B(),C.M(),MM,oEnd,oLen),first=C.W().reduce((m,w)=>!m||w.date<m?w.date:m,'');
+  const oc=oPer==='custom',oWeek=oPer===7,oEnd=oc?(opT&&opT<td?opT:td):oWeek?calendarWeek(td).to:td,oLen=oc?Math.max(1,Math.min(731,Math.round((new Date(oEnd)-new Date(opF||addDays(oEnd,-29)))/864e5)+1)):overviewPeriodLength(oPer),S=periodStats(C.W(),C.B(),C.M(),MM,oEnd,oLen),first=C.W().reduce((m,w)=>!m||w.date<m?w.date:m,'');
   {const pF=addDays(S.from,-oLen),pT=addDays(S.from,-1);S.workouts+=ACT.filter(a=>a.date>=S.from&&a.date<=oEnd).length;S.prevWorkouts+=ACT.filter(a=>a.date>=pF&&a.date<=pT).length}
   if(oc&&(!first||addDays(S.from,-oLen)<first)){S.prevWorkouts=0;S.prevTonnage=0}
   const wkStart=weekStartLocal(td);
@@ -166,7 +167,7 @@ export function renderOverview(){if(!C)return;
   $('#today-date').textContent=new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'});
   const pending=can?uncertainDumbbellRows(C.W(),'0000-01-01','9999-12-31').sort((a,b)=>b.date.localeCompare(a.date)):[];
   const legacyCount=can?legacyFixes(C.W())[1]:0;
-  const clarify=historyReviewCard(pending,legacyCount);
+  const clarify=historyReviewCard(pending,legacyCount)+(can?smithCard(C.W(),C.PR()):'');
   C.setHTML($('#bento'),`
   <div class="today-main">
   <section class="panel btoday bwide ${running?'today-livecard':'thero'}" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3>
@@ -217,11 +218,11 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
       <ul>${uncertainDumbbellRows(C.W(),S.from,oEnd).sort((a,b)=>b.date.localeCompare(a.date)).map(({wid,ii,date,item})=>
         `<li><button type="button" class="ghost sm" data-ie="${esc(wid)}" data-ii="${ii}" data-iex="${esc(item.ex)}"><span>${esc(item.ex)}</span><small>${esc(dShort(date))} · ${esc(t('{0} кг на руку',fmt(item.w)))}</small></button></li>`).join('')}</ul></details>`:'';
   // The overall weekly goal belongs to all logged sports, not an isolated sport.
-  // Use the same moving seven dates for the numerator and the displayed period.
+  // The numerator and the displayed period use the same dates.
   const useGoal=f==='all'||overviewSports.length===1;
   const target=useGoal&&oLen>=7?Math.round(goal*oLen/7):0;
   const previousCaption=t('К прошлому периоду: {0} — {1}',dLong(prevFrom),dLong(prevTo));
-  const comparable=(current,previous)=>previous>0
+  const comparable=(current,previous)=>!oWeek&&previous>0
     ? `<span title="${esc(previousCaption)}">${delta(current,previous)}</span>` : '';
   const weight=lastW ? `<section class="kpi panel pvo-weight" aria-labelledby="pvoWeightTitle">
     <h3 id="pvoWeightTitle">Динамика веса</h3>
@@ -238,7 +239,7 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
   const load=recentStrength.length && S.tonnage>0 ? `<section class="kpi panel pvo-load" aria-labelledby="pvoLoadTitle">
     <h3 id="pvoLoadTitle">Динамика нагрузки</h3>
     <p class="note">${esc(tr(spanDays===1?'Тоннаж по дням':'Тоннаж по неделям'))}</p>
-    ${spark(loadBuckets)}<a class="pvo-inline-link" href="#journal?startDate=${esc(S.from)}&amp;endDate=${esc(oEnd)}">Журнал тренировок</a>
+    ${oWeek?weekBars(S.from,loadBuckets,td):spark(loadBuckets)}<a class="pvo-inline-link" href="#journal?startDate=${esc(S.from)}&amp;endDate=${esc(oEnd)}">Журнал тренировок</a>
   </section>` : '';
   const periodResult=recsP[0];
   const result=periodResult||bestG?.pct>0||target&&progressWorkouts>=target ? `<section class="panel pvo-result bwide" aria-labelledby="pvoResultTitle">
@@ -255,7 +256,7 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
   const tonnageChange=S.tonnage||!S.tonUnsure?comparable(S.tonnage,S.prevTonnage):'';
   const training=strengthDetails ? {
     goal:target,goalCaption:tr(oPer===7?'Цель на неделю':oPer===30?'Цель на месяц':'Цель на период'),
-    countChange,
+    countChange,prevWeek:oWeek?{n:Math.max(0,progressPrevious),ton:S.prevTonnage}:null,
     tonnage:S.tonnage?esc(S.tonnage>=1000?t('{0} т',fmt(Math.round(S.tonnage/100)/10)):fmtTon(S.tonnage)):
       `<small class="pvo-unavailable">${esc(tr(S.tonUnsure?'Недостаточно данных':recentStrength.length?'Нет внешнего веса':'Нет записей'))}</small>`,
     tonnageChange,previousCaption:countChange||tonnageChange?previousCaption:'',
@@ -286,6 +287,16 @@ ${noData||!strengthDetails?'':`
     <dl class="hmst"><div><dt>В среднем</dt><dd>${esc(fmt(avgW))}<small>${esc(tr(' в неделю'))}</small></dd></div><div><dt>Лучшая неделя</dt><dd>${bestWk}<small> ${plural(bestWk,'тренировка','тренировки','тренировок')}</small></dd></div><div><dt>Серия</dt><dd>${sk}<small> ${esc(t('{0} {1} с целью','',tr(plural(sk,'неделя','недели','недель'))).trimStart())}</small></dd></div></dl></div></section>`);
   {const hw=document.querySelector('#jheat .hmwrap');if(hw)requestAnimationFrame(()=>{hw.scrollLeft=hw.scrollWidth})}
 }
+// Неделя по дням: подписи «пн 21 … вс 27», будущие дни пустые.
+const weekBars=(from,values,today)=>{
+  const max=Math.max(1,...values);
+  return `<ol class="pvo-days">${values.map((v,i)=>{
+    const day=new Date(Date.parse(from)+i*864e5),iso=day.toISOString().slice(0,10);
+    const label=day.toLocaleDateString(locale(),{weekday:'short',timeZone:'UTC'})+' '+day.getUTCDate();
+    const value=iso>today?'':v>0?fmtTon(v):'—';
+    return `<li><i style="--h:${(v/max*100).toFixed(1)}%" aria-hidden="true"></i><span aria-hidden="true">${esc(label)}</span><span class="sr">${esc(label)}${value?': '+esc(value):''}</span></li>`;
+  }).join('')}</ol>`;
+};
 const weekStartLocal=iso=>{const d=new Date(iso+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
 let gEdit=null;
 export function initOverview(ctx){C=ctx;document.addEventListener('diarymodechange',renderOverview);initHistoryReview(C,renderOverview);syncTodayPlan=todayPlanSheet();
@@ -339,6 +350,7 @@ const onOverviewClick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.dataset.qa==='activity')newAct('other');
   else if(b.dataset.qa==='today-prefs')showTodayPrefs();
   else if(b.dataset.qa==='legacy-clarify')openLegacyFix();
+  else if(b.dataset.qa==='smith-merge')openSmithMerge(C);
   else if(b.dataset.qa==='edit-mood'){
     const day=C.today();moodEdit={day,mood:loadWell().days[day]?.mood};renderOverview();
     $('#bento [data-wmood][aria-pressed="true"]')?.focus();

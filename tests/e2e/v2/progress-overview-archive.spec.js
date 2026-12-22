@@ -14,7 +14,7 @@ const labels={
   de:['Trainings','Tonnage','Zeit','Rekorde','Dauer nicht erfasst'],
 };
 const workout=(id,date,metrics={})=>({id,date,gym:'QA',items:[{ex:'Ягодичный мост',w:35,r:8,s:3}],...metrics});
-const fixed=new Date('2026-12-14T13:00:00+03:00');
+const fixed=new Date('2026-12-13T13:00:00+03:00'); // воскресенье: вся календарная неделя уже позади
 
 for(const [width,height,lang,theme] of cases){
   test(`A1.1-06 compact summary · ${width} ${lang} ${theme}`,async({page,repo,errors},info)=>{
@@ -90,7 +90,7 @@ for(const [width,height,lang,theme] of cases){
 }
 
 test('UX-11 quarter and year preserve the existing inclusive calendar bounds',async({page,repo,errors})=>{
-  await page.clock.setFixedTime(fixed);
+  await page.clock.setFixedTime(new Date('2026-12-14T13:00:00+03:00')); // скользящие окна, не неделя
   repo.data.workouts=[
     workout('qa-future','2026-12-15',{dur:99}),
     workout('qa-today','2026-12-14',{dur:4}),

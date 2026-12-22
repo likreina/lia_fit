@@ -1,7 +1,7 @@
 import {env} from 'node:process';
 import {test,expect,withToken} from '../fixtures.js';
 
-const today=new Date('2026-12-14T13:00:00+03:00');
+const today=new Date('2026-12-13T13:00:00+03:00'); // воскресенье: вся календарная неделя уже позади
 const workout=(id,date,dur)=>({id,date,dur,gym:'QA',items:[{ex:'Ягодичный мост',w:35,r:8,s:3}]});
 const activity=(id,date,sec,km,type='run')=>({id,date,sec,type,km,blocks:[{kind:'intervals',items:[{m:km*1000,s:sec}]}]});
 const language={
@@ -28,7 +28,7 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(resultTitle()).toHaveText(language[lang].summary);
     await expect(periods).toHaveCount(1);await expect(sport).toHaveCount(1);
     await expect(sport).toHaveAttribute('data-sport','all');
-    await expect(range).toHaveAttribute('data-from','2026-12-08');await expect(range).toHaveAttribute('data-to','2026-12-14');
+    await expect(range).toHaveAttribute('data-from','2026-12-07');await expect(range).toHaveAttribute('data-to','2026-12-13');
     const strength=results.locator('.pvo-scoreboard > div');
     await expect(strength.nth(0).locator('dd').first()).toHaveText(/^3 \/ \d+$/);
     await expect(strength.nth(2).locator('dd')).toContainText(/1.*27/);
@@ -48,7 +48,7 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
 
     await periods.selectOption('30');
     await expect(periods).toBeFocused();
-    await expect(range).toHaveAttribute('data-from','2026-11-15');
+    await expect(range).toHaveAttribute('data-from','2026-11-14');
     await expect(strength.first().locator('dd').first()).toHaveText(/^5 \/ \d+$/);await expect(results.locator('.pvo-active-days')).toContainText('4');
     await sport.click();
     await expect(page.locator('#overviewSportSheet [data-pvo-choice]')).toHaveCount(4);
