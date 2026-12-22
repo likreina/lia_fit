@@ -441,9 +441,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <form class="dlg today-prefs-form" id="today-prefs-form">
     <h2 id="todayPrefsTitle" tabindex="-1">Настроить «Сегодня»</h2>
     <button type="button" class="x" aria-label="Закрыть" data-close>✕</button>
-    <label class="f">Питание<select name="food"><option value="auto">Авто</option><option value="show">Всегда</option><option value="hide">Скрыть</option></select></label>
-    <label class="f">Вода<select name="water"><option value="auto">Авто</option><option value="show">Всегда</option><option value="hide">Скрыть</option></select></label>
-    <label class="f">Самочувствие<select name="mood"><option value="show">Показывать</option><option value="hide">Скрыть</option></select></label>
+    <p class="prefintro">Какие карточки показывать на экране «Сегодня».</p>
+    <fieldset class="prefseg"><legend>Питание</legend><div class="seg"><label><input type="radio" name="food" value="auto"><span>Авто</span></label><label><input type="radio" name="food" value="show"><span>Всегда</span></label><label><input type="radio" name="food" value="hide"><span>Скрыть</span></label></div></fieldset>
+    <fieldset class="prefseg"><legend>Вода</legend><div class="seg"><label><input type="radio" name="water" value="auto"><span>Авто</span></label><label><input type="radio" name="water" value="show"><span>Всегда</span></label><label><input type="radio" name="water" value="hide"><span>Скрыть</span></label></div></fieldset>
+    <fieldset class="prefseg"><legend>Самочувствие</legend><div class="seg"><label><input type="radio" name="mood" value="show"><span>Показывать</span></label><label><input type="radio" name="mood" value="hide"><span>Скрыть</span></label></div></fieldset>
+    <p class="note">«Авто» — карточка появляется, когда в разделе есть записи.</p>
     <p class="note" id="today-prefs-status" role="status"></p>
     <div class="acts"><button type="button" class="ghost quiet" data-close>Отмена</button><button class="primary" type="submit">Сохранить</button></div>
   </form>

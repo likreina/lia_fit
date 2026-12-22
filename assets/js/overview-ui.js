@@ -32,14 +32,6 @@ const $=s=>document.querySelector(s);
 let C=null, syncTodayPlan, syncOverviewSport;
 const todayPrefsKey='lia_today_visibility';
 const todayPrefFields={food:'todayFood',water:'todayWater',mood:'todayMood'};
-const todayIcons={
-  apple:'<path d="M12 7c-2-2-7-1.5-7 4 0 4 3 9 5 9 1 0 1.3-.6 2-.6s1 .6 2 .6c2 0 5-5 5-9 0-5.5-5-6-7-4zM12 7c0-2 1-4 3-4"/>',
-  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-  ruler:'<path d="M4 16L16 4l4 4L8 20z"/><path d="M8 8l2 2M11 5l2 2M5 11l2 2"/>',
-  steps:'<path d="M8 4c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6 17h4v3H6zM16 8c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5z"/>',
-  run:'<circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v5M6 12l3-3 4 1 3 3h3M11 15l-2-4"/>',
-};
-const todayIcon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${todayIcons[name]}</svg>`;
 const readTodayPrefs=()=>{
   let raw={};
   try { raw=JSON.parse(localStorage.getItem(todayPrefsKey)||'{}')||{}; } catch { /* defaults */ }
@@ -159,6 +151,7 @@ export function renderOverview(){if(!C)return;
     `<div class="ovplan ovrest"><p class="ovpt">${sport?esc(t('Сегодня ещё нет записей: {0}',sportLabel())):'Сегодня нет записей о тренировках'}</p>
       ${start()}</div>`;
   const week=todayWeek(C.W(),C.PR(),C.ctxSport(),wkStart,td,allRecs,C.wTon);
+  week.range=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short'}).formatRange(new Date(wkStart+'T12:00:00'),new Date(addDays(wkStart,6)+'T12:00:00')).replace(/\.$/,'');
   const selectedMood=showMood?loadWell().days[td]?.mood:null;
   const mood=MOODS.find(m=>m[0]===selectedMood)?.[2];
   if(moodEdit&&(moodEdit.day!==td||moodEdit.mood!==selectedMood)) moodEdit=null;
@@ -186,15 +179,16 @@ export function renderOverview(){if(!C)return;
   ${foodOnly&&foodFacts.length?`<section class="panel">${todayCompletedHTML(foodFacts,false,'')}</section>`:''}
   ${foodOnly?summary:''}
   ${latestWeight?`<section class="panel today-body-weight"><h3>${esc(tr('Вес'))}</h3><a href="#body"><b>${esc(fmt(latestWeight.w))} ${esc(tr('кг'))}</b> · ${esc(dLong(latestWeight.date))}</a>${todayNutritionWeightHTML(nutritionWeek?.weight)}</section>`:''}
+  <section class="panel today-quickbox bwide" aria-labelledby="today-quick-title"><h3 id="today-quick-title">Быстро записать</h3>
+  <nav class="today-quick" aria-label="Быстрые действия">
+    ${!foodOnly&&sport&&can&&C.ctxList().length>1&&prefs.food!=='hide'?`<button type="button" data-qa="sport"><span>${esc(sportOf(C.ctxSport()).n)}</span></button>`:`<a href="#food?day=${esc(td)}${can?'&amp;form=food':''}"><span>Еда</span></a>`}
+    <a href="#food?day=${esc(td)}&amp;view=water"><span>Вода</span></a>
+    <a href="${can?'#body?form=measure':'#body'}"><span>Замер</span></a>
+    <a href="#steps"><span>Шаги</span></a>
+  </nav></section>
   ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):''}
   ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
   ${!foodOnly&&title!=='planned'?clarify:''}
-  <nav class="qacts today-quick bwide" aria-label="Быстрые действия">
-    ${!foodOnly&&sport&&can&&C.ctxList().length>1&&prefs.food!=='hide'?`<button type="button" data-qa="sport">${todayIcon('run')}<span>${esc(sportOf(C.ctxSport()).n)}</span></button>`:`<a href="#food?day=${esc(td)}${can?'&amp;form=food':''}">${todayIcon('apple')}<span>Еда</span></a>`}
-    <a href="#food?day=${esc(td)}&amp;view=water">${todayIcon('drop')}<span>Вода</span></a>
-    <a href="${can?'#body?form=measure':'#body'}">${todayIcon('ruler')}<span>Замер</span></a>
-    <a href="#steps">${todayIcon('steps')}<span>Шаги</span></a>
-  </nav>
   ${cycleHint?`<details class="today-cycle-note"><summary>${esc(tr('Цикл'))}</summary>${cycleHint}</details>`:''}
 ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
 `:''}

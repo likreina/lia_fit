@@ -100,7 +100,7 @@ test('UX-03: размеры колец и направление быстрых 
         expect(m.labelBelow).toBe(true);
         expect(m.labelID).toBe(m.nameID);
       }
-      const expectedChip=width>=700?['row',64]:['column',72];
+      const expectedChip=['row',44];
       const chip=await quick.evaluate(e=>[getComputedStyle(e).flexDirection,e.getBoundingClientRect().height]);
       expect(chip).toEqual(expectedChip);
     }

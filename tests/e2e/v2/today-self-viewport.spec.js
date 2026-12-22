@@ -54,7 +54,6 @@ for(const [lang,label] of Object.entries(labels)){
       expect(initial.nutrition).toMatchObject({inside:true,hit:true});
       expect(Math.min(initial.nutrition.h,initial.nutrition.w)).toBeGreaterThanOrEqual(44);
       expect(initial.nutritionTextClear).toBe(true);
-      if(width===390||width===412)expect(initial.mood.inside).toBe(true);
       const last=page.locator(lastLink);
       if(browserName==='webkit'&&isMobile){
         // Mobile WebKit does not implement Playwright wheel input. Real Tab presses

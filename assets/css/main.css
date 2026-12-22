@@ -189,6 +189,10 @@ label.f,.f{font-size:13px;font-weight:600;color:var(--ink);display:block}.f :is(
 .seg{position:relative;display:flex;border-radius:var(--rl);background:var(--seg-track);padding:2px;gap:0}
 .seg button{flex:1;border:0;border-radius:var(--r);min-height:40px;padding:0 6px;font-size:14px;font-weight:500;background:none;color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--seg-on);color:var(--ink);font-weight:600}
+.seg>label{position:relative;flex:1;min-width:0;display:grid;place-items:center;min-height:44px;margin:0;border-radius:var(--r);font-size:14px;font-weight:500;color:var(--ink);text-align:center;cursor:pointer}
+.seg>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg>label:has(input:checked){background:var(--seg-on);font-weight:600}
+.seg>label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:1px}
 .bump{animation:bump .22s var(--ease)}
 @keyframes bump{40%{transform:scale(1.12)}}
 
@@ -2071,9 +2075,10 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .wmood.panel{padding:16px}
 @media(max-width:360px){.wmood .wmoods{margin-inline:-8px}}
 .wmood #wmh{margin:0 0 8px;font:700 16px/1.4 var(--text);letter-spacing:normal}
-.wmoods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.wmoods button{min-width:0;min-height:44px;padding:2px 0;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:500 14px/1.3 var(--text);white-space:normal;overflow-wrap:anywhere;box-shadow:none}
-.wmoods button[aria-pressed="true"],.wsc .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.wmoods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:2px;border-radius:var(--rl);background:var(--seg-track)}
+.wmoods button{min-width:0;min-height:44px;padding:2px 0;border:0;border-radius:var(--r);background:transparent;color:var(--ink);font:500 14px/1.3 var(--text);white-space:normal;overflow-wrap:anywhere;box-shadow:none}
+.wmoods button[aria-pressed="true"]{background:var(--seg-on);color:var(--ink);font-weight:600}
+.wsc .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .wmood .wmore,.wmood .well-cycle{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink);font:500 14px/1.4 var(--text);text-align:left;white-space:normal;text-decoration:underline;text-underline-offset:3px}
 .wmood dialog{box-sizing:border-box;max-width:100%;width:480px;max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
 .wmood dialog::backdrop{background:rgb(0 0 0/.5)}

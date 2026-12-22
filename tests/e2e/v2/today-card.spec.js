@@ -82,15 +82,15 @@ for(const [lang,label] of [['ru','Начать тренировку'],['en','Sta
   });
 }
 
-test('UX-03: быстрые действия идут за самочувствием и открывают нужный экран',async({page,repo,errors})=>{
+test('UX-03: быстрые действия идут перед самочувствием и открывают нужный экран',async({page,repo,errors})=>{
   await page.setViewportSize({width:320,height:568});
   await page.goto('/app/?demo#progress');
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const quick=page.locator('#bento .today-quick');
   const order=await page.locator('#bento .today-main').evaluate(el=>[...el.children].map(node=>node.className));
-  expect(order.findIndex(x=>x.includes('wmood'))).toBeLessThan(order.findIndex(x=>x.includes('today-quick')));
+  expect(order.findIndex(x=>x.includes('today-quickbox'))).toBeLessThan(order.findIndex(x=>x.includes('wmood')));
   await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги']);
-  for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(72);
+  for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await quick.locator('a',{hasText:'Еда'}).click();
   await expect(page.locator('#fdv')).toBeVisible();
   await page.goBack();
@@ -119,7 +119,7 @@ test('UX-03: настройки видимости синхронизируют�
   await expect(page.locator('.today-water')).toContainText('1,25');
   await open.click();
   await expect(panel).toBeVisible();
-  for(const name of ['food','water','mood'])await panel.locator('select[name='+name+']').selectOption('hide');
+  for(const name of ['food','water','mood'])await panel.locator('[name='+name+'][value=hide]').check();
   await panel.locator('button[type=submit]').click();
   await expect(panel).toBeHidden();
   await expect(open).toBeFocused();
@@ -128,8 +128,8 @@ test('UX-03: настройки видимости синхронизируют�
   await page.reload();
   await expect(page.locator('#bento .today-hidden-note')).toBeVisible();
   await open.click();
-  await expect(panel.locator('[name=water]')).toHaveValue('hide');
-  await panel.locator('[name=water]').selectOption('show');
+  await expect(panel.locator('[name=water][value=hide]')).toBeChecked();
+  await panel.locator('[name=water][value=show]').check();
   await panel.locator('button[type=submit]').click();
   await expect(page.locator('.today-water')).toContainText('1,25');
   await expect.poll(()=>repo.data.profile.trainingPreferences).toMatchObject({todayFood:'hide',todayWater:'show',todayMood:'hide'});
@@ -149,7 +149,7 @@ test('UX-03: ошибка записи настроек не скрывает д
       return original.call(this,key,value);
     };
   });
-  await panel.locator('[name=mood]').selectOption('hide');
+  await panel.locator('[name=mood][value=hide]').check();
   await panel.locator('button[type=submit]').click();
   await expect(panel.locator('[role=status]')).toContainText('Не удалось сохранить');
   await expect(panel).toBeVisible();

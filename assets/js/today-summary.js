@@ -1,5 +1,5 @@
 // Сводка «Сегодня»: использует готовые результаты дневника, не записывает данные.
-import {esc,prTxt} from './core.js';
+import {esc,plural,prTxt} from './core.js';
 import {entryTotals,MEALS} from './nutrition.js';
 import {fmtTon} from './muscles.js';
 import {fmtDist,fmtDur,mySports,overall,sessionsOf,sportOf,sportRecords,sportStats,totals} from './session.js';
@@ -91,9 +91,9 @@ export function todayWeekHTML(week) {
   const hi=week.highlight;
   const detail=week.records?'Новые рекорды за неделю':week.recap.n?'Открыть прогресс':'На этой неделе пока нет записей о тренировках';
   const href=hi?.wid?'#journal?workout='+encodeURIComponent(hi.wid):'#sports';
-  const fields=[[week.volumeLabel,week.volume],['Рекорды',week.recap.n?String(week.records):''],['Время',week.time]].filter(([,v])=>v);
+  const fields=[[week.volumeLabel,week.volume],[plural(week.records,'Рекорд','Рекорда','Рекордов'),week.recap.n?String(week.records):''],['Время',week.time]].filter(([,v])=>v);
   return `<section class="panel today-week" aria-labelledby="today-week-title">
-    <h3 id="today-week-title">Эта неделя</h3>
+    <div class="today-head"><h3 id="today-week-title">Эта неделя</h3>${week.range?`<span class="note" translate="no">${esc(week.range)}</span>`:''}</div>
     ${fields.length?`<dl>${fields.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
     ${hi?`<a href="${esc(href)}" class="today-week-link today-record-link"><span class="today-record-main"><small>${esc(tr('Новый рекорд'))}</small><b>${esc(hi.ex)}</b><span>${esc(prTxt(hi))}</span></span><span class="today-record-action">${esc(tr(hi.wid?'Открыть тренировку':'Открыть прогресс'))} <span aria-hidden="true">›</span></span></a>`:
       `<a href="#sports" class="today-week-link today-record-link"><span>${esc(tr(detail))}</span><span aria-hidden="true">›</span></a>`}
