@@ -708,7 +708,7 @@ html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
 #bento .today-week:not(.today-nutrition-week) dl > div { min-width:0; }
 #bento .today-week:not(.today-nutrition-week) dd { font-size:var(--fs-20); white-space:normal; }
 #ovtoday .today-program p { flex-wrap:wrap; }
-@media (min-width:1024px) { #bento .today-week:not(.today-nutrition-week) dl > div { padding-inline:12px 0; } #bento .today-week:not(.today-nutrition-week) dd { white-space:nowrap; } }
+@media (min-width:360px) { #bento .today-week:not(.today-nutrition-week) dl > div { padding-inline:12px 0; } #bento .today-week:not(.today-nutrition-week) dd { white-space:nowrap; } }
 #bento .today-week:not(.today-nutrition-week) dt { font-size:var(--fs-13); }
 #bento .today-record-link { display:grid; gap:12px; padding:0; border:0; }
 #bento .today-record-main { gap:2px; }
