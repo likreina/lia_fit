@@ -283,7 +283,7 @@ test('программа → активная тренировка: план и 
   await expect(page.locator('#lv_h')).toContainText('Неделя 2');
   const ex=await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead')).toBeVisible();
-  await expect(ex.locator('.lvs thead th')).toHaveText(['#',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
+  await expect(ex.locator('.lvs thead th')).toHaveText(['#','Совет','План',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
   await expect(ex.locator('.lv-ref-coach [data-live-reference-value]').first()).toHaveText(/[1-9]/);
   // Решение 21.12 (аудит D05): «Подставить» есть только у строки совета, в таблице подходов его нет.
@@ -467,6 +467,8 @@ test('черновики и идущая тренировка — у каждо�
 test('тренировка: отдельный шаг веса, точный ручной вес, ккал с часов и дата начала', async ({page, repo, errors}) => {
   await withToken(page);
   await page.clock.install({time: new Date('2026-09-16T23:40:00+03:00')});
+  // Эти проверки — про вид «Один подход»; по умолчанию теперь открыта таблица.
+  await page.addInitScript(()=>{for(const k of ['lia_live_view','t:lia_live_view'])localStorage.setItem(k,'focus')});
   await page.goto('/app/#journal');
   await startJournalWorkout(page);
   await page.locator('#lv_q').fill('Присед со штангой');

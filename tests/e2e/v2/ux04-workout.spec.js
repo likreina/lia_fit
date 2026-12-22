@@ -30,6 +30,8 @@ async function setup(page,repo,{width=390,height=844,lang='ru',theme='light',lis
     }
     sessionStorage.setItem('ux04-fixture-seeded','1');
   },{lang,theme,current,auto,old});
+  // Эти проверки — про вид «Один подход»; по умолчанию теперь открыта таблица.
+  await page.addInitScript(()=>{for(const k of ['lia_live_view','t:lia_live_view'])if(!localStorage.getItem(k))localStorage.setItem(k,'focus')});
   await page.goto('/app/#'+route);
   await expect(page.locator('#splash')).toBeHidden();
   const open=page.locator(route==='journal'?'#lvmini':'#ovtoday [data-qa=live]');

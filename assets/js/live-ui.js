@@ -29,7 +29,7 @@ const viewState=new WeakMap(), finishState=new WeakMap(), sessionWatch=new WeakM
 const invalidHold=new WeakMap();
 let correction=null, hydration=null, startAfterLoad=null, localRevision=0, feedbackTimer=0, viewChoice=null;
 const editFor=(entry,set)=>correction?.session===S&&correction.entry===entry&&correction.set===set?correction:null;
-const viewStyle=()=>viewChoice||(ls.get(VKEY)==='table'?'table':'focus');
+const viewStyle=()=>viewChoice||(ls.get(VKEY)==='focus'?'focus':'table');
 const currentView=()=> {
   if(!S)return {entry:null,set:null,weight:null};
   let state=viewState.get(S);
@@ -445,7 +445,7 @@ function referenceRow(key,icon,sets,units,repeat=1,date='') {
     values.set(value,(values.get(value)||0)+repeat);
   }
   if(!values.size)return '';
-  return `<div class="lv-ref lv-reference-row ${key==='coach'?'lv-ref-coach':'lv-ref-past'}"><span>${uxIcon(icon)} ${key==='comparable'?esc(tr('В тех же условиях')):ue(key)}${date?' · '+esc(dShort(date)):''}:</span><span>${[...values].map(([value,n])=>`<b data-live-reference-value>${esc((n>1?fmt(n)+' '+plural(n,{one:'подход',few:'подхода',other:'подходов'},['set','sets'],['Satz','Sätze'])+' · ':'')+value)}</b>`).join('')}</span></div>`;
+  return `<div class="lv-ref lv-reference-row ${key==='coach'?'lv-ref-coach':key==='comparable'?'lv-ref-past':'lv-ref-past lv-ref-last'}"><span>${uxIcon(icon)} ${key==='comparable'?esc(tr('В тех же условиях')):ue(key)}${date?' · '+esc(dShort(date)):''}:</span><span>${[...values].map(([value,n])=>`<b data-live-reference-value>${esc((n>1?fmt(n)+' '+plural(n,{one:'подход',few:'подхода',other:'подходов'},['set','sets'],['Satz','Sätze'])+' · ':'')+value)}</b>`).join('')}</span></div>`;
 }
 function guide(e,selected,h,pp,index) {
   const best=recordValue(e,h,selected);
@@ -607,7 +607,7 @@ function exHTML(e, i) {
       ?C.PR().bands.map(x=>`<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band===x.id}" title="${esc(x.n)}: ${x.lo?esc(fmt(x.lo))+'–':'до '}${esc(fmt(x.hi))} кг">${esc(x.n)} · ${x.lo?esc(fmt(x.lo))+'–':''}${esc(fmt(x.hi))} кг</button>`).join('')
       :BANDS.map(([k,n,lo,hi,c])=>`<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band||bandOf(e))===k}"><i style="background:${c}"></i>${esc(tr(n.split(' ')[0]))} · ${lo}–${hi} ${esc(tr('кг'))}</button>`).join('')}</div>`:''}
     ${!weightOn&&e.sets.length?`<button type="button" class="lv-add-weight ghost" data-live-weight>+ ${ue('extra')}</button>`:''}
-    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
+    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col" class="lv-table-ref">Совет</th><th scope="col" class="lv-plan-col">План</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
     ${e.sets.map((s,k)=>{
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
@@ -622,7 +622,8 @@ function exHTML(e, i) {
       const shownReps=timed?holdText??formatHoldDuration(source.r):source.r;
       const hintReps=timed?formatHoldDuration(placeholderR):placeholderR;
       const rowHidden=focus&&s!==selected;
-      return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><span class="lvst" data-st="${k}" title="${esc(tr(SET_NAME[sk]))}">${lab}</span></th>
+      return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><span class="lvst" data-st="${k}" title="${esc(tr(SET_NAME[sk]))}">${lab}</span><small class="lv-num-advice" translate="no">${esc(tableAdvice(e,k,h,pp,pv))}</small></th>
+        <td class="lv-table-ref" translate="no">${esc(tableAdvice(e,k,h,pp,pv))}</td><td class="lv-plan-col" translate="no">${pp?.r>0?esc(timed?formatHoldDuration(pp.r):String(pp.r)):'—'}</td>
         <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
           <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
           <input autocomplete="off" inputmode="decimal" enterkeyhint="next" data-f="w" data-k="${k}" ${needWeight?'data-weight-required':''} value="${esc(source.w==null?'':String(source.w).replace('.',fmt(0.5).charAt(1)))}" placeholder="${esc(placeholderW)}" ${readonly?'readonly':''} aria-label="${ue('labelSet',ux(units.w),k+1,tr(e.ex))}">
@@ -662,6 +663,26 @@ function nextExerciseIndex(e){
   }
   return -1;
 }
+// Столбец «Совет» таблицы подходов: тот же совет по весу, что у поля веса, и повторы из плана.
+function tableAdvice(e,k,h,pp,pv){
+  const w=!isAssistW(e)?adviceWeight(e,k,h,pp):null, weight=w??pv?.w, reps=pp?.r>0?pp.r:pv?.r;
+  if(!(reps>0))return weight>0?fmt(weight):'—';
+  const count=isHold(e.ex)?formatHoldDuration(reps):String(reps);
+  return weight>0?`${fmt(weight)} × ${count}`:count;
+}
+// Нижняя панель телефона: шаг веса снаряда и ±1 повтор для выбранного подхода без клавиатуры.
+function renderQuickSteps(ex,s,action){
+  const box=$('#lv_quick'), shown=!!ex&&!!s&&action==='mark'&&viewStyle()==='table'&&!isHold(ex.ex);
+  box.hidden=!shown;
+  if(!shown)return;
+  const step=fmt(stepOf(ex)), k=ex.sets.indexOf(s), weighted=!!$('#lv_list .lvx:not([hidden]) .lv-set-card:not([data-reps-only])');
+  for(const b of box.querySelectorAll('[data-qs]')){
+    const [field,delta]=b.dataset.qs.split(':');
+    b.hidden=field==='w'&&!weighted;
+    displayText(b,`${delta>0?'+':'−'}${field==='w'?step:1} ${tr(field==='w'?'кг':'повт.')}`);
+  }
+  displayText($('#lv_quick_note'),t('Меняет вес и повторы подхода {0} без клавиатуры',numberOf(ex,k)));
+}
 function renderAction(){
   const btn=$('#lv_set_action'), cancel=$('#lv_cancel_correction'), st=currentView(), ex=st.entry,s=st.set;
   const editing=!!editFor(ex,s);
@@ -670,6 +691,7 @@ function renderAction(){
   cancel.textContent=ux('cancelEdit');
   const action=ex?editingAction(ex,s):null;
   $('#lv_done').hidden=action==='finish'&&workoutIds().every(set=>set.done);
+  renderQuickSteps(ex,s,action);
   if(!ex)return;
   const k=ex.sets.indexOf(s), another=nextExerciseIndex(ex);
   const label=action==='correct'?'saveEdit':s?s.k==='w'?'markedWarm':s.k==='d'?'markedDrop':'mark':another>=0?'nextExercise':'finishLong';
@@ -1097,6 +1119,12 @@ export function initLive(ctx) {
   });
   $('#lv_next').addEventListener('click',e=>{
     const b=e.target.closest('[data-live-next]');if(b)selectExercise(+b.dataset.liveNext,'name');
+  });
+  $('#lv_quick').addEventListener('click',e=>{
+    const b=e.target.closest('[data-qs]'), st=currentView();
+    if(!b||!st.entry||!st.set)return;
+    const [field,delta]=b.dataset.qs.split(':');
+    changeStep(st.entry,st.entry.sets.indexOf(st.set),field,+delta);
   });
   $('#lv_set_action').onclick=e=>{
     if(!S)return;
