@@ -708,6 +708,21 @@ function previewForSlot(p,s,items) {
       return {name,known:!!catalogEntry(name),scheme,sets,weight,guide,wt:items[i].wt,assist:isAssistW(items[i]),loadItem:items[i]};
     })};
 }
+// «Сегодня»: первые упражнения дня с планом и советом по весу; полный план — в листе «Посмотреть план».
+const TODAY_ROWS = 4;
+function todayAdvice(source, item) {
+  const g = item.guide;
+  const load = g ? planWeightText(Number.isFinite(g.w) && g.known !== false && g.kind !== 'progress-target' && !g.farBasis ? {...g, kind: 'coach'} : g, item.wt, isAssistW(item), item)
+    : Number.isFinite(source.w) ? t('{0} кг', fmt(source.w)) : '';
+  return [load.replace(/^Совет: /, ''), source.note].filter(Boolean).join(' · ');
+}
+function todayTableHTML(sources, items) {
+  if (!items.length) return '';
+  return `<table class="today-table"><thead><tr><th scope="col">Упражнение</th><th scope="col">План</th><th scope="col" class="today-adv">Совет</th></tr></thead><tbody>${items.slice(0, TODAY_ROWS).map((it, i) => {
+    const advice = todayAdvice(sources[i], it);
+    return `<tr><td><span translate="no">${esc(it.ex)}</span>${advice ? `<small><span>Совет</span>: <span translate="no">${esc(advice)}</span></small>` : ''}</td><td><b>${esc(String(it.plan).replace(/(\d)\s*[×xх]\s*(\d)/g, '$1 × $2'))}</b></td><td class="today-adv" translate="no">${esc(advice)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
 // Для «Обзора»: следующая тренировка по программе (в режиме «по программе тренера»)
 export function overviewProgram(scheduled=null) {
   if (!C) return null;
@@ -723,10 +738,13 @@ export function overviewProgram(scheduled=null) {
   const sets = items.reduce((n, it) => n + (Number(it.s) > 0 ? Number(it.s) : 0), 0);
   const day = p.days[s.d]?.name && !/^день \d+$/i.test(p.days[s.d].name) ? p.days[s.d].name : `день ${s.d + 1}`;
   const counts = items.length ? `<p class="ovpk today-plan-count"><span>${items.length} ${plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</span>${sets ? ` · <span>${sets} ${plural(sets, 'подход', 'подхода', 'подходов')}</span>` : ''}</p>` : '';
-  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpt today-plan-day">${scheduled?.time ? `<span>${esc(scheduled.time)}</span> · ` : ''}<span>Неделя ${s.w} · ${esc(day)}</span></p>${counts}<details class="today-plan"><summary class="ovpt">Посмотреть план</summary>
+  const done = progressOf(p);
+  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpk today-next">Следующая по программе</p><p class="ovpt today-plan-day">${scheduled?.time ? `<span>${esc(scheduled.time)}</span> · ` : ''}<span>Неделя ${s.w} · ${esc(day)}</span></p>${counts}${todayTableHTML(p.days[s.d].items, items)}<details class="today-plan"><summary class="ovpt">Посмотреть план</summary>
     <p class="note today-plan-source"><span translate="no">${esc(p.name)}</span>${p.coach?` · <span>${esc(tr('Тренер:'))}</span> <span translate="no">${esc(p.coach)}</span>`:''}</p>
     <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.guide ? `<small class="ovpw" translate="no">${esc(planWeightText(it.guide,it.wt,isAssistW(it),it))}</small>` : ''}</li>`).join('')}</ol></details>
-    ${C.canWrite() ? `<button type="button" class="primary ovpgo" data-pgstart="${s.w}:${s.d}">Начать тренировку</button>` : ''}</div>`};
+    ${C.canWrite() ? `<button type="button" class="primary ovpgo" data-pgstart="${s.w}:${s.d}">${esc(day === `день ${s.d + 1}` ? t('Начать День {0}', s.d + 1) : tr('Начать тренировку'))}</button>
+    <div class="today-links"><button type="button" class="today-other" data-qa="other-sport">+ Другой вид спорта</button><button type="button" class="today-past" data-qa="w">Записать прошедшую</button></div>` : ''}
+    <div class="today-program"><p><span>${esc(t('{0} · неделя {1} из {2}', p.name, s.w, p.weeks))}</span><b>${esc(t('{0} из {1}', done.done, done.all))}</b></p><span class="today-bar" aria-hidden="true"><i style="width:${(done.pct * 100).toFixed(0)}%"></i></span></div></div>`};
 }
 // «Прогресс»: первым — итог текущей программы с даты её начала (сделано из плана, как выросли веса),
 // ниже — итоги прошлых программ, свёрнутые

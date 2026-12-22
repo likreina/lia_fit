@@ -173,7 +173,7 @@ export function renderOverview(){if(!C)return;
 
   <section class="panel btoday bwide ${running?'today-livecard':'thero'}" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3>
     ${hero}
-    ${can&&!foodOnly&&!running&&title!=='new'?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
+    ${can&&!foodOnly&&!running&&title!=='new'&&title!=='planned'?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
   </section>
   ${title==='planned'?clarify+summary:''}
   ${foodOnly&&foodFacts.length?`<section class="panel">${todayCompletedHTML(foodFacts,false,'')}</section>`:''}
@@ -333,6 +333,7 @@ const onOverviewClick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ovday)C.liveToday(b.dataset.ovday);
   else if(b.dataset.ovform)C.startToday(b.dataset.ovform);
   else if(b.dataset.qa==='w')C.pickSport('past');
+  else if(b.dataset.qa==='other-sport')C.pickSport('start',true);
   else if(b.dataset.qa==='live')C.pickSport('start');
   else if(b.dataset.qa==='sport')newAct(C.ctxSport());
   else if(b.dataset.qa==='scheduled-sport'){const slot=sportScheduleEntries(C.PR()).find(r=>r.key===b.dataset.slot&&r.date===C.today());if(slot&&C.canWrite())newAct(slot.sport,false,slot);}

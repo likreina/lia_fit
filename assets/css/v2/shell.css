@@ -279,6 +279,25 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 .today-quick > :is(a,button) { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 var(--s2); border:1px solid var(--line); border-radius:var(--r-pill); background:var(--card); color:var(--ink); font-family:var(--text); font-size:var(--caption); font-weight:600; text-decoration:none; }
 .today-quick > :is(a,button)::before { content:"+\00a0"; }
 #ovtoday .today-past { min-height:44px; }
+.today-table { width:100%; border-collapse:collapse; margin:0 0 var(--s0); }
+.today-table :is(th,td) { padding:var(--s1) 0; border-bottom:1px solid var(--line); text-align:start; vertical-align:middle; font-family:var(--text); }
+.today-table th { color:var(--mute); font-size:var(--caption); font-weight:600; }
+.today-table td { font-size:var(--body); overflow-wrap:anywhere; }
+.today-table :is(th,td):nth-child(2) { padding-inline:var(--s1); white-space:nowrap; }
+.today-table small { display:block; color:var(--mute); font-size:var(--caption); }
+.today-table .today-adv { display:none; color:var(--mute); font-size:var(--caption); }
+@media(min-width:700px) {
+  .today-table .today-adv { display:table-cell; width:40%; }
+  .today-table small { display:none; }
+}
+.today-links { display:flex; flex-wrap:wrap; gap:0 var(--s2); }
+.today-links > button { min-height:44px; padding:0; border:0; background:none; text-decoration:none; font-size:var(--caption); font-weight:600; color:var(--mute); }
+.today-links > .today-other { color:var(--acc-ink); }
+.today-program { margin-block-start:var(--s1); padding-block-start:var(--s1); border-top:1px solid var(--line); }
+.today-program p { display:flex; justify-content:space-between; gap:var(--s1); margin:0 0 var(--s0); color:var(--mute); font-size:var(--caption); }
+.today-program p > b { color:var(--ink); white-space:nowrap; }
+.today-bar { display:block; height:6px; border-radius:var(--r-pill); background:var(--line); overflow:hidden; }
+.today-bar > i { display:block; height:100%; background:var(--ink); }
 
 /* UX-03 · макет 03 / plan: одна рамка, план раскрывается прежним <summary>. */
 #ovtoday[data-today-state=planned] { padding:var(--s2); }
