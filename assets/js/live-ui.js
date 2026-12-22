@@ -2,7 +2,7 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, wtOf, weightPolicy, BANDS, bandOf, isHold, workoutFacts} from './core.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, workoutFacts} from './core.js';
 import {readTrainingPreference,trainingPreferenceOp} from './training-preferences.js';
 import {newWorkoutItem} from './workout-patch.js';
 import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from './hold-duration.js';
@@ -393,7 +393,8 @@ function begin(items, meta) {
 let pending = null;
 function askBusy(items, meta) {
   pending = {items, meta};
-  $('#lvb_t').textContent = `Сейчас идёт «${S.title || 'Тренировка'}» — ${mmss(activeSec())}.`;
+  const marked = S.list.reduce((n, x) => n + x.sets.filter(s => s.done).length, 0);
+  $('#lvb_t').innerHTML = `<b translate="no">${esc([S.title || tr('Тренировка'), S.gym && gymName(S.gym)].filter(Boolean).join(' · '))}</b><span>${esc(t('идёт {0} · отмечено {1} {2}', mmss(activeSec()), marked, plural(marked, 'подход', 'подхода', 'подходов')))}</span>`;
   C.openOv($('#lvbusy'));
   $('#lvb_h').focus();
 }
@@ -841,14 +842,22 @@ function askEnd(mode) {
   finishLease={session:S,mode,asDraft,signature:mode==='exit'?'':existingProgramSignature(asDraft)};
   modal.dataset.endMode=mode;
   $('#lve_h').textContent=ux(mode==='exit'?'exitTitle':asDraft?'emptyConfirm':'finishTitle');
-  $('#lve_t').textContent=ux(mode==='exit'?'exitAbout':asDraft?(relevant?'emptyHow':'emptyNo'):count<workoutIds().length?'doneCount':'allDoneCount',count);
+  const planned=S.list.length;
+  $('#lve_t').textContent=mode==='exit'?t('Изменения в тренировке «{0}» не сохранятся.',S.title||tr('Тренировка')):
+    asDraft?(relevant?t('В журнал и прогресс попадают только отмеченные подходы. В этой тренировке {0} {1}, но галочек нет.',planned,plural(planned,'упражнение','упражнения','упражнений')):ux('emptyNo')):
+    ux(count<workoutIds().length?'doneCount':'allDoneCount',count);
   $('#lve_err').textContent=finished?.status==='hold'&&mode!=='exit'?ux('hold'):'';
   const applyButton=$('#lve_asis');
   applyButton.textContent=ux(asDraft?'saveAsIs':'apply');
   applyButton.hidden=!relevant;
   applyButton.disabled=finished?.status==='hold'||finished?.status==='busy'||finished?.status==='committed';
-  $('#lve_drop').hidden=mode==='finish';$('#lve_drop').textContent=ux('exit');
-  modal.querySelector('[data-lve=back]').textContent=ux('resume');
+  const drop=$('#lve_drop'), back=modal.querySelector('[data-lve=back]');
+  drop.hidden=mode==='finish';drop.textContent=mode==='exit'?t('Выйти'):ux('exit');
+  back.textContent=mode==='exit'?t('Остаться'):mode==='unmarked'?t('Вернуться к тренировке'):ux('resume');
+  // Главное действие — первым: порядок на экране совпадает с порядком фокуса.
+  back.className=mode==='finish'?'ghost':mode==='exit'?'':'primary';
+  applyButton.className=mode==='finish'?'primary':'';
+  modal.querySelector('.lvbacts').append(...(mode==='finish'?[applyButton,drop,back]:[back,applyButton,drop]));
   C.openOv(modal);
   $('#lve_h').focus();
 }
