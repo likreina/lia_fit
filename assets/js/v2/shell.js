@@ -186,9 +186,11 @@ export function createShell(app) {
     setSubOpen(false);
     const section = active.textContent.trim();
     // У тренировок название подраздела стоит заголовком на всех ширинах (макет «Журнал · iPhone»).
-    const subsection = !nested && t!=='sports' && (desktop.matches||group==='train') && current ? tr(current.textContent.trim()) : '';
+    // По макетам «Программы» и «Упражнения» на телефоне озаглавлены «Тренировки», на компьютере — своим названием без надзаголовка.
+    const plain = t==='program' || t==='library';
+    const subsection = !nested && t!=='sports' && (desktop.matches||(group==='train'&&!plain)) && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
-    eyebrow.hidden = !subsection || subsection===section;
+    eyebrow.hidden = !subsection || subsection===section || plain;
     eyebrow.textContent = eyebrow.hidden ? '' : section;
     title.textContent = nested ? (t==='other' ? workoutFormTitle() : t==='journal' ? (workoutPanelTitle.dataset.named==='true' ? workoutPanelTitle.textContent : [workoutPanelTitle.textContent,workoutDate.textContent].filter(Boolean).join(' · ')) :
       $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : subsection || section;

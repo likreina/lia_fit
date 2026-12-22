@@ -725,7 +725,7 @@ function finishedHTML(W, can) {
   if (!done.length) return '';
   return `<h3 class="pgsec">Завершённые</h3>${done.map(x => {
     const r = programResults(x, W, {bands: bandsOf()});
-    return `<details class="pgfin"><summary><span><b translate="no">${esc(x.name)}</b><span>${r?.from ? `${esc(dShort(r.from))} — ${esc(dShort(r.to))} · ` : ''}${x.weeks} ${plural(x.weeks, 'неделя', 'недели', 'недель')}</span></span></summary>${resultsHTML(x, r, false, can ? `<button type="button" class="ghost sm" data-pname="${esc(x.id)}">Название и тренер</button><button type="button" class="ghost sm" data-pres="${esc(x.id)}">Продолжить программу</button><button type="button" class="ghost sm" data-pdel="${esc(x.id)}">Удалить</button>` : '')}</details>`;
+    return `<details class="pgfin"><summary><span><b translate="no">${esc(x.name)}</b><span>${(r?.from || x.start) && (r?.to || x.finished) ? `${esc(dShort(r?.from || x.start))} — ${esc(dShort(r?.to || x.finished))} · ` : ''}${x.weeks} ${plural(x.weeks, 'неделя', 'недели', 'недель')}</span></span></summary>${resultsHTML(x, r, false, can ? `<button type="button" class="ghost sm" data-pname="${esc(x.id)}">Название и тренер</button><button type="button" class="ghost sm" data-pres="${esc(x.id)}">Продолжить программу</button><button type="button" class="ghost sm" data-pdel="${esc(x.id)}">Удалить</button>` : '')}</details>`;
   }).join('')}`;
 }
 
