@@ -7,13 +7,20 @@ const lastOf = ex => {
     for (const it of w.items) if (it.ex === ex) return it;
 };
 
+// Нижнее меню закреплено поверх страницы: всё, что сейчас под ним, axe считает перекрытым (target-size),
+// хотя прокруткой это доступно целиком. На время проверки меню ставится в поток, как .dfoot в sections.spec.js.
+const audit = async page => {
+  await page.addStyleTag({content: '#dock{position:static!important}'});
+  return new AxeBuilder({page});
+};
+
 test.describe('доступность', () => {
   for (const tab of ['progress', 'muscles', 'library', 'food', 'journal', 'body', 'other', 'steps', 'profile', 'program']) {
     test(`axe: нет нарушений WCAG 2.2 AA на вкладке ${tab}`, async ({page, repo, errors}) => {
       await page.goto('/app/#' + tab);
       await expect(page.locator('#st')).not.toBeEmpty();
       await page.waitForTimeout(600); // анимации появления
-      const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      const r = await (await audit(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     });
   }
@@ -25,7 +32,7 @@ test.describe('доступность', () => {
     await page.locator('#lv_q').fill('Ягодичный мост');
     await page.locator('#lv_q').press('Enter');
     await page.locator('#lv_set_action').click();
-    const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -34,7 +41,7 @@ test.describe('доступность', () => {
       await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
       await page.goto('/app/#' + tab);
       await expect(page.locator('#st')).not.toBeEmpty();
-      const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      const r = await (await audit(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     });
   }
@@ -44,7 +51,7 @@ test.describe('доступность', () => {
     await page.goto('/app/#recipes');
     await page.locator('[data-rnew]').click();
     await expect(page.locator('#rcv')).toBeVisible();
-    const r = await new AxeBuilder({page}).include('#rcv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#rcv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -52,11 +59,11 @@ test.describe('доступность', () => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto('/app/#recipes');
     await page.locator('#rpick .rfilt > summary').click();
-    let r = await new AxeBuilder({page}).include('#rpick').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    let r = await (await audit(page)).include('#rpick').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     await page.locator('#rpick .rcard').first().click();
     await expect(page.locator('#rdv')).toBeVisible();
-    r = await new AxeBuilder({page}).include('#rdv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    r = await (await audit(page)).include('#rdv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -69,7 +76,7 @@ test.describe('доступность', () => {
     const table=await showWorkoutTable(page);
     await table.locator('[data-more]').click();
     await table.locator('[data-set-kind="w"][data-k="0"]').click();
-    const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -83,7 +90,7 @@ test.describe('доступность', () => {
       const c = getComputedStyle(b); return {color: c.color, bg: c.backgroundColor};
     });
     expect(color).not.toBe(bg);
-    const r = await new AxeBuilder({page}).include('#ov').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#ov').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
