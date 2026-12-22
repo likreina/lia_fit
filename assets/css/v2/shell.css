@@ -745,3 +745,11 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #appView #bento .wmood > :not(dialog) { margin:0; }
 #appView #bento .wmood .wmore { align-self:flex-start; padding-inline:0; }
 #appView #bento .today-record-link { grid-template-columns:minmax(0,1fr); }
+
+/* Поля страницы по макетам Figma, общие для всех разделов: 16 px на телефоне, 40 px на компьютере. */
+@media (max-width:599px) {
+  #main > .band, #sectionHead, html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:var(--s2); }
+}
+@media (min-width:1024px) {
+  #main > .band, #sectionHead, html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:40px; }
+}

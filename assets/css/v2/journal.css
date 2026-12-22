@@ -587,7 +587,6 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 #tab-journal #wk .journal-row-preview strong { font-size:var(--fs-15); font-weight:600; line-height:22px; }
 #tab-journal #wk .journal-row-preview small { line-height:20px; }
 @media (max-width:1023px) {
-  html[data-tab=journal] #sectionHead, #main > #tab-journal { padding-inline:var(--s2); }
   html[data-tab=journal] #today-date { font-size:var(--caption); }
   html[data-tab=journal] #sectionTitle { font-size:var(--fs-34); line-height:41px; }
   /* В макете над списком только виды спорта: переключатель «Список / Календарь», даты и «⋯» стоят под списком. */
@@ -596,14 +595,16 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar { display:contents; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > * { order:-1; flex:0 0 100%; min-width:0; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > #jsp { margin-block-end:var(--s2); }
-  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > :is(#journalView,.jfilt,.jhead) { order:1; flex:0 0 auto; }
-  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt[open] { flex-basis:100%; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > #journalView { order:1; flex:0 0 auto; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt { order:1; flex:0 0 auto; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jhead { order:2; flex:0 0 auto; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt[open] { flex:1 1 0; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > #journalView { order:1; flex:0 0 auto; width:auto; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > :is(#jres,#tpls) { order:2; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt { flex:1 1 calc(100% - 96px); }
 }
 @media (min-width:1024px) {
-  html[data-tab=journal] #sectionHead { padding:32px 40px 16px; }
-  #main > #tab-journal { padding-inline:40px; }
+  html[data-tab=journal] #sectionHead { padding-block:32px 16px; }
   #tab-journal #wk .journal-row-preview { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #tab-journal #wk .journal-row-preview > .journal-more-wide { display:none; }
   #tab-journal .jmorebox { grid-template-columns:minmax(0,1fr); }
@@ -613,11 +614,12 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > * { flex:0 0 100%; min-width:0; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar { display:contents; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > * { order:-1; flex:0 0 auto; min-width:0; }
-  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > :is(.jfilt,.jhead) { order:1; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt { order:1; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jhead { order:2; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > #journalView { order:-2; flex:0 0 auto; width:auto; margin:0; margin-inline-end:auto; }
   #subnav[data-group=train] #subw { background:none; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) :is(#journalView,.jselect) { margin-block-end:var(--s2); }
-  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt[open] { flex-basis:100%; }
+  #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .jfilt[open] { flex:1 1 0; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar > .journal-active-filters { order:-1; flex-basis:100%; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > :is(#jres,#tpls) { order:2; }
 }
