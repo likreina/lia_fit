@@ -16,13 +16,10 @@ const measure=page=>page.evaluate(()=>{
       hit:[[x,r.top+3],[x,y],[x,r.bottom-3],[r.left+3,y],[r.right-3,y]].every(([px,py])=>el.contains(at(px,py))),
       h:r.height,w:r.width};
   };
-  const textRect=el=>{const range=document.createRange();range.selectNodeContents(el);return range.getBoundingClientRect()};
-  const caption=document.querySelector('#today-stat-food'), nutrition=caption.parentElement.querySelector('a');
   return {width:innerWidth,height:innerHeight,scroll:app.scrollTop+scrollY,
     overflow:[document.documentElement.scrollWidth-document.documentElement.clientWidth,app.scrollWidth-app.clientWidth],
     primary:bounds(document.querySelector('#ovtoday .today-day-action')),
-    nutrition:bounds(nutrition),nutritionTextClear:textRect(caption).bottom<=textRect(nutrition).top+0.5,
-    summary:bounds(document.querySelector('.today-summary')), last:bounds(document.querySelector('.today-week-link')),
+    week:bounds(document.querySelector('.today-weekbar .today-head')), last:bounds(document.querySelector('.today-week-link')),
     mood:bounds(document.querySelector('#bento .wmood'))};
 });
 
@@ -48,12 +45,9 @@ for(const [lang,label] of Object.entries(labels)){
       expect([initial.width,initial.height]).toEqual([width,height]);
       expect(initial.scroll).toBe(0);
       expect(initial.overflow).toEqual([0,0]);
-      expect(initial.summary.inside).toBe(true);
+      expect(initial.week.inside).toBe(true);
       expect(initial.primary).toMatchObject({inside:true,hit:true});
       expect(Math.min(initial.primary.h,initial.primary.w)).toBeGreaterThanOrEqual(44);
-      expect(initial.nutrition).toMatchObject({inside:true,hit:true});
-      expect(Math.min(initial.nutrition.h,initial.nutrition.w)).toBeGreaterThanOrEqual(44);
-      expect(initial.nutritionTextClear).toBe(true);
       const last=page.locator(lastLink);
       if(browserName==='webkit'&&isMobile){
         // Mobile WebKit does not implement Playwright wheel input. Real Tab presses

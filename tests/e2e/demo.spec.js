@@ -11,7 +11,7 @@ test('пример с лендинга: данные есть, анкеты не
   await page.locator('.hero-copy a', {hasText: 'Посмотреть пример'}).click();
   await expect(page).toHaveURL(/\/app\/\?demo$/);
   await expect(page.locator('.demobar')).toContainText('Демо · без сохранения');
-  await expect(page.locator('#bento .today-summary').first()).toBeVisible();
+  await expect(page.locator('#bento #ovtoday').first()).toBeVisible();
   await expect(page.locator('#sub')).toContainText('30 тренировок');
   await expect(page.locator('#st')).toHaveText('Демо · записи не сохраняются');
   await expect(page.locator('dialog[open]')).toHaveCount(0);

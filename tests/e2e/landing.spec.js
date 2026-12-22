@@ -37,7 +37,7 @@ test.describe('лендинг', () => {
     await page.goto('/');
     await page.locator('.hero-copy a.primary').click();
     await expect(page).toHaveURL(/\/app\/$/);
-    await expect(page.locator('#bento .today-summary').first()).toBeVisible();
+    await expect(page.locator('#bento #ovtoday').first()).toBeVisible();
   });
 
   test('вопросы раскрываются', async ({page, repo, errors}) => {
@@ -73,7 +73,7 @@ test.describe('перенаправления', () => {
 
   test('из дневника можно открыть лендинг через меню, и он не перенаправляет обратно', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await expect(page.locator('#bento .today-summary').first()).toBeVisible();
+    await expect(page.locator('#bento #ovtoday').first()).toBeVisible();
     await openProfileActions(page);
     await page.locator('#mnp').getByRole('link', {name: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);

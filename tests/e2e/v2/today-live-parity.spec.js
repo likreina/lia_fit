@@ -75,12 +75,11 @@ test('UX-03: одна карточка продолжения, явный выб
   expect(repo.puts).toHaveLength(0);
 });
 
-test('UX-03: размеры колец и направление быстрых действий по макету, две темы',async({page,repo,errors})=>{
+test('UX-03: полоса недели и направление быстрых действий по макету, две темы',async({page,repo,errors})=>{
   seed(repo); await openToday(page);
-  const summary=page.locator('#bento .today-summary'), quick=page.locator('.today-quick a').first();
+  const bar=page.locator('#ovtoday [data-qa=week-goal] .today-bar'), quick=page.locator('.today-quick a').first();
   const cta=page.locator('#ovtoday .today-day-action');
-  const rings=summary.locator('.today-ring');
-  await expect(rings).toHaveCount(2);
+  await expect(bar).toHaveCount(1);
   for(const theme of ['light','dark']){
     await page.evaluate(v=>localStorage.setItem('lia_theme',v),theme);
     await page.reload();
@@ -91,15 +90,7 @@ test('UX-03: размеры колец и направление быстрых 
       expect(card.height).toBeGreaterThanOrEqual(52);
       expect(card.x+card.width).toBeLessThanOrEqual(width);
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const measures=await rings.evaluateAll(els=>els.map(e=>{
-        const stat=e.closest('.today-stat'), name=stat.querySelector(':scope > span'), r=e.getBoundingClientRect();
-        return {ring:[r.width,r.height],labelBelow:name.getBoundingClientRect().top>=r.bottom,labelID:stat.getAttribute('aria-labelledby'),nameID:name.id};
-      }));
-      for(const m of measures){
-        expect(m.ring).toEqual(width<=360?[64,64]:[76,76]);
-        expect(m.labelBelow).toBe(true);
-        expect(m.labelID).toBe(m.nameID);
-      }
+      await expect(bar).toBeVisible();
       const expectedChip=['row',44];
       const chip=await quick.evaluate(e=>[getComputedStyle(e).flexDirection,e.getBoundingClientRect().height]);
       expect(chip).toEqual(expectedChip);

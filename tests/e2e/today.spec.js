@@ -5,7 +5,7 @@ test('сегодня: главная карточка сверху, быстры
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
   await page.goto('/app/');
   const first = page.locator('#bento .today-main > *').first();
-  await expect(first).toHaveClass(/today-summary/);
+  await expect(first).toHaveAttribute('id','ovtoday');
   await expect(page.locator('.today-quick a, .today-quick button')).toHaveCount(4);
   await expect(page.locator('.today-quick .primary')).toHaveCount(0);
   await expect(page.locator('#ovtoday[data-today-state=done]')).toBeVisible();

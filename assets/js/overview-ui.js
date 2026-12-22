@@ -8,7 +8,7 @@ import {cycleLine,loadWell,moodTodayHTML,moodWeek} from './wellness-ui.js';
 import {MOODS} from './cycle.js';
 import {todayNutritionFacts,todayNutritionWeekHTML,todayNutritionWeightHTML} from './today-nutrition.js';
 import {foodTargetOn} from './food-ui.js';
-import {todayCompletedHTML,todayMealsHTML,todaySummaryHTML,todayTrainingFacts,todayWeek,todayWeekHTML} from './today-summary.js';
+import {todayCompletedHTML,todayMealsHTML,todayMoodHTML,todayWeekBarHTML,todayTrainingFacts,todayWeek,todayWeekHTML} from './today-summary.js';
 import {dLong,dShort,esc,fmt,gymName,legacyFixes,live,num,plural,prTxt,prsOf} from './core.js';
 import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
 import {digest,goalProgress,periodStats,uncertainDumbbellRows,streak,suggestWorkout} from './summary.js';
@@ -121,7 +121,7 @@ export function renderOverview(){if(!C)return;
       <p class="ovpt">${esc(running.title)}</p>
       <p class="note today-running-progress"><span id="today-running-sets">${esc(t('Подходы · {0} из {1}',running.done,running.total))}</span><span id="today-running-exercise"${running.exercise?'':' hidden'}> <span aria-hidden="true">·</span> <span data-current-live-exercise>${running.exercise?esc(t('Сейчас: {0}',running.exercise)):''}</span></span></p>
       ${action('Продолжить тренировку','data-qa="live"')}
-    </div>`:foodOnly?(prefs.food==='hide'?foodHiddenNote:todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true})):
+    </div>`:foodOnly?(prefs.food==='hide'?foodHiddenNote:todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,primary:true,target:foodTargetOn(td)})):
     scheduled&&scheduled.sport!=='strength'?`<div class="ovplan"><p class="ovpt">${esc(scheduled.time+' · '+sportOf(scheduled.sport).n)}</p>${action('Начать тренировку',`data-qa="scheduled-sport" data-slot="${esc(scheduled.key)}"`)}</div>`:
     program?program.html:title==='rest'?`<div class="ovplan ovrest today-rest" data-today-rest><p class="ovpt">День отдыха</p>
       <p class="note">День отдыха по расписанию</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:completed.length?todayCompletedHTML(completed,can,sport?'data-qa="sport-start"':'data-qa="live"'):
@@ -162,22 +162,20 @@ export function renderOverview(){if(!C)return;
   const nutritionWeek=foodOnly?todayNutritionFacts({food:foodVisible?C.FD():[],water:waterVisible?C.WA():{},body:C.B(),
     from:wkStart,to:td,proteinTarget:P.protein,waterWeight:num(C.PR().w)||C.lastBW(),trainedOn:C.trainedOn}):null;
   const foodFacts=foodOnly?todayTrainingFacts(C.W(),ACT,'all',td,C.wTon).completed:[];
-  const summary=todaySummaryHTML({week:foodOnly?{...week,historical:false}:week,food:tT,foodVisible,target:foodVisible&&tT.n?foodTargetOn(td):null,mood,canWrite:can,kc:C.kc,today:td});
+  const foodTarget=foodVisible?foodTargetOn(td):null;
   $('#today-date').textContent=new Date(td+'T12:00:00').toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'});
   const pending=can?uncertainDumbbellRows(C.W(),'0000-01-01','9999-12-31').sort((a,b)=>b.date.localeCompare(a.date)):[];
   const legacyCount=can?legacyFixes(C.W())[1]:0;
   const clarify=historyReviewCard(pending,legacyCount);
   C.setHTML($('#bento'),`
   <div class="today-main">
-  ${title==='planned'||foodOnly?'':summary}
-
   <section class="panel btoday bwide ${running?'today-livecard':'thero'}" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3>
+    ${foodOnly?'':todayWeekBarHTML(week)}
     ${hero}
     ${can&&!foodOnly&&!running&&title!=='new'&&title!=='planned'?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
   </section>
-  ${title==='planned'?clarify+summary:''}
+  ${title==='planned'?clarify:''}
   ${foodOnly&&foodFacts.length?`<section class="panel">${todayCompletedHTML(foodFacts,false,'')}</section>`:''}
-  ${foodOnly?summary:''}
   ${latestWeight?`<section class="panel today-body-weight"><h3>${esc(tr('Вес'))}</h3><a href="#body"><b>${esc(fmt(latestWeight.w))} ${esc(tr('кг'))}</b> · ${esc(dLong(latestWeight.date))}</a>${todayNutritionWeightHTML(nutritionWeek?.weight)}</section>`:''}
   <section class="panel today-quickbox bwide" aria-labelledby="today-quick-title"><h3 id="today-quick-title">Быстро записать</h3>
   <nav class="today-quick" aria-label="Быстрые действия">
@@ -186,7 +184,7 @@ export function renderOverview(){if(!C)return;
     <a href="${can?'#body?form=measure':'#body'}"><span>Замер</span></a>
     <a href="#steps"><span>Шаги</span></a>
   </nav></section>
-  ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):''}
+  ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):mood?todayMoodHTML(mood,can):''}
   ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
   ${!foodOnly&&title!=='planned'?clarify:''}
   ${cycleHint?`<details class="today-cycle-note"><summary>${esc(tr('Цикл'))}</summary>${cycleHint}</details>`:''}
@@ -194,14 +192,14 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
 `:''}
   </div>
   <div class="today-aside">
+  ${nutritionWeek?todayNutritionWeekHTML(nutritionWeek,C.kc):todayWeekHTML(week)}
   ${!foodOnly&&prefs.food==='hide'?'<section class="panel bwide">'+foodHiddenNote+'</section>':''}
   ${waterVisible?`<section class="panel bwide today-water" aria-labelledby="today-water-title"><h3 id="today-water-title">Вода</h3>
-    <p class="note">${C.WA()[td]>0?esc(t('{0} л',(C.WA()[td]/1000).toLocaleString(locale(),{maximumFractionDigits:2}))):'За сегодня нет записей о воде'}</p>
+    <p class="note">${C.WA()[td]>0?esc(t('{0} л',(C.WA()[td]/1000).toLocaleString(locale(),{maximumFractionDigits:2}))):esc(t('За сегодня нет записей о воде'))+(waterTarget?' · '+esc(t('норма {0} мл',waterTarget.toLocaleString(locale()))):'')}</p>
     <a href="#food?day=${esc(td)}&amp;view=water" class="btn ghost sm">Записать воду</a></section>`:''}
 
 
-  ${(foodOnly?running&&prefs.food!=='hide':foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can}):''}
-  ${nutritionWeek?todayNutritionWeekHTML(nutritionWeek,C.kc):todayWeekHTML(week)}
+  ${(foodOnly?running&&prefs.food!=='hide':foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,target:foodTarget}):''}
   </div>
 `);
   syncTodayPlan?.($('#bento'),program?.preview);
