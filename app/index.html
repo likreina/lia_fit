@@ -370,7 +370,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="agrid">
     <form class="panel aform" id="aform" aria-labelledby="sectionTitle">
       <p class="note flag full-form-error" id="a_err" role="alert"></p>
-      <div class="alive" id="a_live" hidden><span>Тренировка идёт <b id="a_lt" role="timer">0:00</b></span><button type="button" class="primary sm" id="a_lstop">Закончить</button><button type="button" class="ghost sm" id="a_lx">Отменить</button></div>
+      <div class="alive" id="a_live" hidden><span>Тренировка идёт <b id="a_lt" role="timer">0:00</b></span><button type="button" class="ghost sm" id="a_liv" hidden>Таймер интервалов</button><button type="button" class="primary sm" id="a_lstop">Закончить</button><button type="button" class="ghost sm" id="a_lx">Отменить</button></div>
       <label class="f">Вид<select id="a_type"></select></label>
       <label class="f" id="a_namew" hidden>Название вида спорта<input id="a_name" maxlength="40" autocomplete="off" placeholder="Например, скалолазание"></label>
       <div id="a_blk"></div>
@@ -529,6 +529,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 id="helpt" tabindex="-1">Как пользоваться</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div id="helpbody"></div>
   <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="primary" data-close>Понятно</button></div>
+</div></div>
+<div class="ov" id="ivt" role="dialog" aria-modal="true" aria-labelledby="ivt_h"><div class="dlg ivd">
+  <h2 id="ivt_h" tabindex="-1">HIIT</h2><button type="button" class="x" data-close aria-label="Свернуть">✕</button>
+  <section class="ivclock"><p class="ivtop"><b id="iv_phase"></b><span id="iv_total"></span></p><p class="ivleft" id="iv_left" role="timer"></p><div class="ivbar" aria-hidden="true"><i id="iv_bar"></i></div><p id="iv_next"></p></section>
+  <div class="ivacts"><button type="button" class="primary" id="iv_pause">Пауза</button><button type="button" class="ghost" id="iv_skip">Пропустить</button></div>
+  <section class="ivlist" aria-labelledby="iv_rh"><p class="ivtop"><b id="iv_rh">Раунды</b><span id="iv_count"></span></p><ol id="iv_rounds"></ol><button type="button" class="ghost sm" id="iv_add">+ Раунд</button></section>
+  <section aria-labelledby="iv_sh"><h3 id="iv_sh">Настройка интервалов</h3><div class="ivset"><label class="f">Работа, с<input id="iv_work" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Отдых, с<input id="iv_rest" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Раундов<input id="iv_n" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><p class="note">Таймер подаёт сигнал за 3 секунды до смены.</p></section>
+  <button type="button" class="ghost" id="iv_end">Завершить</button>
 </div></div>
 <div class="ov" id="spkv" role="dialog" aria-modal="true" aria-labelledby="spkt"><div class="dlg" style="max-width:520px">
   <h2 id="spkt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
