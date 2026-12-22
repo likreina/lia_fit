@@ -624,5 +624,5 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > :is(#jres,#tpls) { order:2; }
 }
 @media (min-width:1280px) {
-  #tab-journal .wrap:has(#journalProgram:not([hidden])) #journalSplit:not([data-journal-view=calendar]):not(:has(> #workoutCard:not([hidden]))) ~ .jmorebox { margin-inline-end:calc(360px + var(--s3)); }
+  #tab-journal .wrap:has(#journalProgram:not([hidden])) #journalSplit:not([data-journal-view=calendar]):not(:has(> #workoutCard:not([hidden]))) ~ .jmorebox { flex-basis:calc(100% - 360px - var(--s3)); margin-inline-end:calc(360px + var(--s3)); }
 }
