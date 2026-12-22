@@ -2106,7 +2106,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .wmood dialog h2{font:700 20px/1.3 var(--text);letter-spacing:normal;margin:0}
 .wmood .wsc{display:grid;gap:8px;margin-top:8px}
 .wmood .wsc>span{font:500 14px/1.4 var(--text);color:var(--mute)}
-.wmood .wsc .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px;border-radius:var(--r);background:var(--soft)}
+.wmood .wsc .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px;border-radius:var(--r);background:var(--line)}
 .wmood .wsc .chip{min-height:44px;min-width:0;padding:4px;border-color:transparent;border-radius:var(--r);background:none;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
 .wmood .wsc .chip[aria-pressed="true"]{border-color:var(--line);background:var(--card);color:var(--ink);font-weight:700}
 .well-actions{display:grid;gap:8px;margin-top:16px}
