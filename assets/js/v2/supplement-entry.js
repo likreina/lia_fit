@@ -2,14 +2,14 @@ import {esc} from '../core.js';
 import {locale} from '../i18n.js';
 
 const labels={
-  ru:{add:'Добавить',empty:'Список пока пуст',hint:'Добавь то, что уже принимаешь.',privateList:'Список — для себя. Мы не советуем дозировки.'},
+  ru:{add:'Добавить',empty:'Пока ничего не добавлено',hint:'Добавь то, что принимаешь, и отмечай приём на экране «Сегодня».',privateList:'Список — для себя. Мы не советуем дозировки.'},
   en:{add:'Add',empty:'No supplements',hint:'List what you already take.',privateList:'This list is for you. We do not recommend doses.'},
   de:{add:'Hinzufügen',empty:'Keine Präparate',hint:'Notiere, was du bereits einnimmst.',privateList:'Diese Liste ist für dich. Wir empfehlen keine Dosierungen.'},
 };
 const copy=()=>labels[locale().slice(0,2)]||labels.ru;
 export function supplementEmptyHTML(){
   const {add,empty,hint}=copy();
-  return `<div class="ux-supp-empty"><h4>${esc(empty)}</h4><p class="note">${esc(hint)}</p><button type="button" class="ghost" data-supp-add>${esc(add)}</button></div>`;
+  return `<div class="ux-supp-empty"><span class="ux-supp-plus" aria-hidden="true">+</span><h4>${esc(empty)}</h4><p class="note">${esc(hint)}</p><button type="button" class="primary" data-supp-add>${esc(add)}</button></div>`;
 }
 
 // Only moves the existing inputs into a native accessible dialog; it owns no data.

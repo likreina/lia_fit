@@ -511,7 +511,6 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 
 /* Сетка определяется данными каждой группы, а не общей длиной анкеты. */
 
-.cygrid2 > .cynow { align-self:start; }
 
 /* A1.1: компактная карточка истории и независимый экран уточнений. */
 #bento .today-clarify h3 { margin-block:0 6px; }
@@ -836,3 +835,9 @@ html[data-tab=progress] #bento { gap:var(--s2); }
   .profile-layout .pfrows dd { flex:none; text-align:start; }
   .profile-layout .pfprogs { justify-items:start; }
 }
+
+/* «Здоровье», «Добавки», «Цикл» на телефоне и планшете: «‹ Профиль» над названием. */
+#sectionHead.profsub .sectionRow { flex-wrap:wrap; row-gap:0; }
+#sectionHead.profsub .sectionRow > #routeBack { flex:0 0 100%; justify-content:flex-start; text-align:start; font-size:var(--body); color:var(--acc-ink); }
+#sectionHead.profsub #subnav { display:none; }
+#sectionHead.profsub .sectionRow { margin-block-end:var(--s2,16px); }
