@@ -146,3 +146,14 @@ export async function choosePeriod(page, value) {
   await select.selectOption(String(value));
   return select;
 }
+
+// Период роста в «Силовых»: чипы, а на телефоне — список.
+export async function chooseGrowth(page, value) {
+  await page.locator('#gpsel').waitFor({state: 'attached'});
+  const chip = page.locator(`#gper [data-gp="${value}"]`);
+  if (await chip.isVisible()) { await chip.click(); return chip; }
+  const select = page.locator('#gpsel');
+  await select.focus();
+  await select.selectOption(value);
+  return select;
+}

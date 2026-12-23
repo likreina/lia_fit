@@ -3042,6 +3042,7 @@ Working weight
 Recorded weight
 Latest entry
 How it is calculated
+How it is calculated
 Change over the period
 No comparable results
 Number of dumbbells not specified

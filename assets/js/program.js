@@ -836,7 +836,7 @@ export function planFact(p, W) {
 }
 
 // ---------- Отчёт по программе: одна модель для экрана, PDF и Excel (раздел 12, UI-02) ----------
-const pctS = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + ' %';
+const pctS = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + '%';
 const kgS = w => String(Math.round(w * 100) / 100).replace('.', ',');
 const holdRe = /планк|вис|удержан|стойк/i;
 export const resTxt = x => !x ? '—' : x.w != null && x.w > 0 ? x.amb ? `${kgS(x.w1)} кг за гантель × ${x.r} · число гантелей не указано` : x.perLeg ? `${kgS(x.w)} кг на ногу × ${x.r}` : `${kgS(x.w)} кг × ${x.r}` : holdRe.test(x.ex || '') ? `${x.r} с` : `${x.r} повт.${x.aw > 0 ? ` · помощь ${kgS(x.aw)} кг` : ''}`;
@@ -902,9 +902,9 @@ export function reportModel(r, F = null) {
   const rows = r.items.filter(i => i.n);
   const tiles = [
     ['Тренировки', `${r.sessions} / ${r.planned}`, [r.skipped ? `пропущено ${r.skipped}` : '', F?.sessions?.some(s => s.status === 'part') ? 'Частично' : ''].filter(Boolean).join(' · '), ''],
-    ['Рабочие подходы', F?.volumePct != null ? `${Math.round(F.volumePct * 100)} %` : '—', F?.setsPlan ? `${F.volume} из ${F.setsPlan}` : '', ''],
-    ['Повторения', F?.repsPct != null ? `${Math.round(F.repsPct * 100)} %` : '—', F?.repsPlan ? `${F.repsDone} из ${F.repsPlan}${F.repsOver ? ` · сверх плана +${F.repsOver}` : ''}` : '', ''],
-    ['По условиям тренера', F?.setsPct != null ? `${Math.round(F.setsPct * 100)} %` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
+    ['Рабочие подходы', F?.volumePct != null ? `${Math.round(F.volumePct * 100)}%` : '—', F?.setsPlan ? `${F.volume} из ${F.setsPlan}` : '', ''],
+    ['Повторения', F?.repsPct != null ? `${Math.round(F.repsPct * 100)}%` : '—', F?.repsPlan ? `${F.repsDone} из ${F.repsPlan}${F.repsOver ? ` · сверх плана +${F.repsOver}` : ''}` : '', ''],
+    ['По условиям тренера', F?.setsPct != null ? `${Math.round(F.setsPct * 100)}%` : '—', F?.setsPlan ? `${F.setsDone} из ${F.setsPlan}` : '', ''],
     ['Изменение силы', r.avgPct != null ? pctS(r.avgPct) : '—', r.avgOf ? `${r.avgN} из ${r.avgOf} ${plur(r.avgOf, 'упражнения', 'упражнений', 'упражнений')} сопоставимы` : '', r.avgPct > 0 ? 'up' : r.avgPct < 0 ? 'down' : ''],
     ['Новые варианты', String(r.newVars || 0), '', '']];
   const items = rows.map(i => {

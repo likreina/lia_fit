@@ -50,7 +50,9 @@ test.describe('ширина страницы равна ширине экран�
     await withToken(page);
     await page.goto('/app/#growth');
     await expect(page.locator('#tab-growth')).toBeVisible();
-    await expect(page.locator('#gper [data-gp="prog"]')).toBeVisible();
+    // до 600 px период выбирается списком, шире — чипами
+    if (w < 600) await expect(page.locator('#gpsel option[value="prog"]')).not.toHaveAttribute('hidden', '');
+    else await expect(page.locator('#gper [data-gp="prog"]')).toBeVisible();
     const r = await overflow(page);
     expect(r.sw, `Силовые ${w} px: ${r.bad.join(', ')}`).toBeLessThanOrEqual(r.W);
     expect(r.bad, `Силовые ${w} px`).toEqual([]);

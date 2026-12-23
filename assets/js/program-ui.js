@@ -572,7 +572,7 @@ function factHTML(p, W) {
   const F = planFact(p, W);
   if (!F.sessions.length) return '<p class="note">План и факт появятся после первой тренировки по программе.</p>';
   return `<section class="pgfact" aria-labelledby="pgfh"><h3 id="pgfh">План и факт</h3>
-    <p class="note">Рабочие подходы: <b>${F.volume} из ${F.setsPlan}</b>${F.volumePct != null ? ` (${Math.round(F.volumePct * 100)} %)` : ''} · Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)} %)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
+    <p class="note">Рабочие подходы: <b>${F.volume} из ${F.setsPlan}</b>${F.volumePct != null ? ` (${Math.round(F.volumePct * 100)}%)` : ''} · Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)}%)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
     ${[...F.sessions].reverse().map(s => `<article class="panel pfs" aria-label="${esc(dLong(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}">
       <div class="pfsh"><div><h4>${esc(dLong(s.date))}</h4><p class="note">Неделя ${s.w} · ${esc(dayName(p, s.d))}</p></div><span class="pfst ${SS[s.status][1]}">${SS[s.status][0]}</span></div>
       <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}${r.over ? ' pf-over' : ''}"><div class="pfn"><b>${esc(r.ex)}</b>${r.over ? `<small class="pgsub pgover">${esc(overTxt(r.over, r.ex))}</small>` : ''}${r.sub?.from ? `<small class="pgsub">${esc(t('у тренера: {0}', r.sub.from))}</small>` : ''}${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${whyTxt(r) ? `<small class="pgsub">${esc(whyTxt(r))}</small>` : ''}${r.notes?.length ? `<small class="pgsub">${esc(r.notes.join(' · '))}</small>` : ''}${r.sets.dev ? `<small class="pgsub">${esc(r.sets.excessAssist ? assistanceNote(r.sets.excessAssist) : t('Подходов с весом ниже плана — {0}', r.sets.dev))}</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
@@ -606,15 +606,20 @@ const benchmarkHTML = (row, lead = false) => `<span class="pg-progress-track">${
 const moreBenchmarks = (row, start) => row.progress
   ? `<div class="pg-progress-track pg-progress-detail">${row.progress.series.slice(start).map(progressPairHTML).join('')}
     ${row.progress.maximum ? progressPairHTML(row.progress.maximum) : ''}</div>` : '';
-function reportBody(M, pid, scope='program') {
+// «Прогресс · Силовые»: показываем начало списка, остальное открывает кнопка «+ ещё».
+const moreBtn = (n, phone, wide) => n <= phone ? '' : `<button type="button" class="pg-more${wide == null || n <= wide ? ' pg-more-phone' : ''}" data-pgmore>${[[n - phone, 'pg-more-n'], wide == null || n <= wide ? null : [n - wide, 'pg-more-w']].filter(Boolean)
+  .map(([k, cls]) => `<span class="${cls}">${esc(t('+ ещё {0} {1}', k, plural(k, 'упражнение', 'упражнения', 'упражнений')))}</span>`).join('')}</button>`;
+function reportBody(M, pid, scope='program', head=null) {
+  const short = head != null;
   const tiles = `<dl class="pgtiles">${M.tiles.map(([l, v, sm, c]) => `<div><dt>${esc(l)}</dt><dd class="${c}">${esc(v)}</dd>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`).join('')}</dl>`;
-  if (!M.items.length) return tiles + '<p class="note">По программе ещё не было тренировок.</p>';
-  const grown = M.items.filter(i => i.pct != null).sort((a, b) => b.pct - a.pct), top = Math.max(...grown.map(i => i.pct), 0);
-  const growth = grown.length > 1 ? `<h4 class="pgrxh">${esc(tr('Изменение по упражнениям'))}</h4><ul class="pg-growth">${grown.map(i =>
-    `<li><span${literalName(i.name)}>${esc(i.name)}</span><span class="pg-growth-bar" aria-hidden="true"><i style="width:${top > 0 && i.pct > 0 ? Math.max(2, Math.round(i.pct / top * 100)) : 0}%"></i></span><b class="${i.pct > 0 ? 'up' : ''}">${esc(i.pctTxt)}</b></li>`).join('')}</ul>` : '';
+  const top = html => short ? `<div class="pg-top">${head}${html}</div>` : html;
+  if (!M.items.length) return top(tiles + '<p class="note">По программе ещё не было тренировок.</p>');
+  const grown = M.items.filter(i => i.pct != null).sort((a, b) => b.pct - a.pct), peak = Math.max(...grown.map(i => i.pct), 0);
+  const growth = grown.length > 1 ? `<h4 class="pgrxh">${esc(tr('Изменение по упражнениям'))}</h4><ul class="pg-growth">${grown.map((i,n) =>
+    `<li${short && n >= 5 ? ' class="pg-x-phone"' : ''}><span${literalName(i.name)}>${esc(i.name)}</span><span class="pg-growth-bar" aria-hidden="true"><i style="width:${peak > 0 && i.pct > 0 ? Math.max(2, Math.round(i.pct / peak * 100)) : 0}%"></i></span><b class="${i.pct > 0 ? 'up' : ''}">${esc(i.pctTxt)}</b></li>`).join('')}</ul>${short ? moreBtn(grown.length, 5) : ''}` : '';
   const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map((i,index) => {
     const id=reportHistoryId(scope,pid,index);
-    return `<li>${i.history ? `<details class="pgvh-details"><summary class="pgvh-summary" aria-labelledby="${id}-name ${id}-action" aria-describedby="${id}-results" aria-controls="${id}">` : '<div class="pgsingle">'}
+    return `<li${short && index >= 3 ? ` class="pg-x-phone${index >= 6 ? ' pg-x-wide' : ''}"` : ''}>${i.history ? `<details class="pgvh-details"><summary class="pgvh-summary" aria-labelledby="${id}-name ${id}-action" aria-describedby="${id}-results" aria-controls="${id}">` : '<div class="pgsingle">'}
       <span class="pgrxn"><b${i.history?` id="${id}-name"`:''}${literalName(i.name)}>${esc(i.name)}</b><small>${esc(i.head)}</small></span>
       <span class="pgrxv"${i.history?` id="${id}-results"`:''}>${i.progress ? leadHTML(i)+benchmarkHTML(i,true)+(i.latestWork.length>1?`<span class="note" data-qa="latest-work-sets"><small>${esc(tr('Последний результат'))}</small> ${esc(actualReportResult(i,i.last))}</span>`:'') : `<span class="pgrxfl">${i.single ? `<span><small>${esc(tr('Первый результат'))}</small>${esc(i.latestWork.length===1?i.first:actualReportResult(i,'—'))}</span>` : `<span><small>${esc(tr('Первый'))}</small>${esc(i.first)}</span><span aria-hidden="true">${i.separate ? '·' : '→'}</span><span><small>${esc(tr('Последний'))}</small>${esc(i.latestWork.length===1?i.last:actualReportResult(i,'—'))}</span>`}</span>
       ${metricsHTML(i,i.clarifications.length ? '' : i.verdict)}`}</span>${i.history ? reportHistoryAction(id,!i.separate&&i.vars.length===1)+'</summary>' : '</div>'}
@@ -627,7 +632,7 @@ function reportBody(M, pid, scope='program') {
       `<button type="button" class="ghost sm" data-ie="${esc(x.wid)}" data-ii="${x.ii}" data-iex="${esc(x.ex)}">${esc(t('Уточнить количество гантелей · {0}', dShort(x.date)))}</button>`).join('') + '</div>' : ''}</li>`;
   }).join('')}</ul>`;
   const subs = M.subs.length ? `<h4 class="pgrxh">Замены</h4><ul class="pgsubs">${M.subs.map(x => `<li><b${literalName(x.orig)}>${esc(x.orig)}</b><span>Использовалась замена: <span${literalName(x.sub)}>${esc(x.sub)}</span> · ${x.n} ${plural(x.n, 'тренировка', 'тренировки', 'тренировок')}${x.back ? ' · возврат к исходному упражнению' : ''}</span></li>`).join('')}</ul>` : '';
-  return `${tiles}${growth}${items}${subs}<details class="pg-criteria"><summary>${esc(tr('Как считается'))}</summary><p class="note">${esc(tr(PERIOD_NOTE))}</p><p class="note">${esc(tr('Вес сравниваем при одинаковых повторах в первой и последней подходящих тренировках. Тоннаж — по всем рабочим подходам первой и последней тренировок.'))}</p></details>`;
+  return `${top(tiles + growth)}${items}${short ? moreBtn(M.items.length, 3, 6) : ''}${subs}<details class="pg-criteria"><summary>${esc(tr('Как это считается'))}</summary><p class="note">${esc(tr(PERIOD_NOTE))}</p><p class="note">${esc(tr('Вес сравниваем при одинаковых повторах в первой и последней подходящих тренировках. Тоннаж — по всем рабочим подходам первой и последней тренировок.'))}</p></details>`;
 }
 function resultsHTML(p, r, interim, acts = '') {
   if (!r) return '';
@@ -663,7 +668,7 @@ export function renderProgram() {
     const used = new Set((p.done || []).map(x => x.wid));
     const recent = [...W].filter(w => !used.has(w.id) && w.date >= (p.start || '')).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
     const tab = pgTab;
-    const pc = v => v != null ? `${Math.round(v * 100)} %` : '—';
+    const pc = v => v != null ? `${Math.round(v * 100)}%` : '—';
     const tabs=`<div class="seg pgtabs" role="tablist" aria-label="Программа">${[['next', 'Следующая'], ['cal', 'Календарь'], ['res', 'Результаты']].map(([k, t]) => `<button type="button" role="tab" data-pgtab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>`;
     const head = programCardHTML(p, pr, s, can) + programDaysHTML(p, s);
     const kpi = `<section class="panel pgkpibox"><dl class="pgkpi"><div><dt>Пройдено тренировок</dt><dd>${pr.done} / ${pr.all}</dd><small>${pc(pr.pct)} ${tab==='next'?esc(programOverviewPart()):'программы'}${pr.skipped ? ` · пропущено ${pr.skipped}` : ''}</small></div>
@@ -801,7 +806,7 @@ export function progressPrograms(pfx = 'gp') {
     const r = resOf(p), M = localProgramReport(reportModel(r, planFact(p, C.WC())));
     const head = `${esc(p.name)}`, since = p.start ? `с ${esc(dLong(p.start))}` : r.from ? `с ${esc(dLong(r.from))}` : '';
     const exports = r.sessions ? exportReportHTML(p) : '';
-    return open ? `<section class="panel gprog" aria-labelledby="${pfx}-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Текущая программа${since ? ' · ' + since : ''}</p><h3 id="${pfx}-${esc(p.id)}" translate="no">${head}</h3>${coachL(p)}</div>${exports}</div>${reportBody(M, p.id, pfx)}</section>`
+    return open ? `<section class="panel gprog" aria-labelledby="${pfx}-${esc(p.id)}">${reportBody(M, p.id, pfx, `<div class="jresh"><div><p class="ovpk">Текущая программа${since ? ' · ' + since : ''}</p><h3 id="${pfx}-${esc(p.id)}" translate="no">${head}</h3>${coachL(p)}</div>${exports}</div>`)}</section>`
       : `<details class="gprog gpast"><summary><span translate="no">${head}</span><small class="note">${r.from ? `${esc(dShort(r.from))} — ${esc(dShort(r.to))} · ` : ''}${r.sessions} из ${r.planned}${r.avgPct != null ? ` · сила ${pct(r.avgPct)}` : ''}</small></summary>${exports}${reportBody(M, p.id, pfx)}</details>`;
   };
   return (cur ? one(cur, true) : '') + (past.length ? `<div class="gpasts"><h3 class="gph">Прошлые программы</h3>${past.map(p => one(p, false)).join('')}</div>` : '');
@@ -840,3 +845,10 @@ function journalResults() {
   if (el) C.setHTML(el, progressPrograms('jr'));
 }
 void e1; void num;
+
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-pgmore]');
+  if (!b) return;
+  b.previousElementSibling?.classList.add('pg-all');
+  b.remove();
+});

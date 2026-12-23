@@ -106,3 +106,14 @@
 .ux-strength-comparison dl { display:grid; gap:8px; margin:0; }
 .ux-strength-comparison dl > div { display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; }
 .ux-strength-comparison dd { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0; font-variant-numeric:tabular-nums; }
+
+/* Макет «Прогресс · Силовые»: на телефоне период выбирается списком, список упражнений — отдельной карточкой. */
+#tab-growth #gper .pbl-phone, #tab-growth #gpsel { display:none; }
+@media (max-width:599px) {
+  #tab-growth .main > .panel:first-child { padding:0; border:0; background:none; }
+  #tab-growth #gper :is(.pbl,.seg2) { display:none; }
+  #tab-growth #gper .pbl-phone { display:block; flex-basis:100%; margin:0; font-size:var(--caption); font-weight:600; text-transform:uppercase; color:var(--mute); }
+  #tab-growth #gpsel { display:block; width:100%; min-height:var(--tap); font-weight:600; background-color:var(--card); }
+  #tab-growth :is(#list,.ux-strength-method) { border-radius:var(--rl); background:var(--card); padding-inline:var(--s2); }
+  #tab-growth .ux-strength-method { margin-block-start:var(--s2); }
+}

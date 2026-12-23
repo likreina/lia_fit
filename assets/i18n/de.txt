@@ -3042,6 +3042,7 @@ Arbeitsgewicht
 Erfasstes Gewicht
 Letzter Eintrag
 Berechnungsmethode
+Berechnungsmethode
 Veränderung im Zeitraum
 Keine vergleichbaren Ergebnisse
 Anzahl der Kurzhanteln nicht angegeben
