@@ -403,11 +403,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div class="alive" id="a_live" hidden><span>Тренировка идёт <b id="a_lt" role="timer">0:00</b></span><button type="button" class="ghost sm" id="a_liv" hidden>Таймер интервалов</button><button type="button" class="primary sm" id="a_lstop">Закончить</button><button type="button" class="ghost sm" id="a_lx">Отменить</button></div>
       <label class="f">Вид<select id="a_type"></select></label>
       <label class="f" id="a_namew" hidden>Название вида спорта<input id="a_name" maxlength="40" autocomplete="off" placeholder="Например, скалолазание"></label>
-      <div id="a_blk"></div>
       <div class="arow"><label class="f">Дата<input type="date" id="a_d"></label><label class="f">Длительность<input id="a_min" autocomplete="off" placeholder="45 или 25:30" aria-describedby="a_err"></label><label class="f" id="a_kmw">Км<input autocomplete="off" id="a_km" inputmode="decimal" placeholder="необязательно"></label></div>
-      <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
+      <div id="a_blk"></div>
       <div class="f"><span class="lb" id="a_rpel">Оцени усилие от 1 до 10 (RPE)</span><div class="chips arpe" id="a_rpe" role="group" aria-labelledby="a_rpel" aria-describedby="a_rpen"></div><p class="note" id="a_rpen">Интенсивность нужна для расчёта калорий. Оценка усилия — по желанию: насколько тяжело было по ощущениям.</p></div>
-      <div class="arow"><label class="f">ккал с часов<input autocomplete="off" id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label><label class="f">Средний пульс, уд/мин<input autocomplete="off" id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label></div>
+      <div class="arow"><label class="f">Средний пульс, уд/мин<input autocomplete="off" id="a_hr" inputmode="numeric" maxlength="3" placeholder="необязательно"></label><label class="f">ккал с часов<input autocomplete="off" id="a_kc" inputmode="numeric" maxlength="4" placeholder="посчитаем сами"></label></div>
+      <div class="f"><span class="lb" id="a_lvll">Интенсивность</span><div class="chips pfchips" id="a_lvl" role="group" aria-labelledby="a_lvll"></div></div>
       <label class="f">Заметка<input id="a_note" maxlength="120" placeholder="необязательно"></label>
     </form>
     <div hidden><dl id="a_sum"></dl><div id="a_list"></div></div>

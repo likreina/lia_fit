@@ -132,3 +132,7 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
 #ov .full-form-bar h2 { white-space:normal; }
 #rows .seg button[data-wt] { min-width:0; padding-inline:var(--s0,4px); font-size:var(--fs-13); white-space:normal; }
 .full-form-content .row .top2 select { flex:1 1 auto; width:100%; }
+/* «HIIT запись»: дата и длительность в ряд. */
+#aform .arow:has(#a_d) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#aform .arow:has(#a_d) > * { grid-column:auto; min-width:0; }
+#aform .arow:has(#a_d) input { width:100%; min-width:0; }
