@@ -54,8 +54,9 @@ test('Sparse Recovery does not reserve a second column or show a filler method c
     const {top,bottom,width}=node.getBoundingClientRect();
     return {top,bottom,width};
   }));
-  expect(b.top).toBeGreaterThanOrEqual(a.bottom);
-  expect(Math.abs(a.width-b.width)).toBeLessThanOrEqual(1);
+  // По макету: «Настроение» и колонка выводов сверху, шкалы сна и энергии — ниже во всю ширину.
+  const [mood,scales]=a.width<b.width?[a,b]:[b,a];
+  expect(scales.top).toBeGreaterThanOrEqual(mood.bottom);
   await expect(page.locator('#recoveryView .rx-method')).toHaveCount(0);
 });
 

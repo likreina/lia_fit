@@ -128,7 +128,7 @@ test('UX17 · exact existing strength, count gate, direct route and keyboard out
   await expect(page).toHaveURL(/#recovery$/);
   const rx=page.locator('#recoveryView');
   await expect(rx.locator('.rx-bars').first().locator('span')).toHaveCount(28);
-  await expect(rx.getByText(/Отмечено дней.*7 \/ 28/)).toBeVisible();
+  await expect(rx.getByText(/Отмечено дней.*7 из 28/)).toBeVisible();
   const strength=rx.getByRole('table').first();
   await expect(strength.getByRole('row',{name:/отлично/})).toContainText('100 %');
   await expect(strength.getByRole('row',{name:/плохо/})).toContainText('Мало данных');

@@ -166,6 +166,7 @@ export function createShell(app) {
     $('#libraryOwn').hidden = nested || t!=='library';
     $('#pvoHead').hidden = nested || t!=='sports';
     $('#mperHead').hidden = nested || t!=='muscles';
+    $('#rxHead').hidden = nested || t!=='recovery';
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
