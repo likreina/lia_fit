@@ -698,12 +698,12 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="f iewide" id="ie_wtf"><span class="lb">Вес считается</span><div class="seg" role="group" aria-label="Как считается вес" id="ie_wt"><button type="button" data-iwt="one" aria-pressed="false">на 1 руку/ногу</button><button type="button" data-iwt="total" aria-pressed="true">общий</button></div></div>
     <div class="f iewide" id="ie_ndf" hidden><span class="lb">Гантелей в руках</span><div class="seg" role="group" aria-label="Сколько гантелей" id="ie_nd"><button type="button" data-ind="1" aria-pressed="false">одна</button><button type="button" data-ind="2" aria-pressed="false">две</button></div></div>
     <p class="note iewide" id="ie_load" aria-live="polite" hidden></p>
-    <details class="iewide ieoptions" id="ie_options"><summary>Ещё</summary>
+    <details class="iewide ieoptions" id="ie_options"><summary>Ещё: уровень, резинка, заметка</summary>
       <label class="f" id="ie_band">Уровень / резинка<input id="ie_l"></label>
       <label class="f">Заметка<input id="ie_n"></label>
-      <button type="button" class="lnk ieall" id="ie_all">Открыть всю тренировку</button>
-      <button type="button" class="ghost" id="ie_del">Удалить из тренировки</button>
     </details>
+    <div class="iewide ielinks"><button type="button" class="lnk ieall" id="ie_all">Открыть всю тренировку</button>
+      <button type="button" class="ghost" id="ie_del">Удалить из тренировки</button></div>
   </div>
   <p class="note flag" id="ie_err" role="alert"></p>
   <div class="dfoot iefoot"><button type="button" class="ghost quiet" id="ie_cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></div>
@@ -742,7 +742,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <p class="note" id="dj_st" role="status" aria-live="polite"></p>
   </div>
   <div id="dj_qs" hidden><ol class="qs" id="dj_list"></ol></div>
-  <div class="dfoot"><button type="button" class="ghost" id="dj_back" hidden>← Назад</button><span class="acts"><button type="button" class="ghost quiet" id="dj_cancel">Отмена</button><button type="button" id="dj_go">Распознать</button><button class="primary" type="submit" id="dj_ok" hidden>Загрузить</button></span></div>
+  <div class="dfoot"><button type="button" class="ghost" id="dj_back" hidden>← Назад</button><span class="acts"><button type="button" class="ghost quiet" id="dj_cancel">Отмена</button><button type="button" id="dj_go" class="primary">Распознать</button><button class="primary" type="submit" id="dj_ok" hidden>Загрузить</button></span></div>
 </form></div>
 <div class="ov" id="onbv" role="dialog" aria-modal="true" aria-labelledby="onbvt"><form class="dlg onbdlg" id="onbform" novalidate>
   <h2 id="onbvt" tabindex="-1">Настрой дневник</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>

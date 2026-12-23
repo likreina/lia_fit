@@ -758,3 +758,20 @@
   #onbv .dfoot .acts { order:-1; }
   #onbv .dfoot .acts, #onbv .dfoot button { display:flex; justify-content:center; width:100%; }
 }
+
+/* «Попап · Изменить запись», «Название и тренер», «Загрузить дневник» по макетам. */
+#iev #ievt { color:var(--mute); font-size:var(--body); font-weight:400; }
+#iev #ievt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:700; }
+#iev .ieoptions summary { display:flex; align-items:center; justify-content:space-between; min-height:var(--tap,44px); list-style:none; }
+#iev .ieoptions summary::-webkit-details-marker { display:none; }
+#iev .ieoptions summary::after { content:"›"; color:var(--mute); }
+#iev .ielinks { display:flex; flex-direction:column; align-items:flex-start; border-top:1px solid var(--line); padding-top:var(--s1,8px); }
+#iev .ielinks button { min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--acc-ink); text-decoration:none; }
+#djv #dj_lbl { border-color:transparent; background:none; color:var(--acc-ink); }
+#djv .pgdrop { display:flex; flex-direction:column; align-items:center; text-align:center; }
+#iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { border-color:transparent; background:none; color:var(--acc-ink); }
+@media (max-width:599px) {
+  #iev .iefoot, #pnv .acts, #djv .dfoot .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
+  #iev .iefoot button, #pnv .acts button, #djv .dfoot .acts button { width:100%; }
+  #iev .iefoot [type=submit], #pnv .acts [type=submit], #djv .dfoot .acts #dj_go, #djv .dfoot .acts #dj_ok { order:-1; }
+}
