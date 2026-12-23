@@ -788,5 +788,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 
 #sectionHead .sectionRow > #foodAddHead { min-height:44px; margin-inline-start:auto; padding:0 var(--s2); font-size:var(--body); border-radius:var(--r); }
 #sectionHead .sectionRow > #foodAddHead[hidden] { display:none; }
+#sectionHead .sectionRow > #recipeAddHead { min-height:44px; margin-inline-start:auto; padding:0 var(--s2); font-size:var(--body); border:1px solid var(--ink); border-radius:var(--r); }
+#sectionHead .sectionRow > #recipeAddHead[hidden] { display:none; }
 #foodSub { display:block; color:var(--mute); }
 #foodSub[hidden] { display:none; }

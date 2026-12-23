@@ -131,6 +131,43 @@
   #tab-food .fdcard { grid-column:1 / -1; padding:var(--s2); border-radius:var(--rl); background:var(--card); }
 }
 
+/* «Питание · Рецепты» по макету. */
+#tab-recipes .rq { margin:0 0 var(--s2); }
+#tab-recipes #rpick { margin:0; padding:0; border:0; background:none; }
+#tab-recipes .rleft { margin:0 0 var(--s2); color:var(--mute); font-size:var(--body); }
+#tab-recipes .rbar { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1); }
+#tab-recipes .rbar > .chips { flex:1 1 0; min-width:0; margin:0; }
+#tab-recipes .rbar > .chips[hidden] { display:none; }
+#tab-recipes .rbar .chip { min-height:var(--tap,44px); }
+#tab-recipes .rfilt { flex:none; margin:0; padding:0; border:0; }
+#tab-recipes .rfilt > summary { min-height:var(--tap,44px); padding:0 var(--s2); border:1px solid var(--ink); border-radius:var(--r-pill); font-weight:600; list-style:none; }
+#tab-recipes .rfilt > summary::-webkit-details-marker { display:none; }
+#tab-recipes .rfilt[open] { flex:1 0 100%; }
+#tab-recipes .rfilt[open] > summary { width:max-content; margin-inline-start:auto; margin-block-end:var(--s1); }
+#tab-recipes #rpick > h3 { margin:var(--s2) 0 var(--s1); font-size:var(--section); }
+#tab-recipes .rgrid { grid-template-columns:minmax(0,1fr); gap:var(--s2); margin:0; }
+#tab-recipes .rcard { flex-direction:row; align-items:center; gap:var(--s2); padding:var(--s2); border-radius:var(--rl); background:var(--card); }
+#tab-recipes .rcard :is(.rimg,.rph) { flex:none; width:72px; height:72px; aspect-ratio:auto; border-radius:var(--r); }
+#tab-recipes .rcard .rcb { min-width:0; padding:0; overflow-wrap:anywhere; }
+#tab-recipes .rcard .rcb b { font-family:var(--text); font-size:var(--body); }
+#tab-recipes .rcard .rcb small { color:var(--ink); }
+#tab-recipes .rcard .rcb small.rct { color:var(--mute); }
+#tab-recipes .rmore { width:100%; min-height:var(--tap,44px); margin-block-start:var(--s2); }
+#tab-recipes #frec { display:grid; gap:var(--s1); margin-block-start:var(--s2); padding:var(--s2); border:0; border-radius:var(--rl); background:var(--card); }
+#tab-recipes #frec h3 { margin:0; font-size:var(--section); }
+#tab-recipes #frec :is(p,ul) { margin:0; }
+#tab-recipes #frec .rnew { width:100%; min-height:var(--tap,44px); }
+@media (min-width:700px) {
+  #tab-recipes .rgrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #tab-recipes .rcard { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0; overflow:hidden; }
+  #tab-recipes .rcard :is(.rimg,.rph) { width:100%; height:140px; }
+  #tab-recipes .rcard .rcb { padding:var(--s2); }
+}
+@media (min-width:1024px) {
+  #tab-recipes .rbar > .chips { flex:0 1 auto; }
+  #tab-recipes .rfilt[open] > summary { margin-inline-start:0; }
+}
+
 /* UX-15: no measurements and no selected-period measurements are not zeros. */
 #tab-body .ux-body-empty { max-width:760px; margin:16px auto; padding:24px 16px; text-align:center; }
 #tab-body .ux-body-empty h3 { margin:0 0 4px; }

@@ -17,10 +17,11 @@ export const recipeFoods = () => recipes().map(r => { const t = recipeTotals(r);
 export function renderRecipes() {
   if (!C) return;
   const L = recipes();
-  C.setHTML($('#frec'), `<div class="mhead"><h3>Мои рецепты</h3>${C.canWrite() ? '<button type="button" class="ghost sm" data-rnew>+ Новый рецепт</button>' : ''}</div>
+  C.setHTML($('#frec'), `<h3>Мои рецепты</h3>
     ${L.length ? `<ul class="rcl">${L.map(r => { const t = recipeTotals(r); return `<li><div><b>${esc(r.name)}</b><small>${kc(t.k100)} ккал на 100 г · порция ${t.portion} г — ${kc(t.kcal / t.serv)} ккал · Б ${fmt(Math.round(t.p / t.serv))} г · Ж ${fmt(Math.round(t.f / t.serv))} г · У ${fmt(Math.round(t.c / t.serv))} г</small></div>
       <span class="acts">${C.canWrite() ? `<button type="button" class="sm" data-radd="${esc(r.id)}">+ Порция</button><button type="button" class="ghost sm" data-red="${esc(r.id)}" aria-label="Изменить рецепт ${esc(r.name)}">✎</button><button type="button" class="ghost sm" data-rdel="${esc(r.id)}" aria-label="Удалить рецепт ${esc(r.name)}">✕</button>` : ''}</span></li>`; }).join('')}</ul>`
-      : '<p class="note">Добавь ингредиенты и укажи количество порций. Готовое блюдо появится в поиске с калориями и БЖУ на порцию.</p>'}`);
+      : '<p class="note">Добавь ингредиенты и укажи количество порций. Готовое блюдо появится в поиске с калориями и БЖУ на порцию.</p>'}
+    ${C.canWrite() ? '<button type="button" class="ghost rnew" data-rnew>+ Новый рецепт</button>' : ''}`);
 }
 
 const mv = v => v != null && v !== '' ? esc(fmt(v)) : '';
@@ -123,13 +124,14 @@ export function renderPicks() {
   L.sort((a, b) => b.T.p / b.T.kcal - a.T.p / a.T.kcal);
   const lt = left == null ? '<p class="note">Задай норму калорий в «Дневнике питания» — подборка покажет, что помещается в остаток дня.</p>'
     : left <= 0 ? '<p class="rleft">На сегодня норма набрана. Если голодно — выбирай лёгкие перекусы.</p>'
-      : `<p class="rleft">Осталось на сегодня: <b>${kc(left)} ккал</b></p>`;
-  C.setHTML($('#rpick'), `<div class="mhead"><h3>Подборка рецептов</h3></div>${lt}
-    ${q ? `<p class="note">Поиск по всем приёмам пищи: «${esc(pQ.trim())}»</p>` : ''}<div class="chips" role="group" aria-label="Приём пищи"${q ? ' hidden' : ''}>${MEALS.map(([k, t]) => `<button type="button" class="chip" data-pm="${k}" aria-pressed="${k === meal}">${t}</button>`).join('')}</div>
+      : `<p class="rleft">Осталось на сегодня: ${kc(left)} ккал</p>`;
+  C.setHTML($('#rpick'), `${lt}
+    ${q ? `<p class="note">Поиск по всем приёмам пищи: «${esc(pQ.trim())}»</p>` : ''}<div class="rbar"><div class="chips" role="group" aria-label="Приём пищи"${q ? ' hidden' : ''}>${MEALS.map(([k, t]) => `<button type="button" class="chip" data-pm="${k}" aria-pressed="${k === meal}">${t}</button>`).join('')}</div>
     <details class="rfilt"${rOpen ? ' open' : ''}><summary>Фильтры${(F => F ? ` (${F})` : '')((pFit && left != null && left > 0 ? 1 : 0) + (pTag ? 1 : 0) + (pTime ? 1 : 0) + pNo.size)}</summary>
     <div class="chips rflt" role="group" aria-label="Фильтры">${left != null && left > 0 ? `<button type="button" class="chip" data-pfit aria-pressed="${pFit}">Помещается в остаток</button>` : ''}<button type="button" class="chip" data-ptag="hp" aria-pressed="${pTag === 'hp'}">Много белка</button><button type="button" class="chip" data-ptag="veg" aria-pressed="${pTag === 'veg'}">Без мяса и рыбы</button><button type="button" class="chip" data-ptime="20" aria-pressed="${pTime === 20}">До 20 минут</button></div>
-    <details class="ralg" open><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${ALLERGENS.map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details></details>
-    ${L.length ? `<ul class="rgrid">${L.slice(0, pN).map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg')}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>${L.length > pN ? `<button type="button" class="ghost rmore" data-pmore>Показать ещё (${L.length - pN})</button>` : ''}`
+    <details class="ralg" open><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${ALLERGENS.map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details></details></div>
+    <h3>Подборка рецептов</h3>
+    ${L.length ? `<ul class="rgrid">${L.slice(0, pN).map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg') || '<span class="rph" aria-hidden="true"></span>'}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>${L.length > pN ? `<button type="button" class="ghost rmore" data-pmore>Показать ещё (${L.length - pN})</button>` : ''}`
       : `<p class="note">${all ? 'На целую порцию калорий не хватает. Сними фильтр «Помещается в остаток» и выбери половину порции в рецепте.' : q ? 'По этому запросу рецептов нет — попробуй другое слово или ингредиент.' : 'Под эти фильтры рецептов нет.'}</p>`}`);
 }
 

@@ -246,6 +246,7 @@ title.textContent=text('Приёмы пищи');meals.append(title,$('#fmeals'))
 root.append(box('fdcard',head,week),box('fmain',box('fcard',$('#fsum'),$('#faddm')),meals),box('fside',$('#fwater'),$('#fgoal'),$('#tab-food .fper')));
 root.classList.add('ux-nutrition');
 $('#foodAddHead').addEventListener('click',()=>$('#faddm').click());
+$('#recipeAddHead').addEventListener('click',()=>$('#frec [data-rnew]')?.click());
 week.addEventListener('click',e=>{const button=e.target.closest('button[data-food-date]');if(!button)return;fDay=button.dataset.foodDate;renderFood()});
 week.addEventListener('focusin',e=>{const chip=e.target.closest('button[data-food-date]');if(!chip)return;requestAnimationFrame(()=>{
   if(document.activeElement!==chip||!chip.matches(':focus-visible')||week.scrollWidth<=week.clientWidth)return;

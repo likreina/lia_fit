@@ -170,6 +170,8 @@ export function createShell(app) {
     // «Дневник питания · Desktop»: свой заголовок, день под ним и кнопка справа.
     const diary = !nested && t==='food' && desktop.matches;
     $('#foodSub').hidden = $('#foodAddHead').hidden = !diary;
+    const recipeHead = !nested && t==='recipes' && desktop.matches;
+    $('#recipeAddHead').hidden = !recipeHead || !document.querySelector('#frec [data-rnew]');
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
@@ -179,7 +181,7 @@ export function createShell(app) {
     const plain = t==='program' || t==='library';
     const subsection = !nested && t!=='sports' && (desktop.matches||(group==='train'&&!plain)) && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
-    eyebrow.hidden = !subsection || subsection===section || plain || diary;
+    eyebrow.hidden = !subsection || subsection===section || plain || diary || recipeHead;
     eyebrow.textContent = eyebrow.hidden ? '' : section;
     title.textContent = nested ? (t==='other' ? workoutFormTitle() : t==='journal' ? (workoutPanelTitle.dataset.named==='true' ? workoutPanelTitle.textContent : [workoutPanelTitle.textContent,workoutDate.textContent].filter(Boolean).join(' · ')) :
       $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : diary ? tr('Дневник питания') : subsection || section;
