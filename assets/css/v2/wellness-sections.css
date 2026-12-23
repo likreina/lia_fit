@@ -296,14 +296,8 @@
 /* Archive 05: the steps entry stacks fields on a phone, regardless of the
    browser's intrinsic width for the native date widget. */
 @media (max-width:599px) {
-  #tab-steps .sform { grid-template-columns:minmax(0,1fr); align-items:stretch; }
-  #tab-steps .sform .f, #tab-steps .sform input {
-    min-inline-size:0;
-    max-inline-size:100%;
-  }
-  #tab-steps .sform input { inline-size:100%; min-height:var(--tap,44px); }
-  #s_goal { flex-wrap:wrap; }
-  #s_goal button { min-width:44px; padding-inline:var(--s1,8px); }
+  #tab-steps .sform .f, #tab-steps .sform input { min-inline-size:0; max-inline-size:100%; }
+  #tab-steps .sform .snum input { min-height:var(--tap,44px); }
 }
 
 #tab-recovery > #recoveryView { inline-size:100%; max-inline-size:1240px; margin-inline:auto; }

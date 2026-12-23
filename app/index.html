@@ -404,16 +404,18 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 <section class="band" id="tab-steps" hidden><div class="wrap">
   <div class="mhead"><h2>Шаги</h2></div>
-  <div class="agrid">
-    <section class="panel" aria-label="Шаги сегодня"><div id="s_today"></div>
-      <form class="sform" id="sform2"><label class="f">Дата<input type="date" id="s_d"></label><label class="f">Шагов за день<input autocomplete="off" id="s_n" inputmode="numeric" placeholder="например, 8500"></label>
-        <div class="chips sadd"><button type="button" class="chip" data-sadd="1000">+1 000</button><button type="button" class="chip" data-sadd="5000">+5 000</button></div>
+  <div class="sgrid">
+    <section class="panel" id="s_card" aria-label="Шаги сегодня"><div id="s_today"></div>
+      <form class="sform" id="sform2"><label class="f sdate">Дата<input type="date" id="s_d"></label><label class="f snum"><span class="sr">Шаги за сегодня</span><input autocomplete="off" id="s_n" inputmode="numeric" placeholder="Шаги за сегодня"></label>
+        <div class="sadd"><button type="button" data-sadd="1000">+1 000</button><button type="button" data-sadd="5000">+5 000</button></div>
         <button type="submit" class="primary">Сохранить</button><p class="note flag" id="s_err" role="alert"></p></form>
-      <p class="ovl" id="s_gl">Цель в день</p><div class="chips pfchips" id="s_goal" role="group" aria-labelledby="s_gl"></div>
     </section>
-    <section class="panel" aria-labelledby="sch"><h3 id="sch">Шаги за 2 недели</h3><dl class="jresk" id="s_kpi"></dl><div class="stchart" id="s_chart"></div></section>
+    <div class="sside">
+      <section class="panel" aria-labelledby="sch"><h3 id="sch">Шаги за 2 недели</h3><dl id="s_kpi"></dl><div class="stchart" id="s_chart"></div><p class="note" id="s_note"></p></section>
+      <section class="panel" aria-labelledby="slh"><h3 id="slh">История</h3><div id="s_list"></div></section>
+    </div>
+    <section class="panel" id="s_goalbox"><p class="ovl" id="s_gl">Цель в день</p><div class="chips pfchips" id="s_goal" role="group" aria-labelledby="s_gl"></div></section>
   </div>
-  <section class="panel" aria-labelledby="slh" style="margin-top:16px"><h3 id="slh">История</h3><div id="s_list"></div></section>
 </div></section>
 <section class="band" id="tab-profile" hidden><div class="wrap">
   <div id="profileTools">

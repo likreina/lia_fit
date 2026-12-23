@@ -101,6 +101,13 @@ export function initActivity(ctx) {
   });
   $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] ?? ''; });
   resetAct();
+  // По макету на компьютере «Цель в день» стоит в карточке «Сегодня», на телефоне — отдельной карточкой внизу.
+  const wide = matchMedia('(min-width:900px)'), placeGoal = () => {
+    const nodes = [$('#s_gl'), $('#s_goal')];
+    if (wide.matches) $('#s_card').append(...nodes); else $('#s_goalbox').append(...nodes);
+    $('#s_goalbox').hidden = wide.matches;
+  };
+  wide.addEventListener('change', placeGoal); placeGoal();
   $('#s_d').value = C.today();
   liveTick();
 }
@@ -417,18 +424,24 @@ export function renderActivity(kg) {
   const avg = n => { const ds = [...Array(n)].map((_, i) => S[addDays(td, -i)]).filter(v => Number.isFinite(v) && v >= 0); return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; };
   const a7 = avg(7), a30 = avg(30), hit = d14.filter(d => (S[d] || 0) >= goal).length;
   $('#sform2').hidden = !can;
-  C.setHTML($('#s_today'), today == null
-    ? `<div class="stempty" translate="no"><p>${esc(tr('За сегодня нет записи о шагах'))}</p><p class="note">${esc(t('Цель: {0} шагов',Math.round(goal).toLocaleString(locale())))}</p></div>`
-    : `<p class="ovpk">Сегодня</p><p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
+  C.setHTML($('#s_today'), `<h3>${esc(tr('Сегодня'))}</h3>`+(today == null
+    ? `<div class="stempty" translate="no"><p class="note">${esc(t('Нет записи за сегодня · цель {0}',Math.round(goal).toLocaleString(locale())))}</p></div>`
+    : `<p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
     <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${today}"><i style="width:${Math.min(100,today/goal*100).toFixed(1)}%"></i></div>
-    <p class="note">${today >= goal?'Цель на сегодня выполнена':`До цели ${nf(goal-today)}`}${today&&kg?` · ≈ ${nf(stepKcal(today,kg))} ккал`:''}</p>`);
-  C.setHTML($('#s_kpi'), `<div><dt>Среднее · 7 дней</dt><dd>${a7 != null ? nf(a7) : '—'}</dd></div><div><dt>Среднее · 30 дней</dt><dd>${a30 != null ? nf(a30) : '—'}</dd></div><div><dt>Цель · 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
-  C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const v = S[d] || 0, h = v ? Math.max(3, v / mx * 96) : 0;
-    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${S[d] == null ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
-    <line x1="0" x2="280" y1="${104 - goal / mx * 96}" y2="${104 - goal / mx * 96}" class="goal"/></svg>`);
+    <p class="note">${today >= goal?'Цель на сегодня выполнена':`До цели ${nf(goal-today)}`}${today&&kg?` · ≈ ${nf(stepKcal(today,kg))} ккал`:''}</p>`));
+  const marked = n => [...Array(n)].filter((_, i) => Number.isFinite(S[addDays(td, -i)])).length;
+  const tile = (name, value, sub) => `<div><dt>${esc(tr(name))}</dt><dd>${value}</dd><dd class="skpi-sub">${esc(sub)}</dd></div>`;
+  const records = n => n ? `${n} ${tr(plural(n, 'запись', 'записи', 'записей'))}` : tr('нет записей');
+  C.setHTML($('#s_kpi'), tile('среднее за 7 дней', a7 != null ? nf(a7) : '—', records(marked(7))) + tile('среднее за 30 дней', a30 != null ? nf(a30) : '—', records(marked(30)))
+    + tile('цель за 14 дней', t('{0} из {1}', hit, 14), t('дней с {0}+', nf(goal))));
+  const gy = 104 - goal / mx * 96, empty = d14.every(d => S[d] == null);
+  C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const none = S[d] == null, v = S[d] || 0, h = none ? 3 : Math.max(3, v / mx * 96);
+    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="1.5" class="${none ? 'none' : v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${none ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
+    <line x1="0" x2="280" y1="${gy}" y2="${gy}" class="goal"/></svg>`);
+  $('#s_note').textContent = t('Пунктир — цель {0}.', nf(goal)) + (empty ? ' ' + tr('За эти дни записей нет.') : '');
   C.setHTML($('#s_goal'), [5000, 6000, 8000, 10000, 12000].map(g => `<button type="button" class="chip" data-sgoal="${g}" aria-pressed="${g === goal}">${nf(g)}</button>`).join(''));
   const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
-  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Введи количество шагов с телефона или часов.</p>');
+  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><div><b>${nf(v)} ${plural(v, 'шаг', 'шага', 'шагов')}</b><small class="${v >= goal ? 'sdone' : ''}">${esc(dLong(d))}${v >= goal ? ' · цель выполнена' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Введи количество шагов с телефона или часов.</p>');
 }
 
 // что видно в списке: дистанция и темп, раунды, удержания

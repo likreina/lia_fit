@@ -38,7 +38,8 @@ for (const viewport of [{width:320,height:568},{width:390,height:844}]) {
       await revealProgressSubnav(page);
       const rail=page.locator('#subw'), steps=rail.locator('a[href="#steps"]');
       await steps.tap();
-      const date=await page.locator('#s_d').boundingBox(), count=await page.locator('#s_n').boundingBox();
+      // по макету дата — строка «Дата … значение» в общей рамке
+      const date=await page.locator('#tab-steps .sdate').boundingBox(), count=await page.locator('#s_n').boundingBox();
       expect(count.y).toBeGreaterThanOrEqual(date.y+date.height+4);
       expect(Math.abs(count.x-date.x)).toBeLessThanOrEqual(2);
       expect(Math.abs(count.width-date.width)).toBeLessThanOrEqual(2);
