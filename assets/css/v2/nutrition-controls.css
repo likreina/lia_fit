@@ -1,30 +1,27 @@
-/* UX20 hydration in the nutrition diary (archive 06). */
-#fwater .ux-water-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--s1); }
-#fwater .ux-water-head h3 { margin:0; font-size:var(--body); }
-#fwater .ux-water-head output { color:var(--mute); font-size:var(--caption); }
-#fwater .ux-water-glasses, #fwater .ux-water-shortcuts { display:flex; flex-wrap:wrap; gap:var(--s1); margin-block-start:var(--s1); }
+/* Вода по макету «Питание · Дневник»: подпись одной строкой, восемь стаканов в ряд, три кнопки. */
+#fwater .ux-water-head h3 { margin:0; font-size:var(--section); }
+#fwater .ux-water-info { margin:var(--s0) 0 0; color:var(--mute); font-size:var(--caption); }
+#fwater .ux-water-info output { color:inherit; }
+#fwater .ux-water-glasses { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; margin-block-start:var(--s1); max-width:330px; }
 #fwater .ux-water-glasses button {
-  display:grid;
-  place-items:center;
-  width:var(--tap);
-  min-height:var(--tap);
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:var(--tap,44px);
   padding:0;
-  color:var(--ink);
   background:var(--card);
   border:1px solid var(--line);
   border-radius:var(--r);
 }
-#fwater .ux-water-glasses button[aria-pressed=true] { color:var(--d2); border-color:var(--d2); }
-#fwater .ux-water-glasses button[aria-pressed=true] svg { fill:currentcolor; }
-#fwater .ux-water-glasses button[aria-pressed=mixed] { color:var(--d2); border-color:var(--d2); border-style:dashed; }
-#fwater .ux-water-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(var(--tap),1fr)); }
+#fwater .ux-water-glasses button[aria-pressed=true] { background:var(--d2); border-color:var(--d2); }
+#fwater .ux-water-glasses button[aria-pressed=mixed] { border-color:var(--d2); border-style:dashed; }
+#fwater .ux-water-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1); margin-block-start:var(--s1); }
 #fwater .ux-water-shortcuts button {
-  min-width:var(--tap);
-  min-height:var(--tap);
+  min-width:0;
+  min-height:var(--tap,44px);
   padding-inline:var(--s0);
-  font-size:var(--caption);
+  font-size:var(--body);
 }
-#fwater #ux-water-hint { margin-block-start:var(--s1); }
 #fwater #ux-water-error:empty { display:none; }
 /* UX20 food chooser in the existing entry form. */
 #fdform .fd-sources { display:flex; flex-wrap:wrap; gap:8px; margin-block-start:12px; }
@@ -40,5 +37,3 @@
 @media (max-width:700px) {
   #fgoal .ux-food-target-rate { grid-column:1/-1; }
 }
-/* Calorie number uses the prototype «big» number (600) instead of the light v1 display weight. */
-#tab-food .fkc b { font-family:var(--text); font-size:var(--title); line-height:var(--leading); font-weight:600; letter-spacing:0; }

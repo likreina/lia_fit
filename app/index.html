@@ -79,10 +79,12 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <span id="today-date" class="caption" hidden></span>
   <span id="sectionGroup" class="caption" hidden></span>
   <h1 id="sectionTitle" tabindex="-1"></h1>
+  <span id="foodSub" class="caption" hidden></span>
 </div>
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
 <div id="pvoHead" class="ds" hidden></div>
+<button type="button" id="foodAddHead" class="primary" hidden>Добавить еду</button>
 <div id="mperHead" hidden></div>
 <div id="rxHead" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
@@ -186,7 +188,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <h2>Дневник питания</h2>
     <div class="fdate" role="group" aria-label="День">
       <button type="button" class="icon ghost" id="fprev" aria-label="Предыдущий день">‹</button>
-      <input type="date" id="fday" aria-label="Дата дневника">
+      <input type="date" id="fday" data-date-short aria-label="Дата дневника">
       <button type="button" class="icon ghost" id="fnext" aria-label="Следующий день">›</button>
       <button type="button" class="ghost sm" id="ftoday">Сегодня</button>
     </div>

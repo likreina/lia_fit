@@ -2,7 +2,8 @@ import {test,expect} from '../fixtures.js';
 
 const today='2026-12-10',prior='2026-12-09';
 const profile={sex:'f',by:1990,h:165,w:60,act:1.375,goal:'keep',rate:.5,f:'mifflin'};
-const ids=['uxFoodWeek','fsum','faddm','fmeals','fwater'];
+// Блоки по макету: дата, дневная цель, приёмы пищи, вода.
+const ids=['.fdcard','.fcard','.ux-food-log','#fwater'];
 for(const [width,height,theme,lang] of [[390,844,'dark','ru'],[1280,800,'light','en'],[1920,1080,'dark','de']]){
   test(`UX20 diary retains one aligned reading lane on empty and recorded days · ${width}px ${lang}`,async({page,repo,errors},info)=>{
     repo.data={workouts:[],food:[{id:'food-1',date:prior,meal:'breakfast',g:80,k100:125,name:'QA food'}],water:{[prior]:500},body:[],muscles:{},machines:[],profile};
@@ -18,9 +19,9 @@ for(const [width,height,theme,lang] of [[390,844,'dark','ru'],[1280,800,'light',
     const geometry=async state=>{
       await expect(summary).toHaveAttribute('data-state',state);
       const boxes=await page.evaluate(ids=>ids.map(id=>{
-        const {left,right,top,bottom}=document.getElementById(id).getBoundingClientRect();
+        const {left,right,top,bottom}=document.querySelector('#tab-food '+id).getBoundingClientRect();
         return {left,right,top,bottom};
-      }),ids);
+      }),width>=1024?ids.slice(1,3):ids);  // на компьютере вода стоит в правой колонке
       for(let i=1;i<boxes.length;i++){
         expect(Math.abs(boxes[0].left-boxes[i].left)).toBeLessThan(1);
         expect(Math.abs(boxes[0].right-boxes[i].right)).toBeLessThan(1);

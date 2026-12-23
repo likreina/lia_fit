@@ -25,9 +25,10 @@ test.describe('питание', () => {
     await expect(page.locator('#presult .ptab tbody tr')).toHaveCount(3);
     await expect(page.locator('#presult')).toContainText('Норма для цели');
     await expect(page.locator('#fsum')).toHaveAttribute('data-state','empty');
-    await expect(page.locator('#fsum .fkc b')).toHaveText(/^[\d\s]+ ккал$/);
+    await expect(page.locator('#fsum .fkc b')).toHaveText('0');
+    await expect(page.locator('#fsum .fkc .note')).toHaveText(/^из [\d\s]+ ккал$/);
     await expect(page.locator('#fsum .fcalc')).toContainText('Миффлин');
-    await expect(page.locator('#fsum .fcalc')).toContainText('С учётом цели · −550 ккал');
+    await expect(page.locator('#fsum .fcalc')).toContainText('с учётом цели −550 ккал');
     await expect.poll(() => repo.data.profile?.goal).toBe('lose');
     // еда из базы продуктов
     await page.locator('[data-fadd=breakfast]').click();

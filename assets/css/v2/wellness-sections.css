@@ -36,8 +36,6 @@
   #tab-food .ux-food-week > button:nth-child(n+5) { grid-column:span 4; }
 }
 .ux-food-mark { width:4px; height:4px; justify-self:center; border-radius:var(--round); background:currentcolor; }
-#tab-food .fper #fperb { display:flex; flex-wrap:wrap; gap:4px; }
-#tab-food .fper #fperb button { min-width:44px; min-height:44px; }
 
 /* UX-20: quantity and energy belong to the same edit target as the saved name. */
 #tab-food .fmeal .ux-food-entry {
@@ -61,11 +59,77 @@
 #tab-food .ux-food-entry .ux-food-entry-name { color:var(--ink); font-size:var(--body); font-weight:600; }
 #tab-food .ux-food-entry .ux-food-entry-facts { max-width:14ch; text-align:end; }
 
-#tab-food > .wrap {
-  max-inline-size:1240px;
-  margin-inline:auto;
+/* «Питание · Дневник» по макету: карточки, на компьютере две колонки. */
+#tab-food .ux-nutrition { grid-template-columns:minmax(0,1fr); align-items:start; }
+#tab-food :is(.fmain,.fside) { display:grid; align-content:start; gap:var(--s2); min-width:0; }
+#tab-food .fdcard { display:grid; gap:var(--s1); min-width:0; }
+#tab-food :is(.fcard,.ux-food-log,#fwater,#fgoal,.fper) { min-width:0; margin:0; padding:var(--s2); border:0; border-radius:var(--rl); background:var(--card); }
+#tab-food .fcard { display:grid; gap:var(--s2); }
+#tab-food :is(.fsum,.fmeals) { padding:0; border:0; background:none; }
+#tab-food .ux-food-log { display:block; }
+#tab-food .ux-food-log > h3, #tab-food .fper h3 { margin:0; font-size:var(--section); }
+#tab-food .faddm { width:100%; min-height:var(--tap,44px); margin:0; }
+
+#tab-food .fhead { display:flex; justify-content:center; margin:0; }
+#tab-food .fhead h2 { display:none; }
+#tab-food .fdate { display:grid; grid-template-columns:var(--tap,44px) 1fr auto auto 1fr var(--tap,44px); align-items:center; width:100%; gap:var(--s1); }
+#tab-food .fdate > * { grid-row:1; }
+#tab-food .fdate > #fprev { grid-column:1; }
+#tab-food .fdate > :is(.dwrap,#fday) { grid-column:3; width:auto; min-width:0; }
+#tab-food .fdate > #ftoday { grid-column:4; min-height:var(--tap,44px); border:0; border-radius:var(--r-pill); background:var(--card2); font-size:var(--caption); }
+#tab-food .fdate > #fnext { grid-column:6; }
+#tab-food .fdate > .icon { width:var(--tap,44px); min-width:var(--tap,44px); min-height:var(--tap,44px); padding:0; border:1px solid var(--ink); border-radius:var(--r); background:none; }
+#tab-food .fdate .dwrap { position:relative; }
+#tab-food .fdate :is(.dtxt,#fday) { font-weight:600; font-size:var(--section); }
+#tab-food .fdate #fday { width:100%; min-width:120px; padding:0; border:0; background:transparent; }
+#tab-food .fdate .dtxt { padding:0; white-space:nowrap; justify-content:center; }
+#tab-food .fdate #fday::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; opacity:0; }
+
+#tab-food .fsh { display:flex; justify-content:space-between; align-items:center; margin:0; }
+#tab-food .fkc { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s1); }
+#tab-food .fkc b { font-family:var(--text); font-size:var(--fs-34); line-height:var(--leading); font-weight:700; letter-spacing:0; }
+#tab-food .fsum { display:grid; gap:var(--s1); margin:0; }
+#tab-food .fsum p { margin:0; }
+#tab-food .fsum > .fbar { height:8px; margin:0; }
+#tab-food .fsum .fbar { background:var(--soft); }
+#tab-food .fsum .fbar i { background:var(--acc); }
+#tab-food .fsum .fbar.over i { background:var(--down); }
+#tab-food .fmac { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1); margin:0; }
+#tab-food .fmac span { display:block; color:var(--mute); font-size:var(--caption); }
+#tab-food .fmac b { display:block; font-size:var(--body); }
+#tab-food .fmac .fbar { height:4px; margin:var(--s0) 0 0; }
+#tab-food .fsum .fleft { color:var(--mute); font-weight:400; }
+#tab-food .fsum .fleft.down { color:var(--down); }
+#tab-food .fsum .fcalc { font-size:var(--caption); }
+
+#tab-food .fmeal .fmh { display:flex; justify-content:space-between; align-items:center; gap:var(--s1); }
+#tab-food .fmeal .fmt { display:grid; min-width:0; }
+#tab-food .fmeal h3 { margin:0; font-size:var(--body); overflow-wrap:anywhere; }
+#tab-food .fmeal .fmh button { flex:none; width:var(--tap,44px); min-width:var(--tap,44px); min-height:var(--tap,44px); padding:0; border:1px solid var(--ink); border-radius:var(--r-pill); background:none; }
+#tab-food .fmeal:last-child { padding-block-end:0; }
+
+#tab-food #fgoal > summary { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--s1); align-items:center; min-height:var(--tap,44px); font-family:var(--text); font-size:var(--body); font-weight:600; }
+#tab-food #fgoal > summary > span { grid-column:1; }
+#tab-food #fgoal > summary small { grid-column:1; margin:0; color:var(--mute); font-size:var(--caption); font-weight:400; }
+#tab-food #fgoal > summary::after { content:'›'; grid-column:2; grid-row:1 / span 2; color:var(--mute); font-size:var(--section); }
+#tab-food #fgoal[open] > summary::after { transform:rotate(90deg); }
+
+#tab-food .fper .mhead { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s1); margin:0 0 var(--s1); }
+#tab-food .fper #fperb { display:grid; width:100%; max-width:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; margin:0; border-radius:var(--rl); background:var(--seg-track); }
+#tab-food .fper #fperb button { min-width:var(--tap,44px); min-height:var(--tap,44px); padding:0 var(--s0); border:0; border-radius:var(--r); background:none; color:var(--ink); }
+#tab-food .fper #fperb button[aria-pressed=true] { background:var(--seg-on); font-weight:600; }
+#tab-food .fper .fempty { display:block; padding:0; border:0; text-align:start; justify-items:start; }
+#tab-food .fper .fempty p { text-align:start; }
+#tab-food .fper .fempty .note { margin:var(--s0) 0 0; }
+
+@media (max-width:359px) {
+  #tab-food .fdate :is(.dtxt,#fday) { font-size:var(--body); }
+  #tab-food .fdate { gap:var(--s0); }
 }
-#tab-food .ux-nutrition { grid-template-columns:minmax(0,1fr); }
+@media (min-width:1024px) {
+  #tab-food .ux-nutrition { grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:var(--s3); }
+  #tab-food .fdcard { grid-column:1 / -1; padding:var(--s2); border-radius:var(--rl); background:var(--card); }
+}
 
 /* UX-15: no measurements and no selected-period measurements are not zeros. */
 #tab-body .ux-body-empty { max-width:760px; margin:16px auto; padding:24px 16px; text-align:center; }

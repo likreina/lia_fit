@@ -637,10 +637,10 @@ html.kbopen #dock .actbar, html:has(.ov.on) #dock .actbar { display:none; }
 
 /* Подразделы «Тренировок» на телефоне и планшете — сегментированный переключатель. */
 @media(max-width:1023px) {
-  #subnav[data-group=train] #subw { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; margin-block:var(--s1); border-radius:var(--rl); background:var(--seg-track); }
-  #subnav[data-group=train] #subw a { display:flex; align-items:center; justify-content:center; min-width:0; padding:0 4px; border:0; background:none; color:var(--ink); text-align:center; white-space:normal; overflow-wrap:anywhere; font-weight:500; }
+  #subnav:is([data-group=train],[data-group=food]) #subw { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; margin-block:var(--s1); border-radius:var(--rl); background:var(--seg-track); }
+  #subnav:is([data-group=train],[data-group=food]) #subw a { display:flex; align-items:center; justify-content:center; min-width:0; padding:0 4px; border:0; background:none; color:var(--ink); text-align:center; white-space:normal; overflow-wrap:anywhere; font-weight:500; }
   @media(max-width:359px) { #subnav[data-group=train] #subw a { font-size:var(--nav-label); letter-spacing:-.01em; padding:0 2px; } }
-  #subnav[data-group=train] #subw a[aria-current=page] { background:var(--seg-on); color:var(--ink); font-weight:600; }
+  #subnav:is([data-group=train],[data-group=food]) #subw a[aria-current=page] { background:var(--seg-on); color:var(--ink); font-weight:600; }
 }
 
 /* «Сегодня» по макету Figma («Сегодня · iPhone», «Сегодня · Desktop») */
@@ -777,7 +777,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 
 /* Отступы между блоками по макетам: 16 px на телефоне и iPad. */
 @media (max-width:1023px) {
-  #subnav[data-group=train] #subw { margin-block:var(--s2) var(--s1); }
+  #subnav:is([data-group=train],[data-group=food]) #subw { margin-block:var(--s2) var(--s1); }
   html[data-tab=journal] #tab-journal .journalToolbar > #jsp:not([hidden]) { margin-block:0 var(--s1); }
   html[data-tab=journal] #tab-journal > .wrap, #tab-program > .wrap { padding-block-start:var(--s1); }
   html[data-tab=progress] #sectionHead { padding-block-end:var(--s2); }
@@ -785,3 +785,8 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 }
 #tab-program .pghead .pgprog { display:flex; flex-direction:column; align-items:stretch; }
 #tab-program .pghead .pgmenu > summary { border:0; background:none; }
+
+#sectionHead .sectionRow > #foodAddHead { min-height:44px; margin-inline-start:auto; padding:0 var(--s2); font-size:var(--body); border-radius:var(--r); }
+#sectionHead .sectionRow > #foodAddHead[hidden] { display:none; }
+#foodSub { display:block; color:var(--mute); }
+#foodSub[hidden] { display:none; }

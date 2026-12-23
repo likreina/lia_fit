@@ -21,12 +21,18 @@ export function bindFoodTargetEntry(summary,detail){
   form.prepend(choices,rate);
   const sync=()=>syncFoodTargetButton(summary,detail);
   detail.addEventListener('toggle',sync);
-  summary.addEventListener('click',event=>{
-    if(!event.target.closest('#fgear'))return;
-    detail.open=true;sync();
+  const focusGoal=()=>{
     const selected=choices.querySelector('button[aria-pressed=true]')||choices.querySelector('button');
     if(!selected)return;
     selected.focus({preventScroll:true});
     selected.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  };
+  // Раскрытие строки «Цель и норма калорий» сразу ставит фокус на выбранную цель.
+  detail.querySelector('summary').addEventListener('click',()=>{
+    if(!detail.open)requestAnimationFrame(()=>{if(detail.open)focusGoal()});
+  });
+  summary.addEventListener('click',event=>{
+    if(!event.target.closest('#fgear'))return;
+    detail.open=true;sync();focusGoal();
   });
 }

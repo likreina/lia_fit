@@ -167,6 +167,9 @@ export function createShell(app) {
     $('#pvoHead').hidden = nested || t!=='sports';
     $('#mperHead').hidden = nested || t!=='muscles';
     $('#rxHead').hidden = nested || t!=='recovery';
+    // «Дневник питания · Desktop»: свой заголовок, день под ним и кнопка справа.
+    const diary = !nested && t==='food' && desktop.matches;
+    $('#foodSub').hidden = $('#foodAddHead').hidden = !diary;
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
@@ -176,10 +179,10 @@ export function createShell(app) {
     const plain = t==='program' || t==='library';
     const subsection = !nested && t!=='sports' && (desktop.matches||(group==='train'&&!plain)) && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
-    eyebrow.hidden = !subsection || subsection===section || plain;
+    eyebrow.hidden = !subsection || subsection===section || plain || diary;
     eyebrow.textContent = eyebrow.hidden ? '' : section;
     title.textContent = nested ? (t==='other' ? workoutFormTitle() : t==='journal' ? (workoutPanelTitle.dataset.named==='true' ? workoutPanelTitle.textContent : [workoutPanelTitle.textContent,workoutDate.textContent].filter(Boolean).join(' · ')) :
-      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : subsection || section;
+      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : diary ? tr('Дневник питания') : subsection || section;
     sub.classList.toggle('ds',desktop.matches);
     if (current && !desktop.matches && !['profile','progress'].includes(group)) subLinks.scrollLeft = Math.max(0,current.offsetLeft-16);
   }
