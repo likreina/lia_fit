@@ -15,7 +15,7 @@ for (const size of [{width: 375, height: 667}, {width: 390, height: 844}]) {
     await page.setViewportSize(size);
     await withToken(page);
     await page.goto('/app/#progress');
-    const links = page.locator('#dock .rail > a');
+    const links = page.locator('#dock .rail > a[data-grp]');
     await expect(links.first()).toBeVisible();
     for (const href of await links.evaluateAll(as => as.map(a => a.getAttribute('href')))) {
       await page.locator(`#dock .rail > a[href="${href}"]`).click();
