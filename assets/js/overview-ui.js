@@ -14,10 +14,11 @@ import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
 import {calendarWeek,digest,goalProgress,periodStats,uncertainDumbbellRows,streak,suggestWorkout} from './summary.js';
 import {recForExercise} from './engine-view.js';
 import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft,stepFor} from './live-ui.js';
-import {locale,t,tr} from './i18n.js';
+import {getLang,locale,t,tr} from './i18n.js';
 import {newAct,stepGoal} from './activity-ui.js';
 import {overviewProgram} from './program-ui.js';
 import {sessionsOf,sportOf} from './session.js';
+import {firstRunHTML,todaySkeletonHTML} from './v2/today-states.js';
 import {openLegacyFix} from './profile-ui.js';
 import {openSmithMerge,smithCard} from './v2/smith-merge-ui.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
@@ -137,6 +138,7 @@ export function renderOverview(){if(!C)return;
       can?`<div class="today-links">${sport?`<button type="button" data-qa="sport-start">Ещё тренировка</button><button type="button" data-qa="activity">Записать активность</button>`:'<button type="button" data-qa="live">Ещё тренировка</button><button type="button" class="today-other" data-qa="other-sport">+ Другой вид спорта</button>'}<button type="button" data-qa="w">Записать прошедшую</button></div>`:''):
     program?program.html:title==='rest'?`<div class="ovplan ovrest today-rest" data-today-rest><p class="ovpt">День отдыха</p>
       <p class="note">День отдыха по расписанию</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:
+    title==='new'&&can&&!foodOnly&&getLang()==='ru'?firstRunHTML():
     title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
       <p class="note today-first-intro">Выбери, с чего начать. Остальное можно настроить позже.</p>
       <ol class="today-first-steps">
@@ -180,6 +182,10 @@ export function renderOverview(){if(!C)return;
   const pending=can?uncertainDumbbellRows(C.W(),'0000-01-01','9999-12-31').sort((a,b)=>b.date.localeCompare(a.date)):[];
   const legacyCount=can?legacyFixes(C.W())[1]:0;
   const clarify=historyReviewCard(pending,legacyCount)+(can?smithCard(C.W(),C.PR()):'');
+  const noRecords=!C.W().length&&!(C.PR().acts||[]).length;
+  // Большой дневник читается из IndexedDB после первой отрисовки: пока его нет, показываем скелетон.
+  const loading=noRecords&&!!localStorage.getItem('lia_large');
+  if(loading){C.setHTML($('#bento'),todaySkeletonHTML());return}
   C.setHTML($('#bento'),`
   <div class="today-main">
   <section class="panel btoday bwide ${running?'today-livecard':'thero'}" id="ovtoday" aria-labelledby="ovth" data-today-state="${title}"><h3 id="ovth" class="sr">Сегодня</h3>
@@ -372,6 +378,8 @@ const onOverviewClick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.dataset.qa==='other-sport')C.pickSport('start',true);
   else if(b.dataset.qa==='live')C.pickSport('start');
   else if(b.dataset.qa==='sport')newAct(C.ctxSport());
+  else if(b.dataset.qa==='first-program'){location.hash='programs';requestAnimationFrame(()=>$('#progAddHead').click());}
+  else if(b.dataset.qa==='first-import')$('#djopen2').click();
   else if(b.dataset.qa==='scheduled-sport'){const slot=sportScheduleEntries(C.PR()).find(r=>r.key===b.dataset.slot&&r.date===C.today());if(slot&&C.canWrite())newAct(slot.sport,false,slot);}
   else if(b.dataset.qa==='sport-start')newAct(C.ctxSport(),true);
   else if(b.dataset.qa==='activity')newAct('other');

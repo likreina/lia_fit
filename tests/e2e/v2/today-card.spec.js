@@ -55,7 +55,7 @@ test('UX-03: план открывается в отдельном листе, �
   expect(repo.puts).toHaveLength(0);
 });
 
-for(const [lang,label] of [['ru','Начать тренировку'],['en','Start workout'],['de','Training starten']]){
+for(const [lang,label] of [['ru','Записать тренировку'],['en','Start workout'],['de','Training starten']]){
   test(`UX-03: новая карточка без плана, 4 размера и две темы · ${lang}`,async({page,repo,errors},info)=>{
     test.skip(info.project.name!=='desktop','CSS-размеры проверяются в том же Chromium');
     repo.data=null;
@@ -69,7 +69,7 @@ for(const [lang,label] of [['ru','Начать тренировку'],['en','Sta
       await expect(page.locator('html')).toHaveAttribute('lang',lang);
       await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
       const start=hero(page).locator('.primary');
-      await expect(start).toHaveText(label);
+      await expect(start).toContainText(label);
       for(const width of [320,390,768,1280]){
         await page.setViewportSize({width,height:844});
         await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

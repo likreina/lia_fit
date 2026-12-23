@@ -66,6 +66,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <a class="skip" href="#main">Перейти к содержимому</a>
 <div id="shellAlerts">
     <button id="st" class="st" type="button" title="Синхронизация данных"></button>
+    <p id="offbar" class="offbar" role="status" hidden>Нет сети. Записи сохранятся на устройстве.</p>
 </div>
 <div class="discb" id="discb" role="region" aria-label="Важно" hidden><p>STREBIVO не заменяет врача и тренера. <button type="button" class="lnk" data-help="terms">Подробнее</button></p><button type="button" class="ghost sm" id="discok">Понятно</button></div>
 
@@ -796,6 +797,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <datalist id="pgexlist"></datalist>
 <datalist id="exlist"></datalist><datalist id="gymlist"></datalist>
 
+<script src="../assets/js/boot-fail.js"></script>
 <script type="module" src="../assets/js/app.js"></script>
 </body>
 </html>

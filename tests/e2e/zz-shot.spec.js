@@ -1,0 +1,20 @@
+import {test,expect,DATA,withToken} from './fixtures.js';
+const ex='Болгарские выпады';
+const diary=Array.from({length:23},(_,i)=>({id:'h'+i,date:new Date(Date.UTC(2025,8,i+1)).toISOString().slice(0,10),gym:'HM',items:[{iid:'r'+i,ex,wt:'arm',v:'V'+(i%2),s:3,r:8,w:19}]}));
+test('shot',async({page,repo},info)=>{
+  test.skip(info.project.name!=='mobile');
+  await page.setViewportSize({width:393,height:852});
+  repo.data.workouts=structuredClone(diary);
+  await withToken(page);
+  await page.goto('/app/#progress');
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  await page.locator('#todayClarify [data-history=open]').click();
+  await page.screenshot({path:'/tmp/cur/rest/app-hist.png'});
+  await page.locator('#historyReview [data-history=group]').first().click();
+  await page.screenshot({path:'/tmp/cur/rest/app-hist2.png'});
+  repo.data=structuredClone(DATA);for(const w of repo.data.workouts) if(w.gym==='HM') w.gym='Зал 1';
+  await page.goto('/app/?x=1#profile');await page.reload();
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  await page.locator('#pf_fix').click();
+  await page.screenshot({path:'/tmp/cur/rest/app-fix.png'});
+});

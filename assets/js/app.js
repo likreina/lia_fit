@@ -359,3 +359,8 @@ persistence.startDiary(()=>shell.start());
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)
 {const sp=document.getElementById('splash');if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:250)},0);else document.documentElement.classList.remove('boot')}
 bindMoreMenus(document);
+// Дневник собрался: boot-fail.js больше не показывает экран ошибки.
+document.documentElement.dataset.booted='1';
+// Жёлтая полоса «Нет сети» (пока только по-русски: переводы EN/DE ждут владельца).
+const offbar=()=>{$('#offbar').hidden=navigator.onLine!==false||getLang()!=='ru'};
+addEventListener('online',offbar);addEventListener('offline',offbar);offbar();
