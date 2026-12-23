@@ -84,6 +84,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
+<button class="ghost libown" id="libraryOwn" hidden type="button">Добавить своё</button>
 <button type="button" id="journalMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="tab-journal">⋯</button>
 <button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden>⋯</button>
 <button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden>⋯</button>
@@ -163,6 +164,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="chips ldchips" id="ldchips" role="group" aria-label="Показывать"></div>
   <p class="note" id="lcount" aria-live="polite"></p>
   <div class="lgrid" id="llist"></div>
+  <button class="ghost libown" id="libraryOwnBelow" type="button">Добавить своё</button>
   <section class="panel lsports" id="lsports" aria-labelledby="arh" style="margin-top:16px" hidden><h3 id="arh">Виды спорта</h3><p class="note">Выбери вид спорта, чтобы посмотреть технику. Расход калорий оцениваем по весу и виду нагрузки. Если указаны калории с часов, используем их.</p><details class="panel pg-sport-panel" id="swim_reference"><summary>Техника плавания</summary>
       <label class="f">Найти стиль плавания<input type="search" autocomplete="off" maxlength="100"></label>
       <div class="arefs" data-swim-list></div></details><div class="arefs" id="a_ref"></div></section>
@@ -609,6 +611,12 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="msumv" id="msumv" aria-live="polite"></p>
   <p class="note flag" id="merr" role="alert"></p>
   <div class="dfoot"><button type="button" id="mreset" class="ghost">Как по умолчанию</button><span class="acts"><button type="button" id="mcancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<div class="ov" id="ownv" role="dialog" aria-modal="true" aria-labelledby="ownt"><form class="dlg" id="ownform" style="max-width:480px" novalidate>
+  <h2 id="ownt">Своё упражнение</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <label class="f">Название упражнения<input id="ownn" maxlength="80" autocomplete="off"></label>
+  <p class="note flag" id="ownerr" role="alert"></p>
+  <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" class="ghost quiet" data-close>Отмена</button><button class="primary" type="submit">Дальше</button></span></div>
 </form></div>
 <div class="ov" id="mcv" role="dialog" aria-modal="true" aria-labelledby="mcvt"><form class="dlg" id="mcform" style="max-width:560px" novalidate>
   <h2 id="mcvt">Новый тренажёр</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>

@@ -180,6 +180,7 @@ export function createShell(app) {
     $('#a_save').hidden = !activity || $('#aform').hidden;
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
     $('#add').hidden = nested || (t!=='journal' && t!=='body');
+    $('#libraryOwn').hidden = nested || t!=='library';
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
