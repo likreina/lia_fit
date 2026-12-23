@@ -637,3 +637,35 @@
   #fdform.fd-new .dfoot .acts button { width:100%; min-height:var(--tap,44px); }
   #fdform.fd-new #fd_cancel { border:0; background:none; color:var(--acc-ink); }
 }
+
+/* «Попап · Рецепт»: приём пищи переключателем, продукты строками «название над весом», «В мои рецепты» ссылкой. */
+#rdv .rdm { display:none; }
+#rdv .dfoot { position:static; display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); }
+#rdv .rdseg {
+  --flat:0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:var(--flat);
+  padding:2px;
+  border-radius:var(--r);
+  background:var(--line);
+}
+#rdv .rdseg button {
+  min-width:0;
+  min-height:var(--tap,44px);
+  padding:0 var(--s0,4px);
+  border:0;
+  border-radius:var(--r);
+  background:none;
+  color:var(--ink);
+  font-size:var(--fs-13);
+  font-weight:600;
+}
+#rdv .rdseg button[aria-pressed=true] { background:var(--card); }
+#rdv .dfoot .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); width:100%; }
+#rdv .dfoot .acts button { width:100%; min-height:var(--tap,44px); }
+#rdv #rd_save { order:-1; border:0; background:none; color:var(--acc-ink); text-align:start; }
+#rdv #rd_add { order:0; }
+#rdv #rd_close { order:1; border:0; background:none; color:var(--acc-ink); }
+#rdv .rdi li { flex-direction:column; gap:0; padding:var(--s1,8px) 0; }
+#rdv .rdi li b { color:var(--mute); font-size:var(--caption); font-weight:400; }

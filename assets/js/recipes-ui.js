@@ -151,6 +151,12 @@ function renderPickDlg() {
     <h3>Как готовить</h3><ol class="rds">${r.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
     ${RECIPE_CREDITS[r.id] ? `<p class="note rdcr">Фото: ${esc(RECIPE_CREDITS[r.id].a || 'автор не указан')}, <a href="${esc(RECIPE_CREDITS[r.id].u)}" target="_blank" rel="noopener">${esc(RECIPE_CREDITS[r.id].l)}</a>, Wikimedia Commons</p>` : ''}`;
   $('#rd_meal').innerHTML = MEALS.map(([m, n]) => `<option value="${m}" ${m === (pMeal || mealNow()) ? 'selected' : ''}>${n}</option>`).join('');
+  mealSegments();
+}
+// По макету приём пищи в рецепте выбирают переключателем; значение по-прежнему хранит список.
+function mealSegments() {
+  const v = $('#rd_meal').value;
+  $('#rd_seg').innerHTML = MEALS.map(([m, n]) => `<button type="button" data-rdmeal="${m}" aria-pressed="${m === v}">${n}</button>`).join('');
 }
 
 export function initPicks() {
@@ -172,6 +178,7 @@ export function initPicks() {
     renderPicks();
   });
   $('#rd_body').addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (b) { pScale = +b.dataset.sc; renderPickDlg(); $(`#rd_body [data-sc="${b.dataset.sc}"]`).focus(); } });
+  $('#rd_seg').addEventListener('click', e => { const b = e.target.closest('[data-rdmeal]'); if (!b) return; $('#rd_meal').value = b.dataset.rdmeal; mealSegments(); $(`#rd_seg [data-rdmeal="${b.dataset.rdmeal}"]`).focus(); });
   $('#rd_add').onclick = () => {
     const r = pick, t = r.T, g = Math.round(t.g * pScale), meal = $('#rd_meal').value;
     if(!C.change({t: 'fup', e: {id: 'f-' + C.fDay() + '-' + Date.now().toString(36), date: C.fDay(), meal, name: r.n, g, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100}}))return;

@@ -646,7 +646,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div class="ov" id="rdv" role="dialog" aria-modal="true" aria-labelledby="rdt"><div class="dlg rdd">
   <button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div id="rd_body"></div>
-  <div class="dfoot"><label class="f rdm">В приём пищи<select id="rd_meal"></select></label><span class="acts"><button type="button" class="ghost" id="rd_save">В мои рецепты</button><button type="button" class="ghost quiet" id="rd_close">Закрыть</button><button type="button" class="primary" id="rd_add">Добавить в дневник</button></span></div>
+  <div class="dfoot"><label class="f rdm">В приём пищи<select id="rd_meal"></select></label><div id="rd_seg" class="rdseg" role="group" aria-label="В приём пищи"></div><span class="acts"><button type="button" class="ghost" id="rd_save">В мои рецепты</button><button type="button" class="ghost quiet" id="rd_close">Закрыть</button><button type="button" class="primary" id="rd_add">Добавить в дневник</button></span></div>
 </div></div>
 <div class="ov" id="rcv" role="dialog" aria-modal="true" aria-labelledby="rcvt"><form class="dlg" id="rcform" style="max-width:640px" novalidate>
   <h2 id="rcvt" tabindex="-1">Новый рецепт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
