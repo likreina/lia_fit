@@ -373,3 +373,11 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
   #lv .ux04 .lv-details .lvset { min-height:0; max-height:90%; overflow:auto; overscroll-behavior:contain; border-radius:var(--rl); background:var(--card); }
   #lv .ux04 .lv-details .lvsetp { border:0; padding-bottom:calc(var(--s3,16px) + env(safe-area-inset-bottom)); }
 }
+
+/* «Попап · Добавить упражнение»: списки под поиском. */
+#lv .ux04 .lv-picks h3 { margin:var(--s2,12px) 0 0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+#lv .ux04 .lv-picks ul { margin:0; padding:0; list-style:none; }
+#lv .ux04 .lv-picks li { display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); padding-block:var(--s1,8px); border-bottom:1px solid var(--line); }
+#lv .ux04 .lv-picks li span { display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
+#lv .ux04 .lv-picks li small { color:var(--mute); font-size:var(--fs-13); }
+#lv .ux04 .lv-picks li button { flex:none; min-width:44px; min-height:44px; border-color:transparent; background:none; color:var(--acc-ink); font-size:var(--fs-20); }

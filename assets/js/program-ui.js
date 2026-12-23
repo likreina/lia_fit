@@ -481,6 +481,15 @@ function bindProgramStart() {
     }
   });
 }
+// «Добавить упражнение»: упражнения дня программы идущей тренировки (или следующего по плану).
+export function dayPicks(prog) {
+  const p = prog ? progs().find(x => x.id === prog.id) : activeProgram();
+  const s = prog || (p && nextSlot(p));
+  if (!p || !s || !p.days[s.d]) return [];
+  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
+  const rows = previewForSlot(p, s, items).rows;
+  return items.map((it, i) => ({ex: it.ex, plan: String(it.plan).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2'), w: rows[i].weight ?? rows[i].guide?.w}));
+}
 export function openScheduledProgramWorkout(key, date) {
   if (!C?.canWrite()) return false;
   const slot = scheduledProgramEntries(C.PR()).find(e=>e.key === key && e.date === date);

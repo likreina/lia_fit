@@ -160,10 +160,35 @@ function titlePanel(open) {
     ($('#lv_gym').disabled?$('#lv_ra'):$('#lv_details [data-gym][aria-pressed=true]')||$('#lv_details [data-gym]')).focus({preventScroll:true});
   } else $('#lv_title').focus({preventScroll:true});
 }
+// Под поиском — два списка с «+»: из программы на сегодня и недавние. Пока в поиске есть текст, их нет.
+const PICK_LIMIT=8;
+function renderPicks() {
+  const box=$('#lv_picks');
+  if(!box||!S)return;
+  box.hidden=replaceAt>=0||!!$('#lv_q').value.trim();
+  if(box.hidden)return;
+  const used=S.list.map(e=>e.ex), free=name=>!used.some(u=>sameExerciseName(u,name));
+  const plan=(C.dayPicks?.(S.prog)||[]).filter(x=>free(x.ex));
+  const recent=[];
+  for(const w of [...liveW(C.W())].sort((a,b)=>a.date<b.date?1:-1)){
+    for(const it of w.items||[]){
+      if(recent.length>=PICK_LIMIT)break;
+      if(it.wu||!it.ex||!free(it.ex)||[...plan,...recent].some(x=>sameExerciseName(x.ex,it.ex)))continue;
+      recent.push({ex:it.ex,date:w.date,w:+it.w||0,r:+it.r||0});
+    }
+    if(recent.length>=PICK_LIMIT)break;
+  }
+  const row=(x,sub)=>`<li><span><b translate="no">${esc(x.ex)}</b><small>${esc(sub)}</small></span><button type="button" class="ghost" data-pick="${esc(x.ex)}" aria-label="${esc(t('Добавить: {0}',x.ex))}">+</button></li>`;
+  const list=(title,items,sub)=>items.length?`<h3>${esc(tr(title))}</h3><ul>${items.map(x=>row(x,sub(x))).join('')}</ul>`:'';
+  const html=list('Из программы на сегодня',plan,x=>[x.plan,Number.isFinite(x.w)?t('совет: {0} кг',fmt(x.w)):''].filter(Boolean).join(' · '))
+    +list('Недавние',recent,x=>[dShort(x.date),x.w?`${t('{0} кг',fmt(x.w))} × ${x.r}`:x.r?`${x.r} ${plural(x.r,'повтор','повтора','повторов')}`:''].filter(Boolean).join(' · '));
+  box.innerHTML=html?html+`<p class="note">${esc(tr('Подходы подставятся по прошлому разу.'))}</p>`:'';
+}
 function revealEntry(opener=null) {
   const entry=$('#lv_entry');
   entry.hidden=false;
   if(opener)entry.dataset.from=opener;
+  renderPicks();
   $('#lv_q').focus();
   $('#lv_q').scrollIntoView({block:'nearest'});
 }
@@ -779,6 +804,7 @@ function render() {
   $('#lv_next').innerHTML=showNext(S.list[next],next);
   $('#lv_empty').hidden=!!S.list.length;
   $('#lv_entry').hidden=!!S.list.length&&replaceAt<0;
+  renderPicks();
   warnSave(saveErr);
   renderAction();renderTimer();
 }
@@ -1268,6 +1294,8 @@ export function initLive(ctx) {
   // поле поиска может стоять внутри карточки упражнения (замена): его нажатия и отправка не доходят до обработчиков списка
   $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); qSent = true; addEx($('#lv_q').value); });
   $('#lv_entry').addEventListener('click', e => { if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); });
+  $('#lv_q').addEventListener('input', renderPicks);
+  $('#lv_picks').addEventListener('click', e => { const b=e.target.closest('[data-pick]'); if(b)addEx(b.dataset.pick); });
   $('#lv_q').addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.isComposing) return;
     qSent = false;
