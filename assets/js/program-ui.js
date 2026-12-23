@@ -810,14 +810,14 @@ function programDaysHTML(p, s) {
   return `<h3 class="pgsec">Дни программы</h3><div class="panel pgdays">${p.days.map((day, d) => {
     const n = day.items.length, names = day.items.slice(0, 3).map(it => it.ex || it.src);
     return `<details class="pgday"><summary><span><b><span>${esc(dayName(p, d))}</span>${s && s.d === d ? ' <em>идёт</em>' : ''}</b><span>${n} ${plural(n, 'упражнение', 'упражнения', 'упражнений')}: <span translate="no">${esc(names.join(' · '))}${n > 3 ? ` + ${n - 3}` : ''}</span></span></span></summary>
-      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? planAt(it, week).raw : '')}</b></li>`).join('')}</ol></details>`;
+      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? plTxt(planAt(it, week)) : '')}</b></li>`).join('')}</ol></details>`;
   }).join('')}</div>`;
 }
 // Дни программы на компьютере: все карточки раскрыты, по две в ряд.
 function programGridHTML(p, s) {
   const week = s ? s.w : p.weeks;
   return `<div class="pgdgrid">${p.days.map((day, d) => `<section class="panel pgdcard${s && s.d === d ? ' cur' : ''}"><div class="pgdh"><h3>${esc(dayName(p, d))}</h3><span translate="no">${esc(t('Неделя {0}', week))}${s && s.d === d ? ` · ${esc(tr('идёт'))}` : ''}</span></div>
-      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? String(planAt(it, week).raw).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2') : '')}</b></li>`).join('')}</ol></section>`).join('')}</div>`;
+      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? plTxt(planAt(it, week)).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2') : '')}</b></li>`).join('')}</ol></section>`).join('')}</div>`;
 }
 function finishedHTML(W, can, wide) {
   const done = progs().filter(x => x.status === 'done').sort((a, b) => ((a.finished || '') < (b.finished || '') ? 1 : -1));
