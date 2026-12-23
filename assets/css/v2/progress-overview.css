@@ -145,15 +145,16 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   overflow-wrap:anywhere;
 }
 .pvo-sheet-cancel { flex:none; min-width:var(--tap,44px); min-height:var(--tap,44px); }
-.pvo-sheet-options { border:1px solid var(--line); border-radius:var(--rl); }
+#overviewSportSheet .pvo-sheet-cancel { border-color:transparent; background:none; }
 .pvo-sheet-options button {
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
-  justify-content:space-between;
-  gap:var(--s1);
+  align-content:center;
+  gap:0 var(--s1);
   width:100%;
   min-height:var(--row);
-  padding:var(--s1) var(--s2);
+  padding:var(--s1) 0;
   border:0;
   border-radius:var(--r);
   background:var(--card);
@@ -163,7 +164,11 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   overflow-wrap:anywhere;
 }
 .pvo-sheet-options button + button { border-block-start:1px solid var(--line); }
-.pvo-sheet-options [aria-pressed=true] { background:var(--soft); font-weight:600; }
+.pvo-sheet-options button > span { font-weight:400; }
+.pvo-sheet-options [aria-pressed=true] > span { font-weight:700; }
+.pvo-sheet-options button small { grid-column:1; color:var(--mute); font-size:var(--fs-13); font-weight:400; }
+.pvo-sheet-options button > [aria-hidden] { grid-column:2; grid-row:1 / span 2; color:var(--acc-ink); }
+.pvo-sheet-note { margin:var(--s1) 0 0; font-size:var(--fs-13); }
 #overviewSportSheet button:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
 @media (min-width:600px) {
   #overviewSportSheet { inset:0; width:min(560px,calc(100% - 32px)); margin:auto; border-radius:var(--rl); }

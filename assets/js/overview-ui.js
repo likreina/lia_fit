@@ -17,7 +17,7 @@ import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft,stepFor} from
 import {locale,t,tr} from './i18n.js';
 import {newAct,stepGoal} from './activity-ui.js';
 import {overviewProgram} from './program-ui.js';
-import {sportOf} from './session.js';
+import {sessionsOf,sportOf} from './session.js';
 import {openLegacyFix} from './profile-ui.js';
 import {openSmithMerge,smithCard} from './v2/smith-merge-ui.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
@@ -293,7 +293,7 @@ ${noData||!strengthDetails?'':`
 
 `}`);
   placeToolbar(redrawn);
-  syncOverviewSport?.(f,overviewSports);
+  syncOverviewSport?.(f,overviewSports,sessionsOf(WL,ACT).reduce((by,s)=>{by[s.sport]=(by[s.sport]||0)+1;return by},{}));
   C.setHTML($('#jheat'),noData?'':`<section class="panel bheat jheat" aria-labelledby="ohh"><div class="pvo-head-row"><h3 id="ohh">Регулярность</h3><p class="pvo-note"><span class="pvo-wide">Все виды · ${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год</span><span class="pvo-narrow">${hmN} за год</span></p></div>
     <div class="hmrow"><div class="hmwrap"><svg class="hm" viewBox="0 0 ${HW*15-3} ${7*15-3}" role="img" aria-label="Календарь тренировок за год: ${hmN} тренировочных дней">${hm}</svg></div>
     <p class="hmleg" aria-label="Цвет клетки — тоннаж за день: светлее — меньше, темнее — больше"><span>меньше</span>${[.15,.4,.7,1].map(v=>`<i style="--v:${v}"></i>`).join('')}<span>больше</span></p>
