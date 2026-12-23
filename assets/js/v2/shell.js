@@ -152,6 +152,10 @@ export function createShell(app) {
     $('#routeBack').hidden = !nested;
     $('#routeBack').textContent = activity ? '×' : workout && desktop.matches && !splitWorkout ? '‹ '+tr('Журнал') : '‹';
     $('#routeBack').setAttribute('aria-label',tr(activity?'Закрыть':workout?'К журналу':'Назад'));
+    // Карточка упражнения в «Силовых» на телефоне: по макету «‹ Силовые», название крупно в самой карточке.
+    const exercise = nested && t==='growth' && !desktop.matches;
+    if (exercise) $('#routeBack').textContent = '‹ '+tr('Силовые');
+    head.classList.toggle('exdetail',exercise);
     more.hidden = activity || (!nested&&!splitWorkout);
     more.textContent = workout && desktop.matches ? tr('Ещё')+' ⋯' : '⋯';
     $('#routeHelp').hidden = $('#routeTheme').hidden = splitWorkout;
