@@ -62,7 +62,7 @@ for(const [width,height,lang,theme,caption] of [
     await page.keyboard.press('Tab');
     await expect(sheet.locator('.journal-period-close')).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.locator('#jf')).toBeFocused();
+    await expect(sheet.locator('[data-jpm="week"]')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveJSProperty('open',false);
     const last=page.locator('#jsp [data-jsp=yoga]');
@@ -80,14 +80,16 @@ for(const [width,height,lang,theme,caption] of [
         b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     })).toBe(true);
     await summary(page).press('Enter');
+    await sheet.locator('[data-jpm="custom"]').click();
     await page.locator('#jf').focus();
     await page.locator('#jf').fill(from);
     await page.locator('#jt').fill(date);
     expect(await hash(page)).toMatchObject({startDate:from,endDate:date});
+    // Окно одно на всех ширинах: смена ширины его не закрывает и не уводит фокус.
+    await expect(page.locator('#jt')).toBeFocused();
     await page.setViewportSize({width:1280,height:800});
     await expect.poll(()=>order(page)).toEqual(['jselect','jselect','sport','jhead','jfilt','note journal-active-filters']);
-    await expect(sheet).toHaveJSProperty('open',false);
-    await expect(page.locator('.jfilt')).toHaveJSProperty('open',true);
+    await expect(sheet).toHaveJSProperty('open',true);
     await expect(page.locator('#jt')).toBeFocused();
     expect(await hash(page)).toMatchObject({startDate:from,endDate:date});
     await page.setViewportSize({width,height});

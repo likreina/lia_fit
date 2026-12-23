@@ -788,3 +788,20 @@
 #bypr .byacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); margin-top:var(--s2,12px); }
 #bypr .byacts button { min-height:var(--tap,44px); }
 #bypr .byfree { border-color:transparent; background:none; color:var(--acc-ink); }
+
+/* «Попап · Период журнала». */
+.jpick { display:flex; flex-direction:column; gap:var(--s2,12px); margin-block:var(--s1,8px); }
+.jpick .jpmode { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:2px; border-radius:var(--r); background:var(--line); }
+.jpick .jpmode button { min-width:0; min-height:var(--tap,44px); padding:0 var(--s0,4px); border:0; border-radius:var(--r); background:none; color:var(--ink); }
+.jpick .jpmode button[aria-pressed=true] { background:var(--card); font-weight:700; }
+.jpick .jpyear { display:flex; align-items:center; justify-content:space-between; }
+.jpick .jpyear button { min-width:var(--tap,44px); min-height:var(--tap,44px); border-color:transparent; background:none; color:var(--acc-ink); }
+.jpick .jpyear button:disabled { color:var(--mute); }
+.jpick .jpgrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s1,8px); }
+.jpick .jpgrid button { min-width:0; min-height:var(--tap,44px); padding:0 var(--s0,4px); border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--ink); font-weight:600; }
+.jpick .jpgrid button:disabled { border-color:transparent; background:var(--soft); color:var(--mute); }
+.jpick .jpgrid button[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+.jsumbox:not(.jp-custom) .jbar .f { display:none; }
+.jpacts { display:none; }
+#journalPeriodSheet .jpacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
+#journalPeriodSheet #jpcancel { border-color:transparent; background:none; color:var(--acc-ink); }

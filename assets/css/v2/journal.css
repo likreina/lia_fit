@@ -296,9 +296,7 @@
 }
 
 /* Archive 04 mobile period sheet; native dialog and existing live controls. */
-@media (max-width:599px) {
-  #tab-journal .jfilt[data-period-sheet] > .jsumbox { display:none; }
-}
+#tab-journal .jfilt[data-period-sheet] > .jsumbox { display:none; }
 html:has(#journalPeriodSheet[open]),
 html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 #journalPeriodSheet {
@@ -345,6 +343,8 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   overflow-wrap:anywhere;
 }
 #journalPeriodSheet .journal-period-close {
+  border-color:transparent;
+  background:none;
   flex:none;
   min-width:var(--tap);
   min-height:var(--tap);
@@ -365,6 +365,16 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 #journalPeriodSheet .jbar :is(input,button) { width:100%; min-width:0; min-height:var(--tap); }
 #journalPeriodSheet .jbar button { grid-column:auto; grid-row:auto; }
 #journalPeriodSheet :is(button,input):focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+#journalPeriodSheet .jsumh { display:none; }
+#journalPeriodSheet :is(#jsum,#jr) { border-color:transparent; background:none; color:var(--ink); }
+/* На широком экране — окно по центру, как в макете. */
+@media (min-width:600px) {
+  #journalPeriodSheet { inset:0; width:min(600px,calc(100% - var(--s3))); height:fit-content; margin:auto; border-radius:var(--rl); }
+  .journal-period-content { padding:var(--s3); }
+  .journal-period-grab { display:none; }
+  #journalPeriodSheet .jpacts { flex-direction:row-reverse; justify-content:flex-start; gap:var(--s1); }
+  #journalPeriodSheet .jbar .jpacts button { flex:0 0 auto; width:auto; }
+}
 @media (max-width:639px) {
   #tab-journal .journalToolbar :is(#journalView button,.jfilt > summary,.jhead summary,#jsp button) {
     min-height:44px;

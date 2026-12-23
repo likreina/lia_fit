@@ -23,6 +23,7 @@ for (const mixed of [false, true]) {
     if (mixed) await expect(calendar).toContainText(kg);
     await page.goto('/app/#journal');
     await page.locator('.jfilt summary').click();
+    await page.locator('#jpick [data-jpm="custom"]').click();
     await page.locator('#jf').fill(date);
     await page.locator('#jt').fill(date);
     await page.locator('#jsum').click();

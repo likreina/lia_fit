@@ -240,9 +240,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <details class="jfilt"><summary>Даты и итоги</summary>
   <section class="panel jsumbox" aria-labelledby="jsh">
     <div class="phd"><div><h3 id="jsh">Сводка и фильтр по датам</h3><p class="note jsumh">Выбери даты для журнала и сводки. По умолчанию сводка охватывает последние 4 недели.</p></div><span class="note" id="jc"></span></div>
+    <div id="jpick" class="jpick"></div>
     <div class="jbar">
       <label class="f">С даты<input type="date" id="jf"></label>
       <label class="f">По дату<input type="date" id="jt"></label>
+      <span class="jpacts"><button type="button" id="jpshow" class="primary">Показать</button><button type="button" id="jpcancel" class="ghost">Отмена</button></span>
       <button type="button" id="jsum" class="primary">Сводка за период</button>
       <button type="button" id="jr" class="ghost">Сбросить</button>
     </div>

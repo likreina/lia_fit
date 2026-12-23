@@ -41,6 +41,7 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('#ovsum')).toHaveCount(0);
     await page.goto('/app/#journal');
     await page.locator('.jfilt summary').click();
+    await page.locator('#jpick [data-jpm="custom"]').click();
     await page.locator('#jf').fill('2026-10-01');
     await page.locator('#jt').fill('2026-10-31');
     await page.locator('#jsum').click();

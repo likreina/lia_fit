@@ -6,6 +6,7 @@ import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js'
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
 import {touchLocal} from './vault.js';
 import {recoveryFacts} from './v2/recovery-facts.js';
+import {wellnessText} from './v2/wellness-copy.js';
 import {fillRecoveryEmpty,recoveryHTML,recoveryLinkHTML} from './v2/recovery-view.js';
 import {bindSupplementEntry,supplementEmptyHTML} from './v2/supplement-entry.js';
 export {recoveryLinkHTML};
@@ -39,7 +40,7 @@ export function moodTodayHTML(td, cyc) {
     <dialog id="well-scales" aria-labelledby="well-title">
       <h2 id="well-title">Подробнее о самочувствии</h2>
       <p class="note wsdate"></p>
-      <div class="wsc wsmood"><span id="well-mood">Настроение</span><div class="chips" role="group" aria-labelledby="well-mood">${MOODS.map(([k, , n]) => `<button type="button" class="chip" data-wsc="mood" data-v="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div></div>
+      <div class="wsc wsmood"><span id="well-mood">${wellnessText('Настроение')}</span><div class="chips" role="group" aria-labelledby="well-mood">${MOODS.map(([k, , n]) => `<button type="button" class="chip" data-wsc="mood" data-v="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div></div>
       ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
       <p role="alert" hidden>Не удалось сохранить на устройстве</p>
       <div class="well-actions"><button type="button" class="primary" data-wsave>Сохранить</button><button type="button" data-wcancel>Отмена</button></div>
