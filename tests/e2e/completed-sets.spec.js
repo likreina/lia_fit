@@ -1,5 +1,5 @@
 import {test, expect, withToken} from './fixtures.js';
-import {chooseWorkoutExercise,confirmLiveWorkout} from './v2/ux04-test-tools.js';
+import {chooseWorkoutExercise,confirmLiveWorkout,openWorkoutVariant} from './v2/ux04-test-tools.js';
 
 test('F-04: обычная амплитуда после последнего подхода не меняет выполненный присед', async ({page, repo, errors}) => {
   repo.data.workouts = [];
@@ -14,13 +14,13 @@ test('F-04: обычная амплитуда после последнего п
   await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
   const rows = page.locator('#lv_list .lvx');
   const first = rows.first();
-  await first.locator('[data-var]').click();
+  await openWorkoutVariant(first);
   await first.locator('[data-cond="rom"][data-cs=""]').click();
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(1).locator('.lvok')).toHaveAttribute('aria-pressed', 'false');
   await expect(rows.nth(1).locator('[data-cond="rom"][data-cs=""]')).toHaveAttribute('aria-pressed', 'true');
   const completed=await chooseWorkoutExercise(page,0);
-  await completed.locator('[data-var]').click();
+  await openWorkoutVariant(completed);
   await expect(completed.locator('[data-cond="rom"][data-cs="deep"]')).toHaveAttribute('aria-pressed','true');
   await confirmLiveWorkout(page);
   await expect(page.locator('#lv')).toBeHidden();
