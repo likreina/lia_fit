@@ -83,6 +83,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
 <div id="pvoHead" class="ds" hidden></div>
+<div id="mperHead" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
 <button class="ghost libown" id="libraryOwn" hidden type="button">Добавить своё</button>
 <button type="button" id="journalMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="tab-journal">⋯</button>
@@ -122,23 +123,25 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <section class="band" id="tab-muscles" hidden><div class="wrap">
   <div class="mhead">
     <h2>Мышечная нагрузка</h2>
-    <div class="chips seg2" id="mper" role="group" aria-label="Период">
-      <button type="button" class="chip" data-per="7" aria-pressed="false">7 дней</button>
-      <button type="button" class="chip" data-per="28" aria-pressed="true">4 недели</button>
-      <button type="button" class="chip" data-per="91" aria-pressed="false">3 месяца</button>
-      <button type="button" class="chip" data-per="all" aria-pressed="false">Всё время</button>
-      <button type="button" class="chip" data-per="custom" aria-pressed="false">Свои даты</button>
+    <select id="mpsel" aria-label="Период"><option value="7">7 дней</option><option value="28" selected>4 недели</option><option value="91">3 месяца</option><option value="all">Всё время</option><option value="custom">Свои даты</option></select>
+    <div class="seg" id="mper" data-exclusive role="group" aria-label="Период">
+      <button type="button" data-per="7" aria-pressed="false">7 дней</button>
+      <button type="button" data-per="28" aria-pressed="true">4 недели</button>
+      <button type="button" data-per="91" aria-pressed="false">3 месяца</button>
+      <button type="button" data-per="all" aria-pressed="false">Всё время</button>
+      <button type="button" data-per="custom" aria-pressed="false">Свои даты</button>
     </div>
     <span class="pbd" id="mpd" hidden><input type="date" id="mp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="mp_t" aria-label="Конец периода"></span>
   </div>
-  <p class="msum" id="msum"></p>
-  <div class="mhint" id="mhint"></div>
+  <div class="mtop">
+    <div class="panel msumcard"><p class="msum" id="msum"></p><div class="mhint" id="mhint"></div></div>
+    <div id="mweak"></div>
+  </div>
   <div class="mgrid">
-    <div class="panel"><div class="chips seg2 seg2-2 mmode" id="mmode" role="group" aria-label="Что показывает схема"><button type="button" class="chip" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" class="chip" data-mm="rest" aria-pressed="false">Когда была нагрузка</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p></div>
-    <div class="panel mresults"><div class="mlist" id="mlist"></div></div>
+    <div class="panel mcard"><div class="seg mmode" id="mmode" data-exclusive role="group" aria-label="Что показывает схема"><button type="button" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" data-mm="rest" aria-pressed="false">Когда была нагрузка</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p>
+    <div class="mresults"><div class="mlist" id="mlist"></div></div></div>
     <div class="panel" id="mdetail"></div>
   </div>
-  <p class="note mnote">Рабочий подход даёт основной мышце 1 подход, остальным — по 0,5. Разминка исключена. В килограммах учитываем только внешний вес, без веса тела и помощи.</p>
 </div></section>
 
 <section class="band" id="tab-recovery" hidden><div class="wrap" id="recoveryView"></div></section>

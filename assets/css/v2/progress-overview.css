@@ -406,3 +406,70 @@ html[lang=ru] #overview-analytics .pvo-scoreboard dt { text-transform:lowercase;
 @media (min-width:1280px) {
   #pvoHead .pvo-seg.seg { min-width:460px; }
 }
+
+/* Макет «Прогресс · Мышцы». */
+.mtop { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s2); margin-block-end:var(--s2); }
+.mtop #mweak:empty { display:none; }
+#tab-muscles .msumcard #msum { margin:0; }
+#tab-muscles #msum b { font-size:var(--fs-34); line-height:1.1; font-weight:700; }
+#tab-muscles #msum .msum-label { color:var(--mute); }
+#tab-muscles #msum > span:last-child:not(.msum-label,.mdl) { color:var(--mute); }
+#tab-muscles .mtodo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s2); margin-block-start:var(--s2); padding-block-start:var(--s1); border-block-start:1px solid var(--line); }
+#tab-muscles .mtodo p { margin:0; }
+#tab-muscles .mtodo .ovl { color:var(--mute); font-size:var(--caption); font-weight:400; text-transform:none; letter-spacing:0; }
+#tab-muscles .mtodo .ovimb, #tab-muscles .mtodo .ovstale li:first-child { font-weight:600; }
+#tab-muscles .mtodo .ovstale { margin:0; padding:0; list-style:none; }
+#tab-muscles .mtodo .ovstale li { display:block; border:0; padding:0; }
+#tab-muscles .mtodo .ovstale li:not(:first-child) { color:var(--mute); font-size:var(--caption); }
+#tab-muscles .mweak h3 { margin-block:0 var(--s1); }
+#tab-muscles .mweak p { margin:0; }
+#tab-muscles #mpsel { min-height:var(--tap); font-weight:600; background-color:var(--card); }
+#tab-muscles .mmode { margin-block-end:var(--s1); }
+#tab-muscles .mlist .msub { display:none; }
+#tab-muscles .mmore { display:none; }
+#tab-muscles .mcard > .mresults { margin-block-start:var(--s2); border-block-start:1px solid var(--line); }
+#tab-muscles .mlist .mrow .mv small { white-space:nowrap; }
+#tab-muscles #mdetail .phd > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s1); }
+#tab-muscles #mdetail .phd .ovpk { margin:0; color:var(--mute); text-transform:lowercase; letter-spacing:0; }
+#tab-muscles #mdetail .mstat > div { border-radius:var(--r); background:var(--card2); }
+#tab-muscles #mdetail .mstat span { text-transform:none; letter-spacing:0; }
+html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
+#tab-muscles #mdetail .mext thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#tab-muscles #mdetail .mext td.n:last-child { color:var(--mute); }
+@media (max-width:599px) {
+  #tab-muscles #mper { display:none; }
+  #tab-muscles .mlist .msub { display:inline; }
+  #tab-muscles .mlist .mrow { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:'n d c'; }
+  #tab-muscles .mlist .mrow::after { content:'›'; grid-area:c; align-self:center; color:var(--mute); }
+  #tab-muscles .mlist .mrow .mn { grid-area:n; }
+  #tab-muscles .mlist .mrow .md { grid-area:d; align-self:center; }
+  #tab-muscles .mlist .mrow :is(.mv,.mbar) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #tab-muscles .mlist:not(.all) > .mrow:nth-child(n+11) { display:none; }
+  #tab-muscles .mlist:not(.all) > .mmore { display:block; }
+  #tab-muscles #mdetail .mstat { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (min-width:600px) {
+  #tab-muscles #mpsel { display:none; }
+}
+@media (min-width:1024px) {
+  #mperHead { margin-inline-start:auto; }
+  #mperHead[hidden] { display:none; }
+  #mperHead #mper { display:flex; min-width:520px; }
+  #mperHead #mper button { min-width:0; min-height:var(--tap); padding-inline:var(--s1); border:0; border-radius:var(--r); background:transparent; white-space:nowrap; font-size:var(--caption); font-weight:500; }
+  #mperHead #mper button[aria-pressed=true] { background:var(--seg-on); font-weight:600; }
+  .mtop { grid-template-columns:minmax(0,2fr) minmax(0,1fr); align-items:start; }
+  #tab-muscles .mgrid { grid-template-columns:minmax(0,608px) minmax(0,1fr); gap:var(--s3); }
+  #tab-muscles .mgrid > #mdetail { grid-column:2; grid-row:1; }
+  #tab-muscles #mdetail .back { display:none; }
+  #tab-muscles .mlist .mrow .mv small.mnoext { display:none; }
+  #tab-muscles .mlist .mrow { grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4rem 5rem 3.5rem; grid-template-areas:none; }
+  #tab-muscles .mlist .mrow > * { grid-area:auto; }
+  #tab-muscles .mlist .mrow .mn { grid-column:1; grid-row:1; }
+  #tab-muscles .mlist .mrow .mbar { grid-column:2; grid-row:1; }
+  #tab-muscles .mlist .mrow .mbar i { background:var(--ink); }
+  #tab-muscles .mlist .mrow .mv { grid-column:3 / span 2; grid-row:1; display:grid; grid-template-columns:4rem 5rem; align-items:center; }
+  #tab-muscles .mlist .mrow .md { grid-column:5; grid-row:1; }
+}
+#tab-muscles .mtodo > div { margin:0; padding:0; border:0; }
+#tab-muscles .mtodo .ovimb { padding:0; background:none; }
+@media (min-width:1280px) { #tab-muscles #mdetail .mstat { grid-template-columns:repeat(4,minmax(0,1fr)); } }

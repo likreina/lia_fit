@@ -157,3 +157,11 @@ export async function chooseGrowth(page, value) {
   await select.selectOption(value);
   return select;
 }
+
+// Период «Мышц»: на телефоне это список, на широких экранах — сегменты.
+export async function chooseMuscles(page, value) {
+  await page.locator('#mlist .mrow').first().waitFor({state: 'attached'});
+  const button = page.locator(`#mper [data-per="${value}"]`);
+  if (await button.isVisible()) return button.click();
+  await page.locator('#mpsel').selectOption(value);
+}
