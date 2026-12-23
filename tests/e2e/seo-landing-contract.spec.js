@@ -34,7 +34,7 @@ for(const copy of pages) test(`SEO-05 · статический лендинг $
   await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content','630');
   expect((await request.get('/'+asset)).headers()['content-type']).toContain('image/jpeg');
   const preview=page.locator('.hero-preview');
-  await expect(preview.locator('img')).toHaveCount(2);
+  await expect(preview.locator('img')).toHaveCount(1); // по макету на первом экране только телефон
   const caption=preview.locator('figcaption');
   await expect(caption).toBeVisible();
   await expect(caption).toHaveText(copy.caption);

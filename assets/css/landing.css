@@ -343,3 +343,91 @@ body{font-family:Inter,system-ui,sans-serif;font-size:16px;color:var(--ink)}
 @media (max-height:500px) and (orientation:landscape) and (min-width:740px){
   .hero-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 }
+
+/* ---------- макет «Лендинг» из Figma ---------- */
+body{background:var(--card)}
+.hero{background:var(--card);padding-bottom:40px}
+.nav{border-bottom:0}
+.nav ul a{font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.nav .btn{border-color:var(--ink);background:transparent;color:var(--ink)}
+.hero h1{font-size:clamp(34px,8.6vw,40px);font-weight:800;line-height:1.08;max-width:12ch}
+.lead{font-size:17px}
+.btn.primary::after{content:none}
+.btn{box-shadow:none}
+.btn.primary{box-shadow:none}
+.btn.ghost{border-color:var(--ink)}
+.bens li{padding-inline-start:22px}
+.bens li::before{top:.45em;left:2px;width:10px;height:5px;border:2px solid var(--ok);border-top:0;border-right:0;border-radius:0;background:none;transform:rotate(-45deg)}
+.hero-preview{justify-self:center;width:100%;max-width:300px}
+.shots{position:relative;padding:0}
+.shot.phone{position:static;width:100%;margin:8px;border-radius:32px;box-shadow:0 0 0 7px #111,0 24px 48px -24px rgb(0 0 0/.45)}
+.hero-preview:lang(ru) .shots::before,.hero-preview:lang(ru) .shots::after{position:absolute;z-index:2;border-radius:10px;font-weight:700;white-space:pre;box-shadow:0 12px 28px -12px rgb(0 0 0/.45)}
+.hero-preview:lang(ru) .shots::before{content:"Отдых\A 01:12";top:14%;right:-24px;padding:10px 16px;background:#111;color:#fff;font-size:18px;line-height:1.25}
+.hero-preview:lang(ru) .shots::after{content:"НОВЫЙ РЕКОРД\A Ягодичный мост";bottom:22%;left:-40px;padding:10px 14px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.4}
+.band{padding:56px 0;background:var(--card)}
+.band h2{font-size:clamp(26px,3vw,32px);margin-bottom:12px;max-width:none}
+.band.alt{border-top:0}
+#sports,#who,#faq{background:var(--soft)}
+#body{background:var(--card)}
+#how{background:var(--card)}
+#sports .lead{font-size:15px;margin-bottom:28px}
+#features h2,#body h2,#who h2,#how h2,#faq h2{margin-bottom:28px}
+.card,.steps li{box-shadow:none}
+#sports .card,#who .card{background:var(--card)}
+#features .grid4>.card,#body .card{background:var(--soft)}
+.spg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spg h3{margin-top:4px}
+.ic{width:40px;height:40px;border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:12px}
+#sports .ic{background:var(--soft)}
+@media(hover:hover){.card:hover .ic{background:var(--card);color:var(--ink)}#sports .card:hover .ic{background:var(--soft)}}
+.grid4>.card:first-child,.grid4>.card:last-child{grid-column:auto;grid-row:auto;display:block;padding:20px}
+.grid4>.card:first-child{background:var(--soft);color:var(--ink);min-height:0}
+.grid4>.card:first-child h3,.grid4>.card h3{font-size:16px;letter-spacing:-.01em}
+.grid4>.card:first-child p{color:var(--mute);font-size:15px;max-width:none}
+.grid4>.card:first-child .ic{width:40px;height:40px;margin:0 0 12px;background:var(--card);color:var(--ink)}
+.more li{background:var(--card);color:var(--ink);font-size:13px;padding:7px 14px}
+/* сценарии: крупные ряды «текст — пример», сторона чередуется */
+#features .scen{display:block;margin:56px calc(50% - 50vw) -56px;padding:56px max(16px,calc(50vw - 50% + 0px));background:var(--soft)}
+#features .scen{padding-inline:max(16px,calc((100vw - 1180px)/2 + 5vw))}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t v" "p v" "l v" ". v";column-gap:64px;align-content:center;align-items:start;background:none;border:0;padding:0;margin-bottom:32px}
+.card.sc:hover{transform:none;box-shadow:none}
+.sc:nth-child(2){grid-template-areas:"v t" "v p" "v l" "v ."}
+.sc h3{grid-area:t;align-self:end;margin:0 0 12px;font-size:22px}
+.sc>p{grid-area:p}
+.sc .scl{grid-area:l;margin:0}
+.scv{grid-area:v;background:none;padding:0;min-height:0}
+.scw{border-radius:8px;box-shadow:none;padding:16px}
+.scnote{margin-top:0}
+.scl li::before{border-color:var(--ok)}
+/* шаги: номера в кружках без карточек */
+.steps li{background:none;padding:0}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--card);font:700 14px/1 var(--text);letter-spacing:0;margin-bottom:12px}
+.steps li:first-child::before{background:var(--acc);color:#fff}
+.steps b{font-weight:700;font-size:16px}
+#faq .wrap{max-width:1180px}
+#faq details{background:var(--card);padding:0 20px}
+#faq h2+details{border-radius:8px 8px 0 0}
+#faq details:last-child{border-radius:0 0 8px 8px;border-bottom:0}
+summary{font-size:16px;min-height:56px}
+summary::after{border:0;background:none;color:var(--mute);width:24px;height:24px}
+details[open] summary::after{content:"−";transform:none;background:none;color:var(--mute)}
+.final{margin:0;border-radius:0;background:#111;color:#fff;padding:56px 0 40px}
+.final h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px;color:#fff}
+.final p{color:#bbb;margin-bottom:20px}
+.final .btn{margin:4px}
+.final .btn.primary{background:var(--acc);color:#fff}
+@media(hover:hover){.final .btn.primary:hover{background:var(--acc2);color:#fff}.final .btn.ghost:hover{background:#fff;color:#111;border-color:#fff}}
+.foot{margin:0;border-top:0;background:#111;color:#bbb}
+@media(min-width:1000px){.hero-in{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.hero h1{font-size:56px;max-width:14ch}}
+@media(max-width:1000px){.spg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  .sc,.sc:nth-child(2){grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "l" "v";row-gap:12px}
+  .sc h3{margin:0}
+  .scv{display:flex}
+  .grid4>.card:first-child,.grid4>.card:last-child{min-height:0}
+  .hero-preview{max-width:260px;margin-inline:auto}
+  .hero-preview:lang(ru) .shots::before{right:-12px}
+  .hero-preview:lang(ru) .shots::after{left:-16px}
+}
+@media(max-width:480px){.spg{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:500px) and (orientation:landscape){.hero h1{font-size:28px;line-height:32px}}

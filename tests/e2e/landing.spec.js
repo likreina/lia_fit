@@ -42,7 +42,7 @@ test.describe('лендинг', () => {
 
   test('вопросы раскрываются', async ({page, repo, errors}) => {
     await page.goto('/#faq');
-    const d = page.locator('details', {hasText: 'Это бесплатно?'});
+    const d = page.locator('details', {hasText: 'Нужно что-то устанавливать?'});
     await d.locator('summary').click();
     await expect(d.locator('p')).toBeVisible();
   });
@@ -136,7 +136,7 @@ test.describe('лендинг на других языках', () => {
       await expect(p.locator('html')).toHaveAttribute('lang', 'ru');
       await expect(p.locator('h1')).toHaveText('Дневник тренировок и питания');
       await expect(p).toHaveTitle("Дневник тренировок, питания и прогресса — STREBIVO");
-      await expect(p.locator('.shots img').first()).toHaveAttribute('src', /app-desktop-light\.webp/);
+      await expect(p.locator('.shots img').first()).toHaveAttribute('src', /app-phone-light\.webp/);
       // перейти на свой язык можно в один шаг — переключателем
       await p.locator('#langsel').selectOption(locale.slice(0, 2));
       await expect(p).toHaveURL(new RegExp(`/${locale.slice(0, 2)}/$`));
