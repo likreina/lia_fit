@@ -255,3 +255,12 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 #tab-library #llist .lcard .lroles dt { margin-inline-end:var(--s0,4px); }
 #tab-library #llist .lt > .lfav { margin-inline-start:auto; }
 #tab-library #llist .ux19-open-chevron { color:var(--mute); font-weight:400; }
+
+/* «Добавить своё»: на компьютере справа в шапке, на телефоне — под списком упражнений. */
+.libown, #sectionHead #libraryOwn.libown { min-height:44px; padding:0 var(--s2); border:1px solid var(--ink); border-radius:var(--r); background:transparent; color:var(--ink); font-weight:600; font-size:var(--fs-15); }
+#libraryOwnBelow { display:block; width:100%; margin-top:var(--s2); }
+#sectionHead #libraryOwn { display:none; }
+@media (min-width:900px) {
+  #sectionHead #libraryOwn:not([hidden]) { display:inline-flex; flex:none; align-items:center; justify-content:center; }
+  #libraryOwnBelow { display:none; }
+}

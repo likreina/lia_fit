@@ -10,6 +10,7 @@ import {liveActive,openLive} from './live-ui.js';
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {libraryDisplayName,libraryGroups,libraryIdentity,libraryLabels,libraryPathHTML} from './v2/library-catalog.js';
 import {riskLine} from './health.js';
+import {openMV} from './muscles-ui.js';
 
 const $=s=>document.querySelector(s);
 const canUseLibraryAdd=()=>C.canWrite()&&!C.demoNotice;
@@ -78,6 +79,8 @@ function libItems(){
     o.workouts.add(w);if(w.date>o.last)o.last=w.date;o.names.add(it.ex);stat.set(k,o)}
   const items=CATALOG.filter(c=>!c.hidden||stat.has(c.n)).map(c=>({n:c.n,eq:c.eq,wt:c.wt,m:(C.M()[c.n]?.m)||c.m,st:stat.get(c.n)}));
   for(const [k,o] of stat)if(!catalogOf(k)){const p=profileOf(k,C.M());items.push({n:k,eq:'',m:p?.m||{},st:o,own:true})}
+  // свои упражнения, добавленные кнопкой «Добавить своё» и ещё не записанные в дневник
+  for(const [k,o] of Object.entries(C.M()))if(o?.m&&!stat.has(k)&&!catalogOf(k))items.push({n:k,eq:'',m:o.m,own:true})
   return items}
 let lLim=12,lKey='';
 // сложность техники — ориентир по оборудованию: тренажёры проще свободных весов
@@ -201,9 +204,24 @@ export function renderLibraryDrilldown(ex) {
     </ul></details>`:''}`);
   markLibrarySelection();
 }
+// «Добавить своё»: название, затем разметка мышц — тот же профиль мышц, что и у упражнений из дневника.
+function initOwnExercise(){
+  for(const button of [$('#libraryOwn'),$('#libraryOwnBelow')])button.addEventListener('click',()=>{
+    if(!C.canWrite())return;
+    $('#ownn').value='';$('#ownerr').textContent='';C.openOv($('#ownv'));$('#ownn').focus({preventScroll:true});
+  });
+  $('#ownform').addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=$('#ownn').value.trim().replace(/\s+/g,' '), same=name.toLocaleLowerCase('ru');
+    if(!name){$('#ownerr').textContent=tr('Напиши название упражнения');$('#ownn').focus();return}
+    if(libItems().some(x=>x.n.toLocaleLowerCase('ru')===same)){$('#ownerr').textContent=tr('Такое упражнение уже есть');$('#ownn').focus();return}
+    C.closeOv($('#ownv'),false,true);openMV(name);
+  });
+}
 export function initLibrary(ctx){C=ctx;
   initSwimReference($('#swim_reference'),C.setHTML);
   initCompactFilters();
+  initOwnExercise();
 if(matchMedia('(max-width:700px)').matches)$('#lpick').open=false;
 {const groups=[...new Set(MUSCLES.map(m=>m[2]))];
  $('#lmus').innerHTML=groups.map(g=>`<div class="lpg"><span class="lpgn">${esc(g)}</span>${MUSCLES.filter(m=>m[2]===g).map(([k,n])=>`<button type="button" class="chip" data-lm="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>`).join('');
