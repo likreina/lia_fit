@@ -38,6 +38,8 @@ export function moodTodayHTML(td, cyc) {
     <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">Сон, энергия, мышцы и стресс</button>
     <dialog id="well-scales" aria-labelledby="well-title">
       <h2 id="well-title">Подробнее о самочувствии</h2>
+      <p class="note wsdate"></p>
+      <div class="wsc wsmood"><span id="well-mood">Настроение</span><div class="chips" role="group" aria-labelledby="well-mood">${MOODS.map(([k, , n]) => `<button type="button" class="chip" data-wsc="mood" data-v="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div></div>
       ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
       <p role="alert" hidden>Не удалось сохранить на устройстве</p>
       <div class="well-actions"><button type="button" class="primary" data-wsave>Сохранить</button><button type="button" data-wcancel>Отмена</button></div>
@@ -51,6 +53,8 @@ function openScales(td) {
   const sheet = $('#well-scales'), initial = loadWell().days[td] || {};
   const patch = {}, error = sheet.querySelector('[role="alert"]');
   error.hidden = true;
+  const day = predict(loadCycle(), td), when = new Intl.DateTimeFormat(document.documentElement.lang || 'ru', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(td + 'T00:00:00Z'));
+  sheet.querySelector('.wsdate').textContent = when[0].toUpperCase() + when.slice(1) + (loadCycle().on && day?.phase ? ` · ${day.day}-й день цикла` : '');
   for (const b of sheet.querySelectorAll('[data-wsc]')) {
     b.setAttribute('aria-pressed', String(initial[b.dataset.wsc] === b.dataset.v));
   }

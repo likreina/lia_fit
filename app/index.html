@@ -584,14 +584,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </form></div>
 <div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
   <h2 id="svt">Синхронизация данных</h2><button type="button" class="qhelp" data-help="start" aria-label="Справка: синхронизация">?</button><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <p class="note">Чтобы синхронизировать дневник через GitHub, укажи ключ доступа на каждом устройстве. Для локальных записей он не нужен.</p>
+  <p class="note">Чтобы синхронизировать дневник через GitHub, укажи ключ доступа на каждом устройстве. Для записей на одном устройстве он не нужен.</p>
   <ol class="steps note">
     <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a> (нужно войти в свой аккаунт).</li>
     <li>В «Repository access» выбери <b>Only select repositories → <span class="ghrepo">lia_fit-data</span></b>.</li>
     <li>В «Permissions → Contents» выбери <b>Read and write</b> и нажми «Generate token».</li>
     <li>Скопируй ключ (начинается с <code>github_pat_</code>) и вставь ниже.</li>
   </ol>
-  <p class="note">Ключ хранится только в этом браузере и никуда, кроме GitHub, не отправляется.</p>
+  <p class="note">Ключ хранится только в этом браузере и отправляется только в GitHub.</p>
   <label class="f">Ключ доступа GitHub<input id="tk" type="password" autocomplete="off" placeholder="github_pat_…"></label>
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button class="quiet" type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
