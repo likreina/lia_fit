@@ -1,4 +1,4 @@
-// «Попап · Поделиться»: картинки и текст по записям дневника. Открывается кнопками [data-share].
+// «Попап · Поделиться»: картинки и текст по записям дневника. Открывается кнопками [data-sharing].
 import {dLong, live} from '../core.js';
 import {digest} from '../summary.js';
 import {listPhotos} from '../photos.js';
@@ -21,7 +21,7 @@ function occasionsFor(C, d) {
   const W = C.W();
   const one = (kind, card, file) => card ? [{kind, card, file: `STREBIVO ${file} ${card.date}`}] : [];
   const week = monday => ({id: 'week', label: 'Неделя', hint: 'итоги недели', images: (f, o) => one('week', weekCard(W, monday, C.today(), o), 'неделя')});
-  if (d.share === 'workout') {
+  if (d.sharing === 'workout') {
     const w = live(W).find(x => x.id === d.id);
     if (!w) return null;
     return {title: 'Поделиться тренировкой', gym: !!w.gym, workout: w, list: [
@@ -34,17 +34,17 @@ function occasionsFor(C, d) {
       week(before(mondayOf(C.today()))),
     ]};
   }
-  if (d.share === 'week') return {title: 'Поделиться итогами недели', list: [week(d.week)]};
-  if (d.share === 'program') {
+  if (d.sharing === 'week') return {title: 'Поделиться итогами недели', list: [week(d.week)]};
+  if (d.sharing === 'program') {
     const data = C.program(d.id);
     return data && {title: 'Поделиться итогами программы', list: [{id: 'program', images: (f, o) => one('program', programCard(data.p, data.model, data.range, o), 'программа')}]};
   }
-  if (d.share === 'growth') {
+  if (d.sharing === 'growth') {
     const range = C.growthRange();
     return {title: 'Поделиться ростом', list: [{id: 'growth', images: (f, o) => one('growth', growthCard(W, d.ex, range, o), 'рост')}]};
   }
-  if (d.share === 'year') return {title: 'Поделиться регулярностью', list: [{id: 'year', images: () => one('year', yearCard(W, C.today()), 'регулярность')}]};
-  if (d.share === 'ba') {
+  if (d.sharing === 'year') return {title: 'Поделиться регулярностью', list: [{id: 'year', images: () => one('year', yearCard(W, C.today()), 'регулярность')}]};
+  if (d.sharing === 'ba') {
     const strength = digest(W, C.B(), C.M(), C.MC(), d.from, d.to);
     let photos = null;
     return {title: 'Поделиться «До и после»', weight: false,
@@ -244,7 +244,7 @@ export function initShare(C) {
   }, {passive: true});
   addEventListener('hashchange', close);
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-share]');
+    const b = e.target.closest('[data-sharing]');
     if (!b) return;
     e.preventDefault();
     void open(b.dataset, b);

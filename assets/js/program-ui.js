@@ -627,7 +627,7 @@ export function shareProgramData(id) {
   const r = p && resOf(p);
   return r ? {p, model: localProgramReport(reportModel(r, planFact(p, C.WC()))), range: {from: r.from, to: r.to}} : null;
 }
-const shareButton = p => getLang() === 'ru' && p.status === 'done' ? `<button type="button" class="ghost sm" data-share="program" data-id="${esc(p.id)}">Поделиться</button>` : '';
+const shareButton = p => getLang() === 'ru' && p.status === 'done' ? `<button type="button" class="ghost sm" data-sharing="program" data-id="${esc(p.id)}">Поделиться</button>` : '';
 function programPDF(p) {
   const r = resOf(p), M = localProgramReport(reportModel(r, planFact(p, C.WC())));
   const done = p.status === 'done';
@@ -814,7 +814,7 @@ function programCardHTML(p, pr, s, can, wide) {
   const meta = [p.start ? `<span>${esc(t('с {0}', dLong(p.start).replace(/\s*\d{4}\s*г\.$/, '')))}</span>` : '',
     `<span>${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}</span>`,
     p.coach ? `<span class="pgcoach">${esc(tr('Тренер:'))} <b translate="no">${esc(p.coach)}</b></span>` : ''].filter(Boolean).join(' · ');
-  const menu = can ? `<details class="pgmenu"><summary aria-label="Управление программой">⋯</summary><div class="pgmenup" role="menu">
+  const menu = can ? `<details class="pgmenu"><summary aria-label="Управление программой"><svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></summary><div class="pgmenup" role="menu">
       <button type="button" role="menuitem" data-pedit="${esc(p.id)}">Изменить план</button><button type="button" role="menuitem" data-pname="${esc(p.id)}">Название и тренер</button>
       <button type="button" role="menuitem" data-pfin="1">Завершить и подвести итоги</button><button type="button" role="menuitem" class="dng" data-pdel="${esc(p.id)}">Удалить программу</button></div></details>` : '';
   if (wide) {

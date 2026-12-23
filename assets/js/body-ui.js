@@ -30,7 +30,7 @@ function renderBA(L,pf,pt){const P=L.filter(m=>m.date>=pf&&m.date<=pt),el=$('#bb
   const f=rows.reduce((m,r)=>r.fd<m?r.fd:m,rows[0].fd),t=rows.reduce((m,r)=>r.td>m?r.td:m,rows[0].td),dg=digest(C.W(),C.B(),C.M(),C.MC(),f,t),FS=periodSummary(C.FD(),C.WA(),f,t,null);
   const d=v=>{const x=Math.round(v*10)/10;return `${x>0?'+':x<0?'−':''}${fmt(Math.abs(x))}`};
   el.hidden=false;
-  C.setHTML(el,`<div class="bbah"><h3 id="bbah">До и после</h3><span class="note">${esc(dShort(f))} → ${esc(dShort(t))}</span>${getLang()==='ru'?`<button type="button" class="ghost sm" data-share="ba" data-from="${esc(f)}" data-to="${esc(t)}">Поделиться</button>`:''}</div>
+  C.setHTML(el,`<div class="bbah"><h3 id="bbah">До и после</h3><span class="note">${esc(dShort(f))} → ${esc(dShort(t))}</span>${getLang()==='ru'?`<button type="button" class="ghost sm" data-sharing="ba" data-from="${esc(f)}" data-to="${esc(t)}">Поделиться</button>`:''}</div>
     <ul class="bbat">${rows.map(r=>`<li><span>${esc(r.t)}</span><b class="n">${esc(fmt(r.from))} → ${esc(fmt(r.to))} ${esc(r.u)}</b><small class="n ${r.to<r.from?'up':r.to>r.from?'down':''}">${esc(d(r.to-r.from))}</small></li>`).join('')}</ul>
     <dl class="bbast"><div><dt>тренировок</dt><dd class="n">${dg.workouts}</dd></div>
       <div><dt>сила в среднем${dg.avgN?` · ${dg.avgN} из ${dg.avgOf} ${plural(dg.avgOf,'упражнения','упражнений','упражнений')}`:''}</dt><dd class="n ${dg.avgPct>0?'up':dg.avgPct<0?'down':''}">${dg.avgPct!=null?esc(C.pctT(dg.avgPct)):'—'}</dd></div>

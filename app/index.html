@@ -94,9 +94,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div id="rxHead" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
 <button class="ghost libown" id="libraryOwn" hidden type="button">Добавить своё</button>
-<button type="button" id="journalMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="tab-journal">⋯</button>
-<button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden>⋯</button>
-<button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden>⋯</button>
+<button type="button" id="journalMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="tab-journal"><svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></button>
+<button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden><svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></button>
+<button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden><svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></button>
 <div id="routeMenu" class="menu" role="menu" aria-labelledby="routeMore" hidden>
   <button type="button" role="menuitem" tabindex="-1" id="routeHelp">Как пользоваться</button>
   <button type="button" role="menuitem" tabindex="-1" id="routeTheme">Тема оформления</button>
@@ -238,7 +238,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="chips jsp" id="jsp" role="group" aria-label="Вид спорта" tabindex="-1" hidden></div>
   <select class="jselect" id="jsport" aria-label="Вид спорта" hidden></select>
   <select class="jselect" id="jmonth" aria-label="Месяц" hidden></select>
-  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><details class="xmore"><summary class="ghost sm">Ещё <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" id="jlive">Начать тренировку</button><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Добавить тренировки из файла</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
+  <div class="jhead"><h2>Журнал тренировок</h2><span class="acts"><details class="xmore"><summary class="ghost sm">Ещё <svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></summary><div class="morel"><button type="button" id="jlive">Начать тренировку</button><button type="button" id="jpast">Записать прошлую тренировку</button><button type="button" id="djopen2">Добавить тренировки из файла</button><button type="button" id="exp2">Скачать в Excel</button></div></details></span></div>
   <details class="jfilt"><summary>Даты и итоги</summary>
   <section class="panel jsumbox" aria-labelledby="jsh">
     <div class="phd"><div><h3 id="jsh">Сводка и фильтр по датам</h3><p class="note jsumh">Выбери даты для журнала и сводки. По умолчанию сводка охватывает последние 4 недели.</p></div><span class="note" id="jc"></span></div>
@@ -489,7 +489,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div class="ov" id="lv" role="dialog" aria-modal="true" aria-labelledby="lv_h">
   <div class="dlg lvd">
     <div class="lvtop"><div><h2 id="lv_h" tabindex="-1">Тренировка идёт</h2><p class="lvmeta"><label class="lvgym"><span class="sr">Зал</span><select id="lv_gym" aria-label="Зал"></select></label><span id="lv_prog"></span></p></div>
-      <span class="acts"><button type="button" class="ghost" id="lv_min" aria-label="Свернуть тренировку">Свернуть</button><details class="lvset"><summary class="ghost" aria-label="Настройки тренировки">⋯</summary><div class="lvsetp">
+      <span class="acts"><button type="button" class="ghost" id="lv_min" aria-label="Свернуть тренировку">Свернуть</button><details class="lvset"><summary class="ghost" aria-label="Настройки тренировки"><svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></summary><div class="lvsetp">
         <h3 class="lvsh">Настройки тренировки</h3><label class="fdonly lvra"><input type="checkbox" id="lv_ra"> Таймер после каждого подхода</label><div class="lvseg" id="lv_rest_seg" role="group" aria-label="Отдых между подходами"></div><label class="f sr">Отдых между подходами<select id="lv_rl" tabindex="-1"><option value="60">1 мин</option><option value="90">1,5 мин</option><option value="120">2 мин</option><option value="180">3 мин</option><option value="240">4 мин</option></select></label>
         <p class="note">Горячие клавиши тренировки: Ctrl/⌘+Enter — отметить подход; Ctrl/⌘+Shift+Space — пауза или продолжение отдыха.</p><hr><button type="button" class="ghost lvcx" id="lv_cancel">Отменить тренировку</button></div></details></span></div>
     <p class="note flag" id="lv_err" role="alert"></p>

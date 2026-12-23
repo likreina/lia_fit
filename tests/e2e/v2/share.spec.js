@@ -6,13 +6,13 @@ const slides = page => sheet(page).locator('.share-slide img');
 
 async function openProgress(page) {
   await page.goto('/app/?demo#sports');
-  await page.locator('#jheat [data-share="year"]').waitFor();
+  await page.locator('#jheat [data-sharing="year"]').waitFor();
 }
 
 test('empty diary shows no share buttons', async ({page}) => {
   await page.goto('/app/#sports');
   await expect(page.locator('#overview-analytics')).toContainText('Здесь появится прогресс');
-  await expect(page.locator('[data-share]')).toHaveCount(0);
+  await expect(page.locator('[data-sharing]')).toHaveCount(0);
 });
 
 for (const [theme, width] of [['light', 320], ['dark', 1440]]) {
@@ -20,7 +20,7 @@ for (const [theme, width] of [['light', 320], ['dark', 1440]]) {
     await page.emulateMedia({colorScheme: theme});
     await page.setViewportSize({width, height: 800});
     await openProgress(page);
-    await page.locator('#jheat [data-share="year"]').click();
+    await page.locator('#jheat [data-sharing="year"]').click();
     await expect(sheet(page).locator('h2')).toHaveText('Поделиться регулярностью');
     await expect(slides(page)).toHaveCount(1);
     await expect(sheet(page).locator('.share-formats button')).toHaveText(['История', 'Пост']);
@@ -32,7 +32,7 @@ for (const [theme, width] of [['light', 320], ['dark', 1440]]) {
     await sheet(page).locator('.share-close').click();
     await expect(sheet(page)).toBeHidden();
 
-    await page.locator('[data-share="week"]').click();
+    await page.locator('[data-sharing="week"]').click();
     await expect(slides(page)).toHaveCount(1);
     await sheet(page).locator('.share-formats [data-format="post"]').click();
     await expect.poll(() => slides(page).evaluate(i => `${i.naturalWidth}x${i.naturalHeight}`)).toBe('1080x1350');
