@@ -746,3 +746,15 @@
 #well-scales .wsmood .chips { display:flex; flex-wrap:wrap; gap:var(--s1,8px); padding:0; background:none; }
 #well-scales .wsmood .chip { flex:0 0 auto; min-height:var(--tap,44px); padding-inline:var(--s2,12px); border:1px solid var(--line); border-radius:var(--r-pill); }
 #well-scales .wsmood .chip[aria-pressed=true] { border-color:var(--ink); }
+
+/* «Попап · Настрой дневник»: переключатели, три поля в ряд, «Позже» ссылкой. */
+#onbv :is(#onb_sex,#onb_goal) { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; border-radius:var(--r); background:var(--line); }
+#onbv :is(#onb_sex,#onb_goal) .chip { justify-content:center; min-height:var(--tap,44px); padding-inline:var(--s0,4px); border:0; border-radius:var(--r); background:none; color:var(--ink); }
+#onbv :is(#onb_sex,#onb_goal) .chip[aria-pressed=true] { background:var(--card); }
+#onbv :is(#onb_sex,#onb_goal) .chip::before { display:none; }
+#onbv :is(#onb_later,#onb_later1) { border-color:transparent; background:none; color:var(--acc-ink); }
+@media (max-width:599px) {
+  #onbv .dfoot { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
+  #onbv .dfoot .acts { order:-1; }
+  #onbv .dfoot .acts, #onbv .dfoot button { display:flex; justify-content:center; width:100%; }
+}
