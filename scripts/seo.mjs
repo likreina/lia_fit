@@ -107,20 +107,26 @@ export function notFoundHtml({home}) {
 <title>Страница не найдена · Page not found · Seite nicht gefunden — STREBIVO</title>
 <style>
 /* значения — из assets/css/tokens.css (--bg, --ink, --mute, --acc-ink): страница не грузит внешних файлов */
-:root{color-scheme:light dark;--fg:light-dark(#111,#f5f5f5);--mut:light-dark(#5c5c5c,#aaa);--bg:light-dark(#f5f5f5,#101010);--acc:light-dark(#c42a1e,#f0473a)}
+:root{color-scheme:light dark;--fg:light-dark(#111,#f5f5f5);--mut:light-dark(#5c5c5c,#aaa);--bg:light-dark(#f5f5f5,#101010);--acc:light-dark(#c42a1e,#f0473a);--cta:#d92d20;--faint:light-dark(#e2e2e2,#333)}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
-main{max-width:560px;margin:0 auto;padding:48px 24px}
-h1{font-size:32px;line-height:1.2;margin:0 0 24px}
+main{max-width:393px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:48px 24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.code{margin:0;font-size:96px;line-height:1.1;font-weight:800;color:var(--faint)}
+h1{font-size:26px;line-height:1.25;margin:16px 0}
 p{margin:0 0 12px;color:var(--mut)}
-p[lang]{margin-top:24px}
-a{color:var(--acc);font-weight:600;display:inline-block;min-height:44px;line-height:44px}
+p[lang]{margin:24px 0 0}
+a{color:var(--acc);font-weight:600;display:block;min-height:44px;line-height:44px}
+.btn{min-height:48px;line-height:48px;border-radius:6px;margin-top:8px;text-decoration:none}
+.main{margin-top:16px;background:var(--cta);color:#fff}
+.second{border:1px solid var(--fg);color:var(--fg)}
 </style>
 </head>
 <body>
 <main>
-<h1>404 · STREBIVO</h1>
-<p>Такой страницы нет. Возможно, адрес изменился.</p>
-${a(home, 'На главную')}
+<p class="code" aria-hidden="true">404</p>
+<h1>Такой страницы нет</h1>
+<p>Возможно, ссылка устарела или в адресе опечатка. Твои записи на месте — они хранятся на этом устройстве.</p>
+<a class="btn main" href="${xml(home + 'app/')}">Открыть дневник</a>
+<a class="btn second" href="${xml(home)}">На главную</a>
 <p lang="en">This page does not exist. The address may have changed.</p>
 ${a(home + 'en/', 'Go to the home page')}
 <p lang="de">Diese Seite gibt es nicht. Vielleicht hat sich die Adresse geändert.</p>
