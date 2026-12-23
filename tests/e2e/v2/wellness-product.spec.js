@@ -1,4 +1,4 @@
-import {test,expect} from '../fixtures.js';
+import {test,expect, chooseBodyPeriod} from '../fixtures.js';
 
 const day='2026-12-10',prior='2026-12-09',old='2026-10-01';
 const body=(id,date,patch={})=>({id,date,w:62.35,waist:70.4,n:'',...patch});
@@ -94,11 +94,11 @@ test('UX15 · new diary, one precise measurement, reload, filtered history and a
   expect((await draftOps(page)).filter(op=>op.t==='bup')).toHaveLength(1);
   await page.reload();await ready(page);
   await expect(history).toContainText('62,35');
-  await tab.locator('#bper [data-bp="custom"]').click();
+  await chooseBodyPeriod(page,'custom');
   await tab.locator('#bp_t').fill(old);
   await expect(tab.locator('#uxBodyEmpty')).toContainText('За выбранный период замеров нет');
   await expect(history).toBeHidden();
-  await tab.locator('#bper [data-bp="all"]').click();
+  await chooseBodyPeriod(page,'all');
   await expect(history).toContainText('62,35');
   await noPageOverflow(page);
   expect(repo.puts).toEqual([]);
@@ -109,7 +109,7 @@ test('UX15 · one range constrains the displayed chart and actual history table'
     body:[body('qa-old',old,{w:64.25}),body('qa-recent',prior,{w:62.35})]}});
   const tab=page.locator('#tab-body'),table=tab.locator('#btb');
   await expect(table).toContainText('64,25');
-  await tab.getByRole('button',{name:'Woche',exact:true}).click();
+  await chooseBodyPeriod(page,'7');
   await expect(table).toContainText('62,35');
   await expect(table).not.toContainText('64,25');
   await expect(tab.locator('#uxBodyOne')).toBeVisible();

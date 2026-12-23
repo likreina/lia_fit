@@ -233,8 +233,6 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;borde
   header p{font-size:13px;margin-top:4px}
   html:not([data-tab=progress]) .stats{display:none!important}
 
-  /* на «Теле» плавающая кнопка записывает замер */
-  html[data-tab=body] #badd{display:none}
   .fabmin #add{width:56px;padding:0;border-radius:50%}
   .fabmin #add .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .fabmin #add .plus{font-size:28px}
@@ -809,7 +807,7 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
   #pgv .pgt input.pg_c{min-height:44px;scroll-margin-block-end:calc(160px + env(safe-area-inset-bottom))}
   .tscroll td.tact{position:absolute;top:8px;inset-inline-end:10px;display:flex;gap:6px}
   .tscroll td.tact button{min-height:32px;padding:0 10px;font-size:13px}
-  .tscroll tbody tr:has(td.tact)>:first-child{padding-inline-end:150px!important;min-height:32px;display:flex;align-items:center}
+  .tscroll:not(.brec>.tscroll) tbody tr:has(td.tact)>:first-child{padding-inline-end:150px!important;min-height:32px;display:flex;align-items:center}
 }
 .tmore2{display:none}
 @media(max-width:700px){.tscroll.clip tbody tr:nth-child(n+9){display:none}.tmore2{display:block;width:100%;margin-top:4px}}

@@ -31,7 +31,11 @@ const {today,flash,openOv,closeOv}=ctx;
 $('#ph_pose').innerHTML=POSES.map(([k,n])=>`<button type="button" data-php="${k}" aria-pressed="${k==='front'}">${n}</button>`).join('');
 $('#ph_filter').innerHTML=POSES.map(([k,n])=>`<button type="button" class="chip" data-phf="${k}" aria-pressed="${k==='front'}">${n}</button>`).join('');
 $('#ph_d').value=today();
-$('#ph_pose').addEventListener('click',e=>{const b=e.target.closest('[data-php]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b)});
+$('#ph_pose').addEventListener('click',e=>{const b=e.target.closest('[data-php]');if(!b)return;for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);phPose=b.dataset.php;phSel=[];renderPhotos()});
+// По макету одна кнопка «Добавить фото»: без выбранного файла открывает выбор и после выбора сохраняет.
+let pick=false;
+$('#phform button[type=submit]').addEventListener('click',e=>{if($('#ph_f').files.length)return;e.preventDefault();pick=true;$('#ph_f').click()});
+$('#ph_f').addEventListener('change',()=>{if(pick&&$('#ph_f').files.length)$('#phform').requestSubmit();pick=false});
 $('#ph_filter').addEventListener('click',e=>{const b=e.target.closest('[data-phf]');if(!b)return;phPose=b.dataset.phf;phSel=[];renderPhotos()});
 $('#ph_list').addEventListener('click',async e=>{const s=e.target.closest('[data-phs]'),d=e.target.closest('[data-phdel]');
   if(s){const id=s.dataset.phs;phSel=phSel.includes(id)?phSel.filter(x=>x!==id):[...phSel,id].slice(-2);renderPhotos()}

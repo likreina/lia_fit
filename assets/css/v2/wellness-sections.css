@@ -123,8 +123,8 @@
   gap:var(--s1);
 }
 :is(#recoveryView,#rxHead) .rx-period button, #recoveryView .rx-day button {
-  min-width:var(--tap);
-  min-height:var(--tap);
+  min-width:var(--tap,44px);
+  min-height:var(--tap,44px);
   padding:0 var(--s1);
   font-size:var(--section);
 }
@@ -254,8 +254,8 @@
   border:1px solid var(--line);
   border-radius:var(--r);
 }
-#fdform.fd-is-edit :is(input,button) { min-height:var(--tap); }
-#fdform.fd-is-edit :is(.x,[data-fd-edit-meal]) { min-width:var(--tap); }
+#fdform.fd-is-edit :is(input,button) { min-height:var(--tap,44px); }
+#fdform.fd-is-edit :is(.x,[data-fd-edit-meal]) { min-width:var(--tap,44px); }
 #fdform.fd-is-edit [data-fd-edit-meal] {
   display:block;
   padding:4px;
@@ -278,7 +278,7 @@
 #fdform.fd-is-edit #fd_err:empty { display:none; }
 @media (max-width:599px) {
   #fdv:has(> #fdform.fd-is-edit) { align-items:end; }
-  #fdform.fd-is-edit > #fdvt:first-child { margin-inline:var(--tap) 0; padding-inline:0; }
+  #fdform.fd-is-edit > #fdvt:first-child { margin-inline:var(--tap,44px) 0; padding-inline:0; }
   #fdform.fd-is-edit {
     padding-block-end:calc(var(--s2) + env(safe-area-inset-bottom));
     border-start-start-radius:var(--rl);

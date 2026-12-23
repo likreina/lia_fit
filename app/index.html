@@ -139,7 +139,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div id="mweak"></div>
   </div>
   <div class="mgrid">
-    <div class="panel mcard"><div class="seg mmode" id="mmode" data-exclusive role="group" aria-label="Что показывает схема"><button type="button" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" data-mm="rest" aria-pressed="false">Когда была нагрузка</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p>
+    <div class="panel mload"><div class="seg mmode" id="mmode" data-exclusive role="group" aria-label="Что показывает схема"><button type="button" data-mm="load" aria-pressed="true">Нагрузка</button><button type="button" data-mm="rest" aria-pressed="false">Когда была нагрузка</button></div><div class="mbody" id="mbody"></div><p class="note mbleg" id="mbleg"></p>
     <div class="mresults"><div class="mlist" id="mlist"></div></div></div>
     <div class="panel" id="mdetail"></div>
   </div>
@@ -261,6 +261,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="chips seg2"><button type="button" class="chip" data-bp="91" aria-pressed="false">3 месяца назад</button><button type="button" class="chip" data-bp="365" aria-pressed="true">год назад</button><button type="button" class="chip" data-bp="all" aria-pressed="false">первым замером</button><button type="button" class="chip" data-bp="custom" aria-pressed="false">своими датами</button></div>
     <span class="pbd" id="bpd" hidden><input type="date" id="bp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="bp_t" aria-label="Конец периода"></span>
   </div>
+  <div class="bgrid">
   <section class="panel bba" id="bba" aria-labelledby="bbah" hidden></section>
   <section class="panel bwpan" aria-labelledby="bwh">
     <div class="phd"><div><h3 id="bwh">Вес</h3><p class="bwnow" id="bwnow"></p></div></div>
@@ -270,8 +271,6 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="phd"><div><h3 id="bmh">Замеры, см</h3><p class="note" id="bmnote">Последнее значение и изменение за период</p></div></div>
     <div class="mcards" id="bmc"></div>
   </section>
-  <h3 class="sub">Все записи</h3>
-  <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th class="n bxth">Другие</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
 
   <section class="panel phs" aria-labelledby="phh">
     <h3 id="phh">Фото прогресса</h3>
@@ -289,6 +288,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="phgrid" id="ph_list"></div>
     <div class="phcmp" id="ph_cmp" hidden></div>
   </section>
+
+  <section class="panel brec">
+  <div class="brech"><h3 class="sub">Все записи</h3><span id="bcount"></span></div>
+  <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th class="n bxth">Другие</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
+  <button type="button" class="pg-more" id="ball" hidden></button>
+  </section>
+  </div>
 </div></section>
 
 <section class="band" id="tab-program" hidden><div class="wrap">
