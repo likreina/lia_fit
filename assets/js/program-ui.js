@@ -591,7 +591,7 @@ const bandsOf = () => C.PR().bands || [];
 const resOf = p => programResults(p, C.WC(), {bands: bandsOf()});
 const exportReportHTML = p => `<div class="pg-export-actions" aria-label="${esc(tr('Выгрузить результаты программы'))}">
   <button type="button" class="ghost sm pgpdf" data-ppdf="${esc(p.id)}" aria-label="${esc(tr('Скачать PDF'))}">PDF</button>
-  <button type="button" class="ghost sm" data-pxlsx="${esc(p.id)}" aria-label="${esc(tr('Скачать Excel'))}">Excel</button></div>`;
+  <button type="button" class="ghost sm" data-pxlsx="${esc(p.id)}" aria-label="${esc(tr('Скачать Excel'))}">Excel</button>${shareButton(p)}</div>`;
 async function programExcel(p, button) {
   button.disabled = true;
   try {
@@ -621,6 +621,13 @@ function reportCell(row, fallback) {
   return {lines: [{t: fallback, color: undefined}, ...(row.tonPct ? [{t: t('Тоннаж: {0}', row.tonPct), size: 9.5, color: '#666666'}] : [])]};
 }
 const line = (text, extra) => ({lines: [{t: text, ...extra}]});
+// Данные картинки «Программа завершена»: тот же расчёт, что и в отчёте.
+export function shareProgramData(id) {
+  const p = progs().find(x => x.id === id);
+  const r = p && resOf(p);
+  return r ? {p, model: localProgramReport(reportModel(r, planFact(p, C.WC()))), range: {from: r.from, to: r.to}} : null;
+}
+const shareButton = p => getLang() === 'ru' && p.status === 'done' ? `<button type="button" class="ghost sm" data-share="program" data-id="${esc(p.id)}">Поделиться</button>` : '';
 function programPDF(p) {
   const r = resOf(p), M = localProgramReport(reportModel(r, planFact(p, C.WC())));
   const done = p.status === 'done';

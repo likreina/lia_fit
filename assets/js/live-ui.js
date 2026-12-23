@@ -1009,7 +1009,7 @@ function commitFinish(lease) {
     location.hash='journal';
   }
   C.onLocal();
-  C.receipt(t('Тренировка сохранена · {0} мин',mins),{label:tr('Поделиться'),fn:()=>shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
+  C.receipt(t('Тренировка сохранена · {0} мин',mins),{label:tr('Поделиться'),fn:()=>getLang()==='ru'&&C.shareWorkout?C.shareWorkout(w.id):shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
   if(prog&&(C.programCompletionReceipt||C.progDone)){
     try{(C.programCompletionReceipt||C.progDone)(prog,w);}catch{C.flash(tr('Тренировка сохранена. Проверь программу — обновить её не удалось.'));}
   }

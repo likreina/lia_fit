@@ -279,8 +279,11 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
     records:recsP.length,
     tonnageNote:S.tonUnsure?`<p class="note">${esc(t('Вне тоннажа · {0} зап. Уточни количество гантелей.',S.tonUnsure))}</p>${tonReview}`:'',
   } : null;
+  // «Поделиться»: выбрана неделя — она; иначе последняя полная неделя внутри периода.
+  const shareWeek=weekStartLocal(oWeek?oEnd:addDays(oEnd,-6-new Date(oEnd+'T00:00:00Z').getUTCDay()));
   // Панель фильтров на компьютере уезжает в заголовок: убираем старую, только когда разметка обновилась.
   const redrawn=C.setHTML($('#overview-analytics'),`${noData?'<section class="panel bwide"><h3>Здесь появится прогресс</h3><p class="note">Итоги появятся после первой тренировки.</p><button type="button" data-qa="w">Записать тренировку</button></section>':overviewControls({period:oPer,from:S.from,to:oEnd,today:td,sport:f,sports:overviewSports})}
+    ${!noData&&strengthDetails&&getLang()==='ru'&&WL.some(w=>w.date>=shareWeek&&w.date<=addDays(shareWeek,6))?`<p class="pvo-share bwide"><button type="button" class="ghost sm" data-share="week" data-week="${shareWeek}">Поделиться итогами недели</button></p>`:''}
     <div id="spt">${C.progressSports({from:S.from,to:oEnd},f,!noData,training)}</div>
     ${(!noData&&strengthDetails&&result)||weight||strengthDetails&&load?`<div class="pvo-side">${!noData&&strengthDetails?result:''}
     ${weight||strengthDetails&&load?`<div class="pvo-trends">${weight}${strengthDetails?load:''}</div>`:''}</div>`:''}
@@ -300,7 +303,7 @@ ${noData||!strengthDetails?'':`
 `}`);
   placeToolbar(redrawn);
   syncOverviewSport?.(f,overviewSports,sessionsOf(WL,ACT).reduce((by,s)=>{by[s.sport]=(by[s.sport]||0)+1;return by},{}));
-  C.setHTML($('#jheat'),noData?'':`<section class="panel bheat jheat" aria-labelledby="ohh"><div class="pvo-head-row"><h3 id="ohh">Регулярность</h3><p class="pvo-note"><span class="pvo-wide">Все виды · ${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год</span><span class="pvo-narrow">${hmN} за год</span></p></div>
+  C.setHTML($('#jheat'),noData?'':`<section class="panel bheat jheat" aria-labelledby="ohh"><div class="pvo-head-row"><h3 id="ohh">Регулярность</h3>${getLang()==='ru'&&hmN?'<button type="button" class="ghost sm" data-share="year">Поделиться</button>':''}<p class="pvo-note"><span class="pvo-wide">Все виды · ${hmN} ${plural(hmN,'тренировка','тренировки','тренировок')} за год</span><span class="pvo-narrow">${hmN} за год</span></p></div>
     <div class="hmrow"><div class="hmwrap"><svg class="hm" viewBox="0 0 ${HW*15-3} ${7*15-3}" role="img" aria-label="Календарь тренировок за год: ${hmN} тренировочных дней">${hm}</svg></div>
     <p class="hmleg" aria-label="Цвет клетки — тоннаж за день: светлее — меньше, темнее — больше"><span>меньше</span>${[.15,.4,.7,1].map(v=>`<i style="--v:${v}"></i>`).join('')}<span>больше</span></p>
     <dl class="hmst"><div><dt>в среднем в неделю</dt><dd>${esc(fmt(avgW))}</dd></div><div><dt>лучшая неделя</dt><dd>${bestWk}</dd></div><div><dt>недель подряд с целью</dt><dd>${sk}</dd></div></dl></div></section>`);
