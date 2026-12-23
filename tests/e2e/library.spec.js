@@ -1,4 +1,4 @@
-import {test, expect, DATA, withToken} from './fixtures.js';
+import {test, expect, DATA, withToken, chooseMuscles} from './fixtures.js';
 
 test.describe('справочник', () => {
   test('показывает все упражнения, сделанные выделены', async ({page, repo, errors}) => {
@@ -70,7 +70,7 @@ test('схема тела: нажатие на мышцу выбирает её,
   await page.locator('#lbody [data-bm=glutes]').first().click();
   await expect(page.locator('#lmus [data-lm=glutes]')).toHaveAttribute('aria-pressed', 'false');
   await page.goto('/app/#muscles');
-  await page.locator('#mper [data-per=all]').click();
+  await chooseMuscles(page, 'all');
   expect(await page.locator('#mbody .bm.hot').count()).toBeGreaterThan(20);
   await page.locator('#mbody [data-bm=hams]').first().click();
   await expect(page.locator('#mdetail h3').first()).toHaveText('Бицепс бедра');

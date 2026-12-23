@@ -153,7 +153,7 @@ for(const [lang,before,after,dateName,weightNumber,startingWidth,startingHeight]
       // The existing neighboring measurement dialog keeps its own return target.
       await page.goto('/test/app/#body');
       await expect(page.locator('#splash')).toHaveCount(0);
-      const add=page.locator('#add');
+      const add=page.locator('#badd');
       await add.press('Enter');
       const measurement=page.locator('#bv');
       await expect(measurement).toBeVisible();

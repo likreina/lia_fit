@@ -157,3 +157,27 @@ export async function chooseGrowth(page, value) {
   await select.selectOption(value);
   return select;
 }
+
+// Период «Мышц»: на телефоне это список, на широких экранах — сегменты.
+export async function chooseMuscles(page, value) {
+  await page.locator('#mlist .mrow').first().waitFor({state: 'attached'});
+  const button = page.locator(`#mper [data-per="${value}"]`);
+  if (await button.isVisible()) return button.click();
+  await page.locator('#mpsel').selectOption(value);
+}
+
+// Строка замера на телефоне: «Изменить» и «Удалить» открываются кнопкой с тремя точками.
+export async function revealRecord(page, button) {
+  await button.waitFor({state: 'attached'});
+  const all = page.locator('#ball');
+  if (await all.isVisible() && !(await button.isVisible())) await all.click();
+  if (!(await button.isVisible())) await button.locator('xpath=ancestor::tr').locator('[data-bopen]').click();
+}
+
+// Период «Веса и замеров»: на телефоне это список, на широких экранах — сегменты.
+export async function chooseBodyPeriod(page, value) {
+  const button = page.locator(`#bper [data-bp="${value}"]`);
+  await button.waitFor({state: 'attached'});
+  if (await button.isVisible()) return button.click();
+  await page.locator('#bpsel').selectOption(value);
+}

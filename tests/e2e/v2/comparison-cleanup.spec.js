@@ -29,7 +29,10 @@ test('Muscle balance follows its own period and a bodyweight exercise counts as 
   await expect(page.locator('#mhint')).toContainText('Баланс за 4 недели');
   await expect(missed).not.toContainText(/пресс/u);
   const panel=page.locator('#mdetail'), grid=page.locator('.mgrid');
-  expect(Math.abs((await panel.boundingBox()).width-(await grid.boundingBox()).width)).toBeLessThanOrEqual(1);
+  // По макету: на широком экране деталь стоит справа от списка, на узком — под ним во всю ширину.
+  const pb=await panel.boundingBox(), gb=await grid.boundingBox();
+  if(page.viewportSize().width>=1024)expect(pb.x).toBeGreaterThan(gb.x+gb.width/3);
+  else expect(Math.abs(pb.width-gb.width)).toBeLessThanOrEqual(1);
   await page.locator('#mper [data-per="7"]').click();
   await expect(page.locator('#mhint')).toContainText('Баланс за неделю');
   await expect(missed).toContainText('пресс');
@@ -51,8 +54,9 @@ test('Sparse Recovery does not reserve a second column or show a filler method c
     const {top,bottom,width}=node.getBoundingClientRect();
     return {top,bottom,width};
   }));
-  expect(b.top).toBeGreaterThanOrEqual(a.bottom);
-  expect(Math.abs(a.width-b.width)).toBeLessThanOrEqual(1);
+  // По макету: «Настроение» и колонка выводов сверху, шкалы сна и энергии — ниже во всю ширину.
+  const [mood,scales]=a.width<b.width?[a,b]:[b,a];
+  expect(scales.top).toBeGreaterThanOrEqual(mood.bottom);
   await expect(page.locator('#recoveryView .rx-method')).toHaveCount(0);
 });
 

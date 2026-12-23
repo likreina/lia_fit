@@ -282,22 +282,32 @@ const readRecoveryWell=()=>{
   if(!raw)return migrateWell(loadCycle(),null); // Read-only legacy projection, no migration write in the view.
   try{return normWell(JSON.parse(raw));}catch{return normWell(null);}
 };
+// По макету на компьютере период стоит в строке заголовка.
+const wideRecovery=matchMedia('(min-width:1024px)');
+function placeRecoveryPeriod(redrawn){
+  const root=$('#recoveryView'),head=$('#rxHead');
+  if(redrawn)head.textContent='';
+  const period=head.querySelector('.rx-period')||root.querySelector('.rx-period');
+  if(!period)return;
+  if(wideRecovery.matches)head.append(period);else root.prepend(period);
+}
 function renderRecovery(focusKey){
   const root=$('#recoveryView');if(!root)return;
   const latest=C.today(),to=recoveryEnd&&recoveryEnd<=latest?recoveryEnd:latest;
   const facts=recoveryFacts(readRecoveryWell(),loadCycle(),C.WC(),to);
   recoveryFactsLast=facts;
   if(!recoveryDay||!facts.days.some(row=>row.date===recoveryDay))recoveryDay=to;
-  C.setHTML(root,recoveryHTML(facts,recoveryDay,latest));fillRecoveryEmpty(root);
+  placeRecoveryPeriod(C.setHTML(root,recoveryHTML(facts,recoveryDay,latest)));fillRecoveryEmpty(root);
   if(focusKey){
-    const button=root.querySelector(focusKey);
+    const button=root.querySelector(focusKey)||$('#rxHead').querySelector(focusKey);
     (button&&!button.disabled?button:button?.closest('[role=group]')?.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
   }
 }
 function bindRecovery(){
   const root=$('#recoveryView');if(!root)return;
   root.classList.add('ds');
-  root.addEventListener('click',event=>{
+  wideRecovery.addEventListener('change',()=>placeRecoveryPeriod(false));
+  const onClick=event=>{
     const button=event.target.closest('button[data-rx-step],button[data-rx-day]');
     if(!button||!recoveryFactsLast)return;
     if(button.dataset.rxStep){
@@ -309,7 +319,8 @@ function bindRecovery(){
       const next=recoveryFactsLast.days[pos];if(!next)return;
       recoveryDay=next.date;renderRecovery('[data-rx-day="'+button.dataset.rxDay+'"]');
     }
-  });
+  };
+  root.addEventListener('click',onClick);$('#rxHead').addEventListener('click',onClick);
 }
 
 export function initWellness(ctx) {

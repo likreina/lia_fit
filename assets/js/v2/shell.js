@@ -163,9 +163,11 @@ export function createShell(app) {
     $('#routeCloseWorkout').hidden = !splitWorkout;
     $('#a_save').hidden = !activity || $('#aform').hidden;
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
-    $('#add').hidden = nested || (t!=='journal' && t!=='body');
+    $('#add').hidden = nested || t!=='journal';
     $('#libraryOwn').hidden = nested || t!=='library';
     $('#pvoHead').hidden = nested || t!=='sports';
+    $('#mperHead').hidden = nested || t!=='muscles';
+    $('#rxHead').hidden = nested || t!=='recovery';
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;

@@ -1,4 +1,4 @@
-import {test,expect} from '../fixtures.js';
+import {test,expect, revealRecord} from '../fixtures.js';
 
 const date='2026-12-10',id='qa-extent-a';
 const text={
@@ -28,6 +28,7 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     const entry={id,date,w:61.876,waist:68.125,hips:null,thigh:null,n:'QA исходная заметка'};
     await setup(page,repo,{width,height,lang,theme,entry});
     const [title,saveText,thighName]=text[lang],opener=page.locator('#btb [data-be="'+id+'"]');
+    await revealRecord(page,opener);
     await opener.press('Enter');
     const dialog=page.locator('#bv'),form=dialog.locator('#bform'),heading=dialog.locator('#bvt');
     const d=form.locator('#b_d'),w=form.locator('#b_w'),a=form.locator('#b_a'),h=form.locator('#b_h'),n=form.locator('#b_n');
@@ -85,6 +86,7 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     expect(await queued(page)).toEqual([{t:'bup',m:{...entry,waist:70.25,n:'QA новая заметка'}}]);
     await page.reload();await expect(page.locator('#splash')).toHaveCount(0);
     await expect(opener).toHaveCount(1);
+    await revealRecord(page,opener);
     await opener.click();await expect(a).toHaveValue(lang==='en'?'70.25':'70,25');
     await expect(n).toHaveValue('QA новая заметка');
     expect(repo.puts).toEqual([]);expect(errors).toEqual([]);
@@ -94,6 +96,7 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
 test('UX15 details remain editable; failed local write keeps the validated edit open',async({page,repo,errors})=>{
   const entry={id,date,w:null,waist:70.125,hips:null,thigh:null,n:'',calf:31.567,arm:29};
   await setup(page,repo,{width:390,height:844,lang:'ru',theme:'light',entry});
+  await revealRecord(page,page.locator('[data-be="'+id+'"]'));
   await page.locator('[data-be="'+id+'"]').click();
   const editor=page.locator('#bv'),save=editor.locator('[type=submit]'),arm=editor.locator('#bx_arm');
   await expect(editor.locator('#bmore')).toHaveAttribute('open','');

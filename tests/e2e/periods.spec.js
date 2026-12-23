@@ -1,4 +1,4 @@
-import {test, expect, withToken, DATA, revealProgressSubnav,choosePeriod,chooseGrowth} from './fixtures.js';
+import {test, expect, withToken, DATA, revealProgressSubnav,choosePeriod,chooseGrowth, chooseMuscles} from './fixtures.js';
 import {resolve} from '../../assets/js/exercises.js';
 
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
@@ -30,7 +30,7 @@ test('рост силы за свои даты — в списке только 
 
 test('мышцы и обзор: свои даты', async ({page, repo, errors}) => {
   await page.goto('/app/#muscles');
-  await page.locator('#mper [data-per=custom]').click();
+  await chooseMuscles(page, 'custom');
   await page.locator('#mp_f').fill('2026-10-01');
   await page.locator('#mp_t').fill('2026-10-31');
   await page.locator('#mp_t').dispatchEvent('change');

@@ -8,9 +8,9 @@ const workouts=['2026-12-01','2026-12-02','2026-12-03','2026-12-07'].map((date,i
   id:'qa-recovery-'+i,date,gym:'Synthetic gym',items:[{ex:i===3?'Подтягивания в гравитроне':'Ягодичный мост',s:1,r:8,w:42}],
 }));
 const strings={
-  ru:['Обозначения графика','Чем выше точка, тем лучше самочувствие','Пропуски не учитываем','Тренировка','Сила по фазам цикла','Фаза','% от лучшего','Тренировок','Менструальная','Фолликулярная','Мало данных','Предыдущий день'],
-  en:['Chart legend','Height: poor → excellent','Missing entry, not zero','Workout','Strength by cycle phase','Phase','% of best result','Workouts','Menstrual','Follicular','Not enough data','Previous day'],
-  de:['Diagrammlegende','Höhe: schlecht → ausgezeichnet','Kein Eintrag, nicht null','Training','Kraft nach Zyklusphase','Phase','% vom Bestwert','Trainings','Menstruation','Follikelphase','Nicht genügend Daten','Vorheriger Tag'],
+  ru:['Обозначения графика','Чем выше точка, тем лучше самочувствие. Пропуски не учитываются.','Пропуски не учитываем','тренировка','Сила по фазам цикла','Фаза','% от лучшего','Тренировок','Менструальная','Фолликулярная','Мало данных','Предыдущий день'],
+  en:['Chart legend','Height: poor → excellent. Missing entry, not zero.','Missing entry, not zero','workout','Strength by cycle phase','Phase','% of best result','Workouts','Menstrual','Follicular','Not enough data','Previous day'],
+  de:['Diagrammlegende','Höhe: schlecht → ausgezeichnet. Kein Eintrag, nicht null.','Kein Eintrag, nicht null','training','Kraft nach Zyklusphase','Phase','% vom Bestwert','Trainings','Menstruation','Follikelphase','Nicht genügend Daten','Vorheriger Tag'],
 };
 
 for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,844],['de','dark',320,568]]){
@@ -30,7 +30,8 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
     const sx=strings[lang],rx=page.locator('#recoveryView');
     const legend=rx.getByRole('list',{name:sx[0]});
-    await expect(legend.getByRole('listitem')).toHaveText(sx.slice(1,4));
+    await expect(legend.getByRole('listitem').last()).toHaveText(new RegExp(sx[3],'i'));
+    await expect(rx.locator('.rx-mood-note')).toHaveText(sx[1]);
     const chart=rx.locator('.rx-card .rx-bars').first();
     await expect(chart.locator('span')).toHaveCount(28);
     await expect(chart.locator('[data-level=missing]')).toHaveCount(21);
@@ -82,8 +83,8 @@ test('Q4 · each 28-day subscale independently requires 7 marks',async({page,rep
   const sleep=page.locator('[data-rx-scale=sleep]'),energy=page.locator('[data-rx-scale=energy]');
   await expect(sleep.locator('[data-level]')).toHaveCount(28);
   await expect(sleep.locator('[data-level=missing]')).toHaveCount(21);
-  await expect(sleep).toContainText('7 / 28');await expect(sleep).toContainText('Предварительно');
-  await expect(energy).toContainText('6 / 28');await expect(energy).toContainText('Итоги появятся после недели отметок');
+  await expect(sleep).toContainText('7 из 28');await expect(sleep).toContainText('Предварительно');
+  await expect(energy).toContainText('6 из 28');await expect(energy).toContainText('Итоги появятся после недели отметок');
   await expect(energy.locator('[data-level]')).toHaveCount(0);
   expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
 });

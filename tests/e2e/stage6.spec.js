@@ -1,5 +1,5 @@
 // Этап 6: тестовый профиль, продукты производителей (Open Food Facts)
-import {test, expect, withToken, addBtn, openProfile, openProfileSwitcher} from './fixtures.js';
+import {test, expect, withToken, openProfile, openProfileSwitcher, chooseBodyPeriod} from './fixtures.js';
 
 test('тестовый профиль: свой файл data-test.json, свои данные на устройстве, возврат в свой дневник', async ({page, repo, errors}) => {
   const test = {data: null, puts: 0};
@@ -65,7 +65,7 @@ test('замеры: дополнительные поля, график «Дру
   await withToken(page);
   await page.goto('/app/#body');
   await expect(page.locator('#bmc [data-mk=calf]')).toHaveCount(0);
-  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
+  await page.locator('#badd').click();
   await page.locator('#b_d').fill('2021-01-05');
   await page.locator('#b_a').fill('66');
   await page.locator('#bmore summary').click();
@@ -74,7 +74,7 @@ test('замеры: дополнительные поля, график «Дру
   await page.locator('#bform button[type=submit]').click();
   await expect.poll(() => repo.data.body.find(m => m.date === '2021-01-05')?.calf).toBe(35);
   expect(repo.data.body.find(m => m.date === '2021-01-05').arm).toBe(29);
-  await page.locator('[data-bp=all]').click();
+  await chooseBodyPeriod(page, 'all');
   await expect(page.locator('#bmc [data-mk=calf]')).toContainText('35');
   await expect(page.locator('#btb')).toContainText('голень 35');
 });

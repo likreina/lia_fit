@@ -494,11 +494,6 @@ html[data-tab=progress] #bento { margin-block-end:0; }
 #s_kpi dd { font-size:var(--section); align-self:end; letter-spacing:normal; line-height:1.25; }
 @media(min-width:1024px) { #s_kpi { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 #s_kpi dd small { white-space:nowrap; }
-@media (min-width:901px) {
-  .mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .mgrid > #mdetail { grid-column:1/-1; }
-  .mresults { max-height:min(48dvh,32rem); overflow:auto; }
-}
 /* Профиль идёт последовательными блоками; нет короткой пустой колонки рядом с настройками. */
 #tab-profile > .wrap { max-inline-size:1240px; margin-inline:auto; }
 .profile-layout .pfgrid { max-inline-size:none; }
@@ -510,8 +505,6 @@ html[data-tab=progress] #bento { margin-block-end:0; }
 html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margin-inline:auto; }
 .profile-layout .pfgrow > label:has([data-gt]) { grid-column:1/-1; }
 #sform2 { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
-#mper { display:flex; flex-wrap:wrap; }
-#mper .chip { min-height:44px; max-width:100%; white-space:normal; }
 .profile-layout .pfspg { flex-wrap:wrap; }
 .profile-layout .pfgrow { flex:1 1 100%; min-inline-size:0; }
 .profile-layout .pfgrow select { inline-size:100%; }

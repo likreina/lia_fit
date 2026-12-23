@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction,choosePeriod} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction,choosePeriod, revealRecord} from './fixtures.js';
 import {showWorkoutTable} from './v2/ux04-test-tools.js';
 
 const lastOf = ex => {
@@ -164,6 +164,7 @@ test.describe('удаление с отменой', () => {
   test('замер можно вернуть кнопкой «Вернуть»', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#body');
+    await revealRecord(page, page.locator('#btb [data-bd]').first());
     await page.locator('#btb [data-bd]').first().click();
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length - 1);
     await page.locator('.msg button', {hasText: 'Вернуть'}).click();

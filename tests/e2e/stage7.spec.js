@@ -64,7 +64,7 @@ test('вес и замеры: блок «До и после» с силой за
   const ba = page.locator('#bba');
   await expect(ba).toBeVisible();
   await expect(ba).toContainText('Талия');
-  await expect(ba).toContainText('Сила в среднем');
+  await expect(ba).toContainText(/сила в среднем/i);
 });
 
 test('рецепт: ручные БЖУ, неизвестный продукт и дробные порции', async ({page, repo, errors}) => {
