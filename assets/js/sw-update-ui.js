@@ -4,7 +4,7 @@ export function installServiceWorkerUpdate(liveActive) {
   // D-08: новая версия включается только когда ни в одной вкладке нет незавершённой работы:
   // идущей тренировки (силовой или любой другой), открытой формы записи (черновик), введённого и не сохранённого
   // текста. Пока работа идёт — плашка «Новая версия загружена», после — кнопка «Обновить» (или само, когда вкладка скрыта).
-  const READONLY_OV=new Set(['helpv','tqv','rcv']);
+  const READONLY_OV=new Set(['gdv','tqv','rcv']);
   const busyHere=()=>liveActive()||[...document.querySelectorAll('.ov.on')].some(o=>!READONLY_OV.has(o.id))||!!document.querySelector('main input:focus,main textarea:focus');
   const bc=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('strebivo-'+(document.documentElement.dataset.channel||'stable')):null;
   if(bc)bc.onmessage=e=>{if(e.data==='busy?'&&busyHere())bc.postMessage('busy')};

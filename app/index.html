@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="../assets/css/v2/exercise-detail.css">
 <link rel="stylesheet" href="../assets/css/v2/exercise-library.css">
 <link rel="stylesheet" href="../assets/css/v2/full-form-header.css">
+<link rel="stylesheet" href="../assets/css/v2/guide.css">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp"><img src="../assets/icons/icon.svg" alt=""><b>STREBIVO</b><q id="spq"></q><i></i></div></div>
@@ -87,7 +88,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <button type="button" id="todayMore" aria-label="Настроить «Сегодня»" aria-haspopup="dialog" hidden>⋯</button>
 <button type="button" id="routeMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="routeMenu" aria-haspopup="menu" hidden>⋯</button>
 <div id="routeMenu" class="menu" role="menu" aria-labelledby="routeMore" hidden>
-  <button type="button" role="menuitem" tabindex="-1" id="routeHelp">Как пользоваться</button>
+  <button type="button" role="menuitem" tabindex="-1" id="routeHelp">Гид</button>
   <button type="button" role="menuitem" tabindex="-1" id="routeTheme">Тема оформления</button>
   <button type="button" role="menuitem" tabindex="-1" id="routeCloseWorkout" hidden>Закрыть</button>
 </div>
@@ -111,7 +112,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select><span id="strengthSortControl"></span></div>
       <label class="gonly" id="gonlyl" hidden><input type="checkbox" id="gonly"> Только из программы</label>
       <div class="list" id="list"></div>
-      <details class="ux-strength-method"><summary>Как считается</summary><p class="note">Сравниваем лучшие результаты в начале и конце периода, до трёх тренировок с каждой стороны. Для подходов до 10 повторов используем расчётный максимум, для длинных — вес на одинаковое число повторов. Без веса сравниваем повторы, в удержаниях — время.</p></details>
+      <details class="ux-strength-method"><summary>Как это считается</summary><p class="note">Сравниваем лучшие результаты в начале и конце периода, до трёх тренировок с каждой стороны. Для подходов до 10 повторов используем расчётный максимум, для длинных — вес на одинаковое число повторов. Без веса сравниваем повторы, в удержаниях — время.</p><a class="gd-how" href="#guide?a=22">Подробнее</a></details>
     </div>
     <div class="panel" id="detail"><div class="empty">Выбери упражнение слева</div></div>
   </div>
@@ -416,20 +417,36 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <button class="mi" id="impforce" type="button" hidden>Заменить дневник в облаке копией</button>
       <hr>
       <label class="mi mlang"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg></i><span>Язык</span><select id="langsel" translate="no" aria-label="Язык интерфейса · Language"></select></label>
-      <button class="mi" id="helpopen" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></i>Как пользоваться</button>
       <button class="mi mthm" id="thm2" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></i>Тема оформления</button>
       <a class="mi" href="../?home"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>Сайт STREBIVO</a>
     </div>
   </div>
+  <a class="panel gd-pfrow" id="pfGuide" href="#guide"><span>Гид</span><span aria-hidden="true">›</span></a>
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
   <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
+</div></section>
+<section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
+  <div id="gdtop"><button type="button" class="gd-back" id="gdback">‹</button><h1 tabindex="-1">Гид</h1></div>
+  <div id="gdsearch" class="gd-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="gq" autocomplete="off" enterkeyhint="search"><button type="button" id="gdclear" hidden>×</button></div>
+  <div id="gd"></div>
+</div></section>
+<section class="band" id="tab-terms" hidden><div class="wrap gd gd-termspage">
+  <a class="gd-back" href="#guide">‹ Гид</a>
+  <h1 tabindex="-1">Ответственность и условия</h1>
+  <ol>
+    <li>STREBIVO носит информационный характер и не заменяет врача и тренера.</li>
+    <li>Ответственность за свои тренировки и здоровье несёшь ты.</li>
+    <li>При заболеваниях, после операций и травм, во время беременности — сначала консультация врача.</li>
+    <li>Подсказки по весу и пометки ⚠ / ⛔ у упражнений — ориентир по твоим записям и отмеченным особенностям здоровья, а не назначение.</li>
+  </ol>
+  <p class="note">Предупреждения появляются там, где они нужны: у упражнения с риском для отмеченных особенностей здоровья и в разделе «Здоровье».</p>
 </div></section>
 </main>
 <footer class="band appfoot"><div class="wrap"><p class="note">STREBIVO не заменяет врача и тренера. <button type="button" class="lnk" data-help="terms">Подробнее</button></p></div></footer>
 </div>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
-<div id="dock"><button type="button" class="lvmini" id="lvmini" hidden><span class="lvdot" aria-hidden="true"></span><span>Тренировка идёт</span><b id="lvm_t">0:00</b><span class="sr">— развернуть</span></button><nav class="tabs" aria-label="Разделы"><div class="rail"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">STREBIVO</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#sports" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><div class="sfoot" id="sfoot"></div></div></nav></div>
+<div id="dock"><button type="button" class="lvmini" id="lvmini" hidden><span class="lvdot" aria-hidden="true"></span><span>Тренировка идёт</span><b id="lvm_t">0:00</b><span class="sr">— развернуть</span></button><nav class="tabs" aria-label="Разделы"><div class="rail"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">STREBIVO</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#sports" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><a href="#guide" id="railGuide"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.2-1.5-5-2-9-1.5v13.6c4-.5 6.8 0 9 1.4 2.2-1.4 5-1.9 9-1.4V4.5c-4-.5-6.8 0-9 1.5Zm0 0v13.4"/></svg><span>Гид</span></a><div class="sfoot" id="sfoot"></div></div></nav></div>
 <dialog id="leave" class="ds" aria-labelledby="leaveTitle">
 <h2 id="leaveTitle">Выйти без сохранения?</h2>
 <form method="dialog"><button value="stay" autofocus>Остаться</button><button value="leave" class="primary">Выйти</button></form>
@@ -531,10 +548,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     </div>
   </form>
 </div>
-<div class="ov" id="helpv" role="dialog" aria-modal="true" aria-labelledby="helpt"><div class="dlg helpd">
-  <h2 id="helpt" tabindex="-1">Как пользоваться</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <div id="helpbody"></div>
-  <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="primary" data-close>Понятно</button></div>
+<div class="ov" id="gdv" role="dialog" aria-modal="true" aria-label="Гид"><div class="dlg gd-dlg">
+  <button type="button" class="ghost gd-close" data-close aria-label="Закрыть">×</button>
+  <div class="gd" id="gdvbody" translate="no"></div>
 </div></div>
 <div class="ov" id="ivt" role="dialog" aria-modal="true" aria-labelledby="ivt_h"><div class="dlg ivd">
   <h2 id="ivt_h" tabindex="-1">HIIT</h2><button type="button" class="x" data-close aria-label="Свернуть">✕</button>

@@ -61,7 +61,7 @@ test('UX-02 · действия карточки в desktop ⋯ без дубл�
   await expect(detail.locator('.xmore summary')).toBeVisible();
   await expect(page.locator('#routeMore')).toBeVisible();
   await page.locator('#routeMore').click();
-  await expect(menu.getByRole('menuitem')).toHaveText(['Как пользоваться','Тема оформления']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Гид','Тема оформления']);
   expect(repo.puts).toHaveLength(0);
 });
 

@@ -107,7 +107,7 @@ const restAuto = () => fallback(pref('autoRest'),ls.get(AKEY)==='1')===true;
 export const STEPS = [1, 1.25, 2.5, 5];
 const stepKey = e => e.ex + '|' + (e.mc || '');
 function stepsMap() { try { return JSON.parse(ls.get(SKEY) || '{}') || {}; } catch (e) { return {}; } }
-// Таблица «снаряд → шаг по умолчанию» (её же показывает справка)
+// Таблица «снаряд → шаг по умолчанию». Та же таблица стоит в «Гиде» (материал 6), совпадение проверяет тест.
 export const STEP_TABLE = [
   ['Штанга, Смит, гакк и жим ногами с блинами', 2.5, 'блины по 1,25 кг с двух сторон'],
   ['Рычажный тренажёр с одной точкой навески', 1.25, 'один блин 1,25 кг'],
@@ -461,7 +461,9 @@ function guide(e,selected,h,pp,index) {
       else if(guide.kind!=='coach') rec=`<span class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</span>`;
     }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}<span>${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></span><span class="lv-ref-apply">${esc(tr('Подставить'))}</span></button>`;
   }
-  return [rec,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
+  // «Как это считается» — отдельной строкой под «Совет:», сама строка совета не меняется.
+  const how=rec.includes('lv-ref-rec')?`<button type="button" class="link lvhow" data-help="advice">${esc(tr('Как это считается ›'))}</button>`:'';
+  return [rec,how,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
 }
 function stepHTML(e, i, step) {
   const other = !STEPS.includes(step);

@@ -30,6 +30,8 @@
   --seg-track:light-dark(#e8e8e8,#252525);--seg-on:light-dark(#fff,#3a3a3a);
   /* уведомление — инверсия основной темы: точка статуса и действие читаются на ней */
   --toast-ok:light-dark(#48b68a,#1f7a3a);--toast-err:light-dark(#f0473a,#b42318);--toast-mute:light-dark(#aaa,#5c5c5c);--toast-act:light-dark(#ff8a80,#b42318);
+  /* «Гид»: тёмная плашка «Коротко» */
+  --short-bg:light-dark(#111,#252525);--short-ink:#fff;--short-label:#ff8a80;
   --ease:cubic-bezier(.2,0,0,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.2,0,0,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 

@@ -50,9 +50,9 @@ for(const [width,height,lang] of [[1280,800,'ru'],[1024,768,'de'],[1920,1080,'ru
       expect(geometry.controls.every(c=>c.hit),JSON.stringify(geometry)).toBe(true);
 
       await notice.locator('[data-help="terms"]').click();
-      const help=page.locator('#helpv');
+      const help=page.locator('#gdv');
       await expect(help).toBeVisible();
-      await help.locator('button.x[data-close]').click();
+      await help.locator('.gd-close').click();
       await expect(help).toBeHidden();
       await expect(pane).toBeVisible();
       await expect(pane.locator('#tqill')).toBeVisible();

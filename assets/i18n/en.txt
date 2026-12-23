@@ -1634,7 +1634,6 @@ Exhale on the effort, inhale on the return.
 buckwheat, cottage cheese, 4601234567890
 🧪 Test profile
 Product, brand or barcode
-How to use
 Branded products come from the open Open Food Facts database. Values per 100 g — check the package; you can enter your own.
 The diary doesn't replace a doctor or coach. With illness, injury or during pregnancy — consult a doctor first.
 , cm
@@ -2190,22 +2189,13 @@ Nothing: entries are saved in the browser on this device right away. To see them
 · strength {0}
 Cable, crossover
 Cable machine
-“Progress” shows how strength and training volume change across phases and with how you feel.
-Tap “Finish”, check the number of marked sets and choose “Finish and save”. To leave without saving, tap the workout name at the top and choose “Exit without saving”.
-At the end of the program you get a summary: workouts done, how weights grew and what was substituted.
 For exercises with two dumbbells or on one leg, you log the weight of one. Tonnage and totals count both sides.
 Restore suggestion: {0} kg
 Weight is logged {0} and counted twice in tonnage
-All sets the same? Tap “Enter all sets at once” and type “3 × 10 at 40”, or tap “Mark all sets”.
 All sets in one line
-Choose 1, 1.25, 2.5 or 5 kg. Need another number, like 0.5 or 4.5? Tap “Other” and type it.
 Leave without saving
 Up
-Yes, if sync is off and there is no backup. So turn on sync or download a backup now and then.
-Cycle data is stored encrypted. The forecast is a guide, not a medical conclusion.
 The diary adds only new entries; existing ones won’t be duplicated.
-Does the diary replace a coach or a doctor?
-The diary remembers the step for each exercise separately.
 Other exercises
 Other
 With sync on, there’s nothing to move by hand: your data appears on any device after you sign in.
@@ -2213,43 +2203,23 @@ More: {0}
 Close tip
 Logged: {0} × {1}{2}
 Log steps
-Entries are saved in this browser right away. No internet needed.
-Each day you can mark how you feel, symptoms and flow. After marking you’ll see “Saved”.
-Each day “Today” shows the planned workout. Tap “Start today’s workout”.
 How do you feel today?
 How do you feel?
 Step by equipment
 You can save the sets that have reps filled in, or leave without saving.
 On the new device open the diary, tap “⋯” → “Restore backup” and pick this file.
-On your phone, add the diary to the home screen: “Share” → “Add to Home Screen” (iPhone) or browser menu → “Add to Home screen” (Android).
-“Today” shows your cycle day and a workout tip based on the phase and how you feel.
-Tap “Upload program”: an Excel file, a photo or text from a message.
-Tap “Start workout” on “Today” or in “Workouts → Log”.
 Tap “⋯” in the header → “Backup”. A .json file with all entries downloads.
-Find a food by name or scan the barcode with your camera.
-Find the exercise with search. The weight fills in from past workouts; below the table you see where the number came from.
 Get started
-Not sure what to cook? See “Recipe picks”. The “Fits what’s left” filter shows what fits your daily target.
 Didn’t get that. Example: 3 × 10 at 40
-Don’t want the cycle on the main screen? Tap “Hide”. Turn it back on with “Show cycle day” in “Profile → Cycle”.
-Machine taken? Tap “⋯” next to the exercise → “Replace”. The swap shows as “instead of: …” in the workout, the log and the program summary.
-No. With illness, injury or during pregnancy, talk to a doctor first.
 Nothing to mark — enter reps
 No sets marked
 Down
 Nothing found. Try another word.
-Calorie and protein targets come from your questionnaire. Change your goal in “Profile”.
 OK
 Volume per workout
-One-rep max: the weight you can lift once. The diary estimates it with a formula from sets of up to 10 reps, so different weights and reps can be compared.
-Answer the questionnaire: height, weight, goal, workouts per week. You can change them in “Profile”.
 Rest paused
 Rest stopped
 Rest resumed
-Open “Food” and tap “Add food”.
-Open “Profile → Cycle” and mark when your last period started.
-Open “Workouts → Program” and choose “Coach’s program”.
-How does the diary know which weight to suggest?
 Cancel workout
 Cancel the workout?
 Mark all sets
@@ -2262,14 +2232,7 @@ By how you felt on the workout day
 By cycle phase
 No reps entered anywhere, nothing to save yet.
 Tip
-Set done? Tick it. Start rest with “Rest”: 60, 90 or 120 seconds; you can pause the timer or add 30 seconds.
-Search help
-Try things safely in a test profile: tap the profile name in the header → “Test profile”. It doesn’t change your main diary.
-Why “kg per arm”?
-Check how the diary read the program and fix it if needed. Then tap “Save”.
 Program “{0}”
-Will my data be lost if I clear the browser?
-You can add a past workout later: “Log” → “More ⋯” → “Add a past workout”.
 Past programs
 Backup and moving
 Plate-loaded lever machine with one loading peg
@@ -2282,7 +2245,6 @@ Bodyweight, band, everything else
 Custom step, kg
 Strength is the estimated max as a percentage of your best in the same exercise (sets up to 10 reps). Volume is weight × reps × sets. This is an observation from your entries, not a rule.
 Hide
-It looks at past workouts: the best set with the same reps or more. If last time every set had 2 reps to spare, it suggests one step heavier. With no matching sets, it works from the estimated max.
 Equipment
 Saved: {0}
 For reference: {0}{1} — {2}. That’s another gym or machine, so weights aren’t filled in.
@@ -2291,20 +2253,16 @@ Current program{0}
 Workout moved to drafts
 The workout won’t go into the log. Right after cancelling you can bring it back.
 Workout cancelled
-Enter grams; calories, protein, fat and carbs are calculated for you.
 No program exercises done yet
 Cell colour is the day’s tonnage: lighter is less, darker is more
 Cycle hidden. Turn it back on in “Profile → Cycle”
 Cycle, feeling and workouts
 FAQ
-What is 1RM?
-To have the same data on your phone and computer, turn on sync: tap the dot next to “Saved” in the header.
 Step
 Step {0} kg
 Weight step
 Weight step for “{0}”
 Default step
-The step is how many kilograms − or + changes the weight. The “Step” button is above the sets table.
 Step must be from 0.5 to 50 kg
 Barbell, Smith, hack squat and plate-loaded leg press
 1.25 kg plates on both sides
@@ -2364,17 +2322,13 @@ STREBIVO is an information site. You are responsible for your training and healt
 · {0} intensity
 · pace {0}{1}
 · holds {0}
-Questionnaire, saving, phone and computer
 Pool
 Running and walking
-Running, cycling, skiing: segments are distance and time. Pace is calculated for you. Pool: pool length, stroke and segments, pace per 100 m.
-Running, swimming and other sports
 No coach
 Most rounds:
 In the diary {0} {1}, last {2}
 In holds
 Cycling
-Weight, 1RM, “per arm”, data safety
 Sports
 Round and rest time as mm:ss, e.g. 3:00
 Time in minutes or as mm:ss, e.g. 25:30
@@ -2383,14 +2337,11 @@ Distance
 Distance and time
 Other sport
 Combat sports
-Combat sports: number of rounds, their length and rest. Yoga and stretching: poses and how long you hold each.
 Have a coach
 More actions for the workout on {0}
 No entries in 4 weeks.
-Upload a plan and follow it
 Winter sports
 Intervals
-Results for each sport, best results and goals are in “Progress → Strength”, below the exercise list.
 Total {0}
 Total {0} in holds
 Total {0} with rest
@@ -2404,27 +2355,19 @@ Best pace per 100 m
 Best pace:
 Metres
 Multisport
-How much − and + change the weight
 Load is minutes × RPE (how hard on a 1–10 scale). Counted for workouts with RPE.
-Tap “Log workout” and choose a sport. Strength opens the usual workout; other sports open a form with the right fields.
 Gym names saved
 For example, 2 km non-stop
 For example, 5 km in 25 minutes
 For example, squat 60 kg for 5 reps
 At least one sport is needed
 Experience:
-Entries, phases, tips
 Mark everything you do. Each sport has its own workout fields and its own progress.
-Mark your sports in “Profile”: each has its own experience, frequency, coach and goal.
-Mark how hard it was, from 1 to 10. Together with duration this gives the workout load.
 Segments
-Segments, pace, rounds, poses
-Sets, weight, rest, finishing
 Pose or exercise
 Poses and holds
 Attempts
 Check the fields:
-Foods, barcode, recipes
 Average heart rate
 Racket sports
 Burn
@@ -3536,16 +3479,6 @@ Training, nutrition and measurements
 Nutrition and measurements only
 No workouts match this filter
 # Current-product support instructions
-Backups and deleting data
-Go to Profile → ⋯ → Backup. Keep the JSON file somewhere safe: it may contain personal data. The backup does not include progress photos.
-To restore your log, choose Restore backup. Review what will change, then choose Replace or Cancel. This replaces your entries rather than merging them.
-Before clearing site data in your browser, download a backup and save any photos you want to keep separately. Clearing site data removes this browser’s local data, including unsynced changes, but does not delete copies on other devices or in GitHub.
-Export, restore, clear browser data
-If something isn’t working
-You don’t need to sign in to use the local log. To sync, go to Profile → Data and sync → Sync settings. Enter your GitHub token only there.
-When reporting an issue, include the screen, steps, expected and actual results, browser and device. If possible, demonstrate the issue in the test profile.
-Do not send tokens, passwords, backup files or personal entries. Before sharing a screenshot, hide personal information and any URL containing a token.
-Sync and safe issue reporting
 Movement
 No records in the journal yet.
 # UX23 · Screenshot disclosure
@@ -3616,3 +3549,6 @@ No access to {0}. Give the key access; changes stay on this device for now
 For assisted pull-ups and push-ups
 Under the foot
 Under the knee
+Guide
+How it’s calculated ›
+How it’s calculated
