@@ -151,7 +151,7 @@ export function renderProfile() {
   C.setHTML($('#pf_settings'), `
   ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>
-    <p class="note">Итоги программы смотри в «Тренировки» → «Программы» → «Результаты». Сводка за даты есть в журнале.</p>
+    <p class="note">Итоги программы — в «Тренировки» → «Программы» → «Результаты». Сводка за даты — в журнале.</p>
     <p class="ovl" id="pf_wgl">Цель на неделю, тренировок</p>
     <div class="chips pfchips" role="group" aria-labelledby="pf_wgl">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="chip" data-pfwg="${n}" aria-pressed="${n === wg}">${n}</button>`).join('')}</div>
     <p class="ovl" id="pf_advice_l">Совет по весу</p>
