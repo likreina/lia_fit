@@ -121,7 +121,9 @@ export function renderPicks() {
   let L = DB.filter(r => (q ? (norm(r.n).includes(q) || r.i.some(([n]) => norm(n).includes(q))) : r.m.includes(code)) && (!pTag || r.tags.includes(pTag)) && (!pTime || r.t <= pTime) && !r.alg.some(a => pNo.has(a)) && !(pNo.size && r.unk.length));
   const all = L.length;
   if (pFit && left != null) L = L.filter(r => r.T.kcal <= left);
-  L.sort((a, b) => b.T.p / b.T.kcal - a.T.p / a.T.kcal);
+  // Сначала порции с белком от 30 г (как он показан на карточке), внутри групп — по доле белка в калориях.
+  const hearty = r => Math.round(r.T.p) >= 30;
+  L.sort((a, b) => hearty(b) - hearty(a) || b.T.p / b.T.kcal - a.T.p / a.T.kcal);
   const lt = left == null ? '<p class="note">Задай норму калорий в «Дневнике питания» — подборка покажет, что помещается в остаток дня.</p>'
     : left <= 0 ? '<p class="rleft">На сегодня норма набрана. Если голодно — выбирай лёгкие перекусы.</p>'
       : `<p class="rleft">Осталось на сегодня: ${kc(left)} ккал</p>`;

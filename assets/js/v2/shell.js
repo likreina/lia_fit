@@ -174,6 +174,8 @@ export function createShell(app) {
     // «Дневник питания · Desktop»: свой заголовок, день под ним и кнопка справа.
     const diary = !nested && t==='food' && desktop.matches;
     $('#foodSub').hidden = $('#foodAddHead').hidden = !diary;
+    const progHead = !nested && t==='program' && desktop.matches;
+    $('#progSub').hidden = $('#progAddHead').hidden = !progHead;
     const recipeHead = !nested && t==='recipes' && desktop.matches;
     $('#recipeAddHead').hidden = !recipeHead || !document.querySelector('#frec [data-rnew]');
     placeAdd(t);
