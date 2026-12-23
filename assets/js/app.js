@@ -35,7 +35,7 @@ import {initMuscles,renderMuscles,openMV} from './muscles-ui.js';
 import {initBody,renderBody,openB} from './body-ui.js';
 import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
-import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo} from './program-ui.js';
+import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo,openProgramStart} from './program-ui.js';
 import {allScheduleEntries} from './sport-schedule.js';
 import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './live-ui.js';
 import {createJournalWorkoutActions} from './v2/journal-workout-actions.js';
@@ -197,7 +197,7 @@ mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):pickSport('past');
 const pickSport=bindWorkoutSportPicker({
   query:$,getProfile:()=>PR,getWorkouts:()=>W,setHTML,openOv,closeOv,liveActive,openLive,
-  openStrengthForm:()=>openEd(null),startLive,newAct,
+  openStrengthForm:()=>openEd(null),startLive:()=>{if(liveActive()||!openProgramStart())startLive()},newAct,
 });
 bindJournalEntryActions({query:$,getSport:()=>jSp,canWrite:()=>canWrite,pickSport});
 {let lastY=0;const compactButton=()=>{const y=scrollY+$('#appView').scrollTop,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-16||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y};

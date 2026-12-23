@@ -775,3 +775,16 @@
   #iev .iefoot button, #pnv .acts button, #djv .dfoot .acts button { width:100%; }
   #iev .iefoot [type=submit], #pnv .acts [type=submit], #djv .dfoot .acts #dj_go, #djv .dfoot .acts #dj_ok { order:-1; }
 }
+
+/* «Попап · По программе». */
+#bypr .bysub { margin:0; }
+#bypr .bydays { display:flex; flex-wrap:wrap; gap:var(--s1,8px); margin-block:var(--s2,12px); }
+#bypr .bydays .chip { min-height:var(--tap,44px); padding-inline:var(--s2,12px); border:1px solid var(--line); border-radius:var(--r-pill); background:var(--card); color:var(--ink); }
+#bypr .bydays .chip[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+#bypr .bycard { display:flex; flex-direction:column; padding:var(--s2,12px); border-radius:var(--r); background:var(--soft); }
+#bypr .bycard small, #bypr .bylist small { color:var(--mute); font-size:var(--fs-13); }
+#bypr .bylist { margin:var(--s2,12px) 0 0; padding:0; list-style:none; }
+#bypr .bylist li { display:flex; flex-direction:column; padding-block:var(--s1,8px); border-bottom:1px solid var(--line); }
+#bypr .byacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); margin-top:var(--s2,12px); }
+#bypr .byacts button { min-height:var(--tap,44px); }
+#bypr .byfree { border-color:transparent; background:none; color:var(--acc-ink); }

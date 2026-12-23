@@ -15,6 +15,7 @@ import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
 import {stepFor} from './live-ui.js';
 import {addDays} from './cycle.js';
+import {todayPlanSheet} from './v2/today-plan-sheet.js';
 import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, restDaysOf, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';
 import {sportScheduleEntries} from './sport-schedule.js';
 import {sportPlanContract} from './sport-plan.js';
@@ -109,6 +110,7 @@ export function initProgram(ctx) {
     openDraft(parseProgram(rowsFromText(t)), 'text', 'Программа из сообщения');
   });
   $('#tab-program').addEventListener('click', onClick);
+  bindProgramStart();
   $('#pnform').addEventListener('submit', e => { e.preventDefault(); const name = $('#pn_name').value.trim().slice(0, 60), coach = $('#pn_coach').value.trim().slice(0, 60);
     if (!name) { $('#pn_err').textContent = 'Введи название'; $('#pn_name').focus(); return; }
     upd(pnId, x => { const y = {...x, name}; if (coach) y.coach = coach; else delete y.coach; return y; }); C.closeOv($('#pnv')); C.receipt('Сохранено'); });
@@ -427,6 +429,57 @@ function sportScheduleHTML(profile,can) {
       <div class="acts"><button class="primary" type="submit" value="save">${selected?'Сохранить дату':'Запланировать тренировку'}</button>
       ${selected?`<button class="ghost" type="submit" value="clear" formnovalidate>Снять дату</button><button class="ghost" type="button" data-sport-slot-new>Новая дата</button>`:''}</div></form>`:''}
   </section>`;
+}
+// «Попап · По программе»: выбор дня перед стартом. День по расписанию выбран заранее;
+// выбранный день записывается в свой слот программы тем же startNext, что и остальные старты.
+let byDay = null, planSheet = null;
+export function openProgramStart() {
+  const p = activeProgram();
+  if (!C?.canWrite() || (C.PR().mode || 'self') !== 'program' || !p || !nextSlot(p)) return false;
+  const todayDate = C.today();
+  const scheduled = scheduledProgramEntries(C.PR()).find(e => e.date === todayDate && pendingPlanSlot(p, e));
+  byDay = (scheduled || nextSlot(p)).d;
+  drawProgramStart();
+  C.openOv($('#bypr'));
+  $('#byprt').focus({preventScroll: true});
+  return true;
+}
+function byproSlot(p) {
+  const week = nextSlot(p).w;
+  return pendingPlanSlot(p, {w: week, d: byDay}) ? {w: week, d: byDay} : null;
+}
+function drawProgramStart() {
+  const p = activeProgram(), next = nextSlot(p), slot = byproSlot(p), s = slot || {w: next.w, d: byDay};
+  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
+  const rows = previewForSlot(p, s, items).rows;
+  const counts = items.map((_, i) => planAt(p.days[s.d].items[i], s.w).s), light = deloadSets(p, s.w, s.d);
+  const even = counts.every(n => n === counts[0]) ? counts[0] : 0, n = items.length;
+  C.setHTML($('#bypr_body'), `<p class="note bysub"><span translate="no">${esc(p.name)}</span>${p.coach ? ` · <span>${esc(tr('тренер'))}</span> <span translate="no">${esc(p.coach)}</span>` : ''}</p>
+    <div class="chips bydays" role="group" aria-label="День программы">${p.days.map((_, d) => `<button type="button" class="chip" data-byday="${d}" aria-pressed="${d === byDay}">${esc(t('День {0}', d + 1))}</button>`).join('')}</div>
+    <div class="bycard"><b>${esc(t('Неделя {0}', s.w))} · ${esc(t('День {0}', s.d + 1))}${light ? ` · ${esc(tr('разгрузка'))}` : ''}</b><small>${n} ${esc(plural(n, 'упражнение', 'упражнения', 'упражнений'))}${even ? ` · ${esc(t('по {0} {1}', even, plural(even, 'подход', 'подхода', 'подходов')))}` : ''}</small></div>
+    <ul class="bylist">${items.slice(0, 3).map((it, i) => `<li><span translate="no">${esc(it.ex)}</span><small><span translate="no">${esc(String(it.plan).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2'))}</span>${(w => Number.isFinite(w) ? ` · ${esc(t('совет: {0} кг', fmt(w)))}` : '')(rows[i].weight ?? rows[i].guide?.w)}</small></li>`).join('')}</ul>
+    ${n > 3 ? `<p class="bymore">${esc(t('+ ещё {0} {1}', n - 3, plural(n - 3, 'упражнение', 'упражнения', 'упражнений')))}</p>` : ''}
+    ${slot ? '' : '<p class="note">Этот день на этой неделе уже записан.</p>'}`);
+  $('#bypr_start').disabled = !slot;
+}
+function bindProgramStart() {
+  // Лист внутри окна: всё вне открытого окна недоступно для нажатий.
+  planSheet = todayPlanSheet('byprPlanSheet', $('#bypr'));
+  $('#bypr').addEventListener('click', e => {
+    const day = e.target.closest('[data-byday]');
+    if (day) { byDay = +day.dataset.byday; drawProgramStart(); $(`#bypr [data-byday="${byDay}"]`).focus({preventScroll: true}); return; }
+    const b = e.target.closest('button'), p = activeProgram();
+    if (!b || !p) return;
+    const slot = byproSlot(p);
+    const start = () => { if (!slot) return; C.closeOv($('#bypr'), false, true); startNext(slot); };
+    if (b.id === 'bypr_start') start();
+    else if (b.id === 'bypr_free') { C.closeOv($('#bypr'), false, true); C.startLive(); }
+    else if (b.id === 'bypr_plan') {
+      const s = slot || {w: nextSlot(p).w, d: byDay};
+      const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
+      planSheet.show(previewForSlot(p, s, items), slot ? start : null, b);
+    }
+  });
 }
 export function openScheduledProgramWorkout(key, date) {
   if (!C?.canWrite()) return false;

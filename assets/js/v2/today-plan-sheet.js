@@ -34,21 +34,22 @@ function planList(rows) {
   return list;
 }
 
-export function todayPlanSheet() {
+export function todayPlanSheet(sheetId=id,host=document.body) {
   if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function') return ()=>{};
   const sheet=document.createElement('dialog');
-  sheet.id=id;
+  sheet.id=sheetId;
   sheet.className='ds';
-  sheet.setAttribute('aria-labelledby','todayPlanTitle');
+  const titleId=sheetId+'Title';
+  sheet.setAttribute('aria-labelledby',titleId);
   sheet.innerHTML=`<div class="today-plan-content"><span class="today-plan-grab" aria-hidden="true"></span>
-    <div class="today-plan-heading"><div><h2 id="todayPlanTitle" tabindex="-1" translate="no"></h2><p class="note"></p></div>
+    <div class="today-plan-heading"><div><h2 id="${titleId}" tabindex="-1" translate="no"></h2><p class="note"></p></div>
     <button type="button" class="today-plan-close ghost" aria-label=""></button></div>
     <div class="today-plan-rows"></div><button type="button" class="today-plan-start primary"></button></div>`;
-  document.body.append(sheet);
+  host.append(sheet);
   const title=sheet.querySelector('h2'), meta=sheet.querySelector('.note');
   const closeButton=sheet.querySelector('.today-plan-close'), startButton=sheet.querySelector('.today-plan-start');
   const rows=sheet.querySelector('.today-plan-rows');
-  let source=null, opener=null, preview=null, digest='', backdrop=false, pointer=false;
+  let source=null, opener=null, preview=null, digest='', backdrop=false, pointer=false, custom=null;
   function close(restoreFocus) {
     if(!sheet.open)return;
     if(restoreFocus&&pointer)opener?.setAttribute('data-pointer-restore','');
@@ -58,8 +59,11 @@ export function todayPlanSheet() {
   }
   function open(event) {
     if(sheet.open||!preview||!source?.isConnected||!opener?.isConnected)return;
-    pointer=event.detail>0;
+    custom=null;pointer=event.detail>0;
     const start=source.closest('.ovplan')?.querySelector('[data-pgstart]');
+    fill(preview,!!start&&!start.disabled);
+  }
+  function fill(preview,canStart){
     title.textContent=preview.title;
     const coach=preview.coach?[document.createTextNode(` · ${t('Тренер:')} `),textNode('span',preview.coach)]:[];
     if(coach.length)coach[1].translate=false;
@@ -69,7 +73,7 @@ export function todayPlanSheet() {
     closeButton.textContent='×';
     closeButton.setAttribute('aria-label',t('Закрыть'));
     startButton.textContent=t('Начать тренировку');
-    startButton.hidden=!start||start.disabled;
+    startButton.hidden=!canStart;
     rows.replaceChildren(planList(preview.rows));
     sheet.showModal();
     title.focus({preventScroll:true});
@@ -90,6 +94,7 @@ export function todayPlanSheet() {
   });
   startButton.addEventListener('click',()=>{
     if(!sheet.open)return;
+    if(custom){const run=custom;close(false);run();return}
     const start=source?.isConnected&&source.closest('.ovplan')?.querySelector('[data-pgstart]');
     if(!start||start.disabled||document.querySelector('#lv.on')){close(true);return}
     close(false);
@@ -97,7 +102,7 @@ export function todayPlanSheet() {
     start.click();
   });
   window.addEventListener('hashchange',()=>close(false));
-  return (bento,plan)=>{
+  const sync=(bento,plan)=>{
     const next=plan?bento.querySelector('#ovtoday .today-plan'):null;
     const signature=JSON.stringify(plan||null);
     if(next===source&&signature===digest)return;
@@ -120,4 +125,11 @@ export function todayPlanSheet() {
     source.after(opener);
     source.hidden=true;
   };
+  // Тот же лист для любого дня программы: из «По программе».
+  sync.show=(plan,onStart,from)=>{
+    if(sheet.open)return;
+    custom=onStart||null;opener=from;source=null;pointer=false;
+    fill(plan,!!onStart);
+  };
+  return sync;
 }
