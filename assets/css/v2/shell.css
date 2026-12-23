@@ -510,18 +510,7 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 .profile-layout .pfgrow select { inline-size:100%; }
 
 /* Сетка определяется данными каждой группы, а не общей длиной анкеты. */
-.profile-layout .pfcard .pfdl { margin:0; gap:var(--s1) var(--s2); }
-.profile-layout .pfcard .pfdl:not(.pf-pair) { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.profile-layout .pfcard .pf-group .pfdl { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.profile-layout .pfcard .pf-full-row { grid-column:1/-1; }
-.profile-layout .pfcard .pf-completion { margin:0 0 var(--s2); }
-.profile-layout .pfcard > h3 { margin-block:0 var(--s0); }
-.profile-layout .pf-group { border-block-start:1px solid var(--line); margin-block-start:var(--s2); padding-block-start:var(--s2); }
-.profile-layout .pf-group h4 { font-family:var(--text); font-size:var(--body); font-weight:650; line-height:1.4; margin:0 0 var(--s1); }
-.profile-layout .pf-group a {
-  color:var(--ink); display:inline-flex; align-items:center; min-block-size:var(--tap,44px);
-  text-decoration:underline; text-underline-offset:.19em;
-}
+
 .cygrid2 > .cynow { align-self:start; }
 
 /* A1.1: компактная карточка истории и независимый экран уточнений. */
@@ -584,11 +573,6 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 #main :is(h2,h3,h4) { font-weight:600; letter-spacing:0; }
 /* Profile: both group titles use ink (one was grey); «Вес и замеры» stays underlined because it is a link.
    A long label doesn't push its value off the row. */
-.profile-layout .pf-group h4, .profile-layout .pf-group h4 a { color:var(--ink); }
-.profile-layout .pfcard .pfdl { grid-auto-rows:auto; }
-.profile-layout .pfcard .pfdl > div:not(.pf-full-row) { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:var(--s0,4px); }
-.profile-layout .pfcard .pfdl > div > dt { align-self:end; }
-.profile-layout .pfcard .pfdl > .pf-full-row { grid-column:1 / -1; }
 /* Footer note starts on the same left line as the screen content on desktop (sections use 24 px there). */
 @media (min-width:1024px) {
   #appView .appfoot { padding-inline:24px; }
@@ -792,3 +776,63 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #sectionHead .sectionRow > #recipeAddHead[hidden] { display:none; }
 #foodSub { display:block; color:var(--mute); }
 #foodSub[hidden] { display:none; }
+
+/* «Профиль» по макету: карточка дневника, строки «название — значение», на компьютере две колонки. */
+.profile-layout .pfgrid { gap:var(--s2); }
+.profile-layout .pfgrid .panel { margin:0; padding:var(--s2); border:0; border-radius:var(--rl); background:var(--card); }
+.profile-layout .pfgrid h3 { margin:0 0 var(--s1); font-family:var(--text); font-size:var(--section); font-weight:700; }
+.profile-layout .pfrows { display:block; margin:0; }
+.profile-layout .pfrows > div { display:flex; justify-content:space-between; align-items:baseline; gap:var(--s2); padding:var(--s1) 0; border-block-end:1px solid var(--line); }
+.profile-layout .pfrows > div:last-child { border-block-end:0; }
+.profile-layout .pfrows dt { flex:0 1 auto; margin:0; color:var(--mute); font-size:var(--caption); }
+.profile-layout .pfrows dd { flex:1 1 0; min-width:0; margin:0; text-align:end; font-size:var(--caption); font-weight:600; overflow-wrap:anywhere; }
+.profile-layout .pfrows a { display:inline-block; min-height:24px; color:inherit; text-underline-offset:3px; }
+.profile-layout .pfprogs { justify-items:end; }
+.profile-layout .pfspl summary { padding:var(--s1); border:0; border-radius:var(--r); background:var(--card2); }
+.profile-layout .pfradio { display:grid; gap:var(--s1); }
+.profile-layout .pfradio label { display:flex; align-items:center; gap:var(--s1); min-height:var(--tap,44px); padding:var(--s0) var(--s1); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; }
+.profile-layout .pfradio label:has(:checked) { border-color:var(--ink); font-weight:600; }
+.profile-layout .pfradio input { flex:none; width:18px; height:18px; min-height:0; margin:0; accent-color:var(--ink); }
+.profile-layout .pfset .pfchips { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--s0); }
+.profile-layout .pfset .pfchips .chip { min-width:0; min-height:var(--tap,44px); padding:0; border-radius:var(--r); }
+.profile-layout .pfseg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; padding:2px; border-radius:var(--rl); background:var(--seg-track); }
+.profile-layout .pfseg label { position:relative; display:flex; align-items:center; justify-content:center; min-height:var(--tap,44px); padding:0 var(--s0); border-radius:var(--r); text-align:center; cursor:pointer; }
+.profile-layout .pfseg label:has(:checked) { background:var(--seg-on); font-weight:600; }
+.profile-layout .pfseg label:has(:focus-visible) { outline:2px solid var(--ink); outline-offset:-2px; }
+.profile-layout .pfseg input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.profile-layout .pfsw { display:flex; align-items:center; justify-content:space-between; gap:var(--s2); min-height:var(--tap,44px); margin-block-start:var(--s1); }
+.profile-layout .pfsw > span { min-width:0; }
+.profile-layout .pfgyms { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s1); }
+.profile-layout .pfgyms label { display:flex; flex-direction:row; align-items:center; gap:var(--s1); margin:0; }
+.profile-layout .pfgyms label > span { flex:none; max-width:40%; overflow-wrap:anywhere; }
+.profile-layout .pfgyms label > input { flex:1; min-width:0; }
+.profile-layout .pfgyms button { width:100%; min-height:var(--tap,44px); border:1px solid var(--ink); }
+.profile-layout .pfbands > summary { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--s1); align-items:center; min-height:var(--tap,44px); list-style:none; }
+.profile-layout .pfbands > summary::-webkit-details-marker { display:none; }
+.profile-layout .pfbands > summary h3 { grid-column:1; margin:0; font-size:var(--body); }
+.profile-layout .pfbands > summary small { grid-column:1; margin:0; }
+.profile-layout .pfbands > summary::after { content:'›'; grid-column:2; grid-row:1 / span 2; color:var(--mute); font-size:var(--section); }
+.profile-layout .pfbands[open] > summary::after { transform:rotate(90deg); }
+.profile-layout #syncPanel button { width:100%; }
+.profile-layout #syncStatus:is([data-state=pending],[data-state=error]) { padding:var(--s1); border-radius:var(--r); background:var(--soft); color:var(--ink); font-weight:600; }
+@media (max-width:1023px) {
+  .profile-layout { display:flex; flex-direction:column; align-items:stretch; }
+  .profile-layout > .pfgrid, .profile-layout > .pfgrid > :is(#pf_body,#pf_settings) { display:contents; }
+  .profile-layout > * { margin-block-end:0; }
+  .profile-layout #syncPanel { order:1; } .profile-layout .pfcard { order:2; } .profile-layout .pfsport { order:3; }
+  .profile-layout .pfmode { order:4; } .profile-layout .pffix { order:5; } .profile-layout .pfset { order:6; }
+  .profile-layout #pf_body > .panel:not(.pfcard,.pfsport) { order:7; }
+  .profile-layout .pfbands { order:8; } .profile-layout .pfstat { order:9; }
+}
+@media (min-width:1024px) {
+  .profile-layout { grid-template-columns:minmax(0,1.67fr) minmax(0,1fr); gap:var(--s3); }
+}
+.profile-layout .pfgyms { max-width:none; }
+.profile-layout .pfspl { display:grid; gap:var(--s1); }
+.profile-layout .pfspl li { border:0; }
+.profile-layout .pfrows a { display:inline-flex; align-items:center; min-height:var(--tap,44px); margin-block:-13px; }
+@media (max-width:359px) {
+  .profile-layout .pfrows > div { flex-direction:column; align-items:flex-start; gap:var(--s0); }
+  .profile-layout .pfrows dd { flex:none; text-align:start; }
+  .profile-layout .pfprogs { justify-items:start; }
+}
