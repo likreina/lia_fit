@@ -245,6 +245,11 @@ function renderDraft(resetReviewSource=false) {
     <label class="fdonly" id="pg_linkl"><input type="checkbox" id="pg_link"> <span id="pg_linkt"></span></label></li>`);
   qs.push(`<li><p class="qq">Как назвать программу?</p><label class="f qin"><span class="sr">Название</span><input id="pg_name" value="${esc(d.name)}" autocomplete="off" aria-label="Название программы"></label><label class="f qin" style="margin-top:8px">Тренер<input id="pg_coach" value="${esc(d.coach || '')}" autocomplete="off" placeholder="необязательно"></label></li>`);
   $('#pg_q').innerHTML = qs.join('');
+  // Сводка по макету: название, объём и зелёная строка, когда у всех упражнений есть пара.
+  const per = Math.max(0, ...d.days.map(x => x.items.length));
+  $('#pg_sum').textContent = [d.name, `${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')} × ${per} ${plural(per, 'упражнение', 'упражнения', 'упражнений')}`, `${d.weeks} ${plural(d.weeks, 'неделя', 'недели', 'недель')}`].filter(Boolean).join(' · ');
+  $('#pg_ok').hidden = !nItems || ask.length > 0 || getLang() !== 'ru';
+  $('#pg_ok').textContent = `✓ Все ${nItems} ${plural(nItems, 'упражнение связано', 'упражнения связаны', 'упражнений связаны')} с дневником`;
   $('#pg_more').open = unc > 0 || d.days.length <= 2;
   $('#pg_days').innerHTML = d.days.map((day, di) => `<section class="pgday" data-di="${di}">
     <div class="pgdh"><label class="f"><span class="sr">Название дня ${di + 1}</span><input class="pg_dn" value="${esc(day.name)}" aria-label="Название дня ${di + 1}"></label>

@@ -18,7 +18,7 @@ test('фото прогресса сохраняются на устройств
   await page.locator('#ph_list [data-phs]').nth(1).click();
   await expect(page.locator('#ph_cmp')).toBeVisible();
   await expect(page.locator('#ph_cmp h4')).toContainText('1 сентября → 20 ноября · 80 дней');
-  await expect(page.locator('#ph_cmp .note')).toContainText('вес');
+  await expect(page.locator('#ph_cmp .phtiles')).toContainText('вес');
   await page.locator('#ph_rng').fill('20');
   await expect(page.locator('#ph_cmp .phslide')).toHaveAttribute('style', /--x:\s*20%/);
   // после перезагрузки фото на месте, в GitHub ничего не ушло

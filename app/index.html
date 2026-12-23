@@ -525,7 +525,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="note" id="cam_n">Совмести силуэт с прошлым фото — так сравнение будет честнее.</p>
   <div class="camw"><video id="cam_v" playsinline muted></video><img id="cam_g" alt="" hidden><span class="camgrid" aria-hidden="true"></span><b class="camcd" id="cam_cd" aria-live="assertive"></b></div>
   <label class="camop"><span>Прозрачность подсказки</span><input type="range" id="cam_op" min="0" max="80" value="35"></label>
-  <div class="dfoot"><button type="button" class="ghost" id="cam_flip">↺ Другая камера</button><span class="acts"><button type="button" class="ghost" id="cam_now">Снять сразу</button><button type="button" class="primary" id="cam_go">Снять через 5 с</button></span></div>
+  <div class="dfoot camfoot"><button type="button" class="ghost" id="cam_go">Снять через 5 с</button><button type="button" class="primary" id="cam_now">Снять сразу</button><button type="button" class="lnk" id="cam_flip">↺ Другая камера</button></div>
 </div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt">
   <form class="dlg" id="form" novalidate>
@@ -734,6 +734,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></div>
 <div class="ov" id="pgv" role="dialog" aria-modal="true" aria-labelledby="pgvt"><form class="dlg pgdlg" id="pgform" novalidate>
   <h2 id="pgvt" tabindex="-1">Проверь программу</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <p class="note" id="pg_sum"></p>
+  <p class="pgok" id="pg_ok" hidden></p>
   <ol class="qs" id="pg_q"></ol>
   <details class="pgmore" id="pg_more" open><summary>Подробно: план по дням и неделям</summary>
   <div id="pg_days"></div>

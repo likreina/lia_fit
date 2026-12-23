@@ -929,3 +929,19 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #bento .skel i.big { block-size:56px; }
 .offbar { margin:var(--s1,8px) var(--s2,16px); padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); color:var(--ink); font-size:var(--fs-13); }
 .offbar[hidden] { display:none; }
+
+/* «Проверь программу», «Фото прогресса», «До и после» по макетам. */
+#pgv .pgok { margin:var(--s1,8px) 0; padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); color:var(--ink); font-weight:600; }
+#pgv .pgok[hidden] { display:none; }
+#camv .camfoot { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); }
+#camv .camfoot button { min-height:var(--tap,44px); }
+#camv .camfoot .lnk { align-self:flex-start; }
+#ph_cmp .phtiles { display:flex; gap:var(--s1,8px); margin:var(--s1,8px) 0; }
+#ph_cmp .phtiles div { flex:1; display:flex; flex-direction:column-reverse; padding:var(--s1,8px); border-radius:var(--r); background:var(--soft); }
+#ph_cmp .phtiles dt { color:var(--mute); font-size:var(--fs-13); }
+#ph_cmp .phtiles dd { margin:0; font-weight:700; }
+#ph_cmp .phpicks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+#ph_cmp .phpicks select { min-height:var(--tap,44px); inline-size:100%; }
+@media(max-width:599px) {
+  #pgform .dfoot .acts { display:flex; flex-direction:column-reverse; align-items:stretch; inline-size:100%; }
+}

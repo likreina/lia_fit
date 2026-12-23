@@ -18,11 +18,14 @@ export async function renderPhotos(){
   const cmp=$('#ph_cmp');
   if(phSel.length===2){const [a,b]=phSel.map(id=>L.find(p=>p.id===id)).sort((x,y)=>x.date<y.date?-1:1),ua=URL.createObjectURL(a.blob),ub=URL.createObjectURL(b.blob);phURLs.push(ua,ub);
     const diff=k=>{const x=near(a.date,k),y=near(b.date,k);return x&&y&&x.date!==y.date?y[k]-x[k]:null},dw=diff('w'),dwa=diff('waist'),dh=diff('hips');
-    const ch=[[dw,'вес','кг'],[dwa,'талия','см'],[dh,'бёдра','см']].filter(x=>x[0]!=null).map(([v,n,u])=>`${n} ${v>0?'+':v<0?'−':''}${fmt(Math.abs(Math.round(v*10)/10))} ${u}`);
+    const ch=[[dw,'вес','кг'],[dwa,'талия','см'],[dh,'бёдра','см']].filter(x=>x[0]!=null).map(([v,n,u])=>`<div><dt>${n}</dt><dd>${v>0?'+':v<0?'−':''}${fmt(Math.abs(Math.round(v*10)/10))} ${u}</dd></div>`);
+    const pick=(side,label,id)=>`<label class="f">${label}<select data-phpick="${side}">${L.map(p=>`<option value="${p.id}"${p.id===id?' selected':''}>${esc(dLong(p.date))}</option>`).join('')}</select></label>`;
     cmp.hidden=false;cmp.innerHTML=`<h4>${esc(dLong(a.date))} → ${esc(dLong(b.date))} · ${daysBetweenUI(a.date,b.date)} ${plural(daysBetweenUI(a.date,b.date),'день','дня','дней')}</h4>
       <div class="phslide" style="--x:50%;aspect-ratio:${b.w}/${b.h}"><img src="${ua}" alt="До: ${esc(dLong(a.date))}"><img class="phtop" src="${ub}" alt="После: ${esc(dLong(b.date))}"><span class="phline" aria-hidden="true"></span></div>
       <label class="phrange"><span class="sr">Граница между фото</span><input type="range" min="0" max="100" value="50" id="ph_rng"></label>
-      <p class="note">${ch.length?`По замерам рядом с этими датами: ${esc(ch.join(', '))}.`:'Рядом с выбранными датами нет замеров. Добавь замер или выбери другие даты.'}</p>`}
+      ${ch.length?`<dl class="phtiles">${ch.join('')}</dl>`:'<p class="note">Рядом с выбранными датами нет замеров. Добавь замер или выбери другие даты.</p>'}
+      <div class="phpicks">${pick(0,'Было',a.id)}${pick(1,'Стало',b.id)}</div>
+      <p class="note">Передвинь ползунок для сравнения. Фото остаются на этом устройстве.</p>`}
   else{cmp.hidden=true;cmp.innerHTML=''}
 }
 const daysBetweenUI=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
@@ -40,6 +43,10 @@ $('#ph_filter').addEventListener('click',e=>{const b=e.target.closest('[data-phf
 $('#ph_list').addEventListener('click',async e=>{const s=e.target.closest('[data-phs]'),d=e.target.closest('[data-phdel]');
   if(s){const id=s.dataset.phs;phSel=phSel.includes(id)?phSel.filter(x=>x!==id):[...phSel,id].slice(-2);renderPhotos()}
   else if(d){await deletePhoto(d.dataset.phdel);flash('Фото удалено');renderPhotos()}});
+$('#ph_cmp').addEventListener('change',e=>{const side=e.target.dataset.phpick;if(side==null)return;
+  const other=$(`#ph_cmp [data-phpick="${1-side}"]`).value;
+  if(e.target.value!==other){phSel=Number(side)?[other,e.target.value]:[e.target.value,other];renderPhotos().then(()=>$(`#ph_cmp [data-phpick="${side}"]`)?.focus())}
+  else renderPhotos()});
 $('#ph_cmp').addEventListener('input',e=>{if(e.target.id==='ph_rng')e.target.closest('.phcmp').querySelector('.phslide').style.setProperty('--x',e.target.value+'%')});
 $('#phform').addEventListener('submit',async e=>{e.preventDefault();const f=$('#ph_f').files[0],date=$('#ph_d').value,pose=document.querySelector('[data-php][aria-pressed=true]').dataset.php;
   $('#ph_err').textContent='';if(!f){$('#ph_err').textContent='Выбери фото';return}if(!date){$('#ph_err').textContent='Укажи дату';return}
