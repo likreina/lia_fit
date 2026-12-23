@@ -113,7 +113,7 @@ export function createWorkoutEditor({
         const last=rows.sort((a,b)=>a.date<b.date?-1:1).pop()||it;return p?{...last,w:p.w,r:p.r}:{...last}});
       openEd({...src,items},true);
       $('#qmsg').textContent=`Тренировка дня: упражнения как ${dLong(src.date)}, веса и повторы — с учётом прогрессии. Проверь и нажми «Сохранить».`;
-      $('#dt').textContent='Тренировка дня'
+      $('#dsub').hidden=true;$('#dt').textContent='Тренировка дня'
     });
   }
 

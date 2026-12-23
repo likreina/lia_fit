@@ -119,3 +119,16 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
 #form [data-workout-diff] > input:not([aria-invalid=true]),
 #form [data-workout-diff] > .dwrap input:not([aria-invalid=true]),
 #form [data-workout-diff] > .stp:not([aria-invalid=true]) { border-color:var(--warn); }
+
+/* «Прошедшая тренировка»: дата и длительность в ряд, остальное во всю ширину. */
+.full-form-content .top { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s2,16px); }
+.full-form-content .top > * { grid-column:1/-1; min-width:0; }
+.full-form-content .top > :is(:first-child,:nth-child(2)) { grid-column:auto; }
+.full-form-content .top .durbox { position:relative; display:block; }
+.full-form-content .top .durbox input { width:100%; padding-inline-end:var(--row,56px); }
+.full-form-content .top .durunit { position:absolute; inset-inline-end:var(--s1,8px); inset-block-start:50%; translate:0 -50%; color:var(--mute); }
+.full-form-content .fwatch { grid-template-columns:repeat(3,minmax(0,1fr)); }
+/* Название формы переносится целиком, «на 1 руку/ногу» не обрезается. */
+#ov .full-form-bar h2 { white-space:normal; }
+#rows .seg button[data-wt] { min-width:0; padding-inline:var(--s0,4px); font-size:var(--fs-13); white-space:normal; }
+.full-form-content .row .top2 select { flex:1 1 auto; width:100%; }

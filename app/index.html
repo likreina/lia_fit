@@ -534,9 +534,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <button class="ghost" type="submit">Сохранить</button>
     </div>
     <div class="full-form-content">
+    <p class="note" id="dsub" hidden>Силовые · записать прошедшую</p>
     <p class="note flag full-form-error" id="ferr" role="alert"></p>
     <div class="top">
       <label class="f">Дата<input type="date" id="fd" required></label>
+      <label class="f">Длительность<span class="durbox"><input id="fdur" inputmode="numeric" maxlength="3" autocomplete="off"><span class="durunit" aria-hidden="true">мин</span></span></label>
       <label class="f">Заполнить как в тренировке<select id="fc"></select></label>
       <div class="f gymf"><span class="lb" id="fgl">Зал</span>
         <div class="chips gpick" id="fgp" role="group" aria-labelledby="fgl"></div>
@@ -550,7 +552,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
       <p class="note" id="qmsg" aria-live="polite">Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.</p>
     </div>
     <div class="rows" id="rows"></div>
-    <fieldset class="lvfin fwatch"><legend>Длительность и данные с часов (по желанию)</legend><label class="f">Минут<input id="fdur" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">ккал<input id="fkc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Средний пульс, уд/мин<input id="fhr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="fhm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
+    <fieldset class="lvfin fwatch"><legend>Данные с часов (по желанию)</legend><label class="f">ккал<input id="fkc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Средний пульс, уд/мин<input id="fhr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="fhm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>
     <p class="note">Упражнения с одинаковым названием могут относиться к разным тренажёрам. Уточни зал и оборудование перед сравнением. Дробный вес можно ввести через запятую.</p>
     <div class="dfoot">
       <button type="button" id="addrow">+ Упражнение</button>

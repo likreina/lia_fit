@@ -1,5 +1,6 @@
 import {dShort,esc,gymName,wtOf} from '../core.js';
 import {workoutFormTitle} from './full-form-header.js';
+import {getLang} from '../i18n.js';
 
 // The caller owns navigation and draft identity; this module prepares the view.
 export function createManualWorkoutEditor({
@@ -8,7 +9,10 @@ export function createManualWorkoutEditor({
 }){
   return ({w,pre,editId,calendar,opener})=>{
     $('#ov').dataset.mode=editId?'edit':'create';
-    $('#dt').textContent=editId?'Изменить тренировку':workoutFormTitle();
+    // Макет «Прошедшая тренировка»: название и подпись — только для русского, пока нет переводов.
+    const past=!editId&&getLang()==='ru';
+    $('#dt').textContent=editId?'Изменить тренировку':past?'Прошедшая тренировка':workoutFormTitle();
+    $('#dsub').hidden=!past;
     $('#fd').value=editId?w.date:calendar?.date??today();
     loadWatch(w);
     const W=getWorkouts();
