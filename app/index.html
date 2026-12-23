@@ -627,14 +627,15 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </form></div>
 <div class="ov" id="mcv" role="dialog" aria-modal="true" aria-labelledby="mcvt"><form class="dlg" id="mcform" style="max-width:560px" novalidate>
   <h2 id="mcvt">Новый тренажёр</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <p class="note" id="mcgym"></p>
+  <p class="note">Чтобы веса на разных тренажёрах не смешивались в прогрессе.</p>
   <div class="mcgrid">
     <label class="f">Фирма<select id="mcb"></select></label>
     <label class="f">Вид<select id="mct"></select></label>
-    <label class="f mcwide">Модель или своё название (необязательно)<input id="mcm" autocomplete="off" placeholder="например, кроссовер у окна"></label>
+    <label class="f mcwide">Модель или своё название<input id="mcm" autocomplete="off" placeholder="например, кроссовер у окна"></label>
     <label class="f">Передаточное число<select id="mck"></select></label>
-    <label class="f">Начальный вес, кг<input id="mcbase" inputmode="decimal" autocomplete="off"></label>
+    <label class="f">Начальный вес<span class="bunit"><input aria-label="Начальный вес, кг" id="mcbase" inputmode="decimal" autocomplete="off"><i aria-hidden="true">кг</i></span></label>
   </div>
+  <p class="note" id="mcgym"></p>
   <p class="note mcsrc" id="mcsrc"></p>
   <p class="note flag" id="mcerr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="mccancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
@@ -714,12 +715,12 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <a class="btn tqyt" id="tqyt" target="_blank" rel="noopener">Смотреть технику на YouTube <span aria-hidden="true">↗</span></a>
   <section class="tqvid" aria-labelledby="tqvh">
     <h3 id="tqvh">Моё видео техники</h3>
-    <p class="note">Сними себя или попроси тренера — и сравнивай технику со временем. Видео хранится <b>только на этом устройстве</b> и никуда не отправляется.</p>
+    <p class="note">Сними себя и сравнивай технику со временем. Видео хранится <b>только на этом устройстве</b>.</p>
     <div id="tqvideo"></div>
     <label class="btn" id="tq_lbl" tabindex="0" role="button">Добавить видео<input type="file" id="tq_f" accept="video/*" hidden></label>
     <p class="note flag" id="tq_err" role="alert"></p>
   </section>
-  <p class="note">Это памятка, а не замена тренеру: если что-то болит — остановись и проверь технику со специалистом.</p>
+  <p class="note">Памятка не заменяет тренера. Если что-то болит, остановись.</p>
 </div></div>
 <div class="ov" id="pgv" role="dialog" aria-modal="true" aria-labelledby="pgvt"><form class="dlg pgdlg" id="pgform" novalidate>
   <h2 id="pgvt" tabindex="-1">Проверь программу</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>

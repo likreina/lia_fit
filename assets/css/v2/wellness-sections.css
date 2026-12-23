@@ -719,3 +719,12 @@
 #spkv #spk_sel { margin-top:var(--s2,12px); padding-top:var(--s2,12px); border-top:1px solid var(--line); color:var(--ink); }
 #spkv #spk_sel b { display:block; }
 #spkv #spk_sel small { display:block; color:var(--mute); font-size:var(--fs-13); }
+
+/* «Попап · Мышцы» и «Новый тренажёр» по макетам. */
+#mv #mvt { color:var(--mute); font-size:var(--body); font-weight:400; }
+#mv #mvt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:700; }
+#mv .mrows:not(.all) .zero { display:none; }
+#mv .mrows.all .mv-all { display:none; }
+#mv .mv-all { grid-column:1 / -1; justify-self:start; min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--acc-ink); }
+#mv :is(#mreset,#mcancel), #mcv #mccancel { border-color:transparent; background:none; color:var(--acc-ink); }
+#mcv .mcgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }

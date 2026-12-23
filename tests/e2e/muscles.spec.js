@@ -40,6 +40,7 @@ test.describe('вкладка «Мышцы»', () => {
     await expect(page.locator('#msumv')).toContainText('не хватает 20%');
     await page.locator('#mform button[type=submit]').click();
     await expect(page.locator('#merr')).toContainText('В сумме должно быть 100');
+    await page.locator('#mrows .mv-all').click(); // по макету мышцы без доли свёрнуты
     await page.locator('#mrows [data-mk=gmed]').fill('20');
     await page.locator('#mform button[type=submit]').click();
     await expect(page.locator('#mv')).toBeHidden();

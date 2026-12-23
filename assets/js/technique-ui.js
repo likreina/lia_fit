@@ -1,5 +1,6 @@
 // Техника упражнения: памятка (грузится при первом открытии), YouTube, своё видео на устройстве.
 import {esc,dLong} from './core.js';
+import {tr} from './i18n.js';
 import {EQ} from './catalog.js';
 import {placeLibraryDetail} from './v2/exercise-detail.js';
 import {renderLibraryDrilldown} from './library-ui.js';
@@ -22,6 +23,7 @@ async function renderTQVideo(){const box=$('#tqvideo'), ex=tqEx, request=++tqVid
 export async function openTQ(ex){tqEx=ex;const {techniqueOf,youtubeUrl,illOf}=await import('./technique.js');if(tqEx!==ex)return;const t=techniqueOf(ex),p=profileOf(ex,C.M()),c=catalogOf(ex),ill=illOf(ex,c?.n);
   const library=document.documentElement.dataset.tab==='library';
   $('#tqvt').textContent=ex;
+  $('#tqvt').dataset.kicker=tr('Техника');
   {const f=$('#tqill');f.hidden=!ill;if(ill){f.querySelector('a').href=ill;const im=f.querySelector('img');im.src=ill;im.alt=`${ex}: исходное и конечное положение, работающие мышцы и ключевые подсказки`}}
   $('#tqbody').innerHTML=p?bodyMap(Object.fromEntries(Object.entries(p.m).map(([k,v])=>[k,v/100])),new Set(),`Работающие мышцы: ${Object.entries(p.m).map(([k,v])=>`${MNAME[k]} ${v}%`).join(', ')}`):'';
   $('#tqinfo').innerHTML=`${c?`<p class="note">${esc(EQ[c.eq])}${c.uni?' · на одну сторону':''}${c.wt==='arm'?' · вес на руку':c.wt==='leg'?' · вес на ногу':''}</p>`:''}
