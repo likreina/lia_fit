@@ -1,5 +1,5 @@
 // A1.1 — «Сегодня» показывает вопросы, а не сотни кнопок отдельных записей.
-import {dLong,dShort,esc,fmt,sr,tonOf,workSets} from './core.js';
+import {dLong,dShort,esc,fmt,plural,sr,tonOf,workSets} from './core.js';
 import {ndApplicable,ndBulkChanges,ndGroups,ndRowKey,ndSelection,ndTargets} from './nd-clarify.js';
 import {uncertainDumbbellRows} from './summary.js';
 import {t,tr} from './i18n.js';
@@ -40,8 +40,8 @@ const options=[
 ];
 const oneName = g => g.label && g.label!==g.ex ? g.ex+' · '+g.label : g.ex;
 function renderGroups(message=''){
-  const G=current();
-  C.setHTML($('#historyReviewBody'),`<p class="note" role="status">${esc(message||(lastUndo?t('Уточнено записей: {0}',lastUndo.n):''))}</p>${lastUndo?button('Вернуть','undo'):''}`+(G.length?`<ul class="history-review-groups">${G.map((g,i)=>`<li><button type="button" class="ghost" data-history="group" data-index="${i}"><b>${esc(oneName(g))}</b><small>${esc(t('Записей: {0}',g.rows.length))} · ${esc(dates(g))}</small></button></li>`).join('')}</ul>`:`<p>${esc(tr('Не осталось записей для уточнения'))}</p>`));
+  const G=current(), total=G.reduce((n,g)=>n+g.rows.length,0);
+  C.setHTML($('#historyReviewBody'),`<p class="note" role="status">${esc(message||(lastUndo?t('Уточнено записей: {0}',lastUndo.n):''))}</p>${lastUndo?button('Вернуть','undo'):''}`+(G.length?`<dl class="history-review-tiles"><div><dt>${esc(tr(plural(G.length,'группа для уточнения','группы для уточнения','групп для уточнения')))}</dt><dd>${G.length}</dd></div><div><dt>${esc(tr(plural(total,'запись','записи','записей')))}</dt><dd>${total}</dd></div></dl><ul class="history-review-groups">${G.map((g,i)=>`<li><button type="button" class="ghost" data-history="group" data-index="${i}"><b>${esc(oneName(g))}</b><small>${esc(t('Записей: {0}',g.rows.length))} · ${esc(dates(g))}</small></button></li>`).join('')}</ul>`:`<p>${esc(tr('Не осталось записей для уточнения'))}</p>`));
   view=G;
 }
 const dateFields = () => `<div class="history-review-period">

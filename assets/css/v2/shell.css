@@ -885,3 +885,15 @@ html[data-tab=progress] #bento { gap:var(--s2); }
   #tab-program .pgdcard li > b { float:right; font-weight:400; }
   #tab-program:has(.pgtop) #pg_import:not([open]) { display:none; }
 }
+
+/* «Проверка истории»: счётчики, варианты строками, кнопки столбиком. */
+.history-review-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); margin:0 0 var(--s2,16px); }
+.history-review-tiles div { display:flex; flex-direction:column-reverse; padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); }
+.history-review-tiles dt { color:var(--mute); font-size:var(--fs-13); }
+.history-review-tiles dd { margin:0; font-size:var(--section); font-weight:700; }
+#historyReview .history-review-options { border:0; padding:0; margin-inline:0; }
+#historyReview .history-review-options label { display:flex; align-items:center; gap:var(--s1,8px); min-height:var(--tap,44px); }
+#historyReviewBody > .acts { display:flex; flex-direction:column-reverse; align-items:stretch; gap:var(--s0,4px); }
+#historyReviewBody > .acts button { min-height:var(--tap,44px); }
+#historyReviewBody > .acts [data-history=close] { border-color:transparent; background:none; color:var(--acc-ink); }
+#historyReview .history-review-groups button { border-color:var(--line); }
