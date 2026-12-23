@@ -83,6 +83,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div>
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
+<div id="pvoHead" class="ds" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
 <button class="ghost libown" id="libraryOwn" hidden type="button">Добавить своё</button>
 <button type="button" id="journalMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="tab-journal">⋯</button>
@@ -94,7 +95,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <button type="button" role="menuitem" tabindex="-1" id="routeCloseWorkout" hidden>Закрыть</button>
 </div>
 </div>
-<nav class="subnav" id="subnav" aria-label="Подразделы" hidden><button id="subToggle" class="ghost" type="button" aria-expanded="false" aria-controls="subw"><span class="sr">Подразделы</span><span id="subCurrent" translate="no"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="subw"></div></nav></header>
+<nav class="subnav" id="subnav" aria-label="Подразделы" hidden><div id="subw"></div></nav></header>
 <section class="band" id="tab-progress"><div class="wrap">
   <div class="bento" id="bento"></div>
 </div></section>
@@ -109,7 +110,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div id="gprog"></div>
   <div class="main">
     <div class="panel">
-      <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><div class="chips seg2"><button type="button" class="chip" data-gp="prog" aria-pressed="false" hidden>программа</button><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
+      <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><h3 class="pbl-phone">Рост по упражнениям</h3><select id="gpsel" aria-label="Период"><option value="prog" hidden>Программа</option><option value="91">За 3 месяца</option><option value="365">За год</option><option value="all">Все годы</option><option value="custom">Свои даты</option></select><div class="chips seg2"><button type="button" class="chip" data-gp="prog" aria-pressed="false" hidden>программа</button><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
       <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select><span id="strengthSortControl"></span></div>
       <label class="gonly" id="gonlyl" hidden><input type="checkbox" id="gonly"> Только из программы</label>
       <div class="list" id="list"></div>

@@ -19,7 +19,7 @@ test('Post208 #7: an equivalent old and new Smith entry is one history, not easi
   ]);
   assert.equal(result.items[0].vars.length, 1);
   assert.deepEqual(result.items[0].steps, []);
-  assert.equal(row.verdict, '+17 % по ≈1ПМ');
+  assert.equal(row.verdict, '+17% по ≈1ПМ');
 });
 
 test('Post208 #7: absent old Smith range is not evidence of easier conditions; an explicit change is', () => {
@@ -57,7 +57,7 @@ test('Post208 #9: heavier and more reps at the same leg-press station is progres
   const {row, result} = fixture('Жим одной ногой, тренажёр 45° с блинами', [
     {wt: 'leg', w: 7.5, r: 12}, {wt: 'leg', w: 12.5, r: 15},
   ]);
-  assert.equal(row.verdict, 'Вес в подходе: +67 % · 12 → 15 повт.');
+  assert.equal(row.verdict, 'Вес в подходе: +67% · 12 → 15 повт.');
   assert.equal(row.vars[0].change, row.verdict);
   assert.equal(result.items[0].pct, null);
   assert.equal(result.items[0].e1a, null);
@@ -67,14 +67,14 @@ test('Post208 #9: heavier and more reps at the same leg-press station is progres
 
 test('Post208 #9: trading reps for weight above the 1RM limit is not an unambiguous gain', () => {
   const {row} = fixture('Жим одной ногой, тренажёр 45° с блинами', [{w: 7.5, r: 15}, {w: 12.5, r: 12}]);
-  assert.match(row.verdict, /Вес в подходе: \+67 % · 15 → 12 повт./);
+  assert.match(row.verdict, /Вес в подходе: \+67% · 15 → 12 повт./);
 });
 
 test('Lower row reports changes in weight and reps even without estimated 1RM', () => {
   const {row, result} = fixture('Нижний блок (тренажёр)', [{w:20,r:6},{w:15,r:20}]);
-  assert.equal(row.verdict, 'Вес в подходе: −25 % · 6 → 20 повт.');
+  assert.equal(row.verdict, 'Вес в подходе: −25% · 6 → 20 повт.');
   assert.equal(row.vars[0].change, row.verdict);
-  assert.equal(row.tonPct, '+150 %');
+  assert.equal(row.tonPct, '+150%');
   assert.equal(result.items[0].pct, null);
 });
 
@@ -98,7 +98,7 @@ test('Smith: blank gym with one known location does not create a new variant', (
   assert.equal(JSON.stringify(W),before);
   assert.equal(row.vars.length,1);
   assert.equal(row.vars[0].n,3);
-  assert.equal(row.verdict,'+17 % по ≈1ПМ');
+  assert.equal(row.verdict,'+17% по ≈1ПМ');
   assert.equal(row.separate,false);
   assert.deepEqual(result.items[0].steps,[]);
   W[1].gym='другой зал';
@@ -111,7 +111,7 @@ test('same-rep facts take priority over estimates when both sessions contain the
   ]);
   assert.match(row.first,/10 кг × 20/);
   assert.match(row.last,/15 кг × 20/);
-  assert.match(row.verdict,/\+50 % рабочего веса/);
+  assert.match(row.verdict,/\+50% рабочего веса/);
   assert.doesNotMatch(row.verdict,/оценка|1ПМ/);
 });
 

@@ -1,4 +1,4 @@
-import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
+import {test, expect, withToken, startJournalWorkout,choosePeriod} from './fixtures.js';
 import {confirmLiveWorkout} from './v2/ux04-test-tools.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
@@ -16,8 +16,8 @@ test('сегодня: главная карточка сверху, быстры
   await page.goto('/app/#sports');
   await expect(page).toHaveURL(/#sports$/);
   await expect(page.locator('.trep h3')).toHaveText('Итоги периода');
-  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Время', 'Рекорды']);
-  await page.locator('#overview-period').selectOption('30');
+  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Время', 'рекордов']);
+  await choosePeriod(page,'30');
   await expect(page.locator('.pvo-goal')).toHaveText('Цель на месяц');
   await page.getByRole('link',{name:'Сегодня',exact:true}).click();
   await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');

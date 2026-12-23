@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,chooseGrowth} from '../fixtures.js';
 
 const record=(id,date,gym,w,r)=>({id,date,gym,items:[{ex:'Жим ногами 45°',w,r,s:2}]});
 const records=[
@@ -28,7 +28,7 @@ for(const [width,lang,theme,empty,weightMode] of cases){
     const root=page.locator('#detail'), series=root.locator('[data-ser]');
     const north=series.filter({hasText:'Север'}), south=series.filter({hasText:'Юг'});
     const plotted=root.locator('#ch > g:not(.hov):has(> circle)');
-    const period=page.locator('#gper [data-gp="91"]'), all=page.locator('#gper [data-gp=all]');
+    const period=page.locator('#gper [data-gp="91"]');
     const allHistory=root.locator('tbody tr:not(.yr) td.d');
     await north.click();
     await expect(north).toHaveAttribute('aria-pressed','true');
@@ -37,8 +37,7 @@ for(const [width,lang,theme,empty,weightMode] of cases){
     await expect(root.locator('.insight')).toBeVisible();
     const best=await root.locator('.recs').innerText();
     expect(best).toContain('80');
-    await period.focus();await page.keyboard.press('Enter');
-    await expect(period).toBeFocused();
+    await expect(await chooseGrowth(page,'91')).toBeFocused();
     await expect(period).toHaveAttribute('aria-pressed','true');
     await expect(north).toHaveAttribute('aria-pressed','true');
     await expect(north.locator('small')).toHaveText('2');
@@ -59,12 +58,12 @@ for(const [width,lang,theme,empty,weightMode] of cases){
     await expect.poll(()=>new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('workout')).toContain('south-latest');
     await expect(page.locator('#workoutDetailBody')).toContainText('70');
     await page.goBack();await page.goBack();
-    await all.click();
+    await chooseGrowth(page,'all');
     await north.click();
     await expect(plotted).toHaveCount(2);
     await expect(root.locator('.recs')).toHaveText(best,{useInnerText:true});
     if(lang==='ru'){
-      await page.locator('#gper [data-gp=custom]').click();
+      await chooseGrowth(page,'custom');
       const from=page.locator('#gp_f'), to=page.locator('#gp_t');
       await from.fill('2026-06-12');await to.fill('2026-06-12');
       await expect(to).toBeFocused();

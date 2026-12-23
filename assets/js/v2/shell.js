@@ -28,27 +28,7 @@ const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 
 export function createShell(app) {
   const head = $('#sectionHead'), sub = $('#subnav');
-  const subToggle = $('#subToggle'), subLinks = $('#subw'), subCurrent = $('#subCurrent');
-  const setSubOpen = open => subToggle.setAttribute('aria-expanded',String(open));
-  subToggle.addEventListener('click',()=>{
-    const open=subToggle.getAttribute('aria-expanded')!=='true';
-    setSubOpen(open);
-    // The open list scrolls with the page (it must not cover the last rows), so bring the header back into view;
-    // otherwise, opened after scrolling down, the list appears above the screen and looks like nothing happened.
-    if(open)head.scrollIntoView({block:'start',behavior:'instant'});
-  });
-  sub.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||subToggle.getAttribute('aria-expanded')!=='true')return;
-    event.stopPropagation();
-    event.preventDefault();
-    setSubOpen(false);
-    subToggle.focus();
-  });
-  subLinks.addEventListener('click',event=>{
-    if(!event.target.closest('a[aria-current=page]')||subToggle.getAttribute('aria-expanded')!=='true')return;
-    setSubOpen(false);
-    subToggle.focus({preventScroll:true});
-  });
+  const subLinks = $('#subw');
   const title = $('#sectionTitle'), leave = $('#leave'), stack = [], initial = new WeakMap();
   let address = '', restoring = false, activeGroup, pendingExit, technique = '', lastY = 0;
   // Сигнал тестового профиля в основном приложении не должен исчезать
@@ -173,6 +153,10 @@ export function createShell(app) {
     $('#routeBack').hidden = !nested;
     $('#routeBack').textContent = activity ? '×' : workout && desktop.matches && !splitWorkout ? '‹ '+tr('Журнал') : '‹';
     $('#routeBack').setAttribute('aria-label',tr(activity?'Закрыть':workout?'К журналу':'Назад'));
+    // Карточка упражнения в «Силовых» на телефоне: по макету «‹ Силовые», название крупно в самой карточке.
+    const exercise = nested && t==='growth' && !desktop.matches;
+    if (exercise) $('#routeBack').textContent = '‹ '+tr('Силовые');
+    head.classList.toggle('exdetail',exercise);
     more.hidden = activity || (!nested&&!splitWorkout);
     more.textContent = workout && desktop.matches ? tr('Ещё')+' ⋯' : '⋯';
     $('#routeHelp').hidden = $('#routeTheme').hidden = splitWorkout;
@@ -181,11 +165,10 @@ export function createShell(app) {
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
     $('#add').hidden = nested || (t!=='journal' && t!=='body');
     $('#libraryOwn').hidden = nested || t!=='library';
+    $('#pvoHead').hidden = nested || t!=='sports';
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
-    subCurrent.textContent = current ? tr(current.textContent.trim()) : '';
-    setSubOpen(false);
     const section = active ? active.textContent.trim() : '';
     // У тренировок название подраздела стоит заголовком на всех ширинах (макет «Журнал · iPhone»).
     // По макетам «Программы» и «Упражнения» на телефоне озаглавлены «Тренировки», на компьютере — своим названием без надзаголовка.

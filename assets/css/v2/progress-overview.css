@@ -337,3 +337,72 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
 #main .hmst dt { font-size:var(--caption); line-height:20px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--mute); }
 #main .hmst dd { margin:var(--s0,4px) 0 0; font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; }
 #main .hmst dd small { display:block; font-size:var(--caption); line-height:20px; font-weight:400; }
+
+/* Макет «Прогресс · Общий». */
+#overview-analytics .pvo-head-row,
+#jheat .pvo-head-row { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--s0) var(--s2); }
+#overview-analytics .pvo-head-row h3,
+#jheat .pvo-head-row h3 { margin:0; }
+:is(#overview-analytics,#jheat) .pvo-note { margin:0; color:var(--mute); font-size:var(--caption); }
+:is(#overview-analytics,#jheat) .pvo-wide,
+#overview-analytics .pvo-all-time,
+.pvo-seg.seg { display:none; }
+.pvo-toolbar { justify-items:stretch; }
+.pvo-filter-rail,
+.pvo-filter-rail:has(> .pvo-sport-open) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); width:100%; }
+.pvo-toolbar .pvo-filter-rail :is(select,button.pvo-sport-open.chip) { width:100%; border:1px solid var(--line); border-radius:var(--r); background-color:var(--card); font-weight:600; }
+.pvo-toolbar .pvo-sport-open { justify-content:flex-start; }
+.pvo-toolbar .pvo-sport-open > svg:first-child { display:none; }
+.pvo-toolbar .pvo-sport-open > svg:last-child { width:16px; height:16px; }
+#overview-analytics .pvo-scoreboard { gap:var(--s1); }
+#overview-analytics .pvo-scoreboard > div { padding:var(--s1) var(--s2) var(--s2); border-radius:var(--r); background:var(--card2); }
+#overview-analytics .pvo-scoreboard dt { color:var(--mute); font-weight:400; }
+html[lang=ru] #overview-analytics .pvo-scoreboard dt { text-transform:lowercase; }
+#overview-analytics .pvo-scoreboard dd small { font-size:var(--caption); font-weight:400; color:var(--mute); }
+#overview-analytics .pvo-load .pvo-inline-link { font-weight:600; color:var(--acc-ink); text-decoration:none; }
+#overview-analytics .pvo-result-fact a { font-weight:600; text-decoration:none; }
+#overview-analytics .pvo-result-fact b { font-size:var(--section); }
+#overview-analytics .brecs .recl li { grid-template-columns:auto minmax(0,1fr) auto; align-items:center; }
+#overview-analytics .brecs .recl b { grid-column:auto; text-align:end; }
+#main .ovgoals .gl { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"t t p" "b b b" "c a a"; gap:var(--s0) var(--s1); border:0; }
+#main .ovgoals .gl .gc { grid-area:c; align-self:center; margin:0; color:var(--mute); font-size:var(--caption); }
+#main .ovgoals .gl .gp { font-weight:700; color:var(--ink); }
+#main .ovgoals .gl:is(.done,.near) .gp { color:var(--up); }
+#main .ovgoals .gl .fbar i { background:var(--ink); }
+#main .ovgoals .gl:is(.done,.near) .fbar i { background:var(--up); }
+#main .ovgoals .gl .ga { justify-self:end; margin-block:calc(-1 * var(--s1)); }
+#main .ovgoals #ovgadd > summary { display:flex; align-items:center; min-height:var(--tap); border:0; padding:0; color:var(--acc-ink); font-weight:600; list-style:none; cursor:pointer; }
+#jheat .hm { width:100%; min-width:0; height:auto; }
+#jheat .hmrow { grid-template-columns:minmax(0,1fr); gap:var(--s1); }
+#jheat .hmleg { margin:0; }
+#main .hmst { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1); }
+#main .hmst > div { grid-column:auto; display:flex; flex-direction:column; padding:var(--s1) var(--s2); border-radius:var(--r); background:var(--card2); }
+#main .hmst dt { overflow-wrap:anywhere; }
+#overview-analytics .pvo-side { display:contents; }
+@media (min-width:600px) {
+  #overview-analytics .pvo-all-time { display:inline; }
+}
+@media (min-width:1024px) {
+  :is(#overview-analytics,#jheat) .pvo-wide { display:inline; }
+  :is(#overview-analytics,#jheat) .pvo-narrow { display:none; }
+  #pvoHead { margin-inline-start:auto; }
+  #pvoHead .pvo-seg.seg { display:flex; }
+  #pvoHead .pvo-seg.seg button { min-width:0; min-height:var(--tap); padding-inline:var(--s1); border:0; border-radius:var(--r); background:transparent; white-space:nowrap; font-size:var(--caption); font-weight:500; }
+  #pvoHead .pvo-seg.seg button[aria-pressed=true] { background:var(--seg-on); font-weight:600; }
+  #pvoHead #overview-period { display:none; }
+  #pvoHead .pvo-filter-rail { display:flex; flex-wrap:nowrap; justify-content:flex-end; width:auto; }
+  #pvoHead .pvo-filter-rail :is(select,.pvo-sport-open) { width:auto; }
+  #pvoHead .pvo-toolbar { justify-items:end; }
+  #overview-analytics { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:var(--s3); align-items:start; }
+  #overview-analytics > * { grid-column:1/-1; margin:0; }
+  #overview-analytics > #spt { grid-column:1; }
+  #overview-analytics > .pvo-side { display:grid; grid-column:2; gap:var(--s3); min-width:0; }
+  #overview-analytics > .brecs { grid-column:1; }
+  #overview-analytics > .ovgoals { grid-column:2; }
+  #overview-analytics .pvo-scoreboard { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+#overview-analytics .pvo-load .pvo-inline-link::after { content:' ›'; white-space:pre; }
+#jheat .hm rect:not(.on) { fill:var(--card2); }
+@media (min-width:1280px) {
+  #pvoHead .pvo-seg.seg { min-width:460px; }
+}

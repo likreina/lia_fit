@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,choosePeriod} from '../fixtures.js';
 
 const dated=new Date('2026-12-15T12:00:00+03:00');
 const plan={id:'ux03-fixture',name:'QA UX03',src:'manual',start:'2026-12-15',weeks:1,status:'active',
@@ -179,10 +179,10 @@ test('UX-03: сводка, приёмы пищи и фиксированная �
   await expect(page.locator('#bento #overview-period,#bento .ovgoals,#bento .brecs')).toHaveCount(0);
   await page.locator('#bento .today-week-link').click();
   await expect(page).toHaveURL(/#sports$/);
-  await expect(page.locator('#overview-period')).toBeVisible();
+  await expect(page.locator('.pvo-toolbar')).toBeVisible();
   await expect(page.locator('#overview-analytics .ovgoals')).toBeVisible();
   await expect(page.locator('#jheat')).toBeVisible();
-  await page.locator('#overview-period').selectOption('30');
+  await choosePeriod(page,30);
   await page.goBack();
   await expect(week).toContainText('Эта неделя');
   await expect(week).toContainText('720 кг');

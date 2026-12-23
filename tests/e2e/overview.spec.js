@@ -1,4 +1,4 @@
-import {test, expect, withToken, addBtn} from './fixtures.js';
+import {test, expect, withToken, addBtn,choosePeriod} from './fixtures.js';
 
 test.describe('обзор', () => {
   test('«Что сегодня»: давно не тренированные мышцы и тренировка, которую можно повторить', async ({page, repo, errors}) => {
@@ -28,7 +28,7 @@ test.describe('обзор', () => {
     await expect(page.locator('#st')).toContainText('Сохранено');
     await expect(page.locator('#overview-analytics .trep h3')).toHaveText('Итоги периода');
     await expect(page.locator('#overview-analytics .trep .trk > div').first()).toContainText('Тренировки');
-    await page.locator('#overview-period').selectOption('30');
+    await choosePeriod(page, 30);
     await expect(page.locator('#overview-period')).toHaveValue('30');
     await expect(page.locator('.pvo-scoreboard > div').first().locator('dd').first()).toContainText('/ 13');
     await expect(page.locator('.pvo-goal')).toHaveText('Цель на месяц');
@@ -41,13 +41,14 @@ test.describe('обзор', () => {
     await page.locator('#onbform button[type=submit]').click();
     await expect.poll(() => repo.data.profile?.wgoal).toBe(4);
     await page.goto('/app/#sports');
-    await page.locator('#overview-period').selectOption('7');
+    await choosePeriod(page, 7);
     await expect(page.locator('.pvo-scoreboard > div').first().locator('dd').first()).toContainText('/ 4');
     await page.locator('#og_ex').selectOption('Ягодичный мост');
     await page.locator('#og_w').fill('80');
     await page.locator('#og_r').fill('8');
     await page.locator('#ovgf button[type=submit]').click();
-    await expect(page.locator('#overview-analytics .ovgoals li')).toContainText('Ягодичный мост — 80 кг × 8');
+    await expect(page.locator('#overview-analytics .ovgoals li .gt')).toHaveText('Ягодичный мост');
+    await expect(page.locator('#overview-analytics .ovgoals li .gc')).toHaveText('цель 80 кг × 8');
     await expect.poll(() => repo.data.profile?.goals?.length).toBe(1);
     await page.locator('#overview-analytics [data-gdel]').click();
     await expect(page.locator('#overview-analytics .ovgoals li')).toHaveCount(0);

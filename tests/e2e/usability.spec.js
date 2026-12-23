@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction,choosePeriod} from './fixtures.js';
 import {showWorkoutTable} from './v2/ux04-test-tools.js';
 
 const lastOf = ex => {
@@ -239,7 +239,7 @@ test('обзор: показатели с изменением, цель нед�
   await expect(page.locator('#overview-analytics .pvo-scoreboard .kd')).toHaveCount(0);
   await expect(page.locator('#overview-analytics .pvo-active-days')).toContainText('прошлая неделя');
   await expect(page.locator('#overview-analytics .pvo-scoreboard > div').first().locator('dd').first()).toHaveText(/^\d+ \/ \d+$/);
-  await page.locator('#overview-period').selectOption('30');
+  await choosePeriod(page, 30);
   await expect(page.locator('#overview-analytics .pvo-scoreboard .kd').first()).toBeVisible();
   await expect(page.locator('#overview-analytics .pvo-load .spark')).toBeVisible();
   expect(await page.locator('#jheat .hm rect.on').count()).toBeGreaterThan(10);

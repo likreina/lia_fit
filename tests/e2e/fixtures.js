@@ -72,10 +72,9 @@ export const withToken = (page, token = 'test-token') =>
 // «Сегодня» — быстрое действие в карточке дня; Журнал и мобильные замеры — кнопка раздела.
 export const addBtn = page => page.locator('#add:visible, #bento [data-qa="w"]:visible').first();
 
-// На узком экране подразделы «Прогресса» раскрываются одной кнопкой.
+// Подразделы «Прогресса» видны сразу (кнопками по макету): помощник только дожидается их.
 export async function revealProgressSubnav(page) {
-  const toggle = page.locator('#subToggle');
-  if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+  await expect(page.locator('#subw')).toBeVisible();
 }
 
 export async function openProfile(page) {
@@ -136,4 +135,25 @@ export async function pickJournalSport(page, sport) {
   const chip = page.locator(`#jsp [data-jsp="${sport}"]`);
   if (await chip.isVisible()) await chip.click();
   else await page.locator('#jsport').selectOption(sport);
+}
+
+// Период «Общего»: на компьютере это сегменты в заголовке, на узких экранах — список.
+export async function choosePeriod(page, value) {
+  await page.locator('#overview-period').waitFor({state: 'attached'});
+  const segment = page.locator(`.pvo-seg [data-per="${value}"]`);
+  if (await segment.isVisible()) { await segment.click(); return segment; }
+  const select = page.locator('#overview-period');
+  await select.selectOption(String(value));
+  return select;
+}
+
+// Период роста в «Силовых»: чипы, а на телефоне — список.
+export async function chooseGrowth(page, value) {
+  await page.locator('#gpsel').waitFor({state: 'attached'});
+  const chip = page.locator(`#gper [data-gp="${value}"]`);
+  if (await chip.isVisible()) { await chip.click(); return chip; }
+  const select = page.locator('#gpsel');
+  await select.focus();
+  await select.selectOption(value);
+  return select;
 }

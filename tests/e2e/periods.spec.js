@@ -1,4 +1,4 @@
-import {test, expect, withToken, DATA, revealProgressSubnav} from './fixtures.js';
+import {test, expect, withToken, DATA, revealProgressSubnav,choosePeriod,chooseGrowth} from './fixtures.js';
 import {resolve} from '../../assets/js/exercises.js';
 
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
@@ -13,7 +13,7 @@ test('рост силы за свои даты — в списке только 
   await expect(current).toHaveText('Силовые');
   await expect(current).toHaveAttribute('aria-current','page');
   await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(1);
-  await page.locator('#gper [data-gp=custom]').click();
+  await chooseGrowth(page,'custom');
   await expect(page.locator('#gpd')).toBeVisible();
   await page.locator('#gp_f').fill('2026-09-15');
   await page.locator('#gp_t').fill('2026-09-17');
@@ -36,7 +36,7 @@ test('мышцы и обзор: свои даты', async ({page, repo, errors})
   await page.locator('#mp_t').dispatchEvent('change');
   await expect(page.locator('#msum')).toContainText('период 01.10 — 31.10');
   await page.goto('/app/#sports');
-  await page.locator('#overview-period').selectOption('custom');
+  await choosePeriod(page,'custom');
   await page.locator('#op_f').fill('2026-10-01');
   await page.locator('#op_t').fill('2026-10-31');
   await page.locator('#op_t').dispatchEvent('change');

@@ -2985,6 +2985,7 @@ Arbeitsgewicht
 Erfasstes Gewicht
 Letzter Eintrag
 Berechnungsmethode
+So wird gerechnet
 Veränderung im Zeitraum
 Keine vergleichbaren Ergebnisse
 Anzahl der Kurzhanteln nicht angegeben
@@ -3550,4 +3551,3 @@ Für unterstützte Klimmzüge und Liegestütze
 Unter dem Fuß
 Unter dem Knie
 Guide
-So wird gerechnet

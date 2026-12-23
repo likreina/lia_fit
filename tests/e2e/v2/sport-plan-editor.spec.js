@@ -326,7 +326,7 @@ test('a profile without strength can reach Programs from the training navigation
   await expect(page.locator('#st')).toContainText('Сохранено');
   const tab=page.locator('#subw a[href="#program"]');
   await expect(tab).toHaveCount(1);
-  if (!(await tab.isVisible())) await page.locator('#subToggle').click();
+  await expect(tab).toBeVisible();
   await tab.click();
   await expect(page.locator('#pg_sport_plans')).toBeVisible();
 });
