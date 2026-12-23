@@ -6,7 +6,7 @@ import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, pr
 import {readProgramFile} from './readers.js';
 import {canStoreOfflineOcr, hasOfflineOcr, downloadOfflineOcr, removeOfflineOcr, ocrPackageBytes} from './ocr-offline.js';
 import {PICKABLE} from './catalog.js';
-import {catalogEntry,isAssistW} from './exercises.js';
+import {catalogEntry,isAssistW,sameExerciseName} from './exercises.js';
 import {riskBadge} from './health.js';
 import {printReport} from './report.js';
 import {getLang,locale,tr,t} from './i18n.js';
@@ -748,6 +748,12 @@ function deloadSets(p, week, d) {
   const cells = p.days[d].items.map(it => [it.plan?.[week - 1]?.s, it.plan?.[week - 2]?.s]);
   const n = cells[0]?.[0];
   return week > 1 && n > 0 && cells.every(([now, was]) => now === n && was > now) ? n : 0;
+}
+// Активная тренировка по программе: название, разгрузочная неделя и заметки тренера к упражнениям дня.
+export function liveProgramInfo(prog) {
+  const p = progs().find(x => x.id === prog?.id), day = p?.days[prog.d];
+  if (!day) return null;
+  return {name: p.name, light: !!deloadSets(p, prog.w, prog.d), note: ex => day.items.find(it => sameExerciseName(it.src, ex))?.note || ''};
 }
 // «Сегодня»: первые упражнения дня с планом и советом по весу; полный план — в листе «Посмотреть план».
 const TODAY_ROWS = 4;

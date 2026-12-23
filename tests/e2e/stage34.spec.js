@@ -284,7 +284,9 @@ test('программа → активная тренировка: план и 
   await expect(page.locator('#lv_h')).toContainText('Неделя 2');
   const ex=await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead')).toBeVisible();
-  await expect(ex.locator('.lvs thead th')).toHaveText(['#','Совет','План',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
+  await expect(ex.locator('.lvs thead th')).toHaveText(['№ · совет','Совет','План',/^(кг|Вес, кг на (руку|ногу))$/,/^(повт\.|Повторы на (руку|ногу))$/,'готово']);
+  // план тренера и прошлые подходы — под «Как это считается»
+  await ex.locator('.lv-how summary').click();
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
   await expect(ex.locator('.lv-ref-coach [data-live-reference-value]').first()).toHaveText(/[1-9]/);
   // Решение 21.12 (аудит D05): «Подставить» есть только у строки совета, в таблице подходов его нет.
@@ -334,6 +336,7 @@ test('активная тренировка: замена видна, ввод �
   const ex = page.locator('#lv_list .lvx').first();
   // кнопки ↑ ↓ ✕ спрятаны в «⋯», название упражнения — во всю ширину
   await expect(ex.locator('[data-up]')).toBeHidden();
+  await openWorkoutExerciseMenu(ex);
   await ex.locator('[data-rep]').click();
   // поле «Чем заменить» — в карточке заменяемого упражнения, сразу под названием, а не в конце списка
   await expect(ex.locator('#lv_q')).toBeFocused();

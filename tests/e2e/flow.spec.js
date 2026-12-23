@@ -1,5 +1,5 @@
 import {test, expect, withToken, DATA} from './fixtures.js';
-import {chooseWorkoutExercise,showWorkoutTable,openWorkoutExerciseMenu,confirmLiveWorkout} from './v2/ux04-test-tools.js';
+import {chooseWorkoutExercise,showWorkoutTable,openWorkoutExerciseMenu,confirmLiveWorkout,openWorkoutVariant} from './v2/ux04-test-tools.js';
 import ExcelJS from 'exceljs';
 import {readFileSync} from 'node:fs';
 
@@ -31,7 +31,7 @@ test('R-13: импорт → программа → запись → смена 
   // два подхода как назначено, затем — смена варианта: «со степа» для оставшихся
   await ex.locator('[data-ok="0"]').click();
   await ex.locator('[data-ok="1"]').click();
-  await ex.locator('[data-var]').click();
+  await openWorkoutVariant(ex);
   await ex.locator('[data-cond="st"][data-cv="1"]').click();
   await expect(page.locator('#lv_say')).toContainText('Прошлые остались без изменений');
   const ex2 = page.locator('#lv_list .lvx').nth(1);

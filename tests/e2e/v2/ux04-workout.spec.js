@@ -1,4 +1,5 @@
 import {test,expect,startJournalWorkout} from '../fixtures.js';
+import {chooseWorkoutExercise,showWorkoutTable} from './ux04-test-tools.js';
 
 const day='2026-12-14';
 const stamp=new Date(day+'T12:00:00+03:00');
@@ -66,12 +67,13 @@ for(const [width,height,lang,theme] of [[320,568,'ru','light'],[390,844,'de','da
     await expect(page.locator('#lv_set_action')).not.toHaveText('');
     expect(await page.locator('#lv .lv-content').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
     if(width===1280){
+      // компьютер по макету: список слева, карточка справа, «Готово» рядом с отдыхом
       const rects=await page.locator('#lv .ux04').evaluate(el=>{
-        const get=s=>el.querySelector(s).getBoundingClientRect();
-        const l=get('.lv-exercise-strip'), c=get('.lv-content'), r=get('.lvfoot');
-        return [l.width,r.width,l.right===c.left,c.right===r.left];
+        const get=sel=>el.querySelector(sel).getBoundingClientRect();
+        const list=get('.lv-exercise-strip'), card=get('.lvx:not([hidden])'), foot=get('.lvfoot');
+        return [list.right<=card.left,foot.left>list.right,Math.abs(foot.right-card.right)<=1,foot.top>=card.bottom];
       });
-      expect(rects).toEqual([280,320,true,true]);
+      expect(rects).toEqual([true,true,true,true]);
     }
     await page.screenshot({path:info.outputPath(`UX04-${width}-${lang}-${theme}.png`)});
     expect(repo.puts).toHaveLength(0);
@@ -116,16 +118,16 @@ test('UX04 exact history placeholders, Enter, correction rollback and confirmed 
   await page.locator('#lv_set_action').click();
   expect((await draft(page)).list[0].sets[0]).toMatchObject({w:40,r:11,done:true});
   await expect(page.locator('#lv_rest')).toBeHidden();
-  await page.locator('[data-live-ex="1"]').click();
+  await chooseWorkoutExercise(page,1);
   await row(page,0).locator('[data-f=w]').fill('53,5');
-  await page.locator('#lv_list .lvx:visible .lv-mode [data-live-mode="table"]').click();
+  await showWorkoutTable(page);
   await expect(row(page,0).locator('[data-f=w]')).toHaveValue('53,5');
   const before=await draft(page);
   await page.locator('#lv_min').click();await expect(opened(page)).toHaveCount(0);
   await page.reload();await expect(page.locator('#splash')).toBeHidden();
   await page.locator('#ovtoday [data-qa=live]').click();
   await expect(page.locator('#lv_list .lvx:visible .lv-set-card')).toHaveAttribute('data-view','table');
-  await page.locator('[data-live-ex="1"]').click();
+  await chooseWorkoutExercise(page,1);
   await expect(row(page,0).locator('[data-f=w]')).toHaveValue('53,5');
   expect(await draft(page)).toEqual(before);expect(repo.puts).toHaveLength(0);
 });
@@ -138,7 +140,7 @@ test('UX04 rest only starts for working sets; pause/minimize/reopen and remember
   await page.locator('#lv_set_action').click();await expect(page.locator('#lv_rv')).toHaveText('1:30');
   await page.locator('#lv_rest [data-rd="15"]').click();await expect(page.locator('#lv_rv')).toHaveText('1:45');
   await page.locator('#lv_rpause').click();
-  await page.locator('[data-live-ex="1"]').click();
+  await chooseWorkoutExercise(page,1);
   await page.locator('#lv_rremember').click();
   await page.locator('#lv_min').click();
   await page.locator('#ovtoday [data-qa=live]').click();
@@ -330,8 +332,8 @@ test('UX04 · шаг веса сохраняет DOM, фокус, соседни
 test('Аудит 21.12: нажатие на готовый подход открывает его исправление, вес нельзя стереть молча',async({page,repo,errors})=>{
   await setup(page,repo,{list:[exercise(A,[set(42.5,8,true),set(42.5,8,true),set(45,8,true)]),exercise(B,[set(50,10)])]});
   // все подходы первого упражнения готовы, поэтому экран открывается на втором — переходим к первому
-  await page.locator('[data-live-ex="0"]').click();
-  await page.locator('#lv_list .lvx:visible .lv-mode [data-live-mode="table"]').click();
+  await chooseWorkoutExercise(page,0);
+  await showWorkoutTable(page);
   const w=k=>row(page,k).locator('[data-f=w]');
   await expect(w(2)).toHaveAttribute('readonly','');
   await w(2).click();
