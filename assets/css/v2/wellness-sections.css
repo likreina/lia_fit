@@ -596,3 +596,44 @@
   /* «?» остаётся в углу левой карточки, а не поверх стрелки календаря. */
   #tab-cycle .mhead { inset-inline-end:calc((100% - var(--s2)) / 2.43 + var(--s2) + var(--s1)); }
 }
+
+/* «Попап · Добавить еду»: приём пищи переключателем, поиск с камерой, числа сеткой, итог плашкой. */
+#fdform .fdmeal { display:none; }
+#fdform.fd-new .fd-edit-meal > p { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#fdform.fd-new .fd-edit-meal { margin:0 0 var(--s1,8px); }
+#fdform.fd-new .fd-edit-segments {
+  --flat:0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:var(--flat);
+  padding:2px;
+  border-radius:var(--r);
+  background:var(--line);
+}
+#fdform.fd-new [data-fd-edit-meal] {
+  min-width:0;
+  min-height:var(--tap,44px);
+  padding:0 var(--s0,4px);
+  border:0;
+  border-radius:var(--r);
+  background:none;
+  color:var(--ink);
+  font-size:var(--caption);
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+#fdform.fd-new [data-fd-edit-meal][aria-pressed=true] { background:var(--card); }
+#fdform .fdtop { display:flex; flex-wrap:wrap; align-items:flex-end; gap:var(--s0,4px); }
+#fdform .fdtop .fdq { flex:1; min-width:0; }
+#fdform .fdnums { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:var(--s1,8px); }
+#fdform.fd-new .fdnums > label { grid-column:span 2; min-width:0; }
+#fdform.fd-new .fdnums > label:nth-child(-n+2) { grid-column:span 3; }
+#fdform.fd-new .fdnums[hidden] { display:none; }
+#fdform.fd-new .fdtot:not(:empty) { padding:var(--s1,8px); border-radius:var(--r); background:var(--card2,var(--soft)); }
+#fdform.fd-new #fd_hint { color:var(--mute); font-size:var(--caption); }
+@media (width < 700px) {
+  #fdform.fd-new .dfoot { display:block; }
+  #fdform.fd-new .dfoot .acts { display:flex; flex-direction:column-reverse; gap:var(--s0,4px); width:100%; }
+  #fdform.fd-new .dfoot .acts button { width:100%; min-height:var(--tap,44px); }
+  #fdform.fd-new #fd_cancel { border:0; background:none; color:var(--acc-ink); }
+}
