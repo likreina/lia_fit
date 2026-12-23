@@ -82,6 +82,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div>
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
+<div id="pvoHead" class="ds" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
 <button class="ghost libown" id="libraryOwn" hidden type="button">Добавить своё</button>
 <button type="button" id="journalMore" aria-label="Ещё действия" aria-expanded="false" aria-controls="tab-journal">⋯</button>
@@ -93,7 +94,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <button type="button" role="menuitem" tabindex="-1" id="routeCloseWorkout" hidden>Закрыть</button>
 </div>
 </div>
-<nav class="subnav" id="subnav" aria-label="Подразделы" hidden><button id="subToggle" class="ghost" type="button" aria-expanded="false" aria-controls="subw"><span class="sr">Подразделы</span><span id="subCurrent" translate="no"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="subw"></div></nav></header>
+<nav class="subnav" id="subnav" aria-label="Подразделы" hidden><div id="subw"></div></nav></header>
 <section class="band" id="tab-progress"><div class="wrap">
   <div class="bento" id="bento"></div>
 </div></section>

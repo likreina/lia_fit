@@ -23,26 +23,16 @@ for(const [width,lang,theme] of [[320,'de','light'],[393,'ru','dark'],[430,'en',
     await withToken(page);
     await page.goto('/app/#sports');
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
-    const trigger=page.locator('#subToggle'), recovery=page.locator('#subw a[href="#recovery"]');
-    await expect(trigger).toHaveAttribute('aria-expanded','false');
-    await expect(recovery).toBeHidden();
-    await trigger.press('Enter');
-    await expect(trigger).toHaveAttribute('aria-expanded','true');
+    // подразделы видны сразу кнопками, без раскрывающегося списка
+    const recovery=page.locator('#subw a[href="#recovery"]');
     await expect(recovery).toBeInViewport();
     for(const item of await visibleTargets(page.locator('#subw a'))){
       expect(item,item.label).toMatchObject({inViewport:true,textFits:true});
       expect(Math.min(item.width,item.height),item.label).toBeGreaterThanOrEqual(44);
     }
-    await recovery.focus();
-    await recovery.press('Escape');
-    await expect(trigger).toBeFocused();
-    await expect(recovery).toBeHidden();
-    expect(await trigger.evaluate(el=>getComputedStyle(el).outlineStyle)).not.toBe('none');
-    await trigger.click();
     await recovery.click();
     await expect(page).toHaveURL(/#recovery$/);
-    await expect(trigger).toHaveAttribute('aria-expanded','false');
-    await expect(trigger).toContainText({ru:'Восстановление',en:'Recovery',de:'Erholung'}[lang]);
+    await expect(recovery).toHaveAttribute('aria-current','page');
 
     await page.goto('/app/#profile');
     await expect(page.locator('#profileTools #pfbtn i:visible')).toHaveCount(1);

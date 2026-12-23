@@ -1,4 +1,4 @@
-import {test, expect, withToken, DATA, revealProgressSubnav} from './fixtures.js';
+import {test, expect, withToken, DATA, revealProgressSubnav,choosePeriod} from './fixtures.js';
 import {resolve} from '../../assets/js/exercises.js';
 
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
@@ -36,7 +36,7 @@ test('мышцы и обзор: свои даты', async ({page, repo, errors})
   await page.locator('#mp_t').dispatchEvent('change');
   await expect(page.locator('#msum')).toContainText('период 01.10 — 31.10');
   await page.goto('/app/#sports');
-  await page.locator('#overview-period').selectOption('custom');
+  await choosePeriod(page,'custom');
   await page.locator('#op_f').fill('2026-10-01');
   await page.locator('#op_t').fill('2026-10-31');
   await page.locator('#op_t').dispatchEvent('change');

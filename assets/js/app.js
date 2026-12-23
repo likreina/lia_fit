@@ -221,7 +221,7 @@ const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].som
 function progressSports(range,sport,hasData,training){
   return hasData?sportProgressHTML(W,PR,today(),lastBW(),sport,range,training):'';
 }
-function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(h)?h:'progress',prev=document.documentElement.dataset.tab;document.documentElement.dataset.tab=t;addLabel();
+function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
   if(t==='body')for(const sv of [$('#bw')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   if(t==='body')renderPhotos();
@@ -235,7 +235,6 @@ function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(
   if(subs.length>1)setHTML($('#subw'),subs.map(([k,l])=>`<a class="subLink" href="#${k}" aria-controls="tab-${k}"${k===t?' aria-current="page"':''}>${l}</a>`).join(''));
   {const w=$('#subw'),c=w.querySelector('[aria-current=page]');if(c&&!sn.hidden){const l=c.offsetLeft-w.offsetLeft;if(l<w.scrollLeft||l+c.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollLeft=Math.max(0,l-16)}}
   shell.layout(t,g);
-  if(t==='sports'&&prev!=='sports')requestAnimationFrame(()=>{const map=$('#jheat .hmwrap');if(map)map.scrollLeft=map.scrollWidth});
   if(t==='progress'&&window._ro){const c=$('#ch');if(c){delete c.dataset.drawn;window._ro.disconnect();window._ro.observe(c)}}}
 const journalControls=createJournalControls({
   query:$,root:document,render,getExpanded:()=>jAll,setExpanded:value=>{jAll=value},

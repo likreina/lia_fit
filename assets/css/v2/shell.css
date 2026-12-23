@@ -57,8 +57,8 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #subw a { white-space:nowrap; flex:none; padding:0 12px; border:1px solid var(--line); border-radius:var(--r); color:var(--ink); background:var(--card); font-size:var(--caption); text-decoration:none; min-height:44px; }
 #subw a[aria-current=page] { color:var(--bg); background:var(--ink); }
 #subw a:focus-visible { outline-offset:-4px; }
-#subToggle { display:none; }
 @media(max-width:1023px) {
+  #subnav[data-group=progress] #subw a { border-radius:var(--r-pill); padding-inline:var(--s2); }
   #subnav:is([data-group=profile],[data-group=progress]) #subw { flex-wrap:wrap; overflow:visible; }
   #subnav:is([data-group=profile],[data-group=progress]) #subw a {
     min-inline-size:var(--tap); max-inline-size:100%;
@@ -79,23 +79,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
   }
 }
 @media(max-width:599px) {
-  /* Expanded links scroll with the page rather than covering the last rows. */
-  #sectionHead:has(#subnav[data-group=progress]:not([hidden]) #subToggle[aria-expanded=true]) { position:relative; }
   html[data-tab=profile] #subnav[data-group=profile] #subw a[aria-current=page] { display:none; }
-  #subnav[data-group=progress] { padding-block:var(--s1); }
-  #subnav[data-group=progress] #subToggle {
-    display:inline-flex; justify-content:space-between; gap:var(--s1);
-    max-inline-size:100%; min-inline-size:var(--tap); min-block-size:var(--tap);
-    border:1px solid var(--line); padding:var(--s0) var(--s1);
-    text-align:start; line-height:1.4; overflow-wrap:anywhere;
-  }
-  #subToggle svg { flex:none; }
-  #subToggle[aria-expanded=true] svg { transform:rotate(180deg); }
-  #subnav[data-group=progress] #subToggle[aria-expanded=false] + #subw { display:none; }
-  #subnav[data-group=progress] #subw {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-    padding-block:var(--s1) 0;
-  }
 }
 #wk [data-card] { margin-top:8px; min-height:48px; min-width:44px; }
 #sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
