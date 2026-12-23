@@ -53,7 +53,7 @@ test('UX04 keyboard · dialog accessible name and visible name in settings actio
   await expect(title).toHaveAccessibleName(/^QA Keyboard/);
   await title.press('Enter');
   await expect(title).toHaveAttribute('aria-expanded','true');
-  await expect(page.locator('#lv_gym')).toBeFocused();
+  await expect(page.locator('#lv_details [data-gym][aria-pressed=true]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(title).toBeFocused();
   await expect(page.locator('#lv_details')).toBeHidden();

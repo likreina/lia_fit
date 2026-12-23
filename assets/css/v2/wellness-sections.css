@@ -710,3 +710,12 @@
 #rcv .rcper { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1,8px); }
 #rcv .rcper > span { color:var(--mute); }
 #rcv #rc_cancel { border-color:transparent; background:none; color:var(--acc-ink); }
+
+/* «Попап · Новая тренировка»: «свернуть» справа, мягкие чипы прочих видов, выбранный вид под чертой. */
+#spkv .spkmore > summary { display:flex; justify-content:space-between; list-style:none; }
+#spkv .spkmore > summary::-webkit-details-marker { display:none; }
+#spkv .spkmore > summary::after { content:"развернуть"; color:var(--acc-ink); text-transform:none; }
+#spkv .spkmore[open] > summary::after { content:"свернуть"; }
+#spkv #spk_sel { margin-top:var(--s2,12px); padding-top:var(--s2,12px); border-top:1px solid var(--line); color:var(--ink); }
+#spkv #spk_sel b { display:block; }
+#spkv #spk_sel small { display:block; color:var(--mute); font-size:var(--fs-13); }

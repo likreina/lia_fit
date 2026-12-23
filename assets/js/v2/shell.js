@@ -492,6 +492,7 @@ export function createShell(app) {
   function confirmExit(action) {
     if(leave.open) return;
     pendingExit=action;
+    $('#leaveText').textContent=tr(stack.at(-1)==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
     leave.returnValue='stay';
     leave.showModal();
   }

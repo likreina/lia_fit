@@ -355,3 +355,21 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 
 #lv .ux04 .lvwas { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:8px 0 12px; }
 #lv .ux04 .lvwas button { flex:0 1 auto; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+
+/* «Попап · Настройки тренировки»: шторка снизу на телефоне. */
+#lv .ux04 .lv-cap { margin:var(--s1,8px) 0 0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+#lv .ux04 .lv-sheet-sub { margin:0; }
+#lv .ux04 .lv-gyms { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+#lv .ux04 .lv-gyms .chip { min-height:44px; min-width:44px; padding-inline:var(--s2,12px); }
+#lv .ux04 .lv-optional { color:var(--mute); }
+#lv .ux04 .lv-optional::after { content:" ›"; }
+#lv .ux04 .lvwatch summary { display:flex; align-items:center; justify-content:space-between; list-style:none; min-height:44px; color:var(--ink); }
+#lv .ux04 .lvwatch summary::-webkit-details-marker { display:none; }
+@media (pointer:coarse) { #lv .ux04 .lv-keys { display:none; } }
+@media (max-width:599px) {
+  #lv .ux04 .lv-details { position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; justify-content:flex-end; padding:0; }
+  #lv .ux04 .lv-details[hidden] { display:none; }
+  #lv .ux04 .lv-details::before { content:""; position:absolute; inset:0; background:var(--ink); opacity:.5; pointer-events:none; }
+  #lv .ux04 .lv-details .lvset { min-height:0; max-height:90%; overflow:auto; overscroll-behavior:contain; border-radius:var(--rl); background:var(--card); }
+  #lv .ux04 .lv-details .lvsetp { border:0; padding-bottom:calc(var(--s3,16px) + env(safe-area-inset-bottom)); }
+}

@@ -157,7 +157,7 @@ function titlePanel(open) {
   p.hidden=!open;detail.open=open;
   $('#lv_title').setAttribute('aria-expanded',String(open));
   if(open){
-    const gym=$('#lv_gym');(gym.disabled?$('#lv_ra'):gym).focus({preventScroll:true});
+    ($('#lv_gym').disabled?$('#lv_ra'):$('#lv_details [data-gym][aria-pressed=true]')||$('#lv_details [data-gym]')).focus({preventScroll:true});
   } else $('#lv_title').focus({preventScroll:true});
 }
 function revealEntry(opener=null) {
@@ -201,6 +201,7 @@ function dismissWorkoutInner(field) {
 function showWorkoutName() {
   const name=tr(S.title||'Тренировка идёт');
   displayText($('#lv_h'),name);
+  if($('#lv_sheet_sub'))displayText($('#lv_sheet_sub'),name);
   $('#lv_title').setAttribute('aria-label',ux('settingsNamed',name));
 }
 let shownEntry=null;
@@ -756,6 +757,8 @@ function render() {
   gym.innerHTML=[...new Set([S.gym,...gyms].filter(Boolean))].map(g=>`<option value="${esc(g)}" ${g===S.gym?'selected':''}>${esc(gymName(g))}</option>`).join('')+'<option value="__new">+ Новый зал</option>';
   // Зал один у записи. Смена после факта приписала бы уже сделанные подходы другому тренажёру.
   gym.disabled=hasCompleted()&&!!S.gym;
+  // По макету «Настройки тренировки» залы показаны чипами; значение и правила остаются у списка.
+  $('#lv_gyms').innerHTML=[...gym.options].map(o=>`<button type="button" class="chip" data-gym="${esc(o.value)}" aria-pressed="${o.selected}"${gym.disabled?' disabled':''}>${esc(o.value==='__new'?'+ Новый':o.textContent)}</button>`).join('');
   const info=$('#lv_details .lv-gym-lock');
   info.hidden=!gym.disabled;info.textContent=gym.disabled?ux('gymLock'):'';
   $('#lv_prog').textContent=progTxt();
@@ -860,7 +863,7 @@ function syncRestControls() {
   control.value=String(seconds);control.disabled=!enabled;
   $('#lv_ra').checked=enabled;
   // Сегменты повторяют варианты списка; значение и сохранение остаются у списка.
-  $('#lv_rest_seg').innerHTML=[...control.options].map(o=>`<button type="button" data-restset="${esc(o.value)}" aria-pressed="${o.selected}"${enabled?'':' disabled'}>${esc(o.textContent)}</button>`).join('');
+  $('#lv_rest_seg').innerHTML=[...control.options].map((o,i,a)=>`<button type="button" data-restset="${esc(o.value)}" aria-label="${esc(o.textContent)}" aria-pressed="${o.selected}"${enabled?'':' disabled'}>${esc(i<a.length-1?o.textContent.replace(/\s*(мин|min)\.?$/i,''):o.textContent)}</button>`).join('');
 }
 
 export function openLive() {
@@ -1243,6 +1246,14 @@ export function initLive(ctx) {
     if(!S)return;
     S.title=e.target.value;showWorkoutName();save();C.onLocal();
   });
+  $('#lv_gyms').addEventListener('click', e => {
+    const b=e.target.closest('[data-gym]'), gym=$('#lv_gym');
+    if(!b||gym.disabled)return;
+    gym.value=b.dataset.gym;gym.dispatchEvent(new Event('change',{bubbles:true}));
+    $('#lv_details [data-gym][aria-pressed=true]')?.focus({preventScroll:true});
+  });
+  // Тап по затемнению над шторкой настроек закрывает её.
+  $('#lv_details').addEventListener('click', e => { if(e.target===e.currentTarget)titlePanel(false); });
   $('#lv_gym').addEventListener('change', e => {
     if(!S)return;
     if(hasCompleted()&&S.gym){e.target.value=S.gym;return;}

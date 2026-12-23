@@ -205,7 +205,16 @@ export function mountWorkoutLayout() {
   const gymTip=node('p','lv-gym-lock note');gymTip.hidden=true;
   const nameLabel=node('label','f');nameLabel.textContent=tr('Название тренировки');
   const nameField=node('input','','lv_name_edit');nameField.maxLength=80;nameField.autocomplete='off';nameLabel.append(nameField);
-  panel.prepend(panel.querySelector('.lvsh'),nameLabel,gym,gymTip);panel.append(watch);
+  // Макет «Настройки тренировки»: подзаголовок, залы чипами, отдых, часы; название — ниже.
+  const sheetSub=node('p','lv-sheet-sub note','lv_sheet_sub');sheetSub.setAttribute('translate','no');
+  const gymHead=node('p','lv-cap');gymHead.textContent=tr('Зал');
+  const chips=node('div','chips lv-gyms','lv_gyms');chips.setAttribute('role','group');chips.setAttribute('aria-label',tr('Зал'));chips.dataset.exclusive='';
+  gym.classList.add('sr');gym.querySelector('select').tabIndex=-1;
+  const restHead=node('p','lv-cap');restHead.textContent=tr('Отдых между подходами');
+  panel.prepend(panel.querySelector('.lvsh'),sheetSub,gymHead,chips,gym,gymTip);panel.querySelector('#lv_rest_seg').before(restHead);panel.append(watch,nameLabel);
+  const hint=panel.querySelector('.note:not(.lv-sheet-sub):not(.lv-gym-lock)');hint?.classList.add('lv-keys');
+  const watchTitle=watch.querySelector('summary'), optional=node('span','lv-optional');
+  watchTitle.textContent=tr('Данные с часов');optional.textContent=tr('необязательно');watchTitle.append(optional);
   details.append(settings);
   settings.open=false;
   settings.addEventListener('toggle',()=>{
@@ -233,7 +242,7 @@ export function mountWorkoutLayout() {
   const remember=node('button','ghost lv-rest-remember','lv_rremember');remember.type='button';remember.dataset.rremember='';remember.hidden=true;rest.append(remember);
   const quit=panel.querySelector('#lv_cancel');
   // Аудит D08: у большого пальца остаются «Отдых» и основная кнопка; выход без записи — последним пунктом меню тренировки.
-  quit.textContent=ux('exit');quit.className='lv-exit ghost';
+  quit.textContent=tr('Отменить тренировку');quit.className='lv-exit ghost';
   const rule=panel.querySelector('hr');
   if(rule)panel.append(rule);
   panel.append(quit);

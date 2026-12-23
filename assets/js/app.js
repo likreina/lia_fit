@@ -196,7 +196,7 @@ const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.
 mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):pickSport('past');
 const pickSport=bindWorkoutSportPicker({
-  query:$,getProfile:()=>PR,setHTML,openOv,closeOv,liveActive,openLive,
+  query:$,getProfile:()=>PR,getWorkouts:()=>W,setHTML,openOv,closeOv,liveActive,openLive,
   openStrengthForm:()=>openEd(null),startLive,newAct,
 });
 bindJournalEntryActions({query:$,getSport:()=>jSp,canWrite:()=>canWrite,pickSport});
