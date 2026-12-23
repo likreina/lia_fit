@@ -150,13 +150,17 @@ export function createShell(app) {
       more.setAttribute('aria-expanded','false');
     }
     const activity = t==='other';
-    $('#routeBack').hidden = !nested;
+    // «Здоровье», «Добавки», «Цикл» на телефоне и планшете: по макету «‹ Профиль» вместо ряда подразделов.
+    const profSub = !desktop.matches && ['health','supps','cycle'].includes(t);
+    head.classList.toggle('profsub',profSub);
+    $('#routeBack').hidden = !nested && !profSub;
     $('#routeBack').textContent = activity ? '×' : workout && desktop.matches && !splitWorkout ? '‹ '+tr('Журнал') : '‹';
     $('#routeBack').setAttribute('aria-label',tr(activity?'Закрыть':workout?'К журналу':'Назад'));
     // Карточка упражнения в «Силовых» на телефоне: по макету «‹ Силовые», название крупно в самой карточке.
     const exercise = nested && t==='growth' && !desktop.matches;
     if (exercise) $('#routeBack').textContent = '‹ '+tr('Силовые');
     head.classList.toggle('exdetail',exercise);
+    if (profSub) $('#routeBack').textContent = '‹ '+tr('Профиль');
     more.hidden = activity || (!nested&&!splitWorkout);
     more.textContent = workout && desktop.matches ? tr('Ещё')+' ⋯' : '⋯';
     $('#routeHelp').hidden = $('#routeTheme').hidden = splitWorkout;
@@ -168,6 +172,11 @@ export function createShell(app) {
     $('#pvoHead').hidden = nested || t!=='sports';
     $('#mperHead').hidden = nested || t!=='muscles';
     $('#rxHead').hidden = nested || t!=='recovery';
+    // «Дневник питания · Desktop»: свой заголовок, день под ним и кнопка справа.
+    const diary = !nested && t==='food' && desktop.matches;
+    $('#foodSub').hidden = $('#foodAddHead').hidden = !diary;
+    const recipeHead = !nested && t==='recipes' && desktop.matches;
+    $('#recipeAddHead').hidden = !recipeHead || !document.querySelector('#frec [data-rnew]');
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
@@ -177,10 +186,10 @@ export function createShell(app) {
     const plain = t==='program' || t==='library';
     const subsection = !nested && t!=='sports' && (desktop.matches||(group==='train'&&!plain)) && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
-    eyebrow.hidden = !subsection || subsection===section || plain;
+    eyebrow.hidden = !subsection || subsection===section || plain || diary || recipeHead || ['health','cycle','supps'].includes(t);
     eyebrow.textContent = eyebrow.hidden ? '' : section;
     title.textContent = nested ? (t==='other' ? workoutFormTitle() : t==='journal' ? (workoutPanelTitle.dataset.named==='true' ? workoutPanelTitle.textContent : [workoutPanelTitle.textContent,workoutDate.textContent].filter(Boolean).join(' · ')) :
-      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : subsection || section;
+      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : diary ? tr('Дневник питания') : profSub ? (t==='supps' ? tr('Добавки') : tr(current.textContent.trim())) : subsection || section;
     sub.classList.toggle('ds',desktop.matches);
     if (current && !desktop.matches && !['profile','progress'].includes(group)) subLinks.scrollLeft = Math.max(0,current.offsetLeft-16);
   }
@@ -528,6 +537,7 @@ export function createShell(app) {
     const before=anchor?.getBoundingClientRect().top;
     indicator.dataset.sync=state;
     const note=local&&!demo ? tr('Сохранено на устройстве') : text;
+    $('#syncStatus').dataset.state=state;
     $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает отправки')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
     if(anchor) {
       // Read after layout; engines which already anchor the content report no shift.
@@ -582,6 +592,7 @@ export function createShell(app) {
       if(tab()==='other' && isFormSaving($('#aform')))return;
       if(dirtyPage())confirmExit(()=>{discardPage();back()});
       else if(tab()==='journal' && params().has('workout')) closeJournalCard();
+      else if(head.classList.contains('profsub')) location.hash='#profile';
       else back();
     };
     // После обработчика меню фокус уже на видимой кнопке «⋯».

@@ -80,10 +80,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <span id="today-date" class="caption" hidden></span>
   <span id="sectionGroup" class="caption" hidden></span>
   <h1 id="sectionTitle" tabindex="-1"></h1>
+  <span id="foodSub" class="caption" hidden></span>
 </div>
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
 <div id="pvoHead" class="ds" hidden></div>
+<button type="button" id="foodAddHead" class="primary" hidden>Добавить еду</button>
+<button type="button" id="recipeAddHead" class="ghost" hidden>+ Новый рецепт</button>
 <div id="mperHead" hidden></div>
 <div id="rxHead" hidden></div>
 <button class="ghost" id="add" hidden type="button"><span aria-hidden="true" class="plus">+</span><span class="lab">Записать тренировку</span></button>
@@ -177,7 +180,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-recipes" hidden><div class="wrap">
   <h2 class="tabh">Рецепты</h2>
-  <label class="f rq"><span class="sr">Поиск рецептов</span><input type="search" id="rq" autocomplete="off" placeholder="Поиск по названию и ингредиентам"></label>
+  <label class="f rq"><span class="sr">Поиск рецептов</span><input type="search" id="rq" autocomplete="off" placeholder="Поиск рецептов"></label>
   <section class="panel rpick" id="rpick" aria-label="Подборка рецептов"></section>
   <section class="panel frec" id="frec" aria-label="Мои рецепты"></section>
 </div></section>
@@ -187,7 +190,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <h2>Дневник питания</h2>
     <div class="fdate" role="group" aria-label="День">
       <button type="button" class="icon ghost" id="fprev" aria-label="Предыдущий день">‹</button>
-      <input type="date" id="fday" aria-label="Дата дневника">
+      <input type="date" id="fday" data-date-short aria-label="Дата дневника">
       <button type="button" class="icon ghost" id="fnext" aria-label="Следующий день">›</button>
       <button type="button" class="ghost sm" id="ftoday">Сегодня</button>
     </div>
@@ -330,29 +333,30 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <section class="band" id="tab-cycle" hidden><div class="wrap">
   <div class="mhead"><h2>Женское здоровье: цикл</h2><button type="button" class="qhelp" data-help="cycle" aria-label="Справка: цикл">?</button></div>
-  <div class="cygrid2">
-    <div class="panel cynow" id="cy_now"></div>
-    <div class="panel cycal"><div class="cycalh"><button type="button" class="icon ghost" id="cy_prev" aria-label="Предыдущий месяц">‹</button><h3 id="cy_month" aria-live="polite"></h3><button type="button" class="icon ghost" id="cy_next" aria-label="Следующий месяц">›</button></div>
+  <div class="cycols">
+    <div class="cycol cyleft">
+      <div class="panel cynow" id="cy_now"></div>
+      <div class="panel cyday" id="cy_day"></div>
+    </div>
+    <div class="cycol cyright">
+      <div class="panel cycal"><div class="cycalh"><button type="button" class="icon ghost" id="cy_prev" aria-label="Предыдущий месяц">‹</button><h3 id="cy_month" aria-live="polite"></h3><button type="button" class="icon ghost" id="cy_next" aria-label="Следующий месяц">›</button></div>
       <div class="cycalg" id="cy_cal" role="group" aria-labelledby="cy_month"></div>
       <div class="legend cyleg"><span><i class="cp"></i>месячные</span><span><i class="cpp"></i>ожидаются</span><span><i class="cf"></i>фертильное окно</span><span><i class="co"></i>овуляция</span></div>
     </div>
-  </div>
-  <div class="panel cyday" id="cy_day"></div>
-  <div class="cygrid2">
-    <div class="panel"><h3>История циклов</h3><div id="cy_hist"></div></div>
-    <form class="panel cyset" id="cy_set"><h3>Настройки</h3>
+      <div class="panel cyhistp"><h3>История циклов</h3><div id="cy_hist"></div></div>
+      <form class="panel cyset" id="cy_set"><h3>Настройки</h3>
       <label class="f">Обычная длина цикла, дней<input autocomplete="off" id="cy_len" inputmode="numeric" placeholder="28"></label>
       <label class="f">Месячные длятся, дней<input autocomplete="off" id="cy_plen" inputmode="numeric" placeholder="5"></label>
       <label class="fdonly swl"><input type="checkbox" role="switch" class="sw" id="cy_on"> Показывать день цикла на экране «Сегодня»</label>
       <p class="note">Пока записано меньше двух циклов, прогноз строится по этим цифрам, потом — по твоей истории.</p>
     </form>
+    </div>
   </div>
-  <p class="note disc">Данные о цикле <b>зашифрованы</b>: на другие устройства они попадают только с твоим ключом GitHub, другие их не увидят. Прогноз — приблизительный ориентир, он не подходит для контрацепции и не заменяет гинеколога. Если цикл короче 21 или длиннее 35 дней, сильно меняется или есть боль — обратись к врачу.</p>
+  <p class="ds note disc ynote">Данные о цикле <b>зашифрованы</b>: на другие устройства они попадают только с твоим ключом GitHub. Прогноз приблизительный, он не подходит для контрацепции и не заменяет гинеколога. Если цикл короче 21 или длиннее 35 дней, сильно меняется или есть боль — обратись к врачу.</p>
 </div></section>
 
 <section class="band" id="tab-supps" hidden><div class="wrap">
   <div class="mhead"><h2>Добавки и витамины</h2></div>
-  <div class="panel disc warnbox" role="note"><b>Сайт не рекомендует принимать БАДы и витамины.</b> Это только твой личный список для напоминания. Назначать, дозировать и отменять добавки должен врач — перед приёмом проконсультируйся со специалистом и сдай анализы.</div>
   <div class="spgrid">
     <section class="panel" aria-labelledby="sp_th"><h3 id="sp_th">Сегодня</h3><div id="sp_today"></div></section>
     <form class="panel spform" id="sp_form" novalidate><h3 id="sp_ft">Новая добавка</h3>
@@ -368,19 +372,21 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     </form>
   </div>
   <section class="panel" aria-labelledby="sp_lh"><h3 id="sp_lh">Мой список</h3><div id="sp_list"></div></section>
+  <div class="ds panel disc warnbox ynote" role="note"><b>Сайт не рекомендует принимать БАДы и витамины.</b> Это только твой личный список для напоминания. Назначать, дозировать и отменять добавки должен врач — перед приёмом проконсультируйся со специалистом и сдай анализы.</div>
   <p class="note disc">Список <b>зашифрован</b> и доступен только на устройствах с твоим ключом GitHub.</p>
   <datalist id="splist"></datalist>
 </div></section>
 
 <section class="band" id="tab-health" hidden><div class="wrap">
   <div class="mhead"><h2>Особенности здоровья</h2></div>
-  <div class="panel disc warnbox" role="note"><b>Это справка, а не медицинская рекомендация.</b> Списки ниже составлены по общим рекомендациям и не учитывают твою ситуацию. Перед тренировками при заболеваниях и после операций обязательно проконсультируйся с лечащим врачом.</div>
+  <div class="ds panel disc warnbox ynote" role="note"><b>Это справка, а не медицинская рекомендация.</b> Списки составлены по общим рекомендациям и не учитывают твою ситуацию. При заболеваниях и после операций обязательно проконсультируйся с лечащим врачом.</div>
   <div class="hlgrid">
-    <form class="panel hlpick" id="hl_form">
-      <fieldset><legend>Хронические заболевания</legend><div class="hlopts" id="hl_c"></div></fieldset>
-      <fieldset><legend>Перенесённые операции</legend><div class="hlopts" id="hl_s"></div></fieldset>
-      <label class="f">Другое — для себя (не влияет на списки)<input id="hl_other" autocomplete="off" placeholder="например, травма голеностопа в 2023"></label>
-      <p class="note">Выбор <b>зашифрован</b> и доступен только на устройствах с твоим ключом GitHub.</p>
+    <form class="hlpick" id="hl_form">
+      <fieldset class="panel"><legend>Хронические заболевания</legend><div class="hlopts" id="hl_c"></div></fieldset>
+      <fieldset class="panel"><legend>Перенесённые операции</legend><div class="hlopts" id="hl_s"></div></fieldset>
+      <div class="panel hlother"><h3 id="hl_oh">Другое — для себя</h3>
+        <p class="note"><span>Не влияет на списки.</span> Выбор <b>зашифрован</b> и доступен только на устройствах с твоим ключом GitHub.</p>
+        <label class="f"><span class="sr">Другое — для себя</span><input id="hl_other" autocomplete="off" placeholder="например, травма голеностопа в 2023"></label></div>
     </form>
     <div id="hl_res"></div>
   </div>
@@ -405,16 +411,18 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 <section class="band" id="tab-steps" hidden><div class="wrap">
   <div class="mhead"><h2>Шаги</h2></div>
-  <div class="agrid">
-    <section class="panel" aria-label="Шаги сегодня"><div id="s_today"></div>
-      <form class="sform" id="sform2"><label class="f">Дата<input type="date" id="s_d"></label><label class="f">Шагов за день<input autocomplete="off" id="s_n" inputmode="numeric" placeholder="например, 8500"></label>
-        <div class="chips sadd"><button type="button" class="chip" data-sadd="1000">+1 000</button><button type="button" class="chip" data-sadd="5000">+5 000</button></div>
+  <div class="sgrid">
+    <section class="panel" id="s_card" aria-label="Шаги сегодня"><div id="s_today"></div>
+      <form class="sform" id="sform2"><label class="f sdate">Дата<input type="date" id="s_d"></label><label class="f snum"><span class="sr">Шаги за сегодня</span><input autocomplete="off" id="s_n" inputmode="numeric" placeholder="Шаги за сегодня"></label>
+        <div class="sadd"><button type="button" data-sadd="1000">+1 000</button><button type="button" data-sadd="5000">+5 000</button></div>
         <button type="submit" class="primary">Сохранить</button><p class="note flag" id="s_err" role="alert"></p></form>
-      <p class="ovl" id="s_gl">Цель в день</p><div class="chips pfchips" id="s_goal" role="group" aria-labelledby="s_gl"></div>
     </section>
-    <section class="panel" aria-labelledby="sch"><h3 id="sch">Шаги за 2 недели</h3><dl class="jresk" id="s_kpi"></dl><div class="stchart" id="s_chart"></div></section>
+    <div class="sside">
+      <section class="panel" aria-labelledby="sch"><h3 id="sch">Шаги за 2 недели</h3><dl id="s_kpi"></dl><div class="stchart" id="s_chart"></div><p class="note" id="s_note"></p></section>
+      <section class="panel" aria-labelledby="slh"><h3 id="slh">История</h3><div id="s_list"></div></section>
+    </div>
+    <section class="panel" id="s_goalbox"><p class="ovl" id="s_gl">Цель в день</p><div class="chips pfchips" id="s_goal" role="group" aria-labelledby="s_gl"></div></section>
   </div>
-  <section class="panel" aria-labelledby="slh" style="margin-top:16px"><h3 id="slh">История</h3><div id="s_list"></div></section>
 </div></section>
 <section class="band" id="tab-profile" hidden><div class="wrap">
   <div id="profileTools">

@@ -1,16 +1,16 @@
 // Тексты раздела «Гид»: из трёх файлов владельца в assets/js/guide/content-<язык>.js.
 // Запуск: node scripts/guide-content.mjs <ru.md> <en.md> <de.md>
-// Тексты берутся слово в слово. Не выводятся: SEO и GEO, оглавление и таблицы для дизайнера,
+// Тексты берутся слово в слово (кроме «кг» в таблице статьи 6, см. ниже). Не выводятся: SEO и GEO, оглавление и таблицы для дизайнера,
 // строки с «⚑» и предложения про отметку «до отказа», пока её нет в приложении (статьи 14 и 15).
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 
 const L = {
   ru: {cats: ['Рубрика «Как пользоваться»', 'Рубрика «Как прогрессировать»', 'Рубрика «Тренировки и восстановление»', 'Частые вопросы'],
-    sub: 'Подзаголовок', diary: 'В дневнике.', diaryTitle: 'В дневнике', alt: 'Иллюстрация', short: 'Коротко', related: 'Связанные', mark: 'до отказа'},
+    sub: 'Подзаголовок', diary: 'В дневнике.', diaryTitle: 'В дневнике', alt: 'Иллюстрация', short: 'Коротко', related: 'Связанные', mark: 'до отказа', kg: 'кг'},
   en: {cats: ['Topic “How to use”', 'Topic “How to progress”', 'Topic “Training and recovery”', 'FAQ'],
-    sub: 'Subtitle', diary: 'In the diary.', diaryTitle: 'In the diary', alt: 'Illustration', short: 'In short', related: 'Related', mark: 'to failure'},
+    sub: 'Subtitle', diary: 'In the diary.', diaryTitle: 'In the diary', alt: 'Illustration', short: 'In short', related: 'Related', mark: 'to failure', kg: 'kg'},
   de: {cats: ['Rubrik „So funktioniert\'s“', 'Rubrik „So machst du Fortschritte“', 'Rubrik „Training und Erholung“', 'Häufige Fragen'],
-    sub: 'Untertitel', diary: 'Im Tagebuch.', diaryTitle: 'Im Tagebuch', alt: 'Illustration', short: 'Kurz gesagt', related: 'Verwandte Texte', mark: 'bis zum Muskelversagen'},
+    sub: 'Untertitel', diary: 'Im Tagebuch.', diaryTitle: 'Im Tagebuch', alt: 'Illustration', short: 'Kurz gesagt', related: 'Verwandte Texte', mark: 'bis zum Muskelversagen', kg: 'kg'},
 };
 export const ORDER = {use: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 37, 38, 39], progress: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
   recovery: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], faq: [24]};
@@ -73,7 +73,10 @@ function parseText(lang, n, title, body) {
       else out.blocks.push({t: 'ul', v: items});
     } else if (chunk[0].startsWith('|')) {
       const [head, , ...rows] = chunk;
-      out.blocks.push({t: 'table', head: cells(head), rows: rows.map(cells)});
+      const table = rows.map(cells);
+      // решение владельца (23.12): в таблице шагов веса у каждого числа есть «кг», в файле текстов у последней строки его нет
+      if (n === 6) for (const row of table) if (/^[\d.,]+$/.test(row[1])) row[1] += ` ${t.kg}`;
+      out.blocks.push({t: 'table', head: cells(head), rows: table});
     } else out.blocks.push({t: 'p', v: chunk.join(' ')});
   }
   return out;

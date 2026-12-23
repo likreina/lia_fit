@@ -3494,6 +3494,7 @@ Zielanpassung: {0} kcal
 Training: +{0} kcal
 Heute wurden noch keine Schritte erfasst
 Ziel: {0} Schritte
+Heute wurden noch keine Schritte erfasst · Ziel: {0} Schritte
 Übertrage die Schrittzahl von deinem Handy oder deiner Uhr.
 Letzte Gewichtsmessung
 Erster Gewichtseintrag im Tagebuch
@@ -3551,3 +3552,4 @@ Für unterstützte Klimmzüge und Liegestütze
 Unter dem Fuß
 Unter dem Knie
 Guide
+Plan und frühere Sätze

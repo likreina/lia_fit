@@ -695,7 +695,6 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .risk{font-size:.85em;cursor:help}.risk.avoid{color:var(--down)}.risk.care{color:light-dark(#b45309,#fbbf24)}
 
 /* ---------- цикл ---------- */
-.cygrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 .cynow .kl{margin:0;color:var(--mute);font-size:13px}.cyh{font-size:26px;margin:4px 0 8px;text-transform:none}
 .cyh::first-letter{text-transform:uppercase}
 .cyfacts{list-style:none;padding:0;margin:12px 0}.cyfacts li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.cyfacts span{color:var(--mute)}.cyfacts b{text-align:end}
@@ -716,7 +715,7 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .cyday .chips{flex-wrap:wrap}
 .cyhist{list-style:none;padding:0;margin:0}.cyhist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .cyset{display:grid;gap:12px;align-content:start}
-@media(max-width:800px){.cygrid2,.cydgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.cydgrid{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- БАДы ---------- */
 .spgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-bottom:16px}
@@ -901,7 +900,7 @@ input.warn{border-color:var(--down)}input.chk{border-style:dashed;border-color:#
 .sform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;margin:16px 0 4px}
 .sform .sadd{grid-column:1/-1;display:flex;gap:6px}.sform .primary{grid-column:1/-1}.sform .flag{grid-column:1/-1;margin:0}
 .stchart svg{width:100%;height:auto;display:block}.stchart rect{fill:color-mix(in oklab,var(--acc) 45%,var(--soft))}.stchart rect.ok{fill:var(--acc)}
-.stchart text{font-size:8px;fill:var(--mute)}.stchart .goal{stroke:var(--mute);stroke-dasharray:3 3;stroke-width:1}
+.stchart rect.none{fill:var(--line)}.stchart text{font-size:8px;fill:var(--mute)}.stchart .goal{stroke:var(--up);stroke-dasharray:3 3;stroke-width:1}
 @media(max-width:600px){.arow{grid-template-columns:repeat(2,minmax(0,1fr))}.arow .f:first-child{grid-column:1/-1}}
 .bento>.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
 .bento>.kpis>.kpi{grid-column:auto!important}

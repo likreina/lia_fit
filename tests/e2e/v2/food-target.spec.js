@@ -17,19 +17,19 @@ for(const [lang,theme,w,h] of [['ru','dark',320,568],['de','light',390,844]]){
     await page.goto('/test/app/#food');
     await expect(page.locator('#splash')).toHaveCount(0);
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
-    const gear=page.locator('#fgear'),details=page.locator('#fgoal'),form=page.locator('#pform');
+    const gear=page.locator('#fgoal > summary'),details=page.locator('#fgoal'),form=page.locator('#pform');
     await gear.press('Enter');
     await expect(details).toHaveAttribute('open','');
     const goal=form.locator('[data-goal=keep]'),year=form.locator('#p_by'),rate=form.locator('#p_rate');
     const measured=await page.evaluate(()=>{
       const measure=s=>document.querySelector(s).getBoundingClientRect();
-      const gear=measure('#fgear'),goal=measure('#p_goal'),year=measure('#p_by');
+      const gear=measure('#fgoal > summary'),goal=measure('#p_goal'),year=measure('#p_by');
       return {trigger:[gear.width,gear.height],focused:document.activeElement?.outerHTML.slice(0,140),sequence:[goal.top,year.top]};
     });
-    expect(measured.trigger,JSON.stringify(measured)).toEqual([44,44]);
+    expect(measured.trigger[0],JSON.stringify(measured)).toBeGreaterThanOrEqual(44);
+    expect(measured.trigger[1],JSON.stringify(measured)).toBeGreaterThanOrEqual(44);
     await expect(goal).toBeFocused();
     expect(measured.sequence[0]).toBeLessThan(measured.sequence[1]);
-    await expect(gear).toHaveAttribute('aria-expanded','true');
     expect(await goal.evaluate(el=>{
       const r=el.getBoundingClientRect();return r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     })).toBe(true);

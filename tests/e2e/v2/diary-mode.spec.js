@@ -33,11 +33,11 @@ test('PS02 · explicit onboarding choice without sport; reversible setting prese
   await expect(page.locator('.today-body-weight')).toContainText('62,5');
   await page.goto('/app/#profile');
   const settings=page.locator('#settings_diary_mode');
-  await expect(settings).toBeVisible();await expect(settings).toHaveValue('nutrition');
-  await settings.selectOption('training');
+  await expect(settings).toBeVisible();await expect(settings.locator('[value=nutrition]')).toBeChecked();
+  await settings.locator('[value=training]').check();
   await page.goto('/app/#progress');await expect.poll(reading).toEqual(before);
-  await page.goto('/app/#profile');await settings.selectOption('nutrition');await page.reload();
-  await expect(settings).toHaveValue('nutrition');
+  await page.goto('/app/#profile');await settings.locator('[value=nutrition]').check();await page.reload();
+  await expect(settings.locator('[value=nutrition]')).toBeChecked();
   for(const k of ['body','food','workouts'])expect(repo.data[k]).toEqual(original[k]);
   expect(repo.data.profile.acts).toEqual(original.profile.acts);
   expect(repo.data.profile.sports).toBeUndefined();expect(repo.data.profile.diaryMode).toBeUndefined();

@@ -26,7 +26,7 @@ for(const multiple of [false,true]){
     if(multiple)expect(baseline.links.some(s=>s.includes('sport=run'))).toBe(true);
     const toggle=async mode=>{
       await page.goto('/app/#profile');
-      await page.locator('#settings_diary_mode').selectOption(mode);
+      await page.locator(`#settings_diary_mode [value=${mode}]`).check();
       await page.goto('/app/#progress');
     };
     await toggle('nutrition');await expect(hero).toHaveAttribute('data-today-state','nutrition');
@@ -60,6 +60,6 @@ for(const [lang,label] of [['en','Nutrition and measurements only'],['de','Nur E
     await withToken(page);
     await page.addInitScript(lang=>localStorage.setItem('lia_lang',lang),lang);
     await page.goto('/app/#profile');
-    await expect(page.locator('#settings_diary_mode option[value=nutrition]')).toHaveText(label);
+    await expect(page.locator('#settings_diary_mode label:has([value=nutrition])')).toHaveText(label);
   });
 }

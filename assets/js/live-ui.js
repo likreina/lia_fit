@@ -603,9 +603,12 @@ function exHTML(e, i) {
     referenceRow('coach','clip',plans.length?plans:[planAt(0)],units,plans.length?1:Math.max(1,Number(e.plan?.s)||1)),
     referenceRow(lw?.comparable?'comparable':'previous','clock',last,units,1,lw?.date),
   ].join('');
-  // «Как это считается»: объяснение расчёта, план тренера и прошлые подходы
-  const how=advice||past?`<details class="lv-how"${howOpen.has(e)?' open':''}><summary>${esc(tr('Как это считается'))} ›</summary>${e.rec?.why?`<p>${esc(e.rec.why)}</p>`:''}${past}<button type="button" class="link lvhow" data-help="advice">${esc(tr('Подробнее'))}</button></details>`:'';
-  const guideHTML=[planLine(e,info,units),advice,how,recordLine(e,h,selected)].join('');
+  // «Как это считается» под «Совет:» — прямая ссылка на «Совет по весу» в «Гиде».
+  const how=advice?`<button type="button" class="link lvhow" data-help="advice">${esc(tr('Как это считается'))} ›</button>`:'';
+  // Объяснение совета, план тренера и прошлые подходы раскрываются отдельно.
+  const why=e.rec?.why?`<p>${esc(e.rec.why)}</p>`:'';
+  const more=why||past?`<details class="lv-how"${howOpen.has(e)?' open':''}><summary>${esc(tr('План и прошлые подходы'))}</summary>${why}${past}</details>`:'';
+  const guideHTML=[planLine(e,info,units),advice,how,recordLine(e,h,selected),more].join('');
   const variant=`<button type="button" data-var="${i}" class="lv-variant${sub?'':' ghost sm'}" aria-expanded="false" aria-controls="lvvar-${i}">${esc(tr(sub||'Изменить вариант'))}${sub?uxIcon('down'):''}</button>`;
   const amb=e.sets.some(s=>C.ndAmb({...e,w:s.w}));
   const kindAt=si>=0?si:relevant;

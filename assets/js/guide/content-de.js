@@ -341,7 +341,7 @@ export default {
       ],
       [
        "Eigengewicht, Band, alles andere",
-       "1",
+       "1 kg",
        ""
       ]
      ]

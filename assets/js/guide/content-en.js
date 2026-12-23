@@ -341,7 +341,7 @@ export default {
       ],
       [
        "Bodyweight, band, everything else",
-       "1",
+       "1 kg",
        ""
       ]
      ]
