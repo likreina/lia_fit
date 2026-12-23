@@ -669,3 +669,30 @@
 #rdv #rd_close { order:1; border:0; background:none; color:var(--acc-ink); }
 #rdv .rdi li { flex-direction:column; gap:0; padding:var(--s1,8px) 0; }
 #rdv .rdi li b { color:var(--mute); font-size:var(--caption); font-weight:400; }
+
+/* «Попап · Новый замер»: единица внутри поля. */
+.bunit { position:relative; display:block; }
+.bunit input { width:100%; padding-inline-end:40px; }
+.bunit i { position:absolute; inset-inline-end:var(--s1,8px); inset-block-start:50%; transform:translateY(-50%); color:var(--mute); font-style:normal; pointer-events:none; }
+#bv #bmore summary { display:flex; align-items:center; justify-content:space-between; list-style:none; }
+#bv #bmore summary::-webkit-details-marker { display:none; }
+#bv #bmore summary::after { content:"›"; color:var(--mute); }
+#bv #bmore[open] summary::after { content:"⌃"; }
+#bv #bcancel { border-color:transparent; background:none; color:var(--acc-ink); }
+
+/* «Попап · Новая добавка»: дни чипами с галочкой, кнопки во всю ширину. */
+#sp_editor #sp_t button { text-transform:capitalize; }
+#sp_editor .spdays { grid-column:1 / -1; }
+#sp_editor #sp_w { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+#sp_editor #sp_w .chip { min-width:var(--tap,44px); }
+#sp_editor #sp_w .chip { display:inline-flex; align-items:center; justify-content:center; gap:var(--s0,4px); min-height:var(--tap,44px); padding-inline:var(--s2,12px); }
+#sp_editor #sp_w .chip::before { border-radius:var(--r-pill); }
+#sp_editor #sp_w .chip[aria-pressed=true]::after { content:"✓"; order:-1; }
+#sp_editor #sp_t { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; padding:2px; border-radius:var(--r); background:var(--line); }
+#sp_editor #sp_t button { border:0; border-radius:var(--r); background:none; color:var(--ink); }
+#sp_editor #sp_t button[aria-pressed=true] { background:var(--card); }
+@media (max-width:599px) {
+  #sp_editor .spform .acts { display:flex; flex-direction:column-reverse; gap:var(--s0,4px); }
+  #sp_editor .spform .acts button { width:100%; }
+  #sp_editor #sp_cancel { border-color:transparent; background:none; color:var(--acc-ink); }
+}

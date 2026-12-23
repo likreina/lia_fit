@@ -105,22 +105,29 @@ function initMoreMeasurements(){
   close.onclick=()=>sheet.close();
   sheet.addEventListener('close',()=>{if(!trigger.hidden&&trigger.getClientRects().length)trigger.focus({preventScroll:true})});
 }
+// По макету «Новый замер»: в пустых полях серым — значения прошлого замера.
+function showPrevious(edit){
+  const list=edit?[]:[...C.B()].filter(x=>x.date<=($('#b_d').value||C.today())).sort((a,b)=>a.date<b.date?1:-1);
+  const fields=[...mainFields,...MEAS_EXTRA.map(([k])=>['bx_'+k,k])];
+  for(const [id,k] of fields){const prev=list.find(x=>x[k]!=null);$('#'+id).placeholder=prev?fmt(prev[k]):''}
+  $('#bprev').textContent=list[0]?t('Серым — прошлый замер {0}. Можно записать только вес.',dLong(list[0].date)):tr('Заполняй только то, что есть: можно записать один вес без замеров.');
+}
 export function openB(m){bEdit=m||null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
   $('#b_d').value=m?m.date:C.today();for(const [id,k] of mainFields)$('#'+id).value=m&&m[k]!=null?fmt(m[k]):'';
   for(const [k] of MEAS_EXTRA)$('#bx_'+k).value=m&&m[k]!=null?fmt(m[k]):'';$('#bmore').open=!!m&&MEAS_EXTRA.some(([k])=>m[k]!=null);
-  $('#b_n').value=m?.n||'';$('#berr').textContent='';C.openOv($('#bv'));(C.mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
+  $('#b_n').value=m?.n||'';$('#berr').textContent='';showPrevious(m);C.openOv($('#bv'));(C.mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
 export function initBody(ctx){C=ctx;
 initMoreMeasurements();
 const sheet=$('#bv'),form=$('#bform'),note=$('#b_n').closest('label'),extra=$('#bmore');
 sheet.classList.add('ds','ux-measurement-editor');
 form.querySelector('.bform').classList.add('ux-measurement-main');
 $('#b_d').closest('label').classList.add('ux-measurement-date');
-note.classList.add('ux-measurement-note');extra.after(note);
+note.classList.add('ux-measurement-note');extra.before(note);
 const fields=document.createElement('div'),footer=form.querySelector('.dfoot');
 fields.className='ux-measurement-fields';
 const content=[...form.children].filter(el=>el!==footer&&!el.matches('#bvt,.x'));
 footer.before(fields);fields.append(...content);
-for(const [id] of mainFields)$('#'+id).removeAttribute('placeholder');
+$('#b_d').addEventListener('change',()=>{if(!bEdit)showPrevious(null)});
 const cancel=$('#bcancel');form.querySelector('[type=submit]').after(cancel);
 
 const period=$('#bper'),empty=document.createElement('section'),hint=document.createElement('p');
@@ -144,7 +151,7 @@ select.addEventListener('change',()=>presets.querySelector(`[data-bp="${select.v
 $('#ball').addEventListener('click',e=>{e.currentTarget.closest('.brec').classList.add('all')});
 $('#bper').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b)return;bPer=b.dataset.bp;try{localStorage.setItem('lia_bper',bPer)}catch(x){}delete $('#bw').dataset.drawn;renderBody()});
 for(const id of ['bp_f','bp_t'])$('#'+id).addEventListener('change',()=>{bpF=$('#bp_f').value;bpT=$('#bp_t').value;delete $('#bw').dataset.drawn;renderBody()});
-$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см<input autocomplete="off" id="bx_${k}" inputmode="decimal"></label>`).join('');
+$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}<span class="bunit"><input aria-label="${esc(t)}, см" autocomplete="off" id="bx_${k}" inputmode="decimal"><i aria-hidden="true">см</i></span></label>`).join('');
 $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>C.dismiss($('#bv'));
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.bopen!=null){const open=t.closest('tr').classList.toggle('open');t.setAttribute('aria-expanded',String(open));return}

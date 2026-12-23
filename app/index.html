@@ -362,8 +362,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <section class="panel" aria-labelledby="sp_th"><h3 id="sp_th">Сегодня</h3><div id="sp_today"></div></section>
     <form class="panel spform" id="sp_form" novalidate><h3 id="sp_ft">Новая добавка</h3>
       <label class="f">Название<input id="sp_n" list="splist" autocomplete="off" placeholder="например, витамин D3"></label>
-      <label class="f">Дозировка<input id="sp_d" autocomplete="off" placeholder="как назначил врач"></label>
+      <label class="f">Доза<input id="sp_d" autocomplete="off" placeholder="например, 2 000 МЕ"></label>
       <div class="f"><span class="lb">Когда</span><div class="seg" role="group" aria-label="Время приёма" id="sp_t"><button type="button" data-spt="am" aria-pressed="true">утро</button><button type="button" data-spt="pm" aria-pressed="false">день</button><button type="button" data-spt="ev" aria-pressed="false">вечер</button></div></div>
+      <div class="f spdays"><span class="lb">Дни</span><div class="chips" role="group" aria-label="Дни приёма" id="sp_w"><button type="button" class="chip" data-spw="1" aria-pressed="true">Пн</button><button type="button" class="chip" data-spw="2" aria-pressed="true">Вт</button><button type="button" class="chip" data-spw="3" aria-pressed="true">Ср</button><button type="button" class="chip" data-spw="4" aria-pressed="true">Чт</button><button type="button" class="chip" data-spw="5" aria-pressed="true">Пт</button><button type="button" class="chip" data-spw="6" aria-pressed="true">Сб</button><button type="button" class="chip" data-spw="7" aria-pressed="true">Вс</button></div></div>
       <label class="f">С едой<select id="sp_food"><option value="">не важно</option><option value="with">во время еды</option><option value="before">до еды</option><option value="after">после еды</option><option value="empty">натощак</option></select></label>
       <label class="f">Начало курса<input type="date" id="sp_s"></label>
       <label class="f">Окончание (если есть)<input type="date" id="sp_e"></label>
@@ -597,14 +598,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 id="bvt" tabindex="-1">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div class="bform">
     <label class="f">Дата<input type="date" id="b_d"></label>
-    <label class="f">Вес, кг<input autocomplete="off" id="b_w" inputmode="decimal" placeholder="57,6"></label>
-    <label class="f">Талия, см<input autocomplete="off" id="b_a" inputmode="decimal" placeholder="61"></label>
-    <label class="f">Бёдра, см<input autocomplete="off" id="b_h" inputmode="decimal" placeholder="90"></label>
-    <label class="f">Одно бедро, см<input autocomplete="off" id="b_t" inputmode="decimal" placeholder="50,5"></label>
+    <label class="f">Вес<span class="bunit"><input aria-label="Вес, кг" autocomplete="off" id="b_w" inputmode="decimal" placeholder="57,6"><i aria-hidden="true">кг</i></span></label>
+    <label class="f">Талия<span class="bunit"><input aria-label="Талия, см" autocomplete="off" id="b_a" inputmode="decimal" placeholder="61"><i aria-hidden="true">см</i></span></label>
+    <label class="f">Бёдра<span class="bunit"><input aria-label="Бёдра, см" autocomplete="off" id="b_h" inputmode="decimal" placeholder="90"><i aria-hidden="true">см</i></span></label>
+    <label class="f">Одно бедро<span class="bunit"><input aria-label="Одно бедро, см" autocomplete="off" id="b_t" inputmode="decimal" placeholder="50,5"><i aria-hidden="true">см</i></span></label>
     <label class="f">Заметка<input id="b_n" placeholder="утром, натощак…"></label>
   </div>
   <details class="bmore" id="bmore"><summary>Ещё замеры: грудь, живот, рука…</summary><div class="bform" id="bextra"></div></details>
-  <p class="note">Заполняй только то, что есть: можно записать один вес без замеров.</p>
+  <p class="note" id="bprev" translate="no">Заполняй только то, что есть: можно записать один вес без замеров.</p>
   <p class="note flag" id="berr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="bcancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
