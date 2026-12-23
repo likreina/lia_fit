@@ -1,3 +1,4 @@
+import {reportPdf} from '../pdf-report.js';
 import {readFileSync} from 'node:fs';
 import ExcelJS from 'exceljs';
 import {test, expect, withToken} from '../fixtures.js';
@@ -35,13 +36,8 @@ for (const [lang, [dbFirst, dbLast, dbChange, legChange]] of Object.entries(copy
     await expect(db.locator('summary .pgrxt')).toContainText(dbChange);
     await expect(leg.locator('summary [data-metric=weight]')).toHaveText(legChange.replace(':',''));
 
-    const [pop] = await Promise.all([page.context().waitForEvent('page'), report.locator('[data-ppdf]').click()]);
-    const table = pop.locator('table').first();
-    await expect(table).toContainText(dbFirst);
-    await expect(table).toContainText(dbLast);
-    await expect(table).toContainText(dbChange);
-    await expect(table).toContainText(legChange);
-    await pop.close();
+    const pdf = (await reportPdf(page, report.locator('[data-ppdf]'))).text.replace(/\s+/g, ' ');
+    for (const expected of [dbFirst, dbLast, dbChange, legChange.replace(':', '')]) expect(pdf).toContain(expected);
 
     await page.locator('#tab-journal .jhead .xmore summary').click();
     const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#exp2').click()]);

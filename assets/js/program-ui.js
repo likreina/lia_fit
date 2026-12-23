@@ -8,9 +8,9 @@ import {canStoreOfflineOcr, hasOfflineOcr, downloadOfflineOcr, removeOfflineOcr,
 import {PICKABLE} from './catalog.js';
 import {catalogEntry,isAssistW,sameExerciseName} from './exercises.js';
 import {riskBadge} from './health.js';
-import {printReport} from './report.js';
+import {downloadReport} from './report-pdf.js';
 import {getLang,locale,tr,t} from './i18n.js';
-import {assistanceNote, localProgramReport, PERIOD_NOTE, reportMetricText} from './program-report-copy.js';
+import {assistanceNote, localProgramReport, PERIOD_NOTE} from './program-report-copy.js';
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
 import {stepFor} from './live-ui.js';
@@ -607,28 +607,50 @@ async function programExcel(p, button) {
   } finally { button.disabled = false; }
 }
 const actualReportResult = (row,fallback) => row.latestWork.length ? row.latestWork.join(' / ') : fallback;
-const printReportResult = row => row.latestWork.length ? row.latestWork.map(esc).join('<br>') : '—';
+const printReportResult = row => row.latestWork.length ? row.latestWork.join('\n') : '—';
+// «Итог» и «Динамика» — строками «название — значение», по одной на показатель.
+function reportCell(row, fallback) {
+  const cls = v => String(v).startsWith('−') || String(v).startsWith('-') ? 'down' : String(v).startsWith('+') ? 'up' : row.cls;
+  if (row.progress) {
+    const list = [...row.progress.series, ...(row.progress.maximum ? [row.progress.maximum] : [])]
+      .map(x => [x.label, `${x.weights} (${x.value}, ${x.dates})`, cls(x.value)]);
+    if (row.progress.ton) list.push([tr('Тоннаж'), row.progress.ton, cls(row.progress.ton)]);
+    return {metrics: list};
+  }
+  if (row.metrics.length) return {metrics: row.metrics.map(x => [x.label, x.value, cls(x.value)])};
+  return {lines: [{t: fallback, color: undefined}, ...(row.tonPct ? [{t: t('Тоннаж: {0}', row.tonPct), size: 9.5, color: '#666666'}] : [])]};
+}
+const line = (text, extra) => ({lines: [{t: text, ...extra}]});
 function programPDF(p) {
   const r = resOf(p), M = localProgramReport(reportModel(r, planFact(p, C.WC())));
-  const c = (cls, text, tonPct) => (cls ? `<span class="${cls}">${esc(text)}</span>` : esc(text)) +
-    (tonPct ? `<small>${esc(t('Тоннаж: {0}',tonPct))}</small>` : '');
-  printReport({
-    lang: getLang(),
-    title: `${tr(p.status === 'done' ? 'Итоги программы' : 'Промежуточные итоги')} «${p.name}»`,
+  const done = p.status === 'done';
+  const kicker = tr(done ? 'Итоги программы' : 'Промежуточные итоги');
+  const muted = {size: 9.5, color: '#8a8a8a'};
+  void downloadReport({
+    brand: 'STREBIVO',
+    title: `${kicker} «${p.name}»`,
+    kicker, name: p.name,
+    status: getLang() === 'ru' ? (done ? 'Программа завершена' : 'Программа идёт · промежуточный отчёт') : '',
     sub: [
       p.coach ? `${tr('Тренер')}: ${p.coach}` : '',
       r.from ? `${dLong(r.from)} — ${dLong(r.to)}` : '',
       `${new Intl.NumberFormat(getLang(), {style: 'unit', unit: 'week', unitDisplay: 'long'}).format(p.weeks)}, ${tr(`${p.days.length} ${plural(p.days.length, 'тренировка', 'тренировки', 'тренировок')} в неделю`)}`,
     ].filter(Boolean).join(' · '),
-    footer: tr('носит информационный характер и не заменяет врача и тренера.'),
-    dateTxt: dLong(C.today()),
-    kpis: M.tiles,
-    tables: [{h: tr('Результаты упражнений'), cols: [[tr('Упражнение')], [tr('Первый результат')], [tr('Последний результат')], [tr('Итог')]],
-      rows: M.items.map(i => [`${esc(i.name)}<small>${esc(i.head)}</small>`, i.single ? printReportResult(i) : esc(i.first), i.single ? '—' : printReportResult(i), c(i.cls, reportMetricText(i) || i.verdict, i.metrics.length ? '' : i.tonPct)])},
-    {h: tr('История вариантов'), cols: [[tr('Упражнение')], [tr('Вариант')], [tr('Тренировок'), 'n'], [tr('Было → стало')], [tr('Динамика')]],
-      rows: M.items.filter(i => i.history).flatMap(i => i.vars.map(v => [esc(i.name), `${esc(v.name)}${v.note ? `<small>${esc(v.note)}</small>` : ''}${v.sub ? `<small>${esc(tr('замена'))}: <span${literalName(v.ex)}>${esc(v.ex)}</span></small>` : ''}`, String(v.n), v.n > 1 ? `${esc(v.first)} → ${printReportResult(v)}` : printReportResult(v), c(v.cls, reportMetricText(v) || v.change, v.metrics.length ? '' : v.tonPct)]))},
-    ...(M.subs.length ? [{h: tr('Замены'), cols: [[tr('По плану')], [tr('Фактически')], [tr('Тренировок'), 'n'], [tr('Возврат')]], rows: M.subs.map(x => [esc(x.orig), esc(x.sub), String(x.n), x.back ? tr('возврат к исходному') : '—'])}] : [])],
-    notes: esc(tr(PERIOD_NOTE)),
+    date: dLong(C.today()),
+    footer: 'STREBIVO ' + tr('носит информационный характер и не заменяет врача и тренера.'),
+    page: (n, all) => getLang() === 'ru' ? `Стр. ${n} из ${all}` : `${n} / ${all}`,
+    more: getLang() === 'ru' ? 'продолжение' : '…',
+    tiles: M.tiles,
+    tables: [{title: tr('Результаты упражнений'), cols: [[tr('Упражнение'), 160], [tr('Первый результат'), 100], [tr('Последний результат'), 138], [tr('Итог'), 300]],
+      rows: M.items.map(i => ({cells: [{lines: [{t: i.name, weight: 600}, {t: i.head, ...muted}]},
+        line(i.single ? printReportResult(i) : i.first), line(i.single ? '—' : printReportResult(i)), reportCell(i, i.verdict)]}))},
+    {title: tr('История вариантов'), cols: [[tr('Упражнение'), 138], [tr('Вариант'), 130], [tr('Тренировок'), 80, true], [tr('Было → стало'), 120], [tr('Динамика'), 230]],
+      rows: M.items.filter(i => i.history).flatMap(i => i.vars.map(v => ({group: i.name, cells: [line(i.name, {weight: 600}),
+        {lines: [{t: v.name}, ...(v.note ? [{t: v.note, ...muted}] : []), ...(v.sub ? [{t: `${tr('замена')}: ${v.ex}`, ...muted}] : [])]},
+        line(String(v.n)), line(v.n > 1 ? `${v.first} → ${printReportResult(v)}` : printReportResult(v)), reportCell(v, v.change)]})))},
+    ...(M.subs.length ? [{title: tr('Замены'), cols: [[tr('По плану'), 220], [tr('Фактически'), 220], [tr('Тренировок'), 90, true], [tr('Возврат'), 168]],
+      rows: M.subs.map(x => ({cells: [line(x.orig), line(x.sub), line(String(x.n)), line(x.back ? tr('возврат к исходному') : '—')]}))}] : [])],
+    note: {title: tr('Как считается'), text: tr(PERIOD_NOTE)},
   });
 }
 

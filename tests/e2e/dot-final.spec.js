@@ -1,3 +1,4 @@
+import {reportPdf} from './pdf-report.js';
 import {test, expect, withToken} from './fixtures.js';
 import ExcelJS from 'exceljs';
 import {readFileSync} from 'node:fs';
@@ -66,11 +67,10 @@ test('R-06 и V-06: два подхода, один без степа, один 
   await expect(report.locator('.pgtiles')).toContainText(/По условиям тренера\s*50%\s*1 из 2/);
   await expect(report.locator('.pgrxfl')).not.toContainText('→');
   await expect(report.locator('.pgvh li')).toHaveCount(2);
-  const [pop] = await Promise.all([page.context().waitForEvent('page'), page.locator('#tab-program [data-ppdf]:visible').first().click()]);
-  await expect(pop.locator('body')).toContainText(/По условиям тренера\s*50%\s*1 из 2/);
-  await expect(pop.locator('body')).toContainText(/Рабочие подходы\s*100%/);
-  await expect(pop.locator('body')).toContainText('Частично');
-  await pop.close();
+  const {text} = await reportPdf(page, page.locator('#tab-program [data-ppdf]:visible').first());
+  expect(text).toMatch(/ПО УСЛОВИЯМ ТРЕНЕРА\s*50%\s*1 из 2/);
+  expect(text).toMatch(/РАБОЧИЕ ПОДХОДЫ\s*100%/);
+  expect(text).toContain('Частично');
   await page.goto('/app/#journal');
   await page.locator('#tab-journal .jhead .xmore summary').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#exp2').click()]);
