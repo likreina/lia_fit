@@ -653,8 +653,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <h2 id="rcvt" tabindex="-1">Новый рецепт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
   <div class="rctop"><label class="f rcwide">Название блюда<input id="rc_name" autocomplete="off" placeholder="например, овсянка с бананом"></label>
     <label class="f">Порций<input autocomplete="off" id="rc_serv" inputmode="decimal"></label>
-    <label class="f">Готовый вес, г<input autocomplete="off" id="rc_yield" inputmode="decimal" placeholder="необязательно" aria-describedby="rc_yh"></label></div>
-  <p class="note" id="rc_yh">Если вес блюда изменился, укажи его после приготовления. Иначе используем суммарный вес ингредиентов.</p>
+    <label class="f">Готовый вес<span class="bunit"><input aria-label="Готовый вес, г" autocomplete="off" id="rc_yield" inputmode="decimal" placeholder="необязательно" aria-describedby="rc_yh"><i aria-hidden="true">г</i></span></label></div>
+  <p class="note" id="rc_yh">Если вес изменился при готовке, укажи его. Иначе вес считается по сумме ингредиентов.</p>
   <p class="lb" id="rc_il">Продукты</p>
   <ul class="rcrows" id="rc_rows" aria-labelledby="rc_il"></ul><datalist id="rc_names"></datalist>
   <button type="button" class="ghost sm" id="rc_add">+ Продукт</button>
