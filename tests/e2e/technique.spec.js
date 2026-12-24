@@ -13,6 +13,7 @@ test.describe('техника упражнений', () => {
   });
   test('из справочника: подсказки, ошибки, мышцы на схеме, ссылка на YouTube', async ({page, repo, errors}) => {
     await page.goto('/app/#library');
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click(); // на телефоне мышцы — внутри «Фильтры»
     if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lq').fill('ягодичный мост');
     await page.locator('#llist [data-ltq="Ягодичный мост"]').click();
@@ -29,6 +30,7 @@ test.describe('техника упражнений', () => {
   test('иллюстрация техники: есть у упражнения из набора, загружается; у остальных скрыта', async ({page, repo, errors}) => {
     await page.emulateMedia({reducedMotion: 'reduce'}); // без плавной прокрутки: нажатие не «уезжает» с кнопки
     await page.goto('/app/#library');
+    if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click(); // на телефоне мышцы — внутри «Фильтры»
     if (!(await page.locator('#lpick').evaluate(d => d.open))) await page.locator('#lpick summary').click();
     await page.locator('#lq').fill('присед со штангой');
     await page.locator('#llist [data-ltq="Присед со штангой"]').click();

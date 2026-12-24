@@ -3,7 +3,7 @@ import {test,expect,withToken, revealProgressSubnav} from '../fixtures.js';
 test('UX-02: Назад скрывает клавиатуру, затем спрашивает о черновике',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/app/?demo#body');
-  await page.locator('#add').click();
+  await page.locator('#badd').click();
   const form=page.locator('#bv'), field=form.locator('#b_w');
   await field.fill('42');
   // Сигнал visualViewport эмулируем отдельно; системную клавиатуру этот тест не проверяет.

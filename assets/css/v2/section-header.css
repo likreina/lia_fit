@@ -27,7 +27,7 @@
 /* У старого логотипа в main.css жёстко заданы 17px до 360px. */
 @layer ovr {
   @media (max-width:360px) {
-    #sectionHead #sectionTitle { font-size:var(--title) !important; }
+    #sectionHead #sectionTitle { font-size:var(--fs-34) !important; }
     #sectionHead:is(.nested,.compact) #sectionTitle { font-size:var(--section) !important; }
   }
 }
@@ -36,6 +36,10 @@
   line-height:var(--s3);
 }
 #sectionHead.nested #sectionTitle { overflow-wrap:anywhere; }
+/* Крупный заголовок по макетам Figma на телефоне и iPad. */
+@media (max-width:1023px) {
+  #sectionHead:not(.nested):not(.compact) #sectionTitle { font-size:var(--fs-34); line-height:41px; }
+}
 #sectionHead .sectionHeading .caption { display:block; }
 #sectionHead .sectionHeading [hidden], #sectionHead.compact .sectionHeading .caption,
 #sectionHead.compact #sectionSport { display:none; }
@@ -180,4 +184,27 @@
 @media (min-width:1024px) {
   #sectionHead, #main > .band { padding-inline:24px; }
   #sectionHead .sectionRow { max-inline-size:1240px; }
+}
+
+/* Карточка дневника по макету «Профиль». */
+html[data-tab=profile] #profileTools { padding:var(--s2); border-radius:var(--rl); background:var(--card); }
+html[data-tab=profile] #profileTools #pfbtn i { inline-size:48px; block-size:48px; background:var(--ink); color:var(--bg); }
+html[data-tab=profile] #profileTools { grid-template-columns:minmax(0,1fr) auto var(--tap,44px) var(--tap,44px); }
+html[data-tab=profile] #profileTools #pfbtn { grid-area:1/1; }
+html[data-tab=profile] #profileTools #sub > span { grid-area:2/1; padding-inline-start:56px; }
+html[data-tab=profile] #profileTools #pf_edit { grid-area:1/2/3/3; justify-self:end; border-color:var(--ink); }
+html[data-tab=profile] #profileTools #thm { grid-area:1/3/3/4; }
+html[data-tab=profile] #profileTools #mnb { grid-area:1/4/3/5; }
+@media (max-width:699px) {
+  html[data-tab=profile] #profileTools { grid-template-columns:minmax(0,1fr) var(--tap,44px) var(--tap,44px); }
+  html[data-tab=profile] #profileTools #thm { grid-area:1/2/3/3; }
+  html[data-tab=profile] #profileTools #mnb { grid-area:1/3/3/4; }
+  html[data-tab=profile] #profileTools #pf_edit { grid-area:3/1/4/-1; justify-self:stretch; min-height:var(--tap,44px); }
+}
+html[data-tab=profile] #profileTools #pfbtn { align-items:center; gap:var(--s1); }
+html[data-tab=profile] #profileTools #pfbtn .hn { align-self:flex-start; font-size:var(--section); }
+html[data-tab=profile] #profileTools #sub > span { margin-block-start:-24px; position:relative; pointer-events:none; }
+@media (max-width:440px) {
+  html[data-tab=profile] #profileTools #pfbtn { grid-column:1/3; }
+  html[data-tab=profile] #profileTools #sub > span { grid-column:1/3; }
 }

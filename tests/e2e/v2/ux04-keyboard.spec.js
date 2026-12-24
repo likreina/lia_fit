@@ -53,7 +53,7 @@ test('UX04 keyboard · dialog accessible name and visible name in settings actio
   await expect(title).toHaveAccessibleName(/^QA Keyboard/);
   await title.press('Enter');
   await expect(title).toHaveAttribute('aria-expanded','true');
-  await expect(page.locator('#lv_gym')).toBeFocused();
+  await expect(page.locator('#lv_details [data-gym][aria-pressed=true]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(title).toBeFocused();
   await expect(page.locator('#lv_details')).toBeHidden();
@@ -84,8 +84,11 @@ test('UX04 keyboard · Escape closes local disclosures before minimizing',async(
   await expect(more).toBeFocused();await expect(exercise.locator('.lvmenu')).toBeHidden();
   await expect(panel(page)).toBeVisible();
   const search=nav(page).locator('[data-live-search]');
+  // на телефоне список упражнений открывается по «Упражнение N из M»
+  const position=exercise.locator('[data-live-list]');
+  await position.press('Enter');
   await search.press('Enter');await expect(page.locator('#lv_q')).toBeFocused();
-  await page.keyboard.press('Escape');await expect(search).toBeFocused();
+  await page.keyboard.press('Escape');await expect(position).toBeFocused();
   await expect(page.locator('#lv_entry')).toBeHidden();
   expect(repo.puts).toHaveLength(0);
 });

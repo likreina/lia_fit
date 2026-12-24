@@ -34,6 +34,13 @@ export const test = base.extend({
     });
     await use(repo);
   },
+  // Даты, действия и отчёт «Журнала» открываются по «⋯»; сценарии про них начинают с открытыми инструментами.
+  // Закрытое состояние по умолчанию проверяет journal-tools.spec.js.
+  journalTools: [async ({page}, use) => {
+    await page.addInitScript(() => { // тестовая сборка /test/ хранит ключи с приставкой t:
+      try { const key = (location.pathname.startsWith('/test/') ? 't:' : '') + 'lia_jtools'; if (localStorage.getItem(key) === null) localStorage.setItem(key, '1'); } catch (e) { /* хранилище недоступно */ } });
+    await use();
+  }, {auto: true}],
   // ошибки JS на странице валят тест
   errors: async ({page}, use) => {
     const errors = [];
@@ -65,10 +72,9 @@ export const withToken = (page, token = 'test-token') =>
 // «Сегодня» — быстрое действие в карточке дня; Журнал и мобильные замеры — кнопка раздела.
 export const addBtn = page => page.locator('#add:visible, #bento [data-qa="w"]:visible').first();
 
-// На узком экране подразделы «Прогресса» раскрываются одной кнопкой.
+// Подразделы «Прогресса» видны сразу (кнопками по макету): помощник только дожидается их.
 export async function revealProgressSubnav(page) {
-  const toggle = page.locator('#subToggle');
-  if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+  await expect(page.locator('#subw')).toBeVisible();
 }
 
 export async function openProfile(page) {
@@ -101,9 +107,15 @@ export async function openProfileActions(page) {
 // Архивная шапка журнала оставляет одну основную кнопку; старт — в меню.
 export async function startJournalWorkout(page) {
   const start = page.locator('#jlive');
-  if (!(await start.isVisible())) await page.locator('#tab-journal .jhead .xmore summary').click();
+  const free = async () => { if (await page.locator('#bypr_free').isVisible()) await page.locator('#bypr_free').click(); }; // в режиме «по программе» сначала окно выбора дня
+  if (!(await start.isVisible())) {
+    const menu = page.locator('#tab-journal .jhead .xmore summary');
+    if (!(await menu.isVisible())) await page.locator('#journalMore').click(); // действия журнала спрятаны за «⋯» в шапке
+    await menu.click();
+  }
   await expect(start).toBeVisible();
   await start.click();
+  await free();
 }
 
 // Команды карточки на компьютере — в её шапке; на телефоне прежние кнопки.
@@ -125,4 +137,49 @@ export async function pickJournalSport(page, sport) {
   const chip = page.locator(`#jsp [data-jsp="${sport}"]`);
   if (await chip.isVisible()) await chip.click();
   else await page.locator('#jsport').selectOption(sport);
+}
+
+// Период «Общего»: на компьютере это сегменты в заголовке, на узких экранах — список.
+export async function choosePeriod(page, value) {
+  await page.locator('#overview-period').waitFor({state: 'attached'});
+  const segment = page.locator(`.pvo-seg [data-per="${value}"]`);
+  if (await segment.isVisible()) { await segment.click(); return segment; }
+  const select = page.locator('#overview-period');
+  await select.selectOption(String(value));
+  return select;
+}
+
+// Период роста в «Силовых»: чипы, а на телефоне — список.
+export async function chooseGrowth(page, value) {
+  await page.locator('#gpsel').waitFor({state: 'attached'});
+  const chip = page.locator(`#gper [data-gp="${value}"]`);
+  if (await chip.isVisible()) { await chip.click(); return chip; }
+  const select = page.locator('#gpsel');
+  await select.focus();
+  await select.selectOption(value);
+  return select;
+}
+
+// Период «Мышц»: на телефоне это список, на широких экранах — сегменты.
+export async function chooseMuscles(page, value) {
+  await page.locator('#mlist .mrow').first().waitFor({state: 'attached'});
+  const button = page.locator(`#mper [data-per="${value}"]`);
+  if (await button.isVisible()) return button.click();
+  await page.locator('#mpsel').selectOption(value);
+}
+
+// Строка замера на телефоне: «Изменить» и «Удалить» открываются кнопкой с тремя точками.
+export async function revealRecord(page, button) {
+  await button.waitFor({state: 'attached'});
+  const all = page.locator('#ball');
+  if (await all.isVisible() && !(await button.isVisible())) await all.click();
+  if (!(await button.isVisible())) await button.locator('xpath=ancestor::tr').locator('[data-bopen]').click();
+}
+
+// Период «Веса и замеров»: на телефоне это список, на широких экранах — сегменты.
+export async function chooseBodyPeriod(page, value) {
+  const button = page.locator(`#bper [data-bp="${value}"]`);
+  await button.waitFor({state: 'attached'});
+  if (await button.isVisible()) return button.click();
+  await page.locator('#bpsel').selectOption(value);
 }

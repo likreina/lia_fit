@@ -57,8 +57,8 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #subw a { white-space:nowrap; flex:none; padding:0 12px; border:1px solid var(--line); border-radius:var(--r); color:var(--ink); background:var(--card); font-size:var(--caption); text-decoration:none; min-height:44px; }
 #subw a[aria-current=page] { color:var(--bg); background:var(--ink); }
 #subw a:focus-visible { outline-offset:-4px; }
-#subToggle { display:none; }
 @media(max-width:1023px) {
+  #subnav[data-group=progress] #subw a { border-radius:var(--r-pill); padding-inline:var(--s2); }
   #subnav:is([data-group=profile],[data-group=progress]) #subw { flex-wrap:wrap; overflow:visible; }
   #subnav:is([data-group=profile],[data-group=progress]) #subw a {
     min-inline-size:var(--tap); max-inline-size:100%;
@@ -79,23 +79,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
   }
 }
 @media(max-width:599px) {
-  /* Expanded links scroll with the page rather than covering the last rows. */
-  #sectionHead:has(#subnav[data-group=progress]:not([hidden]) #subToggle[aria-expanded=true]) { position:relative; }
   html[data-tab=profile] #subnav[data-group=profile] #subw a[aria-current=page] { display:none; }
-  #subnav[data-group=progress] { padding-block:var(--s1); }
-  #subnav[data-group=progress] #subToggle {
-    display:inline-flex; justify-content:space-between; gap:var(--s1);
-    max-inline-size:100%; min-inline-size:var(--tap); min-block-size:var(--tap);
-    border:1px solid var(--line); padding:var(--s0) var(--s1);
-    text-align:start; line-height:1.4; overflow-wrap:anywhere;
-  }
-  #subToggle svg { flex:none; }
-  #subToggle[aria-expanded=true] svg { transform:rotate(180deg); }
-  #subnav[data-group=progress] #subToggle[aria-expanded=false] + #subw { display:none; }
-  #subnav[data-group=progress] #subw {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-    padding-block:var(--s1) 0;
-  }
 }
 #wk [data-card] { margin-top:8px; min-height:48px; min-width:44px; }
 #sectionHead .sectionRow > button, #routeMenu button, .hact > a[data-grp] { min-height:44px; min-width:44px; }
@@ -108,7 +92,9 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #workoutDetailActions #routeMore { min-width:var(--tap); min-height:var(--tap); }
 #workoutDetailActions #routeMenu { inset-inline-end:0; }
 #leave { margin:auto; padding:var(--s3); max-width:min(400px,92vw); border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
-#leave form { display:flex; flex-wrap:wrap; gap:var(--s1); margin-top:var(--s2); }
+#leave form { display:flex; flex-direction:column; gap:var(--s1); margin-top:var(--s2); }
+#leave .leave-go { border-color:transparent; background:none; color:var(--acc-ink); }
+@media (max-width:599px) { #leave { width:100%; max-width:100%; margin:auto 0 0; border-radius:var(--rl); } }
 #leave::backdrop { background:var(--scrim); }
 #syncPanel { margin-block:16px; }
 #syncStatus { overflow-wrap:anywhere; }
@@ -158,11 +144,11 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 @media(min-width:1024px) {
   :root { --rail:248px; --nav-label:14px; }
   .tabs { position:fixed; inset:0 auto 0 0; width:calc(var(--rail) + env(safe-area-inset-left)); border-inline-end:1px solid var(--line); overflow-y:auto; padding:calc(12px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
-  #dock .tabs { background:var(--bg); }
+  #dock .tabs { background:var(--card); }
   #dock { padding-bottom:env(safe-area-inset-bottom); }
   html.kbopen #dock .tabs { visibility:visible; }
   .rail { flex-direction:column; min-height:100%; gap:8px; }
-  .rail > a[aria-current=page] { color:var(--ink); background:var(--card); border:1px solid var(--line); font-weight:500; }
+  .rail > a[aria-current=page] { color:var(--ink); background:var(--card2); border-color:transparent; font-weight:600; }
   .rail > a[aria-current=page] .ti { color:var(--acc-ink); }
   .rail > a { flex:none; flex-direction:row; gap:12px; padding:0 16px; justify-content:start; font-size:var(--nav-label); }
   .rail .sbrand { display:flex; }
@@ -262,7 +248,7 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 .today-table :is(th,td):nth-child(2) { padding-inline:var(--s1); white-space:nowrap; }
 .today-table small { display:block; color:var(--mute); font-size:var(--caption); }
 .today-table .today-adv { display:none; color:var(--mute); font-size:var(--caption); }
-@media(min-width:700px) {
+@media(min-width:1024px) {
   .today-table .today-adv { display:table-cell; width:40%; }
   .today-table small { display:none; }
 }
@@ -403,8 +389,8 @@ html[data-tab=progress] #sectionHead { padding:16px max(5vw,16px) 8px; }
 html[data-tab=progress] #tab-progress { padding-inline:max(5vw,16px); }
 html[data-tab=progress] #today-date { line-height:20px; }
 @media(min-width:1024px) {
-  html[data-tab=progress] #sectionHead { padding:16px 24px 8px; }
-  html[data-tab=progress] #tab-progress { padding-inline:24px; }
+  html[data-tab=progress] #sectionHead { padding:32px 40px 16px; }
+  html[data-tab=progress] #tab-progress { padding-inline:40px; }
 }
 .today-mood-close,.today-week-link { min-height:44px; }
 .today-meals dt,.today-week dt { color:var(--mute); }
@@ -510,11 +496,6 @@ html[data-tab=progress] #bento { margin-block-end:0; }
 #s_kpi dd { font-size:var(--section); align-self:end; letter-spacing:normal; line-height:1.25; }
 @media(min-width:1024px) { #s_kpi { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 #s_kpi dd small { white-space:nowrap; }
-@media (min-width:901px) {
-  .mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .mgrid > #mdetail { grid-column:1/-1; }
-  .mresults { max-height:min(48dvh,32rem); overflow:auto; }
-}
 /* Профиль идёт последовательными блоками; нет короткой пустой колонки рядом с настройками. */
 #tab-profile > .wrap { max-inline-size:1240px; margin-inline:auto; }
 .profile-layout .pfgrid { max-inline-size:none; }
@@ -526,26 +507,12 @@ html[data-tab=progress] #bento { margin-block-end:0; }
 html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margin-inline:auto; }
 .profile-layout .pfgrow > label:has([data-gt]) { grid-column:1/-1; }
 #sform2 { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
-#mper { display:flex; flex-wrap:wrap; }
-#mper .chip { min-height:44px; max-width:100%; white-space:normal; }
 .profile-layout .pfspg { flex-wrap:wrap; }
 .profile-layout .pfgrow { flex:1 1 100%; min-inline-size:0; }
 .profile-layout .pfgrow select { inline-size:100%; }
 
 /* Сетка определяется данными каждой группы, а не общей длиной анкеты. */
-.profile-layout .pfcard .pfdl { margin:0; gap:var(--s1) var(--s2); }
-.profile-layout .pfcard .pfdl:not(.pf-pair) { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.profile-layout .pfcard .pf-group .pfdl { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.profile-layout .pfcard .pf-full-row { grid-column:1/-1; }
-.profile-layout .pfcard .pf-completion { margin:0 0 var(--s2); }
-.profile-layout .pfcard > h3 { margin-block:0 var(--s0); }
-.profile-layout .pf-group { border-block-start:1px solid var(--line); margin-block-start:var(--s2); padding-block-start:var(--s2); }
-.profile-layout .pf-group h4 { font-family:var(--text); font-size:var(--body); font-weight:650; line-height:1.4; margin:0 0 var(--s1); }
-.profile-layout .pf-group a {
-  color:var(--ink); display:inline-flex; align-items:center; min-block-size:var(--tap,44px);
-  text-decoration:underline; text-underline-offset:.19em;
-}
-.cygrid2 > .cynow { align-self:start; }
+
 
 /* A1.1: компактная карточка истории и независимый экран уточнений. */
 #bento .today-clarify h3 { margin-block:0 6px; }
@@ -607,11 +574,6 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
 #main :is(h2,h3,h4) { font-weight:600; letter-spacing:0; }
 /* Profile: both group titles use ink (one was grey); «Вес и замеры» stays underlined because it is a link.
    A long label doesn't push its value off the row. */
-.profile-layout .pf-group h4, .profile-layout .pf-group h4 a { color:var(--ink); }
-.profile-layout .pfcard .pfdl { grid-auto-rows:auto; }
-.profile-layout .pfcard .pfdl > div:not(.pf-full-row) { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:var(--s0,4px); }
-.profile-layout .pfcard .pfdl > div > dt { align-self:end; }
-.profile-layout .pfcard .pfdl > .pf-full-row { grid-column:1 / -1; }
 /* Footer note starts on the same left line as the screen content on desktop (sections use 24 px there). */
 @media (min-width:1024px) {
   #appView .appfoot { padding-inline:24px; }
@@ -660,8 +622,326 @@ html.kbopen #dock .actbar, html:has(.ov.on) #dock .actbar { display:none; }
 
 /* Подразделы «Тренировок» на телефоне и планшете — сегментированный переключатель. */
 @media(max-width:1023px) {
-  #subnav[data-group=train] #subw { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; margin-block:var(--s1); border-radius:var(--rl); background:var(--seg-track); }
-  #subnav[data-group=train] #subw a { display:flex; align-items:center; justify-content:center; min-width:0; padding:0 4px; border:0; background:none; color:var(--ink); text-align:center; white-space:normal; overflow-wrap:anywhere; font-weight:500; }
+  #subnav:is([data-group=train],[data-group=food]) #subw { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; margin-block:var(--s1); border-radius:var(--rl); background:var(--seg-track); }
+  #subnav:is([data-group=train],[data-group=food]) #subw a { display:flex; align-items:center; justify-content:center; min-width:0; padding:0 4px; border:0; background:none; color:var(--ink); text-align:center; white-space:normal; overflow-wrap:anywhere; font-weight:500; }
   @media(max-width:359px) { #subnav[data-group=train] #subw a { font-size:var(--nav-label); letter-spacing:-.01em; padding:0 2px; } }
-  #subnav[data-group=train] #subw a[aria-current=page] { background:var(--seg-on); color:var(--ink); font-weight:600; }
+  #subnav:is([data-group=train],[data-group=food]) #subw a[aria-current=page] { background:var(--seg-on); color:var(--ink); font-weight:600; }
+}
+
+/* «Сегодня» по макету Figma («Сегодня · iPhone», «Сегодня · Desktop») */
+html[data-tab=progress] #bento :is(.today-main,.today-aside) { gap:var(--s2); }
+html[data-tab=progress] #bento .panel { padding:var(--s2); border:0; border-radius:var(--rl); }
+html[data-tab=progress] #bento .panel h3 { margin:0; font-family:var(--text); font-size:var(--fs-17); font-weight:600; line-height:1.25; letter-spacing:normal; }
+html[data-tab=progress] #bento .panel h3 a { display:inline-flex; align-items:center; color:inherit; text-decoration:none; }
+html[data-tab=progress] #bento :is(.today-quickbox,.today-water,.today-meals,.today-week:not(.today-nutrition-week),.today-mood) { display:flex; flex-direction:column; align-items:stretch; gap:14px; }
+html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
+.today-weekbar .today-head { margin-block-end:12px; }
+.today-weekbar .note { font-size:var(--caption); }
+#bento .today-bar { display:block; height:6px; border-radius:var(--rs); background:var(--line); overflow:hidden; }
+#bento .today-bar > i { display:block; height:6px; border-radius:var(--rs); }
+.today-done { display:grid; gap:var(--s1); margin-block:12px 0; padding:14px; border-radius:var(--rl); background:var(--ok-soft); }
+.today-done-row { display:flex; align-items:center; gap:12px; }
+.today-done-row p { flex:1; min-width:0; display:grid; gap:2px; margin:0; overflow-wrap:anywhere; font-size:var(--fs-13); line-height:1.25; }
+.today-done-row b { color:var(--ok); font-size:var(--fs-15); font-weight:600; }
+.today-done-row a { display:inline-flex; flex:none; align-items:center; gap:4px; min-height:44px; color:var(--acc-ink); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+#ovtoday > .ovplan { --sh1:none; margin:0; padding:0; border:0; background:none; }
+#ovtoday > .today-done + .ovplan { margin-block-start:12px; padding-block-start:12px; border-top:1px solid var(--line); }
+#ovtoday .ovplan .ovpk { margin:0; font-size:var(--fs-13); line-height:1.25; }
+#ovtoday .ovpgo { margin:0; width:100%; min-height:48px; font-size:var(--fs-15); font-weight:600; }
+#ovtoday .today-next { font-size:var(--fs-13); }
+#ovtoday[data-today-state] .today-plan-day { margin-block:12px 0; font-size:var(--fs-20); font-weight:700; line-height:1.25; }
+#ovtoday .today-deload { display:inline-block; margin:12px 0 0; padding:6px 10px; border-radius:var(--rs); background:var(--card2); font-size:var(--fs-13); font-weight:500; line-height:1.25; }
+#ovtoday .today-table { margin:var(--s1) 0 0; }
+#ovtoday .today-table th { padding-block:4px 12px; font-size:var(--fs-12); }
+#ovtoday .today-table td { padding-block:12px; font-size:var(--fs-15); font-weight:500; line-height:1.25; }
+#ovtoday .today-table td b { font-weight:600; }
+#ovtoday .today-table small, #ovtoday .today-table .today-adv { margin-block-start:2px; font-size:var(--fs-13); font-weight:400; }
+#ovtoday .today-table tbody tr:last-child td { border-bottom:0; }
+#ovtoday .today-plan-open { margin:-8px 0 4px; min-height:44px; color:var(--mute); font-size:var(--fs-13); font-weight:400; text-decoration:none; }
+#ovtoday .today-plan-open::after { content:none; }
+#ovtoday .today-links { gap:4px 20px; margin-block-start:var(--s1); }
+#ovtoday .today-links > button { font-size:var(--fs-15); }
+#ovtoday .today-program { margin-block-start:var(--s1); padding-block-start:12px; }
+#ovtoday .today-program p { margin-block-end:12px; font-size:var(--fs-13); }
+#bento .today-quick > :is(a,button) { padding-inline:var(--s2); border-radius:var(--r-pill); font-size:var(--caption); font-weight:600; }
+#bento .wmood :is(a,.wmore) { color:var(--acc-ink); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+#bento .today-week:not(.today-nutrition-week) dl { gap:var(--s1); margin:0; }
+#bento .today-week:not(.today-nutrition-week) dl > div { padding:12px; border-radius:var(--rl); background:var(--card2); }
+#bento .today-week:not(.today-nutrition-week) dl > div { min-width:0; }
+#bento .today-week:not(.today-nutrition-week) dd { font-size:var(--fs-20); white-space:normal; }
+#ovtoday .today-program p { flex-wrap:wrap; }
+@media (min-width:360px) { #bento .today-week:not(.today-nutrition-week) dl > div { padding-inline:12px 0; } #bento .today-week:not(.today-nutrition-week) dd { white-space:nowrap; } }
+#bento .today-week:not(.today-nutrition-week) dt { font-size:var(--fs-13); }
+#bento .today-record-link { display:grid; gap:12px; padding:0; border:0; }
+#bento .today-record-main { gap:2px; }
+#bento .today-record-main > small { font-size:var(--fs-12); font-weight:600; }
+#bento .today-record-main > b { font-size:var(--fs-15); font-weight:600; }
+#bento .today-record-action { display:flex; gap:4px; align-items:center; min-height:44px; font-size:var(--fs-15); }
+#bento .today-water .note, #bento .today-meals .note { margin:0; font-size:var(--caption); }
+.today-cups { display:flex; gap:6px; }
+.today-cups > i { flex:1; min-width:0; height:28px; border:1px solid var(--line); border-radius:var(--rs); background:var(--card2); }
+.today-cups > i.on { border-color:var(--ink); background:var(--ink); }
+.today-water-add { display:flex; gap:var(--s1); }
+.today-water-add > button { flex:1; min-height:44px; font-size:var(--fs-15); font-weight:600; }
+#bento .today-meals a.today-wide { display:flex; align-items:center; justify-content:center; min-height:44px; font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+@media (max-width:1023px) {
+  html[data-tab=progress] #today-date { font-size:var(--caption); }
+  html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:var(--s2); }
+  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionRow { flex-wrap:wrap; }
+  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionHeading { flex:1 0 100%; }
+  html[data-tab=progress] #sectionSport:not([hidden]) { flex:1; min-width:0; }
+  html[data-tab=progress] #sectionSport :is(select,button) { width:100%; }
+  html[data-tab=progress] #sectionSport:not([hidden]) ~ #todayMore { margin-inline-start:0; }
+}
+#appView #bento .panel :is(h3,h3 a) { font-size:var(--fs-17); }
+#ovtoday[data-today-state] .today-plan-open { margin:-8px 0 4px; min-height:44px; color:var(--mute); font-size:var(--fs-13); font-weight:400; line-height:1.25; text-decoration:none; }
+@media (max-width:1023px) {
+  html[data-tab=progress] #sectionHead #sectionSport:not([hidden]) { order:1; }
+  html[data-tab=progress] #sectionHead #sectionSport:not([hidden]) ~ #todayMore { order:2; }
+  html[data-tab=progress] #sectionHead #sectionSport > * { width:100%; max-width:none; }
+}
+#ovtoday[data-today-state] .today-plan-open::after { content:none; }
+html[data-tab=progress] #bento { gap:var(--s2); }
+#appView #bento .wmood { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+#appView #bento .wmood > :not(dialog) { margin:0; }
+#appView #bento .wmood .wmore { align-self:flex-start; padding-inline:0; }
+#appView #bento .today-record-link { grid-template-columns:minmax(0,1fr); }
+
+/* Поля страницы по макетам Figma, общие для всех разделов: 16 px на телефоне, 40 px на компьютере. */
+@media (max-width:599px) {
+  #main > .band, #sectionHead, html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:var(--s2); }
+}
+@media (min-width:1024px) {
+  #main > .band, #sectionHead, html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:40px; }
+}
+
+/* «Программы» по макету Figma («Тренировки · Программы · iPhone») */
+#tab-program > .wrap { display:flex; flex-direction:column; gap:var(--s2); }
+#tab-program > .wrap > * { margin-block:0; min-width:0; }
+#tab-program #pg_body { order:-1; display:flex; flex-direction:column; gap:var(--s2); }
+#tab-program #pg_body > * { margin:0; }
+#tab-program .pghead { display:flex; flex-direction:column; gap:12px; padding:var(--s2); border:0; border-radius:var(--rl); }
+#tab-program .pghead > * { margin:0; }
+#tab-program .pgbadge { margin:0; color:var(--ok); font-size:var(--fs-12); font-weight:600; text-transform:uppercase; }
+#tab-program .pghead h3 { margin:0; font-size:var(--fs-20); font-weight:700; overflow-wrap:anywhere; }
+#tab-program .pgmeta { font-size:var(--caption); }
+#tab-program .pgprog { display:grid; gap:12px; margin:0; }
+#tab-program .pgprog p { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1); margin:0; font-size:var(--caption); }
+#tab-program .pgprog p span { color:var(--mute); }
+#tab-program .pgprog .fbar { display:block; height:6px; }
+#tab-program .pgprog .fbar i { background:var(--ink); }
+.pgweeks { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; padding:0; list-style:none; }
+.pgweeks li { display:flex; align-items:center; justify-content:center; min-height:36px; border:1px solid transparent; border-radius:var(--rl); background:var(--card2); font-size:var(--caption); font-weight:600; }
+.pgweeks li.done { background:var(--ink); color:var(--card); }
+.pgweeks li.light { border:1px dashed var(--mute); }
+.pgweeks li.cur { border:2px solid var(--acc); color:var(--acc-ink); }
+#tab-program .pgsec { margin:0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+#tab-program .pgdays { padding:var(--s0) var(--s2); border:0; border-radius:var(--rl); }
+.pgday + .pgday { border-top:1px solid var(--line); }
+.pgday > summary, .pgfin > summary { display:flex; align-items:center; gap:12px; min-height:44px; padding-block:12px; list-style:none; cursor:pointer; }
+.pgday > summary::-webkit-details-marker, .pgfin > summary::-webkit-details-marker { display:none; }
+.pgday > summary::after, .pgfin > summary::after { content:"›"; margin-inline-start:auto; color:var(--mute); font-size:var(--fs-20); }
+.pgday[open] > summary::after, .pgfin[open] > summary::after { transform:rotate(90deg); }
+.pgday > summary > span, .pgfin > summary > span { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.pgday > summary b, .pgfin > summary b { font-size:var(--body); font-weight:600; }
+.pgday > summary em { margin-inline-start:var(--s1); color:var(--acc-ink); font-size:var(--fs-13); font-style:normal; }
+.pgday > summary > span > span, .pgfin > summary > span > span { color:var(--mute); font-size:var(--caption); }
+.pgday ol { margin:0 0 12px; padding-inline-start:20px; font-size:var(--caption); }
+.pgday li { padding-block:6px; }
+.pgday li b { float:inline-end; }
+.pgfin { padding-inline:var(--s2); border-radius:var(--rl); background:var(--card); }
+.pgfin > .panel { padding-inline:0; border:0; }
+#tab-program #pg_import:not([open]) > summary { justify-content:center; min-height:48px; border:1px solid var(--ink); border-radius:var(--rs); font-weight:600; list-style:none; }
+#tab-program .pgprog p b { font-size:var(--caption); font-weight:600; }
+#tab-program .pgprog > p { width:100%; }
+#tab-program .pgprog .fbar { width:100%; border-radius:var(--rs); background:var(--line); overflow:hidden; }
+#tab-program .pgprog .fbar i { display:block; height:6px; }
+#tab-program .pgdays > details.pgday { margin:0; padding:0; border-width:0 0 0; background:none; }
+#tab-program .pgdays > details.pgday + details.pgday { border-block-start-width:1px; }
+#tab-program #pg_import:not([open]) { padding:0; border:0; background:none; }
+
+/* Отступы между блоками по макетам: 16 px на телефоне и iPad. */
+@media (max-width:1023px) {
+  #subnav:is([data-group=train],[data-group=food]) #subw { margin-block:var(--s2) var(--s1); }
+  html[data-tab=journal] #tab-journal .journalToolbar > #jsp:not([hidden]) { margin-block:0 var(--s1); }
+  html[data-tab=journal] #tab-journal > .wrap, #tab-program > .wrap { padding-block-start:var(--s1); }
+  html[data-tab=progress] #sectionHead { padding-block-end:var(--s2); }
+  html[data-tab=progress] #sectionHead .sectionRow { row-gap:var(--s2); }
+}
+#tab-program .pghead .pgprog { display:flex; flex-direction:column; align-items:stretch; }
+#tab-program .pghead .pgmenu > summary { border:0; background:none; }
+
+#sectionHead .sectionRow > #foodAddHead { min-height:44px; margin-inline-start:auto; padding:0 var(--s2); font-size:var(--body); border-radius:var(--r); }
+#sectionHead .sectionRow > #foodAddHead[hidden] { display:none; }
+#sectionHead .sectionRow > #recipeAddHead { min-height:44px; margin-inline-start:auto; padding:0 var(--s2); font-size:var(--body); border:1px solid var(--ink); border-radius:var(--r); }
+#sectionHead .sectionRow > #recipeAddHead[hidden] { display:none; }
+#foodSub { display:block; color:var(--mute); }
+#foodSub[hidden] { display:none; }
+
+/* «Профиль» по макету: карточка дневника, строки «название — значение», на компьютере две колонки. */
+.profile-layout .pfgrid { gap:var(--s2); }
+.profile-layout .pfgrid .panel { margin:0; padding:var(--s2); border:0; border-radius:var(--rl); background:var(--card); }
+.profile-layout .pfgrid h3 { margin:0 0 var(--s1); font-family:var(--text); font-size:var(--section); font-weight:700; }
+.profile-layout .pfrows { display:block; margin:0; }
+.profile-layout .pfrows > div { display:flex; justify-content:space-between; align-items:baseline; gap:var(--s2); padding:var(--s1) 0; border-block-end:1px solid var(--line); }
+.profile-layout .pfrows > div:last-child { border-block-end:0; }
+.profile-layout .pfrows dt { flex:0 1 auto; margin:0; color:var(--mute); font-size:var(--caption); }
+.profile-layout .pfrows dd { flex:1 1 0; min-width:0; margin:0; text-align:end; font-size:var(--caption); font-weight:600; overflow-wrap:anywhere; }
+.profile-layout .pfrows a { display:inline-block; min-height:24px; color:inherit; text-underline-offset:3px; }
+.profile-layout .pfprogs { justify-items:end; }
+.profile-layout .pfspl summary { padding:var(--s1); border:0; border-radius:var(--r); background:var(--card2); }
+.profile-layout .pfradio { display:grid; gap:var(--s1); }
+.profile-layout .pfradio label { display:flex; align-items:center; gap:var(--s1); min-height:var(--tap,44px); padding:var(--s0) var(--s1); border:1px solid var(--line); border-radius:var(--r); cursor:pointer; }
+.profile-layout .pfradio label:has(:checked) { border-color:var(--ink); font-weight:600; }
+.profile-layout .pfradio input { flex:none; width:18px; height:18px; min-height:0; margin:0; accent-color:var(--ink); }
+.profile-layout .pfset .pfchips { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--s0); }
+.profile-layout .pfset .pfchips .chip { min-width:0; min-height:var(--tap,44px); padding:0; border-radius:var(--r); }
+.profile-layout .pfseg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; padding:2px; border-radius:var(--rl); background:var(--seg-track); }
+.profile-layout .pfseg label { position:relative; display:flex; align-items:center; justify-content:center; min-height:var(--tap,44px); padding:0 var(--s0); border-radius:var(--r); text-align:center; cursor:pointer; }
+.profile-layout .pfseg label:has(:checked) { background:var(--seg-on); font-weight:600; }
+.profile-layout .pfseg label:has(:focus-visible) { outline:2px solid var(--ink); outline-offset:-2px; }
+.profile-layout .pfseg input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.profile-layout .pfsw { display:flex; align-items:center; justify-content:space-between; gap:var(--s2); min-height:var(--tap,44px); margin-block-start:var(--s1); }
+.profile-layout .pfsw > span { min-width:0; }
+.profile-layout .pfgyms { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s1); }
+.profile-layout .pfgyms label { display:flex; flex-direction:row; align-items:center; gap:var(--s1); margin:0; }
+.profile-layout .pfgyms label > span { flex:none; max-width:40%; overflow-wrap:anywhere; }
+.profile-layout .pfgyms label > input { flex:1; min-width:0; }
+.profile-layout .pfgyms button { width:100%; min-height:var(--tap,44px); border:1px solid var(--ink); }
+.profile-layout .pfbands > summary { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--s1); align-items:center; min-height:var(--tap,44px); list-style:none; }
+.profile-layout .pfbands > summary::-webkit-details-marker { display:none; }
+.profile-layout .pfbands > summary h3 { grid-column:1; margin:0; font-size:var(--body); }
+.profile-layout .pfbands > summary small { grid-column:1; margin:0; }
+.profile-layout .pfbands > summary::after { content:'›'; grid-column:2; grid-row:1 / span 2; color:var(--mute); font-size:var(--section); }
+.profile-layout .pfbands[open] > summary::after { transform:rotate(90deg); }
+.profile-layout #syncPanel button { width:100%; }
+.profile-layout #syncStatus:is([data-state=pending],[data-state=error]) { padding:var(--s1); border-radius:var(--r); background:var(--soft); color:var(--ink); font-weight:600; }
+@media (max-width:1023px) {
+  .profile-layout { display:flex; flex-direction:column; align-items:stretch; }
+  .profile-layout > .pfgrid, .profile-layout > .pfgrid > :is(#pf_body,#pf_settings) { display:contents; }
+  .profile-layout > * { margin-block-end:0; }
+  .profile-layout #syncPanel { order:1; } .profile-layout .pfcard { order:2; } .profile-layout .pfsport { order:3; }
+  .profile-layout .pfmode { order:4; } .profile-layout .pffix { order:5; } .profile-layout .pfset { order:6; }
+  .profile-layout #pf_body > .panel:not(.pfcard,.pfsport) { order:7; }
+  .profile-layout .pfbands { order:8; } .profile-layout .pfstat { order:9; }
+}
+@media (min-width:1024px) {
+  .profile-layout { grid-template-columns:minmax(0,1.67fr) minmax(0,1fr); gap:var(--s3); }
+}
+.profile-layout .pfgyms { max-width:none; }
+.profile-layout .pfspl { display:grid; gap:var(--s1); }
+.profile-layout .pfspl li { border:0; }
+.profile-layout .pfrows a { display:inline-flex; align-items:center; min-height:var(--tap,44px); margin-block:-13px; }
+@media (max-width:359px) {
+  .profile-layout .pfrows > div { flex-direction:column; align-items:flex-start; gap:var(--s0); }
+  .profile-layout .pfrows dd { flex:none; text-align:start; }
+  .profile-layout .pfprogs { justify-items:start; }
+}
+
+/* «Здоровье», «Добавки», «Цикл» на телефоне и планшете: «‹ Профиль» над названием. */
+#sectionHead.profsub .sectionRow { flex-wrap:wrap; row-gap:0; }
+#sectionHead.profsub .sectionRow > #routeBack { flex:0 0 100%; justify-content:flex-start; text-align:start; font-size:var(--body); color:var(--acc-ink); }
+#sectionHead.profsub #subnav { display:none; }
+#sectionHead.profsub .sectionRow { margin-block-end:var(--s2,16px); }
+
+/* «Программы · Desktop» по макету: активная карточка и колонка справа, дни по две в ряд. */
+#sectionHead .sectionRow > #progAddHead { min-height:44px; margin-inline-start:auto; padding:0 var(--s2); border:1px solid var(--ink); border-radius:var(--r); font-size:var(--body); }
+#sectionHead .sectionRow > #progAddHead[hidden] { display:none; }
+@media (width >= 1024px) {
+  #tab-program .pgtop { display:grid; grid-template-columns:minmax(0,2.02fr) minmax(0,1fr); gap:var(--s3); align-items:start; }
+  #tab-program .pgtop > *, #tab-program .pgaside { min-width:0; margin:0; }
+  #tab-program .pgaside { display:grid; gap:var(--s3); }
+  #tab-program .pgaside .panel { margin:0; border:0; border-radius:var(--rl); }
+  #tab-program .pgaside h3 { margin:0 0 var(--s1); font-size:var(--fs-17); }
+  #tab-program .pghow .note { margin:0; }
+  #tab-program .pgtop:has(.pgfin[open]) { grid-template-columns:minmax(0,1fr); }
+  #tab-program .pgwide .pghr { display:flex; align-items:flex-start; gap:var(--s2); }
+  #tab-program .pgwide .pghr > div:first-child { flex:1; min-width:0; }
+  #tab-program .pgwide .pgprog { display:block; margin:0; text-align:end; }
+  #tab-program .pgwide .pgprog b span { display:block; font-size:var(--fs-20); }
+  #tab-program .pgwide .pgprog small { color:var(--mute); font-size:var(--caption); font-weight:400; }
+  #tab-program .pgwide .pgbar { display:block; width:100%; height:6px; border-radius:var(--rs); background:var(--line); overflow:hidden; }
+  #tab-program .pgwide .pgbar i { display:block; height:6px; background:var(--ink); }
+  #tab-program .pgwide .pgweeks li { flex-direction:column; min-height:64px; line-height:var(--section); }
+  #tab-program .pgwide .pgweeks small { color:var(--mute); font-weight:400; }
+  #tab-program .pgwide .pgweeks li.done small { color:var(--card); }
+  #tab-program .pgwide .pgweeks li.cur small { color:var(--acc-ink); }
+  #tab-program .pgdonecard .pgfin { margin:0; padding:0; border:0; background:none; }
+  #tab-program .pgdonecard .pgfin > summary { display:block; list-style:none; padding:0; }
+  #tab-program .pgdonecard .pgfin > summary::after { content:none; }
+  #tab-program .pgdonecard .pgfin > summary > span { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--s1); }
+  #tab-program .pgdonecard .pgfw { color:var(--mute); }
+  #tab-program .pgdonecard .pgfd { grid-column:1 / -1; padding-block-end:var(--s1); border-block-end:1px solid var(--line); color:var(--mute); font-size:var(--caption); }
+  #tab-program .pgdonecard .pgfo { grid-column:1 / -1; display:flex; align-items:center; min-height:44px; padding-inline-start:var(--s2); color:var(--acc-ink); font-weight:600; }
+  #tab-program .pgdgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-block:var(--s3); }
+  #tab-program .pgdcard { margin:0; border:1px solid transparent; border-radius:var(--rl); }
+  #tab-program .pgdcard.cur { border-color:var(--acc); }
+  #tab-program .pgdh { display:flex; justify-content:space-between; align-items:baseline; gap:var(--s1); }
+  #tab-program .pgdh h3 { margin:0; font-size:var(--fs-17); }
+  #tab-program .pgdh span { color:var(--mute); }
+  #tab-program .pgdcard ol { margin:var(--s0) 0 0; padding:0; list-style-position:inside; }
+  #tab-program .pgdcard li { display:list-item; padding:var(--s1) 0; border-block-end:1px solid var(--line); }
+  #tab-program .pgdcard li:last-child { border-block-end:0; }
+  #tab-program .pgdcard li > b { float:right; font-weight:400; }
+  #tab-program:has(.pgtop) #pg_import:not([open]) { display:none; }
+}
+
+/* «Проверка истории»: счётчики, варианты строками, кнопки столбиком. */
+.history-review-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); margin:0 0 var(--s2,16px); }
+.history-review-tiles div { display:flex; flex-direction:column-reverse; padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); }
+.history-review-tiles dt { color:var(--mute); font-size:var(--fs-13); }
+.history-review-tiles dd { margin:0; font-size:var(--section); font-weight:700; }
+#historyReview .history-review-options { border:0; padding:0; margin-inline:0; }
+#historyReview .history-review-options label { display:flex; align-items:center; gap:var(--s1,8px); min-height:var(--tap,44px); }
+#historyReviewBody > .acts { display:flex; flex-direction:column-reverse; align-items:stretch; gap:var(--s0,4px); }
+#historyReviewBody > .acts button { min-height:var(--tap,44px); }
+#historyReviewBody > .acts [data-history=close] { border-color:transparent; background:none; color:var(--acc-ink); }
+#historyReview .history-review-groups button { border-color:var(--line); }
+
+/* Первый запуск и скелетон «Сегодня». */
+#ovtoday .firstrun { text-align:center; display:grid; justify-items:center; gap:var(--s1,8px); padding-block:var(--s2,16px); }
+#bento .firstrun img { inline-size:56px; block-size:56px; border-radius:var(--r); }
+#bento .firstrun .ovpt { margin:var(--s1,8px) 0 0; font-size:var(--section); font-weight:700; color:var(--ink); }
+#bento .firstrun p { margin:0 0 var(--s1,8px); color:var(--mute); }
+#bento .firstrun ul { list-style:none; margin:0; padding:0; inline-size:100%; display:grid; gap:var(--s1,8px); }
+#bento .firstrun li { display:grid; }
+#bento .firstrun li button { display:grid; grid-template-columns:minmax(0,1fr) auto; justify-items:start; align-content:center; column-gap:var(--s1,8px); min-height:var(--tap,44px); padding:var(--s1,8px) var(--s2,16px); border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--ink); text-align:start; white-space:normal; }
+#bento .firstrun li button.primary { background:var(--acc); color:var(--on-acc); }
+#bento .firstrun .fr-t { grid-column:1; font-weight:600; }
+#bento .firstrun .fr-n { grid-column:1; font-size:var(--fs-13); font-weight:400; }
+#bento .firstrun .fr-a { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:var(--fs-13); }
+#bento .firstrun li button.primary { min-height:56px; border-color:var(--acc); }
+#bento .firstrun .fr-desk { display:none; }
+#bento .firstrun .fr-more { display:flex; flex-wrap:wrap; justify-content:center; gap:0 var(--s2,16px); }
+#bento .firstrun .fr-more button { min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--mute); text-decoration:underline; }
+#bento .firstrun .fr-more a { color:var(--mute); font-weight:400; text-decoration:underline; }
+#bento .firstrun a { min-height:var(--tap,44px); display:inline-flex; align-items:center; gap:var(--s0,4px); color:var(--acc-ink); font-weight:600; }
+@media(min-width:1280px) {
+  #bento .firstrun ul { grid-template-columns:repeat(3,minmax(0,1fr)); max-inline-size:640px; }
+  #bento .firstrun li button { grid-template-columns:minmax(0,1fr); gap:var(--s1,8px); align-content:start; }
+  #bento .firstrun .fr-a { grid-column:1; grid-row:auto; justify-self:start; padding:var(--s0,4px) var(--s2,16px); border:1px solid var(--ink); border-radius:var(--r); }
+  #bento .firstrun li button.primary { background:var(--card); color:var(--ink); }
+  #bento .firstrun li button.primary .fr-a { border-color:var(--acc); background:var(--acc); color:var(--on-acc); }
+  #bento .firstrun .fr-desk { display:inline; }
+  #bento .firstrun .fr-phone { display:none; }
+}
+#bento .skel i { display:block; block-size:var(--s2,16px); margin-block:var(--s1,8px); border-radius:var(--r); background:var(--soft); }
+#bento .skel i.big { block-size:56px; }
+.offbar { margin:var(--s1,8px) var(--s2,16px); padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); color:var(--ink); font-size:var(--fs-13); }
+.offbar[hidden] { display:none; }
+
+/* «Проверь программу», «Фото прогресса», «До и после» по макетам. */
+#pgv .pgok { margin:var(--s1,8px) 0; padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); color:var(--ink); font-weight:600; }
+#pgv .pgok[hidden] { display:none; }
+#camv .camfoot { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); }
+#camv .camfoot button { min-height:var(--tap,44px); }
+#camv .camfoot .lnk { align-self:flex-start; }
+#ph_cmp .phtiles { display:flex; gap:var(--s1,8px); margin:var(--s1,8px) 0; }
+#ph_cmp .phtiles div { flex:1; display:flex; flex-direction:column-reverse; padding:var(--s1,8px); border-radius:var(--r); background:var(--soft); }
+#ph_cmp .phtiles dt { color:var(--mute); font-size:var(--fs-13); }
+#ph_cmp .phtiles dd { margin:0; font-weight:700; }
+#ph_cmp .phpicks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+#ph_cmp .phpicks select { min-height:var(--tap,44px); inline-size:100%; }
+@media(max-width:599px) {
+  #pgform .dfoot .acts { display:flex; flex-direction:column-reverse; align-items:stretch; inline-size:100%; }
 }

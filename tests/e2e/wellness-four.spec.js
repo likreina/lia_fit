@@ -105,7 +105,7 @@ test('B-03: миграция четырёх оценок из цикла, ист
     await expect(recovery.getByRole('status')).toContainText(label);
   }
   await expect(recovery.getByText('Цикл не отслеживается')).toBeVisible();
-  await expect(recovery.getByText(/Отмечено дней.*4 \/ 28/)).toBeVisible();
-  await expect(recovery.getByText(/Мало данных.*4 \/ 7/)).toBeVisible();
+  await expect(recovery.getByText(/Отмечено дней.*4 из 28/)).toBeVisible();
+  await expect(recovery.getByText(/Мало данных.*нужно 7 дней.*сейчас 4/)).toBeVisible();
   await expect(recovery.getByRole('table')).toHaveCount(0);
 });

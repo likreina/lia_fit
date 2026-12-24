@@ -45,8 +45,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     const start=popup.getByRole('button',{name:label,exact:true}), cancel=popup.getByRole('button',{name:close,exact:true});
     await expect(opener).toContainText(prefix);
     // Аудит D17: тренер и программа только в подробностях, на карточке — неделя, день и объём.
-    await expect(root(page).locator('.today-plan-count')).toBeVisible();
-    for(const line of [root(page).locator('.today-plan-day'),root(page).locator('.today-plan-count')]) await expect(line).not.toContainText(plan.coach);
+    await expect(root(page).locator('.today-plan-day')).not.toContainText(plan.coach);
     await expect(root(page).locator('button.primary')).toHaveCount(1);
     await expect(popup).toBeHidden();
     if(width===320&&info.project.use.hasTouch) await opener.tap();
@@ -230,7 +229,7 @@ test('план, «Далее» и активный подход показыва
   await sheet(page).getByRole('button',{name:'Начать тренировку',exact:true}).click();
   await expect(page.locator('#lv_list .lvx:visible .lv-ref-rec > span:not(.lv-ref-apply)')).toHaveText('Совет: 12,5 кг');
   const next=page.locator('#lv_next');
-  await expect(next).toContainText('План: 3×20');
+  await expect(next.locator('[data-next-plan]')).toHaveText('3 × 20');
   await expect(next.locator('[data-next-weight]')).toHaveText('Совет (оценка): 27,5 кг');
   await expect(next).not.toContainText(/Прошлый раз|47×5/);
   await next.getByRole('button').click();

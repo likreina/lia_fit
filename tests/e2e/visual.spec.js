@@ -70,7 +70,7 @@ const EXTRA = [
   {name: 'narrow-journal', url: D + '#journal', width: 320, check: async p => {
     await tab(p, 'journal');
     const title = p.locator('#sectionTitle');
-    await expect(title).toHaveText('Тренировки');
+    await expect(title).toHaveText('Журнал');
     expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth &&
       el.scrollHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
   }},

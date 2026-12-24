@@ -3,7 +3,7 @@ import {catalogOf} from '../muscles.js';
 
 // Bind only the manual form pane and keep the delegated listener order.
 // The app owns draft and save policies and supplies a callback for each.
-export function bindManualWorkoutPane({query:$,rows,fillMc,initRows,RM,getSnapshot,getWorkouts,saveDraft,renderGymPick}){
+export function bindManualWorkoutPane({query:$,rows,fillMc,initRows,RM,getSnapshot,getWorkouts,saveDraft,renderGymPick,programPrefill}){
   const {workoutRow,renum,refreshDumbbells,setWt}=rows;
   $('#addrow').onclick=()=>{$('#rows').append(workoutRow());renum();fillMc($('#rows').lastElementChild);const r=$('#rows').lastElementChild;r.classList.add('rin');r.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});r.querySelector('select').focus({preventScroll:true})};
   $('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -29,5 +29,14 @@ export function bindManualWorkoutPane({query:$,rows,fillMc,initRows,RM,getSnapsh
     if(b.dataset.pg){$('#fg').value=b.dataset.pg;renderGymPick(false)}
     else{$('#fg').value='';renderGymPick(true);$('#fg').focus()}
     $('#fg').dispatchEvent(new Event('change',{bubbles:true}))});
-  $('#fc').onchange=e=>{const w=getWorkouts().find(x=>x.id===e.target.value);if(w){$('#rows').replaceChildren(...(w.items||[]).map(it=>workoutRow({...it,wt:wtOf(it)})));renum();initRows();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
+  // Включили — строки дня программы, выключили — возвращаем то, что было в форме.
+  let before=[];
+  $('#fpg').onchange=e=>{
+    const plan=e.target.checked?programPrefill?.():null;
+    if(e.target.checked&&!plan){e.target.checked=false;return}
+    if(plan){before=[...$('#rows').children];$('#fc').value='';$('#rows').replaceChildren(...plan.items.map(it=>workoutRow({...it,wt:wtOf(it)})));renum();initRows()}
+    else{$('#rows').replaceChildren(...before);renum()}
+    saveDraft();
+  };
+  $('#fc').onchange=e=>{const w=getWorkouts().find(x=>x.id===e.target.value);if(w){$('#fpg').checked=false;$('#rows').replaceChildren(...(w.items||[]).map(it=>workoutRow({...it,wt:wtOf(it)})));renum();initRows();if(!$('#fg').value){$('#fg').value=w.gym;renderGymPick()}}};
 }

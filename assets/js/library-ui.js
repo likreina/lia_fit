@@ -9,7 +9,8 @@ import {getLang,tr} from './i18n.js';
 import {liveActive,openLive} from './live-ui.js';
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {libraryDisplayName,libraryGroups,libraryIdentity,libraryLabels,libraryPathHTML} from './v2/library-catalog.js';
-import {riskBadge} from './health.js';
+import {riskLine} from './health.js';
+import {openMV} from './muscles-ui.js';
 
 const $=s=>document.querySelector(s);
 const canUseLibraryAdd=()=>C.canWrite()&&!C.demoNotice;
@@ -19,7 +20,7 @@ let C=null;
 let updateFilterLabel=()=>{};
 function initCompactFilters(){
   const bar=$('#lbar'), search=$('#lq'), panel=document.createElement('div'), toggle=document.createElement('button');
-  const narrow=matchMedia('(max-width:599px)');
+  const narrow=matchMedia('(max-width:1023px)');
   let open=false;
   panel.id='libraryRefinements';
   toggle.id='libraryFilterToggle';
@@ -27,19 +28,26 @@ function initCompactFilters(){
   toggle.className='ghost';
   toggle.setAttribute('aria-controls',panel.id);
   toggle.setAttribute('translate','no');
-  const selects=['#leq','#llv','#ldone'].map($);
-  panel.append(...selects,$('#lreset'));
-  bar.append(toggle,panel);
+  // На телефоне оборудование — в своём списке рядом с «Фильтры», на широком экране — чипами.
+  const equipment=document.createElement('div');
+  equipment.id='leqchips';equipment.className='chips';equipment.setAttribute('role','group');equipment.setAttribute('aria-label','Оборудование');
+  const refinements=['#llv','#ldone'].map($);
+  panel.append(...refinements,$('#lreset'));
+  const heading=document.createElement('p');heading.id='leqh';heading.textContent='Оборудование';
+  bar.append($('#leq'),heading,equipment,toggle,panel);
   updateFilterLabel=()=>{
-    const count=selects.filter(select=>select.value).length;
+    const count=['#llv'].filter(sel=>$(sel).value).length+(lSel.size?1:0);
     toggle.textContent=tr('Фильтры')+(count?' · '+count:'');
   };
   function sync(){
     if(!narrow.matches && document.activeElement===toggle)search.focus();
     if(narrow.matches && panel.contains(document.activeElement))open=true;
     toggle.hidden=!narrow.matches;
+    const any=$('#leq').options[0];
+    if(any)any.textContent=tr(narrow.matches?'Оборудование':'Любое оборудование');
     panel.hidden=narrow.matches&&!open;
     toggle.setAttribute('aria-expanded',String(!panel.hidden));
+    $('#tab-library').classList.toggle('lfopen',!panel.hidden);
   }
   toggle.addEventListener('click',()=>{open=!open;sync()});
   panel.addEventListener('keydown',e=>{
@@ -50,6 +58,20 @@ function initCompactFilters(){
   narrow.addEventListener('change',sync);
   sync();
 }
+// Чипы управляют теми же списками, что и раньше: значение и адрес страницы меняются одним путём.
+function initFilterChips(){
+  const chips=(box,select,labels)=>{
+    box.innerHTML=[...select.options].map((o,i)=>`<button type="button" class="chip" data-v="${esc(o.value)}" aria-pressed="false">${esc(labels?.[i]||o.textContent)}</button>`).join('');
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;select.value=b.dataset.v;select.dispatchEvent(new Event('input',{bubbles:true}))});
+  };
+  chips($('#leqchips'),$('#leq'),['Любое оборудование']);
+  chips($('#ldchips'),$('#ldone'),['Все','Избранные','Недавние','Из дневника','Новые']);
+}
+function syncFilterChips(){
+  for(const [box,select] of [['#leqchips','#leq'],['#ldchips','#ldone']])
+    for(const b of $(box).children)b.setAttribute('aria-pressed',String(b.dataset.v===$(select).value));
+  $('#tab-library').classList.toggle('lmsel',lSel.size>0);
+}
 function libItems(){
   // справочник + свои упражнения из дневника, которых в нём нет
   const stat=new Map();
@@ -57,6 +79,8 @@ function libItems(){
     o.workouts.add(w);if(w.date>o.last)o.last=w.date;o.names.add(it.ex);stat.set(k,o)}
   const items=CATALOG.filter(c=>!c.hidden||stat.has(c.n)).map(c=>({n:c.n,eq:c.eq,wt:c.wt,m:(C.M()[c.n]?.m)||c.m,st:stat.get(c.n)}));
   for(const [k,o] of stat)if(!catalogOf(k)){const p=profileOf(k,C.M());items.push({n:k,eq:'',m:p?.m||{},st:o,own:true})}
+  // свои упражнения, добавленные кнопкой «Добавить своё» и ещё не записанные в дневник
+  for(const [k,o] of Object.entries(C.M()))if(o?.m&&!stat.has(k)&&!catalogOf(k))items.push({n:k,eq:'',m:o.m,own:true})
   return items}
 let lLim=12,lKey='';
 // сложность техники — ориентир по оборудованию: тренажёры проще свободных весов
@@ -72,6 +96,7 @@ export function renderLibrary(){
   // Multiple selections are already named by the pressed chips inside the filter.
   $('#lpsum').textContent=lSel.size>1?labels.muscleSelection(lSel.size):muscle||tr('все');
   updateFilterLabel();
+  syncFilterChips();
   const q=$('#lq').value.trim(),eq=$('#leq').value,dn=$('#ldone').value,lv=$('#llv').value,fav=new Set(C.PR().favEx||[]),d30=addDays(C.today(),-30);
   const inventory=libItems();
   let L=inventory.map(x=>({...x,score:lSel.size?[...lSel].reduce((s,k)=>s+(x.m[k]||0),0):0}));
@@ -100,14 +125,18 @@ export function renderLibrary(){
   const varLi=x=>`<li><span class="lvn"><b translate="no">${displayName(x)}</b><span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.st?`<small translate="no">${used(x)}</small>`:''}</span>
     <span class="lva">${favBtn(x)}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${x.st?`<button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:''}${canUseLibraryAdd()?`<button type="button" class="ghost sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</span></li>`;
   C.setHTML($('#llist'),GG.length?GG.map(g=>g.xs.length>1||g.f==='library-glute-bridge'?`<article data-library-family="${esc(g.f)}" class="lcard lfam${g.xs.some(x=>x.st)?' done':''}">
-    <div class="lt"><h3>${opener(g.x,esc(libraryDisplayName(g.n)))}${riskBadge(g.x.n)}</h3><span class="tag ux19-variant-count">${g.xs.length} ${labels.variants(g.xs.length)}</span></div>
-    ${g.equipment.length?`<p class="ux19-family-equipment note">${g.equipment.map(eq=>`<span>${esc(tr(EQ[eq]))}</span>`).join('')}</p>`:''}
+    <div class="lt"><h3>${opener(g.x,esc(libraryDisplayName(g.n)))}</h3></div>
+    ${riskLine(g.x.n)}
+    <p class="ux19-family-equipment ltags"><span class="tag ux19-variant-count">${g.xs.length} ${labels.variants(g.xs.length)}</span>${g.equipment.map(eq=>`<span class="tag">${esc(tr(EQ[eq]))}</span>`).join('')}</p>
     <dl class="lroles">${musRoles(g.x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
     <details class="lvars"${q?' open':''}><summary>${esc(labels.picker)}${g.xs.some(x=>x.st)?' · '+esc(labels.logged):''}</summary><ul>${g.xs.map(varLi).join('')}</ul></details>
   </article>`:{...g.x,libraryFamily:g.f}).map(x=>typeof x==='string'?x:`<article data-library-family="${esc(x.libraryFamily)}" class="lcard${x.st?' done':''}">
-    <div class="lt"><h3>${opener(x,displayName(x))}${riskBadge(x.n)}</h3><span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.wt==='arm'||x.wt==='leg'?`<span class="tag" title="Вес записывается ${x.wt==='arm'?'на одну руку':'на одну ногу'}, в тоннаже считается дважды">${x.wt==='arm'?'кг на руку':'кг на ногу'}</span>`:''}</div>
+    <div class="lt"><h3>${opener(x,displayName(x))}</h3>${favBtn(x)}</div>
+    ${riskLine(x.n)}
+    <p class="ltags"><span class="tag ux19-variant-equipment">${equipment(x)}</span>${x.wt==='arm'||x.wt==='leg'?`<span class="tag" title="Вес записывается ${x.wt==='arm'?'на одну руку':'на одну ногу'}, в тоннаже считается дважды">${x.wt==='arm'?'кг на руку':'кг на ногу'}</span>`:''}</p>
     <dl class="lroles">${musRoles(x.m).filter((r,i)=>!i||r[1].some(([k])=>lSel.has(k))).map(([t,L])=>`<div><dt>${t}:</dt><dd>${L.map(([k])=>`<span class="mchip${lSel.has(k)?' on':''}">${esc(MNAME[k]||k)}</span>`).join(', ')}</dd></div>`).join('')}</dl>
-    <div class="lf">${favBtn(x)}${x.st?`<span class="ldone" translate="no">${used(x)}</span><button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:'<span class="note">Ещё нет в дневнике</span>'}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canUseLibraryAdd()?`<button type="button" class="ghost sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
+    <p class="ldone">${x.st?`<span translate="no">${used(x)}</span>`:'<span>Ещё нет в дневнике</span>'}</p>
+    <div class="lf">${x.st?`<button type="button" class="ghost sm" data-lgo="${esc([...x.st.names][0])}">Прогресс</button>`:''}<button type="button" class="ghost sm" data-ltq="${esc(x.n)}">Техника</button>${canUseLibraryAdd()?`<button type="button" class="ghost sm" data-ladd="${esc(x.st?[...x.st.names][0]:x.n)}">+ В тренировку</button>`:''}</div>
   </article>`).join('')+(all>GG.length?`<button type="button" class="ghost lmore" data-lmore>Показать ещё (${all-GG.length})</button>`:''):empty());
   markLibrarySelection();
 }
@@ -175,13 +204,30 @@ export function renderLibraryDrilldown(ex) {
     </ul></details>`:''}`);
   markLibrarySelection();
 }
+// «Добавить своё»: название, затем разметка мышц — тот же профиль мышц, что и у упражнений из дневника.
+function initOwnExercise(){
+  for(const button of [$('#libraryOwn'),$('#libraryOwnBelow')])button.addEventListener('click',()=>{
+    if(!C.canWrite())return;
+    $('#ownn').value='';$('#ownerr').textContent='';C.openOv($('#ownv'));$('#ownn').focus({preventScroll:true});
+  });
+  $('#ownform').addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=$('#ownn').value.trim().replace(/\s+/g,' '), same=name.toLocaleLowerCase('ru');
+    if(!name){$('#ownerr').textContent=tr('Напиши название упражнения');$('#ownn').focus();return}
+    if(libItems().some(x=>x.n.toLocaleLowerCase('ru')===same)){$('#ownerr').textContent=tr('Такое упражнение уже есть');$('#ownn').focus();return}
+    C.closeOv($('#ownv'),false,true);openMV(name);
+  });
+}
 export function initLibrary(ctx){C=ctx;
   initSwimReference($('#swim_reference'),C.setHTML);
   initCompactFilters();
+  initOwnExercise();
 if(matchMedia('(max-width:700px)').matches)$('#lpick').open=false;
 {const groups=[...new Set(MUSCLES.map(m=>m[2]))];
  $('#lmus').innerHTML=groups.map(g=>`<div class="lpg"><span class="lpgn">${esc(g)}</span>${MUSCLES.filter(m=>m[2]===g).map(([k,n])=>`<button type="button" class="chip" data-lm="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>`).join('');
  $('#leq').innerHTML='<option value="">Любое оборудование</option>'+Object.entries(EQ).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
+initFilterChips();
+if(matchMedia('(max-width:1023px)').matches)$('#leq').options[0].textContent=tr('Оборудование');
 $('#lbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;const k=p.dataset.bm;lSel.has(k)?lSel.delete(k):lSel.add(k);renderLibrary()});
 $('#lmus').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(!b)return;const k=b.dataset.lm;lSel.has(k)?lSel.delete(k):lSel.add(k);renderLibrary()});
 for(const id of ['#lq','#leq','#ldone','#llv'])$(id).addEventListener('input',renderLibrary);

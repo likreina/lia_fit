@@ -2,7 +2,7 @@ import {sportScheduleEntries} from './sport-schedule.js';
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
-import {locale,t,tr} from './i18n.js';
+import {getLang,locale,t,tr} from './i18n.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
 import {saveFromHeader} from './v2/full-form-header.js';
 import {INTERVAL_DEFAULTS, bindIntervalTimer} from './v2/interval-timer.js';
@@ -101,6 +101,13 @@ export function initActivity(ctx) {
   });
   $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] ?? ''; });
   resetAct();
+  // По макету на компьютере «Цель в день» стоит в карточке «Сегодня», на телефоне — отдельной карточкой внизу.
+  const wide = matchMedia('(min-width:900px)'), placeGoal = () => {
+    const nodes = [$('#s_gl'), $('#s_goal')];
+    if (wide.matches) $('#s_card').append(...nodes); else $('#s_goalbox').append(...nodes);
+    $('#s_goalbox').hidden = wide.matches;
+  };
+  wide.addEventListener('change', placeGoal); placeGoal();
   $('#s_d').value = C.today();
   liveTick();
 }
@@ -129,7 +136,7 @@ function finishInterval({n, work, rest, sec}) {
   liveStop(true);
   $('#a_min').value = mmss(sec);
   // Работа, отдых и число раундов хранятся тем же блоком, что и режим «Табата».
-  document.querySelector('[data-wod=tabata]')?.click();
+  document.querySelector('[data-wod=tabata]:not([aria-pressed=true])')?.click();
   for (const [id, v] of [['#a_wn', n || ''], ['#a_wcap', mmss(work)], ['#a_wrest', mmss(rest)]]) if ($(id)) $(id).value = v;
 }
 function liveTick() {
@@ -200,6 +207,8 @@ function renderBlk(a = {}) {
     const L = (a.blocks || []).length ? a.blocks : [{kind: 'intervals', label: 'Бег'}, {kind: 'sets', label: 'Силовые'}];
     h = `<fieldset class="ablk"><legend>Блоки тренировки</legend><ol class="amix" id="a_segs">${L.map(mixRow).join('')}</ol>
       <button type="button" class="link" data-mixadd>+ Блок</button><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
+  } else if (k === 'hiit' && getLang() === 'ru') {
+    h = hiitFields(a.blocks || []);
   } else if (WOD_KINDS.includes(k)) {
     const r = b?.kind === 'rounds' ? b : {mode: 'amrap'};
     h = `<fieldset class="ablk"><legend>Комплекс</legend><div class="chips" id="a_wod" role="group" aria-label="Режим">${WOD.map(([m, n]) => `<button type="button" class="chip" data-wod="${m}" aria-pressed="${m === (r.mode || 'amrap')}">${n}</button>`).join('')}</div>
@@ -227,6 +236,44 @@ function wodFields(m, r = {}) {
   if (m === 'tabata') return `<div class="arow">${fld('Работа', 'a_wcap', mmss(r.work || 20), '0:20', '')}${fld('Отдых', 'a_wrest', mmss(r.rest || 10), '0:10', '')}${fld('Циклов', 'a_wn', r.n || 8, '8')}</div>${task}`;
   return `<div class="arow">${fld('Кругов', 'a_wn', r.n, '4')}${fld('Вес, кг', 'a_ww', r.w, '16', 'decimal')}</div><label class="f wfull">Упражнения круга<input id="a_wt" maxlength="160" value="${esc(r.task || '')}" placeholder="Присед 15, отжимания 10, планка 0:40"></label>`;
 }
+// HIIT по макету: «Работа / Отдых / Раундов», упражнения раунда и удержания; режимы комплекса — ниже и по желанию.
+// Новых полей в записи нет: те же блоки rounds (task — упражнения через запятую) и holds.
+let hiitKeep = [];
+const secVal = s => s < 60 ? String(s) : mmss(s);
+const unitFld = (lab, id, val) => `<label class="f">${lab}<span class="funit"><input id="${id}" inputmode="numeric" autocomplete="off" value="${val}"><i aria-hidden="true">с</i></span></label>`;
+const exRow = (name = '') => `<div class="aseg ahx"><label class="f">Упражнение<input class="a_xn" maxlength="60" value="${esc(name)}" placeholder="Берпи"></label><button type="button" class="ghost sm" data-hdel aria-label="Убрать упражнение">✕</button></div>`;
+const hiitHold = x => holdRow(x).replace('data-segdel', 'data-hdel');
+function hiitFields(blocks) {
+  const r = blocks.find(b => b.kind === 'rounds'), held = blocks.find(b => b.kind === 'holds');
+  hiitKeep = blocks.filter(b => b !== r && b !== held);
+  const mode = r?.mode || '', plain = mode ? null : r;
+  return `<fieldset class="ablk ahiit"><legend>Раунды</legend>
+    <div id="a_hp"${mode ? ' hidden' : ''}><div class="arow ahiit3">${unitFld('Работа', 'a_hw', secVal(plain?.work || 30))}${unitFld('Отдых', 'a_hr_', secVal(plain ? plain.rest || 0 : 30))}<label class="f">Раундов<input id="a_hn" inputmode="numeric" autocomplete="off" value="${plain?.n || ''}"></label></div>
+      <div id="a_hx">${plain?.task ? plain.task.split(', ').map(exRow).join('') : ''}</div></div>
+    <div id="a_hh">${(held?.items || []).map(hiitHold).join('')}</div>
+    <div class="ahiit-add"><button type="button" class="link" data-exadd${mode ? ' hidden' : ''}>+ Упражнение в раунде</button><button type="button" class="link" data-hholdadd>+ Удержание</button></div>
+    <div class="chips" id="a_wod" role="group" aria-label="Режим">${WOD.map(([m, n]) => `<button type="button" class="chip" data-wod="${m}" aria-pressed="${m === mode}">${n}</button>`).join('')}</div>
+    <div id="a_wodf">${mode ? wodFields(mode, r) : ''}</div><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
+}
+function collectHiit() {
+  const holds = [];
+  for (const row of document.querySelectorAll('#a_hh .aseg')) { const name = row.querySelector('.a_hn').value.trim(), sec = Math.round(num(row.querySelector('.a_hs').value) || 0); if (sec > 0) holds.push({name: name || 'Удержание', s: sec}); }
+  let rounds = [];
+  if (document.querySelector('#a_wod [aria-pressed=true]')) { const c = collectWod(); if (c.err) return c; rounds = c.blocks; }
+  else {
+    const n = Math.round(num($('#a_hn').value) || 0);
+    const task = [...document.querySelectorAll('#a_hx .a_xn')].map(i => i.value.trim()).filter(Boolean).join(', ').slice(0, 160);
+    if (!n && task) return {err: 'Укажи число раундов', el: $('#a_hn')};
+    if (n) {
+      const tm = el => { const v = el.value.trim(); if (!v) return 0; if (v.includes(':')) return parseTime(v); return /^\d{1,4}$/.test(v) ? +v : null; };
+      const work = tm($('#a_hw')), rest = tm($('#a_hr_'));
+      if (!work) return {err: 'Укажи время работы в секундах или мм:сс', el: $('#a_hw')};
+      if (rest == null) return {err: 'Неверное время отдыха', el: $('#a_hr_')};
+      rounds = [{kind: 'rounds', n, work, rest, ...(task ? {task} : {})}];
+    }
+  }
+  return {blocks: [...rounds, ...(holds.length ? [{kind: 'holds', items: holds}] : []), ...hiitKeep]};
+}
 function collectWod() {
   const m = document.querySelector('[data-wod][aria-pressed=true]')?.dataset.wod || 'amrap', v = id => $('#' + id)?.value.trim() || '';
   const n = Math.round(num(v('a_wn')) || 0), task = v('a_wt').slice(0, 160);
@@ -236,7 +283,7 @@ function collectWod() {
   const work = tm('a_wcap');
   if (!work) return {err: 'Неверное время: мм:сс, секунды от 00 до 59', el: $('#a_wcap')};
   if (m === 'tabata') { const rest = tm('a_wrest'); if (rest == null) return {err: 'Неверное время отдыха', el: $('#a_wrest')}; return {blocks: [{kind: 'rounds', mode: m, n: n || 8, work, rest, ...(task ? {task} : {})}]}; }
-  if (m === 'amrap') { const reps = Math.round(num(v('a_wr')) || 0); if (!n) return {err: 'Сколько полных раундов успела сделать?', el: $('#a_wn')}; return {blocks: [{kind: 'rounds', mode: m, n, work, rest: 0, ...(reps ? {reps} : {}), ...(task ? {task} : {})}]}; }
+  if (m === 'amrap') { const reps = Math.round(num(v('a_wr')) || 0); if (!n) return {err: 'Сколько полных раундов получилось сделать?', el: $('#a_wn')}; return {blocks: [{kind: 'rounds', mode: m, n, work, rest: 0, ...(reps ? {reps} : {}), ...(task ? {task} : {})}]}; }
   return {blocks: [{kind: 'rounds', mode: m, n: n || 1, work, rest: 0, ...(task ? {task} : {})}]};
 }
 export const wodText = b => { const M = Object.fromEntries(WOD); const t = b.mode === 'amrap' ? `AMRAP ${mmss(b.work)}: ${b.n} ${b.n === 1 ? 'раунд' : b.n < 5 ? 'раунда' : 'раундов'}${b.reps ? ` + ${b.reps}` : ''}`
@@ -249,7 +296,7 @@ function mixRow(b = {}) {
   const f = k === 'intervals' ? `${fld('Дистанция, км', '', it.m ? fmt(it.m / 1000) : '', '2', 'decimal')}`
     : k === 'sets' ? `<label class="f">Упражнения<input class="a_mx" maxlength="80" value="${esc(b.ex || '')}" placeholder="Присед, жим, тяга"></label>`
     : k === 'rounds' ? `${fld('Раундов', '', b.n || '', '8')}<label class="f">Работа / отдых<input class="a_mwr" autocomplete="off" value="${b.work ? `${mmss(b.work)}/${mmss(b.rest || 0)}` : ''}" placeholder="0:40/0:20"></label>`
-    : `<label class="f">Что делала<input class="a_mx" maxlength="80" value="${esc(b.items?.[0]?.name || '')}" placeholder="Растяжка ног"></label>`;
+    : `<label class="f">Занятие<input class="a_mx" maxlength="80" value="${esc(b.items?.[0]?.name || '')}" placeholder="Растяжка ног"></label>`;
   return `<li class="aseg amixr" data-mk="${k}"><label class="f">Блок<select class="a_mk">${MIX.map(([v, n]) => `<option value="${v}"${v === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     ${f.replace(/<input id=""/g, '<input class="a_mv"')}<label class="f">Время<input class="a_mt" autocomplete="off" value="${b.dur ? mmss(b.dur) : ''}" placeholder="10:00"></label>
     <button type="button" class="ghost sm" data-segdel aria-label="Убрать блок">✕</button></li>`;
@@ -273,7 +320,15 @@ function collectMix() {
 function onBlkClick(e) {
   const b = e.target.closest('button'); if (!b) return;
   if ('mixadd' in b.dataset) { $('#a_segs').insertAdjacentHTML('beforeend', mixRow({kind: 'rounds'})); $('#a_segs').lastElementChild.querySelector('select').focus(); sumBlk(); return; }
-  if (b.dataset.wod) { for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); $('#a_wodf').innerHTML = wodFields(b.dataset.wod); sumBlk(); return; }
+  if (b.dataset.wod) {
+    const hiit = !!$('#a_hp'), off = hiit && b.getAttribute('aria-pressed') === 'true'; // в HIIT режим можно снять
+    for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b && !off);
+    $('#a_wodf').innerHTML = off ? '' : wodFields(b.dataset.wod);
+    if (hiit) { $('#a_hp').hidden = !off; document.querySelector('[data-exadd]').hidden = !off; }
+    sumBlk(); return;
+  }
+  if ('exadd' in b.dataset || 'hholdadd' in b.dataset) { const box = 'exadd' in b.dataset ? $('#a_hx') : $('#a_hh'); box.insertAdjacentHTML('beforeend', 'exadd' in b.dataset ? exRow() : hiitHold()); box.lastElementChild.querySelector('input').focus(); sumBlk(); return; }
+  if ('hdel' in b.dataset) { b.closest('.aseg').remove(); sumBlk(); return; }
   const sp = KIND_SPORT[$('#a_type').value];
   if ('segadd' in b.dataset) { $('#a_segs').insertAdjacentHTML('beforeend', segRow(sp)); $('#a_segs').lastElementChild.querySelector('input').focus(); }
   else if ('holdadd' in b.dataset) { $('#a_segs').insertAdjacentHTML('beforeend', holdRow()); $('#a_segs').lastElementChild.querySelector('input').focus(); }
@@ -285,6 +340,7 @@ function onBlkClick(e) {
 function collectBlk() {
   const sp = KIND_SPORT[$('#a_type').value], k0 = $('#a_type').value;
   if (k0 === 'mixed') return collectMix();
+  if (k0 === 'hiit' && $('#a_hp')) return collectHiit();
   if (WOD_KINDS.includes(k0)) return collectWod();
   if (segSport(sp)) {
     const chosenStyle = $('#a_style')?.value, items = [];
@@ -319,7 +375,11 @@ function sumBlk() {
   if (c.err || !c.blocks.length) { out.textContent = ''; return; }
   const t = totals({sport: sp, blocks: c.blocks});
   if (k0 === 'mixed') { out.textContent = `${c.blocks.length} ${c.blocks.length === 1 ? 'блок' : c.blocks.length < 5 ? 'блока' : 'блоков'} · итого ${fmtDur(t.dur, sp)}`; return; }
-  if (WOD_KINDS.includes(k0)) { out.textContent = wodText(c.blocks[0]); return; }
+  if (WOD_KINDS.includes(k0)) {
+    const r = c.blocks[0];
+    out.textContent = r.mode ? wodText(r) : r.kind === 'rounds' ? `${r.n} × ${mmss(r.work)}${r.rest ? `, отдых ${mmss(r.rest)}` : ''}` : '';
+    return;
+  }
   out.textContent = segSport(sp) ? [t.m ? `Итого ${fmtDist(t.m, sp)}` : '', t.dur ? `за ${mmss(t.dur)}` : '', t.pace ? `темп ${mmss(t.pace)} ${sp === 'swim' ? 'на 100 м' : 'мин/км'}` : ''].filter(Boolean).join(' · ')
     : sp === 'combat' ? `Итого ${mmss(t.dur)} с отдыхом` : `Итого ${mmss(t.hold)} в удержаниях`;
 }
@@ -417,18 +477,24 @@ export function renderActivity(kg) {
   const avg = n => { const ds = [...Array(n)].map((_, i) => S[addDays(td, -i)]).filter(v => Number.isFinite(v) && v >= 0); return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; };
   const a7 = avg(7), a30 = avg(30), hit = d14.filter(d => (S[d] || 0) >= goal).length;
   $('#sform2').hidden = !can;
-  C.setHTML($('#s_today'), today == null
-    ? `<div class="stempty" translate="no"><p>${esc(tr('За сегодня нет записи о шагах'))}</p><p class="note">${esc(t('Цель: {0} шагов',Math.round(goal).toLocaleString(locale())))}</p></div>`
-    : `<p class="ovpk">Сегодня</p><p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
+  C.setHTML($('#s_today'), `<h3>${esc(tr('Сегодня'))}</h3>`+(today == null
+    ? `<div class="stempty" translate="no"><p class="note">${esc(t('Нет записи за сегодня · цель {0}',Math.round(goal).toLocaleString(locale())))}</p></div>`
+    : `<p class="stbig">${nf(today)}<small> / ${nf(goal)}</small></p>
     <div class="stbar" role="progressbar" aria-label="Шаги к цели" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${today}"><i style="width:${Math.min(100,today/goal*100).toFixed(1)}%"></i></div>
-    <p class="note">${today >= goal?'Цель на сегодня выполнена':`До цели ${nf(goal-today)}`}${today&&kg?` · ≈ ${nf(stepKcal(today,kg))} ккал`:''}</p>`);
-  C.setHTML($('#s_kpi'), `<div><dt>Среднее · 7 дней</dt><dd>${a7 != null ? nf(a7) : '—'}</dd></div><div><dt>Среднее · 30 дней</dt><dd>${a30 != null ? nf(a30) : '—'}</dd></div><div><dt>Цель · 14 дней</dt><dd>${hit}<small> из 14</small></dd></div>`);
-  C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const v = S[d] || 0, h = v ? Math.max(3, v / mx * 96) : 0;
-    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="3" class="${v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${S[d] == null ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
-    <line x1="0" x2="280" y1="${104 - goal / mx * 96}" y2="${104 - goal / mx * 96}" class="goal"/></svg>`);
+    <p class="note">${today >= goal?'Цель на сегодня выполнена':`До цели ${nf(goal-today)}`}${today&&kg?` · ≈ ${nf(stepKcal(today,kg))} ккал`:''}</p>`));
+  const marked = n => [...Array(n)].filter((_, i) => Number.isFinite(S[addDays(td, -i)])).length;
+  const tile = (name, value, sub) => `<div><dt>${esc(tr(name))}</dt><dd>${value}</dd><dd class="skpi-sub">${esc(sub)}</dd></div>`;
+  const records = n => n ? `${n} ${tr(plural(n, 'запись', 'записи', 'записей'))}` : tr('нет записей');
+  C.setHTML($('#s_kpi'), tile('среднее за 7 дней', a7 != null ? nf(a7) : '—', records(marked(7))) + tile('среднее за 30 дней', a30 != null ? nf(a30) : '—', records(marked(30)))
+    + tile('цель за 14 дней', t('{0} из {1}', hit, 14), t('дней с {0}+', nf(goal))));
+  const gy = 104 - goal / mx * 96, empty = d14.every(d => S[d] == null);
+  C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const none = S[d] == null, v = S[d] || 0, h = none ? 3 : Math.max(3, v / mx * 96);
+    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="1.5" class="${none ? 'none' : v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${none ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
+    <line x1="0" x2="280" y1="${gy}" y2="${gy}" class="goal"/></svg>`);
+  $('#s_note').textContent = t('Пунктир — цель {0}.', nf(goal)) + (empty ? ' ' + tr('За эти дни записей нет.') : '');
   C.setHTML($('#s_goal'), [5000, 6000, 8000, 10000, 12000].map(g => `<button type="button" class="chip" data-sgoal="${g}" aria-pressed="${g === goal}">${nf(g)}</button>`).join(''));
   const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
-  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><div><b>${nf(v)}</b><small>${esc(dLong(d))}${v >= goal ? ' · цель ✓' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Введи количество шагов с телефона или часов.</p>');
+  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><div><b>${nf(v)} ${plural(v, 'шаг', 'шага', 'шагов')}</b><small class="${v >= goal ? 'sdone' : ''}">${esc(dLong(d))}${v >= goal ? ' · цель выполнена' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Введи количество шагов с телефона или часов.</p>');
 }
 
 // что видно в списке: дистанция и темп, раунды, удержания

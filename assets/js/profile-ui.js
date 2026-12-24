@@ -111,8 +111,8 @@ export function initProfile(ctx) {
     const t = e.target;
     if (t.matches('[data-gt]')) { const f = t.closest('form'), tx = t.value === 'text'; f.querySelector('[data-gtx]').hidden = !tx; f.querySelector('[data-gtw]').hidden = t.value !== 'time'; for (const x of f.querySelectorAll('[data-gm],[data-gu]')) x.closest('.f').hidden = tx; return; }
     if (t.id === 'pf_rest') { lss('lia_restauto', t.checked ? '1' : '0'); C.flash(t.checked ? 'Таймер отдыха включён' : 'Таймер отдыха выключен'); }
-    else if (t.id === 'pf_advice') { if (saveAdviceMode(t.value)) C.localReceipt('Сохранено');
-      else { t.value = adviceMode(); C.flash('Не удалось сохранить на устройстве',undefined,{kind:'err'}); } }
+    else if (t.name === 'pf_advice') { if (saveAdviceMode(t.value)) C.localReceipt('Сохранено');
+      else { t.closest('#pf_advice').querySelector(`[value=${adviceMode()}]`).checked = true; C.flash('Не удалось сохранить на устройстве',undefined,{kind:'err'}); } }
     else if (t.id === 'pf_burn') { if (lss('lia_addburn', t.checked ? '1' : '0')) C.localReceipt('Сохранено');
       else { t.checked = !t.checked; C.flash('Не удалось сохранить на устройстве',undefined,{kind:'err'}); } }
   });
@@ -126,58 +126,45 @@ export function renderProfile() {
   const act = ACTIVITY.find(a => a[0] === +P.act), first = B[0], last = B[B.length - 1];
   const wd = [...W].map(w => w.date).sort(), progs = P.programs || [];
   const wg = +P.wgoal || 3;
-  const row = (k, v, cls = '') => `<div class="${cls}"><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
+  const row = (k, v, cls = '', href = '') => `<div class="${cls}"><dt>${href ? `<a href="${href}">${esc(k)}</a>` : esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
   const nFix = C.canWrite() ? legacyFixes(W)[1] : 0;
   $('#pf_edit').textContent = tr(P.onb ? 'Изменить анкету' : 'Заполнить анкету');
   C.setHTML($('#pf_body'), `
   <section class="panel pfcard" aria-labelledby="pf_h">
     <h3 id="pf_h">Анкета</h3>
     <p class="note pf-completion">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p>
-    <dl class="pfdl">
+    <dl class="pfrows">
       ${row('Пол', P.sex === 'f' ? 'женский' : P.sex === 'm' ? 'мужской' : '')}
       ${row('Возраст', age ? `${age} ${plural(age, 'год', 'года', 'лет')}` : '')}
       ${row('Рост', P.h ? `${fmt(P.h)} см` : '')}
+      ${row('Последний замер веса', last ? `${fmt(last.w)} кг · ${dD(last.date)}` : '', '', '#body')}
+      ${row('Первый замер в дневнике', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : '')}
+      ${row('Цель', GOALS[P.goal] || '')}
+      ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
+      ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '')}
+      ${row('Активность', act ? `${act[1]}: ${act[2]}` : '')}
     </dl>
-    <div class="pf-group">
-      <h4><a href="#body">Вес и замеры</a></h4>
-      <dl class="pfdl pf-pair">
-        ${row('Последний замер веса', last ? `${fmt(last.w)} кг · ${dD(last.date)}` : '')}
-        ${row('Первый замер веса в дневнике', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : '')}
-      </dl>
-    </div>
-    <div class="pf-group">
-      <h4>Цель и тренировки</h4>
-      <dl class="pfdl">
-        ${row('Цель', GOALS[P.goal] || '')}
-        ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
-        ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '', 'pf-full-row')}
-        ${row('Активность', act ? `${act[1]}: ${act[2]}` : '', 'pf-full-row')}
-      </dl>
-    </div>
   </section>
   ${sportsHTML(P)}
+  ${gymsHTML(P)}
   `);
   C.setHTML($('#pf_settings'), `
   ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
-  ${gymsHTML(P)}
-  ${bandsHTML(P)}
   <section class="panel pfset" aria-labelledby="pf_sh"><h3 id="pf_sh">Настройки</h3>
-    <p class="note">Итоги программы смотри в «Тренировки» → «Программы» → «Результаты». Сводка за даты есть в журнале.</p>
+    <p class="note">Итоги программы — в «Тренировки» → «Программы» → «Результаты». Сводка за даты — в журнале.</p>
     <p class="ovl" id="pf_wgl">Цель на неделю, тренировок</p>
     <div class="chips pfchips" role="group" aria-labelledby="pf_wgl">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="chip" data-pfwg="${n}" aria-pressed="${n === wg}">${n}</button>`).join('')}</div>
-    <div class="f">
-      <label for="pf_advice">Совет по весу</label>
-      <select id="pf_advice" aria-describedby="pf_advice_hint">
-        <option value="realistic" ${adviceMode() === 'realistic' ? 'selected' : ''}>Вес на сегодня</option>
-        <option value="progress" ${adviceMode() === 'progress' ? 'selected' : ''}>Следующая цель</option>
-      </select>
-      <p class="note" id="pf_advice_hint">«Вес на сегодня» учитывает план повторов и прошлые рабочие подходы. «Следующая цель» предлагает вес выше недавнего результата.</p>
+    <p class="ovl" id="pf_advice_l">Совет по весу</p>
+    <div class="pfseg" id="pf_advice" role="radiogroup" aria-labelledby="pf_advice_l" aria-describedby="pf_advice_hint">
+      ${[['realistic', 'Вес на сегодня'], ['progress', 'Следующая цель']].map(([v, n]) => `<label><input type="radio" name="pf_advice" value="${v}" ${adviceMode() === v ? 'checked' : ''}><span>${n}</span></label>`).join('')}
     </div>
-    <label class="fdonly"><input type="checkbox" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}> Таймер отдыха запускается сам после подхода</label>
-    <label class="fdonly"><input type="checkbox" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}> Добавлять расход на тренировках к норме калорий</label>
+    <p class="note" id="pf_advice_hint">«Вес на сегодня» учитывает план повторов и прошлые рабочие подходы. «Следующая цель» предлагает вес выше недавнего результата.</p>
+    <label class="pfsw"><span>Таймер отдыха запускается сам после подхода</span><input type="checkbox" role="switch" class="sw" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}></label>
+    <label class="pfsw"><span>Добавлять расход на тренировках к норме калорий</span><input type="checkbox" role="switch" class="sw" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}></label>
   </section>
+  ${bandsHTML(P)}
   <section class="panel pfstat" aria-labelledby="pf_th"><h3 id="pf_th">В дневнике</h3>
-    <dl class="pfdl">
+    <dl class="pfrows">
       ${row('Тренировок', W.length ? String(W.length) : '')}
       ${row('Первая', wd.length ? dD(wd[0]) : '')}
       ${row('Последняя', wd.length ? dD(wd[wd.length - 1]) : '')}

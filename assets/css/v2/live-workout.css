@@ -25,9 +25,10 @@
   --lv-compact-step-text:21px;
   --lv-ex-title:22px;
   --lv-step-text:24px;
+  --lv-rest-time:32px;
   box-sizing:border-box;
   display:grid;
-  grid-template:"head" auto "strip" auto "main" minmax(0,1fr) "footer" auto / minmax(0,1fr);
+  grid-template:"head" auto "segs" auto "main" minmax(0,1fr) "footer" auto / minmax(0,1fr);
   gap:0;
   width:100%;
   max-width:none;
@@ -43,68 +44,67 @@
 #lv .ux04 [hidden] { display:none !important; }
 #lv .ux04 :is(button,input,summary,select):focus-visible, #lvend.ux04-end button:focus-visible { outline:2px solid var(--acc-ink); outline-offset:2px; }
 #lv .ux04 .lvtop {
-  grid-area:head;
-  min-width:0;
-  height:var(--lv-header);
-  margin:0;
-  padding:0 8px;
-  display:grid;
-  grid-template-columns:44px minmax(0,1fr) auto;
-  align-items:center;
-  gap:8px;
-  position:relative;
-  top:auto;
-  z-index:0;
-  border-bottom:1px solid var(--line);
+  grid-area:head; min-width:0; min-height:var(--lv-header); margin:0; padding:8px 16px 6px 4px;
+  display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:4px;
+  position:relative; top:auto; z-index:0; border:0; background:var(--card);
 }
 #lv .ux04 .lvtop button { min-height:44px; }
 #lv .ux04 .lv-minimize {
   display:grid; place-items:center; width:44px; padding:0;
   border:0; background:transparent; border-radius:var(--rs); color:var(--ink);
 }
-#lv .ux04 .lv-heading { min-width:0; text-align:center; position:relative; height:100%; display:flex; flex-direction:column; justify-content:center; }
+#lv .ux04 .lv-minimize span { display:none; }
+#lv .ux04 .lv-heading { min-width:0; text-align:start; position:relative; min-height:44px; display:flex; flex-direction:column; justify-content:center; }
 #lv .ux04 .lv-heading h2 {
   position:static; min-width:0; margin:0; padding:0; color:var(--ink);
-  font-weight:700; font-size:var(--lv-body); line-height:20px; font-family:var(--display);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-weight:600; font-size:var(--lv-body); line-height:22px; font-family:var(--display); overflow-wrap:anywhere;
 }
 #lv .ux04 .lv-title {
   position:absolute; inset:0; width:100%; padding:0;
   color:var(--ink); border:0; background:transparent; border-radius:var(--rs);
 }
-#lv .ux04 .lv-session-facts { margin:0; position:relative; pointer-events:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); color:var(--mute); }
-#lv .ux04 #lv_time { color:inherit; font-family:inherit; font-weight:inherit; font-size:var(--lv-meta); line-height:inherit; font-variant-numeric:tabular-nums; }
-#lv .ux04 #lv_prog:not(:empty)::before { content:' · '; }
+#lv .ux04 .lv-session-facts { margin:0; position:relative; pointer-events:none; font-weight:400; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); color:var(--mute); }
+#lv .ux04 .lv-session-facts #lv_time { color:inherit; font-family:inherit; font-weight:400; font-size:var(--lv-chip); line-height:inherit; font-variant-numeric:tabular-nums; }
+#lv .ux04 .lv-gym-name { display:none; }
 #lv .ux04 .lv-channel {
-  position:absolute; inset-block-end:1px; inset-inline-start:16px; max-width:38px; pointer-events:none;
+  position:absolute; inset-block-end:1px; inset-inline-start:8px; max-width:38px; pointer-events:none;
   font-weight:600; font-size:var(--lv-micro); line-height:10px; font-family:var(--text); color:var(--mute);
 }
 #lv .ux04 .lv-finish-link {
   min-inline-size:44px;
   color:var(--ink); border:1px solid var(--ink); background:transparent; border-radius:var(--r);
-  padding:0 var(--s1); font-weight:600; font-size:var(--lv-caption); line-height:18px; font-family:var(--text); white-space:nowrap;
+  padding:0 12px; font-weight:600; font-size:var(--lv-caption); line-height:18px; font-family:var(--text); white-space:nowrap;
 }
-#lv .ux04 .lv-exercise-strip {
-  grid-area:strip; display:flex; gap:8px; align-items:start; min-width:0;
-  padding:8px; border-bottom:1px solid var(--line); background:var(--bg);
-  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; scroll-padding-inline:8px;
+#lv .ux04 .lv-finish-link .lsp-long { display:none; }
+/* Полоски прогресса: по одной на упражнение, пройденные и текущее — красные */
+#lv .ux04 .lv-segs { grid-area:segs; display:flex; gap:4px; padding:0 16px 12px; background:var(--card); min-width:0; }
+#lv .ux04 .lv-segs i { flex:1; min-width:0; height:4px; background:var(--line); border-radius:var(--rs); }
+#lv .ux04 .lv-segs i.on { background:var(--acc); }
+/* Список упражнений: на телефоне открывается по «Упражнение 1 из 7», на компьютере стоит слева */
+#lv .ux04 .lv-exercise-strip { display:none; }
+#lv .ux04.lv-listopen .lv-exercise-strip {
+  grid-area:main; z-index:3; display:flex; flex-direction:column; gap:4px; min-width:0; min-height:0; margin:0;
+  padding:12px 16px; background:var(--card); overflow:auto; overscroll-behavior:contain;
 }
-@media (max-width:899px) { #lv .ux04 .lv-exercise-strip::-webkit-scrollbar { display:none; } }
-#lv .ux04 .lv-strip-label { display:none; }
+#lv .ux04 .lv-strip-label { display:flex; justify-content:space-between; gap:8px; margin:0; padding:4px 8px 8px; color:var(--ink); font-weight:600; font-size:var(--lv-body); line-height:22px; font-family:var(--display); }
+#lv .ux04 .lv-strip-label span { color:var(--mute); font-weight:400; font-size:var(--lv-chip); font-family:var(--text); }
 #lv .ux04 .lv-exercise-strip button {
-  display:grid; align-content:center; gap:1px; text-align:left; flex:0 0 auto; align-self:stretch;
-  min-height:var(--lv-strip); min-width:44px; max-width:min(200px,70vw); padding:4px 8px;
-  border:1px solid var(--line); border-radius:var(--rs); background:transparent; color:var(--ink);
+  display:grid; grid-template-columns:28px minmax(0,1fr); align-items:center; gap:12px; text-align:start; flex:0 0 auto;
+  min-height:56px; width:100%; padding:8px; border:0; border-radius:var(--r); background:transparent; color:var(--ink);
 }
-#lv .ux04 .lv-exercise-strip button[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
-/* Названия упражнений не обрезаются: длинное переносится на следующую строку. */
-#lv .ux04 .lv-exercise-strip button b,
-#lv .ux04 .lv-exercise-strip button small { display:block; white-space:normal; overflow-wrap:anywhere; }
-#lv .ux04 .lv-exercise-strip button b { font-weight:600; font-size:var(--lv-caption); line-height:17px; font-family:var(--text); }
-#lv .ux04 .lv-exercise-strip button small { font-weight:500; font-size:var(--lv-chip); line-height:16px; font-family:var(--text); color:var(--mute); }
-#lv .ux04 .lv-exercise-strip button[aria-pressed=true] small { color:inherit; }
-#lv .ux04 .lv-exercise-strip button svg { width:14px; height:14px; vertical-align:middle; }
-#lv .ux04 .lv-content { grid-area:main; overflow:auto; overscroll-behavior:contain; min-width:0; min-height:0; padding:8px 12px 16px; }
+#lv .ux04 .lv-exercise-strip button[aria-pressed=true] { background:var(--card2); }
+#lv .ux04 .lv-exercise-strip button > span { display:grid; gap:2px; min-width:0; }
+#lv .ux04 .lv-exercise-strip .lv-ex-num { display:grid; place-items:center; width:28px; height:28px; border:1px solid var(--line); border-radius:var(--r-pill); color:var(--mute); font-style:normal; font-weight:500; font-size:var(--lv-chip); }
+#lv .ux04 .lv-exercise-strip button[aria-pressed=true] .lv-ex-num { border-color:var(--acc); background:var(--acc); color:var(--on-acc); }
+#lv .ux04 .lv-ex-num svg { width:14px; height:14px; }
+#lv .ux04 .lv-exercise-strip button b { font-weight:500; font-size:var(--lv-list-text); line-height:20px; font-family:var(--text); overflow-wrap:anywhere; }
+#lv .ux04 .lv-exercise-strip button[aria-pressed=true] b { font-weight:700; }
+#lv .ux04 .lv-exercise-strip button small { font-weight:400; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); color:var(--mute); }
+#lv .ux04 .lv-exercise-strip button[data-live-search] { display:flex; }
+#lv .ux04 .lv-exercise-strip button[data-live-search] b { display:flex; align-items:center; gap:6px; }
+#lv .ux04 .lvs thead th::first-letter { text-transform:uppercase; }
+#lv .ux04 .lvband { margin:8px 0 0; }
+#lv .ux04 .lv-content { grid-area:main; overflow:auto; overscroll-behavior:contain; min-width:0; min-height:0; padding:16px; }
 #lv .ux04 .lv-details { padding:0 0 8px; }
 #lv .ux04 .lv-details .lvset { position:relative; }
 #lv .ux04 .lv-details .lvsetp { position:static; width:auto; }
@@ -122,52 +122,45 @@
 #lv .ux04 .lvra input:checked::after { left:23px; }
 #lv .ux04 #lv_err:empty { display:none; }
 #lv .ux04 .lvl { padding:0; }
-#lv .ux04 .lvx { min-width:0; padding:0; background:transparent; overflow-wrap:anywhere; }
-#lv .ux04 .lvh { gap:6px; min-height:56px; }
-#lv .ux04 .lvh h3 { font-weight:700; font-size:var(--lv-ex-title); line-height:28px; font-family:var(--display); overflow-wrap:anywhere; }
-#lv .ux04 .lv-ex-name { min-width:0; }
+#lv .ux04 .lvx { min-width:0; padding:16px; margin:0; background:var(--card); border:0; border-radius:var(--rl); overflow-wrap:anywhere; }
+#lv .ux04 .lvh { display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; margin:-12px 0 4px; min-height:0; }
+#lv .ux04 .lv-pos { min-height:44px; min-width:44px; padding:0; border:0; border-radius:var(--rs); background:transparent; color:var(--mute); text-align:start; font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
+#lv .ux04 .lvmv { margin-inline-start:auto; margin-inline-end:-10px; }
+#lv .ux04 .lvmv button { min-width:44px; min-height:44px; display:grid; place-items:center; padding:0; border:0; background:transparent; color:var(--mute); }
+#lv .ux04 .lv-ex-name { flex:1 0 100%; min-width:0; margin-top:-6px; }
+#lv .ux04 .lvh h3 { margin:0; font-weight:700; font-size:var(--lv-ex-title); line-height:32px; font-family:var(--display); overflow-wrap:anywhere; }
 #lv .ux04 .lv-variant {
-  display:flex; align-items:center; gap:4px; max-width:100%; min-height:44px;
-  padding:0 2px; border:0; border-radius:var(--rs); background:transparent; color:var(--mute); text-align:start; font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
+  display:flex; align-items:center; gap:4px; max-width:100%; min-height:44px; margin-block:-6px;
+  padding:0; border:0; border-radius:var(--rs); background:transparent; color:var(--mute); text-align:start; font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
 }
 #lv .ux04 .lv-variant svg { width:13px; height:13px; flex:none; }
-#lv .ux04 .lvmv { gap:6px; align-self:start; }
-#lv .ux04 .lvmv button { min-width:44px; min-height:44px; display:grid; place-items:center; padding:0; }
+#lv .ux04 .lvmenu .lv-variant { display:inline-flex; margin:0; padding:0 12px; border:1px solid var(--line); color:var(--ink); }
 #lv .ux04 :is(.lvmenu,.lvvar,.lvsteps,.lvamb,.lvwas) button { min-height:44px; min-width:44px; }
-#lv .ux04 .lvmenu { position:relative; z-index:1; padding:6px; border:1px solid var(--line); background:var(--card); border-radius:var(--r); margin-bottom:8px; }
-#lv .ux04 .lv-mode {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-height:44px; margin:8px 0 12px;
-  padding:4px; gap:4px; border:1px solid var(--line); border-radius:var(--rs);
-}
-#lv .ux04 .lv-mode button {
-  min-height:44px; min-width:0; border:0; border-radius:var(--rs); padding:2px 6px;
-  color:var(--mute); background:transparent; overflow-wrap:anywhere; font-weight:600; font-size:var(--lv-chip); line-height:17px; font-family:var(--text);
-}
-/* как в утверждённом прототипе 03: выбранный вид — заливка цветом текста; мягкая подложка в тёмной теме почти не отличалась */
-#lv .ux04 .lv-mode button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+#lv .ux04 .lvmenu { position:relative; z-index:1; padding:8px; border:1px solid var(--line); background:var(--card); border-radius:var(--r); margin-bottom:8px; }
 #lv .ux04 .lv-compact-control { display:none; }
-#lv .ux04 .lv-mismatch { margin:0 0 8px; padding:5px 10px; border:1px solid var(--line); border-inline-start:3px solid var(--warn,var(--err)); border-radius:var(--rs); background:var(--soft); font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
+#lv .ux04 .lv-mismatch { margin:8px 0; padding:5px 10px; border:1px solid var(--line); border-inline-start:3px solid var(--warn,var(--err)); border-radius:var(--rs); background:var(--card2); font-weight:500; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
 #lv .ux04 .lv-mismatch p { margin:0; color:var(--mute); }
-#lv .ux04 .lv-set-card {
-  min-width:0; background:var(--card); color:var(--ink); padding:12px;
-  border:1px solid var(--line); border-radius:var(--r);
-}
+#lv .ux04 .lv-set-card { min-width:0; color:var(--ink); }
 #lv .ux04 .lv-set-heading { margin:0 0 6px; font-weight:700; font-size:var(--lv-body); line-height:20px; font-family:var(--display); }
 #lv .ux04 .lv-set-heading .note { margin:3px 0 0; font-weight:400; }
-#lv .ux04 .lv-guides { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 10px; overflow-wrap:normal; }
-#lv .ux04 .lv-ref {
-  display:inline-flex; gap:5px; align-items:center; justify-content:center; flex:0 0 auto; max-width:100%;
-  min-height:28px; border-radius:var(--rs); border:1px solid var(--line); background:var(--soft); color:var(--ink);
-  padding:4px 8px; white-space:normal; overflow-wrap:anywhere; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text);
-}
-#lv .ux04 .lv-ref svg { width:15px; height:15px; }
-#lv .ux04 .lv-ref-coach { background:var(--ink); color:var(--bg); border-color:var(--ink); }
-#lv .ux04 .lv-ref-past { color:var(--mute); border-color:transparent; }
-#lv .ux04 .lv-ref-record { border-color:var(--ink); }
-#lv .ux04 .lv-ref-rec { min-height:44px; min-width:44px; border-style:dashed; }
+#lv .ux04 .lv-guides { display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin:0 0 12px; }
+#lv .ux04 .lv-ref { display:block; min-width:0; max-width:100%; margin:0; padding:0; color:var(--ink); font-weight:400; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); overflow-wrap:anywhere; }
+#lv .ux04 .lv-ref svg { display:none; }
+#lv .ux04 .lv-ref b { font-weight:600; }
+#lv .ux04 .lv-k { color:var(--mute); }
+#lv .ux04 .lv-ref-rec { display:flex; flex-wrap:wrap; align-items:center; gap:0 6px; width:100%; min-height:44px; margin-block:-12px; border:0; border-radius:var(--rs); background:transparent; text-align:start; }
+#lv .ux04 .lv-ref-note { font-weight:600; }
 /* Audit D05: the advice says what pressing it does — «Подставить» on the right, the field stays empty until then. */
-#lv .ux04 .lv-ref-rec { display:flex; align-items:center; gap:var(--s1,8px); inline-size:100%; text-align:start; }
-#lv .ux04 .lv-ref-rec .lv-ref-apply { margin-inline-start:auto; font-weight:600; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
+#lv .ux04 .lv-ref-apply { margin-inline-start:auto; padding-inline-start:8px; font-weight:600; font-size:var(--lv-chip); text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
+#lv .ux04 .lv-ref-plan-note { color:var(--mute); }
+#lv .ux04 .lv-how { width:100%; min-width:0; margin:0; border:0; padding:0; }
+#lv .ux04 .lv-how summary { display:inline-flex; align-items:center; min-height:44px; margin-block:-12px; list-style:none; cursor:pointer; color:var(--acc-ink); text-decoration:underline; text-underline-offset:3px; font-weight:500; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); }
+#lv .ux04 .lv-how summary::-webkit-details-marker { display:none; }
+#lv .ux04 .lv-how p { margin:10px 0 6px; color:var(--mute); font-size:var(--lv-chip); line-height:18px; }
+#lv .ux04 .lv-reference-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; padding:6px 0; border-top:1px solid var(--line); font-size:var(--lv-chip); line-height:18px; }
+#lv .ux04 .lv-reference-row > span { display:flex; flex-wrap:wrap; gap:2px 8px; min-width:0; }
+#lv .ux04 .lv-reference-row > span:first-child { color:var(--mute); }
+#lv .ux04 .lv-reference-row > span:last-child { justify-content:flex-end; text-align:end; flex:1 1 auto; }
 #lv .ux04 .lv-set-badges { display:flex; align-items:center; gap:6px; overflow:auto; scrollbar-width:thin; padding:2px; }
 #lv .ux04 .lv-set-badges button {
   min-width:44px; min-height:44px; padding:0 6px; flex:0 0 auto; white-space:nowrap;
@@ -180,34 +173,46 @@
 #lv .ux04 .lvband { display:flex; gap:6px; overflow:auto; flex-wrap:nowrap; padding:2px; margin:4px 0; }
 #lv .ux04 .lvband button { flex:none; min-height:44px; min-width:44px; }
 #lv .ux04 .lv-field-label { display:none; }
-#lv .ux04 .lvs { table-layout:fixed; border-spacing:0 4px; }
-#lv .ux04 .lvs th, #lv .ux04 .lvs td { padding:0 2px; min-width:0; width:auto; white-space:normal; overflow-wrap:anywhere; }
-#lv .ux04 .lvs th:first-child, #lv .ux04 .lvs td:last-child, #lv .ux04 .lvs th:last-child { width:44px; }
-#lv .ux04 .lvs input { min-width:0; width:100%; padding-inline:1px; }
-#lv .ux04 .lvs button.lvst, #lv .ux04 .lvs button.lvok { min-width:44px; width:44px; min-height:44px; }
-#lv .ux04 .lvs button svg { vertical-align:middle; }
-#lv .ux04 .lvs .lv-table-ref { color:var(--mute); line-height:16px; text-align:center; font-size:var(--lv-meta); }
-#lv .ux04 .lv-table-plan { display:block; color:var(--ink); }
+#lv .ux04 .lvs { table-layout:fixed; width:100%; border-collapse:collapse; border-spacing:0; margin:0; }
+#lv .ux04 .lvs th, #lv .ux04 .lvs td { padding:0 4px; min-width:0; width:auto; white-space:normal; overflow-wrap:anywhere; border:0; text-align:start; }
+#lv .ux04 .lvs thead th { padding-block:0 8px; color:var(--mute); text-transform:none; letter-spacing:0; font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); }
+#lv .ux04 .lvs tr { border-top:1px solid var(--line); }
+#lv .ux04 .lvs thead tr { border:0; }
+#lv .ux04 .lvs tbody tr:last-child { border-bottom:1px solid var(--line); }
+#lv .ux04 .lvs tbody :is(th,td) { padding-block:10px; vertical-align:middle; }
+#lv .ux04 .lvs tbody th { padding-inline:0; text-align:start; font-weight:600; font-size:var(--lv-list-text); }
+#lv .ux04 .lvs tr.cur { background:var(--card2); }
+#lv .ux04 .lvs th:first-child { width:36px; }
+#lv .ux04 .lvs td:last-child, #lv .ux04 .lvs th:last-child { width:52px; text-align:end; }
+#lv .ux04 [data-view=table] .lvs .lvw { display:block; }
+#lv .ux04 .lvs input { display:block; min-width:0; width:100%; height:44px; margin:0; padding:0 2px; border:2px solid transparent; border-radius:var(--r); background:var(--bg); color:var(--ink); text-align:center; font-weight:600; font-size:var(--lv-body); }
+#lv .ux04 .lvs tr.done input { color:var(--mute); }
+#lv .ux04 .lvs tr.cur input { background:var(--card); border-color:var(--acc); }
+#lv .ux04 .lvs button.lvok { display:inline-grid; place-items:center; min-width:44px; width:44px; min-height:44px; padding:0; border:1px solid var(--line); border-radius:var(--r); background:transparent; color:var(--mute); }
+#lv .ux04 .lvs button.lvok[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+#lv .ux04 .lvs button svg { width:18px; height:18px; vertical-align:middle; }
+#lv .ux04 .lvs .lv-table-ref { color:var(--mute); line-height:20px; font-weight:400; font-size:var(--lv-list-text); }
+#lv .ux04 .lvs thead .lv-table-ref { font-size:var(--lv-meta); }
 #lv .ux04 [data-view=table] .lvs .lvpm { display:none; }
-/* В таблице «В прошлый раз» заменяет столбец «Совет»; в виде «Один подход» строка остаётся. */
-#lv .ux04 .lvx:has([data-view=table]) .lv-ref-last { display:none; }
-#lv .ux04 .lvs :is(td.lv-plan-col,th.lv-plan-col) { display:none; text-align:center; }
+#lv .ux04 .lvs :is(td.lv-plan-col,th.lv-plan-col) { display:none; }
 #lv .ux04 .lv-num-advice { display:none; }
 /* 320 px: «Совет» — строкой под номером подхода, а не отдельным столбцом. */
 @media(max-width:359px) {
+  #lv .ux04 .lvx { padding:16px 12px; }
   #lv .ux04 .lvs :is(td.lv-table-ref,th.lv-table-ref) { display:none; }
-  #lv .ux04 [data-view=table] .lvs th:first-child { width:60px; }
-  #lv .ux04 [data-view=table] .lv-num-advice { display:block; color:var(--mute); font-size:var(--lv-micro); font-weight:400; line-height:14px; }
+  #lv .ux04 [data-view=table] .lvs th:first-child { width:70px; }
+  #lv .ux04 [data-view=table] thead .lv-num-advice { display:inline; }
+  #lv .ux04 [data-view=table] tbody .lv-num-advice { display:block; color:var(--mute); font-size:var(--lv-meta); font-weight:400; line-height:16px; }
 }
-#lv .ux04 .lvquick { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s1); }
-#lv .ux04 .lvquick[hidden], #lv .ux04 .lv-resting .lvquick, #lv .ux04 .lv-correcting .lvquick { display:none; }
-#lv .ux04 .lvquick button { min-width:0; min-height:44px; padding:0 var(--s0); border-color:var(--line); white-space:nowrap; }
-#lv .ux04 .lvquick p { grid-column:1/-1; margin:0; line-height:16px; }
+#lv .ux04 .lvquick { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; }
+#lv .ux04 .lvquick[hidden], #lv .ux04 .lv-correcting .lvquick { display:none; }
+#lv .ux04 .lvquick button { min-width:0; min-height:44px; padding:0 4px; border:0; border-radius:var(--r); background:var(--card2); color:var(--ink); white-space:nowrap; font-weight:600; font-size:var(--lv-list-text); }
+#lv .ux04 .lvquick p { grid-column:1/-1; margin:0; color:var(--mute); font-size:var(--lv-meta); line-height:16px; }
 @media(max-width:359px) { #lv .ux04 .lvquick { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-height:640px) { #lv .ux04 .lvquick p { display:none; } }
 @media(min-width:1024px) {
   #lv .ux04 .lvquick { display:none; }
-  #lv .ux04 [data-view=table] .lvs :is(td.lv-plan-col,th.lv-plan-col) { display:table-cell; width:56px; }
+  #lv .ux04 [data-view=table] .lvs :is(td.lv-plan-col,th.lv-plan-col) { display:table-cell; width:80px; }
 }
 #lv .ux04 [data-view=focus] .lvs,
 #lv .ux04 [data-view=focus] .lvs tbody { display:block; width:100%; margin-top:6px; }
@@ -236,19 +241,38 @@
 #lv .ux04 [data-reps-only] .lvwc { display:none; }
 #lv .ux04 [data-reps-only][data-view=focus] .lvs tr { grid-template-columns:minmax(0,1fr); }
 #lv .ux04 .lv-add-set, #lv .ux04 .lv-add-weight {
-  display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px;
-  border:0; border-radius:var(--rs); background:transparent; color:var(--ink); margin:6px auto 0;
+  display:flex; align-items:center; gap:8px; min-height:44px; padding:0 2px;
+  border:0; border-radius:var(--rs); background:transparent; color:var(--ink); margin:4px 0 -10px; font-weight:500; font-size:var(--lv-list-text);
 }
-#lv .ux04 .lv-add-weight { margin-inline:auto 0; color:var(--acc-ink); }
+#lv .ux04 .lv-add-weight { margin:0 0 4px; color:var(--acc-ink); }
 #lv .ux04 .lv-placeholder-note { margin:4px 0 0; line-height:15px; font-size:var(--lv-note); }
 #lv .ux04 .lv-next {
-  display:flex; align-items:center; justify-content:space-between; width:100%; text-align:start;
-  min-height:48px; gap:8px; margin-top:8px; padding:8px 12px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  display:block; width:100%; text-align:start; min-height:48px; margin:16px 0 0; padding:16px; color:var(--ink); background:var(--card); border:0; border-radius:var(--rl);
 }
-#lv .ux04 .lv-next span { display:grid; gap:2px; min-width:0; }
-#lv .ux04 .lv-next :is(small,em) { color:var(--mute); font-weight:500; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); }
-#lv .ux04 .lv-next b { font-weight:700; font-size:var(--lv-list-text); line-height:20px; font-family:var(--text); }
-#lv .ux04 .lv-next svg { flex:none; }
+#lv .ux04 .lv-next span:not([data-next-plan],[data-next-weight]) { min-width:0; }
+#lv .ux04 .lv-next > span { display:grid; gap:2px; }
+#lv .ux04 .lv-next small { color:var(--mute); font-weight:400; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
+#lv .ux04 .lv-next b { font-weight:600; font-size:var(--lv-list-text); line-height:20px; font-family:var(--text); }
+#lv .ux04 .lv-rest-row { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin:8px 0 0; }
+#lv .ux04 .lv-rest-row #lv_rbtn { min-height:44px; min-width:74px; padding:0 16px; border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--ink); }
+#lv .ux04 .lv-rest-row .lvrsel { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin:0; width:100%; }
+#lv .ux04 .lvrsel button { min-width:44px; min-height:44px; padding:0 12px; }
+/* Отдых — большой таймер на тёмной плашке */
+#lv .ux04 .lvrest { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px 8px; margin:16px 0 0; padding:16px; border:0; border-radius:var(--rl); background:var(--ink); color:var(--bg); }
+#lv .ux04 .lvrest > span { grid-area:1/1; display:grid; min-width:0; font-size:var(--lv-chip); line-height:18px; }
+#lv .ux04 .lvrest b { color:inherit; white-space:nowrap; font-weight:700; font-size:var(--lv-rest-time); line-height:40px; font-family:var(--display); font-variant-numeric:tabular-nums; }
+#lv .ux04 .lv-rest-owner { display:block; opacity:.75; font-weight:400; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); }
+#lv .ux04 .lvrest button { min-width:44px; min-height:44px; padding:0 8px; border:1px solid var(--mute); border-radius:var(--r); background:transparent; color:inherit; font-weight:600; font-size:var(--lv-list-text); }
+#lv .ux04 .lvrest [data-rd] { grid-row:1; width:56px; }
+#lv .ux04 .lvrest [data-rd="-15"] { grid-column:2; }
+#lv .ux04 .lvrest [data-rd="15"] { grid-column:3; }
+#lv .ux04 .lvrest .lvrb { grid-area:2/1/3/-1; height:6px; margin:0; background:var(--mute); border-radius:var(--rs); overflow:hidden; }
+#lv .ux04 .lvrest #lv_rbar { display:block; height:100%; background:var(--bg); }
+#lv .ux04 .lv-rest-of { grid-area:3/1/4/-1; opacity:.75; font-size:var(--lv-chip); line-height:18px; }
+#lv .ux04 .lvrest :is([data-rpause],[data-rskip]) { grid-row:4; border:0; padding:0; text-decoration:underline; text-underline-offset:3px; font-size:var(--lv-caption); }
+#lv .ux04 .lvrest [data-rpause] { grid-column:1; justify-self:start; }
+#lv .ux04 .lvrest [data-rskip] { grid-column:2/-1; justify-self:end; }
+#lv .ux04 .lvrest .lv-rest-remember { grid-area:5/1/6/-1; justify-self:start; border:0; padding:0; text-align:start; }
 #lv .ux04 .lv-entry { padding:0; }
 #lv .ux04 .lvq { margin:8px 0; }
 #lv .ux04 .lvq :is(input,button) { min-height:44px; }
@@ -258,23 +282,14 @@
   color:var(--ink); background:var(--card); text-align:center; pointer-events:none; font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
 }
 #lv .ux04 .lvfoot {
-  grid-area:footer; position:relative; min-width:0; bottom:auto; margin:0; gap:2px;
-  padding:6px 12px calc(3px + env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line);
+  grid-area:footer; position:relative; min-width:0; bottom:auto; margin:0; display:flex; flex-direction:column; gap:8px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--line);
 }
-#lv .ux04 .lvbar { display:flex; min-width:0; gap:6px; flex-wrap:wrap; }
-#lv .ux04 .lvbar #lv_rbtn { min-width:74px; min-height:48px; padding:0 8px; }
-#lv .ux04 .lv-set-action { flex:1; min-width:0; min-height:52px; display:flex; align-items:center; justify-content:center; gap:5px; line-height:18px; padding:4px 5px; }
+#lv .ux04 .lvbar { display:flex; min-width:0; gap:8px; flex-wrap:wrap; }
+#lv .ux04 .lv-set-action { flex:1; min-width:0; min-height:52px; display:flex; align-items:center; justify-content:center; gap:5px; line-height:20px; padding:4px 8px; border-radius:var(--r); font-weight:600; font-size:var(--lv-body); }
 #lv .ux04 .lv-set-action:is(:hover,:active),#lvend.ux04-end #lve_asis:is(:hover,:active) { background:var(--acc); color:var(--on-acc); }
-#lv .ux04 .lv-set-action svg { flex:none; }
 #lv .ux04 .lv-correction-cancel { width:100%; min-height:44px; }
 #lv .ux04 .lv-exit { width:100%; color:var(--acc-ink); background:transparent; border:0; border-radius:var(--rs); min-height:44px; line-height:18px; padding:0; font-weight:600; text-align:start; }
-#lv .ux04 .lv-resting:not(.lv-correcting) :is(.lv-set-action,.lv-correction-cancel) { display:none; }
-#lv .ux04 .lvrest { position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding-top:4px; }
-#lv .ux04 .lv-rest-owner { display:block; color:var(--mute); font-weight:500; font-size:var(--lv-note); line-height:14px; font-family:var(--text); }
-#lv .ux04 .lvrest span:has(#lv_rv) { flex:1 1 60px; font-size:var(--lv-meta); }
-#lv .ux04 .lvrest b { white-space:nowrap; font-weight:700; font-size:var(--lv-timer-text); line-height:24px; font-family:var(--display); }
-#lv .ux04 .lvrest button, #lv .ux04 .lvrsel button { min-width:44px; min-height:44px; padding:0 5px; }
-#lv .ux04 .lvrest .lv-rest-remember { flex:1 1 100%; color:var(--acc-ink); }
 html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lvend.ux04-end.ov { align-items:center; padding:16px; }
 #lvend.ux04-end .dlg { --lv-sheet-radius:20px 20px 0 0; width:min(440px,100%); max-width:440px; margin:0; }
@@ -286,49 +301,83 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
   #lvend.ux04-end .dlg { --lv-sheet-radius:20px 20px 0 0; width:100%; max-width:none; margin:0; border-radius:var(--lv-sheet-radius); padding:24px 16px calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (max-height:640px) {
-  #lv .dlg.ux04 { --lv-header:48px; --lv-strip:44px; --lv-step:52px; }
+  #lv .dlg.ux04 { --lv-header:48px; --lv-step:52px; --lv-rest-time:24px; }
+  #lv .ux04 .lvtop { padding-block:2px; }
+  #lv .ux04 .lv-segs { padding-bottom:6px; }
   #lv .ux04 .lv-content { padding:6px 8px 10px; }
-  #lv .ux04 .lvh h3 { font-size:var(--lv-timer-text); line-height:24px; overflow-wrap:anywhere; }
-  #lv .ux04 :is(.lv-mode,.lv-add-set,.lv-next-slot) { display:none; }
+  #lv .ux04 .lvx { padding:8px 12px; }
+  #lv .ux04 .lvh h3 { font-size:var(--lv-timer-text); line-height:24px; }
+  #lv .ux04 :is(.lv-add-set,.lv-next-slot) { display:none; }
   #lv .ux04 .lv-compact-control { display:inline-flex; }
-  #lv .ux04 .lv-guides { flex-wrap:nowrap; overflow:auto; padding:1px; scrollbar-width:thin; }
-  #lv .ux04 .lv-set-card { padding:7px; }
+  #lv .ux04 .lv-guides { margin-bottom:6px; }
   #lv .ux04 .lv-placeholder-note { margin-top:2px; }
-  #lv .ux04 .lv-mismatch { display:flex; gap:4px; white-space:nowrap; overflow:auto; scrollbar-width:thin; }
+  #lv .ux04 .lvs tbody :is(th,td) { padding-block:4px; }
+  #lv .ux04 .lvrest { margin-top:8px; padding:8px 12px; gap:6px 8px; }
   #lv .ux04 .lv-set-action { min-height:48px; }
   #lv .ux04 .lv-field-label small { display:inline; margin-inline-start:3px; }
 }
+/* Компьютер: список упражнений слева, карточка и под ней отдых рядом с «Готово» и «Дальше» */
 @media (min-width:900px) {
-  #lv .dlg.ux04 {
-    grid-template:"strip head footer" var(--lv-header) "strip main footer" minmax(0,1fr) / 280px minmax(0,1fr) minmax(0,320px);
+  #lv .dlg.ux04 { grid-template:"head head" auto "strip main" minmax(0,1fr) / 340px minmax(0,1fr); }
+  #lv .ux04 .lvtop { grid-template-columns:1fr auto 1fr; padding:16px 40px; border-bottom:1px solid var(--line); }
+  #lv .ux04 .lv-minimize { display:flex; align-items:center; gap:8px; width:auto; justify-self:start; }
+  #lv .ux04 .lv-minimize span { display:inline; }
+  #lv .ux04 .lv-heading { text-align:center; }
+  #lv .ux04 .lv-heading h2 { font-size:var(--lv-timer-text); line-height:26px; }
+  #lv .ux04 .lv-heading h2[data-prog]:not([data-prog=""])::before { content:attr(data-prog) " · "; }
+  #lv .ux04 .lv-gym-name { display:inline; }
+  #lv .ux04 .lv-gym-name:not(:empty)::after { content:' · '; }
+  #lv .ux04 .lv-finish-link { justify-self:end; padding:0 20px; }
+  #lv .ux04 .lv-finish-link .lsp-short { display:none; }
+  #lv .ux04 .lv-finish-link .lsp-long { display:inline; }
+  #lv .ux04 .lv-segs { display:none; }
+  #lv .ux04 .lv-exercise-strip, #lv .ux04.lv-listopen .lv-exercise-strip {
+    grid-area:strip; display:flex; flex-direction:column; align-self:start; overflow:auto; gap:4px; scrollbar-width:thin;
+    margin:32px 0 32px 40px; max-height:calc(100% - 64px); padding:16px; background:var(--card); border-radius:var(--rl); z-index:0;
   }
-  #lv .ux04 .lv-exercise-strip {
-    display:flex; flex-direction:column; align-items:stretch; overflow:auto; gap:3px; padding:12px; scrollbar-width:thin;
-    border-bottom:0; border-inline-end:1px solid var(--line);
-  }
-  #lv .ux04 .lv-strip-label { display:block; margin:4px 0; color:var(--mute); font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); }
-  #lv .ux04 .lv-exercise-strip button { display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center; min-height:56px; max-width:none; gap:8px; border-radius:var(--rs); border:1px solid transparent; font-weight:600; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); }
-  #lv .ux04 .lv-exercise-strip button b { white-space:normal; overflow-wrap:anywhere; text-align:start; }
-  #lv .ux04 .lv-exercise-strip .lv-exercise-progress {
-    min-width:8ch; overflow:visible; text-align:end; white-space:nowrap; font-variant-numeric:tabular-nums;
-  }
-  #lv .ux04 .lvbar { gap:8px; }
+  #lv .ux04 .lv-pos { pointer-events:none; }
+  #lv .ux04 .lv-content { display:grid; grid-template-columns:minmax(0,1fr) 300px; grid-auto-rows:max-content; align-content:start; column-gap:16px; padding:32px 40px 32px 24px; }
+  #lv .ux04 .lv-content > * { grid-column:1/-1; }
+  #lv .ux04 .lvx { padding:24px; }
+  #lv .ux04 .lv-guides { flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:24px; }
+  #lv .ux04 .lv-ref-rec { width:auto; }
+  #lv .ux04 .lv-ref-apply { margin-inline-start:8px; }
+  #lv .ux04 .lv-how:not([open]) { width:auto; margin-inline-start:auto; }
+  #lv .ux04 .lv-ref-record { order:2; }
+  #lv .ux04 .lv-how[open] { order:3; }
+  #lv .ux04 .lvrest { grid-column:1; grid-row:span 2; align-self:start; padding:20px; }
+  #lv .ux04 .lvfoot { grid-area:auto; grid-column:2; margin-top:16px; padding:0; background:transparent; border:0; }
+  #lv .ux04 .lv-next-slot { grid-column:2; }
+  #lv .ux04 .lv-rest-row { grid-column:1/-1; }
+  #lv .ux04 .lv-feedback { top:88px; bottom:auto; }
   #lv .ux04 .lv-set-action { flex:1 1 130px; white-space:normal; overflow-wrap:anywhere; }
-  #lv .ux04 .lv-exercise-strip button[aria-pressed=true] { border-color:var(--line); color:var(--ink); background:var(--card); }
-  #lv .ux04 .lv-content { padding:24px 32px; }
-  #lv .ux04 .lvfoot { border-top:0; border-inline-start:1px solid var(--line); align-content:start; gap:8px; padding:18px 14px; }
-  #lv .ux04 .lvrest { gap:6px; }
 }
 
 #lv .ux04 .lvwas { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:8px 0 12px; }
 #lv .ux04 .lvwas button { flex:0 1 auto; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
-#lv .ux04 .lv-ref-plan-note { color:var(--mute); justify-content:flex-start; }
-#lv .ux04 .lv-ref svg { flex:none; }
 
-#lv .ux04 .lv-reference-row { flex:0 0 100%; min-width:0; justify-content:space-between; align-items:flex-start; box-sizing:border-box; }
-#lv .ux04 .lv-reference-row span { display:flex; flex-wrap:wrap; gap:4px 8px; min-width:0; }
-#lv .ux04 .lv-reference-row span:last-child { justify-content:flex-end; text-align:end; flex:1 1 auto; }
-/* Подпись строки («Прошлый раз · 05.12:») — в одну строку со значком; переносится только значение справа */
-#lv .ux04 .lv-reference-row { flex-wrap:wrap; column-gap:12px; }
-#lv .ux04 .lv-reference-row span:first-child { flex:none; flex-wrap:nowrap; align-items:center; white-space:nowrap; max-width:100%; }
-@media (max-width:380px) { #lv .ux04 .lv-reference-row span:first-child { white-space:normal; } }
+/* «Попап · Настройки тренировки»: шторка снизу на телефоне. */
+#lv .ux04 .lv-cap { margin:var(--s1,8px) 0 0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+#lv .ux04 .lv-sheet-sub { margin:0; }
+#lv .ux04 .lv-gyms { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+#lv .ux04 .lv-gyms .chip { min-height:44px; min-width:44px; padding-inline:var(--s2,12px); }
+#lv .ux04 .lv-optional { color:var(--mute); }
+#lv .ux04 .lv-optional::after { content:" ›"; }
+#lv .ux04 .lvwatch summary { display:flex; align-items:center; justify-content:space-between; list-style:none; min-height:44px; color:var(--ink); }
+#lv .ux04 .lvwatch summary::-webkit-details-marker { display:none; }
+@media (pointer:coarse) { #lv .ux04 .lv-keys { display:none; } }
+@media (max-width:599px) {
+  #lv .ux04 .lv-details { position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; justify-content:flex-end; padding:0; }
+  #lv .ux04 .lv-details[hidden] { display:none; }
+  #lv .ux04 .lv-details::before { content:""; position:absolute; inset:0; background:var(--ink); opacity:.5; pointer-events:none; }
+  #lv .ux04 .lv-details .lvset { min-height:0; max-height:90%; overflow:auto; overscroll-behavior:contain; border-radius:var(--rl); background:var(--card); }
+  #lv .ux04 .lv-details .lvsetp { border:0; padding-bottom:calc(var(--s3,16px) + env(safe-area-inset-bottom)); }
+}
+
+/* «Попап · Добавить упражнение»: списки под поиском. */
+#lv .ux04 .lv-picks h3 { margin:var(--s2,12px) 0 0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+#lv .ux04 .lv-picks ul { margin:0; padding:0; list-style:none; }
+#lv .ux04 .lv-picks li { display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); padding-block:var(--s1,8px); border-bottom:1px solid var(--line); }
+#lv .ux04 .lv-picks li span { display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
+#lv .ux04 .lv-picks li small { color:var(--mute); font-size:var(--fs-13); }
+#lv .ux04 .lv-picks li button { flex:none; min-width:44px; min-height:44px; border-color:transparent; background:none; color:var(--acc-ink); font-size:var(--fs-20); }

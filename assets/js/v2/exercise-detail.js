@@ -115,7 +115,7 @@ export function initExerciseDetail() {
   const bar = document.createElement('div');
   bar.className = 'exercise-detail-head';
   bar.innerHTML = `<button type="button" class="exercise-detail-back" data-close aria-label="Назад"><span aria-hidden="true">‹</span></button>
-    <button id="exerciseDetailMore" type="button" popovertarget="exerciseDetailActions" aria-label="Ещё" hidden><span aria-hidden="true">⋯</span></button>
+    <button id="exerciseDetailMore" type="button" popovertarget="exerciseDetailActions" aria-label="Ещё" hidden><svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></button>
     <div id="exerciseDetailActions" popover>
       <a class="btn" target="_blank" rel="noopener">Нажми, чтобы открыть крупно</a>
       <a class="btn" target="_blank" rel="noopener">Смотреть технику на YouTube</a>

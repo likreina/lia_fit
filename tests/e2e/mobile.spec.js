@@ -1,20 +1,5 @@
 import {test, expect, withToken, openProfileActions} from './fixtures.js';
 
-async function accessibleHeaderAction(page, name) {
-  const action=page.locator('#sectionHead #add');
-  await expect(action).toBeVisible();
-  await expect(action).toBeInViewport({ratio:1});
-  await expect(action).toHaveAccessibleName(name);
-  const box=await action.boundingBox();
-  expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
-  expect(await action.evaluate(el=>{
-    const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-    const separate=other=>{const b=other.getBoundingClientRect();return !b.width||!b.height||
-      r.right<=b.left+1||r.left>=b.right-1||r.bottom<=b.top+1||r.top>=b.bottom-1;};
-    return (hit===el||el.contains(hit))&&[...document.querySelectorAll('#sectionTitle,nav.tabs')].every(separate);
-  })).toBe(true);
-  return {action,box};
-}
 
 test.describe('телефон', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'только мобильная раскладка'));
@@ -50,9 +35,9 @@ test.describe('телефон', () => {
   test('действие в шапке зависит от вкладки', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#body');
-    const {action: measure}=await accessibleHeaderAction(page,'Записать замер');
-    await expect(page.locator('#badd')).toBeHidden();
-    await measure.click();
+    // По макету на телефоне замер записывает большая кнопка под подразделами, а не «+» в шапке.
+    await expect(page.locator('#add')).toBeHidden();
+    await page.locator('#badd').click();
     await expect(page.locator('#bv')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#bv')).toBeHidden();
@@ -85,7 +70,8 @@ test.describe('телефон', () => {
     await ex.click();
     await expect(page.locator('#detail h2')).toContainText(name);
     await expect(page.locator('#list')).not.toBeInViewport();
-    await page.locator('#detail .back').click();
+    // по макету на телефоне назад ведёт «‹ Силовые» в шапке
+    await page.locator('#routeBack').click();
     await expect(page.locator('#list .ex[aria-current=true]')).toBeFocused();
     await expect(page.locator('#list .ex[aria-current=true]')).toBeInViewport();
   });

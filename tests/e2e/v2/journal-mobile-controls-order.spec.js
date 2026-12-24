@@ -43,7 +43,10 @@ for(const [width,height,lang,theme,caption] of [
     // первая запись журнала начинается выше, чем раньше: на 360×640 — не ниже 300 px (критерий D21)
     if(width===320){
       await page.setViewportSize({width:360,height:640});
+      // меряем обычный вид: даты и действия спрятаны за «⋯» в шапке
+      await page.locator('#journalMore').click();
       const first=await page.locator('#wk [data-card]').first().boundingBox();
+      await page.locator('#journalMore').click();
       // По макету «Журнал» над списком стоят чипы видов спорта (6 видов — в три ряда), поэтому порог выше прежних 300 px (D21).
       expect(first.y).toBeLessThanOrEqual(400);
       await page.setViewportSize({width,height});
@@ -59,7 +62,7 @@ for(const [width,height,lang,theme,caption] of [
     await page.keyboard.press('Tab');
     await expect(sheet.locator('.journal-period-close')).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.locator('#jf')).toBeFocused();
+    await expect(sheet.locator('[data-jpm="week"]')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(sheet).toHaveJSProperty('open',false);
     const last=page.locator('#jsp [data-jsp=yoga]');
@@ -77,14 +80,16 @@ for(const [width,height,lang,theme,caption] of [
         b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     })).toBe(true);
     await summary(page).press('Enter');
+    await sheet.locator('[data-jpm="custom"]').click();
     await page.locator('#jf').focus();
     await page.locator('#jf').fill(from);
     await page.locator('#jt').fill(date);
     expect(await hash(page)).toMatchObject({startDate:from,endDate:date});
+    // Окно одно на всех ширинах: смена ширины его не закрывает и не уводит фокус.
+    await expect(page.locator('#jt')).toBeFocused();
     await page.setViewportSize({width:1280,height:800});
     await expect.poll(()=>order(page)).toEqual(['jselect','jselect','sport','jhead','jfilt','note journal-active-filters']);
-    await expect(sheet).toHaveJSProperty('open',false);
-    await expect(page.locator('.jfilt')).toHaveJSProperty('open',true);
+    await expect(sheet).toHaveJSProperty('open',true);
     await expect(page.locator('#jt')).toBeFocused();
     expect(await hash(page)).toMatchObject({startDate:from,endDate:date});
     await page.setViewportSize({width,height});

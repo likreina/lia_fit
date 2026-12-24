@@ -1,6 +1,6 @@
 // Вид активной тренировки по утверждённому прототипу. Существующие формы и ID не дублируются.
 import {esc} from '../core.js';
-import {getLang,tr} from '../i18n.js';
+import {getLang,tr,t} from '../i18n.js';
 
 const copy = {
   hide:['Свернуть','Minimize','Minimieren'], finish:['Завершить','Finish','Beenden'],
@@ -165,7 +165,7 @@ export function ux(key,...values) {
 }
 export const ue = (key,...values) => esc(ux(key,...values));
 export const uxIcon = name => {
-  const paths={down:'<path d="m6 9 6 6 6-6"/>',right:'<path d="m9 6 6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m4 12 5 5L20 6"/>',swap:'<path d="M4 8h16m-4-4 4 4-4 4m4 4H4m4-4-4 4 4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v4H9zM8 11h8m-8 4h6"/>',cup:'<path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v5m-4 1h8"/>',bulb:'<path d="M9 18h6m-5 3h4M8 12a5 5 0 1 1 8 0l-1 3H9z"/>'};
+  const paths={left:'<path d="m15 6-6 6 6 6"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',down:'<path d="m6 9 6 6 6-6"/>',right:'<path d="m9 6 6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m4 12 5 5L20 6"/>',swap:'<path d="M4 8h16m-4-4 4 4-4 4m4 4H4m4-4-4 4 4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v4H9zM8 11h8m-8 4h6"/>',cup:'<path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v5m-4 1h8"/>',bulb:'<path d="M9 18h6m-5 3h4M8 12a5 5 0 1 1 8 0l-1 3H9z"/>'};
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||''}</svg>`;
 };
 
@@ -185,12 +185,15 @@ export function mountWorkoutLayout() {
   const gym=dlg.querySelector('.lvgym'), watch=dlg.querySelector('.lvwatch'), footer=dlg.querySelector('.lvfoot');
   const nav=node('nav','lv-exercise-strip','lv_exercises'), main=node('div','lv-content'), head=node('div','lv-heading');
   nav.setAttribute('aria-label',ux('exercises'));
-  min.classList.add('lv-minimize');min.innerHTML=uxIcon('down');min.setAttribute('aria-label',ux('hide'));
-  done.className='lv-finish-link';done.textContent=ux('finish');done.setAttribute('aria-haspopup','dialog');done.setAttribute('aria-controls','lvend');
+  min.classList.add('lv-minimize');min.innerHTML=uxIcon('left')+`<span aria-hidden="true">${ue('hide')}</span>`;min.setAttribute('aria-label',ux('hide'));
+  done.className='lv-finish-link';done.innerHTML=`<span class="lsp-short">${ue('finish')}</span><span class="lsp-long">${ue('finishLong')}</span>`;
+  done.setAttribute('aria-haspopup','dialog');done.setAttribute('aria-controls','lvend');
   const title=node('button','lv-title','lv_title');
   title.type='button';title.setAttribute('aria-expanded','false');title.setAttribute('aria-controls','lv_details');
   title.setAttribute('aria-label',ux('settings'));
-  const subtitle=node('p','lv-session-facts');subtitle.append(by('lv_time'),by('lv_prog'));
+  const subtitle=node('p','lv-session-facts'), going=node('span','lv-going'), gymName=node('span','lv-gym-name'), count=by('lv_prog');
+  going.textContent=tr('идёт')+' ';count.className='sr';
+  subtitle.append(gymName,going,by('lv_time'),count);
   head.append(heading,subtitle,title);
   header.replaceChildren(min,head,done);
   if(document.documentElement.classList.contains('pdemo')||document.documentElement.dataset.channel==='test'){
@@ -202,7 +205,16 @@ export function mountWorkoutLayout() {
   const gymTip=node('p','lv-gym-lock note');gymTip.hidden=true;
   const nameLabel=node('label','f');nameLabel.textContent=tr('Название тренировки');
   const nameField=node('input','','lv_name_edit');nameField.maxLength=80;nameField.autocomplete='off';nameLabel.append(nameField);
-  panel.prepend(panel.querySelector('.lvsh'),nameLabel,gym,gymTip);panel.append(watch);
+  // Макет «Настройки тренировки»: подзаголовок, залы чипами, отдых, часы; название — ниже.
+  const sheetSub=node('p','lv-sheet-sub note','lv_sheet_sub');sheetSub.setAttribute('translate','no');
+  const gymHead=node('p','lv-cap');gymHead.textContent=tr('Зал');
+  const chips=node('div','chips lv-gyms','lv_gyms');chips.setAttribute('role','group');chips.setAttribute('aria-label',tr('Зал'));chips.dataset.exclusive='';
+  gym.classList.add('sr');gym.querySelector('select').tabIndex=-1;
+  const restHead=node('p','lv-cap');restHead.textContent=tr('Отдых между подходами');
+  panel.prepend(panel.querySelector('.lvsh'),sheetSub,gymHead,chips,gym,gymTip);panel.querySelector('#lv_rest_seg').before(restHead);panel.append(watch,nameLabel);
+  const hint=panel.querySelector('.note:not(.lv-sheet-sub):not(.lv-gym-lock)');hint?.classList.add('lv-keys');
+  const watchTitle=watch.querySelector('summary'), optional=node('span','lv-optional');
+  watchTitle.textContent=tr('Данные с часов');optional.textContent=tr('необязательно');watchTitle.append(optional);
   details.append(settings);
   settings.open=false;
   settings.addEventListener('toggle',()=>{
@@ -213,28 +225,35 @@ export function mountWorkoutLayout() {
   });
   settings.querySelector('summary').classList.add('sr');settings.querySelector('summary').tabIndex=-1;
   const addGroup=node('div','lv-entry','lv_entry');
-  addGroup.append(by('lv_empty'),by('lv_qf'));
+  addGroup.append(by('lv_empty'),by('lv_qf'),node('div','lv-picks','lv_picks'));
   const next=node('div','lv-next-slot','lv_next');
   const feedback=node('p','lv-feedback','lv_feedback');feedback.hidden=true;
-  main.append(details,by('lv_err'),by('lv_save'),by('lv_list'),next,addGroup,feedback);
+  const restRow=node('div','lv-rest-row'), rest=by('lv_rest');restRow.append(by('lv_rbtn'),by('lv_rsel'));
+  main.append(details,by('lv_err'),by('lv_save'),by('lv_list'),restRow,rest,next,addGroup,feedback);
   const ctl=node('button','primary lv-set-action','lv_set_action');ctl.type='button';ctl.hidden=true;
   const undoCorrection=node('button','ghost lv-correction-cancel','lv_cancel_correction');undoCorrection.type='button';undoCorrection.hidden=true;
   footer.querySelector('.lvbar').append(ctl,undoCorrection);
-  const rest=by('lv_rest'), more=rest.querySelector('[data-rd]');
+  const more=rest.querySelector('[data-rd]');
   more.dataset.rd='15';more.textContent=ux('restLong');more.setAttribute('aria-label',ux('restMore'));
   const less=node('button','ghost');less.type='button';less.dataset.rd='-15';less.textContent=ux('restShort');less.setAttribute('aria-label',ux('restFewer'));
   more.before(less);
-  const end=rest.querySelector('[data-rskip]');end.textContent=ux('restDone');end.setAttribute('aria-label',ux('restDoneLabel'));
+  const end=rest.querySelector('[data-rskip]');end.textContent=tr('Пропустить');end.setAttribute('aria-label',ux('restDoneLabel'));
   const restOwner=node('small','lv-rest-owner','lv_rest_owner');rest.querySelector('#lv_rv').after(restOwner);
   const remember=node('button','ghost lv-rest-remember','lv_rremember');remember.type='button';remember.dataset.rremember='';remember.hidden=true;rest.append(remember);
   const quit=panel.querySelector('#lv_cancel');
   // Аудит D08: у большого пальца остаются «Отдых» и основная кнопка; выход без записи — последним пунктом меню тренировки.
-  quit.textContent=ux('exit');quit.className='lv-exit ghost';
+  quit.textContent=tr('Отменить тренировку');quit.className='lv-exit ghost';
   const rule=panel.querySelector('hr');
   if(rule)panel.append(rule);
   panel.append(quit);
   const finder=by('lv_names'), bands=by('bandlist'), sr=by('lv_say');
-  dlg.replaceChildren(header,nav,main,footer,finder,bands,sr);
+  const segs=node('div','lv-segs','lv_segs');segs.setAttribute('aria-hidden','true');
+  dlg.replaceChildren(header,segs,nav,main,footer,finder,bands,sr);
+  // Подсказка под таймером: «из 01:30 · настроено для этого упражнения»
+  const of=node('small','lv-rest-of','lv_rof');rest.querySelector('#lv_rbar').parentElement.after(of);
+  // На компьютере «Готово» стоит рядом с таймером отдыха, как в макете
+  const wide=matchMedia('(min-width:900px)'), place=()=>{if(wide.matches)next.before(footer);else main.after(footer);};
+  wide.addEventListener('change',place);place();
   const finish=by('lvend');
   finish.classList.add('ux04-end');finish.setAttribute('aria-describedby','lve_t');
   const err=node('p','note flag lv-finish-error','lve_err');err.setAttribute('role','alert');err.tabIndex=-1;by('lve_t').after(err);
@@ -246,12 +265,15 @@ export function mountWorkoutLayout() {
     const css=new URL('./live-workout.css',base);css.search=base.search;
     const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=css.href;document.head.append(sheet);
   }
-  footer.querySelector('#lv_rbtn').textContent=ux('rest');
+  by('lv_rbtn').textContent=ux('rest');
 }
-export function exerciseNavHtml(list,current) {
-  return `<p class="lv-strip-label">${ue('exercises')}</p>${list.map((e,i)=>{
+export function exerciseNavHtml(list,current,currentSet=-1) {
+  const finished=list.filter(e=>e.sets.length&&e.sets.every(s=>s.done)).length;
+  return `<p class="lv-strip-label">${ue('exercises')}<span>${ue('progress',finished,list.length)}</span></p>${list.map((e,i)=>{
     const n=e.sets.filter(s=>s.done).length, total=e.sets.length;
     const state=total&&n===total?ux('ready'):n?ux('started'):'';
-    return `<button type="button" data-live-ex="${i}" aria-pressed="${i===current}"><b><span aria-hidden="true">${i+1}. </span>${esc(tr(e.ex))}</b><small class="lv-exercise-progress" title="${esc(state||ux('setsLabel'))}">${ue('progress',n,total)}</small></button>`;
-  }).join('')}<button type="button" data-live-search><b>${uxIcon('plus')}${ue('addExercise')}</b><small>${ue('search')}</small></button>`;
+    const reps=e.plan?.r||e.sets.find(s=>s.r>0)?.r;
+    const line=i===current&&currentSet>=0?t('Подход {0} из {1}',currentSet+1,total):e.plan?.raw?.replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1 × ')||(reps?`${total} × ${reps}`:'');
+    return `<button type="button" data-live-ex="${i}" aria-pressed="${i===current}"><i class="lv-ex-num" aria-hidden="true">${state===ux('ready')?uxIcon('check'):i+1}</i><span><b>${esc(tr(e.ex))}</b><small class="lv-ex-line" translate="no">${esc(line)}</small></span><small class="lv-exercise-progress sr" title="${esc(state||ux('setsLabel'))}">${ue('progress',n,total)}</small></button>`;
+  }).join('')}<button type="button" data-live-search><b>${uxIcon('plus')}${ue('addExercise')}</b><small class="sr">${ue('search')}</small></button>`;
 }

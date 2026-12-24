@@ -33,9 +33,10 @@ import {initItemEdit,openIE} from './item-edit-ui.js';
 import {initLibrary,renderLibrary,musRoles} from './library-ui.js';
 import {initMuscles,renderMuscles,openMV} from './muscles-ui.js';
 import {initBody,renderBody,openB} from './body-ui.js';
+import {initShare} from './v2/share-sheet.js';
 import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
-import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard} from './program-ui.js';
+import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo,openProgramStart,dayPicks,shareProgramData,programPrefill} from './program-ui.js';
 import {allScheduleEntries} from './sport-schedule.js';
 import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './live-ui.js';
 import {createJournalWorkoutActions} from './v2/journal-workout-actions.js';
@@ -128,7 +129,7 @@ const renderDetail=strengthDetail.render;
 
 const journalWorkoutActions=createJournalWorkoutActions({
   query:$,getWorkouts:()=>W,getProfile:()=>PR,canWrite:()=>canWrite,openEd:(...args)=>openEd(...args),openFreshWorkout:open=>openFreshWorkout(open),
-  flash,tonnage:w=>wTon(w),change,receipt,today:()=>today(),RM,setHTML,
+  flash,tonnage:w=>wTon(w),change,receipt,today:()=>today(),RM,setHTML,openShare:id=>void share.open({sharing:'workout',id}),
 });
 const {renderTemplates}=journalWorkoutActions;
 const clarifyDumbbells=createBulkDumbbellClarification({getWorkouts:()=>W,change,flash,openFix:(...args)=>openFix(...args),tr,t9n});
@@ -152,7 +153,7 @@ const workoutEditor=createWorkoutEditor({
   getStorage:()=>ls,readDraftRaw:()=>localStorage.getItem('lia_draft'),canWrite:()=>canWrite,
   exNames,renderGymPick,tr,t,getLang,profile,isMobile:()=>mob.matches,today:()=>today(),
   openOv,closeOv,dismiss:overlay=>shell.dismiss(overlay),liveActive,openLive,
-  change,record,receipt,flash,RM,stepOf:stepFor,
+  change,record,receipt,flash,RM,stepOf:stepFor,programPrefill:()=>programPrefill(),
   focusCalendarEntry:id=>journalCalendar.focusEntry(id),resetCalendarRoute:()=>{calendarFormRoute=null;},
 });
 const {openEd,openFreshWorkout,startToday,readManualDraft,clearWorkoutDraft,mcMap,wtSeg,limbOf}=workoutEditor;
@@ -196,8 +197,8 @@ const addLabel=()=>{$('#add .lab').textContent=document.documentElement.dataset.
 mob.addEventListener('change',addLabel);
 $('#add').onclick=()=>document.documentElement.dataset.tab==='body'&&mob.matches?openB(null):pickSport('past');
 const pickSport=bindWorkoutSportPicker({
-  query:$,getProfile:()=>PR,setHTML,openOv,closeOv,liveActive,openLive,
-  openStrengthForm:()=>openEd(null),startLive,newAct,
+  query:$,getProfile:()=>PR,getWorkouts:()=>W,setHTML,openOv,closeOv,liveActive,openLive,
+  openStrengthForm:()=>openEd(null),startLive:()=>{if(liveActive()||!openProgramStart())startLive()},newAct,
 });
 bindJournalEntryActions({query:$,getSport:()=>jSp,canWrite:()=>canWrite,pickSport});
 {let lastY=0;const compactButton=()=>{const y=scrollY+$('#appView').scrollTop,h=document.documentElement;if(y>lastY+8&&y>160)h.classList.add('fabmin');else if(y<lastY-16||y<160)h.classList.remove('fabmin');if(Math.abs(y-lastY)>8)lastY=y};
@@ -221,7 +222,7 @@ const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].som
 function progressSports(range,sport,hasData,training){
   return hasData?sportProgressHTML(W,PR,today(),lastBW(),sport,range,training):'';
 }
-function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(h)?h:'progress',prev=document.documentElement.dataset.tab;document.documentElement.dataset.tab=t;addLabel();
+function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
   if(t==='body')for(const sv of [$('#bw')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
   if(t==='body')renderPhotos();
@@ -235,7 +236,6 @@ function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(
   if(subs.length>1)setHTML($('#subw'),subs.map(([k,l])=>`<a class="subLink" href="#${k}" aria-controls="tab-${k}"${k===t?' aria-current="page"':''}>${l}</a>`).join(''));
   {const w=$('#subw'),c=w.querySelector('[aria-current=page]');if(c&&!sn.hidden){const l=c.offsetLeft-w.offsetLeft;if(l<w.scrollLeft||l+c.offsetWidth>w.scrollLeft+w.clientWidth)w.scrollLeft=Math.max(0,l-16)}}
   shell.layout(t,g);
-  if(t==='sports'&&prev!=='sports')requestAnimationFrame(()=>{const map=$('#jheat .hmwrap');if(map)map.scrollLeft=map.scrollWidth});
   if(t==='progress'&&window._ro){const c=$('#ch');if(c){delete c.dataset.drawn;window._ro.disconnect();window._ro.observe(c)}}}
 const journalControls=createJournalControls({
   query:$,root:document,render,getExpanded:()=>jAll,setExpanded:value=>{jAll=value},
@@ -257,6 +257,10 @@ else if(isTestBuild){const b=document.createElement('div');b.className='demobar 
   b.innerHTML=`<div class="wrap"><p><b>Тестовая версия.</b> <span class="dbx">Записи хранятся отдельно от основного дневника.</span></p><a class="primary" href="${esc(STABLE_APP)}">Основная версия</a></div>`;
   $('#appView').prepend(b)}
 const ls={read:k=>{try{return {ok:true,value:localStorage.getItem(k)}}catch(e){return {ok:false}}},get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+// «⋯» в шапке «Журнала» открывает переключатель вида, даты, действия и отчёт программы; выбор запоминается на устройстве.
+const journalTools=open=>{$('#tab-journal').classList.toggle('jtools',open);$('#journalMore').setAttribute('aria-expanded',String(open))};
+journalTools(ls.get('lia_jtools')==='1');
+$('#journalMore').addEventListener('click',()=>{const open=!$('#tab-journal').classList.contains('jtools');journalTools(open);ls.set('lia_jtools',open?'1':'0')});
 const syncUI=createDiarySyncUI({query:$,root:document,isDemo,tr,openOv,closeOv,
   getPersistence:()=>persistence,getShell:()=>shell,getRepo:()=>GH.r,
   confirmReplace:message=>confirm(message),
@@ -336,7 +340,9 @@ installServiceWorkerUpdate(liveActive);
 // переход к прогрессу упражнения (из справочника и мышц)
 const goGrowth=ex=>{sel=ex;$('#q').value='';gymF='Все';location.hash='growth';render()};
 const ctx={changeBatch,openFix:(P,onOk)=>openFix(P,onOk),record,receipt,localReceipt,demoNotice:isDemo?demoNotice():null,dismiss:(ov,committed)=>shell.dismiss(ov,committed),openHelp:id=>openHelp(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
-initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,progressSports,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({...ctx,ndAmb,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},programCompletion,programCompletionReceipt,progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+const share=initShare({W:()=>W,B:()=>B,M:()=>M,MC:()=>MC,today,flash,program:shareProgramData,growthRange:()=>{const [from,to]=gRange();
+  return {from,to,label:gProg?'за программу':from?'за период':'за всё время'}}});
+initProgram(ctx);initHelp(ctx);initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,progressSports,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({shareWorkout:id=>void share.open({sharing:'workout',id}),...ctx,ndAmb,programInfo:liveProgramInfo,dayPicks,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},programCompletion,programCompletionReceipt,progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 profileHeader.bindLanguage();
 const shell=createShell({
   clearDraft:clearWorkoutDraft,
@@ -356,3 +362,8 @@ persistence.startDiary(()=>shell.start());
 // заставка: убираем после первой отрисовки (но не мельком — минимум полсекунды)
 {const sp=document.getElementById('splash');if(sp)setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('boot')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:250)},0);else document.documentElement.classList.remove('boot')}
 bindMoreMenus(document);
+// Дневник собрался: boot-fail.js больше не показывает экран ошибки.
+document.documentElement.dataset.booted='1';
+// Жёлтая полоса «Нет сети» (пока только по-русски: переводы EN/DE ждут владельца).
+const offbar=()=>{$('#offbar').hidden=navigator.onLine!==false||getLang()!=='ru'};
+addEventListener('online',offbar);addEventListener('offline',offbar);offbar();

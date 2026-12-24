@@ -105,9 +105,9 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
   display:flex;
   align-items:baseline;
   flex-wrap:wrap;
-  gap:var(--s0);
+  gap:var(--s0,4px) var(--s1,8px);
   min-inline-size:0;
-  margin-block-start:var(--s0);
+  margin-block-start:var(--s1,8px);
   color:var(--ink);
   font-size:var(--caption);
   line-height:var(--section);
@@ -119,3 +119,40 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
 #form [data-workout-diff] > input:not([aria-invalid=true]),
 #form [data-workout-diff] > .dwrap input:not([aria-invalid=true]),
 #form [data-workout-diff] > .stp:not([aria-invalid=true]) { border-color:var(--warn); }
+
+/* «Прошедшая тренировка»: дата и длительность в ряд, остальное во всю ширину. */
+.full-form-content .top { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s2,16px); }
+.full-form-content .top > * { grid-column:1/-1; min-width:0; }
+.full-form-content .top > :is(:first-child,:nth-child(2)) { grid-column:auto; }
+.full-form-content .top .durbox { position:relative; display:block; }
+.full-form-content .top .durbox input { width:100%; padding-inline-end:var(--row,56px); }
+.full-form-content .top .durunit { position:absolute; inset-inline-end:var(--s1,8px); inset-block-start:50%; translate:0 -50%; color:var(--mute); }
+.full-form-content .fwatch { grid-template-columns:repeat(3,minmax(0,1fr)); }
+/* Название формы переносится целиком, «на 1 руку/ногу» не обрезается. */
+#ov .full-form-bar h2 { white-space:normal; }
+#rows .seg button[data-wt] { min-width:0; padding-inline:var(--s0,4px); font-size:var(--fs-13); white-space:normal; }
+.full-form-content .row .top2 select { flex:1 1 auto; width:100%; }
+/* «HIIT запись»: дата и длительность в ряд. */
+#aform .arow:has(#a_d) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#aform .arow:has(#a_d) > * { grid-column:auto; min-width:0; }
+#aform .arow:has(#a_d) input { width:100%; min-width:0; }
+/* «Заполнить как в тренировке»: переключатель по дню программы. */
+.full-form-content .top .fprog { display:flex; align-items:center; justify-content:space-between; gap:var(--s2,16px); min-height:var(--tap,44px); margin:0; cursor:pointer; }
+.full-form-content .top .fprog[hidden] { display:none; }
+.fprog small { display:block; color:var(--mute); font-size:var(--fs-13); font-weight:400; }
+.full-form-content .top .fprog input { position:relative; flex:none; appearance:none; width:52px; min-height:0; height:32px; margin:0; padding:0; border:0; border-radius:var(--r-pill); background:var(--line); cursor:pointer; }
+.full-form-content .top .fprog input::before { content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:var(--r-pill); background:var(--on-acc); transition:transform .15s var(--ease); }
+.full-form-content .top .fprog input::after { content:none; }
+.full-form-content .top .fprog input:checked { background:var(--ok); }
+.full-form-content .top .fprog input:checked::before { transform:translateX(20px); }
+
+/* HIIT по макету: «Работа / Отдых / Раундов» в ряд, единица «с» внутри поля, добавления ссылками. */
+#aform .ahiit .ahiit3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#aform .ahiit .ahiit3 .f { grid-column:auto; min-width:0; }
+.ahiit .funit { position:relative; display:block; }
+.ahiit .funit input { width:100%; min-width:0; }
+.ahiit .funit i { position:absolute; inset-inline-end:var(--s2,16px); inset-block:0; display:flex; align-items:center; font-style:normal; color:var(--mute); pointer-events:none; }
+.ahiit .ahx { grid-template-columns:1fr 44px; margin-block-start:var(--s1,8px); }
+.ahiit #a_hh .aseg { margin-block-start:var(--s1,8px); }
+.ahiit-add { display:flex; flex-wrap:wrap; column-gap:var(--s2,16px); }
+#aform .ahiit-add .link { min-height:var(--tap,44px); padding-inline:0; border:0; background:transparent; color:var(--acc); }

@@ -3042,6 +3042,7 @@ Working weight
 Recorded weight
 Latest entry
 How it is calculated
+How it is calculated
 Change over the period
 No comparable results
 Number of dumbbells not specified
@@ -3560,6 +3561,7 @@ Goal adjustment: {0} kcal
 Workouts: +{0} kcal
 No steps logged today
 Goal: {0} steps
+No steps logged today · Goal: {0} steps
 Copy the step count from your phone or watch.
 Latest weight measurement
 First weight recorded in the diary

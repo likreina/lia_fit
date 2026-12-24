@@ -42,8 +42,8 @@ export function crossCheck(data, opts = {}) {
   for (const day of [...new Set(inRange.map(w => w.date))]) {
     const wTon = w => workoutTon(w) || 0;
     const shown = todayTrainingFacts(W, PR.acts || [], 'strength', day, wTon).completed
-      .map(c => c.details.find(d => d.startsWith('Объём: ')) || '').sort();
-    const expected = inRange.filter(w => w.date === day).map(w => wTon(w) > 0 ? 'Объём: ' + fmtTon(wTon(w)) : '').sort();
+      .map(c => c.details.find(d => d.endsWith(' т')) || '').sort();
+    const expected = inRange.filter(w => w.date === day).map(w => wTon(w) > 0 ? fmtTon(wTon(w)) : '').sort();
     check('«Сегодня» = журнал · ' + day, JSON.stringify(shown) === JSON.stringify(expected), {shown, expected});
   }
 

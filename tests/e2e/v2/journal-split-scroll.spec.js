@@ -28,6 +28,8 @@ test.describe('Desktop journal input',()=>{
     await page.locator('.jfilt').evaluate(el=>{el.open=false});
     await expect(list).toHaveCSS('overflow-y','visible');
     await last.scrollIntoViewIfNeeded();
+    // Шапка раздела сжимается уже после прокрутки и укорачивает страницу на 12 px: меряем после этого.
+    await expect(page.locator('#sectionHead')).toHaveClass(/compact/);
     const start=await windowTop(page);
     expect(start).toBeGreaterThan(600);
     expect(await scrollTop(list)).toBe(0);
@@ -41,6 +43,7 @@ test.describe('Desktop journal input',()=>{
     const lastExercise=detail.locator('.journal-training-exercise').last();
     await lastExercise.scrollIntoViewIfNeeded();
     await expect(lastExercise.locator('td')).toHaveText(/3×8 · 40 кг/);
+    await expect(page.locator('#sectionHead')).toHaveClass(/compact/);
     const workoutPos=await windowTop(page);
     expect(workoutPos).toBeGreaterThan(600);
     await page.goBack();

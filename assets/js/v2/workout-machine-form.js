@@ -24,7 +24,7 @@ export function createWorkoutMachineForm({query:$,getMachines,getWorkouts,getKno
     $('#mcsrc').textContent=`${t.hint} Подставлено: ${p.src}. Проверь табличку на тренажёре — значения можно поправить.`}
   function openMC(m,row){mcRow=row;mcEdit=m||null;const ex=row?.querySelector('.exs').value;
     $('#mcvt').textContent=m?'Настройка тренажёра':'Новый тренажёр';
-    $('#mcgym').textContent=`Зал: ${$('#fg').value.trim()||'—'}`;
+    $('#mcgym').textContent=`Зал: ${$('#fg').value.trim()||'—'}. Передаточное число и начальный вес нужны, чтобы считать реальную нагрузку.`;
     $('#mcb').value=m?.brand||'Другая';$('#mct').value=m?.mt||exMt(ex)||'stack';$('#mcm').value=m?.model||'';
     if(m){$('#mcbase').value=fmt(m.base||0);$('#mck').value=String(RATIOS.find(([v])=>Math.abs(v-m.k)<1e-6)?.[0]??1);$('#mcsrc').textContent=TYPES[m.mt]?.hint||''}else mcPreset();
     $('#mcerr').textContent='';openOv($('#mcv'));$('#mcb').focus({preventScroll:true})}

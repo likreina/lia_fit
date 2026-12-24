@@ -2,7 +2,7 @@ import {test,expect} from '../fixtures.js';
 
 const day='2026-12-10';
 const names={
-  ru:['Список пока пуст','Добавить','Новая добавка','Изменить добавку','Отмена','Вернуть'],
+  ru:['Пока ничего не добавлено','Добавить','Новая добавка','Изменить добавку','Отмена','Вернуть'],
   de:['Keine Präparate','Hinzufügen','Neues Präparat','Präparat bearbeiten','Abbrechen','Rückgängig'],
 };
 const cache=page=>page.evaluate(()=>localStorage['t:lia_supps']??null);
@@ -39,6 +39,9 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['de','light',390,
     await expect(dialog).toBeHidden();await expect(add).toBeFocused();expect(await cache(page)).toBe(saved);
     await add.click();
     await expect(input).toHaveValue('');await input.fill('QA entry');await quantity.fill('QA amount');
+    // 2026-12-10 — четверг: снимаем пятницу, сегодняшний приём должен остаться.
+    await form.locator('[data-spw="5"]').click();
+    await expect(form.locator('[data-spw="5"]')).toHaveAttribute('aria-pressed','false');
     const save=form.locator('[type=submit]'),cancel=form.locator('#sp_cancel'),fields=form.locator('.ux-supp-fields');
     const actionReachable=button=>button.evaluate(el=>{
       const b=el.getBoundingClientRect();
@@ -72,7 +75,7 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['de','light',390,
     await save.click();
     await expect(dialog).toBeHidden();
     const initial=JSON.parse(await cache(page));expect(initial.list).toHaveLength(1);
-    const stored=initial.list[0];expect(stored).toMatchObject({name:'QA entry',dose:'QA amount',times:['am'],note:'QA note'});
+    const stored=initial.list[0];expect(stored).toMatchObject({name:'QA entry',dose:'QA amount',times:['am'],note:'QA note',days:[1,2,3,4,6,7]});
     const mark=tab.locator('[data-spk="'+stored.id+'"][data-spt2=am]');
     await mark.press('Space');await expect(mark).toBeFocused();await expect(mark).toHaveAttribute('aria-pressed','true');
     expect(JSON.parse(await cache(page)).log[day][stored.id]).toEqual(['am']);

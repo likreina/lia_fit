@@ -6,6 +6,12 @@ const allBridges=[main,machine,'Ягодичный мост в Смите','Яг
 const list=page=>page.locator('#llist');
 const bridge=page=>list(page).locator('[data-library-family="library-glute-bridge"]');
 
+// оборудование: на телефоне — список рядом с «Фильтры», на широком экране — чипы
+async function pickEquipment(page,value){
+  if(await page.locator('#leqchips').isVisible())await page.locator(`#leqchips [data-v="${value}"]`).click();
+  else await page.locator('#leq').selectOption(value);
+}
+
 async function boot(page,repo,{width,height,lang,theme}){
   await page.setViewportSize({width,height});
   await page.clock.setFixedTime(new Date('2026-12-15T12:00:00+03:00'));
@@ -64,7 +70,7 @@ for(const [width,height,lang,theme,keyword,count,equipment,family] of [
     await page.keyboard.press('Escape');
     await expect(page.locator('#tqv')).toBeHidden();await expect(open).toBeFocused();await expect(query).toHaveValue(keyword);
     if (await page.locator('#libraryFilterToggle').isVisible()) await page.locator('#libraryFilterToggle').click();
-    await page.locator('#leq').selectOption('pl');
+    await pickEquipment(page,'pl');
     await expect(card.locator('[data-ltq]')).toHaveCount(1);
     await expect(card.locator(`[data-ltq="${machine}"]`)).toBeVisible();
     if(lang==='de'){
@@ -72,7 +78,7 @@ for(const [width,height,lang,theme,keyword,count,equipment,family] of [
       await query.fill('Hebelgerät');
       await expect(card.locator(`[data-ltq="${machine}"]`)).toBeVisible();
     }
-    await page.locator('#leq').selectOption('');
+    await pickEquipment(page,'');
     await query.fill('Фрогги');
     await expect(list(page).locator('.lcard')).toHaveCount(1);
     await expect(list(page).locator('[data-library-family="frog_pump"] [data-ltq]')).toBeVisible();

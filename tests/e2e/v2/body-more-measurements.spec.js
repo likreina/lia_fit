@@ -1,4 +1,4 @@
-import {test,expect} from '../fixtures.js';
+import {test,expect, chooseBodyPeriod} from '../fixtures.js';
 
 const day='2026-12-14',old='2026-10-22',recent='2026-12-12';
 const cases=[
@@ -23,14 +23,14 @@ async function setup(page,repo,{width,height,lang,theme,body}){
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
 }
 
-for(const [width,height,lang,theme,title,closeName,week,,belly,missing,value] of cases){
+for(const [width,height,lang,theme,title,closeName,_week,,belly,missing,value] of cases){
   test(`UX15 · read-only more measurements in the selected period · ${width} ${lang} ${theme}`,async({page,repo,errors},info)=>{
     await setup(page,repo,{width,height,lang,theme,body:[
       {id:'qa-old-extra',date:old,w:63,neck:30.5,n:''},
       {id:'qa-recent-extra',date:recent,w:62,belly:70.25,n:''},
       {id:'qa-recent-waist',date:day,waist:68,n:''},
     ]});
-    const tab=page.locator('#tab-body'),trigger=tab.getByRole('button',{name:title+' (9)',exact:true}),
+    const tab=page.locator('#tab-body'),trigger=tab.getByRole('button',{name:title+' · 9',exact:true}),
       sheet=page.getByRole('dialog',{name:title,exact:true});
     await expect(trigger).toBeVisible();
     await trigger.click();
@@ -58,7 +58,7 @@ for(const [width,height,lang,theme,title,closeName,week,,belly,missing,value] of
     await expect(sheet).toBeHidden();
     await expect(trigger).toBeFocused();
 
-    await tab.getByRole('button',{name:week,exact:true}).click();
+    await chooseBodyPeriod(page,'7');
     await trigger.press('Enter');
     await expect(row('belly').locator('b')).toHaveText(value);
     await expect(row('neck').locator('dd .sr')).toHaveText(missing);

@@ -41,6 +41,7 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('#ovsum')).toHaveCount(0);
     await page.goto('/app/#journal');
     await page.locator('.jfilt summary').click();
+    await page.locator('#jpick [data-jpm="custom"]').click();
     await page.locator('#jf').fill('2026-10-01');
     await page.locator('#jt').fill('2026-10-31');
     await page.locator('#jsum').click();
@@ -212,9 +213,10 @@ test('программа: название и тренер меняются, п�
   await page.goto('/app/');
   const recorded=repo.data.workouts.find(w=>w.date===lastDate);
   expect(recorded).toBeTruthy();
-  await expect(page.locator('#ovtoday .ovplan')).toContainText('Тренировка записана');
-  await expect(page.locator('#ovtoday .today-completed-list a').first()).toHaveAttribute('href','#journal?workout='+encodeURIComponent(recorded.id));
-  await expect(page.locator('#ovtoday [data-pgstart]')).toHaveCount(0);
+  await expect(page.locator('#ovtoday .today-done')).toContainText('Сегодня тренировка записана');
+  await expect(page.locator('#ovtoday .today-done a').first()).toHaveAttribute('href','#journal?workout='+encodeURIComponent(recorded.id));
+  // Макет: под записанной тренировкой показан уже следующий день программы.
+  await expect(page.locator('#ovtoday [data-pgstart]')).toHaveCount(1);
 });
 
 test('поиск зала по стране и городу (OpenStreetMap)', async ({page, repo, errors}) => {
@@ -283,7 +285,9 @@ test('программа → активная тренировка: план и 
   await expect(page.locator('#lv_h')).toContainText('Неделя 2');
   const ex=await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead')).toBeVisible();
-  await expect(ex.locator('.lvs thead th')).toHaveText(['#','Совет','План',/^Вес, кг( на (руку|ногу))?$/,/^Повторы( на (руку|ногу))?$/,'готово']);
+  await expect(ex.locator('.lvs thead th')).toHaveText(['№ · совет','Совет','План',/^(кг|Вес, кг на (руку|ногу))$/,/^(повт\.|Повторы на (руку|ногу))$/,'готово']);
+  // план тренера и прошлые подходы — под «Как это считается»
+  await ex.locator('.lv-how summary').click();
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
   await expect(ex.locator('.lv-ref-coach [data-live-reference-value]').first()).toHaveText(/[1-9]/);
   // Решение 21.12 (аудит D05): «Подставить» есть только у строки совета, в таблице подходов его нет.
@@ -333,6 +337,7 @@ test('активная тренировка: замена видна, ввод �
   const ex = page.locator('#lv_list .lvx').first();
   // кнопки ↑ ↓ ✕ спрятаны в «⋯», название упражнения — во всю ширину
   await expect(ex.locator('[data-up]')).toBeHidden();
+  await openWorkoutExerciseMenu(ex);
   await ex.locator('[data-rep]').click();
   // поле «Чем заменить» — в карточке заменяемого упражнения, сразу под названием, а не в конце списка
   await expect(ex.locator('#lv_q')).toBeFocused();
@@ -493,6 +498,8 @@ test('тренировка: отдельный шаг веса, точный р�
   await page.locator('#lv_title').click();
   await page.locator('.lvwatch summary').click();
   await page.locator('#lv_kc').fill('320');
+  // на телефоне настройки — шторка поверх экрана: закрываем перед «Завершить»
+  await page.keyboard.press('Escape');
   // тренировка началась 16-го и закончилась после полуночи — записывается 16-м
   await page.clock.fastForward('40:00');
   await confirmLiveWorkout(page);

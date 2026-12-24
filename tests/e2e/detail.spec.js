@@ -29,9 +29,9 @@ test.describe('карточка упражнения', () => {
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     const n = await page.locator('#detail tbody tr').count();
     await page.locator('#detail [data-ie]').first().click();
-    await expect(page.locator('#ie_del')).toBeHidden();
+    // по макету «Изменить запись» ссылка удаления видна сразу, не внутри «Ещё»
+    await expect(page.locator('#ie_del')).toBeVisible();
     await expect(page.locator('#ieform .iefoot button')).toHaveCount(2);
-    await page.locator('#ie_options summary').click();
     page.once('dialog', dialog => dialog.dismiss());
     await page.locator('#ie_del').click();
     await expect(page.locator('#detail tbody tr')).toHaveCount(n);

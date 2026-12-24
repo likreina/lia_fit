@@ -1,7 +1,7 @@
 import {digest} from '../summary.js';
 import {sumHTML,sumPDF} from '../journal-summary.js';
 import {resetJournalWeeks,showNextJournalWeek} from './journal-panel-ui.js';
-import {bindJournalSelects} from './journal-filters.js';
+import {bindJournalPeriodPicker,bindJournalSelects} from './journal-filters.js';
 
 // Journal DOM controls and requested reports. State and history stay with the app and shell.
 export function createJournalControls({query:$,root,render,getExpanded,setExpanded,setSport,getGym,setGym,
@@ -28,6 +28,7 @@ export function createJournalControls({query:$,root,render,getExpanded,setExpand
       reveal(open?($('#jweek').hidden?$('#jall'):$('#jweek')):rows()[count]);
     };
     bindJournalSelects({query:$,render,setSport,setExpanded});
+    bindJournalPeriodPicker({query:$,render,setExpanded});
   }
   function bindSummary(){
     let summary=null;

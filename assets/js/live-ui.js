@@ -2,7 +2,8 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, workoutFacts} from './core.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, workoutFacts, e1Row} from './core.js';
+import {FAQ} from './help.js';
 import {readTrainingPreference,trainingPreferenceOp} from './training-preferences.js';
 import {newWorkoutItem} from './workout-patch.js';
 import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from './hold-duration.js';
@@ -26,6 +27,7 @@ const $ = s => document.querySelector(s);
 const VKEY='lia_live_view';
 const RMAP='lia_rests';
 const viewState=new WeakMap(), finishState=new WeakMap(), sessionWatch=new WeakMap();
+const howOpen=new WeakSet();
 const invalidHold=new WeakMap();
 let correction=null, hydration=null, startAfterLoad=null, localRevision=0, feedbackTimer=0, viewChoice=null;
 const editFor=(entry,set)=>correction?.session===S&&correction.entry===entry&&correction.set===set?correction:null;
@@ -155,13 +157,38 @@ function titlePanel(open) {
   p.hidden=!open;detail.open=open;
   $('#lv_title').setAttribute('aria-expanded',String(open));
   if(open){
-    const gym=$('#lv_gym');(gym.disabled?$('#lv_ra'):gym).focus({preventScroll:true});
+    ($('#lv_gym').disabled?$('#lv_ra'):$('#lv_details [data-gym][aria-pressed=true]')||$('#lv_details [data-gym]')).focus({preventScroll:true});
   } else $('#lv_title').focus({preventScroll:true});
+}
+// Под поиском — два списка с «+»: из программы на сегодня и недавние. Пока в поиске есть текст, их нет.
+const PICK_LIMIT=8;
+function renderPicks() {
+  const box=$('#lv_picks');
+  if(!box||!S)return;
+  box.hidden=replaceAt>=0||!!$('#lv_q').value.trim();
+  if(box.hidden)return;
+  const used=S.list.map(e=>e.ex), free=name=>!used.some(u=>sameExerciseName(u,name));
+  const plan=(C.dayPicks?.(S.prog)||[]).filter(x=>free(x.ex));
+  const recent=[];
+  for(const w of [...liveW(C.W())].sort((a,b)=>a.date<b.date?1:-1)){
+    for(const it of w.items||[]){
+      if(recent.length>=PICK_LIMIT)break;
+      if(it.wu||!it.ex||!free(it.ex)||[...plan,...recent].some(x=>sameExerciseName(x.ex,it.ex)))continue;
+      recent.push({ex:it.ex,date:w.date,w:+it.w||0,r:+it.r||0});
+    }
+    if(recent.length>=PICK_LIMIT)break;
+  }
+  const row=(x,sub)=>`<li><span><b translate="no">${esc(x.ex)}</b><small>${esc(sub)}</small></span><button type="button" class="ghost" data-pick="${esc(x.ex)}" aria-label="${esc(t('Добавить: {0}',x.ex))}">+</button></li>`;
+  const list=(title,items,sub)=>items.length?`<h3>${esc(tr(title))}</h3><ul>${items.map(x=>row(x,sub(x))).join('')}</ul>`:'';
+  const html=list('Из программы на сегодня',plan,x=>[x.plan,Number.isFinite(x.w)?t('совет: {0} кг',fmt(x.w)):''].filter(Boolean).join(' · '))
+    +list('Недавние',recent,x=>[dShort(x.date),x.w?`${t('{0} кг',fmt(x.w))} × ${x.r}`:x.r?`${x.r} ${plural(x.r,'повтор','повтора','повторов')}`:''].filter(Boolean).join(' · '));
+  box.innerHTML=html?html+`<p class="note">${esc(tr('Подходы подставятся по прошлому разу.'))}</p>`:'';
 }
 function revealEntry(opener=null) {
   const entry=$('#lv_entry');
   entry.hidden=false;
   if(opener)entry.dataset.from=opener;
+  renderPicks();
   $('#lv_q').focus();
   $('#lv_q').scrollIntoView({block:'nearest'});
 }
@@ -173,6 +200,7 @@ function closeDisclosure(box,control,fallback=null) {
   return true;
 }
 function dismissWorkoutInner(field) {
+  if(listOpen()){showList(false);$('#lv_list .lvx:not([hidden]) [data-live-list]')?.focus({preventScroll:true});return true;}
   if(closeDisclosure($('#lv_rsel'),$('#lv_rbtn')))return true;
   const li=$('#lv_list .lvx:not([hidden])');
   if(li){
@@ -198,6 +226,7 @@ function dismissWorkoutInner(field) {
 function showWorkoutName() {
   const name=tr(S.title||'Тренировка идёт');
   displayText($('#lv_h'),name);
+  if($('#lv_sheet_sub'))displayText($('#lv_sheet_sub'),name);
   $('#lv_title').setAttribute('aria-label',ux('settingsNamed',name));
 }
 let shownEntry=null;
@@ -215,6 +244,13 @@ function keepActiveChip() {
     if(r.top<box.top+gap)strip.scrollTop-=box.top+gap-r.top;
     else if(r.bottom>box.bottom-gap)strip.scrollTop+=r.bottom-(box.bottom-gap);
   }
+}
+const listOpen=()=>$('#lv .dlg').classList.contains('lv-listopen');
+function showList(on) {
+  $('#lv .dlg').classList.toggle('lv-listopen',on);
+  $('#lv_list .lvx:not([hidden]) [data-live-list]')?.setAttribute('aria-expanded',String(on));
+  if(on)$('#lv_exercises [aria-pressed="true"]')?.focus({preventScroll:true});
+  if(on)keepActiveChip();
 }
 function selectExercise(index,focus) {
   const e=S?.list[index];if(!e)return;
@@ -449,20 +485,49 @@ function referenceRow(key,icon,sets,units,repeat=1,date='') {
   if(!values.size)return '';
   return `<div class="lv-ref lv-reference-row ${key==='coach'?'lv-ref-coach':key==='comparable'?'lv-ref-past':'lv-ref-past lv-ref-last'}"><span>${uxIcon(icon)} ${key==='comparable'?esc(tr('В тех же условиях')):ue(key)}${date?' · '+esc(dShort(date)):''}:</span><span>${[...values].map(([value,n])=>`<b data-live-reference-value>${esc((n>1?fmt(n)+' '+plural(n,{one:'подход',few:'подхода',other:'подходов'},['set','sets'],['Satz','Sätze'])+' · ':'')+value)}</b>`).join('')}</span></div>`;
 }
-function guide(e,selected,h,pp,index) {
-  const best=recordValue(e,h,selected);
-  const reference=(key,icon,value,cls='')=>`<span class="lv-ref ${cls}">${uxIcon(icon)}${ue(key)}: <b>${esc(value)}</b></span>`;
-  let rec='';
-  if(selected&&!selected.done&&selected.k!=='w'){
-    if(pp?.r>0){
-      const {guide}=plannedLoad(e,index,h);
-      const copy=planWeightText(guide,wtOf(e),isAssistW(e),e);
-      if(['suggested','hold','reference','estimate'].includes(guide.kind)) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" translate="no">${uxIcon('bulb')}<span>${esc(copy)}</span><span class="lv-ref-apply">${esc(tr('Подставить'))}</span></button>`;
-      else if(guide.kind!=='coach') rec=`<span class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</span>`;
-    }else if(h.exact&&e.rec) rec=`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}" title="${esc(e.rec.why||'')}">${uxIcon('bulb')}<span>${ue('suggested')}: <b>${esc(fmt(e.rec.w))} ${esc(tr('кг'))}</b></span><span class="lv-ref-apply">${esc(tr('Подставить'))}</span></button>`;
+// Совет по весу для выбранного подхода: строка «Совет: …» по макету, нажатие подставляет вес.
+function adviceLine(e,selected,h,pp,index,note) {
+  if(!selected||selected.done||selected.k==='w')return '';
+  const tail=note?` <small class="lv-ref-note">· ${esc(tr(note))}</small>`:'';
+  const button=(text,title='')=>`<button type="button" class="lv-ref lv-ref-rec" data-back="${index}"${title?` title="${esc(title)}"`:''} translate="no">${uxIcon('bulb')}<span>${adviceText(text)}</span>${tail}<span class="lv-ref-apply">${esc(tr('Подставить'))}</span></button>`;
+  if(pp?.r>0){
+    const {guide}=plannedLoad(e,index,h);
+    const copy=planWeightText(guide,wtOf(e),isAssistW(e),e);
+    if(['suggested','hold','reference','estimate'].includes(guide.kind))return button(copy);
+    // вес задан тренером: он уже стоит в поле, строка только называет его
+    return guide.kind==='coach'?`<p class="lv-ref lv-ref-plan-note" translate="no">${adviceText(t('Совет: {0}',copy))}${tail}</p>`:`<p class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</p>`;
   }
-  return [rec,best?reference('record','cup',`${fmt(best)} ${tr('кг')}`,'lv-ref-record'):''].filter(Boolean).join('');
+  return h.exact&&e.rec?button(`${ux('suggested')}: ${fmt(e.rec.w)} ${tr('кг')}`,e.rec.why||''):'';
 }
+// «Совет: 12,5 кг» — подпись серым, значение жирным
+function adviceText(copy) {
+  const at=copy.indexOf(': ');
+  return at<0?esc(copy):`<span class="lv-k">${esc(copy.slice(0,at+1))}</span> <b>${esc(copy.slice(at+2))}</b>`;
+}
+// Рекорд упражнения в тех же условиях: ≈1ПМ, а где он не считается — вес на текущие повторы.
+function recordLine(e,h,selected) {
+  if(!h.exact)return '';
+  const e1=h.rows.reduce((best,row)=>Math.max(best,e1Row(row)||0),0);
+  // расчётный максимум ниже уже поднятого веса выглядит как ошибка: тогда называется сам вес
+  const top=h.rows.reduce((m,row)=>Math.max(m,...workingFacts(row).map(f=>Number(f.w)||0)),0);
+  const useE1=e1>0&&(isAssistW(e)||e1>=top);
+  const weight=useE1?0:recordValue(e,h,selected)||(e1>0?top:0);
+  if(!useE1&&!weight)return '';
+  const value=useE1?`≈1ПМ ${fmt(Math.round(e1*10)/10)} ${tr('кг')}`:`${fmt(weight)} ${tr('кг')}`;
+  return `<p class="lv-ref lv-ref-record">${uxIcon('cup')}<span><span class="lv-k">${ue('record')}:</span> <b translate="no">${esc(value)}</b></span></p>`;
+}
+const spaced=text=>String(text).replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1 × ');
+function planLine(e,info,units) {
+  const plan=e.plan;
+  if(!plan)return '';
+  const count=plan.raw||(plan.r?`${plan.s||e.sets.length} × ${isHold(e.ex)?formatHoldDuration(plan.r):plan.r}`:'');
+  if(!count)return '';
+  const text=spaced(count)+(info?.light?' · '+tr('разгрузка'):'');
+  return `<p class="lv-ref lv-ref-plan"><span><span class="lv-k">${esc(tr('План'))}:</span> <b translate="no">${esc(text)}</b></span></p>`;
+}
+// Программа текущей тренировки: название для шапки, разгрузочная неделя и заметки тренера.
+const programInfo=()=>S?.prog&&C.programInfo?C.programInfo(S.prog):null;
+const coachNote=(info,e)=>info?.note(e.src||e.ex)||'';
 function stepHTML(e, i, step) {
   const other = !STEPS.includes(step);
   return `<div class="lvsteps" id="lvsteps-${i}" role="group" aria-label="Шаг веса для «${esc(e.ex)}»" hidden>
@@ -545,10 +610,10 @@ function adviceWeight(e,k,h,pp) {
 function showNext(e,i) {
   if(!e||i<0)return '';
   const {plan,guide}=plannedLoad(e,e.sets.findIndex(s=>!s.done));
-  const count=e.plan?.raw&&plan?e.plan.raw:plan?`${plan.s}×${plan.r}`:'';
-  return `<button type="button" data-live-next="${i}" class="lv-next"><span><small>${ue('next')}</small><b>${esc(tr(e.ex))}</b>
-    ${count?`<small data-next-plan translate="no">${esc(t('План: {0}',count))}</small>`:''}
-    <small data-next-weight translate="no">${esc(planWeightText(guide,wtOf(e),isAssistW(e),e))}</small></span>${uxIcon('right')}</button>`;
+  const count=e.plan?.raw&&plan?spaced(e.plan.raw):plan?`${plan.s} × ${plan.r}`:'';
+  const note=coachNote(programInfo(),e);
+  return `<button type="button" data-live-next="${i}" class="lv-next"><span><small>${esc(tr('Дальше'))} · ${esc(t('{0} из {1}',i+1,S.list.length))}</small><b>${esc(tr(e.ex))}</b>
+    <small class="lv-next-line">${count?`<span data-next-plan translate="no">${esc(count)}</span> · `:''}<span data-next-weight translate="no">${esc(planWeightText(guide,wtOf(e),isAssistW(e),e))}</span>${note?` · <span>${esc(tr(note))}</span>`:''}</small></span></button>`;
 }
 function exHTML(e, i) {
   const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected), timed=isHold(e.ex);
@@ -562,19 +627,23 @@ function exHTML(e, i) {
   const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;
   const assignment=exerciseAssignment(e);
   const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',workoutConditions(exerciseConditionLabels(e).join(', '))].filter(Boolean).join(' · ');
-  const tech=C.hasTech?.(e.ex), guideHTML=[
+  const tech=C.hasTech?.(e.ex), info=programInfo();
+  const advice=relevant>=0?adviceLine(e,selected,h,planAt(relevant),relevant,coachNote(info,e)):'';
+  const past=[
     referenceRow('coach','clip',plans.length?plans:[planAt(0)],units,plans.length?1:Math.max(1,Number(e.plan?.s)||1)),
     referenceRow(lw?.comparable?'comparable':'previous','clock',last,units,1,lw?.date),
-    relevant>=0?guide(e,selected,h,planAt(relevant),relevant):'',
   ].join('');
+  // «Как это считается»: объяснение расчёта, план тренера и прошлые подходы
+  const how=advice||past?`<details class="lv-how"${howOpen.has(e)?' open':''}><summary>${esc(tr('Как это считается'))} ›</summary><p>${esc(e.rec?.why||tr(FAQ[0][1]))}</p>${past}</details>`:'';
+  const guideHTML=[planLine(e,info,units),advice,how,recordLine(e,h,selected)].join('');
+  const variant=`<button type="button" data-var="${i}" class="lv-variant${sub?'':' ghost sm'}" aria-expanded="false" aria-controls="lvvar-${i}">${esc(tr(sub||'Изменить вариант'))}${sub?uxIcon('down'):''}</button>`;
   const amb=e.sets.some(s=>C.ndAmb({...e,w:s.w}));
   const kindAt=si>=0?si:relevant;
   let wn=0;
   return `<li class="lvx" id="lv_ex_${i}" data-i="${i}" ${active?'':'hidden'}>
-    <div class="lvh"><div class="lv-ex-name"><h3 tabindex="-1">${esc(tr(e.ex))}</h3>
-    <button type="button" data-var="${i}" class="lv-variant" aria-expanded="false" aria-controls="lvvar-${i}">${esc(tr(sub||'Изменить вариант'))}${uxIcon('down')}</button></div><span class="lvmv">
-      <button type="button" class="ghost ic" data-rep="${i}" aria-label="${esc(tr('Заменить упражнение'))}">${uxIcon('swap')}</button>
-      <button type="button" class="ghost ic" data-more="${i}" aria-expanded="false" aria-controls="lvmenu-${i}" aria-label="${esc(t('Ещё: {0}',e.ex))}">⋯</button></span></div>
+    <div class="lvh"><button type="button" class="lv-pos" data-live-list aria-controls="lv_exercises" aria-expanded="false">${esc(t('Упражнение {0} из {1}',i+1,S.list.length))}</button><span class="lvmv">
+      <button type="button" class="ghost ic" data-more="${i}" aria-expanded="false" aria-controls="lvmenu-${i}" aria-label="${esc(t('Ещё: {0}',e.ex))}">${uxIcon('more')}</button></span>
+    <div class="lv-ex-name"><h3 tabindex="-1">${esc(tr(e.ex))}</h3>${sub?variant:''}</div></div>
     <div class="lvmenu" id="lvmenu-${i}" hidden>
       ${kindAt>=0?`<div class="lvmgrp" role="group" aria-label="${esc(t('Тип подхода {0}',kindAt+1))}"><span class="lvmcap">${esc(t('Тип подхода {0}',kindAt+1))}</span>
         ${(()=>{const set=e.sets[kindAt], edit=editFor(e,set), cur=(edit?edit.value.k:set.k)||'n';
@@ -585,9 +654,11 @@ function exHTML(e, i) {
         <button type="button" class="ghost sm lv-compact-control" data-live-menu-add>+ ${ue('addSet')}</button>
         ${e.sets.length>1?`<button type="button" class="ghost sm" data-sdel="${i}" ${e.sets.at(-1).done?'disabled':''}>− ${ue('addSet')}</button>`:''}</div>
       <div class="lvmgrp" role="group" aria-label="${esc(tr('Упражнение'))}"><span class="lvmcap">${esc(tr('Упражнение'))}</span>
+        <button type="button" class="ghost sm" data-rep="${i}">${esc(tr('Заменить упражнение'))}</button>
+        ${sub?'':variant}
         ${tech?`<button type="button" class="ghost sm" data-tech="${i}">${esc(tr('Техника'))}</button>`:''}
         ${!free?`<button type="button" class="ghost sm lvstep" data-stp="${i}" aria-expanded="false" aria-controls="lvsteps-${i}" title="${esc(tr('Шаг веса для подсказок и кнопок − и +'))}">${esc(t('Шаг {0} кг',fmt(step)))}</button>`:''}
-        <button type="button" class="ghost sm lv-compact-control" data-live-mode="${focus?'table':'focus'}">${ue(focus?'table':'focus')}</button>
+        <button type="button" class="ghost sm" data-live-mode="${focus?'table':'focus'}">${ue(focus?'table':'focus')}</button>
         ${nextExerciseIndex(e)>=0?`<button type="button" class="ghost sm lv-compact-control" data-live-next="${nextExerciseIndex(e)}">${ue('nextExercise')}</button>`:''}
         <button type="button" class="ghost sm" data-xdel="${i}">${esc(tr('Убрать упражнение'))}</button></div>
     </div>
@@ -596,7 +667,6 @@ function exHTML(e, i) {
     ${assignment?.kind==='replacement'?`<p class="lvwas">${esc(t('В плане было «{0}»',assignment.source))} <button type="button" class="link" data-ret="${i}">${esc(t('Вернуться к «{0}»',assignment.source))}</button></p>`
       :''}
     ${lw&&!h.exact?`<div class="lv-mismatch ds"><strong>${ue('mismatch')}</strong><p>${ue(h.ndUnknown?'mismatchNd':'mismatchWhy')}</p></div>`:''}
-    <div class="lv-mode" role="group" aria-label="${ue('mode')}"><button type="button" data-live-mode="focus" aria-pressed="${focus}">${ue('focus')}</button><button type="button" data-live-mode="table" aria-pressed="${!focus}">${ue('table')}</button></div>
     <div class="lv-set-card" data-view="${focus?'focus':'table'}" ${weightOn?'':'data-reps-only'}>
     ${focus?(selected?`<h4 class="lv-set-heading">${ue(editing?'edit':selected.k==='w'?'warm':selected.k==='d'?'drop':'set',editing?si+1:numberOf(e,si),repNums)}</h4>`:
       `<div class="lv-set-heading"><strong>${ue('noSets')}</strong><p class="note">${ue('noSetsHint')}</p></div>`):''}
@@ -605,12 +675,8 @@ function exHTML(e, i) {
       const pp=planAt(k), label=set.k==='w'?tr('Р'):set.k==='d'?tr('Д'):String(numberOf(e,k));
       return `<button type="button" data-live-select-set="${k}" aria-pressed="${set===selected}" aria-label="${ue(set.done?'editSet':'selectSet',k+1)}" class="${set.done?'is-done':!pp?'is-estimate':''}">${label?`<i>${esc(label)}</i>`:''}${set.done?esc(sx(set)):''}</button>`;
     }).join('')}</div>`:''}
-    ${catalogOf(e.ex)?.band?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands||[]).length
-      ?C.PR().bands.map(x=>`<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band===x.id}" title="${esc(x.n)}: ${x.lo?esc(fmt(x.lo))+'–':'до '}${esc(fmt(x.hi))} кг">${esc(x.n)} · ${x.lo?esc(fmt(x.lo))+'–':''}${esc(fmt(x.hi))} кг</button>`).join('')
-      :BANDS.map(([k,n,lo,hi,c])=>`<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band||bandOf(e))===k}"><i style="background:${c}"></i>${esc(tr(n.split(' ')[0]))} · ${lo}–${hi} ${esc(tr('кг'))}</button>`).join('')}</div>`:''}
-    ${catalogOf(e.ex)?.legband?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}"><button type="button" class="chip" data-band="legs" aria-pressed="${e.band==='legs'}">${esc(tr('Резинка на ногах'))}</button></div>`:''}
     ${!weightOn&&e.sets.length?`<button type="button" class="lv-add-weight ghost" data-live-weight>+ ${ue('extra')}</button>`:''}
-    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">#</th><th scope="col" class="lv-table-ref">Совет</th><th scope="col" class="lv-plan-col">План</th><th scope="col" class="lvwc">${ue(units.w)}</th><th scope="col">${ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
+    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">№<span class="lv-num-advice"> · ${esc(tr('совет'))}</span></th><th scope="col" class="lv-table-ref">Совет</th><th scope="col" class="lv-plan-col">План</th><th scope="col" class="lvwc">${units.w==='weight'?esc(tr('кг')):ue(units.w)}</th><th scope="col">${units.r==='reps'?esc(tr('повт.')):ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
     ${e.sets.map((s,k)=>{
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
@@ -625,7 +691,7 @@ function exHTML(e, i) {
       const shownReps=timed?holdText??formatHoldDuration(source.r):source.r;
       const hintReps=timed?formatHoldDuration(placeholderR):placeholderR;
       const rowHidden=focus&&s!==selected;
-      return `<tr data-live-row="${k}" class="${s.done?'done':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><span class="lvst" data-st="${k}" title="${esc(tr(SET_NAME[sk]))}">${lab}</span><small class="lv-num-advice" translate="no">${esc(tableAdvice(e,k,h,pp,pv))}</small></th>
+      return `<tr data-live-row="${k}" class="${s.done?'done':''}${s===selected?' cur':''} st-${sk}" ${rowHidden?'hidden':''}><th scope="row"><span class="lvst" data-st="${k}" title="${esc(tr(SET_NAME[sk]))}">${lab}</span><small class="lv-num-advice" translate="no">${esc(tableAdvice(e,k,h,pp,pv))}</small></th>
         <td class="lv-table-ref" translate="no">${esc(tableAdvice(e,k,h,pp,pv))}</td><td class="lv-plan-col" translate="no">${pp?.r>0?esc(timed?formatHoldDuration(pp.r):String(pp.r)):'—'}</td>
         <td class="lvwc"><span class="lv-field-label">${ue(units.w)}${units.w==='assistance'?`<small>${ue('assistanceHint')}</small>`:''}</span>
           <div class="lvw"><button type="button" class="lvpm" data-wd="-1" data-k="${k}" ${readonly?'disabled':''} aria-label="${ue('labelSet',ux(units.w)+' −'+fmt(step),k+1,tr(e.ex))}">−</button>
@@ -639,7 +705,11 @@ function exHTML(e, i) {
     }).join('')}
     </tbody></table>
     ${focus&&selected&&!selected.done&&(prevAt(si)?.r>0)?`<p class="note lv-placeholder-note">${ue('placeholders')}</p>`:''}
-    <button type="button" class="lv-add-set" data-sadd="${i}">${uxIcon('plus')}${ue('addSet')}</button></div>
+    <button type="button" class="lv-add-set" data-sadd="${i}">${uxIcon('plus')}${ue('addSet')}</button>
+    ${catalogOf(e.ex)?.band?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}">${(C.PR().bands||[]).length
+      ?C.PR().bands.map(x=>`<button type="button" class="chip" data-band="${esc(x.id)}" aria-pressed="${e.band===x.id}" title="${esc(x.n)}: ${x.lo?esc(fmt(x.lo))+'–':'до '}${esc(fmt(x.hi))} кг">${esc(x.n)} · ${x.lo?esc(fmt(x.lo))+'–':''}${esc(fmt(x.hi))} кг</button>`).join('')
+      :BANDS.map(([k,n,lo,hi,c])=>`<button type="button" class="chip" data-band="${k}" aria-pressed="${(e.band||bandOf(e))===k}"><i style="background:${c}"></i>${esc(tr(n.split(' ')[0]))} · ${lo}–${hi} ${esc(tr('кг'))}</button>`).join('')}</div>`:''}
+    ${catalogOf(e.ex)?.legband?`<div class="lvband" role="group" aria-label="Резинка: ${esc(e.ex)}"><button type="button" class="chip" data-band="legs" aria-pressed="${e.band==='legs'}">${esc(tr('Резинка на ногах'))}</button></div>`:''}</div>
     ${stepHTML(e,i,step)}
     <form class="lvline" id="lvline-${i}" data-lf="${i}" hidden><label for="lvlin-${i}">Все подходы одной строкой</label><div class="lvlr"><input id="lvlin-${i}" autocomplete="off" placeholder="3 × 10 по 40"><button type="submit">Записать</button></div><p class="note" id="lvlerr-${i}" role="alert"></p></form></li>`;
 }
@@ -668,7 +738,11 @@ function nextExerciseIndex(e){
 }
 // Столбец «Совет» таблицы подходов: тот же совет по весу, что у поля веса, и повторы из плана.
 function tableAdvice(e,k,h,pp,pv){
-  const w=!isAssistW(e)?adviceWeight(e,k,h,pp):null, weight=w??pv?.w, reps=pp?.r>0?pp.r:pv?.r;
+  // Колонка «Совет» называет тот же вес, что и строка «Совет» (в том числе предварительный); прошлый вес в неё
+  // не подставляется, когда есть план: он виден в «Как это считается».
+  const guide=pp?.r>0&&!isAssistW(e)?plannedLoad(e,k,h).guide:null;
+  const weight=guide?(Number.isFinite(guide.w)&&guide.w>0?guide.w:null):(!isAssistW(e)?adviceWeight(e,k,h,pp):null)??pv?.w, reps=pp?.r>0?pp.r:pv?.r;
+  if(guide&&!weight&&guide.kind!=='bodyweight')return '—';
   if(!(reps>0))return weight>0?fmt(weight):'—';
   const count=isHold(e.ex)?formatHoldDuration(reps):String(reps);
   return weight>0?`${fmt(weight)} × ${count}`:count;
@@ -698,8 +772,7 @@ function renderAction(){
   if(!ex)return;
   const k=ex.sets.indexOf(s), another=nextExerciseIndex(ex);
   const label=action==='correct'?'saveEdit':s?s.k==='w'?'markedWarm':s.k==='d'?'markedDrop':'mark':another>=0?'nextExercise':'finishLong';
-  const icon=s&&action!=='correct'?uxIcon('check'):'';
-  btn.innerHTML=icon+ue(label,k>=0?numberOf(ex,k):0);
+  btn.innerHTML=ue(label,k>=0?numberOf(ex,k):0);
   btn.dataset.liveAction=action;
   if(action==='mark')btn.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');
   else btn.removeAttribute('aria-keyshortcuts');
@@ -716,10 +789,16 @@ function render() {
   gym.innerHTML=[...new Set([S.gym,...gyms].filter(Boolean))].map(g=>`<option value="${esc(g)}" ${g===S.gym?'selected':''}>${esc(gymName(g))}</option>`).join('')+'<option value="__new">+ Новый зал</option>';
   // Зал один у записи. Смена после факта приписала бы уже сделанные подходы другому тренажёру.
   gym.disabled=hasCompleted()&&!!S.gym;
+  // По макету «Настройки тренировки» залы показаны чипами; значение и правила остаются у списка.
+  $('#lv_gyms').innerHTML=[...gym.options].map(o=>`<button type="button" class="chip" data-gym="${esc(o.value)}" aria-pressed="${o.selected}"${gym.disabled?' disabled':''}>${esc(o.value==='__new'?'+ Новый':o.textContent)}</button>`).join('');
   const info=$('#lv_details .lv-gym-lock');
   info.hidden=!gym.disabled;info.textContent=gym.disabled?ux('gymLock'):'';
   $('#lv_prog').textContent=progTxt();
-  $('#lv_exercises').innerHTML=exerciseNavHtml(S.list,S.list.indexOf(st.entry));
+  const at=S.list.indexOf(st.entry), program=programInfo();
+  $('#lv_exercises').innerHTML=exerciseNavHtml(S.list,at,st.set?st.entry.sets.indexOf(st.set):-1);
+  $('#lv_segs').innerHTML=S.list.map((e,i)=>`<i${i===at||e.sets.length&&e.sets.every(s=>s.done)?' class="on"':''}></i>`).join('');
+  $('#lv_h').dataset.prog=program?.name||'';
+  $('#lv .lv-gym-name').textContent=S.gym?gymName(S.gym):'';
   keepActiveChip();
   // Safari дорисовывает ленту после кадра: без повтора выбранная вкладка остаётся обрезанной.
   requestAnimationFrame(keepActiveChip);
@@ -732,6 +811,7 @@ function render() {
   $('#lv_next').innerHTML=showNext(S.list[next],next);
   $('#lv_empty').hidden=!!S.list.length;
   $('#lv_entry').hidden=!!S.list.length&&replaceAt<0;
+  renderPicks();
   warnSave(saveErr);
   renderAction();renderTimer();
 }
@@ -776,8 +856,11 @@ export function renderTimer() {
     displayText($('#lv_rv'),mmss(left));
     displayText($('#lv_rl2'),paused?tr('Пауза'):ux('rest'));
     displayText($('#lv_rpause'),paused?tr('Продолжить'):tr('Пауза'));
-    displayText($('#lv_rest_owner'),st.rest?.name?tr(st.rest.name):'');
-    $('#lv_rbar').style.width=Math.max(0,Math.min(100,left/(S.restFor||restLen())*100))+'%';
+    // название нужно, только когда уже открыто другое упражнение
+    displayText($('#lv_rest_owner'),st.rest?.name&&st.rest.name!==st.entry?.ex?tr(st.rest.name):'');
+    const total=S.restFor||restLen(), own=st.rest?.key&&fallback(pref('restByVariant',st.rest.key),parseRestPreferences()[st.rest.key]);
+    $('#lv_rbar').style.width=Math.max(0,Math.min(100,left/total*100))+'%';
+    displayText($('#lv_rof'),t('из {0}',mmss(total))+(own===total?' · '+tr('настроено для этого упражнения'):''));
     const remember=$('#lv_rremember');
     remember.hidden=!(st.rest?.key&&st.rest.changed&&!st.rest.remembered);
     if(!remember.hidden)displayText(remember,ux('remember',mmss(st.rest.duration)));
@@ -813,7 +896,7 @@ function syncRestControls() {
   control.value=String(seconds);control.disabled=!enabled;
   $('#lv_ra').checked=enabled;
   // Сегменты повторяют варианты списка; значение и сохранение остаются у списка.
-  $('#lv_rest_seg').innerHTML=[...control.options].map(o=>`<button type="button" data-restset="${esc(o.value)}" aria-pressed="${o.selected}"${enabled?'':' disabled'}>${esc(o.textContent)}</button>`).join('');
+  $('#lv_rest_seg').innerHTML=[...control.options].map((o,i,a)=>`<button type="button" data-restset="${esc(o.value)}" aria-label="${esc(o.textContent)}" aria-pressed="${o.selected}"${enabled?'':' disabled'}>${esc(i<a.length-1?o.textContent.replace(/\s*(мин|min)\.?$/i,''):o.textContent)}</button>`).join('');
 }
 
 export function openLive() {
@@ -933,7 +1016,7 @@ function commitFinish(lease) {
     location.hash='journal';
   }
   C.onLocal();
-  C.receipt(t('Тренировка сохранена · {0} мин',mins),{label:tr('Поделиться'),fn:()=>shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
+  C.receipt(t('Тренировка сохранена · {0} мин',mins),{label:tr('Поделиться'),fn:()=>getLang()==='ru'&&C.shareWorkout?C.shareWorkout(w.id):shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
   if(prog&&(C.programCompletionReceipt||C.progDone)){
     try{(C.programCompletionReceipt||C.progDone)(prog,w);}catch{C.flash(tr('Тренировка сохранена. Проверь программу — обновить её не удалось.'));}
   }
@@ -1137,9 +1220,17 @@ export function initLive(ctx) {
   $('#lvbusy').addEventListener('click',e=>{const b=e.target.closest('[data-lvb]');if(b)busyAct(b.dataset.lvb);});
   $('#lv_exercises').addEventListener('click',e=>{
     const b=e.target.closest('button');
-    if(b?.dataset.liveEx!=null)selectExercise(+b.dataset.liveEx,'nav');
-    else if(b?.hasAttribute('data-live-search'))revealEntry('#lv_exercises [data-live-search]');
+    if(!b)return;
+    const sheet=listOpen();
+    if(sheet)showList(false);
+    if(b.dataset.liveEx!=null)selectExercise(+b.dataset.liveEx,sheet?'name':'nav');
+    else if(b.hasAttribute('data-live-search'))revealEntry(sheet?'#lv_list .lvx:not([hidden]) [data-live-list]':'#lv_exercises [data-live-search]');
   });
+  $('#lv_list').addEventListener('click',e=>{if(e.target.closest('[data-live-list]'))showList(true);});
+  $('#lv_list').addEventListener('toggle',e=>{
+    const li=e.target.closest('.lvx');if(!li||!e.target.matches('.lv-how'))return;
+    howOpen[e.target.open?'add':'delete'](S.list[+li.dataset.i]);
+  },true);
   $('#lv_next').addEventListener('click',e=>{
     const b=e.target.closest('[data-live-next]');if(b)selectExercise(+b.dataset.liveNext,'name');
   });
@@ -1188,6 +1279,14 @@ export function initLive(ctx) {
     if(!S)return;
     S.title=e.target.value;showWorkoutName();save();C.onLocal();
   });
+  $('#lv_gyms').addEventListener('click', e => {
+    const b=e.target.closest('[data-gym]'), gym=$('#lv_gym');
+    if(!b||gym.disabled)return;
+    gym.value=b.dataset.gym;gym.dispatchEvent(new Event('change',{bubbles:true}));
+    $('#lv_details [data-gym][aria-pressed=true]')?.focus({preventScroll:true});
+  });
+  // Тап по затемнению над шторкой настроек закрывает её.
+  $('#lv_details').addEventListener('click', e => { if(e.target===e.currentTarget)titlePanel(false); });
   $('#lv_gym').addEventListener('change', e => {
     if(!S)return;
     if(hasCompleted()&&S.gym){e.target.value=S.gym;return;}
@@ -1202,6 +1301,8 @@ export function initLive(ctx) {
   // поле поиска может стоять внутри карточки упражнения (замена): его нажатия и отправка не доходят до обработчиков списка
   $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); qSent = true; addEx($('#lv_q').value); });
   $('#lv_entry').addEventListener('click', e => { if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); });
+  $('#lv_q').addEventListener('input', renderPicks);
+  $('#lv_picks').addEventListener('click', e => { const b=e.target.closest('[data-pick]'); if(b)addEx(b.dataset.pick); });
   $('#lv_q').addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.isComposing) return;
     qSent = false;
@@ -1253,8 +1354,7 @@ export function initLive(ctx) {
     if(b.dataset.liveMode){
       const mode=b.dataset.liveMode==='table'?'table':'focus';
       viewChoice=mode;ls.set(VKEY,mode);render();
-      const selector=matchMedia('(max-height:640px)').matches?'[data-more]':`.lv-mode [data-live-mode="${mode}"]`;
-      focusIn(i,selector);return;
+      focusIn(i,'[data-more]');return;
     }
     if(b.hasAttribute('data-live-weight')){
       const st=currentView();st.weight.add(ex);render();
@@ -1367,7 +1467,7 @@ export function initLive(ctx) {
     if (b.dataset.rep != null) {
       replaceAt = i; li.querySelector('.lvmenu').hidden = true; $('#lv_q').placeholder = `Чем заменить «${ex.ex}»?`; $('#lv_qb').textContent = 'Заменить';
       entryUnder(li);
-      revealEntry(`#lv_list [data-i="${i}"] [data-rep]`); $('#lv_say').textContent = `Выбери упражнение вместо «${ex.ex}»`;
+      revealEntry(`#lv_list [data-i="${i}"] [data-more]`); $('#lv_say').textContent = `Выбери упражнение вместо «${ex.ex}»`;
       return;
     }
     if(b.dataset.sadd!=null||b.dataset.liveMenuAdd!=null){

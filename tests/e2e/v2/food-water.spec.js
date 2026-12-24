@@ -39,7 +39,8 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     await expect(card.locator('.ux-water-glasses button')).toHaveCount(8);
     expect(await card.locator('.ux-water-glasses button').evaluateAll(nodes=>nodes.every(b=>{
       const {width,height,left,right}=b.getBoundingClientRect();
-      return width>=44&&height>=44&&left>=0&&right<=innerWidth;
+      // По макету восемь стаканов стоят в один ряд: высота 44 px, ширина — сколько помещается.
+      return width>=24&&height>=44&&left>=0&&right<=innerWidth;
     }))).toBe(true);
     await expect(card.locator('#ux-water-hint')).toContainText(text[lang][4]);
     const shortcuts=card.locator('.ux-water-shortcuts button');

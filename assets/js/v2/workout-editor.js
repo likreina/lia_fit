@@ -41,7 +41,7 @@ export function createWorkoutEditor({
   query:$,getWorkouts,getMuscles,getMachines,getKnown,getStorage,readDraftRaw,canWrite,
   exNames,renderGymPick,tr,t,getLang,profile,isMobile,today,
   openOv,closeOv,dismiss,liveActive,openLive,change,record,receipt,flash,RM,stepOf,
-  focusCalendarEntry,resetCalendarRoute,
+  focusCalendarEntry,resetCalendarRoute,programPrefill,
 }){
   const {limbOf,wtSeg,setWt,readWt,manualDumbbells,refreshDumbbells,workoutRow,renum}=createManualWorkoutRows({
     query:$,getMuscles,getSnapshot:()=>editSnapshot,getKnown,exNames,tr,t,
@@ -62,7 +62,7 @@ export function createWorkoutEditor({
   });
   const prepareManualWorkoutEditor=createManualWorkoutEditor({
     query:$,getWorkouts,today,loadWatch,renderGymPick,workoutRow,renum,initRows,
-    snapshotEdit,setEditSnapshot:value=>{editSnapshot=value},refreshDumbbells,loadDraft,openOv,isMobile,
+    snapshotEdit,setEditSnapshot:value=>{editSnapshot=value},refreshDumbbells,loadDraft,openOv,isMobile,programPrefill,
   });
   function openEd(w,copy,pre,hook,calendar=null,opener){
     saveHook=hook||null;
@@ -77,7 +77,7 @@ export function createWorkoutEditor({
   function bindForm(){
     bindManualWorkoutPane({
       query:$,rows:{workoutRow,renum,refreshDumbbells,setWt},fillMc,initRows,RM,
-      getSnapshot:()=>editSnapshot,getWorkouts,saveDraft,renderGymPick,
+      getSnapshot:()=>editSnapshot,getWorkouts,saveDraft,renderGymPick,programPrefill,
     });
     const workoutFromFields=createManualWorkoutSubmission({
       query:$,getContext:()=>({editId,workouts:getWorkouts(),editSnapshot,knownM:getKnown()}),
@@ -113,7 +113,7 @@ export function createWorkoutEditor({
         const last=rows.sort((a,b)=>a.date<b.date?-1:1).pop()||it;return p?{...last,w:p.w,r:p.r}:{...last}});
       openEd({...src,items},true);
       $('#qmsg').textContent=`Тренировка дня: упражнения как ${dLong(src.date)}, веса и повторы — с учётом прогрессии. Проверь и нажми «Сохранить».`;
-      $('#dt').textContent='Тренировка дня'
+      $('#dsub').hidden=true;$('#dt').textContent='Тренировка дня'
     });
   }
 

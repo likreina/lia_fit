@@ -20,6 +20,8 @@ export function createStrengthFilters({query:$,today,addDays,render,onGym}){
       if(gPer==='custom'&&!gpF){gpF=addDays(today(),-182);gpT=today()}
       render();
     });
+    // на телефоне вместо чипов — список с теми же значениями
+    $('#gpsel').addEventListener('change',e=>$(`#gper [data-gp="${e.target.value}"]`).click());
     for(const id of ['gp_f','gp_t'])$('#'+id).addEventListener('change',()=>{
       gpF=$('#gp_f').value;gpT=$('#gp_t').value;
       try{localStorage.setItem('lia_gpf',gpF);localStorage.setItem('lia_gpt',gpT)}catch(e){}

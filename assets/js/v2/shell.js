@@ -26,29 +26,10 @@ const workoutSnapshot = root => JSON.stringify([
 ]);
 const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 
+const MORE = '<svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg>';
 export function createShell(app) {
   const head = $('#sectionHead'), sub = $('#subnav');
-  const subToggle = $('#subToggle'), subLinks = $('#subw'), subCurrent = $('#subCurrent');
-  const setSubOpen = open => subToggle.setAttribute('aria-expanded',String(open));
-  subToggle.addEventListener('click',()=>{
-    const open=subToggle.getAttribute('aria-expanded')!=='true';
-    setSubOpen(open);
-    // The open list scrolls with the page (it must not cover the last rows), so bring the header back into view;
-    // otherwise, opened after scrolling down, the list appears above the screen and looks like nothing happened.
-    if(open)head.scrollIntoView({block:'start',behavior:'instant'});
-  });
-  sub.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||subToggle.getAttribute('aria-expanded')!=='true')return;
-    event.stopPropagation();
-    event.preventDefault();
-    setSubOpen(false);
-    subToggle.focus();
-  });
-  subLinks.addEventListener('click',event=>{
-    if(!event.target.closest('a[aria-current=page]')||subToggle.getAttribute('aria-expanded')!=='true')return;
-    setSubOpen(false);
-    subToggle.focus({preventScroll:true});
-  });
+  const subLinks = $('#subw');
   const title = $('#sectionTitle'), leave = $('#leave'), stack = [], initial = new WeakMap();
   let address = '', restoring = false, activeGroup, pendingExit, technique = '', lastY = 0;
   // Сигнал тестового профиля в основном приложении не должен исчезать
@@ -169,29 +150,49 @@ export function createShell(app) {
       more.setAttribute('aria-expanded','false');
     }
     const activity = t==='other';
-    $('#routeBack').hidden = !nested;
+    // «Здоровье», «Добавки», «Цикл» на телефоне и планшете: по макету «‹ Профиль» вместо ряда подразделов.
+    const profSub = !desktop.matches && ['health','supps','cycle'].includes(t);
+    head.classList.toggle('profsub',profSub);
+    $('#routeBack').hidden = !nested && !profSub;
     $('#routeBack').textContent = activity ? '×' : workout && desktop.matches && !splitWorkout ? '‹ '+tr('Журнал') : '‹';
     $('#routeBack').setAttribute('aria-label',tr(activity?'Закрыть':workout?'К журналу':'Назад'));
+    // Карточка упражнения в «Силовых» на телефоне: по макету «‹ Силовые», название крупно в самой карточке.
+    const exercise = nested && t==='growth' && !desktop.matches;
+    if (exercise) $('#routeBack').textContent = '‹ '+tr('Силовые');
+    head.classList.toggle('exdetail',exercise);
+    if (profSub) $('#routeBack').textContent = '‹ '+tr('Профиль');
     more.hidden = activity || (!nested&&!splitWorkout);
-    more.textContent = workout && desktop.matches ? tr('Ещё')+' ⋯' : '⋯';
+    more.innerHTML = MORE;
+    if (workout && desktop.matches) more.prepend(tr('Ещё')+' ');
     $('#routeHelp').hidden = $('#routeTheme').hidden = splitWorkout;
     $('#routeCloseWorkout').hidden = !splitWorkout;
     $('#a_save').hidden = !activity || $('#aform').hidden;
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
-    $('#add').hidden = nested || (t!=='journal' && t!=='body');
+    $('#add').hidden = nested || t!=='journal';
+    $('#libraryOwn').hidden = nested || t!=='library';
+    $('#pvoHead').hidden = nested || t!=='sports';
+    $('#mperHead').hidden = nested || t!=='muscles';
+    $('#rxHead').hidden = nested || t!=='recovery';
+    // «Дневник питания · Desktop»: свой заголовок, день под ним и кнопка справа.
+    const diary = !nested && t==='food' && desktop.matches;
+    $('#foodSub').hidden = $('#foodAddHead').hidden = !diary;
+    const progHead = !nested && t==='program' && desktop.matches;
+    $('#progSub').hidden = $('#progAddHead').hidden = !progHead;
+    const recipeHead = !nested && t==='recipes' && desktop.matches;
+    $('#recipeAddHead').hidden = !recipeHead || !document.querySelector('#frec [data-rnew]');
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
-    subCurrent.textContent = current ? tr(current.textContent.trim()) : '';
-    setSubOpen(false);
     const section = active.textContent.trim();
     // У тренировок название подраздела стоит заголовком на всех ширинах (макет «Журнал · iPhone»).
-    const subsection = !nested && t!=='sports' && (desktop.matches||group==='train') && current ? tr(current.textContent.trim()) : '';
+    // По макетам «Программы» и «Упражнения» на телефоне озаглавлены «Тренировки», на компьютере — своим названием без надзаголовка.
+    const plain = t==='program' || t==='library';
+    const subsection = !nested && t!=='sports' && (desktop.matches||(group==='train'&&!plain)) && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
-    eyebrow.hidden = !subsection || subsection===section;
+    eyebrow.hidden = !subsection || subsection===section || plain || diary || recipeHead || ['health','cycle','supps'].includes(t);
     eyebrow.textContent = eyebrow.hidden ? '' : section;
     title.textContent = nested ? (t==='other' ? workoutFormTitle() : t==='journal' ? (workoutPanelTitle.dataset.named==='true' ? workoutPanelTitle.textContent : [workoutPanelTitle.textContent,workoutDate.textContent].filter(Boolean).join(' · ')) :
-      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : subsection || section;
+      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : diary ? tr('Дневник питания') : profSub ? (t==='supps' ? tr('Добавки') : tr(current.textContent.trim())) : subsection || section;
     sub.classList.toggle('ds',desktop.matches);
     if (current && !desktop.matches && !['profile','progress'].includes(group)) subLinks.scrollLeft = Math.max(0,current.offsetLeft-16);
   }
@@ -493,6 +494,7 @@ export function createShell(app) {
   function confirmExit(action) {
     if(leave.open) return;
     pendingExit=action;
+    $('#leaveText').textContent=tr(stack.at(-1)==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
     leave.returnValue='stay';
     leave.showModal();
   }
@@ -539,6 +541,7 @@ export function createShell(app) {
     const before=anchor?.getBoundingClientRect().top;
     indicator.dataset.sync=state;
     const note=local&&!demo ? tr('Сохранено на устройстве') : text;
+    $('#syncStatus').dataset.state=state;
     $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает отправки')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
     if(anchor) {
       // Read after layout; engines which already anchor the content report no shift.
@@ -593,6 +596,7 @@ export function createShell(app) {
       if(tab()==='other' && isFormSaving($('#aform')))return;
       if(dirtyPage())confirmExit(()=>{discardPage();back()});
       else if(tab()==='journal' && params().has('workout')) closeJournalCard();
+      else if(head.classList.contains('profsub')) location.hash='#profile';
       else back();
     };
     // После обработчика меню фокус уже на видимой кнопке «⋯».

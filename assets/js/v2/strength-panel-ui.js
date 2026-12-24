@@ -13,6 +13,7 @@ export function renderStrengthPanel({query:$,root,setHTML,workouts:W,strengthGro
   const scoped=gymF==='Все'?null:new Map(groups(WG).map(g=>[g.key,g]));
   const [gF,gT]=gRange(gProg),wide=gPer==='all'||gPer==='custom',Wp=WG.filter(w=>w.date>=gF&&w.date<=gT).map(w=>wide&&w.arch?{...w,arch:false}:w),GP=new Map(groups(Wp).map(x=>[x.key,x]));
   for(const b of root.querySelectorAll('#gper [data-gp]')){b.setAttribute('aria-pressed',String(gProg?b.dataset.gp==='prog':b.dataset.gp===gPer));if(b.dataset.gp==='prog')b.hidden=!PX}
+  const gpsel=$('#gpsel');gpsel.value=gProg?'prog':gPer;gpsel.querySelector('[value=prog]').hidden=!PX;
   $('#gpd').hidden=!!gProg||gPer!=='custom';if(gPer==='custom'){$('#gp_f').value=gpF;$('#gp_t').value=gpT}
   const vis=sortStrengthGroups(G.filter(g=>GP.has(g.key)&&(!q||[g.ex,...g.names].some(n=>n.toLowerCase().includes(q)))),GP,mode);
   // переход «к прогрессу» приходит с названием упражнения — карточка же одна на семейство (R-01)

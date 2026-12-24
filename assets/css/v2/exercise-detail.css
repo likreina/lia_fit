@@ -68,3 +68,10 @@ html[data-tab=library] #tqv .exercise-detail-head h2 {
   html[data-tab=library] #tqv .dlg { max-height:none; border:0; border-radius:var(--exercise-square); }
   html[data-tab=library] #tqv .exercise-detail-head { padding-block-end:var(--s1,8px); }
 }
+
+/* «Попап · Техника» из тренировки: крупно «Техника», под ней название; разделы заглавными. */
+html:not([data-tab=library]) #tqv .exercise-detail-head h2, html:not([data-tab=library]) #tqv #tqvt { color:var(--mute); font-size:var(--body); font-weight:400; }
+html:not([data-tab=library]) #tqv #tqvt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:700; }
+#tqv :is(#tqinfo,.ux19-technique) h3 { color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+html:not([data-tab=library]) #tqv #tqyt { justify-content:flex-start; padding-inline:0; border-color:transparent; background:none; color:var(--acc-ink); text-decoration:none; }
+html:not([data-tab=library]) #tqv #tq_lbl { display:flex; align-items:center; justify-content:center; width:100%; }

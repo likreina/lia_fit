@@ -1,5 +1,5 @@
 /* Archive 03: read-only plan preview, opening from the planning card. */
-#ovtoday[data-today-state=planned] .today-plan-open {
+#ovtoday .today-plan-open {
   display:flex;
   align-items:center;
   justify-content:flex-start;
@@ -33,14 +33,14 @@
   transform:rotate(-45deg);
 }
 #ovtoday .today-plan-open:focus-visible,
-#todayPlanSheet button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+:is(#todayPlanSheet,#byprPlanSheet) button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 /* Initial heading focus announces the sheet; it is not a keyboard control. */
-#todayPlanSheet h2[tabindex="-1"]:focus,
+:is(#todayPlanSheet,#byprPlanSheet) h2[tabindex="-1"]:focus,
 #ovtoday .today-plan-open[data-pointer-restore]:focus { outline:none; }
 
-html:has(#todayPlanSheet[open]),
-html:has(#todayPlanSheet[open]) #appView { overflow:hidden; }
-#todayPlanSheet {
+html:has(:is(#todayPlanSheet,#byprPlanSheet)[open]),
+html:has(:is(#todayPlanSheet,#byprPlanSheet)[open]) #appView { overflow:hidden; }
+:is(#todayPlanSheet,#byprPlanSheet) {
   box-sizing:border-box;
   inset:auto 0 0;
   width:100%;
@@ -57,12 +57,12 @@ html:has(#todayPlanSheet[open]) #appView { overflow:hidden; }
   overscroll-behavior:contain;
   overflow:auto;
 }
-#todayPlanSheet::backdrop { background:var(--scrim); }
-#todayPlanSheet .today-plan-content {
+:is(#todayPlanSheet,#byprPlanSheet)::backdrop { background:var(--scrim); }
+:is(#todayPlanSheet,#byprPlanSheet) .today-plan-content {
   padding:var(--s1) max(var(--s2),env(safe-area-inset-right))
           max(var(--s2),env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left));
 }
-#todayPlanSheet .today-plan-grab {
+:is(#todayPlanSheet,#byprPlanSheet) .today-plan-grab {
   display:block;
   width:36px;
   height:4px;
@@ -70,19 +70,19 @@ html:has(#todayPlanSheet[open]) #appView { overflow:hidden; }
   border-radius:var(--r);
   background:var(--line);
 }
-#todayPlanSheet .today-plan-heading {
+:is(#todayPlanSheet,#byprPlanSheet) .today-plan-heading {
   display:flex;
   justify-content:space-between;
   align-items:start;
   gap:var(--s1);
   margin-block-end:var(--s1);
 }
-#todayPlanSheet .today-plan-heading > div { min-width:0; overflow-wrap:anywhere; }
-#todayPlanSheet h2 { margin:0; font-family:var(--text); font-size:var(--section); font-weight:700; line-height:28px; }
-#todayPlanSheet .note { margin:4px 0 0; }
-#todayPlanSheet .today-plan-close { flex:none; min-width:44px; min-height:44px; }
-#todayPlanSheet .ovpl { list-style:none; margin:0; padding:0; }
-#todayPlanSheet .ovpl > li {
+:is(#todayPlanSheet,#byprPlanSheet) .today-plan-heading > div { min-width:0; overflow-wrap:anywhere; }
+:is(#todayPlanSheet,#byprPlanSheet) h2 { margin:0; font-family:var(--text); font-size:var(--section); font-weight:700; line-height:28px; }
+:is(#todayPlanSheet,#byprPlanSheet) .note { margin:4px 0 0; }
+:is(#todayPlanSheet,#byprPlanSheet) .today-plan-close { flex:none; min-width:44px; min-height:44px; }
+:is(#todayPlanSheet,#byprPlanSheet) .ovpl { list-style:none; margin:0; padding:0; }
+:is(#todayPlanSheet,#byprPlanSheet) .ovpl > li {
   display:flex;
   flex-wrap:wrap;
   align-items:baseline;
@@ -93,12 +93,12 @@ html:has(#todayPlanSheet[open]) #appView { overflow:hidden; }
   border-top:1px solid var(--line);
   overflow-wrap:anywhere;
 }
-#todayPlanSheet .ovpl > li::before { content:none; }
-#todayPlanSheet .ovpl .ovpn { flex:1 1 52%; color:var(--ink); font-size:var(--caption); font-weight:400; white-space:normal; overflow:visible; }
-#todayPlanSheet .ovpl :is(.ovps,.ovpw) { color:var(--mute); font-size:var(--caption); white-space:normal; order:0; }
-#todayPlanSheet .ovpl :is(.today-plan-hint,.today-plan-reference) { flex:0 1 100%; }
-#todayPlanSheet .today-plan-start { width:100%; min-height:52px; margin-top:var(--s2); }
+:is(#todayPlanSheet,#byprPlanSheet) .ovpl > li::before { content:none; }
+:is(#todayPlanSheet,#byprPlanSheet) .ovpl .ovpn { flex:1 1 52%; color:var(--ink); font-size:var(--caption); font-weight:400; white-space:normal; overflow:visible; }
+:is(#todayPlanSheet,#byprPlanSheet) .ovpl :is(.ovps,.ovpw) { color:var(--mute); font-size:var(--caption); white-space:normal; order:0; }
+:is(#todayPlanSheet,#byprPlanSheet) .ovpl :is(.today-plan-hint,.today-plan-reference) { flex:0 1 100%; }
+:is(#todayPlanSheet,#byprPlanSheet) .today-plan-start { width:100%; min-height:52px; margin-top:var(--s2); }
 @media (min-width:900px) {
-  #todayPlanSheet { inset:0; width:440px; margin:auto; border-radius:var(--rl); }
-  #todayPlanSheet .today-plan-content { padding:var(--s2); }
+  :is(#todayPlanSheet,#byprPlanSheet) { inset:0; width:440px; margin:auto; border-radius:var(--rl); }
+  :is(#todayPlanSheet,#byprPlanSheet) .today-plan-content { padding:var(--s2); }
 }

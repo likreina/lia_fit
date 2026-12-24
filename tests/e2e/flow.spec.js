@@ -1,5 +1,6 @@
+import {reportPdf} from './pdf-report.js';
 import {test, expect, withToken, DATA} from './fixtures.js';
-import {chooseWorkoutExercise,showWorkoutTable,openWorkoutExerciseMenu,confirmLiveWorkout} from './v2/ux04-test-tools.js';
+import {chooseWorkoutExercise,showWorkoutTable,openWorkoutExerciseMenu,confirmLiveWorkout,openWorkoutVariant} from './v2/ux04-test-tools.js';
 import ExcelJS from 'exceljs';
 import {readFileSync} from 'node:fs';
 
@@ -31,7 +32,7 @@ test('R-13: импорт → программа → запись → смена 
   // два подхода как назначено, затем — смена варианта: «со степа» для оставшихся
   await ex.locator('[data-ok="0"]').click();
   await ex.locator('[data-ok="1"]').click();
-  await ex.locator('[data-var]').click();
+  await openWorkoutVariant(ex);
   await ex.locator('[data-cond="st"][data-cv="1"]').click();
   await expect(page.locator('#lv_say')).toContainText('Прошлые остались без изменений');
   const ex2 = page.locator('#lv_list .lvx').nth(1);
@@ -56,11 +57,12 @@ test('R-13: импорт → программа → запись → смена 
   await page.locator('#pg_body [data-pgtab="res"]').click();
   const pf = page.locator('#tab-program .pfl').first();
   await expect(pf).toContainText('не выполнено условие тренера: степ');
-  // PDF — тот же отчёт в окне печати
-  const [pop] = await Promise.all([page.context().waitForEvent('page'), page.locator('#tab-program [data-ppdf]:visible').first().click()]);
-  await expect(pop.locator('body')).toContainText('Болгарские выпады');
-  await expect(pop.locator('body')).toContainText('Результаты упражнений');
-  await pop.close();
+  // PDF — тот же отчёт, скачивается файлом с названием отчёта
+  const pdf = await reportPdf(page, page.locator('#tab-program [data-ppdf]:visible').first());
+  expect(pdf.name).toMatch(/итоги.*«.*»\.pdf$/i);
+  expect(pdf.text).toContain('Болгарские выпады');
+  expect(pdf.text).toContain('Результаты упражнений');
+  expect(pdf.text).toMatch(/Стр\. 1 из \d+/);
   // Excel — лист «Итоги программ» с теми же строками
   await page.goto('/app/#journal');
   await page.locator('#tab-journal .jhead .xmore summary').click();

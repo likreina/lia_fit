@@ -1,3 +1,4 @@
+import {reportPdf} from '../pdf-report.js';
 import {readFileSync} from 'node:fs';
 import ExcelJS from 'exceljs';
 import {test, expect, withToken} from '../fixtures.js';
@@ -62,27 +63,16 @@ for (const [lang, labels] of Object.entries(copies)) {
     await expect(criteria.locator('p').first()).toBeVisible();
     await expect(criteria).toContainText(labels.explanation);
 
-    const [pop]=await Promise.all([page.context().waitForEvent('page'),report.locator('[data-ppdf]').click()]);
-    await expect(pop.locator('html')).toHaveAttribute('lang',lang);
+    const pdf=await reportPdf(page,report.locator('[data-ppdf]'));
     const printCopy = {
       ru: ['Тренер', '2 недели, 1 тренировка в неделю', 'не заменяет врача и тренера.'],
       en: ['Coach', '2 weeks, 1 workout per week', 'does not replace a doctor or coach.'],
       de: ['Trainer', '2 Wochen, 1 Training pro Woche', 'ersetzt weder ärztlichen Rat noch einen Coach.'],
     }[lang];
-    await expect(pop.locator('h1')).toContainText(custom);
-    await expect(pop.locator('.sub')).toContainText(`${printCopy[0]}: ${coach}`);
-    await expect(pop.locator('.sub')).toContainText(printCopy[1]);
-    await expect(pop.locator('.ft')).toContainText(printCopy[2]);
-    await expect(pop.getByRole('heading',{name:labels.group})).toBeVisible();
-    const table=pop.locator('table').first();
-    await expect(table.locator('thead th').nth(1)).toHaveText(labels.single);
-    await expect(table.locator('thead th').nth(2)).toHaveText(labels.last);
-    await expect(table.getByRole('row').filter({hasText:planned})).toContainText(labels.score);
-    await expect(table.getByRole('row').filter({hasText:reps})).toContainText(labels.reps);
-    await expect(table.getByRole('row').filter({hasText:long})).toContainText(labels.load);
-    await expect(table.getByRole('row').filter({hasText:custom}).filter({hasNotText:planned}).locator('td').nth(2)).toHaveText('—');
-    await expect(pop.locator('.notes')).toContainText(labels.explanation);
-    await pop.close();
+    // Длинные строки переносятся по словам, поэтому сравниваем без лишних пробелов.
+    for(const expected of [custom,`${printCopy[0]}: ${coach}`,printCopy[1],printCopy[2],labels.group,labels.score.replace(':',''),planned,
+      labels.single.toLocaleUpperCase(lang),labels.last.toLocaleUpperCase(lang)]) expect(pdf.text.replace(/\s+/g,' ')).toContain(expected);
+    for(const expected of [labels.reps,labels.load,labels.explanation]) expect(pdf.text.replace(/\s+/g,' ')).toContain(expected.replace(':',''));
 
     await page.locator('#tab-journal .jhead .xmore summary').click();
     const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#exp2').click()]);

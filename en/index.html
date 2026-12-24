@@ -56,7 +56,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <li><a href="#faq">FAQ</a></li>
     </ul>
     <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
-    <a class="btn ghost" href="../app/">Diary</a>
+    <a class="btn ghost" href="../app/">Try it free</a>
   </nav>
 
   <div class="wrap hero-in">
@@ -71,16 +71,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     </div>
     <figure class="hero-preview">
       <div class="shots">
-        <figure class="shot desk">
-          <picture>
-            <source srcset="../assets/img/app-desktop-dark.en.webp" media="(prefers-color-scheme: dark)">
-            <img src="../assets/img/app-desktop-light.en.webp" width="1920" height="1200" alt="Diary on a computer: a list of exercises with growth percentages and a squat progress chart" fetchpriority="high">
-          </picture>
-        </figure>
         <figure class="shot phone">
           <picture>
             <source srcset="../assets/img/app-phone-dark.en.webp" media="(prefers-color-scheme: dark)">
-            <img src="../assets/img/app-phone-light.en.webp" width="780" height="1328" alt="Diary on a phone: body weight and measurements with a chart" loading="lazy">
+            <img src="../assets/img/app-phone-light.en.webp" width="780" height="1688" alt="Workouts, nutrition and recovery — in one log" fetchpriority="high">
           </picture>
         </figure>
       </div>
@@ -95,12 +89,12 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h2 id="sp-h" class="rv">Choose your sport</h2>
       <p class="lead rv">Pick a sport — the demo opens straight on its logs and stats.</p>
       <div class="spg">
-        <a class="card rv spc" href="../app/?demo&amp;sport=strength"><h3>Strength</h3><p>Sets, working weights, records and estimated max for every exercise. Your coach's programme with plan vs actual.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=run"><h3>Running</h3><p>Distance, time and pace, splits and intervals, best pace and a distance goal.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=swim"><h3>Swimming</h3><p>Splits, 25 or 50 m pool, pace per 100 m.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=bike"><h3>Cycling</h3><p>Workout logging: distance, time and intensity.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=crossfit"><h3>CrossFit</h3><p>AMRAP, EMOM, For Time, Tabata and circuits.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=all"><h3>Other sports</h3><p>Yoga, combat, racket, team and winter sports: time, intensity and calories.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=strength"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"></path></svg></span><h3>Strength</h3><p>Sets, working weights, records and estimated max for every exercise. Your coach's programme with plan vs actual.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=run"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"></circle><path d="M8 21l3-5-2-3 2-5 4 3h3M13 15l3 3v3M11 8L7 10v3"></path></svg></span><h3>Running</h3><p>Distance, time and pace, splits and intervals, best pace and a distance goal.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=swim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M4 12l6-4 4 4"></path><circle cx="17" cy="9" r="1.8"></circle></svg></span><h3>Swimming</h3><p>Splits, 25 or 50 m pool, pace per 100 m.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=bike"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"></circle><circle cx="18" cy="16" r="4"></circle><path d="M6 16l4-8h5l3 8M10 8l4 8H6M9 6h3"></path></svg></span><h3>Cycling</h3><p>Workout logging: distance, time and intensity.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=crossfit"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"></circle><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg></span><h3>CrossFit</h3><p>AMRAP, EMOM, For Time, Tabata and circuits.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=all"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></span><h3>Other sports</h3><p>Yoga, combat, racket, team and winter sports: time, intensity and calories.</p><span class="spgo">Open demo →</span></a>
       </div>
     </div>
   </section>
@@ -111,13 +105,6 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <div class="grid4">
         <article class="card rv">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
-          <figure class="fchart" aria-hidden="true">
-            <span class="fcv">47,5&nbsp;kg <b>+46%</b></span>
-            <svg viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="fcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"></stop><stop offset="1" stop-color="var(--acc)" stop-opacity="0"></stop></linearGradient></defs>
-              <path class="fca" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14 L320 120 L0 120Z" fill="url(#fcg)"></path>
-              <path class="fcl" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14" pathLength="1"></path>
-            </svg>
-          </figure>
           <h3>Sports analytics</h3>
           <p>Track your results. Analyse your training results and personal records for every sport and exercise.</p>
         </article>
@@ -201,7 +188,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band" id="faq" aria-labelledby="q-h">
     <div class="wrap narrow">
       <h2 id="q-h" class="rv">FAQ</h2>
-      <details class="rv"><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
+      <details class="rv" open=""><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
       <details class="rv"><summary>Do I need to install anything?</summary><p>No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.</p></details>
       <details class="rv"><summary>How is progress calculated?</summary><p>One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. The growth percentage is the best result of the last three workouts versus the best of the first three. Bodyweight exercises use reps; planks and other holds use seconds.</p></details>
       <details class="rv"><summary>Where is my data stored?</summary><p>Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser and are sent once you're back online. The diary opens offline if it has been opened on this device before; food and gym search need a connection. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.</p></details>
@@ -212,6 +199,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Start your journey with STREBIVO</h2>
+      <p>Nothing to install</p>
       <a class="btn primary" href="../app/">Try it free</a>
       <a class="btn ghost" href="../app/?demo">View the demo</a>
     </div>

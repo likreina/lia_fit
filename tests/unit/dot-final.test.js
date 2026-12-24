@@ -36,8 +36,8 @@ for (const [key, expected, actual] of [['st', 0, 1], ['sp', 0, 1], ['grip', 'nor
     assert.equal(f.setsPct, 0.5);
     assert.equal(f.sessions[0].status, 'part');
     const model = reportModel(programResults(p, W), f);
-    assert.ok(model.tiles.some(([l, v]) => l === 'Рабочие подходы' && v === '100 %'));
-    assert.ok(model.tiles.some(([l, v]) => l === 'По условиям тренера' && v === '50 %'));
+    assert.ok(model.tiles.some(([l, v]) => l === 'Рабочие подходы' && v === '100%'));
+    assert.ok(model.tiles.some(([l, v]) => l === 'По условиям тренера' && v === '50%'));
   });
 }
 test('R-06: недобор веса или повторов не отменяет фактически сделанные подходы', () => {

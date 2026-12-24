@@ -8,8 +8,8 @@ test('U09 · missing and recorded zero survive saving, reload and deletion',asyn
   const avg=page.locator('#s_kpi dd').first(), today=page.locator('#s_today .stbig');
   await expect(avg).toHaveText(/8\s*000/);
   const empty=page.locator('#s_today .stempty');
-  await expect(empty).toContainText('За сегодня нет записи о шагах');
-  await expect(empty).toContainText(/Цель: 8\s*000 шагов/);
+  await expect(empty).toContainText('Нет записи за сегодня');
+  await expect(empty).toContainText(/цель 8\s*000/);
   await expect(today).toHaveCount(0);
   await expect(page.locator('#s_today .stbar')).toHaveCount(0);
   await page.locator('#s_n').fill('0');
@@ -23,7 +23,7 @@ test('U09 · missing and recorded zero survive saving, reload and deletion',asyn
   await expect(avg).toHaveText(/4\s*000/);
   await page.locator('[data-sdel="2026-12-17"]').click();
   await expect(today).toHaveCount(0);
-  await expect(empty).toContainText('За сегодня нет записи о шагах');
+  await expect(empty).toContainText('Нет записи за сегодня');
   await expect(avg).toHaveText(/8\s*000/);
   await expect.poll(()=>repo.data.profile.steps['2026-12-17']).toBeUndefined();
 });

@@ -1,3 +1,4 @@
+import {reportPdf} from '../pdf-report.js';
 import {readFileSync} from 'node:fs';
 import ExcelJS from 'exceljs';
 import {test,expect,withToken} from '../fixtures.js';
@@ -32,9 +33,7 @@ test('program latest result lists all working sets and never counts warmups as t
   for(const expected of ['65 кг','75 кг','85 кг'])expect(last).toContain(expected);
   expect(last).not.toMatch(/(?:22|26|36) кг/);
   expect(wb.worksheets[0].getCell('F3').alignment.wrapText).toBe(true);
-  const [print]=await Promise.all([page.context().waitForEvent('page'),report.locator('[data-ppdf]').click()]);
-  const result=print.locator('table').first().locator('tbody tr').first().locator('td').nth(2);
-  for(const expected of ['65 кг','75 кг','85 кг'])await expect(result).toContainText(expected);
-  await expect(result).not.toContainText(/(?:22|26|36) кг/);
-  await print.close();
+  const pdf=(await reportPdf(page,report.locator('[data-ppdf]'))).text.replace(/\s+/g,' ');
+  // «Последний результат» — все три рабочих подхода подряд, разминки среди них нет.
+  expect(pdf).toMatch(/65 кг × \d+ 75 кг × \d+ 85 кг × \d+/);
 });

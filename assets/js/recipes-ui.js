@@ -17,14 +17,16 @@ export const recipeFoods = () => recipes().map(r => { const t = recipeTotals(r);
 export function renderRecipes() {
   if (!C) return;
   const L = recipes();
-  C.setHTML($('#frec'), `<div class="mhead"><h3>Мои рецепты</h3>${C.canWrite() ? '<button type="button" class="ghost sm" data-rnew>+ Новый рецепт</button>' : ''}</div>
+  C.setHTML($('#frec'), `<h3>Мои рецепты</h3>
     ${L.length ? `<ul class="rcl">${L.map(r => { const t = recipeTotals(r); return `<li><div><b>${esc(r.name)}</b><small>${kc(t.k100)} ккал на 100 г · порция ${t.portion} г — ${kc(t.kcal / t.serv)} ккал · Б ${fmt(Math.round(t.p / t.serv))} г · Ж ${fmt(Math.round(t.f / t.serv))} г · У ${fmt(Math.round(t.c / t.serv))} г</small></div>
       <span class="acts">${C.canWrite() ? `<button type="button" class="sm" data-radd="${esc(r.id)}">+ Порция</button><button type="button" class="ghost sm" data-red="${esc(r.id)}" aria-label="Изменить рецепт ${esc(r.name)}">✎</button><button type="button" class="ghost sm" data-rdel="${esc(r.id)}" aria-label="Удалить рецепт ${esc(r.name)}">✕</button>` : ''}</span></li>`; }).join('')}</ul>`
-      : '<p class="note">Добавь ингредиенты и укажи количество порций. Готовое блюдо появится в поиске с калориями и БЖУ на порцию.</p>'}`);
+      : '<p class="note">Добавь ингредиенты и укажи количество порций. Готовое блюдо появится в поиске с калориями и БЖУ на порцию.</p>'}
+    ${C.canWrite() ? '<button type="button" class="ghost rnew" data-rnew>+ Новый рецепт</button>' : ''}`);
 }
 
 const mv = v => v != null && v !== '' ? esc(fmt(v)) : '';
 const rowHTML = (it = {}) => `<li class="rcrow">
+  <button type="button" class="rcsum"><b translate="no"></b><small></small></button>
   <input class="rcn" list="rc_names" value="${esc(it.name || '')}" placeholder="Продукт" aria-label="Продукт">
   <input autocomplete="off" class="rcg" inputmode="decimal" value="${it.g ? esc(fmt(it.g)) : ''}" placeholder="г" aria-label="Граммы">
   <input autocomplete="off" class="rck" inputmode="decimal" value="${mv(it.k100)}" placeholder="ккал/100 г" aria-label="Калорий на 100 г">
@@ -40,11 +42,24 @@ function readForm() {
   // порций может быть дробное число: 2,5 порции
   return {name: $('#rc_name').value.trim(), serv: Math.max(0.5, Math.round((num($('#rc_serv').value) || 1) * 2) / 2), yieldG: num($('#rc_yield').value) || 0, items};
 }
+// По макету «Новый рецепт»: заполненный продукт сворачивается в строку «название — вес и калории», тап раскрывает поля.
+function collapse() {
+  for (const li of document.querySelectorAll('#rc_rows .rcrow')) {
+    const name = li.querySelector('.rcn').value.trim(), g = num(li.querySelector('.rcg').value), k = num(li.querySelector('.rck').value);
+    if (!name || !(g > 0) || k == null) continue;
+    li.querySelector('.rcsum b').textContent = name;
+    li.querySelector('.rcsum small').textContent = `${fmt(g)} г · ${kc(g * k / 100)} ккал`;
+    li.classList.add('rcdone');
+  }
+}
 function total() {
   const r = readForm(), t = recipeTotals(r);
-  $('#rc_tot').textContent = t.total ? `Всего ${kc(t.kcal)} ккал · ${t.total} г. На 100 г: ${kc(t.k100)} ккал, Б ${fmt(t.p100)} г · Ж ${fmt(t.f100)} г · У ${fmt(t.c100)} г. Порция ${t.portion} г — ${kc(t.kcal / t.serv)} ккал.` : 'Добавь продукты и граммы.';
   const nb = r.items.filter(x => x.nobju && x.name);
-  if (t.total && nb.length) $('#rc_tot').textContent += ` Состав не указан для: ${nb.map(x => x.name).join(', ')} — БЖУ блюда будут неполными.`;
+  const all = t.total ? `Всего ${kc(t.kcal)} ккал · ${t.total} г. На 100 г: ${kc(t.k100)} ккал, Б ${fmt(t.p100)} г · Ж ${fmt(t.f100)} г · У ${fmt(t.c100)} г. Порция ${t.portion} г — ${kc(t.kcal / t.serv)} ккал.` : '';
+  const missing = t.total && nb.length ? ` Состав не указан для: ${nb.map(x => x.name).join(', ')} — БЖУ блюда будут неполными.` : '';
+  C.setHTML($('#rc_tot'), t.total
+    ? `<span class="rcper"><span>На порцию</span> <b>${kc(t.kcal / t.serv)} ккал · Б ${fmt(Math.round(t.p / t.serv))} г</b></span><small>${esc(all + missing)}</small>`
+    : 'Добавь продукты и граммы.');
 }
 function openRC(r) {
   edit = r || null;
@@ -52,6 +67,7 @@ function openRC(r) {
   $('#rc_name').value = r?.name || ''; $('#rc_serv').value = r?.serv || 2; $('#rc_yield').value = r?.yieldG ? fmt(r.yieldG) : '';
   $('#rc_names').innerHTML = base().map(x => `<option value="${esc(x[0])}"></option>`).join('');
   $('#rc_rows').innerHTML = (r?.items?.length ? r.items : [{}, {}]).map(rowHTML).join('');
+  if (r) collapse();
   $('#rc_err').textContent = ''; total();
   C.openOv($('#rcv')); $('#rc_name').focus({preventScroll: true});
 }
@@ -72,7 +88,8 @@ export function initRecipes(ctx) {
       C.addFood({name: r.name, g: t.portion, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100});
     }
   });
-  $('#rc_add').onclick = () => { $('#rc_rows').insertAdjacentHTML('beforeend', rowHTML()); $('#rc_rows').lastElementChild.querySelector('.rcn').focus(); };
+  $('#rc_add').onclick = () => { collapse(); $('#rc_rows').insertAdjacentHTML('beforeend', rowHTML()); $('#rc_rows').lastElementChild.querySelector('.rcn').focus(); };
+  $('#rc_rows').addEventListener('click', e => { const s = e.target.closest('.rcsum'); if (s) { const li = s.closest('li'); li.classList.remove('rcdone'); li.querySelector('.rcn').focus(); } });
   $('#rc_rows').addEventListener('click', e => { const b = e.target.closest('[data-rrm]'); if (b) { b.closest('li').remove(); total(); } });
   // точное совпадение с продуктом из базы (ввод или выбор из подсказок) — подставляем калории и БЖУ сразу
   $('#rc_rows').addEventListener('input', e => {
@@ -90,7 +107,7 @@ export function initRecipes(ctx) {
     document.querySelectorAll('#rc_rows [aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
     if (bad || !r.items.length) {
       $('#rc_err').textContent = bad ? `Укажи граммы и калории для «${bad.name || 'продукта'}»` : 'Добавь хотя бы один продукт';
-      if (bad) { const li = [...document.querySelectorAll('#rc_rows .rcrow')].find(x => x.querySelector('.rcn').value.trim() === bad.name); const f = li && (!(bad.g > 0) ? li.querySelector('.rcg') : li.querySelector('.rck')); if (f) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'rc_err'); f.focus(); } }
+      if (bad) { const li = [...document.querySelectorAll('#rc_rows .rcrow')].find(x => x.querySelector('.rcn').value.trim() === bad.name); const f = li && (!(bad.g > 0) ? li.querySelector('.rcg') : li.querySelector('.rck')); if (f) { li.classList.remove('rcdone'); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'rc_err'); f.focus(); } }
       return;
     }
     const nr = {...r, id: edit?.id || 'r-' + Date.now().toString(36)};
@@ -120,16 +137,19 @@ export function renderPicks() {
   let L = DB.filter(r => (q ? (norm(r.n).includes(q) || r.i.some(([n]) => norm(n).includes(q))) : r.m.includes(code)) && (!pTag || r.tags.includes(pTag)) && (!pTime || r.t <= pTime) && !r.alg.some(a => pNo.has(a)) && !(pNo.size && r.unk.length));
   const all = L.length;
   if (pFit && left != null) L = L.filter(r => r.T.kcal <= left);
-  L.sort((a, b) => b.T.p / b.T.kcal - a.T.p / a.T.kcal);
+  // Сначала порции с белком от 30 г (как он показан на карточке), внутри групп — по доле белка в калориях.
+  const hearty = r => Math.round(r.T.p) >= 30;
+  L.sort((a, b) => hearty(b) - hearty(a) || b.T.p / b.T.kcal - a.T.p / a.T.kcal);
   const lt = left == null ? '<p class="note">Задай норму калорий в «Дневнике питания» — подборка покажет, что помещается в остаток дня.</p>'
     : left <= 0 ? '<p class="rleft">На сегодня норма набрана. Если голодно — выбирай лёгкие перекусы.</p>'
-      : `<p class="rleft">Осталось на сегодня: <b>${kc(left)} ккал</b></p>`;
-  C.setHTML($('#rpick'), `<div class="mhead"><h3>Подборка рецептов</h3></div>${lt}
-    ${q ? `<p class="note">Поиск по всем приёмам пищи: «${esc(pQ.trim())}»</p>` : ''}<div class="chips" role="group" aria-label="Приём пищи"${q ? ' hidden' : ''}>${MEALS.map(([k, t]) => `<button type="button" class="chip" data-pm="${k}" aria-pressed="${k === meal}">${t}</button>`).join('')}</div>
+      : `<p class="rleft">Осталось на сегодня: ${kc(left)} ккал</p>`;
+  C.setHTML($('#rpick'), `${lt}
+    ${q ? `<p class="note">Поиск по всем приёмам пищи: «${esc(pQ.trim())}»</p>` : ''}<div class="rbar"><div class="chips" role="group" aria-label="Приём пищи"${q ? ' hidden' : ''}>${MEALS.map(([k, t]) => `<button type="button" class="chip" data-pm="${k}" aria-pressed="${k === meal}">${t}</button>`).join('')}</div>
     <details class="rfilt"${rOpen ? ' open' : ''}><summary>Фильтры${(F => F ? ` (${F})` : '')((pFit && left != null && left > 0 ? 1 : 0) + (pTag ? 1 : 0) + (pTime ? 1 : 0) + pNo.size)}</summary>
     <div class="chips rflt" role="group" aria-label="Фильтры">${left != null && left > 0 ? `<button type="button" class="chip" data-pfit aria-pressed="${pFit}">Помещается в остаток</button>` : ''}<button type="button" class="chip" data-ptag="hp" aria-pressed="${pTag === 'hp'}">Много белка</button><button type="button" class="chip" data-ptag="veg" aria-pressed="${pTag === 'veg'}">Без мяса и рыбы</button><button type="button" class="chip" data-ptime="20" aria-pressed="${pTime === 20}">До 20 минут</button></div>
-    <details class="ralg" open><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${ALLERGENS.map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details></details>
-    ${L.length ? `<ul class="rgrid">${L.slice(0, pN).map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg')}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>${L.length > pN ? `<button type="button" class="ghost rmore" data-pmore>Показать ещё (${L.length - pN})</button>` : ''}`
+    <details class="ralg" open><summary>Исключить продукты${pNo.size ? ` (${pNo.size})` : ''}</summary><div class="chips" role="group" aria-label="Исключить продукты">${ALLERGENS.map(([k, t]) => `<button type="button" class="chip" data-pno="${k}" aria-pressed="${pNo.has(k)}">${t}</button>`).join('')}</div></details></details></div>
+    <h3>Подборка рецептов</h3>
+    ${L.length ? `<ul class="rgrid">${L.slice(0, pN).map(r => `<li><button type="button" class="rcard" data-rid="${r.id}">${img(r, 'rimg') || '<span class="rph" aria-hidden="true"></span>'}<span class="rcb"><b>${esc(r.n)}</b><small>${kc(r.T.kcal)} ккал · ${macro(r.T)}</small><small class="rct">${r.t} мин · ${diff(r)}${r.tags.includes('hp') ? ' · много белка' : ''}</small></span></button></li>`).join('')}</ul>${L.length > pN ? `<button type="button" class="ghost rmore" data-pmore>Показать ещё (${L.length - pN})</button>` : ''}`
       : `<p class="note">${all ? 'На целую порцию калорий не хватает. Сними фильтр «Помещается в остаток» и выбери половину порции в рецепте.' : q ? 'По этому запросу рецептов нет — попробуй другое слово или ингредиент.' : 'Под эти фильтры рецептов нет.'}</p>`}`);
 }
 
@@ -147,6 +167,12 @@ function renderPickDlg() {
     <h3>Как готовить</h3><ol class="rds">${r.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
     ${RECIPE_CREDITS[r.id] ? `<p class="note rdcr">Фото: ${esc(RECIPE_CREDITS[r.id].a || 'автор не указан')}, <a href="${esc(RECIPE_CREDITS[r.id].u)}" target="_blank" rel="noopener">${esc(RECIPE_CREDITS[r.id].l)}</a>, Wikimedia Commons</p>` : ''}`;
   $('#rd_meal').innerHTML = MEALS.map(([m, n]) => `<option value="${m}" ${m === (pMeal || mealNow()) ? 'selected' : ''}>${n}</option>`).join('');
+  mealSegments();
+}
+// По макету приём пищи в рецепте выбирают переключателем; значение по-прежнему хранит список.
+function mealSegments() {
+  const v = $('#rd_meal').value;
+  $('#rd_seg').innerHTML = MEALS.map(([m, n]) => `<button type="button" data-rdmeal="${m}" aria-pressed="${m === v}">${n}</button>`).join('');
 }
 
 export function initPicks() {
@@ -168,6 +194,7 @@ export function initPicks() {
     renderPicks();
   });
   $('#rd_body').addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (b) { pScale = +b.dataset.sc; renderPickDlg(); $(`#rd_body [data-sc="${b.dataset.sc}"]`).focus(); } });
+  $('#rd_seg').addEventListener('click', e => { const b = e.target.closest('[data-rdmeal]'); if (!b) return; $('#rd_meal').value = b.dataset.rdmeal; mealSegments(); $(`#rd_seg [data-rdmeal="${b.dataset.rdmeal}"]`).focus(); });
   $('#rd_add').onclick = () => {
     const r = pick, t = r.T, g = Math.round(t.g * pScale), meal = $('#rd_meal').value;
     if(!C.change({t: 'fup', e: {id: 'f-' + C.fDay() + '-' + Date.now().toString(36), date: C.fDay(), meal, name: r.n, g, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100}}))return;

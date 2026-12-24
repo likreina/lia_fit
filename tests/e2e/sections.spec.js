@@ -10,7 +10,8 @@ const axe = async page => {
   // На низком экране (iPhone SE, 568px) содержимое окна прокручивается под закреплённой панелью
   // «Позже / Продолжить», и axe (target-size) считает нижние кнопки «частично перекрытыми».
   // Прокруткой они доступны целиком, поэтому на время проверки панель ставится в поток.
-  const st = await page.addStyleTag({content: '.dfoot{position:static!important}'});
+  // То же с нижним меню вкладок (#dock).
+  const st = await page.addStyleTag({content: '.dfoot,#dock{position:static!important}'});
   try { return await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze(); }
   finally { await st.evaluate(e => e.remove()); }
 };
@@ -93,6 +94,8 @@ test('БАДы: предупреждение, добавление и отмет
   await page.locator('#sp_form button[type=submit]').click();
   await expect(page.locator('#sp_list')).toContainText('Витамин D');
   await expect(page.locator('#sp_today')).toContainText('Витамин D');
+  // Проверяем доступность сверху страницы: кнопка, уехавшая под липкую шапку, видна axe лишь полоской.
+  await page.evaluate(() => { scrollTo(0, 0); document.querySelector('#appView').scrollTop = 0; });
   expect((await axe(page)).violations).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('lia_supps'))).toContain('Витамин D');
 });

@@ -55,7 +55,8 @@ test('UX-02 · из карточки журнала обратно к дате �
     // The real wheel over the list now moves the page, not a nested scrollport.
     await expect.poll(pageTop).toBe(0);
     const r=await list.boundingBox();
-    await page.mouse.move(r.x+r.width/2,r.y+Math.min(r.height/2,120));
+    // Список может начинаться у нижнего края окна: колесо крутим над его видимой частью (Firefox не крутит за окном).
+    await page.mouse.move(r.x+r.width/2,Math.min(r.y+Math.min(r.height/2,120),page.viewportSize().height-20));
     await page.mouse.wheel(0,350);
     await expect.poll(pageTop).toBeGreaterThan(0);
   }

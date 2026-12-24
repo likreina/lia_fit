@@ -26,13 +26,22 @@ export function initOnboard(ctx) {
   const update=()=>{const food=prompt.select.value==='nutrition';
     sportsHeading.hidden=food;sportsNote.hidden=food;sports.hidden=food;spCount()};
   prompt.select.onchange=update;
-  const options=modeControl('settings_diary_mode'),panel=document.createElement('section');
+  // По макету «Профиль»: режим дневника — две карточки с кружком, а не список.
+  const [modeTitle,fullLabel,foodLabel]=modeLabels(),panel=document.createElement('section');
+  const heading=document.createElement('h3');heading.id='pf_mode_h';heading.textContent=modeTitle;
+  const options=document.createElement('div');options.id='settings_diary_mode';options.className='pfradio';
+  options.setAttribute('role','radiogroup');options.setAttribute('aria-labelledby',heading.id);
+  for(const [value,text] of [['training',fullLabel],['nutrition',foodLabel]]){
+    const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
+    input.type='radio';input.name='diarymode';input.value=value;input.checked=getDiaryMode()===value;span.textContent=text;
+    label.append(input,span);options.append(label);
+  }
   const status=document.createElement('p');status.setAttribute('role','status');status.className='note';status.hidden=true;
-  panel.className='panel';panel.append(options.label,status);$('#pf_settings').before(panel);
-  options.select.onchange=()=>{
-    const ok=setDiaryMode(options.select.value);
+  panel.className='panel pfmode';panel.append(heading,options,status);$('#pf_settings').before(panel);
+  options.onchange=event=>{
+    const ok=setDiaryMode(event.target.value);
     status.hidden=ok;status.textContent=ok?'':modeLabels()[3];
-    options.select.value=getDiaryMode();
+    options.querySelector(`[value=${getDiaryMode()}]`).checked=true;
     if(ok){document.dispatchEvent(new Event('diarymodechange'));C.afterProfile?.()}
   };
   $('#onbform').addEventListener('click', e => {
@@ -158,7 +167,7 @@ function save() {
   if(!ls.set('lia_disc','1')||!ls.set('lia_name',nm)||!C.changeBatch(ops)){
     if(changedMode)setDiaryMode(beforeMode);return err('Не удалось сохранить на устройстве');
   }
-  $('#settings_diary_mode').value=mode;
+  $('#settings_diary_mode [value=' + mode + ']').checked=true;
   if(changedMode)document.dispatchEvent(new Event('diarymodechange'));
   if(nmChanged)touchLocal();
   const db=$('#discb');if(db)db.hidden=true;

@@ -27,7 +27,7 @@ for(const [lang,today,workouts,journal] of [
       await expect(group).toHaveAccessibleName(workouts);
       await expect(sub).toHaveText(journal);
       await expect(root.locator('#sectionTitle')).toHaveText(journal); // по макетам заголовок «Журнал» на всех ширинах
-      await expect(root.locator('#sectionTitle')).toHaveCSS('font-size',width>=1024?'32px':'28px');
+      await expect(root.locator('#sectionTitle')).toHaveCSS('font-size',width>=1024?'32px':'34px');
       await expect(root.locator('#sectionGroup')).toBeVisible();
       await expect(page.locator('.tabs [data-grp]')).toHaveCount(5);
       await expect(page.locator(width>=1024?'#sectionHead #add':'#dock #add')).toBeVisible();

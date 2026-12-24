@@ -1,8 +1,8 @@
 import {test,expect,withToken} from '../fixtures.js';
 
 for(const [width,height,lang,head,subsection] of [
-  [320,568,'ru','Упражнения','Упражнения'], // по макетам заголовок — подраздел на всех ширинах
-  [768,1024,'de','Übungen','Übungen'],
+  [320,568,'ru','Тренировки','Упражнения'], // по макетам на телефоне и планшете заголовок — раздел, подраздел выбран в переключателе
+  [768,1024,'de','Trainings','Übungen'],
   [1280,800,'en','Exercises','Exercises'],
 ]){
   test(`UX19 one archive heading with named current subsection · ${width}`,async({page,repo,errors},info)=>{

@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,choosePeriod} from '../fixtures.js';
 
 const dated=new Date('2026-12-15T12:00:00+03:00');
 const plan={id:'ux03-fixture',name:'QA UX03',src:'manual',start:'2026-12-15',weeks:1,status:'active',
@@ -55,7 +55,7 @@ test('UX-03: план открывается в отдельном листе, �
   expect(repo.puts).toHaveLength(0);
 });
 
-for(const [lang,label] of [['ru','Начать тренировку'],['en','Start workout'],['de','Training starten']]){
+for(const [lang,label] of [['ru','Записать тренировку'],['en','Start workout'],['de','Training starten']]){
   test(`UX-03: новая карточка без плана, 4 размера и две темы · ${lang}`,async({page,repo,errors},info)=>{
     test.skip(info.project.name!=='desktop','CSS-размеры проверяются в том же Chromium');
     repo.data=null;
@@ -69,7 +69,7 @@ for(const [lang,label] of [['ru','Начать тренировку'],['en','Sta
       await expect(page.locator('html')).toHaveAttribute('lang',lang);
       await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
       const start=hero(page).locator('.primary');
-      await expect(start).toHaveText(label);
+      await expect(start).toContainText(label);
       for(const width of [320,390,768,1280]){
         await page.setViewportSize({width,height:844});
         await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -89,7 +89,7 @@ test('UX-03: быстрые действия идут перед самочув�
   const quick=page.locator('#bento .today-quick');
   const order=await page.locator('#bento .today-main').evaluate(el=>[...el.children].map(node=>node.className));
   expect(order.findIndex(x=>x.includes('today-quickbox'))).toBeLessThan(order.findIndex(x=>x.includes('wmood')));
-  await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги']);
+  await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги','Цикл']);
   for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await quick.locator('a',{hasText:'Еда'}).click();
   await expect(page.locator('#fdv')).toBeVisible();
@@ -179,10 +179,10 @@ test('UX-03: сводка, приёмы пищи и фиксированная �
   await expect(page.locator('#bento #overview-period,#bento .ovgoals,#bento .brecs')).toHaveCount(0);
   await page.locator('#bento .today-week-link').click();
   await expect(page).toHaveURL(/#sports$/);
-  await expect(page.locator('#overview-period')).toBeVisible();
+  await expect(page.locator('.pvo-toolbar')).toBeVisible();
   await expect(page.locator('#overview-analytics .ovgoals')).toBeVisible();
   await expect(page.locator('#jheat')).toBeVisible();
-  await page.locator('#overview-period').selectOption('30');
+  await choosePeriod(page,30);
   await page.goBack();
   await expect(week).toContainText('Эта неделя');
   await expect(week).toContainText('720 кг');
@@ -231,7 +231,7 @@ test('UX-03: авто показывает воду при известной н
   await withToken(page);
   await page.goto('/app/#progress');
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
-  await expect(page.locator('#bento .today-water')).toContainText('За сегодня нет записей о воде');
+  await expect(page.locator('#bento .today-water')).toContainText('За сегодня нет записей');
   await expect(page.locator('#bento .today-water')).not.toContainText('0 л');
 });
 

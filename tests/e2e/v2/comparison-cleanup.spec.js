@@ -29,7 +29,10 @@ test('Muscle balance follows its own period and a bodyweight exercise counts as 
   await expect(page.locator('#mhint')).toContainText('Баланс за 4 недели');
   await expect(missed).not.toContainText(/пресс/u);
   const panel=page.locator('#mdetail'), grid=page.locator('.mgrid');
-  expect(Math.abs((await panel.boundingBox()).width-(await grid.boundingBox()).width)).toBeLessThanOrEqual(1);
+  // По макету: на широком экране деталь стоит справа от списка, на узком — под ним во всю ширину.
+  const pb=await panel.boundingBox(), gb=await grid.boundingBox();
+  if(page.viewportSize().width>=1024)expect(pb.x).toBeGreaterThan(gb.x+gb.width/3);
+  else expect(Math.abs(pb.width-gb.width)).toBeLessThanOrEqual(1);
   await page.locator('#mper [data-per="7"]').click();
   await expect(page.locator('#mhint')).toContainText('Баланс за неделю');
   await expect(missed).toContainText('пресс');
@@ -51,24 +54,26 @@ test('Sparse Recovery does not reserve a second column or show a filler method c
     const {top,bottom,width}=node.getBoundingClientRect();
     return {top,bottom,width};
   }));
-  expect(b.top).toBeGreaterThanOrEqual(a.bottom);
-  expect(Math.abs(a.width-b.width)).toBeLessThanOrEqual(1);
+  // По макету: «Настроение» и колонка выводов сверху, шкалы сна и энергии — ниже во всю ширину.
+  const [mood,scales]=a.width<b.width?[a,b]:[b,a];
+  expect(scales.top).toBeGreaterThanOrEqual(mood.bottom);
   await expect(page.locator('#recoveryView .rx-method')).toHaveCount(0);
 });
 
 test('Step summary aligns values on desktop',async({page})=>{
   await page.setViewportSize({width:1680,height:900}); await page.goto('/app/?demo#steps');
-  const cells=page.locator('#s_kpi dd');await expect(cells).toHaveCount(3);
+  const cells=page.locator('#s_kpi dd:not(.skpi-sub)');await expect(cells).toHaveCount(3);
   const boxes=await cells.evaluateAll(x=>x.map(el=>el.getBoundingClientRect().top));
   expect(Math.max(...boxes)-Math.min(...boxes)).toBeLessThanOrEqual(1);
 });
 
-test('Nutrition diary uses one ordered column at desktop width',async({page})=>{
+test('Nutrition diary keeps two ordered columns at desktop width',async({page})=>{
   await page.setViewportSize({width:1680,height:900});
   await page.goto('/app/?demo#food');
   const wrap=page.locator('#tab-food .ux-nutrition');await expect(wrap).toBeVisible();
-  const positions=await wrap.evaluate(el=>['.fhead','.fsum','.ux-food-log','.fwater','.fper']
-    .map(q=>{const r=el.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.bottom];}));
-  expect(new Set(positions.map(x=>x[0])).size).toBe(1);
-  for(let i=1;i<positions.length;i++)expect(positions[i][1]).toBeGreaterThanOrEqual(positions[i-1][2]);
+  const [date,summary,log,water,goal,totals]=await wrap.evaluate(el=>['.fdcard','.fcard','.ux-food-log','#fwater','#fgoal','.fper']
+    .map(q=>{const r=el.querySelector(q).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
+  expect(summary.x).toBeCloseTo(date.x,0);expect(totals.right).toBeCloseTo(date.right,0);
+  for(const [above,below] of [[date,summary],[summary,log],[date,water],[water,goal],[goal,totals]])expect(below.y).toBeGreaterThanOrEqual(above.bottom);
+  expect(water.x).toBeGreaterThan(summary.right);
 });
