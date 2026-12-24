@@ -1,8 +1,7 @@
 name: CI
 
+# Отдельного прогона на push в develop/main нет: тот же коммит после слияния проверяют Deploy и Deploy TEST.
 on:
-  push:
-    branches: [develop, main]
   pull_request:
     branches: [develop, main]
   workflow_call:
