@@ -5,7 +5,7 @@ import {getLang} from '../i18n.js';
 // The caller owns navigation and draft identity; this module prepares the view.
 export function createManualWorkoutEditor({
   query:$,getWorkouts,today,loadWatch,renderGymPick,workoutRow,renum,initRows,
-  snapshotEdit,setEditSnapshot,refreshDumbbells,loadDraft,openOv,isMobile,
+  snapshotEdit,setEditSnapshot,refreshDumbbells,loadDraft,openOv,isMobile,programPrefill,
 }){
   return ({w,pre,editId,calendar,opener})=>{
     $('#ov').dataset.mode=editId?'edit':'create';
@@ -13,6 +13,11 @@ export function createManualWorkoutEditor({
     const past=!editId&&getLang()==='ru';
     $('#dt').textContent=editId?'Изменить тренировку':past?'Прошедшая тренировка':workoutFormTitle();
     $('#dsub').hidden=!past;
+    // Переключатель «как в тренировке» по программе; список прошлых тренировок остаётся ниже.
+    const plan=past?programPrefill?.():null,list=$('#fc').closest('label'),gym=$('#fgl').closest('.gymf'),toggle=$('#fprog');
+    toggle.hidden=!plan;$('#fpg').checked=false;$('#fprog_s').textContent=plan?`${plan.title} — упражнения и план`:'';
+    if(getLang()==='ru')list.firstChild.textContent=plan?'Или из прошлой тренировки':'Заполнить как в тренировке';
+    if(plan)toggle.after(list);else gym.before(list);
     $('#fd').value=editId?w.date:calendar?.date??today();
     loadWatch(w);
     const W=getWorkouts();

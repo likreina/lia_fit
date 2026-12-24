@@ -136,3 +136,12 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
 #aform .arow:has(#a_d) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 #aform .arow:has(#a_d) > * { grid-column:auto; min-width:0; }
 #aform .arow:has(#a_d) input { width:100%; min-width:0; }
+/* «Заполнить как в тренировке»: переключатель по дню программы. */
+.full-form-content .top .fprog { display:flex; align-items:center; justify-content:space-between; gap:var(--s2,16px); min-height:var(--tap,44px); margin:0; cursor:pointer; }
+.full-form-content .top .fprog[hidden] { display:none; }
+.fprog small { display:block; color:var(--mute); font-size:var(--fs-13); font-weight:400; }
+.full-form-content .top .fprog input { position:relative; flex:none; appearance:none; width:52px; min-height:0; height:32px; margin:0; padding:0; border:0; border-radius:var(--r-pill); background:var(--line); cursor:pointer; }
+.full-form-content .top .fprog input::before { content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:var(--r-pill); background:var(--on-acc); transition:transform .15s var(--ease); }
+.full-form-content .top .fprog input::after { content:none; }
+.full-form-content .top .fprog input:checked { background:var(--ok); }
+.full-form-content .top .fprog input:checked::before { transform:translateX(20px); }

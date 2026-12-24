@@ -504,11 +504,7 @@ export function openScheduledProgramWorkout(key, date) {
 }
 
 /* ---------- тренировка по программе ---------- */
-function startNext(slot) {
-  const p = activeProgram();
-  if (!p) return;
-  const s = slot || nextSlot(p);
-  if (!s || !pendingPlanSlot(p,s)) return;
+function slotPrefill(p, s) {
   const day = p.days[s.d], title = `Неделя ${s.w} · ${dayName(p, s.d)}`;
   // план тренера и подсказка по нагрузке — раздельно: в поля идёт план, подсказка показывается рядом
   const history = C.WC(), gym = lastGym(history);
@@ -520,6 +516,21 @@ function startNext(slot) {
     // weight from planWorkout is not itself a recommendation for the new reps.
     return {...it, ...(src && normName(src) !== normName(it.ex) ? {src} : {}), plan: {s: pl.s, r: pl.r || it.r, w: assigned ? it.w : null, raw: plan || `${pl.s}×${pl.r}`, ...(pl.sets ? {sets: pl.sets.map(x => ({...x}))} : {})}};
   });
+  return {title, gym, items};
+}
+// «Прошедшая тренировка»: упражнения и план следующего дня программы. Веса — только назначенные тренером.
+export function programPrefill() {
+  const p = activeProgram(), s = p && nextSlot(p);
+  if (!s || !p.days[s.d]) return null;
+  const {title, items} = slotPrefill(p, s);
+  return {title, items: items.map(({plan, rec, ...it}) => { void rec; return {...it, s: plan.s, r: plan.r, w: plan.w}; })};
+}
+function startNext(slot) {
+  const p = activeProgram();
+  if (!p) return;
+  const s = slot || nextSlot(p);
+  if (!s || !pendingPlanSlot(p,s)) return;
+  const {title, gym, items} = slotPrefill(p, s);
   if (C.startLive) { C.startLive(items, {title, gym, prog: {id: p.id, w: s.w, d: s.d}}); return; }
   C.openEd({id: '', date: C.today(), gym: '', items: items.map(({plan, rec, ...it}) => it)}, true, null, nw => progDone({id: p.id, w: s.w, d: s.d}, nw));
   $('#dt').textContent = title;

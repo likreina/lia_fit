@@ -36,7 +36,7 @@ import {initBody,renderBody,openB} from './body-ui.js';
 import {initShare} from './v2/share-sheet.js';
 import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
-import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo,openProgramStart,dayPicks,shareProgramData} from './program-ui.js';
+import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo,openProgramStart,dayPicks,shareProgramData,programPrefill} from './program-ui.js';
 import {allScheduleEntries} from './sport-schedule.js';
 import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './live-ui.js';
 import {createJournalWorkoutActions} from './v2/journal-workout-actions.js';
@@ -153,7 +153,7 @@ const workoutEditor=createWorkoutEditor({
   getStorage:()=>ls,readDraftRaw:()=>localStorage.getItem('lia_draft'),canWrite:()=>canWrite,
   exNames,renderGymPick,tr,t,getLang,profile,isMobile:()=>mob.matches,today:()=>today(),
   openOv,closeOv,dismiss:overlay=>shell.dismiss(overlay),liveActive,openLive,
-  change,record,receipt,flash,RM,stepOf:stepFor,
+  change,record,receipt,flash,RM,stepOf:stepFor,programPrefill:()=>programPrefill(),
   focusCalendarEntry:id=>journalCalendar.focusEntry(id),resetCalendarRoute:()=>{calendarFormRoute=null;},
 });
 const {openEd,openFreshWorkout,startToday,readManualDraft,clearWorkoutDraft,mcMap,wtSeg,limbOf}=workoutEditor;
