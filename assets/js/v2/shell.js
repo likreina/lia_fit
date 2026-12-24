@@ -536,6 +536,8 @@ export function createShell(app) {
       if($('#shellAlerts').getBoundingClientRect().bottom<=top) {
         anchor=tab()==='profile'&&$('#syncPanel').getBoundingClientRect().bottom<=top
           ? $('#pf_body') : $('#main');
+        // On narrow screens #pf_body is display:contents and has no box to measure.
+        if(!anchor.getClientRects().length) anchor=$('#pf_body .pfcard')||$('#main');
       }
     }
     const before=anchor?.getBoundingClientRect().top;

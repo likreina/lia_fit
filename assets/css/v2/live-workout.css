@@ -380,4 +380,4 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lv .ux04 .lv-picks li { display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); padding-block:var(--s1,8px); border-bottom:1px solid var(--line); }
 #lv .ux04 .lv-picks li span { display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
 #lv .ux04 .lv-picks li small { color:var(--mute); font-size:var(--fs-13); }
-#lv .ux04 .lv-picks li button { flex:none; min-width:44px; min-height:44px; border-color:transparent; background:none; color:var(--acc-ink); font-size:var(--fs-20); }
+#lv .ux04 .lv-picks li button { flex:none; min-width:45px; min-height:45px; border-color:transparent; background:none; color:var(--acc-ink); font-size:var(--fs-20); }
