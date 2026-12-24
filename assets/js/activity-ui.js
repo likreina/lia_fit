@@ -2,7 +2,7 @@ import {sportScheduleEntries} from './sport-schedule.js';
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
 import {esc, fmt, num, dLong, dShort} from './core.js';
-import {locale,t,tr} from './i18n.js';
+import {getLang,locale,t,tr} from './i18n.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
 import {saveFromHeader} from './v2/full-form-header.js';
 import {INTERVAL_DEFAULTS, bindIntervalTimer} from './v2/interval-timer.js';
@@ -136,7 +136,7 @@ function finishInterval({n, work, rest, sec}) {
   liveStop(true);
   $('#a_min').value = mmss(sec);
   // Работа, отдых и число раундов хранятся тем же блоком, что и режим «Табата».
-  document.querySelector('[data-wod=tabata]')?.click();
+  document.querySelector('[data-wod=tabata]:not([aria-pressed=true])')?.click();
   for (const [id, v] of [['#a_wn', n || ''], ['#a_wcap', mmss(work)], ['#a_wrest', mmss(rest)]]) if ($(id)) $(id).value = v;
 }
 function liveTick() {
@@ -207,6 +207,8 @@ function renderBlk(a = {}) {
     const L = (a.blocks || []).length ? a.blocks : [{kind: 'intervals', label: 'Бег'}, {kind: 'sets', label: 'Силовые'}];
     h = `<fieldset class="ablk"><legend>Блоки тренировки</legend><ol class="amix" id="a_segs">${L.map(mixRow).join('')}</ol>
       <button type="button" class="link" data-mixadd>+ Блок</button><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
+  } else if (k === 'hiit' && getLang() === 'ru') {
+    h = hiitFields(a.blocks || []);
   } else if (WOD_KINDS.includes(k)) {
     const r = b?.kind === 'rounds' ? b : {mode: 'amrap'};
     h = `<fieldset class="ablk"><legend>Комплекс</legend><div class="chips" id="a_wod" role="group" aria-label="Режим">${WOD.map(([m, n]) => `<button type="button" class="chip" data-wod="${m}" aria-pressed="${m === (r.mode || 'amrap')}">${n}</button>`).join('')}</div>
@@ -233,6 +235,44 @@ function wodFields(m, r = {}) {
   if (m === 'fortime') return `<div class="arow">${fld('Время выполнения', 'a_wcap', r.work ? mmss(r.work) : '', '12:45', '')}${fld('Раундов в комплексе', 'a_wn', r.n || 1, '1')}</div>${task}`;
   if (m === 'tabata') return `<div class="arow">${fld('Работа', 'a_wcap', mmss(r.work || 20), '0:20', '')}${fld('Отдых', 'a_wrest', mmss(r.rest || 10), '0:10', '')}${fld('Циклов', 'a_wn', r.n || 8, '8')}</div>${task}`;
   return `<div class="arow">${fld('Кругов', 'a_wn', r.n, '4')}${fld('Вес, кг', 'a_ww', r.w, '16', 'decimal')}</div><label class="f wfull">Упражнения круга<input id="a_wt" maxlength="160" value="${esc(r.task || '')}" placeholder="Присед 15, отжимания 10, планка 0:40"></label>`;
+}
+// HIIT по макету: «Работа / Отдых / Раундов», упражнения раунда и удержания; режимы комплекса — ниже и по желанию.
+// Новых полей в записи нет: те же блоки rounds (task — упражнения через запятую) и holds.
+let hiitKeep = [];
+const secVal = s => s < 60 ? String(s) : mmss(s);
+const unitFld = (lab, id, val) => `<label class="f">${lab}<span class="funit"><input id="${id}" inputmode="numeric" autocomplete="off" value="${val}"><i aria-hidden="true">с</i></span></label>`;
+const exRow = (name = '') => `<div class="aseg ahx"><label class="f">Упражнение<input class="a_xn" maxlength="60" value="${esc(name)}" placeholder="Берпи"></label><button type="button" class="ghost sm" data-hdel aria-label="Убрать упражнение">✕</button></div>`;
+const hiitHold = x => holdRow(x).replace('data-segdel', 'data-hdel');
+function hiitFields(blocks) {
+  const r = blocks.find(b => b.kind === 'rounds'), held = blocks.find(b => b.kind === 'holds');
+  hiitKeep = blocks.filter(b => b !== r && b !== held);
+  const mode = r?.mode || '', plain = mode ? null : r;
+  return `<fieldset class="ablk ahiit"><legend>Раунды</legend>
+    <div id="a_hp"${mode ? ' hidden' : ''}><div class="arow ahiit3">${unitFld('Работа', 'a_hw', secVal(plain?.work || 30))}${unitFld('Отдых', 'a_hr_', secVal(plain ? plain.rest || 0 : 30))}<label class="f">Раундов<input id="a_hn" inputmode="numeric" autocomplete="off" value="${plain?.n || ''}"></label></div>
+      <div id="a_hx">${plain?.task ? plain.task.split(', ').map(exRow).join('') : ''}</div></div>
+    <div id="a_hh">${(held?.items || []).map(hiitHold).join('')}</div>
+    <div class="ahiit-add"><button type="button" class="link" data-exadd${mode ? ' hidden' : ''}>+ Упражнение в раунде</button><button type="button" class="link" data-hholdadd>+ Удержание</button></div>
+    <div class="chips" id="a_wod" role="group" aria-label="Режим">${WOD.map(([m, n]) => `<button type="button" class="chip" data-wod="${m}" aria-pressed="${m === mode}">${n}</button>`).join('')}</div>
+    <div id="a_wodf">${mode ? wodFields(mode, r) : ''}</div><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
+}
+function collectHiit() {
+  const holds = [];
+  for (const row of document.querySelectorAll('#a_hh .aseg')) { const name = row.querySelector('.a_hn').value.trim(), sec = Math.round(num(row.querySelector('.a_hs').value) || 0); if (sec > 0) holds.push({name: name || 'Удержание', s: sec}); }
+  let rounds = [];
+  if (document.querySelector('#a_wod [aria-pressed=true]')) { const c = collectWod(); if (c.err) return c; rounds = c.blocks; }
+  else {
+    const n = Math.round(num($('#a_hn').value) || 0);
+    const task = [...document.querySelectorAll('#a_hx .a_xn')].map(i => i.value.trim()).filter(Boolean).join(', ').slice(0, 160);
+    if (!n && task) return {err: 'Укажи число раундов', el: $('#a_hn')};
+    if (n) {
+      const tm = el => { const v = el.value.trim(); if (!v) return 0; if (v.includes(':')) return parseTime(v); return /^\d{1,4}$/.test(v) ? +v : null; };
+      const work = tm($('#a_hw')), rest = tm($('#a_hr_'));
+      if (!work) return {err: 'Укажи время работы в секундах или мм:сс', el: $('#a_hw')};
+      if (rest == null) return {err: 'Неверное время отдыха', el: $('#a_hr_')};
+      rounds = [{kind: 'rounds', n, work, rest, ...(task ? {task} : {})}];
+    }
+  }
+  return {blocks: [...rounds, ...(holds.length ? [{kind: 'holds', items: holds}] : []), ...hiitKeep]};
 }
 function collectWod() {
   const m = document.querySelector('[data-wod][aria-pressed=true]')?.dataset.wod || 'amrap', v = id => $('#' + id)?.value.trim() || '';
@@ -280,7 +320,15 @@ function collectMix() {
 function onBlkClick(e) {
   const b = e.target.closest('button'); if (!b) return;
   if ('mixadd' in b.dataset) { $('#a_segs').insertAdjacentHTML('beforeend', mixRow({kind: 'rounds'})); $('#a_segs').lastElementChild.querySelector('select').focus(); sumBlk(); return; }
-  if (b.dataset.wod) { for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); $('#a_wodf').innerHTML = wodFields(b.dataset.wod); sumBlk(); return; }
+  if (b.dataset.wod) {
+    const hiit = !!$('#a_hp'), off = hiit && b.getAttribute('aria-pressed') === 'true'; // в HIIT режим можно снять
+    for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b && !off);
+    $('#a_wodf').innerHTML = off ? '' : wodFields(b.dataset.wod);
+    if (hiit) { $('#a_hp').hidden = !off; document.querySelector('[data-exadd]').hidden = !off; }
+    sumBlk(); return;
+  }
+  if ('exadd' in b.dataset || 'hholdadd' in b.dataset) { const box = 'exadd' in b.dataset ? $('#a_hx') : $('#a_hh'); box.insertAdjacentHTML('beforeend', 'exadd' in b.dataset ? exRow() : hiitHold()); box.lastElementChild.querySelector('input').focus(); sumBlk(); return; }
+  if ('hdel' in b.dataset) { b.closest('.aseg').remove(); sumBlk(); return; }
   const sp = KIND_SPORT[$('#a_type').value];
   if ('segadd' in b.dataset) { $('#a_segs').insertAdjacentHTML('beforeend', segRow(sp)); $('#a_segs').lastElementChild.querySelector('input').focus(); }
   else if ('holdadd' in b.dataset) { $('#a_segs').insertAdjacentHTML('beforeend', holdRow()); $('#a_segs').lastElementChild.querySelector('input').focus(); }
@@ -292,6 +340,7 @@ function onBlkClick(e) {
 function collectBlk() {
   const sp = KIND_SPORT[$('#a_type').value], k0 = $('#a_type').value;
   if (k0 === 'mixed') return collectMix();
+  if (k0 === 'hiit' && $('#a_hp')) return collectHiit();
   if (WOD_KINDS.includes(k0)) return collectWod();
   if (segSport(sp)) {
     const chosenStyle = $('#a_style')?.value, items = [];
@@ -326,7 +375,11 @@ function sumBlk() {
   if (c.err || !c.blocks.length) { out.textContent = ''; return; }
   const t = totals({sport: sp, blocks: c.blocks});
   if (k0 === 'mixed') { out.textContent = `${c.blocks.length} ${c.blocks.length === 1 ? 'блок' : c.blocks.length < 5 ? 'блока' : 'блоков'} · итого ${fmtDur(t.dur, sp)}`; return; }
-  if (WOD_KINDS.includes(k0)) { out.textContent = wodText(c.blocks[0]); return; }
+  if (WOD_KINDS.includes(k0)) {
+    const r = c.blocks[0];
+    out.textContent = r.mode ? wodText(r) : r.kind === 'rounds' ? `${r.n} × ${mmss(r.work)}${r.rest ? `, отдых ${mmss(r.rest)}` : ''}` : '';
+    return;
+  }
   out.textContent = segSport(sp) ? [t.m ? `Итого ${fmtDist(t.m, sp)}` : '', t.dur ? `за ${mmss(t.dur)}` : '', t.pace ? `темп ${mmss(t.pace)} ${sp === 'swim' ? 'на 100 м' : 'мин/км'}` : ''].filter(Boolean).join(' · ')
     : sp === 'combat' ? `Итого ${mmss(t.dur)} с отдыхом` : `Итого ${mmss(t.hold)} в удержаниях`;
 }

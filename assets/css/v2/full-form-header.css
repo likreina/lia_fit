@@ -145,3 +145,14 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
 .full-form-content .top .fprog input::after { content:none; }
 .full-form-content .top .fprog input:checked { background:var(--ok); }
 .full-form-content .top .fprog input:checked::before { transform:translateX(20px); }
+
+/* HIIT по макету: «Работа / Отдых / Раундов» в ряд, единица «с» внутри поля, добавления ссылками. */
+#aform .ahiit .ahiit3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#aform .ahiit .ahiit3 .f { grid-column:auto; min-width:0; }
+.ahiit .funit { position:relative; display:block; }
+.ahiit .funit input { width:100%; min-width:0; }
+.ahiit .funit i { position:absolute; inset-inline-end:var(--s2,16px); inset-block:0; display:flex; align-items:center; font-style:normal; color:var(--mute); pointer-events:none; }
+.ahiit .ahx { grid-template-columns:1fr 44px; margin-block-start:var(--s1,8px); }
+.ahiit #a_hh .aseg { margin-block-start:var(--s1,8px); }
+.ahiit-add { display:flex; flex-wrap:wrap; column-gap:var(--s2,16px); }
+#aform .ahiit-add .link { min-height:var(--tap,44px); padding-inline:0; border:0; background:transparent; color:var(--acc); }
