@@ -96,7 +96,8 @@ export function dayKind(c, iso, today) {
     if (iso >= p.start && iso <= end && (p.end || iso <= today || p === c.periods[c.periods.length - 1])) return 'period';
   }
   const pr = predict(c, today);
-  if (!pr || iso < today) return null;
+  // прошедшие дни размечаются только внутри текущего цикла; при задержке окно не показывается
+  if (!pr || (iso < today && (pr.late || iso < c.periods[c.periods.length - 1].start))) return null;
   // будущие циклы: повторяем прогноз на 3 цикла вперёд
   for (let k = 0; k < 3; k++) {
     const ns = addD(pr.next, k * pr.len), ne = addD(ns, pr.plen - 1), ov = addD(ns, -14);

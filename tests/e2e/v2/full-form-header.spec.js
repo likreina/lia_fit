@@ -1,7 +1,7 @@
 import {test,expect,withToken,workoutAction} from '../fixtures.js';
 
 for(const [lang,title,save,close] of [
-  ['ru','Тренировка','Сохранить','Закрыть'],
+  ['ru','Прошедшая тренировка','Сохранить','Закрыть'],
   ['en','Workout','Save','Close'],
   ['de','Training','Speichern','Schließen'],
 ]) for(const theme of ['light','dark']){

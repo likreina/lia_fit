@@ -4,7 +4,7 @@ import {mySports,sportOf,KIND_SPORT} from '../session.js';
 import {allScheduleEntries} from '../sport-schedule.js';
 import {journalKey,journalPresentation,renderJournalRows,recordSeconds,weekRange,weekSummary} from './journal-list-ui.js';
 import {journalCivilWeek,projectJournalWeeks} from './journal-week-groups.js';
-import {journalMonthSelect,journalSportSelect} from './journal-filters.js';
+import {journalMonthSelect,journalPeriodPicker,journalSportSelect} from './journal-filters.js';
 import {journalCalendarAddress} from './journal-calendar-ui.js';
 
 export const JOURNAL_PREVIEW_WEEKS=2;
@@ -29,6 +29,7 @@ export function renderJournalPanel({query:$,setHTML,workouts:W,profile:PR,jSp,jA
   const ALL=[...(jSp==='all'||jSp==='strength'?sorted:[]),...(jSp==='strength'?[]:AC.filter(a=>jSp==='all'||a._sp===jSp))].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   const jl=ALL.filter(w=>(!jf||w.date>=jf)&&(!jt||w.date<=jt));
   journalMonthSelect($('#jmonth'),ALL,jf,jt,jAll?'':String(typeof today==='function'?today():today||'').slice(0,7));
+  journalPeriodPicker($('#jpick'),ALL,jf,jt,String(typeof today==='function'?today():today||''));
   const filterKey=jSp+'|'+jf+'|'+jt;
   if(openFor!==filterKey){openFor=filterKey;openWeeks=JOURNAL_PREVIEW_WEEKS;}
   const weekOf=w=>journalCivilWeek(w.date)?.start??'';

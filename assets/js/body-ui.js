@@ -3,7 +3,7 @@ import {esc,num,fmt,dShort,dLong,dAxis,plural,MEAS_MAIN,MEAS_EXTRA,MEAS_KEYS} fr
 import {digest} from './summary.js';
 import {periodSummary} from './nutrition.js';
 import {wellnessText as text} from './v2/wellness-copy.js';
-import {t,tr} from './i18n.js';
+import {t,tr,getLang} from './i18n.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -30,7 +30,7 @@ function renderBA(L,pf,pt){const P=L.filter(m=>m.date>=pf&&m.date<=pt),el=$('#bb
   const f=rows.reduce((m,r)=>r.fd<m?r.fd:m,rows[0].fd),t=rows.reduce((m,r)=>r.td>m?r.td:m,rows[0].td),dg=digest(C.W(),C.B(),C.M(),C.MC(),f,t),FS=periodSummary(C.FD(),C.WA(),f,t,null);
   const d=v=>{const x=Math.round(v*10)/10;return `${x>0?'+':x<0?'−':''}${fmt(Math.abs(x))}`};
   el.hidden=false;
-  C.setHTML(el,`<div class="bbah"><h3 id="bbah">До и после</h3><span class="note">${esc(dShort(f))} → ${esc(dShort(t))}</span></div>
+  C.setHTML(el,`<div class="bbah"><h3 id="bbah">До и после</h3><span class="note">${esc(dShort(f))} → ${esc(dShort(t))}</span>${getLang()==='ru'?`<button type="button" class="ghost sm" data-sharing="ba" data-from="${esc(f)}" data-to="${esc(t)}">Поделиться</button>`:''}</div>
     <ul class="bbat">${rows.map(r=>`<li><span>${esc(r.t)}</span><b class="n">${esc(fmt(r.from))} → ${esc(fmt(r.to))} ${esc(r.u)}</b><small class="n ${r.to<r.from?'up':r.to>r.from?'down':''}">${esc(d(r.to-r.from))}</small></li>`).join('')}</ul>
     <dl class="bbast"><div><dt>тренировок</dt><dd class="n">${dg.workouts}</dd></div>
       <div><dt>сила в среднем${dg.avgN?` · ${dg.avgN} из ${dg.avgOf} ${plural(dg.avgOf,'упражнения','упражнений','упражнений')}`:''}</dt><dd class="n ${dg.avgPct>0?'up':dg.avgPct<0?'down':''}">${dg.avgPct!=null?esc(C.pctT(dg.avgPct)):'—'}</dd></div>
@@ -105,22 +105,29 @@ function initMoreMeasurements(){
   close.onclick=()=>sheet.close();
   sheet.addEventListener('close',()=>{if(!trigger.hidden&&trigger.getClientRects().length)trigger.focus({preventScroll:true})});
 }
+// По макету «Новый замер»: в пустых полях серым — значения прошлого замера.
+function showPrevious(edit){
+  const list=edit?[]:[...C.B()].filter(x=>x.date<=($('#b_d').value||C.today())).sort((a,b)=>a.date<b.date?1:-1);
+  const fields=[...mainFields,...MEAS_EXTRA.map(([k])=>['bx_'+k,k])];
+  for(const [id,k] of fields){const prev=list.find(x=>x[k]!=null);$('#'+id).placeholder=prev?fmt(prev[k]):''}
+  $('#bprev').textContent=list[0]?t('Серым — прошлый замер {0}. Можно записать только вес.',dLong(list[0].date)):tr('Заполняй только то, что есть: можно записать один вес без замеров.');
+}
 export function openB(m){bEdit=m||null;$('#bvt').textContent=m?'Изменить замер':'Новый замер';
   $('#b_d').value=m?m.date:C.today();for(const [id,k] of mainFields)$('#'+id).value=m&&m[k]!=null?fmt(m[k]):'';
   for(const [k] of MEAS_EXTRA)$('#bx_'+k).value=m&&m[k]!=null?fmt(m[k]):'';$('#bmore').open=!!m&&MEAS_EXTRA.some(([k])=>m[k]!=null);
-  $('#b_n').value=m?.n||'';$('#berr').textContent='';C.openOv($('#bv'));(C.mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
+  $('#b_n').value=m?.n||'';$('#berr').textContent='';showPrevious(m);C.openOv($('#bv'));(C.mob.matches?$('#bvt'):$('#b_w')).focus({preventScroll:true})}
 export function initBody(ctx){C=ctx;
 initMoreMeasurements();
 const sheet=$('#bv'),form=$('#bform'),note=$('#b_n').closest('label'),extra=$('#bmore');
 sheet.classList.add('ds','ux-measurement-editor');
 form.querySelector('.bform').classList.add('ux-measurement-main');
 $('#b_d').closest('label').classList.add('ux-measurement-date');
-note.classList.add('ux-measurement-note');extra.after(note);
+note.classList.add('ux-measurement-note');extra.before(note);
 const fields=document.createElement('div'),footer=form.querySelector('.dfoot');
 fields.className='ux-measurement-fields';
 const content=[...form.children].filter(el=>el!==footer&&!el.matches('#bvt,.x'));
 footer.before(fields);fields.append(...content);
-for(const [id] of mainFields)$('#'+id).removeAttribute('placeholder');
+$('#b_d').addEventListener('change',()=>{if(!bEdit)showPrevious(null)});
 const cancel=$('#bcancel');form.querySelector('[type=submit]').after(cancel);
 
 const period=$('#bper'),empty=document.createElement('section'),hint=document.createElement('p');
@@ -144,7 +151,7 @@ select.addEventListener('change',()=>presets.querySelector(`[data-bp="${select.v
 $('#ball').addEventListener('click',e=>{e.currentTarget.closest('.brec').classList.add('all')});
 $('#bper').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(!b)return;bPer=b.dataset.bp;try{localStorage.setItem('lia_bper',bPer)}catch(x){}delete $('#bw').dataset.drawn;renderBody()});
 for(const id of ['bp_f','bp_t'])$('#'+id).addEventListener('change',()=>{bpF=$('#bp_f').value;bpT=$('#bp_t').value;delete $('#bw').dataset.drawn;renderBody()});
-$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}, см<input autocomplete="off" id="bx_${k}" inputmode="decimal"></label>`).join('');
+$('#bextra').innerHTML=MEAS_EXTRA.map(([k,t])=>`<label class="f">${esc(t)}<span class="bunit"><input aria-label="${esc(t)}, см" autocomplete="off" id="bx_${k}" inputmode="decimal"><i aria-hidden="true">см</i></span></label>`).join('');
 $('#badd').onclick=()=>openB(null);$('#bcancel').onclick=()=>C.dismiss($('#bv'));
 $('#btb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.bopen!=null){const open=t.closest('tr').classList.toggle('open');t.setAttribute('aria-expanded',String(open));return}

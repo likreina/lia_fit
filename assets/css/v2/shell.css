@@ -92,7 +92,9 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #workoutDetailActions #routeMore { min-width:var(--tap); min-height:var(--tap); }
 #workoutDetailActions #routeMenu { inset-inline-end:0; }
 #leave { margin:auto; padding:var(--s3); max-width:min(400px,92vw); border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
-#leave form { display:flex; flex-wrap:wrap; gap:var(--s1); margin-top:var(--s2); }
+#leave form { display:flex; flex-direction:column; gap:var(--s1); margin-top:var(--s2); }
+#leave .leave-go { border-color:transparent; background:none; color:var(--acc-ink); }
+@media (max-width:599px) { #leave { width:100%; max-width:100%; margin:auto 0 0; border-radius:var(--rl); } }
 #leave::backdrop { background:var(--scrim); }
 #syncPanel { margin-block:16px; }
 #syncStatus { overflow-wrap:anywhere; }
@@ -841,3 +843,105 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #sectionHead.profsub .sectionRow > #routeBack { flex:0 0 100%; justify-content:flex-start; text-align:start; font-size:var(--body); color:var(--acc-ink); }
 #sectionHead.profsub #subnav { display:none; }
 #sectionHead.profsub .sectionRow { margin-block-end:var(--s2,16px); }
+
+/* «Программы · Desktop» по макету: активная карточка и колонка справа, дни по две в ряд. */
+#sectionHead .sectionRow > #progAddHead { min-height:44px; margin-inline-start:auto; padding:0 var(--s2); border:1px solid var(--ink); border-radius:var(--r); font-size:var(--body); }
+#sectionHead .sectionRow > #progAddHead[hidden] { display:none; }
+@media (width >= 1024px) {
+  #tab-program .pgtop { display:grid; grid-template-columns:minmax(0,2.02fr) minmax(0,1fr); gap:var(--s3); align-items:start; }
+  #tab-program .pgtop > *, #tab-program .pgaside { min-width:0; margin:0; }
+  #tab-program .pgaside { display:grid; gap:var(--s3); }
+  #tab-program .pgaside .panel { margin:0; border:0; border-radius:var(--rl); }
+  #tab-program .pgaside h3 { margin:0 0 var(--s1); font-size:var(--fs-17); }
+  #tab-program .pghow .note { margin:0; }
+  #tab-program .pgtop:has(.pgfin[open]) { grid-template-columns:minmax(0,1fr); }
+  #tab-program .pgwide .pghr { display:flex; align-items:flex-start; gap:var(--s2); }
+  #tab-program .pgwide .pghr > div:first-child { flex:1; min-width:0; }
+  #tab-program .pgwide .pgprog { display:block; margin:0; text-align:end; }
+  #tab-program .pgwide .pgprog b span { display:block; font-size:var(--fs-20); }
+  #tab-program .pgwide .pgprog small { color:var(--mute); font-size:var(--caption); font-weight:400; }
+  #tab-program .pgwide .pgbar { display:block; width:100%; height:6px; border-radius:var(--rs); background:var(--line); overflow:hidden; }
+  #tab-program .pgwide .pgbar i { display:block; height:6px; background:var(--ink); }
+  #tab-program .pgwide .pgweeks li { flex-direction:column; min-height:64px; line-height:var(--section); }
+  #tab-program .pgwide .pgweeks small { color:var(--mute); font-weight:400; }
+  #tab-program .pgwide .pgweeks li.done small { color:var(--card); }
+  #tab-program .pgwide .pgweeks li.cur small { color:var(--acc-ink); }
+  #tab-program .pgdonecard .pgfin { margin:0; padding:0; border:0; background:none; }
+  #tab-program .pgdonecard .pgfin > summary { display:block; list-style:none; padding:0; }
+  #tab-program .pgdonecard .pgfin > summary::after { content:none; }
+  #tab-program .pgdonecard .pgfin > summary > span { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--s1); }
+  #tab-program .pgdonecard .pgfw { color:var(--mute); }
+  #tab-program .pgdonecard .pgfd { grid-column:1 / -1; padding-block-end:var(--s1); border-block-end:1px solid var(--line); color:var(--mute); font-size:var(--caption); }
+  #tab-program .pgdonecard .pgfo { grid-column:1 / -1; display:flex; align-items:center; min-height:44px; padding-inline-start:var(--s2); color:var(--acc-ink); font-weight:600; }
+  #tab-program .pgdgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-block:var(--s3); }
+  #tab-program .pgdcard { margin:0; border:1px solid transparent; border-radius:var(--rl); }
+  #tab-program .pgdcard.cur { border-color:var(--acc); }
+  #tab-program .pgdh { display:flex; justify-content:space-between; align-items:baseline; gap:var(--s1); }
+  #tab-program .pgdh h3 { margin:0; font-size:var(--fs-17); }
+  #tab-program .pgdh span { color:var(--mute); }
+  #tab-program .pgdcard ol { margin:var(--s0) 0 0; padding:0; list-style-position:inside; }
+  #tab-program .pgdcard li { display:list-item; padding:var(--s1) 0; border-block-end:1px solid var(--line); }
+  #tab-program .pgdcard li:last-child { border-block-end:0; }
+  #tab-program .pgdcard li > b { float:right; font-weight:400; }
+  #tab-program:has(.pgtop) #pg_import:not([open]) { display:none; }
+}
+
+/* «Проверка истории»: счётчики, варианты строками, кнопки столбиком. */
+.history-review-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); margin:0 0 var(--s2,16px); }
+.history-review-tiles div { display:flex; flex-direction:column-reverse; padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); }
+.history-review-tiles dt { color:var(--mute); font-size:var(--fs-13); }
+.history-review-tiles dd { margin:0; font-size:var(--section); font-weight:700; }
+#historyReview .history-review-options { border:0; padding:0; margin-inline:0; }
+#historyReview .history-review-options label { display:flex; align-items:center; gap:var(--s1,8px); min-height:var(--tap,44px); }
+#historyReviewBody > .acts { display:flex; flex-direction:column-reverse; align-items:stretch; gap:var(--s0,4px); }
+#historyReviewBody > .acts button { min-height:var(--tap,44px); }
+#historyReviewBody > .acts [data-history=close] { border-color:transparent; background:none; color:var(--acc-ink); }
+#historyReview .history-review-groups button { border-color:var(--line); }
+
+/* Первый запуск и скелетон «Сегодня». */
+#ovtoday .firstrun { text-align:center; display:grid; justify-items:center; gap:var(--s1,8px); padding-block:var(--s2,16px); }
+#bento .firstrun img { inline-size:56px; block-size:56px; border-radius:var(--r); }
+#bento .firstrun .ovpt { margin:var(--s1,8px) 0 0; font-size:var(--section); font-weight:700; color:var(--ink); }
+#bento .firstrun p { margin:0 0 var(--s1,8px); color:var(--mute); }
+#bento .firstrun ul { list-style:none; margin:0; padding:0; inline-size:100%; display:grid; gap:var(--s1,8px); }
+#bento .firstrun li { display:grid; }
+#bento .firstrun li button { display:grid; grid-template-columns:minmax(0,1fr) auto; justify-items:start; align-content:center; column-gap:var(--s1,8px); min-height:var(--tap,44px); padding:var(--s1,8px) var(--s2,16px); border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--ink); text-align:start; white-space:normal; }
+#bento .firstrun li button.primary { background:var(--acc); color:var(--on-acc); }
+#bento .firstrun .fr-t { grid-column:1; font-weight:600; }
+#bento .firstrun .fr-n { grid-column:1; font-size:var(--fs-13); font-weight:400; }
+#bento .firstrun .fr-a { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:var(--fs-13); }
+#bento .firstrun li button.primary { min-height:56px; border-color:var(--acc); }
+#bento .firstrun .fr-desk { display:none; }
+#bento .firstrun .fr-more { display:flex; flex-wrap:wrap; justify-content:center; gap:0 var(--s2,16px); }
+#bento .firstrun .fr-more button { min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--mute); text-decoration:underline; }
+#bento .firstrun .fr-more a { color:var(--mute); font-weight:400; text-decoration:underline; }
+#bento .firstrun a { min-height:var(--tap,44px); display:inline-flex; align-items:center; gap:var(--s0,4px); color:var(--acc-ink); font-weight:600; }
+@media(min-width:1280px) {
+  #bento .firstrun ul { grid-template-columns:repeat(3,minmax(0,1fr)); max-inline-size:640px; }
+  #bento .firstrun li button { grid-template-columns:minmax(0,1fr); gap:var(--s1,8px); align-content:start; }
+  #bento .firstrun .fr-a { grid-column:1; grid-row:auto; justify-self:start; padding:var(--s0,4px) var(--s2,16px); border:1px solid var(--ink); border-radius:var(--r); }
+  #bento .firstrun li button.primary { background:var(--card); color:var(--ink); }
+  #bento .firstrun li button.primary .fr-a { border-color:var(--acc); background:var(--acc); color:var(--on-acc); }
+  #bento .firstrun .fr-desk { display:inline; }
+  #bento .firstrun .fr-phone { display:none; }
+}
+#bento .skel i { display:block; block-size:var(--s2,16px); margin-block:var(--s1,8px); border-radius:var(--r); background:var(--soft); }
+#bento .skel i.big { block-size:56px; }
+.offbar { margin:var(--s1,8px) var(--s2,16px); padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); color:var(--ink); font-size:var(--fs-13); }
+.offbar[hidden] { display:none; }
+
+/* «Проверь программу», «Фото прогресса», «До и после» по макетам. */
+#pgv .pgok { margin:var(--s1,8px) 0; padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); color:var(--ink); font-weight:600; }
+#pgv .pgok[hidden] { display:none; }
+#camv .camfoot { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); }
+#camv .camfoot button { min-height:var(--tap,44px); }
+#camv .camfoot .lnk { align-self:flex-start; }
+#ph_cmp .phtiles { display:flex; gap:var(--s1,8px); margin:var(--s1,8px) 0; }
+#ph_cmp .phtiles div { flex:1; display:flex; flex-direction:column-reverse; padding:var(--s1,8px); border-radius:var(--r); background:var(--soft); }
+#ph_cmp .phtiles dt { color:var(--mute); font-size:var(--fs-13); }
+#ph_cmp .phtiles dd { margin:0; font-weight:700; }
+#ph_cmp .phpicks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+#ph_cmp .phpicks select { min-height:var(--tap,44px); inline-size:100%; }
+@media(max-width:599px) {
+  #pgform .dfoot .acts { display:flex; flex-direction:column-reverse; align-items:stretch; inline-size:100%; }
+}

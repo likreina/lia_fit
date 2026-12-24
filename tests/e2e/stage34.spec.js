@@ -41,6 +41,7 @@ test.describe('профиль, сводка, программы', () => {
     await expect(page.locator('#ovsum')).toHaveCount(0);
     await page.goto('/app/#journal');
     await page.locator('.jfilt summary').click();
+    await page.locator('#jpick [data-jpm="custom"]').click();
     await page.locator('#jf').fill('2026-10-01');
     await page.locator('#jt').fill('2026-10-31');
     await page.locator('#jsum').click();
@@ -503,6 +504,8 @@ test('тренировка: отдельный шаг веса, точный р�
   await page.locator('#lv_title').click();
   await page.locator('.lvwatch summary').click();
   await page.locator('#lv_kc').fill('320');
+  // на телефоне настройки — шторка поверх экрана: закрываем перед «Завершить»
+  await page.keyboard.press('Escape');
   // тренировка началась 16-го и закончилась после полуночи — записывается 16-м
   await page.clock.fastForward('40:00');
   await confirmLiveWorkout(page);

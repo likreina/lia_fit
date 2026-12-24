@@ -1,3 +1,4 @@
+import {reportPdf} from './pdf-report.js';
 import {test, expect, withToken} from './fixtures.js';
 import {assistance} from '../fixtures/assistance.js';
 
@@ -10,12 +11,7 @@ for (const w of [25, 30, 35]) test('B02 · помощь ' + w + ' кг в пла
   await page.locator('[data-pgtab=res]:visible').click();
   const fact = page.locator('.pgfact:visible').first();
   await expect(fact).toContainText('Подходов по плану: ' + (w > 30 ? 0 : 2) + ' из 2');
-  const print = await page.locator('.pgres [data-ppdf]').first().evaluate(button => {
-    let html = '';
-    window.open = () => ({document: {open() {}, write(s) { html += s; }, close() {}}, focus() {}, print() {}});
-    button.click();
-    return new DOMParser().parseFromString(html, 'text/html').body.textContent;
-  });
+  const print = (await reportPdf(page, page.locator('.pgres [data-ppdf]').first())).text.replace(/\s+/g, ' ');
   for (const text of [await fact.innerText(), print]) {
     expect(text).not.toContain('с весом ниже плана');
     expect(text.includes('Подходов с помощью выше плана — 2')).toBe(w > 30);

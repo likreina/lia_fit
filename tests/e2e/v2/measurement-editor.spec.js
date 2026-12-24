@@ -48,7 +48,7 @@ for(const [lang,theme,width,height] of [['ru','dark',320,568],['en','light',390,
     expect(head.x>=close.x+close.width||head.x+head.width<=close.x).toBe(true);
     expect(Math.abs(wBox.y-aBox.y)).toBeLessThanOrEqual(1);
     expect(Math.abs(dBox.width-sBox.width)).toBeLessThanOrEqual(1);
-    expect(nBox.y).toBeGreaterThan(moreBox.y);
+    expect(moreBox.y).toBeGreaterThan(nBox.y); // порядок по макету «Новый замер»
     for(const b of [dBox,wBox,aBox,nBox,moreBox,sBox,close]){
       expect(Math.min(b.width,b.height)).toBeGreaterThanOrEqual(44);
     }

@@ -12,7 +12,7 @@ test('UX-03: шкалы открываются без записи, сохран
   await more.focus();
   await page.keyboard.press('Enter');
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[data-wsc]')).toHaveCount(12);
+  await expect(sheet.locator('[data-wsc]')).toHaveCount(16); // с настроением по макету
   const good = sheet.locator('[data-wsc="sleep"][data-v="3"]');
   await good.click();
   await page.keyboard.press('Escape');

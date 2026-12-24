@@ -68,7 +68,7 @@ for (const file of OCR_ASSETS) {
 }
 const ocrVersion = ocrHash.digest('hex').slice(0, 16);
 const tmp = `${out}/.js`;
-await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js'], bundle: true, splitting: true, format: 'esm', minify: true,
+await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2022', charset: 'utf8', outdir: tmp, chunkNames: 'chunk-[hash]', legalComments: 'none', logLevel: 'warning'});
 await rm(`${out}/assets/js`, {recursive: true});
 for (const file of await walk(tmp)) {

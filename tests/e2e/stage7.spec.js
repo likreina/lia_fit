@@ -52,10 +52,12 @@ test('поделиться тренировкой: текст с упражне�
   await page.goto('/app/#journal');
   await page.locator('#wk [data-card]').first().click();
   await (await workoutAction(page,'[data-share]')).click();
+  await page.locator('#shareSheet [data-format="text"]').click();
+  await page.locator('#shareSheet [data-act="share"]').click();
   await expect(page.locator('.msg').first()).toContainText('скопирован');
   const txt = await page.evaluate(() => navigator.clipboard.readText());
-  expect(txt).toMatch(/^Тренировка /);
-  expect(txt).toContain('•');
+  expect(txt).toMatch(/^STREBIVO · Тренировка /);
+  expect(txt).toMatch(/\n1\. .+ — /);
 });
 
 test('вес и замеры: блок «До и после» с силой за тот же период', async ({page, repo, errors}) => {

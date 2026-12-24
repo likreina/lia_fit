@@ -25,7 +25,7 @@ for(const seeded of [true,false]) test(`Today suggestion keeps the active draft 
   if(seeded){
     await expect(page.locator('#ov')).toBeHidden();
     await page.getByRole('button',{name:'Продолжить черновик',exact:true}).click();
-    await expect(page.locator('#dt')).toHaveText('Тренировка');
+    await expect(page.locator('#dt')).toHaveText('Прошедшая тренировка');
     await expect(page.locator('#rows .exn').first()).toHaveValue(draftName);
     await expect(page.locator('#rows .fw').first()).toHaveValue('11');
     await expect(page.locator('#fd')).toHaveValue('2026-12-11');

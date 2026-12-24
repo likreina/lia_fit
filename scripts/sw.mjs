@@ -8,6 +8,11 @@
 export const CACHE_PREFIX = 'lia-';
 export const TEST_PREFIX = 'liat-';
 
+// Последний запасной ответ без сети, когда страницы в кэше нет (например, браузер его очистил).
+const NO_NET = '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Нет интернета — STREBIVO</title>'
+  + '<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:light-dark(#f5f5f5,#101010);color:light-dark(#111111,#f5f0f3);font:400 15px/1.45 system-ui,sans-serif}h1,p{margin:0;max-width:360px}a{display:grid;place-items:center;width:100%;max-width:360px;min-height:48px;border-radius:8px;background:#d62d20;color:#fff;font-weight:600;text-decoration:none}</style>'
+  + '<h1>Нет интернета</h1><p>Дневник работает и без сети: тренировки и еда сохранятся на устройстве и отправятся, когда появится связь. Поиск продуктов и залов пока недоступен.</p><a href="">Продолжить без сети</a></html>';
+
 export function swSource(v, files, {test = false, ocrVersion = '', ocrAssets = []} = {}) {
   const pre = test ? TEST_PREFIX : CACHE_PREFIX;
   return `// Сгенерировано scripts/build.js — версия ${v}${test ? ' (тестовая)' : ''}
@@ -54,7 +59,8 @@ self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate') {
     // страницы — сначала сеть (свежая версия), без сети — из кэша
     e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match(u.pathname.includes('/app/') ? 'app/' : './'))));
+      .catch(() => caches.match(e.request).then(r => r || caches.match(u.pathname.includes('/app/') ? 'app/' : './'))
+      .then(r => r || new Response(${JSON.stringify(NO_NET)}, {headers: {'content-type': 'text/html; charset=utf-8'}}))));
     return;
   }
   // файлы с версией в адресе не меняются — сначала кэш; загруженные по требованию тоже кладём в кэш

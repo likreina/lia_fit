@@ -33,7 +33,7 @@ for(const theme of ['light','dark']){
     await page.locator('#routeBack').click();
     await expect(page.locator('#wk [data-card="'+record.id+'"]')).toBeFocused();
     await page.locator('.jfilt > summary').click();
-    await expect(page.locator('#jf')).toBeVisible();
+    await expect(page.locator('#journalPeriodSheet')).toBeVisible();
     expect(repo.puts).toHaveLength(0);
   });
 }
@@ -157,8 +157,10 @@ test('Закрытие карточки сохраняет фильтр, зад�
   await page.goto('/app/#journal?startDate=2026-12-12');
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
   const row=page.locator('#wk [data-card="'+record.id+'"]');
+  await page.locator('.jfilt > summary').click();
   await page.locator('#jf').fill('2026-12-13');
   await expect(page).toHaveURL(/startDate=2026-12-13/);
+  await page.keyboard.press('Escape');
   await row.click();
   await expect(page.locator('#jf')).toBeHidden();
   await page.locator('#routeBack').click();

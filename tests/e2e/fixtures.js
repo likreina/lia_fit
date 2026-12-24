@@ -107,6 +107,7 @@ export async function openProfileActions(page) {
 // Архивная шапка журнала оставляет одну основную кнопку; старт — в меню.
 export async function startJournalWorkout(page) {
   const start = page.locator('#jlive');
+  const free = async () => { if (await page.locator('#bypr_free').isVisible()) await page.locator('#bypr_free').click(); }; // в режиме «по программе» сначала окно выбора дня
   if (!(await start.isVisible())) {
     const menu = page.locator('#tab-journal .jhead .xmore summary');
     if (!(await menu.isVisible())) await page.locator('#journalMore').click(); // действия журнала спрятаны за «⋯» в шапке
@@ -114,6 +115,7 @@ export async function startJournalWorkout(page) {
   }
   await expect(start).toBeVisible();
   await start.click();
+  await free();
 }
 
 // Команды карточки на компьютере — в её шапке; на телефоне прежние кнопки.

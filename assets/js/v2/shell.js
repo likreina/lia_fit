@@ -26,6 +26,7 @@ const workoutSnapshot = root => JSON.stringify([
 ]);
 const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 
+const MORE = '<svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg>';
 export function createShell(app) {
   const head = $('#sectionHead'), sub = $('#subnav');
   const subLinks = $('#subw');
@@ -162,7 +163,8 @@ export function createShell(app) {
     head.classList.toggle('exdetail',exercise);
     if (profSub) $('#routeBack').textContent = '‹ '+tr('Профиль');
     more.hidden = activity || (!nested&&!splitWorkout);
-    more.textContent = workout && desktop.matches ? tr('Ещё')+' ⋯' : '⋯';
+    more.innerHTML = MORE;
+    if (workout && desktop.matches) more.prepend(tr('Ещё')+' ');
     $('#routeHelp').hidden = $('#routeTheme').hidden = splitWorkout;
     $('#routeCloseWorkout').hidden = !splitWorkout;
     $('#a_save').hidden = !activity || $('#aform').hidden;
@@ -175,6 +177,8 @@ export function createShell(app) {
     // «Дневник питания · Desktop»: свой заголовок, день под ним и кнопка справа.
     const diary = !nested && t==='food' && desktop.matches;
     $('#foodSub').hidden = $('#foodAddHead').hidden = !diary;
+    const progHead = !nested && t==='program' && desktop.matches;
+    $('#progSub').hidden = $('#progAddHead').hidden = !progHead;
     const recipeHead = !nested && t==='recipes' && desktop.matches;
     $('#recipeAddHead').hidden = !recipeHead || !document.querySelector('#frec [data-rnew]');
     placeAdd(t);
@@ -491,6 +495,7 @@ export function createShell(app) {
   function confirmExit(action) {
     if(leave.open) return;
     pendingExit=action;
+    $('#leaveText').textContent=tr(stack.at(-1)==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
     leave.returnValue='stay';
     leave.showModal();
   }

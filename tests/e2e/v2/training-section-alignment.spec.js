@@ -13,7 +13,8 @@ test('Programs and exercise search align with their route title at narrow and wi
     await page.setViewportSize({width,height:900});
     const title=await page.locator('#sectionTitle').boundingBox();
     const mode=await page.locator('#pg_mode').boundingBox();
-    const card=await page.locator('#pg_body > .pghead').boundingBox();
+    const card=await page.locator('#pg_body .pghead').boundingBox(); // на компьютере карточка стоит в левой колонке
+    await expect(page.locator('#pg_body')).not.toContainText('undefined');
     expect(Math.abs(mode.x-card.x)).toBeLessThanOrEqual(2);
     if(width>=1024) expect(Math.abs(title.x-card.x)).toBeLessThanOrEqual(2);
     expect(card.x+card.width).toBeLessThanOrEqual(width);

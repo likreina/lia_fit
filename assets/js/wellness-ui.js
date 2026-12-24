@@ -6,6 +6,7 @@ import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js'
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
 import {touchLocal} from './vault.js';
 import {recoveryFacts} from './v2/recovery-facts.js';
+import {wellnessText} from './v2/wellness-copy.js';
 import {fillRecoveryEmpty,recoveryHTML,recoveryLinkHTML} from './v2/recovery-view.js';
 import {bindSupplementEntry,supplementEmptyHTML} from './v2/supplement-entry.js';
 export {recoveryLinkHTML};
@@ -38,6 +39,8 @@ export function moodTodayHTML(td, cyc) {
     <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">Сон, энергия, мышцы и стресс</button>
     <dialog id="well-scales" aria-labelledby="well-title">
       <h2 id="well-title">Подробнее о самочувствии</h2>
+      <p class="note wsdate"></p>
+      <div class="wsc wsmood"><span id="well-mood">${wellnessText('Настроение')}</span><div class="chips" role="group" aria-labelledby="well-mood">${MOODS.map(([k, , n]) => `<button type="button" class="chip" data-wsc="mood" data-v="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div></div>
       ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
       <p role="alert" hidden>Не удалось сохранить на устройстве</p>
       <div class="well-actions"><button type="button" class="primary" data-wsave>Сохранить</button><button type="button" data-wcancel>Отмена</button></div>
@@ -51,6 +54,8 @@ function openScales(td) {
   const sheet = $('#well-scales'), initial = loadWell().days[td] || {};
   const patch = {}, error = sheet.querySelector('[role="alert"]');
   error.hidden = true;
+  const day = predict(loadCycle(), td), when = new Intl.DateTimeFormat(document.documentElement.lang || 'ru', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(td + 'T00:00:00Z'));
+  sheet.querySelector('.wsdate').textContent = when[0].toUpperCase() + when.slice(1) + (loadCycle().on && day?.phase ? ` · ${day.day}-й день цикла` : '');
   for (const b of sheet.querySelectorAll('[data-wsc]')) {
     b.setAttribute('aria-pressed', String(initial[b.dataset.wsc] === b.dataset.v));
   }
@@ -218,7 +223,10 @@ const saveSupps = x => {
   touchLocal(); renderSupps(); return true;
 };
 let spEdit = null,supplementEntry;
-const activeOn = (s, d) => (!s.start || s.start <= d) && (!s.end || s.end >= d);
+// Дни приёма: 1 — понедельник … 7 — воскресенье; поля нет — каждый день.
+const weekday = d => (new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7 + 1;
+const inCourse = (s, d) => (!s.start || s.start <= d) && (!s.end || s.end >= d);
+const activeOn = (s, d) => inCourse(s, d) && (!s.days?.length || s.days.includes(weekday(d)));
 
 function renderSupps() {
   const td = C.today(), S = loadSupps(), act = S.list.filter(s => activeOn(s, td)), log = S.log[td] || {};
@@ -235,7 +243,7 @@ function renderSupps() {
   C.setHTML($('#sp_list'), S.list.length ? `<ul class="splist">${S.list.map(s => {
     const need = d7.filter(d => activeOn(s, d)).length * (s.times?.length || 1), got = d7.reduce((n, d) => n + ((S.log[d] || {})[s.id] || []).length, 0);
     const over = s.end && s.end < td;
-    return `<li class="${over ? 'over' : ''}"><button type="button" class="ux-supp-row ghost" data-spe="${esc(s.id)}"><b translate="no">${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small class="note">${(s.times || []).map(t => TIMES[t]).join(', ')}${s.food ? ' · ' + FOOD[s.food] : ''}${s.start || s.end ? ` · ${s.start ? 'с ' + esc(dShort(s.start)) : ''}${s.end ? ' по ' + esc(dShort(s.end)) : ''}` : ''}${over ? ' · курс закончен' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></button>
+    return `<li class="${over ? 'over' : ''}"><button type="button" class="ux-supp-row ghost" data-spe="${esc(s.id)}"><b translate="no">${esc(s.name)}</b>${s.dose ? ` · ${esc(s.dose)}` : ''}<small class="note">${(s.times || []).map(t => TIMES[t]).join(', ')}${s.days?.length ? ' · ' + s.days.map(n => WD[n - 1]).join(', ') : ''}${s.food ? ' · ' + FOOD[s.food] : ''}${s.start || s.end ? ` · ${s.start ? 'с ' + esc(dShort(s.start)) : ''}${s.end ? ' по ' + esc(dShort(s.end)) : ''}` : ''}${over ? ' · курс закончен' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></button>
       <span class="sp7" title="за 7 дней">${need ? `${got} / ${need}` : ''}</span><span class="acts"><button type="button" class="ghost sm" data-spd="${esc(s.id)}" aria-label="Удалить ${esc(s.name)}">✕</button></span></li>`; }).join('')}</ul>` : supplementEmptyHTML());
 }
 
@@ -245,6 +253,7 @@ function spFill(s) {
   $('#sp_n').value = s?.name || ''; $('#sp_d').value = s?.dose || ''; $('#sp_food').value = s?.food || '';
   $('#sp_s').value = s?.start || ''; $('#sp_e').value = s?.end || ''; $('#sp_note').value = s?.note || '';
   for (const b of document.querySelectorAll('[data-spt]')) b.setAttribute('aria-pressed', s ? (s.times || []).includes(b.dataset.spt) : b.dataset.spt === 'am');
+  for (const b of document.querySelectorAll('[data-spw]')) b.setAttribute('aria-pressed', !s?.days?.length || s.days.includes(+b.dataset.spw));
   $('#sp_err').textContent = '';
 }
 
@@ -367,15 +376,18 @@ export function initWellness(ctx) {
   // БАДы
   $('#splist').innerHTML = SP_SUG.map(n => `<option value="${esc(n)}">`).join('');
   $('#sp_t').addEventListener('click', e => { const b = e.target.closest('[data-spt]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+  $('#sp_w').addEventListener('click', e => { const b = e.target.closest('[data-spw]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
   supplementEntry=bindSupplementEntry($('#tab-supps'),spFill);
   $('#sp_form').addEventListener('submit', e => {
     e.preventDefault();
     const name = $('#sp_n').value.trim(), times = [...document.querySelectorAll('[data-spt][aria-pressed=true]')].map(b => b.dataset.spt);
     if (!name) { $('#sp_err').textContent = 'Впиши название'; $('#sp_n').focus(); return; }
     if (!times.length) { $('#sp_err').textContent = 'Выбери, когда принимать'; return; }
+    const days = [...document.querySelectorAll('[data-spw][aria-pressed=true]')].map(b => +b.dataset.spw);
+    if (!days.length) { $('#sp_err').textContent = 'Выбери хотя бы один день'; return; }
     const s = $('#sp_s').value, en = $('#sp_e').value;
     if (s && en && en < s) { $('#sp_err').textContent = 'Окончание раньше начала'; return; }
-    const S = loadSupps(), item = {id: spEdit || 's-' + Date.now().toString(36), name, dose: $('#sp_d').value.trim(), times, food: $('#sp_food').value, start: s, end: en, note: $('#sp_note').value.trim()};
+    const S = loadSupps(), item = {id: spEdit || 's-' + Date.now().toString(36), name, dose: $('#sp_d').value.trim(), times, food: $('#sp_food').value, start: s, end: en, note: $('#sp_note').value.trim(), ...(days.length < 7 ? {days} : {})};
     S.list = spEdit ? S.list.map(x => (x.id === spEdit ? item : x)) : [...S.list, item];
     if (!saveSupps(S)) return;
     const receipt=spEdit?'Сохранено':'Добавлено в список';supplementEntry.close();C.localReceipt(receipt);

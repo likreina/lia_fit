@@ -112,16 +112,19 @@ function mvMap(){const m={};for(const i of $('#mrows').querySelectorAll('[data-m
 function mvSum(){const s=Object.values(mvMap()).reduce((a,b)=>a+b,0),el=$('#msumv');
   el.textContent=`Сумма: ${s}%`+(s===100?' ✓':s<100?` — не хватает ${100-s}%`:` — лишние ${s-100}%`);el.classList.toggle('ok',s===100)}
 export function openMV(ex){mvEx=ex;const p=profileOf(ex,C.M())||{m:{},bw:0};
-  $('#mvt').textContent='Мышцы: '+ex;
-  $('#mvx').textContent='Какая доля нагрузки приходится на каждую мышцу. Сумма — 100 %. Тоннаж упражнения делится между мышцами по этим долям.';
+  // По макету «Мышцы»: название под заголовком; показаны мышцы с долей, остальные — по «Ещё мышцы».
+  $('#mvt').textContent=ex;$('#mvt').dataset.kicker=tr('Мышцы');
+  $('#mvx').textContent='Как подход делится между мышцами. Нужен для раздела «Мышцы» в прогрессе.';
+  $('#mrows').classList.toggle('all',!Object.keys(p.m).length);
   const groups=[...new Set(MUSCLES.map(m=>m[2]))];
-  $('#mrows').innerHTML=groups.map(g=>`<fieldset><legend>${esc(g)}</legend>${MUSCLES.filter(m=>m[2]===g).map(([k,n])=>`<label class="mr"><span>${esc(n)}</span><span class="stp"><button type="button" data-ms="-5" tabindex="-1" aria-label="${esc(n)}: меньше на 5">−</button><input data-mk="${k}" inputmode="numeric" autocomplete="off" aria-label="${esc(n)}, процентов" value="${p.m[k]||''}"><button type="button" data-ms="5" tabindex="-1" aria-label="${esc(n)}: больше на 5">+</button></span></label>`).join('')}</fieldset>`).join('');
+  $('#mrows').innerHTML=groups.map(g=>`<fieldset${MUSCLES.some(m=>m[2]===g&&p.m[m[0]])?'':' class="zero"'}><legend>${esc(g)}</legend>${MUSCLES.filter(m=>m[2]===g).map(([k,n])=>`<label class="mr${p.m[k]?'':' zero'}"><span>${esc(n)}</span><span class="stp"><button type="button" data-ms="-5" tabindex="-1" aria-label="${esc(n)}: меньше на 5">−</button><input data-mk="${k}" inputmode="numeric" autocomplete="off" aria-label="${esc(n)}, процентов" value="${p.m[k]||''}"><button type="button" data-ms="5" tabindex="-1" aria-label="${esc(n)}: больше на 5">+</button></span></label>`).join('')}</fieldset>`).join('')+'<button type="button" class="ghost mv-all">Ещё мышцы ›</button>';
   $('#mbw').value=p.bw?Math.round(p.bw*100):'';$('#merr').textContent='';mvSum();C.openOv($('#mv'));
   ($('#mrows input:not([value=""])')||$('#mrows input')).focus({preventScroll:true})}
 export function initMuscles(ctx){C=ctx;
 $('#mmode').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;mMode=b.dataset.mm;renderMuscles()});
 $('#mper').addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(!b)return;mPer=b.dataset.per;if(mPer==='custom'&&!mpF){mpF=addDays(C.today(),-90);mpT=C.today()}renderMuscles()});
 for(const id of ['mp_f','mp_t'])$('#'+id).addEventListener('change',()=>{mpF=$('#mp_f').value;mpT=$('#mp_t').value;renderMuscles()});
+$('#mrows').addEventListener('click',e=>{if(e.target.closest('.mv-all'))$('#mrows').classList.add('all')});
 $('#mbody').addEventListener('click',e=>{const p=e.target.closest('[data-bm]');if(!p)return;mSel=p.dataset.bm;renderMuscles();
   const c=$(`#mlist [data-mu="${mSel}"]`);c&&c.scrollIntoView({block:'nearest',behavior:C.RM()?'auto':'smooth'})});
 $('#mpsel').addEventListener('change',e=>$(`#mper [data-per="${e.target.value}"]`).click());

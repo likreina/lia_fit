@@ -45,7 +45,7 @@ test('PS-03/04/05: second browser reads variant rest and fractional step, disabl
   await run.locator('#lv_title').click();
   await run.locator('#lv_rl').selectOption('120');
   await run.locator('#lv_ra').uncheck();
-  await run.locator('#lv_title').click();
+  await page.keyboard.press('Escape'); // на телефоне настройки — шторка поверх экрана
   await run.locator('.lvx:visible [data-more]').click();
   await run.locator('.lvx:visible [data-stp]').click();
   await run.locator('.lvx:visible [data-stv="1.25"]').click();
@@ -64,7 +64,7 @@ test('PS-03/04/05: second browser reads variant rest and fractional step, disabl
     await dialog.locator('#lv_title').click();
     await expect(dialog.locator('#lv_ra')).not.toBeChecked();
     await expect(dialog.locator('#lv_rl')).toHaveValue('120');
-    await dialog.locator('#lv_title').click();
+    await other.keyboard.press('Escape'); // на телефоне настройки — шторка поверх экрана
     await expect(dialog.locator('.lvx:visible [data-stp]')).toContainText('1,25');
     await expect(dialog.locator('#lv_rest')).toBeHidden();
     await dialog.locator('#lv_set_action').click();

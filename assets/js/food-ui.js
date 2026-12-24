@@ -215,13 +215,15 @@ function setupFoodEditor(){
     const copy=editText();
     form.classList.toggle('fd-is-edit',!!e);
     $('#fdv').classList.toggle('ds',!!e);
-    actions.hidden=!e;
+    // По макету приём пищи — переключателем: у новой записи сверху, при изменении — над итогом.
+    form.classList.toggle('fd-new',!e);actions.hidden=false;
+    if(e)$('#fd_tot').before(actions);else form.querySelector('.fdtop').before(actions);
+    label.textContent=copy.meal;
+    for(const [i,b] of [...group.children].entries())b.textContent=copy.meals[i];
+    selectMeal();
     if(e){
       save.after(cancel);footer.append(remove);
       title.textContent=e.name||copy.untitled;heading.replaceChildren(title);
-      label.textContent=copy.meal;
-      for(const [i,b] of [...group.children].entries())b.textContent=copy.meals[i];
-      selectMeal();
     }else{
       save.before(cancel);footer.prepend(remove);heading.textContent='Добавить еду';
     }
