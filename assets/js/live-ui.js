@@ -508,9 +508,12 @@ function adviceText(copy) {
 function recordLine(e,h,selected) {
   if(!h.exact)return '';
   const e1=h.rows.reduce((best,row)=>Math.max(best,e1Row(row)||0),0);
-  const weight=e1>0?0:recordValue(e,h,selected);
-  if(!e1&&!weight)return '';
-  const value=e1?`≈1ПМ ${fmt(Math.round(e1*10)/10)} ${tr('кг')}`:`${fmt(weight)} ${tr('кг')}`;
+  // расчётный максимум ниже уже поднятого веса выглядит как ошибка: тогда называется сам вес
+  const top=h.rows.reduce((m,row)=>Math.max(m,...workingFacts(row).map(f=>Number(f.w)||0)),0);
+  const useE1=e1>0&&(isAssistW(e)||e1>=top);
+  const weight=useE1?0:recordValue(e,h,selected)||(e1>0?top:0);
+  if(!useE1&&!weight)return '';
+  const value=useE1?`≈1ПМ ${fmt(Math.round(e1*10)/10)} ${tr('кг')}`:`${fmt(weight)} ${tr('кг')}`;
   return `<p class="lv-ref lv-ref-record">${uxIcon('cup')}<span><span class="lv-k">${ue('record')}:</span> <b translate="no">${esc(value)}</b></span></p>`;
 }
 const spaced=text=>String(text).replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1 × ');
@@ -735,7 +738,11 @@ function nextExerciseIndex(e){
 }
 // Столбец «Совет» таблицы подходов: тот же совет по весу, что у поля веса, и повторы из плана.
 function tableAdvice(e,k,h,pp,pv){
-  const w=!isAssistW(e)?adviceWeight(e,k,h,pp):null, weight=w??pv?.w, reps=pp?.r>0?pp.r:pv?.r;
+  // Колонка «Совет» называет тот же вес, что и строка «Совет» (в том числе предварительный); прошлый вес в неё
+  // не подставляется, когда есть план: он виден в «Как это считается».
+  const guide=pp?.r>0&&!isAssistW(e)?plannedLoad(e,k,h).guide:null;
+  const weight=guide?(Number.isFinite(guide.w)&&guide.w>0?guide.w:null):(!isAssistW(e)?adviceWeight(e,k,h,pp):null)??pv?.w, reps=pp?.r>0?pp.r:pv?.r;
+  if(guide&&!weight&&guide.kind!=='bodyweight')return '—';
   if(!(reps>0))return weight>0?fmt(weight):'—';
   const count=isHold(e.ex)?formatHoldDuration(reps):String(reps);
   return weight>0?`${fmt(weight)} × ${count}`:count;
