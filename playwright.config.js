@@ -11,9 +11,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}/`,
     // диагностика упавших тестов: трасса, снимок экрана и видео сохраняются только при падении
-    trace: 'retain-on-failure',
+    // в CI трассу и видео пишем только на повторе упавшего теста: запись каждого теста заметно замедляет прогон
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    video: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     locale: 'ru-RU',
     timezoneId: 'Europe/Moscow',
     // сервис-воркер мешает подмене GitHub API; офлайн-режим проверяется отдельным тестом

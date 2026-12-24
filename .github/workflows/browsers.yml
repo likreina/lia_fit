@@ -103,7 +103,7 @@ jobs:
           printf 'Проверяемый SHA: `%s`\n' "$sha" | tee -a "$GITHUB_STEP_SUMMARY"
 
   e2e:
-    name: ${{ matrix.project }}
+    name: ${{ matrix.project }} ${{ matrix.shard }}/3
     needs: prepare
     runs-on: ubuntu-24.04
     # Both iPhone WebKit suites have reached the 30-minute cap on hosted runners.
@@ -120,8 +120,11 @@ jobs:
       options: --shm-size=1g
     strategy:
       fail-fast: false
-      max-parallel: 8
+      # 8 профилей × 3 части; бесплатный лимит GitHub — 20 задач одновременно
+      max-parallel: 18
       matrix:
+        project: [desktop, mobile, galaxy, firefox, webkit, iphone-se, iphone-15, ipad]
+        shard: [1, 2, 3]
         include:
           - {project: desktop, browser: chromium}
           - {project: mobile, browser: chromium}
@@ -226,10 +229,11 @@ jobs:
         shell: bash
         run: |
           export PLAYWRIGHT_JSON_OUTPUT_FILE="${RUNNER_TEMP:?}/strebivo-browser-result.json"
-          npx --no-install playwright test --project="$PW_PROJECT" --reporter=list,html,json
+          npx --no-install playwright test --project="$PW_PROJECT" --shard="$PW_SHARD" --reporter=list,html,json
         env:
           PW_ALL: '1'
           PW_PROJECT: ${{ matrix.project }}
+          PW_SHARD: ${{ matrix.shard }}/3
           PLAYWRIGHT_HTML_OPEN: never
       - &browser-run-summary
         name: Сводка результатов и файлов
@@ -307,7 +311,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: browsers-report-${{ matrix.project }}
+          name: browsers-report-${{ matrix.project }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/

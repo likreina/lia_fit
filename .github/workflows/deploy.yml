@@ -1,14 +1,14 @@
 name: Deploy
 
-# GitHub Pages публикует только STABLE из main. TEST публикует отдельный Deploy TEST.
-# Обновление develop также пересобирает STABLE из проверенного main, чтобы на Pages не осталось старых путей TEST.
+# GitHub Pages публикует только STABLE из main. TEST публикует отдельный Deploy TEST,
+# поэтому обновление develop эту публикацию не запускает (STABLE от него не меняется).
 #
 # D-02: оба коммита фиксируются в начале (job «pin») для проверок; артефакт содержит только STABLE.
 # Смена ветки во время CI не меняет проверенный SHA, который попадает в version.json.
 # D-03: откат — Actions → Deploy → Run workflow, поле stable_ref (тег, ветка или SHA стабильной версии).
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
     paths-ignore:
       - '**.md'
   workflow_dispatch:
