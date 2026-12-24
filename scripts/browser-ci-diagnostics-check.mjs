@@ -15,7 +15,11 @@ assert.equal(getSummary(e2e).run,getSummary(visual).run);
 assert.equal(getSummary(visual).if,'always()');
 assert.equal(workflow.permissions.contents,'read');
 assert.equal(e2e.strategy.matrix.include.length,8);
-assert.match(getStep(e2e,'suite').run,/playwright test --project="\$PW_PROJECT" --reporter=list,html,json/);
+// все профили перечислены и в основной матрице, части идут подряд от 1 и совпадают с --shard
+assert.deepEqual(e2e.strategy.matrix.project,e2e.strategy.matrix.include.map(x=>x.project));
+assert.deepEqual(e2e.strategy.matrix.shard,[1,2,3]);
+assert.equal(getStep(e2e,'suite').env.PW_SHARD,'${{ matrix.shard }}/3');
+assert.match(getStep(e2e,'suite').run,/playwright test --project="\$PW_PROJECT" --shard="\$PW_SHARD" --reporter=list,html,json/);
 assert.match(getStep(visual,'suite').run,/--project=desktop --project=mobile --update-snapshots=none --reporter=list,html,json/);
 assert.ok(getStep(visual,'baselines'));
 assert.deepEqual(workflow.jobs['release-evidence'].needs,['prepare','e2e','visual']);
