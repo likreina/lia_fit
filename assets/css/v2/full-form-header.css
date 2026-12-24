@@ -105,9 +105,9 @@ html[data-tab=other] body { padding-inline-start:env(safe-area-inset-left); }
   display:flex;
   align-items:baseline;
   flex-wrap:wrap;
-  gap:var(--s0);
+  gap:var(--s0,4px) var(--s1,8px);
   min-inline-size:0;
-  margin-block-start:var(--s0);
+  margin-block-start:var(--s1,8px);
   color:var(--ink);
   font-size:var(--caption);
   line-height:var(--section);
