@@ -41,7 +41,8 @@ const SCREENS = [
     await w.locator('[data-wmood]').nth(1).click();
     await p.locator('[data-qa=edit-mood]').click();
     await w.locator('.wmore').click();
-    for (const k of await w.locator('.wsc .chips').all()) await k.locator('[data-wsc]').nth(1).click();
+    // настроение в окне уже выбрано: повторное нажатие его сняло бы
+    for (const k of await w.locator('.wsc:not(.wsmood) .chips').all()) await k.locator('[data-wsc]').nth(1).click();
     await w.locator('[data-wsave]').click();
     await p.reload(); await p.waitForLoadState('networkidle');
   }, check: async p => {
