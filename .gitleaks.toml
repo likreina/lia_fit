@@ -1,0 +1,8 @@
+# Publishable-ключ Supabase открыт по замыслу: он уезжает в браузер, доступ ограничивают правила базы (RLS).
+# Секретные ключи (sb_secret_, service_role) по-прежнему ловятся.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase publishable key"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''']

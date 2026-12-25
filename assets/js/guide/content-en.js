@@ -644,7 +644,7 @@ export default {
     },
     {
      "t": "diary",
-     "v": "The diary checks the same conditions, and that’s why the suggestion sometimes doesn’t go up. 25 kg on each side), usually 1 kg for dumbbells, 4 kg for kettlebells. You can set your own step in the “⋯” menu → “Step”."
+     "v": "The diary checks the same conditions, and that’s why the suggestion sometimes doesn’t go up. The weight step depends on the equipment: 2.5 kg for a barbell (1.25 kg on each side), usually 1 kg for dumbbells, 4 kg for kettlebells. You can set your own step in the “⋯” menu → “Step”."
     }
    ],
    "cat": "progress"
