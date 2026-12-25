@@ -609,8 +609,9 @@ html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
 }
 
 /* Макет 48:6: «Другие показатели периода» стоит красной строкой внутри нижней карточки. */
-#appView #jheat:has(> .pvo-period-detail) { background:var(--card); border-radius:var(--rl); }
-#appView #jheat > .pvo-period-detail { background:none; padding-block:0 var(--s1); }
-#appView #jheat > .pvo-period-detail summary { display:inline-flex; align-items:center; gap:var(--s0); min-height:var(--tap); color:var(--act); font-weight:600; }
+#appView #jheat:has(> .pvo-period-detail) { padding:var(--s2) var(--s2) var(--s1); background:var(--card); border-radius:var(--rl); }
+#appView #jheat#jheat:has(> .pvo-period-detail) > .panel { padding:0; background:none; }
+@media (min-width:1024px) { #appView #jheat:has(> .pvo-period-detail) { padding:20px 20px var(--s1); } }
+#appView #jheat > .pvo-period-detail summary { display:inline-flex; align-items:center; gap:var(--s0); min-height:var(--tap,44px); color:var(--act); font-weight:600; }
 #appView #jheat > .pvo-period-detail summary::after { content:'›'; }
 #appView #jheat > .pvo-period-detail details[open] > summary::after { transform:rotate(90deg); }
