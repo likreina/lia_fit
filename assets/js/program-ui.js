@@ -1,7 +1,7 @@
 import {adviceMode} from './advice-mode.js';
 // Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
-import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, secT} from './core.js';
+import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, planCount, secT} from './core.js';
 import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact, reportModel, ensureIds} from './program.js';
 import {readProgramFile} from './readers.js';
 import {canStoreOfflineOcr, hasOfflineOcr, downloadOfflineOcr, removeOfflineOcr, ocrPackageBytes} from './ocr-offline.js';
@@ -684,7 +684,7 @@ function factHTML(p, W) {
       <div class="pfsh"><div><h4>${esc(dLong(s.date))}</h4><p class="note">Неделя ${s.w} · ${esc(dayName(p, s.d))}</p></div><span class="pfst ${SS[s.status][1]}">${SS[s.status][0]}</span></div>
       <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}${r.over ? ' pf-over' : ''}"><div class="pfn"><b>${esc(r.ex)}</b>${r.over ? `<small class="pgsub pgover">${esc(overTxt(r.over, r.ex))}</small>` : ''}${r.sub?.from ? `<small class="pgsub">${esc(t('у тренера: {0}', r.sub.from))}</small>` : ''}${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${whyTxt(r) ? `<small class="pgsub">${esc(whyTxt(r))}</small>` : ''}${r.notes?.length ? `<small class="pgsub">${esc(r.notes.join(' · '))}</small>` : ''}${r.sets.dev ? `<small class="pgsub">${esc(r.sets.excessAssist ? assistanceNote(r.sets.excessAssist) : t('Подходов с весом ниже плана — {0}', r.sets.dev))}</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
         <span class="pfm" title="${ST[r.st][1]}"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></span>
-        <dl class="pfpf"><div><dt>План</dt><dd>${esc(plTxt(r.plan))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
+        <dl class="pfpf"><div><dt>План</dt><dd>${esc(planCount(r.ex, plTxt(r.plan)))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
           <div><dt>Подходы</dt><dd>${r.sets.done} / ${r.sets.plan}</dd></div></dl></li>`).join('')}</ul>
       <p class="pftot"><span>Всего подходов</span><b>${s.volume} / ${s.setsPlan}</b></p>
       <p class="pftot"><span>По условиям тренера</span><b class="${s.setsDone >= s.setsPlan ? 'up' : ''}">${s.setsDone} / ${s.setsPlan}</b></p>
@@ -849,14 +849,14 @@ function programDaysHTML(p, s) {
   return `<h3 class="pgsec">Дни программы</h3><div class="panel pgdays">${p.days.map((day, d) => {
     const n = day.items.length, names = day.items.slice(0, 3).map(it => it.ex || it.src);
     return `<details class="pgday"><summary><span><b><span>${esc(dayName(p, d))}</span>${s && s.d === d ? ' <em>идёт</em>' : ''}</b><span>${n} ${plural(n, 'упражнение', 'упражнения', 'упражнений')}: <span translate="no">${esc(names.join(' · '))}${n > 3 ? ` + ${n - 3}` : ''}</span></span></span></summary>
-      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? plTxt(planAt(it, week)) : '')}</b></li>`).join('')}</ol></details>`;
+      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? planCount(it.ex || it.src, plTxt(planAt(it, week))) : '')}</b></li>`).join('')}</ol></details>`;
   }).join('')}</div>`;
 }
 // Дни программы на компьютере: все карточки раскрыты, по две в ряд.
 function programGridHTML(p, s) {
   const week = s ? s.w : p.weeks;
   return `<div class="pgdgrid">${p.days.map((day, d) => `<section class="panel pgdcard${s && s.d === d ? ' cur' : ''}"><div class="pgdh"><h3>${esc(dayName(p, d))}</h3><span translate="no">${esc(t('Неделя {0}', week))}${s && s.d === d ? ` · ${esc(tr('идёт'))}` : ''}</span></div>
-      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? plTxt(planAt(it, week)).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2') : '')}</b></li>`).join('')}</ol></section>`).join('')}</div>`;
+      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? planCount(it.ex || it.src, plTxt(planAt(it, week))).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2') : '')}</b></li>`).join('')}</ol></section>`).join('')}</div>`;
 }
 function finishedHTML(W, can, wide) {
   const done = progs().filter(x => x.status === 'done').sort((a, b) => ((a.finished || '') < (b.finished || '') ? 1 : -1));
@@ -880,7 +880,7 @@ function previewForSlot(p,s,items) {
       const cell=it.plan?.[s.w-1]||it.plan?.at(-1);
       const sets=Array.isArray(cell?.sets)&&cell.sets.length&&cell.sets.every(x=>Number.isFinite(x?.w)&&Number.isFinite(x?.r))
         ?cell.sets.map(({w,r})=>({w,r})):null;
-      const scheme=cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:'');
+      const scheme=planCount(it.ex||it.src,cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:''));
       const weight=!sets&&Number.isFinite(it.w)?it.w:null;
       const guide=!sets&&weight==null?items[i].guide:null;
       const name=it.ex||it.src||'';

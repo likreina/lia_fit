@@ -382,3 +382,7 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lv .ux04 .lv-picks li span { display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
 #lv .ux04 .lv-picks li small { color:var(--mute); font-size:var(--fs-13); }
 #lv .ux04 .lv-picks li button { flex:none; min-width:45px; min-height:45px; border-color:transparent; background:none; color:var(--link); font-size:var(--fs-20); }
+
+/* «Завершить» без зала: в шторке остаётся один вопрос и залы. */
+#lv #lv_details[data-gym-ask] .lvset > * > :not(.lvsh,.lv-cap:first-of-type,.lv-gyms,.lv-gym-lock,.lv-gym) { display:none; }
+#lv #lv_details[data-gym-ask] .lv-gym-lock { color:var(--ink); font-size:var(--fs-15); }
