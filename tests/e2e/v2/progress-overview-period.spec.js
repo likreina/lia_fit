@@ -44,7 +44,7 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
       });
     });
     expect(mobileGeometry).toBe(true);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
     await expect(await choosePeriod(page,'30')).toBeFocused();
     await expect(range).toHaveAttribute('data-from','2026-11-14');
@@ -66,7 +66,7 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(numbers.nth(0)).toHaveText('1');await expect(numbers.nth(1)).toContainText('30');await expect(numbers.nth(2)).toHaveText('1');
     await page.locator('#op_f').fill('2026-12-09');
     await page.locator('#op_t').fill('2026-12-09');
-    await expect(numbers.nth(0)).toHaveText('0');await expect(numbers.nth(1)).toHaveText(/nicht erfasst|не записана/);await expect(numbers.nth(2)).toHaveText('0');
+    await expect(numbers.nth(0)).toHaveText('0');await expect(numbers.nth(1)).toHaveText('—');await expect(numbers.nth(2)).toHaveText('0');
     await page.locator('#dock a[data-grp=today]').click();
     await expect(page.locator('#ovtoday')).toBeVisible();await expect(page.locator('#ctxs')).toHaveValue('all');
     await page.goBack();

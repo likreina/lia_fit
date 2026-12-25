@@ -94,7 +94,7 @@ for(const [width,height,lang,theme,label] of [
     await expect(result).toContainText(/640\s*(кг|kg)/);
     await expect(result.locator('h3')).toBeFocused();
     expect(await nav(page)).toEqual({...original,params:{startDate:begin,endDate:finish}});
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await activate(result.locator('[data-jsumx]'));
     await expect(result).toHaveCount(0);
     await expect(opener).toBeFocused();

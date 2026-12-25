@@ -42,14 +42,14 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 .tabs { background:var(--card); color:var(--ink); }
 .rail { display:flex; align-items:stretch; }
 .rail > a, .hact > a[data-grp] { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--mute); text-decoration:none; border-radius:var(--r); }
-.rail > a[aria-current=page], .hact > a[aria-current=page] { color:var(--acc-ink); background:var(--fox-soft); font-weight:700; }
+.rail > a[aria-current=page], .hact > a[aria-current=page] { color:var(--link); background:var(--fox-soft); font-weight:600; }
 .rail .ti, .hact .ti { width:22px; height:22px; flex:none; }
 .rail a:focus-visible { outline-offset:-3px; }
 .hact > a[data-grp] { width:44px; justify-content:center; }
 .hact > a[data-grp] span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
 #sectionHead { position:sticky; top:env(safe-area-inset-top); z-index:4; padding:8px max(5vw,16px); }
 .sectionRow { position:relative; display:flex; align-items:center; gap:8px; max-width:1200px; margin:auto; }
-#sectionTitle { font-weight:700; }
+#sectionTitle { font-weight:600; }
 #sectionHead.nested #sectionTitle { flex:1; }
 #sectionHead .sectionRow > button { padding:0; border:none; font-size:var(--section); }
 #sectionHead .sectionRow [hidden], #subnav[hidden] { display:none; }
@@ -93,7 +93,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #workoutDetailActions #routeMenu { inset-inline-end:0; }
 #leave { margin:auto; padding:var(--s3); max-width:min(400px,92vw); border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
 #leave form { display:flex; flex-direction:column; gap:var(--s1); margin-top:var(--s2); }
-#leave .leave-go { border-color:transparent; background:none; color:var(--acc-ink); }
+#leave .leave-go { border-color:transparent; background:none; color:var(--err); }
 @media (max-width:599px) { #leave { width:100%; max-width:100%; margin:auto 0 0; border-radius:var(--rl); } }
 #leave::backdrop { background:var(--scrim); }
 #syncPanel { margin-block:16px; }
@@ -215,7 +215,7 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 #ovtoday.today-livecard { padding:var(--s2); background:var(--card); border:1px solid var(--ink); border-radius:var(--rl); }
 #ovtoday .today-running :is(.ovpk,.ovpt,.note) { margin:0; overflow-wrap:anywhere; }
 #ovtoday .today-running :is(.ovpk,.note) { color:var(--mute); font-family:var(--text); font-size:var(--caption); font-weight:400; line-height:20px; }
-#ovtoday .today-running .ovpt { font-family:var(--text); font-size:var(--body); font-weight:700; line-height:24px; letter-spacing:normal; }
+#ovtoday .today-running .ovpt { font-family:var(--text); font-size:var(--body); font-weight:600; line-height:24px; letter-spacing:normal; }
 #ovtoday .today-running .today-day-action { margin:var(--s1) 0 0; }
 #ovtoday .today-running-dot { display:inline-block; width:8px; height:8px; border-radius:var(--round); background:var(--acc); margin-inline-end:var(--s1); }
 #today-running-time { font-variant-numeric:tabular-nums; white-space:nowrap; }
@@ -223,7 +223,7 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 #ovtoday .today-day-action, #ovtoday .ovpgo { min-height:52px; width:100%; border-radius:var(--r); font-size:var(--body); font-weight:600; }
 #ovtoday > .ovdate { margin:0 0 var(--s2); }
 #ovtoday[data-today-state=new] { padding:var(--s2); }
-#ovtoday .today-first .ovpt { margin:0; font-size:var(--body); font-weight:700; line-height:1.25; letter-spacing:normal; }
+#ovtoday .today-first .ovpt { margin:0; font-size:var(--body); font-weight:600; line-height:1.25; letter-spacing:normal; }
 .today-first-steps { counter-reset:today-step; list-style:none; padding:0; margin:var(--s0) 0 var(--s1); }
 .today-first-steps li { display:grid; grid-template-columns:32px minmax(0,1fr); align-items:center; gap:var(--s1); padding-block:var(--s1); border-top:1px solid var(--line); counter-increment:today-step; }
 .today-first-steps li:first-child { border-top:0; }
@@ -254,7 +254,7 @@ html[data-tab=progress]:has(#ovtoday[data-today-state=live] [data-qa=live]) #lvm
 }
 .today-links { display:flex; flex-wrap:wrap; gap:0 var(--s1); }
 .today-links > button { min-height:44px; padding:0; border:0; background:none; text-decoration:none; font-size:var(--caption); font-weight:600; color:var(--mute); }
-.today-links > .today-other { color:var(--acc-ink); }
+.today-links > .today-other { color:var(--link); }
 .today-program { margin-block-start:var(--s1); padding-block-start:var(--s1); border-top:1px solid var(--line); }
 .today-program p { display:flex; justify-content:space-between; gap:var(--s1); margin:0 0 var(--s0); color:var(--mute); font-size:var(--caption); }
 .today-program p > b { color:var(--ink); white-space:nowrap; }
@@ -413,8 +413,8 @@ html[data-tab=progress] #today-date { line-height:20px; }
   overflow-wrap:anywhere;
 }
 .today-record-main { display:grid; gap:4px; font-size:var(--body); line-height:1.4; }
-.today-record-main > small { color:var(--up); font-size:var(--caption); font-weight:700; text-transform:uppercase; }
-.today-record-action { font-size:var(--caption); font-weight:600; color:var(--acc-ink); }
+.today-record-main > small { color:var(--up); font-size:var(--caption); font-weight:600; text-transform:uppercase; }
+.today-record-action { font-size:var(--caption); font-weight:600; color:var(--link); }
 .today-record-main > span { font-variant-numeric:tabular-nums; }
 @media(max-width:599px) { .today-week-link:has(.today-record-main) { grid-template-columns:minmax(0,1fr); } }
 #overview-analytics:empty { display:none; }
@@ -444,7 +444,7 @@ html[data-tab=progress] #bento { margin-block-end:0; }
     padding:0; margin:0; border:0; background:none;
   }
   #bento #ovtoday[data-today-state=self] .today-self .ovpt {
-    margin:2px 0; font-size:var(--body); font-weight:700; line-height:22px; font-family:var(--text); letter-spacing:normal;
+    margin:2px 0; font-size:var(--body); font-weight:600; line-height:22px; font-family:var(--text); letter-spacing:normal;
   }
   #bento #ovtoday[data-today-state=self] .today-self .note { margin:0; line-height:18px; }
   #bento #ovtoday[data-today-state=self] .today-self .qrow { margin-block-start:6px; }
@@ -488,7 +488,7 @@ html[data-tab=progress] #bento { margin-block-end:0; }
 :is(.today-week dl,#s_kpi) dd { margin:0; overflow-wrap:normal; font-variant-numeric:tabular-nums; }
 .today-week:not(.today-nutrition-week) dl > div { padding:var(--s1); border-radius:var(--r); background:var(--soft); }
 .today-week dd { grid-row:2; white-space:nowrap; }
-.today-week:not(.today-nutrition-week) dd { grid-row:1; font-size:var(--section); font-weight:700; }
+.today-week:not(.today-nutrition-week) dd { grid-row:1; font-size:var(--section); font-weight:600; }
 .today-week dt { grid-row:1; }
 .today-week:not(.today-nutrition-week) dt { grid-row:2; text-transform:lowercase; }
 #s_kpi { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr)); gap:8px; }
@@ -558,7 +558,7 @@ html[data-tab=profile] #appView .appfoot > .wrap { max-inline-size:1240px; margi
   font-family:var(--text);
   font-size:var(--section);
   line-height:1.3;
-  font-weight:650;
+  font-weight:600;
 }
 #main > .band .panel > .note, #main .pgrxn small, #main .pgkpi dt, #main .pgkpi small {
   font-family:var(--text);
@@ -643,13 +643,13 @@ html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
 .today-done-row { display:flex; align-items:center; gap:12px; }
 .today-done-row p { flex:1; min-width:0; display:grid; gap:2px; margin:0; overflow-wrap:anywhere; font-size:var(--fs-13); line-height:1.25; }
 .today-done-row b { color:var(--ok); font-size:var(--fs-15); font-weight:600; }
-.today-done-row a { display:inline-flex; flex:none; align-items:center; gap:4px; min-height:44px; color:var(--acc-ink); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+.today-done-row a { display:inline-flex; flex:none; align-items:center; gap:4px; min-height:44px; color:var(--link); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
 #ovtoday > .ovplan { --sh1:none; margin:0; padding:0; border:0; background:none; }
 #ovtoday > .today-done + .ovplan { margin-block-start:12px; padding-block-start:12px; border-top:1px solid var(--line); }
 #ovtoday .ovplan .ovpk { margin:0; font-size:var(--fs-13); line-height:1.25; }
 #ovtoday .ovpgo { margin:0; width:100%; min-height:48px; font-size:var(--fs-15); font-weight:600; }
 #ovtoday .today-next { font-size:var(--fs-13); }
-#ovtoday[data-today-state] .today-plan-day { margin-block:12px 0; font-size:var(--fs-20); font-weight:700; line-height:1.25; }
+#ovtoday[data-today-state] .today-plan-day { margin-block:12px 0; font-size:var(--fs-20); font-weight:600; line-height:1.25; }
 #ovtoday .today-deload { display:inline-block; margin:12px 0 0; padding:6px 10px; border-radius:var(--rs); background:var(--card2); font-size:var(--fs-13); font-weight:500; line-height:1.25; }
 #ovtoday .today-table { margin:var(--s1) 0 0; }
 #ovtoday .today-table th { padding-block:4px 12px; font-size:var(--fs-12); }
@@ -664,7 +664,7 @@ html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
 #ovtoday .today-program { margin-block-start:var(--s1); padding-block-start:12px; }
 #ovtoday .today-program p { margin-block-end:12px; font-size:var(--fs-13); }
 #bento .today-quick > :is(a,button) { padding-inline:var(--s2); border-radius:var(--r-pill); font-size:var(--caption); font-weight:600; }
-#bento .wmood :is(a,.wmore) { color:var(--acc-ink); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+#bento .wmood :is(a,.wmore) { color:var(--link); font-size:var(--fs-15); font-weight:600; text-decoration:none; }
 #bento .today-week:not(.today-nutrition-week) dl { gap:var(--s1); margin:0; }
 #bento .today-week:not(.today-nutrition-week) dl > div { padding:12px; border-radius:var(--rl); background:var(--card2); }
 #bento .today-week:not(.today-nutrition-week) dl > div { min-width:0; }
@@ -723,7 +723,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #tab-program .pghead { display:flex; flex-direction:column; gap:12px; padding:var(--s2); border:0; border-radius:var(--rl); }
 #tab-program .pghead > * { margin:0; }
 #tab-program .pgbadge { margin:0; color:var(--ok); font-size:var(--fs-12); font-weight:600; text-transform:uppercase; }
-#tab-program .pghead h3 { margin:0; font-size:var(--fs-20); font-weight:700; overflow-wrap:anywhere; }
+#tab-program .pghead h3 { margin:0; font-size:var(--fs-20); font-weight:600; overflow-wrap:anywhere; }
 #tab-program .pgmeta { font-size:var(--caption); }
 #tab-program .pgprog { display:grid; gap:12px; margin:0; }
 #tab-program .pgprog p { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1); margin:0; font-size:var(--caption); }
@@ -734,7 +734,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 .pgweeks li { display:flex; align-items:center; justify-content:center; min-height:36px; border:1px solid transparent; border-radius:var(--rl); background:var(--card2); font-size:var(--caption); font-weight:600; }
 .pgweeks li.done { background:var(--ink); color:var(--card); }
 .pgweeks li.light { border:1px dashed var(--mute); }
-.pgweeks li.cur { border:2px solid var(--acc); color:var(--acc-ink); }
+.pgweeks li.cur { border:2px solid var(--ink); color:var(--link); }
 #tab-program .pgsec { margin:0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
 #tab-program .pgdays { padding:var(--s0) var(--s2); border:0; border-radius:var(--rl); }
 .pgday + .pgday { border-top:1px solid var(--line); }
@@ -744,7 +744,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 .pgday[open] > summary::after, .pgfin[open] > summary::after { transform:rotate(90deg); }
 .pgday > summary > span, .pgfin > summary > span { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
 .pgday > summary b, .pgfin > summary b { font-size:var(--body); font-weight:600; }
-.pgday > summary em { margin-inline-start:var(--s1); color:var(--acc-ink); font-size:var(--fs-13); font-style:normal; }
+.pgday > summary em { margin-inline-start:var(--s1); color:var(--link); font-size:var(--fs-13); font-style:normal; }
 .pgday > summary > span > span, .pgfin > summary > span > span { color:var(--mute); font-size:var(--caption); }
 .pgday ol { margin:0 0 12px; padding-inline-start:20px; font-size:var(--caption); }
 .pgday li { padding-block:6px; }
@@ -781,7 +781,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 /* «Профиль» по макету: карточка дневника, строки «название — значение», на компьютере две колонки. */
 .profile-layout .pfgrid { gap:var(--s2); }
 .profile-layout .pfgrid .panel { margin:0; padding:var(--s2); border:0; border-radius:var(--rl); background:var(--card); }
-.profile-layout .pfgrid h3 { margin:0 0 var(--s1); font-family:var(--text); font-size:var(--section); font-weight:700; }
+.profile-layout .pfgrid h3 { margin:0 0 var(--s1); font-family:var(--text); font-size:var(--section); font-weight:600; }
 .profile-layout .pfrows { display:block; margin:0; }
 .profile-layout .pfrows > div { display:flex; justify-content:space-between; align-items:baseline; gap:var(--s2); padding:var(--s1) 0; border-block-end:1px solid var(--line); }
 .profile-layout .pfrows > div:last-child { border-block-end:0; }
@@ -840,7 +840,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 
 /* «Здоровье», «Добавки», «Цикл» на телефоне и планшете: «‹ Профиль» над названием. */
 #sectionHead.profsub .sectionRow { flex-wrap:wrap; row-gap:0; }
-#sectionHead.profsub .sectionRow > #routeBack { flex:0 0 100%; justify-content:flex-start; text-align:start; font-size:var(--body); color:var(--acc-ink); }
+#sectionHead.profsub .sectionRow > #routeBack { flex:0 0 100%; justify-content:flex-start; text-align:start; font-size:var(--body); color:var(--link); }
 #sectionHead.profsub #subnav { display:none; }
 #sectionHead.profsub .sectionRow { margin-block-end:var(--s2,16px); }
 
@@ -865,17 +865,19 @@ html[data-tab=progress] #bento { gap:var(--s2); }
   #tab-program .pgwide .pgweeks li { flex-direction:column; min-height:64px; line-height:var(--section); }
   #tab-program .pgwide .pgweeks small { color:var(--mute); font-weight:400; }
   #tab-program .pgwide .pgweeks li.done small { color:var(--card); }
-  #tab-program .pgwide .pgweeks li.cur small { color:var(--acc-ink); }
+  #tab-program .pgwide .pgweeks li.cur small { color:var(--link); }
   #tab-program .pgdonecard .pgfin { margin:0; padding:0; border:0; background:none; }
   #tab-program .pgdonecard .pgfin > summary { display:block; list-style:none; padding:0; }
   #tab-program .pgdonecard .pgfin > summary::after { content:none; }
   #tab-program .pgdonecard .pgfin > summary > span { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--s1); }
   #tab-program .pgdonecard .pgfw { color:var(--mute); }
   #tab-program .pgdonecard .pgfd { grid-column:1 / -1; padding-block-end:var(--s1); border-block-end:1px solid var(--line); color:var(--mute); font-size:var(--caption); }
-  #tab-program .pgdonecard .pgfo { grid-column:1 / -1; display:flex; align-items:center; min-height:44px; padding-inline-start:var(--s2); color:var(--acc-ink); font-weight:600; }
-  #tab-program .pgdgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-block:var(--s3); }
+  #tab-program .pgdonecard .pgfo { grid-column:1 / -1; display:flex; align-items:center; min-height:44px; padding-inline-start:var(--s2); color:var(--link); font-weight:600; }
+  #tab-program .pgmain { display:grid; gap:var(--s3); align-content:start; margin-block-end:var(--s3); }
+  #tab-program .pgmain > * { min-width:0; margin:0; }
+  #tab-program .pgdgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:var(--s3); }
   #tab-program .pgdcard { margin:0; border:1px solid transparent; border-radius:var(--rl); }
-  #tab-program .pgdcard.cur { border-color:var(--acc); }
+  #tab-program .pgdcard.cur { border-color:var(--ink); }
   #tab-program .pgdh { display:flex; justify-content:space-between; align-items:baseline; gap:var(--s1); }
   #tab-program .pgdh h3 { margin:0; font-size:var(--fs-17); }
   #tab-program .pgdh span { color:var(--mute); }
@@ -890,18 +892,18 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 .history-review-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); margin:0 0 var(--s2,16px); }
 .history-review-tiles div { display:flex; flex-direction:column-reverse; padding:var(--s1,8px) var(--s2,16px); border-radius:var(--r); background:var(--soft); }
 .history-review-tiles dt { color:var(--mute); font-size:var(--fs-13); }
-.history-review-tiles dd { margin:0; font-size:var(--section); font-weight:700; }
+.history-review-tiles dd { margin:0; font-size:var(--section); font-weight:600; }
 #historyReview .history-review-options { border:0; padding:0; margin-inline:0; }
 #historyReview .history-review-options label { display:flex; align-items:center; gap:var(--s1,8px); min-height:var(--tap,44px); }
 #historyReviewBody > .acts { display:flex; flex-direction:column-reverse; align-items:stretch; gap:var(--s0,4px); }
 #historyReviewBody > .acts button { min-height:var(--tap,44px); }
-#historyReviewBody > .acts [data-history=close] { border-color:transparent; background:none; color:var(--acc-ink); }
+#historyReviewBody > .acts [data-history=close] { border-color:transparent; background:none; color:var(--link); }
 #historyReview .history-review-groups button { border-color:var(--line); }
 
 /* Первый запуск и скелетон «Сегодня». */
 #ovtoday .firstrun { text-align:center; display:grid; justify-items:center; gap:var(--s1,8px); padding-block:var(--s2,16px); }
 #bento .firstrun img { inline-size:56px; block-size:56px; border-radius:var(--r); }
-#bento .firstrun .ovpt { margin:var(--s1,8px) 0 0; font-size:var(--section); font-weight:700; color:var(--ink); }
+#bento .firstrun .ovpt { margin:var(--s1,8px) 0 0; font-size:var(--section); font-weight:600; color:var(--ink); }
 #bento .firstrun p { margin:0 0 var(--s1,8px); color:var(--mute); }
 #bento .firstrun ul { list-style:none; margin:0; padding:0; inline-size:100%; display:grid; gap:var(--s1,8px); }
 #bento .firstrun li { display:grid; }
@@ -915,7 +917,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #bento .firstrun .fr-more { display:flex; flex-wrap:wrap; justify-content:center; gap:0 var(--s2,16px); }
 #bento .firstrun .fr-more button { min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--mute); text-decoration:underline; }
 #bento .firstrun .fr-more a { color:var(--mute); font-weight:400; text-decoration:underline; }
-#bento .firstrun a { min-height:var(--tap,44px); display:inline-flex; align-items:center; gap:var(--s0,4px); color:var(--acc-ink); font-weight:600; }
+#bento .firstrun a { min-height:var(--tap,44px); display:inline-flex; align-items:center; gap:var(--s0,4px); color:var(--link); font-weight:600; }
 @media(min-width:1280px) {
   #bento .firstrun ul { grid-template-columns:repeat(3,minmax(0,1fr)); max-inline-size:640px; }
   #bento .firstrun li button { grid-template-columns:minmax(0,1fr); gap:var(--s1,8px); align-content:start; }
@@ -939,9 +941,67 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #ph_cmp .phtiles { display:flex; gap:var(--s1,8px); margin:var(--s1,8px) 0; }
 #ph_cmp .phtiles div { flex:1; display:flex; flex-direction:column-reverse; padding:var(--s1,8px); border-radius:var(--r); background:var(--soft); }
 #ph_cmp .phtiles dt { color:var(--mute); font-size:var(--fs-13); }
-#ph_cmp .phtiles dd { margin:0; font-weight:700; }
+#ph_cmp .phtiles dd { margin:0; font-weight:600; }
 #ph_cmp .phpicks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
 #ph_cmp .phpicks select { min-height:var(--tap,44px); inline-size:100%; }
 @media(max-width:599px) {
   #pgform .dfoot .acts { display:flex; flex-direction:column-reverse; align-items:stretch; inline-size:100%; }
+}
+
+/* Ряды фильтров и быстрых кнопок на телефоне — по сетке: равные колонки, а не «лесенка». */
+@media (max-width:767px) {
+  :is(
+    html #tab-journal .journalToolbar > #jsp.chips:not([hidden]),
+    #tab-library .ldchips,
+    #appView .today-quick,
+    #tab-profile .pfsport > .chips,
+    #tab-program .pg-sport-actions
+  ) { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:var(--s1); }
+  :is(#jsp,.ldchips,#appView .today-quick,#tab-profile .pfsport > .chips,#tab-program .pg-sport-actions) > * {
+    justify-content:center; width:100%; min-width:0; margin:0; padding-inline:var(--s1); text-align:center;
+  }
+  :is(#tab-cycle .chips,#tab-profile .pfsp > .chips:not(:has(> :nth-child(5)))) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
+  #tab-profile .pfsp > .chips:has(> :nth-child(7)) { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--s0,4px); }
+  :is(#s_goal,#p_goal) { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:var(--s0,4px); }
+  :is(#tab-cycle .chips,#tab-profile .pfsp > .chips,#s_goal,#p_goal) > * { width:100%; min-width:0; margin:0; padding-inline:var(--s0,4px); }
+}
+
+/* Переносы: без одиноких слов и чисел на новой строке. */
+:is(#appView,.ov) :is(p,li,small,dd) { text-wrap:pretty; }
+:is(#appView,.ov) :is(h1,h2,h3) { text-wrap:balance; }
+
+/* «Настрой дневник»: вопрос отделён от выбора режима. */
+#onbv .onbq { margin-block-start:var(--s3,24px); }
+@media (max-width:767px) {
+  /* «Прогресс»: длинное «Восстановление» помещается в колонку целиком. */
+  html #subnav[data-group=progress] #subw { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+  html #subnav[data-group=progress] #subw > a { justify-content:center; width:100%; min-width:0; margin:0; padding-inline:var(--s0,4px); text-align:center; }
+  /* «Сегодня»: карточка не прилипает к выбору вида спорта, строки внутри не слипаются. */
+  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) { margin-block-end:var(--s1,8px); }
+  #bento #ovtoday[data-today-state=self] .today-self :is(.ovpt,.note) { margin-block-start:var(--s0,4px); }
+}
+@media (max-width:767px) { .pvo-share > button { width:100%; } }
+/* «Сегодня»: кнопки под главной — две равные колонки и одна во всю ширину, на всех экранах. */
+#bento #ovtoday[data-today-state=self] .today-self .qrow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+#bento #ovtoday[data-today-state=self] .today-self .qrow > * { width:100%; min-width:0; justify-content:center; text-align:center; }
+#bento #ovtoday[data-today-state=self] .today-self .qrow > :first-child { grid-column:1/-1; }
+#bento #ovtoday > .today-past { width:100%; }
+/* Первый запуск на компьютере: кнопки трёх карточек стоят на одной линии. */
+@media(min-width:1280px) {
+  #bento .firstrun li button { grid-template-rows:auto 1fr auto; align-content:stretch; block-size:100%; }
+  #bento .firstrun .fr-n { align-self:start; }
+}
+@media (max-width:767px) { #tab-growth .gfrow > :is(label,select) { flex:1 1 0; min-width:0; } }
+/* «Сегодня»: кнопки и ссылки в карточках не слипаются ни в одном состоянии. */
+#ovtoday > * + .today-past { margin-block-start:var(--s1,8px); }
+.today-weekbar a { color:var(--link); }
+#appView .today-week .today-record-link:not(:has(.today-record-main)) { display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:var(--s1,8px); }
+/* «Программы» на компьютере: счётчик одной стопкой, «Следующая» — карточкой на одном уровне с итогами. */
+@media (min-width:1024px) {
+  #tab-program .pghead.pgwide .pgprog b { display:grid; justify-items:end; gap:0; line-height:1.2; }
+  #tab-program #pg_body .ux08-queue > .ux08-next { border:0; border-radius:var(--rl); background:var(--card); }
+  #tab-program #pg_body .ux08-next .ux08-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; }
+  #tab-program #pg_body .ux08-next .ux08-actions > .pggo { grid-column:1/-1; }
+  #tab-program #pg_body .ux08-next .ux08-actions > :is(.pgskipb,.pglinkd) { inline-size:100%; margin:0; text-align:center; }
+  #tab-program #pg_body .ux08-next .ux08-actions > .pglinkd[open] { grid-column:1/-1; }
 }

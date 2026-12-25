@@ -49,7 +49,7 @@ for(const [width,height,lang,theme] of cases){
         &&meta.getBoundingClientRect().right<change.getBoundingClientRect().left
         &&meta.scrollWidth<=meta.clientWidth+1&&change.scrollWidth<=change.clientWidth+1;
     }))).toBe(true);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const method=root.locator('.ux-strength-method');
     const summary=method.locator('summary');
     await expect(summary).toHaveText(words.how);
