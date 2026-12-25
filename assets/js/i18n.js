@@ -11,9 +11,13 @@ const READY = new Set(['ru', 'en', 'de']);
 export const LANGS = ALL_LANGS.filter(x => READY.has(x[0]));
 import {cached, refresh} from './content-overrides.js';
 import {itemNames} from './content-items.js';
+import {exName, variantName} from './exname.js';
+
 const RTL = new Set(['ar']);
 // названия упражнений и продуктов переведены на английский; для казахского и кыргызского
 // оставляем русские — их чаще знают по-русски
+// переводы названий, добавленных в админке
+let ADDED = {};
 const CONTENT = {kk: null, ky: null, ru: null};
 
 const CYR = /[А-Яа-яЁё]/;
@@ -96,7 +100,7 @@ async function init() {
   document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
   refresh();
   // названия новых упражнений, рецептов и продуктов — вместе с правками текстов
-  const added = lang === 'ru' ? {} : itemNames(lang);
+  const added = ADDED = lang === 'ru' ? {} : itemNames(lang);
   const own = cached(lang) || (Object.keys(added).length ? {} : null);
   if (own) Object.assign(own, {...added, ...own});
   // на русском переводить нечего, пока нет правок из админки
@@ -154,10 +158,19 @@ function fill(v, parts) {
   return v.replace(/\{(\d)\}/g, (_, i) => parts[+i] ?? '').replace(/\{([^{}]*\|[^{}]*)\}/g, (_, f) => plural(n, f));
 }
 
+// Название упражнения или продукта. Свой словарь упражнений разбирает и то, что вписал пользователь;
+// по-немецки он идёт первым, потому что в content-*.txt немецкого нет.
+const name = s => (lang === 'de' ? exName(s, lang) ?? C?.[s] : C?.[s] ?? exName(s, lang)) ?? null;
+// Внутри translate="no" лежат записи пользователя: там переводятся только названия, целиком
+const names = s => s.split(/( · |, )/).map((p, i) => (i % 2 ? p : ADDED[p] ?? name(p) ?? p)).join('');
+
+// Название упражнения там, где DOM не переводится: отчёты PDF и Excel. Незнакомое — как есть
+export const exerciseName = s => (D && s ? ADDED[s] ?? name(s) ?? s : s);
+
 // Перевод строки (без пробелов по краям)
 export function tr(s) {
   if (!D || !s || !CYR.test(s)) return s;
-  const ex = D.exact[s] ?? C?.[s] ?? NODOT[s];
+  const ex = D.exact[s] ?? name(s) ?? NODOT[s] ?? variantName(s, lang);
   if (ex != null) return fill(ex, []);
   const viaRe = weak => {
     for (const r of RE) {
@@ -225,8 +238,9 @@ function node(n) {
   const v = n.nodeValue;
   if (!v || !CYR.test(v)) return;
   const p = n.parentNode;
-  if (!p || p.closest?.('[translate=no],script,style,textarea') || (p.nodeType === 1 && p.isContentEditable)) return;
-  const s = v.trim(), out = tr(s);
+  // data-literal — дословный текст из файла пользователя: не переводится даже по названиям
+  if (!p || p.closest?.('[data-literal],script,style,textarea') || (p.nodeType === 1 && p.isContentEditable)) return;
+  const s = v.trim(), out = p.closest?.('[translate=no]') ? names(s) : tr(s);
   if (out !== s) { SRC.set(n, v); n.nodeValue = v.replace(s, out); }
 }
 function attr(el, a) {
