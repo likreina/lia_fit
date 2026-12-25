@@ -344,7 +344,6 @@
   background:var(--card);
   padding:var(--s2);
 }
-#fdform.fd-is-edit #fdvt { margin-inline-end:var(--step); overflow-wrap:anywhere; }
 #fdform.fd-is-edit :is(.fdtop,.fdonly,#fd_hint,#fd_off,#fd_sug,#fd_tot,.fdnums > label:not(:first-child)) { display:none; }
 #fdform.fd-is-edit .fdnums:not([hidden]) { display:block; }
 #fdform.fd-is-edit .fdkcal { max-width:none; }
@@ -380,7 +379,6 @@
 #fdform.fd-is-edit #fd_err:empty { display:none; }
 @media (max-width:599px) {
   #fdv:has(> #fdform.fd-is-edit) { align-items:end; }
-  #fdform.fd-is-edit > #fdvt:first-child { margin-inline:var(--tap,44px) 0; padding-inline:0; }
   #fdform.fd-is-edit {
     padding-block-end:calc(var(--s2) + env(safe-area-inset-bottom));
     border-start-start-radius:var(--rl);
@@ -736,7 +734,6 @@
 #sv .steps { list-style:none; padding-inline-start:0; counter-reset:step; }
 #sv .steps li { position:relative; min-height:24px; padding-inline-start:32px; counter-increment:step; }
 #sv .steps li::before { content:counter(step); position:absolute; inset-inline-start:0; inset-block-start:0; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:var(--r-pill); background:var(--ink); color:var(--bg); font-size:var(--fs-13); font-weight:600; }
-#sv .qhelp { position:absolute; inset-inline-end:64px; inset-block-start:var(--s3,16px); }
 @media (max-width:599px) {
   #sv .dlg > .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); }
   #sv .dlg > .acts .acts, #todayPrefs .today-prefs-form .acts { display:flex; flex-direction:column-reverse; align-items:stretch; gap:var(--s0,4px); }
@@ -826,10 +823,9 @@
 #tab-food #fgoal > summary { row-gap:2px; align-content:center; }
 
 /* Общие детали окон по макетам: тонкий крестик, «Отмена» и текстовые действия красным, кнопки справа. */
-.dlg > .x { --x-text:0; color:var(--mute); font-size:var(--x-text); }
-.dlg > .x::before { content:"×"; position:absolute; inset:0; display:grid; place-items:center; color:var(--mute); font-size:var(--fs-28); font-weight:300; line-height:1; }
+:is(.dlg,.dlghead) > .x { --x-text:0; color:var(--mute); font-size:var(--x-text); }
+:is(.dlg,.dlghead) > .x::before { content:"×"; position:absolute; inset:0; display:grid; place-items:center; color:var(--mute); font-size:var(--fs-28); font-weight:300; line-height:1; }
 .ov .dfoot .quiet, #iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { color:var(--act); }
-#iev #ievt:focus, #spkv #spkt:focus { outline:none; }
 #iev .ielinks { flex-flow:row wrap; column-gap:var(--s2,16px); }
 #iev .ielinks button { margin:0; color:var(--act); }
 #spkv .spkcap, #spkv .spkmore > summary { font-size:var(--fs-13); font-weight:600; line-height:20px; }

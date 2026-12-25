@@ -40,7 +40,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <link rel="stylesheet" href="../assets/css/inter.css">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/landing.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://strebivo.com/#organization","name":"STREBIVO","url":"https://strebivo.com/","logo":"https://strebivo.com/assets/icons/icon-512.png","sameAs":["https://github.com/likreina/lia_fit"]},{"@type":"WebSite","@id":"https://strebivo.com/#website","name":"STREBIVO","url":"https://strebivo.com/","inLanguage":["ru","en","de"],"publisher":{"@id":"https://strebivo.com/#organization"}},{"@type":"WebPage","@id":"https://strebivo.com/en/#webpage","url":"https://strebivo.com/en/","name":"Workout Log, Nutrition & Progress Tracker — STREBIVO","inLanguage":"en","isPartOf":{"@id":"https://strebivo.com/#website"},"about":{"@id":"https://strebivo.com/#app"}},{"@type":"WebApplication","@id":"https://strebivo.com/#app","name":"STREBIVO","url":"https://strebivo.com/","applicationCategory":"HealthApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","description":"Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.","featureList":["Results and records","Workouts and programmes","Recovery","Nutrition"],"publisher":{"@id":"https://strebivo.com/#organization"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://strebivo.com/#organization","name":"STREBIVO","url":"https://strebivo.com/","logo":"https://strebivo.com/assets/icons/icon-512.png","email":"hello@strebivo.com","sameAs":["https://github.com/likreina/lia_fit"]},{"@type":"WebSite","@id":"https://strebivo.com/#website","name":"STREBIVO","url":"https://strebivo.com/","inLanguage":["ru","en","de"],"publisher":{"@id":"https://strebivo.com/#organization"}},{"@type":"WebPage","@id":"https://strebivo.com/en/#webpage","url":"https://strebivo.com/en/","name":"Workout Log, Nutrition & Progress Tracker — STREBIVO","inLanguage":"en","isPartOf":{"@id":"https://strebivo.com/#website"},"about":{"@id":"https://strebivo.com/#app"}},{"@type":"WebApplication","@id":"https://strebivo.com/#app","name":"STREBIVO","url":"https://strebivo.com/","applicationCategory":"HealthApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","description":"Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.","featureList":["Results and records","Workouts and programmes","Recovery","Nutrition"],"publisher":{"@id":"https://strebivo.com/#organization"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -56,16 +56,17 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <a href="#faq">FAQ</a>
       <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
     </div>
-    <a class="btn ghost" href="../app/"><span class="d">Try it free</span><span class="m">Open</span></a>
+    <a class="btn ghost" href="../app/"><span class="d">Open the diary</span><span class="m">Open</span></a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"></path></svg></button>
   </nav>
 
   <div class="wrap hero-in">
     <div class="hero-copy">
+      <p class="soon">Opening to everyone soon</p>
       <h1>Workout and nutrition log</h1>
       <p class="lead">Workout log: training weights, personal records, nutrition and body measurements.</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Try it free</a>
+        <a class="btn primary" href="../app/">Open the diary</a>
         <a class="btn ghost" href="../app/?demo">View the demo</a>
       </div>
       <ul class="bens"><li>Strength, running and other sports</li><li>On any device</li><li>Nothing to install</li></ul>
@@ -187,7 +188,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="q-h" class="rv">FAQ</h2>
       <div class="qa rv">
-      <details open=""><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
+      <details open=""><summary>When is the official release?</summary><p>We’re opening to everyone soon. The diary is in testing now, and you can already use it.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
       <details><summary>Do I need to install anything?</summary><p>No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.</p></details>
       <details><summary>How is progress calculated?</summary><p>We compare results within one exercise variation. For 1–10 reps we can estimate your one-rep max. For longer sets we compare the weight at the same number of reps. Without weight we count reps; in holds, time.</p></details>
       <details><summary>Where is my data stored?</summary><p>Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.</p></details>
@@ -198,10 +200,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
-      <h2 id="c-h">Open the diary and log your first workout</h2>
-      <p>No installation or sign-up needed.</p>
+      <h2 id="c-h">Opening to everyone soon</h2>
+      <p>The official release is coming soon. Until then, open the diary or see an example.</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Try it free</a>
+        <a class="btn primary" href="../app/">Open the diary</a>
         <a class="btn ghost" href="../app/?demo">View the demo</a>
       </div>
     </div>
@@ -212,6 +214,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
     <a href="../app/">Diary</a>
+    <a class="mail" href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="../" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
     <a href="./" hreflang="en" lang="en" translate="no" data-lang-link="en" aria-current="page">English</a>

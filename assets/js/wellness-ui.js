@@ -3,7 +3,8 @@
 import {esc, dLong, dShort} from './core.js';
 import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPeriod, endPeriod, addDays, daysBetween, phaseOf, cycleLoad} from './cycle.js';
 import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js';
-import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
+import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById, programRisks} from './health.js';
+import {getLang} from './i18n.js';
 import {touchLocal} from './vault.js';
 import {recoveryFacts} from './v2/recovery-facts.js';
 import {wellnessText} from './v2/wellness-copy.js';
@@ -271,6 +272,18 @@ function hlOptions(list, sel, key, limit) {
   return html + (hidden ? hlMore(key, hidden) : '');
 }
 
+// «В твоей программе»: упражнения действующей программы с ограничениями и замены из справочника.
+// Программа не меняется. Строки пока только на русском: переводы EN и DE присылает владелец.
+function programRiskHTML(ids) {
+  const program = C.activeProgram(), risks = getLang() === 'ru' && program ? programRisks(program, ids) : [];
+  if (!risks.length) return '';
+  const why = x => esc([...new Set(x.reasons.map(r => LOADS[r.load]))].join(', '));
+  return `<section class="panel hlmine hlprog" aria-labelledby="hlph"><h3 id="hlph">В твоей программе</h3>
+    <p class="note">«<span translate="no">${esc(program.name)}</span>». Замену согласуй с врачом или тренером.</p><ul class="hlxs">${risks.map(x => `<li class="hlx"><span>${esc(x.ex)}</span><small>${why(x)}</small>
+      ${x.swaps.length ? `<b>Варианты замены</b><div class="hlswaps">${x.swaps.map(n => `<button type="button" class="chip" data-tq="${esc(n)}">${esc(n)}</button>`).join('')}</div>`
+    : '<p>Замены без ограничений в справочнике нет. Обсуди упражнение с врачом.</p>'}</li>`).join('')}</ul></section>`;
+}
+
 function renderHealth() {
   const h = loadHealth(), sel = new Set(h.ids);
   const focused = document.activeElement?.closest?.('#hl_c,#hl_s') && document.activeElement.value;
@@ -281,9 +294,9 @@ function renderHealth() {
   if (!h.ids.length) { C.setHTML($('#hl_res'), '<div class="panel"><p class="note">Отметь заболевания или операции — покажу упражнения, которых стоит избегать или делать с осторожностью. Значки ⛔ и ⚠ появятся и в справочнике, и в программе.</p></div>'); return; }
   const mine = C.exNames(), mineRisk = mine.map(ex => ({ex, ...assess(ex, h.ids)})).filter(x => x.level);
   const chip = (x, cls, hide) => `<li class="hlx ${cls}"${hide ? ' hidden' : ''}><span>${esc(x.ex)}</span><small>${esc([...new Set(x.reasons.filter(r => r.level === cls).map(r => LOADS[r.load]))].join(', '))}</small></li>`;
-  let html = mineRisk.length ? `<section class="panel hlmine" aria-labelledby="hlmh"><h3 id="hlmh">В твоих тренировках</h3>
+  let html = programRiskHTML(h.ids) + (mineRisk.length ? `<section class="panel hlmine" aria-labelledby="hlmh"><h3 id="hlmh">В твоих тренировках</h3>
     <p class="note">Эти упражнения уже есть в дневнике — обсуди их с врачом.</p><ul class="hlxs">${mineRisk.map((x, i) => chip(x, x.level, i >= 8 && !hlFull.has('mine'))).join('')}</ul>${mineRisk.length > 8 ? `<button type="button" class="link hlmore hlall" data-hlmore="mine" aria-expanded="${hlFull.has('mine')}">${hlFull.has('mine') ? 'Свернуть' : 'Все упражнения из списка ›'}</button>` : ''}</section>`
-    : '<section class="panel"><p class="note">Среди упражнений из твоего дневника опасных для выбранных состояний не нашлось. Это не отменяет консультацию врача.</p></section>';
+    : '<section class="panel"><p class="note">Среди упражнений из твоего дневника опасных для выбранных состояний не нашлось. Это не отменяет консультацию врача.</p></section>');
   for (const id of h.ids) {
     const c = conditionById(id);
     if (!c) continue;
