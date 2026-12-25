@@ -4,8 +4,11 @@ name: Lighthouse
 on:
   pull_request:
     branches: [develop]
+    # документация и тесты не меняют страницы, которые меряет Lighthouse
     paths-ignore:
       - '**.md'
+      - 'docs/**'
+      - 'tests/**'
   workflow_dispatch:
 
 permissions:
