@@ -36,7 +36,7 @@
 Apple Health
 Excel · CSV · text · PDF · photo
 ExcelJS failed to load
-GitHub is not responding — everything is saved on the device
+Saved on this device. GitHub is unavailable.
 GitHub is not responding — everything is saved on the device — tap to set up saving
 no weight
 first time — choose a weight
@@ -82,7 +82,7 @@ August
 Activity
 Profile
 profile
-The profile sets your starting data: calorie targets and changes in weight and measurements are counted from it. You can change everything later in the menu “⋯ → Profile”.
+This data is used to calculate calories and compare measurements. You can change it in “Profile” → “Edit questionnaire”.
 Profile saved
 Appetite and scale weight may rise because of water — that is normal, look at the monthly trend.
 April
@@ -226,7 +226,7 @@ Group
 Lumbar disc herniation or protrusion
 Cervical disc herniation or protrusion
 Yes, completely.
-Let’s get to know each other
+Set up your diary
 No load for a long time
 Recency
 Load recency: the brighter, the more recent
@@ -407,7 +407,7 @@ How is progress calculated?
 How do you train?
 How I train
 How it works
-What share of the load falls on each muscle. Total — 100 %. Exercise tonnage is split between muscles by these shares.
+How a set is split between muscles. Used for the “Muscles” section in Progress.
 Calories
 Calories per day
 Calories by day
@@ -549,10 +549,10 @@ Week of {0}
 no
 No microphone access — allow it in the browser settings.
 no entries
-No internet — everything is saved on the phone, will send later
+Saved on this device. We’ll send it when you’re back online.
 No match in the diary
 No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.
-Nothing to import — all workouts are already in the diary
+All workouts from the file are already in the log.
 Low
 Low: 1–3 workouts a week
 Nothing found
@@ -645,7 +645,7 @@ Skip to content
 Switch
 No tonnage imbalances.
 Snacks
-Bring over workouts you logged before: an Excel or CSV table (including an export of this diary), PDF, photo or just text from notes. Before importing I will ask a few questions so everything fits correctly.
+Import past workouts from a spreadsheet, PDF or photo, or paste text. Check the dates and exercises before saving.
 Past surgeries
 Period
 Stats period
@@ -690,7 +690,7 @@ Later
 Search the reference
 Search exercise
 For now the diary saves data to GitHub, and the key allows it to write. You can view the diary without a key. When email sign-in arrives, the key will no longer be needed.
-Until fewer than two cycles are logged, the forecast uses these numbers, then your history.
+While fewer than two cycles are logged, the forecast uses these numbers; after that, your history.
 No data yet
 Empty for now.
 Showing {0} of {1}
@@ -720,7 +720,7 @@ Previous day
 Previous month
 Abs
 Adductors
-Send the program as your trainer gave it: a PDF file, an Excel table, a photo or screenshot of the table, or just the message text. I will recognize days, weeks and sets, show the result — and only after you check it will I build the plan.
+Choose an Excel file, PDF or photo, or paste the program text. Check the weeks, days and sets first. The plan is saved after you confirm.
 Meal
 Check the weight
 Check the weight — in kilograms.
@@ -746,7 +746,7 @@ Food or dish
 Consult your doctor before starting training: only they know the stage of the disease, the time since surgery and what is right for you.
 Pelvic organ prolapse, incontinence
 Skip
-Skip them — keep what is already logged
+Keep the existing entries
 Protein powder
 surplus
 Surplus
@@ -861,7 +861,7 @@ Medium
 Side delts
 Gluteus medius
 Medium: 3–5 workouts a week
-The old .xls format cannot be read — save the table as .xlsx (File → Save as).
+Save the .xls file as .xlsx and choose it again.
 The old .xls format cannot be read — save the table as .xlsx.
 lines
 lines
@@ -904,7 +904,7 @@ Tonnage for 17 muscles on the body map, imbalances like “more pulls than press
 Tonnage by week — last 12 weeks
 Tonnage by week: {0}
 Tonnage, kg
-Points jump when the set scheme changes; the trend line shows whether you are getting stronger overall.
+Individual points depend on the number of reps. The line shows the overall trend.
 Meniscus or knee ligament injury
 Machine
 Machine updated
@@ -926,7 +926,7 @@ Workouts
 Workouts for {0}
 workouts fall
 Workouts since Monday
-Your workouts live in your private GitHub repository, so they are the same on every device and visible only to you. To open and log them, add an access key once on each device:
+To sync your diary through GitHub, enter an access key on each device. You don’t need it to keep entries on one device.
 Workouts, measurements and nutrition are in a file on GitHub, so the diary is the same on all devices; while offline, changes wait in the browser. Progress photos are stored only on your device and never sent anywhere. Storage in a personal account with email sign-in is planned.
 workout
 workouts
@@ -975,7 +975,7 @@ exercises
 Exercises
 Exercises for {0}
 Exercises are chosen individually — preferably with a physical therapist.
-Exercises with the same name count as one — progress is shared across gyms. If another gym has a different machine, give it its own name. Weight can be written with a comma.
+Exercises with the same name can be done on different machines. Check the gym and equipment before comparing. You can enter a decimal weight with a comma.
 Level
 Level / band
 fatigue
@@ -1037,7 +1037,7 @@ Is it free?
 This is the starting point: changes in weight and measurements will be counted from it.
 This is not a video
 This does not look like a diary backup file.
-This is a reminder, not a replacement for a trainer: if something hurts, stop and check your technique with a specialist.
+These notes don’t replace a coach. If something hurts, stop.
 This is reference information, not medical advice.
 This is only your personal reminder list. Supplements must be prescribed, dosed and stopped by a doctor — consult a specialist and get tested before taking them.
 This exercise
@@ -1174,7 +1174,7 @@ Theme:
 Pace
 Tonnage for {0}:
 An already completed workout
-Enter grams and calories per 100 g (or choose a food from the list)
+Choose a food, or enter the portion weight in grams and calories per 100 g.
 Fertile window (≈)
 The formula gives {0} kcal. For the goal based on actual expenditure:
 Common mistakes
@@ -1201,7 +1201,7 @@ streak: {0} {1}
 {0}{1} of {2} {3}{4}
 {0} times in a row {1}×{2} at {3} kg
 {0} {1}, {2} of them in the diary
-% — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
+We compare the best results at the start and end of the period, up to three workouts on each side. For sets of up to 10 reps we use the estimated max; for longer ones, the weight at the same number of reps. Without weight we compare reps; in holds, time.
 Each working set counts as 1 set for the primary muscle and 0.5 for each other muscle involved. Warm-ups are excluded. Kilograms refer to external weight only, excluding body weight and assistance.
 level not recorded
 Period started
@@ -1349,7 +1349,7 @@ No workouts for these dates.
 Close summary
 Measurements and weight are edited in
 Program results
-Program results are in “Workouts → Log”, along with a summary for any period.
+Program results are in “Workouts” → “Programs” → “Results”. The summary by date is in the log.
 Personal data loaded from another device
 Program completed 🏁
 Programs
@@ -1572,7 +1572,7 @@ For example, "First program"
 Steps today
 e.g. 8500
 We estimate 1RM (Brzycki formula) for 1–10 reps, for example 4 × 60 kg and 8 × 50 kg. For 11 or more reps we compare working weights at the same rep count. Before — best set of the first workout, after — of the last. Tonnage — weight × reps × sets per workout, first vs last.
-We estimate 1RM (Brzycki formula) for 1–10 reps, for example 4 × 60 kg and 8 × 50 kg. For 11 or more reps we compare working weights at the same rep count. Before — best set of the period's first workouts, after — of the last ones.
+We compare the best results at the start and end of the period. Up to 10 reps we use the estimated max; for longer sets, the weight at the same number of reps.
 Nothing to compare yet: each exercise has been done once — comparisons appear from week 2 of the program.
 Total tonnage
 Tonnage per workout
@@ -1773,14 +1773,14 @@ the first entry
 custom dates
 Period for charts and comparison
 Latest value and change over the period
-No measurements in this period — pick a longer one
+There are no measurements in this period. Choose other dates.
 No weigh-ins in this period — last one {0} kg, {1}
 since {0} ({1} kg)
 Growth over
 all years
 Period for growth
 Summary and date filter
-Pick dates — the log shows only them and the summary adds them up. Without dates — the last 4 weeks.
+Choose dates for the log and summary. By default the summary covers the last 4 weeks.
 Last 7 days
 Earlier
 No workouts outside the gym this week.
@@ -1835,7 +1835,7 @@ Log in a minute
 Say "squat three by ten forty" and the sets are logged. A hint shows your last result, and there's a rest timer.
 Upload a plan from Excel, PDF or a photo — the diary shows today's workout and sums up the cycle.
 Nutrition next to your workouts
-A calorie target for your goal, macros and water. Find foods by name or barcode.
+Find foods by name or barcode. Calories, macros and water for the day.
 Muscle load on a body map
 140+ exercises with technique tips
 Steps and cardio
@@ -1845,19 +1845,19 @@ And also
 Try it with sample data
 A ready-made diary covering three months: workouts, strength charts, weight and measurements. Click anything — it's a sample, no data of yours is needed and nothing is saved.
 Strength and body on one screen
-Waist, hips, weight and your own measurement points on charts — next to your strength gains for the same period.
+Charts of weight, waist, hips and other measurements.
 Before / after photos
-Compare any two dates with a slider. Photos stay on your device and are never uploaded.
+Two photos and a slider to compare them. Photos stay on your device.
 What works
 Strength up, waist down, calories on target — you see it at once, without spreadsheets or manual maths.
-After adding a strength programme, your diary shows: today's workout, last time's weights, results for every exercise and a report for your coach.
+Upload your coach’s program. Before a workout: the plan and past weights. After it: a report for your coach.
 An exercise library with technique, muscle load and hints on what you haven't trained for a while. No guesswork — just your numbers.
 Weight, measurements and photos next to nutrition and strength. See what works and what to change.
 Short hints when something's unclear, and a summary after each workout. Plain, friendly language.
 Tap "Start for free" on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.
 Log your first workout
 Or upload your coach's plan — the diary splits it into days for you.
-After a couple of workouts you'll see charts, records and growth percentages for every exercise.
+Once there are comparable workouts, you’ll see the changes.
 Yes. All features are free right now, with no ads.
 For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.
 Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.
@@ -1882,7 +1882,7 @@ Working weight at {0} reps went up from {1} to {2} kg: {3}.
 Working weight at {0} reps went down from {1} to {2} kg: {3}.
 Working weight at {0} reps holds at {1} kg.
 We compare the same number of reps in the same exercise variant.
-≈1RM is an estimate, not a measured max; it's less accurate at 10+ reps.
+≈1RM is a rough estimate from sets of up to 10 reps.
 Start with your first workout
 Log what you did today or load your coach's program — the diary will track your progress.
 Log first workout
@@ -1953,7 +1953,7 @@ Edit recipe {0}
 Delete recipe {0}
 + Serving
 {0} kcal per 100 g · serving {1} g — {2} kcal · P {3} F {4} C {5}
-Build a dish from products — the diary will count calories and macros per serving, and the dish will appear in product search.
+Add ingredients and set the number of servings. The dish will appear in search with calories and macros per serving.
 Dish name
 e.g. oatmeal with banana
 Servings
@@ -1975,7 +1975,7 @@ Recipe updated
 Recipe saved — it's now in product search
 Before and after
 Over this time
-Green marks smaller measurements and more strength. What counts as good depends on your goal.
+Changes are counted from the start date. Judge them against your own goal.
 Plan vs. actual
 · {0} of {1} exercises as planned ({2} %)
 · {0} of {1} exercises as planned
@@ -2080,7 +2080,7 @@ This recipe is already in «My recipes»
 No macros for: {0} — the dish's macros will be incomplete.
 Three scenarios — one diary
 Hip thrust
-Tick off sets — your last result and the coach’s plan sit next to every set. Rest is timed for you, and at the end you see what matched the plan.
+Mark your sets and check them against the plan and your last workout. The rest timer starts on its own.
 Warm-up, working and drop sets
 Coach’s plan vs. what you did, per session
 Share a workout in one tap
@@ -2095,7 +2095,7 @@ Your own recipes with automatic macros
 1 mo
 3 mo
 Progress over a period
-Strength, weight and measurements over the same period. Before/after photos are framed against your previous shot, and weekly and monthly summaries build themselves.
+Compare strength, weight and measurements over one period. An outline of your last photo helps you repeat the pose.
 Estimated max for each exercise
 Strength, nutrition and measurements side by side
 Weekly and monthly reports, guided photos
@@ -2106,11 +2106,11 @@ Your training plan, always at hand
 Workouts and nutrition in one app
 Strength gains, records and volume are calculated for you — fairly, even when the weight or rep scheme changes. Track strength gains and get load suggestions.
 One period, all numbers
-Compare changes in strength, weight and measurements over the same period — without spreadsheets or manual maths.
-An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.
+Exercise results next to weight and measurements for the same dates.
+Check your technique and see which muscles haven’t been worked for a while.
 Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.
-Or upload your plan and check the automatically built schedule.
-One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. The growth percentage is the best result of the last three workouts versus the best of the first three. Bodyweight exercises use reps; planks and other holds use seconds.
+Have a program from your coach? Upload it and check the exercises.
+We compare results within one exercise variation. For 1–10 reps we can estimate your one-rep max. For longer sets we compare the weight at the same number of reps. Without weight we count reps; in holds, time.
 The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.
 Tap a point to open that workout in the journal.
 Band-assisted pull-ups
@@ -2179,8 +2179,8 @@ Program “{0}” deleted. Workouts stay in the log
 156 exercises: technique in text, 12 illustrated
 Offline entries wait on your device
 Recipe ideas that fit what’s left
-Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser and are sent once you're back online. The diary opens offline if it has been opened on this device before; food and gym search need a connection. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.
-Nothing: entries are saved in the browser on this device right away. To see them on your phone and computer at once, sync currently needs a setup step — see “Help” inside the diary. We're working on a regular email sign-in.
+Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.
+To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile. For now sync needs a GitHub key.
 , with a substitute
 3 × 10 at 40
 {0} → {1} reps
@@ -2299,7 +2299,7 @@ Rest 30 seconds longer
 How long to rest
 Help: sync
 Program only
-% — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
+We compare the best results at the start and end of the period, up to three workouts on each side. For sets of up to 10 reps we use the estimated max; for longer ones, the weight at the same number of reps. Without weight we compare reps; in holds, time.
 More
 Add a past workout
 Add workouts from a file
@@ -2506,7 +2506,7 @@ Selected:
 Whole-body endurance.
 Alpine skiing
 Yes. During testing all features are free, and there are no ads.
-The data is made up, nothing will be saved.
+You can edit entries here. Your changes disappear after a reload.
 Watch data
 Watch data (optional)
 Non-stop distance
@@ -2595,7 +2595,7 @@ Search recipes
 Search: squat, press, bridge…
 Help at every step.
 Try the app
-Example diary.
+Demo · nothing is saved
 Squats 15, push-ups 10, plank 0:40
 Squat, press, row
 Jumps and shoulder work.
@@ -2608,7 +2608,7 @@ Use your legs, not just your arm.
 Library section
 Warm up your shoulders and wrists.
 Warm up your inner thighs.
-Different sports
+Strength, running and other sports
 Stretching
 Leg stretching
 Rounds in the WOD
@@ -2640,7 +2640,7 @@ Pace, distance, working weights and results change. Track the trend without manu
 Tennis
 Type
 Trail running
-Workouts, nutrition and body changes
+How strength and measurements change
 Workouts, nutrition and sports analytics in one app
 You train on your own
 Remove block
@@ -2694,22 +2694,22 @@ STREBIVO is for information only and does not replace a doctor or a coach.
 · strength not comparable
 · symptoms: {0}
 Pain
-Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Import a strength programme from an Excel (.xlsx) table, a PDF or a photo. Review the exercises and sets before saving.
+Log sets by hand or by voice. Your coach’s plan comes from Excel, PDF or a photo.
 Exercise variant
 Weight, measurements and photos next to nutrition and strength. Compare periods with each other.
 Recovery
 Total sets
 Everything for your progress
 Everything you need to train
-Pick a sport — the demo opens straight on its logs and stats.
-Pick one or more — the app will show the right fields, stats and sections.
+Open the demo diary with sample workouts and results.
+Choose one or more sports. The fields and charts in your diary depend on this.
 Pick at least one sport
 Done
 Exercises completed
 Distance, time and pace, splits and intervals, best pace and a distance goal.
 Duration not recorded
 Daily goal{0}
-A daily wellbeing diary — with or without training. Health conditions are flagged in the library; for women there is a cycle calendar.
+How you feel each day, a cycle calendar and tips that take your limitations into account.
 Add: {0}
 Add your first meal to see your calorie and macro history.
 No workouts of this sport in 4 weeks.
@@ -2718,16 +2718,16 @@ Log: {0}
 Workout logging: distance, time and intensity.
 External weight change
 Changed
-Your achievement history
+Compare periods
 Yoga, combat, racket, team and winter sports: time, intensity and calories.
 How do you feel today?
 Which sports do you do?
 Calendar
 You can rest or log any activity — mark how you feel below.
 You can sum it up — in the ⋯ menu.
-Tap “Try it free” on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.
+On your phone or computer. No installation needed.
 Mood and appetite
-Start your journey with STREBIVO
+Open the diary and log your first workout
 Not directly comparable
 Could not save: the browser does not allow storing data (private mode?)
 No entries
@@ -2737,7 +2737,7 @@ Open demo →
 Mark removed
 The mark counts in your weekly summary — even on a day without training.
 Marks by day
-Track your results. Analyse your training results and personal records for every sport and exercise.
+Compare two periods and see your personal records in every exercise.
 First result
 Plan vs actual will appear after your first programme workout.
 Hints on the Today screen follow the programme: after each workout the next one is suggested.
@@ -2745,7 +2745,7 @@ Hints on the Today screen are based on your past workouts. You can upload a coac
 Weight hints and ⚠ / ⛔ marks on exercises are guidance based on your logs and health notes, not a prescription.
 Planned sets:
 Sets to plan
-Sets, working weights, records and estimated max for every exercise. Your coach's programme with plan vs actual.
+Compare the plan with the sets you did and see how your working weight changed.
 No nutrition data yet
 Show cycle day on the Today screen
 Showing:
@@ -2758,7 +2758,7 @@ Continue · {0}
 Done {0} of {1}
 Workouts done
 Skip workout
-Tell us a bit about yourself — targets and hints will be more accurate.
+About you and your goals
 Results
 No plan
 Wellbeing today
@@ -2771,7 +2771,7 @@ Next
 Next workout
 View the demo
 Saved: {0}{1}.{2}
-Sports analytics
+Results and records
 Your sport. Your rules.
 Today's workout is logged
 Workouts and programmes
@@ -2883,7 +2883,7 @@ Set a goal
 View progress
 Other entries
 New record: {0} — {1}
-Three steps and your weekly summary will appear here
+Choose where to start. You can set up the rest later.
 Sleep, energy, muscles and stress
 More about how you feel
 Today's workouts
@@ -2917,7 +2917,7 @@ returned to the original
 return to the original exercise
 first result
 no change
-weight and reps differ, so a direct comparison is not available
+both weight and reps changed
 Direct strength comparison is not available
 Range of motion increased
 A harder variation was mastered
@@ -2933,7 +2933,7 @@ From the program · {0} variation
 From the program · {0} variations
 From the program · {0} variations
 Variation history: {0}
-Strength progress is calculated only within the same variation: the same exercise, equipment, number of dumbbells, step, support and band assistance. Strength is based on estimated 1RM (Brzycki formula, sets of up to 10 reps). If the variation changes, the first and latest results are shown together but no strength percentage is calculated: less weight with a step means greater range of motion, not a setback.
+We compare one exercise variation under the same conditions, including equipment, support and assistance. If they changed, we show both results without a percentage. For sets of up to 10 reps we can estimate your one-rep max.
 Strength change
 New variations mastered
 {0} of {1} exercises are comparable

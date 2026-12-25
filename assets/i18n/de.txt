@@ -36,7 +36,7 @@
 Apple Health
 Excel · CSV · Text · PDF · Foto
 ExcelJS wurde nicht geladen
-GitHub antwortet nicht — alles ist auf dem Gerät gespeichert
+Auf diesem Gerät gespeichert. GitHub ist nicht erreichbar.
 GitHub antwortet nicht — alles ist auf dem Gerät gespeichert — tippe, um das Speichern einzurichten
 ohne Gewicht
 zum ersten Mal — wähle ein Gewicht
@@ -82,7 +82,7 @@ August
 Aktivität
 Profil
 Profil
-Das Profil legt deine Ausgangsdaten fest: daraus werden Kalorienziele und Veränderungen von Gewicht und Maßen berechnet. Alles lässt sich später im Menü „⋯ → Profil“ ändern.
+Diese Angaben werden für die Kalorienberechnung und den Vergleich der Maße gebraucht. Du kannst sie unter „Profil“ → „Fragebogen bearbeiten“ ändern.
 Profil gespeichert
 Appetit und Gewicht können wegen Wasser steigen — das ist normal, schau auf den Monatstrend.
 April
@@ -226,7 +226,7 @@ Gruppe
 Bandscheibenvorfall oder -vorwölbung der Lendenwirbelsäule
 Bandscheibenvorfall oder -vorwölbung der Halswirbelsäule
 Ja, vollständig.
-Lass uns kennenlernen
+Richte dein Tagebuch ein
 Lange keine Belastung
 Zeit seit Belastung
 Zeit seit Belastung: je heller, desto kürzer her
@@ -407,7 +407,7 @@ Wie wird der Fortschritt berechnet?
 Wie trainierst du?
 Wie ich trainiere
 So funktioniert es
-Welcher Anteil der Last auf jeden Muskel entfällt. Summe — 100 %. Die Tonnage der Übung wird nach diesen Anteilen auf die Muskeln verteilt.
+Wie sich ein Satz auf die Muskeln verteilt. Wird für den Bereich „Muskeln“ unter „Fortschritt“ gebraucht.
 Kalorien
 Kalorien pro Tag
 Kalorien nach Tagen
@@ -549,10 +549,10 @@ Woche ab {0}
 nein
 Kein Mikrofonzugriff — erlaube ihn in den Browsereinstellungen.
 keine Einträge
-Kein Internet — alles ist auf dem Handy gespeichert, wird später gesendet
+Auf diesem Gerät gespeichert. Wir senden es, sobald wieder Netz da ist.
 Kein Gegenstück im Tagebuch
 Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.
-Nichts zu importieren — alle Trainings sind schon im Tagebuch
+Alle Trainings aus der Datei sind schon im Journal.
 Niedrig
 Niedrig: 1–3 Trainings pro Woche
 Nichts gefunden
@@ -645,7 +645,7 @@ Zum Inhalt springen
 Umschalten
 Keine Ungleichgewichte bei der Tonnage.
 Snacks
-Übertrage früher notierte Trainings: Excel- oder CSV-Tabelle (auch ein Export dieses Tagebuchs), PDF, Foto oder einfach Text aus Notizen. Vor dem Import stelle ich ein paar Fragen, damit alles richtig übernommen wird.
+Importiere frühere Trainings aus einer Tabelle, einem PDF oder Foto oder füge Text ein. Prüfe Daten und Übungen vor dem Speichern.
 Frühere Operationen
 Zeitraum
 Zeitraum der Werte
@@ -690,7 +690,7 @@ Später
 Im Nachschlagewerk suchen
 Übung suchen
 Vorerst speichert das Tagebuch die Daten auf GitHub, und der Schlüssel erlaubt das Schreiben. Ansehen geht auch ohne Schlüssel. Sobald es die Anmeldung per E-Mail gibt, wird der Schlüssel überflüssig.
-Solange weniger als zwei Zyklen erfasst sind, basiert die Prognose auf diesen Zahlen, danach auf deinem Verlauf.
+Solange weniger als zwei Zyklen erfasst sind, beruht die Prognose auf diesen Zahlen, danach auf deinem Verlauf.
 Noch keine Daten
 Noch leer.
 {0} von {1} angezeigt
@@ -720,7 +720,7 @@ Vorheriger Tag
 Vorheriger Monat
 Bauch
 Adduktoren
-Schick das Programm so, wie du es vom Trainer bekommen hast: als PDF, Excel-Tabelle, Foto oder Screenshot der Tabelle oder einfach als Nachrichtentext. Ich erkenne Tage, Wochen und Sätze, zeige das Ergebnis — und erstelle den Plan erst nach deiner Prüfung.
+Wähle Excel, PDF oder Foto oder füge den Text des Programms ein. Prüfe zuerst Wochen, Tage und Sätze. Der Plan wird nach deiner Bestätigung gespeichert.
 Mahlzeit
 Prüfe das Gewicht
 Prüfe das Gewicht — in Kilogramm.
@@ -746,7 +746,7 @@ Lebensmittel oder Gericht
 Sprich vor Trainingsbeginn mit deinem behandelnden Arzt: nur er kennt das Stadium der Erkrankung, die Zeit seit der Operation und was für dich passt.
 Senkung der Beckenorgane, Inkontinenz
 Überspringen
-Überspringen — Vorhandenes behalten
+Vorhandene Einträge behalten
 Proteinpulver
 Überschuss
 Überschuss
@@ -861,7 +861,7 @@ Mittel
 Seitliche Schulter
 Mittlerer Gesäßmuskel
 Mittel: 3–5 Trainings pro Woche
-Das alte Format .xls kann nicht gelesen werden — speichere die Tabelle als .xlsx (Datei → Speichern unter).
+Speichere die .xls-Datei im Format .xlsx und wähle sie erneut aus.
 Das alte Format .xls kann nicht gelesen werden — speichere die Tabelle als .xlsx.
 Zeilen
 Zeilen
@@ -904,7 +904,7 @@ Tonnage für 17 Muskeln auf der Körperkarte, Ungleichgewichte wie „mehr Zug- 
 Tonnage nach Wochen — letzte 12 Wochen
 Tonnage nach Wochen: {0}
 Tonnage, kg
-Die Punkte springen, wenn sich das Satzschema ändert; die Trendlinie zeigt, ob du insgesamt stärker wirst.
+Einzelne Punkte hängen von der Wiederholungszahl ab. Die Linie zeigt den allgemeinen Trend.
 Meniskus- oder Kniebandverletzung
 Gerät
 Gerät aktualisiert
@@ -926,7 +926,7 @@ Trainings
 Trainings für {0}
 Trainings fallen
 Trainings seit Montag
-Deine Trainings liegen in deinem privaten GitHub-Repository – auf allen Geräten gleich und nur für dich sichtbar. Um sie zu öffnen und einzutragen, füge auf jedem Gerät einmal einen Zugriffsschlüssel hinzu:
+Um dein Tagebuch über GitHub zu synchronisieren, gib auf jedem Gerät einen Zugriffsschlüssel ein. Für Einträge auf nur einem Gerät brauchst du ihn nicht.
 Trainings, Maße und Ernährung liegen in einer Datei auf GitHub, daher ist das Tagebuch auf allen Geräten gleich; offline warten Änderungen im Browser. Fortschrittsfotos werden nur auf deinem Gerät gespeichert und nirgendwohin gesendet. Speicherung in einem persönlichen Konto mit E-Mail-Anmeldung ist geplant.
 Training
 Trainings
@@ -975,7 +975,7 @@ Stütz auf den Händen
 Übungen
 Übungen für {0}
 Übungen werden individuell gewählt — am besten mit einer Physiotherapeutin.
-Übungen mit gleichem Namen zählen als eine — der Fortschritt gilt für alle Studios. Ist es in einem anderen Studio ein anderes Gerät, gib ihm einen eigenen Namen. Gewicht kann mit Komma geschrieben werden.
+Übungen mit gleichem Namen können zu verschiedenen Geräten gehören. Prüfe vor dem Vergleich Studio und Ausrüstung. Kommagewichte kannst du mit Komma eingeben.
 Stufe
 Stufe / Band
 Müdigkeit
@@ -1037,7 +1037,7 @@ Ist es kostenlos?
 Das ist der Ausgangspunkt: von hier aus werden Veränderungen von Gewicht und Maßen gezählt.
 Das ist kein Video
 Das sieht nicht nach einer Sicherungsdatei des Tagebuchs aus.
-Das ist eine Gedächtnisstütze, kein Trainerersatz: wenn etwas schmerzt, hör auf und prüfe die Technik mit einer Fachperson.
+Die Hinweise ersetzen keinen Coach. Wenn etwas wehtut, hör auf.
 Das ist eine Information, keine medizinische Empfehlung.
 Das ist nur deine persönliche Erinnerungsliste. Nahrungsergänzung verordnen, dosieren und absetzen sollte ein Arzt — sprich vor der Einnahme mit einer Fachperson und lass Laborwerte machen.
 Diese Übung
@@ -1174,7 +1174,7 @@ Design:
 Tempo
 Tonnage für {0}:
 Ein bereits erledigtes Training
-Gib Gramm und Kalorien pro 100 g an (oder wähle ein Lebensmittel aus der Liste)
+Wähle ein Lebensmittel oder gib das Portionsgewicht in Gramm und die Kalorien pro 100 g an.
 Fruchtbares Fenster (≈)
 Die Formel ergibt {0} kcal. Für das Ziel nach tatsächlichem Verbrauch:
 Häufige Fehler
@@ -1201,7 +1201,7 @@ Serie: {0} {1}
 {0}{1} von {2} {3}{4}
 {0}-mal in Folge {1}×{2} mit {3} kg
 {0} {1}, davon im Tagebuch — {2}
-% — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
+Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums, bis zu drei Trainings auf jeder Seite. Bei Sätzen bis 10 Wiederholungen nutzen wir das geschätzte Maximum, bei längeren das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht vergleichen wir Wiederholungen, bei Halteübungen die Zeit.
 Jeder Arbeitssatz zählt für den Hauptmuskel als 1 Satz und für jeden weiteren beteiligten Muskel als 0,5 Sätze. Aufwärmsätze zählen nicht mit. Die Kilogrammangabe berücksichtigt nur das Zusatzgewicht, ohne Körpergewicht und Unterstützung.
 Stufe nicht erfasst
 Periode hat begonnen
@@ -1349,7 +1349,7 @@ Keine Trainings in diesem Zeitraum.
 Übersicht schließen
 Maße und Gewicht bearbeitest du unter
 Programmergebnisse
-Programmergebnisse findest du unter „Training → Tagebuch“, dort auch eine Übersicht für jeden Zeitraum.
+Die Programmergebnisse findest du unter „Trainings“ → „Programme“ → „Ergebnisse“. Die Übersicht nach Datum steht im Journal.
 Persönliche Daten von einem anderen Gerät geladen
 Programm abgeschlossen 🏁
 Programme
@@ -1572,7 +1572,7 @@ Zum Beispiel „Erstes Programm“
 Schritte heute
 z. B. 8500
 Wir schätzen das 1RM (Brzycki-Formel) für 1–10 Wiederholungen, etwa 4 × 60 kg und 8 × 50 kg. Ab 11 Wiederholungen vergleichen wir Arbeitsgewichte bei gleicher Wiederholungszahl. Vorher — bester Satz des ersten Trainings, nachher — des letzten. Tonnage — Gewicht × Wiederholungen × Sätze pro Training, erstes gegen letztes.
-Wir schätzen das 1RM (Brzycki-Formel) für 1–10 Wiederholungen, etwa 4 × 60 kg und 8 × 50 kg. Ab 11 Wiederholungen vergleichen wir Arbeitsgewichte bei gleicher Wiederholungszahl. Vorher — bester Satz der ersten Trainings im Zeitraum, nachher — der letzten.
+Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums. Bis 10 Wiederholungen nutzen wir das geschätzte Maximum, bei längeren Sätzen das Gewicht bei gleicher Wiederholungszahl.
 Noch nichts zu vergleichen: jede Übung wurde einmal gemacht — Vergleiche gibt es ab Woche 2 des Programms.
 Tonnage gesamt
 Tonnage pro Training
@@ -1773,14 +1773,14 @@ dem ersten Eintrag
 eigenen Daten
 Zeitraum für Diagramme und Vergleich
 Letzter Wert und Änderung im Zeitraum
-Keine Maße in diesem Zeitraum — wähle einen längeren
+In diesem Zeitraum gibt es keine Messungen. Wähle andere Daten.
 Keine Wiegungen in diesem Zeitraum — zuletzt {0} kg, {1}
 seit {0} ({1} kg)
 Zuwachs über
 alle Jahre
 Zeitraum für den Zuwachs
 Übersicht und Datumsfilter
-Wähle Daten — das Tagebuch zeigt nur sie, die Übersicht rechnet sie zusammen. Ohne Daten — die letzten 4 Wochen.
+Wähle Daten für Journal und Übersicht. Standardmäßig umfasst die Übersicht die letzten 4 Wochen.
 Letzte 7 Tage
 Früher
 Diese Woche kein Training außerhalb des Studios.
@@ -1835,7 +1835,7 @@ In einer Minute eingetragen
 Sag „Kniebeuge drei mal zehn vierzig" — die Sätze werden eingetragen. Ein Hinweis zeigt das letzte Ergebnis, dazu gibt es einen Pausentimer.
 Lade einen Plan aus Excel, PDF oder Foto hoch — das Tagebuch zeigt das heutige Training und zieht am Ende Bilanz.
 Ernährung neben dem Training
-Kalorienziel passend zu deinem Ziel, Makros und Wasser. Lebensmittel per Name oder Barcode finden.
+Lebensmittel nach Name oder Barcode. Kalorien, Makros und Wasser des Tages.
 Muskelbelastung auf der Körperkarte
 140+ Übungen mit Technik
 Schritte und Cardio
@@ -1845,19 +1845,19 @@ Außerdem
 Probier es mit Beispieldaten
 Ein fertiges Tagebuch über drei Monate: Trainings, Kraftkurven, Gewicht und Maße. Klick alles an — es ist ein Beispiel, du brauchst keine eigenen Daten und nichts wird gespeichert.
 Kraft und Körper auf einem Bildschirm
-Taille, Hüfte, Gewicht und eigene Messpunkte in Diagrammen — neben dem Kraftzuwachs im selben Zeitraum.
+Diagramme für Gewicht, Taille, Hüfte und andere Maße.
 Vorher-/Nachher-Fotos
-Vergleiche beliebige Daten per Schieberegler. Fotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
+Zwei Fotos und ein Schieberegler zum Vergleich. Die Fotos bleiben auf dem Gerät.
 Was wirkt
 Kraft steigt, Taille schrumpft, Kalorien im Ziel — sofort sichtbar, ohne Tabellen und Rechnen.
-Nach dem Hinzufügen eines Krafttrainingsplans siehst du im Tagebuch: das heutige Training, die Gewichte vom letzten Mal, Ergebnisse je Übung und ein Bericht für den Coach.
+Lade das Programm vom Coach hoch. Vor dem Training: Plan und frühere Gewichte. Danach: ein Bericht für den Coach.
 Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.
 Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Du siehst, was wirkt und was du ändern kannst.
 Kurze Hinweise, wenn etwas unklar ist, und eine Bilanz nach dem Training. Einfach und per Du.
 Tippe auf „Kostenlos starten" am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.
 Trag dein erstes Training ein
 Oder lade den Plan deines Coachs hoch — das Tagebuch teilt ihn selbst in Tage auf.
-Nach ein paar Trainings erscheinen Diagramme, Rekorde und Zuwachs in Prozent für jede Übung.
+Sobald es vergleichbare Trainings gibt, siehst du die Veränderungen.
 Ja. Alle Funktionen sind derzeit kostenlos, ohne Werbung.
 Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
 Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
@@ -1882,7 +1882,7 @@ Das Arbeitsgewicht bei {0} Wiederholungen stieg von {1} auf {2} kg: {3}.
 Das Arbeitsgewicht bei {0} Wiederholungen sank von {1} auf {2} kg: {3}.
 Das Arbeitsgewicht bei {0} Wiederholungen bleibt bei {1} kg.
 Verglichen wird die gleiche Wiederholungszahl in derselben Übungsvariante.
-≈1RM ist eine Schätzung, kein gemessenes Maximum; ab 10 Wiederholungen ist sie ungenauer.
+≈1RM ist eine grobe Schätzung aus Sätzen bis 10 Wiederholungen.
 Starte mit deinem ersten Training
 Trag ein, was du heute gemacht hast, oder lade das Programm deines Trainers — das Tagebuch rechnet den Fortschritt selbst.
 Erstes Training eintragen
@@ -1953,7 +1953,7 @@ Rezept {0} bearbeiten
 Rezept {0} löschen
 + Portion
 {0} kcal pro 100 g · Portion {1} g — {2} kcal · E {3} F {4} K {5}
-Stell ein Gericht aus Produkten zusammen — das Tagebuch rechnet Kalorien und Makros pro Portion, und das Gericht erscheint in der Produktsuche.
+Füge Zutaten hinzu und gib die Zahl der Portionen an. Das Gericht erscheint in der Suche mit Kalorien und Makros pro Portion.
 Name des Gerichts
 z. B. Haferbrei mit Banane
 Portionen
@@ -1975,7 +1975,7 @@ Rezept aktualisiert
 Rezept gespeichert — es ist jetzt in der Produktsuche
 Vorher und nachher
 In dieser Zeit
-Grün markiert kleinere Umfänge und mehr Kraft. Was gut ist, hängt von deinem Ziel ab.
+Veränderungen werden ab dem Startdatum gezählt. Bewerte sie mit Blick auf dein Ziel.
 Plan und Ist
 · {0} von {1} Übungen nach Plan ({2} %)
 · {0} von {1} Übungen nach Plan
@@ -2080,7 +2080,7 @@ Dieses Rezept ist schon in «Meine Rezepte»
 Keine Makros für: {0} — die Makros des Gerichts sind unvollständig.
 Drei Szenarien — ein Tagebuch
 Hip Thrust
-Hake Sätze ab — dein letztes Ergebnis und der Plan des Trainers stehen neben jedem Satz. Die Pause läuft automatisch, und am Ende siehst du, was nach Plan lief.
+Hake Sätze ab und vergleiche sie mit dem Plan und dem letzten Training. Der Pausentimer startet von selbst.
 Aufwärm-, Arbeits- und Drop-Sätze
 Plan des Trainers und Ist-Werte je Einheit
 Training mit einem Tipp teilen
@@ -2095,7 +2095,7 @@ Eigene Rezepte mit automatischen Makros
 1 Mon.
 3 Mon.
 Fortschritt im Zeitraum
-Kraft, Gewicht und Maße im selben Zeitraum. Vorher-/Nachher-Fotos richtest du an der Kontur des letzten Bildes aus, Wochen- und Monatsberichte entstehen von selbst.
+Vergleiche Kraft, Gewicht und Maße im selben Zeitraum. Der Umriss des letzten Fotos hilft dir, die Pose zu wiederholen.
 Geschätztes Maximum je Übung
 Kraft, Ernährung und Maße nebeneinander
 Wochen- und Monatsberichte, Fotos mit Hilfslinien
@@ -2106,11 +2106,11 @@ Dein Trainingsplan immer griffbereit
 Training und Ernährung in einer App
 Kraftzuwachs, Rekorde und Volumen werden automatisch berechnet — fair, auch wenn sich Gewicht oder Wiederholungen ändern. Verfolge deinen Kraftzuwachs und erhalte Hinweise zur Belastung.
 Ein Zeitraum, alle Werte
-Vergleiche Kraft, Gewicht und Maße im selben Zeitraum — ohne Tabellen und Rechnen.
-Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Triff Entscheidungen auf Basis deiner Ergebnisse.
+Übungsergebnisse neben Gewicht und Maßen für dieselben Daten.
+Prüfe die Technik und sieh, welche Muskeln länger nicht belastet wurden.
 Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Vergleiche Zeiträume und entscheide selbst, was du änderst.
-Oder lade deinen Plan hoch und prüfe den automatisch erstellten Ablauf.
-Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Ohne Gewicht zählen Wiederholungen, bei Plank und anderen Halteübungen Sekunden.
+Du hast ein Programm vom Coach? Lade es hoch und prüfe die Übungen.
+Wir vergleichen Ergebnisse derselben Übungsvariante. Bei 1–10 Wiederholungen lässt sich das Maximum für eine Wiederholung schätzen. Bei längeren Sätzen vergleichen wir das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht zählen Wiederholungen, bei Halteübungen die Zeit.
 Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was sich wirklich verändert.
 Tippe auf einen Punkt, um dieses Training im Tagebuch zu öffnen.
 Klimmzüge mit Band
@@ -2179,8 +2179,8 @@ Programm „{0}“ gelöscht. Trainings bleiben im Tagebuch
 156 Übungen: Technik als Text, 12 mit Illustration
 Offline-Einträge warten auf dem Gerät
 Rezeptideen, die in den Rest passen
-Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser und werden gesendet, sobald wieder Netz da ist. Das Tagebuch öffnet sich offline, wenn es auf diesem Gerät schon geöffnet wurde; Lebensmittel- und Studiosuche brauchen Netz. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
-Nichts: Einträge werden sofort im Browser auf diesem Gerät gespeichert. Um sie auf Handy und Computer gleichzeitig zu sehen, ist die Synchronisierung derzeit einmal einzurichten — die Anleitung steht in der „Hilfe“ im Tagebuch. Wir arbeiten an einer normalen Anmeldung per E-Mail.
+Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.
+Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein. Dafür braucht es derzeit einen GitHub-Schlüssel.
 , mit Ersatz
 3 × 10 mit 40
 {0} → {1} Wdh.
@@ -2299,7 +2299,7 @@ Pause 30 Sekunden länger
 Wie lange pausieren
 Hilfe: Synchronisierung
 Nur aus dem Programm
-% — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
+Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums, bis zu drei Trainings auf jeder Seite. Bei Sätzen bis 10 Wiederholungen nutzen wir das geschätzte Maximum, bei längeren das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht vergleichen wir Wiederholungen, bei Halteübungen die Zeit.
 Mehr
 Vergangenes Training hinzufügen
 Trainings aus Datei hinzufügen
@@ -2506,7 +2506,7 @@ Ausgewählt:
 Ganzkörper-Ausdauer.
 Ski alpin
 Ja. In der Testphase sind alle Funktionen kostenlos, ohne Werbung.
-Die Daten sind erfunden, nichts wird gespeichert.
+Hier kannst du Einträge ändern. Nach dem Neuladen sind die Änderungen weg.
 Uhrdaten
 Uhrdaten (optional)
 Distanz ohne Pause
@@ -2595,7 +2595,7 @@ Rezepte suchen
 Suche: Kniebeuge, Drücken, Brücke…
 Hilfe bei jedem Schritt.
 App ausprobieren
-Beispieltagebuch.
+Demo · ohne Speichern
 Kniebeugen 15, Liegestütze 10, Plank 0:40
 Kniebeuge, Drücken, Rudern
 Sprünge und Schulterarbeit.
@@ -2608,7 +2608,7 @@ Arbeite mit den Beinen, nicht nur mit dem Arm.
 Bereich der Bibliothek
 Wärme Schultern und Handgelenke auf.
 Wärme die Adduktoren auf.
-Verschiedene Sportarten
+Kraft, Laufen und andere Sportarten
 Dehnen
 Beindehnung
 Runden im WOD
@@ -2640,7 +2640,7 @@ Tempo, Distanz, Arbeitsgewichte und Ergebnisse ändern sich. Verfolge den Verlau
 Tennis
 Typ
 Trailrunning
-Training, Ernährung und Körperveränderungen
+Wie sich Kraft und Maße verändern
 Training, Ernährung und Sportanalyse in einer App
 Du trainierst selbstständig
 Block entfernen
@@ -2694,22 +2694,22 @@ STREBIVO dient nur der Information und ersetzt weder Arzt noch Trainer.
 · Kraft nicht vergleichbar
 · Symptome: {0}
 Schmerzen
-Schnelles Erfassen: per Sprache oder mit wenigen Tipps, das letzte Ergebnis daneben, Pausentimer. Importiere einen Krafttrainingsplan aus einer Excel-Tabelle (.xlsx), einer PDF-Datei oder einem Foto. Prüfe Übungen und Sätze vor dem Speichern.
+Trag Sätze von Hand oder per Sprache ein. Der Trainerplan kommt aus Excel, PDF oder einem Foto.
 Übungsvariante
 Gewicht, Maße und Fotos neben Ernährung und Kraft. Vergleiche Zeiträume miteinander.
 Erholung
 Sätze gesamt
 Alles für deinen Fortschritt
 Alles, was du zum Trainieren brauchst
-Wähle eine Sportart — die Demo öffnet direkt deren Einträge und Kennzahlen.
-Wähle eine oder mehrere — die App zeigt passende Felder, Kennzahlen und Bereiche.
+Öffne das Demo-Tagebuch mit Beispieltrainings und Ergebnissen.
+Wähle eine oder mehrere Sportarten. Davon hängen die Felder und Diagramme im Tagebuch ab.
 Wähle mindestens eine Sportart
 Erledigt
 Erledigte Übungen
 Distanz, Zeit und Pace, Abschnitte und Intervalle, beste Pace und Distanzziel.
 Dauer nicht erfasst
 Tagesziel{0}
-Ein tägliches Befindlichkeitstagebuch — mit und ohne Training. Gesundheitliche Besonderheiten werden im Katalog markiert, für Frauen gibt es einen Zykluskalender.
+Befinden an jedem Tag, ein Zykluskalender und Hinweise, die Einschränkungen berücksichtigen.
 Hinzufügen: {0}
 Füge deine erste Mahlzeit hinzu, um den Verlauf von Kalorien und Makros zu sehen.
 In 4 Wochen keine Trainings dieser Sportart.
@@ -2718,16 +2718,16 @@ Erfassen: {0}
 Trainingserfassung: Distanz, Zeit und Intensität.
 Änderung des Zusatzgewichts
 Geändert
-Deine Erfolgsgeschichte
+Zeiträume vergleichen
 Yoga, Kampfsport, Rückschlag-, Mannschafts- und Wintersport: Zeit, Intensität und Kalorien.
 Wie fühlst du dich heute?
 Welche Sportarten machst du?
 Kalender
 Du kannst dich erholen oder eine beliebige Aktivität erfassen — dein Befinden trägst du unten ein.
 Du kannst Bilanz ziehen — im Menü ⋯.
-Tippe auf „Kostenlos testen“ am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.
+Auf dem Handy oder Computer. Keine Installation nötig.
 Stimmung und Appetit
-Starte deinen Weg mit STREBIVO
+Öffne das Tagebuch und trag dein erstes Training ein
 Nicht direkt vergleichbar
 Speichern fehlgeschlagen: Der Browser erlaubt kein Speichern (privater Modus?)
 Keine Einträge
@@ -2737,7 +2737,7 @@ Demo öffnen →
 Markierung entfernt
 Die Markierung zählt in der Wochenbilanz — auch an Tagen ohne Training.
 Markierungen nach Tagen
-Verfolge deine Ergebnisse. Analysiere Trainingsergebnisse und persönliche Rekorde für jede Sportart und Übung.
+Vergleiche zwei Zeiträume und sieh deine Rekorde in jeder Übung.
 Erstes Ergebnis
 Plan und Ist erscheinen nach dem ersten Training nach Plan.
 Hinweise auf dem Bildschirm „Heute“ folgen dem Plan: Nach jedem Training wird das nächste vorgeschlagen.
@@ -2745,7 +2745,7 @@ Hinweise auf dem Bildschirm „Heute“ basieren auf deinen bisherigen Trainings
 Gewichtshinweise und die Markierungen ⚠ / ⛔ an Übungen sind Orientierung anhand deiner Einträge und Gesundheitsangaben, keine Verordnung.
 Geplante Sätze:
 Sätze nach Plan
-Sätze, Arbeitsgewichte, Rekorde und geschätztes Maximum je Übung. Trainerplan mit Plan und Ist.
+Vergleiche den Plan mit den gemachten Sätzen und sieh, wie sich das Arbeitsgewicht verändert hat.
 Noch keine Ernährungsdaten
 Zyklustag auf dem Bildschirm „Heute“ anzeigen
 Anzeige:
@@ -2758,7 +2758,7 @@ Weiter · {0}
 Erledigt {0} von {1}
 Erledigte Trainings
 Training auslassen
-Erzähl ein wenig über dich — so werden Bedarf und Hinweise genauer.
+Über dich und deine Ziele
 Ergebnisse
 Ohne Plan
 Befinden heute
@@ -2771,7 +2771,7 @@ Nächstes
 Nächstes Training
 Demo ansehen
 Gespeichert: {0}{1}.{2}
-Sportanalyse
+Ergebnisse und Rekorde
 Dein Sport. Deine Regeln.
 Das heutige Training ist erfasst
 Trainings und Pläne
@@ -2883,7 +2883,7 @@ Ein Ziel setzen
 Fortschritt ansehen
 Weitere Einträge
 Neue Bestleistung: {0} — {1}
-Drei Schritte, dann erscheint hier deine Wochenübersicht
+Wähle, womit du anfängst. Den Rest kannst du später einrichten.
 Schlaf, Energie, Muskeln und Stress
 Mehr zum Wohlbefinden
 Heutige Trainings
@@ -2917,7 +2917,7 @@ zur ursprünglichen Übung zurückgekehrt
 Rückkehr zur ursprünglichen Übung
 erstes Ergebnis
 unverändert
-Gewicht und Wiederholungen unterscheiden sich; ein direkter Vergleich ist nicht möglich
+Gewicht und Wiederholungen haben sich geändert
 Ein direkter Kraftvergleich ist nicht möglich
 Bewegungsumfang vergrößert
 Eine schwierigere Variante wurde gemeistert
@@ -2933,7 +2933,7 @@ Nach Plan · {0} Variante
 Nach Plan · {0} Varianten
 Nach Plan · {0} Varianten
 Variantenverlauf: {0}
-Der Kraftfortschritt wird nur innerhalb derselben Variante berechnet: Übung, Gerät, Zahl der Hanteln, Step, Stütze und Bandunterstützung müssen übereinstimmen. Die Kraft basiert auf dem geschätzten 1RM (Brzycki-Formel, Sätze mit bis zu 10 Wiederholungen). Ändert sich die Variante, stehen erstes und letztes Ergebnis nebeneinander, doch es wird kein Kraftfortschritt in Prozent berechnet: Weniger Gewicht auf einem Step bedeutet mehr Bewegungsumfang, keinen Rückschritt.
+Wir vergleichen eine Übungsvariante unter gleichen Bedingungen, also auch Ausrüstung, Stütze und Unterstützung. Haben sie sich geändert, zeigen wir beide Ergebnisse ohne Prozentwert. Für Sätze mit bis zu 10 Wiederholungen lässt sich das Maximum für eine Wiederholung schätzen.
 Kraftveränderung
 Neue Varianten gemeistert
 {0} von {1} Übungen sind vergleichbar
