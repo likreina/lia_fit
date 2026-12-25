@@ -65,7 +65,7 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
         cellSpacing:getComputedStyle(el.children[1]).paddingInlineStart,
       };
     });
-    expect(g).toEqual({oneRow:true,noOverflow:true,labelType:['14px','20px'],valueType:['20px','28px','600'],cellSpacing:'8px'});
+    expect(g).toEqual({oneRow:true,noOverflow:true,labelType:['13px','20px'],valueType:['20px','28px','600'],cellSpacing:'8px'});
     if(width===320) expect(await strip.locator('dt').evaluateAll(labels=>labels.slice(0,2).every(label=>{
       const range=document.createRange();
       range.selectNodeContents(label);

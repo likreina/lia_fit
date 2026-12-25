@@ -71,7 +71,9 @@ for (const [width,height,lang,theme,labels,time,hold,unit,empty] of cases) {
     const setDate=async day=>{await from.fill(day); await to.fill(day);};
     await setDate('2026-11-11');
     await expect(values).toHaveText(['1','—','0:25']);
-    await expect(summaryTime).toHaveText(/not recorded|nicht erfasst|не записана/);
+    // Нет длительности: прочерк на месте цифры, причина строкой ниже.
+    await expect(summaryTime).toHaveText('—');
+    await expect(controls.locator('.pvo-metrics dd.trs')).toHaveText(/not recorded|nicht erfasst|не записана/);
     await expect(sr).toHaveCount(1);
     await setDate('2026-11-12');
     await expect(values).toHaveText(['1','—','—']);

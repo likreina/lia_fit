@@ -28,7 +28,7 @@ html[data-tab] #appView #main > .band :is(.note,small,dt,.ovpk,.pbl,.lgh,.lpgn,.
 html[data-tab] #appView #main > .band :is(.note,small,.ovpk,.pbl,.lgh,.lpgn) { font-weight:400; }
 
 /* Цифры показателей. */
-html[data-tab] #appView #main > .band :is(.pgkpi,.pgkpibox,.jpcard,.skpi,.pvo-metrics,.today-week,.mstat,#s_kpi) dd:not(.skpi-sub,.trs) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
+html[data-tab] #appView #main > .band :is(.pgkpi,.pgkpibox,.jpcard,.skpi,.pvo-metrics,.today-week,.mstat,#s_kpi) dd:not(.skpi-sub,.trs,.note) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
 html[data-tab] #appView #main > .band :is(.pg-stats,.pgkpis,.gprog,.pvo-metrics,.spall) dl > div > dd:not(.trs) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
 html[data-tab] #appView #main > .band :is(#msum > b,.fkc > b,#bwnow > b) { font-size:var(--fs-34); font-weight:600; line-height:40px; }
 
