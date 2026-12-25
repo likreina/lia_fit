@@ -150,7 +150,7 @@ jobs:
           workspace="$(realpath -- "${GITHUB_WORKSPACE:?}")"
           [[ "$workspace" == "$(pwd -P)" && "$workspace" != / ]]
           printf 'GIT_CONFIG_COUNT=1\nGIT_CONFIG_KEY_0=safe.directory\nGIT_CONFIG_VALUE_0=%s\n' "$workspace" >> "${GITHUB_ENV:?}"
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: node
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -337,7 +337,7 @@ jobs:
           ref: ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.ref != '' && github.ref == 'refs/heads/dot/browser-ci-infrastructure' && github.event.repository.default_branch != 'dot/browser-ci-infrastructure')) && needs.prepare.outputs.sha || github.sha }}
           persist-credentials: false
       - *trust-mounted-worktree
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: node
         with:
           node-version: ${{ env.NODE_VERSION }}
