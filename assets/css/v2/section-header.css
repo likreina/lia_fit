@@ -21,6 +21,7 @@
   font-family:var(--text);
   white-space:normal;
   letter-spacing:-.01em;
+  font-weight:700;
   font-size:var(--title);
   line-height:var(--leading);
 }

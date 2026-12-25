@@ -48,6 +48,7 @@ test('SP-13: selected sports receive their own questions; unchecked answers retu
   await expect(onb).toBeHidden();
   await expect.poll(()=>repo.data.profile.sports.map(x=>x.id)).toEqual(['yoga']);
   expect(repo.data.profile.sportPrefs).toEqual([expect.objectContaining({id:'run',freq:4,goal:'10 км без остановки'})]);
+  await page.locator('.pfadd > summary').click();
   await page.locator('[data-spt=run]').click();
   await expect.poll(()=>repo.data.profile.sports.find(x=>x.id==='run')?.goal).toBe('10 км без остановки');
   expect(repo.data.profile.sports.find(s=>s.id==='run').freq).toBe(4);

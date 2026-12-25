@@ -41,7 +41,7 @@ for(const width of [320,1440])for(const theme of ['light','dark'])for(const [nam
     await box.locator('[data-jpm="custom"]').click();
     await expect(page.locator('#jf')).toBeVisible();
     await expect(page.locator('#jt')).toBeVisible();
-    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await expect(page.locator('#journalPeriodSheet')).toBeVisible();
     await page.screenshot({path:`/tmp/cur/per-${width}-${theme}-${records===DATA?'data':'empty'}.png`});
   });

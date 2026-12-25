@@ -167,7 +167,7 @@ for(const [motion,width,height,lang,theme] of [
     await expect.poll(()=>message.locator('.dlg').evaluate((el,{width,height})=>{
       const r=el.getBoundingClientRect(), mobile=width<600;
       const wide=mobile?width:440;
-      return r.width===wide&&Math.abs((r.x+r.width/2)-width/2)<=1&&
+      return r.width===wide&&Math.abs((r.x+r.width/2)-document.body.clientWidth/2)<=1&&
         Math.abs((mobile?r.bottom:r.y+r.height/2)-(mobile?height:height/2))<=1;
     },{width,height})).toBe(true);
     await page.keyboard.press('Enter');

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка STREBIVO</title>
+<link rel="stylesheet" href="../assets/css/inter.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header><strong>STREBIVO · админка</strong><button type="button" id="out" hidden>Выйти</button></header>
+<main>
+  <section id="login" hidden>
+    <h1>Вход</h1>
+    <form id="loginForm">
+      <label for="email">Почта</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Пароль</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div id="captcha"></div>
+      <button id="enter" class="primary">Войти</button>
+      <p id="loginMsg" class="msg bad" role="alert"></p>
+    </form>
+  </section>
+  <div id="editor" hidden>
+    <div class="side">
+      <h1>Тексты</h1>
+      <p id="draftNote" class="note">База ещё не подключена: правки остаются только в этом браузере, на сайте ничего не меняется.</p>
+      <label for="q">Найти по любому слову</label>
+      <input id="q" type="search" autocomplete="off">
+      <label class="check"><input id="onlyEdited" type="checkbox"> Только изменённые</label>
+      <p id="count" class="note" role="status"></p>
+      <ul id="list"></ul>
+    </div>
+    <div id="pane" class="pane" hidden>
+      <button type="button" id="back">← К списку</button>
+      <h2 id="paneTitle" tabindex="-1">Правка текста</h2>
+      <div id="fields"></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="../assets/js/admin-page.js"></script>
+</body>
+</html>

@@ -6,12 +6,14 @@
   --section:20px;--title:28px;--number:40px;--leading:36px;
   /* кегли из макетов Figma */
   --ok-soft:light-dark(#e6f1e9,#12291d);
-  --fs-12:12px;--fs-13:13px;--fs-15:15px;--fs-17:17px;--fs-20:20px;--fs-34:34px;
+  --fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-17:17px;--fs-20:20px;--fs-34:34px;
   --bg:light-dark(#f5f5f5,#101010);--card:light-dark(#fff,#191919);--card2:light-dark(#f7f7f7,#252525);
   --ink:light-dark(#111,#f5f5f5);--mute:light-dark(#5c5c5c,#aaaaaa);--line:light-dark(#e3e3e3,#343434);--err:light-dark(#b42318,#dc7272);
   /* акцент: заливка — красный с белым текстом (4,9:1); для текста и ссылок в тёмной теме — светлее */
   --acc:#d62d20;--acc2:light-dark(#b8241a,#e5463a);--on-acc:#fff;--acc-ink:light-dark(#c42a1e,#f0473a);
   --acc-lt:#f0473a;
+  /* уровень цвета «действие в тексте»: обычный текст; красным пишутся только ошибки и удаление */
+  --link:var(--ink);
   --fox:var(--ink);--fox-soft:light-dark(#f4f4f4,#1a1a1a);
   --plum:var(--ink);--ok:light-dark(#1f7a3a,#48b68a);--up:var(--ok);--down:var(--mute);
   --soft:light-dark(#f4f4f4,#1a1a1a);--glass:var(--bg);
@@ -64,8 +66,8 @@
   --s2: 16px;
   --s3: 24px;
   --round: 50%;
-  --caption: 14px;
-  --body: 16px;
+  --caption: 13px;
+  --body: 15px;
 }
 @media (min-width: 1024px) {
   .ds { --title: 32px; --leading: 40px; }

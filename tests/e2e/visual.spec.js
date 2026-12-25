@@ -41,7 +41,8 @@ const SCREENS = [
     await w.locator('[data-wmood]').nth(1).click();
     await p.locator('[data-qa=edit-mood]').click();
     await w.locator('.wmore').click();
-    for (const k of await w.locator('.wsc .chips').all()) await k.locator('[data-wsc]').nth(1).click();
+    // настроение в окне уже выбрано: повторное нажатие его сняло бы
+    for (const k of await w.locator('.wsc:not(.wsmood) .chips').all()) await k.locator('[data-wsc]').nth(1).click();
     await w.locator('[data-wsave]').click();
     await p.reload(); await p.waitForLoadState('networkidle');
   }, check: async p => {
@@ -60,7 +61,7 @@ const SCREENS = [
   // всплывающее меню закрывается при изменении размера окна — снимаем видимую часть экрана, не всю страницу
   {name: 'menu', url: D, mobile: true, viewport: true, act: openProfileActions,
     check: async p => { await expect(p.locator('#mnb')).toHaveAttribute('aria-expanded', 'true'); await expect(p.locator('#mnp')).toBeVisible(); await expect(p.locator('#mnp .mi').first()).toBeVisible(); }},
-  {name: 'live', url: D, act: async p => { await p.locator('[data-qa=live]').first().click(); if (await p.locator('#spk_start').isVisible()) await p.locator('#spk_start').click(); }, check: p => expect(p.locator('#lv')).toBeVisible(), area: '#lv'},
+  {name: 'live', url: D, act: async p => { await p.locator('[data-qa=live], [data-pgstart]').first().click(); if (await p.locator('#spk_start').isVisible()) await p.locator('#spk_start').click(); }, check: p => expect(p.locator('#lv')).toBeVisible(), area: '#lv'},
   {name: 'empty', url: '/app/', check: p => expect(p.locator('#ovtoday .ovempty')).toBeVisible()},
   {name: 'first-run', url: '/app/', check: p => expect(p.locator('#onbv')).toBeVisible()},
 ];

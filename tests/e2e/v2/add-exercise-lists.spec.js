@@ -13,6 +13,11 @@ async function open(page,repo,{width,theme,withData}){
   await page.goto('/app/#journal');
   await expect(page.locator('#st')).toContainText('Сохранено');
   await page.evaluate(()=>document.querySelector('#jlive').click());
+  // С активной программой старт сначала предлагает день программы; здесь проверяется свободная тренировка.
+  if(withData){
+    await expect(page.locator('#bypr')).toBeVisible();
+    await page.locator('#bypr_free').click();
+  }
   await expect(page.locator('#lv_q')).toBeVisible();
 }
 for(const [width,theme] of [[320,'light'],[320,'dark'],[1440,'light'],[1440,'dark']]){
