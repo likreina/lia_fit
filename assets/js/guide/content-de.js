@@ -467,7 +467,7 @@ export default {
       "**Sicherung:** „Profil“ → „⋯“ → „Sicherung“. Das ist eine JSON-Datei; bewahre sie sicher auf. Fotos, Videos und Entwürfe sind nicht enthalten.",
       "**Excel:** „Journal“ → „⋯“ → „Als Excel herunterladen“. Die Datei hat die Blätter „Journal“, „Trainings“, „Wochen“, „Übungen“, „Muskeln“.",
       "**Aus einer Sicherung wiederherstellen:** Tipp auf „Sicherung laden“, vergleich die Daten und wähl „Ersetzen“ oder „Abbrechen“. Die Einträge aus der Sicherung ersetzen die aktuellen, statt mit ihnen zusammengeführt zu werden.",
-      "**Browser leeren:** löscht die Einträge in diesem Browser und nicht synchronisierte Änderungen. Daten in GitHub und auf anderen Geräten bleiben erhalten. Lade vorher eine Sicherung herunter und speichere Fotos und Videos separat."
+      "**Browser leeren:** löscht die Einträge in diesem Browser und nicht synchronisierte Änderungen. Die synchronisierte Kopie und die Daten auf anderen Geräten bleiben erhalten. Lade vorher eine Sicherung herunter und speichere Fotos und Videos separat."
      ]
     }
    ],
@@ -1820,7 +1820,7 @@ export default {
      "t": "ol",
      "v": [
       "Für ein Tagebuch auf einem Gerät brauchst du keine Anmeldung. Einträge werden sofort in diesem Browser gespeichert.",
-      "Die Synchronisierung zwischen Geräten richtest du unter „Profil → Daten und Synchronisierung → Synchronisierung einrichten“ ein. Den GitHub-Schlüssel gibst du nur dort ein.",
+      "Die Synchronisierung zwischen Geräten richtest du unter „Profil → Daten und Synchronisierung → Synchronisierung einrichten“ ein. Den Zugriffsschlüssel gibst du nur dort ein.",
       "Wenn sich etwas seltsam verhält, prüf es zuerst im Testprofil: Tipp oben auf den Profilnamen und wähl „Testprofil“. Dein eigentliches Tagebuch ändert es nicht.",
       "Nenn in der Fehlermeldung den Bildschirm, beschreib, was du gemacht hast und was passiert ist. Gib Browser und Gerät an."
      ]

@@ -384,7 +384,6 @@ Name
 Cycle history
 Starting data
 Starting data already exists — first measurement {0}{1}
-Source code
 Summary
 summary
 Summary & goals
@@ -1366,10 +1365,10 @@ paused
 The summary covers the selected dates; without dates — the last 4 weeks.
 Cycle data is
 encrypted
-: it reaches other devices only with your GitHub key, nobody else can see it.
+: it reaches other devices only with your access key, nobody else can see it.
 The list is
 encrypted
-and available only on devices with your GitHub key.
+and available only on devices with your access key.
 Your selection is
 , protein {0} of {1} days
 , water {0} of {1} days
@@ -2180,7 +2179,7 @@ Program “{0}” deleted. Workouts stay in the log
 Offline entries wait on your device
 Recipe ideas that fit what’s left
 Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.
-To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile. For now sync needs a GitHub key.
+To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile.
 , with a substitute
 3 × 10 at 40
 {0} → {1} reps
@@ -2495,6 +2494,27 @@ Secondary
 All your sport in one app
 Choose a sport
 Choose your sport
+−1.8 kg
+Menu
+What the diary can do
+Who it’s for
+No installation or sign-up needed.
+Do I need an account?
+Open the demo diary with examples.
+Example →
+Two periods side by side and personal records for every exercise.
+Log sets by hand or by voice. Your coach’s plan from Excel, PDF or a photo.
+How you feel, a cycle calendar and tips that take your limitations into account.
+Food by name or barcode, calories, protein, fat, carbs and water.
+last time
+Fits what’s left
+Your plan and previous weights before the workout, a report for your coach after.
+Exercise technique and muscles that haven’t been trained for a while.
+Photos and measurements next to nutrition and workouts.
+No installation needed. On iPhone: “Share” → “Add to Home Screen”.
+Got a program from a coach? Upload it.
+You’ll see changes once there are comparable workouts.
+60 kg × 15 · +137% in 3 months
 Selected:
 Whole-body endurance.
 Alpine skiing
@@ -3583,7 +3603,7 @@ average strength{0}
 If refreshing didn’t help
 Couldn’t open the diary
 Reload the page
-Open the diary in another browser, or report the problem on the source code page.
+Open the diary in another browser.
 The app didn’t load completely. Your entries are safe: they are stored on this device.
 Download a copy of your data
 1 dumbbell
@@ -4898,3 +4918,68 @@ To my recipes
 Add to diary
 Cooked weight
 · optional
+Erase data from this device
+external-weight volume {0}
+How the program works
+No connection. Entries will be saved on this device.
+One rule: ≈1RM is an estimate of your one-rep max using the Brzycki formula (weight × 36 / (37 − reps)). We calculate it only from sets of up to 10 reps; sets of 11 or more don’t count towards ≈1RM, they have their own records: the best weight for that number of reps. The weight you actually lifted is a fact, ≈1RM is an estimate. The number of reps affects individual points. The line shows the overall trend.
+How: Start by alternating running and walking, add no more than 10% volume per week.
+: it reaches other devices only with your GitHub key. The forecast is approximate, it is not suitable for contraception and does not replace a gynaecologist. If your cycle is shorter than 21 or longer than 35 days, varies a lot or is painful, see a doctor.
+Other: just for yourself
+Doesn’t affect the lists.
+light intensity
+moderate intensity
+{0} m ({1} m pool)
+{0}: estimate from pace ≈ {1}
+{0}: non-stop so far {1}
+Today’s steps
+{0} steps
+{0} measurements
+goal reached
+Up to a year · 3 times a week
+once a week
+goal: {0}
+Add or remove a sport
+“Auto”: the card appears when the section has entries.
+Interval settings
+Work, s
+The timer beeps 3 seconds before each change.
+Start now
+Custom exercise
+Starting weight
+More: level, band, note
+Demo · entries are not saved. Tap to set up saving
+{0}: not a single set in 4 weeks. The fewest are for obliques ({1}) and triceps ({2}).
+Variants · in your diary
+{0} families · {1} variants · in your diary: {2}
+{0} variants
+{0} variants
+goal
+Move diary to account
+Account
+There is no sign-up: only the diary owner can sign in.
+Email
+Password
+Your diary will be copied to your account, and you will no longer need the GitHub key. The old file stays as it is. Progress photos and videos are stored only in this browser and are not moved.
+This is your recovery code. It unlocks your name, cycle, health and supplements on a new device. Write it down and keep it separately: it cannot be shown again.
+I have written down the code
+Your account already has a diary. Enter the recovery code to open it on this device.
+Recovery code
+Your diary is stored in your account and syncs by itself.
+New recovery code
+Move diary
+Done
+Signed in: {0}
+The code did not work. Check that you copied all of it.
+Your account already has a diary. Close this window and open it again.
+The diary in your account does not match what was sent. The move was not completed and nothing changed.
+Your private data could not be decrypted with this GitHub key. The move was stopped so that nothing is lost.
+Wait for “Saved” first: some changes have not been sent yet.
+Sign in to your account again. Changes are still on this device.
+Saved on this device. Account unavailable.
+The bot check failed. Complete it again and tap “Sign in”.
+Too many sign-in attempts. Wait a couple of minutes and try again.
+Wrong email or password.
+Your session has ended. Sign in again.
+Could not reach the database. Check your connection and try again.
+Wait for the bot check and tap “Sign in” again.

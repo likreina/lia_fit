@@ -50,7 +50,8 @@ for(const diary of ['полный','почти пустой']) for(const route o
       const s=getComputedStyle(e), size=parseFloat(s.fontSize);
       if(/^[+×✕›‹☆★✎✓−·—?]+$/.test(walker.currentNode.data.trim()))continue;
       if(!sizes.includes(size)||!weights.includes(s.fontWeight))fails.push(`шрифт ${size}/${s.fontWeight}: ${name(e)} «${walker.currentNode.data.trim().slice(0,24)}»`);
-      if(accents.includes(s.color))fails.push(`красный текст: ${name(e)} «${walker.currentNode.data.trim().slice(0,24)}»`);
+      // По макетам красные только ссылки-действия, активная вкладка и текущая неделя программы, обычный текст и числа красными не бывают.
+      if(accents.includes(s.color)&&!e.closest('a,button,summary,.pgweeks li.cur'))fails.push(`красный текст: ${name(e)} «${walker.currentNode.data.trim().slice(0,24)}»`);
     }
     // 3. Кнопка без слов допустима только у привычных знаков, и у неё есть подпись для скринридера.
     for(const e of main.querySelectorAll('a,button,summary'))if(shown(e)&&!/[\p{L}\p{N}]/u.test(e.innerText||'')&&(!e.getAttribute('aria-label')||/^[›→]$/.test(text(e))&&!/период|месяц|неделя/i.test(e.getAttribute('aria-label')||'')))

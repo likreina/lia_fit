@@ -7,7 +7,7 @@ test('UX-03: пустой профиль — главный блок и комп
   await page.addInitScript(()=>localStorage.setItem('lia_lang','ru'));
   await page.goto('/app/#progress');
   const hero=page.locator('#ovtoday'), quick=page.locator('.today-quick');
-  // Самочувствие стоит в правой колонке после питания (на телефоне — ниже быстрых действий).
+  // На первом запуске справа показывать нечего. По макету «Первый запуск» выбор идёт на всю ширину, а карточки под ним стоят парой.
   const mood=page.locator('#bento .wmood');
   await expect(hero).toHaveAttribute('data-today-state','new');
   await expect(quick.locator('a')).toHaveCount(4);
@@ -19,11 +19,18 @@ test('UX-03: пустой профиль — главный блок и комп
     const cta=await hero.locator('.primary').boundingBox();
     const bento=await page.locator('#bento').boundingBox();
     expect(cta.height).toBeGreaterThanOrEqual(52);
-    if(width>=1280)expect(h.width/bento.width).toBeCloseTo(0.65,1);
-    if(width>=1024)expect(m.x).toBeGreaterThanOrEqual(h.x+h.width+8);
-    else expect(m.y-q.y-q.height).toBeGreaterThanOrEqual(8);
     expect(Math.abs(q.x-h.x)).toBeLessThan(1);
-    expect(Math.abs(q.width-h.width)).toBeLessThan(1);
+    if(width>=1024) {
+      expect(Math.abs(h.width-bento.width)).toBeLessThan(1);
+      expect(Math.abs(m.y-q.y)).toBeLessThan(1);
+      expect(Math.abs(m.height-q.height)).toBeLessThan(1);
+      expect(m.x-q.x-q.width).toBeGreaterThanOrEqual(8);
+      expect(Math.abs(m.x+m.width-h.x-h.width)).toBeLessThan(1);
+    } else {
+      expect(m.y-q.y-q.height).toBeGreaterThanOrEqual(8);
+      expect(Math.abs(m.x-h.x)).toBeLessThan(1);
+      expect(Math.abs(q.width-h.width)).toBeLessThan(1);
+    }
     for(const item of await quick.locator('a').all()){
       const action=await item.boundingBox();
       expect(action.height).toBeGreaterThanOrEqual(44);

@@ -1,7 +1,12 @@
 import {esc,groups} from '../core.js';
 import {resolve as resolveEx} from '../exercises.js';
 import {programExercises,progressPrograms} from '../program-ui.js';
+import {t,tr} from '../i18n.js';
 import {sortStrengthGroups,strengthOverviewEmpty,strengthOverviewRow} from './strength-overview.js';
+
+// По макету список короткий: сначала программа (или первые семь), остальные открывает «Другие упражнения · N ›».
+const SHORT=7;let othersOpen=false;
+export const showOtherExercises=()=>{othersOpen=true};
 
 // Navigation keeps the selection; the view calculates and renders available exercises.
 export function renderStrengthPanel({query:$,root,setHTML,workouts:W,strengthGroups:G,gymF,gRange,gPer,gpF,gpT,mode,sel}){
@@ -23,7 +28,9 @@ export function renderStrengthPanel({query:$,root,setHTML,workouts:W,strengthGro
   const inPX=g=>[...g.names].some(n=>PX.has(n)),inP=PX?vis.filter(inPX):[],oth=PX?vis.filter(g=>!inPX(g)):vis,shownG=only?inP:[...inP,...oth];
   if(sel&&!shownG.some(g=>g.key===sel)&&shownG.length&&only)sel=shownG[0].key;
   const exB=g=>strengthOverviewRow(g,{latest:(scoped?.get(g.key)||g).rows.at(-1),change:GP.get(g.key)?.chg,selected:g.key===sel,inProgram:!!PX&&inPX(g)});
-  setHTML($('#list'),shownG.length?(PX&&inP.length?`<p class="lgh">Программа «${esc(PX.name)}»</p>`:'')+inP.map(exB).join('')+(only?'':(PX&&inP.length&&oth.length?'<p class="lgh">Другие упражнения</p>':'')+oth.map(exB).join('')):strengthOverviewEmpty({hasHistory:G.length>0,onlyProgram:only}));
+  const head=PX&&inP.length?`<p class="lgh">${esc(t('Программа «{0}»',PX.name))}</p>`:'',first=inP.length?inP:oth.slice(0,SHORT),rest=only?[]:inP.length?oth:oth.slice(SHORT);
+  const open=othersOpen||!!q||rest.some(g=>g.key===sel);
+  setHTML($('#list'),shownG.length?head+first.map(exB).join('')+(!rest.length?'':open?(inP.length?'<p class="lgh">Другие упражнения</p>':'')+rest.map(exB).join(''):`<button type="button" class="lnk ux-strength-more" data-others>${esc(tr('Другие упражнения'))} · ${rest.length} ›</button>`):strengthOverviewEmpty({hasHistory:G.length>0,onlyProgram:only}));
   setHTML($('#gprog'),progressPrograms());
   return {gProg,sel,group:G.find(g=>g.key===sel),scopedGroup:scoped?scoped.get(sel)||null:undefined};
 }

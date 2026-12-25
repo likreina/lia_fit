@@ -3,7 +3,7 @@ import {dLong, live} from '../core.js';
 import {digest} from '../summary.js';
 import {listPhotos} from '../photos.js';
 import {beforeAfterCard, growthCard, mondayOf, programCard, recordCards, weekCard, workoutCard, workoutText, yearCard} from './share-data.js';
-import {renderShare} from './share-render.js';
+import {canvasPng, renderShare} from './share-render.js';
 
 const FORMATS = [['story', 'История'], ['post', 'Пост'], ['sticker', 'Стикер'], ['text', 'Текст']];
 const before = iso => new Date(Date.parse(iso + 'T00:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
@@ -136,7 +136,7 @@ export function initShare(C) {
     $('.share-hint').textContent = reasons.length > 1 ? `Листай: ${reasons.map(x => x.hint).join(' · ')}` : '';
     for (const item of made) {
       const canvas = await renderShare(item.kind, item.card, format);
-      const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+      const blob = await canvasPng(canvas);
       if (token !== run) return;
       const url = URL.createObjectURL(blob);
       const img = new Image();

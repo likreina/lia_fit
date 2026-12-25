@@ -3,7 +3,7 @@ import {esc,num,dShort,dLong,badge,plural} from './core.js';
 import {bodyMap} from './bodymap.js';
 import {MUSCLES,MNAME,profileOf,muscleTonnage,muscleSets,weeklyMuscleSets,validMap,fmtTon,fmtSets} from './muscles.js';
 import {imbalance,muscleCoverage,staleMuscles} from './summary.js';
-import {t,tr,locale} from './i18n.js';
+import {t,tr,locale,getLang} from './i18n.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -64,17 +64,18 @@ export function renderMuscles(){
   const active=C.W().filter(w=>!w.arch), stale=staleMuscles(active,C.M(),C.today());
   const overdue=stale.filter(x=>x.days!=null&&x.days>=4).slice(0,4);
   const worked=muscleCoverage(active,C.M(),from,to), balance=imbalance(cs.per);
-  const missed=MUSCLES.filter(([k])=>!worked.has(k)).map(([k])=>MNAME[k].toLowerCase());
+  // в немецком названия мышц — существительные, с заглавной
+  const missed=MUSCLES.filter(([k])=>!worked.has(k)).map(([k])=>getLang()==='de'?tr(MNAME[k]):tr(MNAME[k]).toLocaleLowerCase());
   C.setHTML($('#mhint'),`${overdue.length||balance.length||worked.size&&missed.length?`<section class="mtodo" aria-label="${esc(tr('Что подтянуть'))}">
     ${overdue.length?`<div><p class="ovl">${esc(tr('Дольше всего без нагрузки'))}</p><ul class="ovstale">${overdue.map(x=>`<li><span>${esc(tr(MNAME[x.k]))}</span> · <b>${x.days} ${plural(x.days,'день','дня','дней')}</b></li>`).join('')}</ul></div>`:''}
     ${balance.length||worked.size&&missed.length?`<div class="ovbal">
       <p class="ovl">${esc(t('Баланс за {0}',tr(pn())))}</p>
-      ${worked.size&&missed.length?`<p class="ovimb" data-muscle-missed>${esc(t('Нет упражнений на {0}',missed.map(tr).join(', ')))}</p>`:''}
+      ${worked.size&&missed.length?`<p class="ovimb" data-muscle-missed>${esc(t('Нет упражнений на {0}',missed.join(', ')))}</p>`:''}
       ${balance.map(text=>`<p class="ovimb">${esc(tr(text))}.</p>`).join('')}</div>`:''}</section>`:''}`);
   C.setHTML($('#mweak'),cs.total?weakHTML(rows,pn()):'');
   C.setHTML($('#mlist'),rows.map(r=>`<button type="button" class="mrow${r.v?'':' zero'}" data-mu="${r.k}" aria-current="${r.k===mSel}">
     <span class="mn">${esc(r.n)}<small>${esc(r.g)}<span class="msub">${r.v?` · ${esc(fmtSets(r.v))} ${esc(tr('подх.'))} · ${r.kg?esc(fmtTon(r.kg)):esc(tr('без внешнего веса'))}`:''}</span></small></span>
-    <span class="mv">${r.v?esc(fmtSets(r.v))+' '+setsWord(r.v):'—'}${r.v?`<small${r.kg?'':' class="mnoext"'}>${r.kg?esc(fmtTon(r.kg)):'без внешнего веса'}</small>`:''}</span>
+    <span class="mv">${r.v?`${esc(fmtSets(r.v))}<span class="sr"> ${setsWord(r.v)}</span>`:'—'}${r.v?`<small${r.kg?'':' class="mnoext"'}>${r.kg?esc(fmtTon(r.kg)):'без внешнего веса'}</small>`:''}</span>
     <span class="mbar" aria-hidden="true"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></span>
     ${r.v&&r.p!=null?`<span class="md">${badge(r.p?r.v/r.p-1:null)}</span>`:''}</button>`).join('')+
     (cs.unalloc?`<p class="note flag mun">Без разметки, не распределено по мышцам: ${esc(fmtSets(cs.unalloc))} ${setsWord(cs.unalloc)}${cur.unalloc?`, ${esc(fmtTon(cur.unalloc))}`:''} — ${Object.keys(cs.unallocBy).sort((a,b)=>a.localeCompare(b,'ru')).map(esc).join(', ')}. Открой упражнение на вкладке «Прогресс» и нажми «Задать мышцы».</p>`:'')+

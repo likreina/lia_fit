@@ -467,7 +467,7 @@ export default {
       "**Backup:** “Profile” → “⋯” → “Backup”. It’s a JSON file; keep it somewhere safe. Photos, videos and drafts aren’t included.",
       "**Excel:** “Log” → “⋯” → “Download as Excel”. The file has the sheets “Log”, “Workouts”, “Weeks”, “Exercises”, “Muscles”.",
       "**Restore from a backup:** tap “Restore backup”, compare the data and choose “Replace” or “Cancel”. Entries from the backup replace the current ones rather than merging with them.",
-      "**Clearing the browser:** deletes entries in this browser and unsynced changes. Data in GitHub and on other devices stays. Before clearing, download a backup and save photos and videos separately."
+      "**Clearing the browser:** deletes entries in this browser and unsynced changes. The synced copy and data on other devices stay. Before clearing, download a backup and save photos and videos separately."
      ]
     }
    ],
@@ -1820,7 +1820,7 @@ export default {
      "t": "ol",
      "v": [
       "You don’t need to sign in to keep a diary on one device. Entries are saved in this browser straight away.",
-      "Sync between devices is set up in “Profile → Data and sync → Sync settings”. Enter your GitHub key only there.",
+      "Sync between devices is set up in “Profile → Data and sync → Sync settings”. Enter your access key only there.",
       "If something behaves oddly, check it in the test profile first: tap the profile name in the header and choose “Test profile”. It doesn’t change your main diary.",
       "In a problem report, name the screen, describe what you did and what happened. Mention the browser and the device."
      ]

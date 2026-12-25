@@ -384,7 +384,6 @@ Name
 Zyklusverlauf
 Ausgangsdaten
 Ausgangsdaten sind schon vorhanden — erste Messung {0}{1}
-Quellcode
 Bilanz
 Bilanz
 Bilanz & Ziele
@@ -1366,10 +1365,10 @@ pausiert
 Die Übersicht gilt für die gewählten Daten, ohne Daten — für die letzten 4 Wochen.
 Zyklusdaten sind
 verschlüsselt
-: Sie gelangen nur mit deinem GitHub-Schlüssel auf andere Geräte, niemand sonst sieht sie.
+: Sie gelangen nur mit deinem Zugangsschlüssel auf andere Geräte, niemand sonst sieht sie.
 Die Liste ist
 verschlüsselt
-und nur auf Geräten mit deinem GitHub-Schlüssel verfügbar.
+und nur auf Geräten mit deinem Zugangsschlüssel verfügbar.
 Deine Auswahl ist
 , Eiweiß an {0} von {1} Tagen
 , Wasser an {0} von {1} Tagen
@@ -2180,7 +2179,7 @@ Programm „{0}“ gelöscht. Trainings bleiben im Tagebuch
 Offline-Einträge warten auf dem Gerät
 Rezeptideen, die in den Rest passen
 Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.
-Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein. Dafür braucht es derzeit einen GitHub-Schlüssel.
+Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein.
 , mit Ersatz
 3 × 10 mit 40
 {0} → {1} Wdh.
@@ -2495,6 +2494,27 @@ Unterstützend
 Dein ganzer Sport in einer App
 Wähle eine Sportart
 Wähle deinen Sport
+−1,8 kg
+Menü
+Was das Tagebuch kann
+Für wen es ist
+Keine Installation und keine Registrierung nötig.
+Brauche ich ein Konto?
+Öffne das Demo-Tagebuch mit Beispielen.
+Beispiel →
+Zwei Zeiträume nebeneinander und persönliche Rekorde bei jeder Übung.
+Sätze per Hand oder per Sprache eintragen. Den Trainerplan aus Excel, PDF oder Foto.
+Befinden, Zykluskalender und Tipps, die deine Einschränkungen berücksichtigen.
+Lebensmittel nach Name oder Barcode, Kalorien, Eiweiß, Fett, Kohlenhydrate und Wasser.
+zuletzt
+Passt zum Rest
+Vor dem Training Plan und letzte Gewichte, danach ein Bericht für den Trainer.
+Übungstechnik und Muskeln, die lange nicht belastet wurden.
+Fotos und Maße neben Ernährung und Training.
+Keine Installation nötig. Auf dem iPhone: „Teilen“ → „Zum Home-Bildschirm“.
+Du hast ein Programm vom Trainer? Lade es hoch.
+Veränderungen siehst du, sobald es vergleichbare Trainings gibt.
+60 kg × 15 · +137 % in 3 Monaten
 Ausgewählt:
 Ganzkörper-Ausdauer.
 Ski alpin
@@ -3583,7 +3603,7 @@ Kraft im Schnitt{0}
 Falls das Neuladen nicht geholfen hat
 Das Tagebuch konnte nicht geöffnet werden
 Seite neu laden
-Öffne das Tagebuch in einem anderen Browser oder melde das Problem auf der Seite des Quellcodes.
+Öffne das Tagebuch in einem anderen Browser.
 Die App wurde nicht vollständig geladen. Deine Einträge sind sicher: Sie liegen auf diesem Gerät.
 Kopie der Daten herunterladen
 1 Kurzhantel
@@ -4898,3 +4918,68 @@ Zu meinen Rezepten
 Ins Tagebuch eintragen
 Fertiggewicht
 · optional
+Daten auf diesem Gerät löschen
+Volumen mit Zusatzgewicht {0}
+So funktioniert das Programm
+Keine Verbindung. Die Einträge werden auf diesem Gerät gespeichert.
+Eine Regel: ≈1RM ist eine Schätzung deines Maximums für eine Wiederholung nach der Brzycki-Formel (Gewicht × 36 / (37 − Wiederholungen)). Wir berechnen sie nur aus Sätzen bis 10 Wiederholungen; Sätze ab 11 Wiederholungen zählen nicht zum ≈1RM, sie haben eigene Rekorde: das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist eine Tatsache, ≈1RM eine Schätzung. Einzelne Punkte hängen von der Wiederholungszahl ab. Die Linie zeigt den Gesamttrend.
+So geht’s: Beginne mit einem Wechsel aus Laufen und Gehen, steigere den Umfang höchstens um 10 % pro Woche.
+: Sie gelangen nur mit deinem GitHub-Schlüssel auf andere Geräte. Die Prognose ist ungefähr, sie eignet sich nicht zur Verhütung und ersetzt keine gynäkologische Untersuchung. Ist dein Zyklus kürzer als 21 oder länger als 35 Tage, schwankt er stark oder hast du Schmerzen, geh zum Arzt.
+Sonstiges: nur für dich
+Wirkt sich nicht auf die Listen aus.
+leichte Intensität
+mittlere Intensität
+{0} m ({1}-m-Becken)
+{0}: Schätzung nach Tempo ≈ {1}
+{0}: bisher ohne Pause {1}
+Schritte heute
+{0} Schritte
+{0} Messungen
+Ziel erreicht
+Bis zu einem Jahr · 3-mal pro Woche
+1-mal pro Woche
+Ziel: {0}
+Sportart hinzufügen oder entfernen
+„Auto“: Die Karte erscheint, wenn der Bereich Einträge hat.
+Intervalle einstellen
+Belastung, s
+Der Timer piept 3 Sekunden vor jedem Wechsel.
+Jetzt starten
+Eigene Übung
+Startgewicht
+Mehr: Stufe, Band, Notiz
+Demo · Einträge werden nicht gespeichert. Tippe, um das Speichern einzurichten
+{0}: in 4 Wochen kein einziger Satz. Am wenigsten haben die schrägen Bauchmuskeln ({1}) und der Trizeps ({2}).
+Varianten · in deinem Tagebuch
+{0} Familien · {1} Varianten · im Tagebuch: {2}
+{0} Varianten
+{0} Varianten
+Ziel
+Tagebuch ins Konto übertragen
+Konto
+Es gibt keine Registrierung: Anmelden kann sich nur, wem das Tagebuch gehört.
+E-Mail
+Passwort
+Dein Tagebuch wird in dein Konto kopiert, und den GitHub-Schlüssel brauchst du nicht mehr. Die alte Datei bleibt unverändert. Fortschrittsfotos und -videos liegen nur in diesem Browser und werden nicht übertragen.
+Das ist dein Wiederherstellungscode. Er öffnet Name, Zyklus, Gesundheit und Supplements auf einem neuen Gerät. Schreib ihn auf und bewahre ihn getrennt auf: Er kann nicht noch einmal angezeigt werden.
+Code ist notiert
+In deinem Konto liegt schon ein Tagebuch. Gib den Wiederherstellungscode ein, um es auf diesem Gerät zu öffnen.
+Wiederherstellungscode
+Dein Tagebuch liegt in deinem Konto und synchronisiert sich selbst.
+Neuer Wiederherstellungscode
+Tagebuch übertragen
+Fertig
+Angemeldet: {0}
+Der Code passt nicht. Prüfe, ob du ihn vollständig abgeschrieben hast.
+In deinem Konto liegt schon ein Tagebuch. Schließ das Fenster und öffne es erneut.
+Das Tagebuch im Konto stimmt nicht mit dem gesendeten überein. Die Übertragung wurde nicht abgeschlossen, alles bleibt wie vorher.
+Deine persönlichen Daten ließen sich mit diesem GitHub-Schlüssel nicht entschlüsseln. Die Übertragung wurde gestoppt, damit nichts verloren geht.
+Warte zuerst auf „Gespeichert“: Einige Änderungen wurden noch nicht gesendet.
+Melde dich erneut an. Die Änderungen liegen noch auf diesem Gerät.
+Auf dem Gerät gespeichert. Konto nicht erreichbar.
+Die Bot-Prüfung ist fehlgeschlagen. Wiederhole sie und tippe auf „Anmelden“.
+Zu viele Anmeldeversuche. Warte ein paar Minuten und versuch es erneut.
+E-Mail oder Passwort ist falsch.
+Deine Sitzung ist abgelaufen. Melde dich erneut an.
+Die Datenbank ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut.
+Warte auf die Bot-Prüfung und tippe noch einmal auf „Anmelden“.

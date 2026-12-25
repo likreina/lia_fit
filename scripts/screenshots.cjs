@@ -13,7 +13,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
   const srv = spawn(process.execPath, ['scripts/serve.js'], {env: {...process.env, PORT: String(port)}, stdio: 'ignore'});
   await new Promise(r => setTimeout(r, 600));
   const data = l => Buffer.from(JSON.stringify(demo(l))).toString('base64');
-  const b = await chromium.launch();
+  const b = await chromium.launch({executablePath: process.env.PW_CHROMIUM_EXECUTABLE || undefined});
   const shoot = async (name, opts, scheme, hash, act, lang = 'ru') => {
     const c = await b.newContext({...opts, colorScheme: scheme, locale: {ru: 'ru-RU', en: 'en-GB', de: 'de-DE'}[lang], reducedMotion: 'reduce'});
     await c.addInitScript(l => { localStorage.setItem('lia_lang', l); localStorage.setItem('lia_tok', 'demo'); localStorage.setItem('lia_onb', 'later'); localStorage.setItem('lia_disc', '1'); }, lang);
@@ -34,16 +34,43 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
   };
   const desk = {viewport: {width: 1280, height: 800}, deviceScaleFactor: 1.5};
   const pick = p => p.locator('#list .ex').filter({hasText: /Присед со штангой|squat|Kniebeuge/i}).first().click();
-  const toKpi = p => p.evaluate(() => scrollTo(0, document.querySelector('#tab-body h2').getBoundingClientRect().top + scrollY - 16));
   const phone = {...devices['iPhone 13'], deviceScaleFactor: 2};
+  // Первый экран лендинга по макету 23:39: тренировка по программе из примера, два подхода отмечены, идёт отдых 01:12.
+  const live = async (sc, lang) => {
+    const c = await b.newContext({...phone, viewport: {width: 390, height: 812}, colorScheme: sc, locale: {ru: 'ru-RU', en: 'en-GB', de: 'de-DE'}[lang], reducedMotion: 'reduce'});
+    await c.addInitScript(l => { localStorage.setItem('lia_lang', l); localStorage.setItem('lia_disc', '1'); }, lang);
+    const p = await c.newPage();
+    await p.clock.install({time: new Date('2026-12-21T18:00:00+03:00')});
+    await p.goto(`http://localhost:${port}/app/?demo#progress`);
+    await p.locator('#ovtoday .ovpgo').click();
+    await p.locator('#lv .lv-ref-apply, #lv [data-back]').first().click();
+    await p.clock.fastForward(18 * 60000);
+    for (let i = 0; i < 2; i++) { await p.locator('#lv [data-live-action=mark]').click(); await p.clock.runFor(500); }
+    await p.locator('#lv .lvrbtn').click();
+    await p.locator('#lv [data-rs="90"]').click();
+    await p.clock.runFor(18500);
+    await p.locator('#lv').evaluate(e => { for (const x of [e, ...e.querySelectorAll('*')]) x.scrollTop = 0; });
+    // Как в макете 23:39: таблица подходов, отдых и «Готово: подход N» помещаются в один экран,
+    // второстепенные ссылки и пометка «Демо» на снимке не нужны (подпись есть на самой странице).
+    await p.addStyleTag({content: `.lv-channel,#lv .lvquick,#lv .lv-guides>:is(.lvhow,.lv-how),#lv .lvband,#lv_next,#lv_rpause,#lv [data-rskip]{display:none!important} #lv .lv-ref-apply{visibility:hidden}`});
+    await p.locator('#lv').evaluate(e => { for (const x of [e, ...e.querySelectorAll('*')]) x.scrollTop = 0; });
+    const file = `app-phone-${sc}` + (lang === 'ru' ? '' : '.' + lang);
+    await p.screenshot({path: path.join(TMP, file + '.png')});
+    execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],"WEBP",quality=80,method=6)',
+      path.join(TMP, file + '.png'), `assets/img/${file}.webp`]);
+    await c.close();
+    console.log(`assets/img/${file}.webp`);
+  };
+  // node scripts/screenshots.cjs phone — только снимок телефона
+  const only = process.argv[2];
   for (const lang of ['ru', 'en', 'de']) {
     for (const sc of ['light', 'dark']) {
-      await shoot(`app-desktop-${sc}`, desk, sc, '#growth', pick, lang);
-      await shoot(`app-phone-${sc}`, phone, sc, '#body', toKpi, lang);
+      if (only !== 'phone') await shoot(`app-desktop-${sc}`, desk, sc, '#growth', pick, lang);
+      await live(sc, lang);
     }
   }
   await b.close();
   srv.kill();
-  execFileSync(process.execPath,['scripts/og-cards.cjs'],{stdio:'inherit'});
+  if (only !== 'phone') execFileSync(process.execPath,['scripts/og-cards.cjs'],{stdio:'inherit'});
   fs.rmSync(TMP, {recursive: true, force: true});
 })();

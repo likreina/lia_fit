@@ -17,7 +17,8 @@ export function installServiceWorkerUpdate(liveActive) {
       bar.querySelector('[data-upd]')?.addEventListener('click',()=>apply(true))};
     const apply=async reload=>{if(!reg.waiting)return;if(await busyAll()){show(true);return}asked=reload;reg.waiting.postMessage('skip')};
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
-    const check=async()=>{if(!reg.waiting)return;const b=await busyAll();if(!b&&document.visibilityState==='hidden')return apply(false);show(b)};
+    // При первом открытии прежней версии нет (reg.active пуст): обновлять нечего, плашка не нужна.
+    const check=async()=>{if(!reg.waiting||!reg.active)return;const b=await busyAll();if(!reg.waiting)return;if(!b&&document.visibilityState==='hidden')return apply(false);show(b)};
     check();
     reg.addEventListener('updatefound',()=>{const n=reg.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed')check()})});
     document.addEventListener('visibilitychange',check);

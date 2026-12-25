@@ -25,7 +25,8 @@ export const intervalPosition = (live, now) => activeMs(live, now) / 1000 + live
 export function bindIntervalTimer({query: $, load, store, openOv, closeOv, finish}) {
   const box = $('#ivt');
   let tick = null, mark = '', audio = null;
-  const seconds = v => t('{0} с', v);
+  const seconds = v => t('{0} с', v), clock = v => mmss(v).padStart(5, '0');
+  for (const unit of box.querySelectorAll('[data-iv-sec]')) unit.textContent = seconds('').trim();
   function beep() {
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -59,8 +60,10 @@ export function bindIntervalTimer({query: $, load, store, openOv, closeOv, finis
     const cfg = live.iv, at = intervalAt(cfg, intervalPosition(live, Date.now())), left = Math.ceil(at.left);
     $('#iv_phase').textContent = at.phase === 'done' ? tr('Интервалы пройдены') :
       `${tr(at.phase === 'work' ? 'Работа' : 'Отдых')} · ${t('раунд {0} из {1}', at.round, cfg.n)}`;
-    $('#iv_total').textContent = t('всего {0}', mmss(activeMs(live, Date.now()) / 1000));
-    $('#iv_left').textContent = mmss(left);
+    const passed = clock(activeMs(live, Date.now()) / 1000);
+    $('#iv_total').textContent = `${tr('идёт')} ${passed}`;
+    $('#iv_all').textContent = t('всего {0}', passed);
+    $('#iv_left').textContent = clock(left);
     $('#iv_bar').style.width = at.span ? (100 * (1 - at.left / at.span)).toFixed(1) + '%' : '100%';
     $('#iv_next').textContent = at.phase === 'done' || (at.phase === 'work' && at.round === cfg.n) ? '' :
       t('Дальше: {0}', at.phase === 'work' && cfg.rest ? `${tr('отдых')} ${seconds(cfg.rest)}` : `${tr('работа')} ${seconds(cfg.work)}`);

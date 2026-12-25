@@ -17,9 +17,11 @@ html[data-tab] #appView #main > .band :is(h2,h3):not(.sr) { font-family:var(--te
 html[data-tab] #appView #main > .band :is(.ovpt,#pghh,#pgnh,#jpname,#gp-pg-demo,.pg-top h3,#detail > h2,#mdetail > h3,#mdetail .mhead > h3) { font-size:var(--fs-20); line-height:28px; }
 /* Дата в ленте журнала и цифры таблиц показателей. */
 html[data-tab] #appView #main > .band :is(.journal-row-day,.adapt > div > b,#fnorm b) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
-html[data-tab] #appView #main > .band :is(h3 > a,h3 > span:not(.note,.sr),.ovpt > span) { font-size:var(--fs-17); font-weight:inherit; line-height:inherit; }
+html[data-tab] #appView #main > .band :is(h3 > a,h3 > span:not(.note,.sr),.ovpt:not(.today-plan-day) > span) { font-size:var(--fs-17); font-weight:inherit; line-height:inherit; }
 /* Группы внутри списка и карточки. */
 html[data-tab] #appView #main > .band :is(.journal-period > h3,.fmt h3) { font-size:var(--fs-15); line-height:22px; }
+html[data-tab] #appView #main > .band .journal-period.journal-week > h3 > span:not(.note,.sr) { font-size:var(--fs-14); line-height:20px; }
+html[data-tab] #appView #main > .band .journal-period.journal-week > h3 > .journal-week-summary:not(.note,.sr) { font-size:var(--fs-13); font-weight:400; }
 html[data-tab] #appView #main > .band :is(h4,.sub,.pgsec,.ovl):not(.pgrxh) { font-family:var(--text); font-size:var(--fs-13); font-weight:600; line-height:20px; letter-spacing:0; text-transform:none; color:var(--mute); }
 html[data-tab] #appView #main > .band :is(.pgrxh,.ux-supp-empty h4,#uxBodyRecords) { font-size:var(--fs-17); font-weight:600; line-height:24px; letter-spacing:0; text-transform:none; color:var(--ink); }
 
@@ -33,7 +35,7 @@ html[data-tab] #appView #main > .band :is(.pg-stats,.pgkpis,.gprog,.pvo-metrics,
 html[data-tab] #appView #main > .band :is(#msum > b,.fkc > b,#bwnow > b) { font-size:var(--fs-34); font-weight:600; line-height:40px; }
 
 /* Строки списков и таблиц: 15px, важное начертанием 600. */
-html[data-tab] #appView #main > .band :is(p,li,dd,td,caption,summary,a,output,label):not(.note,.jpk,.jpmeta,.ovpk,.lgh,.pvo-metrics-range,.gc,.mt,.legend,.f,.chip,.sm,.btn,.sr,.rcard,.tact,dd.trs) { font-size:var(--fs-15); }
+html[data-tab] #appView #main > .band :is(p,li,dd,td,caption,summary,a,output,label):not(.note,.jpk,.jpmeta,.ovpk,.lgh,.pvo-metrics-range,.gc,.mt,.legend,.f,.chip,.sm,.btn,.sr,.rcard,.tact,dd.trs,.pg-sport-panel > summary) { font-size:var(--fs-15); }
 html[data-tab] #appView #main > .band td.n { font-size:var(--fs-15); }
 html[data-tab] #appView #main > .band :is(td,.up,.down,.mv,.gp) { font-weight:inherit; }
 html[data-tab] #appView #main > .band :is(tr.on td,.up,.down,.mv,.gp) { font-weight:600; }
@@ -44,11 +46,11 @@ html[data-tab] #appView #main :is(.primary,.ghost):is(button,a):not(.sm,.chip) {
 html[data-tab] #appView #main :is(.chip,.seg button,.seg label,.sm:is(button,a)) { font-size:var(--fs-14); }
 html[data-tab] #appView #main > .band :is(b,strong) { font-weight:600; }
 
-/* Действие в строке: обычный цвет и тонкое подчёркивание вместо красного текста. */
-html[data-tab] #appView #main > .band :is(.lf > button,.lvars > summary,.hlmore,.pg-more,.today-links > button,.wmore,.pvo-inline-link,#ovgadd > summary,.today-meals .ks,.today-plan-open,#ph_cam,.pgvh-action,.mus-acts > button,.today-done-row a,.pfadd > summary) {
-  color:var(--ink); font-weight:600;
-  text-decoration:underline; text-decoration-color:var(--mute); text-decoration-thickness:1px; text-underline-offset:4px;
+/* Действие в строке по макету: красный текст без подчёркивания, второстепенное серым. */
+html[data-tab] #appView #main > .band :is(.lf > button,.lvars > summary,.hlall,.pg-more,.today-links > button,.wmore,.pvo-inline-link,#ovgadd > summary,.today-meals .ks,.today-record-action,.wmood a,#ph_cam,.pgvh-action,.mus-acts > button,.today-done-row a,.pfadd > summary) {
+  color:var(--act); font-weight:600; text-decoration:none;
 }
+html[data-tab] #appView #main > .band :is(#ovtoday .today-plan-open,#ovtoday .today-links > button + button) { color:var(--mute); font-weight:600; text-decoration:none; }
 
 /* Числа в сводках питания и «Прогресса» того же уровня, что и остальные показатели. */
 html[data-tab] #appView #main > .band :is(.fpgrid b,.cmpgrid b,table caption b) { font-family:var(--text); font-size:var(--fs-20); font-weight:600; line-height:28px; }

@@ -14,6 +14,8 @@ test('a broken module shows the load error screen with a data copy', async ({pag
   await page.route(/\/assets\/js\/app\.js/, route => route.abort());
   await page.goto('/app/');
   await expect(page.locator('#bootfail h1')).toHaveText('Не удалось открыть дневник');
+  await expect(page.locator('#bootfail header img')).toHaveJSProperty('complete', true);
+  expect(await page.locator('#bootfail header img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   const download = page.waitForEvent('download');
   await page.getByRole('button', {name: 'Скачать копию данных'}).click();
   expect((await download).suggestedFilename()).toMatch(/^strebivo-copy-.*\.json$/);

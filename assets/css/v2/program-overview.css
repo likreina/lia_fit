@@ -5,8 +5,8 @@
 #pg_body .pgkpibox { padding:0; border:0; background:none; }
 #pg_body .pgkpibox .pgkpi { margin:0; }
 /* Keep all three destinations at one location, outside view-specific panels. */
-#pg_body > .pgtabs { margin:0 0 var(--s2,16px); inline-size:100%; }
-#pg_body > .pgtabs button { flex:1; min-inline-size:0; min-block-size:44px; white-space:normal; overflow-wrap:anywhere; }
+#pg_body .pgtabs { margin:0; inline-size:100%; }
+#pg_body .pgtabs button { flex:1; min-inline-size:0; min-block-size:44px; white-space:normal; overflow-wrap:anywhere; }
 #pg_body .ux08-next { padding:0; }
 #pg_body .ux08-day { padding:var(--s2); }
 #pg_body :is(.ux08-next,.ux08-empty) h3 { margin:0; font-size:var(--section); line-height:28px; overflow-wrap:anywhere; }
@@ -71,7 +71,7 @@
 }
 #pg_body .pgkpibox .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
 @media (min-width:800px) {
-  #pg_body > .pgkpibox .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #pg_body .pgmore > .pgkpibox .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 @media (min-width:1024px) {
   html[data-tab=program] #sectionHead, #tab-program { padding-inline:24px; }
@@ -99,9 +99,8 @@
 .pg-sport-clock{font-variant-numeric:tabular-nums;font-size:var(--section)}
 /* «Результаты упражнений» and «Замены» are section titles, like «Упражнения» in prototype 04 (t-h2 20/28 600). */
 #main .pgrxh { font-family:var(--text); font-size:var(--section); line-height:28px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink); margin:var(--s3,24px) 0 var(--s1,8px); }
-/* Шесть плиток итогов: 3 × 2 на планшете и ноутбуке, одним рядом на широком экране (Лия, 21.12). */
+/* Шесть плиток итогов: 3 × 2, как в макете 49:2. */
 @media (min-width:900px) { .pgtiles:has(> div:nth-child(6):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (min-width:1400px) { .pgtiles:has(> div:nth-child(6):last-child) { grid-template-columns:repeat(6,minmax(0,1fr)); } }
 
 /* Макет «Прогресс · Силовые». */
 #main :is(.pgtiles,.pgkpi) > div { border:0; background:var(--card2); }
@@ -141,6 +140,7 @@ html[lang=ru] #main .gprog .pgtiles dt { text-transform:lowercase; }
 #main .gprog .pg-growth { margin-block:0; padding:0; border:0; background:none; }
 #tab-growth .gprog .pg-criteria > summary { min-height:var(--tap); align-content:center; font-weight:600; cursor:pointer; }
 #tab-growth .gprog .pg-export-actions { margin:0; }
+#main .gprog .pgrx { gap:var(--s2); }
 #main .gprog .pgtiles { margin-block:var(--s2); }
 .gpasts { padding:var(--s2); border-radius:var(--rl); background:var(--card); }
 #main .gpasts .gph { margin:0; font-size:var(--section); }

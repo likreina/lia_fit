@@ -1,6 +1,6 @@
 // Вкладки «Цикл», «БАДы и витамины», «Здоровье»: всё хранится только на этом устройстве
 // (localStorage) — data.json публичный, а это чувствительные данные.
-import {esc, dLong, dShort, MONTHS} from './core.js';
+import {esc, dLong, dShort} from './core.js';
 import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPeriod, endPeriod, addDays, daysBetween, phaseOf, cycleLoad} from './cycle.js';
 import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js';
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById} from './health.js';
@@ -38,7 +38,7 @@ export function moodTodayHTML(td, cyc) {
     <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, , n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}">${esc(n)}</button>`).join('')}</div>
     <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">Сон, энергия, мышцы и стресс</button>
     <dialog id="well-scales" aria-labelledby="well-title">
-      <h2 id="well-title">Подробнее о самочувствии</h2>
+      <h2 id="well-title">Подробнее о самочувствии</h2><button type="button" class="wsx" data-wx aria-label="Закрыть">×</button>
       <p class="note wsdate"></p>
       <div class="wsc wsmood"><span id="well-mood">${wellnessText('Настроение')}</span><div class="chips" role="group" aria-labelledby="well-mood">${MOODS.map(([k, , n]) => `<button type="button" class="chip" data-wsc="mood" data-v="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div></div>
       ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
@@ -69,7 +69,7 @@ function openScales(td) {
       for (const level of b.parentElement.querySelectorAll('[data-wsc]')) {
         level.setAttribute('aria-pressed', String(level.dataset.v === value));
       }
-    } else if (b.hasAttribute('data-wcancel') || b.hasAttribute('data-wsave')) {
+    } else if (b.hasAttribute('data-wcancel') || b.hasAttribute('data-wx') || b.hasAttribute('data-wsave')) {
       if (b.hasAttribute('data-wsave') && Object.keys(patch).length) {
         if (!setWell(td, patch)) { error.hidden = false; return; }
         C.localReceipt('Сохранено');
@@ -163,7 +163,7 @@ function renderCycle() {
   let g = WD.map(w => `<span class="cywd" aria-hidden="true">${w}</span>`).join('') + '<span></span>'.repeat(lead);
   for (let d = 1; d <= dim; d++) {
     const iso = addDays(first, d - 1), k = dayKind(c, iso, td), e = c.days[iso], wm = WD_.days[iso]?.mood;
-    g += `<button type="button" class="cyd ${k || ''}${iso === td ? ' td' : ''}" data-cyd="${iso}" aria-pressed="${iso === cySel}" aria-label="${d} ${MONTHS[m - 1]}${k ? ', ' + {period: 'месячные', pred: 'ожидаются месячные', fertile: 'фертильное окно', ovul: 'овуляция'}[k] : ''}${e ? ', есть запись' : ''}">${d}${(e && (e.sym?.length || e.note)) || wm ? '<i aria-hidden="true"></i>' : ''}</button>`;
+    g += `<button type="button" class="cyd ${k || ''}${iso === td ? ' td' : ''}" data-cyd="${iso}" aria-pressed="${iso === cySel}" aria-label="${esc(new Intl.DateTimeFormat(document.documentElement.lang || 'ru', {day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(iso + 'T00:00:00Z')))}${k ? ', ' + {period: 'месячные', pred: 'ожидаются месячные', fertile: 'фертильное окно', ovul: 'овуляция'}[k] : ''}${e ? ', есть запись' : ''}">${d}${(e && (e.sym?.length || e.note)) || wm ? '<i aria-hidden="true"></i>' : ''}</button>`;
   }
   C.setHTML($('#cy_cal'), g);
   // день

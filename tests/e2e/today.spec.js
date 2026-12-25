@@ -1,4 +1,4 @@
-import {test, expect, withToken, startJournalWorkout,choosePeriod} from './fixtures.js';
+import {test, expect, withToken, startJournalWorkout,choosePeriod, openStrengthList} from './fixtures.js';
 import {confirmLiveWorkout} from './v2/ux04-test-tools.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
@@ -59,13 +59,13 @@ test('тренировка идёт: подходы с галочками, от�
   await page.locator('#lv_rbtn').click();
   await page.locator('#lv_rsel [data-rs="60"]').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
-  await expect(page.locator('#lv_rv')).toHaveText(/^(1:00|0:59)$/);
+  await expect(page.locator('#lv_rv')).toHaveText(/^(01:00|00:59)$/);
   // Пауза останавливает отсчёт, два +15 с добавляют 30, «Дальше» заканчивает отдых.
   await page.locator('#lv_rpause').click();
   await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
   await page.locator('#lv_rest [data-rd="15"]').click();
   await page.locator('#lv_rest [data-rd="15"]').click();
-  await expect(page.locator('#lv_rv')).toHaveText(/^1:(29|30)$/);
+  await expect(page.locator('#lv_rv')).toHaveText(/^01:(29|30)$/);
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();
   await expect(page.locator('#lv_rbtn')).toBeVisible();
@@ -97,6 +97,7 @@ test('форма тренировки: упражнения можно меня�
 test('точка графика открывает эту тренировку в журнале', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
   await page.goto('/app/#growth');
+  await openStrengthList(page);
   await page.locator('#list .ex[data-k="australian_row"]').click();
   const svg=page.locator('#ch');
   // Hover markers belong to the tooltip and are not workout points.
