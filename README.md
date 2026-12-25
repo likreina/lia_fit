@@ -76,6 +76,7 @@ index.html, en/, de/    лендинг (en/ и de/ генерируются)
 app/                    дневник
 admin/                  правка текстов (docs/ADMIN.md)
 supabase/               миграции базы: админка и будущие аккаунты
+mobile/                 оболочка Capacitor для iPhone и Android (mobile/README.md)
 assets/js/              модули: расчёты (core, session, program, nutrition…), экраны (*-ui), сервисы (github, vault…)
 assets/css/             tokens.css, main.css, landing.css
 assets/i18n/            словари ru / en / de
