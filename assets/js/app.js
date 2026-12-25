@@ -60,9 +60,12 @@ import {createBulkDumbbellClarification} from './v2/bulk-dumbbell-clarification.
 const t9n=t;
 import {watchDates} from './datefield.js';
 import {holdDiaryWriters} from './diary-writer-gate.js';
+import {deviceEraseBoot,bindDeviceEraseEntry} from './v2/device-erase-screen.js';
 watchDates();
-// Q16 (#146): общий замок записи — до первого чтения дневника, держится, пока открыта вкладка.
-// Пауза после незавершённой очистки не даёт запустить дневник (экран для неё появится вместе с очисткой).
+// Q16 (#146): начатая очистка дневника выполняется до замка записи и вместо запуска дневника.
+await deviceEraseBoot({profile:profile(),language:localStorage.getItem('lia_lang'),testBuild:isTestBuild,demo:isDemo});
+// Общий замок записи — до первого чтения дневника, держится, пока открыта вкладка.
+// Пауза или нечитаемая отметка очистки не дают запустить дневник.
 const writerGate=await holdDiaryWriters({profile:isDemo?'demo':profile()});
 document.documentElement.dataset.writerGate=writerGate.state;
 if(writerGate.state==='paused'||writerGate.state==='blocked')throw new Error('diary-paused-by-device-erase');
@@ -219,6 +222,8 @@ bindDiaryFileActions({
   getState:()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
   getRestore:()=>persistence,remoteBase:()=>remoteBase(),
 });
+bindDeviceEraseEntry({profile:profile(),locale:getLang,diaryName:curProfileName,testBuild:isTestBuild,demo:isDemo,
+  downloadBackup:()=>$('#bk').click()});
 // Пять разделов, внутри — подразделы (вкладки-чипы над содержимым)
 const GROUPS=[['today',[['progress','Сегодня']]],
   ['train',[['journal','Журнал'],['program','Программы'],['library','Упражнения'],['other','Новая тренировка']]],

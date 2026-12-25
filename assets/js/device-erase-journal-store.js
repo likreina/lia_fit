@@ -36,3 +36,18 @@ export function openDeviceEraseJournalStore({storage,profile,hasLease}={}){
   }
   return Object.freeze({readJournal,compareAndSwap});
 }
+
+// Чтение без знания номера операции — чтобы после перезапуска продолжить начатое.
+export function peekDeviceEraseJournal(storage,profile){
+  if(!profileOK(profile))return 'unreadable';
+  try{
+    const raw=storage.getItem(PREFIX+profile);
+    if(raw===null)return null;
+    const record=JSON.parse(raw);
+    return operationOK(record?.operation)&&record.journal?.scopeToken===profile?record:'unreadable';
+  }catch{return 'unreadable';}
+}
+export function dropDeviceEraseJournal(storage,profile){
+  if(!profileOK(profile))return false;
+  try{storage.removeItem(PREFIX+profile);return storage.getItem(PREFIX+profile)===null;}catch{return false;}
+}
