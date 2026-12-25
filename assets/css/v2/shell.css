@@ -973,8 +973,8 @@ html[data-tab=progress] #bento { gap:var(--s2); }
   }
   :is(#tab-cycle .chips,#tab-profile .pfsp > .chips:not(:has(> :nth-child(5)))) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
   #tab-profile .pfsp > .chips:has(> :nth-child(7)) { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--s0,4px); }
-  :is(#s_goal,#p_goal) { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:var(--s0,4px); }
-  :is(#tab-cycle .chips,#tab-profile .pfsp > .chips,#s_goal,#p_goal) > * { width:100%; min-width:0; margin:0; padding-inline:var(--s0,4px); }
+  #p_goal { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:var(--s0,4px); }
+  :is(#tab-cycle .chips,#tab-profile .pfsp > .chips,#p_goal) > * { width:100%; min-width:0; margin:0; padding-inline:var(--s0,4px); }
 }
 
 /* Переносы: без одиноких слов и чисел на новой строке. */

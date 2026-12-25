@@ -69,3 +69,18 @@ test('Замер: окно поверх затемнённой страницы'
   const save=await form.locator('[type=submit]').boundingBox(), box=await form.boundingBox();
   if(page.viewportSize().width>=600)expect(box.x+box.width-save.x-save.width).toBeLessThan(40);
 });
+
+test('Шаги: кнопки цели дня читаются целиком на узких телефонах',async({page})=>{
+  for(const width of [320,393,428]){
+    await page.setViewportSize({width,height:844});
+    await page.goto('/app/?demo#steps');
+    const goals=page.locator('#s_goal button');
+    await expect(goals).toHaveCount(5);
+    for(const box of await goals.evaluateAll(list=>list.map(b=>({w:b.offsetWidth,h:b.offsetHeight,over:b.scrollWidth-b.clientWidth,right:b.getBoundingClientRect().right})))){
+      expect(box.w).toBeGreaterThanOrEqual(44);
+      expect(box.h).toBeGreaterThanOrEqual(44);
+      expect(box.over).toBeLessThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+    }
+  }
+});

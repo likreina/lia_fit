@@ -77,11 +77,11 @@ html[data-tab] #appView .ux-body-empty button { width:auto; margin:0; }
 #appView .phs :is(#ph_err,#ph_hint,#ph_filter):empty { display:none; }
 #appView .phs .phgrid .empty { margin:0; }
 
-/* «Шаги»: поля одной высоты, цели дня в ровной сетке, график до края карточки. */
+/* «Шаги» по макету: поля одной высоты, цели дня по ширине текста с переносом, график до края карточки. */
 #appView #tab-steps .sform > * { margin:0; }
 #appView #tab-steps .sform .snum input { min-height:52px; margin:0; }
-#appView #tab-steps #s_goal { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); }
-#appView #tab-steps #s_goal button { min-width:0; padding-inline:var(--s1,8px); justify-content:center; }
+#appView #tab-steps #s_goal { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+#appView #tab-steps #s_goal button { flex:0 0 auto; inline-size:auto; min-inline-size:64px; padding-inline:14px; justify-content:center; white-space:nowrap; }
 #appView #tab-steps .stchart { max-width:none; }
 #appView #tab-steps #s_kpi > div { padding:12px; }
 
@@ -120,14 +120,12 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #appView #overview-analytics .pvo-share { position:absolute; inset-block-start:14px; inset-inline-end:var(--grid-pad); z-index:1; margin:0; }
   #appView #overview-analytics > .pvo-left > .brecs, #appView #overview-analytics > .pvo-left:not(:has(> .brecs)) > #spt { flex:1; }
   #appView #overview-analytics > .pvo-side > .ovgoals { flex:1; }
-  /* «Вес и замеры» по макету 52:2: слева «До и после» и «Замеры», справа «Вес» и «Фото»; соседние карточки одной высоты. */
+  /* «Вес и замеры» по макету 52:2: слева «До и после» и «Замеры», справа «Вес» и «Фото»; верхние карточки одной высоты, строки замеров не растягиваются. */
   #appView .bgrid { align-items:stretch; }
   #appView .bgrid:has(> .bba[hidden]):has(> .bwpan:not([hidden])) > .bwpan { grid-column:1 / -1; }
   #appView .bgrid > .bwpan { display:flex; flex-direction:column; }
   #appView .bgrid > .bwpan .fig { flex:1; height:auto; min-height:200px; }
-  #appView .bgrid > #bmp { display:flex; flex-direction:column; align-items:stretch; }
-  #appView .bgrid > #bmp > #bmc { flex:1; display:flex; flex-direction:column; }
-  #appView .bgrid > #bmp .mcard { flex:1 0 auto; align-content:center; max-height:112px; }
+  #appView .bgrid > #bmp { align-self:start; display:flex; flex-direction:column; align-items:stretch; }
   #appView .bgrid > #bmp > #uxBodyMore { align-self:flex-start; }
   #appView .bgrid > .bba { display:flex; flex-direction:column; }
   #appView .bgrid > .bba > .bbat { flex:1; }
@@ -152,6 +150,7 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 #appView .profile-layout .pfsport > * { margin:0; }
 
 /* Пустых половин нет: короткая и длинная карточки не стоят рядом, длинная занимает всю ширину. */
+#appView #tab-growth .gfrow > select { inline-size:100%; max-inline-size:none; }
 #appView #lcount { margin-block-end:var(--grid-gap); }
 @media (min-width:1024px) {
   /* «Шаги» по макету 52:1452: запись слева, справа график и короткая история; колонки кончаются вровень. */
@@ -159,17 +158,11 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #appView .sgrid > .sside { display:flex; flex-direction:column; }
   #appView .sgrid > .sside > .panel:last-child { flex:1; }
   #appView .sgrid > #s_card { display:flex; flex-direction:column; }
-  #appView #tab-steps .sgrid > #s_card #s_gl { margin-block-start:auto; }
-  #appView #tab-steps .sgrid > #s_card #s_goal { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
   /* «Питание» по макету 20:2: слева норма дня и приёмы пищи, справа вода, цель и итоги. */
   #appView .ux-nutrition { align-items:stretch; }
   #appView .ux-nutrition > .fdcard { grid-column:1 / -1; }
   #appView .ux-nutrition > :is(.fmain,.fside) { display:flex; flex-direction:column; min-width:0; }
-  #appView .ux-nutrition > .fmain > .ux-food-log { flex:1; display:flex; flex-direction:column; }
-  #appView .ux-nutrition > .fmain > .ux-food-log > .fmeals { flex:1; display:flex; flex-direction:column; }
-  #appView .ux-nutrition > .fmain .fmeal { flex:1 0 auto; display:flex; flex-direction:column; justify-content:center; }
-  #appView .ux-nutrition > .fside > .fper { flex:1; }
   #appView .ux-nutrition > .fside .fpgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
   #appView .ux-nutrition > .fside .fpgrid > div { padding:12px; }
   #appView #main .ux-nutrition > .fside > #fgoal > summary { display:grid; }
@@ -364,7 +357,6 @@ html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #c
 @media (max-width:767px) {
   #appView :is(#mpsel,#gpsel,#gyms,#leq,#b_per,.pvo-period select) { font-size:var(--fs-15); font-weight:600; }
   #appView #main > .band details.pgimp:not([open]) > summary { justify-content:center; text-align:center; }
-  #appView #tab-growth .gfrow > select { max-width:none; }
   #appView #tab-growth #gpsel { min-height:44px; }
   #appView #tab-program .pgweeks { grid-auto-columns:minmax(0,40px); }
   #appView #tab-muscles #mdetail > .back { display:none; }
