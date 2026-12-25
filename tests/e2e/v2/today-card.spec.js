@@ -55,7 +55,7 @@ test('UX-03: план открывается в отдельном листе, �
   expect(repo.puts).toHaveLength(0);
 });
 
-for(const [lang,label] of [['ru','Записать тренировку'],['en','Start workout'],['de','Training starten']]){
+for(const [lang,label] of [['ru','Записать тренировку'],['en','Log workout'],['de','Training eintragen']]){
   test(`UX-03: новая карточка без плана, 4 размера и две темы · ${lang}`,async({page,repo,errors},info)=>{
     test.skip(info.project.name!=='desktop','CSS-размеры проверяются в том же Chromium');
     repo.data=null;

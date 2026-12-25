@@ -399,9 +399,9 @@ html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #c
 }
 
 /* Длинные значения не вылезают из плиток: плитка шириной по содержимому, лишние переносятся. */
-#appView #bento .today-week dl { display:flex; flex-wrap:wrap; }
-#appView #bento .today-week dl > div { flex:1 1 auto; }
-#appView #bento .today-week dl dd { white-space:nowrap; }
+#appView #bento .today-week:not(.today-nutrition-week) dl { display:flex; flex-wrap:wrap; }
+#appView #bento .today-week:not(.today-nutrition-week) dl > div { flex:1 1 auto; }
+#appView #bento .today-week:not(.today-nutrition-week) dl dd { white-space:nowrap; }
 #appView #tab-growth .gpasts { margin-block:var(--grid-gap) 0; }
 #appView .jpweek { display:flex; align-items:center; gap:6px; }
 #appView .jpweek > span { flex:0 0 28px; }
