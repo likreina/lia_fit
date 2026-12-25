@@ -1,7 +1,7 @@
 import {test,expect} from '../fixtures.js';
 
 // Шапка сжимается при прокрутке. Содержимое под ней должно сдвигаться ровно на прокрученное расстояние.
-for(const route of ['progress','journal','food','muscles'])test(`Шапка сжимается без прыжка страницы: ${route}`,async({page,errors})=>{
+for(const route of ['progress','journal','food','muscles','body'])test(`Шапка сжимается без прыжка страницы: ${route}`,async({page,errors})=>{
   await page.addInitScript(()=>{localStorage.setItem('lia_disc','1');localStorage.setItem('lia_lang','ru');});
   await page.goto('/app/?demo#'+route);
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
@@ -16,6 +16,8 @@ for(const route of ['progress','journal','food','muscles'])test(`Шапка сж
   await page.evaluate(()=>document.fonts.ready);
   // Страница дорисована и её есть куда прокручивать.
   await expect.poll(()=>page.evaluate(()=>[document.scrollingElement,document.querySelector('#appView')].some(e=>e.scrollHeight-e.clientHeight>300))).toBe(true);
+  // На телефоне прокручивается только сама страница: под ней не должно быть второй, пустой прокрутки.
+  if(page.viewportSize().width<600)expect(await page.evaluate(()=>document.scrollingElement.scrollHeight-innerHeight)).toBeLessThanOrEqual(1);
   const before=await at();
   await go(200);
   await expect(head).toHaveClass(/\bcompact\b/);

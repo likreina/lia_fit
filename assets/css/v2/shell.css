@@ -4,7 +4,8 @@ body { padding-inline-start:calc(var(--rail) + env(safe-area-inset-left)); paddi
 #dock { position:relative; z-index:8; pointer-events:none; }
 @media(max-width:599px) {
   body { height:100dvh; display:flex; flex-direction:column; }
-  #appView { flex:1; min-height:0; overflow:auto; scroll-padding-block:110px 16px; }
+  /* Скрытый текст для скринридера отсчитывается от этой панели, иначе страница прокручивается в пустоту под ней. */
+  #appView { position:relative; flex:1; min-height:0; overflow:auto; scroll-padding-block:110px 16px; }
   /* Off-screen accessible text must not extend the document beyond the scrolling pane. */
   #appView span.sr { inset-block-start:0; }
   #dock { flex:none; }
