@@ -18,3 +18,17 @@ for (const [path, lang, h1, orm] of PAGES) test(`калькулятор 1ПМ ${
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+// Узкий телефон (320 px) в светлой и тёмной теме: без горизонтальной прокрутки и без нарушений доступности (контраст).
+for (const colorScheme of ['light', 'dark']) test(`калькулятор 1ПМ: 320 px, ${colorScheme} тема, три языка`, async ({page}, info) => {
+  test.skip(info.project.name !== 'desktop', 'ширина задаётся вручную, хватает одного прогона');
+  await page.setViewportSize({width: 320, height: 740});
+  await page.emulateMedia({colorScheme});
+  for (const [path, lang] of PAGES) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('#orm')).not.toHaveText('—');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    expect((await new AxeBuilder({page}).analyze()).violations, path).toEqual([]);
+  }
+});
