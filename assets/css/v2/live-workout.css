@@ -206,6 +206,7 @@
   #lv .ux04 [data-view=table] tbody .lv-num-advice { display:block; color:var(--mute); font-size:var(--lv-meta); font-weight:400; line-height:16px; }
 }
 #lv .ux04 .lvquick { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; }
+#lv .ux04 .lvquick:has([data-qs^=w][hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #lv .ux04 .lvquick[hidden], #lv .ux04 .lv-correcting .lvquick { display:none; }
 #lv .ux04 .lvquick button { min-width:0; min-height:44px; padding:0 4px; border:0; border-radius:var(--r); background:var(--card2); color:var(--ink); white-space:nowrap; font-weight:600; font-size:var(--lv-list-text); }
 #lv .ux04 .lvquick p { grid-column:1/-1; margin:0; color:var(--mute); font-size:var(--lv-meta); line-height:16px; }

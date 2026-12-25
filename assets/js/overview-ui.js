@@ -140,7 +140,7 @@ export function renderOverview(){if(!C)return;
       can?`<div class="today-links">${sport?`<button type="button" data-qa="sport-start">Ещё тренировка</button><button type="button" data-qa="activity">Записать активность</button>`:'<button type="button" data-qa="live">Ещё тренировка</button><button type="button" class="today-other" data-qa="other-sport">+ Другой вид спорта</button>'}<button type="button" data-qa="w">Записать прошедшую</button></div>`:''):
     program?program.html:title==='rest'?`<div class="ovplan ovrest today-rest" data-today-rest><p class="ovpt">День отдыха</p>
       <p class="note">День отдыха по расписанию</p>${can?'<button type="button" class="ghost sm" data-qa="live">Всё равно потренироваться</button>':''}</div>`:
-    title==='new'&&can&&!foodOnly&&getLang()==='ru'?firstRunHTML():
+    title==='new'&&can&&!foodOnly?firstRunHTML():
     title==='new'?`<div class="ovempty today-first"><p class="ovpt">С чего начать</p>
       <p class="note today-first-intro">Выбери, с чего начать. Остальное можно настроить позже.</p>
       <ol class="today-first-steps">

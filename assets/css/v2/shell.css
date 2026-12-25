@@ -429,11 +429,15 @@ html[data-tab=progress] #today-date { line-height:20px; }
   min-height:44px;
   display:flex;
   align-items:center;
-  width:fit-content;
+  justify-content:space-between;
   cursor:pointer;
-  color:var(--mute);
-  text-decoration:underline;
+  color:var(--ink);
+  font-size:var(--fs-17);
+  font-weight:600;
 }
+.today-cycle-note { padding:var(--s1) var(--s2); border-radius:var(--rl); background:var(--card); }
+.today-cycle-note summary::after { content:"›"; color:var(--mute); font-size:var(--fs-20); font-weight:400; transform:rotate(90deg); }
+.today-cycle-note[open] summary::after { transform:rotate(-90deg); }
 .today-cycle-note > .cyline { margin:0; border:0; background:var(--card); }
 html[data-tab=progress] #main > #tab-progress { padding-block-end:var(--s2,16px); }
 html[data-tab=progress] #bento { margin-block-end:0; }
@@ -746,7 +750,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 .pgweeks li { display:flex; align-items:center; justify-content:center; min-height:36px; border:1px solid transparent; border-radius:var(--rl); background:var(--card2); font-size:var(--caption); font-weight:600; }
 .pgweeks li.done { background:var(--ink); color:var(--card); }
 .pgweeks li.light { border:1px dashed var(--mute); }
-.pgweeks li.cur { border:2px solid var(--ink); color:var(--link); }
+.pgweeks li.cur { border:2px solid var(--acc); color:var(--act,var(--err)); }
 #tab-program .pgsec { margin:0; color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
 #tab-program .pgdays { padding:var(--s0) var(--s2); border:0; border-radius:var(--rl); }
 .pgday + .pgday { border-top:1px solid var(--line); }
@@ -756,7 +760,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 .pgday[open] > summary::after, .pgfin[open] > summary::after { transform:rotate(90deg); }
 .pgday > summary > span, .pgfin > summary > span { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
 .pgday > summary b, .pgfin > summary b { font-size:var(--body); font-weight:600; }
-.pgday > summary em { margin-inline-start:var(--s1); color:var(--link); font-size:var(--fs-13); font-style:normal; }
+.pgday > summary em { margin-inline-start:var(--s1); color:var(--act,var(--err)); font-size:var(--fs-13); font-style:normal; }
 .pgday > summary > span > span, .pgfin > summary > span > span { color:var(--mute); font-size:var(--caption); }
 .pgday ol { margin:0 0 12px; padding-inline-start:20px; font-size:var(--caption); }
 .pgday li { padding-block:6px; }
@@ -877,7 +881,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
   #tab-program .pgwide .pgweeks li { flex-direction:column; min-height:64px; line-height:var(--section); }
   #tab-program .pgwide .pgweeks small { color:var(--mute); font-weight:400; }
   #tab-program .pgwide .pgweeks li.done small { color:var(--card); }
-  #tab-program .pgwide .pgweeks li.cur small { color:var(--link); }
+  #tab-program .pgwide .pgweeks li.cur small { color:inherit; }
   #tab-program .pgdonecard .pgfin { margin:0; padding:0; border:0; background:none; }
   #tab-program .pgdonecard .pgfin > summary { display:block; list-style:none; padding:0; }
   #tab-program .pgdonecard .pgfin > summary::after { content:none; }
@@ -887,16 +891,17 @@ html[data-tab=progress] #bento { gap:var(--s2); }
   #tab-program .pgdonecard .pgfo { grid-column:1 / -1; display:flex; align-items:center; min-height:44px; padding-inline-start:var(--s2); color:var(--link); font-weight:600; }
   #tab-program .pgmain { display:grid; gap:var(--s3); align-content:start; margin-block-end:var(--s3); }
   #tab-program .pgmain > * { min-width:0; margin:0; }
-  #tab-program .pgdgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:var(--s3); }
+  #tab-program .pgdgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
+  #tab-program .pgdgrid > .pgdcard:last-child:nth-child(odd) { grid-column:1 / -1; }
   #tab-program .pgdcard { margin:0; border:1px solid transparent; border-radius:var(--rl); }
-  #tab-program .pgdcard.cur { border-color:var(--ink); }
+  #tab-program .pgdcard.cur { border-color:var(--acc); }
   #tab-program .pgdh { display:flex; justify-content:space-between; align-items:baseline; gap:var(--s1); }
   #tab-program .pgdh h3 { margin:0; font-size:var(--fs-17); }
   #tab-program .pgdh span { color:var(--mute); }
   #tab-program .pgdcard ol { margin:var(--s0) 0 0; padding:0; list-style-position:inside; }
   #tab-program .pgdcard li { display:list-item; padding:var(--s1) 0; border-block-end:1px solid var(--line); }
   #tab-program .pgdcard li:last-child { border-block-end:0; }
-  #tab-program .pgdcard li > b { float:right; font-weight:400; }
+  #tab-program .pgdcard li > b { float:right; margin-inline-start:var(--s2); color:var(--mute); font-weight:400; white-space:nowrap; }
   #tab-program:has(.pgtop) #pg_import:not([open]) { display:none; }
 }
 
@@ -963,12 +968,10 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 /* Ряды фильтров и быстрых кнопок на телефоне — по сетке: равные колонки, а не «лесенка». */
 @media (max-width:767px) {
   :is(
-    html #tab-journal .journalToolbar > #jsp.chips:not([hidden]),
     #appView .today-quick,
-    #tab-profile .pfsport > .chips,
     #tab-program .pg-sport-actions
   ) { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:var(--s1); }
-  :is(#jsp,#appView .today-quick,#tab-profile .pfsport > .chips,#tab-program .pg-sport-actions) > * {
+  :is(#appView .today-quick,#tab-program .pg-sport-actions) > * {
     justify-content:center; width:100%; min-width:0; margin:0; padding-inline:var(--s1); text-align:center;
   }
   :is(#tab-cycle .chips,#tab-profile .pfsp > .chips:not(:has(> :nth-child(5)))) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
