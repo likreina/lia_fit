@@ -120,6 +120,8 @@ export const raz=n=>(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'раза':'раз'
 export const HOLD_RE=/планк|удержан|^вис\b|вис на|стульчик|вакуум|уголок|hollow|plank|wall sit/i;
 export const isHold=ex=>HOLD_RE.test(String(ex||''));
 export const secT=s=>{s=Math.round(+s||0);const m=Math.floor(s/60),x=s%60;return m?`${m} мин${x?` ${x} с`:''}`:`${x} с`};
+// План упражнения на время: «3×45» дополняется единицей, иначе 45 читается как повторы.
+export const planCount=(ex,text)=>isHold(ex)&&/^\s*\d+\s*[×x]\s*\d+\s*$/.test(text)?`${text} ${['en','de'].includes(globalThis.document?.documentElement.lang)?'s':'с'}`:String(text||'');
 export const repT=(r,ex)=>isHold(ex)?secT(r):`${r} повт.`;
 export const sr=r=>isHold(r.ex)?`${r.s} × ${secT(r.r)}`:`${r.s}×${r.r}`;
 export const wtOf=it=>weightPolicy(it).wt;

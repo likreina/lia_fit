@@ -42,7 +42,7 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 #tab-library #llist .ux19-family-open[aria-current=true], #libraryDetailOverview .ux19-variant-open[aria-current=true] {
   border-inline-start:3px solid var(--acc); background:var(--soft);
 }
-#tab-library #llist [aria-current=true] .ux19-open-chevron { color:var(--acc-ink); }
+#tab-library #llist [aria-current=true] .ux19-open-chevron { color:var(--link); }
 
 @media(min-width:1024px) {
   html[data-tab=library]:has(#tqv.on) #tab-library { margin-inline-end:0; }
@@ -91,7 +91,7 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   min-block-size:44px; min-inline-size:44px; padding:4px;
   border:1px solid transparent; background:transparent; white-space:normal; line-height:1.25; overflow-wrap:anywhere;
 }
-#libraryDetailTabs [role=tab][aria-selected=true] { background:var(--card); border-color:var(--ink); font-weight:700; }
+#libraryDetailTabs [role=tab][aria-selected=true] { background:var(--card); border-color:var(--ink); font-weight:600; }
 #libraryDetailTabs :is([role=tab],[role=tabpanel],a):focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 #libraryDetailTabs [role=tabpanel] { min-inline-size:0; }
 #libraryDetailTabs #tqbody .body { max-block-size:240px; }
@@ -211,8 +211,8 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
 #tab-library #llist .lroles .mchip.on { color:var(--ink); font-weight:600; }
 #tab-library #llist p.ldone { color:var(--ink); font-size:var(--fs-13); font-weight:500; }
 #tab-library #llist .lf { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:var(--s2); }
-#tab-library #llist .lf > button { border:0; background:none; padding-inline:0; color:var(--acc-ink); font-size:var(--caption); font-weight:600; }
-#tab-library #llist .lvars > summary { justify-content:flex-start; color:var(--acc-ink); font-size:var(--caption); font-weight:600; }
+#tab-library #llist .lf > button { border:0; background:none; padding-inline:0; color:var(--link); font-size:var(--caption); font-weight:600; }
+#tab-library #llist .lvars > summary { justify-content:flex-start; color:var(--link); font-size:var(--caption); font-weight:600; }
 #tab-library #llist .lvars > summary::after { content:none; }
 #tab-library #llist .lmore { grid-column:1 / -1; min-height:44px; width:100%; border:1px solid var(--ink); border-radius:var(--r); background:none; color:var(--ink); font-size:var(--fs-15); font-weight:600; }
 @media (max-width:1023px) {
@@ -232,7 +232,7 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   #tab-library #lbar #leq { display:none; }
   #tab-library #lbar #llv { grid-column:1; grid-row:4; }
   #tab-library #lbar #ldone { grid-column:2; grid-row:4; }
-  #tab-library #lbar #lreset { grid-column:4; grid-row:4; width:auto; border:0; background:none; color:var(--acc-ink); font-weight:600; }
+  #tab-library #lbar #lreset { grid-column:4; grid-row:4; width:auto; border:0; background:none; color:var(--link); font-weight:600; }
   #tab-library .lfilters > #lpick { grid-column:3; grid-row:4; align-self:start; padding:0; border:1px solid var(--line); border-radius:var(--r); }
   #tab-library .lfilters > #lpick[open] { grid-column:1 / -1; grid-row:5; }
   #tab-library .lfilters > #lpick > summary { min-height:44px; padding-inline:14px; }
@@ -264,3 +264,17 @@ html[data-tab=library] #tqv .ux19-path dd { margin:0; overflow-wrap:anywhere; }
   #sectionHead #libraryOwn:not([hidden]) { display:inline-flex; flex:none; align-items:center; justify-content:center; }
   #libraryOwnBelow { display:none; }
 }
+
+/* Варианты упражнения: название, под ним снаряд, звёздочка справа; кнопки в сетке из двух равных колонок. */
+#tab-library #llist .lvars li { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s1,8px); padding-block:var(--s2,16px); }
+#tab-library #llist .lvars .lvn { display:grid; gap:2px; padding-inline-end:52px; }
+#tab-library #llist .lvars .lva { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+#tab-library #llist .lvars .lva > button { width:100%; margin:0; padding-inline:var(--s1,8px); }
+#tab-library #llist .lvars .lva > [data-lgo] ~ [data-ladd] { grid-column:1 / -1; }
+#tab-library #llist .lvars .lva > .lfav { position:absolute; inset-block-start:var(--s1,8px); inset-inline-end:0; width:44px; padding:0; border:0; background:none; }
+/* Карточки одного ряда одной высоты, ссылки стоят на одной линии внизу, звёздочка по правому краю. */
+html[data-tab=library] #tab-library #llist { align-items:stretch; gap:var(--grid-gap); margin:0; }
+#tab-library #llist > .lcard { align-self:stretch; }
+#tab-library #llist .lcard { height:auto; align-content:start; display:flex; flex-direction:column; }
+#tab-library #llist .lcard > :is(.lf,.lvars) { margin-block-start:auto; }
+#tab-library #llist .lt > .lfav { width:44px; min-width:44px; padding:0; margin-inline-end:-12px; }

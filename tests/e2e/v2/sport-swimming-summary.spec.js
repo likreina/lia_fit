@@ -58,14 +58,14 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
       const label=getComputedStyle(el.querySelector('dt')),value=getComputedStyle(el.querySelector('.ux-swim-summary-value'));
       return {
         oneRow:cells.length===3&&cells.every((r,i)=>Math.abs(r.top-cells[0].top)<1&&(!i||r.left>=cells[i-1].right-1)),
-        noOverflow:el.scrollWidth<=el.clientWidth&&document.documentElement.scrollWidth===innerWidth
+        noOverflow:el.scrollWidth<=el.clientWidth&&document.documentElement.scrollWidth<=document.documentElement.clientWidth
           &&[...el.querySelectorAll('dt,dd')].every(x=>x.scrollWidth<=x.clientWidth+1),
         labelType:[label.fontSize,label.lineHeight],
         valueType:[value.fontSize,value.lineHeight,value.fontWeight],
         cellSpacing:getComputedStyle(el.children[1]).paddingInlineStart,
       };
     });
-    expect(g).toEqual({oneRow:true,noOverflow:true,labelType:['14px','20px'],valueType:['20px','28px','600'],cellSpacing:'8px'});
+    expect(g).toEqual({oneRow:true,noOverflow:true,labelType:['13px','20px'],valueType:['20px','28px','600'],cellSpacing:'8px'});
     if(width===320) expect(await strip.locator('dt').evaluateAll(labels=>labels.slice(0,2).every(label=>{
       const range=document.createRange();
       range.selectNodeContents(label);

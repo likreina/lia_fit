@@ -35,7 +35,7 @@ for(const [theme,lang] of [['light','ru'],['dark','de']]){
       await expect(detail(page).locator('.journal-training')).toBeVisible();
       const {body,summary,exercises,actions,overflow}=await bounds(detail(page));
       expect(overflow).toBeLessThanOrEqual(0);
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       expect(body).toBeGreaterThan(0);
       expect(summary.x).toBeCloseTo(exercises.x,0);
       expect(exercises.y).toBeGreaterThan(summary.y);

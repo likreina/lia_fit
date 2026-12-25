@@ -274,7 +274,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();
   if(!C.change({t:'prof',p}))return;pFilled=false;C.receipt('Цель сохранена')});
 $('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
 $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});
-$('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
+$('#fprev').onclick=()=>{fDay=addDays(fDay,-7);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,7);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
 $('#fwater').classList.add('ds');
 $('#fwater').addEventListener('click',event=>{
   const button=event.target.closest('button[data-wa],button[data-water-delta]');if(!button)return;
