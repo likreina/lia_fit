@@ -4,5 +4,5 @@
 #acv .aclogo { display:block; width:56px; height:56px; border-radius:var(--r); margin:0 0 16px; }
 @media (max-width:640px) {
   #acv#acv { padding:0; align-items:stretch; }
-  #acv#acv .dlg { width:100%; max-width:none; min-height:100dvh; max-height:none; margin:0; border:0; border-radius:0; background:var(--bg); }
+  #acv#acv .dlg { width:100%; max-width:none; min-height:100dvh; max-height:none; margin:0; border:0; --acv-corner:0px; border-radius:var(--acv-corner); background:var(--bg); }
 }
