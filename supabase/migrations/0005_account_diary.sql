@@ -1,16 +1,20 @@
 -- Дневник в аккаунте, смешанный вариант (решение владельца 25.12):
 -- data      — всё содержимое data.json, кроме сейфа; читает и пишет только владелец записи (RLS);
--- secret    — имя, цикл, самочувствие, БАДы, здоровье: AES-GCM ключом дневника, ключ сервер не видит;
+-- secret    — имя, цикл, самочувствие, БАДы, здоровье: тот же сейф, что в vault.js, но пароль — случайный
+--             ключ дневника, которого сервер не видит;
+-- space     — 'test' у тестовой версии сайта: она не должна читать и менять настоящий дневник;
 -- key_wrap  — ключ дневника, запертый кодом восстановления (PBKDF2), код есть только у владельца.
 -- Применять к базе только с согласия владельца.
 create table if not exists public.diaries (
-  user_id    uuid primary key references auth.users (id) on delete cascade,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  space      text not null default 'main' check (space in ('main', 'test')),
   data       jsonb not null check (jsonb_typeof(data) = 'object' and jsonb_typeof(data -> 'workouts') = 'array'
                                    and not (data -> 'profile' ? 'vault')),
-  secret     jsonb check (secret is null or (secret ->> 'v' = '2' and secret ? 'c' and secret ? 'i')),
+  secret     jsonb check (secret is null or (secret ->> 'v' = '1' and secret ? 'c' and secret ? 'i')),
   key_wrap   jsonb not null check (key_wrap ->> 'v' = '1' and key_wrap ? 'c' and key_wrap ? 's' and key_wrap ? 'i'),
   ver        integer not null default 1,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  primary key (user_id, space)
 );
 
 alter table public.diaries enable row level security;

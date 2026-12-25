@@ -6,7 +6,7 @@
 // с ключом личную часть не открыть: это и есть защита.
 import {fail} from './request.js';
 
-const te = new TextEncoder(), td = new TextDecoder();
+const te = new TextEncoder();
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(String(s)), c => c.charCodeAt(0));
 const ITERATIONS = 600_000;
@@ -33,7 +33,6 @@ export function normalizeCode(code) {
 
 export const newDataKey = () => crypto.getRandomValues(new Uint8Array(32));
 
-const aes = (raw, use) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, use);
 async function codeKey(code, salt, iterations) {
   const base = await crypto.subtle.importKey('raw', te.encode(normalizeCode(code)), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
@@ -56,21 +55,6 @@ export async function unwrapDataKey(wrap, code) {
   catch (e) { throw fail('bad_code'); }
   if (raw.length !== 32) throw fail('bad_format');
   return raw;
-}
-
-/** Личная часть дневника (те же ключи, что в сейфе vault.js) → шифротекст для базы. */
-export async function sealSecret(raw, values, ts = Date.now()) {
-  const i = crypto.getRandomValues(new Uint8Array(12));
-  const c = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv: i}, await aes(raw, ['encrypt']), te.encode(JSON.stringify(values))));
-  return {v: 2, i: b64(i), c: b64(c), ts};
-}
-
-export async function openSecret(raw, secret) {
-  if (secret?.v !== 2 || !secret.c) throw fail('bad_format');
-  try {
-    const p = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(secret.i)}, await aes(raw, ['decrypt']), unb64(secret.c));
-    return JSON.parse(td.decode(p));
-  } catch (e) { throw fail('bad_key'); }
 }
 
 export const encodeKey = raw => b64(raw);

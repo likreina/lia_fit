@@ -4898,3 +4898,31 @@ Zu meinen Rezepten
 Ins Tagebuch eintragen
 Fertiggewicht
 · optional
+Tagebuch ins Konto übertragen
+Konto
+Es gibt keine Registrierung: Anmelden kann sich nur, wem das Tagebuch gehört.
+E-Mail
+Passwort
+Dein Tagebuch wird in dein Konto kopiert, und den GitHub-Schlüssel brauchst du nicht mehr. Die alte Datei bleibt unverändert. Fortschrittsfotos und -videos liegen nur in diesem Browser und werden nicht übertragen.
+Das ist dein Wiederherstellungscode. Er öffnet Name, Zyklus, Gesundheit und Supplements auf einem neuen Gerät. Schreib ihn auf und bewahre ihn getrennt auf: Er kann nicht noch einmal angezeigt werden.
+Code ist notiert
+In deinem Konto liegt schon ein Tagebuch. Gib den Wiederherstellungscode ein, um es auf diesem Gerät zu öffnen.
+Wiederherstellungscode
+Dein Tagebuch liegt in deinem Konto und synchronisiert sich selbst.
+Neuer Wiederherstellungscode
+Tagebuch übertragen
+Fertig
+Angemeldet: {0}
+Der Code passt nicht. Prüfe, ob du ihn vollständig abgeschrieben hast.
+In deinem Konto liegt schon ein Tagebuch. Schließ das Fenster und öffne es erneut.
+Das Tagebuch im Konto stimmt nicht mit dem gesendeten überein. Die Übertragung wurde nicht abgeschlossen, alles bleibt wie vorher.
+Deine persönlichen Daten ließen sich mit diesem GitHub-Schlüssel nicht entschlüsseln. Die Übertragung wurde gestoppt, damit nichts verloren geht.
+Warte zuerst auf „Gespeichert“: Einige Änderungen wurden noch nicht gesendet.
+Melde dich erneut an. Die Änderungen liegen noch auf diesem Gerät.
+Auf dem Gerät gespeichert. Konto nicht erreichbar.
+Die Bot-Prüfung ist fehlgeschlagen. Wiederhole sie und tippe auf „Anmelden“.
+Zu viele Anmeldeversuche. Warte ein paar Minuten und versuch es erneut.
+E-Mail oder Passwort ist falsch.
+Deine Sitzung ist abgelaufen. Melde dich erneut an.
+Die Datenbank ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut.
+Warte auf die Bot-Prüfung und tippe noch einmal auf „Anmelden“.

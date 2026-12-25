@@ -619,7 +619,29 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </ol>
   <p class="note">Ключ хранится только в этом браузере и отправляется только в GitHub.</p>
   <label class="f">Ключ доступа GitHub<input id="tk" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <p class="note" id="accrow" hidden><button type="button" class="ghost" id="accopen">Перенести дневник в аккаунт</button></p>
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button class="quiet" type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
+</form></div>
+<div class="ov" id="acv" role="dialog" aria-modal="true" aria-labelledby="acvt"><form class="dlg" id="acform" style="max-width:520px" novalidate>
+  <h2 id="acvt" tabindex="-1">Аккаунт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div id="acin">
+    <p class="note">Регистрации нет: войти может только владелец дневника.</p>
+    <label class="f">Почта<input id="acmail" type="email" autocomplete="username"></label>
+    <label class="f" style="margin-top:12px">Пароль<input id="acpass" type="password" autocomplete="current-password"></label>
+    <div id="accaptcha"></div>
+  </div>
+  <p class="note" id="acwho" translate="no"></p>
+  <div id="acmove"><p class="note">Дневник скопируется в аккаунт, и ключ GitHub больше не понадобится. Старый файл останется как есть. Фото и видео прогресса хранятся только в этом браузере и не переносятся.</p></div>
+  <div id="accode">
+    <p class="note">Это код восстановления. Он открывает имя, цикл, здоровье и добавки на новом устройстве. Запиши его и храни отдельно: показать его ещё раз нельзя.</p>
+    <p class="note"><b id="accodev" translate="no" style="font-family:monospace;font-size:1.15em;overflow-wrap:anywhere;user-select:all"></b></p>
+    <label class="fdonly"><input type="checkbox" id="acsaved"> Код записан</label>
+  </div>
+  <div id="acunlock"><p class="note">В аккаунте уже есть дневник. Введи код восстановления, чтобы открыть его на этом устройстве.</p>
+    <label class="f">Код восстановления<input id="ackey" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div>
+  <div id="acon"><p class="note">Дневник хранится в аккаунте и синхронизируется сам.</p></div>
+  <p class="note flag" id="acmsg" role="alert"></p>
+  <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="acout" class="ghost">Выйти</button><span class="acts"><button type="button" id="acnew" class="quiet">Новый код восстановления</button><button class="primary" type="submit" id="acgo">Войти</button></span></div>
 </form></div>
 <div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>
   <h2 id="bvt" tabindex="-1">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>

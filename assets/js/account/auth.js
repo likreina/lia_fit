@@ -22,7 +22,7 @@ export function createAuth({url, key, fetch, storage, now = Date.now}) {
       s = await request(cfg, '/auth/v1/token?grant_type=refresh_token', {body: {refresh_token: old.refresh}});
     } catch (e) {
       // 400/401/403 — сеанс отозван. Сеть и сбой сервера входом не управляют.
-      if ([400, 401, 403].includes(e.status) && read()?.refresh === old.refresh) clear();
+      if ([400, 401, 403].includes(e.status) && read()?.refresh === old.refresh) { clear(); e.refreshLost = true; }
       throw e;
     }
     // пока ждали ответ, пользователь мог выйти

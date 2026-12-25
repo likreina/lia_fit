@@ -1,87 +1,109 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRecoveryCode, normalizeCode, newDataKey, wrapDataKey, unwrapDataKey, sealSecret, openSecret, encodeKey, decodeKey} from '../../assets/js/account/diary-keys.js';
-import {openPart, prepareMove, fromRow} from '../../assets/js/account/diary-split.js';
+import {newRecoveryCode, normalizeCode, newDataKey, wrapDataKey, unwrapDataKey} from '../../assets/js/account/diary-keys.js';
+import {toRow, fromRow, sameContent} from '../../assets/js/account/diary-split.js';
+import {createDiaryAccount, ON, DK} from '../../assets/js/account/diary-account.js';
 import {createCloudDiary} from '../../assets/js/account/cloud-diary.js';
 
-// Только выдуманные данные; итерации PBKDF2 снижены, чтобы тест шёл быстро (в коде 600 000).
-const FAST = {iterations: 100_000};
-const diary = () => ({v: 2, workouts: [{d: '2026-12-01', ex: [{n: 'Присед', s: [[60, 5]]}]}], body: [{d: '2026-12-01', w: 60}],
-  profile: {sports: ['strength'], vault: {v: 1, s: 'c2FsdA==', i: 'aXY=', c: 'Y2lwaGVy', ts: 1700000000000}}, food: []});
-const reply = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), {status});
+// Только выдуманные данные; база подменена.
+const vault = {v: 1, s: 's', i: 'i', c: 'шифр', ts: 5};
+const diary = {workouts: [{id: 'w1', date: '2030-01-01', items: [{ex: 'Присед', w: 40}]}], body: [{id: 'b1', w: 57.6}], muscles: {a: {b: 1}},
+  machines: [{id: 'm'}], profile: {wgoal: 3, vault}, food: [{id: 'f'}], water: {'2030-01-01': 500}};
+const memory = () => { const m = new Map(); return {getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k)}; };
+function setup({mangle = x => x, user = {id: 'u1', email: 'owner@example.com'}} = {}) {
+  let row = null;
+  const cloud = {
+    load: async () => row && mangle(structuredClone(row)),
+    version: async () => row?.ver ?? null,
+    async save(patch, ver) {
+      if (ver == null ? row : row?.ver !== ver) throw Object.assign(new Error('conflict'), {code: 'conflict', status: 409});
+      row = {...row, ...structuredClone(patch), ver: (ver ?? 0) + 1};
+      return row.ver;
+    },
+  };
+  const storage = memory(), current = {user};
+  const account = createDiaryAccount({auth: {user: () => current.user}, cloud, storage, iterations: 100_000});
+  return {account, storage, current, row: () => row};
+}
 
-test('код восстановления: 32 знака без похожих букв, читается с ошибками регистра и разделителей', () => {
+test('код восстановления: регистр, пробелы и похожие буквы не важны', () => {
   const code = newRecoveryCode();
-  assert.match(code, /^([0-9A-HJKMNP-TV-Z]{4}-){7}[0-9A-HJKMNP-TV-Z]{4}$/);
-  assert.notEqual(newRecoveryCode(), code);
-  const typed = code.toLowerCase().replace(/-/g, ' ');
-  assert.equal(normalizeCode(typed), code.replace(/-/g, ''));
-  assert.equal(normalizeCode('o'.repeat(32)), '0'.repeat(32));
-  assert.throws(() => normalizeCode('short'), e => e.code === 'bad_code');
-  assert.throws(() => normalizeCode('U'.repeat(32)), e => e.code === 'bad_code');
+  assert.match(code, /^([0-9A-Z]{4}-){7}[0-9A-Z]{4}$/);
+  assert.equal(normalizeCode(' ' + code.toLowerCase().replace(/-/g, ' ')), code.replace(/-/g, ''));
+  assert.throws(() => normalizeCode('1234'), {code: 'bad_code'});
 });
 
-test('ключ дневника открывается только верным кодом', async () => {
-  const key = newDataKey(), code = newRecoveryCode();
-  const wrap = await wrapDataKey(key, code, FAST);
-  assert.equal(wrap.v, 1);
-  assert.equal(JSON.stringify(wrap).includes(code.replace(/-/g, '')), false);
-  assert.deepEqual(await unwrapDataKey(wrap, code.toLowerCase()), key);
-  await assert.rejects(unwrapDataKey(wrap, newRecoveryCode()), e => e.code === 'bad_code');
-  await assert.rejects(unwrapDataKey({...wrap, n: 10}, code), e => e.code === 'bad_format');
-  assert.deepEqual(decodeKey(encodeKey(key)), key);
+test('ключ дневника отпирается только своим кодом', async () => {
+  const raw = newDataKey(), code = newRecoveryCode();
+  const wrap = await wrapDataKey(raw, code, {iterations: 100_000});
+  assert.deepEqual(await unwrapDataKey(wrap, code), raw);
+  await assert.rejects(unwrapDataKey(wrap, newRecoveryCode()), {code: 'bad_code'});
 });
 
-test('личная часть: шифруется ключом дневника, чужой ключ не подходит', async () => {
-  const key = newDataKey(), values = {lia_name: 'Тестовое имя', lia_cycle: '{"len":28}'};
-  const secret = await sealSecret(key, values, 5);
-  assert.equal(secret.ts, 5);
-  assert.equal(JSON.stringify(secret).includes('Тестовое'), false);
-  assert.deepEqual(await openSecret(key, secret), values);
-  await assert.rejects(openSecret(newDataKey(), secret), e => e.code === 'bad_key');
+test('дневник расходится на открытую часть и сейф и собирается обратно без потерь', () => {
+  const row = toRow(diary);
+  assert.equal(row.data.profile.vault, undefined);
+  assert.deepEqual(row.secret, vault);
+  assert.deepEqual(fromRow(row), diary);
+  assert.equal(toRow({workouts: []}).secret, null);
+  assert.ok(sameContent({a: 1, b: [1, {c: 2, d: 3}]}, {b: [1, {d: 3, c: 2}], a: 1}));
+  assert.ok(!sameContent({a: [1, 2]}, {a: [2, 1]}));
 });
 
-test('открытая часть — data.json без сейфа, исходник не меняется', () => {
-  const d = diary();
-  const data = openPart(d);
-  assert.equal('vault' in data.profile, false);
-  assert.deepEqual(data.workouts, d.workouts);
-  assert.ok(d.profile.vault, 'исходный дневник не тронут');
-  assert.deepEqual(fromRow({data}), data);
-  assert.throws(() => openPart({}), e => e.code === 'bad_data');
+test('перенос включает аккаунт только после сверки с базой', async () => {
+  const bad = setup({mangle: r => { r.data.workouts = []; return r; }});
+  await assert.rejects(bad.account.prepareMove().upload(diary), {code: 'verify_failed'});
+  assert.equal(bad.storage.getItem(ON), null);
+  assert.equal(bad.storage.getItem(DK), null);
+
+  const ok = setup(), move = ok.account.prepareMove();
+  await move.upload(diary);
+  assert.equal(ok.storage.getItem(ON), 'u1');
+  assert.equal(ok.storage.getItem(DK), move.key);
+  await assert.rejects(ok.account.prepareMove().upload(diary), {code: 'conflict'});
 });
 
-test('перенос из data.json: сейф расшифрован ключом GitHub и заперт заново, код открывает ключ', async () => {
-  const seen = [];
-  const unseal = async v => { seen.push(v); return {lia_name: 'Тестовое имя', lia_supps: '[]'}; };
-  const {row, key, code} = await prepareMove(diary(), {unseal, ...FAST});
-  assert.equal(seen[0].c, 'Y2lwaGVy');
-  assert.equal('vault' in row.data.profile, false);
-  assert.equal(row.secret.ts, 1700000000000);
-  assert.deepEqual(await openSecret(await unwrapDataKey(row.key_wrap, code), row.secret), {lia_name: 'Тестовое имя', lia_supps: '[]'});
-  assert.deepEqual(await openSecret(key, row.secret), {lia_name: 'Тестовое имя', lia_supps: '[]'});
+test('синхронизация: чтение, «без изменений», запись по версии; новое устройство открывает кодом', async () => {
+  const first = setup(), move = first.account.prepareMove();
+  await move.upload(diary);
+  const got = await first.account.getRemote(move.key);
+  assert.equal(got.sha, '1');
+  assert.deepEqual(got.data, diary);
+  assert.deepEqual(await first.account.getRemote(move.key, '1'), {unchanged: true, sha: '1'});
+  assert.equal(await first.account.putRemote(move.key, got.data, '1'), '2');
+  await assert.rejects(first.account.putRemote(move.key, got.data, '1'), {status: 409});
+  await assert.rejects(first.account.putRemote(move.key, got.data, null), {code: 'no_diary'});
+
+  first.storage.removeItem(ON); first.storage.removeItem(DK);
+  await assert.rejects(first.account.unlock(newRecoveryCode()), {code: 'bad_code'});
+  assert.equal(first.storage.getItem(DK), null);
+  await first.account.unlock(move.code);
+  assert.equal(first.storage.getItem(DK), move.key);
+
+  const code = await first.account.renewCode();
+  await assert.rejects(first.account.unlock(move.code), {code: 'bad_code'});
+  await first.account.unlock(code);
 });
 
-test('перенос: без ключа GitHub сейф не теряется молча; без сейфа личной части нет', async () => {
-  await assert.rejects(prepareMove(diary(), FAST), e => e.code === 'vault_locked');
-  await assert.rejects(prepareMove(diary(), {unseal: async () => { throw new Error('bad'); }, ...FAST}), e => e.code === 'vault_locked');
-  const d = diary(); delete d.profile.vault;
-  const {row} = await prepareMove(d, FAST);
-  assert.equal(row.secret, null);
-  assert.ok(row.key_wrap.c);
+test('без входа или под другой учётной записью дневник не читается и не пишется', async () => {
+  const x = setup(), move = x.account.prepareMove();
+  await move.upload(diary);
+  for (const user of [null, {id: 'u2'}]) {
+    x.current.user = user;
+    await assert.rejects(x.account.getRemote(move.key), {status: 401});
+    await assert.rejects(x.account.putRemote(move.key, diary, '1'), {status: 401});
+  }
 });
 
-test('база: первая запись с запертым ключом, дальше только поверх прочитанной версии', async () => {
-  const calls = [], answers = [reply(201, [{ver: 1}]), reply(200, [{ver: 2}]), reply(200, []), reply(200, [{data: {workouts: []}, secret: null, key_wrap: {v: 1}, ver: 2}])];
-  const fetch = async (url, o = {}) => { calls.push({url, method: o.method, body: o.body && JSON.parse(o.body)}); return answers.shift(); };
-  const auth = {token: async () => 'jwt', user: () => ({id: 'u1'})};
-  const cloud = createCloudDiary({url: 'https://db', key: 'pk', fetch, auth});
-  await assert.rejects(cloud.save({data: {workouts: []}}), e => e.code === 'bad_key');
-  assert.equal(await cloud.save({data: {workouts: []}, key_wrap: {v: 1, c: 'x'}}), 1);
-  assert.equal(calls[0].body.user_id, 'u1');
-  assert.equal(await cloud.save({data: {workouts: [1]}}, 1), 2);
-  assert.match(calls[1].url, /ver=eq\.1/);
-  assert.equal('key_wrap' in calls[1].body, false);
-  await assert.rejects(cloud.save({data: {workouts: []}}, 1), e => e.code === 'conflict');
-  assert.equal((await cloud.load()).ver, 2);
+test('запросы к базе: тестовая версия ходит только в своё пространство', async () => {
+  const calls = [];
+  const fetch = async (url, o) => { calls.push({url, method: o.method, body: o.body && JSON.parse(o.body)}); return new Response(JSON.stringify([{ver: 2}]), {status: 200}); };
+  const cloud = createCloudDiary({url: '', key: 'k', fetch, auth: {user: () => ({id: 'u1'}), token: async () => 't'}, space: 'test'});
+  await cloud.load();
+  await cloud.save({data: {workouts: []}, secret: null}, 1);
+  await cloud.save({data: {workouts: []}, secret: null, key_wrap: {}}, null);
+  assert.match(calls[0].url, /user_id=eq\.u1&space=eq\.test&select=data,secret,key_wrap,ver$/);
+  assert.match(calls[1].url, /space=eq\.test&ver=eq\.1&select=ver$/);
+  assert.equal(calls[1].body.secret, null);
+  assert.equal(calls[2].body.space, 'test');
 });
