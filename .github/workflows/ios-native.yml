@@ -50,6 +50,17 @@ jobs:
               xcrun simctl io "$UDID" screenshot "screens/$screen-$look.png"
             done
           done
+      # Уменьшенные копии в журнале: их можно посмотреть там, где артефакты не скачиваются
+      - name: Снимки в журнал
+        working-directory: native-ios
+        run: |
+          set -euo pipefail
+          mkdir small
+          for f in screens/*.png; do
+            out="small/$(basename "${f%.png}").jpg"
+            sips -Z 1000 -s format jpeg -s formatOptions 55 "$f" --out "$out" >/dev/null
+            echo "SHOT $(basename "$out") $(base64 -i "$out" | tr -d '\n')"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: strebivo-ios-screens
