@@ -212,3 +212,11 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 /* Свёрнутые строки: название слева целиком, значение справа у стрелки. */
 #appView #main > .band details.panel > summary > h3 { flex:none; max-width:60%; }
 #appView #main > .band details.panel > summary > :is(.note,small,span):last-child { margin-inline-start:auto; text-align:end; }
+/* «Упражнения» с открытой карточкой: в узкой колонке фильтры стоят по два в ряд. */
+@media (min-width:1024px) {
+  #tab-library #libraryWorkspace:has(> #libraryDetailDock > #tqv.on) .lfilters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tab-library #libraryWorkspace:has(> #libraryDetailDock > #tqv.on) .lfilters > #lpick { grid-column:1; grid-row:5; }
+  #tab-library #libraryWorkspace:has(> #libraryDetailDock > #tqv.on) .lfilters > #lpick[open] { grid-column:1 / -1; grid-row:6; }
+  #tab-library #libraryWorkspace:has(> #libraryDetailDock > #tqv.on) #lbar #lreset { grid-column:2; grid-row:5; justify-self:start; }
+}
+#appView #tab-library .lfilters > #lpick > summary { margin-block:0; }

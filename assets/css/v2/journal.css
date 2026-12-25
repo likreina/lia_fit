@@ -598,7 +598,7 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 #tab-journal #wk .journal-row-preview small { line-height:20px; }
 /* В макете над и под списком нет ни «Списка / Календаря», ни дат, ни отчёта: всё это открывает «⋯» в шапке. */
 #journalMore { display:none; }
-html[data-tab=journal] #journalMore { display:inline-flex; flex:none; align-items:center; justify-content:center; min-width:44px; min-height:44px; }
+html[data-tab=journal] #sectionHead:not(.nested) #journalMore { display:inline-flex; flex:none; align-items:center; justify-content:center; min-width:44px; min-height:44px; }
 #tab-journal:not(.jtools):not(:has(.jfilt[open],.journal-empty,.journal-active-filters:not([hidden]),#journalSplit[data-journal-view=calendar])) :is(.jfilt,.jhead,#jres,#jall,#tpls) { display:none; }
 @media (max-width:1023px) {
   #tab-journal:not(.jtools):not(:has(.jfilt[open],.journal-empty,.journal-active-filters:not([hidden]),#journalSplit[data-journal-view=calendar])) #journalView { display:none; }

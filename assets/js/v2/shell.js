@@ -258,7 +258,7 @@ export function createShell(app) {
       row.setAttribute('aria-expanded',String(Boolean(selected&&row.dataset.card===id)));
     const changed=target.hidden!==!selected;
     target.hidden=!selected;
-    const html=selected?selected.body():'', wide=Boolean(selected&&desktopJournal());
+    const html=selected?selected.body():'', wide=Boolean(selected); // команды карточки на всех ширинах в одном меню шапки
     if(body._journalHTML!==html || body._journalWide!==wide) {
       if(desktopJournal()&&target.dataset.workout!==id)target.scrollTop=0;
       target.dataset.workout=selected?id:'';
