@@ -1,4 +1,4 @@
-import {test, expect, withToken, chooseMuscles} from './fixtures.js';
+import {test, expect, withToken, chooseMuscles, openStrengthList} from './fixtures.js';
 
 test.describe('вкладка «Мышцы»', () => {
   test('показывает рабочие подходы по мышцам за период (килограммы второй цифрой) и график по неделям', async ({page, repo, errors}) => {
@@ -31,6 +31,7 @@ test.describe('вкладка «Мышцы»', () => {
     await withToken(page);
     await page.goto('/app/#growth');
     await expect(page.locator('#st')).toContainText('Сохранено');
+    await openStrengthList(page);
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     await expect(page.locator('#detail .mus .mchip').first()).toContainText('Большая ягодичная');
     await page.locator('#detail [data-mued]').click();

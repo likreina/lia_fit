@@ -4918,3 +4918,4 @@ To my recipes
 Add to diary
 Cooked weight
 · optional
+Erase data from this device

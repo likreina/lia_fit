@@ -107,7 +107,6 @@ for (const [width,height] of [[810,1080],[1280,800]]) {
 
     let down=false;
     try {
-      await page.locator('.pfadd > summary').click();
       await page.locator('[data-spt="swim"]').click();
       await intercepted;
       await expect(status).toHaveAttribute('data-sync','pending');

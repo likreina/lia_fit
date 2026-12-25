@@ -4918,3 +4918,4 @@ Zu meinen Rezepten
 Ins Tagebuch eintragen
 Fertiggewicht
 · optional
+Daten auf diesem Gerät löschen

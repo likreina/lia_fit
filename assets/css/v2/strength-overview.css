@@ -55,16 +55,6 @@
   padding-inline:var(--s1,8px);
   cursor:pointer;
 }
-#tab-growth .ux-strength-method > summary::after {
-  content:"";
-  width:8px;
-  height:8px;
-  margin-inline-start:12px;
-  border-inline-end:1.5px solid currentcolor;
-  border-block-end:1.5px solid currentcolor;
-  transform:rotate(45deg);
-}
-#tab-growth .ux-strength-method[open] > summary::after { transform:rotate(225deg); }
 #tab-growth .ux-strength-method > summary:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
 #tab-growth .ux-strength-method > p { margin:0 var(--s1,8px) var(--s1,8px); }
 
@@ -146,3 +136,27 @@ body:has(#sectionHead.exdetail) #tab-growth #detail .back { display:none; }
   body:has(#sectionHead.exdetail) #tab-growth #detail .ex-card > :first-child { margin-block-start:0; }
 }
 body:has(#sectionHead.exdetail) #tab-growth #detail .mchip { background:var(--card); }
+
+/* Макет 49:2: список и записи целиком на странице, без прокрутки внутри карточки; остальное открывают ссылки «… · N ›». */
+#appView #tab-growth #list { max-height:none; overflow:visible; padding-block:0; -webkit-mask:none; mask:none; }
+#appView #tab-growth .ux-strength-more { justify-self:start; min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--mute); font-weight:600; text-decoration:none; cursor:pointer; }
+#tab-growth .gfrow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
+#tab-growth .gfrow > * { width:100%; min-width:0; margin:0; }
+#tab-growth .gfrow > :first-child { grid-column:1 / -1; }
+#appView #tab-growth .gfrow :is(select,#strengthSortControl > *) { width:100%; height:auto; min-height:var(--tap,44px); padding-inline:var(--s2); border:1px solid var(--line); border-radius:var(--r); font-weight:600; font-size:var(--caption); }
+#tab-growth #strengthSortControl > button { display:flex; align-items:center; justify-content:space-between; gap:var(--s0); background:var(--card); }
+#tab-growth #strengthSortControl > button::after { content:''; flex:none; width:6px; height:6px; border:solid var(--mute); border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+#tab-growth #detail .recs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1); }
+#tab-growth #detail .tscroll { max-height:none; overflow:visible; border:0; background:none; }
+#tab-growth #detail .tscroll:not(.allrec) .xrow { display:none; }
+#appView #tab-growth #detail :is(.acts2 button,.mus-acts button) { color:var(--act); font-weight:600; text-decoration:none; }
+@media (min-width:768px) {
+  #tab-growth #detail .tscroll :is(th,td) { height:45px; padding:0 12px 0 0; }
+  #tab-growth #detail .tscroll :is(th,td):is(.n) { text-align:start; }
+  #tab-growth #detail .tscroll :is(th,td):last-child { padding:0; text-align:end; }
+}
+@media (max-width:599px) { #tab-growth #detail .recs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1024px) { #appView #tab-growth .main { grid-template-columns:minmax(0,380fr) minmax(0,708fr); align-items:stretch; } }
+#tab-growth .gfrow:has(> select[hidden]) > #strengthSortControl { grid-column:1 / -1; }
+#tab-growth #detail > .ex-card:not(:empty) { margin-block-start:var(--s2); }
+#appView #tab-growth #detail .mus { margin:var(--s2) 0; gap:var(--s1); }

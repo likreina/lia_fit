@@ -122,7 +122,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="main">
     <div class="panel">
       <div class="pbar" id="gper" role="group" aria-label="За какой период считать рост"><span class="pbl">Рост за</span><h3 class="pbl-phone">Рост по упражнениям</h3><select id="gpsel" aria-label="Период"><option value="prog" hidden>Программа</option><option value="91">За 3 месяца</option><option value="365">За год</option><option value="all">Все годы</option><option value="custom">Свои даты</option></select><div class="chips seg2"><button type="button" class="chip" data-gp="prog" aria-pressed="false" hidden>программа</button><button type="button" class="chip" data-gp="91" aria-pressed="false">3 месяца</button><button type="button" class="chip" data-gp="365" aria-pressed="true">год</button><button type="button" class="chip" data-gp="all" aria-pressed="false">все годы</button><button type="button" class="chip" data-gp="custom" aria-pressed="false">свои даты</button></div><span class="pbd" id="gpd" hidden><input type="date" id="gp_f" aria-label="Начало периода"><span class="pbdash" aria-hidden="true">—</span><input type="date" id="gp_t" aria-label="Конец периода"></span></div>
-      <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select><span id="strengthSortControl"></span></div>
+      <div class="frow gfrow"><input id="q" type="search" placeholder="Поиск упражнения" aria-label="Поиск упражнения"><select id="gyms" aria-label="Зал"></select><span id="strengthSortControl"></span></div>
       <label class="gonly" id="gonlyl" hidden><input type="checkbox" id="gonly"> Только из программы</label>
       <div class="list" id="list"></div>
       <details class="ux-strength-method"><summary>Как это считается</summary><p class="note">Сравниваем лучшие результаты в начале и конце периода, до трёх тренировок с каждой стороны. Для подходов до 10 повторов используем расчётный максимум, для длинных — вес на одинаковое число повторов. Без веса сравниваем повторы, в удержаниях — время.</p><a class="gd-how" href="#guide?a=22">Подробнее</a></details>
@@ -439,6 +439,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="mnp" id="mnp" popover>
       <button class="mi" id="bk" type="button"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i>Резервная копия</button>
       <label class="btn mi" role="button" tabindex="0" id="impl"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></i>Загрузить копию<input type="file" id="imp" accept=".json,application/json" hidden></label>
+      <button class="mi mi-danger" id="deviceerase" type="button" hidden>Стереть данные с устройства</button>
       <button class="mi" id="impundo" type="button" hidden>Вернуть прежний дневник</button>
       <button class="mi" id="impforce" type="button" hidden>Заменить дневник в облаке копией</button>
       <hr>

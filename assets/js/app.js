@@ -15,6 +15,7 @@ import {bindProfileHeader,curProfileName} from './v2/profile-header.js';
 import {createStrengthFilters} from './v2/strength-filters.js';
 import {createShell} from './v2/shell.js';
 import {renderDiaryScreens} from './v2/diary-render.js';
+import {showOtherExercises} from './v2/strength-panel-ui.js';
 import {createChangePreview} from './v2/change-preview.js';
 import {createDialogLifecycle} from './v2/dialog-lifecycle.js';
 import {createJournalPresentationState} from './v2/journal-panel-ui.js';
@@ -147,6 +148,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.ie){openIE(t.dataset.ie,+t.dataset.ii,t.dataset.iex);return}
   if(t.dataset.ser!=null){strengthDetail.select(t.dataset.ser);render();return}
   if(t.dataset.mued){openMV(t.dataset.mued);return}
+  if('allrec' in t.dataset){const box=t.previousElementSibling;box.classList.add('allrec');t.remove();box.querySelector('.xrow button,.xrow')?.focus({preventScroll:true});return}
+  if('others' in t.dataset){const n=document.querySelectorAll('#list .ex').length;showOtherExercises();render();document.querySelectorAll('#list .ex')[n]?.focus({preventScroll:true});return}
   if('back' in t.dataset){if(shell.back())return;const cur=document.querySelector('#list .ex[aria-current=true]');$('#tab-growth .main>.panel').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});cur&&cur.focus({preventScroll:true})}
   else if(t.dataset.k){shell.detail('exercise',t.dataset.k);sel=t.dataset.k;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
   else if(t.dataset.ndall)return clarifyDumbbells(t);

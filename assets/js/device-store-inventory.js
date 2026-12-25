@@ -7,7 +7,7 @@ const PRIVATE_LOCAL=new Set([
 ]);
 const PROFILE_PREFS=new Set([
   'lia_onb','lia_disc','lia_ctx','lia_diary_mode','lia_today_visibility','lia_addburn','lia_gpt','lia_gpf',
-  'lia_gper','lia_gfloc','lia_bper','lia_live_view','lia_rest','lia_restauto','lia_rests','lia_steps',
+  'lia_gper','lia_gfloc','lia_bper','lia_live_view','lia_pgmore','lia_rest','lia_restauto','lia_rests','lia_steps',
 ]);
 // lia_account — вход в аккаунт, lia_content — кэш текстов с сервера, lia_admin_draft — черновик
 // правок админки (#255, #257). Не данные дневника: очистка устройства их не трогает, как и lia_tok.

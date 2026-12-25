@@ -953,12 +953,11 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 @media (max-width:767px) {
   :is(
     html #tab-journal .journalToolbar > #jsp.chips:not([hidden]),
-    #tab-library .ldchips,
     #appView .today-quick,
     #tab-profile .pfsport > .chips,
     #tab-program .pg-sport-actions
   ) { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:var(--s1); }
-  :is(#jsp,.ldchips,#appView .today-quick,#tab-profile .pfsport > .chips,#tab-program .pg-sport-actions) > * {
+  :is(#jsp,#appView .today-quick,#tab-profile .pfsport > .chips,#tab-program .pg-sport-actions) > * {
     justify-content:center; width:100%; min-width:0; margin:0; padding-inline:var(--s1); text-align:center;
   }
   :is(#tab-cycle .chips,#tab-profile .pfsp > .chips:not(:has(> :nth-child(5)))) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
@@ -975,8 +974,8 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #onbv .onbq { margin-block-start:var(--s3,24px); }
 @media (max-width:767px) {
   /* «Прогресс»: длинное «Восстановление» помещается в колонку целиком. */
-  html #subnav[data-group=progress] #subw { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
-  html #subnav[data-group=progress] #subw > a { justify-content:center; width:100%; min-width:0; margin:0; padding-inline:var(--s0,4px); text-align:center; }
+  html #subnav[data-group=progress] #subw { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+  html #subnav[data-group=progress] #subw > a { flex:none; width:auto; min-width:0; margin:0; padding-inline:var(--s2,16px); }
   /* «Сегодня»: карточка не прилипает к выбору вида спорта, строки внутри не слипаются. */
   html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) { margin-block-end:var(--s1,8px); }
   #bento #ovtoday[data-today-state=self] .today-self :is(.ovpt,.note) { margin-block-start:var(--s0,4px); }

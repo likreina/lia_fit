@@ -389,3 +389,27 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lv #lv_details[data-gym-ask] .lvset > * { display:flex; flex-direction:column; align-items:flex-start; }
 #lv #lv_details[data-gym-ask] .lv-gym-lock { order:-1; margin:0 0 var(--s1); }
 #lv #lv_details[data-gym-ask] .lvsh { order:-2; }
+
+/* Макет «Активная тренировка» 3:2 и 3:145: оба поля текущего подхода в красной рамке, ссылка на расчёт красная,
+   «+ Подход» и резинка в одной строке. */
+#lv .ux04 .lvs tr.cur input { border-color:var(--acc); }
+#lv .ux04 :is(.lvhow,.lv-how > summary) { color:var(--act); }
+#lv .ux04 .lvs tbody th > .lvst { min-width:0; width:auto; padding:0; justify-content:flex-start; text-align:start; }
+#lv .ux04 .lv-add-set { display:inline-flex; vertical-align:middle; margin:8px 16px 0 0; }
+#lv .ux04 .lv-add-set + .lvband { display:inline-flex; vertical-align:middle; margin:8px 0 0; }
+@media (min-width:900px) {
+  #lv .ux04 .lv-heading h2 { font-size:var(--fs-17); line-height:24px; }
+  #lv .ux04 .lvh h3 { font-size:var(--fs-28); line-height:34px; }
+  #lv .ux04 .lv-guides { gap:0 24px; }
+  #lv .ux04 .lv-guides > .lvhow { flex:none; width:auto; margin-inline-start:auto; }
+  #lv .ux04 .lv-how:not([open]) { margin-inline-start:0; }
+  #lv .ux04 .lvs th:first-child { width:64px; }
+  #lv .ux04 [data-view=table] .lvs th.lv-table-ref { width:148px; }
+  #lv .ux04 [data-view=table] .lvs th.lvwc { width:128px; }
+  #lv .ux04 [data-view=table] .lvs th.lvrc { width:104px; }
+  #lv .ux04 [data-view=table] .lvs :is(th,td):last-child { width:auto; text-align:start; }
+  #lv .ux04 .lvs button.lvok { width:48px; }
+  #lv .ux04 .lv-rest-row { grid-column:1; align-self:start; justify-content:flex-start; margin-top:16px; }
+  #lv .ux04 .lv-rest-row .lvrsel { justify-content:flex-start; }
+}
+#lv .ux04 .lvs thead th:first-child { padding-inline-start:0; }

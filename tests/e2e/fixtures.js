@@ -41,6 +41,13 @@ export const test = base.extend({
       try { const key = (location.pathname.startsWith('/test/') ? 't:' : '') + 'lia_jtools'; if (localStorage.getItem(key) === null) localStorage.setItem(key, '1'); } catch (e) { /* хранилище недоступно */ } });
     await use();
   }, {auto: true}],
+  // «План и факт» в «Программах» свёрнут; сценарии про вкладки программы начинают с открытой строки.
+  // Закрытое состояние по умолчанию проверяет layout-system.spec.js.
+  programMore: [async ({page}, use) => {
+    await page.addInitScript(() => {
+      try { const key = (location.pathname.startsWith('/test/') ? 't:' : '') + 'lia_pgmore'; if (localStorage.getItem(key) === null) localStorage.setItem(key, '1'); } catch (e) { /* хранилище недоступно */ } });
+    await use();
+  }, {auto: true}],
   // ошибки JS на странице валят тест
   errors: async ({page}, use) => {
     const errors = [];
@@ -77,6 +84,12 @@ export async function revealProgressSubnav(page) {
   await expect(page.locator('#subw')).toBeVisible();
 }
 
+// «Силовые»: список короткий, остальные упражнения открывает «Другие упражнения · N ›».
+export async function openStrengthList(page) {
+  await page.locator('#list .ex').first().waitFor();
+  const more = page.locator('#list [data-others]');
+  if (await more.isVisible()) await more.click();
+}
 export async function openProfile(page) {
   const panel = page.locator('#tab-profile');
   if (!(await panel.isVisible())) {

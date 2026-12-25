@@ -35,6 +35,7 @@ const lastGym = W => W.reduce((m, w) => (!m || w.date > m.date ? w : m), null)?.
 let pnId = null;
 let C = null, draft = null, renderReviewSource, renderSportPlanEditor;
 let sportScheduleSelection = '';
+const pgMoreOpen = () => { try { return localStorage.getItem('lia_pgmore') === '1'; } catch { return false; } };
 let pgTab = 'next', scheduleSelection = ''; // вкладка программы: следующая / календарь / результаты
 const $ = s => document.querySelector(s);
 const progs = () => C.PR().programs || [];
@@ -56,6 +57,7 @@ export function initProgram(ctx) {
   wireProgramOverview($('#pg_body'),$('#pg_import'));
   initOfflineOcr();
   renderReviewSource=initProgramReviewSource($('#pg_days'));
+  $('#pg_body').addEventListener('toggle', e => { if (e.target.id === 'pgmore') try { localStorage.setItem('lia_pgmore', e.target.open ? '1' : '0'); } catch { /* хранилище недоступно: строка просто закроется */ } }, true);
   $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus({preventScroll: true}); } }, true);
   const programBody = $('#pg_body');
   programBody.addEventListener('click', e => {
@@ -776,14 +778,16 @@ export function renderProgram() {
     const pc = v => v != null ? `${Math.round(v * 100)}%` : '—';
     const tabs=`<div class="seg pgtabs" role="tablist" aria-label="Программа">${[['next', 'Следующая'], ['cal', 'Календарь'], ['res', 'Результаты']].map(([k, t]) => `<button type="button" role="tab" data-pgtab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>`;
     const wide = pgWide.matches;
-    const head = wide ? `<div class="pgtop"><div class="pgmain">${programCardHTML(p, pr, s, can, true)}${programGridHTML(p, s)}</div><div class="pgaside">${finishedHTML(W, can, true)}
-        <section class="panel pghow"><h3>Как читать план</h3><p class="note">«2 × 8» — 2 рабочих подхода по 8 повторов. Вес подбирай по совету на экране тренировки.</p></section></div></div>`
+    const head = wide ? `<div class="pgtop"><div class="pgmain">${programCardHTML(p, pr, s, can, true)}</div><div class="pgaside">${finishedHTML(W, can, true)}
+        <section class="panel pghow"><h3>Как читать план</h3><p class="note">«2 × 8» — 2 рабочих подхода по 8 повторов. Вес подбирай по совету на экране тренировки.</p></section></div></div>${programGridHTML(p, s)}`
       : programCardHTML(p, pr, s, can) + programDaysHTML(p, s);
     const kpi = `<section class="panel pgkpibox"><dl class="pgkpi"><div><dt>Пройдено тренировок</dt><dd>${pr.done} / ${pr.all}</dd><small>${pc(pr.pct)} ${tab==='next'?esc(programOverviewPart()):'программы'}${pr.skipped ? ` · пропущено ${pr.skipped}` : ''}</small></div>
         <div><dt>Упражнения по плану</dt><dd>${F.n ? `${F.ok} / ${F.n}` : '—'}</dd><small>${F.n ? `${pc(F.pct)} ${tab==='next'?esc(tr('по плану')):'по плану'}` : 'после первой тренировки'}</small></div>
         <div><dt>Рабочие подходы</dt><dd>${F.setsPlan ? `${F.volume} / ${F.setsPlan}` : '—'}</dd><small>${F.setsPlan ? `${pc(F.volumePct)}${F.repsPlan ? ` · <span>${esc(t('Повторения {0} из {1}',F.repsDone,F.repsPlan))}</span>` : ''}` : 'после первой тренировки'}</small></div>
         <div><dt>По условиям тренера</dt><dd>${F.setsPlan ? `${F.setsDone} / ${F.setsPlan}` : '—'}</dd><small>${F.setsPlan ? pc(F.setsPct) : 'после первой тренировки'}</small></div></dl></section>`;
     html += wide ? head : head + finishedHTML(W, can);
+    // По макету под днями программы ничего нет: показатели, следующая тренировка, календарь и результаты — в одной раскрывающейся строке.
+    html += `<details class="panel pgmore" id="pgmore"${pgMoreOpen() ? ' open' : ''}><summary><h3>План и факт</h3></summary>`;
     html+=tabs;
     if (tab !== 'next') html += kpi;
     if(tab==='next') {
@@ -793,6 +797,7 @@ export function renderProgram() {
     }
     if (tab === 'cal') html += scheduleHTML(p, can) + `<section class="panel pgplanw"><h3>План по неделям</h3><p class="note">✓ выполнена · ◐ частично · ✕ пропущена · ● следующая</p>${gridHTML(p, F)}</section>`;
     if (tab === 'res') html += factHTML(p, W) + (R ? resultsHTML(p, R, true) : '');
+    html += '</details>';
   }
   if(!p) html+=programEmptyHTML({can,hasHistory:progs().length>0});
   if (!p) html += finishedHTML(W, can);

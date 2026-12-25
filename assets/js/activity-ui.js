@@ -8,7 +8,7 @@ import {saveFromHeader} from './v2/full-form-header.js';
 import {INTERVAL_DEFAULTS, bindIntervalTimer} from './v2/interval-timer.js';
 import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
 
-let C = null, aEdit = null;
+let C = null, aEdit = null, stepsAll = false, kgShown;
 const $ = s => document.querySelector(s);
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
@@ -97,6 +97,7 @@ export function initActivity(ctx) {
     if (b.dataset.sadd) { const v = (num($('#s_n').value) || 0) + +b.dataset.sadd; $('#s_n').value = v; }
     else if (b.dataset.sgoal) C.change({t: 'prof', p: {stepGoal: +b.dataset.sgoal}});
     else if (b.dataset.sed) { $('#s_d').value = b.dataset.sed; $('#s_n').value = (C.PR().steps || {})[b.dataset.sed] ?? ''; $('#s_n').focus(); }
+    else if (b.dataset.sall != null) { stepsAll = true; renderActivity(kgShown); $('#s_list [data-sed]')?.focus({preventScroll: true}); }
     else if (b.dataset.sdel) { const d = b.dataset.sdel, n = (C.PR().steps || {})[d]; if(!C.change({t: 'stp', date: d, n: 0}))return; C.flash('Запись удалена', {label: 'Вернуть', fn: () => C.change({t: 'stp', date: d, n, recorded:true})}); }
   });
   $('#s_d').addEventListener('change', () => { $('#s_n').value = (C.PR().steps || {})[$('#s_d').value] ?? ''; });
@@ -449,6 +450,7 @@ function saveSteps() {
 
 export function renderActivity(kg) {
   if (!C) return;
+  kgShown = kg;
   const P = C.PR(), td = C.today(), can = C.canWrite();
   // ---- другие тренировки
   const acts = [...(P.acts || [])].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -487,14 +489,16 @@ export function renderActivity(kg) {
   const records = n => n ? `${n} ${tr(plural(n, 'запись', 'записи', 'записей'))}` : tr('нет записей');
   C.setHTML($('#s_kpi'), tile('среднее за 7 дней', a7 != null ? nf(a7) : '—', records(marked(7))) + tile('среднее за 30 дней', a30 != null ? nf(a30) : '—', records(marked(30)))
     + tile('цель за 14 дней', t('{0} из {1}', hit, 14), t('дней с {0}+', nf(goal))));
+  const step = matchMedia('(max-width:700px)').matches ? 20 : 32; // на компьютере график ниже и шире, как в макете
   const gy = 104 - goal / mx * 96, empty = d14.every(d => S[d] == null);
-  C.setHTML($('#s_chart'), `<svg viewBox="0 0 280 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const none = S[d] == null, v = S[d] || 0, h = none ? 3 : Math.max(3, v / mx * 96);
-    return `<rect x="${i * 20 + 3}" y="${104 - h}" width="14" height="${h}" rx="1.5" class="${none ? 'none' : v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${none ? '—' : nf(v)}</title></rect><text x="${i * 20 + 10}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
-    <line x1="0" x2="280" y1="${gy}" y2="${gy}" class="goal"/></svg>`);
+  C.setHTML($('#s_chart'), `<svg viewBox="0 0 ${step * 14} 120" role="img" aria-label="Шаги за 14 дней">${d14.map((d, i) => { const none = S[d] == null, v = S[d] || 0, h = none ? 3 : Math.max(3, v / mx * 96);
+    return `<rect x="${i * step + 3}" y="${104 - h}" width="${step - 6}" height="${h}" rx="1.5" class="${none ? 'none' : v >= goal ? 'ok' : ''}"><title>${esc(dLong(d))}: ${none ? '—' : nf(v)}</title></rect><text x="${(i + .5) * step}" y="117" text-anchor="middle">${+d.slice(8)}</text>`; }).join('')}
+    <line x1="0" x2="${step * 14}" y1="${gy}" y2="${gy}" class="goal"/></svg>`);
   $('#s_note').textContent = t('Пунктир — цель {0}.', nf(goal)) + (empty ? ' ' + tr('За эти дни записей нет.') : '');
   C.setHTML($('#s_goal'), [5000, 6000, 8000, 10000, 12000].map(g => `<button type="button" class="chip" data-sgoal="${g}" aria-pressed="${g === goal}">${nf(g)}</button>`).join(''));
-  const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 30);
-  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${hist.map(([d, v]) => `<li><div><b>${nf(v)} ${plural(v, 'шаг', 'шага', 'шагов')}</b><small class="${v >= goal ? 'sdone' : ''}">${esc(dLong(d))}${v >= goal ? ' · цель выполнена' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Введи количество шагов с телефона или часов.</p>');
+  const hist = Object.entries(S).filter(([, v]) => Number.isFinite(v) && v >= 0).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const shown = stepsAll ? hist : hist.slice(0, 2);
+  C.setHTML($('#s_list'), hist.length ? `<ul class="alist">${shown.map(([d, v]) => `<li><div><b>${nf(v)} ${plural(v, 'шаг', 'шага', 'шагов')}</b><small class="${v >= goal ? 'sdone' : ''}">${esc(dLong(d))}${v >= goal ? ' · цель выполнена' : ''}</small></div>${can ? `<span class="acts"><button type="button" class="ghost sm" data-sed="${d}">Изменить</button><button type="button" class="ghost sm" data-sdel="${d}" aria-label="Удалить шаги за ${esc(dShort(d))}">Удалить</button></span>` : ''}</li>`).join('')}</ul>${shown.length < hist.length ? `<button type="button" class="ghost s-all" data-sall>${esc(t('Показать все · {0} {1}', hist.length, plural(hist.length, 'запись', 'записи', 'записей')))}</button>` : ''}` : '<p class="note">Введи количество шагов с телефона или часов.</p>');
 }
 
 // что видно в списке: дистанция и темп, раунды, удержания

@@ -684,7 +684,7 @@ function exHTML(e, i) {
       return `<button type="button" data-live-select-set="${k}" aria-pressed="${set===selected}" aria-label="${ue(set.done?'editSet':'selectSet',k+1)}" class="${set.done?'is-done':!pp?'is-estimate':''}">${label?`<i>${esc(label)}</i>`:''}${set.done?esc(sx(set)):''}</button>`;
     }).join('')}</div>`:''}
     ${!weightOn&&e.sets.length?`<button type="button" class="lv-add-weight ghost" data-live-weight>+ ${ue('extra')}</button>`:''}
-    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">№<span class="lv-num-advice"> · ${esc(tr('совет'))}</span></th><th scope="col" class="lv-table-ref">Совет</th><th scope="col" class="lv-plan-col">План</th><th scope="col" class="lvwc">${units.w==='weight'?esc(tr('кг')):ue(units.w)}</th><th scope="col">${units.r==='reps'?esc(tr('повт.')):ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
+    <table class="lvs" ${focus&&si<0?'hidden':''}><thead><tr><th scope="col">№<span class="lv-num-advice"> · ${esc(tr('совет'))}</span></th><th scope="col" class="lv-table-ref">Совет</th><th scope="col" class="lv-plan-col">План</th><th scope="col" class="lvwc">${units.w==='weight'?esc(tr('кг')):ue(units.w)}</th><th scope="col" class="lvrc">${units.r==='reps'?esc(tr('повт.')):ue(units.r)}</th><th scope="col"><span class="sr">${ue('ready')}</span></th></tr></thead><tbody>
     ${e.sets.map((s,k)=>{
       const sk=Object.hasOwn(SET_T,s.k)?s.k:'n', lab=sk==='w'?'Р':sk==='d'?'Д':String(++wn), pv=prevAt(k), pp=planAt(k);
       const buffer=editFor(e,s), source=buffer?.value||s, readonly=s.done&&!buffer;
@@ -863,14 +863,14 @@ export function renderTimer() {
   $('#lv .lvfoot').classList.toggle('lv-resting',left>0);
   if(left>0){
     $('#lv_rsel').hidden=true;
-    displayText($('#lv_rv'),mmss(left));
+    displayText($('#lv_rv'),mmss(left).padStart(5,'0'));
     displayText($('#lv_rl2'),paused?tr('Пауза'):ux('rest'));
     displayText($('#lv_rpause'),paused?tr('Продолжить'):tr('Пауза'));
     // название нужно, только когда уже открыто другое упражнение
     displayText($('#lv_rest_owner'),st.rest?.name&&st.rest.name!==st.entry?.ex?tr(st.rest.name):'');
     const total=S.restFor||restLen(), own=st.rest?.key&&fallback(pref('restByVariant',st.rest.key),parseRestPreferences()[st.rest.key]);
     $('#lv_rbar').style.width=Math.max(0,Math.min(100,left/total*100))+'%';
-    displayText($('#lv_rof'),t('из {0}',mmss(total))+(own===total?' · '+tr('настроено для этого упражнения'):''));
+    displayText($('#lv_rof'),t('из {0}',mmss(total).padStart(5,'0'))+(own===total?' · '+tr('настроено для этого упражнения'):''));
     const remember=$('#lv_rremember');
     remember.hidden=!(st.rest?.key&&st.rest.changed&&!st.rest.remembered);
     if(!remember.hidden)displayText(remember,ux('remember',mmss(st.rest.duration)));

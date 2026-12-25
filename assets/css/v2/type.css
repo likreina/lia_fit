@@ -47,7 +47,7 @@ html[data-tab] #appView #main :is(.chip,.seg button,.seg label,.sm:is(button,a))
 html[data-tab] #appView #main > .band :is(b,strong) { font-weight:600; }
 
 /* Действие в строке по макету: красный текст без подчёркивания, второстепенное серым. */
-html[data-tab] #appView #main > .band :is(.lf > button,.lvars > summary,.hlmore,.pg-more,.today-links > button,.wmore,.pvo-inline-link,#ovgadd > summary,.today-meals .ks,.today-record-action,.wmood a,#ph_cam,.pgvh-action,.mus-acts > button,.today-done-row a,.pfadd > summary) {
+html[data-tab] #appView #main > .band :is(.lf > button,.lvars > summary,.hlall,.pg-more,.today-links > button,.wmore,.pvo-inline-link,#ovgadd > summary,.today-meals .ks,.today-record-action,.wmood a,#ph_cam,.pgvh-action,.mus-acts > button,.today-done-row a,.pfadd > summary) {
   color:var(--act); font-weight:600; text-decoration:none;
 }
 html[data-tab] #appView #main > .band :is(#ovtoday .today-plan-open,#ovtoday .today-links > button + button) { color:var(--mute); font-weight:600; text-decoration:none; }

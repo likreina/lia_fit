@@ -74,7 +74,7 @@ export function renderMuscles(){
   C.setHTML($('#mweak'),cs.total?weakHTML(rows,pn()):'');
   C.setHTML($('#mlist'),rows.map(r=>`<button type="button" class="mrow${r.v?'':' zero'}" data-mu="${r.k}" aria-current="${r.k===mSel}">
     <span class="mn">${esc(r.n)}<small>${esc(r.g)}<span class="msub">${r.v?` · ${esc(fmtSets(r.v))} ${esc(tr('подх.'))} · ${r.kg?esc(fmtTon(r.kg)):esc(tr('без внешнего веса'))}`:''}</span></small></span>
-    <span class="mv">${r.v?esc(fmtSets(r.v))+' '+setsWord(r.v):'—'}${r.v?`<small${r.kg?'':' class="mnoext"'}>${r.kg?esc(fmtTon(r.kg)):'без внешнего веса'}</small>`:''}</span>
+    <span class="mv">${r.v?`${esc(fmtSets(r.v))}<span class="sr"> ${setsWord(r.v)}</span>`:'—'}${r.v?`<small${r.kg?'':' class="mnoext"'}>${r.kg?esc(fmtTon(r.kg)):'без внешнего веса'}</small>`:''}</span>
     <span class="mbar" aria-hidden="true"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></span>
     ${r.v&&r.p!=null?`<span class="md">${badge(r.p?r.v/r.p-1:null)}</span>`:''}</button>`).join('')+
     (cs.unalloc?`<p class="note flag mun">Без разметки, не распределено по мышцам: ${esc(fmtSets(cs.unalloc))} ${setsWord(cs.unalloc)}${cur.unalloc?`, ${esc(fmtTon(cur.unalloc))}`:''} — ${Object.keys(cs.unallocBy).sort((a,b)=>a.localeCompare(b,'ru')).map(esc).join(', ')}. Открой упражнение на вкладке «Прогресс» и нажми «Задать мышцы».</p>`:'')+

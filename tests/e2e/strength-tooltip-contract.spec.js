@@ -1,4 +1,4 @@
-import {test,expect,withToken} from './fixtures.js';
+import {test,expect,withToken, openStrengthList} from './fixtures.js';
 
 const press=(w,r)=>({ex:'Жим ногами 45°',w,r,s:3,mc:'qa-leg-press'});
 const assisted=(w,r)=>({ex:'Подтягивания в гравитроне',w,r,s:3,mc:'qa-gravitron'});
@@ -24,6 +24,7 @@ for(const {name,start,end,count,expectedRoute,assist} of cases){
     await page.goto('/app/#growth');
     await expect(page.locator('#splash,html.boot')).toHaveCount(0);
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced',{timeout:20000});
+    await openStrengthList(page);
     await page.locator(assist?'#list [data-k=pullup]':'#list [data-k=leg_press]').click();
     const growth=page.url();
     const chart=page.locator('#detail #ch'),points=chart.locator('g:not(.hov) circle');
@@ -70,6 +71,7 @@ test('UX12 · keyboard selects the original workout among two sessions on one da
   await withToken(page);
   await page.goto('/app/#growth');
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+  await openStrengthList(page);
   await page.locator('#list [data-k=leg_press]').click();
   const points=page.locator('#detail #ch [data-chart-point]'),tip=page.locator('#detail .fig .tip.on');
   await expect(points).toHaveCount(2);
@@ -92,6 +94,7 @@ for(const width of [390,1280]){
     await page.addInitScript(()=>localStorage.setItem('lia_disc','1'));
     repo.data.workouts=[8,8,12,8,8].map((reps,i)=>({id:'gap-'+i,date:'2026-12-'+(9+i).toString().padStart(2,'0'),gym:'Север',items:[press(60+i,reps)]}));
     await page.goto('/app/#growth');await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
+    await openStrengthList(page);
     await page.locator('#list [data-k=leg_press]').click();
     const chart=page.locator('#detail #ch');
     await expect(chart.locator('[data-chart-point]')).toHaveCount(4);

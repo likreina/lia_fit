@@ -59,13 +59,13 @@ test('тренировка идёт: подходы с галочками, от�
   await page.locator('#lv_rbtn').click();
   await page.locator('#lv_rsel [data-rs="60"]').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
-  await expect(page.locator('#lv_rv')).toHaveText(/^(1:00|0:59)$/);
+  await expect(page.locator('#lv_rv')).toHaveText(/^(01:00|00:59)$/);
   // Пауза останавливает отсчёт, два +15 с добавляют 30, «Дальше» заканчивает отдых.
   await page.locator('#lv_rpause').click();
   await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
   await page.locator('#lv_rest [data-rd="15"]').click();
   await page.locator('#lv_rest [data-rd="15"]').click();
-  await expect(page.locator('#lv_rv')).toHaveText(/^1:(29|30)$/);
+  await expect(page.locator('#lv_rv')).toHaveText(/^01:(29|30)$/);
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();
   await expect(page.locator('#lv_rbtn')).toBeVisible();

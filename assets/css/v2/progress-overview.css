@@ -1,6 +1,6 @@
 /* Progress: the period and sport fit in one row; custom dates sit below. */
 #overview-analytics > .pvo-toolbar,
-#overview-analytics > #spt,
+#overview-analytics #spt,
 #overview-analytics > .pvo-trends {
   --pvo-caption:var(--caption,14px);
   --pvo-value:var(--section,20px);
@@ -264,15 +264,15 @@ html:has(#overviewSportSheet[open]) #appView { overflow:hidden; }
   color:var(--ink);
   text-decoration:underline;
 }
-#overview-analytics .pvo-period-detail {
+#jheat .pvo-period-detail {
   padding-block:0;
 }
-#overview-analytics .pvo-period-detail summary {
+#jheat .pvo-period-detail summary {
   align-content:center;
   min-height:var(--tap,44px);
   cursor:pointer;
 }
-#overview-analytics .pvo-period-detail details[open] {
+#jheat .pvo-period-detail details[open] {
   padding-block-end:var(--s1);
 }
 #overview-analytics .recl .rn {
@@ -400,10 +400,8 @@ html[lang=ru] #overview-analytics .pvo-scoreboard dt { text-transform:lowercase;
   #pvoHead .pvo-toolbar { justify-items:end; }
   #overview-analytics { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:var(--s3); align-items:start; }
   #overview-analytics > * { grid-column:1/-1; margin:0; }
-  #overview-analytics > #spt { grid-column:1; }
-  #overview-analytics > .pvo-side { display:grid; grid-column:2; gap:var(--s3); min-width:0; }
-  #overview-analytics > .brecs { grid-column:1; }
-  #overview-analytics > .ovgoals { grid-column:2; }
+  #overview-analytics #spt { grid-column:1; }
+  #overview-analytics .pvo-side { display:grid; grid-column:2; gap:var(--s3); min-width:0; }
   #overview-analytics .pvo-scoreboard { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 #overview-analytics .pvo-load .pvo-inline-link::after { content:' ›'; white-space:pre; }
@@ -609,3 +607,10 @@ html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
   #tab-steps #s_kpi > div:last-child { grid-column:auto; }
   #tab-steps .stchart { max-width:560px; }
 }
+
+/* Макет 48:6: «Другие показатели периода» стоит красной строкой внутри нижней карточки. */
+#appView #jheat:has(> .pvo-period-detail) { background:var(--card); border-radius:var(--rl); }
+#appView #jheat > .pvo-period-detail { background:none; padding-block:0 var(--s1); }
+#appView #jheat > .pvo-period-detail summary { display:inline-flex; align-items:center; gap:var(--s0); min-height:var(--tap); color:var(--act); font-weight:600; }
+#appView #jheat > .pvo-period-detail summary::after { content:'›'; }
+#appView #jheat > .pvo-period-detail details[open] > summary::after { transform:rotate(90deg); }
