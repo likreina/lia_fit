@@ -514,7 +514,7 @@ function recordLine(e,h,selected) {
   const useE1=e1>0&&(isAssistW(e)||e1>=top);
   const weight=useE1?0:recordValue(e,h,selected)||(e1>0?top:0);
   if(!useE1&&!weight)return '';
-  const value=useE1?`≈1ПМ ${fmt(Math.round(e1*10)/10)} ${tr('кг')}`:`${fmt(weight)} ${tr('кг')}`;
+  const value=useE1?t('≈1ПМ {0} кг',fmt(Math.round(e1*10)/10)):`${fmt(weight)} ${tr('кг')}`;
   return `<p class="lv-ref lv-ref-record">${uxIcon('cup')}<span><span class="lv-k">${ue('record')}:</span> <b translate="no">${esc(value)}</b></span></p>`;
 }
 const spaced=text=>String(text).replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1 × ');

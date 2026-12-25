@@ -47,16 +47,17 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
 <header class="hero">
   <nav class="nav wrap" aria-label="Hauptmenü">
-    <a class="brand" href="./?home"><img src="../assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
-    <ul>
-      <li><a href="#sports">Sportarten</a></li>
-      <li><a href="#features">Funktionen</a></li>
-      <li><a href="#who">Für wen</a></li>
-      <li><a href="#how">So startest du</a></li>
-      <li><a href="#faq">Fragen</a></li>
-    </ul>
-    <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
-    <a class="btn ghost" href="../app/">Kostenlos testen</a>
+    <a class="brand" href="./?home"><img src="../assets/icons/icon.svg" width="30" height="30" alt=""><span>STREBIVO</span></a>
+    <div class="menu" id="menu">
+      <a href="#sports">Sportarten</a>
+      <a href="#features">Funktionen</a>
+      <a href="#who">Für wen</a>
+      <a href="#how">So startest du</a>
+      <a href="#faq">Fragen</a>
+      <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
+    </div>
+    <a class="btn ghost" href="../app/"><span class="d">Kostenlos testen</span><span class="m">Öffnen</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"></path></svg></button>
   </nav>
 
   <div class="wrap hero-in">
@@ -69,17 +70,16 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       </div>
       <ul class="bens"><li>Kraft, Laufen und andere Sportarten</li><li>Auf jedem Gerät</li><li>Ohne Installation</li></ul>
     </div>
-    <figure class="hero-preview">
-      <div class="shots">
-        <figure class="shot phone">
-          <picture>
-            <source srcset="../assets/img/app-phone-dark.de.webp" media="(prefers-color-scheme: dark)">
-            <img src="../assets/img/app-phone-light.de.webp" width="780" height="1688" alt="Trainings- und Ernährungstagebuch" fetchpriority="high">
-          </picture>
-        </figure>
-      </div>
-      <figcaption>Die Screenshots zeigen fiktive Daten.</figcaption>
-    </figure>
+    <div class="shots">
+      <figure class="shot phone">
+        <picture>
+          <source srcset="../assets/img/app-phone-dark.de.webp" media="(prefers-color-scheme: dark)">
+          <img src="../assets/img/app-phone-light.de.webp" width="780" height="1688" alt="Trainings- und Ernährungstagebuch" fetchpriority="high">
+        </picture>
+      </figure>
+      <p class="plaque rest-now" aria-hidden="true"><small>Pause</small><b>01:12</b></p>
+      <p class="plaque record" aria-hidden="true"><small>Neue Bestleistung</small><b>Hip Thrust</b><span>60 kg × 15 · +137 % in 3 Monaten</span></p>
+    </div>
   </div>
 </header>
 
@@ -87,72 +87,70 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band" id="sports" aria-labelledby="sp-h">
     <div class="wrap">
       <h2 id="sp-h" class="rv">Wähle deinen Sport</h2>
-      <p class="lead rv">Öffne das Demo-Tagebuch mit Beispieltrainings und Ergebnissen.</p>
+      <p class="lead rv"><span class="d">Öffne das Demo-Tagebuch mit Beispieltrainings und Ergebnissen.</span><span class="m">Öffne das Demo-Tagebuch mit Beispielen.</span></p>
       <div class="spg">
-        <a class="card rv spc" href="../app/?demo&amp;sport=strength"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"></path></svg></span><h3>Kraft</h3><p>Vergleiche den Plan mit den gemachten Sätzen und sieh, wie sich das Arbeitsgewicht verändert hat.</p><span class="spgo">Demo öffnen →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=run"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"></circle><path d="M8 21l3-5-2-3 2-5 4 3h3M13 15l3 3v3M11 8L7 10v3"></path></svg></span><h3>Laufen</h3><p>Distanz, Zeit und Pace, Abschnitte und Intervalle, beste Pace und Distanzziel.</p><span class="spgo">Demo öffnen →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=swim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M4 12l6-4 4 4"></path><circle cx="17" cy="9" r="1.8"></circle></svg></span><h3>Schwimmen</h3><p>Abschnitte, 25- oder 50-m-Becken, Tempo pro 100 m.</p><span class="spgo">Demo öffnen →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=bike"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"></circle><circle cx="18" cy="16" r="4"></circle><path d="M6 16l4-8h5l3 8M10 8l4 8H6M9 6h3"></path></svg></span><h3>Radsport</h3><p>Trainingserfassung: Distanz, Zeit und Intensität.</p><span class="spgo">Demo öffnen →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=crossfit"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"></circle><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg></span><h3>CrossFit</h3><p>AMRAP, EMOM, For Time, Tabata und Zirkeltraining.</p><span class="spgo">Demo öffnen →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=all"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></span><h3>Andere Sportarten</h3><p>Yoga, Kampfsport, Rückschlag-, Mannschafts- und Wintersport: Zeit, Intensität und Kalorien.</p><span class="spgo">Demo öffnen →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=strength"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"></path></svg></span><h3>Kraft</h3><p>Vergleiche den Plan mit den gemachten Sätzen und sieh, wie sich das Arbeitsgewicht verändert hat.</p><span class="spgo"><span class="d">Demo öffnen →</span><span class="m">Beispiel →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=run"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"></circle><path d="M8 21l3-6 3 2 1 5M6 12l3-4 4 1 3 4h3"></path></svg></span><h3>Laufen</h3><p>Distanz, Zeit und Pace, Abschnitte und Intervalle, beste Pace und Distanzziel.</p><span class="spgo"><span class="d">Demo öffnen →</span><span class="m">Beispiel →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=swim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M7 13l4-5 4 3"></path><circle cx="17" cy="7" r="1.8"></circle></svg></span><h3>Schwimmen</h3><p>Abschnitte, 25- oder 50-m-Becken, Tempo pro 100 m.</p><span class="spgo"><span class="d">Demo öffnen →</span><span class="m">Beispiel →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=bike"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"></circle><circle cx="18" cy="16" r="3.5"></circle><path d="M18 16l-3-7h-5l-4 7M10 9l3 7"></path></svg></span><h3>Radsport</h3><p>Trainingserfassung: Distanz, Zeit und Intensität.</p><span class="spgo"><span class="d">Demo öffnen →</span><span class="m">Beispiel →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=crossfit"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M5 7l2 2M19 7l-2 2M12 14v-3"></path><circle cx="12" cy="14" r="6"></circle></svg></span><h3>CrossFit</h3><p>AMRAP, EMOM, For Time, Tabata und Zirkeltraining.</p><span class="spgo"><span class="d">Demo öffnen →</span><span class="m">Beispiel →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=all"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="18" cy="12" r="1.5"></circle></svg></span><h3>Andere Sportarten</h3><p>Yoga, Kampfsport, Rückschlag-, Mannschafts- und Wintersport: Zeit, Intensität und Kalorien.</p><span class="spgo"><span class="d">Demo öffnen →</span><span class="m">Beispiel →</span></span></a>
       </div>
     </div>
   </section>
 
-  <section class="band alt" id="features" aria-labelledby="f-h">
+  <section class="band" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Funktionen</h2>
+      <h2 id="f-h" class="rv">Was das Tagebuch kann</h2>
       <div class="grid4">
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
-          <h3>Ergebnisse und Rekorde</h3>
-          <p>Vergleiche zwei Zeiträume und sieh deine Rekorde in jeder Übung.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
-          <h3>Trainings und Pläne</h3>
-          <p>Trag Sätze von Hand oder per Sprache ein. Der Trainerplan kommt aus Excel, PDF oder einem Foto.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></div>
-          <h3>Erholung</h3>
-          <p>Befinden an jedem Tag, ein Zykluskalender und Hinweise, die Einschränkungen berücksichtigen.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
-          <h3>Ernährung</h3>
-          <p>Lebensmittel nach Name oder Barcode. Kalorien, Makros und Wasser des Tages.</p>
-        </article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M21 13V7h-6"></path></svg></span><h3>Ergebnisse und Rekorde</h3><p><span class="d">Vergleiche zwei Zeiträume und sieh deine Rekorde in jeder Übung.</span><span class="m">Zwei Zeiträume nebeneinander und persönliche Rekorde bei jeder Übung.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg></span><h3>Trainings und Pläne</h3><p><span class="d">Trag Sätze von Hand oder per Sprache ein. Der Trainerplan kommt aus Excel, PDF oder einem Foto.</span><span class="m">Sätze per Hand oder per Sprache eintragen. Den Trainerplan aus Excel, PDF oder Foto.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></span><h3>Erholung</h3><p><span class="d">Befinden an jedem Tag, ein Zykluskalender und Hinweise, die Einschränkungen berücksichtigen.</span><span class="m">Befinden, Zykluskalender und Tipps, die deine Einschränkungen berücksichtigen.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 0-3 3-3 6s1 4 3 4"></path></svg></span><h3>Ernährung</h3><p><span class="d">Lebensmittel nach Name oder Barcode. Kalorien, Makros und Wasser des Tages.</span><span class="m">Lebensmittel nach Name oder Barcode, Kalorien, Eiweiß, Fett, Kohlenhydrate und Wasser.</span></p></article>
       </div>
       <ul class="more rv" aria-label="Außerdem">
         <li>Analyse der Muskelbelastung</li><li>Übungsbibliothek mit Technikbeschreibungen</li><li>Export nach Excel</li><li>Das Tagebuch funktioniert auch offline</li>
       </ul>
-      <div class="scen" id="scen">
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Hip Thrust</p>
-            <table class="sct"><thead><tr><th>Satz</th><th>Vorher</th><th>Plan</th><th>Kg</th><th>Wdh.</th><th></th></tr></thead><tbody><tr class="ok"><th>A</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
-            <p class="scr"><span>Pause</span><b>01:18</b><small>−15 · +15</small></p></div></div>
-          <h3>Training läuft</h3><p>Hake Sätze ab und vergleiche sie mit dem Plan und dem letzten Training. Der Pausentimer startet von selbst.</p><ul class="scl"><li>Aufwärm-, Arbeits- und Drop-Sätze</li><li>Plan des Trainers und Ist-Werte je Einheit</li><li>Trainingsergebnis teilen</li></ul>
-        </article>
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw scn">
-            <div class="scring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"></circle><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="66 100"></circle></svg><span><b>640</b><small>kcal übrig</small></span></div>
-            <ul class="scm"><li><span>Frühstück</span><b>420</b></li><li><span>Mittagessen</span><b>610</b></li><li><span>Snack</span><b>180</b></li></ul><p class="screc"><span class="ph"></span>Buchweizen mit Huhn · 480 kcal</p></div></div>
-          <h3>Ernährung für dein Ziel</h3><p>Du siehst, wie viele Kalorien heute übrig sind und welche Gerichte passen. Eigene Rezepte werden automatisch berechnet: Kalorien und Makros pro Portion.</p><ul class="scl"><li>Übrige Kalorien und Makros des Tages</li><li>Rezeptideen, die in den Rest passen</li><li>Eigene Rezepte mit automatischen Makros</li></ul>
-        </article>
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw">
-            <p class="scper"><span>1 Mon.</span><span class="on">3 Mon.</span><span>Jahr</span></p>
-            <svg class="scch" viewBox="0 0 300 110" preserveAspectRatio="none"><path class="g" d="M0 30H300M0 60H300M0 90H300"></path><path class="l" d="M0 92 L40 86 L80 88 L120 72 L160 66 L200 54 L240 46 L300 26"></path><circle cx="300" cy="26" r="4"></circle></svg>
-            <dl class="scmx"><div><dt>Kraft</dt><dd>+12%</dd></div><div><dt>Gewicht</dt><dd>−1,8 kg</dd></div><div><dt>Taille</dt><dd>−3 cm</dd></div></dl></div></div>
-          <h3>Fortschritt im Zeitraum</h3><p>Vergleiche Kraft, Gewicht und Maße im selben Zeitraum. Der Umriss des letzten Fotos hilft dir, die Pose zu wiederholen.</p><ul class="scl"><li>Geschätztes Maximum je Übung</li><li>Kraft, Ernährung und Maße nebeneinander</li><li>Wochen- und Monatsberichte, Fotos mit Hilfslinien</li></ul>
-        </article>
-      </div>
-      <p class="note scnote rv">Zahlen in den Beispielen sind fiktiv.</p>
     </div>
   </section>
 
-  <section class="band alt" id="body" aria-labelledby="b-h">
+  <section class="band" id="scen" aria-labelledby="s1-h">
+    <div class="wrap">
+      <article class="sc rv">
+        <div class="sct1"><h2 id="s1-h">Training läuft</h2><p>Hake Sätze ab und vergleiche sie mit dem Plan und dem letzten Training. Der Pausentimer startet von selbst.</p><ul class="scl"><li>Aufwärm-, Arbeits- und Drop-Sätze</li><li>Plan des Trainers und Ist-Werte je Einheit</li><li>Trainingsergebnis teilen</li></ul></div>
+        <div class="scw" aria-hidden="true">
+          <p class="scex">Hip Thrust</p>
+          <div class="sets">
+            <div class="set head"><span>Satz</span><span>Vorher</span><span>Plan</span><span>Kg</span><span>Wdh.</span></div>
+            <div class="set warm"><b>A</b><span><span class="m">zuletzt</span> 30 × 12</span><span class="plan">—</span><i>30</i><i>12</i></div>
+            <div class="set"><b>1</b><span><span class="m">zuletzt</span> 60 × 8</span><span class="plan">65 × 8</span><i>65</i><i>8</i></div>
+            <div class="set now"><b>2</b><span><span class="m">zuletzt</span> 60 × 8</span><span class="plan">65 × 8</span><i>65</i><i>8</i></div>
+            <div class="set next"><b>3</b><span><span class="m">zuletzt</span> 55 × 8</span><span class="plan">65 × 8</span><i>60</i><i>8</i></div>
+          </div>
+          <div class="rest"><p><small>Pause</small> 01:18</p><span>−15 · +15</span></div>
+        </div>
+      </article>
+      <article class="sc rv">
+        <div class="sct1"><h2>Ernährung für dein Ziel</h2><p>Du siehst, wie viele Kalorien heute übrig sind und welche Gerichte passen. Eigene Rezepte werden automatisch berechnet: Kalorien und Makros pro Portion.</p><ul class="scl"><li>Übrige Kalorien und Makros des Tages</li><li>Rezeptideen, die in den Rest passen</li><li>Eigene Rezepte mit automatischen Makros</li></ul></div>
+        <div class="scw" aria-hidden="true">
+          <p class="left"><b>640</b><span>kcal übrig</span></p>
+          <dl class="meals"><div><dt>Frühstück</dt><dd>420 <span>kcal</span></dd></div><div><dt>Mittagessen</dt><dd>610 <span>kcal</span></dd></div><div><dt>Snack</dt><dd>180 <span>kcal</span></dd></div></dl>
+          <p class="fit"><small>Passt zum Rest</small>Buchweizen mit Huhn · 480 kcal</p>
+        </div>
+      </article>
+      <article class="sc rv">
+        <div class="sct1"><h2>Fortschritt im Zeitraum</h2><p>Vergleiche Kraft, Gewicht und Maße im selben Zeitraum. Der Umriss des letzten Fotos hilft dir, die Pose zu wiederholen.</p><ul class="scl"><li>Geschätztes Maximum je Übung</li><li>Kraft, Ernährung und Maße nebeneinander</li><li>Wochen- und Monatsberichte, Fotos mit Hilfslinien</li></ul></div>
+        <div class="scw scprog" aria-hidden="true">
+          <p class="per"><span>1 Mon.</span><span class="on">3 Mon.</span><span>Jahr</span></p>
+          <dl class="nums"><div><dt>Kraft</dt><dd class="up">+12%</dd></div><div><dt>Gewicht</dt><dd>−1,8 kg</dd></div><div><dt>Taille</dt><dd>−3 cm</dd></div></dl>
+          <svg class="chart" viewBox="0 0 464 120"><path class="g" d="M0 30H464M0 70H464M0 110H464"></path><path class="l" d="M8 100L80 92L150 80L230 70L300 52L380 40L456 22"></path></svg>
+        </div>
+      </article>
+      <p class="scnote">Zahlen in den Beispielen sind fiktiv.</p>
+    </div>
+  </section>
+
+  <section class="band" id="body" aria-labelledby="b-h">
     <div class="wrap">
       <h2 id="b-h" class="rv">Wie sich Kraft und Maße verändern</h2>
       <div class="grid3">
@@ -163,45 +161,49 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     </div>
   </section>
 
-  <section class="band who" id="who" aria-labelledby="w-h">
+  <section class="band" id="who" aria-labelledby="w-h">
     <div class="wrap">
-      <h2 id="w-h" class="rv">Für wen</h2>
+      <h2 id="w-h" class="rv">Für wen es ist</h2>
       <div class="grid3">
-        <article class="card rv"><h3>Du trainierst mit Trainer</h3><p>Lade das Programm vom Coach hoch. Vor dem Training: Plan und frühere Gewichte. Danach: ein Bericht für den Coach.</p></article>
-        <article class="card rv"><h3>Du trainierst selbstständig</h3><p>Prüfe die Technik und sieh, welche Muskeln länger nicht belastet wurden.</p></article>
-        <article class="card rv"><h3>Du arbeitest an deiner Form</h3><p>Gewicht, Maße und Fotos neben Ernährung und Kraft. Vergleiche Zeiträume miteinander.</p></article>
+        <article class="card rv"><h3>Du trainierst mit Trainer</h3><p><span class="d">Lade das Programm vom Coach hoch. Vor dem Training: Plan und frühere Gewichte. Danach: ein Bericht für den Coach.</span><span class="m">Vor dem Training Plan und letzte Gewichte, danach ein Bericht für den Trainer.</span></p></article>
+        <article class="card rv"><h3>Du trainierst selbstständig</h3><p><span class="d">Prüfe die Technik und sieh, welche Muskeln länger nicht belastet wurden.</span><span class="m">Übungstechnik und Muskeln, die lange nicht belastet wurden.</span></p></article>
+        <article class="card rv"><h3>Du arbeitest an deiner Form</h3><p><span class="d">Gewicht, Maße und Fotos neben Ernährung und Kraft. Vergleiche Zeiträume miteinander.</span><span class="m">Fotos und Maße neben Ernährung und Training.</span></p></article>
       </div>
     </div>
   </section>
 
-  <section class="band alt" id="how" aria-labelledby="h-h">
+  <section class="band" id="how" aria-labelledby="h-h">
     <div class="wrap">
       <h2 id="h-h" class="rv">So startest du</h2>
       <ol class="steps">
-        <li class="rv"><b>Öffne das Tagebuch</b><span>Auf dem Handy oder Computer. Keine Installation nötig.</span></li>
-        <li class="rv"><b>Trag dein erstes Training ein</b><span>Du hast ein Programm vom Coach? Lade es hoch und prüfe die Übungen.</span></li>
-        <li class="rv"><b>Sieh deinen Fortschritt</b><span>Sobald es vergleichbare Trainings gibt, siehst du die Veränderungen.</span></li>
+        <li class="rv"><h3>Öffne das Tagebuch</h3><p><span class="d">Auf dem Handy oder Computer. Keine Installation nötig.</span><span class="m">Keine Installation nötig. Auf dem iPhone: „Teilen“ → „Zum Home-Bildschirm“.</span></p></li>
+        <li class="rv"><h3>Trag dein erstes Training ein</h3><p><span class="d">Du hast ein Programm vom Coach? Lade es hoch und prüfe die Übungen.</span><span class="m">Du hast ein Programm vom Trainer? Lade es hoch.</span></p></li>
+        <li class="rv"><h3>Sieh deinen Fortschritt</h3><p><span class="d">Sobald es vergleichbare Trainings gibt, siehst du die Veränderungen.</span><span class="m">Veränderungen siehst du, sobald es vergleichbare Trainings gibt.</span></p></li>
       </ol>
     </div>
   </section>
 
   <section class="band" id="faq" aria-labelledby="q-h">
-    <div class="wrap narrow">
+    <div class="wrap">
       <h2 id="q-h" class="rv">Fragen</h2>
-      <details class="rv" open=""><summary>Ist es kostenlos?</summary><p>Ja. In der Testphase sind alle Funktionen kostenlos, ohne Werbung.</p></details>
-      <details class="rv"><summary>Muss ich etwas installieren?</summary><p>Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.</p></details>
-      <details class="rv"><summary>Wie wird der Fortschritt berechnet?</summary><p>Wir vergleichen Ergebnisse derselben Übungsvariante. Bei 1–10 Wiederholungen lässt sich das Maximum für eine Wiederholung schätzen. Bei längeren Sätzen vergleichen wir das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht zählen Wiederholungen, bei Halteübungen die Zeit.</p></details>
-      <details class="rv"><summary>Wo werden die Daten gespeichert?</summary><p>Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.</p></details>
-      <details class="rv"><summary>Was brauche ich zum Speichern?</summary><p>Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein. Dafür braucht es derzeit einen GitHub-Schlüssel.</p></details>
+      <div class="qa rv">
+      <details open=""><summary>Ist es kostenlos?</summary><p>Ja. In der Testphase sind alle Funktionen kostenlos, ohne Werbung.</p></details>
+      <details><summary>Muss ich etwas installieren?</summary><p>Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.</p></details>
+      <details><summary>Wie wird der Fortschritt berechnet?</summary><p>Wir vergleichen Ergebnisse derselben Übungsvariante. Bei 1–10 Wiederholungen lässt sich das Maximum für eine Wiederholung schätzen. Bei längeren Sätzen vergleichen wir das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht zählen Wiederholungen, bei Halteübungen die Zeit.</p></details>
+      <details><summary>Wo werden die Daten gespeichert?</summary><p>Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.</p></details>
+      <details><summary>Brauche ich ein Konto?</summary><p>Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein. Dafür braucht es derzeit einen GitHub-Schlüssel.</p></details>
+      </div>
     </div>
   </section>
 
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Öffne das Tagebuch und trag dein erstes Training ein</h2>
-      <p>Ohne Installation</p>
-      <a class="btn primary" href="../app/">Kostenlos testen</a>
-      <a class="btn ghost" href="../app/?demo">Demo ansehen</a>
+      <p>Keine Installation und keine Registrierung nötig.</p>
+      <div class="cta">
+        <a class="btn primary" href="../app/">Kostenlos testen</a>
+        <a class="btn ghost" href="../app/?demo">Demo ansehen</a>
+      </div>
     </div>
   </section>
 </main>
@@ -224,6 +226,15 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserve
   document.documentElement.classList.add('js-rv');
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+// меню телефона: открывается кнопкой, закрывается выбором раздела, Escape и касанием мимо
+{
+  const btn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+  const set = on => { menu.classList.toggle('on', on); btn.setAttribute('aria-expanded', String(on)); };
+  btn.addEventListener('click', () => set(!menu.classList.contains('on')));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) { set(false); btn.focus(); } });
 }
 </script>
 <script type="module">
