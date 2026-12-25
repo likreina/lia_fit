@@ -4901,3 +4901,36 @@ Cooked weight
 external-weight volume {0}
 How the program works
 No connection. Entries will be saved on this device.
+One rule: ≈1RM is an estimate of your one-rep max using the Brzycki formula (weight × 36 / (37 − reps)). We calculate it only from sets of up to 10 reps; sets of 11 or more don’t count towards ≈1RM, they have their own records: the best weight for that number of reps. The weight you actually lifted is a fact, ≈1RM is an estimate. The number of reps affects individual points. The line shows the overall trend.
+How: Start by alternating running and walking, add no more than 10% volume per week.
+: it reaches other devices only with your GitHub key. The forecast is approximate, it is not suitable for contraception and does not replace a gynaecologist. If your cycle is shorter than 21 or longer than 35 days, varies a lot or is painful, see a doctor.
+Other: just for yourself
+Doesn’t affect the lists.
+light intensity
+moderate intensity
+{0} m ({1} m pool)
+{0}: estimate from pace ≈ {1}
+{0}: non-stop so far {1}
+Today’s steps
+{0} steps
+{0} measurements
+goal reached
+Up to a year · 3 times a week
+once a week
+goal: {0}
+Add or remove a sport
+“Auto”: the card appears when the section has entries.
+Interval settings
+Work, s
+The timer beeps 3 seconds before each change.
+Start now
+Custom exercise
+Starting weight
+More: level, band, note
+Demo · entries are not saved. Tap to set up saving
+{0}: not a single set in 4 weeks. The fewest are for obliques ({1}) and triceps ({2}).
+Variants · in your diary
+{0} families · {1} variants · in your diary: {2}
+{0} variants
+{0} variants
+goal

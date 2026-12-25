@@ -4901,3 +4901,36 @@ Fertiggewicht
 Volumen mit Zusatzgewicht {0}
 So funktioniert das Programm
 Keine Verbindung. Die Einträge werden auf diesem Gerät gespeichert.
+Eine Regel: ≈1RM ist eine Schätzung deines Maximums für eine Wiederholung nach der Brzycki-Formel (Gewicht × 36 / (37 − Wiederholungen)). Wir berechnen sie nur aus Sätzen bis 10 Wiederholungen; Sätze ab 11 Wiederholungen zählen nicht zum ≈1RM, sie haben eigene Rekorde: das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist eine Tatsache, ≈1RM eine Schätzung. Einzelne Punkte hängen von der Wiederholungszahl ab. Die Linie zeigt den Gesamttrend.
+So geht’s: Beginne mit einem Wechsel aus Laufen und Gehen, steigere den Umfang höchstens um 10 % pro Woche.
+: Sie gelangen nur mit deinem GitHub-Schlüssel auf andere Geräte. Die Prognose ist ungefähr, sie eignet sich nicht zur Verhütung und ersetzt keine gynäkologische Untersuchung. Ist dein Zyklus kürzer als 21 oder länger als 35 Tage, schwankt er stark oder hast du Schmerzen, geh zum Arzt.
+Sonstiges: nur für dich
+Wirkt sich nicht auf die Listen aus.
+leichte Intensität
+mittlere Intensität
+{0} m ({1}-m-Becken)
+{0}: Schätzung nach Tempo ≈ {1}
+{0}: bisher ohne Pause {1}
+Schritte heute
+{0} Schritte
+{0} Messungen
+Ziel erreicht
+Bis zu einem Jahr · 3-mal pro Woche
+1-mal pro Woche
+Ziel: {0}
+Sportart hinzufügen oder entfernen
+„Auto“: Die Karte erscheint, wenn der Bereich Einträge hat.
+Intervalle einstellen
+Belastung, s
+Der Timer piept 3 Sekunden vor jedem Wechsel.
+Jetzt starten
+Eigene Übung
+Startgewicht
+Mehr: Stufe, Band, Notiz
+Demo · Einträge werden nicht gespeichert. Tippe, um das Speichern einzurichten
+{0}: in 4 Wochen kein einziger Satz. Am wenigsten haben die schrägen Bauchmuskeln ({1}) und der Trizeps ({2}).
+Varianten · in deinem Tagebuch
+{0} Familien · {1} Varianten · im Tagebuch: {2}
+{0} Varianten
+{0} Varianten
+Ziel
