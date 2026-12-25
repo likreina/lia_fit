@@ -42,7 +42,7 @@ for(const [width,height,lang,theme] of [[640,900,'de','dark'],[768,1024,'ru','li
     expect(content.width).toBeLessThanOrEqual(632);
     expect(Math.abs(content.x-(width-content.x-content.width))).toBeLessThanOrEqual(1);
     expect((await bounds(profile)).hit).toBe(true);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await profile.click();
     await expect(page.locator('#tab-profile')).toBeVisible();
     await page.goBack();

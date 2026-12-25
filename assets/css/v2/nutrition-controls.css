@@ -2,7 +2,7 @@
 #fwater .ux-water-head h3 { margin:0; font-size:var(--section); }
 #fwater .ux-water-info { margin:var(--s0) 0 0; color:var(--mute); font-size:var(--caption); }
 #fwater .ux-water-info output { color:inherit; }
-#fwater .ux-water-glasses { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; margin-block-start:var(--s1); max-width:330px; }
+#fwater .ux-water-glasses { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; margin-block-start:var(--s1); }
 #fwater .ux-water-glasses button {
   display:block;
   width:100%;

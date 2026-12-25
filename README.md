@@ -74,6 +74,8 @@ E2E-тесты никогда не обращаются к настоящему 
 ```
 index.html, en/, de/    лендинг (en/ и de/ генерируются)
 app/                    дневник
+admin/                  правка текстов (docs/ADMIN.md)
+supabase/               миграции базы: админка и будущие аккаунты
 assets/js/              модули: расчёты (core, session, program, nutrition…), экраны (*-ui), сервисы (github, vault…)
 assets/css/             tokens.css, main.css, landing.css
 assets/i18n/            словари ru / en / de

@@ -19,7 +19,7 @@ test('HIIT: таймер интервалов считает раунды и п�
   const frozen=await page.locator('#iv_left').innerText();
   await page.clock.runFor(5000);
   await expect(page.locator('#iv_left')).toHaveText(frozen);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   await page.locator('#iv_end').click();
   await expect(timer).toBeHidden();
   await expect(page.locator('#a_wn')).toHaveValue('1');

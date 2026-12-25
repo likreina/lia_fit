@@ -17,15 +17,16 @@ function fact(label,value,detail='') {
 }
 
 export function overviewMetrics({n, days}, duration, training=null) {
-  const time=duration==null ? `<small class="pvo-unavailable">${esc(tr('Длительность не записана'))}</small>` : esc(duration);
-  if (!training) return `<dl class="pvo-metrics">${fact('Тренировок',String(n))}${fact('Время',time)}${fact('Активных дней',String(days))}</dl>`;
+  // Нет длительности: прочерк на месте цифры, причина строкой ниже. Без тренировок причины нет.
+  const time=duration==null ? '—' : esc(duration), noTime=duration==null&&n>0 ? esc(tr('Длительность не записана')) : '';
+  if (!training) return `<dl class="pvo-metrics">${fact('Тренировок',String(n))}${fact('Время',time,noTime)}${fact('Активных дней',String(days))}</dl>`;
   const {goal, goalCaption, countChange, tonnage, tonnageChange, records}=training;
   const count=goal ? `<span>${n}<small> / ${goal}</small></span>` : String(n);
   // Макет «Прогресс · Общий»: у плитки рекордов подпись «рекордов»; перевода этой формы нет.
   return `<dl class="trk pvo-scoreboard">
     ${fact('Тренировки',count,`${countChange}${goal ? `<span class="pvo-goal">${esc(goalCaption)}</span>` : ''}`)}
     ${fact('Тоннаж',tonnage,tonnageChange)}
-    ${fact('Время',time)}
+    ${fact('Время',time,noTime)}
     ${fact(locale().startsWith('ru')?'рекордов':'Рекорды',String(records))}
   </dl>`;
 }

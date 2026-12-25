@@ -1,7 +1,7 @@
 import {planWeightText} from './plan-weight-copy.js';
 import {isAssistW} from '../exercises.js';
 // Read-only layout of the authoritative program queue. All operations stay in program-ui.
-import {esc} from '../core.js';
+import {esc,planCount} from '../core.js';
 import {catalogEntry} from '../exercises.js';
 import {locale,t,tr} from '../i18n.js';
 import {planAt} from '../program.js';
@@ -33,7 +33,7 @@ function layoutRows(day,slot,items,risk){
     const matching=items[i], name=it.ex||it.src||'';
     const cell=it.plan?.length?planAt(it,slot.w):null;
     const sets=Array.isArray(cell?.sets)&&cell.sets.length&&cell.sets.every(x=>Number.isFinite(x?.w)&&Number.isFinite(x?.r))?cell.sets:null;
-    const details=sets?sets.map(x=>`${kg(x.w)} × ${fmt.format(x.r)}`).join(' · '):cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:'');
+    const details=sets?sets.map(x=>`${kg(x.w)} × ${fmt.format(x.r)}`).join(' · '):planCount(name,cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:''));
     const load=(!sets&&Number.isFinite(it.w))?it.w:(!sets&&Number.isFinite(cell?.w)?cell.w:null);
     const advice=load==null&&!sets&&matching?.guide?matching.guide:null;
     const copy=advice?planWeightText(advice,matching.wt,isAssistW(matching),matching):'';

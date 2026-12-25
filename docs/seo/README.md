@@ -66,6 +66,20 @@ Googlebot рендерит страницы с языком браузера `en
 4. Проверить: `curl -I https://likreina.github.io/lia_fit/en/` → `301` на `https://strebivo.com/en/`; `https://strebivo.com/robots.txt` и `sitemap.xml` отвечают 200.
 5. Search Console и Вебмастер — добавить домен, отправить sitemap, следить за переносом (раздел ниже).
 
+## ИИ-боты
+
+Решение владельца (25.12.2026, настройка Cloudflare «AI Crawler and Agent access policies» для зоны `strebivo.com`):
+обучение ИИ — **Disallow**, поиск и агенты — **Allow**. Поиск (Google, Яндекс, поиск в ИИ-ассистентах) не закрывается.
+
+- Настройка задаётся только в кабинете Cloudflare. `robots.txt` в репозитории (`scripts/seo.mjs`) для ИИ-ботов не меняется,
+  чтобы правила не дублировались и не расходились с кабинетом.
+- Disallow для обучения — просьба через `robots.txt`, боты могут её не выполнять ([документация Cloudflare](https://developers.cloudflare.com/bots/additional-configurations/block-ai-bots/)).
+- Настройка действует на запросы, которые идут через Cloudflare к зоне `strebivo.com`. Нынешний адрес
+  `https://likreina.github.io/lia_fit/` через неё не проходит, на нём правило начнёт работать только после переезда.
+- После переезда: `curl -s https://strebivo.com/robots.txt` — в ответе есть `Sitemap:` основной версии, а `Disallow`
+  относится только к ботам обучения ИИ, не к Googlebot, YandexBot и `User-agent: *`. Если Cloudflare не добавил строк,
+  проверить настройку в кабинете; в репозитории ничего не менять.
+
 ## Подключение Google Search Console и Яндекс Вебмастера
 
 Делает владелец под своим аккаунтом. DNS и настройки аккаунтов агент без согласования не меняет.
@@ -97,7 +111,7 @@ Googlebot рендерит страницы с языком браузера `en
 | SEO-A1 | Открыть `/` в браузере с английским и с немецким языком, без сохранённого выбора языка | Русский текст, `lang="ru"`; переключатель открывает `/en/` или `/de/` |
 | SEO-A2 | `curl -s <сайт>/` , `/en/`, `/de/` — исходный HTML без JavaScript | Свой язык, свой Title и H1, canonical на себя, 4 hreflang (ru, en, de, x-default) |
 | SEO-A3 | `curl -s <сайт>/sitemap.xml` | Ровно 3 адреса лендинга; нет `/app/`, `/test/`, `404` |
-| SEO-A4 | `curl -s <сайт>/robots.txt` | `Sitemap:` с адресом основной версии; нет `Disallow` |
+| SEO-A4 | `curl -s <сайт>/robots.txt` | `Sitemap:` с адресом основной версии; нет `Disallow` для поисковых роботов. После переезда на `strebivo.com` строки Cloudflare для ботов обучения ИИ — не ошибка (раздел «ИИ-боты») |
 | SEO-A5 | `curl -s <сайт>/app/ \| grep robots` | `<meta name="robots" content="noindex">` |
 | SEO-A6 | `curl -sI <сайт>/no-such-page` | Статус 404; страница с `noindex` и ссылками на главную на трёх языках, в светлой и тёмной теме |
 | SEO-A7 | `curl -sI https://test.strebivo.com/` и любой PR-превью: `/`, `/en/`, `/de/`, `/app/`, `/ui/` (контрольная форма), `/sitemap.xml`, `/no-such-page` | `x-robots-tag: noindex, nofollow` и meta `noindex` у страниц; `sitemap.xml` → 404; `robots.txt` без `Sitemap`; несуществующий адрес → 404 |

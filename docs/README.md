@@ -11,6 +11,7 @@
 | Продукт | [Требования](product/REQUIREMENTS.md) |
 | Устройство | [Архитектура](architecture/ARCHITECTURE.md) · [Модель данных](architecture/DATA_MODEL.md) · [Расчёты](architecture/CALCULATIONS.md) · [Расчётное ядро](architecture/ENGINE.md) · [Виды спорта](architecture/SPORTS.md) |
 | Проверка и выпуск | [Выпуск и откат](RELEASE.md) · [Критерии приёмки](qa/ACCEPTANCE.md) · [Браузерная матрица](qa/BROWSER-CI.md) |
+| Админка | [Правка текстов](ADMIN.md) |
 | Поиск и переезд | [SEO](seo/README.md) · [Переезд на strebivo.com](seo/MIGRATION.md) · [Требования к лендингу](seo/LANDING_SPEC.md) · [Шрифт и карточки](seo/LOCAL_FONT.md) |
 | Экраны | [ТЗ UX/UI 2.0](ux-ui-v2/SPEC.md) · [Порядок поставки](ux-ui-v2/README.md) |
 
