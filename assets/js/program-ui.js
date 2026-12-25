@@ -252,7 +252,7 @@ function renderDraft(resetReviewSource=false) {
     <div class="pgdh"><label class="f"><span class="sr">Название дня ${di + 1}</span><input class="pg_dn" value="${esc(day.name)}" aria-label="Название дня ${di + 1}"></label>
       <button type="button" class="ghost sm" data-pgdel-day="${di}" aria-label="Удалить ${esc(day.name)}">Удалить день</button></div>
     <div class="tscroll"><table class="pgt"><thead><tr><th>В файле</th><th>Упражнение в дневнике</th>${[...Array(d.weeks)].map((_, w) => `<th class="n">Нед. ${w + 1}</th>`).join('')}<th><span class="sr">Убрать</span></th></tr></thead><tbody>
-    ${day.items.map((it, ii) => `<tr data-ii="${ii}"><td class="pgsrc"><span translate="no">${esc(it.src)}</span>${it.ss ? ' <span class="tag">суперсет</span>' : ''}</td>
+    ${day.items.map((it, ii) => `<tr data-ii="${ii}"><td class="pgsrc"><span translate="no" data-literal>${esc(it.src)}</span>${it.ss ? ' <span class="tag">суперсет</span>' : ''}</td>
       <td><input class="pg_ex${!it.ex ? ' warn' : !it.sure ? ' chk' : ''}" list="pgexlist" value="${esc(it.ex)}" placeholder="как в файле" aria-label="Упражнение в дневнике для «${esc(it.src)}»">${riskBadge(it.ex || it.src)}
         <label class="pgreq"><input type="checkbox" class="pg_req" ${it.req ? 'checked' : ''}> Тренер требует именно этот вариант</label></td>
       ${cellsOf(it, d.weeks).map((p, w) => `<td><input autocomplete="off" class="pg_c${p && p.u ? ' unc' : ''}${!p ? ' warn' : ''}" data-w="${w}" value="${esc(p ? p.raw : '')}" inputmode="text" aria-label="${esc(it.src)}, неделя ${w + 1}" size="5"></td>`).join('')}

@@ -113,13 +113,11 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 #appView .pvo-head-row > button { order:1; margin-inline-start:auto; }
 #appView .jheat .pvo-head-row > .pvo-note { margin:0; }
 @media (min-width:1024px) {
-  /* «Прогресс» по макету 48:6: слева итоги и рекорды, справа главный результат, нагрузка и цели; колонки кончаются вровень. */
+  /* «Прогресс» по макету 48:6: слева итоги и рекорды, справа главный результат, нагрузка и цели; карточки по высоте содержимого. */
   #appView #overview-analytics > :is(.pvo-left,.pvo-side) { position:relative; display:flex; flex-direction:column; gap:var(--grid-gap); min-width:0; }
   #appView #overview-analytics > .pvo-left { grid-column:1; }
   #appView #overview-analytics > .pvo-side { grid-column:2; }
   #appView #overview-analytics .pvo-share { position:absolute; inset-block-start:14px; inset-inline-end:var(--grid-pad); z-index:1; margin:0; }
-  #appView #overview-analytics > .pvo-left > .brecs, #appView #overview-analytics > .pvo-left:not(:has(> .brecs)) > #spt { flex:1; }
-  #appView #overview-analytics > .pvo-side > .ovgoals { flex:1; }
   /* «Вес и замеры» по макету 52:2: слева «До и после» и «Замеры», справа «Вес» и «Фото»; верхние карточки одной высоты, строки замеров не растягиваются. */
   #appView .bgrid { align-items:stretch; }
   #appView .bgrid:has(> .bba[hidden]):has(> .bwpan:not([hidden])) > .bwpan { grid-column:1 / -1; }
@@ -164,7 +162,8 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #appView .ux-nutrition > .fdcard { grid-column:1 / -1; }
   #appView .ux-nutrition > :is(.fmain,.fside) { display:flex; flex-direction:column; min-width:0; }
   #appView .ux-nutrition > .fside .fpgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
-  #appView .ux-nutrition > .fside .fpgrid > div { padding:12px; }
+  #appView .ux-nutrition > .fside .fpgrid > div { padding:12px 10px; }
+  #appView .ux-nutrition > .fside #fpsum .fpgrid b { white-space:nowrap; }
   #appView #main .ux-nutrition > .fside > #fgoal > summary { display:grid; }
   #appView #main .ux-nutrition > .fside > #fgoal > summary > small:last-child { margin:0; text-align:start; }
 
@@ -398,3 +397,16 @@ html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #c
   html[data-tab=progress] #appView #bento:has(.firstrun,.today-first) .today-quickbox { justify-content:flex-start; }
   #appView #bento:has(.firstrun,.today-first) .today-quickbox > * { margin-block-start:0; }
 }
+
+/* Длинные значения не вылезают из плиток: плитка шириной по содержимому, лишние переносятся. */
+#appView #bento .today-week:not(.today-nutrition-week) dl { display:flex; flex-wrap:wrap; }
+#appView #bento .today-week:not(.today-nutrition-week) dl > div { flex:1 1 auto; }
+#appView #bento .today-week:not(.today-nutrition-week) dl dd { white-space:nowrap; }
+#appView #tab-growth .gpasts { margin-block:var(--grid-gap) 0; }
+#appView .jpweek { display:flex; align-items:center; gap:6px; }
+#appView .jpweek > span { flex:0 0 28px; }
+#appView .jpweek > i { flex:0 1 44px; }
+#appView .jpweek > em { flex:none; }
+/* Виды спорта: чипсы по ширине текста с переносом рядов, как в макете. */
+#appView #tab-profile .pfsport > .chips { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+#appView :is(#tab-profile .pfsport > .chips,#jsp) > * { flex:0 0 auto; inline-size:auto; max-inline-size:100%; white-space:nowrap; }

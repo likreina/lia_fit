@@ -29,8 +29,11 @@ test('Тренировка: «Добавить упражнение» откры
   await open(page,'progress');
   await page.locator('#ovtoday .ovpgo').click();
   const reveal=async()=>{
-    if(!wide)await page.locator('#lv_list .lvx:not([hidden]) [data-live-list]').click();
-    await page.locator('#lv [data-live-search]:visible').click();
+    // На узком экране и планшете кнопка лежит в списке упражнений, который открывает «Упражнение 1 из 4».
+    const search=page.locator('#lv [data-live-search]:visible'), list=page.locator('#lv_list .lvx:not([hidden]) [data-live-list]:visible');
+    await expect(search.or(list).first()).toBeVisible();
+    if(!await search.count())await list.click();
+    await search.click();
   };
   await reveal();
   const entry=page.locator('#lv_entry'), card=entry.locator('.lv-entry-card');

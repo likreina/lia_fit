@@ -66,10 +66,7 @@
 #lv .ux04 .lv-session-facts { margin:0; position:relative; pointer-events:none; font-weight:400; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); color:var(--mute); }
 #lv .ux04 .lv-session-facts #lv_time { color:inherit; font-family:inherit; font-weight:400; font-size:var(--lv-chip); line-height:inherit; font-variant-numeric:tabular-nums; }
 #lv .ux04 .lv-gym-name { display:none; }
-#lv .ux04 .lv-channel {
-  position:absolute; inset-block-end:1px; inset-inline-start:8px; max-width:38px; pointer-events:none;
-  font-weight:600; font-size:var(--lv-micro); line-height:10px; font-family:var(--text); color:var(--mute);
-}
+#lv .ux04 .lv-channel { color:inherit; font-size:var(--lv-chip); }
 #lv .ux04 .lv-finish-link {
   min-inline-size:44px;
   color:var(--ink); border:1px solid var(--ink); background:transparent; border-radius:var(--r);
@@ -206,6 +203,7 @@
   #lv .ux04 [data-view=table] tbody .lv-num-advice { display:block; color:var(--mute); font-size:var(--lv-meta); font-weight:400; line-height:16px; }
 }
 #lv .ux04 .lvquick { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; }
+#lv .ux04 .lvquick:has([data-qs^=w][hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #lv .ux04 .lvquick[hidden], #lv .ux04 .lv-correcting .lvquick { display:none; }
 #lv .ux04 .lvquick button { min-width:0; min-height:44px; padding:0 4px; border:0; border-radius:var(--r); background:var(--card2); color:var(--ink); white-space:nowrap; font-weight:600; font-size:var(--lv-list-text); }
 #lv .ux04 .lvquick p { grid-column:1/-1; margin:0; color:var(--mute); font-size:var(--lv-meta); line-height:16px; }

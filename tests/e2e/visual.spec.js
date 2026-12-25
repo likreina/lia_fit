@@ -19,6 +19,8 @@ const tab = async (p, t) => {
 // (активная вкладка, заголовок, открытое меню или форма) — неверный маршрут роняет тест, а не
 // записывается эталоном чужого экрана.
 // {имя, адрес, действия, проверка экрана, область для отдельного снимка, только телефон}
+// «План и факт» на компьютере свёрнут в строку: раскрываем, как человек.
+const planFact = async p => { const more = p.locator('#pgmore'); await more.waitFor(); await expect(async () => { if (!await more.evaluate(d => d.open)) await more.locator('summary').first().click({timeout: 2000}); await expect(p.locator('[data-pgtab=res]')).toBeVisible({timeout: 1000}); }).toPass(); };
 const SCREENS = [
   {name: 'landing', url: '/', check: p => expect(p.locator('h1').first()).toBeVisible()},
   {name: 'today', url: D, check: async p => { await tab(p, 'progress'); await expect(p.locator('#ovtoday')).toBeVisible(); }},
@@ -27,8 +29,8 @@ const SCREENS = [
   {name: 'progress', url: D, act: p => p.locator('.tabs a[data-grp=progress]').click(),
     check: async p => { await tab(p, 'sports'); await expect(p.locator('.tabs a[data-grp=progress]')).toHaveAttribute('aria-current', 'page'); await expect(p.locator('#tab-sports')).toBeVisible(); await expect(p.locator('#ovtoday')).toBeHidden(); }},
   {name: 'program', url: D + '#program', check: p => tab(p, 'program')},
-  {name: 'plan-fact', url: D + '#program', act: p => p.locator('[data-pgtab=res]').click(), check: async p => { await tab(p, 'program'); await expect(p.locator('.pgfact').first()).toBeVisible(); }, area: '.pgfact'},
-  {name: 'program-report', url: D + '#program', act: async p => { await p.locator('[data-pgtab=res]').click(); await p.locator('.pgres .pgrx details > summary').filter({visible: true}).first().click(); },
+  {name: 'plan-fact', url: D + '#program', act: async p => { await planFact(p); await p.locator('[data-pgtab=res]').click(); }, check: async p => { await tab(p, 'program'); await expect(p.locator('.pgfact').first()).toBeVisible(); }, area: '.pgfact'},
+  {name: 'program-report', url: D + '#program', act: async p => { await planFact(p); await p.locator('[data-pgtab=res]').click(); await p.locator('.pgres .pgrx details > summary').filter({visible: true}).first().click(); },
     check: async p => { await tab(p, 'program'); await expect(p.locator('.pgres .pgrx details[open]').first()).toBeVisible(); }, area: '.pgres'},
   {name: 'food', url: D + '#food', check: async p => { await tab(p, 'food'); await expect(p.locator('#fday')).toHaveValue('2026-12-10'); await expect(p.locator('#fday').locator('xpath=..').locator('.dtxt')).toHaveText(/10 дек/); }},
   {name: 'profile', url: D + '#profile', check: p => tab(p, 'profile')},
@@ -59,7 +61,9 @@ const SCREENS = [
     await p.evaluate(() => { window.scrollTo({top: 0, behavior: 'instant'}); document.querySelector('#appView')?.scrollTo({top: 0, behavior: 'instant'}); });
     await expect(p.locator('#sectionHead')).not.toHaveClass(/\bcompact\b/);
     await expect(w.locator('#well-scales')).toBeVisible();
-  }, area: '.wmood'},
+  // Окно закреплено в экране. На снимке всей страницы Chromium рисует его то вверху, то на высоте прежней прокрутки
+  // (1126 ↔ 1406 px), поэтому на компьютере снимаем видимый экран: ровно то, что видит человек.
+  }, modal: true, area: '.wmood'},
   // тренировка с заполненными подходами: «Повторить» открывает форму с подходами прошлой тренировки
   {name: 'workout-form', url: D + '#journal', act: async p => { await p.locator('#wk article:not(.wact) [data-card]').first().click(); await p.locator('#workoutDetailBody [data-cp]').click(); },
     check: async p => { await expect(p.locator('#ov')).toBeVisible(); await expect(p.locator('#rows input').filter({visible: true}).first()).not.toHaveValue(''); }, area: '#ov .dlg'},
@@ -166,7 +170,7 @@ async function shoot(page, repo, info, scheme, sc) {
     await page.locator('#appView').evaluate(el => el.scrollTo({top:0, behavior:'instant'}));
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
   }
-  await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
+  await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport && !(sc.modal && info.project.name === 'desktop')});
   if (report) await expect(nav).toBeVisible();
   if (sc.viewport) await sc.check(page);
   // The mobile shell scrolls inside #appView. Keep the original capture above
