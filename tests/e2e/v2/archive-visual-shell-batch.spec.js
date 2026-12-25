@@ -31,8 +31,9 @@ for(const [width,height,lang,theme] of [[320,568,'de','dark'],[390,844,'ru','lig
     if(width<600){
       const a=await measure(active),icon=page.locator('#dock nav.tabs a[data-grp=train][aria-current=page] .ti').first();
       const i=await measure(icon);
-      expect(a).toMatchObject({color:ink,background:'rgba(0, 0, 0, 0)',weight:'600',size:width<360?'10px':'11px',leading:'20px'});
-      expect([i.w,i.h]).toEqual([24,24]);expect(i.color).not.toBe(a.color);
+      // Макет 46:357: у активной вкладки телефона красные и значок, и подпись.
+      expect(a).toMatchObject({background:'rgba(0, 0, 0, 0)',weight:'600',size:width<360?'10px':'11px',leading:'20px'});
+      expect([i.w,i.h]).toEqual([24,24]);expect(i.color).toBe(a.color);expect(a.color).not.toBe(ink);
       const tabs=await dock.locator('a[data-grp]:visible').all();
       const t=await Promise.all(tabs.map(measure));
       expect(t.every(r=>r.w>=44&&r.h>=44&&r.hittable&&r.internalOverflow===0)).toBe(true);

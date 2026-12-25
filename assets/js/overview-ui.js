@@ -24,6 +24,7 @@ import {openSmithMerge,smithCard} from './v2/smith-merge-ui.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
 import {historyReviewCard,initHistoryReview} from './history-review-ui.js';
 import {overviewControls, overviewPeriodLength, overviewSportOptions} from './v2/progress-overview.js';
+import {balanceToday,watchTodayBalance} from './v2/today-balance.js';
 import {overviewSportSheet} from './v2/progress-sport-sheet.js';
 
 
@@ -52,6 +53,7 @@ function showTodayPrefs(){
   $('#todayPrefsTitle').focus({preventScroll:true});
 }
 /* ---------- обзор (бенто): показатели, что сегодня, кольца, регулярность, рекорды, цели ---------- */
+let balanceWatched=false;
 let oPer=7,opF='',opT='',oSport=null,moodEdit=null;
 const delta=(cur,prev,inv=false)=>{if(!prev||cur==null)return '';const d=cur/prev-1,good=inv?d<0:d>0,cls=Math.abs(d)<.005?'flat':good?'up':'down';
   return `<span class="kd ${cls}">${d>0?'↑':d<0?'↓':'→'} ${Math.abs(Math.round(d*100))}%</span>`};
@@ -193,7 +195,6 @@ export function renderOverview(){if(!C)return;
     ${hero}
     ${can&&!foodOnly&&!running&&!completed.length&&title!=='new'&&title!=='planned'?'<button type="button" class="ghost sm today-past" data-qa="w">Записать прошлую тренировку</button>':''}
   </section>
-  ${title==='planned'?clarify:''}
   ${foodOnly&&foodFacts.length?`<section class="panel">${todayCompletedHTML(foodFacts)}</section>`:''}
   ${latestWeight?`<section class="panel today-body-weight"><h3>${esc(tr('Вес'))}</h3><a href="#body"><b>${esc(fmt(latestWeight.w))} ${esc(tr('кг'))}</b> · ${esc(dLong(latestWeight.date))}</a>${todayNutritionWeightHTML(nutritionWeek?.weight)}</section>`:''}
   <section class="panel today-quickbox bwide" aria-labelledby="today-quick-title"><h3 id="today-quick-title">Быстро записать</h3>
@@ -204,7 +205,8 @@ export function renderOverview(){if(!C)return;
     <a href="#steps"><span>Шаги</span></a>
     ${C.PR().sex==='f'?'<a href="#cycle"><span>Цикл</span></a>':''}
   </nav></section>
-  ${!foodOnly&&title!=='planned'?clarify:''}
+  ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):mood?todayMoodHTML(mood,can):''}
+  ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
   ${cycleHint?`<details class="today-cycle-note"><summary>${esc(tr('Цикл'))}</summary>${cycleHint}</details>`:''}
 ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
 `:''}
@@ -216,10 +218,11 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
 
 
   ${(foodOnly?running&&prefs.food!=='hide':foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,target:foodTarget}):''}
-  ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):mood?todayMoodHTML(mood,can):''}
-  ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
+  ${clarify}
   </div>
 `);
+  balanceToday($('#bento'));
+  if(!balanceWatched){balanceWatched=true;watchTodayBalance($('#bento'))}
   syncTodayPlan?.($('#bento'),program?.preview);
   if(focusMood&&mood&&!canEditMood) $('#bento [data-qa="edit-mood"]')?.focus({preventScroll:true});
   // Only the Overview consumes this local sport filter; Today and the route context stay independent.

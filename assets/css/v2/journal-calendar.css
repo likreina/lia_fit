@@ -239,21 +239,45 @@
   }
   #journalCalendar { border-inline:0; border-radius:var(--shell-square); }
 }
+#journalCalendar .journal-calendar td.journal-calendar-padding { padding-block-start:6px; }
 @media (min-width:1024px) {
-  #journalSplit[data-journal-view=calendar] { grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); align-items:start; }
-  #journalSplit[data-journal-view=calendar] #workoutCard { margin-block-start:0; }
+  /* «Список» и «Календарь» в макете — две отдельные кнопки. */
+  .journal-view-switch { grid-auto-columns:auto; gap:var(--s1); border:0; }
+  html[data-tab] #appView .journal-view-switch button { padding:0 var(--s2); border:1px solid var(--line); border-radius:var(--r); font-size:var(--fs-14); font-weight:600; }
+  html[data-tab] #appView .journal-view-switch [aria-pressed="true"] { border-color:var(--ink); }
+  html[data-tab=journal] #appView .journalToolbar .jselect { border-color:var(--line); font-size:var(--fs-14); font-weight:600; }
+  /* Те же колонки, что у списка: 728 и 360 в макете. Без программы календарь идёт во всю ширину, день под ним. */
+  #journalSplit[data-journal-view=calendar] { grid-template-columns:minmax(0,1fr); gap:var(--grid-gap); align-items:start; }
+  #journalSplit[data-journal-view=calendar]:is(:has(> #journalProgram:not([hidden])),:has(> #workoutCard:not([hidden]))) {
+    grid-template-columns:minmax(0,1fr) minmax(0,360px); grid-template-rows:auto 1fr;
+  }
+  #journalSplit[data-journal-view=calendar]:is(:has(> #journalProgram:not([hidden])),:has(> #workoutCard:not([hidden]))) > .wkscroll { grid-column:1; grid-row:1 / span 2; }
+  #journalSplit[data-journal-view=calendar]:has(> #journalProgram:not([hidden])) > #journalCalendarDay { grid-column:2; grid-row:1; }
+  #journalSplit[data-journal-view=calendar] > #journalProgram { grid-column:2; grid-row:2; }
+  #journalSplit[data-journal-view=calendar] > #journalCalendarDay[hidden] + * { grid-row:1; }
+  #journalSplit[data-journal-view=calendar] #workoutCard { margin-block-start:0; grid-column:2; grid-row:1 / span 2; }
   #journalCalendar {
-    --calendar-cell-gap:2px;
-    --calendar-marker-text:var(--caption);
-    padding:var(--s3) var(--s4) var(--s2);
+    --calendar-cell-gap:4px;
+    --calendar-marker-text:var(--fs-12);
+    border:0;
+    padding:var(--grid-pad);
   }
-  .journal-calendar-heading { padding-inline:0; }
+  .journal-calendar-heading { padding-inline:0; margin-block-end:12px; }
+  .journal-calendar-heading button { border:1px solid var(--ink); border-radius:var(--r); }
+  .journal-calendar-heading svg { width:20px; height:20px; }
+  #journalCalendar .journal-calendar th { padding:0 6px var(--s0); font-size:var(--fs-12); line-height:16px; text-align:start; text-transform:lowercase; }
+  #journalCalendar .journal-calendar td { height:80px; }
   #journalCalendar .journal-calendar-day,
-  #journalCalendar .journal-calendar-padding {
-    min-height:96px;
-    padding:6px;
-  }
+  #journalCalendar .journal-calendar-padding { box-sizing:border-box; min-height:80px; height:80px; padding:6px; }
+  html[data-tab] #appView #journalCalendar .journal-calendar-padding time { font-size:var(--fs-13); line-height:20px; }
+  #journalCalendar .journal-calendar td.journal-calendar-padding { padding:6px; text-align:start; }
   #journalCalendar .journal-calendar-day { align-items:stretch; }
+  #journalCalendar .journal-calendar-day:has(.journal-calendar-record) { background:var(--card2); }
+  #journalCalendar .journal-calendar-day[aria-pressed="true"] { background:var(--card2); color:var(--ink); outline:2px solid var(--ink); outline-offset:-2px; }
+  #journalCalendar .journal-calendar-day[aria-pressed="true"]:focus-visible { outline-width:3px; outline-offset:-3px; outline-color:var(--ink); }
+  .journal-calendar time { justify-content:flex-start; align-self:flex-start; width:auto; min-width:24px; height:24px; font-weight:600; }
+  .journal-calendar-padding time { font-weight:400; }
+  .journal-calendar [aria-current="date"] time { justify-content:center; padding-inline:6px; outline:0; border-radius:var(--r); color:var(--bg); background:var(--ink); }
   .journal-calendar-records { display:grid; gap:2px; text-align:start; }
   .journal-calendar-record {
     width:auto;
@@ -261,14 +285,28 @@
     border-radius:var(--shell-square);
     border-inline-start:3px solid var(--calendar-marker,var(--d4));
     background:none;
-    line-height:20px;
-    padding-inline-start:var(--s0);
-    text-overflow:ellipsis;
-    white-space:nowrap;
+    line-height:18px;
+    padding-inline-start:5px;
+    white-space:normal;
+    overflow-wrap:anywhere;
   }
   .journal-calendar [aria-pressed="true"] .journal-calendar-record { outline:0; }
-  .journal-calendar [aria-pressed="true"] .journal-calendar-record[data-sport=strength] { border-inline-start-color:currentcolor; }
-  .journal-calendar-legend { padding-inline:0; }
+  html[data-tab] #appView .journal-calendar-legend { padding:0; margin-block-start:12px; font-size:var(--fs-12); line-height:16px; }
+  #journalCalendar .journal-calendar { border-collapse:separate; border-spacing:4px; width:calc(100% + 8px); margin:-4px; }
+  html[data-tab=journal] #appView #journalSplit[data-journal-view=calendar] > .wkscroll { width:auto; max-width:none; margin:0; padding:0; }
+  #journalSplit[data-journal-view=calendar] > #journalProgram { align-self:stretch; }
+  /* Карточка программы доходит до низа календаря: лишнюю высоту берут клетки недель. */
+  #journalSplit[data-journal-view=calendar] > #journalProgram > .jpcard { box-sizing:border-box; height:100%; grid-template-rows:auto auto auto minmax(max-content,1fr) auto; }
+  #journalSplit[data-journal-view=calendar] > #journalProgram .jpgrid { grid-auto-rows:minmax(20px,1fr); }
+  #journalSplit[data-journal-view=calendar] > #journalProgram .jpweek { align-items:center; }
+  #journalSplit[data-journal-view=calendar] > #journalProgram .jpweek i { align-self:stretch; height:auto; min-height:20px; }
+
+  /* День справа: такая же карточка, как «Текущая программа». */
+  #journalCalendarDay { padding:var(--grid-pad); border-radius:var(--rl); background:var(--card); }
+  #journalCalendarDay h3 { margin:0 0 var(--s1); color:var(--ink); font-size:var(--fs-17); font-weight:600; line-height:25px; }
+  #journalCalendarDay h3 > span + span { color:var(--mute); font-size:var(--fs-13); font-weight:400; }
+  #journalCalendarDay .journal-calendar-empty { padding:0; border:0; background:none; text-align:start; }
+  #journalCalendarDay .journal-calendar-item { padding-inline:0; gap:12px; }
 }
 
 #journalCalendar [data-planned] { background:none; border:1px dashed currentcolor; }
