@@ -1,7 +1,7 @@
 // F5 · Отказы хранилища на устройстве: снимок дневника в localStorage не записывается, IndexedDB недоступна,
 // очередь правок упирается в квоту. Проверяется, что правка не теряется после перезапуска и доходит до облака,
 // когда сеть возвращается. Все данные выдуманные.
-import {test, expect, addBtn, withToken} from './fixtures.js';
+import {test, expect, addBtn, withToken, workoutAction} from './fixtures.js';
 
 const W0 = {id: 'f5', date: '2026-12-01', gym: 'G', items: [{ex: 'Жим лёжа', m: false, s: 3, r: 8, w: 40, v: '', l: '', n: '', wt: 'total'}]};
 
@@ -212,8 +212,7 @@ test('F5 · отказ удаления не вытесняет предыдущ
     };
   });
   if(await page.locator('#wk [data-card]:visible').count())await page.locator('#wk [data-card]').first().click();
-  const del=page.locator('#workoutDetailBody [data-del]');
-  if(!await del.isVisible())await page.locator('#workoutDetailBody .xmore summary').click();
+  const del=await workoutAction(page,'[data-del]');
   page.once('dialog',d=>d.accept());
   await del.click();
   await expect(page.locator('.msg button',{hasText:'Экспорт правок'})).toBeVisible();

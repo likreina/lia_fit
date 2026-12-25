@@ -27,7 +27,7 @@ export function createManualWorkoutEditor({
     const items=w?(w.items||[]).map(it=>({...it,wt:wtOf(it)})):[pre?{ex:pre}:{}];
     $('#rows').replaceChildren(...items.map(workoutRow));renum();initRows();$('#ferr').textContent='';
     setEditSnapshot(editId?snapshotEdit(w):null);for(const row of $('#rows').children)refreshDumbbells(row);
-    $('#qmsg').textContent='Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.';$('#qin').value='';
+    $('#qmsg').textContent='Можно несколько упражнений через «;». На телефоне можно диктовать и кнопкой микрофона на клавиатуре.';$('#qin').value='';
     if(!w&&!pre&&(calendar?(calendar.draft&&loadDraft(calendar.draft)):loadDraft()))$('#qmsg').textContent='Восстановлен незаконченный черновик тренировки.';
     // На телефоне не открываем клавиатуру/календарь сразу.
     openOv($('#ov'),opener);(isMobile()?$('#dt'):$('#fd')).focus({preventScroll:true});

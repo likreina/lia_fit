@@ -7,9 +7,9 @@ test('UX-03: пустой профиль — главный блок и комп
   await page.addInitScript(()=>localStorage.setItem('lia_lang','ru'));
   await page.goto('/app/#progress');
   const hero=page.locator('#ovtoday'), quick=page.locator('.today-quick');
-  const mood=page.locator('.today-main .wmood');
+  // Самочувствие стоит в правой колонке после питания (на телефоне — ниже быстрых действий).
+  const mood=page.locator('#bento .wmood');
   await expect(hero).toHaveAttribute('data-today-state','new');
-  await expect(page.locator('.today-aside')).toBeHidden();
   await expect(quick.locator('a')).toHaveCount(4);
   await expect(hero.locator('.today-first-intro')).toContainText('Выбери, с чего начать');
   await expect(hero.locator('[data-qa=w]')).toHaveCount(1);
@@ -20,7 +20,8 @@ test('UX-03: пустой профиль — главный блок и комп
     const bento=await page.locator('#bento').boundingBox();
     expect(cta.height).toBeGreaterThanOrEqual(52);
     if(width>=1280)expect(h.width/bento.width).toBeCloseTo(0.65,1);
-    expect(m.y-q.y-q.height).toBeGreaterThanOrEqual(8);
+    if(width>=1024)expect(m.x).toBeGreaterThanOrEqual(h.x+h.width+8);
+    else expect(m.y-q.y-q.height).toBeGreaterThanOrEqual(8);
     expect(Math.abs(q.x-h.x)).toBeLessThan(1);
     expect(Math.abs(q.width-h.width)).toBeLessThan(1);
     for(const item of await quick.locator('a').all()){

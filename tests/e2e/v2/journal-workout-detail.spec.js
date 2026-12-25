@@ -52,7 +52,7 @@ for(const [lang,theme,text] of [
     await expect(cards.nth(2)).toContainText(text.sub);
     await expect(cards.nth(3)).toContainText(text.help);
     const body=workout(page).locator('#workoutDetailBody');
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const widths=await body.evaluate(e=>[e.clientWidth,e.scrollWidth]);
     expect(widths[1]).toBeLessThanOrEqual(widths[0]);
     const geometry=await list(page).evaluate(e=>({

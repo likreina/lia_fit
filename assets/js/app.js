@@ -128,6 +128,7 @@ function render(){
     secondary:[renderBody,renderTemplates,renderMuscles,renderLibrary,renderFood,renderProgram,renderProfile],
     renderActivity,lastBW,renderWellness,renderOverview,
   });
+  refreshSubs();
 }
 let knownM=new Map();
 
@@ -230,6 +231,10 @@ const TABS=GROUPS.flatMap(g=>g[1].map(x=>x[0])),grpOf=t=>GROUPS.find(g=>g[1].som
 function progressSports(range,sport,hasData,training){
   return hasData?sportProgressHTML(W,PR,today(),lastBW(),sport,range,training):'';
 }
+// Состав подразделов зависит от дневника («Цикл», «Силовые», «Мышцы»): после загрузки данных он собирается заново.
+const subsOf=t=>{const [g,all]=grpOf(t),gymC=gymInCtx();return g==='guide'?[]:all.filter(([k])=>(k!=='cycle'||PR.sex==='f'||t==='cycle')&&k!=='other'&&(gymC||!['growth','muscles'].includes(k)||k===t))};
+let subsShown=null;
+const refreshSubs=()=>{const t=document.documentElement.dataset.tab;if(subsShown!==null&&TABS.includes(t)&&subsOf(t).map(([k])=>k).join()!==subsShown)showTab()};
 function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(h)?h:'progress';document.documentElement.dataset.tab=t;addLabel();
   for(const n of TABS){const el=$('#tab-'+n);const was=el.hidden;el.hidden=t!==n;if(t===n&&was){el.classList.remove('tabin');void el.offsetWidth;el.classList.add('tabin');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('tabin'),700)}}
   if(t==='body')for(const sv of [$('#bw')]){delete sv.dataset.drawn;sv._draw&&sv._draw()}
@@ -238,7 +243,7 @@ function showTab(){const h=location.hash.slice(1).split('?')[0],t=TABS.includes(
   if(t==='muscles'){const c=$('#mch');if(c){delete c.dataset.drawn;c._draw&&c._draw()}}
   if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);
   if(t==='profile')renderProfile();
-  const gymC=gymInCtx(),[g,all]=grpOf(t),subs=g==='guide'?[]:all.filter(([k])=>(k!=='cycle'||PR.sex==='f'||t==='cycle')&&k!=='other'&&(gymC||!['growth','muscles'].includes(k)||k===t));
+  const [g]=grpOf(t),subs=subsOf(t);subsShown=subs.map(([k])=>k).join();
   for(const a of document.querySelectorAll('a[data-grp]')){const on=a.dataset.grp===g;a.setAttribute('aria-current',on?'page':'false');if(on)a.setAttribute('href','#'+t)}
   for(const a of document.querySelectorAll('#railGuide')){a.setAttribute('aria-current',g==='guide'?'page':'false')}
   const sn=$('#subnav');sn.hidden=subs.length<2;

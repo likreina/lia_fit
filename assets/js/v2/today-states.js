@@ -18,7 +18,7 @@ export function firstRunHTML() {
       ${card('first-import','Перенести старый дневник',tr('таблица, текст или .json'),tr('таблица, текст или копия .json'),'Выбрать')}
     </ul>
     <a href="?demo"><span class="fr-phone">${esc(tr('Посмотреть пример'))}</span><span class="fr-desk">${esc(tr('Посмотреть пример заполненного дневника'))}</span> →</a>
-    <div class="fr-more"><button type="button" data-qa="w">${esc(tr('Записать прошлую тренировку'))}</button><a href="#profile">${esc(tr('Задай цель на неделю'))}</a></div>
+    <div class="fr-more"><button type="button" data-qa="w">${esc(tr('Записать прошлую тренировку'))}</button><a href="#profile">${esc(tr('Задать цель на неделю'))}</a></div>
   </div>`;
 }
 

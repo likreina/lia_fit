@@ -6,7 +6,7 @@ import {fromAct,sportOf} from '../session.js';
 import {actCard} from '../activity-ui.js';
 import {journalDuration} from './journal-units.js';
 import {projectJournalWeeks,renderJournalWeekGroups} from './journal-week-groups.js';
-import {renderJournalStrengthDetail,renderJournalStrengthPreview} from './journal-workout-detail.js';
+import {renderJournalStrengthDetail,renderJournalStrengthPreview,exerciseCount} from './journal-workout-detail.js';
 
 export const plural=(n,one,few,many)=>{const m=n%10,h=n%100;return m===1&&h!==11?one:m>=2&&m<=4&&(h<12||h>14)?few:many};
 const yearless=()=>new Date().getFullYear();
@@ -23,7 +23,7 @@ export const recordSeconds=w=>Number(w._act?fromAct(w).dur:w.sec>0?w.sec:(w.dur|
 // Строка списка: упражнений, длительность, тоннаж — дата стоит отдельной колонкой.
 function rowFacts(w,e){
   if(w._act)return e.stats;
-  const n=(w.items||[]).length,ton=workoutTon(w);
+  const n=exerciseCount(w.items),ton=workoutTon(w);
   return [n?tr(`${n} ${plural(n,'упражнение','упражнения','упражнений')}`):'',...e.stats.slice(n?1:0),
     // Неполный тоннаж в списке не показываем: в карточке тренировки он с пояснением.
     ton>0&&!workoutTonUnsure(w)?fmtTon(ton):''].filter(Boolean);
@@ -39,7 +39,7 @@ export const journalPresentation=(w,can,machines,weight)=>w._act?actCard(w,can,w
 function strengthJournal(w, machines, can) {
   const items=w.items||[], named=String(w.title||w.name||'').trim(), title=named||tr('Тренировка');
   const dur=journalDuration(w.sec>0?w.sec:(w.dur||w.min||0)*60,'strength'), date=dLong(w.date);
-  const stats=[items.length?tr(items.length+' упр.'):'',dur,w.arch?tr('архив'):''].filter(Boolean);
+  const stats=[items.length?tr(exerciseCount(items)+' упр.'):'',dur,w.arch?tr('архив'):''].filter(Boolean);
   return {title,named:Boolean(named),literal:Boolean(named),date,stats,body:()=>renderJournalStrengthDetail(w,machines,can,named)};
 }
 export function renderJournalRows(records, allFiltered, can, machines, weight) {

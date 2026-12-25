@@ -55,7 +55,7 @@ for (const [width,height,lang,theme,labels,time,hold,unit,empty] of cases) {
       const cells=[...el.children].map(x=>x.getBoundingClientRect());
       return cells.length===3 && cells.every((r,i)=>Math.abs(r.top-cells[0].top)<1&&(!i||r.left>=cells[i-1].right-1))
         && [...el.querySelectorAll('dt,dd')].every(node=>node.scrollWidth<=node.clientWidth+1)
-        && document.documentElement.scrollWidth===innerWidth;
+        && document.documentElement.scrollWidth<=document.documentElement.clientWidth;
     })).toBe(true);
     if(width===320) expect(await strip.locator('dt').last().evaluate(label=>{
       const text=label.firstChild, word='удержании', i=text.textContent.indexOf(word);
@@ -71,7 +71,9 @@ for (const [width,height,lang,theme,labels,time,hold,unit,empty] of cases) {
     const setDate=async day=>{await from.fill(day); await to.fill(day);};
     await setDate('2026-11-11');
     await expect(values).toHaveText(['1','—','0:25']);
-    await expect(summaryTime).toHaveText(/not recorded|nicht erfasst|не записана/);
+    // Нет длительности: прочерк на месте цифры, причина строкой ниже.
+    await expect(summaryTime).toHaveText('—');
+    await expect(controls.locator('.pvo-metrics dd.trs')).toHaveText(/not recorded|nicht erfasst|не записана/);
     await expect(sr).toHaveCount(1);
     await setDate('2026-11-12');
     await expect(values).toHaveText(['1','—','—']);
