@@ -32,10 +32,14 @@ export const getLang = () => lang;
 export const locale = () => ({zh: 'zh-CN', ar: 'ar', en: 'en-GB'}[lang] || lang);
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function compile(dict) {
+export function compile(dict) {
   return Object.entries(dict.re || {}).map(([k, v]) => {
     const names = [];
-    const src = '^' + esc(k).replace(/\\\{(\d)\\\}/g, (_, n) => { names.push(+n); return '(.+?)'; }) + '$';
+    // Место, приклеенное к букве («Н{0}», «{0} ч{1}»), не может начинаться с буквы: иначе «Н{0}» ловит «Нет сети»
+    const src = '^' + esc(k).replace(/([А-Яа-яЁё])?\\\{(\d)\\\}/g, (_, letter = '', n) => {
+      names.push(+n);
+      return letter + (letter ? '((?![А-Яа-яЁё]).+?)' : '(.+?)');
+    }) + '$';
     // «слабые» шаблоны (мало постоянного текста: «с {0}») ловят что угодно — пробуем их последними
     // This literal must appear in any match. Keep placeholder-only patterns on the same RegExp path.
     const literal = k.split(/\{\d\}/g).reduce((longest, part) => part.length > longest.length ? part : longest, '');
@@ -155,7 +159,11 @@ export function tr(s) {
     for (const r of RE) {
       if (r.weak !== weak || (r.literal && !s.includes(r.literal))) continue;
       const m = s.match(r.re);
-      if (m) { const parts = r.names.map((_, i) => tr(m[i + 1].trim())); return fill(r.v, parts); }
+      if (!m) continue;
+      const parts = r.names.map((_, i) => tr(m[i + 1].trim()));
+      // «с {0}», «на {0}» переводим, только если переведена и подстановка: иначе выходит «since гантелями»
+      if (weak && /^[А-Яа-яЁё]/.test(r.key) && parts.some(p => CYR.test(p))) continue;
+      return fill(r.v, parts);
     }
     return null;
   };

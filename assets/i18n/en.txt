@@ -4898,3 +4898,6 @@ To my recipes
 Add to diary
 Cooked weight
 · optional
+external-weight volume {0}
+How the program works
+No connection. Entries will be saved on this device.

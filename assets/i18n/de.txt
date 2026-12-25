@@ -4898,3 +4898,6 @@ Zu meinen Rezepten
 Ins Tagebuch eintragen
 Fertiggewicht
 · optional
+Volumen mit Zusatzgewicht {0}
+So funktioniert das Programm
+Keine Verbindung. Die Einträge werden auf diesem Gerät gespeichert.
