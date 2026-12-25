@@ -19,6 +19,8 @@ const tab = async (p, t) => {
 // (активная вкладка, заголовок, открытое меню или форма) — неверный маршрут роняет тест, а не
 // записывается эталоном чужого экрана.
 // {имя, адрес, действия, проверка экрана, область для отдельного снимка, только телефон}
+// «План и факт» на компьютере свёрнут в строку: раскрываем, как человек.
+const planFact = async p => { const more = p.locator('#pgmore'); if (await more.count() && !await more.evaluate(d => d.open)) await more.locator('summary').first().click(); };
 const SCREENS = [
   {name: 'landing', url: '/', check: p => expect(p.locator('h1').first()).toBeVisible()},
   {name: 'today', url: D, check: async p => { await tab(p, 'progress'); await expect(p.locator('#ovtoday')).toBeVisible(); }},
@@ -27,8 +29,8 @@ const SCREENS = [
   {name: 'progress', url: D, act: p => p.locator('.tabs a[data-grp=progress]').click(),
     check: async p => { await tab(p, 'sports'); await expect(p.locator('.tabs a[data-grp=progress]')).toHaveAttribute('aria-current', 'page'); await expect(p.locator('#tab-sports')).toBeVisible(); await expect(p.locator('#ovtoday')).toBeHidden(); }},
   {name: 'program', url: D + '#program', check: p => tab(p, 'program')},
-  {name: 'plan-fact', url: D + '#program', act: p => p.locator('[data-pgtab=res]').click(), check: async p => { await tab(p, 'program'); await expect(p.locator('.pgfact').first()).toBeVisible(); }, area: '.pgfact'},
-  {name: 'program-report', url: D + '#program', act: async p => { await p.locator('[data-pgtab=res]').click(); await p.locator('.pgres .pgrx details > summary').filter({visible: true}).first().click(); },
+  {name: 'plan-fact', url: D + '#program', act: async p => { await planFact(p); await p.locator('[data-pgtab=res]').click(); }, check: async p => { await tab(p, 'program'); await expect(p.locator('.pgfact').first()).toBeVisible(); }, area: '.pgfact'},
+  {name: 'program-report', url: D + '#program', act: async p => { await planFact(p); await p.locator('[data-pgtab=res]').click(); await p.locator('.pgres .pgrx details > summary').filter({visible: true}).first().click(); },
     check: async p => { await tab(p, 'program'); await expect(p.locator('.pgres .pgrx details[open]').first()).toBeVisible(); }, area: '.pgres'},
   {name: 'food', url: D + '#food', check: async p => { await tab(p, 'food'); await expect(p.locator('#fday')).toHaveValue('2026-12-10'); await expect(p.locator('#fday').locator('xpath=..').locator('.dtxt')).toHaveText(/10 дек/); }},
   {name: 'profile', url: D + '#profile', check: p => tab(p, 'profile')},
