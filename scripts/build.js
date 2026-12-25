@@ -25,7 +25,7 @@ const test = process.env.CHANNEL === 'test';
 const sharedTestStorage = test && process.env.SHARED_TEST_ORIGIN === '1';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
 // robots.txt, sitemap.xml и 404.html создаёт scripts/seo.mjs — из того, что реально собрано
-const files = ['index.html', 'en', 'de', 'app', 'admin', 'assets'];
+const files = ['index.html', '1rm', 'en', 'de', 'app', 'admin', 'assets'];
 
 async function walk(dir) {
   const res = [];
@@ -70,7 +70,7 @@ for (const file of OCR_ASSETS) {
 }
 const ocrVersion = ocrHash.digest('hex').slice(0, 16);
 const tmp = `${out}/.js`;
-await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js', 'assets/js/admin-page.js'], bundle: true, splitting: true, format: 'esm', minify: true,
+await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js', 'assets/js/admin-page.js', 'assets/js/onerm.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2022', charset: 'utf8', outdir: tmp, chunkNames: 'chunk-[hash]', legalComments: 'none', logLevel: 'warning'});
 await rm(`${out}/assets/js`, {recursive: true});
 for (const file of await walk(tmp)) {
@@ -138,9 +138,9 @@ try { commit = execSync('git rev-parse HEAD', {stdio: ['ignore', 'pipe', 'ignore
 await writeFile(`${out}/version.json`, JSON.stringify({version: pkg.version, build: v, commit: commit.slice(0, 7), channel: test ? 'test' : 'stable', date: new Date().toISOString().slice(0, 10)}) + '\n');
 
 const rules = [
-  // HTML: href/src/srcset на assets/ и ../assets/ (кроме абсолютных адресов)
-  [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test"' + (sharedTestStorage ? ' data-test-storage="isolated"' : '') + ' ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
-    .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
+  // HTML: href/src/srcset на assets/, ../assets/, ../../assets/ (кроме абсолютных адресов)
+  [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test"' + (sharedTestStorage ? ' data-test-storage="isolated"' : '') + ' ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)*assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
+    .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)*assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
   // Дневник — личный экран, а не страница для поиска: noindex (в тестовой версии noindex уже у всех страниц)
   ...(test ? [] : [[/^app[\\/]index\.html$/, s => s.replace(/<head>/, '<head>\n<meta name="robots" content="noindex">')]]),
   // подтверждение прав в Google Search Console и Яндекс Вебмастере — на главной основной версии (seo.json)

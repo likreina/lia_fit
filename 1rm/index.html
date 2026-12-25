@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru" data-static-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{const t=localStorage.getItem('lia_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>Калькулятор 1ПМ: разовый максимум по весу и повторам — STREBIVO</title>
+<meta name="description" content="Введи рабочий вес и число повторов — калькулятор оценит разовый максимум по формуле Бжицки и веса на 1–10 повторов. Бесплатно и без регистрации.">
+<link rel="canonical" href="https://strebivo.com/1rm/">
+<link rel="alternate" hreflang="ru" href="https://strebivo.com/1rm/">
+<link rel="alternate" hreflang="en" href="https://strebivo.com/en/1rm/">
+<link rel="alternate" hreflang="de" href="https://strebivo.com/de/1rm/">
+<link rel="alternate" hreflang="x-default" href="https://strebivo.com/1rm/">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="STREBIVO">
+<meta property="og:title" content="Калькулятор 1ПМ: разовый максимум по весу и повторам — STREBIVO">
+<meta property="og:description" content="Введи рабочий вес и число повторов — калькулятор оценит разовый максимум по формуле Бжицки и веса на 1–10 повторов. Бесплатно и без регистрации.">
+<meta property="og:url" content="https://strebivo.com/1rm/">
+<meta property="og:image" content="https://strebivo.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/inter.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/landing.css">
+<link rel="stylesheet" href="../assets/css/calc.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebPage","@id":"https://strebivo.com/1rm/#webpage","url":"https://strebivo.com/1rm/","name":"Калькулятор 1ПМ: разовый максимум по весу и повторам — STREBIVO","inLanguage":"ru","isPartOf":{"@id":"https://strebivo.com/#website"}}
+]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header class="wrap">
+  <nav class="nav" aria-label="Основное меню">
+    <a class="brand" href="../?home"><img src="../assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
+    <a class="btn ghost" href="../app/">Открыть дневник</a>
+  </nav>
+</header>
+<main id="main" class="wrap calc" tabindex="-1">
+  <h1>Калькулятор разового максимума (1ПМ)</h1>
+  <p class="calc-lead">Введи вес, с которым делаешь подход, и число повторов.</p>
+  <form id="calc" novalidate>
+    <label>Вес, кг<input id="w" inputmode="decimal" autocomplete="off" value="60" maxlength="6"></label>
+    <label>Повторы<input id="r" inputmode="numeric" autocomplete="off" value="8" maxlength="2"></label>
+  </form>
+  <div class="calc-out" aria-live="polite">
+    <p>Расчётный максимум, кг</p>
+    <output id="orm" for="w r">—</output>
+    <p id="warn" hidden>Введи вес больше нуля и от 1 до 10 повторов.</p>
+  </div>
+  <table>
+    <caption>Веса на другое число повторов</caption>
+    <thead><tr><th scope="col">Повторы</th><th scope="col">Кг</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+  <h2>Как считается</h2>
+  <p>Формула Бжицки: вес × 36 / (37 − повторы). Та же, что в дневнике STREBIVO.</p>
+  <p>Считаем по подходам до 10 повторов: на длинных подходах формулы заметно завышают максимум.</p>
+  <p>Это оценка, а не измеренный максимум. Проверяя большой вес, работай со страховкой.</p>
+  <h2>Чтобы не считать вручную</h2>
+  <p>Записывай подходы в дневник: он сам посчитает максимум по каждому упражнению и покажет, как он растёт.</p>
+  <p><a class="btn primary" href="../app/">Открыть дневник</a></p>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2026 STREBIVO</span>
+    <a href="../?home">На главную</a>
+    <a href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
+    <a href="./" hreflang="ru" lang="ru" translate="no" data-lang-link="ru" aria-current="page">Русский</a>
+    <a href="../en/1rm/" hreflang="en" lang="en" translate="no" data-lang-link="en">English</a>
+    <a href="../de/1rm/" hreflang="de" lang="de" translate="no" data-lang-link="de">Deutsch</a>
+  </div>
+</footer>
+<script type="module" src="../assets/js/onerm.js"></script>
+</body>
+</html>
