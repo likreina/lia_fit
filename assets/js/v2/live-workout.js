@@ -201,7 +201,7 @@ export function mountWorkoutLayout() {
   if(document.documentElement.classList.contains('pdemo')||document.documentElement.dataset.channel==='test'){
     const badge=node('small','lv-channel');
     badge.textContent=document.documentElement.classList.contains('pdemo')?tr('Демо'):'TEST';
-    header.append(badge);
+    subtitle.append(' · ',badge);
   }
   const details=node('div','lv-details','lv_details');details.hidden=true;
   const gymTip=node('p','lv-gym-lock note');gymTip.hidden=true;

@@ -162,7 +162,8 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #appView .ux-nutrition > .fdcard { grid-column:1 / -1; }
   #appView .ux-nutrition > :is(.fmain,.fside) { display:flex; flex-direction:column; min-width:0; }
   #appView .ux-nutrition > .fside .fpgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
-  #appView .ux-nutrition > .fside .fpgrid > div { padding:12px; }
+  #appView .ux-nutrition > .fside .fpgrid > div { padding:12px 10px; }
+  #appView .ux-nutrition > .fside #fpsum .fpgrid b { white-space:nowrap; }
   #appView #main .ux-nutrition > .fside > #fgoal > summary { display:grid; }
   #appView #main .ux-nutrition > .fside > #fgoal > summary > small:last-child { margin:0; text-align:start; }
 

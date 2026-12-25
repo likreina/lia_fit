@@ -66,10 +66,7 @@
 #lv .ux04 .lv-session-facts { margin:0; position:relative; pointer-events:none; font-weight:400; font-size:var(--lv-chip); line-height:18px; font-family:var(--text); color:var(--mute); }
 #lv .ux04 .lv-session-facts #lv_time { color:inherit; font-family:inherit; font-weight:400; font-size:var(--lv-chip); line-height:inherit; font-variant-numeric:tabular-nums; }
 #lv .ux04 .lv-gym-name { display:none; }
-#lv .ux04 .lv-channel {
-  position:absolute; inset-block-end:1px; inset-inline-start:8px; max-width:38px; pointer-events:none;
-  font-weight:600; font-size:var(--lv-micro); line-height:10px; font-family:var(--text); color:var(--mute);
-}
+#lv .ux04 .lv-channel { color:inherit; font-size:var(--lv-chip); }
 #lv .ux04 .lv-finish-link {
   min-inline-size:44px;
   color:var(--ink); border:1px solid var(--ink); background:transparent; border-radius:var(--r);
