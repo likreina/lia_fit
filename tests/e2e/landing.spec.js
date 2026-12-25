@@ -82,7 +82,7 @@ test.describe('перенаправления', () => {
 });
 
 test.describe('лендинг на других языках', () => {
-  for (const [lang, browser, h1] of [['en', 'en-GB', 'Workouts, nutrition and recovery — in one log'], ['de', 'de-DE', 'Training, Ernährung und Regeneration – in einem Tagebuch']]) {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'Workout and nutrition log'], ['de', 'de-DE', 'Trainings- und Ernährungstagebuch']]) {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
