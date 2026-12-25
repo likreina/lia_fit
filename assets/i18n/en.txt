@@ -384,7 +384,6 @@ Name
 Cycle history
 Starting data
 Starting data already exists — first measurement {0}{1}
-Source code
 Summary
 summary
 Summary & goals
@@ -1366,10 +1365,10 @@ paused
 The summary covers the selected dates; without dates — the last 4 weeks.
 Cycle data is
 encrypted
-: it reaches other devices only with your GitHub key, nobody else can see it.
+: it reaches other devices only with your access key, nobody else can see it.
 The list is
 encrypted
-and available only on devices with your GitHub key.
+and available only on devices with your access key.
 Your selection is
 , protein {0} of {1} days
 , water {0} of {1} days
@@ -2180,7 +2179,7 @@ Program “{0}” deleted. Workouts stay in the log
 Offline entries wait on your device
 Recipe ideas that fit what’s left
 Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.
-To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile. For now sync needs a GitHub key.
+To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile.
 , with a substitute
 3 × 10 at 40
 {0} → {1} reps
@@ -3604,7 +3603,7 @@ average strength{0}
 If refreshing didn’t help
 Couldn’t open the diary
 Reload the page
-Open the diary in another browser, or report the problem on the source code page.
+Open the diary in another browser.
 The app didn’t load completely. Your entries are safe: they are stored on this device.
 Download a copy of your data
 1 dumbbell
