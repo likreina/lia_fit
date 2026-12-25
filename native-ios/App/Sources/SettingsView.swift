@@ -10,7 +10,6 @@ struct SettingsView: View {
 
     var body: some View {
         @Bindable var rest = rest
-        NavigationStack {
             Page {
                 if store.isDemo { DemoBanner() }
                 Card {
@@ -40,6 +39,5 @@ struct SettingsView: View {
                 backup = nil
                 if case .success(let url) = result { store.restore(from: url) }
             }
-        }
     }
 }
