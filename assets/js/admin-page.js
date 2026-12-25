@@ -26,8 +26,11 @@ const captchaFailed = () => {
   captchaState = 'failed'; captchaToken = '';
   $('loginMsg').textContent = 'Проверка от ботов не загрузилась. Можно попробовать войти без неё.';
 };
+let captchaLoaded = false;
+// только на экране входа: вошедшему проверка не нужна, а виджет в скрытом блоке сыплет ошибки в консоль
 function loadCaptcha() {
-  if (!TURNSTILE_SITEKEY) return;
+  if (!TURNSTILE_SITEKEY || captchaLoaded) return;
+  captchaLoaded = true;
   const script = el('script', {src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'});
   script.onload = () => {
     try {
@@ -44,6 +47,8 @@ function loadCaptcha() {
 
 function screen(name) {
   for (const id of ['login', 'editor']) $(id).hidden = id !== name;
+  $('out').hidden = !(live && name === 'editor');
+  if (live && name === 'login') loadCaptcha();
 }
 
 function list() {
@@ -120,7 +125,6 @@ $('q').oninput = list;
 $('onlyEdited').onchange = list;
 $('back').onclick = close;
 $('draftNote').hidden = live;
-$('out').hidden = !live;
 $('out').onclick = async () => { await auth.signOut(); location.reload(); };
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
@@ -143,6 +147,5 @@ $('loginForm').onsubmit = async e => {
   b.disabled = false;
 };
 
-if (live) loadCaptcha();
 if (live && !auth.user()) screen('login');
 else start().catch(e => { screen(live ? 'login' : 'editor'); $(live ? 'loginMsg' : 'count').textContent = explain(e); });
