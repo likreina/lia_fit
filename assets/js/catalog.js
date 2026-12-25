@@ -8,6 +8,8 @@
 // wt — как обычно записывается вес: 'arm' — на одну руку (гантель), 'leg' — на одну ногу,
 // a — другие названия.
 
+import {saved, mergeExercises} from './content-items.js';
+
 export const EQ = {
   bb: 'Штанга', db: 'Гантели', sm: 'Смит', mc: 'Тренажёр', pl: 'Рычажный тренажёр',
   cb: 'Блок / кроссовер', bw: 'Свой вес', kb: 'Гиря', rb: 'Резинка',
@@ -198,6 +200,10 @@ export const CATALOG = [
   E('Ролик для пресса', 'bw', {abs: 75, lats: 15, obliques: 10}, {bw: .4}),
   E('Вакуум', 'bw', {abs: 100}),
 ];
+
+// копия встроенного списка для админки и наложение записей из неё
+export const BASE_CATALOG = CATALOG.map(e => ({...e}));
+mergeExercises(CATALOG, saved('exercise'));
 
 // Что предлагать в списках выбора. Скрытые названия остаются в CATALOG: по ним читаются старые записи.
 export const PICKABLE = CATALOG.filter(c => !c.hidden);

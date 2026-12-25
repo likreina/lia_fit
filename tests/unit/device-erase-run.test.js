@@ -10,7 +10,8 @@ const files=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory(
 test('каждый ключ localStorage из кода известен описи очистки (иначе очистка откажет)',()=>{
   const inventory=deviceStoreInventory({channel:'stable',profile:'main'});
   // имена баз IndexedDB и репозиториев, не ключи localStorage
-  const other=/^lia_(photos.*|fit-.*data|sport_round_)?$/;
+  const other=/^lia_(photos.*|fit-.*data|sport_round_|hit_)?$/;
+  for(const key of ['lia_hit_main_app','lia_hit_test_landing'])assert.equal(inventory.classifyLocalStorage(key),'protected',key);
   const unknown=new Set();
   for(const file of files('assets/js').filter(f=>f.endsWith('.js')&&!/device-|guide\//.test(f))){
     for(const [,key] of readFileSync(file,'utf8').matchAll(/['"`](lia_[a-z0-9_-]*)/g)){
