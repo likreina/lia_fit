@@ -9,6 +9,7 @@ export const ALL_LANGS = [['ru', 'Русский'], ['en', 'English'], ['ar', '�
 // в переключателе — только языки с готовым словарём
 const READY = new Set(['ru', 'en', 'de']);
 export const LANGS = ALL_LANGS.filter(x => READY.has(x[0]));
+import {cached, refresh} from './content-overrides.js';
 const RTL = new Set(['ar']);
 // названия упражнений и продуктов переведены на английский; для казахского и кыргызского
 // оставляем русские — их чаще знают по-русски
@@ -79,14 +80,23 @@ export async function initI18n() {
 async function init() {
   // готовая страница на другом языке (en/index.html — scripts/prerender.cjs): уже переведена
   const st = document.documentElement.dataset.staticLang;
-  if (st) { lang = st; document.documentElement.lang = st; return lang; }
+  if (st) {
+    lang = st; document.documentElement.lang = st;
+    refresh();
+    await patchStatic(st);
+    return lang;
+  }
   lang = pickLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
-  if (lang === 'ru') return lang;
+  refresh();
+  const own = cached(lang);
+  // на русском переводить нечего, пока нет правок из админки
+  if (lang === 'ru' && !own) return lang;
   const cl = lang in CONTENT ? CONTENT[lang] : 'en';
-  [D, C] = await Promise.all([loadDict(lang), cl ? loadContent(cl) : null]);
+  [D, C] = await Promise.all([lang === 'ru' ? {exact: {}, re: {}, words: {}} : loadDict(lang), cl ? loadContent(cl) : null]);
   if (!D) { lang = 'ru'; document.documentElement.lang = 'ru'; document.documentElement.dir = 'ltr'; return lang; }
+  if (own) applyOwn(D, own);
   RE = compile(D);
   for (const [k, v] of Object.entries(D.exact)) if (/\.$/.test(k)) NODOT[k.slice(0, -1)] = v.replace(/[.。]$/, '');
   WORDS = Object.entries(D.words || {}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^А-Яа-яЁёA-Za-z])${esc(k)}(?=$|[^А-Яа-яЁёA-Za-z])`, 'g'), v]);
@@ -100,6 +110,26 @@ async function init() {
   });
   obs.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
   return lang;
+}
+
+// правки из админки поверх словаря: ключ — русская строка
+function applyOwn(dict, own) {
+  const add = zip(Object.keys(own), Object.values(own));
+  for (const k of ['exact', 're', 'words']) Object.assign(dict[k] ||= {}, add[k]);
+}
+// готовая страница en/de уже переведена: меняем только те строки, которые поправили в админке
+async function patchStatic(l) {
+  const own = cached(l);
+  if (!own) return;
+  try {
+    const src = await txt('ru'), dst = await txt(l);
+    const swap = new Map(src.flatMap((k, i) => own[k] && dst[i] ? [[dst[i], own[k]]] : []));
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) {
+      const s = n.nodeValue.trim(), v = swap.get(s);
+      if (v) n.nodeValue = n.nodeValue.replace(s, () => v);
+    }
+  } catch (e) { /* словарь не загрузился — страница остаётся как есть */ }
 }
 
 const plural = (n, forms) => {
