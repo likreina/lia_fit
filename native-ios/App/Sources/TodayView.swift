@@ -23,7 +23,7 @@ struct TodayView: View {
                         Text(program.name).font(.footnote).foregroundStyle(Color.mute)
                         Text(next.title).font(.title3.bold())
                         if let progress = program.progress {
-                            Text("Пройдено \(progress.done) из \(progress.total)").font(.footnote).foregroundStyle(Color.mute)
+                            Text("Пройдено \(progress.done) из \(progress.all)").font(.footnote).foregroundStyle(Color.mute)
                         }
                         ForEach(next.exercises, id: \.self) { item in
                             HStack(alignment: .firstTextBaseline) {

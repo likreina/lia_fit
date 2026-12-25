@@ -26,7 +26,7 @@ struct TodayInfo: Codable {
     struct Planned: Codable, Hashable { let name: String; let plan: String }
     struct Next: Codable { let w: Int; let d: Int; let title: String; let exercises: [Planned] }
     struct Slot: Codable, Hashable { let w: Int; let d: Int; let title: String; let done: Bool }
-    struct Progress: Codable { let done: Int; let total: Int }
+    struct Progress: Codable { let done: Int; let all: Int }
     struct Program: Codable {
         let id: String
         let name: String

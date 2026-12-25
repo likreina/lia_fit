@@ -22,6 +22,7 @@ test('iPhone: тренировка по программе записывает�
   const call = await core();
   const {data} = call('demo', null, {today: '2026-12-25'});
   const view = call('today', data, {today: '2026-12-25'});
+  assert.deepEqual([typeof view.program.progress.done, typeof view.program.progress.all], ['number', 'number']); // поля из Models.swift
   const {w, d} = view.program.next;
   const session = call('start', data, {w, d, today: '2026-12-25', now: 1800000000000});
   assert.equal(session.exercises.length, view.program.next.exercises.length);
