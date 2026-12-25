@@ -102,7 +102,7 @@
 @media (max-width:599px) {
   #tab-growth .main > .panel:first-child { padding:0; border:0; background:none; }
   #tab-growth #gper :is(.pbl,.seg2) { display:none; }
-  #tab-growth #gper .pbl-phone { display:block; flex-basis:100%; margin:0; font-size:var(--caption); font-weight:600; text-transform:uppercase; color:var(--mute); }
+  #appView #main #tab-growth #gper .pbl-phone { display:block; flex-basis:100%; margin:0; font-size:var(--caption); font-weight:600; text-transform:uppercase; color:var(--mute); }
   #tab-growth #gpsel { display:block; width:100%; min-height:var(--tap); font-weight:600; background-color:var(--card); }
   #tab-growth :is(#list,.ux-strength-method) { border-radius:var(--rl); background:var(--card); padding-inline:var(--s2); }
   #tab-growth .ux-strength-method { margin-block-start:var(--s2); }

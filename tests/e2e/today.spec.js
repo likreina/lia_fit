@@ -1,4 +1,4 @@
-import {test, expect, withToken, startJournalWorkout,choosePeriod} from './fixtures.js';
+import {test, expect, withToken, startJournalWorkout,choosePeriod, openStrengthList} from './fixtures.js';
 import {confirmLiveWorkout} from './v2/ux04-test-tools.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
@@ -97,6 +97,7 @@ test('форма тренировки: упражнения можно меня�
 test('точка графика открывает эту тренировку в журнале', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
   await page.goto('/app/#growth');
+  await openStrengthList(page);
   await page.locator('#list .ex[data-k="australian_row"]').click();
   const svg=page.locator('#ch');
   // Hover markers belong to the tooltip and are not workout points.

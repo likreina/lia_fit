@@ -122,6 +122,7 @@ test('UX-02 · точка графика открывает именно зап�
   await withToken(page);
   await page.goto('/app/#growth');
   await expect(page.locator('#list .ex').first()).toBeVisible();
+  if(await page.locator('#detail').isHidden())await page.locator('#list .ex').first().click(); // на телефоне упражнение открывается отдельным экраном
   const svg=page.locator('#detail #ch');
   await expect(svg.locator('circle.pt,circle.hotp')).not.toHaveCount(0);
   await svg.click();

@@ -23,12 +23,13 @@ for(const [width,height,theme,lang] of [[390,844,'dark','ru'],[1280,800,'light',
         return {left,right,top,bottom};
       }),width>=1024?['.fcard','#fwater','.ux-food-log']:ids);
       if(width>=1024){
-        // На компьютере норма слева и вода справа одной высоты, приёмы пищи под ними во всю ширину.
+        // По макету «Питание · Desktop»: слева норма и под ней приёмы пищи, справа вода и итоги, верх колонок общий.
         const [goal,water,log]=boxes;
         expect(Math.abs(goal.top-water.top)).toBeLessThan(1);
-        expect(Math.abs(goal.bottom-water.bottom)).toBeLessThan(1);
         expect(Math.abs(goal.left-log.left)).toBeLessThan(1);
-        expect(Math.abs(water.right-log.right)).toBeLessThan(1);
+        expect(Math.abs(goal.right-log.right)).toBeLessThan(1);
+        expect(water.left-goal.right).toBeGreaterThanOrEqual(16);
+        expect(water.left-goal.right).toBeLessThanOrEqual(24);
         const gap=log.top-goal.bottom;
         expect(gap).toBeGreaterThanOrEqual(0);
         expect(gap).toBeLessThanOrEqual(24);
