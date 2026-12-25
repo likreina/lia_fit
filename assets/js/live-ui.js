@@ -3,7 +3,6 @@
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
 import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, workoutFacts, e1Row} from './core.js';
-import {FAQ} from './help.js';
 import {readTrainingPreference,trainingPreferenceOp} from './training-preferences.js';
 import {newWorkoutItem} from './workout-patch.js';
 import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from './hold-duration.js';
@@ -109,7 +108,7 @@ const restAuto = () => fallback(pref('autoRest'),ls.get(AKEY)==='1')===true;
 export const STEPS = [1, 1.25, 2.5, 5];
 const stepKey = e => e.ex + '|' + (e.mc || '');
 function stepsMap() { try { return JSON.parse(ls.get(SKEY) || '{}') || {}; } catch (e) { return {}; } }
-// Таблица «снаряд → шаг по умолчанию» (её же показывает справка)
+// Таблица «снаряд → шаг по умолчанию». Та же таблица стоит в «Гиде» (материал 6), совпадение проверяет тест.
 export const STEP_TABLE = [
   ['Штанга, Смит, гакк и жим ногами с блинами', 2.5, 'блины по 1,25 кг с двух сторон'],
   ['Рычажный тренажёр с одной точкой навески', 1.25, 'один блин 1,25 кг'],
@@ -633,9 +632,12 @@ function exHTML(e, i) {
     referenceRow('coach','clip',plans.length?plans:[planAt(0)],units,plans.length?1:Math.max(1,Number(e.plan?.s)||1)),
     referenceRow(lw?.comparable?'comparable':'previous','clock',last,units,1,lw?.date),
   ].join('');
-  // «Как это считается»: объяснение расчёта, план тренера и прошлые подходы
-  const how=advice||past?`<details class="lv-how"${howOpen.has(e)?' open':''}><summary>${esc(tr('Как это считается'))} ›</summary><p>${esc(e.rec?.why||tr(FAQ[0][1]))}</p>${past}</details>`:'';
-  const guideHTML=[planLine(e,info,units),advice,how,recordLine(e,h,selected)].join('');
+  // «Как это считается» под «Совет:» — прямая ссылка на «Совет по весу» в «Гиде».
+  const how=advice?`<button type="button" class="link lvhow" data-help="advice">${esc(tr('Как это считается'))} ›</button>`:'';
+  // Объяснение совета, план тренера и прошлые подходы раскрываются отдельно.
+  const why=e.rec?.why?`<p>${esc(e.rec.why)}</p>`:'';
+  const more=why||past?`<details class="lv-how"${howOpen.has(e)?' open':''}><summary>${esc(tr('План и прошлые подходы'))}</summary>${why}${past}</details>`:'';
+  const guideHTML=[planLine(e,info,units),advice,how,recordLine(e,h,selected),more].join('');
   const variant=`<button type="button" data-var="${i}" class="lv-variant${sub?'':' ghost sm'}" aria-expanded="false" aria-controls="lvvar-${i}">${esc(tr(sub||'Изменить вариант'))}${sub?uxIcon('down'):''}</button>`;
   const amb=e.sets.some(s=>C.ndAmb({...e,w:s.w}));
   const kindAt=si>=0?si:relevant;

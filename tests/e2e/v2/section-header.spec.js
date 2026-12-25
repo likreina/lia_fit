@@ -52,7 +52,7 @@ test('UX-02 A · смена профиля, тема, язык и синхрон
   await page.keyboard.press('Escape');
   await expect(button).toBeFocused();
   await page.locator('#mnb').click();
-  for(const id of ['langsel','bk','impl','helpopen']) await expect(page.locator('#'+id)).toBeVisible();
+  for(const id of ['langsel','bk','impl']) await expect(page.locator('#'+id)).toBeVisible();
   if(await page.locator('#mnp').isVisible()) await page.keyboard.press('Escape');
   await page.locator('#syncSettings').click();
   await expect(page.locator('#sv')).toBeVisible();

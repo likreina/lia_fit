@@ -11,7 +11,7 @@ const $ = selector => document.querySelector(selector);
 const fields = {
   food: {day:'fday'},
   library: {q:'lq',equipment:'leq',level:'llv',done:'ldone'},
-  growth: {q:'q',gym:'gyms'}, journal: {startDate:'jf',endDate:'jt'}, recipes: {q:'rq'},
+  growth: {q:'q',gym:'gyms'}, journal: {startDate:'jf',endDate:'jt'}, recipes: {q:'rq'}, guide: {q:'gq'},
 };
 const mobile = matchMedia('(max-width:599px)');
 const desktop = matchMedia('(min-width:1024px)');
@@ -136,7 +136,8 @@ export function createShell(app) {
   function layout(t,group) {
     activeGroup = group;
     const active = $('[data-grp="'+group+'"]');
-    if (desktop.matches) active.after(sub);
+    // У «Гида» нет своей вкладки: шапка раздела скрыта стилями guide.css.
+    if (desktop.matches && active) active.after(sub);
     else head.append(sub);
     const p = params(), workout = t==='journal'&&p.has('workout')&&!$('#workoutCard').hidden;
     const splitWorkout = workout && desktop.matches && calendarJournal();
@@ -183,7 +184,7 @@ export function createShell(app) {
     placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
-    const section = active.textContent.trim();
+    const section = active ? active.textContent.trim() : '';
     // У тренировок название подраздела стоит заголовком на всех ширинах (макет «Журнал · iPhone»).
     // По макетам «Программы» и «Упражнения» на телефоне озаглавлены «Тренировки», на компьютере — своим названием без надзаголовка.
     const plain = t==='program' || t==='library';
@@ -601,7 +602,7 @@ export function createShell(app) {
     };
     // После обработчика меню фокус уже на видимой кнопке «⋯».
     $('#routeMenu').addEventListener('click',e=>{
-      if(e.target.closest('#routeHelp')) $('#helpopen').click();
+      if(e.target.closest('#routeHelp')) location.hash='guide';
       if(e.target.closest('#routeTheme')) $('#thm').click();
       if(e.target.closest('#routeCloseWorkout')) closeJournalCard();
     });

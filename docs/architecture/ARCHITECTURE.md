@@ -13,7 +13,8 @@
 | Правка тренировки вручную | `v2/manual-workout-pane.js`, `v2/manual-workout-draft.js`, `v2/manual-workout-rows.js`, `v2/manual-workout-submission.js`, `v2/manual-workout-save.js`, `v2/manual-workout-edit.js`, `v2/workout-edit-diff.js`, `workout-patch.js` | Строки, подписи и события формы, снимок для правки отдельных полей без потери подходов, предпросмотр, валидация, отправка формы и локальный черновик; открытие формы, применение операции записи и маршруты остаются в `app.js` |
 | Диалоги и обновление | `v2/dialog-lifecycle.js`, `v2/change-preview.js`, `sw-update-ui.js` | Фокус, блокировка фона и закрытие окна; предпросмотр изменений и защита от повторного применения; обновление после явного действия и без прерывания тренировки или черновика |
 | Расчёты (без DOM) | `core.js`, `session.js`, `program.js`, `nutrition.js`, `muscles.js`, `cycle.js`, `summary.js`, `health.js` | Формулы, модели, миграции — покрыты модульными тестами |
-| Экраны | `program-ui.js`, `live-ui.js`, `activity-ui.js`, `sport-ui.js`, `wellness-ui.js`, `recipes-ui.js`, `profile-ui.js`, `onboard.js`, `help.js`, `diary-ui.js` | Разметка и обработчики разделов |
+| Экраны | `program-ui.js`, `live-ui.js`, `activity-ui.js`, `sport-ui.js`, `wellness-ui.js`, `recipes-ui.js`, `profile-ui.js`, `onboard.js`, `guide-ui.js`, `diary-ui.js` | Разметка и обработчики разделов |
+| Тексты и схемы «Гида» | `guide/content-{ru,en,de}.js`, `assets/img/guide/` | Собираются из файлов владельца (`scripts/guide-content.mjs`) и листов Figma (`scripts/guide-illustrations.py`), руками не правятся |
 | Сервисы | `github.js`, `vault.js`, `profiles.js`, `i18n.js`, `offood.js`, `gymfind.js`, `readers.js` | API, шифрование, профили, перевод, внешние справочники, чтение файлов |
 | Справочники | `catalog.js`, `technique.js`, `recipes-db.js`, `machines.js`, `allergens.js` | Упражнения, техника, рецепты, тренажёры |
 | Стили | `assets/css/tokens.css`, `main.css`, `landing.css` | Токены, компоненты, лендинг |
