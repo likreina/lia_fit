@@ -257,6 +257,7 @@ test('цифры в тексте пропорциональные (без «ды
   await expect(page.locator('#sub')).toBeVisible();
   expect(await page.locator('#sub').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
   await page.goto('/app/#growth');
+  if(await page.locator('#detail').isHidden())await page.locator('#list .ex').first().click(); // на телефоне упражнение открывается отдельным экраном
   await expect(page.locator('#detail td.n').first()).toBeVisible();
   expect(await page.locator('#detail td.n').first().evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('tabular-nums');
 });

@@ -8,6 +8,9 @@
 import {readFile, readdir} from 'node:fs/promises';
 import {join, relative, sep} from 'node:path';
 
+// Знак STREBIVO из assets/icons/icon.svg: страница 404 не грузит внешних файлов.
+const LOGO = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#d62d20"/><g fill="none" stroke="#fff" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"><path d="M108 348 L204 252 L268 308 L396 180"/><path d="M300 172 H404 V276"/></g></svg>';
+
 export const SEO = JSON.parse(await readFile(new URL('../seo.json', import.meta.url), 'utf8'));
 
 // Атрибуты тега: <link rel="alternate" hreflang="en" href="…"> → {rel, hreflang, href}
@@ -109,29 +112,37 @@ export function notFoundHtml({home}) {
 /* значения — из assets/css/tokens.css (--bg, --ink, --mute, --acc-ink): страница не грузит внешних файлов */
 :root{color-scheme:light dark;--fg:light-dark(#111,#f5f5f5);--mut:light-dark(#5c5c5c,#aaa);--bg:light-dark(#f5f5f5,#101010);--acc:light-dark(#c42a1e,#f0473a);--cta:#d92d20;--faint:light-dark(#e2e2e2,#333)}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif}
-main{max-width:393px;min-height:100vh;box-sizing:border-box;margin:0 auto;padding:48px 24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+body{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+.logo{display:flex;align-items:center;gap:8px;padding:20px 28px;color:var(--fg);line-height:28px;text-decoration:none}
+.logo svg{width:28px;height:28px}
+main{align-self:center;justify-self:center;box-sizing:border-box;width:100%;max-width:432px;padding:24px;text-align:center}
+footer{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;padding:16px 24px;font-size:14px;text-align:center}
 .code{margin:0;font-size:96px;line-height:1.1;font-weight:800;color:var(--faint)}
 h1{font-size:26px;line-height:1.25;margin:16px 0}
 p{margin:0 0 12px;color:var(--mut)}
-p[lang]{margin:24px 0 0}
+footer p{margin:0;line-height:44px}
+footer a{display:inline-block;margin-left:8px}
 a{color:var(--acc);font-weight:600;display:block;min-height:44px;line-height:44px}
 .btn{min-height:48px;line-height:48px;border-radius:6px;margin-top:8px;text-decoration:none}
 .main{margin-top:16px;background:var(--cta);color:#fff}
 .second{border:1px solid var(--fg);color:var(--fg)}
+@media (min-width:600px){.acts{display:flex;justify-content:center;gap:12px;margin-top:16px}.acts .btn{margin:0;padding:0 18px}}
+@media (max-width:599px){main{max-width:393px}footer{display:block}footer p{line-height:20px;padding-top:12px}footer a{display:block;margin:0}}
 </style>
 </head>
 <body>
+<a class="logo" href="${xml(home)}">${LOGO}STREBIVO</a>
 <main>
 <p class="code" aria-hidden="true">404</p>
 <h1>Такой страницы нет</h1>
 <p>Возможно, ссылка устарела или в адресе опечатка. Твои записи на месте — они хранятся на этом устройстве.</p>
-<a class="btn main" href="${xml(home + 'app/')}">Открыть дневник</a>
-<a class="btn second" href="${xml(home)}">На главную</a>
-<p lang="en">This page does not exist. The address may have changed.</p>
-${a(home + 'en/', 'Go to the home page')}
-<p lang="de">Diese Seite gibt es nicht. Vielleicht hat sich die Adresse geändert.</p>
-${a(home + 'de/', 'Zur Startseite')}
+<div class="acts"><a class="btn main" href="${xml(home + 'app/')}">Открыть дневник</a>
+<a class="btn second" href="${xml(home)}">На главную</a></div>
 </main>
+<footer>
+<p lang="en">This page does not exist. ${a(home + 'en/', 'Go to the home page')}</p>
+<p lang="de">Diese Seite gibt es nicht. ${a(home + 'de/', 'Zur Startseite')}</p>
+</footer>
 </body>
 </html>
 `;

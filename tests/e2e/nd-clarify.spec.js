@@ -1,6 +1,6 @@
 // П-10 · Групповое уточнение числа гантелей: предпросмотр с конкретными записями, одна операция, безопасная отмена.
 // Данные выдуманные.
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openStrengthList} from './fixtures.js';
 
 const ex = 'Болгарские выпады';
 const rows = [
@@ -14,6 +14,7 @@ test('П-10 · «Все — две гантели»: предпросмотр н
   await withToken(page);
   await page.goto('/app/#growth');
   await expect(page.locator('#st')).toContainText('Сохранено');
+  await openStrengthList(page);
   await page.locator('#list .ex', {hasText: ex}).first().click();
   const puts = repo.puts.length;
   await page.locator('#detail [data-ndall="2"]').click();
@@ -39,6 +40,7 @@ test('уточнение одной старой записи не угадыв�
   repo.data.workouts=data;
   await withToken(page);
   await page.goto('/app/#growth');
+  await openStrengthList(page);
   await page.locator('#list .ex', {hasText: ex}).first().click();
   await page.locator('#detail [data-ie="n1"]').click();
   const edit=page.locator('#iev');
@@ -137,6 +139,7 @@ for (const item of [
   await page.goto('/app/#growth');
   await expect(page.locator('#st')).toContainText('Сохранено');
   const n=repo.puts.length;
+  await openStrengthList(page);
   await page.locator('#list .ex',{hasText:item.ex}).first().click();
   for(const nd of [1,2])await expect(page.locator('#detail [data-ndall="'+nd+'"]')).toBeVisible();
   expect(repo.data.workouts).toEqual(before);

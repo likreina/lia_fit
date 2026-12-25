@@ -1,4 +1,4 @@
-import {test, expect} from './fixtures.js';
+import {test, expect, openStrengthList} from './fixtures.js';
 
 test.describe('техника упражнений', () => {
   test.beforeEach(async ({page})=>{
@@ -50,6 +50,7 @@ test.describe('техника упражнений', () => {
 
   test('своё видео техники сохраняется на устройстве и удаляется', async ({page, repo, errors}) => {
     await page.goto('/app/#growth');
+    await openStrengthList(page);
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     await page.locator('#detail [data-tq]').click();
     await expect(page.locator('#tqv')).toBeVisible();

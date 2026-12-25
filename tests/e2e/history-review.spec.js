@@ -1,5 +1,5 @@
 // A1.1 — только синтетический дневник, API GitHub подменяется фикстурой.
-import {test,expect,withToken,chooseGrowth} from './fixtures.js';
+import {test,expect,withToken,chooseGrowth, openStrengthList} from './fixtures.js';
 const ex='Болгарские выпады';
 const diary=n=>Array.from({length:n},(_,i)=>({
   id:'history-'+i,date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),gym:'QA',
@@ -92,6 +92,7 @@ test('A1.1: смешанный формат подходов открывает 
   expect(repo.data.workouts).toEqual(source);
   await page.goto('/app/#growth');
   await chooseGrowth(page,'all');
+  await openStrengthList(page);
   await page.locator('#list .ex',{hasText:ex}).first().click();
   await expect(page.locator('#detail [data-ndall]')).toHaveCount(0);
   expect(repo.puts).toHaveLength(0);
