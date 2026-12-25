@@ -128,7 +128,13 @@ test('F2 · облако изменили на другом устройстве
   await expect(page.locator('#st')).toContainText('Копия не отправлена');
   await openProfileActions(page);
   await page.locator('#impundo').click();
-  await expect.poll(async () => { await page.evaluate(() => dispatchEvent(new Event('online'))); return page.locator('#st').textContent(); }).toContain('Сохранено');
+  // сначала читаем статус, потом подталкиваем отправку: «online» сразу ставит «Синхронизация…»,
+  // и чтение сразу после события не видит «Сохранено», даже когда всё уже отправлено
+  await expect.poll(() => page.evaluate(() => {
+    const status = document.querySelector('#st').textContent;
+    if (!status.includes('Сохранено')) dispatchEvent(new Event('online'));
+    return status;
+  })).toContain('Сохранено');
   expect(repo.data.workouts.some(w => w.id === 'other')).toBe(true);
   expect(repo.data.workouts.some(w => w.id === 'b1')).toBe(false);
 });
