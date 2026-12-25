@@ -102,7 +102,7 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
 .gd-related .gd-cardtext b { font-size:var(--gd-fs-15); }
 .gd-related .gd-cardtext small { font-size:var(--gd-fs-13); line-height:18px; }
 .gd .gd-doctor { color:var(--mute); font-size:var(--gd-fs-13); line-height:18px; }
-.gd-pages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:8px; }
+.gd-pages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:8px; }
 .gd .gd-pages a { display:flex; flex-direction:column; gap:2px; min-block-size:64px; padding:12px 16px; border-radius:var(--rl); background:var(--card); }
 .gd-pages span { color:var(--acc-ink); font-family:var(--text); font-weight:600; font-size:var(--gd-fs-13); line-height:18px; }
 .gd-pages b { font-family:var(--text); font-weight:600; font-size:var(--gd-fs-15); line-height:22px; }
