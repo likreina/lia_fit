@@ -4,7 +4,8 @@ body { padding-inline-start:calc(var(--rail) + env(safe-area-inset-left)); paddi
 #dock { position:relative; z-index:8; pointer-events:none; }
 @media(max-width:599px) {
   body { height:100dvh; display:flex; flex-direction:column; }
-  #appView { flex:1; min-height:0; overflow:auto; scroll-padding-block:110px 16px; }
+  /* Скрытый текст для скринридера отсчитывается от этой панели, иначе страница прокручивается в пустоту под ней. */
+  #appView { position:relative; flex:1; min-height:0; overflow:auto; scroll-padding-block:110px 16px; }
   /* Off-screen accessible text must not extend the document beyond the scrolling pane. */
   #appView span.sr { inset-block-start:0; }
   #dock { flex:none; }
@@ -42,7 +43,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 .tabs { background:var(--card); color:var(--ink); }
 .rail { display:flex; align-items:stretch; }
 .rail > a, .hact > a[data-grp] { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--mute); text-decoration:none; border-radius:var(--r); }
-.rail > a[aria-current=page], .hact > a[aria-current=page] { color:var(--link); background:var(--fox-soft); font-weight:600; }
+.rail > a[aria-current=page], .hact > a[aria-current=page] { color:var(--ink); background:var(--fox-soft); font-weight:600; }
 .rail .ti, .hact .ti { width:22px; height:22px; flex:none; }
 .rail a:focus-visible { outline-offset:-3px; }
 .hact > a[data-grp] { width:44px; justify-content:center; }
@@ -106,7 +107,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
   .rail > a { flex:1 1 auto; flex-direction:column; justify-content:center; min-width:44px; min-height:var(--dock); gap:2px; padding:4px 1px; font-size:var(--nav-label); line-height:20px; }
   .rail > a span { text-align:center; overflow-wrap:anywhere; }
   .rail > a .ti { width:24px; height:24px; }
-  .rail > a[aria-current=page] { color:var(--ink); background:transparent; font-weight:600; }
+  .rail > a[aria-current=page] { color:var(--act); background:transparent; font-weight:600; }
   .rail > a[aria-current=page] .ti { color:var(--acc-ink); }
   .rail > .sbrand, .rail > .sfoot { display:none; }
 }
@@ -150,7 +151,7 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
   .rail { flex-direction:column; min-height:100%; gap:8px; }
   .rail > a[aria-current=page] { color:var(--ink); background:var(--card2); border-color:transparent; font-weight:600; }
   .rail > a[aria-current=page] .ti { color:var(--acc-ink); }
-  .rail > a { flex:none; flex-direction:row; gap:12px; padding:0 16px; justify-content:start; font-size:var(--nav-label); }
+  .rail > a { flex:none; flex-direction:row; gap:12px; padding:0 16px; justify-content:start; font-size:var(--nav-label); color:var(--ink); }
   .rail .sbrand { display:flex; }
   .rail .sfoot { display:flex; flex-direction:column; margin-top:auto; border-top:1px solid var(--line); padding-top:12px; }
   .rail .sfoot:empty { display:none; }

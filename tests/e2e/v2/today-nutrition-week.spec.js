@@ -18,6 +18,10 @@ test('UX03 food-only Today shows fixed weekly nutrition and measured weight chan
   await expect(week.locator('dd.note')).toHaveText('учтено дней: 2 из 3');
   await expect(page.locator('.today-weight-change')).toContainText('−0,5 кг');
   await expect(page.locator('.today-week #today-week-title')).toHaveCount(0);
+  // Каждый показатель в своей карточке, пояснение под значением, а не вплотную к соседнему.
+  const cards=await week.locator('dl > div').evaluateAll(els=>els.map(e=>{const q=e.getBoundingClientRect();return {x:q.x,y:q.y,b:q.bottom}}));
+  expect(cards).toHaveLength(3);
+  for(let i=1;i<3;i++){expect(cards[i].x).toBe(cards[0].x);expect(cards[i].y).toBeGreaterThanOrEqual(cards[i-1].b+8);}
   expect(await week.locator('dd').evaluateAll(cells=>cells.every(el=>el.scrollWidth<=el.clientWidth+1))).toBe(true);
   expect(repo.puts).toEqual([]);
   expect(errors).toEqual([]);
