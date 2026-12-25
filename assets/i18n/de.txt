@@ -4983,3 +4983,25 @@ E-Mail oder Passwort ist falsch.
 Deine Sitzung ist abgelaufen. Melde dich erneut an.
 Die Datenbank ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut.
 Warte auf die Bot-Prüfung und tippe noch einmal auf „Anmelden“.
+Passwort anzeigen
+Anmelden und dein Tagebuch öffnen
+Beim Konto anmelden
+Bei deinem Tagebuch anmelden
+Tagebuch übertragen
+Gib E-Mail und Passwort ein.
+Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Es gibt keine Registrierung: anmelden kann sich nur, wem das Tagebuch gehört.
+Nach der Anmeldung auf einem neuen Gerät brauchst du den Wiederherstellungscode, den du beim Übertragen notiert hast.
+Der Code besteht aus 8 Gruppen mit je 4 Zeichen. Falls er fehlt, öffne „Konto“ auf einem Gerät, auf dem du schon angemeldet bist, und tippe auf „Neuer Wiederherstellungscode“.
+1RM-Rechner: Maximalkraft aus Gewicht und Wiederholungen – STREBIVO
+Gib Arbeitsgewicht und Wiederholungen ein: Der Rechner schätzt dein 1RM nach Brzycki und die Gewichte für 1–10 Wiederholungen. Kostenlos, ohne Anmeldung.
+1RM-Rechner (Einer-Maximum)
+Gib das Gewicht deines Satzes und die Zahl der Wiederholungen ein.
+Geschätztes Maximum, kg
+Gib ein Gewicht über null und 1 bis 10 Wiederholungen ein.
+Gewichte für andere Wiederholungszahlen
+Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Dieselbe wie im STREBIVO-Tagebuch.
+Es zählen Sätze bis 10 Wiederholungen: Bei längeren Sätzen überschätzen Formeln das Maximum deutlich.
+Das ist eine Schätzung, kein gemessenes Maximum. Teste schwere Gewichte nur mit Sicherung.
+Nicht mehr von Hand rechnen
+Trag deine Sätze ein: Das Tagebuch schätzt das Maximum je Übung und zeigt, wie es wächst.
+Startseite

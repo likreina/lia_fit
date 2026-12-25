@@ -922,6 +922,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #bento .firstrun p { margin:0 0 var(--s1,8px); color:var(--mute); }
 #bento .firstrun ul { list-style:none; margin:0; padding:0; inline-size:100%; display:grid; gap:var(--s1,8px); }
 #bento .firstrun li { display:grid; }
+#bento .firstrun .fr-signin { min-height:var(--tap,44px); margin-block-end:var(--s1,8px); }
 #bento .firstrun li button { display:grid; grid-template-columns:minmax(0,1fr) auto; justify-items:start; align-content:center; column-gap:var(--s1,8px); min-height:var(--tap,44px); padding:var(--s1,8px) var(--s2,16px); border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--ink); text-align:start; white-space:normal; }
 #bento .firstrun li button.primary { background:var(--acc); color:var(--on-acc); }
 #bento .firstrun .fr-t { grid-column:1; font-weight:600; }

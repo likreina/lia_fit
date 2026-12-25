@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="../assets/css/v2/device-erase-sheet.css">
 <link rel="stylesheet" href="../assets/css/v2/shell.css">
 <link rel="stylesheet" href="../assets/css/v2/wellness-sections.css">
+<link rel="stylesheet" href="../assets/css/v2/account.css">
 <link rel="stylesheet" href="../assets/css/v2/live-workout.css">
 <link rel="stylesheet" href="../assets/css/v2/today-plan-sheet.css">
 <link rel="stylesheet" href="../assets/css/v2/share-sheet.css">
@@ -455,7 +456,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <a class="panel gd-pfrow" id="pfGuide" href="#guide"><span>Гид</span><span aria-hidden="true">›</span></a>
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
-  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
+  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button> <button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
 </div></section>
 <section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
@@ -628,13 +629,16 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="note" id="accrow" hidden><button type="button" class="ghost" id="accopen">Перенести дневник в аккаунт</button></p>
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button class="quiet" type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
-<div class="ov" id="acv" role="dialog" aria-modal="true" aria-labelledby="acvt"><form class="dlg" id="acform" style="max-width:520px" novalidate>
+<div class="ov" id="acv" role="dialog" aria-modal="true" aria-labelledby="acvt"><form class="dlg" id="acform" novalidate>
+  <img class="aclogo" src="../assets/icons/icon.svg" alt="">
   <div class="dlghead"><h2 id="acvt" tabindex="-1">Аккаунт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="acin">
-    <p class="note">Регистрации нет: войти может только владелец дневника.</p>
+    <p class="note">Войди, чтобы открыть свой дневник на этом устройстве. Регистрации нет: входит только владелец дневника.</p>
     <label class="f">Почта<input id="acmail" type="email" autocomplete="username"></label>
-    <label class="f" style="margin-top:12px">Пароль<input id="acpass" type="password" autocomplete="current-password"></label>
+    <label class="f" style="margin-top:12px">Пароль<input id="acpass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
+    <label class="fdonly" style="margin-top:12px"><input type="checkbox" id="acshow"> Показать пароль</label>
     <div id="accaptcha"></div>
+    <p class="note">После входа на новом устройстве понадобится код восстановления, записанный при переносе дневника.</p>
   </div>
   <p class="note" id="acwho" translate="no"></p>
   <div id="acmove"><p class="note">Дневник скопируется в аккаунт, и ключ GitHub больше не понадобится. Старый файл останется как есть. Фото и видео прогресса хранятся только в этом браузере и не переносятся.</p></div>
@@ -644,7 +648,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <label class="fdonly"><input type="checkbox" id="acsaved"> Код записан</label>
   </div>
   <div id="acunlock"><p class="note">В аккаунте уже есть дневник. Введи код восстановления, чтобы открыть его на этом устройстве.</p>
-    <label class="f">Код восстановления<input id="ackey" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div>
+    <label class="f">Код восстановления<input id="ackey" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <p class="note">Код состоит из 8 групп по 4 знака. Если его нет, открой «Аккаунт» на устройстве, где вход уже выполнен, и нажми «Новый код восстановления».</p></div>
   <div id="acon"><p class="note">Дневник хранится в аккаунте и синхронизируется сам.</p></div>
   <p class="note flag" id="acmsg" role="alert"></p>
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="acout" class="ghost">Выйти</button><span class="acts"><button type="button" id="acnew" class="quiet">Новый код восстановления</button><button class="primary" type="submit" id="acgo">Войти</button></span></div>
