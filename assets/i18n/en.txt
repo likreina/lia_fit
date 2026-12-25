@@ -726,6 +726,7 @@ Check the weight — in kilograms.
 Check the year of birth
 Check the year of birth.
 Check the program
+Check the body fat percentage.
 Check the height — in centimeters.
 Program
 Program “{0}” completed —

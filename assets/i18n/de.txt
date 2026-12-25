@@ -726,6 +726,7 @@ Prüfe das Gewicht — in Kilogramm.
 Prüfe das Geburtsjahr
 Prüfe das Geburtsjahr.
 Prüfe das Programm
+Prüfe den Körperfettanteil.
 Prüfe die Größe — in Zentimetern.
 Programm
 Programm „{0}“ abgeschlossen —
