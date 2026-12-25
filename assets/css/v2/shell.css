@@ -696,7 +696,7 @@ html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
   html[data-tab=progress] #today-date { font-size:var(--caption); }
   html[data-tab=progress] #tab-progress, html[data-tab=progress] #sectionHead { padding-inline:var(--s2); }
   html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionRow { flex-wrap:wrap; }
-  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) .sectionHeading { flex:1 0 100%; }
+  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden]) select) .sectionHeading { flex:1 0 100%; }
   html[data-tab=progress] #sectionSport:not([hidden]) { flex:1; min-width:0; }
   html[data-tab=progress] #sectionSport :is(select,button) { width:100%; }
   html[data-tab=progress] #sectionSport:not([hidden]) ~ #todayMore { margin-inline-start:0; }

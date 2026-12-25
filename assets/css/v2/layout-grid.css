@@ -392,3 +392,11 @@ html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #c
   #appView #overview-analytics .pvo-scoreboard > div { padding-inline:12px; }
 }
 @media (max-width:359px) { #appView #tab-muscles #mmode button { padding-inline:4px; font-size:var(--fs-13); white-space:normal; line-height:16px; } }
+
+/* Первый запуск: справа ещё нечего показать, поэтому карточки занимают всю ширину, а не оставляют пустую колонку. */
+@media (min-width:1024px) {
+  #appView #bento:has(.firstrun):not(:has(> .today-aside > *)) { grid-template-columns:minmax(0,1fr); }
+  #appView #bento:has(.firstrun):not(:has(> .today-aside > *)) > .today-main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  #appView #bento:has(.firstrun):not(:has(> .today-aside > *)) > .today-main > #ovtoday { grid-column:1/-1; }
+  #appView #bento .firstrun ul { max-inline-size:720px; }
+}
