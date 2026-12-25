@@ -34,6 +34,8 @@ export function bindProfileHeader({query:$,setHTML,ensureProfileRoute,ls,RM,flas
       positionProfileActions();menuTrigger.setAttribute('aria-expanded','true')});
     mnp.addEventListener('toggle',e=>{if(e.newState==='closed')menuTrigger.setAttribute('aria-expanded','false')});
     mnp.addEventListener('click',e=>{if(e.target.closest('.mi:not(.mlang)'))setTimeout(()=>mnp.hidePopover(),0)});
+    // На низком экране меню прокручивается. Firefox не докручивает пункт, видимый наполовину, поэтому показываем его целиком сами.
+    mnp.addEventListener('focusin',e=>e.target.closest('.mi')?.scrollIntoView({block:'nearest'}));
     addEventListener('resize',()=>{try{mnp.hidePopover()}catch(e){}})}
   else{mnp.removeAttribute('popover');mnp.hidden=true;menuTrigger.onclick=()=>{mnp.hidden=!mnp.hidden;positionProfileActions();mnp.style.zIndex=40}}
 

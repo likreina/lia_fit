@@ -13,7 +13,7 @@
   --acc:#d62d20;--acc2:light-dark(#b8241a,#e5463a);--on-acc:#fff;--acc-ink:light-dark(#c42a1e,#f0473a);
   --acc-lt:#f0473a;
   /* уровень цвета «действие в тексте»: обычный текст; красным пишутся только ошибки и удаление */
-  --link:var(--ink);
+  --link:var(--ink);--act:var(--acc-ink);
   --fox:var(--ink);--fox-soft:light-dark(#f4f4f4,#1a1a1a);
   --plum:var(--ink);--ok:light-dark(#1f7a3a,#48b68a);--up:var(--ok);--down:var(--mute);
   --soft:light-dark(#f4f4f4,#1a1a1a);--glass:var(--bg);

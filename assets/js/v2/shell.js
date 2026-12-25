@@ -29,6 +29,16 @@ const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 const MORE = '<svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg>';
 export function createShell(app) {
   const head = $('#sectionHead'), sub = $('#subnav');
+  // Сжатая шапка ниже полной. Разницу держит отступ, поэтому страница под ней не прыгает при прокрутке.
+  // Пока отступ считается, браузер не должен подправлять прокрутку сам: иначе она уезжает на эту разницу.
+  const setCompact = on => {
+    if (head.classList.contains('compact') === on) return;
+    const views = [document.documentElement, $('#appView')], full = head.offsetHeight;
+    for (const view of views) view.style.overflowAnchor = 'none';
+    head.classList.toggle('compact', on);
+    if (on) head.parentElement.style.setProperty('--head-slack', Math.max(0, full - head.offsetHeight) + 'px');
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const view of views) view.style.overflowAnchor = ''; }));
+  };
   const subLinks = $('#subw');
   const title = $('#sectionTitle'), leave = $('#leave'), stack = [], initial = new WeakMap();
   let address = '', restoring = false, activeGroup, pendingExit, technique = '', lastY = 0;
@@ -372,7 +382,7 @@ export function createShell(app) {
     if (p.get('form')==='workout'&&!$('#ov').classList.contains('on')) app.openEd(null);
     requestAnimationFrame(()=>{
       if (stack.length) return;
-      if (!first || y) head.classList.toggle('compact',y>60);
+      if (!first || y) setCompact(y>60);
       if (!first) {
         const returning=t==='journal'&&!p.has('workout')&&prev.startsWith('#journal?')&&new URLSearchParams(prev.split('?')[1]).has('workout');
         const row=returning&&locateJournalRow(history.state?.opener);
@@ -500,6 +510,8 @@ export function createShell(app) {
     leave.showModal();
   }
   leave.addEventListener('close',()=>{
+    // Событие приходит с задержкой. Если окно уже открыли снова, оно относится к прошлому показу и не должно стирать новый выход.
+    if(leave.open) return;
     if(leave.returnValue==='leave') pendingExit?.();
     pendingExit=null;
   });
@@ -610,7 +622,7 @@ export function createShell(app) {
     });
     $('#syncSettings').onclick=()=>$('#st').click();
     const scroll=()=>{
-      head.classList.toggle('compact',position()>60);
+      setCompact(position()>60);
       if(Math.abs(position()-lastY)>1){lastY=position();remember()}
     };
     addEventListener('scroll',scroll,{passive:true});

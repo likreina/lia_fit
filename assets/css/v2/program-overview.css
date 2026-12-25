@@ -109,7 +109,7 @@ html[lang=ru] #main .gprog .pgtiles dt { text-transform:lowercase; }
 #main .pgtiles dd.up { color:var(--up); }
 #main .pg-growth .pg-growth-bar i { background:var(--up); }
 .pg-more { justify-self:start; min-height:var(--tap); padding:0; border:0; background:none; color:var(--link); font-weight:600; font-size:var(--body); cursor:pointer; }
-.pg-more .pg-more-w { display:none; }
+.pg-more .pg-more-w { display:none; color:var(--mute); font-weight:400; }
 .gprog .pg-x-phone { display:none; }
 .gprog .pg-all > .pg-x-phone { display:revert; }
 #main .gprog .pgrx.pg-all > .pg-x-phone { display:block; }

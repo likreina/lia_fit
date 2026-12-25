@@ -2,6 +2,8 @@
 // загружаем в фоне — запуск не ждёт сеть, новый текст виден со следующего открытия.
 // Без базы и без сети всё работает на текстах из словарей.
 import {SUPABASE} from './supabase-config.js';
+import {refreshItems} from './content-items.js';
+import {hit} from './hit.js';
 
 const KEY = 'lia_content';
 
@@ -19,8 +21,11 @@ export function group(list) {
 }
 
 export async function refresh({url, key} = SUPABASE, {fetch: f = globalThis.fetch, storage = globalThis.localStorage} = {}) {
-  // на локальном сервере и в тестах в сеть не ходим
-  if (!url || !key || /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || '')) return;
+  // на локальном сервере и в тестах в сеть не ходим (в мобильном приложении адрес тоже localhost, но не http:)
+  const at = globalThis.location;
+  if (!url || !key || (at?.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(at.hostname))) return;
+  await hit({url, key}, {fetch: f, storage});
+  await refreshItems({url, key}, {fetch: f, storage});
   try {
     const r = await f(url + '/rest/v1/content_overrides?select=key,lang,value&order=key,lang&limit=1000', {headers: {apikey: key}, cache: 'no-store'});
     if (r.ok) storage.setItem(KEY, JSON.stringify(group(await r.json())));

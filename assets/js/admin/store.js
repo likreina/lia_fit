@@ -27,16 +27,40 @@ export function supabaseStore({url, key, fetch, auth}) {
     async reset(k, lang) {
       await request(cfg, at(k, lang), {method: 'DELETE', token: await auth.token(), prefer: 'return=minimal'});
     },
+    loadItems: () => request(cfg, '/rest/v1/content_items?select=kind,id,data,hidden&order=kind,id&limit=1000', {method: 'GET'}),
+    async saveItem(row) {
+      await request(cfg, '/rest/v1/content_items?on_conflict=kind,id',
+        {token: await auth.token(), prefer: 'resolution=merge-duplicates,return=minimal', body: row});
+    },
+    async uploadImage(name, blob) {
+      const r = await (fetch || globalThis.fetch)(`${url}/storage/v1/object/content/${name}`,
+        {method: 'POST', headers: {apikey: key, Authorization: 'Bearer ' + await auth.token(), 'Content-Type': 'image/webp'}, body: blob});
+      if (!r.ok) throw fail('upload_failed', r.status);
+    },
+    async stats() {
+      return request(cfg, '/rest/v1/page_hits?select=day,site,page,views,visitors&order=day.desc&limit=400', {method: 'GET', token: await auth.token()});
+    },
+    async removeItem(kind, id) {
+      await request(cfg, `/rest/v1/content_items?kind=eq.${kind}&id=eq.${encodeURIComponent(id)}`,
+        {method: 'DELETE', token: await auth.token(), prefer: 'return=minimal'});
+    },
   };
 }
 
 export function localStore(storage) {
+  const ITEMS = 'lia_admin_items';
+  const items = () => { try { return JSON.parse(storage.getItem(ITEMS)) || []; } catch (e) { return []; } };
+  const others = (kind, id) => items().filter(r => r.kind !== kind || r.id !== id);
+  const keep = v => { try { storage.setItem(ITEMS, JSON.stringify(v)); } catch (e) { throw fail('storage_full'); } };
   const NAME = 'lia_admin_draft';
   const read = () => { try { return JSON.parse(storage.getItem(NAME)) || {}; } catch (e) { return {}; } };
   const write = m => { try { storage.setItem(NAME, JSON.stringify(m)); } catch (e) { throw fail('storage_full'); } };
   return {
     isAdmin: async () => true,
     load: async () => read(),
+    loadItems: async () => items(),
+    saveItem: async row => keep([...others(row.kind, row.id), row]),
+    removeItem: async (kind, id) => keep(others(kind, id)),
     async save(k, lang, value) { const m = read(); (m[k] ||= {})[lang] = value; write(m); },
     async reset(k, lang) {
       const m = read();
