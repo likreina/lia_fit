@@ -140,6 +140,8 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     if (!enabled) return;
     $('#accrow').hidden = false;
     if (on) $('#accopen').textContent = tr('Аккаунт');
+    // без ключа GitHub переносить нечего: это просто вход
+    else if (!getPersistence().token) $('#accopen').textContent = tr('Войти в аккаунт');
     $('#accopen').onclick = () => { closeOv($('#sv')); open(); };
     $('#acform').addEventListener('submit', e => { e.preventDefault(); run(act[step]); });
     $('#acshow').onchange = e => { $('#acpass').type = e.target.checked ? 'text' : 'password'; };
@@ -150,6 +152,7 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
 
   return {
     on, open, bind,
+    offered: () => enabled && !on && !getPersistence()?.token,
     remote: on ? {getRemote: account.getRemote, putRemote: account.putRemote, tokenKey: DK,
       messages: {auth: 'Войди в аккаунт снова. Изменения пока на устройстве.', offline: 'Сохранено на устройстве. Аккаунт недоступен.'}} : null,
   };

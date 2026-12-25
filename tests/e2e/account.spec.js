@@ -92,3 +92,14 @@ test('без переноса приложение синхронизирует�
   await expect(page.locator('#tk')).toBeVisible();
   await expect(page.locator('#accopen')).toBeVisible();
 });
+
+test('новое устройство без ключа GitHub: на главной вход в аккаунт, про GitHub ни слова', async ({page, repo, errors}) => {
+  await supabase(page);
+  repo.status = 404; // закрытый репозиторий для человека без ключа
+  await page.addInitScript(() => localStorage.setItem('lia_onb', 'later'));
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('Только на этом устройстве');
+  await expect(page.locator('body')).not.toContainText('дай ключу доступ');
+  await page.locator('[data-qa="sign-in"]').click();
+  await expect(page.locator('#acmail')).toBeVisible();
+});

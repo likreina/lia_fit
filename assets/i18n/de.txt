@@ -4984,3 +4984,5 @@ Deine Sitzung ist abgelaufen. Melde dich erneut an.
 Die Datenbank ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut.
 Warte auf die Bot-Prüfung und tippe noch einmal auf „Anmelden“.
 Passwort anzeigen
+Anmelden und dein Tagebuch öffnen
+Beim Konto anmelden
