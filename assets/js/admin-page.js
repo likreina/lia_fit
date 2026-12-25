@@ -3,6 +3,8 @@ import {catalog, lines, search, problem, show, LANG_CODES} from './admin/overrid
 import {supabaseStore, localStore} from './admin/store.js';
 import {SUPABASE, TURNSTILE_SITEKEY} from './supabase-config.js';
 import {explain as explainLogin, captchaGate} from './admin/login.js';
+import {initItems, showItems} from './admin/items-ui.js';
+import {showStats} from './admin/stats-ui.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -26,8 +28,11 @@ const captchaFailed = () => {
   captchaState = 'failed'; captchaToken = '';
   $('loginMsg').textContent = 'Проверка от ботов не загрузилась. Можно попробовать войти без неё.';
 };
+let captchaLoaded = false;
+// только на экране входа: вошедшему проверка не нужна, а виджет в скрытом блоке сыплет ошибки в консоль
 function loadCaptcha() {
-  if (!TURNSTILE_SITEKEY) return;
+  if (!TURNSTILE_SITEKEY || captchaLoaded) return;
+  captchaLoaded = true;
   const script = el('script', {src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'});
   script.onload = () => {
     try {
@@ -44,6 +49,10 @@ function loadCaptcha() {
 
 function screen(name) {
   for (const id of ['login', 'editor']) $(id).hidden = id !== name;
+  $('out').hidden = !(live && name === 'editor');
+  $('tabs').hidden = name !== 'editor';
+  if (name !== 'editor') $('items').hidden = $('stats').hidden = true;
+  if (live && name === 'login') loadCaptcha();
 }
 
 function list() {
@@ -112,15 +121,25 @@ async function start() {
   rows = catalog(ru, en, de);
   banned = phrases.map(s => s.trim()).filter(Boolean);
   edits = await store.load();
+  initItems({store, explain: e => explainLogin(e, true), live, banned, rows: await store.loadItems().catch(() => null)});
   screen('editor');
   list();
 }
+// разделы: тексты — свой экран, остальные три рисует items-ui.js
+function section(name) {
+  for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.tab === name));
+  $('editor').hidden = name !== 'text';
+  $('items').hidden = name === 'text' || name === 'stats';
+  $('stats').hidden = name !== 'stats';
+  if (name === 'stats') showStats({store, live});
+  else if (name !== 'text') showItems(name);
+}
 
+for (const b of $('tabs').querySelectorAll('button')) b.onclick = () => section(b.dataset.tab);
 $('q').oninput = list;
 $('onlyEdited').onchange = list;
 $('back').onclick = close;
 $('draftNote').hidden = live;
-$('out').hidden = !live;
 $('out').onclick = async () => { await auth.signOut(); location.reload(); };
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
@@ -143,6 +162,5 @@ $('loginForm').onsubmit = async e => {
   b.disabled = false;
 };
 
-if (live) loadCaptcha();
 if (live && !auth.user()) screen('login');
 else start().catch(e => { screen(live ? 'login' : 'editor'); $(live ? 'loginMsg' : 'count').textContent = explain(e); });

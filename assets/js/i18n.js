@@ -10,6 +10,7 @@ export const ALL_LANGS = [['ru', 'Русский'], ['en', 'English'], ['ar', '�
 const READY = new Set(['ru', 'en', 'de']);
 export const LANGS = ALL_LANGS.filter(x => READY.has(x[0]));
 import {cached, refresh} from './content-overrides.js';
+import {itemNames} from './content-items.js';
 const RTL = new Set(['ar']);
 // названия упражнений и продуктов переведены на английский; для казахского и кыргызского
 // оставляем русские — их чаще знают по-русски
@@ -94,7 +95,10 @@ async function init() {
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
   refresh();
-  const own = cached(lang);
+  // названия новых упражнений, рецептов и продуктов — вместе с правками текстов
+  const added = lang === 'ru' ? {} : itemNames(lang);
+  const own = cached(lang) || (Object.keys(added).length ? {} : null);
+  if (own) Object.assign(own, {...added, ...own});
   // на русском переводить нечего, пока нет правок из админки
   if (lang === 'ru' && !own) return lang;
   const cl = lang in CONTENT ? CONTENT[lang] : 'en';
