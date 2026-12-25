@@ -26,7 +26,7 @@ function setup(...answers) {
   return {auth, storage, clock, calls: s.calls, vault: createCloudVault({...cfg, auth})};
 }
 
-test('код на почту по умолчанию не создаёт новых пользователей', async () => {
+test('код на почту не создаёт новых пользователей', async () => {
   const {auth, calls} = setup(reply(200, {}));
   await auth.sendCode(' Tester@Example.com ');
   assert.deepEqual(calls[0].body, {email: EMAIL, create_user: false});
