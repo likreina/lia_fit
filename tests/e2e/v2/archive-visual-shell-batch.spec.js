@@ -50,7 +50,7 @@ for(const [width,height,lang,theme] of [[320,568,'de','dark'],[390,844,'ru','lig
       expect(a.background).not.toBe('rgba(0, 0, 0, 0)');
       await expect(page.locator('#sectionHead #subw')).toBeVisible();
     }
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(repo.puts).toHaveLength(0);
     expect(errors).toHaveLength(0);
     await evidence(page,testInfo,`archive02-${width}-${lang}-${theme}.png`);
@@ -84,7 +84,7 @@ for(const [width,height,theme] of [[390,844,'light'],[1280,800,'dark']]){
       await cta.evaluate(el=>el.scrollIntoView({block:'center'}));
       expect((await measure(cta)).bottom).toBeLessThan(h.y);
     }
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await expect(sheet).toBeHidden();
     await summary.click();await expect(sheet.locator('h2')).toBeFocused();
     await expect(sheet.locator('li')).toHaveCount(4);

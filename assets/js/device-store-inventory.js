@@ -9,7 +9,10 @@ const PROFILE_PREFS=new Set([
   'lia_onb','lia_disc','lia_ctx','lia_diary_mode','lia_today_visibility','lia_addburn','lia_gpt','lia_gpf',
   'lia_gper','lia_gfloc','lia_bper','lia_live_view','lia_rest','lia_restauto','lia_rests','lia_steps',
 ]);
-const PROTECTED=new Set(['lia_tok','lia_lang','lia_theme','lia_profile','lia_profiles','lia_gymcache','lia_offcache','lia_room_probe']);
+// lia_account — вход в аккаунт, lia_content — кэш текстов с сервера, lia_admin_draft — черновик
+// правок админки (#255, #257). Не данные дневника: очистка устройства их не трогает, как и lia_tok.
+const PROTECTED=new Set(['lia_tok','lia_lang','lia_theme','lia_profile','lia_profiles','lia_gymcache','lia_offcache','lia_room_probe',
+  'lia_account','lia_content','lia_admin_draft']);
 const UUID='[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
 const roundKey=new RegExp('^lia_sport_round_'+UUID+'$');
 const staging=new RegExp('^pending:(.+):(r'+UUID+')$');

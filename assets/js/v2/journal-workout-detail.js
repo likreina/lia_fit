@@ -21,6 +21,8 @@ export function journalExerciseGroups(items) {
   return cards;
 }
 
+// Подходы одного упражнения с разным весом хранятся отдельными записями, а упражнение одно.
+export const exerciseCount=items=>new Set((items||[]).map(it=>it.ex)).size;
 const word=n=>{const m=n%10,h=n%100;return m===1&&h!==11?'упражнение':m>=2&&m<=4&&(h<12||h>14)?'упражнения':'упражнений'};
 const tag=(name,label,title)=>`<span class="tag ${name}" title="${esc(tr(title))}">${esc(tr(label))}</span>`;
 const note=value=>value?`<small class="journal-training-annotation">${esc(value)}</small>`:'';
@@ -82,7 +84,7 @@ export function renderJournalStrengthDetail(w,machines,can,named){
   const sets=items.reduce((n,it)=>n+workSets(it).length,0);
   const ton=workoutTon(w),unsure=workoutTonUnsure(w),cards=journalExerciseGroups(items);
   const facts=[
-    ['Упражнения',items.length?String(items.length):''],['Время',duration],
+    ['Упражнения',items.length?String(exerciseCount(items)):''],['Время',duration],
     ['Ккал',w.kcal>0?fmt(w.kcal):''],['Средний пульс, уд/мин',w.hr>0?fmt(w.hr):''],
     ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0||unsure?[ton>0?fmtTon(ton):'',unsure?tr(`тоннаж неполный: ${unsure} без числа гантелей`):''].filter(Boolean).join(' · '):''],
   ].filter(([,value])=>value);

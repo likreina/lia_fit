@@ -1,5 +1,5 @@
 // Вид активной тренировки по утверждённому прототипу. Существующие формы и ID не дублируются.
-import {esc} from '../core.js';
+import {esc,planCount} from '../core.js';
 import {getLang,tr,t} from '../i18n.js';
 
 const copy = {
@@ -70,6 +70,8 @@ const copy = {
   changed:['Данные изменились. Закрой окно и проверь тренировку.','Workout details changed. Close this dialog and review before saving.','Trainingsdaten haben sich geändert. Schließe den Dialog und prüfe sie vor dem Speichern.'],
   hold:['Сохранение не подтверждено. Черновик остался на устройстве. Перед повтором проверь журнал.','Could not confirm the write. The draft remains. Check the journal before saving again.','Speichern konnte nicht bestätigt werden. Der Entwurf bleibt erhalten. Prüfe das Tagebuch vor erneutem Speichern.'],
   correctionSaved:['Подход изменён','Correction saved in this workout','Korrektur im aktuellen Training gespeichert'],
+  markedNoWeight:['Подход отмечен без веса. Чтобы добавить вес, нажми на подход','Set marked without weight. Tap the set to add it','Satz ohne Gewicht abgehakt. Tippe auf den Satz, um es zu ergänzen'],
+  gymToFinish:['Выбери зал, и тренировка завершится','Choose a gym to finish the workout','Wähle ein Studio, um das Training zu beenden'],
   marked:['Подход отмечен','Set marked in this workout','Satz im aktuellen Training abgehakt'],
   demo:['Демо: {0}. Журнал не изменён.','Demo: {0}. The journal is unchanged.','Demo: {0}. Das Tagebuch wurde nicht verändert.'],
   close:['Закрыть','Close','Schließen']
@@ -273,7 +275,7 @@ export function exerciseNavHtml(list,current,currentSet=-1) {
     const n=e.sets.filter(s=>s.done).length, total=e.sets.length;
     const state=total&&n===total?ux('ready'):n?ux('started'):'';
     const reps=e.plan?.r||e.sets.find(s=>s.r>0)?.r;
-    const line=i===current&&currentSet>=0?t('Подход {0} из {1}',currentSet+1,total):e.plan?.raw?.replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1 × ')||(reps?`${total} × ${reps}`:'');
+    const line=i===current&&currentSet>=0?t('Подход {0} из {1}',currentSet+1,total):planCount(e.ex,e.plan?.raw||(reps?`${total} × ${reps}`:'')).replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1 × ');
     return `<button type="button" data-live-ex="${i}" aria-pressed="${i===current}"><i class="lv-ex-num" aria-hidden="true">${state===ux('ready')?uxIcon('check'):i+1}</i><span><b>${esc(tr(e.ex))}</b><small class="lv-ex-line" translate="no">${esc(line)}</small></span><small class="lv-exercise-progress sr" title="${esc(state||ux('setsLabel'))}">${ue('progress',n,total)}</small></button>`;
   }).join('')}<button type="button" data-live-search><b>${uxIcon('plus')}${ue('addExercise')}</b><small class="sr">${ue('search')}</small></button>`;
 }
