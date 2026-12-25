@@ -137,15 +137,15 @@ test('UX04 rest only starts for working sets; pause/minimize/reopen and remember
   await setup(page,repo,{list,auto:true,old:true});
   await page.locator('#lv_set_action').click();await expect(page.locator('#lv_rest')).toBeHidden();
   await page.locator('#lv_set_action').click();await expect(page.locator('#lv_rest')).toBeHidden();
-  await page.locator('#lv_set_action').click();await expect(page.locator('#lv_rv')).toHaveText('1:30');
-  await page.locator('#lv_rest [data-rd="15"]').click();await expect(page.locator('#lv_rv')).toHaveText('1:45');
+  await page.locator('#lv_set_action').click();await expect(page.locator('#lv_rv')).toHaveText('01:30');
+  await page.locator('#lv_rest [data-rd="15"]').click();await expect(page.locator('#lv_rv')).toHaveText('01:45');
   await page.locator('#lv_rpause').click();
   await chooseWorkoutExercise(page,1);
   await page.locator('#lv_rremember').click();
   await page.locator('#lv_min').click();
   await page.locator('#ovtoday [data-qa=live]').click();
   await expect(page.locator('#lv_rl2')).toHaveText('Пауза');
-  await expect(page.locator('#lv_rv')).toHaveText('1:45');
+  await expect(page.locator('#lv_rv')).toHaveText('01:45');
   const preferences=await page.evaluate(()=>JSON.parse(localStorage.getItem('lia_rests')));
   expect(Object.entries(preferences).map(([k,v])=>[JSON.parse(k)[2],v])).toEqual([['A-1',105]]);
   await page.locator('#lv_rest [data-rskip]').click();

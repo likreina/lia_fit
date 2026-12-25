@@ -22,10 +22,22 @@ for(const [lang,title,save,close] of [
     for(const [width,height] of [[320,568],[390,844],[768,1024],[1280,800]]){
       await page.setViewportSize({width,height});
       await modal.locator('#form').evaluate(form=>form.scrollTop=form.scrollHeight);
-      const [bar,action,x]=await Promise.all([header.boundingBox(),saveButton.boundingBox(),header.locator('#cancel').boundingBox()]);
+      const [action,x]=await Promise.all([saveButton.boundingBox(),header.locator('#cancel').boundingBox()]);
       expect(Math.min(action.width,action.height,x.width,x.height)).toBeGreaterThanOrEqual(44);
-      expect(bar.y).toBeCloseTo(0,0);
-      expect(x.x+x.width).toBeLessThanOrEqual(action.x);
+      if(width>=1024){
+        // Макет 29:262: окно по центру, крестик справа вверху, «Сохранить» справа внизу и всегда на экране.
+        const box=await modal.locator('#form').boundingBox();
+        expect(box.width).toBeLessThan(width/2+80);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.y+box.height).toBeLessThanOrEqual(height);
+        expect(x.y).toBeLessThan(box.y+60);
+        expect(x.x+x.width).toBeGreaterThan(box.x+box.width-40);
+        expect(action.y+action.height).toBeLessThanOrEqual(box.y+box.height);
+        expect(action.x+action.width).toBeGreaterThan(box.x+box.width-40);
+      }else{
+        expect((await header.boundingBox()).y).toBeCloseTo(0,0);
+        expect(x.x+x.width).toBeLessThanOrEqual(action.x);
+      }
       expect(action.x+action.width).toBeLessThanOrEqual(width);
       expect(await modal.locator('#form').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       const watch=modal.locator('.fwatch');

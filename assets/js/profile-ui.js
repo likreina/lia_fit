@@ -12,7 +12,8 @@ import {sportGoalKind,validSportMetricGoal} from './sport-goals.js';
 import {KIND_SPORT,SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
 
 let C = null;
-const foldOpen = new Set(); // раскрытые блоки профиля остаются раскрытыми после правки
+// Раскрытые блоки остаются раскрытыми после правки; «Залы» и «В дневнике» раскрыты сразу, как в макете.
+const foldOpen = new Set(['gyms', 'stat']);
 const spOpen = new Set(); // раскрытые карточки видов спорта не схлопываются после правки
 const $ = s => document.querySelector(s);
 const lsg = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -148,7 +149,6 @@ export function renderProfile() {
   </section>
   ${sportsHTML(P)}
   ${gymsHTML(P)}
-  ${bandsHTML(P)}
   `);
   C.setHTML($('#pf_settings'), `
   ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
@@ -164,6 +164,7 @@ export function renderProfile() {
     <label class="pfsw"><span>Таймер отдыха запускается сам после подхода</span><input type="checkbox" role="switch" class="sw" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}></label>
     <label class="pfsw"><span>Добавлять расход на тренировках к норме калорий</span><input type="checkbox" role="switch" class="sw" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}></label>
   </section>
+  ${bandsHTML(P)}
   <details class="panel pfbands pfstat" data-fold="stat"${foldOpen.has('stat') ? ' open' : ''}><summary><h3 id="pf_th">В дневнике</h3><small class="note">${W.length ? `${W.length} ${plural(W.length, 'тренировка', 'тренировки', 'тренировок')}` : ''}</small></summary>
     <dl class="pfrows">
       ${row('Тренировок', W.length ? String(W.length) : '')}
@@ -211,6 +212,7 @@ function sportsHTML(P) {
   const seg = (attr, id, list, cur, lab) => `<div class="chips" role="group" aria-label="${esc(lab)}">${list.map(([k, n]) => `<button type="button" class="chip" data-${attr}="${id}" data-v="${k}" aria-pressed="${String(k) === String(cur)}">${esc(n)}</button>`).join('')}</div>`;
   return `<section class="panel pfsport" aria-labelledby="pf_sp"><h3 id="pf_sp">Виды спорта</h3>
     <p class="note">Отметь всё, чем занимаешься. Для каждого вида — свои поля в записи тренировки и свой прогресс.</p>
+    <div class="chips" role="group" aria-label="Виды спорта">${SPORTS.map(s => `<button type="button" class="chip" data-spt="${s.id}" aria-pressed="${on.has(s.id)}">${esc(s.n)}</button>`).join('')}</div>
     <ul class="pfspl">${L.map(s => { const n = (SPORTS.find(x => x.id === s.id) || {n: s.id}).n, sp = SPORTS.find(x => x.id === s.id) || {}, g = parseGoal(s.goal);
       const sub = [(EXP.find(x => String(x[0]) === String(s.exp)) || [])[1], s.freq ? `${s.freq} ${s.freq === 1 ? 'раз' : s.freq < 5 ? 'раза' : 'раз'} в неделю` : '', s.coach ? 'с тренером' : ''].filter(Boolean).join(' · ');
       const unit = sportOf(s.id).du === 'm' ? 'm' : 'km', gt = s.goal ? (g ? (g.s ? 'time' : 'dist') : 'text') : 'time';
@@ -227,8 +229,6 @@ function sportsHTML(P) {
         <p class="note flag" data-gerr role="alert"></p><button type="submit">Сохранить цель</button></form>
       ${metricGoalForm(s)}
     </details></li>`; }).join('')}</ul>
-    <details class="pfadd" data-fold="sports"${foldOpen.has('sports') ? ' open' : ''}><summary>Добавить или убрать вид спорта</summary>
-      <div class="chips" role="group" aria-label="Виды спорта">${SPORTS.map(s => `<button type="button" class="chip" data-spt="${s.id}" aria-pressed="${on.has(s.id)}">${esc(s.n)}</button>`).join('')}</div></details>
   </section>`;
 }
 

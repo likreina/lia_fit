@@ -85,3 +85,10 @@ test('сборка текстов: пометка «⚑» не забирает 
   const diary = parseText('en', 14, 'T', ['Topic', '', '**In the diary.** One. If you go to failure, it waits. It is 2.5 kg a side.']);
   assert.equal(diary.blocks[1].v, 'One. It is 2.5 kg a side.');
 });
+
+test('«Гид» не называет GitHub (решение владельца 25.12)', async () => {
+  for (const lang of ['ru', 'en', 'de']) {
+    const {default: data} = await import(`../../assets/js/guide/content-${lang}.js`);
+    assert.doesNotMatch(JSON.stringify(data), /github/i, lang);
+  }
+});

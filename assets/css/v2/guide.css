@@ -164,7 +164,7 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
   .gd .gd-rail .gd-back { color:var(--link); font-size:var(--gd-fs-14); }
   .gd .gd-rail .gd-railhead { color:var(--mute); font-weight:600; }
   .gd .gd-rail .gd-railhead[aria-current] { color:var(--ink); }
-  .gd-rail li span { flex:none; inline-size:18px; color:var(--mute); font-weight:600; font-variant-numeric:tabular-nums; }
+  .gd-rail li span { flex:none; min-inline-size:18px; white-space:nowrap; color:var(--mute); font-weight:600; font-variant-numeric:tabular-nums; }
   .gd .gd-rail li a[aria-current] { background:var(--card); border-inline-start:3px solid var(--acc); font-weight:600; }
   #gdv .gd-anchors { display:flex; }
 }

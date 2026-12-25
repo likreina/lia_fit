@@ -62,3 +62,13 @@
 @media (min-width:600px) {
   #bv.ux-measurement-editor:has(> #bform) { padding:var(--s2); align-items:safe center; }
 }
+/* Макет 31:685: окно поверх затемнённой страницы, на компьютере кнопки в строку справа. */
+#bv.ux-measurement-editor #bcancel { color:var(--act); }
+#bv.ux-measurement-editor:has(> #bform) { background:var(--scrim); }
+#bv.ux-measurement-editor #bform > .x { top:var(--s1); border-color:transparent; background:none; }
+#bv.ux-measurement-editor #bform :is(input,textarea):not(:focus-visible) { border-color:var(--line); }
+@media (min-width:600px) {
+  #bv.ux-measurement-editor #bform { padding:24px 28px; border:0; }
+  #bv.ux-measurement-editor .dfoot .acts { flex-direction:row-reverse; width:max-content; margin-inline-start:auto; gap:var(--s1); }
+  #bv.ux-measurement-editor .dfoot .primary { width:auto; padding-inline:var(--s2); }
+}

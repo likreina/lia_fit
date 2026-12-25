@@ -45,7 +45,7 @@ test('UX-03: одна карточка продолжения, явный выб
   const before=await identity(page);
   await go.click();
   await expect(page.locator('#lv_time')).toHaveText('1:02');
-  await expect(page.locator('#lv_rv')).toHaveText('1:00');
+  await expect(page.locator('#lv_rv')).toHaveText('01:00');
   await expect(page.locator('#lv_list .lvx').first().locator('[data-f=w]').nth(1)).toHaveValue('42');
   await page.locator('#lv_list .lvx').first().locator('[data-f=w]').nth(1).focus();
   await page.locator('#lv_min').click();

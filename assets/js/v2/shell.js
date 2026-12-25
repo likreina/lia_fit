@@ -31,9 +31,12 @@ export function createShell(app) {
   const head = $('#sectionHead'), sub = $('#subnav');
   // Сжатая шапка ниже полной. Разницу держит отступ, поэтому страница под ней не прыгает при прокрутке.
   // Пока отступ считается, браузер не должен подправлять прокрутку сам: иначе она уезжает на эту разницу.
-  const setCompact = on => {
-    if (head.classList.contains('compact') === on) return;
-    const views = [document.documentElement, $('#appView')], full = head.offsetHeight;
+  // После перехода высота полной шапки другая (у открытой записи она ниже), поэтому отступ меряется заново.
+  const setCompact = (on, moved = false) => {
+    if (head.classList.contains('compact') === on && !(on && moved)) return;
+    const views = [document.documentElement, $('#appView')];
+    head.classList.remove('compact');
+    const full = head.offsetHeight;
     for (const view of views) view.style.overflowAnchor = 'none';
     head.classList.toggle('compact', on);
     if (on) head.parentElement.style.setProperty('--head-slack', Math.max(0, full - head.offsetHeight) + 'px');
@@ -382,7 +385,7 @@ export function createShell(app) {
     if (p.get('form')==='workout'&&!$('#ov').classList.contains('on')) app.openEd(null);
     requestAnimationFrame(()=>{
       if (stack.length) return;
-      if (!first || y) setCompact(y>60);
+      if (!first || y) setCompact(y>60, true);
       if (!first) {
         const returning=t==='journal'&&!p.has('workout')&&prev.startsWith('#journal?')&&new URLSearchParams(prev.split('?')[1]).has('workout');
         const row=returning&&locateJournalRow(history.state?.opener);
@@ -505,10 +508,11 @@ export function createShell(app) {
   function confirmExit(action) {
     if(leave.open) return;
     pendingExit=action;
-    $('#leaveText').textContent=tr(stack.at(-1)==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
+    $('#leaveText').textContent=tr(stack.at(-1)?.id==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
     leave.returnValue='stay';
     leave.showModal();
   }
+  $('#leaveClose').onclick=()=>leave.close('stay');
   leave.addEventListener('close',()=>{
     // Событие приходит с задержкой. Если окно уже открыли снова, оно относится к прошлому показу и не должно стирать новый выход.
     if(leave.open) return;

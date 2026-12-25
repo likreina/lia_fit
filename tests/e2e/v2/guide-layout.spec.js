@@ -46,3 +46,15 @@ test('«Гид»: пункт списка с жирным началом чит�
   const rows = await page.locator('#tab-guide .gd-anchors button').evaluateAll(bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
   expect(rows).toBe(1);
 });
+
+test('«Гид»: двузначные номера в боковом списке статьи не переносятся', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lia_onb', 'later');
+    localStorage.setItem('lia_disc', '1');
+  });
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.goto('/app/#guide?a=6');
+  await expect(page.locator('#tab-guide .gd-rail li span').first()).toBeVisible();
+  const tall = await page.locator('#tab-guide .gd-rail li span').evaluateAll(list => list.filter(e => e.getBoundingClientRect().height > 20).map(e => e.textContent));
+  expect(tall).toEqual([]);
+});

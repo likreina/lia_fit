@@ -53,9 +53,7 @@ html[data-tab] #appView .ux-body-empty button { width:auto; margin:0; }
   #appView #ovtoday[data-today-state=self] { padding:var(--grid-pad); }
 
   /* Когда справа ничего нет, левая карточка занимает всю ширину. */
-  #appView #overview-analytics:not(:has(> .pvo-side > *)) > #spt { grid-column:1 / -1; }
-  #appView #overview-analytics:not(:has(> .ovgoals)) > .brecs { grid-column:1 / -1; }
-  #appView #overview-analytics:not(:has(> .brecs)) > .ovgoals { grid-column:1 / -1; }
+  #appView #overview-analytics:not(:has(> .pvo-side)) > .pvo-left { grid-column:1 / -1; }
   /* «Вес и замеры»: одиночная карточка фото не оставляет пустую половину. */
   #appView .bgrid:not(:has(> .panel:not(.phs,.brec,[hidden]))) > .phs { grid-column:1 / -1; }
   #appView .spgrid:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
@@ -71,19 +69,19 @@ html[data-tab] #appView .ux-body-empty button { width:auto; margin:0; }
   html[data-tab=body] #appView #tab-body > .wrap { margin-block-start:0; }
 }
 @media (min-width:1280px) { :root { --grid-gutter:40px; } }
-#appView #overview-analytics > #spt { display:grid; gap:var(--grid-gap); min-width:0; }
-#appView #overview-analytics > #spt > * { min-width:0; margin:0; }
+#appView #overview-analytics #spt { display:grid; gap:var(--grid-gap); min-width:0; }
+#appView #overview-analytics #spt > * { min-width:0; margin:0; }
 @media (min-width:1024px) { html[data-tab=muscles] #appView #tab-muscles > .wrap > .mhead { display:none; } }
 
 /* «Фото прогресса»: пустые строки формы не занимают места. */
 #appView .phs :is(#ph_err,#ph_hint,#ph_filter):empty { display:none; }
 #appView .phs .phgrid .empty { margin:0; }
 
-/* «Шаги»: поля одной высоты, цели дня в ровной сетке, график до края карточки. */
+/* «Шаги» по макету: поля одной высоты, цели дня по ширине текста с переносом, график до края карточки. */
 #appView #tab-steps .sform > * { margin:0; }
 #appView #tab-steps .sform .snum input { min-height:52px; margin:0; }
-#appView #tab-steps #s_goal { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); }
-#appView #tab-steps #s_goal button { min-width:0; padding-inline:var(--s1,8px); justify-content:center; }
+#appView #tab-steps #s_goal { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
+#appView #tab-steps #s_goal button { flex:0 0 auto; inline-size:auto; min-inline-size:64px; padding-inline:14px; justify-content:center; white-space:nowrap; }
 #appView #tab-steps .stchart { max-width:none; }
 #appView #tab-steps #s_kpi > div { padding:12px; }
 
@@ -104,7 +102,7 @@ html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) #sectionTit
   html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) { padding-block-start:12px; }
   html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) .sectionRow { position:relative; align-items:flex-end; min-height:61px; margin-block-start:0; }
   /* «‹ Профиль» стоит на строке надзаголовка: цель касания 44px заходит в поле шапки. */
-  html[data-tab] #appView #sectionHead.profsub:not(.nested) .sectionRow > #routeBack { position:absolute; z-index:1; inset-block-start:-12px; inset-inline-start:0; width:auto; min-height:44px; font-size:var(--fs-15); }
+  html[data-tab] #appView #sectionHead.profsub:not(.nested) .sectionRow > #routeBack { position:absolute; z-index:1; inset-block-start:-12px; inset-inline-start:0; width:auto; min-height:44px; font-size:var(--fs-15); font-weight:400; color:var(--act); }
 }
 
 /* Подписи плиток начинаются с заглавной буквы на всех страницах. */
@@ -115,14 +113,28 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 #appView .pvo-head-row > button { order:1; margin-inline-start:auto; }
 #appView .jheat .pvo-head-row > .pvo-note { margin:0; }
 @media (min-width:1024px) {
-  #appView #overview-analytics > .pvo-share { grid-row:1; grid-column:1; justify-self:end; align-self:start; z-index:1; margin:14px var(--grid-pad) 0; }
-  #appView #overview-analytics > #spt { grid-row:1; grid-column:1; }
-  #appView #overview-analytics:not(:has(> .pvo-side > *)) > :is(.pvo-share,#spt) { grid-column:1 / -1; }
-  /* «Вес и замеры»: график слева, замеры и фото друг под другом справа. */
-  #appView .bgrid:has(> .bwpan:not([hidden])):has(> #bmp:not([hidden])) > .bwpan { grid-row:span 2; }
-  #appView .bgrid > .bba { grid-column:1 / -1; }
+  /* «Прогресс» по макету 48:6: слева итоги и рекорды, справа главный результат, нагрузка и цели; колонки кончаются вровень. */
+  #appView #overview-analytics > :is(.pvo-left,.pvo-side) { position:relative; display:flex; flex-direction:column; gap:var(--grid-gap); min-width:0; }
+  #appView #overview-analytics > .pvo-left { grid-column:1; }
+  #appView #overview-analytics > .pvo-side { grid-column:2; }
+  #appView #overview-analytics .pvo-share { position:absolute; inset-block-start:14px; inset-inline-end:var(--grid-pad); z-index:1; margin:0; }
+  #appView #overview-analytics > .pvo-left > .brecs, #appView #overview-analytics > .pvo-left:not(:has(> .brecs)) > #spt { flex:1; }
+  #appView #overview-analytics > .pvo-side > .ovgoals { flex:1; }
+  /* «Вес и замеры» по макету 52:2: слева «До и после» и «Замеры», справа «Вес» и «Фото»; верхние карточки одной высоты, строки замеров не растягиваются. */
+  #appView .bgrid { align-items:stretch; }
+  #appView .bgrid:has(> .bba[hidden]):has(> .bwpan:not([hidden])) > .bwpan { grid-column:1 / -1; }
+  #appView .bgrid > .bwpan { display:flex; flex-direction:column; }
+  #appView .bgrid > .bwpan .fig { flex:1; height:auto; min-height:200px; }
+  #appView .bgrid > #bmp { align-self:start; display:flex; flex-direction:column; align-items:stretch; }
+  #appView .bgrid > #bmp > #uxBodyMore { align-self:flex-start; }
+  #appView .bgrid > .bba { display:flex; flex-direction:column; }
+  #appView .bgrid > .bba > .bbat { flex:1; }
+  #appView .bgrid > .bba > .bbat > li { align-content:center; padding:var(--s1) 12px; }
 }
-@media (max-width:1023px) { #appView #overview-analytics > .pvo-share { margin:0; } }
+@media (max-width:1023px) { #appView #overview-analytics > :is(.pvo-left,.pvo-side) { display:contents; }
+  /* одна колонка: растянутые на две карточки не должны заводить вторую */
+  #appView #overview-analytics > *, #appView #overview-analytics > :is(.pvo-left,.pvo-side) > * { grid-column:1; }
+  #appView #overview-analytics .pvo-trends { order:1; } #appView #overview-analytics .brecs { order:2; } #appView #overview-analytics .ovgoals { order:3; } #appView #overview-analytics .pvo-share { margin:0; } }
 
 /* Заголовок и действие под ним не слипаются. */
 #appView #bento .today-clarify { display:grid; justify-items:start; gap:var(--s1,8px); }
@@ -134,29 +146,27 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 #appView #main > .band details.panel[open] > summary { margin-block-end:var(--s1,8px); }
 
 /* Профиль: короткие строки вместо длинных списков. */
-#appView .profile-layout .pfadd > summary { display:inline-flex; align-items:center; min-height:44px; list-style:none; cursor:pointer; }
-#appView .profile-layout .pfadd > summary::-webkit-details-marker { display:none; }
-#appView .profile-layout .pfadd[open] > summary { margin-block-end:var(--s1,8px); }
 #appView .profile-layout .pfsport { display:grid; gap:var(--s1,8px); }
 #appView .profile-layout .pfsport > * { margin:0; }
 
 /* Пустых половин нет: короткая и длинная карточки не стоят рядом, длинная занимает всю ширину. */
+#appView #tab-growth .gfrow > select { inline-size:100%; max-inline-size:none; }
 #appView #lcount { margin-block-end:var(--grid-gap); }
 @media (min-width:1024px) {
-  /* «Шаги»: запись и график рядом, история под ними в две колонки. */
+  /* «Шаги» по макету 52:1452: запись слева, справа график и короткая история; колонки кончаются вровень. */
   #appView .sgrid { align-items:stretch; }
-  #appView .sgrid > .sside { display:contents; }
-  #appView .sgrid > .sside > .panel + .panel { grid-column:1 / -1; }
+  #appView .sgrid > .sside { display:flex; flex-direction:column; }
+  #appView .sgrid > .sside > .panel:last-child { flex:1; }
+  #appView .sgrid > #s_card { display:flex; flex-direction:column; }
 
-  /* «Питание»: норма и вода одной высоты, ниже строки во всю ширину. */
+  /* «Питание» по макету 20:2: слева норма дня и приёмы пищи, справа вода, цель и итоги. */
   #appView .ux-nutrition { align-items:stretch; }
-  #appView .ux-nutrition > :is(.fmain,.fside) { display:contents; }
-  #appView .ux-nutrition .fcard { grid-area:2 / 1; }
-  #appView .ux-nutrition #fwater { grid-area:2 / 2; }
-  #appView .ux-nutrition :is(.ux-food-log,#fgoal,.fper) { grid-column:1 / -1; }
-  #appView .ux-nutrition .ux-food-log { grid-row:3; }
-  #appView .ux-nutrition #fgoal { grid-row:4; }
-  #appView .ux-nutrition .fper { grid-row:5; }
+  #appView .ux-nutrition > .fdcard { grid-column:1 / -1; }
+  #appView .ux-nutrition > :is(.fmain,.fside) { display:flex; flex-direction:column; min-width:0; }
+  #appView .ux-nutrition > .fside .fpgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
+  #appView .ux-nutrition > .fside .fpgrid > div { padding:12px; }
+  #appView #main .ux-nutrition > .fside > #fgoal > summary { display:grid; }
+  #appView #main .ux-nutrition > .fside > #fgoal > summary > small:last-child { margin:0; text-align:start; }
 
   /* «Мышцы»: сводка и карта в одних колонках, выбранная мышца остаётся на виду при прокрутке. */
   #appView :is(.mtop,.mgrid):is(div,section) { grid-template-columns:minmax(0,1.365fr) minmax(0,1fr); }
@@ -187,17 +197,17 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #appView #tab-guide #gdtop:is(div) { padding-block-start:52px; margin-block:0 24px; }
   #appView #tab-guide #gdtop > h1:is(h1) { margin:0; }
 }
-@media (min-width:1024px) { #appView #tab-steps #s_list > .alist { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:48px; } }
 @media (min-width:1024px) {
   #appView #tab-library #llist > .lcard { padding:var(--grid-pad); }
   /* Соседние карточки «Прогресса» и «Программ» одной высоты. */
   #appView :is(#overview-analytics,.pgtop) { align-items:stretch; }
-  #appView :is(.pgtop > *,#overview-analytics > .pvo-side) { min-height:0; }
+  #appView .pgtop > * { min-height:0; }
 }
 
 @media (min-width:1024px) {
-  /* «Программы»: показатели строкой над тренировкой, пояснение строкой под днями. */
-  #appView #pg_body .pgtop:is(div):not(:has(> .pgaside > :not(.pghow))) { grid-template-columns:minmax(0,1fr); }
+  /* «Программы» по макету 13:2: справа «Завершённые» и «Как читать план», «План и факт» раскрывается под днями. */
+  #appView #pg_body .pgaside { display:flex; flex-direction:column; }
+  #appView #pg_body .pgaside > :last-child { flex:1; }
   #appView #pg_body .ux08-overview:is(div):has(> .pgkpibox) { grid-template-columns:minmax(0,1fr); }
   #appView #pg_body .ux08-overview > .pgkpibox { grid-area:auto; position:static; order:-1; }
   #appView #pg_body .ux08-overview > .ux08-queue { grid-area:auto; }
@@ -207,9 +217,9 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 /* Раскрывающиеся строки внутри карточек: подчёркнутое действие со стрелкой, без системного треугольника. */
 #appView #main > .band details:not(.panel,.lfilt) > summary { list-style:none; cursor:pointer; }
 #appView #main > .band details > summary::-webkit-details-marker { display:none; }
-#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,#overview-analytics details:not([class])) > summary { display:flex; align-items:center; justify-content:flex-start; gap:var(--s1,8px); min-height:44px; font-size:var(--fs-15); font-weight:600; color:var(--ink); }
-#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,#overview-analytics details:not([class])) > summary::after { content:"›"; flex:none; font-size:var(--fs-20); line-height:1; font-weight:400; color:var(--mute); transform:rotate(90deg); }
-#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,#overview-analytics details:not([class]))[open] > summary::after { transform:rotate(-90deg); }
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,.fp-how,#overview-analytics details:not([class])) > summary { display:flex; align-items:center; justify-content:flex-start; gap:var(--s1,8px); min-height:44px; font-size:var(--fs-15); font-weight:600; color:var(--ink); }
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,.fp-how,#overview-analytics details:not([class])) > summary::after { content:"›"; flex:none; font-size:var(--fs-20); line-height:1; font-weight:400; color:var(--mute); transform:rotate(90deg); }
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,.fp-how,#overview-analytics details:not([class]))[open] > summary::after { transform:rotate(-90deg); }
 #appView #main > .band .pg-sport-panel > summary::after { content:"›"; font-size:var(--fs-20); font-weight:400; color:var(--mute); transform:rotate(90deg); }
 #appView #main > .band .pg-sport-panel[open] > summary::after { transform:rotate(-90deg); }
 /* Свёрнутые строки: название слева целиком, значение справа у стрелки. */
@@ -223,16 +233,12 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #tab-library #libraryWorkspace:has(> #libraryDetailDock > #tqv.on) #lbar #lreset { grid-column:2; grid-row:5; justify-self:start; }
 }
 #appView #tab-library .lfilters > #lpick > summary { margin-block:0; }
-/* «Прогресс»: рекорды и цели строками во всю ширину, график нагрузки занимает высоту соседней колонки. */
+/* «Прогресс»: столбцы нагрузки занимают всю ширину карточки. */
 @media (min-width:1024px) {
-  #appView #overview-analytics > :is(.brecs,.ovgoals) { grid-column:1 / -1; }
-  #appView #overview-analytics > .ovgoals > ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); column-gap:48px; }
-  #appView #overview-analytics > .pvo-side:has(.pvo-days) { grid-template-rows:auto minmax(0,1fr); }
-  #appView #overview-analytics > .pvo-side > .pvo-trends { grid-template-rows:minmax(0,1fr); }
   #appView #overview-analytics .panel:has(> .pvo-days) > .pvo-days { flex:1; min-height:120px; margin-block-start:var(--s2,16px); }
   #appView #overview-analytics .pvo-days li { grid-template-rows:minmax(64px,1fr) auto; }
 }
-#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how) > summary { text-decoration:none; }
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,.fp-how) > summary { text-decoration:none; }
 /* Место, которое освободила сжатая шапка: страница не прыгает. Высоту ставит shell.js. */
 #appView :has(> #sectionHead.compact:not(.nested)) { padding-block-start:var(--head-slack,0); }
 /* Питание за неделю: показатели тремя карточками, на узком экране столбиком, пояснение под своим значением. */
@@ -255,3 +261,140 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 /* «Эта неделя» по макету: подписи строчными, «НОВЫЙ РЕКОРД» прописными; длинное время не вылезает из плитки. */
 html[data-tab=progress] #appView #bento .today-week dt::first-letter { text-transform:lowercase; }
 html[data-tab] #appView #main > .band #bento .today-record-main > small { text-transform:uppercase; }
+
+/* «Добавки» по макету 21:1173: список слева, форма новой добавки справа; на телефоне форма открывается окном. */
+#appView #tab-supps .ux-supp-cols, #appView #tab-supps .ux-supp-main { display:flex; flex-direction:column; gap:var(--grid-gap); min-width:0; }
+#appView #tab-supps .ux-supp-main > * { margin:0; }
+#appView #tab-supps .ux-supp-side[hidden] { display:none; }
+@media (min-width:1024px) {
+  #appView #tab-supps .ux-supp-cols { display:grid; grid-template-columns:var(--grid-main); align-items:start; }
+  #appView #tab-supps .ux-supp-side .spform { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s2); margin:0; padding:0; border:0; background:none; }
+  #appView #tab-supps .ux-supp-side .ux-supp-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+  #appView #tab-supps .ux-supp-side .spform > * { margin:0; }
+  #appView #tab-supps .ux-supp-side #sp_err:empty { display:none; }
+  #appView #tab-supps .ux-supp-side #sp_t button::first-letter { text-transform:uppercase; }
+  #appView #tab-supps .ux-supp-side :is(input,select) { width:100%; min-height:44px; }
+  #appView #tab-supps .ux-supp-side #sp_t { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+  #appView #tab-supps .ux-supp-side #sp_w { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+  #appView #tab-supps .ux-supp-side #sp_w button { min-width:0; min-height:44px; padding:0; border-radius:var(--r); justify-content:center; }
+  #appView #tab-supps .ux-supp-side .acts { display:flex; flex-direction:row-reverse; justify-content:flex-end; gap:var(--s2); }
+  #appView #tab-supps .ux-supp-side #sp_cancel { border:0; background:none; color:var(--act); }
+  #appView #tab-supps .ux-supp-main .ux-supp-empty { padding-block:var(--s3); }
+  #appView #tab-supps .ux-supp-main .ux-supp-empty .note { max-width:44ch; }
+  #appView #tab-supps .ux-supp-main .ux-supp-empty button { width:auto; min-width:0; }
+}
+#tab-supps .ux-supp-more > summary::after { content:"›"; margin-inline-start:var(--s1); font-size:var(--fs-20); font-weight:400; color:var(--mute); transform:rotate(90deg); }
+#tab-supps .ux-supp-more > summary, #sp_editor .ux-supp-more > summary { display:flex; align-items:center; min-height:44px; font-weight:600; cursor:pointer; }
+.ux-supp-more[open] { display:grid; gap:12px; }
+#sp_editor .ux-supp-more { display:contents; }
+#sp_editor .ux-supp-more > summary { display:none; }
+
+/* Строки записей: «Изменить» красным, «Удалить» серым, без рамок и подчёркивания, как в макетах. */
+#appView :is(#s_list .acts,#tab-body .acts2) { display:flex; align-items:center; justify-content:flex-end; gap:var(--s1); }
+#appView :is(#s_list .acts,#tab-body .acts2) > button:not(.bdots) { width:auto; min-width:44px; min-height:44px; padding:0 var(--s0); border:0; background:none; font-size:var(--fs-15); font-weight:600; text-decoration:none; }
+html[data-tab] #appView #main :is([data-sed],[data-be]):is(button) { color:var(--act); }
+html[data-tab] #appView #main :is([data-sdel],[data-bd]):is(button) { color:var(--mute); }
+#appView #s_list .s-all { min-height:44px; margin-block-start:var(--s1); padding:0; border:0; background:none; color:var(--act); font-weight:600; }
+#appView #s_list .alist li:last-child { border-block-end:0; }
+@media (min-width:600px) {
+  #appView #tab-body .brec :is(th,td) { height:45px; padding-block:0; padding-inline:0 var(--s2); text-align:start; }
+  #appView #tab-body .brec td.acts2 { display:table-cell; padding-inline:0; text-align:end; white-space:nowrap; }
+  #appView #tab-body .brec :is(th,td).n { min-width:72px; }
+  #appView #tab-body .brec td:nth-child(3) { font-weight:600; }
+}
+#appView #tab-body .bgrid > .brec .brech { margin:0; }
+#appView #tab-body .bgrid > .brec .brech :is(h3,.sub) { margin:0; }
+#appView #tab-body #ball { margin-block-start:var(--s1); }
+#appView #tab-body .mcard .mch > span { font-size:var(--fs-15); color:var(--ink); }
+#appView #fwater .ux-water-info { font-size:var(--caption); line-height:18px; }
+
+/* «Профиль» по макету 21:2: воздух между строками анкеты, виды спорта чипами, колонки кончаются вровень. */
+@media (min-width:1024px) {
+  #appView .profile-layout { align-items:stretch; }
+  #appView .profile-layout > .pfgrid, #appView .profile-layout #pf_settings { display:flex; flex-direction:column; }
+  #appView .profile-layout #pf_settings { flex:1; }
+  #appView .profile-layout :is(#pf_body,#pf_settings) > .panel:last-child { flex:1; }
+  #appView .profile-layout .pfcard .pfrows > div { padding-block:13px; }
+}
+/* «Здоровье» без отметок: пояснение строкой, а не отдельной карточкой. */
+#appView #tab-health .hlmore:not(.hlall) { color:var(--mute); }
+html[data-tab=health] #appView #main .band > .wrap #hl_res > .panel:only-child:has(> .note:only-child) { padding:0; background:none; }
+#appView #pg_body .pgmore > summary > h3 { margin:0; }
+#appView #main > .band .pgmore > summary::after { content:"›"; font-size:var(--fs-20); font-weight:400; color:var(--mute); transform:rotate(90deg); }
+#appView #main > .band .pgmore[open] > summary::after { transform:rotate(-90deg); }
+#appView #main #pg_body .pgmore[open] > * + * { margin-block-start:16px; }
+#appView #pg_body .pgmore .panel { padding:0; border:0; }
+
+/* «Мышцы» по макету 51:2: упражнения простыми строками; карточка мышцы остаётся на виду при прокрутке списка. */
+#appView #mdetail .mext .pcb { display:none; }
+#appView #mdetail .mext .lnk { font-weight:400; text-decoration:none; }
+#appView #mdetail .mext :is(th,td) { height:36px; padding-block:0; border:0; }
+#appView #mdetail .mext td:nth-child(2) { font-weight:600; }
+#appView #mdetail .mext td:last-child { color:var(--mute); }
+@media (min-width:1024px) { #appView #mdetail { position:sticky; inset-block-start:var(--grid-gap); align-self:start; } }
+
+/* «Упражнения» 14:2, «Рецепты» 20:2, «Цикл» 21:1685. */
+#appView #tab-recipes :is(.rimg,.rph) { background:var(--photo); }
+#appView #tab-library .lfilters :is(select,#lpick > summary) { font-size:var(--fs-15); font-weight:600; }
+#appView #tab-library #lpick > summary { justify-content:flex-start; gap:var(--s0); }
+#appView #tab-library #lpick > summary > small { margin:0; font-size:var(--fs-15); font-weight:600; color:inherit; }
+#appView #tab-library #lpick > summary > small::before { content:'· '; }
+#appView #tab-library #lpick > summary::after { margin-inline-start:auto; }
+#appView #tab-library #lbar #lreset { color:var(--act); }
+#appView #tab-cycle .cyleg { display:flex; flex-wrap:wrap; gap:4px 12px; }
+@media (min-width:1280px) { #appView #tab-cycle .cyleg { justify-content:space-between; flex-wrap:nowrap; gap:0; font-size:var(--fs-12); white-space:nowrap; } }
+@media (min-width:1024px) { #appView #tab-cycle .mhead { inset-block-start:var(--s2); inset-inline-end:calc((100% - var(--grid-gap)) / 2.365 + var(--grid-gap) + var(--s2)); } }
+#mnp .mi-danger { color:var(--err); }
+html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #cyRecoveryLink a { color:var(--act); text-decoration:none; }
+/* «Восстановление» 51:1597: пока выводы короткие, они стоят справа; таблицам силы нужна ширина, они идут парой под графиком. */
+@media (min-width:1024px) {
+  #appView #recoveryView .rx-grid { grid-template-columns:minmax(0,1.965fr) minmax(0,1fr); gap:var(--grid-gap); align-items:stretch; }
+  #appView #recoveryView .rx-grid:has(.rx-side table) { grid-template-columns:minmax(0,1fr); }
+  #appView #recoveryView .rx-grid:has(.rx-side table) > .rx-side { grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); align-content:stretch; gap:var(--grid-gap); }
+}
+
+/* Телефон по макетам iPhone: списки выбора и кнопки одного вида, номера недель квадратами, карточка упражнения открывается отдельным экраном. */
+@media (max-width:767px) {
+  #appView :is(#mpsel,#gpsel,#gyms,#leq,#b_per,.pvo-period select) { font-size:var(--fs-15); font-weight:600; }
+  #appView #main > .band details.pgimp:not([open]) > summary { justify-content:center; text-align:center; }
+  #appView #tab-growth #gpsel { min-height:44px; }
+  #appView #tab-program .pgweeks { grid-auto-columns:minmax(0,40px); }
+  #appView #tab-muscles #mdetail > .back { display:none; }
+  #appView #tab-muscles #mdetail .mstat > div:last-child { grid-column:auto; }
+}
+@media (max-width:599px) {
+  body:not(:has(#sectionHead.exdetail)) #appView #tab-growth #detail { display:none; }
+  #appView #tab-growth .main > .panel:first-child { display:grid; gap:var(--s1); }
+  #appView #tab-growth .main > .panel:first-child > * { margin:0; }
+}
+
+/* Узкий компьютер и планшет лежа, 1024–1279: правая колонка не уже 280px, плитки и кнопки в ней не рвут слова. */
+@media (min-width:1024px) and (max-width:1279px) {
+  .rail .sbrand { gap:10px; padding:6px 12px 22px; color:var(--ink); font-size:var(--fs-17); font-weight:700; }
+  .rail .sbrand img { border-radius:var(--r); }
+  #appView #tab-food .ux-nutrition { grid-template-columns:minmax(0,1fr) 288px; }
+  #appView #tab-muscles #mdetail .mstat { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #appView #tab-progress #bento { grid-template-columns:minmax(0,1fr) 288px; }
+  #appView :is(.ux-water-shortcuts,#fwater) button { white-space:nowrap; font-size:var(--fs-14); }
+  html[data-tab] #appView #main > .band :is(.fpgrid,.mstat) b, html[data-tab] #appView #main > .band :is(.today-week,.pvo-scoreboard) dl dd:not(.skpi-sub,.trs,.note), html[data-tab] #appView #main > .band .pvo-scoreboard dd:not(.trs) { font-size:var(--fs-17); }
+  #appView #tab-steps .sgrid { grid-template-columns:288px minmax(0,1fr); }
+  #appView #tab-steps #s_card button { white-space:nowrap; }
+}
+@media (min-width:600px) and (max-width:1279px) {
+  #appView #overview-analytics .pvo-scoreboard > div { padding-inline:12px; }
+}
+@media (max-width:359px) { #appView #tab-muscles #mmode button { padding-inline:4px; font-size:var(--fs-13); white-space:normal; line-height:16px; } }
+
+/* Первый запуск: справа ещё нечего показать, поэтому карточки занимают всю ширину, а не оставляют пустую колонку. */
+@media (min-width:1024px) {
+  #appView #bento:has(.firstrun,.today-first):not(:has(> .today-aside > *)) { grid-template-columns:minmax(0,1fr); }
+  #appView #bento:has(.firstrun,.today-first):not(:has(> .today-aside > *)) > .today-main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  #appView #bento:has(.firstrun,.today-first):not(:has(> .today-aside > *)) > .today-main > #ovtoday { grid-column:1/-1; }
+  html[data-tab] #appView #bento #ovtoday:has(.firstrun) { min-height:0; padding:0; border-color:transparent; background:none; }
+  #appView #bento .firstrun ul + a { color:var(--act); text-decoration:none; }
+  #appView #bento .firstrun ul { gap:16px; max-inline-size:none; }
+  #appView #bento .firstrun li button, #appView #bento .firstrun li button.primary { min-height:0; margin:0; padding:20px; border-color:transparent; background:var(--card); }
+  #appView #bento .firstrun li button:hover { border-color:var(--line); }
+  html[data-tab=progress] #appView #bento:has(.firstrun,.today-first) .today-quickbox { justify-content:flex-start; }
+  #appView #bento:has(.firstrun,.today-first) .today-quickbox > * { margin-block-start:0; }
+}

@@ -209,3 +209,7 @@ html[data-tab=profile] #profileTools #sub > span { margin-block-start:-24px; pos
   html[data-tab=profile] #profileTools #pfbtn { grid-column:1/3; }
   html[data-tab=profile] #profileTools #sub > span { grid-column:1/3; }
 }
+
+/* Макет 46:2: у «Все виды» одна светлая рамка чипа, у самого списка рамки нет. */
+.ds .ctxs select { border:0; }
+#sectionHead :is(button,summary):has(> .ico-more) { background:var(--card); }

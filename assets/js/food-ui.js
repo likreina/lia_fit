@@ -75,7 +75,7 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     ${S.balance!=null?`<div><span>${S.balance===0?'Баланс':S.balance<0?'Дефицит':'Профицит'} за период</span><b>${C.kc(Math.abs(S.balance))} ккал</b>${S.balance!==0?`<small>≈ ${fmt(Math.round(Math.abs(S.fatKg)*100)/100)} кг жира ${S.balance<0?'сожжено':'набрано'}</small>`:''}</div>`:''}
     <div><span>Вес по замерам</span><b>${wc?`${wc.kg>0?'+':wc.kg<0?'−':''}${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг`:'—'}</b><small>${wc?`${esc(dShort(wc.from.date))} → ${esc(dShort(wc.to.date))}`:'нужно 2 замера в периоде'}</small></div>
     <div><span>Норма воды</span><b>${wdays} из ${fPer} дн.</b><small>дней с выполненной целью по воде</small></div>
-  </div><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь еду, чтобы увидеть калории и БЖУ по дням.</p></div>');
+  </div><details class="fp-how"><summary>Как это считается</summary><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p></details>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь еду, чтобы увидеть калории и БЖУ по дням.</p></div>');
   kcalChart($('#fch'),S.days,target);
   // цель и норма
   renderGoal(P);

@@ -1,4 +1,4 @@
-import {test, expect, withToken, DATA, revealProgressSubnav,choosePeriod,chooseGrowth, chooseMuscles} from './fixtures.js';
+import {test, expect, withToken, DATA, revealProgressSubnav,choosePeriod,chooseGrowth, chooseMuscles, openStrengthList} from './fixtures.js';
 import {resolve} from '../../assets/js/exercises.js';
 
 // Свои периоды: «Рост силы» показывает только упражнения из выбранных дат, «Мышцы» и «Обзор» считают за них
@@ -12,6 +12,7 @@ test('рост силы за свои даты — в списке только 
   await expect(current).toBeVisible();
   await expect(current).toHaveText('Силовые');
   await expect(current).toHaveAttribute('aria-current','page');
+  await openStrengthList(page);
   await expect(page.locator('#list .ex .nm', {hasText: /^Скорпион$/})).toHaveCount(1);
   await chooseGrowth(page,'custom');
   await expect(page.locator('#gpd')).toBeVisible();
@@ -25,6 +26,7 @@ test('рост силы за свои даты — в списке только 
   // выбор запоминается
   await page.reload();
   await expect(page.locator('#gper [data-gp=custom]')).toHaveAttribute('aria-pressed', 'true');
+  await openStrengthList(page);
   await expect(page.locator('#list .ex')).toHaveCount(n);
 });
 

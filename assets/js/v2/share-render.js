@@ -404,7 +404,18 @@ const RENDER = {
   year: {story: c => year(c, true), post: c => year(c, false)},
   ba: {story: c => beforeAfter(c, true), post: c => beforeAfter(c, false)},
 };
+/** Ждёт не дольше ms: на загруженном телефоне браузер может задержать ответ, а картинка нужна всё равно. */
+const within = (promise, ms) => Promise.race([promise, new Promise(done => setTimeout(done, ms))]);
+
+/** PNG из холста. Если браузер не ответил за 2 секунды, картинка кодируется сразу. @param {HTMLCanvasElement} canvas @returns {Promise<Blob>} */
+export async function canvasPng(canvas) {
+  const blob = await within(new Promise(done => canvas.toBlob(done, 'image/png')), 2000);
+  if (blob) return blob;
+  const bytes = atob(canvas.toDataURL('image/png').split(',')[1]);
+  return new Blob([Uint8Array.from(bytes, c => c.charCodeAt(0))], {type: 'image/png'});
+}
+
 export async function renderShare(kind, card, format) {
-  await Promise.all([400, 700, 800].map(w => document.fonts?.load(font(30, w), 'Аa').catch(() => null)));
+  await within(Promise.all([400, 700, 800].map(w => document.fonts?.load(font(30, w), 'Аa').catch(() => null))), 2000);
   return RENDER[kind][format](card);
 }

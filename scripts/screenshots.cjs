@@ -37,7 +37,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
   const phone = {...devices['iPhone 13'], deviceScaleFactor: 2};
   // Первый экран лендинга по макету 23:39: тренировка по программе из примера, два подхода отмечены, идёт отдых 01:12.
   const live = async (sc, lang) => {
-    const c = await b.newContext({...phone, viewport: {width: 390, height: 1060}, colorScheme: sc, locale: {ru: 'ru-RU', en: 'en-GB', de: 'de-DE'}[lang], reducedMotion: 'reduce'});
+    const c = await b.newContext({...phone, viewport: {width: 390, height: 812}, colorScheme: sc, locale: {ru: 'ru-RU', en: 'en-GB', de: 'de-DE'}[lang], reducedMotion: 'reduce'});
     await c.addInitScript(l => { localStorage.setItem('lia_lang', l); localStorage.setItem('lia_disc', '1'); }, lang);
     const p = await c.newPage();
     await p.clock.install({time: new Date('2026-12-21T18:00:00+03:00')});
@@ -50,11 +50,12 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
     await p.locator('#lv [data-rs="90"]').click();
     await p.clock.runFor(18500);
     await p.locator('#lv').evaluate(e => { for (const x of [e, ...e.querySelectorAll('*')]) x.scrollTop = 0; });
-    // пометка «Демо» на снимке не нужна: подпись под примерами есть на самой странице
-    await p.addStyleTag({content: '.lv-channel{display:none!important}'});
+    // Как в макете 23:39: таблица подходов, отдых и «Готово: подход N» помещаются в один экран,
+    // второстепенные ссылки и пометка «Демо» на снимке не нужны (подпись есть на самой странице).
+    await p.addStyleTag({content: `.lv-channel,#lv .lvquick,#lv .lv-guides>:is(.lvhow,.lv-how),#lv .lvband,#lv_next,#lv_rpause,#lv [data-rskip]{display:none!important} #lv .lv-ref-apply{visibility:hidden}`});
+    await p.locator('#lv').evaluate(e => { for (const x of [e, ...e.querySelectorAll('*')]) x.scrollTop = 0; });
     const file = `app-phone-${sc}` + (lang === 'ru' ? '' : '.' + lang);
-    // высокое окно, чтобы таймер отдыха попал в кадр целиком; рамка телефона показывает верхние 844 px
-    await p.screenshot({path: path.join(TMP, file + '.png'), clip: {x: 0, y: 0, width: 390, height: 844}});
+    await p.screenshot({path: path.join(TMP, file + '.png')});
     execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],"WEBP",quality=80,method=6)',
       path.join(TMP, file + '.png'), `assets/img/${file}.webp`]);
     await c.close();

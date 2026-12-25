@@ -6,8 +6,8 @@
   --section:20px;--title:28px;--number:40px;--leading:36px;
   /* кегли из макетов Figma */
   --ok-soft:light-dark(#e6f1e9,#12291d);
-  --fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-17:17px;--fs-20:20px;--fs-34:34px;
-  --bg:light-dark(#f5f5f5,#101010);--card:light-dark(#fff,#191919);--card2:light-dark(#f7f7f7,#252525);
+  --fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-17:17px;--fs-20:20px;--fs-28:28px;--fs-34:34px;--fs-72:72px;--fs-96:96px;
+  --bg:light-dark(#f5f5f5,#101010);--card:light-dark(#fff,#191919);--card2:light-dark(#f7f7f7,#252525);--photo:light-dark(#efe9e2,#2e2a26);
   --ink:light-dark(#111,#f5f5f5);--mute:light-dark(#5c5c5c,#aaaaaa);--line:light-dark(#e3e3e3,#343434);--err:light-dark(#b42318,#dc7272);
   /* акцент: заливка — красный с белым текстом (4,9:1); для текста и ссылок в тёмной теме — светлее */
   --acc:#d62d20;--acc2:light-dark(#b8241a,#e5463a);--on-acc:#fff;--acc-ink:light-dark(#c42a1e,#f0473a);
@@ -33,7 +33,7 @@
   /* уведомление — инверсия основной темы: точка статуса и действие читаются на ней */
   --toast-ok:light-dark(#48b68a,#1f7a3a);--toast-err:light-dark(#f0473a,#b42318);--toast-mute:light-dark(#aaa,#5c5c5c);--toast-act:light-dark(#ff8a80,#b42318);
   /* «Гид»: тёмная плашка «Коротко» */
-  --short-bg:light-dark(#111,#252525);--short-ink:#fff;--short-label:#ff8a80;
+  --short-bg:light-dark(#111,#252525);--short-ink:#fff;--short-label:#ff8a80;--short-mute:#a9a9a9;--short-track:light-dark(#3a3a3a,#4a4a4a);--short-btn:light-dark(#2a2a2a,#3a3a3a);
   --ease:cubic-bezier(.2,0,0,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.2,0,0,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 

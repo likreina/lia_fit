@@ -6,7 +6,6 @@ test('тема, язык и выбранный вид спорта сохран�
   await openProfile(page);
   const sport = page.locator('#tab-profile [data-spt=run]');
   const before = await sport.getAttribute('aria-pressed');
-  await page.locator('.pfadd > summary').click();
   await sport.click();
   await expect(sport).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true');
   if (await page.locator('#thm').isVisible()) await page.locator('#thm').click();

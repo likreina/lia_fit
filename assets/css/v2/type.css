@@ -17,7 +17,7 @@ html[data-tab] #appView #main > .band :is(h2,h3):not(.sr) { font-family:var(--te
 html[data-tab] #appView #main > .band :is(.ovpt,#pghh,#pgnh,#jpname,#gp-pg-demo,.pg-top h3,#detail > h2,#mdetail > h3,#mdetail .mhead > h3) { font-size:var(--fs-20); line-height:28px; }
 /* Дата в ленте журнала и цифры таблиц показателей. */
 html[data-tab] #appView #main > .band :is(.journal-row-day,.adapt > div > b,#fnorm b) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
-html[data-tab] #appView #main > .band :is(h3 > a,h3 > span:not(.note,.sr),.ovpt > span) { font-size:var(--fs-17); font-weight:inherit; line-height:inherit; }
+html[data-tab] #appView #main > .band :is(h3 > a,h3 > span:not(.note,.sr),.ovpt:not(.today-plan-day) > span) { font-size:var(--fs-17); font-weight:inherit; line-height:inherit; }
 /* Группы внутри списка и карточки. */
 html[data-tab] #appView #main > .band :is(.journal-period > h3,.fmt h3) { font-size:var(--fs-15); line-height:22px; }
 html[data-tab] #appView #main > .band .journal-period.journal-week > h3 > span:not(.note,.sr) { font-size:var(--fs-14); line-height:20px; }
@@ -47,7 +47,7 @@ html[data-tab] #appView #main :is(.chip,.seg button,.seg label,.sm:is(button,a))
 html[data-tab] #appView #main > .band :is(b,strong) { font-weight:600; }
 
 /* Действие в строке по макету: красный текст без подчёркивания, второстепенное серым. */
-html[data-tab] #appView #main > .band :is(.lf > button,.lvars > summary,.hlmore,.pg-more,.today-links > button,.wmore,.pvo-inline-link,#ovgadd > summary,.today-meals .ks,.today-record-action,.wmood a,#ph_cam,.pgvh-action,.mus-acts > button,.today-done-row a,.pfadd > summary) {
+html[data-tab] #appView #main > .band :is(.lf > button,.lvars > summary,.hlall,.pg-more,.today-links > button,.wmore,.pvo-inline-link,#ovgadd > summary,.today-meals .ks,.today-record-action,.wmood a,#ph_cam,.pgvh-action,.mus-acts > button,.today-done-row a,.pfadd > summary) {
   color:var(--act); font-weight:600; text-decoration:none;
 }
 html[data-tab] #appView #main > .band :is(#ovtoday .today-plan-open,#ovtoday .today-links > button + button) { color:var(--mute); font-weight:600; text-decoration:none; }

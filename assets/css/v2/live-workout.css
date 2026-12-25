@@ -389,3 +389,49 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lv #lv_details[data-gym-ask] .lvset > * { display:flex; flex-direction:column; align-items:flex-start; }
 #lv #lv_details[data-gym-ask] .lv-gym-lock { order:-1; margin:0 0 var(--s1); }
 #lv #lv_details[data-gym-ask] .lvsh { order:-2; }
+
+/* Макет «Активная тренировка» 3:2 и 3:145: оба поля текущего подхода в красной рамке, ссылка на расчёт красная,
+   «+ Подход» и резинка в одной строке. */
+#lv .ux04 .lvs tr.cur input { border-color:var(--acc); }
+#lv .ux04 :is(.lvhow,.lv-how > summary) { color:var(--act); }
+#lv .ux04 .lvs tbody th > .lvst { min-width:0; width:auto; padding:0; justify-content:flex-start; text-align:start; }
+#lv .ux04 .lv-add-set { display:inline-flex; vertical-align:middle; margin:8px 16px 0 0; }
+#lv .ux04 .lv-add-set + .lvband { display:inline-flex; vertical-align:middle; margin:8px 0 0; }
+@media (min-width:900px) {
+  #lv .ux04 .lv-heading h2 { font-size:var(--fs-17); line-height:24px; }
+  #lv .ux04 .lvh h3 { font-size:var(--fs-28); line-height:34px; }
+  #lv .ux04 .lv-guides { gap:0 24px; }
+  #lv .ux04 .lv-guides > .lvhow { flex:none; width:auto; margin-inline-start:auto; }
+  #lv .ux04 .lv-how:not([open]) { margin-inline-start:0; }
+  #lv .ux04 .lvs th:first-child { width:64px; }
+  #lv .ux04 [data-view=table] .lvs th.lv-table-ref { width:148px; }
+  #lv .ux04 [data-view=table] .lvs th.lvwc { width:128px; }
+  #lv .ux04 [data-view=table] .lvs th.lvrc { width:104px; }
+  #lv .ux04 [data-view=table] .lvs :is(th,td):last-child { width:auto; text-align:start; }
+  #lv .ux04 .lvs button.lvok { width:48px; }
+  #lv .ux04 .lv-rest-row { grid-column:1; align-self:start; justify-content:flex-start; margin-top:16px; }
+  #lv .ux04 .lv-rest-row .lvrsel { justify-content:flex-start; }
+}
+#lv .ux04 .lvs thead th:first-child { padding-inline-start:0; }
+#lv .ux04 .lvs thead th.lv-table-ref { line-height:16px; }
+#lv .ux04 .lvrest #lv_rv { margin:0; }
+@media (max-width:899px) { #lv .ux04 .lv-guides > .lvhow { margin-block:-8px; } }
+
+/* Окна тренировки по макетам 29:89 и 29:178: на компьютере по центру, на телефоне шторкой снизу. */
+#lv .ux04 .lv-entry:not(.lv-popup) .lv-entry-head { display:none; }
+#lv .ux04 .lv-entry.lv-popup { position:fixed; inset:0; z-index:40; display:flex; align-items:flex-end; justify-content:center; background:var(--scrim); }
+#lv .ux04 .lv-popup .lv-entry-card { width:100%; max-height:90%; overflow:auto; overscroll-behavior:contain; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius:var(--rl); background:var(--card); }
+#lv .ux04 .lv-entry-head { display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); }
+#lv .ux04 .lv-entry-head h2 { margin:0; font-size:var(--fs-20); font-weight:600; line-height:28px; }
+#lv .ux04 .lv-entry-head button { min-width:44px; min-height:44px; margin-inline-end:-12px; padding:0; border:0; background:none; color:var(--mute); font-size:var(--fs-28); font-weight:400; }
+#lv .ux04 .lv-popup #lv_qb { display:none; }
+#lv .ux04 .lv-picks li:last-child { border-bottom:0; }
+#lv .ux04 .lv-picks li button { color:var(--act); }
+#lv .ux04 #lv_cancel { color:var(--act); }
+@media (min-width:600px) {
+  #lv .ux04 .lv-details { position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:20px; background:var(--scrim); }
+  #lv .ux04 .lv-details .lvset { width:min(560px,100%); max-height:100%; overflow:auto; overscroll-behavior:contain; border-radius:var(--rl); background:var(--card); }
+  #lv .ux04 .lv-details .lvsetp { max-width:none; border:0; padding:28px; }
+  #lv .ux04 .lv-entry.lv-popup { align-items:center; padding:20px; }
+  #lv .ux04 .lv-popup .lv-entry-card { width:min(560px,100%); max-height:100%; padding:24px 28px; }
+}

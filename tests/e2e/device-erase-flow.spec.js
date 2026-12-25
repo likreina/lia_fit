@@ -1,5 +1,5 @@
 // Q16 (#146): очистка целиком в настоящем приложении — кнопка, подтверждение, перезапуск, хранилище.
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openProfileActions} from './fixtures.js';
 
 const keys = page => page.evaluate(() => Object.keys(localStorage));
 const booted = page => expect(page.locator('html')).toHaveAttribute('data-writer-gate', 'held');
@@ -13,12 +13,12 @@ async function open(page) {
   await page.evaluate(() => {
     localStorage.setItem('p-sib:lia_fit_v1', '[]');
     localStorage.setItem('lia_theme', 'dark');
-    // место кнопки в меню «Профиля» задаёт дизайн; очистке нужен только #deviceerase
-    if (!document.querySelector('#deviceerase')) document.querySelector('#appView').insertAdjacentHTML('afterbegin', '<button type="button" id="deviceerase">Стереть</button>');
   });
 }
 
 async function confirm(page) {
+  // Кнопка — последняя строка меню действий в «Профиле».
+  await openProfileActions(page);
   await page.locator('#deviceerase').click();
   const dialog = page.locator('dialog.device-erase-sheet');
   await dialog.getByText('Продолжить без копии').click();

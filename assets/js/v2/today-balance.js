@@ -78,7 +78,8 @@ export function watchTodayBalance(bento) {
   new ResizeObserver(() => {
     if (bento.offsetWidth === width) return;
     width = bento.offsetWidth;
-    if (width) balanceToday(bento);
+    // Перестановка внутри наблюдателя снова меняет размер, и Safari сообщает об ошибке. Поэтому следующим кадром.
+    if (width) requestAnimationFrame(() => { if (bento.offsetWidth) balanceToday(bento); });
   }).observe(bento);
   document.fonts?.ready.then(() => { if (bento.offsetWidth) balanceToday(bento); });
 }
