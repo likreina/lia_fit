@@ -25,7 +25,7 @@ concurrency:
 
 env:
   NODE_VERSION: '22.23.5'
-  PLAYWRIGHT_VERSION: '1.66.0'
+  PLAYWRIGHT_VERSION: '1.66.1'
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
 jobs:
@@ -114,9 +114,9 @@ jobs:
       BROWSER_REPORT_PROFILE: ${{ matrix.project }}
       BROWSER_EXTRA_STEP_ID: firefox-home
       BROWSER_EXTRA_STEP_NAME: Firefox home
-    # Official Playwright 1.66.0 on Ubuntu 26.04, pinned amd64 OCI manifest.
+    # Official Playwright 1.66.1 on Ubuntu 26.04, pinned amd64 OCI manifest.
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-resolute@sha256:917a253edd87d13179df976181b04fd492f9c997a131c8b1e6e01d10253e395e
+      image: mcr.microsoft.com/playwright:v1.66.1-resolute@sha256:344d40c9d1fbbe2d17ca69c7fa63e679718d2736f5c566fa9707e34e9a2e1c1e
       options: --shm-size=1g
     strategy:
       fail-fast: false
