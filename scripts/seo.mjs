@@ -192,6 +192,8 @@ export function verificationMeta(v = SEO.verification || {}) {
 /** Языковые версии лендинга, без которых сборка основной версии не проходит. */
 export const REQUIRED_LANGS = ['ru', 'en', 'de', 'x-default'];
 const LANDING = {ru: 'index.html', en: 'en/index.html', de: 'de/index.html'};
+/** Публичные страницы кроме главной (папки с «/» в конце). */
+export const PUBLIC_PAGES = ['1rm/'];
 
 async function checkLanding(out, site, test) {
   const expected = {ru: site, en: site + 'en/', de: site + 'de/', 'x-default': site};
@@ -211,6 +213,22 @@ async function checkLanding(out, site, test) {
     }
   }
   const landingPaths = new Set(Object.values(LANDING));
+  // остальные публичные страницы: если есть русская, нужны все языковые версии с теми же правилами
+  for (const page of PUBLIC_PAGES) {
+    if (await readFile(join(out, page, 'index.html'), 'utf8').catch(() => null) === null) continue;
+    const urls = {ru: site + page, en: site + 'en/' + page, de: site + 'de/' + page, 'x-default': site + page};
+    for (const [lang, dir] of [['ru', ''], ['en', 'en/'], ['de', 'de/']]) {
+      const path = dir + page + 'index.html';
+      landingPaths.add(path);
+      const html = await readFile(join(out, path), 'utf8').catch(() => null);
+      if (html === null) { errors.push(path + ': нет языковой версии'); continue; }
+      const info = headInfo(html);
+      if (tags(html, 'html')[0]?.lang !== lang) errors.push(path + ': неверный html lang — ожидается ' + lang);
+      if (info.canonical !== urls[lang]) errors.push(path + ': неверный canonical');
+      if (info.noindex !== test) errors.push(path + ': неверный noindex для канала');
+      if (REQUIRED_LANGS.some(key => info.alternates[key] !== urls[key])) errors.push(path + ': неверный набор или адрес hreflang');
+    }
+  }
   for (const f of await walk(out)) {
     if (!f.endsWith('.html')) continue;
     const path = relative(out, f).split(sep).join('/');

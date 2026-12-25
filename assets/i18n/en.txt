@@ -4992,3 +4992,16 @@ Enter your email and password.
 Sign in to open your diary on this device. There is no registration: only the diary owner can sign in.
 After signing in on a new device you will need the recovery code you wrote down when moving the diary.
 The code is 8 groups of 4 characters. If you don’t have it, open “Account” on a device where you are already signed in and tap “New recovery code”.
+1RM Calculator: One-Rep Max from Weight and Reps — STREBIVO
+Enter your working weight and reps to estimate your one-rep max with the Brzycki formula, plus weights for 1–10 reps. Free, no sign-up.
+One-rep max (1RM) calculator
+Enter the weight you use for a set and the number of reps.
+Estimated max, kg
+Enter a weight above zero and 1 to 10 reps.
+Weights for other rep counts
+Brzycki formula: weight × 36 / (37 − reps). The same one the STREBIVO log uses.
+Only sets of up to 10 reps count: with longer sets, formulas noticeably overestimate the max.
+This is an estimate, not a tested max. Use a spotter when you try a heavy weight.
+No more manual maths
+Log your sets: the diary estimates the max for every exercise and shows how it grows.
+Home

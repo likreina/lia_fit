@@ -25,7 +25,7 @@ const test = process.env.CHANNEL === 'test';
 const sharedTestStorage = test && process.env.SHARED_TEST_ORIGIN === '1';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
 // robots.txt, sitemap.xml и 404.html создаёт scripts/seo.mjs — из того, что реально собрано
-const files = ['index.html', 'en', 'de', 'app', 'admin', 'assets'];
+const files = ['index.html', '1rm', 'en', 'de', 'app', 'admin', 'assets'];
 
 async function walk(dir) {
   const res = [];
@@ -70,7 +70,7 @@ for (const file of OCR_ASSETS) {
 }
 const ocrVersion = ocrHash.digest('hex').slice(0, 16);
 const tmp = `${out}/.js`;
-await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js', 'assets/js/admin-page.js'], bundle: true, splitting: true, format: 'esm', minify: true,
+await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js', 'assets/js/admin-page.js', 'assets/js/onerm.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2022', charset: 'utf8', outdir: tmp, chunkNames: 'chunk-[hash]', legalComments: 'none', logLevel: 'warning'});
 await rm(`${out}/assets/js`, {recursive: true});
 for (const file of await walk(tmp)) {
@@ -82,6 +82,36 @@ await cp(tmp, `${out}/assets/js`, {recursive: true});
 await rm(tmp, {recursive: true});
 for (const f of await walk('assets/css')) if (f.endsWith('.css')) await build({entryPoints: [f], minify: true, charset: 'utf8', outfile: join(out, f),
   allowOverwrite: true, logLevel: 'warning'});
+
+// Скорость дневника: ~30 таблиц стилей подряд в app/index.html блокировали первый показ (Lighthouse,
+// мобильная сеть: FCP 4,3 с, из них ≈1,5 с — ожидание CSS). Подряд идущие таблицы склеиваются в один
+// файл в том же порядке — каскад и @layer не меняются, исходники остаются раздельными.
+// Отдельными остаются: inter.css (относительные url шрифтов и их ?v) и live-workout.css —
+// live-workout.js ищет его ссылку и подключает файл сам, если ссылки нет.
+const APP_CSS_KEEP = ['inter.css', 'v2/live-workout.css'];
+{
+  const page = join(out, 'app/index.html');
+  const html = await readFile(page, 'utf8');
+  const link = /<link rel="stylesheet" href="\.\.\/assets\/css\/([^"?]+\.css)">\n/g;
+  const runs = [];
+  let run = null;
+  for (const m of html.matchAll(link)) {
+    const keep = APP_CSS_KEEP.includes(m[1]);
+    if (!keep && run && run.end === m.index) { run.files.push(m[1]); run.end = m.index + m[0].length; continue; }
+    if (run) runs.push(run);
+    run = keep ? null : {start: m.index, end: m.index + m[0].length, files: [m[1]]};
+  }
+  if (run) runs.push(run);
+  let res = html;
+  for (const [i, r] of [...runs.entries()].reverse()) {
+    if (r.files.length < 2) continue;
+    const name = `app-${i + 1}.css`;
+    await build({stdin: {contents: r.files.map(f => `@import "./${f}";`).join('\n'), resolveDir: 'assets/css', loader: 'css'},
+      bundle: true, minify: true, charset: 'utf8', outfile: join(out, 'assets/css', name), logLevel: 'warning'});
+    res = res.slice(0, r.start) + `<link rel="stylesheet" href="../assets/css/${name}">\n` + res.slice(r.end);
+  }
+  await writeFile(page, res);
+}
 
 // Контрольная форма только в превью PR и локальной матрице. В оболочку SW не входит.
 const preview = test && (process.env.GITHUB_EVENT_NAME === 'pull_request' || process.env.UX_PREVIEW === '1');
@@ -108,9 +138,9 @@ try { commit = execSync('git rev-parse HEAD', {stdio: ['ignore', 'pipe', 'ignore
 await writeFile(`${out}/version.json`, JSON.stringify({version: pkg.version, build: v, commit: commit.slice(0, 7), channel: test ? 'test' : 'stable', date: new Date().toISOString().slice(0, 10)}) + '\n');
 
 const rules = [
-  // HTML: href/src/srcset на assets/ и ../assets/ (кроме абсолютных адресов)
-  [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test"' + (sharedTestStorage ? ' data-test-storage="isolated"' : '') + ' ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
-    .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
+  // HTML: href/src/srcset на assets/, ../assets/, ../../assets/ (кроме абсолютных адресов)
+  [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test"' + (sharedTestStorage ? ' data-test-storage="isolated"' : '') + ' ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)*assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
+    .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)*assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
   // Дневник — личный экран, а не страница для поиска: noindex (в тестовой версии noindex уже у всех страниц)
   ...(test ? [] : [[/^app[\\/]index\.html$/, s => s.replace(/<head>/, '<head>\n<meta name="robots" content="noindex">')]]),
   // подтверждение прав в Google Search Console и Яндекс Вебмастере — на главной основной версии (seo.json)
