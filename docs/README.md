@@ -23,7 +23,7 @@
 
 - Нагрузка: [правила и проверки A1.1](management/A11_LOAD_MATRIX.md), [контрольные примеры плана v9](qa/PLAN-V9-CONTROLS.md).
 - Большой дневник: [замеры](qa/DIARY-BENCHMARK.md).
-- Очистка дневника на устройстве (отложена): [барьер записи](management/Q16_WRITER_BARRIER.md), [модель журнала](qa/Q16_JOURNAL_MODEL.md), [хранилища](qa/Q16_STORE_INVENTORY.md).
+- Очистка дневника на устройстве (включается только на strebivo.com, решение 25.12): [барьер записи](management/Q16_WRITER_BARRIER.md), [модель журнала](qa/Q16_JOURNAL_MODEL.md), [хранилища](qa/Q16_STORE_INVENTORY.md).
 - Ведение задач: [подготовка решения и выпуска](management/RELEASE_POLICY.md), [синхронизация приоритета](qa/PROJECT-PRIORITY.md).
 - Ранний SEO-аудит: [SEO-01](seo/AUDIT.md).
 

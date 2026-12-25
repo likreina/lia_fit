@@ -94,6 +94,9 @@ Push в `develop`, ручной запуск и PR с меткой `test` сна
 Данные пользователей в приватном репозитории откат кода не затрагивает: формат данных обратно совместим
 (см. [DATA_MODEL.md](architecture/DATA_MODEL.md)).
 
+На strebivo.com нельзя публиковать и откатывать версию без `diary-writer-gate.js`: на этом держится очистка данных
+с устройства ([правило](management/Q16_WRITER_BARRIER.md)).
+
 1. Найти последний стабильный выпуск: GitHub Releases или `git log --first-parent main`.
 2. Создать ветку `fix/rollback-<версия>` от `main` и откатить слияние выпуска:
    ```bash
