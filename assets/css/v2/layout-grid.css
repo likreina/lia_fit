@@ -177,9 +177,11 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 #appView #tab-growth #list { margin-inline:0; padding-inline:0; }
 
 /* «Гид» начинается на той же высоте, что и остальные разделы. */
-#appView #tab-guide #gdtop > h1 { font-size:var(--fs-34); line-height:41px; }
-#appView #tab-guide #gdtop:has(> .gd-back) { gap:0; margin-block-start:-8px; }
-#appView #tab-guide #gdtop:has(> .gd-back) > h1 { margin-block-start:-12px; }
+@media (max-width:1023px) {
+  #appView #tab-guide #gdtop > h1 { font-size:var(--fs-34); line-height:41px; }
+  #appView #tab-guide #gdtop:has(> .gd-back) { gap:0; margin-block-start:-8px; }
+  #appView #tab-guide #gdtop:has(> .gd-back) > h1 { margin-block-start:-12px; }
+}
 @media (min-width:1024px) {
   #appView #tab-guide #gdtop > h1 { font-size:var(--gd-fs-32); line-height:44px; }
   #appView #tab-guide #gdtop:is(div) { padding-block-start:52px; margin-block:0 24px; }
@@ -231,3 +233,11 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #appView #overview-analytics .pvo-days li { grid-template-rows:minmax(64px,1fr) auto; }
 }
 #appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how) > summary { text-decoration:none; }
+/* Место, которое освободила сжатая шапка: страница не прыгает. Высоту ставит shell.js. */
+#appView :has(> #sectionHead.compact:not(.nested)) { padding-block-start:var(--head-slack,0); }
+/* Питание за неделю: показатели тремя карточками, на узком экране столбиком, пояснение под своим значением. */
+#appView #bento .today-nutrition-week dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1,8px); margin:0; }
+#appView #bento .today-nutrition-week dl > div { display:flex; flex-direction:column; min-width:0; padding:12px; border-radius:var(--rl); background:var(--card2); }
+#appView #bento .today-nutrition-week :is(dt,dd) { margin:0; overflow-wrap:normal; }
+#appView #bento .today-nutrition-week dd.note { font-size:var(--fs-13); font-weight:400; line-height:20px; }
+@media (max-width:480px) { #appView #bento .today-nutrition-week dl { grid-template-columns:minmax(0,1fr); } }
