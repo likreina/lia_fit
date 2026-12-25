@@ -73,6 +73,8 @@ const SCREENS = [
     check: async p => { await expect(p.locator('#mnb')).toHaveAttribute('aria-expanded', 'true'); await expect(p.locator('#mnp')).toBeVisible(); await expect(p.locator('#mnp .mi').first()).toBeVisible(); }},
   {name: 'live', url: D, act: async p => { await p.locator('[data-qa=live], [data-pgstart]').first().click(); if (await p.locator('#spk_start').isVisible()) await p.locator('#spk_start').click(); }, check: p => expect(p.locator('#lv')).toBeVisible(), area: '#lv'},
   {name: 'empty', url: '/app/', check: p => expect(p.locator('#ovtoday .ovempty')).toBeVisible()},
+  // Разделы нового пользователя: без записей колонки не растягиваются и не остаются полупустыми.
+  ...['journal', 'program', 'growth', 'muscles', 'body', 'food', 'profile'].map(t => ({name: 'empty-' + t, url: '/app/#' + t, check: p => tab(p, t)})),
   {name: 'first-run', url: '/app/', check: p => expect(p.locator('#onbv')).toBeVisible()},
 ];
 // узкие экраны и языки (V-07): самые плотные разделы на 320 px и в en/de
