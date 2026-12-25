@@ -21,17 +21,35 @@ button:disabled{opacity:.6;cursor:default}
 .msg.bad{color:var(--err)}
 #login{max-width:360px;margin:32px auto}
 #loginForm button{width:100%;margin-top:24px}
-#list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-#list li{border-bottom:1px solid var(--line)}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
 .item{display:block;width:100%;min-height:56px;padding:10px 4px;border:0;border-radius:0;background:none;text-align:start;font-weight:400;overflow-wrap:anywhere}
 .item small{display:block;color:var(--mute);font-size:13px}
 .lang{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:16px;margin-bottom:16px}
 .lang label{margin-top:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .picked .side{display:none}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:24px}
+.tabs button{padding:0 8px}
+.tabs [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+select{font:16px var(--text);width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink)}
+fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}
+legend{font-size:13px;font-weight:600;padding:0;margin-bottom:4px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;margin-bottom:8px}
+.pair button{padding:0}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.checks{display:flex;flex-wrap:wrap;gap:0 24px}
+form .msg{min-height:21px}
+input[type=file]{padding:9px 12px}
+.preview{display:block;width:100%;max-width:320px;height:auto;margin-top:8px;border-radius:var(--rl)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:end}
+th:first-child,td:first-child{text-align:start}
+h2+table{margin-top:0}
+@media (min-width:600px){.tabs{grid-template-columns:repeat(5,1fr)}.nums{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:900px){
-  #editor{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+  .editor{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
   .picked .side{display:block}
   .pane{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
-  #back{display:none}
+  .back{display:none}
 }
