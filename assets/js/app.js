@@ -59,7 +59,13 @@ import {initI18n,getLang,locale,tr,t} from './i18n.js';
 import {createBulkDumbbellClarification} from './v2/bulk-dumbbell-clarification.js';
 const t9n=t;
 import {watchDates} from './datefield.js';
+import {holdDiaryWriters} from './diary-writer-gate.js';
 watchDates();
+// Q16 (#146): общий замок записи — до первого чтения дневника, держится, пока открыта вкладка.
+// Пауза после незавершённой очистки не даёт запустить дневник (экран для неё появится вместе с очисткой).
+const writerGate=await holdDiaryWriters({profile:isDemo?'demo':profile()});
+document.documentElement.dataset.writerGate=writerGate.state;
+if(writerGate.state==='paused'||writerGate.state==='blocked')throw new Error('diary-paused-by-device-erase');
 // язык — до первой отрисовки, чтобы интерфейс не «мигал» русским
 await initI18n();setLocale(locale());
 import {dayTotals} from './nutrition.js';
