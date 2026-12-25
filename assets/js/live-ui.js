@@ -492,7 +492,8 @@ function adviceLine(e,selected,h,pp,index,note) {
   if(pp?.r>0){
     const {guide}=plannedLoad(e,index,h);
     const copy=planWeightText(guide,wtOf(e),isAssistW(e),e);
-    if(['suggested','hold','reference','estimate'].includes(guide.kind))return button(copy);
+    // «Подставить» есть у любого совета, где назван вес, в том числе предварительного: он применяется только нажатием.
+    if(guide.kind!=='coach'&&Number.isFinite(guide.w)&&guide.w>0)return button(copy);
     // вес задан тренером: он уже стоит в поле, строка только называет его
     return guide.kind==='coach'?`<p class="lv-ref lv-ref-plan-note" translate="no">${adviceText(t('Совет: {0}',copy))}${tail}</p>`:`<p class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</p>`;
   }
@@ -617,12 +618,15 @@ function showNext(e,i) {
 function exHTML(e, i) {
   const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected), timed=isHold(e.ex);
   const base=resolve(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
-  const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0);
   const h=hist(e), lw=lastWorkout(h.rows,Number(e.plan?.r)||0), plans=planSets(e.plan)||[], last=h.exact?(lw?.sets || []):[];
   const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
   let previousIndex=0;
   const previous=e.sets.map(set=>set.k==='w'?null:last[previousIndex++]);
   const prevAt=k=>h.exact&&(e.sets[k]?.k||'n')==='n'?previous[k]:null;
+  // Поле веса видно и у упражнений со своим весом, если есть совет или прошлый подход с весом:
+  // иначе подход ждёт вес, которого негде ввести, и «Готово» не срабатывает.
+  const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0)||
+    !isAssistW(e)&&e.sets.some((s,k)=>!s.done&&(adviceWeight(e,k,h,planAt(k))!=null||prevAt(k)?.w>0));
   const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;
   const assignment=exerciseAssignment(e);
   const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',workoutConditions(exerciseConditionLabels(e).join(', '))].filter(Boolean).join(' · ');
@@ -1100,7 +1104,9 @@ function mark(e,k,opener) {
     const weight=li.querySelector(`[data-f="w"][data-k="${k}"]`);
     const required=weight?.hasAttribute('data-weight-required')&&num(s.w)==null;
     const invalid=weight?.getAttribute('aria-invalid')==='true';
-    $('#lv_say').textContent=ux(required?'enterWeight':invalid?'invalidWeight':isHold(e.ex)?'holdInvalid':'validation');
+    // Отказ виден на экране, а не только слышен: иначе кажется, что «Готово» не работает.
+    feedback(required?'enterWeight':invalid?'invalidWeight':isHold(e.ex)?'holdInvalid':'validation');
+    if(required)weight.setAttribute('aria-invalid','true');
     focusFields(i,k,required||invalid?'w':'r');return;
   }
   const st=currentView();
@@ -1410,11 +1416,18 @@ export function initLive(ctx) {
     if (b.dataset.help != null) { C.openHelp && C.openHelp(b.dataset.help); return; }
     if (b.dataset.back != null) {
       const k=+b.dataset.back;if(!ex.sets[k]||ex.sets[k].done)return;
-      const assigned=planSets(ex.plan)?.[k]||(ex.plan&&k<(ex.plan.s||0)?ex.plan:null);
-      const g=assigned?.r>0?plannedLoad(ex,k).guide:null;
-      const value=g?(['suggested','hold','reference','estimate'].includes(g.kind)?g.w:null):ex.rec?.w;
-      if(value==null||!Number.isFinite(value))return;
+      // «Подставить» заполняет выбранный подход и следующие пустые рабочие: каждый своим советом, без отметки «сделано».
+      const adviceAt=n=>{
+        const assigned=planSets(ex.plan)?.[n]||(ex.plan&&n<(ex.plan.s||0)?ex.plan:null);
+        const g=assigned?.r>0?plannedLoad(ex,n).guide:null;
+        const v=g?(g.kind!=='coach'?g.w:null):ex.rec?.w;
+        return Number.isFinite(v)&&v>0?v:null;
+      };
+      const value=adviceAt(k);
+      if(value==null)return;
+      const later=ex.sets.map((s,n)=>[s,n]).filter(([s,n])=>n>k&&!s.done&&(s.k||'n')==='n'&&num(s.w)==null).map(([s,n])=>[s,adviceAt(n)]);
       ex.sets[k].w=value;
+      for(const [s,v] of later)if(v!=null)s.w=v;
       save(); render(); focusIn(i, `[data-f=w][data-k="${k}"]`); $('#lv_say').textContent = `Вес ${fmt(value)} кг`; return;
     }
     if(b.dataset.all!=null){

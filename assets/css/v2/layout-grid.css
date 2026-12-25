@@ -138,3 +138,77 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 #appView .profile-layout .pfadd[open] > summary { margin-block-end:var(--s1,8px); }
 #appView .profile-layout .pfsport { display:grid; gap:var(--s1,8px); }
 #appView .profile-layout .pfsport > * { margin:0; }
+
+/* Пустых половин нет: короткая и длинная карточки не стоят рядом, длинная занимает всю ширину. */
+#appView #lcount { margin-block-end:var(--grid-gap); }
+@media (min-width:1024px) {
+  /* «Шаги»: запись и график рядом, история под ними в две колонки. */
+  #appView .sgrid { align-items:stretch; }
+  #appView .sgrid > .sside { display:contents; }
+  #appView .sgrid > .sside > .panel + .panel { grid-column:1 / -1; }
+
+  /* «Питание»: норма и вода одной высоты, ниже строки во всю ширину. */
+  #appView .ux-nutrition { align-items:stretch; }
+  #appView .ux-nutrition > :is(.fmain,.fside) { display:contents; }
+  #appView .ux-nutrition .fcard { grid-area:2 / 1; }
+  #appView .ux-nutrition #fwater { grid-area:2 / 2; }
+  #appView .ux-nutrition :is(.ux-food-log,#fgoal,.fper) { grid-column:1 / -1; }
+  #appView .ux-nutrition .ux-food-log { grid-row:3; }
+  #appView .ux-nutrition #fgoal { grid-row:4; }
+  #appView .ux-nutrition .fper { grid-row:5; }
+
+  /* «Мышцы»: сводка и карта в одних колонках, выбранная мышца остаётся на виду при прокрутке. */
+  #appView :is(.mtop,.mgrid):is(div,section) { grid-template-columns:minmax(0,1.365fr) minmax(0,1fr); }
+  #appView .mtop { align-items:stretch; }
+  #appView #mweak > .panel { box-sizing:border-box; height:100%; }
+  #appView #mdetail { position:sticky; top:24px; align-self:start; }
+
+  /* «Здоровье»: пояснение строкой, заболевания и операции рядом. */
+  #appView #tab-health .hlgrid:not(:has(#hl_res > :nth-child(2))) { grid-template-columns:minmax(0,1fr); }
+  #appView #tab-health .hlgrid:not(:has(#hl_res > :nth-child(2))) #hl_res > * { order:-1; grid-column:1; }
+  #appView #tab-health .hlgrid:not(:has(#hl_res > :nth-child(2))) > #hl_form { grid-column:1; grid-row:auto; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  #appView #tab-health .hlgrid:not(:has(#hl_res > :nth-child(2))) > #hl_form > :not(fieldset) { grid-column:1 / -1; }
+}
+@media (max-width:1023px) {
+  /* «Прогресс»: от заголовка до кнопок разделов и от кнопок до карточек по 16px. */
+  html #subnav:is([data-group=progress],[data-group=profile]) #subw { margin-block:10px; }
+}
+#appView #tab-growth #list { margin-inline:0; padding-inline:0; }
+
+/* «Гид» начинается на той же высоте, что и остальные разделы. */
+#appView #tab-guide #gdtop > h1 { font-size:var(--fs-34); line-height:41px; }
+#appView #tab-guide #gdtop:has(> .gd-back) { gap:0; margin-block-start:-8px; }
+#appView #tab-guide #gdtop:has(> .gd-back) > h1 { margin-block-start:-12px; }
+@media (min-width:1024px) {
+  #appView #tab-guide #gdtop > h1 { font-size:var(--gd-fs-32); line-height:44px; }
+  #appView #tab-guide #gdtop:is(div) { padding-block-start:52px; margin-block:0 24px; }
+  #appView #tab-guide #gdtop > h1:is(h1) { margin:0; }
+}
+@media (min-width:1024px) { #appView #tab-steps #s_list > .alist { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:48px; } }
+@media (min-width:1024px) {
+  #appView #tab-library #llist > .lcard { padding:var(--grid-pad); }
+  /* Соседние карточки «Прогресса» и «Программ» одной высоты. */
+  #appView :is(#overview-analytics,.pgtop) { align-items:stretch; }
+  #appView :is(.pgtop > *,#overview-analytics > .pvo-side) { min-height:0; }
+}
+
+@media (min-width:1024px) {
+  /* «Программы»: показатели строкой над тренировкой, пояснение строкой под днями. */
+  #appView #pg_body .pgtop:is(div):not(:has(> .pgaside > :not(.pghow))) { grid-template-columns:minmax(0,1fr); }
+  #appView #pg_body .ux08-overview:is(div):has(> .pgkpibox) { grid-template-columns:minmax(0,1fr); }
+  #appView #pg_body .ux08-overview > .pgkpibox { grid-area:auto; position:static; order:-1; }
+  #appView #pg_body .ux08-overview > .ux08-queue { grid-area:auto; }
+  #appView #pg_body .ux08-overview > .pgkpibox .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+
+/* Раскрывающиеся строки внутри карточек: подчёркнутое действие со стрелкой, без системного треугольника. */
+#appView #main > .band details:not(.panel,.lfilt) > summary { list-style:none; cursor:pointer; }
+#appView #main > .band details > summary::-webkit-details-marker { display:none; }
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,#overview-analytics details:not([class])) > summary { display:flex; align-items:center; justify-content:flex-start; gap:var(--s1,8px); min-height:44px; font-size:var(--fs-15); font-weight:600; color:var(--ink); }
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,#overview-analytics details:not([class])) > summary::after { content:"›"; flex:none; font-size:var(--fs-20); line-height:1; font-weight:400; color:var(--mute); transform:rotate(90deg); }
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how,#overview-analytics details:not([class]))[open] > summary::after { transform:rotate(-90deg); }
+#appView #main > .band .pg-sport-panel > summary::after { content:"›"; font-size:var(--fs-20); font-weight:400; color:var(--mute); transform:rotate(90deg); }
+#appView #main > .band .pg-sport-panel[open] > summary::after { transform:rotate(-90deg); }
+/* Свёрнутые строки: название слева целиком, значение справа у стрелки. */
+#appView #main > .band details.panel > summary > h3 { flex:none; max-width:60%; }
+#appView #main > .band details.panel > summary > :is(.note,small,span):last-child { margin-inline-start:auto; text-align:end; }

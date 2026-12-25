@@ -148,6 +148,7 @@ export function renderProfile() {
   </section>
   ${sportsHTML(P)}
   ${gymsHTML(P)}
+  ${bandsHTML(P)}
   `);
   C.setHTML($('#pf_settings'), `
   ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
@@ -163,7 +164,6 @@ export function renderProfile() {
     <label class="pfsw"><span>Таймер отдыха запускается сам после подхода</span><input type="checkbox" role="switch" class="sw" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}></label>
     <label class="pfsw"><span>Добавлять расход на тренировках к норме калорий</span><input type="checkbox" role="switch" class="sw" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}></label>
   </section>
-  ${bandsHTML(P)}
   <details class="panel pfbands pfstat" data-fold="stat"${foldOpen.has('stat') ? ' open' : ''}><summary><h3 id="pf_th">В дневнике</h3><small class="note">${W.length ? `${W.length} ${plural(W.length, 'тренировка', 'тренировки', 'тренировок')}` : ''}</small></summary>
     <dl class="pfrows">
       ${row('Тренировок', W.length ? String(W.length) : '')}

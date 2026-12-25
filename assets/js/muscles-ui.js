@@ -58,7 +58,7 @@ export function renderMuscles(){
   const d=prev&&prev.total&&cs.total?cs.total/prev.total-1:null;
   const baseline=mPer==='7'?'к предыдущей неделе':mPer==='28'?'к предыдущим 4 неделям':
     mPer==='91'?'к предыдущим 3 месяцам':'к предыдущему периоду';
-  $('#msum').innerHTML=cs.total?`<b>${esc(fmtSets(cs.total))}</b> <span class="msum-label">${esc(t('рабочих подходов за {0}',tr(pn())))}</span>${d!=null?` <span class="mdl">${badge(d)} ${esc(tr(baseline))}</span>`:''}${cur.journal?` · тоннаж по внешнему весу ${esc(fmtTon(cur.journal))}`:''}`:`За ${esc(pn())} рабочих подходов нет`;
+  $('#msum').innerHTML=cs.total?`<b>${esc(fmtSets(cs.total))}</b> <span class="msum-label">${esc(t('рабочих подходов за {0}',tr(pn())))}</span>${d!=null?` <span class="mdl">${badge(d)} ${esc(tr(baseline))}</span>`:''}${cur.journal?` <span class="msum-label msum-ton">тоннаж по внешнему весу ${esc(fmtTon(cur.journal))}</span>`:''}`:`За ${esc(pn())} рабочих подходов нет`;
   const active=C.W().filter(w=>!w.arch), stale=staleMuscles(active,C.M(),C.today());
   const overdue=stale.filter(x=>x.days!=null&&x.days>=4).slice(0,4);
   const worked=muscleCoverage(active,C.M(),from,to), balance=imbalance(cs.per);
