@@ -54,45 +54,39 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
 <header class="hero">
   <nav class="nav wrap" aria-label="Основное меню">
-    <a class="brand" href="./?home"><img src="assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
-    <ul>
-      <li><a href="#sports">Виды спорта</a></li>
-      <li><a href="#features">Возможности</a></li>
-      <li><a href="#who">Для кого</a></li>
-      <li><a href="#how">Как начать</a></li>
-      <li><a href="#faq">Вопросы</a></li>
-    </ul>
-    <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
-    <a class="btn ghost" href="app/">Дневник</a>
+    <a class="brand" href="./?home"><img src="assets/icons/icon.svg" width="30" height="30" alt=""><span>STREBIVO</span></a>
+    <div class="menu" id="menu">
+      <a href="#sports">Виды спорта</a>
+      <a href="#features">Возможности</a>
+      <a href="#who">Для кого</a>
+      <a href="#how">Как начать</a>
+      <a href="#faq">Вопросы</a>
+      <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
+    </div>
+    <a class="btn ghost" href="app/"><span class="d">Открыть дневник</span><span class="m">Открыть</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"/></svg></button>
   </nav>
 
   <div class="wrap hero-in">
     <div class="hero-copy">
       <h1>Дневник тренировок и питания</h1>
-      <p class="lead">Записывай подходы, сверяйся с планом и следи за прогрессом. Здесь же можно отмечать питание, замеры и самочувствие.</p>
+      <p class="lead">Записывай подходы, сверяйся с планом тренера и смотри, как растут рабочие веса. Питание, замеры и самочувствие — там же.</p>
       <div class="cta">
         <a class="btn primary" href="app/">Открыть дневник</a>
         <a class="btn ghost" href="app/?demo">Посмотреть пример</a>
       </div>
-      <ul class="bens"><li>Силовые, бег и другие виды спорта</li><li>На телефоне и компьютере</li><li>Без установки</li></ul>
+      <ul class="bens"><li>Силовые, бег и другие виды спорта</li><li>Телефон и компьютер</li><li>Без установки и регистрации</li></ul>
     </div>
-    <figure class="hero-preview">
-      <div class="shots">
-        <figure class="shot desk">
-          <picture>
-            <source srcset="assets/img/app-desktop-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="assets/img/app-desktop-light.webp" width="1920" height="1200" alt="Дневник на компьютере. Список упражнений и график результатов в приседе." fetchpriority="high">
-          </picture>
-        </figure>
-        <figure class="shot phone">
-          <picture>
-            <source srcset="assets/img/app-phone-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="assets/img/app-phone-light.webp" width="780" height="1328" alt="График веса и замеров на телефоне" loading="lazy">
-          </picture>
-        </figure>
-      </div>
-      <figcaption>На снимках — примеры записей.</figcaption>
-    </figure>
+    <div class="shots">
+      <figure class="shot phone">
+        <picture>
+          <source srcset="assets/img/app-phone-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="assets/img/app-phone-light.webp" width="780" height="1624" alt="Дневник тренировок и питания" fetchpriority="high">
+        </picture>
+      </figure>
+      <p class="plaque rest-now" aria-hidden="true"><small>Отдых</small><b>01:12</b></p>
+      <p class="plaque record" aria-hidden="true"><small>Новый рекорд</small><b>Ягодичный мост</b><span>60 кг × 15 · +137% за 3 месяца</span></p>
+    </div>
   </div>
 </header>
 
@@ -100,127 +94,123 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band" id="sports" aria-labelledby="sp-h">
     <div class="wrap">
       <h2 id="sp-h" class="rv">Выбери свой спорт</h2>
-      <p class="lead rv">Выбери вид спорта, чтобы посмотреть тренировки и результаты в демодневнике.</p>
+      <p class="lead rv"><span class="d">Открой демодневник с примерами тренировок и результатов.</span><span class="m">Открой демодневник с примерами.</span></p>
       <div class="spg">
-        <a class="card rv spc" href="app/?demo&amp;sport=strength"><h3>Силовые</h3><p>Сравни план с выполненными подходами и посмотри, как менялся рабочий вес.</p><span class="spgo">Посмотреть пример →</span></a>
-        <a class="card rv spc" href="app/?demo&amp;sport=run"><h3>Бег</h3><p>Дистанция, время и темп пробежек. Посмотри результаты по отрезкам и лучший темп.</p><span class="spgo">Посмотреть пример →</span></a>
-        <a class="card rv spc" href="app/?demo&amp;sport=swim"><h3>Плавание</h3><p>Дистанция, отрезки и темп на 100 м в бассейне длиной 25 или 50 м.</p><span class="spgo">Посмотреть пример →</span></a>
-        <a class="card rv spc" href="app/?demo&amp;sport=bike"><h3>Велоспорт</h3><p>Дистанция, время и интенсивность поездки.</p><span class="spgo">Посмотреть пример →</span></a>
-        <a class="card rv spc" href="app/?demo&amp;sport=crossfit"><h3>Кроссфит</h3><p>AMRAP, EMOM, For Time, Tabata и круговые тренировки.</p><span class="spgo">Посмотреть пример →</span></a>
-        <a class="card rv spc" href="app/?demo&amp;sport=all"><h3>Другие виды</h3><p>Йога, единоборства, игры и зимние виды спорта. В дневнике видны время, интенсивность и расход калорий.</p><span class="spgo">Посмотреть пример →</span></a>
+        <a class="card rv spc" href="app/?demo&amp;sport=strength"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg></span><h3>Силовые</h3><p>Сравни план с выполненными подходами и посмотри, как менялся рабочий вес.</p><span class="spgo"><span class="d">Посмотреть пример →</span><span class="m">Пример →</span></span></a>
+        <a class="card rv spc" href="app/?demo&amp;sport=run"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2 1 5M6 12l3-4 4 1 3 4h3"/></svg></span><h3>Бег</h3><p>Дистанция, время и темп. Результаты по отрезкам и лучший темп.</p><span class="spgo"><span class="d">Посмотреть пример →</span><span class="m">Пример →</span></span></a>
+        <a class="card rv spc" href="app/?demo&amp;sport=swim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M7 13l4-5 4 3"/><circle cx="17" cy="7" r="1.8"/></svg></span><h3>Плавание</h3><p>Дистанция, отрезки и темп на 100 м в бассейне 25 или 50 м.</p><span class="spgo"><span class="d">Посмотреть пример →</span><span class="m">Пример →</span></span></a>
+        <a class="card rv spc" href="app/?demo&amp;sport=bike"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M18 16l-3-7h-5l-4 7M10 9l3 7"/></svg></span><h3>Велоспорт</h3><p>Дистанция, время и интенсивность поездки.</p><span class="spgo"><span class="d">Посмотреть пример →</span><span class="m">Пример →</span></span></a>
+        <a class="card rv spc" href="app/?demo&amp;sport=crossfit"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M5 7l2 2M19 7l-2 2M12 14v-3"/><circle cx="12" cy="14" r="6"/></svg></span><h3>Кроссфит</h3><p>AMRAP, EMOM, For Time, Tabata и круговые тренировки.</p><span class="spgo"><span class="d">Посмотреть пример →</span><span class="m">Пример →</span></span></a>
+        <a class="card rv spc" href="app/?demo&amp;sport=all"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg></span><h3>Другие виды</h3><p>Йога, единоборства, игры и зимние виды: время, интенсивность и расход калорий.</p><span class="spgo"><span class="d">Посмотреть пример →</span><span class="m">Пример →</span></span></a>
       </div>
     </div>
   </section>
 
-  <section class="band alt" id="features" aria-labelledby="f-h">
+  <section class="band" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Возможности</h2>
+      <h2 id="f-h" class="rv">Что умеет дневник</h2>
       <div class="grid4">
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
-          <figure class="fchart" aria-hidden="true">
-            <span class="fcv">47,5&nbsp;кг <b>+46%</b></span>
-            <svg viewBox="0 0 320 120" preserveAspectRatio="none"><defs><linearGradient id="fcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
-              <path class="fca" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14 L320 120 L0 120Z" fill="url(#fcg)"/>
-              <path class="fcl" d="M0 104 L40 96 L80 98 L120 80 L160 74 L200 60 L240 50 L280 30 L320 14" pathLength="1"/>
-            </svg>
-          </figure>
-          <h3>Результаты и рекорды</h3>
-          <p>Сравни тренировки за два периода и посмотри личные рекорды в каждом упражнении.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
-          <h3>Тренировки и программы</h3>
-          <p>Записывай подходы вручную или голосом. Рядом видны прошлый результат и таймер отдыха. План тренера можно загрузить из Excel, PDF или с фото и проверить перед сохранением.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
-          <h3>Восстановление</h3>
-          <p>Отмечай самочувствие каждый день, даже в дни отдыха. В дневнике есть календарь цикла, а в справочнике — подсказки с учётом отмеченных ограничений.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg></div>
-          <h3>Питание</h3>
-          <p>Ищи продукты по названию или штрихкоду. Дневник подсчитает калории, белки, жиры, углеводы и количество воды за день.</p>
-        </article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M21 13V7h-6"/></svg></span><h3>Результаты и рекорды</h3><p><span class="d">Сравни два периода и посмотри личные рекорды в каждом упражнении.</span><span class="m">Два периода рядом и личные рекорды в каждом упражнении.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><h3>Тренировки и программы</h3><p><span class="d">Записывай подходы вручную или голосом. План тренера — из Excel, PDF или фото.</span><span class="m">Подходы вручную или голосом. План тренера — из Excel, PDF или фото.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><h3>Восстановление</h3><p><span class="d">Самочувствие каждый день, календарь цикла и подсказки с учётом ограничений.</span><span class="m">Самочувствие, календарь цикла и подсказки с учётом ограничений.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 0-3 3-3 6s1 4 3 4"/></svg></span><h3>Питание</h3><p><span class="d">Продукты по названию или штрихкоду. Калории, БЖУ и вода за день.</span><span class="m">Продукты по названию или штрихкоду, калории, БЖУ и вода.</span></p></article>
       </div>
       <ul class="more rv" aria-label="А ещё">
-        <li>Анализ мышечной нагрузки</li><li>Упражнения и техника выполнения</li><li>Экспорт в Excel</li><li>После первой загрузки можно вести дневник без интернета</li>
+        <li>Анализ мышечной нагрузки</li><li>Техника выполнения</li><li>Экспорт в Excel</li><li>Работает без интернета</li>
       </ul>
-      <div class="scen" id="scen">
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Ягодичный мост</p>
-            <table class="sct"><thead><tr><th>Подход</th><th>Прошлый</th><th>План</th><th>Кг</th><th>Повт.</th><th></th></tr></thead><tbody><tr class="ok"><th>Р</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
-            <p class="scr"><span>Отдых</span><b>01:18</b><small>−15 · +15</small></p></div></div>
-          <h3>Тренировка идёт</h3><p>Отмечай выполненные подходы и сверяйся с планом и прошлой тренировкой. Таймер отдыха можно запускать вручную или автоматически.</p><ul class="scl"><li>Разминка, рабочие подходы и дроп-сеты</li><li>Сравнение тренировки с планом</li><li>Поделиться результатом тренировки</li></ul>
-        </article>
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw scn">
-            <div class="scring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="66 100"/></svg><span><b>640</b><small>ккал осталось</small></span></div>
-            <ul class="scm"><li><span>Завтрак</span><b>420</b></li><li><span>Обед</span><b>610</b></li><li><span>Перекус</span><b>180</b></li></ul><p class="screc"><span class="ph"></span>Гречка с курицей · 480 ккал</p></div></div>
-          <h3>Питание под твою цель</h3><p>Узнай, сколько калорий осталось на сегодня. Выбери готовый рецепт или добавь свой, чтобы рассчитать калории и БЖУ на порцию.</p><ul class="scl"><li>Остаток калорий и БЖУ за день</li><li>Рецепты на оставшиеся калории</li><li>Расчёт калорий и БЖУ для своих блюд</li></ul>
-        </article>
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw">
-            <p class="scper"><span>1 мес</span><span class="on">3 мес</span><span>Год</span></p>
-            <svg class="scch" viewBox="0 0 300 110" preserveAspectRatio="none"><path class="g" d="M0 30H300M0 60H300M0 90H300"/><path class="l" d="M0 92 L40 86 L80 88 L120 72 L160 66 L200 54 L240 46 L300 26"/><circle cx="300" cy="26" r="4"/></svg>
-            <dl class="scmx"><div><dt>Сила</dt><dd>+12%</dd></div><div><dt>Вес</dt><dd>−1,8 кг</dd></div><div><dt>Талия</dt><dd>−3 см</dd></div></dl></div></div>
-          <h3>Прогресс за период</h3><p>Сравни силу, вес и замеры за один период. Контур предыдущего снимка поможет повторить позу для фото.</p><ul class="scl"><li>Расчётный максимум по упражнениям</li><li>Сила, питание и замеры рядом</li><li>Отчёты за неделю и месяц</li></ul>
-        </article>
-      </div>
-      <p class="note scnote rv">Цифры в примерах условные.</p>
     </div>
   </section>
 
-  <section class="band alt" id="body" aria-labelledby="b-h">
+  <section class="band" id="scen" aria-labelledby="s1-h">
+    <div class="wrap">
+      <article class="sc rv">
+        <div class="sct1"><h2 id="s1-h">Тренировка идёт</h2><p>Отмечай подходы и сверяйся с планом и прошлой тренировкой. Таймер отдыха запускается сам.</p><ul class="scl"><li>Разминка, рабочие подходы и дроп-сеты</li><li>Сравнение с планом</li><li>Поделиться результатом</li></ul></div>
+        <div class="scw" aria-hidden="true">
+          <p class="scex">Ягодичный мост</p>
+          <div class="sets">
+            <div class="set head"><span>Подход</span><span>Прошлый</span><span>План</span><span>Кг</span><span>Повт.</span></div>
+            <div class="set warm"><b>Р</b><span><span class="m">прошлый</span> 30 × 12</span><span class="plan">—</span><i>30</i><i>12</i></div>
+            <div class="set"><b>1</b><span><span class="m">прошлый</span> 60 × 8</span><span class="plan">65 × 8</span><i>65</i><i>8</i></div>
+            <div class="set now"><b>2</b><span><span class="m">прошлый</span> 60 × 8</span><span class="plan">65 × 8</span><i>65</i><i>8</i></div>
+            <div class="set next"><b>3</b><span><span class="m">прошлый</span> 55 × 8</span><span class="plan">65 × 8</span><i>60</i><i>8</i></div>
+          </div>
+          <div class="rest"><p><small>Отдых</small> 01:18</p><span>−15 · +15</span></div>
+        </div>
+      </article>
+      <article class="sc rv">
+        <div class="sct1"><h2>Питание под твою цель</h2><p>Узнай, сколько калорий осталось на сегодня. Выбери готовый рецепт или добавь свой — калории и БЖУ посчитаются на порцию.</p><ul class="scl"><li>Остаток калорий и БЖУ за день</li><li>Рецепты на оставшиеся калории</li><li>Расчёт для своих блюд</li></ul></div>
+        <div class="scw" aria-hidden="true">
+          <p class="left"><b>640</b><span>ккал осталось</span></p>
+          <dl class="meals"><div><dt>Завтрак</dt><dd>420 <span>ккал</span></dd></div><div><dt>Обед</dt><dd>610 <span>ккал</span></dd></div><div><dt>Перекус</dt><dd>180 <span>ккал</span></dd></div></dl>
+          <p class="fit"><small>Подходит на остаток</small>Гречка с курицей · 480 ккал</p>
+        </div>
+      </article>
+      <article class="sc rv">
+        <div class="sct1"><h2>Прогресс за период</h2><p>Сравни силу, вес и замеры за один период. Контур прошлого снимка поможет повторить позу для фото.</p><ul class="scl"><li>Расчётный максимум по упражнениям</li><li>Сила, питание и замеры рядом</li><li>Отчёты за неделю и месяц</li></ul></div>
+        <div class="scw scprog" aria-hidden="true">
+          <p class="per"><span>1 мес</span><span class="on">3 мес</span><span>Год</span></p>
+          <dl class="nums"><div><dt>Сила</dt><dd class="up">+12%</dd></div><div><dt>Вес</dt><dd>−1,8 кг</dd></div><div><dt>Талия</dt><dd>−3 см</dd></div></dl>
+          <svg class="chart" viewBox="0 0 464 120"><path class="g" d="M0 30H464M0 70H464M0 110H464"/><path class="l" d="M8 100L80 92L150 80L230 70L300 52L380 40L456 22"/></svg>
+        </div>
+      </article>
+      <p class="scnote">Цифры в примерах условные.</p>
+    </div>
+  </section>
+
+  <section class="band" id="body" aria-labelledby="b-h">
     <div class="wrap">
       <h2 id="b-h" class="rv">Как меняются сила и замеры</h2>
       <div class="grid3">
-        <article class="card rv"><h3>Вес и замеры</h3><p>Смотри на графиках, как менялись вес, талия, бёдра и другие замеры.</p></article>
-        <article class="card rv"><h3>Фото до и после</h3><p>Выбери два снимка и передвинь ползунок для сравнения. Фото остаются на этом устройстве.</p></article>
-        <article class="card rv"><h3>Сравнение периодов</h3><p>Сопоставь результаты упражнений с изменениями веса и замеров за те же даты.</p></article>
+        <article class="card rv"><h3>Вес и замеры</h3><p>Графики веса, талии, бёдер и других замеров.</p></article>
+        <article class="card rv"><h3>Фото до и после</h3><p>Два снимка и ползунок для сравнения. Фото остаются на устройстве.</p></article>
+        <article class="card rv"><h3>Сравнение периодов</h3><p>Результаты упражнений рядом с весом и замерами за те же даты.</p></article>
       </div>
     </div>
   </section>
 
-  <section class="band who" id="who" aria-labelledby="w-h">
+  <section class="band" id="who" aria-labelledby="w-h">
     <div class="wrap">
-      <h2 id="w-h" class="rv">Для кого</h2>
+      <h2 id="w-h" class="rv">Кому подойдёт</h2>
       <div class="grid3">
-        <article class="card rv"><h3>Занимаешься с тренером</h3><p>Загрузи программу тренера. Перед тренировкой увидишь план и прошлые веса, а после сможешь скачать отчёт для тренера.</p></article>
-        <article class="card rv"><h3>Тренируешься самостоятельно</h3><p>Проверь технику упражнения и посмотри, какие мышцы давно не получали нагрузки.</p></article>
-        <article class="card rv"><h3>Работаешь над физической формой</h3><p>Сравнивай фото и замеры с записями о питании и тренировках за тот же период.</p></article>
+        <article class="card rv"><h3>Занимаешься с тренером</h3><p><span class="d">Загрузи программу тренера. Перед тренировкой — план и прошлые веса, после — отчёт для тренера.</span><span class="m">План и прошлые веса перед тренировкой, отчёт для тренера после.</span></p></article>
+        <article class="card rv"><h3>Тренируешься самостоятельно</h3><p><span class="d">Проверь технику и посмотри, какие мышцы давно не получали нагрузки.</span><span class="m">Техника упражнений и мышцы, которые давно не получали нагрузки.</span></p></article>
+        <article class="card rv"><h3>Работаешь над формой</h3><p><span class="d">Сравнивай фото и замеры с питанием и тренировками за тот же период.</span><span class="m">Фото и замеры рядом с питанием и тренировками.</span></p></article>
       </div>
     </div>
   </section>
 
-  <section class="band alt" id="how" aria-labelledby="h-h">
+  <section class="band" id="how" aria-labelledby="h-h">
     <div class="wrap">
       <h2 id="h-h" class="rv">Как начать</h2>
       <ol class="steps">
-        <li class="rv"><b>Открой дневник</b><span>Нажми «Открыть дневник» на телефоне или компьютере. Установка не нужна.</span></li>
-        <li class="rv"><b>Запиши первую тренировку</b><span>Если есть программа тренера, загрузи её и проверь упражнения и подходы.</span></li>
-        <li class="rv"><b>Смотри прогресс</b><span>После первой записи увидишь результат. Когда появятся сопоставимые тренировки, сможешь оценить изменения.</span></li>
+        <li class="rv"><h3>Открой дневник</h3><p><span class="d">На телефоне или компьютере. Установка не нужна.</span><span class="m">Установка не нужна. На iPhone: «Поделиться» → «На экран Домой».</span></p></li>
+        <li class="rv"><h3>Запиши первую тренировку</h3><p><span class="d">Есть программа тренера — загрузи её и проверь упражнения.</span><span class="m">Есть программа тренера — загрузи её.</span></p></li>
+        <li class="rv"><h3>Смотри прогресс</h3><p><span class="d">Когда появятся сопоставимые тренировки, увидишь изменения.</span><span class="m">Изменения видны, когда появятся сопоставимые тренировки.</span></p></li>
       </ol>
     </div>
   </section>
 
   <section class="band" id="faq" aria-labelledby="q-h">
-    <div class="wrap narrow">
+    <div class="wrap">
       <h2 id="q-h" class="rv">Вопросы</h2>
-      <details class="rv"><summary>Это бесплатно?</summary><p>Да. На этапе тестирования функции доступны бесплатно, рекламы нет.</p></details>
-      <details class="rv"><summary>Нужно что-то устанавливать?</summary><p>Нет. Дневник работает в браузере. На iPhone открой его в Safari и выбери «Поделиться» → «На экран Домой».</p></details>
-      <details class="rv"><summary>Как считается прогресс?</summary><p>Сравниваем результаты одного варианта упражнения. Для 1–10 повторов можно оценить максимум на один повтор. Для длинных подходов сравниваем вес при одинаковом числе повторов. В упражнениях без веса учитываем повторы, в удержаниях — время.</p></details>
-      <details class="rv"><summary>Где хранятся данные?</summary><p>Записи хранятся в этом браузере. Если подключить синхронизацию, они будут доступны и на других устройствах. Без сети изменения ждут отправки. Фото остаются на устройстве. После первой загрузки дневник доступен офлайн, но для поиска залов и продуктов в сети нужен интернет.</p></details>
-      <details class="rv"><summary>Нужен ли аккаунт для записи?</summary><p>Для записи достаточно открыть дневник. Перед сменой устройства скачай резервную копию или настрой синхронизацию в профиле. Сейчас для неё нужен ключ GitHub.</p></details>
+      <div class="qa rv">
+      <details open><summary>Это бесплатно?</summary><p>Да. На этапе тестирования все функции бесплатны, рекламы нет.</p></details>
+      <details><summary>Нужно что-то устанавливать?</summary><p>Нет. Дневник работает в браузере. На iPhone открой его в Safari и выбери «Поделиться» → «На экран Домой».</p></details>
+      <details><summary>Как считается прогресс?</summary><p>Сравниваем результаты одного варианта упражнения. Для 1–10 повторов можно оценить максимум на один повтор. Для длинных подходов сравниваем вес при одинаковом числе повторов. В упражнениях без веса учитываем повторы, в удержаниях — время.</p></details>
+      <details><summary>Где хранятся данные?</summary><p>Записи хранятся в этом браузере. Если подключить синхронизацию, они будут доступны и на других устройствах. Без сети изменения ждут отправки. Фото остаются на устройстве. После первой загрузки дневник доступен офлайн, но для поиска залов и продуктов в сети нужен интернет.</p></details>
+      <details><summary>Нужен ли аккаунт?</summary><p>Для записи достаточно открыть дневник. Перед сменой устройства скачай резервную копию или настрой синхронизацию в профиле.</p></details>
+      </div>
     </div>
   </section>
 
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
-      <h2 id="c-h">Начни свой путь со STREBIVO</h2>
-      <a class="btn primary" href="app/">Открыть дневник</a>
-      <a class="btn ghost" href="app/?demo">Посмотреть пример</a>
+      <h2 id="c-h">Открой дневник и запиши первую тренировку</h2>
+      <p>Установка и регистрация не нужны.</p>
+      <div class="cta">
+        <a class="btn primary" href="app/">Открыть дневник</a>
+        <a class="btn ghost" href="app/?demo">Посмотреть пример</a>
+      </div>
     </div>
   </section>
 </main>
@@ -229,7 +219,6 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
     <a href="app/">Дневник</a>
-    <a href="https://github.com/likreina/lia_fit" rel="noopener">Исходный код</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="./" hreflang="ru" lang="ru" translate="no" data-lang-link="ru" aria-current="page">Русский</a>
     <a href="en/" hreflang="en" lang="en" translate="no" data-lang-link="en">English</a>
@@ -243,6 +232,15 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserve
   document.documentElement.classList.add('js-rv');
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+// меню телефона: открывается кнопкой, закрывается выбором раздела, Escape и касанием мимо
+{
+  const btn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+  const set = on => { menu.classList.toggle('on', on); btn.setAttribute('aria-expanded', String(on)); };
+  btn.addEventListener('click', () => set(!menu.classList.contains('on')));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) { set(false); btn.focus(); } });
 }
 </script>
 <script type="module">

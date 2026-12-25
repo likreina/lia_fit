@@ -1,0 +1,42 @@
+{
+ "links": [
+  "activity-ui.js -> v2/journal-units.js",
+  "body-ui.js -> v2/wellness-copy.js",
+  "food-ui.js -> activity-ui.js",
+  "food-ui.js -> v2/wellness-copy.js",
+  "library-ui.js -> live-ui.js",
+  "library-ui.js -> muscles-ui.js",
+  "library-ui.js -> v2/journal-calendar-draft.js",
+  "overview-ui.js -> activity-ui.js",
+  "overview-ui.js -> food-ui.js",
+  "overview-ui.js -> history-review-ui.js",
+  "overview-ui.js -> live-ui.js",
+  "overview-ui.js -> profile-ui.js",
+  "overview-ui.js -> program-ui.js",
+  "overview-ui.js -> v2/progress-overview.js",
+  "overview-ui.js -> v2/progress-sport-sheet.js",
+  "overview-ui.js -> v2/smith-merge-ui.js",
+  "overview-ui.js -> wellness-ui.js",
+  "profile-ui.js -> activity-ui.js",
+  "program-ui.js -> live-ui.js",
+  "program-ui.js -> v2/today-plan-sheet.js",
+  "sport-plan-ui.js -> sport-round-run-ui.js",
+  "sport-ui.js -> activity-ui.js",
+  "v2/food-week.js -> v2/wellness-copy.js",
+  "v2/journal-list-ui.js -> activity-ui.js",
+  "v2/recovery-view.js -> v2/wellness-copy.js",
+  "v2/strength-panel-ui.js -> program-ui.js",
+  "wellness-ui.js -> v2/recovery-facts.js",
+  "wellness-ui.js -> v2/recovery-view.js"
+ ],
+ "cycles": [
+  [
+   "core.js",
+   "session.js",
+   "sport-goals.js",
+   "sport-plan.js",
+   "sport-schedule.js",
+   "sport-settings.js"
+  ]
+ ]
+}

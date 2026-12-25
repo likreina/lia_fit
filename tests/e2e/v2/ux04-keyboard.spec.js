@@ -30,6 +30,8 @@ async function start(page,repo,{width=390,height=844,lang='ru',theme='light',mot
       localStorage.setItem(prefix+'lia_tok','synthetic-ux04');localStorage.setItem(prefix+'lia_disc','1');localStorage.setItem(prefix+'lia_onb','later');
     }
   },{lang,theme,ts:t0.getTime(),day,title:workoutName,marked,hold});
+  // Эти проверки — про вид «Один подход»; по умолчанию теперь открыта таблица.
+  await page.addInitScript(()=>{for(const k of ['lia_live_view','t:lia_live_view'])if(!localStorage.getItem(k))localStorage.setItem(k,'focus')});
   await page.goto('/app/#progress');
   await expect(page.locator('#splash')).toBeHidden();
   await page.locator('#ovtoday [data-qa=live]').click();
@@ -51,7 +53,7 @@ test('UX04 keyboard · dialog accessible name and visible name in settings actio
   await expect(title).toHaveAccessibleName(/^QA Keyboard/);
   await title.press('Enter');
   await expect(title).toHaveAttribute('aria-expanded','true');
-  await expect(page.locator('#lv_gym')).toBeFocused();
+  await expect(page.locator('#lv_details [data-gym][aria-pressed=true]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(title).toBeFocused();
   await expect(page.locator('#lv_details')).toBeHidden();
@@ -82,8 +84,11 @@ test('UX04 keyboard · Escape closes local disclosures before minimizing',async(
   await expect(more).toBeFocused();await expect(exercise.locator('.lvmenu')).toBeHidden();
   await expect(panel(page)).toBeVisible();
   const search=nav(page).locator('[data-live-search]');
+  // на телефоне список упражнений открывается по «Упражнение N из M»
+  const position=exercise.locator('[data-live-list]');
+  await position.press('Enter');
   await search.press('Enter');await expect(page.locator('#lv_q')).toBeFocused();
-  await page.keyboard.press('Escape');await expect(search).toBeFocused();
+  await page.keyboard.press('Escape');await expect(position).toBeFocused();
   await expect(page.locator('#lv_entry')).toBeHidden();
   expect(repo.puts).toHaveLength(0);
 });
@@ -91,7 +96,7 @@ test('UX04 keyboard · Escape closes local disclosures before minimizing',async(
 test('UX04 keyboard · correction remains operable while rest is paused',async({page,repo,errors})=>{
   await start(page,repo,{width:320,height:568,marked:true});
   await startRest(page);
-  await page.locator('#lv_rpause').press('Enter');await expect(resting(page)).toHaveText('1:30');
+  await page.locator('#lv_rpause').press('Enter');await expect(resting(page)).toHaveText('01:30');
   await panel(page).locator('.lvx:visible [data-live-select-set="0"]').press('Enter');
   const input=workoutRow(page,0).locator('[data-f=r]');
   await input.fill('11');
@@ -99,10 +104,10 @@ test('UX04 keyboard · correction remains operable while rest is paused',async({
   await expect(save).toBeVisible();await expect(cancel).toBeVisible();
   await save.press('Enter');
   expect((await draft(page)).list[0].sets[0]).toMatchObject({r:11,done:true});
-  await expect(resting(page)).toHaveText('1:30');await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
+  await expect(resting(page)).toHaveText('01:30');await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
   await page.locator('#lv_min').press('Enter');await expect(panel(page)).toHaveCount(0);
   await page.locator('#ovtoday [data-qa=live]').press('Enter');
-  await expect(resting(page)).toHaveText('1:30');
+  await expect(resting(page)).toHaveText('01:30');
   expect((await draft(page)).list[0].sets[0].r).toBe(11);
   expect(repo.puts).toHaveLength(0);
 });
@@ -126,7 +131,7 @@ test('UX04 keyboard · refusal to remember rest is announced, clock and retry su
   await start(page,repo);
   await startRest(page);
   await page.locator('#lv_rest [data-rd="15"]').press('Enter');
-  await expect(resting(page)).toHaveText('1:45');
+  await expect(resting(page)).toHaveText('01:45');
   await page.evaluate(()=>{
     const set=Storage.prototype.setItem;
     Storage.prototype.setItem=function(key,value){
@@ -139,7 +144,7 @@ test('UX04 keyboard · refusal to remember rest is announced, clock and retry su
   await remember.press('Enter');
   await expect(page.locator('#lv_feedback')).toContainText('Не удалось сохранить');
   await expect(remember).toBeFocused();
-  await expect(resting(page)).toHaveText('1:45');
+  await expect(resting(page)).toHaveText('01:45');
   expect(await page.evaluate(()=>localStorage.getItem('lia_rests'))).toBeNull();
   await page.evaluate(()=>{window.qaFailRest=false;});
   await remember.press('Enter');
@@ -162,7 +167,7 @@ for(const [motion,width,height,lang,theme] of [
     await expect.poll(()=>message.locator('.dlg').evaluate((el,{width,height})=>{
       const r=el.getBoundingClientRect(), mobile=width<600;
       const wide=mobile?width:440;
-      return r.width===wide&&Math.abs((r.x+r.width/2)-width/2)<=1&&
+      return r.width===wide&&Math.abs((r.x+r.width/2)-document.body.clientWidth/2)<=1&&
         Math.abs((mobile?r.bottom:r.y+r.height/2)-(mobile?height:height/2))<=1;
     },{width,height})).toBe(true);
     await page.keyboard.press('Enter');

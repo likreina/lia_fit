@@ -47,8 +47,8 @@ for(const [width,height,lang,theme,week,assignment,weight,skip] of [
     const snapshot=JSON.stringify(repo.data);
     await expect(head.locator('h3')).toHaveText(p0.name);
     await expect(head.locator('.pgcoach')).toContainText(coach);
-    await expect(head.locator('.pgprog small')).toHaveText({ru:'1 из 4 тренировок',en:'1 of 4 workouts',de:'1 von 4 Trainings'}[lang]);
-    if(lang!=='ru') await expect(head.locator('.pgkpi')).not.toContainText(/программы|по плану/);
+    await expect(head.locator('.pgprog b')).toHaveText({ru:'1 из 4 тренировок',en:'1 of 4 workouts',de:'1 von 4 Trainings'}[lang]);
+    if(lang!=='ru') await expect(ui(page).locator('.pgkpi')).not.toContainText(/программы|по плану/);
     await expect(next.locator('.ovpk')).toContainText(week);
     await expect(next.getByRole('heading',{name:days[0].name,exact:true})).toBeVisible();
     await expect(next.locator('.ux08-skip-note')).toContainText(skip);
@@ -60,19 +60,27 @@ for(const [width,height,lang,theme,week,assignment,weight,skip] of [
     await expect(start).toHaveCount(1);await expect(start).toHaveAttribute('data-pgo','2:0');
     // Four KPIs are an even pair of rows in the narrow program summary,
     // including the desktop sidebar. No legacy last-card span or lone tile.
-    const tiles=await head.locator('.pgkpi > div').evaluateAll(els=>els.map(el=>{
+    const tiles=await ui(page).locator('.pgkpi > div').evaluateAll(els=>els.map(el=>{
       const {x,y,width}=el.getBoundingClientRect();
       return {x:Math.round(x),y:Math.round(y),width:Math.round(width)};
     }));
     expect(tiles).toHaveLength(4);
-    expect(tiles[0].y).toBe(tiles[1].y);expect(tiles[2].y).toBe(tiles[3].y);
-    expect(tiles[2].y).toBeGreaterThan(tiles[0].y);
-    expect(tiles[0].x).toBe(tiles[2].x);expect(tiles[1].x).toBe(tiles[3].x);
-    expect(Math.max(...tiles.map(t=>t.width))-Math.min(...tiles.map(t=>t.width))).toBeLessThanOrEqual(1);
-    const a=await head.boundingBox(),b=await next.boundingBox();
     if(width>=1024){
-      expect(b.x+b.width).toBeLessThan(a.x);expect(b.y).toBeLessThan(a.y+a.height);
-      const tooWide=await head.locator('.pgkpi dt,.pgkpi small').evaluateAll(els=>{
+      // На компьютере показатели стоят одной строкой над следующей тренировкой, без пустой колонки сбоку.
+      expect(new Set(tiles.map(t=>t.y)).size).toBe(1);
+      for(let i=1;i<4;i++) expect(tiles[i].x).toBeGreaterThan(tiles[i-1].x);
+    }else{
+      expect(tiles[0].y).toBe(tiles[1].y);expect(tiles[2].y).toBe(tiles[3].y);
+      expect(tiles[2].y).toBeGreaterThan(tiles[0].y);
+      expect(tiles[0].x).toBe(tiles[2].x);expect(tiles[1].x).toBe(tiles[3].x);
+    }
+    expect(Math.max(...tiles.map(t=>t.width))-Math.min(...tiles.map(t=>t.width))).toBeLessThanOrEqual(1);
+    // карточка программы — сверху на всю ширину; на широком экране показатели строкой над следующей тренировкой
+    const top=await head.boundingBox(),a=await ui(page).locator('.pgkpibox').boundingBox(),b=await next.boundingBox();
+    expect(top.y+top.height).toBeLessThan(b.y);
+    if(width>=1024){
+      expect(a.y+a.height).toBeLessThanOrEqual(b.y);expect(Math.abs(a.x-b.x)).toBeLessThan(1);expect(Math.abs(a.width-b.width)).toBeLessThan(1);
+      const tooWide=await ui(page).locator('.pgkpi dt,.pgkpi small').evaluateAll(els=>{
         const canvas=document.createElement('canvas').getContext('2d');
         return els.flatMap(el=>{
           const style=getComputedStyle(el);
@@ -82,7 +90,7 @@ for(const [width,height,lang,theme,week,assignment,weight,skip] of [
         });
       });
       expect(tooWide).toEqual([]);
-    }else{expect(a.y+a.height).toBeLessThan(b.y);expect(a.x).toBe(b.x)}
+    }else{expect(b.y+b.height).toBeLessThan(a.y);expect(a.x).toBe(b.x)}
 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const layout=await next.evaluate(el=>({scroll:el.scrollWidth,visible:el.clientWidth}));

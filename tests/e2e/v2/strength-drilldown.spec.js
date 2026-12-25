@@ -1,4 +1,4 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,chooseGrowth} from '../fixtures.js';
 
 const data=[
   {id:'north-old',date:'2026-06-12',gym:'Север',items:[{ex:'Жим ногами 45°',w:40,r:10,s:2}]},
@@ -48,8 +48,7 @@ for(const [width,theme] of [[320,'dark'],[1280,'light']]){
     await expect(page.locator('#detail')).toBeVisible();
     await expect(north).toHaveAttribute('aria-pressed','true');
     const range=page.locator('#gper [data-gp="91"]');
-    await range.focus();await page.keyboard.press('Enter');
-    await expect(range).toBeFocused();
+    await expect(await chooseGrowth(page,'91')).toBeFocused();
     await expect(range).toHaveAttribute('aria-pressed','true');
     await expect(north).toHaveAttribute('aria-pressed','true');
     await expect(points(page)).toHaveCount(1);

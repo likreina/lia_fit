@@ -1,19 +1,21 @@
 import {adviceMode} from './advice-mode.js';
 // Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
-import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, secT} from './core.js';
+import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, planCount, secT} from './core.js';
 import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact, reportModel, ensureIds} from './program.js';
 import {readProgramFile} from './readers.js';
 import {canStoreOfflineOcr, hasOfflineOcr, downloadOfflineOcr, removeOfflineOcr, ocrPackageBytes} from './ocr-offline.js';
-import {CATALOG} from './catalog.js';
-import {catalogEntry,isAssistW} from './exercises.js';
+import {PICKABLE} from './catalog.js';
+import {catalogEntry,isAssistW,sameExerciseName} from './exercises.js';
 import {riskBadge} from './health.js';
-import {printReport} from './report.js';
-import {getLang, tr,t} from './i18n.js';
-import {assistanceNote, localProgramReport, PERIOD_NOTE, reportMetricText} from './program-report-copy.js';
+import {downloadReport} from './report-pdf.js';
+import {getLang,locale,tr,t} from './i18n.js';
+import {assistanceNote, localProgramReport, PERIOD_NOTE} from './program-report-copy.js';
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
 import {stepFor} from './live-ui.js';
+import {addDays} from './cycle.js';
+import {todayPlanSheet} from './v2/today-plan-sheet.js';
 import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, restDaysOf, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';
 import {sportScheduleEntries} from './sport-schedule.js';
 import {sportPlanContract} from './sport-plan.js';
@@ -33,6 +35,7 @@ const lastGym = W => W.reduce((m, w) => (!m || w.date > m.date ? w : m), null)?.
 let pnId = null;
 let C = null, draft = null, renderReviewSource, renderSportPlanEditor;
 let sportScheduleSelection = '';
+const pgMoreOpen = () => { try { return localStorage.getItem('lia_pgmore') === '1'; } catch { return false; } };
 let pgTab = 'next', scheduleSelection = ''; // вкладка программы: следующая / календарь / результаты
 const $ = s => document.querySelector(s);
 const progs = () => C.PR().programs || [];
@@ -44,18 +47,18 @@ const upd = (id, fn) => saveProgs(progs().map(p => (p.id === id ? fn({...p}) : p
 const pct = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + '%';
 const dayName = (p, d) => p.days[d]?.name || `День ${d + 1}`;
 
+// По макету «Программы · Desktop» обзор на компьютере собран иначе, чем на телефоне.
+const pgWide = matchMedia('(min-width:1024px)');
 export function initProgram(ctx) {
   C = ctx;
+  pgWide.addEventListener('change', renderProgram);
+  $('#progAddHead').onclick = () => { const d = $('#pg_import'); d.open = true; d.scrollIntoView({block: 'start'}); $('#pg_lbl').focus({preventScroll: true}); };
   renderSportPlanEditor=initSportPlanEditor($('#pg_sport_plans'),ctx);
   wireProgramOverview($('#pg_body'),$('#pg_import'));
   initOfflineOcr();
   renderReviewSource=initProgramReviewSource($('#pg_days'));
-  $('#pg_mode').addEventListener('click', e => {
-    const b = e.target.closest('[data-pmode]');
-    if (!b || !C.canWrite()) return;
-    if(!C.change({t: 'prof', p: {mode: b.dataset.pmode}}))return;
-  });
-  $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus(); } }, true);
+  $('#pg_body').addEventListener('toggle', e => { if (e.target.id === 'pgmore') try { localStorage.setItem('lia_pgmore', e.target.open ? '1' : '0'); } catch { /* хранилище недоступно: строка просто закроется */ } }, true);
+  $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus({preventScroll: true}); } }, true);
   const programBody = $('#pg_body');
   programBody.addEventListener('click', e => {
     const b = e.target.closest('[data-rest-clear]'), p = activeProgram();
@@ -104,6 +107,7 @@ export function initProgram(ctx) {
     openDraft(parseProgram(rowsFromText(t)), 'text', 'Программа из сообщения');
   });
   $('#tab-program').addEventListener('click', onClick);
+  bindProgramStart();
   $('#pnform').addEventListener('submit', e => { e.preventDefault(); const name = $('#pn_name').value.trim().slice(0, 60), coach = $('#pn_coach').value.trim().slice(0, 60);
     if (!name) { $('#pn_err').textContent = 'Введи название'; $('#pn_name').focus(); return; }
     upd(pnId, x => { const y = {...x, name}; if (coach) y.coach = coach; else delete y.coach; return y; }); C.closeOv($('#pnv')); C.receipt('Сохранено'); });
@@ -238,19 +242,24 @@ function renderDraft(resetReviewSource=false) {
     <label class="fdonly" id="pg_linkl"><input type="checkbox" id="pg_link"> <span id="pg_linkt"></span></label></li>`);
   qs.push(`<li><p class="qq">Как назвать программу?</p><label class="f qin"><span class="sr">Название</span><input id="pg_name" value="${esc(d.name)}" autocomplete="off" aria-label="Название программы"></label><label class="f qin" style="margin-top:8px">Тренер<input id="pg_coach" value="${esc(d.coach || '')}" autocomplete="off" placeholder="необязательно"></label></li>`);
   $('#pg_q').innerHTML = qs.join('');
+  // Сводка по макету: название, объём и зелёная строка, когда у всех упражнений есть пара.
+  const per = Math.max(0, ...d.days.map(x => x.items.length));
+  $('#pg_sum').textContent = [d.name, `${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')} × ${per} ${plural(per, 'упражнение', 'упражнения', 'упражнений')}`, `${d.weeks} ${plural(d.weeks, 'неделя', 'недели', 'недель')}`].filter(Boolean).join(' · ');
+  $('#pg_ok').hidden = !nItems || ask.length > 0 || getLang() !== 'ru';
+  $('#pg_ok').textContent = `✓ Все ${nItems} ${plural(nItems, 'упражнение связано', 'упражнения связаны', 'упражнений связаны')} с дневником`;
   $('#pg_more').open = unc > 0 || d.days.length <= 2;
   $('#pg_days').innerHTML = d.days.map((day, di) => `<section class="pgday" data-di="${di}">
     <div class="pgdh"><label class="f"><span class="sr">Название дня ${di + 1}</span><input class="pg_dn" value="${esc(day.name)}" aria-label="Название дня ${di + 1}"></label>
       <button type="button" class="ghost sm" data-pgdel-day="${di}" aria-label="Удалить ${esc(day.name)}">Удалить день</button></div>
     <div class="tscroll"><table class="pgt"><thead><tr><th>В файле</th><th>Упражнение в дневнике</th>${[...Array(d.weeks)].map((_, w) => `<th class="n">Нед. ${w + 1}</th>`).join('')}<th><span class="sr">Убрать</span></th></tr></thead><tbody>
-    ${day.items.map((it, ii) => `<tr data-ii="${ii}"><td class="pgsrc"><span translate="no">${esc(it.src)}</span>${it.ss ? ' <span class="tag">суперсет</span>' : ''}</td>
+    ${day.items.map((it, ii) => `<tr data-ii="${ii}"><td class="pgsrc"><span translate="no" data-literal>${esc(it.src)}</span>${it.ss ? ' <span class="tag">суперсет</span>' : ''}</td>
       <td><input class="pg_ex${!it.ex ? ' warn' : !it.sure ? ' chk' : ''}" list="pgexlist" value="${esc(it.ex)}" placeholder="как в файле" aria-label="Упражнение в дневнике для «${esc(it.src)}»">${riskBadge(it.ex || it.src)}
         <label class="pgreq"><input type="checkbox" class="pg_req" ${it.req ? 'checked' : ''}> Тренер требует именно этот вариант</label></td>
       ${cellsOf(it, d.weeks).map((p, w) => `<td><input autocomplete="off" class="pg_c${p && p.u ? ' unc' : ''}${!p ? ' warn' : ''}" data-w="${w}" value="${esc(p ? p.raw : '')}" inputmode="text" aria-label="${esc(it.src)}, неделя ${w + 1}" size="5"></td>`).join('')}
       <td><button type="button" class="ghost sm" data-pgdel="${ii}" aria-label="Убрать «${esc(it.src)}»">✕</button></td></tr>`).join('')}
     </tbody></table></div>
     <button type="button" class="ghost sm" data-pgadd="${di}">+ Упражнение</button></section>`).join('');
-  $('#pgexlist').innerHTML = [...new Set([...C.exNames(), ...CATALOG.map(c => c.n)])].map(n => `<option value="${esc(n)}">`).join('');
+  $('#pgexlist').innerHTML = [...new Set([...C.exNames(), ...PICKABLE.map(c => c.n)])].map(n => `<option value="${esc(n)}">`).join('');
   $('#pg_notes').hidden = !d.notes.length;
   renderReviewSource?.(d,resetReviewSource);
   $('#pg_notes').innerHTML = d.notes.length ? `<summary>Пояснения из файла (${d.notes.length})</summary><ul>${d.notes.slice(0, 30).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
@@ -423,6 +432,66 @@ function sportScheduleHTML(profile,can) {
       ${selected?`<button class="ghost" type="submit" value="clear" formnovalidate>Снять дату</button><button class="ghost" type="button" data-sport-slot-new>Новая дата</button>`:''}</div></form>`:''}
   </section>`;
 }
+// «Попап · По программе»: выбор дня перед стартом. День по расписанию выбран заранее;
+// выбранный день записывается в свой слот программы тем же startNext, что и остальные старты.
+let byDay = null, planSheet = null;
+export function openProgramStart() {
+  const p = activeProgram();
+  if (!C?.canWrite() || !p || !nextSlot(p)) return false;
+  const todayDate = C.today();
+  const scheduled = scheduledProgramEntries(C.PR()).find(e => e.date === todayDate && pendingPlanSlot(p, e));
+  byDay = (scheduled || nextSlot(p)).d;
+  drawProgramStart();
+  C.openOv($('#bypr'));
+  $('#byprt').focus({preventScroll: true});
+  return true;
+}
+function byproSlot(p) {
+  const week = nextSlot(p).w;
+  return pendingPlanSlot(p, {w: week, d: byDay}) ? {w: week, d: byDay} : null;
+}
+function drawProgramStart() {
+  const p = activeProgram(), next = nextSlot(p), slot = byproSlot(p), s = slot || {w: next.w, d: byDay};
+  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
+  const rows = previewForSlot(p, s, items).rows;
+  const counts = items.map((_, i) => planAt(p.days[s.d].items[i], s.w).s), light = deloadSets(p, s.w, s.d);
+  const even = counts.every(n => n === counts[0]) ? counts[0] : 0, n = items.length;
+  C.setHTML($('#bypr_body'), `<p class="note bysub"><span translate="no">${esc(p.name)}</span>${p.coach ? ` · <span>${esc(tr('тренер'))}</span> <span translate="no">${esc(p.coach)}</span>` : ''}</p>
+    <div class="chips bydays" role="group" aria-label="День программы">${p.days.map((_, d) => `<button type="button" class="chip" data-byday="${d}" aria-pressed="${d === byDay}">${esc(t('День {0}', d + 1))}</button>`).join('')}</div>
+    <div class="bycard"><b>${esc(t('Неделя {0}', s.w))} · ${esc(t('День {0}', s.d + 1))}${light ? ` · ${esc(tr('разгрузка'))}` : ''}</b><small>${n} ${esc(plural(n, 'упражнение', 'упражнения', 'упражнений'))}${even ? ` · ${esc(t('по {0} {1}', even, plural(even, 'подход', 'подхода', 'подходов')))}` : ''}</small></div>
+    <ul class="bylist">${items.slice(0, 3).map((it, i) => `<li><span translate="no">${esc(it.ex)}</span><small><span translate="no">${esc(String(it.plan).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2'))}</span>${(w => Number.isFinite(w) ? ` · ${esc(t('совет: {0} кг', fmt(w)))}` : '')(rows[i].weight ?? rows[i].guide?.w)}</small></li>`).join('')}</ul>
+    ${n > 3 ? `<p class="bymore">${esc(t('+ ещё {0} {1}', n - 3, plural(n - 3, 'упражнение', 'упражнения', 'упражнений')))}</p>` : ''}
+    ${slot ? '' : '<p class="note">Этот день на этой неделе уже записан.</p>'}`);
+  $('#bypr_start').disabled = !slot;
+}
+function bindProgramStart() {
+  // Лист внутри окна: всё вне открытого окна недоступно для нажатий.
+  planSheet = todayPlanSheet('byprPlanSheet', $('#bypr'));
+  $('#bypr').addEventListener('click', e => {
+    const day = e.target.closest('[data-byday]');
+    if (day) { byDay = +day.dataset.byday; drawProgramStart(); $(`#bypr [data-byday="${byDay}"]`).focus({preventScroll: true}); return; }
+    const b = e.target.closest('button'), p = activeProgram();
+    if (!b || !p) return;
+    const slot = byproSlot(p);
+    const start = () => { if (!slot) return; C.closeOv($('#bypr'), false, true); startNext(slot); };
+    if (b.id === 'bypr_start') start();
+    else if (b.id === 'bypr_free') { C.closeOv($('#bypr'), false, true); C.startLive(); }
+    else if (b.id === 'bypr_plan') {
+      const s = slot || {w: nextSlot(p).w, d: byDay};
+      const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
+      planSheet.show(previewForSlot(p, s, items), slot ? start : null, b);
+    }
+  });
+}
+// «Добавить упражнение»: упражнения дня программы идущей тренировки (или следующего по плану).
+export function dayPicks(prog) {
+  const p = prog ? progs().find(x => x.id === prog.id) : activeProgram();
+  const s = prog || (p && nextSlot(p));
+  if (!p || !s || !p.days[s.d]) return [];
+  const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
+  const rows = previewForSlot(p, s, items).rows;
+  return items.map((it, i) => ({ex: it.ex, plan: String(it.plan).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2'), w: rows[i].weight ?? rows[i].guide?.w}));
+}
 export function openScheduledProgramWorkout(key, date) {
   if (!C?.canWrite()) return false;
   const slot = scheduledProgramEntries(C.PR()).find(e=>e.key === key && e.date === date);
@@ -432,11 +501,7 @@ export function openScheduledProgramWorkout(key, date) {
 }
 
 /* ---------- тренировка по программе ---------- */
-function startNext(slot) {
-  const p = activeProgram();
-  if (!p) return;
-  const s = slot || nextSlot(p);
-  if (!s || !pendingPlanSlot(p,s)) return;
+function slotPrefill(p, s) {
   const day = p.days[s.d], title = `Неделя ${s.w} · ${dayName(p, s.d)}`;
   // план тренера и подсказка по нагрузке — раздельно: в поля идёт план, подсказка показывается рядом
   const history = C.WC(), gym = lastGym(history);
@@ -448,6 +513,21 @@ function startNext(slot) {
     // weight from planWorkout is not itself a recommendation for the new reps.
     return {...it, ...(src && normName(src) !== normName(it.ex) ? {src} : {}), plan: {s: pl.s, r: pl.r || it.r, w: assigned ? it.w : null, raw: plan || `${pl.s}×${pl.r}`, ...(pl.sets ? {sets: pl.sets.map(x => ({...x}))} : {})}};
   });
+  return {title, gym, items};
+}
+// «Прошедшая тренировка»: упражнения и план следующего дня программы. Веса — только назначенные тренером.
+export function programPrefill() {
+  const p = activeProgram(), s = p && nextSlot(p);
+  if (!s || !p.days[s.d]) return null;
+  const {title, items} = slotPrefill(p, s);
+  return {title, items: items.map(({plan, rec, ...it}) => { void rec; return {...it, s: plan.s, r: plan.r, w: plan.w}; })};
+}
+function startNext(slot) {
+  const p = activeProgram();
+  if (!p) return;
+  const s = slot || nextSlot(p);
+  if (!s || !pendingPlanSlot(p,s)) return;
+  const {title, gym, items} = slotPrefill(p, s);
   if (C.startLive) { C.startLive(items, {title, gym, prog: {id: p.id, w: s.w, d: s.d}}); return; }
   C.openEd({id: '', date: C.today(), gym: '', items: items.map(({plan, rec, ...it}) => it)}, true, null, nw => progDone({id: p.id, w: s.w, d: s.d}, nw));
   $('#dt').textContent = title;
@@ -519,7 +599,7 @@ const bandsOf = () => C.PR().bands || [];
 const resOf = p => programResults(p, C.WC(), {bands: bandsOf()});
 const exportReportHTML = p => `<div class="pg-export-actions" aria-label="${esc(tr('Выгрузить результаты программы'))}">
   <button type="button" class="ghost sm pgpdf" data-ppdf="${esc(p.id)}" aria-label="${esc(tr('Скачать PDF'))}">PDF</button>
-  <button type="button" class="ghost sm" data-pxlsx="${esc(p.id)}" aria-label="${esc(tr('Скачать Excel'))}">Excel</button></div>`;
+  <button type="button" class="ghost sm" data-pxlsx="${esc(p.id)}" aria-label="${esc(tr('Скачать Excel'))}">Excel</button>${shareButton(p)}</div>`;
 async function programExcel(p, button) {
   button.disabled = true;
   try {
@@ -531,32 +611,61 @@ async function programExcel(p, button) {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch {
-    C.flash(tr('Не удалось скачать Excel. Повтори попытку.'));
+    C.flash(tr('Не удалось скачать Excel. Повтори попытку.'),undefined,{kind:'err'});
   } finally { button.disabled = false; }
 }
 const actualReportResult = (row,fallback) => row.latestWork.length ? row.latestWork.join(' / ') : fallback;
-const printReportResult = row => row.latestWork.length ? row.latestWork.map(esc).join('<br>') : '—';
+const printReportResult = row => row.latestWork.length ? row.latestWork.join('\n') : '—';
+// «Итог» и «Динамика» — строками «название — значение», по одной на показатель.
+function reportCell(row, fallback) {
+  const cls = v => String(v).startsWith('−') || String(v).startsWith('-') ? 'down' : String(v).startsWith('+') ? 'up' : row.cls;
+  if (row.progress) {
+    const list = [...row.progress.series, ...(row.progress.maximum ? [row.progress.maximum] : [])]
+      .map(x => [x.label, `${x.weights} (${x.value}, ${x.dates})`, cls(x.value)]);
+    if (row.progress.ton) list.push([tr('Тоннаж'), row.progress.ton, cls(row.progress.ton)]);
+    return {metrics: list};
+  }
+  if (row.metrics.length) return {metrics: row.metrics.map(x => [x.label, x.value, cls(x.value)])};
+  return {lines: [{t: fallback, color: undefined}, ...(row.tonPct ? [{t: t('Тоннаж: {0}', row.tonPct), size: 9.5, color: '#666666'}] : [])]};
+}
+const line = (text, extra) => ({lines: [{t: text, ...extra}]});
+// Данные картинки «Программа завершена»: тот же расчёт, что и в отчёте.
+export function shareProgramData(id) {
+  const p = progs().find(x => x.id === id);
+  const r = p && resOf(p);
+  return r ? {p, model: localProgramReport(reportModel(r, planFact(p, C.WC()))), range: {from: r.from, to: r.to}} : null;
+}
+const shareButton = p => getLang() === 'ru' && p.status === 'done' ? `<button type="button" class="ghost sm" data-sharing="program" data-id="${esc(p.id)}">Поделиться</button>` : '';
 function programPDF(p) {
   const r = resOf(p), M = localProgramReport(reportModel(r, planFact(p, C.WC())));
-  const c = (cls, text, tonPct) => (cls ? `<span class="${cls}">${esc(text)}</span>` : esc(text)) +
-    (tonPct ? `<small>${esc(t('Тоннаж: {0}',tonPct))}</small>` : '');
-  printReport({
-    lang: getLang(),
-    title: `${tr(p.status === 'done' ? 'Итоги программы' : 'Промежуточные итоги')} «${p.name}»`,
+  const done = p.status === 'done';
+  const kicker = tr(done ? 'Итоги программы' : 'Промежуточные итоги');
+  const muted = {size: 9.5, color: '#8a8a8a'};
+  void downloadReport({
+    brand: 'STREBIVO',
+    title: `${kicker} «${p.name}»`,
+    kicker, name: p.name,
+    status: getLang() === 'ru' ? (done ? 'Программа завершена' : 'Программа идёт · промежуточный отчёт') : '',
     sub: [
       p.coach ? `${tr('Тренер')}: ${p.coach}` : '',
       r.from ? `${dLong(r.from)} — ${dLong(r.to)}` : '',
       `${new Intl.NumberFormat(getLang(), {style: 'unit', unit: 'week', unitDisplay: 'long'}).format(p.weeks)}, ${tr(`${p.days.length} ${plural(p.days.length, 'тренировка', 'тренировки', 'тренировок')} в неделю`)}`,
     ].filter(Boolean).join(' · '),
-    footer: tr('носит информационный характер и не заменяет врача и тренера.'),
-    dateTxt: dLong(C.today()),
-    kpis: M.tiles,
-    tables: [{h: tr('Результаты упражнений'), cols: [[tr('Упражнение')], [tr('Первый результат')], [tr('Последний результат')], [tr('Итог')]],
-      rows: M.items.map(i => [`${esc(i.name)}<small>${esc(i.head)}</small>`, i.single ? printReportResult(i) : esc(i.first), i.single ? '—' : printReportResult(i), c(i.cls, reportMetricText(i) || i.verdict, i.metrics.length ? '' : i.tonPct)])},
-    {h: tr('История вариантов'), cols: [[tr('Упражнение')], [tr('Вариант')], [tr('Тренировок'), 'n'], [tr('Было → стало')], [tr('Динамика')]],
-      rows: M.items.filter(i => i.history).flatMap(i => i.vars.map(v => [esc(i.name), `${esc(v.name)}${v.note ? `<small>${esc(v.note)}</small>` : ''}${v.sub ? `<small>${esc(tr('замена'))}: <span${literalName(v.ex)}>${esc(v.ex)}</span></small>` : ''}`, String(v.n), v.n > 1 ? `${esc(v.first)} → ${printReportResult(v)}` : printReportResult(v), c(v.cls, reportMetricText(v) || v.change, v.metrics.length ? '' : v.tonPct)]))},
-    ...(M.subs.length ? [{h: tr('Замены'), cols: [[tr('По плану')], [tr('Фактически')], [tr('Тренировок'), 'n'], [tr('Возврат')]], rows: M.subs.map(x => [esc(x.orig), esc(x.sub), String(x.n), x.back ? tr('вернулась к исходному') : '—'])}] : [])],
-    notes: esc(tr(PERIOD_NOTE)),
+    date: dLong(C.today()),
+    footer: 'STREBIVO ' + tr('носит информационный характер и не заменяет врача и тренера.'),
+    page: (n, all) => getLang() === 'ru' ? `Стр. ${n} из ${all}` : `${n} / ${all}`,
+    more: getLang() === 'ru' ? 'продолжение' : '…',
+    tiles: M.tiles,
+    tables: [{title: tr('Результаты упражнений'), cols: [[tr('Упражнение'), 160], [tr('Первый результат'), 100], [tr('Последний результат'), 138], [tr('Итог'), 300]],
+      rows: M.items.map(i => ({cells: [{lines: [{t: i.name, weight: 600}, {t: i.head, ...muted}]},
+        line(i.single ? printReportResult(i) : i.first), line(i.single ? '—' : printReportResult(i)), reportCell(i, i.verdict)]}))},
+    {title: tr('История вариантов'), cols: [[tr('Упражнение'), 138], [tr('Вариант'), 130], [tr('Тренировок'), 80, true], [tr('Было → стало'), 120], [tr('Динамика'), 230]],
+      rows: M.items.filter(i => i.history).flatMap(i => i.vars.map(v => ({group: i.name, cells: [line(i.name, {weight: 600}),
+        {lines: [{t: v.name}, ...(v.note ? [{t: v.note, ...muted}] : []), ...(v.sub ? [{t: `${tr('замена')}: ${v.ex}`, ...muted}] : [])]},
+        line(String(v.n)), line(v.n > 1 ? `${v.first} → ${printReportResult(v)}` : printReportResult(v)), reportCell(v, v.change)]})))},
+    ...(M.subs.length ? [{title: tr('Замены'), cols: [[tr('По плану'), 220], [tr('Фактически'), 220], [tr('Тренировок'), 90, true], [tr('Возврат'), 168]],
+      rows: M.subs.map(x => ({cells: [line(x.orig), line(x.sub), line(String(x.n)), line(x.back ? tr('возврат к исходному') : '—')]}))}] : [])],
+    note: {title: tr('Как считается'), text: tr(PERIOD_NOTE)},
   });
 }
 
@@ -572,12 +681,12 @@ function factHTML(p, W) {
   const F = planFact(p, W);
   if (!F.sessions.length) return '<p class="note">План и факт появятся после первой тренировки по программе.</p>';
   return `<section class="pgfact" aria-labelledby="pgfh"><h3 id="pgfh">План и факт</h3>
-    <p class="note">Рабочие подходы: <b>${F.volume} из ${F.setsPlan}</b>${F.volumePct != null ? ` (${Math.round(F.volumePct * 100)} %)` : ''} · Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)} %)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
+    <p class="note">Рабочие подходы: <b>${F.volume} из ${F.setsPlan}</b>${F.volumePct != null ? ` (${Math.round(F.volumePct * 100)}%)` : ''} · Подходов по плану: <b>${F.setsDone} из ${F.setsPlan}</b>${F.setsPct != null ? ` (${Math.round(F.setsPct * 100)}%)` : ''} · упражнений: ${F.ok} из ${F.n}</p>
     ${[...F.sessions].reverse().map(s => `<article class="panel pfs" aria-label="${esc(dLong(s.date))}: неделя ${s.w}, ${esc(dayName(p, s.d))}">
       <div class="pfsh"><div><h4>${esc(dLong(s.date))}</h4><p class="note">Неделя ${s.w} · ${esc(dayName(p, s.d))}</p></div><span class="pfst ${SS[s.status][1]}">${SS[s.status][0]}</span></div>
       <ul class="pfl">${s.rows.map(r => `<li class="pf-${r.st}${r.over ? ' pf-over' : ''}"><div class="pfn"><b>${esc(r.ex)}</b>${r.over ? `<small class="pgsub pgover">${esc(overTxt(r.over, r.ex))}</small>` : ''}${r.sub?.from ? `<small class="pgsub">${esc(t('у тренера: {0}', r.sub.from))}</small>` : ''}${r.fact?.sub ? `<small class="pgsub">${r.parts.length > 1 ? `выполнено в ${r.parts.length} вариантах` : `замена: ${esc(r.fact.sub)}`}</small>` : r.fact?.var ? `<small class="pgsub">другой вариант: ${esc(r.fact.var)}</small>` : ''}${r.offVar ? `<small class="pgsub warn">не выполнено условие тренера: ${esc(missTxt(r.miss))} — отклонение</small>` : ''}${whyTxt(r) ? `<small class="pgsub">${esc(whyTxt(r))}</small>` : ''}${r.notes?.length ? `<small class="pgsub">${esc(r.notes.join(' · '))}</small>` : ''}${r.sets.dev ? `<small class="pgsub">${esc(r.sets.excessAssist ? assistanceNote(r.sets.excessAssist) : t('Подходов с весом ниже плана — {0}', r.sets.dev))}</small>` : ''}${r.sets.nodata ? `<small class="pgsub">${r.sets.nodata} подх. без веса — весовой план не засчитан</small>` : ''}</div>
         <span class="pfm" title="${ST[r.st][1]}"><span aria-hidden="true">${ST[r.st][0]}</span><span class="sr">${ST[r.st][1]}</span></span>
-        <dl class="pfpf"><div><dt>План</dt><dd>${esc(plTxt(r.plan))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
+        <dl class="pfpf"><div><dt>План</dt><dd>${esc(planCount(r.ex, plTxt(r.plan)))}</dd></div><div><dt>Факт</dt><dd>${r.parts.length ? r.parts.map(x => `<span class="pfp">${r.parts.length > 1 ? `<small>${esc([x.ex, x.v].filter(Boolean).join(', '))}</small> ` : ''}${esc(partTxt(x))}</span>`).join('') : 'не сделано'}</dd></div>
           <div><dt>Подходы</dt><dd>${r.sets.done} / ${r.sets.plan}</dd></div></dl></li>`).join('')}</ul>
       <p class="pftot"><span>Всего подходов</span><b>${s.volume} / ${s.setsPlan}</b></p>
       <p class="pftot"><span>По условиям тренера</span><b class="${s.setsDone >= s.setsPlan ? 'up' : ''}">${s.setsDone} / ${s.setsPlan}</b></p>
@@ -606,15 +715,20 @@ const benchmarkHTML = (row, lead = false) => `<span class="pg-progress-track">${
 const moreBenchmarks = (row, start) => row.progress
   ? `<div class="pg-progress-track pg-progress-detail">${row.progress.series.slice(start).map(progressPairHTML).join('')}
     ${row.progress.maximum ? progressPairHTML(row.progress.maximum) : ''}</div>` : '';
-function reportBody(M, pid, scope='program') {
+// «Прогресс · Силовые»: показываем начало списка, остальное открывает кнопка «+ ещё».
+const moreBtn = (n, phone, wide) => n <= phone ? '' : `<button type="button" class="pg-more${wide == null || n <= wide ? ' pg-more-phone' : ''}" data-pgmore>${[[n - phone, 'pg-more-n'], wide == null || n <= wide ? null : [n - wide, 'pg-more-w']].filter(Boolean)
+  .map(([k, cls]) => `<span class="${cls}">${esc(t('+ ещё {0} {1}', k, plural(k, 'упражнение', 'упражнения', 'упражнений')))}</span>`).join('')}</button>`;
+function reportBody(M, pid, scope='program', head=null) {
+  const short = head != null;
   const tiles = `<dl class="pgtiles">${M.tiles.map(([l, v, sm, c]) => `<div><dt>${esc(l)}</dt><dd class="${c}">${esc(v)}</dd>${sm ? `<small>${esc(sm)}</small>` : ''}</div>`).join('')}</dl>`;
-  if (!M.items.length) return tiles + '<p class="note">По программе ещё не было тренировок.</p>';
-  const grown = M.items.filter(i => i.pct != null).sort((a, b) => b.pct - a.pct), top = Math.max(...grown.map(i => i.pct), 0);
-  const growth = grown.length > 1 ? `<h4 class="pgrxh">${esc(tr('Изменение по упражнениям'))}</h4><ul class="pg-growth">${grown.map(i =>
-    `<li><span${literalName(i.name)}>${esc(i.name)}</span><span class="pg-growth-bar" aria-hidden="true"><i style="width:${top > 0 && i.pct > 0 ? Math.max(2, Math.round(i.pct / top * 100)) : 0}%"></i></span><b class="${i.pct > 0 ? 'up' : ''}">${esc(i.pctTxt)}</b></li>`).join('')}</ul>` : '';
+  const top = html => short ? `<div class="pg-top">${head}${html}</div>` : html;
+  if (!M.items.length) return top(tiles + '<p class="note">По программе ещё не было тренировок.</p>');
+  const grown = M.items.filter(i => i.pct != null).sort((a, b) => b.pct - a.pct), peak = Math.max(...grown.map(i => i.pct), 0);
+  const growth = grown.length > 1 ? `<h4 class="pgrxh">${esc(tr('Изменение по упражнениям'))}</h4><ul class="pg-growth">${grown.map((i,n) =>
+    `<li${short && n >= 5 ? ' class="pg-x-phone"' : ''}><span${literalName(i.name)}>${esc(i.name)}</span><span class="pg-growth-bar" aria-hidden="true"><i style="width:${peak > 0 && i.pct > 0 ? Math.max(2, Math.round(i.pct / peak * 100)) : 0}%"></i></span><b class="${i.pct > 0 ? 'up' : ''}">${esc(i.pctTxt)}</b></li>`).join('')}</ul>${short ? moreBtn(grown.length, 5) : ''}` : '';
   const items = `<h4 class="pgrxh">Результаты упражнений</h4><ul class="pgrx">${M.items.map((i,index) => {
     const id=reportHistoryId(scope,pid,index);
-    return `<li>${i.history ? `<details class="pgvh-details"><summary class="pgvh-summary" aria-labelledby="${id}-name ${id}-action" aria-describedby="${id}-results" aria-controls="${id}">` : '<div class="pgsingle">'}
+    return `<li${short && index >= 3 ? ` class="pg-x-phone${index >= 6 ? ' pg-x-wide' : ''}"` : ''}>${i.history ? `<details class="pgvh-details"><summary class="pgvh-summary" aria-labelledby="${id}-name ${id}-action" aria-describedby="${id}-results" aria-controls="${id}">` : '<div class="pgsingle">'}
       <span class="pgrxn"><b${i.history?` id="${id}-name"`:''}${literalName(i.name)}>${esc(i.name)}</b><small>${esc(i.head)}</small></span>
       <span class="pgrxv"${i.history?` id="${id}-results"`:''}>${i.progress ? leadHTML(i)+benchmarkHTML(i,true)+(i.latestWork.length>1?`<span class="note" data-qa="latest-work-sets"><small>${esc(tr('Последний результат'))}</small> ${esc(actualReportResult(i,i.last))}</span>`:'') : `<span class="pgrxfl">${i.single ? `<span><small>${esc(tr('Первый результат'))}</small>${esc(i.latestWork.length===1?i.first:actualReportResult(i,'—'))}</span>` : `<span><small>${esc(tr('Первый'))}</small>${esc(i.first)}</span><span aria-hidden="true">${i.separate ? '·' : '→'}</span><span><small>${esc(tr('Последний'))}</small>${esc(i.latestWork.length===1?i.last:actualReportResult(i,'—'))}</span>`}</span>
       ${metricsHTML(i,i.clarifications.length ? '' : i.verdict)}`}</span>${i.history ? reportHistoryAction(id,!i.separate&&i.vars.length===1)+'</summary>' : '</div>'}
@@ -627,7 +741,7 @@ function reportBody(M, pid, scope='program') {
       `<button type="button" class="ghost sm" data-ie="${esc(x.wid)}" data-ii="${x.ii}" data-iex="${esc(x.ex)}">${esc(t('Уточнить количество гантелей · {0}', dShort(x.date)))}</button>`).join('') + '</div>' : ''}</li>`;
   }).join('')}</ul>`;
   const subs = M.subs.length ? `<h4 class="pgrxh">Замены</h4><ul class="pgsubs">${M.subs.map(x => `<li><b${literalName(x.orig)}>${esc(x.orig)}</b><span>Использовалась замена: <span${literalName(x.sub)}>${esc(x.sub)}</span> · ${x.n} ${plural(x.n, 'тренировка', 'тренировки', 'тренировок')}${x.back ? ' · возврат к исходному упражнению' : ''}</span></li>`).join('')}</ul>` : '';
-  return `${tiles}${growth}${items}${subs}<details class="pg-criteria"><summary>${esc(tr('Как считается'))}</summary><p class="note">${esc(tr(PERIOD_NOTE))}</p><p class="note">${esc(tr('Вес сравниваем при одинаковых повторах в первой и последней подходящих тренировках. Тоннаж — по всем рабочим подходам первой и последней тренировок.'))}</p></details>`;
+  return `${top(tiles + growth)}${items}${short ? moreBtn(M.items.length, 3, 6) : ''}${subs}<details class="pg-criteria"><summary>${esc(tr('Как это считается'))}</summary><p class="note">${esc(tr(PERIOD_NOTE))}</p><p class="note">${esc(tr('Вес сравниваем при одинаковых повторах в первой и последней подходящих тренировках. Тоннаж — по всем рабочим подходам первой и последней тренировок.'))}</p></details>`;
 }
 function resultsHTML(p, r, interim, acts = '') {
   if (!r) return '';
@@ -653,9 +767,7 @@ function gridHTML(p, F) {
 export function renderProgram() {
   if (!C) return;
   journalResults();
-  const PR = C.PR(), mode = PR.mode || 'self', p = activeProgram(), W = C.WC(), can = C.canWrite();
-  for (const b of document.querySelectorAll('#pg_mode [data-pmode]')) b.setAttribute('aria-pressed', b.dataset.pmode === mode);
-  $('#pg_modehint').textContent = mode === 'self' ? 'Подсказки по твоим прошлым тренировкам.' : 'План следующей тренировки есть на экране «Сегодня».';
+  const p = activeProgram(), W = C.WC(), can = C.canWrite();
   let html = '';
   if (p) {
     const s = nextSlot(p), pr = progressOf(p), F = planFact(p, W), R = pr.done ? programResults(p, W, {bands: bandsOf()}) : null;
@@ -663,35 +775,107 @@ export function renderProgram() {
     const used = new Set((p.done || []).map(x => x.wid));
     const recent = [...W].filter(w => !used.has(w.id) && w.date >= (p.start || '')).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
     const tab = pgTab;
-    const pc = v => v != null ? `${Math.round(v * 100)} %` : '—';
+    const pc = v => v != null ? `${Math.round(v * 100)}%` : '—';
     const tabs=`<div class="seg pgtabs" role="tablist" aria-label="Программа">${[['next', 'Следующая'], ['cal', 'Календарь'], ['res', 'Результаты']].map(([k, t]) => `<button type="button" role="tab" data-pgtab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>`;
-    const head=`<section class="panel pghead" aria-labelledby="pghh"><div class="pghr"><div><h3 id="pghh" translate="no">${esc(p.name)}</h3>${p.coach?`<p class="pgcoach">${esc(tr('Тренер:'))} <b translate="no">${esc(p.coach)}</b></p>`:''}<p class="note">${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')} · ${pr.all} ${plural(pr.all, 'тренировка', 'тренировки', 'тренировок')}</p></div>
-      ${can ? `<details class="pgmenu"><summary aria-label="Управление программой">⋯</summary><div class="pgmenup" role="menu">
-        <button type="button" role="menuitem" data-pedit="${esc(p.id)}">Изменить план</button><button type="button" role="menuitem" data-pname="${esc(p.id)}">Название и тренер</button>
-        <button type="button" role="menuitem" data-pfin="1">Завершить и подвести итоги</button><button type="button" role="menuitem" class="dng" data-pdel="${esc(p.id)}">Удалить программу</button></div></details>` : ''}</div>
-      <div class="pgprog" role="img" aria-label="${esc(t('Пройдено {0} из {1}',pr.done,pr.all))}"><b>${pc(pr.pct)}</b><span class="fbar"><i style="width:${(pr.pct * 100).toFixed(0)}%"></i></span><small translate="no">${esc(t('{0} из {1} тренировок',pr.done,pr.all))}</small></div>
-      <dl class="pgkpi"><div><dt>Пройдено тренировок</dt><dd>${pr.done} / ${pr.all}</dd><small>${pc(pr.pct)} ${tab==='next'?esc(programOverviewPart()):'программы'}${pr.skipped ? ` · пропущено ${pr.skipped}` : ''}</small></div>
+    const wide = pgWide.matches;
+    const head = wide ? `<div class="pgtop"><div class="pgmain">${programCardHTML(p, pr, s, can, true)}</div><div class="pgaside">${finishedHTML(W, can, true)}
+        <section class="panel pghow"><h3>Как читать план</h3><p class="note">«2 × 8» — 2 рабочих подхода по 8 повторов. Вес подбирай по совету на экране тренировки.</p></section></div></div>${programGridHTML(p, s)}`
+      : programCardHTML(p, pr, s, can) + programDaysHTML(p, s);
+    const kpi = `<section class="panel pgkpibox"><dl class="pgkpi"><div><dt>Пройдено тренировок</dt><dd>${pr.done} / ${pr.all}</dd><small>${pc(pr.pct)} ${tab==='next'?esc(programOverviewPart()):'программы'}${pr.skipped ? ` · пропущено ${pr.skipped}` : ''}</small></div>
         <div><dt>Упражнения по плану</dt><dd>${F.n ? `${F.ok} / ${F.n}` : '—'}</dd><small>${F.n ? `${pc(F.pct)} ${tab==='next'?esc(tr('по плану')):'по плану'}` : 'после первой тренировки'}</small></div>
         <div><dt>Рабочие подходы</dt><dd>${F.setsPlan ? `${F.volume} / ${F.setsPlan}` : '—'}</dd><small>${F.setsPlan ? `${pc(F.volumePct)}${F.repsPlan ? ` · <span>${esc(t('Повторения {0} из {1}',F.repsDone,F.repsPlan))}</span>` : ''}` : 'после первой тренировки'}</small></div>
         <div><dt>По условиям тренера</dt><dd>${F.setsPlan ? `${F.setsDone} / ${F.setsPlan}` : '—'}</dd><small>${F.setsPlan ? pc(F.setsPct) : 'после первой тренировки'}</small></div></dl></section>`;
+    html += wide ? head : head + finishedHTML(W, can);
+    // По макету под днями программы ничего нет: показатели, следующая тренировка, календарь и результаты — в одной раскрывающейся строке.
+    html += `<details class="panel pgmore" id="pgmore"${pgMoreOpen() ? ' open' : ''}><summary><h3>План и факт</h3></summary>`;
     html+=tabs;
+    if (tab !== 'next') html += kpi;
     if(tab==='next') {
       const actions=s&&(can ? `<button type="button" class="primary pggo" data-pgo="${s.w}:${s.d}">Начать тренировку</button><button type="button" class="txt pgskipb" data-pskip>Пропустить тренировку</button>
-        ${recent.length ? `<details class="pglinkd"><summary>Уже сделала эту тренировку?</summary><span class="pglink"><label class="sr" for="pg_linksel">Уже сделанная тренировка</label><select id="pg_linksel">${recent.map(w => `<option value="${esc(w.id)}">${esc(dShort(w.date))} · ${esc((w.items || []).slice(0, 2).map(i => i.ex).join(', '))}</option>`).join('')}</select><button type="button" class="ghost" data-plink="1">Отметить сделанной</button></span></details>` : ''}` : '');
-      html+=`<div class="ux08-overview">${head}<div class="ux08-queue">${programNextHTML({program:p,slot:s,progress:pr,items,dayName,risk:riskBadge,actions})}</div></div>`;
-    }else html+=head;
+        ${recent.length ? `<details class="pglinkd"><summary>Эта тренировка уже сделана?</summary><span class="pglink"><label class="sr" for="pg_linksel">Уже сделанная тренировка</label><select id="pg_linksel">${recent.map(w => `<option value="${esc(w.id)}">${esc(dShort(w.date))} · ${esc((w.items || []).slice(0, 2).map(i => i.ex).join(', '))}</option>`).join('')}</select><button type="button" class="ghost" data-plink="1">Отметить сделанной</button></span></details>` : ''}` : '');
+      html+=`<div class="ux08-overview"><div class="ux08-queue">${programNextHTML({program:p,slot:s,progress:pr,items,dayName,risk:riskBadge,actions})}</div>${kpi}</div>`;
+    }
     if (tab === 'cal') html += scheduleHTML(p, can) + `<section class="panel pgplanw"><h3>План по неделям</h3><p class="note">✓ выполнена · ◐ частично · ✕ пропущена · ● следующая</p>${gridHTML(p, F)}</section>`;
     if (tab === 'res') html += factHTML(p, W) + (R ? resultsHTML(p, R, true) : '');
+    html += '</details>';
   }
   if(!p) html+=programEmptyHTML({can,hasHistory:progs().length>0});
-  const done = progs().filter(x => x.status === 'done').sort((a, b) => ((a.finished || '') < (b.finished || '') ? 1 : -1));
-  html += done.map(x => resultsHTML(x, programResults(x, W, {bands: bandsOf()}), false, can ? `<button type="button" class="ghost sm" data-pname="${esc(x.id)}">Название и тренер</button><button type="button" class="ghost sm" data-pres="${esc(x.id)}">Продолжить программу</button><button type="button" class="ghost sm" data-pdel="${esc(x.id)}">Удалить</button>` : '')).join('');
+  if (!p) html += finishedHTML(W, can);
   const paused = progs().filter(x => x.status === 'paused');
   if (paused.length) html += `<section class="panel"><h3>Приостановленные программы</h3><ul class="pgpaused">${paused.map(x => `<li><span>${esc(x.name)}${x.coach ? ` <small class="note">· ${esc(x.coach)}</small>` : ''} <small class="note">${progressOf(x).done} / ${progressOf(x).all}</small></span>${can ? `<span class="acts"><button type="button" class="ghost sm" data-pname="${esc(x.id)}">Название и тренер</button><button type="button" class="ghost sm" data-pres="${esc(x.id)}">Сделать текущей</button><button type="button" class="ghost sm" data-pdel="${esc(x.id)}">Удалить</button></span>` : ''}</li>`).join('')}</ul></section>`;
-  if (!p || pgTab === 'cal') html += sportScheduleHTML(PR,can);
+  if (!p || pgTab === 'cal') html += sportScheduleHTML(C.PR(),can);
   C.setHTML($('#pg_body'), html);
+  $('#progSub').textContent = p ? [p.coach ? t('Тренер — {0}', p.coach) : '', `${p.days.length} ${tr(plural(p.days.length, 'день', 'дня', 'дней'))} ${tr('в неделю')}`].filter(Boolean).join(' · ') : '';
   renderSportPlanEditor();
   $('#pg_import').open = !p;
+}
+
+// «Программы» по макету Figma: карточка активной программы, дни и завершённые.
+function programCardHTML(p, pr, s, can, wide) {
+  const week = s ? s.w : p.weeks, slots = new Set((p.done || []).map(x => slotKey(x.w, x.d)));
+  const light = Array.from({length: p.weeks}, (_, w) => p.days.every((_, d) => deloadSets(p, w + 1, d)) ? deloadSets(p, w + 1, 0) : 0);
+  const weeks = light.map((n, w) => {
+    const passed = p.days.every((_, d) => slots.has(slotKey(w + 1, d)));
+    const label = wide ? `<b translate="no">${esc(t('Неделя {0}', w + 1))}</b><small>${n ? 'разгрузка' : passed ? 'готово' : ''}</small>` : w + 1;
+    return `<li class="${[passed ? 'done' : '', s && w + 1 === week ? 'cur' : '', n ? 'light' : ''].filter(Boolean).join(' ')}">${label}</li>`;
+  }).join('');
+  const lightWeeks = light.map((n, w) => n ? w + 1 : 0).filter(Boolean), lightSets = light.find(Boolean);
+  const meta = [p.start ? `<span>${esc(t('с {0}', dLong(p.start).replace(/\s*\d{4}\s*г\.$/, '')))}</span>` : '',
+    `<span>${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}</span>`,
+    p.coach ? `<span class="pgcoach">${esc(tr('Тренер:'))} <b translate="no">${esc(p.coach)}</b></span>` : ''].filter(Boolean).join(' · ');
+  const menu = can ? `<details class="pgmenu"><summary aria-label="Управление программой"><svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></summary><div class="pgmenup" role="menu">
+      <button type="button" role="menuitem" data-pedit="${esc(p.id)}">Изменить план</button><button type="button" role="menuitem" data-pname="${esc(p.id)}">Название и тренер</button>
+      <button type="button" role="menuitem" data-help="program">Как работает программа</button>
+      <button type="button" role="menuitem" data-pfin="1">Завершить и подвести итоги</button><button type="button" role="menuitem" class="dng" data-pdel="${esc(p.id)}">Удалить программу</button></div></details>` : '';
+  if (wide) {
+    const long = iso => dLong(iso).replace(/\s*\d{4}(\s*г\.)?$/, '');
+    const per = new Set(p.days.map(d => d.items.length)), items = per.size === 1 ? [...per][0] : 0;
+    const info = [p.start ? `${long(p.start)} — ${long(addDays(p.start, p.weeks * 7 - 1))}` : '',
+      `${p.weeks} ${tr(plural(p.weeks, 'неделя', 'недели', 'недель'))}`,
+      `${p.days.length} ${tr(plural(p.days.length, 'день', 'дня', 'дней'))}${items ? ` × ${items} ${tr(plural(items, 'упражнение', 'упражнения', 'упражнений'))}` : ''}`].filter(Boolean).join(' · ');
+    const lightNote = lightWeeks.length ? `<span>${esc(t(lightWeeks.length > 1 ? 'Недели {0} — разгрузочные: по {1} {2} в каждом упражнении.' : 'Неделя {0} — разгрузочная: по {1} {2} в каждом упражнении.',
+      lightWeeks.length === 2 ? t('{0} и {1}', ...lightWeeks) : lightWeeks.join(', '), lightSets, tr(plural(lightSets, 'подход', 'подхода', 'подходов'))))}</span> ` : '';
+    return `<section class="panel pghead pgwide" aria-labelledby="pghh"><div class="pghr"><div><p class="pgbadge">Активная</p><h3 id="pghh" translate="no">${esc(p.name)}</h3>
+      <p class="note pgmeta"><span translate="no">${esc(info)}</span></p>${p.coach ? `<p class="sr pgcoach">${esc(tr('Тренер:'))} <b translate="no">${esc(p.coach)}</b></p>` : ''}</div>
+      <div class="pgprog" role="img" aria-label="${esc(t('Пройдено {0} из {1}', pr.done, pr.all))}"><b><span translate="no">${esc(t('{0} из {1}', pr.done, pr.all))}</span> <small>тренировок</small></b></div>${menu}</div>
+      <span class="fbar pgbar" aria-hidden="true"><i style="width:${(pr.pct * 100).toFixed(0)}%"></i></span>
+      <ol class="pgweeks" aria-hidden="true">${weeks}</ol>
+      <p class="note pglight" translate="no">${lightNote}${s ? `<span>${esc(t('Сейчас — неделя {0}, день {1}.', s.w, s.d + 1))}</span>` : ''}</p></section>`;
+  }
+  return `<section class="panel pghead" aria-labelledby="pghh"><div class="pghr"><div><p class="pgbadge">Активная</p><h3 id="pghh" translate="no">${esc(p.name)}</h3></div>
+    ${menu}</div>
+    <p class="note pgmeta">${meta}</p>
+    <div class="pgprog" role="img" aria-label="${esc(t('Пройдено {0} из {1}', pr.done, pr.all))}"><p><b translate="no">${esc(t('{0} из {1} тренировок', pr.done, pr.all))}</b><span translate="no">${esc(t('неделя {0} из {1}', week, p.weeks))}</span></p><span class="fbar"><i style="width:${(pr.pct * 100).toFixed(0)}%"></i></span></div>
+    <ol class="pgweeks" aria-hidden="true">${weeks}</ol>
+    ${lightWeeks.length ? `<p class="note pglight">${esc(t('Пунктир — разгрузочные недели {0}: по {1} {2}.', lightWeeks.join(', '), lightSets, plural(lightSets, 'подход', 'подхода', 'подходов')))}</p>` : ''}</section>`;
+}
+function programDaysHTML(p, s) {
+  const week = s ? s.w : p.weeks;
+  return `<h3 class="pgsec">Дни программы</h3><div class="panel pgdays">${p.days.map((day, d) => {
+    const n = day.items.length, names = day.items.slice(0, 3).map(it => it.ex || it.src);
+    return `<details class="pgday"><summary><span><b><span>${esc(dayName(p, d))}</span>${s && s.d === d ? ' <em>идёт</em>' : ''}</b><span>${n} ${plural(n, 'упражнение', 'упражнения', 'упражнений')}: <span translate="no">${esc(names.join(' · '))}${n > 3 ? ` + ${n - 3}` : ''}</span></span></span></summary>
+      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? planCount(it.ex || it.src, plTxt(planAt(it, week))) : '')}</b></li>`).join('')}</ol></details>`;
+  }).join('')}</div>`;
+}
+// Дни программы на компьютере: все карточки раскрыты, по две в ряд.
+function programGridHTML(p, s) {
+  const week = s ? s.w : p.weeks;
+  return `<div class="pgdgrid">${p.days.map((day, d) => `<section class="panel pgdcard${s && s.d === d ? ' cur' : ''}"><div class="pgdh"><h3>${esc(dayName(p, d))}</h3><span translate="no">${esc(t('Неделя {0}', week))}${s && s.d === d ? ` · ${esc(tr('идёт'))}` : ''}</span></div>
+      <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? planCount(it.ex || it.src, plTxt(planAt(it, week))).replace(/(\d)\s*[×x]\s*(\d)/g, '$1 × $2') : '')}</b></li>`).join('')}</ol></section>`).join('')}</div>`;
+}
+function finishedHTML(W, can, wide) {
+  const done = progs().filter(x => x.status === 'done').sort((a, b) => ((a.finished || '') < (b.finished || '') ? 1 : -1));
+  if (!done.length) return '';
+  const long = iso => dLong(iso).replace(/\s*\d{4}(\s*г\.)?$/, '');
+  const list = `${done.map(x => {
+    const r = programResults(x, W, {bands: bandsOf()}), from = r?.from || x.start, to = r?.to || x.finished;
+    const count = `${x.weeks} ${plural(x.weeks, 'неделя', 'недели', 'недель')}`;
+    const summary = wide
+      ? `<span><b translate="no">${esc(x.name)}</b><span class="pgfw">${count}</span><span class="pgfd">${from && to ? `<span translate="no">${esc(long(from))} — ${esc(long(to))}</span> · ` : ''}<span>завершена</span></span><span class="pgfo">Открыть отчёт</span></span>`
+      : `<span><b translate="no">${esc(x.name)}</b><span>${from && to ? `${esc(dShort(from))} — ${esc(dShort(to))} · ` : ''}${count}</span></span>`;
+    return `<details class="pgfin"><summary>${summary}</summary>${resultsHTML(x, r, false, can ? `<button type="button" class="ghost sm" data-pname="${esc(x.id)}">Название и тренер</button><button type="button" class="ghost sm" data-pres="${esc(x.id)}">Продолжить программу</button><button type="button" class="ghost sm" data-pdel="${esc(x.id)}">Удалить</button>` : '')}</details>`;
+  }).join('')}`;
+  return wide ? `<section class="panel pgdonecard"><h3>Завершённые</h3>${list}</section>` : `<h3 class="pgsec">Завершённые</h3>${list}`;
 }
 
 // Read-only preview of what the coach actually assigned for this slot.
@@ -701,32 +885,61 @@ function previewForSlot(p,s,items) {
       const cell=it.plan?.[s.w-1]||it.plan?.at(-1);
       const sets=Array.isArray(cell?.sets)&&cell.sets.length&&cell.sets.every(x=>Number.isFinite(x?.w)&&Number.isFinite(x?.r))
         ?cell.sets.map(({w,r})=>({w,r})):null;
-      const scheme=cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:'');
+      const scheme=planCount(it.ex||it.src,cell?.raw||(cell?.s&&cell?.r?`${cell.s}×${cell.r}`:''));
       const weight=!sets&&Number.isFinite(it.w)?it.w:null;
       const guide=!sets&&weight==null?items[i].guide:null;
       const name=it.ex||it.src||'';
       return {name,known:!!catalogEntry(name),scheme,sets,weight,guide,wt:items[i].wt,assist:isAssistW(items[i]),loadItem:items[i]};
     })};
 }
-// Для «Обзора»: следующая тренировка по программе (в режиме «по программе тренера»)
-export function overviewProgram(scheduled=null) {
+// Разгрузка по самому плану: на этой неделе у всех упражнений дня одно число подходов, и оно меньше, чем неделей раньше.
+function deloadSets(p, week, d) {
+  const cells = p.days[d].items.map(it => [it.plan?.[week - 1]?.s, it.plan?.[week - 2]?.s]);
+  const n = cells[0]?.[0];
+  return week > 1 && n > 0 && cells.every(([now, was]) => now === n && was > now) ? n : 0;
+}
+// Активная тренировка по программе: название, разгрузочная неделя и заметки тренера к упражнениям дня.
+export function liveProgramInfo(prog) {
+  const p = progs().find(x => x.id === prog?.id), day = p?.days[prog.d];
+  if (!day) return null;
+  return {name: p.name, light: !!deloadSets(p, prog.w, prog.d), note: ex => day.items.find(it => sameExerciseName(it.src, ex))?.note || ''};
+}
+// «Сегодня»: первые упражнения дня с планом и советом по весу; полный план — в листе «Посмотреть план».
+const TODAY_ROWS = 4;
+function todayAdvice(source, item) {
+  const g = item.guide;
+  const load = g ? planWeightText(Number.isFinite(g.w) && g.known !== false && g.kind !== 'progress-target' && !g.farBasis ? {...g, kind: 'coach'} : g, item.wt, isAssistW(item), item)
+    : Number.isFinite(source.w) ? t('{0} кг', fmt(source.w)) : '';
+  return [load.replace(/^Совет: /, ''), source.note].filter(Boolean).join(' · ');
+}
+function todayTableHTML(sources, items) {
+  if (!items.length) return '';
+  return `<table class="today-table"><thead><tr><th scope="col">Упражнение</th><th scope="col">План</th><th scope="col" class="today-adv">Совет</th></tr></thead><tbody>${items.slice(0, TODAY_ROWS).map((it, i) => {
+    const advice = todayAdvice(sources[i], it);
+    return `<tr><td><span translate="no">${esc(it.ex)}</span>${advice ? `<small><span>Совет</span>: <span translate="no">${esc(advice)}</span></small>` : ''}</td><td><b>${esc(String(it.plan).replace(/(\d)\s*[×xх]\s*(\d)/g, '$1 × $2'))}</b></td><td class="today-adv" translate="no">${esc(advice)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+// Для «Обзора»: следующая тренировка активной программы.
+export function overviewProgram(scheduled=null,again=false) {
   if (!C) return null;
   const p = activeProgram();
-  if ((!scheduled && (C.PR().mode || 'self') !== 'program') || !p) return null;
+  if (!p) return null;
   const s = scheduled || nextSlot(p);
   if (!s) return {state:'program-end',html:`<div class="ovplan"><p class="ovpk">${esc(p.name)}</p><p class="ovpt">Программа пройдена 🏁</p><a class="btn primary" href="#journal">Смотреть итоги</a></div>`};
   const items = planWorkout(p, s, C.WC(), lastGym(C.WC()), {stepOf: stepFor, today: C.today(), adviceMode: adviceMode()});
-  if (!scheduled && C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
+  if (!scheduled && !again && C.WC().some(w => w.date === C.today())) return {state:'done',html:`<div class="ovplan ovdone"><p class="ovpk">${esc(p.name)}${coachK(p)}</p><p class="ovpt">${esc(doneToday(C.PR().sex))}</p>
     <p class="note">Отдыхай и восстанавливайся. Следующая по плану — неделя ${s.w} · ${esc(dayName(p, s.d))}: ${esc(items.map(i => i.ex).join(', '))}.</p><a class="btn ghost sm" href="#program">План программы</a>
     ${C.canWrite()?'<button type="button" class="ghost sm" data-qa="live">Ещё тренировка</button>':''}</div>`};
   // Аудит D17: сначала неделя и день, затем объём; программа и тренер — в подробностях плана.
-  const sets = items.reduce((n, it) => n + (Number(it.s) > 0 ? Number(it.s) : 0), 0);
   const day = p.days[s.d]?.name && !/^день \d+$/i.test(p.days[s.d].name) ? p.days[s.d].name : `день ${s.d + 1}`;
-  const counts = items.length ? `<p class="ovpk today-plan-count"><span>${items.length} ${plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</span>${sets ? ` · <span>${sets} ${plural(sets, 'подход', 'подхода', 'подходов')}</span>` : ''}</p>` : '';
-  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpt today-plan-day">${scheduled?.time ? `<span>${esc(scheduled.time)}</span> · ` : ''}<span>Неделя ${s.w} · ${esc(day)}</span></p>${counts}<details class="today-plan"><summary class="ovpt">Посмотреть план</summary>
+  const light = deloadSets(p, s.w, s.d);
+  const done = progressOf(p);
+  return {state:'planned',preview:previewForSlot(p,s,items),html:`<div class="ovplan"><p class="ovpk today-next">Следующая по программе</p><p class="ovpt today-plan-day">${scheduled?.time ? `<span>${esc(scheduled.time)}</span> · ` : ''}<span>Неделя ${s.w} · ${esc(day.charAt(0).toLocaleUpperCase(locale())+day.slice(1))}</span></p>${light?`<p class="today-deload">${esc(t('Разгрузочная неделя: по {0} {1}',light,plural(light,'подход','подхода','подходов')))}</p>`:''}${todayTableHTML(p.days[s.d].items, items)}<details class="today-plan"><summary class="ovpt">Посмотреть план</summary>
     <p class="note today-plan-source"><span translate="no">${esc(p.name)}</span>${p.coach?` · <span>${esc(tr('Тренер:'))}</span> <span translate="no">${esc(p.coach)}</span>`:''}</p>
     <ol class="ovpl">${items.map(it => `<li><span class="ovpn">${esc(it.ex)}</span><b class="ovps">${esc(it.plan)}</b>${it.guide ? `<small class="ovpw" translate="no">${esc(planWeightText(it.guide,it.wt,isAssistW(it),it))}</small>` : ''}</li>`).join('')}</ol></details>
-    ${C.canWrite() ? `<button type="button" class="primary ovpgo" data-pgstart="${s.w}:${s.d}">Начать тренировку</button>` : ''}</div>`};
+    ${C.canWrite() ? `<button type="button" class="primary ovpgo" data-pgstart="${s.w}:${s.d}">${esc(day === `день ${s.d + 1}` ? t('Начать День {0}', s.d + 1) : tr('Начать тренировку'))}</button>
+    <div class="today-links"><button type="button" class="today-other" data-qa="other-sport">+ Другой вид спорта</button><button type="button" class="today-past" data-qa="w">Записать прошедшую</button></div>` : ''}
+    <div class="today-program"><p><span>${esc(t('{0} · неделя {1} из {2}', p.name, s.w, p.weeks))}</span><b>${esc(t('{0} из {1}', done.done, done.all))}</b></p><span class="today-bar" aria-hidden="true"><i style="width:${(done.pct * 100).toFixed(0)}%"></i></span></div></div>`};
 }
 // «Прогресс»: первым — итог текущей программы с даты её начала (сделано из плана, как выросли веса),
 // ниже — итоги прошлых программ, свёрнутые
@@ -737,7 +950,7 @@ export function progressPrograms(pfx = 'gp') {
     const r = resOf(p), M = localProgramReport(reportModel(r, planFact(p, C.WC())));
     const head = `${esc(p.name)}`, since = p.start ? `с ${esc(dLong(p.start))}` : r.from ? `с ${esc(dLong(r.from))}` : '';
     const exports = r.sessions ? exportReportHTML(p) : '';
-    return open ? `<section class="panel gprog" aria-labelledby="${pfx}-${esc(p.id)}"><div class="jresh"><div><p class="ovpk">Текущая программа${since ? ' · ' + since : ''}</p><h3 id="${pfx}-${esc(p.id)}" translate="no">${head}</h3>${coachL(p)}</div>${exports}</div>${reportBody(M, p.id, pfx)}</section>`
+    return open ? `<section class="panel gprog" aria-labelledby="${pfx}-${esc(p.id)}">${reportBody(M, p.id, pfx, `<div class="jresh"><div><p class="ovpk">Текущая программа${since ? ' · ' + since : ''}</p><h3 id="${pfx}-${esc(p.id)}" translate="no">${head}</h3>${coachL(p)}</div>${exports}</div>`)}</section>`
       : `<details class="gprog gpast"><summary><span translate="no">${head}</span><small class="note">${r.from ? `${esc(dShort(r.from))} — ${esc(dShort(r.to))} · ` : ''}${r.sessions} из ${r.planned}${r.avgPct != null ? ` · сила ${pct(r.avgPct)}` : ''}</small></summary>${exports}${reportBody(M, p.id, pfx)}</details>`;
   };
   return (cur ? one(cur, true) : '') + (past.length ? `<div class="gpasts"><h3 class="gph">Прошлые программы</h3>${past.map(p => one(p, false)).join('')}</div>` : '');
@@ -751,9 +964,35 @@ export function programExercises() {
   for (const w of C.WC()) for (const i of w.items || []) if (i.was && set.has(normName(i.was))) set.add(normName(i.ex));
   return {name: p.name, from: p.start || programResults(p, C.WC()).from || '', has: ex => set.has(normName(ex))};
 }
+// «Журнал»: краткая карточка текущей программы — неделя, сделанные тренировки, изменение силы и выгрузки.
+export function journalProgramCard() {
+  const p = C && activeProgram();
+  if (!p) return '';
+  const done = progressOf(p), next = nextSlot(p), r = resOf(p), week = next ? next.w : p.weeks;
+  const slots = new Map((p.done || []).map(x => [slotKey(x.w, x.d), x]));
+  const count = t('{0} из {1}', done.done, done.all), label = t('Пройдено {0} из {1}', done.done, done.all);
+  const grid = Array.from({length: p.weeks}, (_, w) => `<span class="jpweek${w + 1 === week ? ' cur' : ''}"><span>${esc(t('Н{0}', w + 1))}</span>${p.days.map((_, d) => {
+    const x = slots.get(slotKey(w + 1, d));
+    return `<i class="${x ? x.skip ? 'skip' : 'done' : next && next.w === w + 1 && next.d === d ? 'next' : ''}"></i>`;
+  }).join('')}${p.days.every((_, d) => deloadSets(p, w + 1, d)) ? `<em>${esc(tr('разгрузка'))}</em>` : ''}</span>`).join('');
+  const meta = [p.coach ? `<span translate="no">${esc(p.coach)}</span>` : '', p.start ? `<span>${esc(t('с {0}', dLong(p.start).replace(/\s*\d{4}\s*г\.$/, '')))}</span>` : '',
+    `<span>${esc(tr(`${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}`))}</span>`].filter(Boolean).join(' · ');
+  return `<a class="jpbrief" href="#program"><span><b>${esc(t('{0} · неделя {1} из {2}', p.name, week, p.weeks))}</b><span>${esc(count)}</span></span><span class="today-bar" aria-hidden="true"><i style="width:${(done.pct * 100).toFixed(0)}%"></i></span></a>
+    <section class="jpcard" aria-labelledby="jpname"><p class="jpk">${esc(tr('Текущая программа'))}</p><h3 id="jpname" translate="no">${esc(p.name)}</h3><p class="jpmeta">${meta}</p>
+    <div class="jpgrid" role="img" aria-label="${esc(label)}">${grid}</div>
+    <dl class="jpstats"><div><dt>${esc(tr('тренировок'))}</dt><dd>${esc(count)}</dd></div>${r.avgPct != null ? `<div><dt>${esc(tr('изменение силы'))}</dt><dd>${esc(pct(r.avgPct))}</dd></div>` : ''}</dl>
+    ${r.sessions ? `<div class="jpacts"><button type="button" class="ghost" data-ppdf="${esc(p.id)}">${esc(tr('Отчёт PDF'))}</button><button type="button" class="ghost" data-pxlsx="${esc(p.id)}">Excel</button></div>` : ''}</section>`;
+}
 // журнал: та же картина, что в «Прогрессе» — первой текущая программа, прошлые свёрнуты; у каждой выгрузка в PDF
 function journalResults() {
   const el = $('#jres');
   if (el) C.setHTML(el, progressPrograms('jr'));
 }
 void e1; void num;
+
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-pgmore]');
+  if (!b) return;
+  b.previousElementSibling?.classList.add('pg-all');
+  b.remove();
+});

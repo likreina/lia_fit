@@ -1,7 +1,7 @@
 // Экран не ездит вбок: на телефоне ширина страницы равна ширине экрана — на всех вкладках,
 // в окне тренировки с длинными названиями и во всплывающих окнах.
 import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
-import {chooseWorkoutExercise} from './v2/ux04-test-tools.js';
+import {chooseWorkoutExercise,openWorkoutExerciseList} from './v2/ux04-test-tools.js';
 
 const TABS = ['progress', 'journal', 'program', 'library', 'other', 'steps', 'food', 'supps', 'growth', 'muscles', 'body', 'profile', 'health', 'cycle'];
 const WIDTHS = [320, 360, 390, 430];
@@ -50,7 +50,9 @@ test.describe('ширина страницы равна ширине экран�
     await withToken(page);
     await page.goto('/app/#growth');
     await expect(page.locator('#tab-growth')).toBeVisible();
-    await expect(page.locator('#gper [data-gp="prog"]')).toBeVisible();
+    // до 600 px период выбирается списком, шире — чипами
+    if (w < 600) await expect(page.locator('#gpsel option[value="prog"]')).not.toHaveAttribute('hidden', '');
+    else await expect(page.locator('#gper [data-gp="prog"]')).toBeVisible();
     const r = await overflow(page);
     expect(r.sw, `Силовые ${w} px: ${r.bad.join(', ')}`).toBeLessThanOrEqual(r.W);
     expect(r.bad, `Силовые ${w} px`).toEqual([]);
@@ -63,7 +65,10 @@ test.describe('ширина страницы равна ширине экран�
     await page.goto('/app/#journal');
     await startJournalWorkout(page);
     for (const n of ['Разведение гантелей лёжа на наклонной скамье', 'Жим одной ногой, тренажёр 45° с блинами', 'Присед со штангой']) {
-      if(!(await page.locator('#lv_q').isVisible()))await page.locator('[data-live-search]').click();
+      if(!(await page.locator('#lv_q').isVisible())){
+        await openWorkoutExerciseList(page);
+        await page.locator('[data-live-search]').click();
+      }
       await page.locator('#lv_q').fill(n);
       await page.locator('#lv_q').press('Enter');
     }

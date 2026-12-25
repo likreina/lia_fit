@@ -5,18 +5,17 @@ test('UX-02 · четыре раздела, профиль и подраздел
   for(const width of [320,390,599,600,768,1023,1024,1280,1920]){
     await page.setViewportSize({width,height:width===320?568:844});
     const nav=page.locator('nav.tabs');
-    await expect(nav.locator('a[data-grp]')).toHaveCount(width<600?4:5);
-    await expect(page.locator((width<600?'header':'.tabs')+' a[data-grp=profile]')).toBeVisible();
+    await expect(nav.locator('a[data-grp]')).toHaveCount(5);
+    await expect(page.locator('.tabs a[data-grp=profile]')).toBeVisible();
     await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a')).toHaveText(['Журнал','Программы','Упражнения']);
-    await expect(page.locator('#sectionTitle')).toHaveText(width<1024?'Тренировки':'Журнал');
-    if(width<1024) await expect(page.locator('#sectionGroup')).toBeHidden();
-    else await expect(page.locator('#sectionGroup')).toHaveText('Тренировки');
+    await expect(page.locator('#sectionTitle')).toHaveText('Журнал');
+    await expect(page.locator('#sectionGroup')).toHaveText('Тренировки');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if(width<600){
       const r=await nav.boundingBox();
       expect(Math.abs(r.y+r.height-page.viewportSize().height)).toBeLessThan(2);
-      for(const a of await nav.locator('a').all()) {
-        expect(await a.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)>=14 && e.scrollWidth<=e.clientWidth+1 && e.clientHeight>=44)).toBe(true);
+      for(const a of await nav.locator('a[data-grp]').all()) {
+        expect(await a.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)===(innerWidth<360?10:innerWidth<600?11:14) && e.scrollWidth<=e.clientWidth+1 && e.clientHeight>=44)).toBe(true);
       }
     }
   }
@@ -56,7 +55,8 @@ test('UX-02 · из карточки журнала обратно к дате �
     // The real wheel over the list now moves the page, not a nested scrollport.
     await expect.poll(pageTop).toBe(0);
     const r=await list.boundingBox();
-    await page.mouse.move(r.x+r.width/2,r.y+Math.min(r.height/2,120));
+    // Список может начинаться у нижнего края окна: колесо крутим над его видимой частью (Firefox не крутит за окном).
+    await page.mouse.move(r.x+r.width/2,Math.min(r.y+Math.min(r.height/2,120),page.viewportSize().height-20));
     await page.mouse.wheel(0,350);
     await expect.poll(pageTop).toBeGreaterThan(0);
   }

@@ -24,6 +24,11 @@ test('средняя длина по истории и прогноз', () => {
   assert.equal(dayKind(c, '2026-11-27', '2026-11-10'), 'pred');
   assert.equal(dayKind(c, '2026-11-13', '2026-11-10'), 'ovul');
   assert.equal(dayKind(c, '2026-10-30', '2026-11-10'), 'period');
+  // прошедшее фертильное окно текущего цикла остаётся в календаре, прошлые циклы — нет
+  assert.equal(dayKind(c, '2026-11-13', '2026-11-20'), 'ovul');
+  assert.equal(dayKind(c, '2026-11-08', '2026-11-20'), 'fertile');
+  assert.equal(dayKind(c, '2026-10-15', '2026-11-20'), null);
+  assert.equal(dayKind(c, '2026-11-13', '2026-12-01'), null, 'при задержке окно не показывается');
   const late = predict(c, '2026-12-01');
   assert.equal(late.late, 4);
 });

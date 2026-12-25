@@ -1,6 +1,7 @@
 import {digest} from '../summary.js';
 import {sumHTML,sumPDF} from '../journal-summary.js';
-import {JOURNAL_PREVIEW_LIMIT} from './journal-panel-ui.js';
+import {resetJournalWeeks,showNextJournalWeek} from './journal-panel-ui.js';
+import {bindJournalPeriodPicker,bindJournalSelects} from './journal-filters.js';
 
 // Journal DOM controls and requested reports. State and history stay with the app and shell.
 export function createJournalControls({query:$,root,render,getExpanded,setExpanded,setSport,getGym,setGym,
@@ -13,12 +14,21 @@ export function createJournalControls({query:$,root,render,getExpanded,setExpand
       setSport(b.dataset.jsp);setExpanded(false);render();
     });
     $('#jr').onclick=()=>{$('#jf').value='';$('#jt').value='';setExpanded(false);render()};
-    $('#jall').onclick=()=>{
-      setExpanded(!getExpanded());render();
-      // Keep the reader at the disclosure boundary, not below the entire history.
-      const target=getExpanded()?root.querySelectorAll('#wk [data-card]')[JOURNAL_PREVIEW_LIMIT]:$('#jall');
-      target?.focus();target?.scrollIntoView({block:'nearest'});
+    const rows=()=>root.querySelectorAll('#wk [data-card]');
+    const reveal=target=>{target?.focus();target?.scrollIntoView({block:'nearest'})};
+    $('#jweek').onclick=()=>{
+      const count=rows().length;showNextJournalWeek();render();reveal(rows()[count]||$('#jweek'));
     };
+    $('#jall').onclick=()=>{
+      const open=$('#jall').dataset.state==='open',count=rows().length;
+      // «Свернуть» возвращает две последние недели, в том числе после понедельного раскрытия.
+      if(open)resetJournalWeeks();
+      setExpanded(!open);render();
+      // Keep the reader at the disclosure boundary, not below the entire history.
+      reveal(open?($('#jweek').hidden?$('#jall'):$('#jweek')):rows()[count]);
+    };
+    bindJournalSelects({query:$,render,setSport,setExpanded});
+    bindJournalPeriodPicker({query:$,render,setExpanded});
   }
   function bindSummary(){
     let summary=null;

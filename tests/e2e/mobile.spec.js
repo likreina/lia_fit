@@ -1,20 +1,5 @@
 import {test, expect, withToken, openProfileActions} from './fixtures.js';
 
-async function accessibleHeaderAction(page, name) {
-  const action=page.locator('#sectionHead #add');
-  await expect(action).toBeVisible();
-  await expect(action).toBeInViewport({ratio:1});
-  await expect(action).toHaveAccessibleName(name);
-  const box=await action.boundingBox();
-  expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
-  expect(await action.evaluate(el=>{
-    const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-    const separate=other=>{const b=other.getBoundingClientRect();return !b.width||!b.height||
-      r.right<=b.left+1||r.left>=b.right-1||r.bottom<=b.top+1||r.top>=b.bottom-1;};
-    return (hit===el||el.contains(hit))&&[...document.querySelectorAll('#sectionTitle,#profileShortcut a,nav.tabs')].every(separate);
-  })).toBe(true);
-  return {action,box};
-}
 
 test.describe('телефон', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile', 'только мобильная раскладка'));
@@ -24,12 +9,12 @@ test.describe('телефон', () => {
     const vh = page.viewportSize().height;
     const bar = await page.locator('nav.tabs').boundingBox();
     expect(bar.y + bar.height).toBeGreaterThanOrEqual(vh - 1);
-    for (const a of await page.locator('.tabs a').all()) await expect(a).toBeInViewport({ratio: 1});
-    await expect(page.locator('.tabs a')).toHaveCount(4);
-    await expect(page.locator('header a[data-grp=profile]')).toHaveAccessibleName('Профиль');
+    for (const a of await page.locator('.tabs a[data-grp]').all()) await expect(a).toBeInViewport({ratio: 1});
+    await expect(page.locator('.tabs a[data-grp]')).toHaveCount(5);
+    await expect(page.locator('nav.tabs a[data-grp=profile]')).toHaveAccessibleName('Профиль');
   });
 
-  test('действия дневника открываются через профиль в шапке', async ({page, repo, errors}) => {
+  test('действия дневника открываются через вкладку профиля', async ({page, repo, errors}) => {
     await page.goto('/app/');
     await expect(page.locator('#ovtoday')).toBeVisible();
     await expect(page.getByRole('button', {name: 'Ещё действия', exact: true})).toBeHidden();
@@ -50,36 +35,32 @@ test.describe('телефон', () => {
   test('действие в шапке зависит от вкладки', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#body');
-    const {action: measure}=await accessibleHeaderAction(page,'Записать замер');
-    await expect(page.locator('#badd')).toBeHidden();
-    await measure.click();
+    // По макету на телефоне замер записывает большая кнопка под подразделами, а не «+» в шапке.
+    await expect(page.locator('#add')).toBeHidden();
+    await page.locator('#badd').click();
     await expect(page.locator('#bv')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#bv')).toBeHidden();
     await page.locator('.tabs a[data-grp=train]').click();
     await expect(page).toHaveURL(/#journal$/);
-    const {action: workout}=await accessibleHeaderAction(page,'Записать');
-    await workout.click();
+    await page.locator('#dock #add').click(); // по макету действие журнала — в панели над меню
     await expect(page.locator('#ov')).toBeVisible();
   });
 
-  test('компактное действие в шапке при прокрутке, сохраняя имя и зону касания', async ({page, repo, errors}) => {
+  test('действие журнала остаётся в панели над меню при прокрутке', async ({page, repo, errors}) => {
     await page.goto('/app/#journal');
     await expect(page.locator('#wk article').first()).toBeVisible();
     await expect(page.locator('#splash')).toHaveCount(0);
-    const {box: expanded}=await accessibleHeaderAction(page,'Записать');
+    const add=page.locator('#dock #add');
+    const before=await add.boundingBox();
+    expect(before.height).toBeGreaterThanOrEqual(44);
     const viewport=await page.locator('#appView').boundingBox();
     await page.mouse.move(viewport.x+viewport.width/2, viewport.y+viewport.height/2);
     await page.mouse.wheel(0,800);
     await expect.poll(()=>page.locator('#appView').evaluate(el=>el.scrollTop)).toBeGreaterThan(160);
-    await expect(page.locator('html')).toHaveClass(/fabmin/);
-    const {box: compact}=await accessibleHeaderAction(page,'Записать');
-    expect(compact.width).toBeLessThan(70);
-    expect(compact.width).toBeCloseTo(expanded.width,1);
-    await page.mouse.wheel(0,-800);
-    await expect(page.locator('html')).not.toHaveClass(/fabmin/);
-    const {box: restored}=await accessibleHeaderAction(page,'Записать');
-    expect(restored.width).toBeCloseTo(expanded.width,1);
+    const after=await add.boundingBox();
+    expect(after.width).toBeCloseTo(before.width,1);
+    expect(after.y).toBeCloseTo(before.y,1);
   });
 
   test('из упражнения можно вернуться к списку', async ({page, repo, errors}) => {
@@ -89,7 +70,8 @@ test.describe('телефон', () => {
     await ex.click();
     await expect(page.locator('#detail h2')).toContainText(name);
     await expect(page.locator('#list')).not.toBeInViewport();
-    await page.locator('#detail .back').click();
+    // по макету на телефоне назад ведёт «‹ Силовые» в шапке
+    await page.locator('#routeBack').click();
     await expect(page.locator('#list .ex[aria-current=true]')).toBeFocused();
     await expect(page.locator('#list .ex[aria-current=true]')).toBeInViewport();
   });

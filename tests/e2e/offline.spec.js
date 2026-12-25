@@ -12,7 +12,7 @@ test('дневник открывается без сети после перв�
   await page.reload();
   await expect(page).toHaveTitle('STREBIVO');
   await expect(page.getByRole('heading', {name: 'Сегодня', level: 1})).toBeVisible();
-  await expect(page.locator('#bento .today-summary').first()).toBeVisible();
+  await expect(page.locator('#bento #ovtoday').first()).toBeVisible();
   await expect(page.locator('#ovtoday .primary')).toBeVisible();
   await context.setOffline(false);
 });

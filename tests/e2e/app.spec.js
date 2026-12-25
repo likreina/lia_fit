@@ -1,13 +1,14 @@
 import {test, expect, DATA, withToken, addBtn, openProfile, openProfileActions, revealProgressSubnav} from './fixtures.js';
 
 test.describe('просмотр', () => {
-  test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}) => {
+  test('загружает дневник из GitHub и показывает прогресс', async ({page, repo, errors}, info) => {
     await page.goto('/app/');
     await expect(page).toHaveTitle('STREBIVO');
-    await expect(page.locator('#bento .today-summary, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
+    await expect(page.locator('#bento #ovtoday, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
     await expect(page.locator('#st')).toContainText('Только просмотр');
     await page.goto('/app/#growth');
     await expect(page.locator('#list .ex').first()).toBeVisible();
+    if (info.project.name !== 'desktop') await page.locator('#list .ex').first().click(); // на телефоне упражнение открывается отдельным экраном
     await expect(page.locator('#detail svg').first()).toBeVisible();
   });
 
@@ -57,7 +58,7 @@ test.describe('просмотр', () => {
     repo.status = 500;
     await page.goto('/app/');
     await expect(page.locator('#st')).toContainText('GitHub недоступен');
-    await expect(page.locator('#bento .today-summary, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
+    await expect(page.locator('#bento #ovtoday, #bento .ovempty').first()).toBeVisible(); // V-05: пустой дневник — без нулевых карточек
   });
 
   test('переключатель темы запоминает выбор', async ({page, repo, errors}) => {

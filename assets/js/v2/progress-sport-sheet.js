@@ -1,5 +1,5 @@
 // Archive 05: immediate choice in a phone bottom sheet or a centered dialog.
-import {esc} from '../core.js';
+import {esc,plural} from '../core.js';
 import {sportOf} from '../session.js';
 import {tr} from '../i18n.js';
 
@@ -26,11 +26,12 @@ export function overviewSportSheet(root,choose) {
   dialog.innerHTML=`<div class="pvo-sheet-content">
     <span class="pvo-sheet-grab" aria-hidden="true"></span>
     <div class="pvo-sheet-heading"><h2 id="overviewSportHeading"></h2><button type="button" class="ghost pvo-sheet-cancel">×</button></div>
-    <div class="pvo-sheet-options"></div></div>`;
+    <div class="pvo-sheet-options"></div><p class="note pvo-sheet-note"></p></div>`;
   document.body.append(dialog);
   const heading=dialog.querySelector('h2'), cancel=dialog.querySelector('.pvo-sheet-cancel'), options=dialog.querySelector('.pvo-sheet-options');
   const opener=()=>root.querySelector('#overview-sport-button');
-  let selected='all', sports=[], backdropDown=false;
+  let selected='all', sports=[], counts={}, backdropDown=false;
+  const countOf=name=>name==='all'?Object.values(counts).reduce((a,n)=>a+n,0):counts[name]||0;
   function renderOptions() {
     const prior=document.activeElement?.dataset.pvoChoice;
     options.replaceChildren(...['all',...sports].map(name=>{
@@ -40,7 +41,13 @@ export function overviewSportSheet(root,choose) {
       button.setAttribute('aria-pressed',String(name===selected));
       const label=document.createElement('span');
       label.textContent=nameOf(name);
-      button.append(label);
+      const count=document.createElement('small'), n=countOf(name);
+      count.textContent=`${n} ${tr(plural(n,'тренировка','тренировки','тренировок'))}`;
+      // Имя кнопки — вид спорта, счётчик читается как описание.
+      label.id=`pvo-n-${name}`;count.id=`pvo-c-${name}`;
+      button.setAttribute('aria-labelledby',label.id);
+      button.setAttribute('aria-describedby',count.id);
+      button.append(label,count);
       if(name===selected){
         const marker=document.createElement('span');
         marker.setAttribute('aria-hidden','true');
@@ -64,6 +71,7 @@ export function overviewSportSheet(root,choose) {
     backdropDown=false;
     heading.textContent=tr('Вид спорта');
     cancel.setAttribute('aria-label',tr('Отмена'));
+    dialog.querySelector('.pvo-sheet-note').textContent=tr('Другие виды появятся здесь после первой записи.');
     const first=renderOptions();
     trigger.setAttribute('aria-expanded','true');
     dialog.showModal();
@@ -90,9 +98,9 @@ export function overviewSportSheet(root,choose) {
     }
   });
   window.addEventListener('hashchange',()=>dismiss(false));
-  return (sport,ids)=>{
-    const changed=sport!==selected||ids.join(',')!==sports.join(',');
-    selected=sport;sports=ids;
+  return (sport,ids,recorded={})=>{
+    const changed=sport!==selected||ids.join(',')!==sports.join(',')||JSON.stringify(recorded)!==JSON.stringify(counts);
+    selected=sport;sports=ids;counts=recorded;
     if(!dialog.open)return;
     if(!opener()){dismiss(false);return}
     opener().setAttribute('aria-expanded','true');

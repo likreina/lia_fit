@@ -4,11 +4,16 @@
 :root{color-scheme:light dark;
   --display:Inter,system-ui,sans-serif;--text:Inter,system-ui,sans-serif;
   --section:20px;--title:28px;--number:40px;--leading:36px;
-  --bg:light-dark(#f5f5f5,#101010);--card:light-dark(#fff,#191919);--card2:light-dark(#f7f7f7,#252525);
+  /* кегли из макетов Figma */
+  --ok-soft:light-dark(#e6f1e9,#12291d);
+  --fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-17:17px;--fs-20:20px;--fs-28:28px;--fs-34:34px;--fs-72:72px;--fs-96:96px;
+  --bg:light-dark(#f5f5f5,#101010);--card:light-dark(#fff,#191919);--card2:light-dark(#f7f7f7,#252525);--photo:light-dark(#efe9e2,#2e2a26);
   --ink:light-dark(#111,#f5f5f5);--mute:light-dark(#5c5c5c,#aaaaaa);--line:light-dark(#e3e3e3,#343434);--err:light-dark(#b42318,#dc7272);
   /* акцент: заливка — красный с белым текстом (4,9:1); для текста и ссылок в тёмной теме — светлее */
   --acc:#d62d20;--acc2:light-dark(#b8241a,#e5463a);--on-acc:#fff;--acc-ink:light-dark(#c42a1e,#f0473a);
   --acc-lt:#f0473a;
+  /* уровень цвета «действие в тексте»: обычный текст; красным пишутся только ошибки и удаление */
+  --link:var(--ink);--act:var(--acc-ink);
   --fox:var(--ink);--fox-soft:light-dark(#f4f4f4,#1a1a1a);
   --plum:var(--ink);--ok:light-dark(#1f7a3a,#48b68a);--up:var(--ok);--down:var(--mute);
   --soft:light-dark(#f4f4f4,#1a1a1a);--glass:var(--bg);
@@ -20,6 +25,15 @@
   --sh2:0 0 0 1px var(--line);
   --shb:none;
   --r:6px;--rl:8px;--rs:6px;
+  /* окно на компьютере, шторка на телефоне, чип-«таблетка» */
+  --r-window:12px;--r-sheet:16px;--r-pill:999px;
+  --scrim:light-dark(rgb(0 0 0/.52),rgb(0 0 0/.72));
+  /* сегментированный переключатель: дорожка и выбранный сегмент */
+  --seg-track:light-dark(#e8e8e8,#252525);--seg-on:light-dark(#fff,#3a3a3a);
+  /* уведомление — инверсия основной темы: точка статуса и действие читаются на ней */
+  --toast-ok:light-dark(#48b68a,#1f7a3a);--toast-err:light-dark(#f0473a,#b42318);--toast-mute:light-dark(#aaa,#5c5c5c);--toast-act:light-dark(#ff8a80,#b42318);
+  /* «Гид»: тёмная плашка «Коротко» */
+  --short-bg:light-dark(#111,#252525);--short-ink:#fff;--short-label:#ff8a80;--short-mute:#a9a9a9;--short-track:light-dark(#3a3a3a,#4a4a4a);--short-btn:light-dark(#2a2a2a,#3a3a3a);
   --ease:cubic-bezier(.2,0,0,1);--ease-io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.2,0,0,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 
@@ -31,7 +45,6 @@
   --warn-soft: light-dark(#fbf0dd, #33260e);
   --err-soft: light-dark(#fcebe9, #341818);
   --accsoft: light-dark(rgb(214 45 32 / 7%), rgb(240 71 58 / 12%));
-  --scrim: light-dark(rgb(0 0 0 / 40%), rgb(0 0 0 / 60%));
   --d1: var(--ink);
   --d2: light-dark(#2f6fb5, #6fa8e8);
   --d3: light-dark(#c77700, #f0a23a);
@@ -53,8 +66,8 @@
   --s2: 16px;
   --s3: 24px;
   --round: 50%;
-  --caption: 14px;
-  --body: 16px;
+  --caption: 13px;
+  --body: 15px;
 }
 @media (min-width: 1024px) {
   .ds { --title: 32px; --leading: 40px; }

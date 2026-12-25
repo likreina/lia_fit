@@ -1,4 +1,4 @@
-import {test,expect} from '../fixtures.js';
+import {test,expect, chooseBodyPeriod} from '../fixtures.js';
 
 const day='2026-12-14',old='2026-10-22',recent='2026-12-12';
 const cases=[
@@ -23,14 +23,14 @@ async function setup(page,repo,{width,height,lang,theme,body}){
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
 }
 
-for(const [width,height,lang,theme,title,closeName,week,,belly,missing,value] of cases){
+for(const [width,height,lang,theme,title,closeName,_week,,belly,missing,value] of cases){
   test(`UX15 · read-only more measurements in the selected period · ${width} ${lang} ${theme}`,async({page,repo,errors},info)=>{
     await setup(page,repo,{width,height,lang,theme,body:[
       {id:'qa-old-extra',date:old,w:63,neck:30.5,n:''},
       {id:'qa-recent-extra',date:recent,w:62,belly:70.25,n:''},
       {id:'qa-recent-waist',date:day,waist:68,n:''},
     ]});
-    const tab=page.locator('#tab-body'),trigger=tab.getByRole('button',{name:title+' (9)',exact:true}),
+    const tab=page.locator('#tab-body'),trigger=tab.getByRole('button',{name:title+' · 9',exact:true}),
       sheet=page.getByRole('dialog',{name:title,exact:true});
     await expect(trigger).toBeVisible();
     await trigger.click();
@@ -58,7 +58,7 @@ for(const [width,height,lang,theme,title,closeName,week,,belly,missing,value] of
     await expect(sheet).toBeHidden();
     await expect(trigger).toBeFocused();
 
-    await tab.getByRole('button',{name:week,exact:true}).click();
+    await chooseBodyPeriod(page,'7');
     await trigger.press('Enter');
     await expect(row('belly').locator('b')).toHaveText(value);
     await expect(row('neck').locator('dd .sr')).toHaveText(missing);
@@ -88,7 +88,7 @@ test('UX15 · empty diary retains the editor and new extra measurement appears a
   expect(repo.puts).toEqual([]);expect(errors).toEqual([]);
 });
 
-test('UX15 · chart gaps are not filled between measured dates',async({page,repo,errors})=>{
+test('UX15 · chart line joins measured dates, points stay only on them',async({page,repo,errors})=>{
   await setup(page,repo,{width:390,height:844,lang:'ru',theme:'dark',body:[
     {id:'one',date:'2026-12-10',w:51.5,waist:66.5},
     {id:'two',date:'2026-12-11',w:51.25,waist:66.25},
@@ -96,10 +96,10 @@ test('UX15 · chart gaps are not filled between measured dates',async({page,repo
     {id:'three',date:'2026-12-14',w:51,waist:66},
   ]});
   const weight=page.locator('#bw path[pathLength]'),waist=page.locator('.mcard[data-mk="waist"] .mspark');
-  await expect(weight).toHaveAttribute('d',/^M[^ML]+L[^ML]+M[^ML]+$/);
+  await expect(weight).toHaveAttribute('d',/^M[^ML]+L[^ML]+L[^ML]+$/);
   await expect(page.locator('#bw g > circle')).toHaveCount(3);
   await expect(waist.locator('path[fill="none"]')).toHaveCount(1);
-  await expect(waist.locator('circle')).toHaveCount(1);
+  await expect(waist.locator('circle')).toHaveCount(0); // отдельная точка рисуется только у единственного замера
   const single=page.locator('.mcard[data-mk="hips"] .mspark');
   await expect(single.locator('path,line')).toHaveCount(0);
   await expect(single.locator('circle')).toHaveCount(1);

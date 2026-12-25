@@ -6,7 +6,7 @@ const begin='2026-12-01',finish='2026-12-12';
 const nav=page=>page.evaluate(()=>({length:history.length,params:Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))}));
 
 for(const [width,height,lang,theme,label] of [
-  [320,568,'ru','light','Фильтры'],
+  [320,568,'ru','light','Период журнала'],
   [390,844,'de','dark','Filter'],
 ]){
   test('UX-05 · нижний лист периода: тап, фокус, сброс и настоящая сводка '+lang,async({page,repo,errors},info)=>{
@@ -27,6 +27,7 @@ for(const [width,height,lang,theme,label] of [
     const title=sheet.locator('#journalPeriodTitle'), close=sheet.locator('.journal-period-close');
     const start=sheet.locator('#jf'), end=sheet.locator('#jt'), apply=sheet.locator('#jsum'), reset=sheet.locator('#jr');
     const output=page.locator('#jsumout');
+    const custom=sheet.locator('[data-jpm="custom"]');
     const original=await nav(page);
     const activate=control=>info.project.use.hasTouch?control.tap():control.click();
 
@@ -39,6 +40,7 @@ for(const [width,height,lang,theme,label] of [
     expect(Math.abs(rect.y+rect.height-height)).toBeLessThanOrEqual(1);
     expect(rect.width).toBe(width);
     expect(rect.y).toBeGreaterThan(0);
+    await custom.click();
     await expect(sheet.locator('#jf,#jt,#jsum,#jr')).toHaveCount(4);
     for(const control of [close,start,end,apply,reset]){
       await control.scrollIntoViewIfNeeded();
@@ -47,18 +49,17 @@ for(const [width,height,lang,theme,label] of [
         return Math.min(b.width,b.height)>=44&&el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
       })).toBe(true);
     }
+    await title.focus();
     await page.keyboard.press('Tab');
     await expect(close).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(reset).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(close).toBeFocused();
-    // Аудит D21: после «Закрыть» в листе «Фильтры» идут виды спорта, затем даты
-    const chips=sheet.locator('#jsp [data-jsp]');
-    await expect(chips).toHaveCount(3);
-    for(let i=0;i<3;i++){await page.keyboard.press('Tab');await expect(chips.nth(i)).toBeFocused();}
+    // Виды спорта стоят чипами на экране: в листе только даты и итоги
+    await expect(sheet.locator('#jsp')).toHaveCount(0);
     await page.keyboard.press('Tab');
-    await expect(start).toBeFocused();
+    await expect(sheet.locator('[data-jpm="week"]')).toBeFocused();
     await start.fill(begin);
     await end.fill(finish);
     await expect(output.locator('.jres')).toHaveCount(0);
@@ -82,6 +83,7 @@ for(const [width,height,lang,theme,label] of [
     await expect(sheet).toBeHidden();
 
     await activate(opener);
+    await custom.click();
     await start.fill(begin);
     await end.fill(finish);
     await page.screenshot({path:info.outputPath('journal-period-sheet.png'),scale:'css'});
@@ -92,7 +94,7 @@ for(const [width,height,lang,theme,label] of [
     await expect(result).toContainText(/640\s*(кг|kg)/);
     await expect(result.locator('h3')).toBeFocused();
     expect(await nav(page)).toEqual({...original,params:{startDate:begin,endDate:finish}});
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await activate(result.locator('[data-jsumx]'));
     await expect(result).toHaveCount(0);
     await expect(opener).toBeFocused();

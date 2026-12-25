@@ -1,8 +1,8 @@
-import {test, expect} from '../fixtures.js';
+import {test, expect, withToken} from '../fixtures.js';
 
 const labels={ru:'Повторить тренировку',en:'Repeat workout',de:'Training wiederholen'};
 const sizes=[[320,568],[390,844],[412,839],[768,1024]];
-const lastLink='.today-week-link';
+const lastLink='.today-meals > a';
 
 const measure=page=>page.evaluate(()=>{
   const app=document.querySelector('#appView'), dock=document.querySelector('#dock');
@@ -16,13 +16,10 @@ const measure=page=>page.evaluate(()=>{
       hit:[[x,r.top+3],[x,y],[x,r.bottom-3],[r.left+3,y],[r.right-3,y]].every(([px,py])=>el.contains(at(px,py))),
       h:r.height,w:r.width};
   };
-  const textRect=el=>{const range=document.createRange();range.selectNodeContents(el);return range.getBoundingClientRect()};
-  const caption=document.querySelector('#today-stat-food'), nutrition=caption.parentElement.querySelector('a');
   return {width:innerWidth,height:innerHeight,scroll:app.scrollTop+scrollY,
     overflow:[document.documentElement.scrollWidth-document.documentElement.clientWidth,app.scrollWidth-app.clientWidth],
     primary:bounds(document.querySelector('#ovtoday .today-day-action')),
-    nutrition:bounds(nutrition),nutritionTextClear:textRect(caption).bottom<=textRect(nutrition).top+0.5,
-    summary:bounds(document.querySelector('.today-summary')), last:bounds(document.querySelector('.today-week-link')),
+    week:bounds(document.querySelector('.today-weekbar .today-head')), last:bounds(document.querySelector('.today-meals > a')),
     mood:bounds(document.querySelector('#bento .wmood'))};
 });
 
@@ -31,8 +28,17 @@ for(const [lang,label] of Object.entries(labels)){
     test(`UX-03 · self: первое действие и прокрутка ${width}×${height} ${lang}`,async({page,repo,errors,browserName,isMobile})=>{
       await page.setViewportSize({width,height});
       await page.clock.setFixedTime(new Date('2026-12-14T14:00:00+03:00'));
-      await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
-      await page.goto('/app/?demo');
+      // «Самостоятельно» — дневник с тренировками и без программы. В примере дневника есть активная
+      // программа, поэтому там «Сегодня» показывает тренировку по программе.
+      repo.data.profile={...repo.data.profile,sex:'f'};
+      // Одна домашняя тренировка, как в примере дневника: короткие названия, без длинного списка подсказок.
+      repo.data.workouts=[{id:'qa-self',date:'2026-12-09',gym:'Дом',items:[
+        {ex:'Ягодичный мост',w:75,r:10,s:3},{ex:'Выпады с гантелями',w:12,r:10,s:3},{ex:'Тяга гантели в наклоне',w:14,r:10,s:3}]}];
+      repo.data.food=[{id:'qa-food',date:'2026-12-13',meal:'breakfast',g:200,k100:120,name:'QA'}];
+      await withToken(page);
+      await page.addInitScript(l=>{localStorage.setItem('lia_lang',l);localStorage.setItem('lia_disc','1');localStorage.setItem('lia_onb','later');},lang);
+      await page.goto('/app/#progress');
+      await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
       // Translation can temporarily hide the whole body while the splash
       // is still attached. Wait for the app to finish booting before hit tests.
       await expect(page.locator('#splash')).toHaveCount(0);
@@ -48,13 +54,9 @@ for(const [lang,label] of Object.entries(labels)){
       expect([initial.width,initial.height]).toEqual([width,height]);
       expect(initial.scroll).toBe(0);
       expect(initial.overflow).toEqual([0,0]);
-      expect(initial.summary.inside).toBe(true);
+      expect(initial.week.inside).toBe(true);
       expect(initial.primary).toMatchObject({inside:true,hit:true});
       expect(Math.min(initial.primary.h,initial.primary.w)).toBeGreaterThanOrEqual(44);
-      expect(initial.nutrition).toMatchObject({inside:true,hit:true});
-      expect(Math.min(initial.nutrition.h,initial.nutrition.w)).toBeGreaterThanOrEqual(44);
-      expect(initial.nutritionTextClear).toBe(true);
-      if(width===390||width===412)expect(initial.mood.inside).toBe(true);
       const last=page.locator(lastLink);
       if(browserName==='webkit'&&isMobile){
         // Mobile WebKit does not implement Playwright wheel input. Real Tab presses

@@ -108,6 +108,11 @@ export function streak(W, goal, today) {
 export const uncertainDumbbellRows = (W, from, to) => W.filter(w=>w.date>=from&&w.date<=to)
   .flatMap(w=>(w.items||[]).flatMap((item,ii)=>!item.wu&&ndAmb(item)?[{wid:w.id,ii,date:w.date,item}]:[]));
 // Итоги периода длиной len дней, заканчивающегося today, и сравнение с предыдущим таким же периодом
+// Календарная неделя пн–вс, в которую входит день (решение владелицы 22.12.2026).
+export const calendarWeek = today => {
+  const from = addDays(today, -((new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7));
+  return {from, to: addDays(from, 6)};
+};
 export function periodStats(W, B, overrides, machines, today, len) {
   const from = addDays(today, -(len - 1)), pFrom = addDays(from, -len), pTo = addDays(from, -1);
   // A1-D05: архивные тренировки (arch) в статистику не входят (DATA_MODEL.md)

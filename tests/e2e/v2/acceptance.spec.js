@@ -36,11 +36,12 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
     await size(page.locator('#routeHelp'));
     await size(page.locator('#routeTheme'));
     await page.locator('#routeHelp').click();
-    await expect(page.locator('#helpv')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#helpv')).toBeHidden();
+    await expect(page.locator('#tab-guide')).toBeVisible();
+    await page.goBack();
+    await expect(panel).toBeVisible();
   }
-  await expect(desktop?panel.locator('[data-ed]'):page.locator('#routeMore')).toBeFocused();
+  // На телефоне «Гид» — отдельный экран, а не окно: после «Назад» фокус на «⋯» не возвращается.
+  if(desktop) await expect(panel.locator('[data-ed]')).toBeFocused();
   await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeFocused();
@@ -82,7 +83,7 @@ for(const [lang,notice] of [['ru','исчезнут'],['en','disappear'],['de','
     await page.reload();
     await expect(page.locator('#st')).toHaveAttribute('data-sync','demo',{timeout:20000});
     await expect(page.locator('#s_today .stbar')).toHaveCount(0);
-    await expect(page.locator('#s_today .stempty')).toContainText({ru:'За сегодня нет записи о шагах',en:'No steps logged today',de:'Heute wurden noch keine Schritte erfasst'}[lang]);
+    await expect(page.locator('#s_today .stempty')).toContainText({ru:'Нет записи за сегодня',en:'No steps logged today',de:'Heute wurden noch keine Schritte erfasst'}[lang]);
     await page.goto('/app/?demo#body?form=measure');
     await page.locator('#b_w').fill('77');
     await page.locator('#bform button[type=submit]').click();
@@ -194,7 +195,9 @@ for(const lang of ['ru','en','de']) for(const theme of ['dark','light']){
     };
     for(const [width,height] of [[320,568],[390,844],[768,1024],[1280,800],[1920,1080]]){
       await page.setViewportSize({width,height});
-      await expect(page.locator((width<600?'header':'.tabs')+' [data-grp=profile]')).toBeVisible();
+      // Профиль теперь вкладка нижнего меню: при открытой клавиатуре оно скрыто целиком.
+      await page.evaluate(()=>document.activeElement?.blur());
+      await expect(page.locator('.tabs [data-grp=profile]')).toBeVisible();
       await revealProgressSubnav(page);
       await expect(page.locator((width<1024?'#sectionHead':'.tabs')+' #subw a').first()).toBeVisible();
       const targets=await page.locator('[data-grp]:visible,#subw a:visible').evaluateAll(nodes=>nodes.map(el=>{

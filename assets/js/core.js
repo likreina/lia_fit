@@ -120,6 +120,8 @@ export const raz=n=>(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'раза':'раз'
 export const HOLD_RE=/планк|удержан|^вис\b|вис на|стульчик|вакуум|уголок|hollow|plank|wall sit/i;
 export const isHold=ex=>HOLD_RE.test(String(ex||''));
 export const secT=s=>{s=Math.round(+s||0);const m=Math.floor(s/60),x=s%60;return m?`${m} мин${x?` ${x} с`:''}`:`${x} с`};
+// План упражнения на время: «3×45» дополняется единицей, иначе 45 читается как повторы.
+export const planCount=(ex,text)=>isHold(ex)&&/^\s*\d+\s*[×x]\s*\d+\s*$/.test(text)?`${text} ${['en','de'].includes(globalThis.document?.documentElement.lang)?'s':'с'}`:String(text||'');
 export const repT=(r,ex)=>isHold(ex)?secT(r):`${r} повт.`;
 export const sr=r=>isHold(r.ex)?`${r.s} × ${secT(r.r)}`:`${r.s}×${r.r}`;
 export const wtOf=it=>weightPolicy(it).wt;
@@ -276,14 +278,14 @@ function ndOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get
     return items?{...w,items}:w})}
 // R-05/П-10: уточнение старых записей (legacy-fix.js) — меняются только поля ex, m, v, wt строки и зал тренировки,
 // и только если они всё ещё равны from: поздние правки тех же тренировок сохраняются, повтор ничего не меняет
-const FXK=['ex','m','v','wt'];
+const FXK=['ex','m','v','wt','rom'];
 function fixOp(W,ch){const by=new Map();for(const c of ch||[])if(c&&c.wid)(by.get(c.wid)||by.set(c.wid,[]).get(c.wid)).push(c);
   return W.map(w=>{const L=by.get(w.id);if(!L)return w;let items=null,r=null;
     for(const c of L){
       if(c.gym){if((w.gym??null)===(c.gym.from??null)){r=r||{};r.gym=c.gym.to;r.g0=c.g0}continue}
       if(!Array.isArray(w.items))continue;const i=findRow(items||w.items,c);if(i<0)continue;const it=(items||w.items)[i];
-      if(!FXK.every(k=>(it[k]??null)===(c.from?.[k]??null)))continue;
-      const n={...it};for(const k of FXK){if(c.to?.[k]==null)delete n[k];else n[k]=c.to[k]}
+      const K=FXK.filter(k=>k in (c.from||{}));if(!K.every(k=>(it[k]??null)===(c.from[k]??null)))continue;
+      const n={...it};for(const k of K){if(c.to?.[k]==null)delete n[k];else n[k]=c.to[k]}
       if(c.orig===null)delete n.orig;else if(c.orig&&!n.orig)n.orig=c.orig;
       items=items||[...w.items];items[i]=n}
     if(!items&&!r)return w;const o={...w,...(items?{items}:{})};

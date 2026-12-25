@@ -1,7 +1,7 @@
 import {env} from 'node:process';
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,choosePeriod} from '../fixtures.js';
 
-const today=new Date('2026-12-14T13:00:00+03:00');
+const today=new Date('2026-12-13T13:00:00+03:00'); // воскресенье: вся календарная неделя уже позади
 const workout=(id,date,dur)=>({id,date,dur,gym:'QA',items:[{ex:'Ягодичный мост',w:35,r:8,s:3}]});
 const activity=(id,date,sec,km,type='run')=>({id,date,sec,type,km,blocks:[{kind:'intervals',items:[{m:km*1000,s:sec}]}]});
 const language={
@@ -22,13 +22,13 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced',{timeout:20000});
     await expect(page.locator('#ctxs')).toHaveValue('all');
     await page.locator('#dock a[data-grp=progress]').click();
-    const view=page.locator('#overview-analytics'), toolbar=view.locator('.pvo-toolbar'), periods=toolbar.getByRole('combobox',{name:language[lang].period});
+    const view=page.locator('#overview-analytics'), toolbar=page.locator('.pvo-toolbar'), periods=toolbar.getByRole(viewport.width>=1024?'group':'combobox',{name:language[lang].period});
     const sport=toolbar.locator('#overview-sport-button'), range=view.locator('.pvo-metrics-range'), results=view.locator('#spt .spall');
     const numbers=results.locator('.pvo-metrics dd');
     await expect(resultTitle()).toHaveText(language[lang].summary);
     await expect(periods).toHaveCount(1);await expect(sport).toHaveCount(1);
     await expect(sport).toHaveAttribute('data-sport','all');
-    await expect(range).toHaveAttribute('data-from','2026-12-08');await expect(range).toHaveAttribute('data-to','2026-12-14');
+    await expect(range).toHaveAttribute('data-from','2026-12-07');await expect(range).toHaveAttribute('data-to','2026-12-13');
     const strength=results.locator('.pvo-scoreboard > div');
     await expect(strength.nth(0).locator('dd').first()).toHaveText(/^3 \/ \d+$/);
     await expect(strength.nth(2).locator('dd')).toContainText(/1.*27/);
@@ -37,18 +37,17 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     if (env.DOT_QA_CAPTURE) await page.screenshot({path:info.outputPath('overview-week.png'),scale:'css'});
     const mobileGeometry=await toolbar.evaluate(n=>{
       const v=n.getBoundingClientRect(),rail=n.querySelector('.pvo-filter-rail').getBoundingClientRect();
-      const controls=n.querySelectorAll('button,select');
+      const controls=[...n.querySelectorAll('button,select')].filter(e=>e.getClientRects().length);
       return rail.left>=v.left-1&&rail.right<=v.right+1&&[...controls].every(e=>{
         const r=e.getBoundingClientRect();
         return r.width>=44&&r.height>=44;
       });
     });
     expect(mobileGeometry).toBe(true);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-    await periods.selectOption('30');
-    await expect(periods).toBeFocused();
-    await expect(range).toHaveAttribute('data-from','2026-11-15');
+    await expect(await choosePeriod(page,'30')).toBeFocused();
+    await expect(range).toHaveAttribute('data-from','2026-11-14');
     await expect(strength.first().locator('dd').first()).toHaveText(/^5 \/ \d+$/);await expect(results.locator('.pvo-active-days')).toContainText('4');
     await sport.click();
     await expect(page.locator('#overviewSportSheet [data-pvo-choice]')).toHaveCount(4);
@@ -60,21 +59,20 @@ for(const [viewport,theme,lang] of [[{width:320,height:568},'dark','de'],[{width
     await expect(view.locator('.trep')).toHaveCount(0);
     await expect(page.locator('#ctxs')).toHaveValue('all');
 
-    await periods.selectOption('custom');
-    await expect(periods).toBeFocused();
-    await view.locator('#op_f').fill('2026-12-10');
-    await view.locator('#op_t').fill('2026-12-10');
+    await expect(await choosePeriod(page,'custom')).toBeFocused();
+    await page.locator('#op_f').fill('2026-12-10');
+    await page.locator('#op_t').fill('2026-12-10');
     await expect(range).toHaveAttribute('data-from','2026-12-10');await expect(range).toHaveAttribute('data-to','2026-12-10');
     await expect(numbers.nth(0)).toHaveText('1');await expect(numbers.nth(1)).toContainText('30');await expect(numbers.nth(2)).toHaveText('1');
-    await view.locator('#op_f').fill('2026-12-09');
-    await view.locator('#op_t').fill('2026-12-09');
-    await expect(numbers.nth(0)).toHaveText('0');await expect(numbers.nth(1)).toHaveText(/nicht erfasst|не записана/);await expect(numbers.nth(2)).toHaveText('0');
+    await page.locator('#op_f').fill('2026-12-09');
+    await page.locator('#op_t').fill('2026-12-09');
+    await expect(numbers.nth(0)).toHaveText('0');await expect(numbers.nth(1)).toHaveText('—');await expect(numbers.nth(2)).toHaveText('0');
     await page.locator('#dock a[data-grp=today]').click();
     await expect(page.locator('#ovtoday')).toBeVisible();await expect(page.locator('#ctxs')).toHaveValue('all');
     await page.goBack();
     await expect(sport).toHaveAttribute('data-sport','run');await expect(range).toHaveAttribute('data-to','2026-12-09');
     const direction=await page.locator('#overview-analytics').evaluate(e=>{
-      const [a,b]=[e.querySelector('.pvo-toolbar'),e.querySelector('.spall')];
+      const [a,b]=[document.querySelector('.pvo-toolbar'),e.querySelector('.spall')];
       return a.getBoundingClientRect().bottom<=b.getBoundingClientRect().top&&!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(direction).toBe(true);
@@ -90,6 +88,6 @@ test('UX-11 a new diary does not display invented zero workouts or time',async({
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
   await expect(page.locator('#st')).toHaveAttribute('data-sync','synced',{timeout:20000});
   await expect(page.locator('#overview-analytics')).toContainText('Здесь появится прогресс');
-  await expect(page.locator('#overview-analytics .pvo-metrics,#overview-analytics .pvo-toolbar,#jheat svg')).toHaveCount(0);
+  await expect(page.locator('#overview-analytics .pvo-metrics,.pvo-toolbar,#jheat svg')).toHaveCount(0);
   expect(repo.puts).toHaveLength(0);expect(errors).toHaveLength(0);
 });

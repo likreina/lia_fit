@@ -226,6 +226,12 @@ test('F2 · копия, которую делает само приложени�
   assert.equal(Object.keys(readBackup(full).local).length,4);
 });
 
+test('дни приёма добавки: номера 1–7 проходят, другое отклоняется',()=>{
+  const supps=days=>({...backup(),local:{supps:{list:[{id:'s1',name:'Тест',days}],log:{}}}});
+  assert.doesNotThrow(()=>readBackup({...supps([1,3,7]),v:2}));
+  for(const bad of [[0],[8],['1'],'1'])assert.throws(()=>readBackup({...supps(bad),v:2}));
+});
+
 test('восстановление сохраняет даты программы и отклоняет недопустимую дату до записи',()=>{
   const schedule=[{id:'p',w:1,d:0,date:'2026-12-18'}];
   assert.deepEqual(readBackup({...backup(),profile:{programDates:schedule}}).op.profile.programDates,schedule);

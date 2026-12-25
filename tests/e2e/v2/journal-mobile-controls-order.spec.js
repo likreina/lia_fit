@@ -29,22 +29,26 @@ for(const [width,height,lang,theme,caption] of [
     await expect(page.locator('#st')).toHaveAttribute('data-s','ok');
     const calendar=page.locator('#journalView [data-journal-view=calendar]');
     await expect(summary(page)).toHaveText(caption);
-    // Аудит D21 / реестр A10: «Список / Календарь», «Фильтры» и «⋯» в одном ряду; виды спорта — в листе «Фильтры»
-    const phoneOrder=['journal-view-switch ds','jfilt','jhead','sport','note journal-active-filters'];
+    // Макет «Журнал»: виды спорта чипами, под ними «Список / Календарь», «Фильтры» и «⋯» в одном ряду
+    const phoneOrder=['jselect','jselect','journal-view-switch ds','jfilt','jhead','sport','note journal-active-filters'];
     expect(await order(page)).toEqual(phoneOrder);
-    await expect(all(page)).toBeHidden();
+    await expect(all(page)).toBeVisible();
     await expect(page.locator('#journalActiveFilters')).toBeHidden();
     const [segment,period,more]=await Promise.all([calendar,summary(page),menu(page)].map(l=>l.boundingBox()));
     // «Фильтры» справа от переключателя в том же ряду, а на самом узком экране — сразу под ним
     expect(period.x>=segment.x+segment.width-1||period.y>=segment.y+segment.height-1).toBe(true);
     expect(more.x).toBeGreaterThanOrEqual(period.x+period.width-1);
     for(const r of [segment,period,more])expect(Math.min(r.width,r.height)).toBeGreaterThanOrEqual(44);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     // первая запись журнала начинается выше, чем раньше: на 360×640 — не ниже 300 px (критерий D21)
     if(width===320){
       await page.setViewportSize({width:360,height:640});
+      // меряем обычный вид: даты и действия спрятаны за «⋯» в шапке
+      await page.locator('#journalMore').click();
       const first=await page.locator('#wk [data-card]').first().boundingBox();
-      expect(first.y).toBeLessThanOrEqual(300);
+      await page.locator('#journalMore').click();
+      // По макету «Журнал» над списком стоят чипы видов спорта (6 видов — в три ряда), поэтому порог выше прежних 300 px (D21).
+      expect(first.y).toBeLessThanOrEqual(400);
       await page.setViewportSize({width,height});
     }
 
@@ -58,10 +62,11 @@ for(const [width,height,lang,theme,caption] of [
     await page.keyboard.press('Tab');
     await expect(sheet.locator('.journal-period-close')).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(all(page)).toBeFocused();
+    await expect(sheet.locator('[data-jpm="week"]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveJSProperty('open',false);
     const last=page.locator('#jsp [data-jsp=yoga]');
-    for(let i=0;i<sports.length;i++)await page.keyboard.press('Tab');
-    await expect(last).toBeFocused();
+    await last.focus();
     expect(await last.evaluate(b=>{
       const r=b.getBoundingClientRect(),strip=b.closest('#jsp');
       // U02: all labels fit on wrapped lines, including the last keyboard target.
@@ -74,19 +79,21 @@ for(const [width,height,lang,theme,caption] of [
       return visible&&strip.scrollWidth<=strip.clientWidth&&strip.scrollLeft===0&&
         b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     })).toBe(true);
-    await page.keyboard.press('Tab');
-    await expect(page.locator('#jf')).toBeFocused();
+    await summary(page).press('Enter');
+    await sheet.locator('[data-jpm="custom"]').click();
+    await page.locator('#jf').focus();
     await page.locator('#jf').fill(from);
     await page.locator('#jt').fill(date);
     expect(await hash(page)).toMatchObject({startDate:from,endDate:date});
+    // Окно одно на всех ширинах: смена ширины его не закрывает и не уводит фокус.
+    await expect(page.locator('#jt')).toBeFocused();
     await page.setViewportSize({width:1280,height:800});
-    await expect.poll(()=>order(page)).toEqual(['sport','jhead','jfilt','note journal-active-filters']);
-    await expect(sheet).toHaveJSProperty('open',false);
-    await expect(page.locator('.jfilt')).toHaveJSProperty('open',true);
+    await expect.poll(()=>order(page)).toEqual(['jselect','jselect','sport','jhead','jfilt','note journal-active-filters']);
+    await expect(sheet).toHaveJSProperty('open',true);
     await expect(page.locator('#jt')).toBeFocused();
     expect(await hash(page)).toMatchObject({startDate:from,endDate:date});
     await page.setViewportSize({width,height});
-    await expect.poll(()=>order(page)).toEqual(['journal-view-switch ds','jfilt','jhead','note journal-active-filters']);
+    await expect.poll(()=>order(page)).toEqual(phoneOrder);
     await expect(sheet).toHaveJSProperty('open',true);
     await expect(page.locator('#jt')).toBeFocused();
     await expect(page.locator('#jf')).toHaveValue(from);
@@ -99,9 +106,9 @@ for(const [width,height,lang,theme,caption] of [
     await expect(page.locator('#jsumout .jres')).toContainText(/640\s*(кг|kg)/);
     await page.locator('#jsumout [data-jsumx]').click();
     await expect(summary(page)).toBeFocused();
+    await page.locator('#jsp [data-jsp=strength]').click();
     await summary(page).press('Enter');
     await expect(sheet).toHaveJSProperty('open',true);
-    await page.locator('#jsp [data-jsp=strength]').click();
     expect(await hash(page)).toMatchObject({startDate:from,endDate:date,sport:'strength'});
     await page.locator('#jr').click();
     await expect(page.locator('#jf')).toHaveValue('');

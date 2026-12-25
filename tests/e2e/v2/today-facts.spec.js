@@ -8,7 +8,7 @@ const sports=[{id:'strength',freq:2},{id:'run',freq:3}];
 const plan={id:'fact-program',name:'QA Program',src:'manual',start:date,weeks:1,status:'active',
   days:[{name:'QA Train',items:[{ex:'Жим',plan:[{s:3,r:8,raw:'3×8'}]}]}],done:[]};
 const hero=page=>page.locator('#ovtoday');
-const rows=page=>hero(page).locator('.today-completed-list > li');
+const rows=page=>hero(page).locator('.today-done-row');
 async function boot(page,sport='all'){
   await withToken(page);
   await page.clock.setFixedTime(now);
@@ -22,20 +22,22 @@ test('UX-03: одна силовая тренировка — факт, подх
   repo.data.workouts=[strength()];
   await boot(page);
   await expect(hero(page)).toHaveAttribute('data-today-state','done');
-  await expect(hero(page)).toContainText('Тренировка записана');
+  await expect(hero(page)).toContainText('Сегодня тренировка записана');
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText('45 мин');
   await expect(rows(page)).toContainText('720 кг');
-  await expect(rows(page)).toContainText('Подходы: 3');
-  await expect(hero(page).locator('.primary')).toHaveCount(0);
+  await expect(rows(page)).toContainText('3 подхода');
+  // Макет: под записанной тренировкой — следующий день программы со своим стартом.
+  await expect(hero(page).locator('.primary')).toHaveText('Начать тренировку');
+  await expect(hero(page).locator('.today-plan-day')).toContainText('QA Train');
   await expect(hero(page)).not.toContainText('завтра');
-  await rows(page).getByRole('link',{name:'Силовые'}).click();
+  await rows(page).getByRole('link',{name:'Открыть: Силовые'}).click();
   await expect(page).toHaveURL(/#journal\?workout=fact-strength$/);
   await expect(page.locator('#workoutCard')).toBeVisible();
   await page.goBack();
   await expect(hero(page)).toHaveAttribute('data-today-state','done');
-  await hero(page).getByRole('button',{name:'Записать активность'}).click();
-  await expect(page.locator('#aform')).toBeVisible();
+  await hero(page).getByRole('button',{name:'+ Другой вид спорта'}).click();
+  await expect(page.locator('#spkv')).toBeVisible();
   expect(repo.puts).toHaveLength(0);
 });
 
@@ -44,13 +46,12 @@ test('UX-03: день с силовой и бегом показывает ро�
   repo.data.workouts=[strength(),{...strength('archived'),arch:true},strength('not-yet','2026-12-16')];
   await boot(page);
   await expect(hero(page)).toHaveAttribute('data-today-state','multiple');
-  await expect(rows(page).getByRole('link')).toHaveText(['Силовые','Бег']);
+  await expect(rows(page).locator('p')).toContainText(['Силовые','Бег']);
   await expect(rows(page).nth(1)).toContainText('4 км');
   await expect(rows(page).nth(1)).toContainText('24:00');
-  await expect(hero(page).locator('.primary, [data-pgstart]')).toHaveCount(0);
-  await expect(hero(page)).not.toContainText('QA Train');
-  await expect(page.locator('#today-stat-train + .today-stat-value .sr')).toHaveText('Тренировок за неделю · 2 из 5');
-  await rows(page).getByRole('link',{name:'Бег'}).click();
+  await expect(hero(page).locator('[data-pgstart]')).toHaveCount(1);
+  await expect(page.locator('[data-qa=week-goal] .sr')).toHaveText('Тренировок за неделю · 2 из 5');
+  await rows(page).getByRole('link',{name:'Открыть: Бег'}).click();
   await expect(page).toHaveURL(/#journal\?sport=run&startDate=2026-12-15&endDate=2026-12-15$/);
   await expect(page.locator('#wk .wact')).toHaveCount(1);
   expect(repo.puts).toHaveLength(0);
@@ -61,8 +62,8 @@ test('UX-03: в выбранном беге учитывается бег, не�
   repo.data.workouts=[strength()];
   await boot(page,'run');
   await expect(hero(page)).toHaveAttribute('data-today-state','done');
-  await expect(rows(page).getByRole('link')).toHaveText('Бег');
-  await expect(rows(page)).not.toContainText(/0 км|0:00|Подходы:|Объём:/);
+  await expect(rows(page).locator('p')).toContainText('Бег');
+  await expect(rows(page)).not.toContainText(/0 км|0:00|подход| т$| кг/);
   await hero(page).getByRole('button',{name:'Ещё тренировка'}).click();
   await expect(page.locator('#aform')).toBeVisible();
   await expect(page.locator('#a_type')).toHaveValue('run');

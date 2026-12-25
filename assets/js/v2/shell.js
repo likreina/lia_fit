@@ -11,7 +11,7 @@ const $ = selector => document.querySelector(selector);
 const fields = {
   food: {day:'fday'},
   library: {q:'lq',equipment:'leq',level:'llv',done:'ldone'},
-  growth: {q:'q',gym:'gyms'}, journal: {startDate:'jf',endDate:'jt'}, recipes: {q:'rq'},
+  growth: {q:'q',gym:'gyms'}, journal: {startDate:'jf',endDate:'jt'}, recipes: {q:'rq'}, guide: {q:'gq'},
 };
 const mobile = matchMedia('(max-width:599px)');
 const desktop = matchMedia('(min-width:1024px)');
@@ -26,29 +26,23 @@ const workoutSnapshot = root => JSON.stringify([
 ]);
 const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 
+const MORE = '<svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg>';
 export function createShell(app) {
-  const profile = $('[data-grp=profile]'), head = $('#sectionHead'), sub = $('#subnav');
-  const subToggle = $('#subToggle'), subLinks = $('#subw'), subCurrent = $('#subCurrent');
-  const setSubOpen = open => subToggle.setAttribute('aria-expanded',String(open));
-  subToggle.addEventListener('click',()=>{
-    const open=subToggle.getAttribute('aria-expanded')!=='true';
-    setSubOpen(open);
-    // The open list scrolls with the page (it must not cover the last rows), so bring the header back into view;
-    // otherwise, opened after scrolling down, the list appears above the screen and looks like nothing happened.
-    if(open)head.scrollIntoView({block:'start',behavior:'instant'});
-  });
-  sub.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||subToggle.getAttribute('aria-expanded')!=='true')return;
-    event.stopPropagation();
-    event.preventDefault();
-    setSubOpen(false);
-    subToggle.focus();
-  });
-  subLinks.addEventListener('click',event=>{
-    if(!event.target.closest('a[aria-current=page]')||subToggle.getAttribute('aria-expanded')!=='true')return;
-    setSubOpen(false);
-    subToggle.focus({preventScroll:true});
-  });
+  const head = $('#sectionHead'), sub = $('#subnav');
+  // Сжатая шапка ниже полной. Разницу держит отступ, поэтому страница под ней не прыгает при прокрутке.
+  // Пока отступ считается, браузер не должен подправлять прокрутку сам: иначе она уезжает на эту разницу.
+  // После перехода высота полной шапки другая (у открытой записи она ниже), поэтому отступ меряется заново.
+  const setCompact = (on, moved = false) => {
+    if (head.classList.contains('compact') === on && !(on && moved)) return;
+    const views = [document.documentElement, $('#appView')];
+    head.classList.remove('compact');
+    const full = head.offsetHeight;
+    for (const view of views) view.style.overflowAnchor = 'none';
+    head.classList.toggle('compact', on);
+    if (on) head.parentElement.style.setProperty('--head-slack', Math.max(0, full - head.offsetHeight) + 'px');
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const view of views) view.style.overflowAnchor = ''; }));
+  };
+  const subLinks = $('#subw');
   const title = $('#sectionTitle'), leave = $('#leave'), stack = [], initial = new WeakMap();
   let address = '', restoring = false, activeGroup, pendingExit, technique = '', lastY = 0;
   // Сигнал тестового профиля в основном приложении не должен исчезать
@@ -138,12 +132,25 @@ export function createShell(app) {
   const more = $('#routeMore'), menu = $('#routeMenu');
   const workoutHead = $('.workout-detail-head'), workoutPanelTitle = $('#workoutDetailTitle'), workoutDate = $('#workoutDetailDate');
   const headingFocus=()=>!workoutHead.hidden ? workoutPanelTitle : title;
+  // «Записать тренировку» в «Журнале»: на телефоне и планшете — панель действий над меню вкладок.
+  const add=$('#add'), addHome=document.createComment('add'), addBar=document.createElement('div');
+  add.after(addHome);
+  addBar.className='actbar';
+  function placeAdd(t) {
+    add.classList.toggle('primary',t==='journal');
+    add.classList.toggle('ghost',t!=='journal');
+    if(t==='journal'&&!desktop.matches&&!add.hidden){
+      if(add.parentElement!==addBar){addBar.append(add);$('#dock').prepend(addBar);}
+    }else{
+      if(add.parentElement===addBar)addHome.before(add);
+      addBar.remove();
+    }
+  }
   function layout(t,group) {
     activeGroup = group;
     const active = $('[data-grp="'+group+'"]');
-    if (mobile.matches) $('#profileShortcut').append(profile);
-    else $('#sfoot').before(profile);
-    if (desktop.matches) active.after(sub);
+    // У «Гида» нет своей вкладки: шапка раздела скрыта стилями guide.css.
+    if (desktop.matches && active) active.after(sub);
     else head.append(sub);
     const p = params(), workout = t==='journal'&&p.has('workout')&&!$('#workoutCard').hidden;
     const splitWorkout = workout && desktop.matches && calendarJournal();
@@ -157,28 +164,49 @@ export function createShell(app) {
       more.setAttribute('aria-expanded','false');
     }
     const activity = t==='other';
-    $('#routeBack').hidden = !nested;
+    // «Здоровье», «Добавки», «Цикл» на телефоне и планшете: по макету «‹ Профиль» вместо ряда подразделов.
+    const profSub = !desktop.matches && ['health','supps','cycle'].includes(t);
+    head.classList.toggle('profsub',profSub);
+    $('#routeBack').hidden = !nested && !profSub;
     $('#routeBack').textContent = activity ? '×' : workout && desktop.matches && !splitWorkout ? '‹ '+tr('Журнал') : '‹';
     $('#routeBack').setAttribute('aria-label',tr(activity?'Закрыть':workout?'К журналу':'Назад'));
+    // Карточка упражнения в «Силовых» на телефоне: по макету «‹ Силовые», название крупно в самой карточке.
+    const exercise = nested && t==='growth' && !desktop.matches;
+    if (exercise) $('#routeBack').textContent = '‹ '+tr('Силовые');
+    head.classList.toggle('exdetail',exercise);
+    if (profSub) $('#routeBack').textContent = '‹ '+tr('Профиль');
     more.hidden = activity || (!nested&&!splitWorkout);
-    more.textContent = workout && desktop.matches ? tr('Ещё')+' ⋯' : '⋯';
+    more.innerHTML = MORE;
+    if (workout && desktop.matches) more.prepend(tr('Ещё')+' ');
     $('#routeHelp').hidden = $('#routeTheme').hidden = splitWorkout;
     $('#routeCloseWorkout').hidden = !splitWorkout;
     $('#a_save').hidden = !activity || $('#aform').hidden;
     $('#todayMore').hidden=$('#today-date').hidden=$('#sectionSport').hidden=t!=='progress';
-    $('#profileShortcut').hidden = !mobile.matches || nested || group==='profile';
-    $('#add').hidden = nested || (t!=='journal' && t!=='body');
+    $('#add').hidden = nested || t!=='journal';
+    $('#libraryOwn').hidden = nested || t!=='library';
+    $('#pvoHead').hidden = nested || t!=='sports';
+    $('#mperHead').hidden = nested || t!=='muscles';
+    $('#rxHead').hidden = nested || t!=='recovery';
+    // «Дневник питания · Desktop»: свой заголовок, день под ним и кнопка справа.
+    const diary = !nested && t==='food' && desktop.matches;
+    $('#foodSub').hidden = $('#foodAddHead').hidden = !diary;
+    const progHead = !nested && t==='program' && desktop.matches;
+    $('#progSub').hidden = $('#progAddHead').hidden = !progHead;
+    const recipeHead = !nested && t==='recipes' && desktop.matches;
+    $('#recipeAddHead').hidden = !recipeHead || !document.querySelector('#frec [data-rnew]');
+    placeAdd(t);
     const current = sub.hidden ? null : subLinks.querySelector('[aria-current=page]');
     sub.dataset.group = group;
-    subCurrent.textContent = current ? tr(current.textContent.trim()) : '';
-    setSubOpen(false);
-    const section = active.textContent.trim();
-    const subsection = !nested && t!=='sports' && desktop.matches && current ? tr(current.textContent.trim()) : '';
+    const section = active ? active.textContent.trim() : '';
+    // У тренировок название подраздела стоит заголовком на всех ширинах (макет «Журнал · iPhone»).
+    // По макетам «Программы» и «Упражнения» на телефоне озаглавлены «Тренировки», на компьютере — своим названием без надзаголовка.
+    const plain = t==='program' || t==='library';
+    const subsection = !nested && t!=='sports' && (desktop.matches||(group==='train'&&!plain)) && current ? tr(current.textContent.trim()) : '';
     const eyebrow = $('#sectionGroup');
-    eyebrow.hidden = !subsection || subsection===section;
+    eyebrow.hidden = !subsection || subsection===section || plain || diary || recipeHead || ['health','cycle','supps'].includes(t);
     eyebrow.textContent = eyebrow.hidden ? '' : section;
     title.textContent = nested ? (t==='other' ? workoutFormTitle() : t==='journal' ? (workoutPanelTitle.dataset.named==='true' ? workoutPanelTitle.textContent : [workoutPanelTitle.textContent,workoutDate.textContent].filter(Boolean).join(' · ')) :
-      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : subsection || section;
+      $('#list [aria-current=true] .nm')?.textContent || tr('Упражнение')) : diary ? tr('Дневник питания') : profSub ? (t==='supps' ? tr('Добавки') : tr(current.textContent.trim())) : subsection || section;
     sub.classList.toggle('ds',desktop.matches);
     if (current && !desktop.matches && !['profile','progress'].includes(group)) subLinks.scrollLeft = Math.max(0,current.offsetLeft-16);
   }
@@ -243,7 +271,7 @@ export function createShell(app) {
       row.setAttribute('aria-expanded',String(Boolean(selected&&row.dataset.card===id)));
     const changed=target.hidden!==!selected;
     target.hidden=!selected;
-    const html=selected?selected.body():'', wide=Boolean(selected&&desktopJournal());
+    const html=selected?selected.body():'', wide=Boolean(selected); // команды карточки на всех ширинах в одном меню шапки
     if(body._journalHTML!==html || body._journalWide!==wide) {
       if(desktopJournal()&&target.dataset.workout!==id)target.scrollTop=0;
       target.dataset.workout=selected?id:'';
@@ -357,7 +385,7 @@ export function createShell(app) {
     if (p.get('form')==='workout'&&!$('#ov').classList.contains('on')) app.openEd(null);
     requestAnimationFrame(()=>{
       if (stack.length) return;
-      if (!first || y) head.classList.toggle('compact',y>60);
+      if (!first || y) setCompact(y>60, true);
       if (!first) {
         const returning=t==='journal'&&!p.has('workout')&&prev.startsWith('#journal?')&&new URLSearchParams(prev.split('?')[1]).has('workout');
         const row=returning&&locateJournalRow(history.state?.opener);
@@ -480,10 +508,14 @@ export function createShell(app) {
   function confirmExit(action) {
     if(leave.open) return;
     pendingExit=action;
+    $('#leaveText').textContent=tr(stack.at(-1)?.id==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
     leave.returnValue='stay';
     leave.showModal();
   }
+  $('#leaveClose').onclick=()=>leave.close('stay');
   leave.addEventListener('close',()=>{
+    // Событие приходит с задержкой. Если окно уже открыли снова, оно относится к прошлому показу и не должно стирать новый выход.
+    if(leave.open) return;
     if(leave.returnValue==='leave') pendingExit?.();
     pendingExit=null;
   });
@@ -521,11 +553,14 @@ export function createShell(app) {
       if($('#shellAlerts').getBoundingClientRect().bottom<=top) {
         anchor=tab()==='profile'&&$('#syncPanel').getBoundingClientRect().bottom<=top
           ? $('#pf_body') : $('#main');
+        // On narrow screens #pf_body is display:contents and has no box to measure.
+        if(!anchor.getClientRects().length) anchor=$('#pf_body .pfcard')||$('#main');
       }
     }
     const before=anchor?.getBoundingClientRect().top;
     indicator.dataset.sync=state;
     const note=local&&!demo ? tr('Сохранено на устройстве') : text;
+    $('#syncStatus').dataset.state=state;
     $('#syncStatus').textContent=(pending&&!demo?tr('Ожидает отправки')+' · ':state==='synced'?tr('Синхронизировано')+' · ':'')+note;
     if(anchor) {
       // Read after layout; engines which already anchor the content report no shift.
@@ -580,17 +615,18 @@ export function createShell(app) {
       if(tab()==='other' && isFormSaving($('#aform')))return;
       if(dirtyPage())confirmExit(()=>{discardPage();back()});
       else if(tab()==='journal' && params().has('workout')) closeJournalCard();
+      else if(head.classList.contains('profsub')) location.hash='#profile';
       else back();
     };
     // После обработчика меню фокус уже на видимой кнопке «⋯».
     $('#routeMenu').addEventListener('click',e=>{
-      if(e.target.closest('#routeHelp')) $('#helpopen').click();
+      if(e.target.closest('#routeHelp')) location.hash='guide';
       if(e.target.closest('#routeTheme')) $('#thm').click();
       if(e.target.closest('#routeCloseWorkout')) closeJournalCard();
     });
     $('#syncSettings').onclick=()=>$('#st').click();
     const scroll=()=>{
-      head.classList.toggle('compact',position()>60);
+      setCompact(position()>60);
       if(Math.abs(position()-lastY)>1){lastY=position();remember()}
     };
     addEventListener('scroll',scroll,{passive:true});
@@ -722,10 +758,10 @@ export function createShell(app) {
       if(next) next.focus(); else e.target.blur();
     });
     for(const type of ['input','change']) document.addEventListener(type,e=>{
-      if(Object.values(fields[tab()]||{}).includes(e.target.id)||e.target.matches('#gp_f,#gp_t,#gonly')) filters();
+      if(Object.values(fields[tab()]||{}).includes(e.target.id)||e.target.matches('#gp_f,#gp_t,#gonly,#jsport')) filters();
     });
     document.addEventListener('click',e=>{
-      if(e.target.closest('#lreset,[data-lm],[data-bm],[data-lsp],[data-lmore],#jr,#jall,[data-jsp],[data-gp],[data-pmore],[data-pm],[data-pfit],[data-ptag],[data-ptime],[data-pno],#fprev,#fnext,#ftoday,[data-fp]')) filters();
+      if(e.target.closest('#lreset,[data-lm],[data-bm],[data-lsp],[data-lmore],#jr,#jall,#jweek,[data-jsp],[data-gp],[data-pmore],[data-pm],[data-pfit],[data-ptag],[data-ptime],[data-pno],#fprev,#fnext,#ftoday,[data-fp]')) filters();
       const card=e.target.closest('#wk [data-card],#journalCalendarDay [data-card]');
       if(card){
         if(params().get('workout')!==card.dataset.card)detail('workout',card.dataset.card);

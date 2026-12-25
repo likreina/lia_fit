@@ -88,6 +88,7 @@ test('старые «Другие тренировки» открываются 
   await withToken(page);
   await page.goto('/app/#journal');
   const entry = page.locator('#wk [data-card="activity:a1"]');
+  await page.locator('#jall').click(); // запись старше двух последних недель
   await expect(entry).toContainText('5 км');
   await entry.click();
   await expect(page.locator('#workoutDetailBody')).toBeVisible();
@@ -108,6 +109,8 @@ test('залы: полное название вместо кода — в жу�
   ];
   await withToken(page);
   await page.goto('/app/#profile');
+  const gyms = page.locator('details[data-fold="gyms"]');
+  if (await gyms.getAttribute('open') === null) await gyms.locator('> summary').click(); // по макету «Залы» раскрыты сразу
   await page.locator('[data-gymn="BF"]').fill('Body Factory');
   await page.locator('#pf_gymf button[type=submit]').click();
   await expect.poll(() => repo.data.profile.gymNames?.BF).toBe('Body Factory');

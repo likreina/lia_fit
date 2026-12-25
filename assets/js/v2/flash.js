@@ -1,5 +1,6 @@
 export function createFlash({root,query:$,RM}){
-  return function flash(t,act,{insideModal=false}={}){const el=root.createElement('div');el.className='msg';el.textContent=t;
+  return function flash(t,act,{insideModal=false,kind}={}){const el=root.createElement('div');el.className='msg';if(kind)el.dataset.kind=kind;
+    const text=root.createElement('span');text.className='msg-t';text.textContent=t;el.append(text);
     if(act){const b=root.createElement('button');b.type='button';b.textContent=act.label;el.append(' ',b);el.classList.add('has-act');
       b.onclick=()=>{act.fn();clearTimeout(tm);el.remove()}}
     // An actionable notice in a modal belongs in its focus order, not over the Save button.

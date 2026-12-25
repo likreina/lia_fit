@@ -3,7 +3,7 @@
 // по типичным рекомендациям, а не назначение: решение всегда за врачом.
 // Выбор пользователя хранится только на устройстве (localStorage) — data.json публичный.
 import {catalogOf} from './muscles.js';
-import {CATALOG} from './catalog.js';
+import {PICKABLE} from './catalog.js';
 import {esc} from './core.js';
 import {touchLocal} from './vault.js';
 
@@ -123,7 +123,7 @@ export function assess(ex, ids) {
 
 // Список упражнений справочника (и своих) с риском для выбранных состояний
 export function riskyList(ids, extra = []) {
-  const names = [...new Set([...CATALOG.map(c => c.n), ...extra.filter(n => !catalogOf(n))])];
+  const names = [...new Set([...PICKABLE.map(c => c.n), ...extra.filter(n => !catalogOf(n))])];
   return names.map(n => ({ex: n, ...assess(n, ids)})).filter(x => x.level)
     .sort((a, b) => (a.level === b.level ? a.ex.localeCompare(b.ex, 'ru') : a.level === 'avoid' ? -1 : 1));
 }
@@ -141,6 +141,15 @@ export function riskBadge(ex) {
   if (!a.level) return '';
   const why = [...new Set(a.reasons.map(r => r.c.n))].join('; ');
   return ` <span class="risk ${a.level}" title="${esc((a.level === 'avoid' ? 'Может быть опасно: ' : 'С осторожностью: ') + why)}"><span aria-hidden="true">${a.level === 'avoid' ? '⛔' : '⚠'}</span> ${a.level === 'avoid' ? 'не рекомендуется' : 'осторожно'}<span class="sr">: ${esc(why)} (из раздела «Здоровье»)</span></span>`;
+}
+// Строкой на всю ширину карточки справочника: предупреждение и из-за чего оно.
+export function riskLine(ex) {
+  const ids = loadHealth().ids;
+  if (!ids.length || !ex) return '';
+  const a = assess(ex, ids);
+  if (!a.level) return '';
+  const why = [...new Set(a.reasons.map(r => r.c.n))].map(esc).join('</span>; <span>');
+  return `<p class="risk lrisk ${a.level}"><span aria-hidden="true">${a.level === 'avoid' ? '⛔' : '⚠'}</span> <span>${a.level === 'avoid' ? 'Не рекомендуется' : 'Осторожно'}</span>: <span>${why}</span></p>`;
 }
 // То же развёрнуто, для карточки упражнения: что именно и откуда (раздел «Особенности здоровья»)
 export function riskNote(ex) {

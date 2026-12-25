@@ -1,6 +1,6 @@
-import {test,expect,withToken} from '../fixtures.js';
+import {test,expect,withToken,choosePeriod} from '../fixtures.js';
 
-const fixed = new Date('2026-12-14T13:00:00+03:00');
+const fixed = new Date('2026-12-13T13:00:00+03:00' /* воскресенье: записи 12–13 декабря в текущей неделе */);
 const cases = [
   [320,568,'ru','light',['Тренировок','Дистанция','Лучший темп'],'1225 м','на 100 м','За выбранный период тренировок нет.'],
   [390,844,'de','dark',['Trainings','Distanz','Bestes Tempo'],'1225 m','pro 100 m','Im ausgewählten Zeitraum gab es keine Trainings.'],
@@ -34,7 +34,7 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
     const controls=page.locator('#overview-analytics');
-    const sport=controls.locator('#overview-sport-button');
+    const sport=page.locator('#overview-sport-button');
     const chooseSport=async key=>{
       await sport.click();
       const sheet=page.locator('#overviewSportSheet');
@@ -44,7 +44,7 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
       await expect(sport).toHaveAttribute('data-sport',key);
     };
     await chooseSport('swim');
-    await controls.locator('#overview-period').selectOption('7');
+    await choosePeriod(page,'7');
     const swim=controls.locator('section[aria-labelledby="sp_swim"]');
     await swim.scrollIntoViewIfNeeded();
     await page.screenshot({path:info.outputPath('swimming-summary-filled.png'),scale:'css'});
@@ -58,14 +58,14 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
       const label=getComputedStyle(el.querySelector('dt')),value=getComputedStyle(el.querySelector('.ux-swim-summary-value'));
       return {
         oneRow:cells.length===3&&cells.every((r,i)=>Math.abs(r.top-cells[0].top)<1&&(!i||r.left>=cells[i-1].right-1)),
-        noOverflow:el.scrollWidth<=el.clientWidth&&document.documentElement.scrollWidth===innerWidth
+        noOverflow:el.scrollWidth<=el.clientWidth&&document.documentElement.scrollWidth<=document.documentElement.clientWidth
           &&[...el.querySelectorAll('dt,dd')].every(x=>x.scrollWidth<=x.clientWidth+1),
         labelType:[label.fontSize,label.lineHeight],
         valueType:[value.fontSize,value.lineHeight,value.fontWeight],
         cellSpacing:getComputedStyle(el.children[1]).paddingInlineStart,
       };
     });
-    expect(g).toEqual({oneRow:true,noOverflow:true,labelType:['14px','20px'],valueType:['20px','28px','600'],cellSpacing:'8px'});
+    expect(g).toEqual({oneRow:true,noOverflow:true,labelType:['13px','20px'],valueType:['20px','28px','600'],cellSpacing:'8px'});
     if(width===320) expect(await strip.locator('dt').evaluateAll(labels=>labels.slice(0,2).every(label=>{
       const range=document.createRange();
       range.selectNodeContents(label);
@@ -75,8 +75,8 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
     await expect(swim.locator('.ux-swim-summary-time dd')).not.toBeEmpty();
     await expect(controls.locator('section[aria-labelledby="sp_bike"]')).toHaveCount(0);
 
-    await controls.locator('#overview-period').selectOption('custom');
-    const from=controls.locator('#op_f'),to=controls.locator('#op_t');
+    await choosePeriod(page,'custom');
+    const from=page.locator('#op_f'),to=page.locator('#op_t');
     await from.fill('2026-11-12'); await to.fill('2026-11-12');
     await expect(strip.locator('dd .ux-swim-summary-value')).toHaveText(['1',lang==='ru'?'500 м':'500 m','—']);
     await expect(strip.locator('.ux-swim-summary-unit')).toHaveCount(0);
@@ -92,7 +92,7 @@ for (const [width,height,lang,theme,labels,distance,unit,emptyText] of cases) {
     await chooseSport('bike');
     await expect(swim).toHaveCount(0);
     await expect(controls.locator('section[aria-labelledby="sp_bike"]')).toBeVisible();
-    await controls.locator('#overview-period').selectOption('7');
+    await choosePeriod(page,'7');
     await chooseSport('all');
     await expect(swim).toBeVisible();
     await expect(strip).toHaveCount(0);

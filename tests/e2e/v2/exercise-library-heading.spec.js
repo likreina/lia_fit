@@ -1,7 +1,7 @@
 import {test,expect,withToken} from '../fixtures.js';
 
 for(const [width,height,lang,head,subsection] of [
-  [320,568,'ru','Тренировки','Упражнения'],
+  [320,568,'ru','Тренировки','Упражнения'], // по макетам на телефоне и планшете заголовок — раздел, подраздел выбран в переключателе
   [768,1024,'de','Trainings','Übungen'],
   [1280,800,'en','Exercises','Exercises'],
 ]){

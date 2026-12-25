@@ -524,8 +524,10 @@ export function compKey(it, gym = it?.gym) {
   const wt = load.shared ? 'shared' : load.sideRaise ? 'arm' : load.standard || load.carry ? (load.wt === 'total' || pair ? '' : load.wt) : w0 === 'total' || pair ? '' : w0;
   // П-4: тренажёр без указанного id — «вероятно тот же» только в этом зале (блоки, рычажные, Смит, гравитрон)
   const where = isMachineVid(r.fid, r.vid) && !it?.mc ? 'g:' + (gym || '?') : '';
+  // Гантели «на ногу» без числа в старой записи — то же, что новая запись подставляет сама (две; с опорой рукой одна)
+  const legDefault = load.countSelectable && load.wt === 'leg' ? (p.sp === 1 ? 1 : load.count ?? 2) : '';
   const nd = load.shared ? 1 : load.sideRaise ? '' : load.carry && load.countSelectable ? load.count??'?' :
-    (load.standard && load.count === 2) || pair ? '' : p.nd ?? (r.amb.includes('nd') ? '?' : '');
+    (load.standard && load.count === 2) || pair ? '' : p.nd ?? (r.amb.includes('nd') ? '?' : legDefault);
   return [r.fid, r.vid, it?.mc || '', where, wt, it?.sd === 1 || it?.sd === 2 ? 'sd' + it.sd : '', nd, p.sp ?? 0, p.st ?? 0, p.rom || '', p.grip || '', p.band || '', p.stance || '', p.focus || '', ''].join('|');
 }
 // вес на гравитроне — помощь (противовес): меньше помощи — сложнее

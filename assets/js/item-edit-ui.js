@@ -28,7 +28,7 @@ function applyControls(){
 export function openIE(wid,ii,ex){const w=C.W().find(x=>x.id===wid);if(!w)return;
   if(w.items?.[ii]?.ex!==ex)return;
   const it=w.items[ii];ieRef={wid,ii,items:JSON.stringify(w.items)};
-  $('#ievt').textContent=it.ex;$('#iesub').textContent=`${dLong(w.date)} · ${gymName(w.gym)}`;
+  $('#ievt').textContent=it.ex;$('#ievt').dataset.kicker=tr('Изменить запись');$('#iesub').textContent=`${dLong(w.date)} · ${gymName(w.gym)}`;
   $('#ie_w').value=it.w!=null?fmt(it.w):'';$('#ie_s').value=it.s??'';$('#ie_r').value=it.r??'';$('#ie_l').value=it.l||'';$('#ie_n').value=it.n??'';
   const policy=ieRef.policy=weightPolicy(it), r=resolve(it), wt=policy.wt;
   $('#ie_wt').innerHTML=C.wtSeg(it.ex,wt,'data-iwt');

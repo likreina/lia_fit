@@ -3,7 +3,7 @@ import {test,expect,withToken, revealProgressSubnav} from '../fixtures.js';
 test('UX-02: Назад скрывает клавиатуру, затем спрашивает о черновике',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/app/?demo#body');
-  await page.locator('#add').click();
+  await page.locator('#badd').click();
   const form=page.locator('#bv'), field=form.locator('#b_w');
   await field.fill('42');
   // Сигнал visualViewport эмулируем отдельно; системную клавиатуру этот тест не проверяет.
@@ -116,7 +116,7 @@ for(const lang of ['ru','en','de']) for(const theme of ['light','dark']){
     for(const [width,height] of [[320,568],[390,844],[768,1024],[1280,800],[1920,1080]]){
       await page.setViewportSize({width,height});
       const nav=page.locator('nav.tabs'), profile=page.locator('[data-grp=profile]');
-      await expect(nav.locator('[data-grp]')).toHaveCount(width<600?4:5);
+      await expect(nav.locator('[data-grp]')).toHaveCount(5);
       await expect(profile).toBeVisible();
       await expect(page.locator(`${width<1024?'#sectionHead':'.tabs'} #subw a`)).toHaveCount(3);
       await noOverflow(width);
@@ -138,7 +138,6 @@ for(const lang of ['ru','en','de']) for(const theme of ['light','dark']){
       await expect(page.locator('#sectionTitle')).toBeFocused();
       await expect(opener).toBeHidden();
       await expect(opener).toHaveAttribute('aria-expanded','true');
-      if(width<600)await expect(profile).toBeHidden();
       await noOverflow(width);
       await page.locator('#routeBack').click();
       await expect(page.locator('#workoutCard')).toBeHidden();

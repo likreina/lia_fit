@@ -1,6 +1,6 @@
 import {fmt,num,weightPolicy,wtOf} from '../core.js';
 import {catalogOf,profileOf} from '../muscles.js';
-import {CATALOG} from '../catalog.js';
+import {PICKABLE} from '../catalog.js';
 import {resolve as resolveEx} from '../exercises.js';
 
 // Keep row rendering and labels together. Diary state and save handlers are
@@ -73,7 +73,7 @@ export function createManualWorkoutRows({query:$,getMuscles,getSnapshot,getKnown
     const sel=row.querySelector('.exs'),[mine,catalog]=sel.querySelectorAll('optgroup');
     const option=(e)=>new Option(e,e,e===it.ex,e===it.ex);
     mine.append(...exNames().map(option));
-    catalog.append(...CATALOG.filter(c=>!knownM.has(c.n)).map(c=>c.n).sort((a,b)=>a.localeCompare(b,'ru')).map(option));
+    catalog.append(...PICKABLE.filter(c=>!knownM.has(c.n)).map(c=>c.n).sort((a,b)=>a.localeCompare(b,'ru')).map(option));
     sel.value=isNew?'__new':it.ex||'';
     setWt(row,wt,it.ex||'');
     if(it.nd===1||it.nd===2)row.dataset.nd=String(it.nd);

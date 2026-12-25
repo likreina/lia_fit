@@ -1,23 +1,23 @@
-import {test, expect, withToken, startJournalWorkout} from './fixtures.js';
+import {test, expect, withToken, startJournalWorkout,choosePeriod, openStrengthList} from './fixtures.js';
 import {confirmLiveWorkout} from './v2/ux04-test-tools.js';
 
 test('сегодня: главная карточка сверху, быстрые действия, отчёт периода', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-11-30T20:00:00+03:00'));
   await page.goto('/app/');
   const first = page.locator('#bento .today-main > *').first();
-  await expect(first).toHaveClass(/today-summary/);
-  await expect(page.locator('.qacts a, .qacts button')).toHaveCount(4);
-  await expect(page.locator('.qacts .primary')).toHaveCount(0);
+  await expect(first).toHaveAttribute('id','ovtoday');
+  await expect(page.locator('.today-quick a, .today-quick button')).toHaveCount(4);
+  await expect(page.locator('.today-quick .primary')).toHaveCount(0);
   await expect(page.locator('#ovtoday[data-today-state=done]')).toBeVisible();
-  await expect(page.locator('.qacts')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
+  await expect(page.locator('.today-quick')).not.toContainText(/[\u{1F300}-\u{1FAFF}▶＋]/u);
   await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
   await page.locator('#bento .today-week-link').click();
   await expect(page.locator('#workoutCard article')).toHaveAttribute('data-id','w-2026-11-30');
   await page.goto('/app/#sports');
   await expect(page).toHaveURL(/#sports$/);
   await expect(page.locator('.trep h3')).toHaveText('Итоги периода');
-  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Время', 'Рекорды']);
-  await page.locator('#overview-period').selectOption('30');
+  await expect(page.locator('.trep dt')).toHaveText(['Тренировки', 'Тоннаж', 'Время', 'рекордов']);
+  await choosePeriod(page,'30');
   await expect(page.locator('.pvo-goal')).toHaveText('Цель на месяц');
   await page.getByRole('link',{name:'Сегодня',exact:true}).click();
   await expect(page.locator('#bento .today-week h3')).toHaveText('Эта неделя');
@@ -59,13 +59,13 @@ test('тренировка идёт: подходы с галочками, от�
   await page.locator('#lv_rbtn').click();
   await page.locator('#lv_rsel [data-rs="60"]').click();
   await expect(page.locator('#lv_rest')).toBeVisible();
-  await expect(page.locator('#lv_rv')).toHaveText(/^(1:00|0:59)$/);
+  await expect(page.locator('#lv_rv')).toHaveText(/^(01:00|00:59)$/);
   // Пауза останавливает отсчёт, два +15 с добавляют 30, «Дальше» заканчивает отдых.
   await page.locator('#lv_rpause').click();
   await expect(page.locator('#lv_rpause')).toHaveText('Продолжить');
   await page.locator('#lv_rest [data-rd="15"]').click();
   await page.locator('#lv_rest [data-rd="15"]').click();
-  await expect(page.locator('#lv_rv')).toHaveText(/^1:(29|30)$/);
+  await expect(page.locator('#lv_rv')).toHaveText(/^01:(29|30)$/);
   await page.locator('#lv_rest [data-rskip]').click();
   await expect(page.locator('#lv_rest')).toBeHidden();
   await expect(page.locator('#lv_rbtn')).toBeVisible();
@@ -97,6 +97,7 @@ test('форма тренировки: упражнения можно меня�
 test('точка графика открывает эту тренировку в журнале', async ({page, repo, errors}) => {
   await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
   await page.goto('/app/#growth');
+  await openStrengthList(page);
   await page.locator('#list .ex[data-k="australian_row"]').click();
   const svg=page.locator('#ch');
   // Hover markers belong to the tooltip and are not workout points.
@@ -141,9 +142,9 @@ test('после тренировки «Сегодня» показывает е
   await page.goto('/app/');
   const today=page.locator('#ovtoday');
   await expect(today).toHaveAttribute('data-today-state','done');
-  const rows=today.locator('.today-completed-list > li');
+  const rows=today.locator('.today-done-row');
   await expect(rows).toHaveCount(1);
-  await expect(rows.locator('.note')).toContainText('Объём: 3,4 т');
+  await expect(rows.locator('p')).toContainText('3,4 т');
   await expect(rows.getByRole('link')).toHaveAttribute('href','#journal?workout=w-2026-09-16');
   await expect(today.locator('.primary, img')).toHaveCount(0);
 });

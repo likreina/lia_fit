@@ -41,6 +41,7 @@ test('другая тренировка с HTML в названии блока, 
   ]};
   await withToken(page);
   await page.goto('/app/#journal');
+  await page.locator('#jall').click(); // записи старше двух последних недель
   for(const id of ['a1','a2']){
     const opener=page.locator('#wk [data-aid='+JSON.stringify(id)+'] [data-card]');
     await opener.click();

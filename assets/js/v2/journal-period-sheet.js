@@ -1,9 +1,9 @@
-// Archive 04 mobile period sheet. Keep the actual date controls, filtering,
+// «Попап · Период журнала»: шторка на телефоне, окно на широком экране. Keep the actual date controls, filtering,
 // summary and its original result location; this module never changes a route.
-import {tr} from '../i18n.js';
+import {getLang,tr} from '../i18n.js';
 
-/** @param {Element} toolbar @param {() => void} [relayout] */
-export function mountJournalPeriodSheet(toolbar,relayout) {
+/** @param {Element} toolbar */
+export function mountJournalPeriodSheet(toolbar) {
   const period=toolbar.querySelector('.jfilt'), trigger=period?.querySelector('summary'), panel=period?.querySelector('.jsumbox');
   const output=document.querySelector('#jsumout');
   if(!(period instanceof HTMLDetailsElement&&trigger instanceof HTMLElement&&panel instanceof HTMLElement&&output instanceof HTMLElement))return;
@@ -16,7 +16,6 @@ export function mountJournalPeriodSheet(toolbar,relayout) {
     panel.setAttribute('aria-labelledby',filterHeading.id);
   }
   if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
-  const phone=matchMedia('(max-width:599px)');
   const sheet=document.createElement('dialog');
   sheet.id='journalPeriodSheet';
   sheet.className='ds';
@@ -30,62 +29,38 @@ export function mountJournalPeriodSheet(toolbar,relayout) {
   document.body.append(sheet);
   const title=sheet.querySelector('h2'), controls=sheet.querySelector('.journal-period-controls');
   const closeButton=sheet.querySelector('.journal-period-close');
-  let backdrop=false,desktopRequested=false;
-
-  // Аудит D21: на телефоне в листе «Фильтры» сначала виды спорта, затем даты и итоги
-  const sports=toolbar.querySelector('#jsp');
+  let backdrop=false,saved=['',''];
+  // «Показать» закрывает лист с выбранным периодом, «Отмена» возвращает прежний.
+  panel.querySelector('#jpshow')?.addEventListener('click',()=>close());
+  panel.querySelector('#jpcancel')?.addEventListener('click',()=>{
+    const from=panel.querySelector('#jf'),to=panel.querySelector('#jt');
+    if(from.value!==saved[0]||to.value!==saved[1]){from.value=saved[0];to.value=saved[1];from.dispatchEvent(new Event('change'))}
+    close();
+  });
   function close(focus=true){
     if(!sheet.open)return;
     sheet.close();
     period.append(panel);
-    if(sports&&sports.parentElement!==toolbar){toolbar.append(sports);relayout?.();}
     trigger.setAttribute('aria-expanded','false');
     if(focus&&trigger.getClientRects().length)trigger.focus({preventScroll:true});
   }
-  /** @param {HTMLElement} [focus] */
-  function open(focus){
-    if(sheet.open||!phone.matches||!trigger.getClientRects().length)return;
-    title.textContent=tr('Фильтры');
+  function open(){
+    if(sheet.open||!trigger.getClientRects().length)return;
+    title.textContent=getLang()==='ru'?'Период журнала':tr('Фильтры');
+    saved=[document.querySelector('#jf').value,document.querySelector('#jt').value];
     closeButton.textContent='×';
     closeButton.setAttribute('aria-label',tr('Закрыть'));
     period.open=false;
-    if(sports)controls.append(sports);
     controls.append(panel);
     trigger.setAttribute('aria-expanded','true');
     sheet.showModal();
-    (focus||title).focus({preventScroll:true});
+    title.focus({preventScroll:true});
   }
-  function responsive(){
-    const active=document.activeElement;
-    const field=active instanceof HTMLElement&&panel.contains(active)?active:undefined;
-    if(phone.matches){
-      period.dataset.periodSheet='';
-      trigger.setAttribute('aria-haspopup','dialog');
-      trigger.setAttribute('aria-controls',sheet.id);
-      // A range restored by the router can open the inline desktop filter,
-      // but only an explicit opening may carry it over into a mobile dialog.
-      if(desktopRequested&&period.open&&trigger.getClientRects().length)open(field);
-      else {
-        period.open=false;
-        trigger.setAttribute('aria-expanded',String(sheet.open));
-      }
-      desktopRequested=false;
-      return;
-    }
-    if(sheet.open){
-      close(false);
-      desktopRequested=true;
-      period.open=true;
-      (field||trigger).focus({preventScroll:true});
-    }
-    delete period.dataset.periodSheet;
-    for(const attr of ['aria-haspopup','aria-controls','aria-expanded'])trigger.removeAttribute(attr);
-  }
-  trigger.addEventListener('click',event=>{
-    if(!phone.matches){desktopRequested=!period.open;return}
-    event.preventDefault();
-    open();
-  });
+  period.dataset.periodSheet='';
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-controls',sheet.id);
+  trigger.setAttribute('aria-expanded','false');
+  trigger.addEventListener('click',event=>{event.preventDefault();open()});
   closeButton.addEventListener('click',()=>close());
   sheet.addEventListener('cancel',event=>{event.preventDefault();close()});
   sheet.addEventListener('pointerdown',event=>{backdrop=event.target===sheet});
@@ -116,16 +91,13 @@ export function mountJournalPeriodSheet(toolbar,relayout) {
     }
   });
   output.addEventListener('click',event=>{
-    if(phone.matches&&event.target.closest('[data-jsumx]'))trigger.focus({preventScroll:true});
+    if(event.target.closest('[data-jsumx]'))trigger.focus({preventScroll:true});
   });
-  period.addEventListener('toggle',()=>{
-    if(phone.matches&&period.open)period.open=false;
-    else if(!phone.matches&&!period.open)desktopRequested=false;
-  });
-  phone.addEventListener('change',responsive);
+  // Маршрутизатор может «раскрыть» details при восстановлении периода: окно открывает только человек.
+  period.addEventListener('toggle',()=>{period.open=false});
   addEventListener('hashchange',()=>{
     const [tab,query]=location.hash.slice(1).split('?'),params=new URLSearchParams(query);
     if(tab!=='journal'||params.has('workout')||params.has('form'))close(false);
   });
-  responsive();
+  period.open=false;
 }

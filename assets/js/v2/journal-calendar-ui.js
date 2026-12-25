@@ -106,8 +106,8 @@ export function createJournalCalendar({today,route,offerDate,openDate,openPlan})
   day.className='journal-calendar-facts ds';
   day.setAttribute('aria-live','polite');
   toolbar.before(switcher);
-  const relayout=mountJournalToolbarOrder(toolbar);
-  mountJournalPeriodSheet(toolbar,relayout);
+  mountJournalToolbarOrder(toolbar);
+  mountJournalPeriodSheet(toolbar);
   wk.after(grid);
   detail.before(day);
   grid.hidden=day.hidden=true;
@@ -244,9 +244,9 @@ export function createJournalCalendar({today,route,offerDate,openDate,openPlan})
     const weekdayFmt=new Intl.DateTimeFormat(locale(),{weekday:'short',timeZone:'UTC'});
     const digitFmt=new Intl.NumberFormat(locale(),{useGrouping:false});
     /** @param {string} value */
-    const monthName=value=>capitalize(monthFmt.format(calendarDate(value+'-01')||new Date(0)));
+    const monthName=value=>capitalize(monthFmt.format(calendarDate(value+'-01')||new Date(0))).replace(/\s*г\.$/,'');
     /** @param {string} value */
-    const dayName=value=>dayFmt.format(calendarDate(value)||new Date(0));
+    const dayName=value=>dayFmt.format(calendarDate(value)||new Date(0)).replace(/\s*г\.$/,'');
     const weekdayLabels=Array.from({length:7},(_,ix)=>capitalize(weekdayFmt.format(new Date(Date.UTC(2026,0,5+ix)))));
     const month=address.month;
     const resetFocus=previousAddress.view!=='calendar'||previousAddress.month!==month||previousAddress.day!==address.day;

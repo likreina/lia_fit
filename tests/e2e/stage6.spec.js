@@ -1,5 +1,5 @@
 // Этап 6: тестовый профиль, продукты производителей (Open Food Facts)
-import {test, expect, withToken, addBtn, openProfile, openProfileActions, openProfileSwitcher} from './fixtures.js';
+import {test, expect, withToken, openProfile, openProfileSwitcher, chooseBodyPeriod} from './fixtures.js';
 
 test('тестовый профиль: свой файл data-test.json, свои данные на устройстве, возврат в свой дневник', async ({page, repo, errors}) => {
   const test = {data: null, puts: 0};
@@ -65,7 +65,7 @@ test('замеры: дополнительные поля, график «Дру
   await withToken(page);
   await page.goto('/app/#body');
   await expect(page.locator('#bmc [data-mk=calf]')).toHaveCount(0);
-  await (await page.locator('#badd').isVisible() ? page.locator('#badd') : addBtn(page)).click();
+  await page.locator('#badd').click();
   await page.locator('#b_d').fill('2021-01-05');
   await page.locator('#b_a').fill('66');
   await page.locator('#bmore summary').click();
@@ -74,7 +74,7 @@ test('замеры: дополнительные поля, график «Дру
   await page.locator('#bform button[type=submit]').click();
   await expect.poll(() => repo.data.body.find(m => m.date === '2021-01-05')?.calf).toBe(35);
   expect(repo.data.body.find(m => m.date === '2021-01-05').arm).toBe(29);
-  await page.locator('[data-bp=all]').click();
+  await chooseBodyPeriod(page, 'all');
   await expect(page.locator('#bmc [data-mk=calf]')).toContainText('35');
   await expect(page.locator('#btb')).toContainText('голень 35');
 });
@@ -102,7 +102,7 @@ test('резервная копия .json: добавляет только но�
   await expect(selected.locator('.tpreg')).toContainText('беременность');
 });
 
-test('бренд: знак в меню, в заставке — значок, маскота нет, условия в справке', async ({page, repo, errors}) => {
+test('бренд: знак в меню, в заставке — значок, маскота нет, вход в «Гид»', async ({page, repo, errors}) => {
   await withToken(page);
   // Заставка удаляется таймером. Проверяем её до запуска таймера даже на медленном CI.
   await page.clock.install({time: new Date('2026-12-10T09:00:00Z')});
@@ -116,23 +116,18 @@ test('бренд: знак в меню, в заставке — значок, м
   await expect(page.locator('header h1 .hlogo')).toHaveCount(0);
   await expect(page.locator('#splash img')).toHaveAttribute('src', /icon\.svg/);
   await page.clock.resume();
-  await openProfileActions(page);
-  await page.locator('#helpopen').click();
-  await expect(page.locator('#helpv .hsec > summary .ht b')).toHaveText(['Начать', 'Записать тренировку', 'Бег, плавание и другие виды спорта', 'Шаг веса', 'Программа тренера', 'Питание', 'Цикл', 'Резервная копия и удаление данных', 'Если что-то не работает', 'Ответственность и условия', 'Частые вопросы']);
-  await expect(page.locator('#helpv img[src*=fox]')).toHaveCount(0);
-  // поиск по справке
-  await page.locator('#hq').fill('штрихкод');
-  await expect(page.locator('#helpv .hsec:visible')).toHaveCount(1);
-  await expect(page.locator('#h-food')).toHaveAttribute('open', '');
-  await page.locator('#hq').fill('абракадабра');
-  await expect(page.locator('#hnone')).toBeVisible();
+  if (page.viewportSize().width < 1024) {
+    await page.locator('[data-grp=profile]').click();
+    await page.locator('#pfGuide').click();
+  } else await page.locator('#railGuide').click();
+  await expect(page.locator('#tab-guide h1').first()).toHaveText('Гид');
+  await expect(page.locator('#tab-guide img[src*=fox]')).toHaveCount(0);
 });
 
-test('кнопка «?» открывает справку на нужном разделе', async ({page, repo, errors}) => {
+test('кнопка «?» открывает нужный материал «Гида»', async ({page, repo, errors}) => {
   await withToken(page);
   await page.goto('/app/#program');
   await page.locator('#tab-program .qhelp').click();
-  await expect(page.locator('#helpv')).toBeVisible();
-  await expect(page.locator('#h-program')).toHaveAttribute('open', '');
-  await expect(page.locator('#h-workout')).not.toHaveAttribute('open', '');
+  await expect(page).toHaveURL(/#guide\?a=7$/);
+  await expect(page.locator('#tab-guide article h1')).toHaveText('Программа тренера');
 });

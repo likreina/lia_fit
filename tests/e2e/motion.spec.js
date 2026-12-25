@@ -1,6 +1,6 @@
 // Анимации включены (как у большинства пользователей): окна открываются и закрываются с анимацией,
 // повторное открытие во время закрытия не теряет окно, плавная прокрутка к карточке упражнения.
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openStrengthList} from './fixtures.js';
 
 test.use({reducedMotion: 'no-preference'});
 
@@ -9,6 +9,7 @@ test('с анимациями: окно закрывается и сразу о�
   await page.goto('/app/#growth');
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(false);
+  await openStrengthList(page);
   const ex = page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first();
   await ex.click();
   const opener = page.locator('#detail [data-tq]');

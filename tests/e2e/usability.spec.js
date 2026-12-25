@@ -1,10 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
-import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction} from './fixtures.js';
+import {test, expect, DATA, withToken, addBtn, startJournalWorkout, openProfile, workoutAction,choosePeriod, revealRecord} from './fixtures.js';
 import {showWorkoutTable} from './v2/ux04-test-tools.js';
 
 const lastOf = ex => {
   for (const w of [...DATA.workouts].sort((a, b) => (a.date < b.date ? 1 : -1)))
     for (const it of w.items) if (it.ex === ex) return it;
+};
+
+// Нижнее меню закреплено поверх страницы: всё, что сейчас под ним, axe считает перекрытым (target-size),
+// хотя прокруткой это доступно целиком. На время проверки меню ставится в поток, как .dfoot в sections.spec.js.
+const audit = async page => {
+  await page.addStyleTag({content: '#dock{position:static!important}'});
+  return new AxeBuilder({page});
 };
 
 test.describe('доступность', () => {
@@ -13,7 +20,7 @@ test.describe('доступность', () => {
       await page.goto('/app/#' + tab);
       await expect(page.locator('#st')).not.toBeEmpty();
       await page.waitForTimeout(600); // анимации появления
-      const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      const r = await (await audit(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     });
   }
@@ -25,7 +32,7 @@ test.describe('доступность', () => {
     await page.locator('#lv_q').fill('Ягодичный мост');
     await page.locator('#lv_q').press('Enter');
     await page.locator('#lv_set_action').click();
-    const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -34,7 +41,7 @@ test.describe('доступность', () => {
       await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
       await page.goto('/app/#' + tab);
       await expect(page.locator('#st')).not.toBeEmpty();
-      const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      const r = await (await audit(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     });
   }
@@ -44,7 +51,7 @@ test.describe('доступность', () => {
     await page.goto('/app/#recipes');
     await page.locator('[data-rnew]').click();
     await expect(page.locator('#rcv')).toBeVisible();
-    const r = await new AxeBuilder({page}).include('#rcv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#rcv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -52,11 +59,11 @@ test.describe('доступность', () => {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto('/app/#recipes');
     await page.locator('#rpick .rfilt > summary').click();
-    let r = await new AxeBuilder({page}).include('#rpick').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    let r = await (await audit(page)).include('#rpick').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     await page.locator('#rpick .rcard').first().click();
     await expect(page.locator('#rdv')).toBeVisible();
-    r = await new AxeBuilder({page}).include('#rdv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    r = await (await audit(page)).include('#rdv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -69,7 +76,7 @@ test.describe('доступность', () => {
     const table=await showWorkoutTable(page);
     await table.locator('[data-more]').click();
     await table.locator('[data-set-kind="w"][data-k="0"]').click();
-    const r = await new AxeBuilder({page}).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#lv').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -83,7 +90,7 @@ test.describe('доступность', () => {
       const c = getComputedStyle(b); return {color: c.color, bg: c.backgroundColor};
     });
     expect(color).not.toBe(bg);
-    const r = await new AxeBuilder({page}).include('#ov').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const r = await (await audit(page)).include('#ov').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
@@ -157,6 +164,7 @@ test.describe('удаление с отменой', () => {
   test('замер можно вернуть кнопкой «Вернуть»', async ({page, repo, errors}) => {
     await withToken(page);
     await page.goto('/app/#body');
+    await revealRecord(page, page.locator('#btb [data-bd]').first());
     await page.locator('#btb [data-bd]').first().click();
     await expect(page.locator('#btb tr:not(.yr)')).toHaveCount(DATA.body.length - 1);
     await page.locator('.msg button', {hasText: 'Вернуть'}).click();
@@ -228,8 +236,12 @@ test('обзор: показатели с изменением, цель нед�
   // The weekly target and training count share one tile.
   await expect(page.locator('#overview-analytics .pvo-scoreboard')).toHaveCount(1);
   await expect(page.locator('#overview-analytics .pvo-goal')).toHaveText('Цель на неделю');
-  await expect(page.locator('#overview-analytics .pvo-scoreboard .kd').first()).toBeVisible();
+  // Текущая неделя ещё идёт: вместо процентов — итог прошлой недели.
+  await expect(page.locator('#overview-analytics .pvo-scoreboard .kd')).toHaveCount(0);
+  await expect(page.locator('#overview-analytics .pvo-active-days')).toContainText('прошлая неделя');
   await expect(page.locator('#overview-analytics .pvo-scoreboard > div').first().locator('dd').first()).toHaveText(/^\d+ \/ \d+$/);
+  await choosePeriod(page, 30);
+  await expect(page.locator('#overview-analytics .pvo-scoreboard .kd').first()).toBeVisible();
   await expect(page.locator('#overview-analytics .pvo-load .spark')).toBeVisible();
   expect(await page.locator('#jheat .hm rect.on').count()).toBeGreaterThan(10);
   expect(await page.locator('#overview-analytics .recl li').count()).toBeGreaterThan(0);
@@ -245,6 +257,7 @@ test('цифры в тексте пропорциональные (без «ды
   await expect(page.locator('#sub')).toBeVisible();
   expect(await page.locator('#sub').evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('proportional-nums');
   await page.goto('/app/#growth');
+  if(await page.locator('#detail').isHidden())await page.locator('#list .ex').first().click(); // на телефоне упражнение открывается отдельным экраном
   await expect(page.locator('#detail td.n').first()).toBeVisible();
   expect(await page.locator('#detail td.n').first().evaluate(b => getComputedStyle(b).fontVariantNumeric)).toBe('tabular-nums');
 });

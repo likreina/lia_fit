@@ -1,7 +1,57 @@
 import AxeBuilder from '@axe-core/playwright';
 import {test, expect, openProfileActions} from './fixtures.js';
 
+// На телефоне выбор языка лежит в меню ☰, на компьютере по макету — ссылками в подвале.
+async function chooseLang(page, l) {
+  const menu = page.locator('#menuBtn');
+  if (await menu.isVisible()) { await menu.click(); await page.locator('#langsel').selectOption(l); }
+  else await page.locator(`footer a[data-lang-link=${l}]`).click();
+}
+
 test.describe('лендинг', () => {
+  test('меню телефона: открывается, ведёт к разделу и закрывается', async ({page, repo, errors}, info) => {
+    test.skip(info.project.name !== 'mobile', 'на компьютере разделы стоят в строке шапки');
+    await page.goto('/?home');
+    const menu = page.locator('#menuBtn'), link = page.locator('#menu a[href="#faq"]');
+    await expect(link).toBeHidden();
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await link.click();
+    await expect(page).toHaveURL(/#faq$/);
+    await expect(link).toBeHidden();
+    await menu.click();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeFocused();
+  });
+
+  // Размеры из кадров Figma «Лендинг»: 23:2, 24:2, 44:4643 и 44:2326.
+  test('сетка по макетам: поля, колонки, заголовки, ничего не обрезано', async ({page, repo, errors}, info) => {
+    test.skip(info.project.name !== 'desktop', 'размеры меняются внутри одного браузера');
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    for (const [width, side, sports, h1, h2] of [[1440, 120, 3, 60, 40], [1024, 85, 3, 38, 40], [810, 105, 3, 38, 28], [393, 16, 2, 38, 28], [320, 16, 2, 34, 26]]) {
+      await page.setViewportSize({width, height: 900});
+      await page.goto('/?home');
+      await page.evaluate(() => document.fonts.ready);
+      const got = await page.evaluate(() => {
+        const wraps = [...document.querySelectorAll('main .band > .wrap')].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().left));
+        const cards = [...document.querySelectorAll('.spc')].map(e => e.getBoundingClientRect());
+        const cut = [...document.querySelectorAll('h1,h2,h3,p,a,li,dd,b,summary')].filter(e => e.checkVisibility() && !e.matches('.skip') && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.textContent.trim().slice(0, 30));
+        const size = s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
+        return {left: [...new Set(wraps)], sports: cards.filter(r => r.top === cards[0].top).length, h1: size('h1'), h2: size('#sp-h'), cut, over: [...document.querySelectorAll('.set > *')].filter(e => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1 && e.clientWidth).map(e => e.textContent), hidden: (() => { const r = document.querySelector('.plaque.record')?.getBoundingClientRect(); return !r?.width ? [] : [...document.querySelectorAll('.hero-copy :is(h1,p,a,li)')].filter(e => { const b = document.createRange(); b.selectNodeContents(e); const q = b.getBoundingClientRect(); return q.right > r.left + 1 && q.left < r.right && q.bottom > r.top && q.top < r.bottom; }).map(e => e.textContent); })(), scroll: document.documentElement.scrollWidth - innerWidth};
+      });
+      expect(got.left.length, `${width}: у всех секций один левый край`).toBe(1);
+      expect(Math.abs(got.left[0] - side), `${width}: поле ${got.left[0]}`).toBeLessThanOrEqual(8);
+      expect(got.sports, `${width}: карточек спорта в ряд`).toBe(sports);
+      expect(got.h1).toBeCloseTo(h1, 0);
+      expect(got.h2).toBe(h2);
+      expect(got.cut, `${width}: обрезано`).toEqual([]);
+      expect(got.over, `${width}: таблица подходов без наложения`).toEqual([]);
+      expect(got.hidden, `${width}: плашка закрывает текст`).toEqual([]);
+      expect(got.scroll).toBeLessThanOrEqual(0);
+    }
+  });
+
   test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
@@ -37,12 +87,12 @@ test.describe('лендинг', () => {
     await page.goto('/');
     await page.locator('.hero-copy a.primary').click();
     await expect(page).toHaveURL(/\/app\/$/);
-    await expect(page.locator('#bento .today-summary').first()).toBeVisible();
+    await expect(page.locator('#bento #ovtoday').first()).toBeVisible();
   });
 
   test('вопросы раскрываются', async ({page, repo, errors}) => {
     await page.goto('/#faq');
-    const d = page.locator('details', {hasText: 'Это бесплатно?'});
+    const d = page.locator('details', {hasText: 'Нужно что-то устанавливать?'});
     await d.locator('summary').click();
     await expect(d.locator('p')).toBeVisible();
   });
@@ -73,7 +123,7 @@ test.describe('перенаправления', () => {
 
   test('из дневника можно открыть лендинг через меню, и он не перенаправляет обратно', async ({page, repo, errors}) => {
     await page.goto('/app/');
-    await expect(page.locator('#bento .today-summary').first()).toBeVisible();
+    await expect(page.locator('#bento #ovtoday').first()).toBeVisible();
     await openProfileActions(page);
     await page.locator('#mnp').getByRole('link', {name: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
@@ -82,7 +132,7 @@ test.describe('перенаправления', () => {
 });
 
 test.describe('лендинг на других языках', () => {
-  for (const [lang, browser, h1] of [['en', 'en-GB', 'Workouts, nutrition and recovery — in one log'], ['de', 'de-DE', 'Training, Ernährung und Regeneration – in einem Tagebuch']]) {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'Workout and nutrition log'], ['de', 'de-DE', 'Trainings- und Ernährungstagebuch']]) {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -136,9 +186,9 @@ test.describe('лендинг на других языках', () => {
       await expect(p.locator('html')).toHaveAttribute('lang', 'ru');
       await expect(p.locator('h1')).toHaveText('Дневник тренировок и питания');
       await expect(p).toHaveTitle("Дневник тренировок, питания и прогресса — STREBIVO");
-      await expect(p.locator('.shots img').first()).toHaveAttribute('src', /app-desktop-light\.webp/);
-      // перейти на свой язык можно в один шаг — переключателем
-      await p.locator('#langsel').selectOption(locale.slice(0, 2));
+      await expect(p.locator('.shots img').first()).toHaveAttribute('src', /app-phone-light\.webp/);
+      // перейти на свой язык можно прямо на странице
+      await chooseLang(p, locale.slice(0, 2));
       await expect(p).toHaveURL(new RegExp(`/${locale.slice(0, 2)}/$`));
       await c.close();
     });
@@ -146,11 +196,11 @@ test.describe('лендинг на других языках', () => {
 
   test('выбор языка открывает страницу на нём и запоминается', async ({page}) => {
     await page.goto('/?home');
-    await page.locator('#langsel').selectOption('de');
+    await chooseLang(page, 'de');
     await expect(page).toHaveURL(/\/de\/\?home$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     expect(await page.evaluate(() => localStorage.getItem('lia_lang'))).toBe('de');
-    await page.locator('#langsel').selectOption('ru');
+    await chooseLang(page, 'ru');
     await expect(page).toHaveURL(/\/\?home$/);
     await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
   });

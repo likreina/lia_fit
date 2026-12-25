@@ -7,15 +7,15 @@ for(const lang of ['ru','en','de']){
     await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
     await page.goto('/app/?demo#journal?startDate=2026-12-01');
     const filter=page.locator('.journalToolbar .jfilt');
-    const container=width===320?page.locator('#journalPeriodSheet'):filter;
-    if(width===320){
-      await expect(page.locator('#splash')).toHaveCount(0);
-      await expect(container).toHaveJSProperty('open',false);
-      const trigger=filter.locator('summary');
-      if(info.project.use.hasTouch)await trigger.tap();
-      else await trigger.click();
-      await expect(container).toHaveJSProperty('open',true);
-    }else await expect(filter).toHaveAttribute('open','');
+    const container=page.locator('#journalPeriodSheet');
+    await expect(page.locator('#splash')).toHaveCount(0);
+    await expect(container).toHaveJSProperty('open',false);
+    const trigger=filter.locator('summary');
+    if(!(await trigger.isVisible()))await page.locator('#journalMore').click();
+    if(info.project.use.hasTouch)await trigger.tap();
+    else await trigger.click();
+    await expect(container).toHaveJSProperty('open',true);
+    await container.locator('[data-jpm="custom"]').click();
     await expect(container.locator('#jf')).toHaveValue('2026-12-01');
     const geometry=await container.evaluate(el=>{
       const rect=node=>node.getBoundingClientRect();
@@ -25,7 +25,8 @@ for(const lang of ['ru','en','de']){
       const more=rect(owner.parentElement.querySelector('.jhead summary'));
       return {
         panel:panel.width,
-        summaryClear:summary.right<=more.left,
+        // подписи не налезают друг на друга, в каком бы порядке они ни стояли
+        summaryClear:summary.right<=more.left||more.right<=summary.left,
         fields:['#jf','#jt','#jsum','#jr'].map(sel=>{
           const r=rect(el.querySelector(sel));
           return {width:r.width,contained:r.left>=panel.left-1&&r.right<=panel.right+1&&r.bottom<=panel.bottom+1};

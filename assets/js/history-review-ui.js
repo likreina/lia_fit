@@ -1,5 +1,5 @@
 // A1.1 — «Сегодня» показывает вопросы, а не сотни кнопок отдельных записей.
-import {dLong,dShort,esc,fmt,sr,tonOf,workSets} from './core.js';
+import {dLong,dShort,esc,fmt,plural,sr,tonOf,workSets} from './core.js';
 import {ndApplicable,ndBulkChanges,ndGroups,ndRowKey,ndSelection,ndTargets} from './nd-clarify.js';
 import {uncertainDumbbellRows} from './summary.js';
 import {t,tr} from './i18n.js';
@@ -33,15 +33,15 @@ function reset(){
   group=null;from='';to='';choice='';excluded=new Set();exclusionsOpen=false;
 }
 const options=[
-  ['1','Вес одной гантели, использовала одну'],
-  ['2','Вес одной гантели, использовала две'],
+  ['1','Вес одной гантели, работа с одной гантелью'],
+  ['2','Вес одной гантели, работа с двумя гантелями'],
   ['total','Суммарный вес гантелей'],
   ['period','В разные периоды по-разному'],
 ];
 const oneName = g => g.label && g.label!==g.ex ? g.ex+' · '+g.label : g.ex;
 function renderGroups(message=''){
-  const G=current();
-  C.setHTML($('#historyReviewBody'),`<p class="note" role="status">${esc(message||(lastUndo?t('Уточнено записей: {0}',lastUndo.n):''))}</p>${lastUndo?button('Вернуть','undo'):''}`+(G.length?`<ul class="history-review-groups">${G.map((g,i)=>`<li><button type="button" class="ghost" data-history="group" data-index="${i}"><b>${esc(oneName(g))}</b><small>${esc(t('Записей: {0}',g.rows.length))} · ${esc(dates(g))}</small></button></li>`).join('')}</ul>`:`<p>${esc(tr('Не осталось записей для уточнения'))}</p>`));
+  const G=current(), total=G.reduce((n,g)=>n+g.rows.length,0);
+  C.setHTML($('#historyReviewBody'),`<p class="note" role="status">${esc(message||(lastUndo?t('Уточнено записей: {0}',lastUndo.n):''))}</p>${lastUndo?button('Вернуть','undo'):''}`+(G.length?`<dl class="history-review-tiles"><div><dt>${esc(tr(plural(G.length,'группа для уточнения','группы для уточнения','групп для уточнения')))}</dt><dd>${G.length}</dd></div><div><dt>${esc(tr(plural(total,'запись','записи','записей')))}</dt><dd>${total}</dd></div></dl><ul class="history-review-groups">${G.map((g,i)=>`<li><button type="button" class="ghost" data-history="group" data-index="${i}"><b>${esc(oneName(g))}</b><small>${esc(t('Записей: {0}',g.rows.length))} · ${esc(dates(g))}</small></button></li>`).join('')}</ul>`:`<p>${esc(tr('Не осталось записей для уточнения'))}</p>`));
   view=G;
 }
 const dateFields = () => `<div class="history-review-period">
@@ -68,7 +68,7 @@ function renderGroup(message=''){
   ${button('К списку вопросов','groups')}
   <h3 id="historyGroupHeading" tabindex="-1">${esc(name)}</h3>
   <p class="note">${esc(t('Записей: {0}',group.rows.length))} · ${esc(dates(group))}</p>
-  ${group.individual?'<p class="note">'+esc(tr('У подходов свои настройки веса. Их можно посмотреть в тренировке; групповое уточнение отключено.'))+'</p>':`<fieldset class="history-review-options"><legend>${esc(tr('Как ты записывала вес?'))}</legend>
+  ${group.individual?'<p class="note">'+esc(tr('У подходов свои настройки веса. Их можно посмотреть в тренировке; групповое уточнение отключено.'))+'</p>':`<fieldset class="history-review-options"><legend>${esc(tr('Как записан вес?'))}</legend>
     ${options.map(([key,label])=>`<label><input type="radio" name="history-format" value="${key}"${choice===key?' checked':''}> ${esc(tr(label))}</label>`).join('')}
   </fieldset>`}
   ${choice==='period'?'<p class="note">'+esc(tr('Выбери даты одного периода, затем укажи формат веса. Остальные записи останутся без изменений.'))+'</p>':''}

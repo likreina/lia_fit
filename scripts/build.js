@@ -25,7 +25,7 @@ const test = process.env.CHANNEL === 'test';
 const sharedTestStorage = test && process.env.SHARED_TEST_ORIGIN === '1';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
 // robots.txt, sitemap.xml и 404.html создаёт scripts/seo.mjs — из того, что реально собрано
-const files = ['index.html', 'en', 'de', 'app', 'assets'];
+const files = ['index.html', 'en', 'de', 'app', 'admin', 'assets'];
 
 async function walk(dir) {
   const res = [];
@@ -40,6 +40,8 @@ await rm(out, {recursive: true, force: true});
 await mkdir(out, {recursive: true});
 for (const f of files) await cp(f, `${out}/${f}`, {recursive: true});
 await writeFile(`${out}/.nojekyll`, '');
+// админка проверяет новые тексты по тому же списку запрещённых оборотов
+await cp('scripts/banned-phrases.txt', `${out}/admin/banned-phrases.txt`);
 
 // OCR загружается по запросу с того же origin. В превью и тестах используются одни и те же файлы.
 const ocr = `${out}/assets/vendor/ocr`;
@@ -68,7 +70,7 @@ for (const file of OCR_ASSETS) {
 }
 const ocrVersion = ocrHash.digest('hex').slice(0, 16);
 const tmp = `${out}/.js`;
-await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js'], bundle: true, splitting: true, format: 'esm', minify: true,
+await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js', 'assets/js/admin-page.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2022', charset: 'utf8', outdir: tmp, chunkNames: 'chunk-[hash]', legalComments: 'none', logLevel: 'warning'});
 await rm(`${out}/assets/js`, {recursive: true});
 for (const file of await walk(tmp)) {
@@ -138,7 +140,7 @@ for (const [f, body] of Object.entries(await seoFiles(out, {test}))) await write
 const shell = ['./', 'index.html', 'app/', 'app/index.html', 'app/manifest.webmanifest',
   ...(await walk(join(out, 'assets'))).map(f => f.slice(out.length + 1).split('\\').join('/'))
     // картинки лендинга, словари других языков и pdf.js не нужны сразу — кэшируются при первом обращении
-    .filter(f => !/^assets\/(img|i18n|vendor\/(pdfjs|ocr))\//.test(f)).map(f => `${f}?v=${v}`)];
+    .filter(f => !/^assets\/(img|i18n|vendor\/(pdfjs|ocr))\//.test(f) && !f.startsWith('assets/js/admin-page.js')).map(f => `${f}?v=${v}`)];
 await writeFile(`${out}/sw.js`, swSource(v, shell, {test, ocrVersion, ocrAssets: OCR_ASSETS}));
 // Отдельный адрес тестовой версии (Cloudflare Pages, #126): заголовки — не индексировать, не встраивать
 if (test) await writeFile(`${out}/_headers`, '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n');

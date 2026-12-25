@@ -1,5 +1,21 @@
 # STREBIVO · Дорожная карта
 
+> Текущая очередь — от 25.12.2026. Разделы после неё отражают состояние на 19.12.2026. С 22.12.2026 внешний вид переносится по новым макетам Figma; что уже сделано — в [CHANGELOG.md](../../CHANGELOG.md).
+
+## Текущая очередь · 25.12.2026
+
+После разбора открыто 12 Issues. Эта очередь заменяет порядок этапов ниже.
+
+| Очередь | Issue | Что это |
+|---|---|---|
+| 1 | [#253](https://github.com/likreina/lia_fit/issues/253) · P0 | Тренировка в зале по программе записывается без сбоев, прогресс понятен |
+| 2 | [#147](https://github.com/likreina/lia_fit/issues/147) · P1 | Приёмка нового дизайна (UX/UI) |
+| 3 | [#146](https://github.com/likreina/lia_fit/issues/146) и [#170](https://github.com/likreina/lia_fit/issues/170) · P1 | Стирание данных с устройства и переезд на strebivo.com |
+| 4 | [#161](https://github.com/likreina/lia_fit/issues/161) · P0 | Аккаунты и данные: вход по аккаунтам после переезда, он привязан к адресу |
+| Позже | [#168](https://github.com/likreina/lia_fit/issues/168), [#158](https://github.com/likreina/lia_fit/issues/158), [#157](https://github.com/likreina/lia_fit/issues/157), [#124](https://github.com/likreina/lia_fit/issues/124); коммерческие [#160](https://github.com/likreina/lia_fit/issues/160), [#162](https://github.com/likreina/lia_fit/issues/162) | Поиск, безопасность, сопровождение, рефакторинг, коммерческий этап |
+
+Ручные проверки на устройствах не считаются пройденными: они остаются в [#141](https://github.com/likreina/lia_fit/issues/141) и [#147](https://github.com/likreina/lia_fit/issues/147).
+
 **A1.1.** Отдельный кандидат TEST: [критерии веса, истории и мобильных экранов](BACKLOG.md#a11--веса-история-и-мобильный-интерфейс). STABLE только после приёмки владельцем.
 
 

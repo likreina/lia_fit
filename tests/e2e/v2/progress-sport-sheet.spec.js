@@ -2,7 +2,7 @@ import {env} from 'node:process';
 import {test,expect,withToken} from '../fixtures.js';
 
 test.use({hasTouch:true});
-const fixed=new Date('2026-12-14T13:00:00+03:00');
+const fixed=new Date('2026-12-13T13:00:00+03:00'); // воскресенье: вся календарная неделя уже позади
 const locales={
   ru:{heading:'Вид спорта',cancel:'Отмена',all:'Все виды',run:'Бег'},
   en:{heading:'Sport',cancel:'Cancel',all:'All sports',run:'Running'},
@@ -42,7 +42,7 @@ for(const [width,height,lang,theme] of cases){
     await expect(open).toHaveAttribute('aria-expanded','false');
     await expect(page.locator('#overview-sport')).toHaveCount(0);
     await expect(page.locator('.pvo-scoreboard > div').first().locator('dd').first()).toHaveText(/^2 \/ \d+$/);
-    await expect(range).toHaveAttribute('data-from','2026-12-08');
+    await expect(range).toHaveAttribute('data-from','2026-12-07');
 
     await open.tap(); // exercises trusted touch input in Playwright (not hardware)
     await expect(sheet).toBeVisible();
@@ -91,7 +91,7 @@ for(const [width,height,lang,theme] of cases){
     await expect(open).toHaveAccessibleName(words.heading+': '+words.run);
     await expect(primary.nth(0)).toHaveText('1');
     await expect(primary.nth(1)).toContainText('15');
-    await expect(range).toHaveAttribute('data-from','2026-12-08');
+    await expect(range).toHaveAttribute('data-from','2026-12-07');
     await expect(page.locator('#ctxs')).toHaveValue('all');
     expect(page.url()).toBe(url);
     expect(await page.evaluate(()=>history.length)).toBe(entries);

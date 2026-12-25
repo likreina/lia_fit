@@ -21,6 +21,9 @@ export function journalExerciseGroups(items) {
   return cards;
 }
 
+// Подходы одного упражнения с разным весом хранятся отдельными записями, а упражнение одно.
+export const exerciseCount=items=>new Set((items||[]).map(it=>it.ex)).size;
+const word=n=>{const m=n%10,h=n%100;return m===1&&h!==11?'упражнение':m>=2&&m<=4&&(h<12||h>14)?'упражнения':'упражнений'};
 const tag=(name,label,title)=>`<span class="tag ${name}" title="${esc(tr(title))}">${esc(tr(label))}</span>`;
 const note=value=>value?`<small class="journal-training-annotation">${esc(value)}</small>`:'';
 
@@ -61,15 +64,17 @@ function exerciseCard(rows,machines,previous,owner){
 export function renderJournalStrengthPreview(items){
   const groups=journalExerciseGroups(items);
   if(!groups.length)return '';
-  return '<ul class="journal-row-preview" role="list">'+groups.map(({rows})=>{
+  // Телефон показывает два упражнения, широкий экран — четыре; остальные открываются в карточке.
+  const hidden=(limit,name)=>groups.length>limit?`<li class="${name}">${esc(t('+ ещё {0}',(groups.length-limit)+' '+word(groups.length-limit)))}</li>`:'';
+  return '<ul class="journal-row-preview" role="list">'+groups.slice(0,4).map(({rows})=>{
     const results=rows.flatMap(workoutFacts).map(part=>{
       const raw=part.w1??part.w, weight=raw==null||raw===''?'':wTxt(part);
       const reps=part.r==null||part.r===''||!count(part)?'':isHold(part.ex)?`${part.s} × ${journalHoldDuration(part.r)}`:sr(part);
       const kind=part.wu||part.k==='w'?tr('Разминка'):part.dr||part.k==='d'?tr('Дроп-сет'):'';
-      return [kind,reps,weight&&(isAssistW(part)?tr('Помощь')+': '+weight:weight),part.l].filter(Boolean).join(' · ');
+      return [kind,reps.replace(/(\d)×(\d)/g,'$1 × $2'),weight&&(isAssistW(part)?tr('Помощь')+': '+weight:weight),part.l].filter(Boolean).join(' · ');
     }).filter(Boolean);
     return '<li><strong>'+esc(tr(rows[0].ex))+'</strong>'+results.map(result=>'<small>'+esc(tr(result))+'</small>').join('')+'</li>';
-  }).join('')+'</ul>';
+  }).join('')+hidden(2,'journal-more-narrow')+hidden(4,'journal-more-wide')+'</ul>';
 }
 
 export function renderJournalStrengthDetail(w,machines,can,named){
@@ -79,7 +84,7 @@ export function renderJournalStrengthDetail(w,machines,can,named){
   const sets=items.reduce((n,it)=>n+workSets(it).length,0);
   const ton=workoutTon(w),unsure=workoutTonUnsure(w),cards=journalExerciseGroups(items);
   const facts=[
-    ['Упражнения',items.length?String(items.length):''],['Время',duration],
+    ['Упражнения',items.length?String(exerciseCount(items)):''],['Время',duration],
     ['Ккал',w.kcal>0?fmt(w.kcal):''],['Средний пульс, уд/мин',w.hr>0?fmt(w.hr):''],
     ['Подходы',sets?fmt(sets):''],['Тоннаж',ton>0||unsure?[ton>0?fmtTon(ton):'',unsure?tr(`тоннаж неполный: ${unsure} без числа гантелей`):''].filter(Boolean).join(' · '):''],
   ].filter(([,value])=>value);
@@ -95,7 +100,7 @@ export function renderJournalStrengthDetail(w,machines,can,named){
       ${w.arch?tag('tarch','архив','Архив: видно в истории, но не учитывается в советах, рекордах и целях'):''}${w.preg?tag('tpreg','🤰 беременность','Тренировка во время беременности'):''}
       ${facts.length?`<dl class="journal-facts">${facts.map(([label,value])=>`<div><dt>${esc(tr(label))}</dt><dd>${esc(tr(value))}</dd></div>`).join('')}</dl>`:''}
     </div>
-    ${can?`<div class="acts"><button type="button" data-ed="${id}">${esc(tr('Изменить'))}</button><button type="button" data-cp="${id}">${esc(tr('Повторить'))}</button><details class="xmore"><summary aria-label="${esc(tr('Ещё действия с тренировкой от '+date))}">${esc(tr('Ещё'))} <span aria-hidden="true">⋯</span></summary><div class="morel"><button type="button" data-share="${id}">${esc(tr('Поделиться'))}</button><button type="button" data-tpl="${id}">${esc(tr('Сохранить как шаблон'))}</button><button type="button" data-del="${id}">${esc(tr('Удалить'))}</button></div></details></div>`:''}
+    ${can?`<div class="acts"><button type="button" data-ed="${id}">${esc(tr('Изменить'))}</button><button type="button" data-cp="${id}">${esc(tr('Повторить'))}</button><details class="xmore"><summary aria-label="${esc(tr('Ещё действия с тренировкой от '+date))}">${esc(tr('Ещё'))} <svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg></summary><div class="morel"><button type="button" data-share="${id}">${esc(tr('Поделиться'))}</button><button type="button" data-tpl="${id}">${esc(tr('Сохранить как шаблон'))}</button><button type="button" data-del="${id}">${esc(tr('Удалить'))}</button></div></details></div>`:''}
     ${items.length?`<ul class="journal-sets journal-training-exercises" role="list">${exercises}</ul>`:''}
   </article>`;
 }

@@ -19,7 +19,7 @@ export function installChartDismiss(root=document){
 
 export function lineChart(svg,series,unit){
   const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
-    const small=Wd<520,L=small?34:42,R=16,T=22,Bm=30;
+    const plain=series.every(se=>se.plain),small=Wd<520,L=plain?8:small?34:42,R=plain?8:16,T=plain?10:22,Bm=30;
     const all=series.flatMap(se=>se.pts);if(!all.length){svg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Пока нет данных</text>`;return}
     const ts=all.map(p=>Date.parse(p.d));let t0=Math.min(...ts),t1=Math.max(...ts);if(t0===t1){t0-=864e5;t1+=864e5}
     // ось времени с «разрывами»: перерыв дольше 3 месяцев сжимается до 45 дней, чтобы годы без записей не съедали график
@@ -29,11 +29,11 @@ export function lineChart(svg,series,unit){
     let lo=Math.min(...all.map(p=>p.v)),hi=Math.max(...all.map(p=>p.v));if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.06;lo-=pad;hi+=pad;const yt=niceTicks(lo,hi,5);lo=yt.lo;hi=yt.hi;
     const x=d=>L+effOf(d)/effMax*(Wd-L-R),y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-Bm);
     const an=!svg.dataset.drawn;svg.dataset.drawn=1;let s='';
-    for(const v of yt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(v))}</text>`}
+    for(const v of yt.ticks){const yy=y(v);s+=`<line x1="${L}" x2="${Wd-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>`+(plain?'':`<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(v))}</text>`)}
     for(const [a,b] of brk){const xm=(x(a)+x(b))/2;s+=`<rect x="${xm-7}" y="${T}" width="14" height="${H-T-Bm}" fill="var(--card)" opacity=".65"/><text x="${xm}" y="${H-Bm+4}" text-anchor="middle" font-size="13" fill="var(--mute)">⫽</text>`}
     const ds=[...new Set(all.map(p=>p.d))].sort(),nt=Math.max(2,Math.floor((Wd-L-R)/(small?58:70)));
     const st=Math.max(1,Math.ceil(ds.length/nt));let lastX=-1e9;
-    ds.forEach((d,i)=>{if(i%st&&i!==ds.length-1)return;const xx=x(d);if(xx-lastX<(small?46:54))return;lastX=xx;s+=`<text x="${xx}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(dAxis(d,(t1-t0)/864e5))}</text>`});
+    ds.forEach((d,i)=>{if(i%st&&i!==ds.length-1)return;const xx=x(d);if(xx-lastX<(small?46:54))return;lastX=xx;s+=`<text x="${xx}" y="${H-8}" text-anchor="${plain&&i===0?'start':plain&&i===ds.length-1?'end':'middle'}" font-size="12" fill="var(--mute)">${esc(dAxis(d,(t1-t0)/864e5))}</text>`});
     series.forEach(se=>{if(!se.pts.length)return;
       // перерыв больше 3 месяцев — линия рвётся, между кусками тонкий пунктир (не «наклон через годы»)
       const gap=i=>i>0&&Date.parse(se.pts[i].d)-Date.parse(se.pts[i-1].d)>90*864e5;
@@ -41,7 +41,7 @@ export function lineChart(svg,series,unit){
       se.pts.forEach((p,i)=>{if(gap(i)&&!p.breakBefore){const a=se.pts[i-1];s+=`<line x1="${x(a.d)}" y1="${y(a.v)}" x2="${x(p.d)}" y2="${y(p.v)}" stroke="${se.c}" stroke-width="1.5" stroke-dasharray="3 6" opacity=".45"/>`}});
       const roomy=(Wd-L-R)/Math.max(1,se.pts.length-1)>=64,vs=se.pts.map(p=>p.v),vMin=Math.min(...vs),vMax=Math.max(...vs);
       se.pts.forEach((p,i)=>{const cx=x(p.d),cy=y(p.v),last=i===se.pts.length-1,first=i===0;
-        s+=`<g><circle class="${an?'pt':''}" style="--i:${i}" cx="${cx}" cy="${cy}" r="${last?5:3.5}" fill="${last?se.c:'var(--card)'}" stroke="${se.c}" stroke-width="2"/></g>`;
+        s+=`<g><circle class="${an?'pt':''}" style="--i:${i}" cx="${cx}" cy="${cy}" r="${last?5:se.plain?3:3.5}" fill="${last?se.last||se.c:se.plain?se.c:'var(--card)'}" stroke="${last&&se.last||se.c}" stroke-width="2"/></g>`;
         if(se.lab&&(roomy||first||last||(!roomy&&(p.v===vMin&&vs.indexOf(vMin)===i||p.v===vMax&&vs.indexOf(vMax)===i))))s+=`<text x="${cx}" y="${cy-10}" text-anchor="${last&&!first?'end':first&&!last?'start':'middle'}" font-size="12" font-weight="${last||first?700:500}" fill="var(--ink)">${esc(fmt(p.v))}</text>`})});
     svg.innerHTML=s+'<g class="hov"></g>';
     const byD=new Map();series.forEach(se=>se.pts.forEach(p=>{if(!byD.has(p.d))byD.set(p.d,[]);byD.get(p.d).push({se,p})}));

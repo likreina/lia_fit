@@ -6,7 +6,7 @@
 
 - Отвечай владельцу по-русски и на «ты».
 - Один релиз на этап; план работ и личные данные в репозиторий не коммитятся.
-- Перед коммитом: `npm run lint`, `npm run test:unit`, `node scripts/i18n-check.mjs`, затем e2e.
+- Перед коммитом: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `node scripts/i18n-check.mjs`, затем e2e.
 - После правок лендинга или словарей — `node scripts/prerender.cjs`.
 - Расчёты меняются только вместе с `docs/architecture/CALCULATIONS.md` и тестами.
 - Скриншоты для проверки — на 390 px и 1280 px, в светлой и тёмной теме.

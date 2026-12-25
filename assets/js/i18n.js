@@ -9,9 +9,15 @@ export const ALL_LANGS = [['ru', 'Русский'], ['en', 'English'], ['ar', '�
 // в переключателе — только языки с готовым словарём
 const READY = new Set(['ru', 'en', 'de']);
 export const LANGS = ALL_LANGS.filter(x => READY.has(x[0]));
+import {cached, refresh} from './content-overrides.js';
+import {itemNames} from './content-items.js';
+import {exName, variantName} from './exname.js';
+
 const RTL = new Set(['ar']);
 // названия упражнений и продуктов переведены на английский; для казахского и кыргызского
 // оставляем русские — их чаще знают по-русски
+// переводы названий, добавленных в админке
+let ADDED = {};
 const CONTENT = {kk: null, ky: null, ru: null};
 
 const CYR = /[А-Яа-яЁё]/;
@@ -31,10 +37,14 @@ export const getLang = () => lang;
 export const locale = () => ({zh: 'zh-CN', ar: 'ar', en: 'en-GB'}[lang] || lang);
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function compile(dict) {
+export function compile(dict) {
   return Object.entries(dict.re || {}).map(([k, v]) => {
     const names = [];
-    const src = '^' + esc(k).replace(/\\\{(\d)\\\}/g, (_, n) => { names.push(+n); return '(.+?)'; }) + '$';
+    // Место, приклеенное к букве («Н{0}», «{0} ч{1}»), не может начинаться с буквы: иначе «Н{0}» ловит «Нет сети»
+    const src = '^' + esc(k).replace(/([А-Яа-яЁё])?\\\{(\d)\\\}/g, (_, letter = '', n) => {
+      names.push(+n);
+      return letter + (letter ? '((?![А-Яа-яЁё]).+?)' : '(.+?)');
+    }) + '$';
     // «слабые» шаблоны (мало постоянного текста: «с {0}») ловят что угодно — пробуем их последними
     // This literal must appear in any match. Keep placeholder-only patterns on the same RegExp path.
     const literal = k.split(/\{\d\}/g).reduce((longest, part) => part.length > longest.length ? part : longest, '');
@@ -79,14 +89,26 @@ export async function initI18n() {
 async function init() {
   // готовая страница на другом языке (en/index.html — scripts/prerender.cjs): уже переведена
   const st = document.documentElement.dataset.staticLang;
-  if (st) { lang = st; document.documentElement.lang = st; return lang; }
+  if (st) {
+    lang = st; document.documentElement.lang = st;
+    refresh();
+    await patchStatic(st);
+    return lang;
+  }
   lang = pickLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
-  if (lang === 'ru') return lang;
+  refresh();
+  // названия новых упражнений, рецептов и продуктов — вместе с правками текстов
+  const added = ADDED = lang === 'ru' ? {} : itemNames(lang);
+  const own = cached(lang) || (Object.keys(added).length ? {} : null);
+  if (own) Object.assign(own, {...added, ...own});
+  // на русском переводить нечего, пока нет правок из админки
+  if (lang === 'ru' && !own) return lang;
   const cl = lang in CONTENT ? CONTENT[lang] : 'en';
-  [D, C] = await Promise.all([loadDict(lang), cl ? loadContent(cl) : null]);
+  [D, C] = await Promise.all([lang === 'ru' ? {exact: {}, re: {}, words: {}} : loadDict(lang), cl ? loadContent(cl) : null]);
   if (!D) { lang = 'ru'; document.documentElement.lang = 'ru'; document.documentElement.dir = 'ltr'; return lang; }
+  if (own) applyOwn(D, own);
   RE = compile(D);
   for (const [k, v] of Object.entries(D.exact)) if (/\.$/.test(k)) NODOT[k.slice(0, -1)] = v.replace(/[.。]$/, '');
   WORDS = Object.entries(D.words || {}).sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [new RegExp(`(^|[^А-Яа-яЁёA-Za-z])${esc(k)}(?=$|[^А-Яа-яЁёA-Za-z])`, 'g'), v]);
@@ -100,6 +122,26 @@ async function init() {
   });
   obs.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
   return lang;
+}
+
+// правки из админки поверх словаря: ключ — русская строка
+function applyOwn(dict, own) {
+  const add = zip(Object.keys(own), Object.values(own));
+  for (const k of ['exact', 're', 'words']) Object.assign(dict[k] ||= {}, add[k]);
+}
+// готовая страница en/de уже переведена: меняем только те строки, которые поправили в админке
+async function patchStatic(l) {
+  const own = cached(l);
+  if (!own) return;
+  try {
+    const src = await txt('ru'), dst = await txt(l);
+    const swap = new Map(src.flatMap((k, i) => own[k] && dst[i] ? [[dst[i], own[k]]] : []));
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) {
+      const s = n.nodeValue.trim(), v = swap.get(s);
+      if (v) n.nodeValue = n.nodeValue.replace(s, () => v);
+    }
+  } catch (e) { /* словарь не загрузился — страница остаётся как есть */ }
 }
 
 const plural = (n, forms) => {
@@ -116,16 +158,29 @@ function fill(v, parts) {
   return v.replace(/\{(\d)\}/g, (_, i) => parts[+i] ?? '').replace(/\{([^{}]*\|[^{}]*)\}/g, (_, f) => plural(n, f));
 }
 
+// Название упражнения или продукта. Свой словарь упражнений разбирает и то, что вписал пользователь;
+// по-немецки он идёт первым, потому что в content-*.txt немецкого нет.
+const name = s => (lang === 'de' ? exName(s, lang) ?? C?.[s] : C?.[s] ?? exName(s, lang)) ?? null;
+// Внутри translate="no" лежат записи пользователя: там переводятся только названия, целиком
+const names = s => s.split(/( · |, )/).map((p, i) => (i % 2 ? p : ADDED[p] ?? name(p) ?? p)).join('');
+
+// Название упражнения там, где DOM не переводится: отчёты PDF и Excel. Незнакомое — как есть
+export const exerciseName = s => (D && s ? ADDED[s] ?? name(s) ?? s : s);
+
 // Перевод строки (без пробелов по краям)
 export function tr(s) {
   if (!D || !s || !CYR.test(s)) return s;
-  const ex = D.exact[s] ?? C?.[s] ?? NODOT[s];
+  const ex = D.exact[s] ?? name(s) ?? NODOT[s] ?? variantName(s, lang);
   if (ex != null) return fill(ex, []);
   const viaRe = weak => {
     for (const r of RE) {
       if (r.weak !== weak || (r.literal && !s.includes(r.literal))) continue;
       const m = s.match(r.re);
-      if (m) { const parts = r.names.map((_, i) => tr(m[i + 1].trim())); return fill(r.v, parts); }
+      if (!m) continue;
+      const parts = r.names.map((_, i) => tr(m[i + 1].trim()));
+      // «с {0}», «на {0}» переводим, только если переведена и подстановка: иначе выходит «since гантелями»
+      if (weak && /^[А-Яа-яЁё]/.test(r.key) && parts.some(p => CYR.test(p))) continue;
+      return fill(r.v, parts);
     }
     return null;
   };
@@ -183,8 +238,9 @@ function node(n) {
   const v = n.nodeValue;
   if (!v || !CYR.test(v)) return;
   const p = n.parentNode;
-  if (!p || p.closest?.('[translate=no],script,style,textarea') || (p.nodeType === 1 && p.isContentEditable)) return;
-  const s = v.trim(), out = tr(s);
+  // data-literal — дословный текст из файла пользователя: не переводится даже по названиям
+  if (!p || p.closest?.('[data-literal],script,style,textarea') || (p.nodeType === 1 && p.isContentEditable)) return;
+  const s = v.trim(), out = p.closest?.('[translate=no]') ? names(s) : tr(s);
   if (out !== s) { SRC.set(n, v); n.nodeValue = v.replace(s, out); }
 }
 function attr(el, a) {

@@ -8,12 +8,12 @@ for(const mode of ['incomplete','available']){
     await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'));
     await withToken(page);
     await page.goto('/app/#food');
-    const summary=page.locator('#fsum'), target=summary.locator('.fkc b'), formula=summary.locator('.fcalc');
+    const summary=page.locator('#fsum'), target=summary.locator('.fkc .note'), formula=summary.locator('.fcalc');
     const expectEmptyTarget=async()=>{
       await expect(summary).toHaveAttribute('data-state','empty');
-      await expect(summary.locator('.fleft')).toHaveText('За этот день нет записей о еде');
+      await expect(summary.locator('.fleft')).toHaveText('За этот день нет записей о еде.');
       if(mode==='available'){
-        await expect(target).toHaveText('1\u00a0845 ккал');
+        await expect(target).toHaveText('из 1\u00a0845 ккал');
         await expect(formula).toContainText('Кэтч — Макардл');
       }else{
         await expect(target).toHaveCount(0);
@@ -37,7 +37,7 @@ for(const mode of ['incomplete','available']){
       await form.locator('[data-sex=m]').click();
       await form.locator('[type=submit]').click();
       await expect.poll(()=>repo.data.profile.sex).toBe('m');
-      await expect(target).toHaveText('2\u00a0002 ккал');
+      await expect(target).toHaveText('из 2\u00a0002 ккал');
       await expect(formula).toContainText('Миффлин — Сан Жеор');
     }
   });

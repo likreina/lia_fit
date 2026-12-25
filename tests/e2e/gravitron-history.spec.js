@@ -1,4 +1,4 @@
-import {test,expect,withToken} from './fixtures.js';
+import {test,expect,withToken, openStrengthList} from './fixtures.js';
 
 // П-5 (решение владелицы 16.12): одна история гравитрона при любой помощи; прогресс и рекорды — по помощи и повторам
 const g=(w,r,s=3)=>({ex:'Подтягивания в гравитроне',w,r,s,mc:'qa-gravitron'});
@@ -17,6 +17,7 @@ for(const lang of ['ru','en','de']){
     await page.goto('/app/#growth');
     await expect(page.locator('#splash,html.boot')).toHaveCount(0);
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced',{timeout:20000});
+    await openStrengthList(page);
     await page.locator('#list [data-k=pullup]').click();
     const detail=page.locator('#detail');
     await expect(detail.locator('[data-ser]')).toHaveCount(0);
@@ -51,6 +52,7 @@ for(const lang of ['ru','en']){
     await page.goto('/app/#growth');
     await expect(page.locator('#splash,html.boot')).toHaveCount(0);
     await expect(page.locator('#st')).toHaveAttribute('data-sync','synced',{timeout:20000});
+    await openStrengthList(page);
     await page.locator('#list [data-k=bulgarian]').click();
     const mark=page.locator('#detail .marks li');
     await expect(mark).toHaveCount(1);

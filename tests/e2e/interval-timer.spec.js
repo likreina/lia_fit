@@ -1,0 +1,31 @@
+import {test,expect} from './fixtures.js';
+
+test('HIIT: таймер интервалов считает раунды и подставляет их в запись без сохранения',async({page,repo,errors})=>{
+  await page.clock.install({time:new Date('2026-12-21T12:00:00+03:00')});
+  await page.goto('/app/?demo#journal');
+  await expect(page.locator('#splash,html.boot')).toHaveCount(0);
+  await page.locator('#add').click();
+  await page.locator('.spkmore summary').click();
+  await page.locator('[data-spk=hiit]').click();
+  await page.locator('#spk_start').click();
+  const timer=page.locator('#ivt');
+  await expect(timer).toBeVisible();
+  await expect(page.locator('#iv_phase')).toHaveText('Работа · раунд 1 из 20');
+  await page.clock.runFor(31000);
+  await expect(page.locator('#iv_phase')).toHaveText('Отдых · раунд 1 из 20');
+  await page.locator('#iv_skip').click();
+  await expect(page.locator('#iv_phase')).toHaveText('Работа · раунд 2 из 20');
+  await page.locator('#iv_pause').click();
+  const frozen=await page.locator('#iv_left').innerText();
+  await page.clock.runFor(5000);
+  await expect(page.locator('#iv_left')).toHaveText(frozen);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.locator('#iv_end').click();
+  await expect(timer).toBeHidden();
+  await expect(page.locator('#a_wn')).toHaveValue('1');
+  await expect(page.locator('#a_wcap')).toHaveValue('0:30');
+  await expect(page.locator('#a_wrest')).toHaveValue('0:30');
+  await expect(page.locator('#a_min')).not.toHaveValue('');
+  expect(repo.puts).toHaveLength(0);
+  expect(errors).toHaveLength(0);
+});

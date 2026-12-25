@@ -26,12 +26,11 @@ for(const [lang,today,workouts,journal] of [
       const sub=page.locator('#subw [aria-current=page]');
       await expect(group).toHaveAccessibleName(workouts);
       await expect(sub).toHaveText(journal);
-      await expect(root.locator('#sectionTitle')).toHaveText(width>=1024?journal:workouts);
-      await expect(root.locator('#sectionTitle')).toHaveCSS('font-size',width>=1024?'32px':'28px');
-      await expect(root.locator('#sectionGroup')).toBeVisible({visible:width>=1024});
-      await expect(root.locator('#profileShortcut')).toBeVisible({visible:width<600});
-      await expect(page.locator('.tabs [data-grp]')).toHaveCount(width<600?4:5);
-      await expect(root.locator('#add')).toBeVisible();
+      await expect(root.locator('#sectionTitle')).toHaveText(journal); // по макетам заголовок «Журнал» на всех ширинах
+      await expect(root.locator('#sectionTitle')).toHaveCSS('font-size',width>=1024?'32px':'34px');
+      await expect(root.locator('#sectionGroup')).toBeVisible();
+      await expect(page.locator('.tabs [data-grp]')).toHaveCount(5);
+      await expect(page.locator(width>=1024?'#sectionHead #add':'#dock #add')).toBeVisible();
       const targets=await root.locator('.sectionRow :is(a,button):visible').evaluateAll(els=>els.map(e=>{
         const {width,height,left,right}=e.getBoundingClientRect();
         return Math.min(width,height)>=44 && left>=0 && right<=innerWidth;
@@ -47,14 +46,13 @@ test('UX-02 A · смена профиля, тема, язык и синхрон
   await page.goto('/app/');
   await page.locator('[data-grp=profile]').click();
   await expect(page).toHaveURL(/#profile$/);
-  await expect(page.locator('#profileShortcut')).toBeHidden();
   const button=page.locator('#pfbtn');
   await button.click();
   await expect(page.locator('#pfp [data-pfnew]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(button).toBeFocused();
   await page.locator('#mnb').click();
-  for(const id of ['langsel','bk','impl','helpopen']) await expect(page.locator('#'+id)).toBeVisible();
+  for(const id of ['langsel','bk','impl']) await expect(page.locator('#'+id)).toBeVisible();
   if(await page.locator('#mnp').isVisible()) await page.keyboard.press('Escape');
   await page.locator('#syncSettings').click();
   await expect(page.locator('#sv')).toBeVisible();

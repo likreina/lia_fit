@@ -53,3 +53,15 @@ test('упражнение без внешнего веса: «без внешн
   assert.equal(row.guide.kind, 'bodyweight');
   assert.equal(planWeightText(row.guide, row.wt, false, row), 'Без дополнительного веса · 15 повт.');
 });
+
+test('план стал короче: недавний рабочий вес не снижается по кривой (замечание 22.12)', () => {
+  const ex = 'Болгарские со степом';
+  const P = prog([{name: 'Д1', items: [item('a', ex, 'Болгарский', 2, 8)]}], [{w: 1, d: 0, wid: 'w2'}]);
+  const done = (id, date, s, r, w) => ({id, date, gym: 'G', items: [{ex, pi: 'a', s, r, w, wt: 'leg'}]});
+  const W = [done('w1', '2026-12-04', 4, 10, 12), done('w2', '2026-12-10', 4, 6, 20)];
+  const [row] = planWorkout(P, {w: 2, d: 0}, W, 'G', {today: '2026-12-22', adviceMode: 'realistic'});
+  assert.deepEqual([row.guide.kind, row.guide.w, row.guide.reps], ['progress-target', 20, 8]);
+  // план длиннее сделанного на этом весе: в обычном режиме остаётся осторожная оценка
+  const long = prog([{name: 'Д1', items: [item('a', ex, 'Болгарский', 4, 8)]}], [{w: 1, d: 0, wid: 'w2'}]);
+  assert.equal(planWorkout(long, {w: 2, d: 0}, W, 'G', {today: '2026-12-22', adviceMode: 'realistic'})[0].guide.kind, 'estimate');
+});

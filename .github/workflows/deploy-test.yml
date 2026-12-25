@@ -54,9 +54,12 @@ jobs:
           echo "sha=$S" >> "$GITHUB_OUTPUT"
           echo "### TEST: \`$S\` (${REF:-develop})" >> "$GITHUB_STEP_SUMMARY"
 
+  # В Pull Request тот же коммит уже проверяет CI (обязательные проверки ветки), второй прогон не нужен.
+  # Исключение — метка test: такой PR публикуется на общий test.strebivo.com и сначала проверяется здесь.
   check:
     name: Проверка
     needs: pin
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'test')
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.pin.outputs.sha }}
@@ -65,6 +68,11 @@ jobs:
   deploy:
     name: Публикация на Cloudflare Pages
     needs: [pin, check]
+    # пропущенная проверка допустима только для превью PR (см. условие у check)
+    if: >-
+      !cancelled() && needs.pin.result == 'success' &&
+      (needs.check.result == 'success' || (needs.check.result == 'skipped' && github.event_name == 'pull_request' &&
+      !contains(github.event.pull_request.labels.*.name, 'test')))
     runs-on: ubuntu-latest
     environment:
       name: test
@@ -73,7 +81,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.pin.outputs.sha }}
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && 'npm' || '' }}

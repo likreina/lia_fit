@@ -20,7 +20,7 @@ for(const [width,height,lang,theme] of [[320,568,'de','dark'],[390,844,'ru','lig
     await page.addInitScript(([l,t])=>{localStorage.setItem('lia_lang',l);localStorage.setItem('lia_theme',t);},[lang,theme]);
     await page.goto('/app/?demo#journal');await ready(page);
     const dock=page.locator('#dock nav.tabs');
-    await expect(dock.locator('a[data-grp]:visible')).toHaveCount(width<600?4:5);
+    await expect(dock.locator('a[data-grp]:visible')).toHaveCount(5);
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
     const active=dock.locator('a[data-grp=train][aria-current=page]');
@@ -31,12 +31,13 @@ for(const [width,height,lang,theme] of [[320,568,'de','dark'],[390,844,'ru','lig
     if(width<600){
       const a=await measure(active),icon=page.locator('#dock nav.tabs a[data-grp=train][aria-current=page] .ti').first();
       const i=await measure(icon);
-      expect(a).toMatchObject({color:ink,background:'rgba(0, 0, 0, 0)',weight:'600',size:'14px',leading:'20px'});
-      expect([i.w,i.h]).toEqual([24,24]);expect(i.color).not.toBe(a.color);
+      // Макет 46:357: у активной вкладки телефона красные и значок, и подпись.
+      expect(a).toMatchObject({background:'rgba(0, 0, 0, 0)',weight:'600',size:width<360?'10px':'11px',leading:'20px'});
+      expect([i.w,i.h]).toEqual([24,24]);expect(i.color).toBe(a.color);expect(a.color).not.toBe(ink);
       const tabs=await dock.locator('a[data-grp]:visible').all();
       const t=await Promise.all(tabs.map(measure));
       expect(t.every(r=>r.w>=44&&r.h>=44&&r.hittable&&r.internalOverflow===0)).toBe(true);
-      await expect(page.locator('#profileShortcut a[data-grp=profile]')).toBeVisible();
+      await expect(page.locator('#dock a[data-grp=profile]')).toBeVisible();
     }else if(width>=1024){
       const a=await measure(selected),next=await measure(page.locator('#subw a[href="#library"]'));
       expect(a).toMatchObject({color:ink,background:'rgba(0, 0, 0, 0)',weight:'600',border:'rgb(214, 45, 32)',borderWidth:'2px'});
@@ -50,7 +51,7 @@ for(const [width,height,lang,theme] of [[320,568,'de','dark'],[390,844,'ru','lig
       expect(a.background).not.toBe('rgba(0, 0, 0, 0)');
       await expect(page.locator('#sectionHead #subw')).toBeVisible();
     }
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(repo.puts).toHaveLength(0);
     expect(errors).toHaveLength(0);
     await evidence(page,testInfo,`archive02-${width}-${lang}-${theme}.png`);
@@ -72,18 +73,19 @@ for(const [width,height,theme] of [[390,844,'light'],[1280,800,'dark']]){
     const hero=page.locator('#ovtoday[data-today-state=planned]'), cta=hero.locator('button[data-pgstart]'),
       summary=hero.locator('.today-plan-open'),past=hero.locator('.today-past'),sheet=page.locator('#todayPlanSheet');
     await expect(hero).toBeVisible();await expect(cta).toHaveCount(1);
-    const outer=await measure(hero),inner=hero.locator(':scope > .ovplan');
+    const inner=hero.locator(':scope > .ovplan');
     await expect(inner).toHaveCSS('border-top-width','0px');
     await expect(inner).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-    expect((await measure(cta)).h).toBeGreaterThanOrEqual(52);
+    expect((await measure(cta)).h).toBeGreaterThanOrEqual(48); // высота главной кнопки по макету Figma
     expect((await measure(past)).h).toBeGreaterThanOrEqual(44);
     expect((await measure(summary)).h).toBeGreaterThanOrEqual(44);
     if(width===390){
       const h=await measure(page.locator('#dock nav.tabs'));
-      expect(outer.bottom).toBeLessThan(h.y);
-      expect((await measure(page.locator('#bento .wmood'))).bottom).toBeLessThanOrEqual(h.y);
+      // Макет: карточка программы выше экрана; главная кнопка доезжает над нижним меню.
+      await cta.evaluate(el=>el.scrollIntoView({block:'center'}));
+      expect((await measure(cta)).bottom).toBeLessThan(h.y);
     }
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await expect(sheet).toBeHidden();
     await summary.click();await expect(sheet.locator('h2')).toBeFocused();
     await expect(sheet.locator('li')).toHaveCount(4);

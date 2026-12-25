@@ -12,7 +12,9 @@ export function dateText(v) {
   return m ? F().format(new Date(+m[1], +m[2] - 1, +m[3])) : '';
 }
 
-function paint(inp) { const t = inp._dtxt; if (t) t.textContent = dateText(desc.get.call(inp)); inp.classList.toggle('dset', !!t?.textContent); }
+function paint(inp) { const t = inp._dtxt; if (t) t.textContent = dateText(desc.get.call(inp));
+  // По макету «Питание» дата без «г.».
+  if (t && inp.dataset.dateShort !== undefined) t.textContent = t.textContent.replace(/\sг\.$/, ''); inp.classList.toggle('dset', !!t?.textContent); }
 
 export function enhanceDate(inp) {
   if (inp._dtxt || inp.type !== 'date') return;

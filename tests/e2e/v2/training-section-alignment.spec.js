@@ -12,10 +12,9 @@ test('Programs and exercise search align with their route title at narrow and wi
   for(const width of [1680,2800,390]){
     await page.setViewportSize({width,height:900});
     const title=await page.locator('#sectionTitle').boundingBox();
-    const mode=await page.locator('#pg_mode').boundingBox();
-    const card=await page.locator('#pg_body > .pghead').boundingBox();
-    expect(Math.abs(mode.x-card.x)).toBeLessThanOrEqual(2);
-    if(width>=1024) expect(Math.abs(title.x-card.x)).toBeLessThanOrEqual(2);
+    const card=await page.locator('#pg_body .pghead').boundingBox(); // на компьютере карточка стоит в левой колонке
+    await expect(page.locator('#pg_body')).not.toContainText('undefined');
+    expect(Math.abs(title.x-card.x)).toBeLessThanOrEqual(2);
     expect(card.x+card.width).toBeLessThanOrEqual(width);
     const tops=await page.locator('#pg_body .pgkpi > div').evaluateAll(els=>els.map(e=>Math.round(e.getBoundingClientRect().top)));
     expect(new Set(tops).size).toBe(width>=1024?1:2);
@@ -24,7 +23,8 @@ test('Programs and exercise search align with their route title at narrow and wi
   await page.setViewportSize({width:1680,height:900});
   await page.evaluate(()=>location.hash='#library');
   await expect(page.locator('#lq')).toBeVisible();
-  const [title,search]=await Promise.all([page.locator('#sectionTitle').boundingBox(),page.locator('#lq').boundingBox()]);
+  // по макету поиск стоит внутри белой панели фильтров — по краю заголовка выровнена панель
+  const [title,search]=await Promise.all([page.locator('#sectionTitle').boundingBox(),page.locator('#tab-library .lfilters').boundingBox()]);
   expect(Math.abs(title.x-search.x)).toBeLessThanOrEqual(2);
   expect(search.x+search.width).toBeLessThanOrEqual(1680);
   await page.screenshot({path:info.outputPath('catalog-aligned.png')});
@@ -44,13 +44,13 @@ for(const width of [390,1680,2800]){
       await expect(page.locator('html')).toHaveAttribute('data-tab',tag);
       await expect(page.locator('#tab-'+tag+' > .wrap')).toBeVisible();
       const data=await page.evaluate(t=>{
-        const title=document.querySelector('#sectionTitle'), wrap=document.querySelector(t==='library'?'#lbar':'#tab-'+t+' > .wrap');
+        const title=document.querySelector('#sectionTitle'), wrap=document.querySelector(t==='library'?'#tab-library .lfilters':'#tab-'+t+' > .wrap');
         const r=wrap.getBoundingClientRect(), h=title.getBoundingClientRect(), style=getComputedStyle(title);
         return {left:Math.round(r.left),right:Math.round(r.right),offset:Math.round(r.left-h.left),
-          font:[style.fontFamily,style.fontSize,style.fontWeight],overflow:document.documentElement.scrollWidth-innerWidth};
+          font:[style.fontFamily,style.fontSize,style.fontWeight],overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
       },tag);
       expect(data.offset,tag).toBe(0);
-      expect(data.overflow,tag).toBe(0);
+      expect(data.overflow,tag).toBeLessThanOrEqual(0);
       values.push(data);
     }
     for (const x of values) expect(x).toEqual(values[0]);

@@ -170,6 +170,7 @@ const score = (value,max) => value==null || value==='' ||
 const cycleDayOk = d => object(d) && score(d.mood,4) && optionalText(d.note) &&
   (d.flow==null||d.flow===''||(/^[0-3]$/.test(String(d.flow))&&(typeof d.flow==='number'||typeof d.flow==='string'))) &&
   (d.sym==null||strings(d.sym));
+const weekdays = value => Array.isArray(value) && value.every(n=>Number.isInteger(n)&&n>=1&&n<=7);
 const supplementTimes = value => strings(value) && value.every(time=>['am','pm','ev'].includes(time));
 const wellDayOk = d => object(d) && score(d.mood,4) && ['sleep','energy','sore','stress'].every(k=>score(d[k],3)) && optionalText(d.note);
 function localOk(local) {
@@ -181,7 +182,7 @@ function localOk(local) {
     !cycle.periods.every(p=>dated(p.start)&&optionalDate(p.end)&&(!p.end||p.end>=p.start)))))) return false;
   if (health && (!strings(health.ids) || !optionalText(health.other))) return false;
   if (supps && (!records(supps.list) || !uniqueIds(supps.list) || !supps.list.every(s=>textFields(s,['id','name','dose','food','note']) &&
-    optionalDate(s.start) && optionalDate(s.end) && (s.times==null || supplementTimes(s.times))) ||
+    optionalDate(s.start) && optionalDate(s.end) && (s.times==null || supplementTimes(s.times)) && (s.days==null || weekdays(s.days))) ||
     ('log' in supps && !dateMap(supps.log,day=>object(day)&&Object.values(day).every(supplementTimes))))) return false;
   return true;
 }

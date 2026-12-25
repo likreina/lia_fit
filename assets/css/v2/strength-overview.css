@@ -55,16 +55,6 @@
   padding-inline:var(--s1,8px);
   cursor:pointer;
 }
-#tab-growth .ux-strength-method > summary::after {
-  content:"";
-  width:8px;
-  height:8px;
-  margin-inline-start:12px;
-  border-inline-end:1.5px solid currentcolor;
-  border-block-end:1.5px solid currentcolor;
-  transform:rotate(45deg);
-}
-#tab-growth .ux-strength-method[open] > summary::after { transform:rotate(225deg); }
 #tab-growth .ux-strength-method > summary:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
 #tab-growth .ux-strength-method > p { margin:0 var(--s1,8px) var(--s1,8px); }
 
@@ -88,7 +78,7 @@
 .ux-strength-sort-head button { min-height:44px; min-width:44px; }
 .ux-strength-sort-options { display:grid; }
 .ux-strength-sort-options button { min-height:44px; text-align:start; }
-.ux-strength-sort-options button[aria-pressed="true"] { border-color:var(--ink); font-weight:700; }
+.ux-strength-sort-options button[aria-pressed="true"] { border-color:var(--ink); font-weight:600; }
 .ux-strength-sort-sheet button:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
 @media (max-width:599px) {
   .ux-strength-sort-sheet {
@@ -106,3 +96,67 @@
 .ux-strength-comparison dl { display:grid; gap:8px; margin:0; }
 .ux-strength-comparison dl > div { display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; }
 .ux-strength-comparison dd { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0; font-variant-numeric:tabular-nums; }
+
+/* Макет «Прогресс · Силовые»: на телефоне период выбирается списком, список упражнений — отдельной карточкой. */
+#tab-growth #gper .pbl-phone, #tab-growth #gpsel { display:none; }
+@media (max-width:599px) {
+  #tab-growth .main > .panel:first-child { padding:0; border:0; background:none; }
+  #tab-growth #gper :is(.pbl,.seg2) { display:none; }
+  #appView #main #tab-growth #gper .pbl-phone { display:block; flex-basis:100%; margin:0; font-size:var(--caption); font-weight:600; text-transform:uppercase; color:var(--mute); }
+  #tab-growth #gpsel { display:block; width:100%; min-height:var(--tap); font-weight:600; background-color:var(--card); }
+  #tab-growth :is(#list,.ux-strength-method) { border-radius:var(--rl); background:var(--card); padding-inline:var(--s2); }
+  #tab-growth .ux-strength-method { margin-block-start:var(--s2); }
+}
+
+/* Макет «Силовые · упражнение»: название в карточке, блоки отдельными карточками. */
+#sectionHead.exdetail #sectionTitle { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#sectionHead.exdetail .sectionRow > #routeBack { width:auto; font-size:var(--body); color:var(--link); }
+#sectionHead.exdetail .sectionRow > #routeMore { margin-inline-start:auto; }
+body:has(#sectionHead.exdetail) #tab-growth #gprog { display:none; }
+body:has(#sectionHead.exdetail) #tab-growth #gper .pbl-phone { display:none; }
+body:has(#sectionHead.exdetail) #tab-growth .main { display:flex; flex-direction:column; }
+body:has(#sectionHead.exdetail) #tab-growth .main > .panel:first-child { order:2; }
+body:has(#sectionHead.exdetail) #tab-growth #detail .back { display:none; }
+#tab-growth #detail .serch .chips { display:grid; gap:var(--s1); }
+#tab-growth #detail .serch .chip { display:flex; align-items:center; gap:var(--s1); width:100%; min-height:var(--tap); border-radius:var(--r); background:var(--card); color:var(--ink); text-align:start; white-space:normal; }
+#tab-growth #detail .serch .chip::before { content:''; flex:none; width:18px; height:18px; box-sizing:border-box; border:2px solid var(--line); border-radius:var(--r-pill); }
+#tab-growth #detail .serch .chip[aria-pressed=true] { border-color:var(--ink); }
+#tab-growth #detail .serch .chip[aria-pressed=true]::before { border-color:var(--ink); background:var(--ink); }
+#tab-growth #detail .serch .ser-n { margin-inline-start:auto; flex:none; color:var(--mute); font-size:var(--caption); }
+#tab-growth #detail .rec-h { display:flex; justify-content:space-between; align-items:baseline; }
+#tab-growth #detail .rec-h span { color:var(--mute); font-weight:400; }
+#tab-growth #detail .ex-how > summary { min-height:var(--tap); align-content:center; cursor:pointer; }
+#tab-growth #detail .mus [data-mus], #tab-growth #detail .mus button { border:0; background:none; color:var(--link); font-weight:600; }
+#tab-growth #detail .ex-card:empty { display:none; }
+#tab-growth #detail .mus-acts { display:flex; flex-basis:100%; gap:var(--s2); }
+#tab-growth #detail .mus-acts button { padding:0; min-height:var(--tap); }
+@media (max-width:599px) {
+  body:has(#sectionHead.exdetail) #tab-growth #detail { padding:0; border:0; background:none; }
+  body:has(#sectionHead.exdetail) #tab-growth #detail .ex-card { margin-block-start:var(--s1); padding:var(--s2); border-radius:var(--rl); background:var(--card); }
+  body:has(#sectionHead.exdetail) #tab-growth #detail .ex-card > :first-child { margin-block-start:0; }
+}
+body:has(#sectionHead.exdetail) #tab-growth #detail .mchip { background:var(--card); }
+
+/* Макет 49:2: список и записи целиком на странице, без прокрутки внутри карточки; остальное открывают ссылки «… · N ›». */
+#appView #tab-growth #list { max-height:none; overflow:visible; padding-block:0; -webkit-mask:none; mask:none; }
+#appView #tab-growth .ux-strength-more { justify-self:start; min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--mute); font-weight:600; text-decoration:none; cursor:pointer; }
+#tab-growth .gfrow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
+#tab-growth .gfrow > * { width:100%; min-width:0; margin:0; }
+#tab-growth .gfrow > :first-child { grid-column:1 / -1; }
+#appView #tab-growth .gfrow :is(select,#strengthSortControl > *) { width:100%; height:auto; min-height:var(--tap,44px); padding-inline:var(--s2); border:1px solid var(--line); border-radius:var(--r); font-weight:600; font-size:var(--caption); }
+#tab-growth #strengthSortControl > button { display:flex; align-items:center; justify-content:space-between; gap:var(--s0); background:var(--card); }
+#tab-growth #strengthSortControl > button::after { content:''; flex:none; width:6px; height:6px; border:solid var(--mute); border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+#tab-growth #detail .recs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s1); }
+#tab-growth #detail .tscroll { max-height:none; overflow:visible; border:0; background:none; }
+#tab-growth #detail .tscroll:not(.allrec) .xrow { display:none; }
+#appView #tab-growth #detail :is(.acts2 button,.mus-acts button) { color:var(--act); font-weight:600; text-decoration:none; }
+@media (min-width:768px) {
+  #tab-growth #detail .tscroll :is(th,td) { height:45px; padding:0 12px 0 0; }
+  #tab-growth #detail .tscroll :is(th,td):is(.n) { text-align:start; }
+  #tab-growth #detail .tscroll :is(th,td):last-child { padding:0; text-align:end; }
+}
+@media (max-width:599px) { #tab-growth #detail .recs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1024px) { #appView #tab-growth .main { grid-template-columns:minmax(0,380fr) minmax(0,708fr); align-items:stretch; } }
+#tab-growth .gfrow:has(> select[hidden]) > #strengthSortControl { grid-column:1 / -1; }
+#tab-growth #detail > .ex-card:not(:empty) { margin-block-start:var(--s2); }
+#appView #tab-growth #detail .mus { margin:var(--s2) 0; gap:var(--s1); }

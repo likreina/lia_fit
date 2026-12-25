@@ -1,4 +1,4 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, openStrengthList} from './fixtures.js';
 
 for (const [ex, wt] of [['Болгарские выпады', 'arm'], ['Подтягивания в гравитроне', 'total']]) {
   test('F-01/F-02: запись видна в истории без ≈1ПМ — ' + ex, async ({page, repo, errors}) => {
@@ -6,6 +6,7 @@ for (const [ex, wt] of [['Болгарские выпады', 'arm'], ['Подт
     await withToken(page);
     await page.goto('/app/#growth');
     await expect(page.locator('#st')).toContainText('Сохранено');
+    await openStrengthList(page);
     await page.locator('#list .ex', {hasText: ex}).first().click();
     const row = page.locator('#detail tbody tr').filter({has: page.locator('[data-ie="w"]')});
     await expect(row.locator('td').nth(3)).toContainText('30');
@@ -32,6 +33,7 @@ test('Восстановление старой копии и повторная
   expect(repo.data.workouts).toEqual([workout]);
   expect(repo.data.profile.programs[0].days[0].items[0]).toMatchObject(assignment);
   await page.goto('/app/#growth');
+  await openStrengthList(page);
   await page.locator('#list .ex', {hasText: item.ex}).first().click();
   await expect(page.locator('#detail')).toContainText('неуточнённым числом гантелей');
 });

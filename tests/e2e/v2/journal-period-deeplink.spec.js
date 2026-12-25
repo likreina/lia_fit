@@ -45,7 +45,7 @@ async function assertDates(page){
 }
 
 for(const [width,height,lang,label] of [
-  [320,568,'ru','Фильтры'],
+  [320,568,'ru','Период журнала'],
   [390,844,'de','Filter'],
 ]){
   test('UX-05 · filtered deep links leave list and calendar interactive · '+lang,async({page,repo,errors},info)=>{
@@ -100,26 +100,19 @@ for(const [width,height,lang,label] of [
 
 test('UX-05 · width changes carry only an intentionally open period dialog',async({page,repo,errors},info)=>{
   await openDiary(page,repo,'ru',1280,800,address());
-  await expect(period(page)).toHaveJSProperty('open',true);
-  await expect(period(page).locator('#jf')).toBeVisible();
-  await page.setViewportSize({width:390,height:844});
   const trigger=period(page).locator('summary');
   await expect(trigger).toHaveAttribute('aria-haspopup','dialog');
   await expect(sheet(page)).toHaveJSProperty('open',false);
   await expect(period(page)).toHaveJSProperty('open',false);
+  await page.setViewportSize({width:390,height:844});
+  await expect(sheet(page)).toHaveJSProperty('open',false);
   await expect(row(page,false)).toBeVisible();
   await assertDates(page);
 
   await activate(trigger,info);
   await expect(sheet(page)).toHaveJSProperty('open',true);
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await expect(sheet(page).locator('#jf')).toBeFocused();
+  await sheet(page).locator('#jf').focus();
   await page.setViewportSize({width:1280,height:800});
-  await expect(sheet(page)).toHaveJSProperty('open',false);
-  await expect(period(page)).toHaveJSProperty('open',true);
-  await expect(period(page).locator('#jf')).toBeFocused();
-  await page.setViewportSize({width:390,height:844});
   await expect(sheet(page)).toHaveJSProperty('open',true);
   await expect(sheet(page).locator('#jf')).toBeFocused();
   await assertDates(page);

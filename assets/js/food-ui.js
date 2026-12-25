@@ -31,20 +31,22 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
   const formula=P.formula&&target?(()=>{
     // Show the inputs of the same calculation, without recomputing the target.
     const factor=(+C.PR().act||1.375).toLocaleString(locale(),{maximumFractionDigits:4});
-    const terms=[translateTemplate('Основной обмен · {0} × {1}',P.bmr.toLocaleString(locale(),{maximumFractionDigits:2}),factor)];
-    if(P.delta)terms.push(translateTemplate('С учётом цели · {0} ккал',(P.delta<0?'−':'+')+C.kc(Math.abs(P.delta))));
-    if(addB&&burn)terms.push(translateTemplate('Тренировки: +{0} ккал',C.kc(burn)));
-    return `<div class="fcalc note" translate="no"><p>${esc(translateTemplate('Расчёт: {0}',tr(FORMULAS[P.formula])))}</p><p>${esc(terms.join(' · '))}</p></div>`;
+    const terms=[translateTemplate('Основной обмен {0} × {1}',C.kc(P.bmr),factor)];
+    if(P.delta)terms.push(translateTemplate('с учётом цели {0} ккал',(P.delta<0?'−':'+')+C.kc(Math.abs(P.delta))));
+    if(addB&&burn)terms.push(translateTemplate('тренировки +{0} ккал',C.kc(burn)));
+    return `<p class="fcalc note" translate="no">${esc(translateTemplate('Расчёт: {0}',tr(FORMULAS[P.formula])))}. ${esc(terms.join(', '))}.</p>`;
   })():'';
-  const intake=t.n
-    ?`<div class="fkc"><span class="note">Съедено</span><b>${C.kc(t.kcal)}</b><span class="note" translate="no">${esc(calorieTargetCaption(target?C.kc(target):null))}</span></div>`
-    :target?`<div class="fkc"><b translate="no">${esc(calorieAmount(C.kc(target)))}</b></div>`:'';
-  C.setHTML($('#fsum'),`<div class="fsh"><span class="note" translate="no">${esc(dailyGoalCaption(P.target?GOALS[C.PR().goal]:null))}</span><button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>${intake}
-    ${!t.n?`<p class="fleft" translate="no">${esc(text('За этот день нет записей о еде'))}</p>`:target?bar(t.kcal,target,t.kcal>target*1.05?'over':'')+`<p class="fleft ${left<0?'down':''}" translate="no">${esc(translateTemplate(left>=0?'Осталось {0} ккал':'Больше нормы на {0} ккал',C.kc(Math.abs(left))))}</p>`:'<p class="note">Задай цель кнопкой настроек справа, чтобы видеть норму и остаток.</p>'}
+  const intake=target
+    ?`<div class="fkc"><b>${C.kc(t.kcal)}</b><span class="note" translate="no">${esc(calorieTargetCaption(C.kc(target)))}</span></div>`
+    :t.n?`<div class="fkc"><b>${C.kc(t.kcal)}</b><span class="note" translate="no">${esc(calorieTargetCaption(null))}</span></div>`:'';
+  const gear=target?'':'<button type="button" class="ghost ic fgear" id="fgear" aria-label="Цель и норма калорий"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>';
+  const macros=t.n||target?`<div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b translate="no">${esc(target&&m?translateTemplate('{0} из {1} г',Math.round(v),Math.round(m)):translateTemplate('{0} г',Math.round(v)))}</b>${target&&m?bar(v,m):''}</div>`).join('')}</div>`:'';
+  C.setHTML($('#fsum'),`<div class="fsh"><span class="note" translate="no">${esc(dailyGoalCaption(P.target?GOALS[C.PR().goal]:null))}</span>${gear}</div>${intake}
+    ${target?bar(t.kcal,target,t.kcal>target*1.05?'over':''):''}${macros}
+    ${!t.n?`<p class="fleft" translate="no">${esc(text('За этот день нет записей о еде'))}.</p>`:target?`<p class="fleft ${left<0?'down':''}" translate="no">${esc(translateTemplate(left>=0?'Осталось {0} ккал':'Больше нормы на {0} ккал',C.kc(Math.abs(left))))}</p>`:'<p class="note">Задай цель кнопкой настроек справа, чтобы видеть норму и остаток.</p>'}
     ${formula}
     ${burn?`<p class="fburn">Расход на тренировках: <b>${C.kc(burn)} ккал</b> <label class="fdonly"><input type="checkbox" id="fburn" ${addB?'checked':''}> добавлять к норме</label></p>`:''}
-    ${t.u?`<p class="note flag fnod">⚠ БЖУ нет данных у ${t.u} ${plural(t.u,'продукта','продуктов','продуктов')} — белки, жиры и углеводы ниже занижены.</p>`:''}
-    ${t.n?`<div class="fmac">${[['Белки',t.p,P.protein],['Жиры',t.f,P.fat],['Углеводы',t.c,P.carbs]].map(([n,v,m])=>`<div><span>${n}</span><b>${Math.round(v)}${m?` / ${Math.round(m)}`:''} г</b>${m?bar(v,m):''}</div>`).join('')}</div>`:''}`);
+    ${t.u?`<p class="note flag fnod">⚠ БЖУ нет данных у ${t.u} ${plural(t.u,'продукта','продуктов','продуктов')} — белки, жиры и углеводы ниже занижены.</p>`:''}`);
   syncFoodTargetButton($('#fsum'),$('#fgoal'));
   const waterCard=$('#fwater'),waterFocus=waterCard.contains(document.activeElement)?document.activeElement.dataset:null;
   const waterTarget=waterNorm(num(C.PR().w)||C.lastBW(),C.trainedOn(fDay));
@@ -58,7 +60,7 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     (candidate||waterCard.querySelector('button[aria-pressed="false"],button[aria-pressed="mixed"]')||waterCard).focus({preventScroll:true});
   }
   C.setHTML($('#fmeals'),MEALS.map(([k,n])=>{const L=C.FD().filter(e=>e.date===fDay&&e.meal===k),sum=L.reduce((s,e)=>s+entryTotals(e).kcal,0);
-    return `<section class="fmeal"><div class="fmh"><h3>${n}</h3><span class="note">${L.length?C.kc(sum)+' ккал':text('Нет записей')}</span><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map((e,i)=>{const x=entryTotals(e),rowId=`food-entry-${k}-${i}`;
+    return `<section class="fmeal"><div class="fmh"><div class="fmt"><h3>${n}</h3><span class="note">${L.length?C.kc(sum)+' ккал':text('Нет записей')}</span></div><button type="button" class="ghost ic" data-fadd="${k}" aria-label="Добавить: ${esc(n)}">+</button></div>${L.length?`<ul>${L.map((e,i)=>{const x=entryTotals(e),rowId=`food-entry-${k}-${i}`;
       return `<li><button type="button" class="lnk ux-food-entry" data-fe="${esc(e.id)}" aria-labelledby="${rowId}-name" aria-describedby="${rowId}-facts">
         <span id="${rowId}-name" class="ux-food-entry-name">${esc(e.name||'Без названия')}</span>
         <span id="${rowId}-facts" class="ux-food-entry-facts">${e.g?esc(fmt(e.g))+' г · ':''}${C.kc(x.kcal)} ккал${x.u?' · <small class="fnod">БЖУ нет данных</small>':''}</span>
@@ -73,10 +75,14 @@ export function renderFood(){if(!C)return;renderRecipes();renderPicks();
     ${S.balance!=null?`<div><span>${S.balance===0?'Баланс':S.balance<0?'Дефицит':'Профицит'} за период</span><b>${C.kc(Math.abs(S.balance))} ккал</b>${S.balance!==0?`<small>≈ ${fmt(Math.round(Math.abs(S.fatKg)*100)/100)} кг жира ${S.balance<0?'сожжено':'набрано'}</small>`:''}</div>`:''}
     <div><span>Вес по замерам</span><b>${wc?`${wc.kg>0?'+':wc.kg<0?'−':''}${esc(fmt(Math.abs(Math.round(wc.kg*10)/10)))} кг`:'—'}</b><small>${wc?`${esc(dShort(wc.from.date))} → ${esc(dShort(wc.to.date))}`:'нужно 2 замера в периоде'}</small></div>
     <div><span>Норма воды</span><b>${wdays} из ${fPer} дн.</b><small>дней с выполненной целью по воде</small></div>
-  </div><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь еду, чтобы увидеть калории и БЖУ по дням.</p></div>');
+  </div><details class="fp-how"><summary>Как это считается</summary><p class="note fp7700">1 кг жира ≈ ${C.kc(KCAL_PER_KG_FAT)} ккал: чтобы сбросить 1 кг жира, нужен суммарный дефицит около ${C.kc(KCAL_PER_KG_FAT)} ккал — например, 500 ккал в день ≈ 15 дней. Вес на весах меняется и от воды, поэтому сравнивай тренд за 2–4 недели.</p></details>`:'<div class="fempty"><b>Пока нет данных о питании</b><p class="note">Добавь еду, чтобы увидеть калории и БЖУ по дням.</p></div>');
   kcalChart($('#fch'),S.days,target);
   // цель и норма
   renderGoal(P);
+  // Подзаголовок на компьютере: день и была ли тренировка.
+  const day=new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(fDay+'T00:00:00Z'));
+  $('#foodSub').textContent=day.charAt(0).toLocaleUpperCase(locale())+day.slice(1)+(C.trainedOn(fDay)?' · '+tr('день тренировки'):'');
+  $('#ftoday').setAttribute('aria-pressed',String(fDay===C.today()));
 }
 function kcalChart(svg,days,target){
   const draw=()=>{const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
@@ -209,13 +215,15 @@ function setupFoodEditor(){
     const copy=editText();
     form.classList.toggle('fd-is-edit',!!e);
     $('#fdv').classList.toggle('ds',!!e);
-    actions.hidden=!e;
+    // По макету приём пищи — переключателем: у новой записи сверху, при изменении — над итогом.
+    form.classList.toggle('fd-new',!e);actions.hidden=false;
+    if(e)$('#fd_tot').before(actions);else form.querySelector('.fdtop').before(actions);
+    label.textContent=copy.meal;
+    for(const [i,b] of [...group.children].entries())b.textContent=copy.meals[i];
+    selectMeal();
     if(e){
       save.after(cancel);footer.append(remove);
       title.textContent=e.name||copy.untitled;heading.replaceChildren(title);
-      label.textContent=copy.meal;
-      for(const [i,b] of [...group.children].entries())b.textContent=copy.meals[i];
-      selectMeal();
     }else{
       save.before(cancel);footer.prepend(remove);heading.textContent='Добавить еду';
     }
@@ -233,9 +241,14 @@ export function initFood(ctx){C=ctx;fDay=C.today();showFoodEditor=setupFoodEdito
 const head=$('#tab-food .fhead'),week=document.createElement('div');
 week.id='uxFoodWeek';week.className='ds ux-food-week';week.setAttribute('role','group');week.setAttribute('aria-label',text('Дни недели'));
 head.after(week);
-const meals=document.createElement('div');meals.className='ux-food-log';
-$('#faddm').before(meals);meals.append($('#faddm'),$('#fmeals'));
-head.parentElement.classList.add('ux-nutrition');
+const box=(cls,...nodes)=>{const el=document.createElement('div');el.className=cls;el.append(...nodes);return el};
+// По макету: дата и неделя — один блок, кнопка «+ Добавить еду» внутри карточки дневной цели.
+const root=head.parentElement,meals=box('ux-food-log'),title=document.createElement('h3');
+title.textContent=text('Приёмы пищи');meals.append(title,$('#fmeals'));
+root.append(box('fdcard',head,week),box('fmain',box('fcard',$('#fsum'),$('#faddm')),meals),box('fside',$('#fwater'),$('#fgoal'),$('#tab-food .fper')));
+root.classList.add('ux-nutrition');
+$('#foodAddHead').addEventListener('click',()=>$('#faddm').click());
+$('#recipeAddHead').addEventListener('click',()=>$('#frec [data-rnew]')?.click());
 week.addEventListener('click',e=>{const button=e.target.closest('button[data-food-date]');if(!button)return;fDay=button.dataset.foodDate;renderFood()});
 week.addEventListener('focusin',e=>{const chip=e.target.closest('button[data-food-date]');if(!chip)return;requestAnimationFrame(()=>{
   if(document.activeElement!==chip||!chip.matches(':focus-visible')||week.scrollWidth<=week.clientWidth)return;
@@ -261,7 +274,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();
   if(!C.change({t:'prof',p}))return;pFilled=false;C.receipt('Цель сохранена')});
 $('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
 $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});
-$('#fprev').onclick=()=>{fDay=addDays(fDay,-1);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,1);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
+$('#fprev').onclick=()=>{fDay=addDays(fDay,-7);renderFood()};$('#fnext').onclick=()=>{fDay=addDays(fDay,7);renderFood()};$('#ftoday').onclick=()=>{fDay=C.today();renderFood()};
 $('#fwater').classList.add('ds');
 $('#fwater').addEventListener('click',event=>{
   const button=event.target.closest('button[data-wa],button[data-water-delta]');if(!button)return;

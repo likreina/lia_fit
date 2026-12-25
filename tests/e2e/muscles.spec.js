@@ -1,13 +1,13 @@
-import {test, expect, withToken} from './fixtures.js';
+import {test, expect, withToken, chooseMuscles, openStrengthList} from './fixtures.js';
 
 test.describe('вкладка «Мышцы»', () => {
   test('показывает рабочие подходы по мышцам за период (килограммы второй цифрой) и график по неделям', async ({page, repo, errors}) => {
     await page.goto('/app/#muscles');
     await expect(page.locator('#tab-muscles')).toBeVisible();
     await expect(page.locator('#mlist .mrow')).toHaveCount(17);
-    await page.locator('#mper [data-per=all]').click();
-    await expect(page.locator('#mper [data-per=all]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#msum')).toContainText('Рабочих подходов за всё время');
+    await chooseMuscles(page, 'all');
+    await expect(page.locator('#mper [data-per=all]')).toHaveAttribute('aria-pressed', 'true'); // на телефоне вместо кнопок список
+    await expect(page.locator('#msum')).toContainText('рабочих подходов за всё время');
     const first = page.locator('#mlist .mrow').first();
     await expect(first.locator('.mv')).toHaveText(/подход/);
     await page.locator('#mlist .mrow', {hasText: 'Большая ягодичная'}).click();
@@ -19,7 +19,7 @@ test.describe('вкладка «Мышцы»', () => {
 
   test('из списка упражнений мышцы можно перейти к упражнению', async ({page, repo, errors}) => {
     await page.goto('/app/#muscles');
-    await page.locator('#mper [data-per=all]').click();
+    await chooseMuscles(page, 'all');
     const link = page.locator('#mdetail [data-goex]').first();
     const name = await link.textContent();
     await link.click();
@@ -31,6 +31,7 @@ test.describe('вкладка «Мышцы»', () => {
     await withToken(page);
     await page.goto('/app/#growth');
     await expect(page.locator('#st')).toContainText('Сохранено');
+    await openStrengthList(page);
     await page.locator('#list .ex', {hasText: 'Ягодичный мост'}).first().click();
     await expect(page.locator('#detail .mus .mchip').first()).toContainText('Большая ягодичная');
     await page.locator('#detail [data-mued]').click();
@@ -40,6 +41,7 @@ test.describe('вкладка «Мышцы»', () => {
     await expect(page.locator('#msumv')).toContainText('не хватает 20%');
     await page.locator('#mform button[type=submit]').click();
     await expect(page.locator('#merr')).toContainText('В сумме должно быть 100');
+    await page.locator('#mrows .mv-all').click(); // по макету мышцы без доли свёрнуты
     await page.locator('#mrows [data-mk=gmed]').fill('20');
     await page.locator('#mform button[type=submit]').click();
     await expect(page.locator('#mv')).toBeHidden();
