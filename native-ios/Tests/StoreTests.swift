@@ -41,4 +41,36 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(target.isDemo)
         XCTAssertFalse(target.progress.isEmpty)
     }
+
+    func testFoodAndBodySurviveRestart() throws {
+        let folder = try folder()
+        let store = Store(folder: folder)
+        XCTAssertNil(store.error)
+        let option = try XCTUnwrap(store.foodOptions("гречка").first)
+        XCTAssertTrue(store.addFood(meal: "lunch", option: option, grams: 150))
+        store.setWater(500)
+        XCTAssertTrue(store.addBody(w: "61,4", waist: "70", hips: "", thigh: ""))
+
+        let reopened = Store(folder: folder)
+        let lunch = try XCTUnwrap(reopened.food?.meals.first { $0.key == "lunch" })
+        XCTAssertEqual(lunch.items.count, 1)
+        XCTAssertEqual(lunch.items[0].kcal, Int((option.k100 * 1.5).rounded()))
+        XCTAssertEqual(reopened.food?.water, 500)
+        XCTAssertEqual(reopened.body?.rows.first?.text, "Вес 61,4 кг · Талия 70 см")
+
+        reopened.removeFood(lunch.items[0].id)
+        reopened.removeBody(try XCTUnwrap(reopened.body?.rows.first?.id))
+        let cleared = Store(folder: folder)
+        XCTAssertEqual(cleared.food?.totals.count, 0)
+        XCTAssertEqual(cleared.body?.rows.count, 0)
+    }
+
+    func testDemoFoodIsNotWrittenToPhone() throws {
+        let folder = try folder()
+        let store = Store(folder: folder)
+        store.showDemo()
+        let option = try XCTUnwrap(store.foodOptions("").first)
+        XCTAssertTrue(store.addFood(meal: "snack", option: option, grams: 100))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appending(path: "data.json").path))
+    }
 }

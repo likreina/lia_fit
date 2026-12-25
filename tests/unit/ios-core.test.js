@@ -56,3 +56,41 @@ test('iPhone: пустая тренировка не сохраняется, п�
   assert.equal(back.programs, 1);
   assert.equal(call('journal', back.data).length, data.workouts.length);
 });
+
+test('iPhone: питание — день, норма, добавление и удаление записи, вода', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const day = call('food', data, {date: '2026-12-25'});
+  assert.equal(day.meals.length, 4);
+  assert.equal(day.totals.count, day.meals.reduce((n, m) => n + m.items.length, 0));
+  const hits = call('foodSearch', data, {q: 'гречка'});
+  assert.ok(hits.length >= 1 && hits.every(h => h.name.toLowerCase().includes('гречка')));
+  const pick = hits[0];
+  const added = call('addFood', data, {date: '2026-12-25', meal: 'lunch', name: pick.name, g: 200, k100: pick.k100, p100: pick.p100, f100: pick.f100, c100: pick.c100, now: 1800000000000});
+  const after = call('food', added.data, {date: '2026-12-25'});
+  assert.equal(after.totals.count, day.totals.count + 1);
+  assert.ok(Math.abs(after.totals.kcal - (day.totals.kcal + pick.k100 * 2)) <= 1);
+  assert.ok(after.meals.find(m => m.key === 'lunch').items.some(i => i.id === added.id && i.kcal === Math.round(pick.k100 * 2)));
+  const removed = call('removeFood', added.data, {id: added.id});
+  assert.equal(call('food', removed.data, {date: '2026-12-25'}).totals.count, day.totals.count);
+  assert.throws(() => call('addFood', data, {date: '2026-12-25', meal: 'lunch', name: 'x', g: 0, k100: 100}), /граммах/);
+  const watered = call('setWater', data, {date: '2026-12-25', ml: 1500});
+  assert.equal(call('food', watered.data, {date: '2026-12-25'}).water, 1500);
+});
+
+test('iPhone: замеры — запись, список и удаление', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const before = call('body', data, {today: '2026-12-25'});
+  const added = call('addBody', data, {date: '2026-12-25', w: '61,4', waist: '70', now: 1800000000000});
+  const m = added.data.body.find(x => x.id === added.id);
+  assert.equal(m.w, 61.4);
+  assert.equal(m.waist, 70);
+  assert.equal(m.hips, null);
+  const after = call('body', added.data, {today: '2026-12-25'});
+  assert.equal(after.rows.length, before.rows.length + 1);
+  assert.equal(after.rows[0].id, added.id);
+  assert.match(after.rows[0].text, /Вес 61,4 кг · Талия 70 см/);
+  assert.throws(() => call('addBody', data, {date: '2026-12-25', now: 1}), /хотя бы один/);
+  assert.equal(call('body', call('removeBody', added.data, {id: added.id}).data, {today: '2026-12-25'}).rows.length, before.rows.length);
+});

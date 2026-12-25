@@ -104,3 +104,32 @@ struct ProgressRow: Codable, Identifiable {
     let points: [Point]
     var id: String { key }
 }
+
+struct FoodItem: Codable, Identifiable, Hashable { let id: String; let name: String; let kcal: Int; let text: String }
+struct FoodMeal: Codable, Identifiable, Hashable { let key: String; let title: String; let kcal: Int; let items: [FoodItem]; var id: String { key } }
+struct Macros: Codable, Hashable { let kcal: Int; let p: Int; let f: Int; let c: Int }
+struct FoodDay: Codable {
+    struct Totals: Codable { let kcal: Int; let p: Int; let f: Int; let c: Int; let count: Int; let unknown: Int }
+    let date: String
+    let title: String
+    let totals: Totals
+    let target: Macros?
+    let water: Int
+    let meals: [FoodMeal]
+}
+struct FoodOption: Codable, Hashable, Identifiable {
+    let name: String
+    let k100: Double
+    let p100: Double?
+    let f100: Double?
+    let c100: Double?
+    let g: Double?
+    var id: String { name }
+}
+struct BodyInfo: Codable {
+    struct Change: Codable { let kg: Double; let from: String; let to: String }
+    struct Row: Codable, Identifiable, Hashable { let id: String; let date: String; let title: String; let text: String }
+    let change: Change?
+    let weights: [ProgressRow.Point]
+    let rows: [Row]
+}

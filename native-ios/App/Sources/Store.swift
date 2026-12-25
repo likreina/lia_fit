@@ -7,6 +7,10 @@ final class Store {
     private(set) var today: TodayInfo?
     private(set) var journal: [JournalRow] = []
     private(set) var progress: [ProgressRow] = []
+    private(set) var food: FoodDay?
+    private(set) var body: BodyInfo?
+    /// День, который открыт в «Питании»
+    var foodDate = Store.day() { didSet { refresh() } }
     var session: Session? { didSet { saveDraft() } }
     var error: String?
     /// Пример на выдуманных данных: ничего не записывается на телефон.
@@ -47,6 +51,8 @@ final class Store {
             today = try core.get(TodayInfo.self, "today", data: data, args: ["today": Store.day()])
             journal = try core.get([JournalRow].self, "journal", data: data)
             progress = try core.get([ProgressRow].self, "progress", data: data)
+            food = try core.get(FoodDay.self, "food", data: data, args: ["date": foodDate])
+            body = try core.get(BodyInfo.self, "body", data: data, args: ["today": Store.day()])
         }
     }
 
@@ -122,6 +128,47 @@ final class Store {
         }
         return url
     }
+
+    // MARK: Питание и замеры — записи меняют расчёты сайта
+
+    func foodOptions(_ query: String) -> [FoodOption] {
+        (try? core?.get([FoodOption].self, "foodSearch", data: data, args: ["q": query])) ?? []
+    }
+
+    /// true — запись добавлена в дневник.
+    @discardableResult
+    func addFood(meal: String, option: FoodOption, grams: Double) -> Bool {
+        var args: [String: Any] = ["date": foodDate, "meal": meal, "name": option.name, "g": grams, "k100": option.k100, "now": now()]
+        if let v = option.p100 { args["p100"] = v }
+        if let v = option.f100 { args["f100"] = v }
+        if let v = option.c100 { args["c100"] = v }
+        return apply("addFood", args)
+    }
+
+    func removeFood(_ id: String) { apply("removeFood", ["id": id]) }
+
+    func setWater(_ ml: Int) { apply("setWater", ["date": foodDate, "ml": ml]) }
+
+    /// Поля — как ввёл человек («61,4»), разбор чисел делают расчёты сайта.
+    @discardableResult
+    func addBody(w: String, waist: String, hips: String, thigh: String) -> Bool {
+        apply("addBody", ["date": Store.day(), "w": w, "waist": waist, "hips": hips, "thigh": thigh, "now": now()])
+    }
+
+    func removeBody(_ id: String) { apply("removeBody", ["id": id]) }
+
+    @discardableResult
+    private func apply(_ method: String, _ args: [String: Any]) -> Bool {
+        var done = false
+        attempt { core in
+            try write(try core.change(method, data: data, args: args).data)
+            done = true
+        }
+        if done { refresh() }
+        return done
+    }
+
+    private func now() -> Int { Int(Date.now.timeIntervalSince1970 * 1000) }
 
     func showDemo() {
         attempt { core in

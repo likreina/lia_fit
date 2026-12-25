@@ -6,6 +6,8 @@ struct StrebivoApp: App {
     @State private var rest = RestTimer()
     @State private var tab: String
     @State private var workout: Bool
+    @State private var welcome: Bool
+    private let profilePath: [String]
 
     init() {
         // Аргументы запуска нужны только снимкам экранов на сборке: -demo -screen workout
@@ -18,8 +20,15 @@ struct StrebivoApp: App {
             if store.session?.exercises.isEmpty == false { store.session?.exercises[0].sets[0].done = true }
         }
         _store = State(initialValue: store)
-        _tab = State(initialValue: screen == "journal" || screen == "progress" || screen == "settings" ? screen! : "today")
+        switch screen {
+        case "journal", "progress", "food": _tab = State(initialValue: screen!)
+        case "profile", "body", "settings": _tab = State(initialValue: "profile")
+        default: _tab = State(initialValue: "today")
+        }
+        profilePath = screen == "body" || screen == "settings" ? [screen!] : []
         _workout = State(initialValue: screen == "workout" && store.session != nil)
+        // Мини-лендинг — когда дневник пуст и пример не открыт (и для снимка -screen welcome)
+        _welcome = State(initialValue: screen == "welcome" || (screen == nil && store.isEmpty && !store.isDemo && store.session == nil))
     }
 
     var body: some Scene {
@@ -29,13 +38,16 @@ struct StrebivoApp: App {
                     .tabItem { Label("Сегодня", systemImage: "house") }.tag("today")
                 JournalView()
                     .tabItem { Label("Журнал", systemImage: "list.bullet") }.tag("journal")
+                FoodView()
+                    .tabItem { Label("Питание", systemImage: "fork.knife") }.tag("food")
                 ProgressScreen()
                     .tabItem { Label("Прогресс", systemImage: "chart.line.uptrend.xyaxis") }.tag("progress")
-                SettingsView()
-                    .tabItem { Label("Настройки", systemImage: "gearshape") }.tag("settings")
+                ProfileView(path: profilePath)
+                    .tabItem { Label("Профиль", systemImage: "person") }.tag("profile")
             }
             .tint(.action)
             .fullScreenCover(isPresented: $workout) { WorkoutView(shown: $workout) }
+            .fullScreenCover(isPresented: $welcome) { WelcomeView(shown: $welcome) }
             .alert("Ошибка", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
                 Button("Понятно", role: .cancel) {}
             } message: {

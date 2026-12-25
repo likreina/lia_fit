@@ -16,7 +16,7 @@ jobs:
   ios:
     name: Тесты, снимки и IPA
     runs-on: macos-26-intel  # в очереди на arm64 задачи отменялись, не дождавшись машины
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,13 +26,24 @@ jobs:
           node-version: 24
       - run: npm ci && node native-ios/build-core.mjs
       - run: brew install xcodegen && cd native-ios && xcodegen generate
-      - name: Симулятор
+      - name: Симуляторы
         run: |
           set -euo pipefail
-          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for k in sorted(d) if "iOS-26" in k for x in d[k] if x["name"].startswith("iPhone")][-1])')
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid"
+          # малый iPhone (обычная модель без Pro, Plus, Max и Air) и самый большой (Pro Max)
+          xcrun simctl list devices available -j > devices.json
+          pick() { python3 -c '
+          import json,sys
+          d=json.load(open("devices.json"))["devices"]
+          phones=[x for k in sorted(d) if "iOS-26" in k for x in d[k] if x["name"].startswith("iPhone")]
+          big=[x for x in phones if "Pro Max" in x["name"]]
+          small=[x for x in phones if not any(w in x["name"] for w in ("Pro","Plus","Max","Air"))]
+          x=(big if sys.argv[1]=="big" else small or phones)[-1]
+          print(x["udid"], x["name"].replace(" ","_"))' "$1"; }
+          read -r big big_name <<< "$(pick big)"
+          read -r small small_name <<< "$(pick small)"
+          echo "Большой: $big_name, малый: $small_name"
+          { echo "UDID=$big"; echo "BIG=$big"; echo "SMALL=$small"; echo "BIG_NAME=$big_name"; echo "SMALL_NAME=$small_name"; } >> "$GITHUB_ENV"
+          for u in "$big" "$small"; do xcrun simctl boot "$u"; xcrun simctl bootstatus "$u"; done
       - name: Тесты
         working-directory: native-ios
         run: xcodebuild -project Strebivo.xcodeproj -scheme Strebivo -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO test
@@ -40,14 +51,18 @@ jobs:
         working-directory: native-ios
         run: |
           set -euo pipefail
-          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Strebivo.app
           mkdir screens
-          for look in light dark; do
-            xcrun simctl ui "$UDID" appearance "$look"
-            for screen in today workout journal progress settings; do
-              xcrun simctl launch --terminate-running-process "$UDID" com.strebivo.ios -demo -screen "$screen"
-              sleep 6
-              xcrun simctl io "$UDID" screenshot "screens/$screen-$look.png"
+          for size in big small; do
+            if [ "$size" = big ]; then udid=$BIG; else udid=$SMALL; fi
+            xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Strebivo.app
+            for look in light dark; do
+              xcrun simctl ui "$udid" appearance "$look"
+              for screen in welcome today workout journal food body progress settings; do
+                if [ "$screen" = welcome ]; then demo=""; else demo="-demo"; fi
+                xcrun simctl launch --terminate-running-process "$udid" com.strebivo.ios $demo -screen "$screen"
+                sleep 6
+                xcrun simctl io "$udid" screenshot "screens/$size-$screen-$look.png"
+              done
             done
           done
       # Уменьшенные копии в журнале: их можно посмотреть там, где артефакты не скачиваются

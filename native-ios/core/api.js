@@ -8,6 +8,8 @@ import {CATALOG} from '../../assets/js/catalog.js';
 import {newWorkoutItem} from '../../assets/js/workout-patch.js';
 import {readBackup} from '../../assets/js/backup-restore.js';
 import {demoData} from '../../assets/js/demo.js';
+import {FOODS, MEALS, dayTotals, entryTotals, weightChange} from '../../assets/js/nutrition.js';
+import {createNutritionContext} from '../../assets/js/v2/nutrition-context.js';
 
 const KEYS = ['workouts', 'body', 'muscles', 'machines', 'profile', 'food', 'water', 'local'];
 export const emptyData = () => ({v: 2, workouts: [], body: [], muscles: {}, machines: [], profile: {}, food: [], water: {}});
@@ -173,7 +175,88 @@ export const exportBackup = data => ({text: JSON.stringify(Object.fromEntries([[
 export const demo = (data, {today: date}) => ({data: {v: 2, ...demoData('ru', new Date(date + 'T12:00:00'))}});
 export const empty = () => ({data: emptyData()});
 
-const API = {today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty};
+
+// ── Питание: те же записи food и формулы нормы, что на сайте (nutrition.js, nutrition-context.js) ──
+const r0 = v => Math.round(v);
+const r1 = v => Math.round(v * 10) / 10;
+const stamp = now => Number(now || Date.now()).toString(36);
+
+export function food(data, {date}) {
+  const F = data.food || [], t = dayTotals(F, date);
+  const ctx = createNutritionContext({getBody: () => data.body || [], getProfile: () => data.profile || {}, today: () => date});
+  const pl = ctx.nutPlan();
+  return {
+    date, title: dLong(date),
+    totals: {kcal: r0(t.kcal), p: r0(t.p), f: r0(t.f), c: r0(t.c), count: t.n, unknown: t.u},
+    target: pl.formula ? {kcal: r0(pl.target), p: r0(pl.protein), f: r0(pl.fat), c: r0(pl.carbs)} : null,
+    water: (data.water || {})[date] || 0,
+    meals: MEALS.map(([key, title]) => {
+      const items = F.filter(e => e.date === date && (e.meal || 'snack') === key).map(e => {
+        const x = entryTotals(e);
+        return {id: e.id, name: e.name || 'Без названия', kcal: r0(x.kcal),
+          text: [e.g > 0 ? `${fmt(e.g)} г` : null, x.u ? 'БЖУ нет данных' : `Б ${r1(x.p)} · Ж ${r1(x.f)} · У ${r1(x.c)}`].filter(Boolean).join(' · ')};
+      });
+      return {key, title, kcal: r0(items.reduce((n, i) => n + i.kcal, 0)), items};
+    }),
+  };
+}
+
+// Подсказки продуктов: сначала то, что человек уже записывал, потом встроенная база
+export function foodSearch(data, {q}) {
+  const query = String(q || '').trim().toLowerCase();
+  const mine = [...(data.food || [])].reverse().filter(e => e.k100 != null)
+    .map(e => ({name: e.name, k100: e.k100, p100: e.p100 ?? null, f100: e.f100 ?? null, c100: e.c100 ?? null, g: e.g || null}));
+  const base = FOODS.map(([name, k100, p100, f100, c100]) => ({name, k100, p100, f100, c100, g: null}));
+  const seen = new Set(), out = [];
+  for (const f of [...mine, ...base]) {
+    const key = f.name.toLowerCase();
+    if (seen.has(key) || (query && !key.includes(query))) continue;
+    seen.add(key); out.push(f);
+    if (out.length >= 30) break;
+  }
+  return out;
+}
+
+export function addFood(data, {date, meal, name, g, k100, p100, f100, c100, now}) {
+  const grams = Number(g);
+  if (!String(name || '').trim()) throw new Error('Нужно название продукта');
+  if (!(grams > 0)) throw new Error('Нужен вес порции в граммах');
+  if (!(Number(k100) >= 0)) throw new Error('Нужны калории на 100 г');
+  const e = {id: `f-${date}-${stamp(now)}`, date, meal: MEALS.some(([k]) => k === meal) ? meal : 'snack', name: String(name).trim(), g: grams,
+    k100: Number(k100), p100: p100 == null ? null : Number(p100), f100: f100 == null ? null : Number(f100), c100: c100 == null ? null : Number(c100)};
+  return {data: applyOps(data, [{t: 'fup', e}]), id: e.id};
+}
+export const removeFood = (data, {id}) => ({data: applyOps(data, [{t: 'fdel', id}])});
+export function setWater(data, {date, ml}) {
+  return {data: applyOps(data, [{t: 'wat', date, ml: Math.max(0, Math.round(Number(ml) || 0))}])};
+}
+
+// ── Замеры: записи body, как в разделе «Замеры» сайта (body-ui.js) ──
+const BODY_FIELDS = [['w', 'Вес', 'кг'], ['waist', 'Талия', 'см'], ['hips', 'Бёдра', 'см'], ['thigh', 'Бедро', 'см']];
+
+export function body(data, {today: date}) {
+  const L = [...(data.body || [])].sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
+  const from = new Date(date + 'T12:00:00Z'); from.setUTCDate(from.getUTCDate() - 30);
+  const ch = weightChange(data.body || [], from.toISOString().slice(0, 10), date);
+  return {
+    change: ch ? {kg: r1(ch.kg), from: dShort(ch.from.date), to: dShort(ch.to.date)} : null,
+    weights: L.filter(m => m.w > 0).slice(0, 60).reverse().map(m => ({date: m.date, value: m.w})),
+    rows: L.map(m => ({id: m.id, date: m.date, title: dLong(m.date),
+      text: BODY_FIELDS.filter(([k]) => m[k] != null && m[k] !== '').map(([k, n, u]) => `${n} ${fmt(m[k])} ${u}`).join(' · ') || 'без замеров'})),
+  };
+}
+
+export function addBody(data, {date, w, waist, hips, thigh, now}) {
+  const m = {id: `m-${date}-${stamp(now)}`, date};
+  const vals = {w, waist, hips, thigh};
+  for (const [k] of BODY_FIELDS) { const n = num(vals[k]); m[k] = n != null && n > 0 ? n : null; }
+  if (BODY_FIELDS.every(([k]) => m[k] == null)) throw new Error('Нужен хотя бы один замер');
+  return {data: applyOps(data, [{t: 'bup', m}]), id: m.id};
+}
+export const removeBody = (data, {id}) => ({data: applyOps(data, [{t: 'bdel', id}])});
+
+const API = {today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
+  food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {
   const data = {...emptyData(), ...(dataJson ? JSON.parse(dataJson) : {})};
