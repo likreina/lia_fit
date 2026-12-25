@@ -1,0 +1,45 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct SettingsView: View {
+    @Environment(Store.self) private var store
+    @Environment(RestTimer.self) private var rest
+    @State private var importing = false
+    @State private var confirming = false
+    @State private var backup: URL?
+
+    var body: some View {
+        @Bindable var rest = rest
+        NavigationStack {
+            Page {
+                if store.isDemo { DemoBanner() }
+                Card {
+                    Text("Отдых между подходами").font(.headline)
+                    Stepper("\(rest.seconds) с", value: $rest.seconds, in: 15...600, step: 15)
+                }
+                Card {
+                    Text("Дневник").font(.headline)
+                    Text("Копия того же формата, что на сайте.").font(.footnote).foregroundStyle(Color.mute)
+                    if let backup {
+                        ShareLink(item: backup) { Text("Отправить файл копии") }.buttonStyle(PrimaryButton())
+                    } else {
+                        Button("Сделать копию") { backup = store.backupFile() }.buttonStyle(SecondaryButton())
+                    }
+                    Button("Загрузить копию") { confirming = true }.buttonStyle(SecondaryButton())
+                }
+                Text("Версия \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                    .font(.footnote).foregroundStyle(Color.mute)
+            }
+            .navigationTitle("Настройки")
+            .onDisappear { backup = nil }
+            .confirmationDialog("Копия заменит дневник в приложении целиком", isPresented: $confirming, titleVisibility: .visible) {
+                Button("Выбрать файл") { importing = true }
+                Button("Отмена", role: .cancel) {}
+            }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+                backup = nil
+                if case .success(let url) = result { store.restore(from: url) }
+            }
+        }
+    }
+}
