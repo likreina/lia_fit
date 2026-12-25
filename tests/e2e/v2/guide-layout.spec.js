@@ -27,3 +27,22 @@ for (const width of [390, 1280]) {
     expect(uneven).toEqual([]);
   });
 }
+
+test('«Гид»: пункт списка с жирным началом читается строкой, чипы «В статье» в одну строку', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lia_onb', 'later');
+    localStorage.setItem('lia_disc', '1');
+  });
+  await page.setViewportSize({width: 390, height: 844});
+  for (const n of [19, 28, 31, 34, 37]) {
+    await page.goto(`/app/#guide?a=${n}`);
+    await expect(page.locator('#tab-guide .gd-steps li').first()).toBeVisible();
+    // жирное начало идёт в одну строку с текстом, а не отдельной узкой колонкой
+    const narrow = await page.locator('#tab-guide .gd-steps b').evaluateAll(bs => bs.filter(b => b.getBoundingClientRect().height > 50 && b.getBoundingClientRect().width < 120).map(b => b.textContent));
+    expect(narrow, `статья ${n}`).toEqual([]);
+  }
+  await page.goto('/app/#guide?a=12');
+  await expect(page.locator('#tab-guide .gd-anchors button').first()).toBeVisible();
+  const rows = await page.locator('#tab-guide .gd-anchors button').evaluateAll(bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
+  expect(rows).toBe(1);
+});
