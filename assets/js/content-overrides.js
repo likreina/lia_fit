@@ -19,7 +19,8 @@ export function group(list) {
 }
 
 export async function refresh({url, key} = SUPABASE, {fetch: f = globalThis.fetch, storage = globalThis.localStorage} = {}) {
-  if (!url || !key) return;
+  // на локальном сервере и в тестах в сеть не ходим
+  if (!url || !key || /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || '')) return;
   try {
     const r = await f(url + '/rest/v1/content_overrides?select=key,lang,value&order=key,lang&limit=1000', {headers: {apikey: key}, cache: 'no-store'});
     if (r.ok) storage.setItem(KEY, JSON.stringify(group(await r.json())));
