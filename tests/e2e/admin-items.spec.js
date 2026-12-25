@@ -51,6 +51,9 @@ test('рецепт с неизвестным продуктом не сохра�
   await page.click('[data-tab=stats]');
   await expect(page.locator('#statsBody td').nth(3)).toHaveText('7');
   await noOverflow(page);
+  // самый узкий телефон (iPhone SE): пять колонок помещаются
+  await page.setViewportSize({width: 320, height: 568});
+  await noOverflow(page);
 });
 
 app('рецепт из админки виден в подборке приложения', async ({page}) => {
