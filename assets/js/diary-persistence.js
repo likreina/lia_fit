@@ -133,6 +133,8 @@ export function createDiaryPersistence({
       rem=null;
       const own=messages&&(e.status===401||e.status===403?messages.auth:e.status!==413&&!localFailed&&online()&&!(e instanceof WorkoutConflict)?messages.offline:null);
       if(own)setSt(tr(own),true);
+      // ключа нет и GitHub не настроен: закрытый репозиторий отвечает отказом, это не ошибка для человека
+      else if(!tok&&[401,403,404].includes(e.status)&&!localFailed)setSt(tr('Только на этом устройстве'));
       else setSt(e instanceof WorkoutConflict?tr('Эту тренировку изменили на другом устройстве. Твоя правка осталась здесь. Облачная версия не изменилась.'):e.status===413?tr('Размер дневника превышает лимит GitHub. Скачай резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ не подошёл. Проверить настройки':e.status===404?`Нет доступа к ${repo} — дай ключу доступ, изменения пока на устройстве`:!online()?'Сохранено на устройстве. Отправим при подключении к сети.':'Сохранено на устройстве. GitHub недоступен.',true)}
     syncing=false;if(afterSync){const resume=afterSync;afterSync=null;resume();return}if(again){again=false;sync()}else{if(rem)vaultSync();setTimeout(maybeOnboard,300)}
   }
