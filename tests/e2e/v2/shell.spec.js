@@ -14,7 +14,7 @@ test('UX-02 · четыре раздела, профиль и подраздел
     if(width<600){
       const r=await nav.boundingBox();
       expect(Math.abs(r.y+r.height-page.viewportSize().height)).toBeLessThan(2);
-      for(const a of await nav.locator('a').all()) {
+      for(const a of await nav.locator('a[data-grp]').all()) {
         expect(await a.evaluate(e=>parseFloat(getComputedStyle(e).fontSize)===(innerWidth<360?10:innerWidth<600?11:14) && e.scrollWidth<=e.clientWidth+1 && e.clientHeight>=44)).toBe(true);
       }
     }

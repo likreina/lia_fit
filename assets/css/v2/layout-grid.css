@@ -105,3 +105,36 @@ html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) #sectionTit
   /* «‹ Профиль» стоит на строке надзаголовка: цель касания 44px заходит в поле шапки. */
   html[data-tab] #appView #sectionHead.profsub:not(.nested) .sectionRow > #routeBack { position:absolute; z-index:1; inset-block-start:-12px; inset-inline-start:0; width:auto; min-height:44px; font-size:var(--fs-15); }
 }
+
+/* Подписи плиток начинаются с заглавной буквы на всех страницах. */
+html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercase; }
+
+/* «Прогресс»: «Поделиться» стоит в шапке своей карточки, а не отдельной строкой. */
+#appView .pvo-head-row { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1,8px) var(--s2,16px); }
+#appView .pvo-head-row > button { order:1; margin-inline-start:auto; }
+#appView .jheat .pvo-head-row > .pvo-note { margin:0; }
+@media (min-width:1024px) {
+  #appView #overview-analytics > .pvo-share { grid-row:1; grid-column:1; justify-self:end; align-self:start; z-index:1; margin:14px var(--grid-pad) 0; }
+  #appView #overview-analytics > #spt { grid-row:1; grid-column:1; }
+  #appView #overview-analytics:not(:has(> .pvo-side > *)) > :is(.pvo-share,#spt) { grid-column:1 / -1; }
+  /* «Вес и замеры»: график слева, замеры и фото друг под другом справа. */
+  #appView .bgrid:has(> .bwpan:not([hidden])):has(> #bmp:not([hidden])) > .bwpan { grid-row:span 2; }
+  #appView .bgrid > .bba { grid-column:1 / -1; }
+}
+@media (max-width:1023px) { #appView #overview-analytics > .pvo-share { margin:0; } }
+
+/* Заголовок и действие под ним не слипаются. */
+#appView #bento .today-clarify { display:grid; justify-items:start; gap:var(--s1,8px); }
+#appView #bento .today-clarify > * { margin:0; }
+
+/* Раскрывающиеся блоки: один вид, стрелка справа. */
+#appView #main > .band details.panel > summary { display:flex; align-items:center; justify-content:space-between; gap:var(--s2,16px); min-height:44px; margin-block:-10px; list-style:none; cursor:pointer; }
+#appView #main > .band details.panel > summary::-webkit-details-marker { display:none; }
+#appView #main > .band details.panel[open] > summary { margin-block-end:var(--s1,8px); }
+
+/* Профиль: короткие строки вместо длинных списков. */
+#appView .profile-layout .pfadd > summary { display:inline-flex; align-items:center; min-height:44px; list-style:none; cursor:pointer; }
+#appView .profile-layout .pfadd > summary::-webkit-details-marker { display:none; }
+#appView .profile-layout .pfadd[open] > summary { margin-block-end:var(--s1,8px); }
+#appView .profile-layout .pfsport { display:grid; gap:var(--s1,8px); }
+#appView .profile-layout .pfsport > * { margin:0; }

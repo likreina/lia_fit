@@ -5,8 +5,8 @@ const fixed=new Date('2026-12-14T12:00:00Z');
 const cases=[[320,568,'ru','light'],[320,568,'de','dark'],[768,1024,'en','light'],[768,1024,'ru','dark'],[1280,800,'de','light'],[1280,800,'en','dark']];
 const labels={
   ru:{weight:'Рабочий вес',missing:'Нет сопоставимых результатов',how:'Как это считается',empty:'Силовых тренировок пока нет'},
-  en:{weight:'Working weight',missing:'No comparable results',how:'How it is calculated',empty:'No strength workouts yet'},
-  de:{weight:'Arbeitsgewicht',missing:'Keine vergleichbaren Ergebnisse',how:'Berechnungsmethode',empty:'Noch kein Krafttraining'},
+  en:{weight:'Working weight',missing:'No comparable results',how:'How it’s calculated',empty:'No strength workouts yet'},
+  de:{weight:'Arbeitsgewicht',missing:'Keine vergleichbaren Ergebnisse',how:'So wird gerechnet',empty:'Noch kein Krafttraining'},
 };
 const press=(w,r)=>({ex:'Жим ногами 45°',w,r,s:3,mc:'qa-leg-press'});
 const bulgarian=(w,nd,sp)=>({ex:'Болгарские выпады',w,r:8,s:2,nd,sp,wt:'arm'});

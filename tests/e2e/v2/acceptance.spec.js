@@ -36,11 +36,12 @@ test('UX02-01/03 · журнал, фокус, верхний слой, исто�
     await size(page.locator('#routeHelp'));
     await size(page.locator('#routeTheme'));
     await page.locator('#routeHelp').click();
-    await expect(page.locator('#helpv')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#helpv')).toBeHidden();
+    await expect(page.locator('#tab-guide')).toBeVisible();
+    await page.goBack();
+    await expect(panel).toBeVisible();
   }
-  await expect(desktop?panel.locator('[data-ed]'):page.locator('#routeMore')).toBeFocused();
+  // На телефоне «Гид» — отдельный экран, а не окно: после «Назад» фокус на «⋯» не возвращается.
+  if(desktop) await expect(panel.locator('[data-ed]')).toBeFocused();
   await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeFocused();

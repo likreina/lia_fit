@@ -1634,7 +1634,6 @@ Ausatmen bei der Anstrengung, einatmen beim Zurückgehen.
 Buchweizen, Hüttenkäse, 4001234567890
 🧪 Testprofil
 Produkt, Marke oder Barcode
-So funktioniert's
 Markenprodukte stammen aus der offenen Datenbank Open Food Facts. Werte pro 100 g — prüfe die Packung, eigene Werte sind möglich.
 Das Tagebuch ersetzt weder Arzt noch Trainer. Bei Krankheit, Verletzung oder in der Schwangerschaft — zuerst ärztlicher Rat.
 , cm
@@ -2190,22 +2189,13 @@ Nichts: Einträge werden sofort im Browser auf diesem Gerät gespeichert. Um sie
 · Kraft {0}
 Kabelzug, Crossover
 Kabelgerät
-Unter „Fortschritt“ siehst du, wie sich Kraft und Volumen in den Phasen und je nach Befinden ändern.
-Tippe auf „Beenden“, prüfe die Zahl der markierten Sätze und wähle „Beenden und speichern“. Um ohne Speichern zu gehen, tippe oben auf den Trainingsnamen und wähle „Ohne Speichern verlassen“.
-Am Ende des Programms siehst du die Bilanz: erledigte Trainings, Gewichtszuwachs und was ersetzt wurde.
 Bei Übungen mit zwei Kurzhanteln oder einbeinig trägst du das Gewicht einer Seite ein. Tonnage und Bilanz zählen beide Seiten.
 Vorschlag zurück: {0} kg
 Gewicht wird {0} eingetragen und in der Tonnage doppelt gezählt
-Alle Sätze gleich? Tippe auf „Alle Sätze auf einmal eingeben“ und schreibe „3 × 10 mit 40“ oder tippe auf „Alle Sätze abhaken“.
 Alle Sätze in einer Zeile
-Wähle 1; 1,25; 2,5 oder 5 kg. Brauchst du eine andere Zahl, etwa 0,5 oder 4,5, tippe auf „Andere“ und gib sie ein.
 Ohne Speichern verlassen
 Nach oben
-Ja, wenn die Synchronisierung aus ist und es keine Sicherung gibt. Schalte also die Synchronisierung ein oder lade ab und zu eine Sicherung herunter.
-Zyklusdaten werden verschlüsselt gespeichert. Die Prognose ist eine Orientierung, kein medizinischer Befund.
 Das Tagebuch fügt nur neue Einträge hinzu; vorhandene werden nicht doppelt angelegt.
-Ersetzt das Tagebuch Trainer oder Arzt?
-Das Tagebuch merkt sich die Stufe für jede Übung einzeln.
 Andere Übungen
 Andere
 Mit Synchronisierung musst du nichts von Hand übertragen: Die Daten erscheinen nach der Anmeldung auf jedem Gerät.
@@ -2213,43 +2203,23 @@ Mehr: {0}
 Tipp schließen
 Eingetragen: {0} × {1}{2}
 Schritte eintragen
-Einträge werden sofort in diesem Browser gespeichert. Internet ist dafür nicht nötig.
-Jeden Tag kannst du Befinden, Symptome und Blutung eintragen. Danach erscheint „Gespeichert“.
-Jeden Tag zeigt „Heute“ das geplante Training. Tippe auf „Training des Tages starten“.
 Wie fühlst du dich heute?
 Wie fühlst du dich?
 Stufe je nach Gerät
 Du kannst die Sätze mit eingetragenen Wiederholungen speichern oder ohne Eintrag verlassen.
 Öffne das Tagebuch auf dem neuen Gerät, tippe auf „⋯“ → „Sicherung laden“ und wähle die Datei.
-Leg das Tagebuch auf dem Handy auf den Startbildschirm: „Teilen“ → „Zum Home-Bildschirm“ (iPhone) oder Browsermenü → „Zum Startbildschirm hinzufügen“ (Android).
-„Heute“ zeigt deinen Zyklustag und einen Trainingstipp passend zu Phase und Befinden.
-Tippe auf „Programm hochladen“: Excel-Datei, Foto oder Text aus einer Nachricht.
-Tippe auf „Training starten“ unter „Heute“ oder in „Training → Protokoll“.
 Tippe oben auf „⋯“ → „Sicherung“. Eine .json-Datei mit allen Einträgen wird heruntergeladen.
-Finde ein Lebensmittel per Name oder scanne den Barcode mit der Kamera.
-Finde die Übung über die Suche. Das Gewicht wird aus früheren Trainings eingesetzt; unter der Tabelle steht, woher die Zahl kommt.
 Loslegen
-Keine Idee, was du kochen sollst? Schau in die „Rezeptauswahl“. Der Filter „Passt in den Rest“ zeigt, was ins Tagesziel passt.
 Nicht verstanden. Beispiel: 3 × 10 mit 40
-Willst du den Zyklus nicht auf der Startseite sehen, tippe auf „Ausblenden“. Zurück holst du ihn mit „Zyklustag anzeigen“ unter „Profil → Zyklus“.
-Gerät belegt? Tippe bei der Übung auf „⋯“ → „Ersetzen“. Der Ersatz erscheint als „statt: …“ im Training, im Protokoll und in der Programmbilanz.
-Nein. Bei Krankheit, Verletzung oder in der Schwangerschaft sprich zuerst mit einem Arzt.
 Nichts abzuhaken — trag Wiederholungen ein
 Kein Satz abgehakt
 Nach unten
 Nichts gefunden. Versuch ein anderes Wort.
-Kalorien- und Eiweißziel ergeben sich aus dem Fragebogen. Dein Ziel änderst du im „Profil“.
 OK
 Volumen pro Training
-Einwiederholungsmaximum: das Gewicht, das du einmal heben kannst. Das Tagebuch schätzt es per Formel aus Sätzen bis 10 Wiederholungen, damit sich verschiedene Gewichte und Wiederholungen vergleichen lassen.
-Beantworte den Fragebogen: Größe, Gewicht, Ziel, Trainings pro Woche. Ändern kannst du das im „Profil“.
 Pause angehalten
 Pause beendet
 Pause läuft weiter
-Öffne „Ernährung“ und tippe auf „Essen hinzufügen“.
-Öffne „Profil → Zyklus“ und trag ein, wann deine letzte Periode begann.
-Öffne „Training → Programm“ und wähle „Nach Trainerprogramm“.
-Woher weiß das Tagebuch, welches Gewicht es vorschlägt?
 Training abbrechen
 Training abbrechen?
 Alle Sätze abhaken
@@ -2262,14 +2232,7 @@ Nach Befinden am Trainingstag
 Nach Zyklusphase
 Nirgends Wiederholungen eingetragen, noch nichts zu speichern.
 Tipp
-Satz geschafft? Hak ihn ab. Die Pause startest du mit „Pause“: 60, 90 oder 120 Sekunden; den Timer kannst du anhalten oder um 30 Sekunden verlängern.
-Hilfe durchsuchen
-Gefahrlos ausprobieren kannst du im Testprofil: Tippe oben auf den Profilnamen → „Testprofil“. Dein Haupttagebuch bleibt unverändert.
-Warum „kg pro Arm“?
-Prüfe, wie das Tagebuch das Programm verstanden hat, und korrigiere bei Bedarf. Dann tippe auf „Speichern“.
 Programm „{0}“
-Gehen meine Daten verloren, wenn ich den Browser leere?
-Ein vergangenes Training trägst du nachträglich ein: „Protokoll“ → „Mehr ⋯“ → „Vergangenes Training hinzufügen“.
 Frühere Programme
 Sicherung und Umzug
 Hebelgerät mit einer Scheibenaufnahme
@@ -2282,7 +2245,6 @@ Körpergewicht, Band, alles andere
 Eigene Stufe, kg
 Kraft ist das geschätzte Maximum in Prozent deiner Bestleistung in derselben Übung (Sätze bis 10 Wiederholungen). Volumen ist Gewicht × Wiederholungen × Sätze. Das ist eine Beobachtung aus deinen Einträgen, keine Regel.
 Ausblenden
-Es schaut auf frühere Trainings: den besten Satz mit gleich vielen oder mehr Wiederholungen. Hattest du zuletzt in jedem Satz 2 Wiederholungen Reserve, schlägt es eine Stufe mehr vor. Gibt es keine passenden Sätze, rechnet es vom geschätzten Maximum.
 Gerät
 Gespeichert: {0}
 Zur Info: {0}{1} — {2}. Das ist ein anderes Studio oder Gerät, deshalb sind keine Gewichte eingesetzt.
@@ -2291,20 +2253,16 @@ Aktuelles Programm{0}
 Training in den Entwürfen
 Das Training kommt nicht ins Protokoll. Direkt nach dem Abbrechen kannst du es zurückholen.
 Training abgebrochen
-Gib die Gramm ein; Kalorien, Eiweiß, Fett und Kohlenhydrate werden berechnet.
 Noch keine Programmübungen gemacht
 Zellfarbe ist die Tagestonnage: heller heißt weniger, dunkler mehr
 Zyklus ausgeblendet. Zurück holst du ihn unter „Profil → Zyklus“
 Zyklus, Befinden und Training
 Häufige Fragen
-Was ist 1RM?
-Damit Handy und Computer dieselben Daten haben, schalte die Synchronisierung ein: Tippe oben auf den Punkt neben „Gespeichert“.
 Stufe
 Stufe {0} kg
 Gewichtsstufe
 Gewichtsstufe für „{0}“
 Standardstufe
-Die Stufe gibt an, um wie viele Kilo − oder + das Gewicht ändert. Die Schaltfläche „Stufe“ steht über der Satztabelle.
 Stufe: eine Zahl von 0,5 bis 50 kg
 Langhantel, Smith, Hackenschmidt und Beinpresse mit Scheiben
 Scheiben à 1,25 kg auf beiden Seiten
@@ -2364,17 +2322,13 @@ STREBIVO ist eine Informationsseite. Für dein Training und deine Gesundheit bis
 · Intensität {0}
 · Tempo {0}{1}
 · Halten {0}
-Fragebogen, Speichern, Handy und Computer
 Becken
 Laufen und Gehen
-Laufen, Radfahren, Ski: Abschnitte sind Distanz und Zeit. Das Tempo wird berechnet. Becken: Beckenlänge, Stil und Abschnitte, Tempo pro 100 m.
-Laufen, Schwimmen und andere Sportarten
 Ohne Trainer
 Meiste Runden:
 Im Tagebuch {0} {1}, zuletzt {2}
 Im Halten
 Radfahren
-Gewicht, 1RM, „pro Arm“, Datensicherheit
 Sportarten
 Runden- und Pausenzeit als mm:ss, z. B. 3:00
 Zeit in Minuten oder als mm:ss, z. B. 25:30
@@ -2383,14 +2337,11 @@ Distanz
 Distanz und Zeit
 Andere Sportart
 Kampfsport
-Kampfsport: Anzahl der Runden, Länge und Pause. Yoga und Dehnen: Posen und wie lange du jede hältst.
 Mit Trainer
 Weitere Aktionen für das Training vom {0}
 Keine Einträge in 4 Wochen.
-Plan hochladen und ihm folgen
 Wintersport
 Intervalle
-Ergebnisse je Sportart, Bestwerte und Ziele findest du unter „Fortschritt → Kraftwerte“, unter der Übungsliste.
 Gesamt {0}
 Gesamt {0} im Halten
 Gesamt {0} mit Pausen
@@ -2404,27 +2355,19 @@ Bestes Tempo pro 100 m
 Bestes Tempo:
 Meter
 Multisport
-Um wie viel − und + das Gewicht ändern
 Belastung = Minuten × RPE (wie schwer auf einer Skala 1–10). Gezählt für Trainings mit RPE.
-Tippe auf „Training eintragen“ und wähle eine Sportart. Kraft öffnet das übliche Training, andere Sportarten ein Formular mit passenden Feldern.
 Studionamen gespeichert
 Zum Beispiel 2 km ohne Pause
 Zum Beispiel 5 km in 25 Minuten
 Zum Beispiel Kniebeuge 60 kg × 5
 Mindestens eine Sportart ist nötig
 Erfahrung:
-Einträge, Phasen, Tipps
 Markiere alles, was du machst. Jede Sportart hat eigene Felder im Training und eigenen Fortschritt.
-Markiere deine Sportarten im „Profil“: jede mit eigener Erfahrung, Häufigkeit, Trainer und Ziel.
-Markiere, wie schwer es war, von 1 bis 10. Zusammen mit der Dauer ergibt das die Trainingsbelastung.
 Abschnitte
-Abschnitte, Tempo, Runden, Posen
-Sätze, Gewicht, Pause, Abschluss
 Pose oder Übung
 Posen und Halten
 Versuche
 Prüfe die Felder:
-Lebensmittel, Barcode, Rezepte
 Durchschnittspuls
 Rückschlagspiele
 Verbrauch
@@ -3042,7 +2985,7 @@ Arbeitsgewicht
 Erfasstes Gewicht
 Letzter Eintrag
 Berechnungsmethode
-Berechnungsmethode
+So wird gerechnet
 Veränderung im Zeitraum
 Keine vergleichbaren Ergebnisse
 Anzahl der Kurzhanteln nicht angegeben
@@ -3537,16 +3480,6 @@ Training, Ernährung und Messwerte
 Nur Ernährung und Messwerte
 Keine Trainings für diesen Filter
 # Current-product support instructions
-Sicherung und Datenlöschung
-Öffne Profil → ⋯ → Sicherung. Bewahre die JSON-Datei sicher auf: Sie kann persönliche Daten enthalten. Fortschrittsfotos sind nicht enthalten.
-Wähle Sicherung laden, um dein Tagebuch wiederherzustellen. Prüfe die Änderungen und wähle Ersetzen oder Abbrechen. Die Einträge werden ersetzt, nicht zusammengeführt.
-Lade vor dem Löschen der Websitedaten eine Sicherung herunter und speichere gewünschte Fotos separat. Beim Löschen gehen lokale Daten dieses Browsers einschließlich nicht synchronisierter Änderungen verloren. Kopien auf anderen Geräten oder in GitHub bleiben erhalten.
-Export, Wiederherstellung, Browserdaten löschen
-Wenn etwas nicht funktioniert
-Für das lokale Tagebuch ist keine Anmeldung nötig. Öffne zum Synchronisieren Profil → Daten und Synchronisierung → Synchronisierung einrichten. Gib dein GitHub-Token nur dort ein.
-Gib bei einer Fehlermeldung den Bildschirm, die Schritte, das erwartete und tatsächliche Ergebnis sowie Browser und Gerät an. Zeige das Problem möglichst im Testprofil.
-Sende keine Tokens, Passwörter, Sicherungsdateien oder persönlichen Einträge. Verberge vor dem Teilen eines Screenshots persönliche Daten und URLs mit einem Token.
-Synchronisierung und sichere Fehlermeldung
 Bewegung
 Noch keine Einträge im Tagebuch.
 # UX23 · Screenshot disclosure
@@ -3618,3 +3551,5 @@ Kein Zugriff auf {0}. Gib dem Schlüssel Zugriff; Änderungen bleiben vorerst au
 Für unterstützte Klimmzüge und Liegestütze
 Unter dem Fuß
 Unter dem Knie
+Guide
+Plan und frühere Sätze

@@ -286,10 +286,16 @@ test('программа → активная тренировка: план и 
   const ex=await showWorkoutTable(page);
   await expect(ex.locator('.lvs thead')).toBeVisible();
   await expect(ex.locator('.lvs thead th')).toHaveText(['№ · совет','Совет','План',/^(кг|Вес, кг на (руку|ногу))$/,/^(повт\.|Повторы на (руку|ногу))$/,'готово']);
-  // план тренера и прошлые подходы — под «Как это считается»
+  // «Как это считается» под советом открывает «Совет по весу» поверх тренировки
+  await ex.locator('.lvhow').click();
+  await expect(page.locator('#gdv h1')).toHaveText('Совет по весу');
+  await page.locator('#gdv .gd-close').click();
+  await expect(page.locator('#gdv')).toBeHidden();
+  // план тренера и прошлые подходы — под отдельным раскрытием
   await ex.locator('.lv-how summary').click();
   await expect(ex.locator('.lv-ref-coach')).toBeVisible();
   await expect(ex.locator('.lv-ref-coach [data-live-reference-value]').first()).toHaveText(/[1-9]/);
+  if (process.env.SHOT) { await page.locator('#lv .lvhow').first().scrollIntoViewIfNeeded(); await page.screenshot({path: `${process.env.SHOT}-${test.info().project.name}.png`}); }
   // Решение 21.12 (аудит D05): «Подставить» есть только у строки совета, в таблице подходов его нет.
   await expect(ex.locator('.lvs')).not.toContainText('Подставить');
   // первый подход — разминочный: тип выбирается явно в меню «⋯», номер подхода тип не переключает

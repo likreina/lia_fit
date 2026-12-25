@@ -9,8 +9,8 @@ test.describe('телефон', () => {
     const vh = page.viewportSize().height;
     const bar = await page.locator('nav.tabs').boundingBox();
     expect(bar.y + bar.height).toBeGreaterThanOrEqual(vh - 1);
-    for (const a of await page.locator('.tabs a').all()) await expect(a).toBeInViewport({ratio: 1});
-    await expect(page.locator('.tabs a')).toHaveCount(5);
+    for (const a of await page.locator('.tabs a[data-grp]').all()) await expect(a).toBeInViewport({ratio: 1});
+    await expect(page.locator('.tabs a[data-grp]')).toHaveCount(5);
     await expect(page.locator('nav.tabs a[data-grp=profile]')).toHaveAccessibleName('Профиль');
   });
 

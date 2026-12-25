@@ -1547,21 +1547,6 @@ body::before{display:none}
 .ovfox .bub{box-shadow:none}
 
 /* справка */
-.hsearch{margin:8px 0 16px}
-.hsec{border-top:1px solid var(--line)}
-.hsec:last-of-type{border-bottom:1px solid var(--line)}
-.hsec>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font:600 17px/1.3 var(--text);list-style:none}
-.hsec>summary::-webkit-details-marker{display:none}
-.hsec>summary::after{content:"+";margin-inline-start:auto;font-weight:400;color:var(--mute)}
-.hsec[open]>summary::after{content:"−"}
-.hsec ol{margin:0 0 12px;padding-inline-start:24px;display:grid;gap:8px;line-height:1.5}
-.hsec .note{margin:0 0 16px}
-.hfaq{margin:0 0 16px}.hfaq dt{font-weight:600;margin-top:12px}.hfaq dd{margin:4px 0 0;line-height:1.5}
-.hstep{width:100%;border-collapse:collapse;margin:0 0 16px}
-.hstep caption{text-align:start;font-weight:600;padding:4px 0 8px}
-.hstep th,.hstep td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);text-align:start;font-weight:400;vertical-align:top}
-.hstep th small{display:block;color:var(--mute);font-size:13px}
-.hstep .n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .qhelp{display:inline-grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;margin-inline-start:8px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--mute);font:600 15px var(--text);cursor:pointer;vertical-align:middle}
 .qhelp:hover{color:var(--ink);border-color:var(--ink)}
 .mi>i svg{display:block}
@@ -1605,13 +1590,6 @@ input[type=file]::file-selector-button{font:500 14px var(--text);color:var(--ink
 /* язык в меню — строка как остальные: значение справа текстом со стрелкой, без коробки поля */
 @media(min-width:1100px){.sfoot .mlang span{flex:0 1 auto}}
 /* справка: сетка «номер | заголовок и строка о чём | +», шаги — красные номера в той же колонке */
-.helpd{max-width:760px}
-.hsec .hn{font:500 14px/24px var(--text);color:var(--mute);font-variant-numeric:tabular-nums}
-.hsec .ht b{display:block;font:600 17px/24px var(--text);color:var(--ink)}
-.hsec .ht small{display:block;margin-top:2px;font:400 14px/20px var(--text);color:var(--mute)}
-.hsec[open] .hn{color:var(--acc)}
-.hsec .hstep,.hsec .hfaq{margin-inline-start:52px}
-@media(max-width:600px){.hsec .hstep,.hsec .hfaq{margin-inline-start:38px}}
 /* быстрые действия на телефоне — список строк со стрелкой, а не россыпь плиток */
 /* справочники: карточка = строка списка с линией сверху; мышцы — текстом через точку */
 .pfgyms{display:grid;gap:12px;max-width:480px}.pfgyms button{justify-self:start;margin-top:4px}
@@ -1889,17 +1867,6 @@ dialog .panel,.ov .panel{background:var(--card);border:1px solid var(--line);pad
 .sfoot .mlang select{margin-inline-start:auto;min-height:32px;max-width:none;width:auto;padding:0 22px 0 4px;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center;-webkit-appearance:none;appearance:none;color:var(--mute);font:400 14px var(--text);cursor:pointer;text-align:end}
 .sfoot .mlang:hover select{color:var(--ink)}
 .sfoot .mlang select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.hsec>summary{display:grid;grid-template-columns:40px minmax(0,1fr) 24px;align-items:start;gap:0 12px;padding:16px 0;min-height:56px;font:inherit}
-.hsec>summary::after{line-height:24px;font-size:20px;text-align:end}
-.hsec ol{list-style:none;counter-reset:hs;padding:0 0 0 52px;margin:0 0 16px;gap:12px}
-.hsec ol li{position:relative;counter-increment:hs;line-height:1.5}
-.hsec ol li::before{content:counter(hs);position:absolute;inset-inline-start:-52px;width:40px;font:600 15px/24px var(--text);color:var(--acc);font-variant-numeric:tabular-nums}
-.hsec>.note{margin-inline-start:52px}
-.hsec>.note{padding:12px 0 0;border-top:1px solid var(--line);margin-bottom:20px;font-size:14px}
-@media(max-width:600px){.hsec>summary{grid-template-columns:28px minmax(0,1fr) 20px;gap:0 10px}}
-@media(max-width:600px){.hsec ol{padding-left:38px}}
-@media(max-width:600px){.hsec ol li::before{inset-inline-start:-38px;width:28px}}
-@media(max-width:600px){.hsec>.note{margin-inline-start:38px}}
 @media(max-width:600px){
   .qacts{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
 }
