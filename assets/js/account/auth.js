@@ -45,6 +45,11 @@ export function createAuth({url, key, fetch, storage, now = Date.now}) {
       keep(await request(cfg, '/auth/v1/verify', {body: {type: 'email', email: mail(email), token: String(code).trim()}}));
       return read().user;
     },
+    // вход в админку: учётную запись заводит владелец в кабинете Supabase, регистрации здесь нет
+    async signInPassword(email, password) {
+      keep(await request(cfg, '/auth/v1/token?grant_type=password', {body: {email: mail(email), password}}));
+      return read().user;
+    },
     async signOut() {
       const s = read();
       clear();

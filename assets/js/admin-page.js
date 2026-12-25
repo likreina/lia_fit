@@ -1,0 +1,118 @@
+import {createAuth} from './account/auth.js';
+import {catalog, lines, search, problem, show, LANG_CODES} from './admin/overrides.js';
+import {supabaseStore, localStore} from './admin/store.js';
+import {SUPABASE} from './supabase-config.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const NAMES = {ru: 'Русский', en: 'English', de: 'Deutsch'};
+
+const live = !!(SUPABASE.url && SUPABASE.key);
+const auth = live ? createAuth({...SUPABASE, storage: localStorage}) : null;
+const store = live ? supabaseStore({...SUPABASE, auth}) : localStore(localStorage);
+let rows = [], edits = {}, banned = [], current = null, opener = null;
+
+const text = async path => {
+  const r = await fetch(path, {cache: 'no-store'});
+  if (!r.ok) throw new Error(path);
+  return r.text();
+};
+const explain = e => e.status === 400 && !current ? 'Неверная почта или пароль.'
+  : e.status === 401 || e.code === 'signed_out' ? 'Вход закончился. Войди ещё раз.'
+  : e.status === 403 ? 'У этой учётной записи нет прав на правку.'
+  : 'Не получилось связаться с базой. Проверь интернет и попробуй ещё раз.';
+
+function screen(name) {
+  for (const id of ['login', 'editor']) $(id).hidden = id !== name;
+}
+
+function list() {
+  const found = search(rows, $('q').value, edits, {onlyEdited: $('onlyEdited').checked});
+  $('count').textContent = found.total > found.rows.length ? `Найдено ${found.total}, показаны первые ${found.rows.length}. Уточни поиск.` : `Найдено: ${found.total}`;
+  $('list').replaceChildren(...found.rows.map(row => {
+    const b = el('button', {type: 'button', className: 'item'}, el('span', {textContent: show(edits[row.key]?.ru ?? row.ru)}));
+    if (edits[row.key]) b.append(el('small', {textContent: 'изменено: ' + Object.keys(edits[row.key]).map(l => NAMES[l]).join(', ')}));
+    b.onclick = () => { opener = row.key; open(row); };
+    b.dataset.key = row.key;
+    return el('li', {}, b);
+  }));
+}
+
+function field(row, lang) {
+  const original = show(row[lang]);
+  const input = el('textarea', {id: 'f-' + lang, rows: 3, value: show(edits[row.key]?.[lang] ?? row[lang]), lang});
+  const msg = el('p', {className: 'msg', role: 'status'});
+  const save = el('button', {type: 'button', className: 'primary', textContent: 'Сохранить'});
+  const reset = el('button', {type: 'button', textContent: 'Вернуть как было', hidden: edits[row.key]?.[lang] == null});
+  const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); input.setAttribute('aria-invalid', String(!!bad)); };
+  const run = async (action, done) => {
+    save.disabled = reset.disabled = true;
+    try { await action(); say(done); list(); } catch (e) { say(explain(e), true); }
+    save.disabled = reset.disabled = false;
+  };
+  save.onclick = () => {
+    const bad = problem(row, lang, input.value, banned);
+    if (bad) return say(bad, true);
+    const value = input.value.trim();
+    run(async () => {
+      // слова внутри составных строк хранятся с «~», как в словарях
+      await store.save(row.key, lang, value);
+      (edits[row.key] ||= {})[lang] = value;
+      reset.hidden = false;
+    }, live ? 'Сохранено.' : 'Сохранено в черновике этого браузера.');
+  };
+  reset.onclick = () => run(async () => {
+    await store.reset(row.key, lang);
+    delete edits[row.key]?.[lang];
+    if (edits[row.key] && !Object.keys(edits[row.key]).length) delete edits[row.key];
+    input.value = original;
+    reset.hidden = true;
+  }, 'Вернула исходный текст.');
+  return el('section', {className: 'lang'}, el('label', {htmlFor: input.id, textContent: NAMES[lang]}), input,
+    el('p', {className: 'orig', textContent: 'Исходный: ' + original}), el('div', {className: 'acts'}, save, reset), msg);
+}
+
+function open(row) {
+  current = row;
+  $('fields').replaceChildren(...LANG_CODES.map(l => field(row, l)));
+  $('editor').classList.add('picked');
+  $('pane').hidden = false;
+  $('paneTitle').focus();
+}
+function close() {
+  $('pane').hidden = true;
+  $('editor').classList.remove('picked');
+  [...$('list').querySelectorAll('button')].find(b => b.dataset.key === opener)?.focus();
+}
+
+async function start() {
+  if (!(await store.isAdmin())) { await auth.signOut(); throw Object.assign(new Error('forbidden'), {status: 403}); }
+  const [ru, en, de, phrases] = await Promise.all(['../assets/i18n/ru.txt', '../assets/i18n/en.txt', '../assets/i18n/de.txt'].map(p => text(p).then(lines))
+    .concat(text('banned-phrases.txt').catch(() => text('../scripts/banned-phrases.txt')).then(lines).catch(() => [])));
+  rows = catalog(ru, en, de);
+  banned = phrases.map(s => s.trim()).filter(Boolean);
+  edits = await store.load();
+  screen('editor');
+  list();
+}
+
+$('q').oninput = list;
+$('onlyEdited').onchange = list;
+$('back').onclick = close;
+$('draftNote').hidden = live;
+$('out').hidden = !live;
+$('out').onclick = async () => { await auth.signOut(); location.reload(); };
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const b = $('enter');
+  b.disabled = true;
+  $('loginMsg').textContent = '';
+  try {
+    await auth.signInPassword($('email').value, $('password').value);
+    await start();
+  } catch (err) { $('loginMsg').textContent = explain(err); }
+  b.disabled = false;
+};
+
+if (live && !auth.user()) screen('login');
+else start().catch(e => { screen(live ? 'login' : 'editor'); $(live ? 'loginMsg' : 'count').textContent = explain(e); });

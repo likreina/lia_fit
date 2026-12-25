@@ -1,0 +1,56 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {catalog, search, problem} from '../../assets/js/admin/overrides.js';
+import {localStore, supabaseStore} from '../../assets/js/admin/store.js';
+import {group, refresh, cached} from '../../assets/js/content-overrides.js';
+
+const mem = () => { const m = new Map(); return {getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k)}; };
+const rows = catalog(['Ещё', 'Подход {0} из {1}', 'Ещё'], ['More', 'Set {0} of {1}', 'More'], ['Mehr', 'Satz {0} von {1}', 'Mehr']);
+
+test('каталог без повторов; поиск по любому языку, ё = е, с учётом правок', () => {
+  assert.equal(rows.length, 2);
+  assert.equal(search(rows, 'еще', {}).total, 1);
+  assert.equal(search(rows, 'mehr', {}).total, 1);
+  assert.equal(search(rows, 'другое', {'Ещё': {ru: 'Другое'}}).total, 1);
+  assert.equal(search(rows, '', {'Ещё': {ru: 'Другое'}}, {onlyEdited: true}).total, 1);
+});
+
+test('проверки нового текста', () => {
+  const row = rows[1];
+  assert.equal(problem(row, 'ru', 'Сет {0} из {1}'), null);
+  assert.match(problem(row, 'ru', 'Сет {0}'), /подстановки/);
+  assert.match(problem(row, 'ru', '  '), /пустой/);
+  assert.match(problem(row, 'ru', '<b>{0} {1}</b>'), /разметки/);
+  assert.match(problem(rows[0], 'ru', 'Идеальный план', ['идеальн']), /запрещён/);
+  assert.equal(problem(rows[0], 'en', 'More {x|y}'), null);
+});
+
+test('черновик в браузере: сохранить и вернуть', async () => {
+  const s = localStore(mem());
+  await s.save('Ещё', 'ru', 'Дальше');
+  assert.deepEqual(await s.load(), {'Ещё': {ru: 'Дальше'}});
+  await s.reset('Ещё', 'ru');
+  assert.deepEqual(await s.load(), {});
+});
+
+test('база: запись с токеном и upsert, удаление только своей строки', async () => {
+  const calls = [];
+  const fetch = async (url, o) => { calls.push({url, o}); return {ok: true, status: 200, text: async () => ''}; };
+  const s = supabaseStore({url: 'https://db', key: 'pk', fetch, auth: {token: async () => 'jwt'}});
+  await s.save('Ещё & всё', 'ru', 'Дальше');
+  await s.reset('Ещё & всё', 'ru');
+  assert.equal(calls[0].o.headers.Authorization, 'Bearer jwt');
+  assert.match(calls[0].o.headers.Prefer, /merge-duplicates/);
+  assert.equal(calls[1].o.method, 'DELETE');
+  assert.equal(calls[1].url, `https://db/rest/v1/content_overrides?key=eq.${encodeURIComponent('Ещё & всё')}&lang=eq.ru`);
+});
+
+test('правки на сайте: разметка и круговые замены отброшены, без сети остаётся копия', async () => {
+  assert.deepEqual(group([{key: 'А', lang: 'ru', value: 'Б'}, {key: 'Б', lang: 'ru', value: 'В'},
+    {key: 'Г', lang: 'ru', value: '<i>'}, {key: 'Д', lang: 'fr', value: 'x'}]), {ru: {'Б': 'В'}});
+  const storage = mem(), db = {url: 'https://db', key: 'pk'};
+  await refresh(db, {storage, fetch: async () => ({ok: true, json: async () => [{key: 'А', lang: 'ru', value: 'Б'}]})});
+  await refresh(db, {storage, fetch: async () => { throw new Error('offline'); }});
+  assert.deepEqual(cached('ru', storage), {'А': 'Б'});
+  assert.equal(cached('en', storage), null);
+});
