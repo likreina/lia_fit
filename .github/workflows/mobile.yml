@@ -1,0 +1,61 @@
+name: Mobile
+
+on:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android (тестовый APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci && npm run build && node mobile/prepare.mjs
+      - run: npm ci && npx cap add android && node native.mjs android && npx cap sync android
+        working-directory: mobile
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: strebivo-android-debug
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  ios:
+    name: iPhone (неподписанный IPA)
+    runs-on: macos-26-intel  # в очереди на arm64 (macos-26) задача отменялась, не дождавшись машины
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+      - run: npm ci && npm run build && node mobile/prepare.mjs
+      - run: npm ci && npx cap add ios && node native.mjs ios && npx cap sync ios
+        working-directory: mobile
+      # Без подписи и платного аккаунта: подпись ставит программа установки на компьютере владельца (mobile/README.md)
+      - run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: mobile/ios/App
+      - run: mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/ && zip -qry STREBIVO-unsigned.ipa Payload
+        working-directory: mobile/ios/App
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: strebivo-iphone-unsigned
+          path: mobile/ios/App/STREBIVO-unsigned.ipa
+          if-no-files-found: error

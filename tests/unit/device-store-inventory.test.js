@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {deviceStoreInventory} from '../../assets/js/device-store-inventory.js';
+import {planDeviceErase} from '../../assets/js/device-erase-plan.js';
 
 const current='current-profile-data', pref='current-profile-preference', other='other-profile-or-channel', unknown='unknown', protectedName='protected';
 const id='00000000-0000-4000-8000-000000000000';
@@ -35,6 +36,18 @@ test('same-origin TEST and stable test use separate physical names; unrelated pr
   assert.equal(stable.classifyLocalStorage('p-fixture:lia_name'),other);
 });
 
+test('account, server texts and admin draft keys are known and kept, so erase does not refuse on them',()=>{
+  for(const [scope] of configurations){
+    const i=deviceStoreInventory(scope);
+    if(!i.supported)continue;
+    for(const key of ['lia_account','lia_content','lia_admin_draft','t:lia_account','tb:lia_content','p-ab1:lia_admin_draft'])
+      assert.equal(i.classifyLocalStorage(key),protectedName,key);
+  }
+  const plan=planDeviceErase({channel:'stable',profile:'main'},[['local','lia_account'],['local','lia_content'],['local','lia_admin_draft'],['local','lia_pend']]);
+  assert.deepEqual(plan['queue-and-recovery'],[['local','lia_pend']]);
+  assert.equal(Object.values(plan).flat().some(([,name])=>/lia_(account|content|admin_draft)$/.test(name)),false);
+});
+
 test('credentials, shared settings and infrastructure keys stay protected; unknowns are never classified as data',()=>{
   const i=deviceStoreInventory(configurations[0][0]);
   for(const key of ['lia_tok','t:lia_tok','tb:lia_tok','lia_lang','lia_theme','lia_profile','lia_profiles','lia_offcache','lia_room_probe'])
@@ -60,4 +73,15 @@ test('invalid and ambiguous layouts fail closed, and value getters are not invok
   assert.equal(i.classifyLocalStorage(notAKey),unknown);
   assert.equal(i.classifyIndexedDbKey('lia','kv',notAKey),unknown);
   assert.equal(i.classifyMediaStore(notAKey,'photos'),unknown);
+});
+
+test('erase inspection accepts the account, server texts and admin draft keys and still refuses a truly unknown one',async()=>{
+  const {createDeviceEraseBrowserStore}=await import('../../assets/js/device-erase-browser-store.js');
+  const make=names=>({length:names.length,key:i=>names[i]??null,getItem:()=>null,removeItem(){}});
+  const indexedDB={databases:async()=>[]};
+  const open=names=>createDeviceEraseBrowserStore({scope:{channel:'stable',profile:'main'},storage:make(names),indexedDB,verifyPermit:()=>true});
+  const ok=await open(['lia_pend','lia_fit_v1','lia_account','lia_content','lia_admin_draft','lia_tok']).inspect();
+  assert.equal(ok.ok,true);
+  assert.equal(ok.remaining['queue-and-recovery'],1);
+  assert.equal((await open(['lia_pend','lia_future_field']).inspect()).ok,false);
 });
