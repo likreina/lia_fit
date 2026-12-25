@@ -43,7 +43,10 @@ jobs:
           read -r small small_name <<< "$(pick small)"
           echo "Большой: $big_name, малый: $small_name"
           { echo "UDID=$big"; echo "BIG=$big"; echo "SMALL=$small"; echo "BIG_NAME=$big_name"; echo "SMALL_NAME=$small_name"; } >> "$GITHUB_ENV"
-          for u in "$big" "$small"; do xcrun simctl boot "$u"; xcrun simctl bootstatus "$u"; done
+          # второй симулятор рядом с первым на этой машине не запускается (launchd_sim, прогон 51852314861),
+          # поэтому малый iPhone запускается только после выключения большого, в шаге снимков
+          xcrun simctl boot "$big"
+          xcrun simctl bootstatus "$big"
       - name: Тесты
         working-directory: native-ios
         run: xcodebuild -project Strebivo.xcodeproj -scheme Strebivo -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO test
@@ -53,7 +56,12 @@ jobs:
           set -euo pipefail
           mkdir screens
           for size in big small; do
-            if [ "$size" = big ]; then udid=$BIG; else udid=$SMALL; fi
+            if [ "$size" = big ]; then udid=$BIG; else
+              udid=$SMALL
+              xcrun simctl shutdown "$BIG"
+              xcrun simctl boot "$udid"
+              xcrun simctl bootstatus "$udid"
+            fi
             xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Strebivo.app
             for look in light dark; do
               xcrun simctl ui "$udid" appearance "$look"
