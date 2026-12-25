@@ -31,6 +31,9 @@ for(const [lang,label] of Object.entries(labels)){
       // «Самостоятельно» — дневник с тренировками и без программы. В примере дневника есть активная
       // программа, поэтому там «Сегодня» показывает тренировку по программе.
       repo.data.profile={...repo.data.profile,sex:'f'};
+      // Одна домашняя тренировка, как в примере дневника: короткие названия, без длинного списка подсказок.
+      repo.data.workouts=[{id:'qa-self',date:'2026-12-09',gym:'Дом',items:[
+        {ex:'Ягодичный мост',w:75,r:10,s:3},{ex:'Выпады с гантелями',w:12,r:10,s:3},{ex:'Тяга гантели в наклоне',w:14,r:10,s:3}]}];
       repo.data.food=[{id:'qa-food',date:'2026-12-13',meal:'breakfast',g:200,k100:120,name:'QA'}];
       await withToken(page);
       await page.addInitScript(l=>{localStorage.setItem('lia_lang',l);localStorage.setItem('lia_disc','1');localStorage.setItem('lia_onb','later');},lang);
