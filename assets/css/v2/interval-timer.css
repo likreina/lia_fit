@@ -1,0 +1,60 @@
+/* Таймер HIIT по макетам «HIIT · Desktop» и «HIIT · iPhone»: полный экран, чёрное табло, раунды и настройка. */
+#ivt { padding:0; background:var(--bg); align-items:stretch; }
+#ivt .ivd {
+  width:100%; max-width:none; max-height:none; min-height:100%; margin:0; padding:0 0 120px; border:0; border-radius:var(--edge-square); background:var(--bg);
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:16px;
+  --edge-square:0;
+}
+#ivt .ivd::before { display:none; }
+#ivt .ivhead { position:sticky; top:0; z-index:2; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; padding:calc(8px + env(safe-area-inset-top)) 16px 8px; background:var(--card); border-bottom:1px solid var(--line); }
+#ivt .ivhead h2 { margin:0; padding:0; font-size:var(--fs-16); font-weight:600; line-height:20px; outline:none; }
+#ivt .ivhead p { margin:0; color:var(--mute); font-size:var(--fs-13); line-height:18px; font-variant-numeric:tabular-nums; }
+#ivt .ivback { display:inline-flex; align-items:center; gap:4px; min-width:44px; min-height:44px; padding:0; border:0; background:none; color:var(--ink); font-size:var(--fs-15); font-weight:500; }
+#ivt .ivback > [aria-hidden] { font-size:var(--fs-28); line-height:1; }
+#ivt #iv_end { width:auto; min-height:44px; border-color:var(--ink); }
+#ivt .ivwide { display:none; }
+#ivt section { margin-inline:16px; padding:16px; border-radius:var(--rl); background:var(--card); }
+#ivt h3 { margin:0; font-size:var(--fs-17); font-weight:600; line-height:24px; }
+#ivt .ivtop { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0; }
+#ivt .ivtop > span { color:var(--mute); font-size:var(--fs-14); font-variant-numeric:tabular-nums; }
+#ivt .ivclock { padding:20px; border-radius:var(--r-window); background:var(--short-bg); color:var(--short-ink); }
+#ivt .ivclock p { margin:0; }
+#ivt .ivclock .ivtop b { color:var(--short-label); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
+#ivt .ivclock :is(.ivtop > span,#iv_next) { color:var(--short-mute); }
+#ivt #iv_next { min-height:20px; font-size:var(--fs-15); line-height:20px; }
+#ivt .ivleft { margin-block:8px; font-size:var(--fs-72); font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+#ivt .ivbar { height:6px; margin:8px 0 12px; overflow:hidden; border-radius:var(--r-pill); background:var(--short-track); }
+#ivt .ivbar i { display:block; height:100%; background:var(--acc); }
+#ivt .ivacts { position:fixed; inset:auto 0 0; z-index:2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:10px 16px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--card); }
+#ivt .ivacts button { min-height:52px; border:1px solid var(--ink); border-radius:var(--r); font-size:var(--fs-15); font-weight:600; }
+#ivt #iv_pause { background:var(--ink); color:var(--bg); }
+#ivt #iv_skip { background:var(--card); color:var(--ink); }
+#ivt .ivlist ol { margin:0; padding:0; list-style:none; }
+#ivt .ivlist li { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+#ivt .ivlist li > span:last-child { display:grid; gap:2px; }
+#ivt .ivlist li b { font-size:var(--fs-15); font-weight:600; }
+#ivt .ivlist small { color:var(--mute); font-size:var(--fs-14); }
+#ivt .ivdot { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:var(--r-pill); background:var(--soft); color:var(--mute); font-size:var(--fs-12); font-weight:600; }
+#ivt [data-state=done] .ivdot { background:var(--ink); color:var(--bg); }
+#ivt [data-state=now] .ivdot { background:var(--acc); color:var(--on-acc); }
+#ivt #iv_add { min-height:44px; margin-top:4px; padding:0; border:0; background:none; color:var(--act); font-size:var(--fs-15); font-weight:600; }
+#ivt .ivset { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 12px; margin-top:8px; }
+#ivt .ivset .f { margin:0; }
+#ivt .ivconf .note { margin:8px 0 0; }
+@media (min-width:1024px) {
+  #ivt .ivd { grid-template-columns:380px minmax(0,1fr); grid-template-rows:auto auto 1fr; column-gap:24px; row-gap:24px; padding:0 40px 40px; }
+  #ivt .ivhead { grid-column:1/-1; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); margin:0 -40px 8px; padding:16px 40px; border:0; }
+  #ivt .ivname { text-align:center; }
+  #ivt .ivback { justify-self:start; }
+  #ivt #iv_end { justify-self:end; }
+  #ivt .ivleft { margin-block:16px; }
+  #ivt .ivwide { display:inline; }
+  #ivt .ivnarrow { display:none; }
+  #ivt section { margin:0; padding:20px; }
+  #ivt .ivlist { grid-column:1; grid-row:2/span 2; align-self:start; }
+  #ivt .ivclock { grid-column:2; grid-row:2; padding:32px; }
+  #ivt .ivconf { grid-column:2; grid-row:3; align-self:start; }
+  #ivt .ivleft { font-size:var(--fs-96); }
+  #ivt .ivacts { position:static; padding:0; margin-top:12px; border:0; background:none; }
+  #ivt :is(#iv_pause,#iv_skip) { min-height:48px; border:0; background:var(--short-btn); color:var(--short-ink); }
+}

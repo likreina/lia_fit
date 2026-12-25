@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="stylesheet" href="../assets/css/v2/nutrition-controls.css">
 <link rel="stylesheet" href="../assets/css/v2/supplement-sheet.css">
+<link rel="stylesheet" href="../assets/css/v2/interval-timer.css">
 <link rel="stylesheet" href="../assets/css/v2/ds.css">
 <link rel="stylesheet" href="../assets/css/v2/shell.css">
 <link rel="stylesheet" href="../assets/css/v2/wellness-sections.css">
@@ -584,12 +585,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="gd" id="gdvbody" translate="no"></div>
 </div></div>
 <div class="ov" id="ivt" role="dialog" aria-modal="true" aria-labelledby="ivt_h"><div class="dlg ivd">
-  <h2 id="ivt_h" tabindex="-1">HIIT</h2><button type="button" class="x" data-close aria-label="Свернуть">✕</button>
-  <section class="ivclock"><p class="ivtop"><b id="iv_phase"></b><span id="iv_total"></span></p><p class="ivleft" id="iv_left" role="timer"></p><div class="ivbar" aria-hidden="true"><i id="iv_bar"></i></div><p id="iv_next"></p></section>
-  <div class="ivacts"><button type="button" class="primary" id="iv_pause">Пауза</button><button type="button" class="ghost" id="iv_skip">Пропустить</button></div>
-  <section class="ivlist" aria-labelledby="iv_rh"><p class="ivtop"><b id="iv_rh">Раунды</b><span id="iv_count"></span></p><ol id="iv_rounds"></ol><button type="button" class="ghost sm" id="iv_add">+ Раунд</button></section>
-  <section aria-labelledby="iv_sh"><h3 id="iv_sh">Настройка интервалов</h3><div class="ivset"><label class="f">Работа, с<input id="iv_work" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Отдых, с<input id="iv_rest" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Раундов<input id="iv_n" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><p class="note">Таймер подаёт сигнал за 3 секунды до смены.</p></section>
-  <button type="button" class="ghost" id="iv_end">Завершить</button>
+  <header class="ivhead"><button type="button" class="ivback" data-close aria-label="Свернуть"><span aria-hidden="true">‹</span><span class="ivwide">Свернуть</span></button>
+    <div class="ivname"><h2 id="ivt_h" tabindex="-1">HIIT</h2><p id="iv_total"></p></div>
+    <button type="button" class="ghost" id="iv_end"><span class="ivwide">Завершить тренировку</span><span class="ivnarrow">Завершить</span></button></header>
+  <section class="ivclock"><p class="ivtop"><b id="iv_phase"></b><span id="iv_all"></span></p><p class="ivleft" id="iv_left" role="timer"></p><div class="ivbar" aria-hidden="true"><i id="iv_bar"></i></div><p id="iv_next"></p>
+    <div class="ivacts"><button type="button" id="iv_pause">Пауза</button><button type="button" id="iv_skip">Пропустить</button></div></section>
+  <section class="ivlist" aria-labelledby="iv_rh"><div class="ivtop"><h3 id="iv_rh">Раунды</h3><span id="iv_count"></span></div><ol id="iv_rounds"></ol><button type="button" class="ghost" id="iv_add">+ Раунд</button></section>
+  <section class="ivconf" aria-labelledby="iv_sh"><h3 id="iv_sh">Настройка интервалов</h3><div class="ivset"><label class="f">Работа<span class="bunit"><input id="iv_work" inputmode="numeric" maxlength="4" autocomplete="off"><i aria-hidden="true" data-iv-sec></i></span></label><label class="f">Отдых<span class="bunit"><input id="iv_rest" inputmode="numeric" maxlength="4" autocomplete="off"><i aria-hidden="true" data-iv-sec></i></span></label><label class="f">Раундов<input id="iv_n" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><p class="note">Таймер подаёт сигнал за 3 секунды до смены.</p></section>
 </div></div>
 <div class="ov" id="spkv" role="dialog" aria-modal="true" aria-labelledby="spkt"><div class="dlg" style="max-width:520px">
   <h2 id="spkt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
