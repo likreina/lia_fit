@@ -83,9 +83,11 @@ export function readState(hash) {
 const chips = (data, L, current) => `<nav class="gd-chips" aria-label="${esc(L.rubrics)}">${RUBRICS.map(k =>
   `<a href="${address({s: k})}"${k === current ? ' aria-current="true"' : ''}>${esc(data.cats[k])}</a>`).join('')}</nav>`;
 const chevron = '<span class="gd-go" aria-hidden="true">›</span>';
-const card = (data, n, i) => `<li><a class="gd-card" href="${address({a: n})}"><span class="gd-num">${i + 1}</span><span class="gd-cardtext"><b>${esc(data.texts[n].title)}</b><small>${esc(data.texts[n].sub)}</small></span>${chevron}</a></li>`;
+// Заголовок: короткие слова через дефис («дроп-сет») не разрываются по дефису.
+const heading = text => esc(text).replace(/[^\s-]+-[^\s-]+/g, w => (w.length <= 14 ? `<span class="gd-nw">${w}</span>` : w));
+const card = (data, n, i) => `<li><a class="gd-card" href="${address({a: n})}"><span class="gd-num">${i + 1}</span><span class="gd-cardtext"><b>${heading(data.texts[n].title)}</b><small>${esc(data.texts[n].sub)}</small></span>${chevron}</a></li>`;
 const relatedHTML = (data, L, list) => !list.length ? '' : `<section class="gd-related" id="gd-related" tabindex="-1"><h2>${esc(L.related)}</h2><ul>${list.map(n =>
-  `<li><a class="gd-card" href="${address({a: n})}"><span class="gd-cardtext"><b>${esc(data.texts[n].title)}</b><small>${esc(data.cats[data.texts[n].cat])}</small></span>${chevron}</a></li>`).join('')}</ul></section>`;
+  `<li><a class="gd-card" href="${address({a: n})}"><span class="gd-cardtext"><b>${heading(data.texts[n].title)}</b><small>${esc(data.cats[data.texts[n].cat])}</small></span>${chevron}</a></li>`).join('')}</ul></section>`;
 const backLink = (href, label, attrs = '') => `<a class="gd-back" href="${href}"${attrs}>‹ ${esc(label)}</a>`;
 
 export function homeHTML(data, L) {
@@ -153,13 +155,13 @@ export function articleHTML(data, L, lang, n) {
       <nav class="gd-rail" aria-label="${esc(data.cats[k])}">${backLink('#guide', L.guide)}${rail}</nav>
       <article>
         <div class="gd-head"><p class="gd-meta"><span class="gd-tag">${esc(data.cats[k])}</span> <span>${esc(L.count(k, i + 1, list.length))}</span></p>
-          <h1 tabindex="-1">${esc(x.title)}</h1><p class="gd-sub">${esc(x.sub)}</p></div>
+          <h1 tabindex="-1">${heading(x.title)}</h1><p class="gd-sub">${esc(x.sub)}</p></div>
         <div class="gd-anchors"><span>${esc(L.inArticle)}:</span>${jumps}</div>
         <div class="gd-body">${body.join('')}</div>
         <div class="gd-short" id="gd-short" tabindex="-1"><span>${esc(L.short)}</span><p>${inline(x.short)}</p></div>
         ${relatedHTML(data, L, x.related)}
         ${x.doctor ? `<p class="gd-doctor">${esc(x.doctor)}</p>` : ''}
-        <nav class="gd-pages">${prev ? `<a href="${address({a: prev.n})}"><span>‹ ${esc(L.prevCard)}</span><b>${esc(prev.title)}</b></a>` : '<i></i>'}${next ? `<a class="gd-next" href="${address({a: next.n})}"><span>${esc(L.nextCard)} ›</span><b>${esc(next.title)}</b></a>` : ''}</nav>
+        <nav class="gd-pages">${prev ? `<a href="${address({a: prev.n})}"><span>‹ ${esc(L.prevCard)}</span><b>${heading(prev.title)}</b></a>` : '<i></i>'}${next ? `<a class="gd-next" href="${address({a: next.n})}"><span>${esc(L.nextCard)} ›</span><b>${heading(next.title)}</b></a>` : ''}</nav>
       </article>
       <aside class="gd-toc"><p>${esc(L.inArticle)}</p>${jumps}</aside>
     </div>`;
