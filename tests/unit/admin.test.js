@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {catalog, search, problem} from '../../assets/js/admin/overrides.js';
 import {localStore, supabaseStore} from '../../assets/js/admin/store.js';
 import {group, refresh, cached} from '../../assets/js/content-overrides.js';
+import {createAuth} from '../../assets/js/account/auth.js';
 
 const mem = () => { const m = new Map(); return {getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k)}; };
 const rows = catalog(['Ещё', 'Подход {0} из {1}', 'Ещё'], ['More', 'Set {0} of {1}', 'More'], ['Mehr', 'Satz {0} von {1}', 'Mehr']);
@@ -53,4 +54,14 @@ test('правки на сайте: разметка и круговые зам�
   await refresh(db, {storage, fetch: async () => { throw new Error('offline'); }});
   assert.deepEqual(cached('ru', storage), {'А': 'Б'});
   assert.equal(cached('en', storage), null);
+});
+
+test('вход: ответ Turnstile уходит только когда проверка включена', async () => {
+  const bodies = [];
+  const fetch = async (url, o) => { bodies.push(JSON.parse(o.body)); return {ok: true, status: 200, text: async () => JSON.stringify({access_token: 'a', refresh_token: 'r', expires_in: 3600, user: {id: '1', email: 'a@b.c'}})}; };
+  const auth = createAuth({url: 'https://db', key: 'pk', fetch, storage: mem()});
+  await auth.signInPassword('A@b.c ', 'pw');
+  await auth.signInPassword('a@b.c', 'pw', 'tok');
+  assert.deepEqual(bodies[0], {email: 'a@b.c', password: 'pw'});
+  assert.deepEqual(bodies[1].gotrue_meta_security, {captcha_token: 'tok'});
 });

@@ -1,7 +1,7 @@
 import {createAuth} from './account/auth.js';
 import {catalog, lines, search, problem, show, LANG_CODES} from './admin/overrides.js';
 import {supabaseStore, localStore} from './admin/store.js';
-import {SUPABASE} from './supabase-config.js';
+import {SUPABASE, TURNSTILE_SITEKEY} from './supabase-config.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -21,6 +21,17 @@ const explain = e => e.status === 400 && !current ? 'Неверная почта
   : e.status === 401 || e.code === 'signed_out' ? 'Вход закончился. Войди ещё раз.'
   : e.status === 403 ? 'У этой учётной записи нет прав на правку.'
   : 'Не получилось связаться с базой. Проверь интернет и попробуй ещё раз.';
+
+// Проверка от ботов: виджет появляется, только когда задан ключ; ответ одноразовый
+let captchaToken = '', widget = null;
+function loadCaptcha() {
+  if (!TURNSTILE_SITEKEY) return;
+  const script = el('script', {src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'});
+  script.onload = () => { widget = window.turnstile.render('#captcha', {sitekey: TURNSTILE_SITEKEY,
+    callback: t => { captchaToken = t; }, 'expired-callback': () => { captchaToken = ''; }}); };
+  script.onerror = () => { $('loginMsg').textContent = 'Не загрузилась проверка от ботов. Обнови страницу.'; };
+  document.head.append(script);
+}
 
 function screen(name) {
   for (const id of ['login', 'editor']) $(id).hidden = id !== name;
@@ -107,12 +118,22 @@ $('loginForm').onsubmit = async e => {
   const b = $('enter');
   b.disabled = true;
   $('loginMsg').textContent = '';
+  if (TURNSTILE_SITEKEY && !captchaToken) {
+    $('loginMsg').textContent = 'Дождись проверки от ботов и нажми «Войти» ещё раз.';
+    b.disabled = false;
+    return;
+  }
   try {
-    await auth.signInPassword($('email').value, $('password').value);
+    await auth.signInPassword($('email').value, $('password').value, captchaToken);
     await start();
-  } catch (err) { $('loginMsg').textContent = explain(err); }
+  } catch (err) {
+    $('loginMsg').textContent = explain(err);
+    captchaToken = '';
+    if (widget != null) window.turnstile.reset(widget);
+  }
   b.disabled = false;
 };
 
+if (live) loadCaptcha();
 if (live && !auth.user()) screen('login');
 else start().catch(e => { screen(live ? 'login' : 'editor'); $(live ? 'loginMsg' : 'count').textContent = explain(e); });

@@ -3,6 +3,8 @@ import {request, fail} from './request.js';
 
 const KEY = 'lia_account';
 const mail = e => String(e).trim().toLowerCase();
+// ответ проверки Turnstile — только если она включена; без него тело запроса прежнее
+const captcha = token => token ? {gotrue_meta_security: {captcha_token: token}} : {};
 
 export function createAuth({url, key, fetch, storage, now = Date.now}) {
   const cfg = {url, key, fetch};
@@ -40,14 +42,14 @@ export function createAuth({url, key, fetch, storage, now = Date.now}) {
     user: () => read()?.user ?? null,
     token,
     // регистрации нет: код получает только уже заведённая учётная запись (supabase/migrations/0003)
-    sendCode: email => request(cfg, '/auth/v1/otp', {body: {email: mail(email), create_user: false}}),
+    sendCode: (email, check) => request(cfg, '/auth/v1/otp', {body: {email: mail(email), create_user: false, ...captcha(check)}}),
     async verifyCode(email, code) {
       keep(await request(cfg, '/auth/v1/verify', {body: {type: 'email', email: mail(email), token: String(code).trim()}}));
       return read().user;
     },
     // вход в админку: учётную запись заводит владелец в кабинете Supabase, регистрации здесь нет
-    async signInPassword(email, password) {
-      keep(await request(cfg, '/auth/v1/token?grant_type=password', {body: {email: mail(email), password}}));
+    async signInPassword(email, password, check) {
+      keep(await request(cfg, '/auth/v1/token?grant_type=password', {body: {email: mail(email), password, ...captcha(check)}}));
       return read().user;
     },
     async signOut() {
