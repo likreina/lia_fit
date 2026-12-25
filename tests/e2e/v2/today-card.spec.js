@@ -87,8 +87,11 @@ test('UX-03: быстрые действия идут перед самочув�
   await page.goto('/app/?demo#progress');
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const quick=page.locator('#bento .today-quick');
-  const order=await page.locator('#bento .today-main').evaluate(el=>[...el.children].map(node=>node.className));
-  expect(order.findIndex(x=>x.includes('today-quickbox'))).toBeLessThan(order.findIndex(x=>x.includes('wmood')));
+  // Самочувствие стоит после приёмов пищи, быстрые действия — раньше него в порядке чтения.
+  expect(await page.locator('#bento .today-quickbox').evaluate(el=>{
+    const mood=document.querySelector('#bento .wmood');
+    return !!mood&&!!(el.compareDocumentPosition(mood)&Node.DOCUMENT_POSITION_FOLLOWING);
+  })).toBe(true);
   await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги','Цикл']);
   for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await quick.locator('a',{hasText:'Еда'}).click();

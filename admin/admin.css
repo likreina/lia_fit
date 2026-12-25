@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+main{max-width:1200px;margin:0 auto;padding:24px 16px}
+h1{font-size:28px;line-height:36px;margin:0 0 16px}
+h2{font-size:20px;line-height:28px;margin:16px 0}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 4px}
+input,textarea{font:16px/1.4 var(--text);width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink)}
+textarea{resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink)}
+[aria-invalid=true]{border-color:var(--err)}
+button{font:600 15px/1.25 var(--text);min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;margin:8px 0;font-size:15px}
+.check input{width:20px;min-height:20px;accent-color:var(--acc)}
+.note,.orig{color:var(--mute);font-size:14px;margin:8px 0;overflow-wrap:anywhere}
+.msg{margin:8px 0 0;font-size:14px;color:var(--ok)}
+.msg.bad{color:var(--err)}
+#login{max-width:360px;margin:32px auto}
+#loginForm button{width:100%;margin-top:24px}
+#list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#list li{border-bottom:1px solid var(--line)}
+.item{display:block;width:100%;min-height:56px;padding:10px 4px;border:0;border-radius:0;background:none;text-align:start;font-weight:400;overflow-wrap:anywhere}
+.item small{display:block;color:var(--mute);font-size:13px}
+.lang{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:16px;margin-bottom:16px}
+.lang label{margin-top:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.picked .side{display:none}
+@media (min-width:900px){
+  #editor{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+  .picked .side{display:block}
+  .pane{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+  #back{display:none}
+}

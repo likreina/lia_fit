@@ -39,7 +39,7 @@ for(const [width,height,lang,theme,caption] of [
     expect(period.x>=segment.x+segment.width-1||period.y>=segment.y+segment.height-1).toBe(true);
     expect(more.x).toBeGreaterThanOrEqual(period.x+period.width-1);
     for(const r of [segment,period,more])expect(Math.min(r.width,r.height)).toBeGreaterThanOrEqual(44);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     // первая запись журнала начинается выше, чем раньше: на 360×640 — не ниже 300 px (критерий D21)
     if(width===320){
       await page.setViewportSize({width:360,height:640});
