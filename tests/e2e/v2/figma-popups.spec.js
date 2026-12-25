@@ -24,8 +24,8 @@ test('«План и факт» программы по умолчанию свё
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem('lia_pgmore'))).toBe('1');
 });
 
-test('Тренировка: «Добавить упражнение» открывается окном и добавляет упражнение',async({page},info)=>{
-  const wide=info.project.name==='desktop';
+test('Тренировка: «Добавить упражнение» открывается окном и добавляет упражнение',async({page})=>{
+  const wide=page.viewportSize().width>=600;
   await open(page,'progress');
   await page.locator('#ovtoday .ovpgo').click();
   const reveal=async()=>{
