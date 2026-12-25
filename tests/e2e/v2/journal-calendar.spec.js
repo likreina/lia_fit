@@ -60,11 +60,11 @@ test('Журнал · все факты до лимита, один перехо
   const oldDay=dateButton(page,picked);
   await expect(oldDay.locator('.journal-calendar-record')).toHaveCount(2);
   const geometry=await oldDay.evaluate(node=>{
-    const r=node.getBoundingClientRect();return {width:r.width,height:r.height,overflow:document.documentElement.scrollWidth-innerWidth};
+    const r=node.getBoundingClientRect();return {width:r.width,height:r.height,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
   });
   expect(geometry.width).toBeGreaterThanOrEqual(44);
   expect(geometry.height).toBeGreaterThanOrEqual(44);
-  expect(geometry.overflow).toBe(0);
+  expect(geometry.overflow).toBeLessThanOrEqual(0);
   await oldDay.click();
   await expect(oldDay).toBeFocused();
   await expect(oldDay).toHaveAttribute('aria-pressed','true');

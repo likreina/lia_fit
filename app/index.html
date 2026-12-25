@@ -54,6 +54,8 @@
 <link rel="stylesheet" href="../assets/css/v2/exercise-library.css">
 <link rel="stylesheet" href="../assets/css/v2/full-form-header.css">
 <link rel="stylesheet" href="../assets/css/v2/guide.css">
+<link rel="stylesheet" href="../assets/css/v2/layout-grid.css">
+<link rel="stylesheet" href="../assets/css/v2/type.css">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp"><img src="../assets/icons/icon.svg" alt=""><b>STREBIVO</b><q id="spq"></q><i></i></div></div>
@@ -81,9 +83,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div class="sectionHeading">
   <span id="today-date" class="caption" hidden></span>
   <span id="sectionGroup" class="caption" hidden></span>
-  <h1 id="sectionTitle" tabindex="-1"></h1>
   <span id="foodSub" class="caption" hidden></span>
   <span id="progSub" class="caption" hidden translate="no"></span>
+  <h1 id="sectionTitle" tabindex="-1"></h1>
 </div>
 <button type="submit" form="aform" class="ghost" id="a_save" hidden>Сохранить</button>
 <div id="sectionSport" hidden></div>
@@ -193,9 +195,9 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="fhead">
     <h2>Дневник питания</h2>
     <div class="fdate" role="group" aria-label="День">
-      <button type="button" class="icon ghost" id="fprev" aria-label="Предыдущий день">‹</button>
+      <button type="button" class="icon ghost" id="fprev" aria-label="Предыдущая неделя">‹</button>
       <input type="date" id="fday" data-date-short aria-label="Дата дневника">
-      <button type="button" class="icon ghost" id="fnext" aria-label="Следующий день">›</button>
+      <button type="button" class="icon ghost" id="fnext" aria-label="Следующая неделя">›</button>
       <button type="button" class="ghost sm" id="ftoday">Сегодня</button>
     </div>
   </div>
@@ -308,15 +310,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </div></section>
 
 <section class="band" id="tab-program" hidden><div class="wrap">
-  <div class="mhead"><h2>Программа тренировок</h2><button type="button" class="qhelp" data-help="program" aria-label="Справка: программа тренера">?</button>
-    <div class="seg pgmode" id="pg_mode" role="group" aria-label="Как тренируюсь"><button type="button" data-pmode="self" aria-pressed="true">Без плана</button><button type="button" data-pmode="program" aria-pressed="false">По программе</button></div>
-  </div>
-  <p class="note" id="pg_modehint"></p>
   <div id="pg_body"></div>
   <div id="pg_sport_plans"></div>
   <details class="panel pgimp" id="pg_import" open>
     <summary>Загрузить программу</summary>
-    <p class="note">Выбери Excel, PDF, фото или вставь текст программы. Сначала проверь недели, дни и подходы. План сохранится после подтверждения.</p>
+    <p class="note">Выбери Excel, PDF, фото или вставь текст программы. Сначала проверь недели, дни и подходы. План сохранится после подтверждения.<button type="button" class="qhelp" data-help="program" aria-label="Справка: программа тренера">?</button></p>
     <div class="pgdrop" id="pg_drop">
       <label class="btn primary" id="pg_lbl" role="button" tabindex="0">Выбрать файл или фото<input type="file" id="pg_file" accept=".pdf,.xlsx,.xls,.csv,.txt,.md,image/*,application/pdf" hidden></label>
       <span class="note">PDF · Excel · CSV · текст · фото. Можно перетащить файл сюда.</span>
@@ -569,7 +567,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <div class="quick">
       <label class="lb" for="qin">Быстрая запись — текстом или голосом</label>
       <div class="qrow"><input id="qin" autocomplete="off" placeholder="присед 3х10 40; мост 3 по 12 60 кг" aria-describedby="qmsg"><button type="button" class="icon" id="qmic" aria-label="Надиктовать" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="qadd">Добавить</button></div>
-      <p class="note" id="qmsg" aria-live="polite">Можно несколько упражнений через «;». На iPhone диктовать можно и кнопкой микрофона на клавиатуре.</p>
+      <p class="note" id="qmsg" aria-live="polite">Можно несколько упражнений через «;». На телефоне можно диктовать и кнопкой микрофона на клавиатуре.</p>
     </div>
     <div class="rows" id="rows"></div>
     <fieldset class="lvfin fwatch"><legend>Данные с часов (по желанию)</legend><label class="f">ккал<input id="fkc" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">Средний пульс, уд/мин<input id="fhr" inputmode="numeric" maxlength="3" autocomplete="off"></label><label class="f">Пульс макс.<input id="fhm" inputmode="numeric" maxlength="3" autocomplete="off"></label></fieldset>

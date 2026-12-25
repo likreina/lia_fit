@@ -51,7 +51,7 @@ for(const [width,height,lang,theme,labels,time,hold] of cases){
     await expect(summaryTime).toHaveText(time);
     await expect(controls.locator('#sp_yoga,#sp_swim')).toHaveCount(0);
     await card.scrollIntoViewIfNeeded();
-    expect(await strip.evaluate(el=>document.documentElement.scrollWidth===innerWidth&&
+    expect(await strip.evaluate(el=>document.documentElement.scrollWidth<=document.documentElement.clientWidth&&
       [...el.querySelectorAll('dt,dd')].every(node=>node.scrollWidth<=node.clientWidth+1))).toBe(true);
     await page.screenshot({path:info.outputPath('pilates-summary-filled.png'),scale:'css'});
 
@@ -59,7 +59,9 @@ for(const [width,height,lang,theme,labels,time,hold] of cases){
     await page.locator('#op_f').fill('2026-11-11');
     await page.locator('#op_t').fill('2026-11-11');
     await expect(values).toHaveText(['1','—','0:25']);
-    await expect(summaryTime).toHaveText(/not recorded|nicht erfasst|не записана/);
+    // Нет длительности: прочерк на месте цифры, причина строкой ниже.
+    await expect(summaryTime).toHaveText('—');
+    await expect(controls.locator('.pvo-metrics dd.trs')).toHaveText(/not recorded|nicht erfasst|не записана/);
     await expect(strip.locator('dd .sr')).toHaveCount(1);
     await choosePeriod(page,'7');
     await choose('yoga');
