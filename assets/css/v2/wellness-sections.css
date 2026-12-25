@@ -872,3 +872,15 @@
 #onbv .onbstep > span { position:absolute; inset-block-start:var(--onb-pad,28px); inset-inline-start:var(--onb-pad,28px); font-size:var(--fs-12); font-weight:600; line-height:16px; text-transform:uppercase; }
 #onbv .onbstep > i { position:relative; --edge-square:0; border-radius:var(--edge-square); }
 #onbv .onbstep > i::after { content:""; position:absolute; inset-block:0; inset-inline-start:calc(50% - 3px); width:6px; background:var(--card); }
+
+/* Рецепт по макету 32:219: число над подписью, продукты строками. */
+#rdv #rdt { font-size:var(--fs-20); font-weight:600; line-height:28px; }
+#rdv dl.rdk { gap:var(--s1,8px); margin-block:12px; text-align:start; }
+#rdv dl.rdk div { flex-direction:column; padding:10px 12px; border-radius:var(--r); background:var(--card2); }
+#rdv dl.rdk dt { order:1; font-size:var(--fs-13); line-height:18px; }
+#rdv dl.rdk dd { order:0; color:var(--ink); font-size:var(--fs-17); font-weight:600; line-height:22px; }
+#rdv #rd_body h3 { margin-block:16px 4px; color:var(--mute); font-size:var(--fs-12); font-weight:600; line-height:16px; text-transform:uppercase; }
+#rdv .rdi li { padding-block:10px; font-size:var(--fs-15); font-weight:500; line-height:20px; }
+#rdv .rdi li b { font-size:var(--fs-13); line-height:18px; }
+#rdv .rds { font-size:var(--fs-15); line-height:22px; }
+@media (max-width:599px) { #onbv .onbstep > span { inset-inline-start:var(--s2,16px); } }
