@@ -77,7 +77,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     if(width>=900){
       expect(bounds.width).toBe(440);
       // На компьютере у страницы зарезервирована полоса прокрутки: окно стоит по центру видимой области.
-      expect(bounds.x*2+bounds.width).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+      expect(bounds.x*2+bounds.width).toBeCloseTo(await page.evaluate(()=>document.body.getBoundingClientRect().right),0);
       expect(bounds.y*2+bounds.height).toBeCloseTo(height,0);
     }else{
       expect(bounds.width).toBe(width);

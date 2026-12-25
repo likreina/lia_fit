@@ -33,7 +33,7 @@ for(const [lang,label] of Object.entries(labels)){
       repo.data.profile={...repo.data.profile,sex:'f'};
       repo.data.food=[{id:'qa-food',date:'2026-12-13',meal:'breakfast',g:200,k100:120,name:'QA'}];
       await withToken(page);
-      await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
+      await page.addInitScript(l=>{localStorage.setItem('lia_lang',l);localStorage.setItem('lia_disc','1');localStorage.setItem('lia_onb','later');},lang);
       await page.goto('/app/#progress');
       await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
       // Translation can temporarily hide the whole body while the splash

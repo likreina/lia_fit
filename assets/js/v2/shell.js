@@ -29,13 +29,6 @@ const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
 const MORE = '<svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg>';
 export function createShell(app) {
   const head = $('#sectionHead'), sub = $('#subnav');
-  // Сжатая шапка не сдвигает страницу: место, которое она освобождает, остаётся отступом под ней.
-  const setCompact=on=>{
-    if(head.classList.contains('compact')===on)return;
-    if(!on){head.classList.remove('compact');head.style.marginBlockEnd='';return}
-    const full=head.offsetHeight;head.classList.add('compact');
-    const gap=full-head.offsetHeight;head.style.marginBlockEnd=gap>0?gap+'px':'';
-  };
   const subLinks = $('#subw');
   const title = $('#sectionTitle'), leave = $('#leave'), stack = [], initial = new WeakMap();
   let address = '', restoring = false, activeGroup, pendingExit, technique = '', lastY = 0;
@@ -379,7 +372,7 @@ export function createShell(app) {
     if (p.get('form')==='workout'&&!$('#ov').classList.contains('on')) app.openEd(null);
     requestAnimationFrame(()=>{
       if (stack.length) return;
-      if (!first || y) setCompact(y>60);
+      if (!first || y) head.classList.toggle('compact',y>60);
       if (!first) {
         const returning=t==='journal'&&!p.has('workout')&&prev.startsWith('#journal?')&&new URLSearchParams(prev.split('?')[1]).has('workout');
         const row=returning&&locateJournalRow(history.state?.opener);
@@ -617,7 +610,7 @@ export function createShell(app) {
     });
     $('#syncSettings').onclick=()=>$('#st').click();
     const scroll=()=>{
-      setCompact(position()>60);
+      head.classList.toggle('compact',position()>60);
       if(Math.abs(position()-lastY)>1){lastY=position();remember()}
     };
     addEventListener('scroll',scroll,{passive:true});

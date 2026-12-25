@@ -80,7 +80,7 @@ for (const width of [320,390,768,1280,1920]) {
     const bounds = await sheet.boundingBox();
     if (width < 768) expect(Math.abs(bounds.y + bounds.height - height)).toBeLessThan(1);
     // На компьютере у страницы зарезервирована полоса прокрутки: окно стоит по центру видимой области.
-    else expect(Math.abs(bounds.x * 2 + bounds.width - await page.evaluate(() => document.documentElement.clientWidth))).toBeLessThan(1);
+    else expect(Math.abs(bounds.x * 2 + bounds.width - await page.evaluate(() => document.body.getBoundingClientRect().right))).toBeLessThan(1);
     const bad = await page.locator('.wmood button').evaluateAll(buttons => buttons.filter(b => {
       const r = b.getBoundingClientRect();
       return r.width < 44 || r.height < 44 || b.scrollWidth > b.clientWidth + 1;

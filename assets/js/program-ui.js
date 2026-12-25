@@ -56,7 +56,7 @@ export function initProgram(ctx) {
   wireProgramOverview($('#pg_body'),$('#pg_import'));
   initOfflineOcr();
   renderReviewSource=initProgramReviewSource($('#pg_days'));
-  $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus(); } }, true);
+  $('#pg_body').addEventListener('click', e => { const t = e.target.closest('[data-pgtab]'); if (t) { pgTab = t.dataset.pgtab; renderProgram(); $(`#pg_body [data-pgtab="${pgTab}"]`)?.focus({preventScroll: true}); } }, true);
   const programBody = $('#pg_body');
   programBody.addEventListener('click', e => {
     const b = e.target.closest('[data-rest-clear]'), p = activeProgram();
