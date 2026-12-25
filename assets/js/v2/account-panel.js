@@ -26,8 +26,10 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
 
   const say = text => { $('#acmsg').textContent = text ? tr(text) : ''; };
   const GO = {in: 'Войти', move: 'Перенести дневник', code: 'Перенести', unlock: 'Открыть дневник', on: 'Готово', fresh: 'Готово'};
+  const TITLE = {in: 'Вход в дневник', move: 'Перенос дневника', code: 'Код восстановления', unlock: 'Открыть дневник', on: 'Аккаунт', fresh: 'Код восстановления'};
   function show(next) {
     step = next;
+    $('#acvt').textContent = tr(TITLE[next]);
     const user = auth.user();
     $('#acin').hidden = step !== 'in';
     $('#acmove').hidden = step !== 'move';
@@ -87,10 +89,15 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
 
   const act = {
     async in() {
+      if (!$('#acmail').value.trim() || !$('#acpass').value) return say('Введи почту и пароль.');
       const gate = captchaGate(state, token);
       if (!gate.send) return say(gate.message);
       try {
         await auth.signInPassword($('#acmail').value, $('#acpass').value, gate.token);
+      } catch (e) {
+        // выделяем, чтобы новый ввод заменил прежний, а не дописался к нему
+        $('#acpass').select();
+        throw e;
       } finally {
         if (widget != null && state !== 'failed') { token = ''; state = 'wait'; window.turnstile.reset(widget); }
       }
@@ -139,6 +146,11 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
   function bind() {
     if (!enabled) return;
     $('#accrow').hidden = false;
+    const direct = $('#profacc');
+    direct.hidden = false; direct.onclick = open;
+    if (on) direct.textContent = tr('Аккаунт');
+    // ссылка «Войти» снаружи приложения: app/?login
+    if (!on && new URLSearchParams(location.search).has('login')) queueMicrotask(open);
     if (on) $('#accopen').textContent = tr('Аккаунт');
     // без ключа GitHub переносить нечего: это просто вход
     else if (!getPersistence().token) $('#accopen').textContent = tr('Войти в аккаунт');

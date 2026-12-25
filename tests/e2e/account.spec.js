@@ -101,5 +101,9 @@ test('новое устройство без ключа GitHub: на главн�
   await expect(page.locator('#st')).toContainText('Только на этом устройстве');
   await expect(page.locator('body')).not.toContainText('дай ключу доступ');
   await page.locator('[data-qa="sign-in"]').click();
+  await expect(page.locator('#acvt')).toHaveText('Вход в дневник');
+  await page.locator('#acgo').click();
+  await expect(page.locator('#acmsg')).toHaveText('Введи почту и пароль.');
+  await page.goto('/app/?login');
   await expect(page.locator('#acmail')).toBeVisible();
 });
