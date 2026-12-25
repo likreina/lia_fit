@@ -461,7 +461,7 @@ html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
   #mperHead { margin-inline-start:auto; }
   #mperHead[hidden] { display:none; }
   /* Свои даты — строкой под переключателем периода, по правому краю. */
-  #mperHead:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:var(--s1,8px); }
+  #mperHead:not([hidden]) { display:grid; justify-items:end; gap:var(--s1,8px); }
   #mperHead #mpd:not([hidden]) { display:flex; align-items:center; gap:var(--s1,8px); }
   #mperHead #mper { display:flex; min-width:520px; }
   #mperHead #mper button { min-width:0; min-height:var(--tap,44px); padding-inline:var(--s1); border:0; border-radius:var(--r); background:transparent; white-space:nowrap; font-size:var(--caption); font-weight:500; }
