@@ -26,4 +26,8 @@ test('GitHub Pages ships only STABLE; standalone TEST still uses its own workflo
   const standalone=readFileSync('.github/workflows/deploy-test.yml','utf8');
   assert.match(standalone,/CHANNEL=test OUT=dist-test node scripts\/build\.js/);
   assert.match(standalone,/test\.strebivo\.com/);
+  // develop проверяет Deploy TEST: стабильный выпуск и откат от него не зависят
+  assert.doesNotMatch(deploy,/lane: develop|test_ref/);
+  // без полной проверки публикуется только превью PR без метки test
+  assert.match(standalone,/needs\.check\.result == 'skipped' && github\.event_name == 'pull_request' &&\s+!contains/);
 });
