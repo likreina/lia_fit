@@ -13,6 +13,13 @@
 <body>
 <header><strong>STREBIVO · админка</strong><button type="button" id="out" hidden>Выйти</button></header>
 <main>
+  <nav id="tabs" class="tabs" aria-label="Разделы" hidden>
+    <button type="button" data-tab="text" aria-pressed="true">Тексты</button>
+    <button type="button" data-tab="exercise" aria-pressed="false">Упражнения</button>
+    <button type="button" data-tab="recipe" aria-pressed="false">Рецепты</button>
+    <button type="button" data-tab="food" aria-pressed="false">Продукты</button>
+    <button type="button" data-tab="stats" aria-pressed="false">Посещения</button>
+  </nav>
   <section id="login" hidden>
     <h1>Вход</h1>
     <form id="loginForm">
@@ -25,7 +32,7 @@
       <p id="loginMsg" class="msg bad" role="alert"></p>
     </form>
   </section>
-  <div id="editor" hidden>
+  <div id="editor" class="editor" hidden>
     <div class="side">
       <h1>Тексты</h1>
       <p id="draftNote" class="note">База ещё не подключена: правки остаются только в этом браузере, на сайте ничего не меняется.</p>
@@ -33,14 +40,36 @@
       <input id="q" type="search" autocomplete="off">
       <label class="check"><input id="onlyEdited" type="checkbox"> Только изменённые</label>
       <p id="count" class="note" role="status"></p>
-      <ul id="list"></ul>
+      <ul id="list" class="list"></ul>
     </div>
     <div id="pane" class="pane" hidden>
-      <button type="button" id="back">← К списку</button>
+      <button type="button" id="back" class="back">← К списку</button>
       <h2 id="paneTitle" tabindex="-1">Правка текста</h2>
       <div id="fields"></div>
     </div>
   </div>
+  <div id="items" class="editor" hidden>
+    <div class="side">
+      <h1 id="itemsTitle"></h1>
+      <p id="itemsNote" class="note"></p>
+      <button type="button" id="itemAdd" class="primary">Добавить</button>
+      <label for="iq">Найти по названию</label>
+      <input id="iq" type="search" autocomplete="off">
+      <p id="itemCount" class="note" role="status"></p>
+      <ul id="itemList" class="list"></ul>
+    </div>
+    <div id="itemPane" class="pane" hidden>
+      <button type="button" id="itemBack" class="back">← К списку</button>
+      <h2 id="itemTitle" tabindex="-1"></h2>
+      <form id="itemForm" novalidate></form>
+    </div>
+  </div>
+  <section id="stats" hidden>
+    <h1>Посещения</h1>
+    <p class="note">Считаем без cookie и личных данных: сколько раз открыли сайт и приложение и с какого числа устройств за день. Кто именно заходил, неизвестно.</p>
+    <p id="statsMsg" class="note" role="status"></p>
+    <div id="statsBody"></div>
+  </section>
 </main>
 <script type="module" src="../assets/js/admin-page.js"></script>
 </body>
