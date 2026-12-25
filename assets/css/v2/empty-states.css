@@ -49,3 +49,12 @@ html[data-tab] #appView .recovery-empty-card__emblem { display:none; }
 
 /* «Войти в аккаунт» и «Настройки синхронизации» стоят друг под другом с отступом. */
 #syncPanel #profacc:not([hidden]) + #syncSettings { margin-block-start:var(--s1,8px); }
+
+/* «Вес и замеры», когда ведётся только вес: одна плитка во всю ширину, пустые «Замеры» и «Фото» строками. */
+#appView .bgrid > .bba > .bbat:has(> li:only-child) { flex:none; grid-template-columns:minmax(0,1fr); }
+#appView .bgrid:has(#bmc > .empty) > :is(#bmp,.phs) { grid-column:1 / -1; }
+#appView #bmc > .empty { margin:0; padding:0; text-align:start; }
+#appView .bgrid:has(> .bba > .bbat > li:only-child) > :is(.bba,.bwpan) { grid-column:1 / -1; }
+/* Одинаковые поля карточек сверху и снизу. */
+#appView #tab-body #bmp > #uxBodyMore { margin-block-end:0; }
+#appView #tab-body .bgrid > .brec > .brech > .sub { padding:0; }
