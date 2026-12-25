@@ -826,7 +826,7 @@
 #tab-food #fgoal > summary { row-gap:2px; align-content:center; }
 
 /* Общие детали окон по макетам: тонкий крестик, «Отмена» и текстовые действия красным, кнопки справа. */
-.dlg > .x { color:transparent; }
+.dlg > .x { --x-text:0; color:var(--mute); font-size:var(--x-text); }
 .dlg > .x::before { content:"×"; position:absolute; inset:0; display:grid; place-items:center; color:var(--mute); font-size:var(--fs-28); font-weight:300; line-height:1; }
 .ov .dfoot .quiet, #iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { color:var(--act); }
 #iev #ievt:focus, #spkv #spkt:focus { outline:none; }

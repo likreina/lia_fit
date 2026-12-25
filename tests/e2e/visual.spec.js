@@ -20,7 +20,7 @@ const tab = async (p, t) => {
 // записывается эталоном чужого экрана.
 // {имя, адрес, действия, проверка экрана, область для отдельного снимка, только телефон}
 // «План и факт» на компьютере свёрнут в строку: раскрываем, как человек.
-const planFact = async p => { const more = p.locator('#pgmore'); if (await more.count() && !await more.evaluate(d => d.open)) await more.locator('summary').first().click(); };
+const planFact = async p => { const more = p.locator('#pgmore'); await more.waitFor(); await expect(async () => { if (!await more.evaluate(d => d.open)) await more.locator('summary').first().click({timeout: 2000}); await expect(p.locator('[data-pgtab=res]')).toBeVisible({timeout: 1000}); }).toPass(); };
 const SCREENS = [
   {name: 'landing', url: '/', check: p => expect(p.locator('h1').first()).toBeVisible()},
   {name: 'today', url: D, check: async p => { await tab(p, 'progress'); await expect(p.locator('#ovtoday')).toBeVisible(); }},
