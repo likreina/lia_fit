@@ -102,7 +102,7 @@
 #appView #tab-body .bwarn p { margin:var(--s0,4px) 0 0; font-size:var(--fs-13); line-height:20px; }
 #appView #tab-body .bwarn .link { min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--warn); font-size:var(--fs-13); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 @media (min-width:600px) {
-  :is(#todayPlanSheet,#byprPlanSheet) { inset:0; width:min(560px,calc(100% - 32px)); height:max-content; max-height:calc(100dvh - 48px); margin:auto; border-radius:var(--rl); }
+  :is(#todayPlanSheet,#byprPlanSheet) { inset:0; width:min(440px,calc(100% - 32px)); height:max-content; max-height:calc(100dvh - 48px); margin:auto; border-radius:var(--rl); }
   :is(#todayPlanSheet,#byprPlanSheet) .today-plan-grab { display:none; }
 }
 #appView #tab-body .bwarn h3 { color:inherit; }
