@@ -13,7 +13,8 @@ html[data-tab] #appView :is(#tab-library,#tab-growth,#tab-muscles,#tab-body,#tab
 }
 html[data-tab] #appView :is(#tab-library,#tab-growth,#tab-muscles,#tab-body,#tab-recipes,#tab-profile,#tab-health,#tab-supps,#tab-cycle,#tab-sports) > .wrap > * { min-width:0; margin:0; }
 html[data-tab] #appView :is(#gprog,#mweak,#ovpt):empty { display:none; }
-#appView :is(#bento,.today-main,.today-aside,.profile-layout,.pfgrid,.hlgrid,.hlpick,.cycols,.cycol,.mgrid,.mtop,.bgrid,.sgrid,.sside,#overview-analytics,.pvo-side,.spgrid,.pgtop,.pgmain,.pgaside,.pgdgrid,.ux08-overview,.ux08-queue,#pg_body,.ux-nutrition,.fmain,.fside,#recoveryView,#tab-growth .main):is(div,form,section,aside) { gap:var(--grid-gap); margin:0; }
+#appView :is(#bento,.today-main,.today-aside,.profile-layout,.pfgrid,.hlgrid,.hlpick,.cycols,.cycol,.mgrid,.mtop,.bgrid,.sgrid,.sside,#overview-analytics,.pvo-side,.spgrid,.pgtop,.pgmain,.pgaside,.pgdgrid,.ux08-overview,.ux08-queue,#pg_body,.ux-nutrition,.fmain,.fside,#recoveryView,#tab-growth .main):is(div,form,section,aside) { gap:var(--grid-gap); margin-block:0; }
+#appView :is(#bento,.profile-layout,.hlgrid,.hlpick,.mgrid,.bgrid,.sgrid,.spgrid,.pgdgrid,#pg_body,#overview-analytics):not(.wrap) { margin-inline:0; }
 html[data-tab=program] #appView #tab-program > .wrap { gap:var(--grid-gap); }
 
 /* Пустые состояния стоят в той же сетке: во всю ширину, текст по левому краю. */
