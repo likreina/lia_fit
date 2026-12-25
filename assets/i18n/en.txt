@@ -1572,7 +1572,7 @@ For example, "First program"
 Steps today
 e.g. 8500
 We estimate 1RM (Brzycki formula) for 1–10 reps, for example 4 × 60 kg and 8 × 50 kg. For 11 or more reps we compare working weights at the same rep count. Before — best set of the first workout, after — of the last. Tonnage — weight × reps × sets per workout, first vs last.
-We compare the best results at the start and end of the period. Up to 10 reps we use the estimated max; for longer sets, the weight at the same number of reps.
+We compare the best results at the start and end of the period. Up to 10 reps we use the estimated max. For 11 or more reps we compare the weight at the same number of reps.
 Nothing to compare yet: each exercise has been done once — comparisons appear from week 2 of the program.
 Total tonnage
 Tonnage per workout

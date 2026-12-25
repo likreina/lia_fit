@@ -1572,7 +1572,7 @@ Zum Beispiel „Erstes Programm“
 Schritte heute
 z. B. 8500
 Wir schätzen das 1RM (Brzycki-Formel) für 1–10 Wiederholungen, etwa 4 × 60 kg und 8 × 50 kg. Ab 11 Wiederholungen vergleichen wir Arbeitsgewichte bei gleicher Wiederholungszahl. Vorher — bester Satz des ersten Trainings, nachher — des letzten. Tonnage — Gewicht × Wiederholungen × Sätze pro Training, erstes gegen letztes.
-Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums. Bis 10 Wiederholungen nutzen wir das geschätzte Maximum, bei längeren Sätzen das Gewicht bei gleicher Wiederholungszahl.
+Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums. Bis 10 Wiederholungen nutzen wir das geschätzte Maximum. Ab 11 Wiederholungen vergleichen wir das Gewicht bei gleicher Wiederholungszahl.
 Noch nichts zu vergleichen: jede Übung wurde einmal gemacht — Vergleiche gibt es ab Woche 2 des Programms.
 Tonnage gesamt
 Tonnage pro Training
