@@ -1,6 +1,13 @@
 # STREBIVO · Единый Backlog
 
-> Статусы на 19.12.2026, позже не сверялись с кодом. Выполненное после этой даты — в [CHANGELOG.md](../../CHANGELOG.md).
+> Статусы в таблицах ниже — на 19.12.2026, позже построчно не сверялись. Выполненное после этой даты — в [CHANGELOG.md](../../CHANGELOG.md).
+
+## Открытые Issues · 25.12.2026
+
+Порядок работы: [#253](https://github.com/likreina/lia_fit/issues/253) → [#147](https://github.com/likreina/lia_fit/issues/147) → [#146](https://github.com/likreina/lia_fit/issues/146) и [#170](https://github.com/likreina/lia_fit/issues/170) → [#161](https://github.com/likreina/lia_fit/issues/161) ([дорожная карта](ROADMAP.md)).
+Остальные открытые: [#141](https://github.com/likreina/lia_fit/issues/141), [#168](https://github.com/likreina/lia_fit/issues/168), [#158](https://github.com/likreina/lia_fit/issues/158), [#157](https://github.com/likreina/lia_fit/issues/157), [#124](https://github.com/likreina/lia_fit/issues/124), [#160](https://github.com/likreina/lia_fit/issues/160), [#162](https://github.com/likreina/lia_fit/issues/162).
+Закрыты как выполненные: #142, #143, #152, #154, #155, #156, #163, #164, #169, #216; как неактуальный — #159.
+[#253](https://github.com/likreina/lia_fit/issues/253) — новая карточка главного приоритета; прежние ID в таблицах ниже сохраняются.
 
 [Сверка открытых Issues с кодом на 19.12.2026](../management/RECONCILIATION_2026-12-19.md): что уже реализовано и покрыто тестами, что частично и где нужно решение владельца. Сверка не заменяет приёмку.
 

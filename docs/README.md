@@ -14,7 +14,7 @@
 | Поиск и переезд | [SEO](seo/README.md) · [Переезд на strebivo.com](seo/MIGRATION.md) · [Требования к лендингу](seo/LANDING_SPEC.md) · [Шрифт и карточки](seo/LOCAL_FONT.md) |
 | Экраны | [ТЗ UX/UI 2.0](ux-ui-v2/SPEC.md) · [Порядок поставки](ux-ui-v2/README.md) |
 
-## Планы (статусы на 19.12.2026)
+## Планы (очередь на 25.12.2026)
 
 [Дорожная карта](product/ROADMAP.md) · [Backlog](product/BACKLOG.md)
 
