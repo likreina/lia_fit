@@ -20,12 +20,12 @@ struct StrebivoApp: App {
             if store.session?.exercises.isEmpty == false { store.session?.exercises[0].sets[0].done = true }
         }
         _store = State(initialValue: store)
-        switch screen {
-        case "journal", "progress", "food": _tab = State(initialValue: screen!)
+        switch screen ?? "" {
+        case "journal", "progress", "food": _tab = State(initialValue: screen ?? "today")
         case "profile", "body", "settings": _tab = State(initialValue: "profile")
         default: _tab = State(initialValue: "today")
         }
-        profilePath = screen == "body" || screen == "settings" ? [screen!] : []
+        profilePath = screen == "body" || screen == "settings" ? [screen ?? ""] : []
         _workout = State(initialValue: screen == "workout" && store.session != nil)
         // Мини-лендинг — когда дневник пуст и пример не открыт (и для снимка -screen welcome)
         _welcome = State(initialValue: screen == "welcome" || (screen == nil && store.isEmpty && !store.isDemo && store.session == nil))
