@@ -120,3 +120,9 @@
   #fgoal #pform > :is(.f:has([data-sex]),.pw,.ux-food-target-rate,.f:has(#p_bf)) { grid-column:1 / -1; }
   #fgoal #p_goal { display:grid; grid-template-columns:minmax(0,1fr); }
 }
+
+/* Вход на телефоне занимает весь экран: шапка того же фона, ручка шторки не нужна. */
+@media (max-width:640px) {
+  #acv .dlghead { background:var(--bg); }
+  #acv#acv .dlg::before { display:none; }
+}

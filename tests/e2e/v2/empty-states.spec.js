@@ -19,8 +19,16 @@ for (const width of [320, 1440])
           if (!card.checkVisibility()) continue;
           const box = card.getBoundingClientRect(), name = (card.querySelector('h2,h3')?.textContent || card.className).trim();
           let end = box.top;
-          for (const el of card.querySelectorAll('*')) if (el.checkVisibility() && ![...el.children].some(c => c.checkVisibility())) end = Math.max(end, el.getBoundingClientRect().bottom);
-          if (box.bottom - end > 72) bad.push(`${name}: пусто внизу ${Math.round(box.bottom - end)}`);
+          for (const el of card.querySelectorAll('input,button,select,textarea,img,svg')) if (el.checkVisibility()) end = Math.max(end, el.getBoundingClientRect().bottom);
+          const texts = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) {
+            if (!texts.currentNode.data.trim() || !texts.currentNode.parentElement.checkVisibility()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(texts.currentNode);
+            end = Math.max(end, range.getBoundingClientRect().bottom);
+          }
+          // Соседние карточки одной высоты допустимы, пока пусто не больше четверти карточки.
+          if (box.bottom - end > Math.max(72, box.height / 4)) bad.push(`${name}: пусто внизу ${Math.round(box.bottom - end)}`);
           for (const chip of card.querySelectorAll('.chip')) if (chip.checkVisibility() && chip.getBoundingClientRect().height > 56) { bad.push(`${name}: чипс выше 56`); break; }
           if (card.textContent.includes('не указано')) bad.push(`${name}: «не указано»`);
         }

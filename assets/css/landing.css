@@ -144,7 +144,8 @@ main:focus{outline:none}
 .foot{padding-block:6px calc(20px + env(safe-area-inset-bottom));background:#111;color:#bdbdbd;font-size:14px}
 .foot .wrap{display:flex;flex-wrap:wrap;column-gap:16px}
 .foot a{display:inline-flex;align-items:center;min-height:44px}
-.foot span{order:1;flex-basis:100%;font-size:13px}
+.foot span{order:2;flex-basis:100%;font-size:13px}
+.foot .mail{order:1;flex-basis:100%}
 @media(hover:hover){.foot a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}}
 
 @media(max-width:359px){
@@ -270,6 +271,7 @@ main:focus{outline:none}
   .foot{padding-block:10px 11px}
   .foot .wrap{align-items:center;column-gap:24px}
   .foot span{order:0;flex:1;font-size:14px}
+  .foot .mail{order:0;flex-basis:auto}
 }
 @media(min-width:1440px){.bens{margin-inline-end:-100px}}
 /* Узкий компьютер: выгоды столбиком, чтобы плашка рекорда их не закрывала; колонки таблицы сжимаются без наложения. */
@@ -300,3 +302,5 @@ main:focus{outline:none}
   .js-rv .rv{opacity:0;transform:translateY(12px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
   .js-rv .rv.in{opacity:1;transform:none}
 }
+/* До официального релиза: метка над заголовком. */
+.soon{display:inline-block;margin:0 0 16px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:600;line-height:20px}

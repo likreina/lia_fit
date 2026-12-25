@@ -150,6 +150,7 @@ export function renderProfile() {
     </dl>
   </details>` : '<section class="panel pfstat"><h3 id="pf_th">В дневнике</h3><p class="note">Тренировок пока нет</p></section>';
   const nFix = C.canWrite() ? legacyFixes(W)[1] : 0;
+  $('#pf_edit').hidden = blank; // на пустой анкете кнопка стоит в самой карточке
   $('#pf_edit').textContent = tr(P.onb ? 'Изменить анкету' : 'Заполнить анкету');
   C.setHTML($('#pf_body'), `
   <section class="panel pfcard" aria-labelledby="pf_h">

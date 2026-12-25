@@ -2762,7 +2762,7 @@ Compare the plan with the sets you did and see how your working weight changed.
 No nutrition data yet
 Show cycle day on the Today screen
 Showing:
-Try it free
+Open the diary
 Latest result
 Warnings appear where they matter: on exercises risky for your health notes and in the Health section.
 With medical conditions, after surgery or injury, or during pregnancy — see a doctor first.
@@ -5005,3 +5005,7 @@ This is an estimate, not a tested max. Use a spotter when you try a heavy weight
 No more manual maths
 Log your sets: the diary estimates the max for every exercise and shows how it grows.
 Home
+When is the official release?
+We’re opening to everyone soon. The diary is in testing now, and you can already use it.
+Opening to everyone soon
+The official release is coming soon. Until then, open the diary or see an example.
