@@ -3546,3 +3546,621 @@ Unter dem Fuß
 Unter dem Knie
 Guide
 Plan und frühere Sätze
++ Übung in der Runde
+· Ziel erreicht
+Für diese Tage gibt es keine Einträge.
+Der Plan hat sich geändert. Öffne das Training erneut im Kalender.
+Die gestrichelte Linie ist das Ziel: {0}.
+Gib die Belastungszeit in Sekunden oder mm:ss an
+Gib die Zahl der Runden an
+Tage mit {0}+
+Einträge
+Einträge
+Eintrag
+mm:ss
+Durchschnitt über 30 Tage
+Durchschnitt über 7 Tage
+Ziel über 14 Tage
+Übersprungene beschädigte Blöcke in anderen Trainings: {0}. Im Tagebuch wurde nichts geändert.
+alle Sportarten
+gesamte Zeit
+im Zeitraum
+über das Programm
+eigenes Gerät
+Wähle einen anderen Zeitraum.
+Trag dein Gewicht oder ein Maß ein. Ab dem zweiten Eintrag kannst du vergleichen.
+Weitere Maße
+Im gewählten Zeitraum gibt es keine Maße
+Einträge im Zeitraum
+Bisher nur eine Messung. Die Veränderung erscheint nach der zweiten.
+Alle anzeigen · {0}
+Alle anzeigen · {0} {1}
+Letzte Werte im gewählten Zeitraum.
+Grau: die vorige Messung, {0}. Du kannst auch nur das Gewicht eintragen.
+ohne Maße
+nicht gemessen
+Kraft im Schnitt{0}
+Falls das Neuladen nicht geholfen hat
+Das Tagebuch konnte nicht geöffnet werden
+Seite neu laden
+Öffne das Tagebuch in einem anderen Browser oder melde das Problem auf der Seite des Quellcodes.
+Die App wurde nicht vollständig geladen. Deine Einträge sind sicher: Sie liegen auf diesem Gerät.
+Kopie der Daten herunterladen
+1 Kurzhantel
+Studio 1
+Orange / gelb
+Blau / schwarz
+Aug.
+Apr.
+ja
+Dez.
+pro Kurzhantel
+Juli
+Juni
+März
+Nov.
+Okt.
+Unterstützung
+mit {0} kg Unterstützung
+Sept.
+Feb.
+Jan.
+Zuhause
+Lachs aus dem Ofen
+Gemüsesalat
+Quarkküchlein aus dem Ofen
+Fitnessstudio
+Po und Rücken
+Gib zur Bestätigung LÖSCHEN ein
+Wird gespeichert…
+· Unterstützung
+Ohne Muskelzuordnung
+Programmergebnisse
+Summen im Journal
+Bestes Gewicht pro Seite, kg
+Zahl der Hanteln nicht angegeben
+— Zahl der Hanteln angeben
+Bewegungsschema, Ansicht von vorn
+Bilanz
+Wochentage
+Für diesen Tag gibt es keine Einträge zum Essen
+Nicht angegeben
+Gib die Portion in Gramm an
+Nicht empfohlen
+Vorsicht
+Gruppen zu prüfen
+Gruppe zu prüfen
+Gruppen zu prüfen
+nach ≈1RM, {0} von {1} vergleichbar
+Zum Training hinzufügen
+Es gibt einen unfertigen Entwurf. Die neue Übung wurde noch nicht hinzugefügt.
+Aus dem Tagebuch
+Gib den Namen der Übung ein
+Zuletzt
+Neu
+Beende zuerst das laufende Training.
+Diese Übung gibt es schon
++ Neu
+{0} Band ({1}–{2} kg)
+{0}: {1} Sätze gespeichert, weiter — {2}
+· {0} Sätze gespeichert
+· gemachte Sätze sind gespeichert
+Bewegungsumfang
+Ohne Stütze
+Ohne Step
+Ins Journal und in den Fortschritt kommen nur abgehakte Sätze. In diesem Training stehen {0} {1}, aber nichts ist abgehakt.
+Zurück zu „{0}“
+Weiter
+Aus dem heutigen Programm
+Änderungen am Training „{0}“ werden nicht gespeichert.
+Variante ändern
+Ändert Gewicht und Wiederholungen von Satz {0} ohne Tastatur
+Teilweise
+Die neuen Bedingungen gelten ab dem nächsten Satz. Frühere bleiben unverändert.
+Untergriff
+Normal
+Normal
+Handstütze
+Parallelgriff
+Satz {0}: {1}
+Die Sätze werden vom letzten Mal übernommen.
+Voll
+Band um die Beine
+Mit Stütze
+Mit Handstütze nur eine Kurzhantel
+Wie viele Kurzhanteln waren im Satz?
+Vom Step
+Vorschlag
+Step
+Das Training ist gespeichert. Prüfe das Programm — es konnte nicht aktualisiert werden.
+Diese Übung hat keine anderen Varianten. Du kannst „Übung ersetzen“ wählen.
+„{0}“ mitsamt den abgehakten Sätzen entfernen?
+Schon gemachte Sätze behalten ihre bisherigen Bedingungen.
+Übung {0} von {1}
+Bedingungen der Variante geändert
+Griff
+Weit
+bis
+Dropsatz
+läuft seit {0} · {1} {2} abgehakt
+um die Beine
+für diese Übung eingestellt
+Unterstützung
+Arbeitssatz
+Deload
+Aufwärmsatz
+Vorschlag
+Vorschlag: {0} kg
+Testberichte: Signature Series ≈ 20 lb
+Testberichte: Stange mit Gegengewicht ≈ 6 lb
+Testberichte: Stange ≈ 30 lb
+Testberichte: Plattform ≈ 125 lb
+Hersteller: Anfangswiderstand der linearen Beinpresse 53 kg
+{0} — kein einziger Satz in {1}.
+· Volumen mit Zusatzgewicht {0}
+Keinen Muskeln zugeordnet: {0} {1}{2} — {3}. Öffne die Übung unter „Fortschritt“ und tipp auf „Muskeln festlegen“.
+Wo wenig Belastung ist
+Am längsten ohne Belastung
+Anteil an allen Sätzen
+Der Anteil zeigt, wie viele Sätze dieses Muskels auf die Übung entfielen.
+{0} weitere {1}
+Weitere Muskeln ›
+Keine Arbeitssätze in {0}
+Jede Säule ist eine Woche. Die laufende Woche ist farbig markiert.
+Am wenigsten bei {0} ({1}) und {2} ({3}).
+Am wenigsten: {0}.
+Keine Übungen für {0}
+Arbeitssätze pro Woche · 12 Wochen
+Arbeitssätze pro Woche: {0}
+Volumen mit Zusatzgewicht
+ohne Zusatzgewicht
+Muskeln
+Muskel
+Muskeln
+Sätze
+Arbeitssätze in {0}
+Die Zahl der Hanteln muss 1 oder 2 sein
+Wähle ein Gewichtsformat
++ Andere Sportart
+Schnell eintragen
+Heute noch keine Einträge
+Vergangenes eintragen
+Ernährung ist auf „Heute“ ausgeblendet ·
+Wochenbilanz teilen
+Durchschnitt pro Woche
+beste Woche
+Wochen in Folge mit Ziel
+nach Tagen
+nach Wochen
+Volumen nach Tagen
+Volumen nach Wochen
+Zum Vergleichen den Regler bewegen. Die Fotos bleiben auf diesem Gerät.
+{0} Einträge stammen aus der Zeit vor den Übungsvarianten: Am Studio ist erkennbar, welches Gerät es war. Die Einträge wurden nicht geändert — ergänzt wird nur mit deiner Zustimmung, die Originalwerte bleiben erhalten.
+Band hinzufügen
+Wie du es nutzt
+Benenne das Band, zum Beispiel „Band Nr. 1“
+Ansehen und ergänzen
+Hersteller
+Band hinzugefügt
+Band entfernt
+Band Nr. 1
+Widerstand ab, kg
+Widerstand von–bis in Kilogramm (wie auf der Verpackung)
+Ältere Einträge lassen sich ergänzen
+Farbe
+Die Farbe hängt vom Hersteller ab. Trag deine Bänder ein, um die Veränderung der Unterstützung zu verfolgen.
+bis, kg
+grün
+km
+m
++ {0} weitere {1}
+{0} Sätze ohne Gewicht — Gewichtsvorgabe zählt nicht
+„2 × 8“ sind 2 Arbeitssätze mit je 8 Wiederholungen. Wähle das Gewicht nach dem Vorschlag auf dem Trainingsbildschirm.
+Aktiv
+Programmtag
+Programmtage
+Abgeschlossen
+Ersatz verwendet:
+So liest du den Plan
+W{0}
+Tag {0} starten
+Die Wochen {0} sind Deload-Wochen: je {1} {2} pro Übung.
+Woche {0}
+Woche {0} ist eine Deload-Woche: je {1} {2} pro Übung.
+Bericht öffnen
+PDF-Bericht
+Programm abgeschlossen
+Programm läuft · Zwischenbericht
+Gestrichelt: Deload-Wochen {0}, je {1} {2}.
+Deload-Woche: je {0} {1}
+Als Nächstes im Programm
+Seite {0} von {1}
+Aktuelles Programm
+Der Coach verlangt genau diese Variante
+Dieser Tag ist diese Woche schon eingetragen.
+Bewegungsumfang
+pro Woche
+fertig
+andere Ausrüstung
+andere Zahl an Hanteln
+andere Variante
+andere Variante: {0}
+anderes Gerät
+Kraftveränderung
+Vorgabe des Coachs nicht erfüllt: {0} — Abweichung
+keine Gewichtsangaben
+Handstütze
+nach dem ersten Training
+Programme
+Fortsetzung
+mit Abweichung vom Plan
+Step
+Coach
+Übung verknüpft
+Übungen verknüpft
+Übungen verknüpft
+Vorgabe des Coachs
+Griff
+✓ Alle {0} {1} mit dem Tagebuch verknüpft
+{0} von {1} {2} vergleichbar
+{0} nach ≈1RM
+{0} Wdh.{1}
+Variante
+Varianten
+Varianten
+Gewicht vom Coach: {0} kg gesamt = {1} kg pro Hantel
+Gewicht vom Coach: {0} kg gesamt auf einer Hantel
+Gewicht vom Coach: {0} kg gesamt — gib die Zahl der Hanteln an, um es pro Hantel umzurechnen
+nicht erfüllt
+Vorgabe des Coachs nicht erfüllt
+{0}{1}. Prüf die Verpackung: Die Zutaten sind je nach Hersteller verschieden.
+· keine Angaben: {0}
+Lebensmittel ausschließen{0}
+Pro Portion
+Autor nicht angegeben
+Puls
+Mein Training
+Training {0}{1}{2}
+Erledigt
+Anzahl
+Ausgelassen
+Status
+Öffnen
+Halten
+{0} km/h
+{0} pro 100 m
+Aktive Tage: {0} · letzte Woche: {1}
+Schmetterling
+Brust
+Freistil
+Rücken
+{0} {1} ohne Angabe zur Zahl der Hanteln stehen im Verlauf, zählen aber nicht für Kraft und Rekorde. Ergänze sie über „Bearbeiten“{2}.
+Am Gravitron steht das Gewicht für die Unterstützung. Ein geschätztes Maximum gibt es hier nicht.
+Ab 11 Wiederholungen vergleichen wir das Arbeitsgewicht.
+Gib die Zahl der Hanteln an, um das Maximum zu berechnen.
+Weitere Wechsel der Bedingungen im Zeitraum:
+Einträge
+Bedingungen
+Bedingungen für den Vergleich
+Brzycki-Formel, Sätze bis 10 Wiederholungen. Tipp auf einen Punkt, um das Training zu öffnen.
+Eintr.
+oder gleich für alle solchen Einträge dieser Übung
+≈1RM nach Trainings
+{0} von {1} in dieser Woche
+Öffnen: {0}
+Mahlzeiten{0}
+Rekorde
+Das heutige Training ist eingetragen
+Ziel {0} kcal
+· Zyklustag {0}
+Alle Übungen der Liste ›
+Wähle mindestens einen Tag
+{0} weitere ›
+Für heute gibt es nichts.
+Stimmung
+aus den Einstellungen
+wurden erwartet
+Das Löschen konnte nicht abgeschlossen werden. Prüfe vor einem neuen Versuch, welche Daten noch da sind.
+Die Kopie konnte nicht heruntergeladen werden.
+Nicht gesendete Änderungen gehen verloren. Prüfe vor dem Löschen die Sicherung.
+Mir ist klar, dass nicht gesendete Änderungen gelöscht werden
+Ohne Kopie fortfahren
+Kopie herunterladen
+Daten von diesem Gerät löschen?
+Vom Gerät löschen
+Gelöscht werden nur die Daten des gewählten Tagebuchs in diesem Browser. Andere Tagebücher und die Kopie in GitHub bleiben erhalten.
+Fotos, Videos und Entwürfe gehören nicht zur Kopie des Tagebuchs.
+Wähle eine Übung, um die Technik zu sehen.
+Die Illustration wurde nicht geladen. Technik und Links stehen unten.
+Die Lebensmitteldatenbank ist nicht erreichbar. Gib die Kalorien von Hand ein.
+Offline stehen gespeicherte Lebensmittel und Rezepte bereit. Die Markensuche geht wieder mit Verbindung.
+Kalorien von Hand eintragen
+Quellen der Lebensmittel
+Meine
+Lebensmittel suchen
+Lebensmittel nicht gefunden. Ändere die Suche oder gib die Kalorien von Hand ein.
+Die Liste ist noch leer
+Kein Wasser eingetragen
+250 ml hinzufügen
+500 ml hinzufügen
+Eingetragen
+Tipp auf ein Glas, um 250 ml hinzuzufügen oder zu entfernen.
+Angebrochenes Glas
+Glas
+Mit Einträgen
+Als Nächstes: {0}
+Intervalle geschafft
+gesamt {0}
+Pause
+Belastung
+Runde {0} von {1}
+In diesem Monat keine Trainings
+An diesem Tag keine Trainings
+Ansicht des Journals
+Es gibt einen Entwurf vom {0}. Sein Datum bleibt.
+Es gibt einen Entwurf. Sein Datum bleibt.
+Trainings werden geladen…
+Krafttraining für den {0} eintragen
+Zu heute
+Der Entwurf konnte nicht geöffnet werden. Er ist unverändert.
+Wechsle die Monate mit den Pfeilen. „Heute“ führt zum aktuellen Datum zurück.
+Setz das begonnene Training fort, um die Sätze zu speichern.
+Voriges Jahr
+Eigener
+Grau: Monate ohne Training in {0}.
+Nächstes Jahr
+Ohne Datum
+Alle Sportarten
+Zeitraum des Journals
+Becken
+Tempo
++ {0} weitere
+Weitere Aktionen zum Training vom
+tatsächlich
+Im Journal
+Für diese Übung sind noch keine Muskeln angegeben.
+Die Anteile sind eine grobe Schätzung der Muskelbelastung.
+Übungskarte
+Archiv
+Archivierte Trainings stehen im Verlauf. Sie zählen nicht für das aktuelle Arbeitsgewicht und die Rekorde.
+Im Verlauf stehen nur Aufwärmsätze. Für Arbeitsgewicht und Rekorde braucht es einen Arbeitssatz.
+Unter vergleichbaren Bedingungen
+Gesamter Fortschritt und Rekorde
+Nach dem ersten Eintrag erscheinen hier die Ergebnisse dieser Variante.
+Letzte Trainings
+Letzte Unterstützung
+≈1RM-Rekord
+{0} · Trainingseinstellungen
+Im letzten Eintrag fehlt die Zahl der Hanteln. Wähle eine oder zwei, um das Gewicht zu vergleichen.
+Gewicht pro Bein, kg
+Gewicht pro Arm, kg
+Pausenzeit auf dem Gerät gespeichert
+Zeit, mm:ss
+Alle Sätze
+Alle Sätze geschafft
+Satz {0} abhaken
+Weiter
+Die Daten haben sich geändert. Schließ das Fenster und prüfe das Training.
+Demo: {0}. Das Journal ist unverändert.
+Zusatzgewicht
+Beenden und speichern
+Training beenden
+Training beenden?
+Pause beenden
+Das Studio gilt für das ganze Training. Du kannst es ändern, bis der erste Satz abgehakt ist.
+Der Eintrag kommt nicht ins Journal. Direkt nach dem Verlassen kannst du „Rückgängig“ tippen.
+{0} für diese Übung merken
+Studio, Ausrüstung oder Variante haben sich geändert. Gib das Gewicht selbst ein.
+Satz {0} bearbeiten
+Satz {0} korrigieren
+15 Sekunden mehr
+15 Sekunden weniger
+Die Pausenzeit konnte nicht gespeichert werden. Versuch es noch einmal.
+Satzfokus
+Satz {0} öffnen
+Änderungen verwerfen
+Als Dropsatz markieren
+Als Aufwärmsatz markieren
+Abgehakte Sätze: {0}. Nur sie kommen ins Journal.
+Trainingseinstellungen
+Geh zur nächsten Übung oder füg einen Satz hinzu.
+Trainerplan
+Wiederholungen pro Arm
+Satz {0} von {1}
+Satz hinzugefügt
+Satz geändert
+Satz abgehakt
+Letztes Mal
+Graue Zahlen sind ein Hinweis. Prüfe Gewicht und Wiederholungen, bevor du den Satz abhakst.
+Nächste Übung
+Speichere oder verwirf zuerst die Änderungen am Satz
+Das Speichern wurde nicht bestätigt. Der Entwurf liegt noch auf dem Gerät. Prüf vor einem neuen Versuch das Journal.
+Änderungen speichern
+Gib das Gewicht in Kilogramm an
+Gib das Gewicht als Zahl an, zum Beispiel 7,5
+Gib die Zeit als mm:ss an, zum Beispiel 01:30
+Der vorherige Eintrag ist nicht vergleichbar
+Je weniger Unterstützung, desto schwerer die Übung
+Butterfly
+Kabelzugmaschine im Sitzen
+Kabelzugmaschine, einarmig
+am Gravitron
+am Kabelzug
+am Kabelzug, einbeinig
+am Gerät
+an der Beinpresse
+oberer Kabelzug
+Kurzhanteln beidhändig
+Kurzhantel einarmig
+horizontal
+vom letzten Mal
+klassisch
+am Kabelzug
+auf dem Ellbogen
+auf den Ellbogen
+am Boden
+auf der Bank
+am Ständer
+im Vierfüßlerstand
+begonnen
+unterer Kabelzug
+Butterfly Reverse
+einarmig
+an der Smith-Stange, eng
+mit Kurzhantel
+mit Kurzhantel vor der Brust
+mit Kurzhanteln vorgebeugt
+mit Kurzhanteln im Sitzen
+mit Kettlebell
+mit Seil
+von den Knien
+mit Eigengewicht
+abgestützt
+mit Langhantel
+mit Langhantel im Liegen
+mit Langhantel im Stehen
+im Stehen, einbeinig
+T-Stange
+45°-Gerät
+Gerät im Stehen, einbeinig
+Hammer-Gerät
+Der Entwurf wurde in einem anderen Tab geändert. Wir haben ihn so gelassen.
+{0} — Übungen und Plan
+Oder aus einem früheren Training
+Vergangenes Training
+Lade eine Excel- oder PDF-Datei oder ein Foto hoch oder füge Text ein. Prüfe den Plan vor dem Speichern.
+Kein aktives Programm
+Die Reihenfolge der Trainings im Programm ist gespeichert.
+Programm geschafft
+Noch kein Programm
+Ausgelassen: {0}
+Hier stehen nur die Namen aus dem ursprünglichen Programm.
+Zur Übung:
+Text aus der Quelle
+Verlauf der Varianten ausblenden
+Daten
+Rekorde
+Weitere Sportarten erscheinen hier nach dem ersten Eintrag.
+% vom Bestwert
+Während der Periode ({0}): {1} {2} bei {3}, so viel wie in anderen Wochen {4}.
+Während der Periode ist das Volumen nicht gesunken
+Den Verlauf des Befindens gibt es auch ohne Zyklus.
+Auswertungen erscheinen nach einer Woche mit Einträgen
+Lutealphase
+Zu wenig Daten
+Zu wenig Daten: Nötig sind {0} Tage mit Einträgen, bisher {1}.
+Menstruation
+Legende des Diagramms
+Eisprung
+Jetzt eintragen
+Bewerte dein Befinden auf „Heute“. Hier erscheint der Verlauf.
+Tage mit Einträgen
+Über alle vergleichbaren Trainings
+Noch keine Einträge zum Befinden
+Vorläufig
+Voriger Zeitraum
+Lücken zählen nicht
+Kraft und Befinden
+Kraft nach Zyklusphase
+Nächster Zeitraum
+Ein Zusammenfallen der Daten erklärt nicht die Ursache.
+Phase
+Follikelphase
+Der Zyklus wird nicht erfasst
+Je höher der Punkt, desto besser das Befinden. Lücken zählen nicht.
+STREBIVO · Training {0}
+{0} in dieser Zeit
+{0} beim Gewicht für {1} Wdh.
+{0} zur Vorwoche
+Studio {0}
+ZUWACHS {0}
+Kraft
+Volumen {0}
+im Studio
+Gewicht ausgeblendet — vor dem Senden einschaltbar
+Zeit
+Studio {0}
+Arbeitsgewicht für {0} {1}
+Rekorde
+das schwerste
+Kraft
+Kraft
+Volumen
+Coach {0}
++ {0} weitere Übungen
+{0} zum letzten
+STREBIVO Trainingstagebuch
+MEINE WOCHE
+NEUER REKORD
+Gewichtszuwachs bei gleichen Wiederholungen
+Gewichtszuwachs bei gleichen Wiederholungen — so rechnet das Tagebuch
+KRAFTTRAINING
+in diesem Jahr
+in dieser Woche
+Studio
+erster Eintrag
+im Training bewegt
+nachher
+Arbeitssätze
+Rekorde
+✓ Programm abgeschlossen
+Ohne Gewicht gibt es nichts zu zeigen — schalte „Gewicht anzeigen“ ein.
+Für dieses Bild fehlen noch Einträge.
+Wischen: {0}
+Anlass
+„Vorher/Nachher“ teilen
+Programmergebnisse teilen
+Regelmäßigkeit teilen
+Zuwachs teilen
+Training teilen
+Gewicht anzeigen
+Studio anzeigen
+Beitrag
+PNG herunterladen
+Datei herunterladen
+In Fotos speichern
+Sticker
+Text
+Training {0}
+Format
+vorher und nachher
+Trainingsbilanz
+Wochenbilanz
+Regelmäßigkeit
+Zuwachs
+Nahrungsergänzung
+Änderungen am Training werden nicht gespeichert.
+Änderungen werden nicht gespeichert.
+„Tiefe Smith-Kniebeuge“ ist die „Smith-Kniebeuge“ mit vollem Bewegungsumfang. Schreib die Einträge um, damit Verlauf und Vorschläge gemeinsam sind.
+Als „Smith-Kniebeuge“ mit vollem Bewegungsumfang eintragen: {0}
+Eine Übung, zwei Namen
+Umschreiben
+Sätze und Gewichte bleiben. Die Namen im Programm werden auch geändert. Direkt danach kannst du es rückgängig machen.
+Prüfen und umschreiben: {0}
+Trag ein, was du nimmst, und hake die Einnahme auf „Heute“ ab.
+Noch nichts hinzugefügt
+Die Liste ist für dich. Wir empfehlen keine Dosierungen.
+Excel, PDF oder Foto
+Wähle, womit du anfängst.
+Auswählen
+Das Tagebuch ist noch leer
+Programm vom Coach hochladen
+Wird geladen
+Altes Tagebuch übernehmen
+Beispiel eines ausgefüllten Tagebuchs ansehen
+aus Excel, PDF oder Foto
+Kraft, HIIT, Laufen und {0} weitere Sportart
+Kraft, HIIT, Laufen und {0} weitere Sportarten
+Kraft, HIIT, Laufen und {0} weitere Sportarten
+Tabelle, Text oder .json
+Tabelle, Text oder .json-Sicherung
+Ohne Ziel
+Datum der Messung
+Verlauf der Ernährung
+Noch keine Einträge zur Ernährung
+Letzte 28 Tage
+Studio: {0}. Übersetzung und Startgewicht sind nötig, um die echte Last zu berechnen.
+Meine Sportarten
+Letztes HIIT — {0}.
+Letztes Training — {0}.
+Runden, Intervalle und Halten.

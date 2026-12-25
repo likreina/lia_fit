@@ -3546,3 +3546,621 @@ Under the foot
 Under the knee
 Guide
 Plan and previous sets
++ Exercise in the round
+· goal reached
+No entries for these days.
+The plan changed. Open the workout from the calendar again.
+The dashed line is the goal: {0}.
+Enter the work time in seconds or mm:ss
+Enter the number of rounds
+days with {0}+
+entries
+entries
+entry
+mm:ss
+30-day average
+7-day average
+goal over 14 days
+Damaged blocks skipped in other workouts: {0}. Nothing in the diary was changed.
+all sports
+all time
+for the period
+over the program
+your own machine
+Choose another period.
+Add your weight or any measurement. After the second entry you can compare results.
+More measurements
+No measurements in the selected period
+Entries for the period
+Only one measurement so far. The change appears after the second.
+Show all · {0}
+Show all · {0} {1}
+Latest values for the selected period.
+Grey shows the previous measurement, {0}. You can log weight only.
+no measurements
+not measured
+average strength{0}
+If refreshing didn’t help
+Couldn’t open the diary
+Reload the page
+Open the diary in another browser, or report the problem on the source code page.
+The app didn’t load completely. Your entries are safe: they are stored on this device.
+Download a copy of your data
+1 dumbbell
+Gym 1
+Orange / yellow
+Blue / black
+Aug
+Apr
+yes
+Dec
+per dumbbell
+Jul
+Jun
+Mar
+Nov
+Oct
+assistance
+with {0} kg assistance
+Sep
+Feb
+Jan
+Home
+Baked salmon
+Vegetable salad
+Oven-baked cottage cheese pancakes
+Fitness club
+Glutes and back
+Type DELETE to confirm
+Saving…
+· assistance
+No muscles assigned
+Program results
+Log totals
+Best weight per side, kg
+number of dumbbells not set
+— specify the number of dumbbells
+Movement diagram, front view
+Balance
+Days of the week
+No food entries for this day
+Not set
+Enter the portion in grams
+Not recommended
+Caution
+groups to check
+group to check
+groups to check
+by ≈1RM, {0} of {1} comparable
+Add to workout
+There is an unfinished draft. The new exercise hasn’t been added yet.
+From your diary
+Type the exercise name
+Recent
+New
+Finish the current workout first.
+This exercise already exists
++ New
+{0} band ({1}–{2} kg)
+{0}: {1} sets saved, next — {2}
+· {0} sets saved
+· completed sets are saved
+Range of motion
+No support
+No step
+Only marked sets go into the log and progress. This workout has {0} {1}, but none are ticked.
+Back to “{0}”
+Next
+From today’s program
+Changes to the workout “{0}” won’t be saved.
+Change variation
+Changes the weight and reps of set {0} without the keyboard
+Partial
+The new conditions apply from the next set. Earlier sets are unchanged.
+Reverse
+Standard
+Standard
+Hand support
+Neutral
+Set {0}: {1}
+Sets will be filled in from last time.
+Full
+Band around the legs
+With support
+With hand support, only one dumbbell
+How many dumbbells were in the set?
+From a step
+Suggestion
+Step
+The workout is saved. Check your program — it couldn’t be updated.
+This exercise has no other variations. You can choose “Replace exercise”.
+Remove “{0}” together with its marked sets?
+Completed sets keep their previous conditions.
+Exercise {0} of {1}
+Variation conditions changed
+Grip
+Wide
+to
+drop set
+running {0} · {1} {2} marked
+around the legs
+set for this exercise
+assistance
+working
+deload
+warm-up
+suggestion
+suggestion: {0} kg
+reviews: Signature Series ≈ 20 lb
+reviews: counterbalanced bar ≈ 6 lb
+reviews: bar ≈ 30 lb
+reviews: platform ≈ 125 lb
+manufacturer: starting resistance of the linear leg press is 53 kg
+{0} — not a single set in {1}.
+· external-weight volume {0}
+Not assigned to muscles: {0} {1}{2} — {3}. Open the exercise on the “Progress” tab and tap “Set muscles”.
+Where the load is low
+Longest without load
+Share of all sets
+The share shows how many of this muscle’s sets came from the exercise.
+{0} more {1}
+More muscles ›
+No working sets in {0}
+Each bar is a week. The current week is highlighted.
+The least for {0} ({1}) and {2} ({3}).
+The least: {0}.
+No exercises for {0}
+Working sets by week · 12 weeks
+Working sets by week: {0}
+External-weight volume
+no external weight
+muscles
+muscle
+muscles
+sets
+working sets in {0}
+The number of dumbbells must be 1 or 2
+Choose a weight format
++ Another sport
+Quick log
+No entries today
+Log a past one
+Nutrition is hidden from “Today” ·
+Share the week’s results
+average per week
+best week
+weeks in a row on target
+by day
+by week
+volume by day
+volume by week
+Move the slider to compare. Photos stay on this device.
+{0} entries were made before exercise variations existed: the gym shows which machine it was. The entries haven’t been changed — details are added only with your consent, and the original values are kept.
+Add a band
+How you use it
+Name the band, for example “Band No. 1”
+Review and add details
+Manufacturer
+Band added
+Band removed
+Band No. 1
+Resistance from, kg
+Resistance from and to, in kilograms (as on the packaging)
+Older entries can be completed
+Colour
+Band colours differ by manufacturer. Add your own bands to track how the assistance changes.
+to, kg
+green
+km
+m
++ {0} more {1}
+{0} sets without weight — the weight plan isn’t counted
+“2 × 8” means 2 working sets of 8 reps. Choose the weight using the suggestion on the workout screen.
+Active
+Program day
+Program days
+Completed
+A substitute was used:
+How to read the plan
+W{0}
+Start Day {0}
+Weeks {0} are deload weeks: {1} {2} in each exercise.
+Week {0}
+Week {0} is a deload week: {1} {2} in each exercise.
+Open report
+PDF report
+Program completed
+Program in progress · interim report
+Dashed: deload weeks {0}, {1} {2} each.
+Deload week: {0} {1} each
+Next in the program
+Page {0} of {1}
+Current program
+The coach requires exactly this variation
+This day is already logged this week.
+range of motion
+per week
+done
+different equipment
+different number of dumbbells
+different variation
+different variation: {0}
+different machine
+strength change
+coach’s condition not met: {0} — deviation
+no weight data
+hand support
+after the first workout
+programs
+continued
+deviating from the plan
+step
+coach
+exercise linked
+exercises linked
+exercises linked
+coach’s condition
+grip
+✓ All {0} {1} linked to the diary
+{0} of {1} {2} comparable
+{0} by ≈1RM
+{0} reps{1}
+variation
+variations
+variations
+coach’s weight: {0} kg total = {1} kg per dumbbell
+coach’s weight: {0} kg total on one dumbbell
+coach’s weight: {0} kg total — set the number of dumbbells to convert it to weight per dumbbell
+not met
+coach’s condition not met
+{0}{1}. Check the packaging: ingredients differ between manufacturers.
+· no data: {0}
+Exclude foods{0}
+Per serving
+author not stated
+Heart rate
+My workout
+Workout {0}{1}{2}
+Done
+Quantity
+Skipped
+Status
+Open
+hold
+{0} km/h
+{0} per 100 m
+Active days: {0} · last week: {1}
+Butterfly
+Breaststroke
+Freestyle
+Backstroke
+{0} {1} with an unspecified number of dumbbells stay in history but not in strength calculations or records. Add the number via “Edit”{2}.
+On the assisted pull-up machine the number is the assistance. No estimated max applies here.
+For 11 or more reps we compare the working weight.
+Set the number of dumbbells to calculate the max.
+Further condition changes in the period:
+Entries
+Conditions
+Conditions for comparison
+Brzycki formula, sets of up to 10 reps. Tap a point to open the workout.
+entries
+or for all such entries of this exercise at once
+≈1RM by workout
+{0} of {1} this week
+Open: {0}
+Meals{0}
+Records
+Today’s workout is logged
+target {0} kcal
+· cycle day {0}
+All exercises on the list ›
+Choose at least one day
+{0} more ›
+Nothing for today.
+Mood
+from settings
+were expected
+Couldn’t finish deleting. Check which data is left before trying again.
+Couldn’t download the copy.
+Unsent changes will be lost. Check your backup before deleting.
+I understand that unsent changes will be deleted
+Continue without a copy
+Download a copy
+Delete the data from this device?
+Delete from device
+Only the selected diary’s data in this browser will be deleted. Other diaries and the copy on GitHub are kept.
+Photos, videos and drafts are not part of the diary copy.
+Choose an exercise to see the technique.
+The illustration didn’t load. Technique and links are below.
+The food database is unavailable. Enter the calories by hand.
+Offline you have your saved foods and recipes. Brand search works once you’re connected.
+Enter calories by hand
+Food sources
+Mine
+Find a food
+Food not found. Change the search or enter the calories by hand.
+The list is still empty
+No water logged
+Add 250 ml
+Add 500 ml
+Logged
+Tap a glass to add or remove 250 ml.
+Partial glass
+Glass
+Has entries
+Next: {0}
+Intervals completed
+total {0}
+rest
+work
+round {0} of {1}
+No workouts this month
+No workouts on this day
+Log view
+There is a draft from {0}. Its date won’t change.
+There is a draft. Its date won’t change.
+Loading workouts…
+Log a strength workout on {0}
+Go to today
+Couldn’t open the draft. It is unchanged.
+Switch months with the arrows. “Today” takes you back to the current date.
+Continue the workout you started to keep your sets.
+Previous year
+Custom
+Grey: months without workouts in {0}.
+Next year
+No date
+All sports
+Log period
+pool
+pace
++ {0} more
+More actions for the workout of
+actual
+In the log
+No muscles are set for this exercise yet.
+Shares are a rough estimate of muscle load.
+Exercise card
+Archive
+Archived workouts show in history. They don’t count towards the current working weight or records.
+There are only warm-ups in history. A working set is needed for working weight and records.
+In comparable conditions
+All progress and records
+After the first entry, this variation’s results appear here.
+Latest workouts
+Latest assistance
+≈1RM record
+{0} · Workout settings
+The previous entry doesn’t say how many dumbbells. Choose one or two to compare the weight.
+Weight per leg, kg
+Weight per arm, kg
+Rest time saved on this device
+Time, mm:ss
+All sets
+All sets done
+Mark set {0} done
+Next
+The data has changed. Close the window and check the workout.
+Demo: {0}. The log is unchanged.
+Added weight
+Finish and save
+Finish workout
+Finish the workout?
+End rest
+The gym is chosen for the whole workout. You can change it until the first set is marked.
+The workout won’t go into the log. Right after leaving you can tap “Undo”.
+Remember {0} for this exercise
+The gym, equipment or variation changed. Enter the weight yourself.
+Edit set {0}
+Correct set {0}
+15 seconds more
+15 seconds less
+Couldn’t save the rest time. Try again.
+Set focus
+Open set {0}
+Discard changes
+Mark as drop set
+Mark as warm-up
+Sets marked: {0}. Only these go into the log.
+Workout settings
+Go to the next exercise or add a set.
+Coach’s plan
+Reps per arm
+Set {0} of {1}
+Set added
+Set changed
+Set marked
+Last time
+Grey numbers are a hint. Check weight and reps before marking the set.
+Next exercise
+Save or discard the set changes first
+Saving wasn’t confirmed. The draft is still on the device. Check the log before retrying.
+Save changes
+Enter the weight in kilograms
+Enter the weight as a number, for example 7.5
+Enter the time as mm:ss, for example 01:30
+Previous result is not comparable
+The less assistance, the harder the exercise
+pec deck
+seated cable machine
+cable machine, one arm
+on the assisted pull-up machine
+in the cable crossover
+in the cable crossover, one leg
+on a machine
+on the leg press machine
+high pulley
+dumbbells in both hands
+one-arm dumbbell
+horizontal
+from last time
+classic
+on the cable
+on the elbow
+on the elbows
+on the floor
+on a bench
+on a rack
+on all fours
+started
+low pulley
+reverse pec deck
+one arm
+off the Smith bar, narrow
+with a dumbbell
+with a dumbbell at the chest
+with dumbbells, bent over
+seated with dumbbells
+with a kettlebell
+with a rope
+from the knees
+bodyweight
+braced
+with a barbell
+lying with a barbell
+standing with a barbell
+standing, one leg
+T-bar
+45° machine
+standing machine, one leg
+Hammer machine
+The draft was changed in another tab. We left it as it was.
+{0} — exercises and plan
+Or from a previous workout
+Past workout
+Upload an Excel or PDF file or a photo, or paste text. Check the plan before saving.
+No active program
+The workout order in the program is saved.
+Program finished
+No program yet
+Skipped: {0}
+Only the names from the original program are shown here.
+For the exercise:
+Text from the source
+Hide variation history
+Dates
+records
+Other sports appear here after their first entry.
+% of best
+During your period ({0}): {1} {2} at {3}, the same as in other weeks {4}.
+Volume didn’t drop during your period
+Wellbeing history is available without the cycle too.
+Summaries appear after a week of check-ins
+Luteal
+Not enough data
+Not enough data: {0} days with check-ins are needed, you have {1}.
+Menstrual
+Chart legend
+Ovulation
+Check in now
+Rate your wellbeing on the “Today” screen. The history appears here.
+Days with check-ins
+Across all comparable workouts
+No wellbeing check-ins yet
+Preliminary
+Previous period
+Missed days are not counted
+Strength and wellbeing
+Strength by cycle phase
+Next period
+A match by date doesn’t explain the cause of changes.
+Phase
+Follicular
+The cycle isn’t tracked
+The higher the point, the better you felt. Missed days are not counted.
+STREBIVO · Workout {0}
+{0} over this time
+{0} on the weight for {1} reps
+{0} vs last week
+Gym {0}
+GROWTH {0}
+Strength
+Volume {0}
+at the gym
+weight is hidden — you can turn it on before sending
+time
+gym {0}
+working weight for {0} {1}
+records
+the hardest
+strength
+strength
+volume
+coach {0}
++ {0} more exercises
+{0} vs previous
+STREBIVO workout diary
+MY WEEK
+NEW RECORD
+Weight growth at the same reps
+Weight growth at the same reps — that’s how the diary counts it
+STRENGTH WORKOUT
+this year
+this week
+gym
+first entry
+lifted in the workout
+after
+working
+records
+✓ program completed
+There’s nothing to show without weight — turn on “Show weight”.
+Not enough entries for this picture yet.
+Swipe: {0}
+Occasion
+Share “Before and after”
+Share program results
+Share your consistency
+Share your progress
+Share workout
+Show weight
+Show gym
+Post
+Download PNG
+Download file
+Save to Photos
+Sticker
+Text
+Workout {0}
+Format
+before and after
+workout summary
+week summary
+consistency
+progress
+Supplements
+Changes to the workout won’t be saved.
+Changes won’t be saved.
+“Deep Smith squat” is the “Smith squat” with full range of motion. Rewrite the entries so history and suggestions are shared.
+Log as “Smith squat”, full range of motion: {0}
+One exercise, two names
+Rewrite
+Sets and weights won’t change. Names in the program are updated too. You can undo it right after.
+Review and rewrite: {0}
+Add what you take and tick it off on the “Today” screen.
+Nothing added yet
+The list is for you. We don’t recommend dosages.
+Excel, PDF or photo
+Choose where to start.
+Choose
+The diary is still empty
+Upload the coach’s program
+Loading
+Move your old diary
+See an example of a filled-in diary
+from Excel, PDF or a photo
+strength, HIIT, running and {0} more sport
+strength, HIIT, running and {0} more sports
+strength, HIIT, running and {0} more sports
+spreadsheet, text or .json
+spreadsheet, text or .json backup
+No target
+Measurement date
+Nutrition history
+No nutrition entries yet
+Last 28 days
+Gym: {0}. The pulley ratio and starting weight are needed to calculate the real load.
+My sports
+Last HIIT — {0}.
+Last workout — {0}.
+Rounds, intervals and holds.
