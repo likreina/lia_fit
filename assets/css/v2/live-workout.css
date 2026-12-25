@@ -154,7 +154,7 @@
 #lv .ux04 .lv-ref-apply { margin-inline-start:auto; padding-inline-start:8px; font-weight:600; font-size:var(--lv-chip); text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
 #lv .ux04 .lv-ref-plan-note { color:var(--mute); }
 #lv .ux04 .lv-how { width:100%; min-width:0; margin:0; border:0; padding:0; }
-#lv .ux04 .lv-how summary { display:inline-flex; align-items:center; min-height:44px; margin-block:-12px; list-style:none; cursor:pointer; color:var(--acc-ink); text-decoration:underline; text-underline-offset:3px; font-weight:500; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); }
+#lv .ux04 .lv-how summary { display:inline-flex; align-items:center; min-height:44px; margin-block:-12px; list-style:none; cursor:pointer; color:var(--link); text-decoration:underline; text-underline-offset:3px; font-weight:500; font-size:var(--lv-caption); line-height:20px; font-family:var(--text); }
 #lv .ux04 .lv-how summary::-webkit-details-marker { display:none; }
 #lv .ux04 .lv-how p { margin:10px 0 6px; color:var(--mute); font-size:var(--lv-chip); line-height:18px; }
 #lv .ux04 .lv-reference-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; padding:6px 0; border-top:1px solid var(--line); font-size:var(--lv-chip); line-height:18px; }
@@ -244,7 +244,7 @@
   display:flex; align-items:center; gap:8px; min-height:44px; padding:0 2px;
   border:0; border-radius:var(--rs); background:transparent; color:var(--ink); margin:4px 0 -10px; font-weight:500; font-size:var(--lv-list-text);
 }
-#lv .ux04 .lv-add-weight { margin:0 0 4px; color:var(--acc-ink); }
+#lv .ux04 .lv-add-weight { margin:0 0 4px; color:var(--link); }
 #lv .ux04 .lv-placeholder-note { margin:4px 0 0; line-height:15px; font-size:var(--lv-note); }
 #lv .ux04 .lv-next {
   display:block; width:100%; text-align:start; min-height:48px; margin:16px 0 0; padding:16px; color:var(--ink); background:var(--card); border:0; border-radius:var(--rl);
@@ -289,7 +289,7 @@
 #lv .ux04 .lv-set-action { flex:1; min-width:0; min-height:52px; display:flex; align-items:center; justify-content:center; gap:5px; line-height:20px; padding:4px 8px; border-radius:var(--r); font-weight:600; font-size:var(--lv-body); }
 #lv .ux04 .lv-set-action:is(:hover,:active),#lvend.ux04-end #lve_asis:is(:hover,:active) { background:var(--acc); color:var(--on-acc); }
 #lv .ux04 .lv-correction-cancel { width:100%; min-height:44px; }
-#lv .ux04 .lv-exit { width:100%; color:var(--acc-ink); background:transparent; border:0; border-radius:var(--rs); min-height:44px; line-height:18px; padding:0; font-weight:600; text-align:start; }
+#lv .ux04 .lv-exit { width:100%; color:var(--link); background:transparent; border:0; border-radius:var(--rs); min-height:44px; line-height:18px; padding:0; font-weight:600; text-align:start; }
 html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lvend.ux04-end.ov { align-items:center; padding:16px; }
 #lvend.ux04-end .dlg { --lv-sheet-radius:20px 20px 0 0; width:min(440px,100%); max-width:440px; margin:0; }
@@ -380,4 +380,4 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 #lv .ux04 .lv-picks li { display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); padding-block:var(--s1,8px); border-bottom:1px solid var(--line); }
 #lv .ux04 .lv-picks li span { display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
 #lv .ux04 .lv-picks li small { color:var(--mute); font-size:var(--fs-13); }
-#lv .ux04 .lv-picks li button { flex:none; min-width:45px; min-height:45px; border-color:transparent; background:none; color:var(--acc-ink); font-size:var(--fs-20); }
+#lv .ux04 .lv-picks li button { flex:none; min-width:45px; min-height:45px; border-color:transparent; background:none; color:var(--link); font-size:var(--fs-20); }

@@ -88,7 +88,7 @@
 
 #tab-food .fsh { display:flex; justify-content:space-between; align-items:center; margin:0; }
 #tab-food .fkc { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s1); }
-#tab-food .fkc b { font-family:var(--text); font-size:var(--fs-34); line-height:var(--leading); font-weight:700; letter-spacing:0; }
+#tab-food .fkc b { font-family:var(--text); font-size:var(--fs-34); line-height:var(--leading); font-weight:600; letter-spacing:0; }
 #tab-food .fsum { display:grid; gap:var(--s1); margin:0; }
 #tab-food .fsum p { margin:0; }
 #tab-food .fsum > .fbar { height:8px; margin:0; }
@@ -252,7 +252,7 @@
   border-radius:var(--rl);
   background:var(--card);
 }
-#recoveryView .rx-card h3 { margin:0 0 var(--s1); font-size:var(--body); font-weight:700; }
+#recoveryView .rx-card h3 { margin:0 0 var(--s1); font-size:var(--body); font-weight:600; }
 .rx-bars {
   display:grid;
   grid-template-columns:repeat(28,minmax(0,1fr));
@@ -456,7 +456,7 @@
 }
 #tab-health .hlopt:has(input:checked) span { font-weight:600; }
 #tab-health .hlmore { justify-self:start; min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--mute); font-weight:600; text-decoration:none; }
-#tab-health .hlall { color:var(--acc-ink); }
+#tab-health .hlall { color:var(--link); }
 #tab-health .hlother h3 { margin:0; }
 #tab-health .hlother .note { margin:var(--s0) 0 var(--s1); }
 #tab-health .hlother b { font-weight:400; }
@@ -636,7 +636,7 @@
   #fdform.fd-new .dfoot { display:block; }
   #fdform.fd-new .dfoot .acts { display:flex; flex-direction:column-reverse; gap:var(--s0,4px); width:100%; }
   #fdform.fd-new .dfoot .acts button { width:100%; min-height:var(--tap,44px); }
-  #fdform.fd-new #fd_cancel { border:0; background:none; color:var(--acc-ink); }
+  #fdform.fd-new #fd_cancel { border:0; background:none; color:var(--link); }
 }
 
 /* «Попап · Рецепт»: приём пищи переключателем, продукты строками «название над весом», «В мои рецепты» ссылкой. */
@@ -665,9 +665,9 @@
 #rdv .rdseg button[aria-pressed=true] { background:var(--card); }
 #rdv .dfoot .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); width:100%; }
 #rdv .dfoot .acts button { width:100%; min-height:var(--tap,44px); }
-#rdv #rd_save { order:-1; border:0; background:none; color:var(--acc-ink); text-align:start; }
+#rdv #rd_save { order:-1; border:0; background:none; color:var(--link); text-align:start; }
 #rdv #rd_add { order:0; }
-#rdv #rd_close { order:1; border:0; background:none; color:var(--acc-ink); }
+#rdv #rd_close { order:1; border:0; background:none; color:var(--link); }
 #rdv .rdi li { flex-direction:column; gap:0; padding:var(--s1,8px) 0; }
 #rdv .rdi li b { color:var(--mute); font-size:var(--caption); font-weight:400; }
 
@@ -679,7 +679,7 @@
 #bv #bmore summary::-webkit-details-marker { display:none; }
 #bv #bmore summary::after { content:"›"; color:var(--mute); }
 #bv #bmore[open] summary::after { content:"⌃"; }
-#bv #bcancel { border-color:transparent; background:none; color:var(--acc-ink); }
+#bv #bcancel { border-color:transparent; background:none; color:var(--link); }
 
 /* «Попап · Новая добавка»: дни чипами с галочкой, кнопки во всю ширину. */
 #sp_editor #sp_t button { text-transform:capitalize; }
@@ -695,7 +695,7 @@
 @media (max-width:599px) {
   #sp_editor .spform .acts { display:flex; flex-direction:column-reverse; gap:var(--s0,4px); }
   #sp_editor .spform .acts button { width:100%; }
-  #sp_editor #sp_cancel { border-color:transparent; background:none; color:var(--acc-ink); }
+  #sp_editor #sp_cancel { border-color:transparent; background:none; color:var(--link); }
 }
 
 /* «Попап · Новый рецепт»: заполненные продукты строками, итог «На порцию», «+ Продукт» ссылкой. */
@@ -706,16 +706,16 @@
 #rcv .rcsum b { font-weight:600; }
 #rcv .rcsum small, #rcv .rctot small { color:var(--mute); font-size:var(--fs-13); font-weight:400; }
 #rcv #rc_il { color:var(--mute); font-size:var(--fs-13); text-transform:uppercase; }
-#rcv #rc_add { justify-self:start; align-self:flex-start; padding-inline:0; border-color:transparent; background:none; color:var(--acc-ink); }
+#rcv #rc_add { justify-self:start; align-self:flex-start; padding-inline:0; border-color:transparent; background:none; color:var(--link); }
 #rcv .rctot small { display:block; margin-top:var(--s0,4px); }
 #rcv .rcper { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1,8px); }
 #rcv .rcper > span { color:var(--mute); }
-#rcv #rc_cancel { border-color:transparent; background:none; color:var(--acc-ink); }
+#rcv #rc_cancel { border-color:transparent; background:none; color:var(--link); }
 
 /* «Попап · Новая тренировка»: «свернуть» справа, мягкие чипы прочих видов, выбранный вид под чертой. */
 #spkv .spkmore > summary { display:flex; justify-content:space-between; list-style:none; }
 #spkv .spkmore > summary::-webkit-details-marker { display:none; }
-#spkv .spkmore > summary::after { content:"развернуть"; color:var(--acc-ink); text-transform:none; }
+#spkv .spkmore > summary::after { content:"развернуть"; color:var(--link); text-transform:none; }
 #spkv .spkmore[open] > summary::after { content:"свернуть"; }
 #spkv #spk_sel { margin-top:var(--s2,12px); padding-top:var(--s2,12px); border-top:1px solid var(--line); color:var(--ink); }
 #spkv #spk_sel b { display:block; }
@@ -723,37 +723,35 @@
 
 /* «Попап · Мышцы» и «Новый тренажёр» по макетам. */
 #mv #mvt { color:var(--mute); font-size:var(--body); font-weight:400; }
-#mv #mvt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:700; }
+#mv #mvt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:600; }
 #mv .mrows:not(.all) .zero { display:none; }
 #mv .mrows.all .mv-all { display:none; }
-#mv .mv-all { grid-column:1 / -1; justify-self:start; min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--acc-ink); }
-#mv :is(#mreset,#mcancel), #mcv #mccancel { border-color:transparent; background:none; color:var(--acc-ink); }
+#mv .mv-all { grid-column:1 / -1; justify-self:start; min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--link); }
+#mv :is(#mreset,#mcancel), #mcv #mccancel { border-color:transparent; background:none; color:var(--link); }
 #mcv .mcgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
 /* «Попап · Самочувствие», «Синхронизация», «Настроить Сегодня» по макетам. */
 #well-scales .wsdate { margin:0; color:var(--mute); }
 #well-scales .wsmood > span { color:var(--mute); font-size:var(--fs-13); font-weight:600; text-transform:uppercase; }
-#well-scales .wsmood .chip[aria-pressed=true] { background:var(--ink); color:var(--bg); }
 #sv .steps { list-style:none; padding-inline-start:0; counter-reset:step; }
 #sv .steps li { position:relative; min-height:24px; padding-inline-start:32px; counter-increment:step; }
-#sv .steps li::before { content:counter(step); position:absolute; inset-inline-start:0; inset-block-start:0; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:var(--r-pill); background:var(--ink); color:var(--bg); font-size:var(--fs-13); font-weight:700; }
+#sv .steps li::before { content:counter(step); position:absolute; inset-inline-start:0; inset-block-start:0; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:var(--r-pill); background:var(--ink); color:var(--bg); font-size:var(--fs-13); font-weight:600; }
 #sv .qhelp { position:absolute; inset-inline-end:64px; inset-block-start:var(--s3,16px); }
 @media (max-width:599px) {
   #sv .dlg > .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); }
   #sv .dlg > .acts .acts, #todayPrefs .today-prefs-form .acts { display:flex; flex-direction:column-reverse; align-items:stretch; gap:var(--s0,4px); }
   #sv .dlg > .acts button, #todayPrefs .today-prefs-form .acts button { width:100%; }
 }
-#sv :is(#tkdel,#tkc), #todayPrefs .acts .quiet { border-color:transparent; background:none; color:var(--acc-ink); }
-#well-scales .wsmood .chips { display:flex; flex-wrap:wrap; gap:var(--s1,8px); padding:0; background:none; }
-#well-scales .wsmood .chip { flex:0 0 auto; min-height:var(--tap,44px); padding-inline:var(--s2,12px); border:1px solid var(--line); border-radius:var(--r-pill); }
-#well-scales .wsmood .chip[aria-pressed=true] { border-color:var(--ink); }
+#sv #tkdel { border-color:transparent; background:none; color:var(--err); }
+#sv #tkc, #todayPrefs .acts .quiet { border-color:transparent; background:none; color:var(--link); }
+/* Настроение — тем же переключателем, что сон, энергия, мышцы и стресс. */
 
 /* «Попап · Настрой дневник»: переключатели, три поля в ряд, «Позже» ссылкой. */
 #onbv :is(#onb_sex,#onb_goal) { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:2px; border-radius:var(--r); background:var(--line); }
 #onbv :is(#onb_sex,#onb_goal) .chip { justify-content:center; min-height:var(--tap,44px); padding-inline:var(--s0,4px); border:0; border-radius:var(--r); background:none; color:var(--ink); }
 #onbv :is(#onb_sex,#onb_goal) .chip[aria-pressed=true] { background:var(--card); }
 #onbv :is(#onb_sex,#onb_goal) .chip::before { display:none; }
-#onbv :is(#onb_later,#onb_later1) { border-color:transparent; background:none; color:var(--acc-ink); }
+#onbv :is(#onb_later,#onb_later1) { border-color:transparent; background:none; color:var(--link); }
 @media (max-width:599px) {
   #onbv .dfoot { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
   #onbv .dfoot .acts { order:-1; }
@@ -762,15 +760,15 @@
 
 /* «Попап · Изменить запись», «Название и тренер», «Загрузить дневник» по макетам. */
 #iev #ievt { color:var(--mute); font-size:var(--body); font-weight:400; }
-#iev #ievt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:700; }
+#iev #ievt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:600; }
 #iev .ieoptions summary { display:flex; align-items:center; justify-content:space-between; min-height:var(--tap,44px); list-style:none; }
 #iev .ieoptions summary::-webkit-details-marker { display:none; }
 #iev .ieoptions summary::after { content:"›"; color:var(--mute); }
 #iev .ielinks { display:flex; flex-direction:column; align-items:flex-start; border-top:1px solid var(--line); padding-top:var(--s1,8px); }
-#iev .ielinks button { min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--acc-ink); text-decoration:none; }
-#djv #dj_lbl { border-color:transparent; background:none; color:var(--acc-ink); }
+#iev .ielinks button { min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--link); text-decoration:none; }
+#djv #dj_lbl { border-color:transparent; background:none; color:var(--link); }
 #djv .pgdrop { display:flex; flex-direction:column; align-items:center; text-align:center; }
-#iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { border-color:transparent; background:none; color:var(--acc-ink); }
+#iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { border-color:transparent; background:none; color:var(--link); }
 @media (max-width:599px) {
   #iev .iefoot, #pnv .acts, #djv .dfoot .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
   #iev .iefoot button, #pnv .acts button, #djv .dfoot .acts button { width:100%; }
@@ -788,15 +786,15 @@
 #bypr .bylist li { display:flex; flex-direction:column; padding-block:var(--s1,8px); border-bottom:1px solid var(--line); }
 #bypr .byacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); margin-top:var(--s2,12px); }
 #bypr .byacts button { min-height:var(--tap,44px); }
-#bypr .byfree { border-color:transparent; background:none; color:var(--acc-ink); }
+#bypr .byfree { border-color:transparent; background:none; color:var(--link); }
 
 /* «Попап · Период журнала». */
 .jpick { display:flex; flex-direction:column; gap:var(--s2,12px); margin-block:var(--s1,8px); }
 .jpick .jpmode { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:2px; border-radius:var(--r); background:var(--line); }
 .jpick .jpmode button { min-width:0; min-height:var(--tap,44px); padding:0 var(--s0,4px); border:0; border-radius:var(--r); background:none; color:var(--ink); }
-.jpick .jpmode button[aria-pressed=true] { background:var(--card); font-weight:700; }
+.jpick .jpmode button[aria-pressed=true] { background:var(--card); font-weight:600; }
 .jpick .jpyear { display:flex; align-items:center; justify-content:space-between; }
-.jpick .jpyear button { min-width:var(--tap,44px); min-height:var(--tap,44px); border-color:transparent; background:none; color:var(--acc-ink); }
+.jpick .jpyear button { min-width:var(--tap,44px); min-height:var(--tap,44px); border-color:transparent; background:none; color:var(--link); }
 .jpick .jpyear button:disabled { color:var(--mute); }
 .jpick .jpgrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s1,8px); }
 .jpick .jpgrid button { min-width:0; min-height:var(--tap,44px); padding:0 var(--s0,4px); border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--ink); font-weight:600; }
@@ -805,8 +803,24 @@
 .jsumbox:not(.jp-custom) .jbar .f { display:none; }
 .jpacts { display:none; }
 #journalPeriodSheet .jpacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
-#journalPeriodSheet #jpcancel { border-color:transparent; background:none; color:var(--acc-ink); }
+#journalPeriodSheet #jpcancel { border-color:transparent; background:none; color:var(--link); }
 
 /* «Цикл»: на телефоне кнопки друг под другом, без переноса в две строки. */
 @media (max-width:479px) { #tab-cycle .cyacts { grid-template-columns:minmax(0,1fr); } }
 #cyRecoveryLink { margin-block-start:var(--s1); }
+/* Полоска недели лежит на карточке без своей подложки; дни стоят ровной сеткой. */
+#tab-food .ux-food-week { background:none; gap:var(--s1,8px); padding:0; }
+#tab-food .ux-food-week button { min-height:60px; padding-block-end:6px; border-color:transparent; background:var(--card2); align-content:center; }
+@container food-diary (width < 420px) { #tab-food .ux-food-week { gap:4px; } }
+@media (min-width:1024px) { #tab-food :is(.fmain,.fside) { gap:var(--s3,24px); } #tab-food .fdcard { gap:var(--s2,16px); } }
+/* «Сегодня» у даты: маленькая метка по макету, область нажатия остаётся 44px. */
+#tab-food .fdate > #ftoday { position:relative; isolation:isolate; padding-inline:var(--s1,8px); background:none; font-size:var(--fs-12); font-weight:500; line-height:1; }
+#tab-food .fdate > #ftoday::before { content:""; position:absolute; z-index:-1; inset-inline:0; inset-block:11px; border-radius:var(--r-pill); background:var(--card2); }
+#tab-food .ux-food-week button { position:relative; }
+#tab-food .ux-food-mark { position:absolute; inset-block-end:4px; inset-inline-start:calc(50% - 2px); }
+#tab-food .fdate { grid-template-columns:var(--tap,44px) 1fr auto auto 1fr var(--tap,44px); column-gap:0; }
+#tab-food .fdate > #ftoday { margin-inline-start:var(--s1,8px); }
+#tab-food .fdate > .dwrap { inline-size:max-content; }
+#tab-food .fdate > .dwrap > #fday { position:absolute; inset:0; min-width:0; }
+#tab-food :is(.fsum,.fmac) .fbar { background:var(--line); }
+#tab-food #fgoal > summary { row-gap:2px; align-content:center; }

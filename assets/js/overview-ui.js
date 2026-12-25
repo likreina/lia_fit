@@ -115,7 +115,7 @@ export function renderOverview(){if(!C)return;
   const now=new Date();
   const scheduled=running||foodOnly?null:nextScheduledToday(C.PR(),td,now.toTimeString().slice(0,5));
   // UX-03 · Q3: «День отдыха» — только при явной отметке в расписании активной программы
-  const restToday=!running&&!foodOnly&&!sport&&!completed.length&&!scheduled&&(C.PR().mode||'self')==='program'&&
+  const restToday=!running&&!foodOnly&&!sport&&!completed.length&&!scheduled&&
     (C.PR().programs||[]).some(p=>p.status==='active'&&isRestDay(C.PR(),p.id,td));
   // Записано сегодня — под зелёным блоком всё равно показываем следующий день программы.
   const program=scheduled?.sport==='strength'?overviewProgram(scheduled):

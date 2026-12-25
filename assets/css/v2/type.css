@@ -1,0 +1,50 @@
+/* Уровни текста приложения. Подключается последним и действует на всех страницах.
+   Размер:
+     32 (телефон 34) / 700 — заголовок раздела;  34 / 600 — главная цифра карточки;
+     20 / 600 — имя объекта (программа, день, мышца, упражнение) и цифра показателя;
+     17 / 600 — заголовок карточки;  15 — строки и кнопки;  14 — чипы, переключатели, малые кнопки;
+     13 — пояснения и подписи;  12 — метки.
+   Цвет:
+     --ink — содержимое и действия;  --mute — пояснения;  --ok — рост и «готово»;
+     --err — ошибки и удаление. Красная заливка — одно главное действие на экране. */
+
+/* Поля ввода не меньше 16px: иначе iOS увеличивает страницу. */
+html[data-tab] #appView :is(input,select,textarea) { font-size:var(--fs-16); }
+
+/* Заголовки карточек. */
+html[data-tab] #appView #main > .band :is(h2,h3):not(.sr) { font-family:var(--text); font-size:var(--fs-17); font-weight:600; line-height:24px; letter-spacing:0; }
+/* Имя объекта. */
+html[data-tab] #appView #main > .band :is(#pghh,#pgnh,#jpname,#gp-pg-demo,.pg-top h3,#detail > h2,#mdetail > h3,#mdetail .mhead > h3) { font-size:var(--fs-20); line-height:28px; }
+/* Дата в ленте журнала и цифры таблиц показателей. */
+html[data-tab] #appView #main > .band :is(.journal-row-day,.adapt > div > b,#fnorm b) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
+/* Группы внутри списка и карточки. */
+html[data-tab] #appView #main > .band :is(.journal-period > h3,.fmt h3) { font-size:var(--fs-15); line-height:22px; }
+html[data-tab] #appView #main > .band :is(h4,.sub,.pgsec,.ovl):not(.pgrxh) { font-family:var(--text); font-size:var(--fs-13); font-weight:600; line-height:20px; letter-spacing:0; text-transform:none; color:var(--mute); }
+html[data-tab] #appView #main > .band :is(.pgrxh,.ux-supp-empty h4,#uxBodyRecords) { font-size:var(--fs-17); font-weight:600; line-height:24px; letter-spacing:0; text-transform:none; color:var(--ink); }
+
+/* Пояснения. */
+html[data-tab] #appView #main > .band :is(.note,small,dt,.ovpk,.pbl,.lgh,.lpgn,.jpk,.jpmeta,.pvo-metrics-range,.pvo-goal,.mt,.gc,.dtxt-sub,.msum-label,.mdl,figcaption,.legend,.hmleg,label.f,.f > .lb) { font-size:var(--fs-13); line-height:20px; letter-spacing:0; text-transform:none; }
+html[data-tab] #appView #main > .band :is(.note,small,.ovpk,.pbl,.lgh,.lpgn) { font-weight:400; }
+
+/* Цифры показателей. */
+html[data-tab] #appView #main > .band :is(.pgkpi,.pgkpibox,.jpcard,.skpi,.pvo-metrics,.today-week,.mstat,#s_kpi) dd:not(.skpi-sub,.trs) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
+html[data-tab] #appView #main > .band :is(.pg-stats,.pgkpis,.gprog,.pvo-metrics,.spall) dl > div > dd:not(.trs) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
+html[data-tab] #appView #main > .band :is(#msum > b,.fkc > b,#bwnow > b) { font-size:var(--fs-34); font-weight:600; line-height:40px; }
+
+/* Строки списков и таблиц: 15px, важное начертанием 600. */
+html[data-tab] #appView #main > .band :is(p,li,dd,td,caption,summary,a,output,label):not(.note,.jpk,.jpmeta,.ovpk,.lgh,.pvo-metrics-range,.gc,.mt,.legend,.f,.chip,.sm,.btn,.sr,.rcard,.tact,dd.trs) { font-size:var(--fs-15); }
+html[data-tab] #appView #main > .band td.n { font-size:var(--fs-15); }
+html[data-tab] #appView #main > .band :is(td,.up,.down,.mv,.gp) { font-weight:inherit; }
+html[data-tab] #appView #main > .band :is(tr.on td,.up,.down,.mv,.gp) { font-weight:600; }
+
+/* Кнопки и ссылки-действия. */
+html[data-tab] #appView #main :is(button,.btn,summary) { font-family:var(--text); letter-spacing:0; }
+html[data-tab] #appView #main :is(.primary,.ghost):is(button,a):not(.sm,.chip) { font-size:var(--fs-15); font-weight:600; }
+html[data-tab] #appView #main :is(.chip,.seg button,.seg label,.sm:is(button,a)) { font-size:var(--fs-14); }
+html[data-tab] #appView #main > .band :is(b,strong) { font-weight:600; }
+
+/* Действие в строке: обычный цвет и тонкое подчёркивание вместо красного текста. */
+html[data-tab] #appView #main > .band :is(.lf > button,.lvars > summary,.hlmore,.pg-more,.today-links > button,.wmore,.pvo-inline-link,#ovgadd > summary,#ph_cam,.pgvh-action,.mus-acts > button,.today-done-row a) {
+  color:var(--ink); font-weight:600;
+  text-decoration:underline; text-decoration-color:var(--mute); text-decoration-thickness:1px; text-underline-offset:4px;
+}

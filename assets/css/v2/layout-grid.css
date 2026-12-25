@@ -1,0 +1,107 @@
+/* Единая сетка страниц приложения. Подключается последней.
+   Компьютер, по макетам: поля 40px, шапка 32px сверху и 24px до содержимого,
+   24px между карточками по обеим осям, 20px внутри карточки, колонки 728 и 360.
+   Телефон: 16px между карточками и 16px внутри. */
+:root { --grid-gap:var(--s2,16px); --grid-pad:var(--s2,16px); }
+
+/* Карточки не добавляют своих внешних отступов: расстояние задаёт сетка. */
+html[data-tab] #appView #main .band > .wrap .panel { margin:0; }
+
+/* Вертикальный ритм страниц, у которых содержимое идёт одной колонкой. */
+html[data-tab] #appView :is(#tab-library,#tab-growth,#tab-muscles,#tab-body,#tab-recipes,#tab-profile,#tab-health,#tab-supps,#tab-cycle,#tab-sports) > .wrap {
+  display:flex; flex-direction:column; align-items:stretch; gap:var(--grid-gap);
+}
+html[data-tab] #appView :is(#tab-library,#tab-growth,#tab-muscles,#tab-body,#tab-recipes,#tab-profile,#tab-health,#tab-supps,#tab-cycle,#tab-sports) > .wrap > * { min-width:0; margin:0; }
+html[data-tab] #appView :is(#gprog,#mweak,#ovpt):empty { display:none; }
+#appView :is(#bento,.today-main,.today-aside,.profile-layout,.pfgrid,.hlgrid,.hlpick,.cycols,.cycol,.mgrid,.mtop,.bgrid,.sgrid,.sside,#overview-analytics,.pvo-side,.spgrid,.pgtop,.pgmain,.pgaside,.pgdgrid,.ux08-overview,.ux08-queue,#pg_body,.ux-nutrition,.fmain,.fside,#recoveryView,#tab-growth .main):is(div,form,section,aside) { gap:var(--grid-gap); margin:0; }
+html[data-tab=program] #appView #tab-program > .wrap { gap:var(--grid-gap); }
+
+/* Пустые состояния стоят в той же сетке: во всю ширину, текст по левому краю. */
+html[data-tab] #appView :is(.recovery-empty-card,.ux-body-empty,.ux08-empty,.fempty) {
+  box-sizing:border-box; display:grid; justify-items:start; gap:var(--s1,8px); width:100%; max-width:none; margin:0;
+  border:0; border-radius:var(--rl); text-align:start;
+}
+html[data-tab] #appView :is(.recovery-empty-card,.ux-body-empty,.ux08-empty) { padding:var(--grid-pad); background:var(--card); }
+html[data-tab] #appView :is(.recovery-empty-card,.ux-body-empty,.ux08-empty,.fempty) :is(h2,h3,p) { margin:0; text-align:start; }
+html[data-tab] #appView .recovery-empty-card__emblem { inline-size:auto; block-size:auto; margin:0; background:none; }
+html[data-tab] #appView .ux-body-empty button { width:auto; margin:0; }
+#appView .bgrid > .ux-body-empty { grid-column:1 / -1; }
+
+/* Кнопка выбора вида спорта: рамку рисует сама кнопка, второй контур не нужен. */
+#appView .pvo-sport-open::before { content:none; }
+
+/* Ряды показателей делят одну сетку: у продолжения те же отступы, что у первого ряда. */
+#overview-analytics .pvo-metrics.pvo-extra-metrics > div { padding-inline:0; border:0; }
+
+@media (min-width:1024px) {
+  :root { --grid-gap:24px; --grid-pad:20px; --grid-gutter:24px; --grid-main:minmax(0,2.022fr) minmax(0,1fr); }
+  /* Полоса прокрутки не сдвигает страницу, когда содержимое становится короче. */
+  html { scrollbar-gutter:stable; }
+  html[data-tab] #appView #sectionHead:not(.nested):not(.compact) { padding:32px var(--grid-gutter) 24px; }
+  html[data-tab] #appView #main > .band { padding:0 var(--grid-gutter) 48px; }
+  html[data-tab] #appView .appfoot { padding-inline:var(--grid-gutter); }
+
+  html[data-tab] #appView #main .band > .wrap .panel:not(:is(.panel,.fcard,.lfilters) .panel,.warnbox,.pgkpibox,.pvo-period-detail,.ux08-next,.rpick) { padding:var(--grid-pad); }
+  html[data-tab] #appView :is(.fdcard,.fcard,.ux-food-log,#profileTools) { padding:var(--grid-pad); }
+  html[data-tab] #appView #main .band > .wrap .warnbox { padding:var(--s2,16px) var(--grid-pad); }
+
+  /* Две колонки одной ширины на всех страницах со сводкой справа. */
+  #appView :is(#bento,.pgtop,.mtop,#overview-analytics,.ux-nutrition,.ux08-overview):is(div,section) { grid-template-columns:var(--grid-main); }
+  #appView :is(.profile-layout,.hlgrid,.cycols,.bgrid):is(div,section) { grid-template-columns:minmax(0,1.365fr) minmax(0,1fr); }
+  #appView .sgrid { grid-template-columns:minmax(0,1fr) minmax(0,2.022fr); }
+  #appView #ovtoday[data-today-state=self] { padding:var(--grid-pad); }
+
+  /* Когда справа ничего нет, левая карточка занимает всю ширину. */
+  #appView #overview-analytics:not(:has(> .pvo-side > *)) > #spt { grid-column:1 / -1; }
+  #appView #overview-analytics:not(:has(> .ovgoals)) > .brecs { grid-column:1 / -1; }
+  #appView #overview-analytics:not(:has(> .brecs)) > .ovgoals { grid-column:1 / -1; }
+  /* «Вес и замеры»: одиночная карточка фото не оставляет пустую половину. */
+  #appView .bgrid:not(:has(> .panel:not(.phs,.brec,[hidden]))) > .phs { grid-column:1 / -1; }
+  #appView .spgrid:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
+
+  /* «Журнал»: переключатель и фильтры сразу под шапкой, лента через 24px. */
+  html[data-tab=journal] #appView #tab-journal > .wrap:has(#journalSplit:not([data-journal-view=calendar])) :is(#journalView,.journalToolbar .jselect) { margin-block:0 var(--grid-gap); }
+  html[data-tab=journal] #appView #journalSplit { column-gap:var(--grid-gap); }
+  html[data-tab=journal] #appView .jmorebox { margin-block:var(--grid-gap) 0; }
+  html[data-tab=journal] #appView #journalProgram .jpcard { padding:var(--grid-pad); }
+
+  /* «Вес и замеры»: «Записать замер» в строке заголовка, как в макете. */
+  html[data-tab=body] #appView #tab-body .bhead { position:relative; z-index:5; align-self:flex-end; margin-block:-68px 0; }
+  html[data-tab=body] #appView #tab-body > .wrap { margin-block-start:0; }
+}
+@media (min-width:1280px) { :root { --grid-gutter:40px; } }
+#appView #overview-analytics > #spt { display:grid; gap:var(--grid-gap); min-width:0; }
+#appView #overview-analytics > #spt > * { min-width:0; margin:0; }
+@media (min-width:1024px) { html[data-tab=muscles] #appView #tab-muscles > .wrap > .mhead { display:none; } }
+
+/* «Фото прогресса»: пустые строки формы не занимают места. */
+#appView .phs :is(#ph_err,#ph_hint,#ph_filter):empty { display:none; }
+#appView .phs .phgrid .empty { margin:0; }
+
+/* «Шаги»: поля одной высоты, цели дня в ровной сетке, график до края карточки. */
+#appView #tab-steps .sform > * { margin:0; }
+#appView #tab-steps .sform .snum input { min-height:52px; margin:0; }
+#appView #tab-steps #s_goal { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); }
+#appView #tab-steps #s_goal button { min-width:0; padding-inline:var(--s1,8px); justify-content:center; }
+#appView #tab-steps .stchart { max-width:none; }
+#appView #tab-steps #s_kpi > div { padding:12px; }
+
+/* Первый и последний абзац карточки не добавляют отступ к полям. */
+#appView .hlgrid .panel > .note:first-child { margin-block-start:0; }
+
+/* Шапка раздела одной высоты на всех вкладках: строка надзаголовка есть всегда, даже пустая,
+   поэтому заголовок и начало содержимого не двигаются при переключении. */
+html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) .sectionHeading { display:grid; grid-template-rows:20px auto; align-content:start; min-height:0; }
+html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) .sectionHeading > .caption { grid-row:1; grid-column:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; line-height:20px; color:var(--mute); }
+html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) .sectionHeading > .caption[hidden] { display:none; }
+html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) #sectionTitle { grid-row:2; grid-column:1; }
+@media (min-width:1024px) {
+  html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) .sectionRow { align-items:flex-end; min-height:64px; margin-block:0; }
+  html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) #sectionTitle { line-height:44px; }
+}
+@media (max-width:1023px) {
+  html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) { padding-block-start:12px; }
+  html[data-tab] #appView #sectionHead:not(.nested,.compact,.exdetail) .sectionRow { position:relative; align-items:flex-end; min-height:61px; margin-block-start:0; }
+  /* «‹ Профиль» стоит на строке надзаголовка: цель касания 44px заходит в поле шапки. */
+  html[data-tab] #appView #sectionHead.profsub:not(.nested) .sectionRow > #routeBack { position:absolute; z-index:1; inset-block-start:-12px; inset-inline-start:0; width:auto; min-height:44px; font-size:var(--fs-15); }
+}

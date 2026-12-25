@@ -78,7 +78,7 @@ html:has(:is(#todayPlanSheet,#byprPlanSheet)[open]) #appView { overflow:hidden; 
   margin-block-end:var(--s1);
 }
 :is(#todayPlanSheet,#byprPlanSheet) .today-plan-heading > div { min-width:0; overflow-wrap:anywhere; }
-:is(#todayPlanSheet,#byprPlanSheet) h2 { margin:0; font-family:var(--text); font-size:var(--section); font-weight:700; line-height:28px; }
+:is(#todayPlanSheet,#byprPlanSheet) h2 { margin:0; font-family:var(--text); font-size:var(--section); font-weight:600; line-height:28px; }
 :is(#todayPlanSheet,#byprPlanSheet) .note { margin:4px 0 0; }
 :is(#todayPlanSheet,#byprPlanSheet) .today-plan-close { flex:none; min-width:44px; min-height:44px; }
 :is(#todayPlanSheet,#byprPlanSheet) .ovpl { list-style:none; margin:0; padding:0; }

@@ -88,7 +88,7 @@
 .ux-strength-sort-head button { min-height:44px; min-width:44px; }
 .ux-strength-sort-options { display:grid; }
 .ux-strength-sort-options button { min-height:44px; text-align:start; }
-.ux-strength-sort-options button[aria-pressed="true"] { border-color:var(--ink); font-weight:700; }
+.ux-strength-sort-options button[aria-pressed="true"] { border-color:var(--ink); font-weight:600; }
 .ux-strength-sort-sheet button:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
 @media (max-width:599px) {
   .ux-strength-sort-sheet {
@@ -120,7 +120,7 @@
 
 /* Макет «Силовые · упражнение»: название в карточке, блоки отдельными карточками. */
 #sectionHead.exdetail #sectionTitle { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-#sectionHead.exdetail .sectionRow > #routeBack { width:auto; font-size:var(--body); color:var(--acc-ink); }
+#sectionHead.exdetail .sectionRow > #routeBack { width:auto; font-size:var(--body); color:var(--link); }
 #sectionHead.exdetail .sectionRow > #routeMore { margin-inline-start:auto; }
 body:has(#sectionHead.exdetail) #tab-growth #gprog { display:none; }
 body:has(#sectionHead.exdetail) #tab-growth #gper .pbl-phone { display:none; }
@@ -136,7 +136,7 @@ body:has(#sectionHead.exdetail) #tab-growth #detail .back { display:none; }
 #tab-growth #detail .rec-h { display:flex; justify-content:space-between; align-items:baseline; }
 #tab-growth #detail .rec-h span { color:var(--mute); font-weight:400; }
 #tab-growth #detail .ex-how > summary { min-height:var(--tap); align-content:center; cursor:pointer; }
-#tab-growth #detail .mus [data-mus], #tab-growth #detail .mus button { border:0; background:none; color:var(--acc-ink); font-weight:600; }
+#tab-growth #detail .mus [data-mus], #tab-growth #detail .mus button { border:0; background:none; color:var(--link); font-weight:600; }
 #tab-growth #detail .ex-card:empty { display:none; }
 #tab-growth #detail .mus-acts { display:flex; flex-basis:100%; gap:var(--s2); }
 #tab-growth #detail .mus-acts button { padding:0; min-height:var(--tap); }

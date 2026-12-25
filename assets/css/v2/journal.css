@@ -43,13 +43,13 @@
 #wk .journal-row:has(> .journal-row-date) { grid-template-columns:48px minmax(0,1fr) auto; gap:16px; padding-block:16px 8px; }
 .journal-row-date { display:grid; justify-items:center; line-height:1.25; }
 .journal-row-date span { color:var(--mute); font-size:var(--journal-xs); font-weight:500; }
-.journal-row-date .journal-row-day { color:var(--ink); font-size:var(--journal-xl); font-weight:700; line-height:32px; }
+.journal-row-date .journal-row-day { color:var(--ink); font-size:var(--journal-xl); font-weight:600; line-height:32px; }
 .journal-row-text { display:grid; min-width:0; gap:4px; line-height:1.25; }
 .journal-row-text b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .journal-row .journal-meta { color:var(--mute); font-size:var(--journal-caption); overflow-wrap:anywhere; }
 .journal-row > svg { color:var(--mute); }
 .journal-row[aria-expanded=true] { background:var(--card2); }
-.journal-row[aria-expanded=true] > svg { color:var(--acc-ink); }
+.journal-row[aria-expanded=true] > svg { color:var(--link); }
 .journal-row:focus-visible { outline:2px solid var(--ink); outline-offset:-3px; }
 @media (hover:hover) {
   .journal-row:hover { background:var(--soft); }
@@ -117,7 +117,7 @@
     font-size:var(--heading);
     line-height:var(--journal-detail-leading);
     letter-spacing:-.01em;
-    font-weight:700;
+    font-weight:600;
   }
   #workoutDetailActions #routeMore {
     border:none;
@@ -339,7 +339,7 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   margin:0;
   font-size:var(--section);
   line-height:28px;
-  font-weight:700;
+  font-weight:600;
   overflow-wrap:anywhere;
 }
 #journalPeriodSheet .journal-period-close {
@@ -532,7 +532,7 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
 }
 
 /* Кнопка следующей недели: на телефоне ссылка, на широком экране — строка с итогом недели. */
-#jweek { min-height:44px; border:0; background:none; color:var(--acc-ink); font-weight:500; }
+#jweek { min-height:44px; border:0; background:none; color:var(--link); font-weight:500; }
 #jweek .jweek-facts { display:none; }
 @media (min-width:1024px) {
   #jweek { display:flex; width:100%; justify-content:space-between; align-items:center; gap:var(--s2,16px); padding:var(--s2,16px) 20px; border-radius:var(--rl); background:var(--card); color:var(--ink); }
@@ -570,7 +570,7 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   .jpstats { display:flex; flex-wrap:wrap; gap:var(--s3,24px); }
   .jpstats > div { display:flex; flex-direction:column-reverse; }
   .jpstats dt { color:var(--mute); font-size:var(--journal-sm); }
-  .jpstats dd { margin:0; font-size:var(--journal-xl); font-weight:700; }
+  .jpstats dd { margin:0; font-size:var(--journal-xl); font-weight:600; }
   .jpacts { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
   .jpacts > button { flex:1; min-height:40px; }
   #journalSplit:not([data-journal-view=calendar]):has(> #journalProgram:not([hidden])):not(:has(> #workoutCard:not([hidden]))) {
@@ -628,4 +628,10 @@ html[data-tab=journal] #journalMore { display:inline-flex; flex:none; align-item
   /* Между шапкой, переключателями и неделями — воздух, как в макете. */
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) > #journalView,
   #tab-journal .wrap:has(#journalSplit:not([data-journal-view=calendar])) .journalToolbar .jselect { margin-block:48px 56px; }
+}
+
+/* Меньше четырёх упражнений: сетка в две колонки оставляла дыры, поэтому одной колонкой «название — подходы». */
+@media (min-width:1024px) {
+  #tab-journal #wk .journal-row-preview:not(:has(> li:nth-child(4))) { grid-template-columns:minmax(0,1fr); }
+  #tab-journal #wk .journal-row-preview:not(:has(> li:nth-child(4))) > li { display:flex; flex-direction:row; justify-content:space-between; align-items:baseline; gap:var(--s2,16px); }
 }
