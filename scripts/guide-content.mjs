@@ -20,12 +20,26 @@ const fail = m => { throw new Error(m); };
 
 const cells = line => line.replace(/^\||\|$/g, '').split('|').map(s => s.trim());
 
-function parseText(lang, n, title, body) {
+// Пометка «⚑» для разработчика занимает одну строку. Она может стоять вплотную к тексту
+// (в статье 1 — перед продолжением списка), поэтому убирается только сама строка.
+function dropNotes(lines) {
+  const out = [];
+  const item = l => /^(- |\d+\. )/.test(l ?? '');
+  lines.forEach((l, i) => {
+    if (!l.startsWith('⚑')) { out.push(l); return; }
+    // пометка разорвала список пустой строкой — список остаётся одним
+    if (out.at(-1) === '' && item(out.at(-2)) && item(lines[i + 1])) out.pop();
+  });
+  return out;
+}
+
+export function parseText(lang, n, title, body) {
   const t = L[lang];
   const out = {n, title, sub: '', alt: '', short: '', related: [], doctor: '', blocks: []};
   // всё после SEO не выводится
   const cut = body.findIndex(l => l.startsWith('**SEO**'));
-  const lines = (cut < 0 ? body : body.slice(0, cut)).filter(l => l !== '---' && !l.startsWith('# '));
+  const kept = (cut < 0 ? body : body.slice(0, cut)).filter(l => l !== '---' && !l.startsWith('# '));
+  const lines = dropNotes(kept);
   const chunks = [];
   let cur = [];
   for (const l of [...lines, '']) {
@@ -36,7 +50,6 @@ function parseText(lang, n, title, body) {
   chunks.shift(); // строка «Рубрика «…» · статья N из M» — считается из содержимого
   for (let chunk of chunks) {
     const first = chunk[0];
-    if (first.startsWith('⚑')) continue;
     const label = first.match(/^\*\*([^*]+?):\*\*\s*(.*)$/);
     if (label?.[1] === t.sub) { out.sub = label[2]; continue; }
     if (label?.[1] === t.alt) { out.alt = label[2]; continue; }
@@ -46,7 +59,8 @@ function parseText(lang, n, title, body) {
     if (first.startsWith(`**${t.diary}**`)) {
       let text = chunk.join(' ').slice(t.diary.length + 4).trim();
       if (HIDE_MARK.has(n)) {
-        const all = text.match(/[^.!?]+[.!?]+(?=\s|$)/g).map(s => s.trim());
+        // конец предложения — знак и пробел: «2.5 kg» не разрывается
+        const all = text.split(/(?<=[.!?])\s+/);
         const i = all.findIndex(s => s.includes(t.mark));
         if (i < 0) fail(`${lang} ${n}: нет предложения про «${t.mark}»`);
         // в 15 следующее предложение («Тогда совет…») тоже про эту отметку
