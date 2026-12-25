@@ -4865,3 +4865,36 @@ sesame
 soy
 luteal
 follicular
+# New design strings (#246)
+Previous week
+Next week
+e.g. 2,000 IU
+Days to take
+Change weight and reps
+To meal
+Add your own
+Last 3 months
+Last year
+All years
+Show all
+Take with pose guide
+Days
+Mo
+Tu
+We
+Th
+Fr
+Sa
+Su
+Interval timer
+Loading workouts…
+‹ Guide
+Which cards to show on the “Today” screen.
+Strength · log a past workout
++ Round
+Free workout without a plan
+So weights on different machines don’t get mixed up in your progress.
+To my recipes
+Add to diary
+Cooked weight
+· optional

@@ -4865,3 +4865,36 @@ Sesam
 Soja
 Lutealphase
 Follikelphase
+# Neue Design-Texte (#246)
+Vorherige Woche
+Nächste Woche
+z. B. 2.000 IE
+Einnahmetage
+Gewicht und Wiederholungen ändern
+Zur Mahlzeit
+Eigenes hinzufügen
+Letzte 3 Monate
+Letztes Jahr
+Alle Jahre
+Alle anzeigen
+Mit Posenhilfe aufnehmen
+Tage
+Mo
+Di
+Mi
+Do
+Fr
+Sa
+So
+Intervalltimer
+Trainings werden geladen…
+‹ Guide
+Welche Karten auf dem Bildschirm „Heute“ angezeigt werden.
+Kraft · vergangenes Training eintragen
++ Runde
+Freies Training ohne Plan
+Damit sich Gewichte an verschiedenen Geräten im Fortschritt nicht vermischen.
+Zu meinen Rezepten
+Ins Tagebuch eintragen
+Fertiggewicht
+· optional
