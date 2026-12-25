@@ -9,8 +9,9 @@
 [![CI](https://github.com/likreina/lia_fit/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/likreina/lia_fit/actions/workflows/ci.yml)
 [![Deploy](https://github.com/likreina/lia_fit/actions/workflows/deploy.yml/badge.svg)](https://github.com/likreina/lia_fit/actions/workflows/deploy.yml)
 
-Код открыт; данные дневника хранятся в файле `data.json` **приватного** репозитория владельца и синхронизируются
-между устройствами через GitHub API. Личные данные (имя, цикл, здоровье, БАДы) — только в зашифрованном виде.
+Код открыт, данные дневника закрыты: они лежат либо в файле `data.json` **приватного** репозитория владельца
+(синхронизация через GitHub API), либо, после переноса, в аккаунте (Supabase). Личные данные (имя, цикл, здоровье,
+БАДы) — только в зашифрованном виде.
 
 ## Документация
 
@@ -94,7 +95,11 @@ docs/                   требования, архитектура, расчё
 
 На каждом устройстве один раз вставь [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
 в меню «Синхронизация»: доступ только к приватному репозиторию с данными, право **Contents: Read and write**.
-Ключ хранится только в этом браузере. Формат данных — [DATA_MODEL.md](docs/architecture/DATA_MODEL.md).
+Ключ хранится только в этом браузере.
+
+Другой способ — окно «Аккаунт»: дневник один раз переносится из `data.json` в аккаунт, дальше вход по почте и паролю,
+без ключа GitHub. Регистрации нет, учётные записи заводит владелец. Личные данные на новом устройстве открываются
+кодом восстановления. Формат данных — [DATA_MODEL.md](docs/architecture/DATA_MODEL.md).
 
 ## Лицензии сторонних компонентов
 

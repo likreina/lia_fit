@@ -1,7 +1,7 @@
 # Архитектура STREBIVO
 
-Статический сайт без бэкенда: ванильный JavaScript (ES-модули), сборка esbuild в `dist/`, STABLE на GitHub Pages и TEST на Cloudflare Pages.
-Данные — в приватном репозитории через GitHub Contents API (см. [DATA_MODEL.md](DATA_MODEL.md)). Виды спорта — реестр с контрактом (см. [SPORTS.md](SPORTS.md)).
+Статический сайт без собственного сервера: ванильный JavaScript (ES-модули), сборка esbuild в `dist/`, STABLE на GitHub Pages и TEST на Cloudflare Pages.
+Данные — в приватном репозитории через GitHub Contents API или, после переноса, в аккаунте Supabase (см. [DATA_MODEL.md](DATA_MODEL.md)). Виды спорта — реестр с контрактом (см. [SPORTS.md](SPORTS.md)).
 
 ## Слои сейчас
 
@@ -14,7 +14,7 @@
 | Диалоги и обновление | `v2/dialog-lifecycle.js`, `v2/change-preview.js`, `sw-update-ui.js` | Фокус, блокировка фона и закрытие окна; предпросмотр изменений и защита от повторного применения; обновление после явного действия и без прерывания тренировки или черновика |
 | Расчётное ядро (без DOM) | `engine/`, связка с интерфейсом — `engine-view.js` | Зачёт плана, нагрузка, история и рекомендации веса ([ENGINE.md](ENGINE.md)) |
 | Админка текстов | `admin/`, таблицы Supabase | Правка текстов без выпуска ([ADMIN.md](../ADMIN.md)) |
-| Аккаунты (ещё не подключены) | `account/` | Вход по коду из письма и зашифрованная копия дневника ([DATA_MODEL.md](DATA_MODEL.md)) |
+| Аккаунты | `account/`, `v2/account-panel.js` | Вход по почте и паролю, перенос дневника и синхронизация с Supabase ([DATA_MODEL.md](DATA_MODEL.md)) |
 | «Поделиться» и отчёты | `share.js`, `v2/share-*.js`, `report.js`, `report-pdf.js`, `export.js` | Картинки и текст для публикации, PDF и Excel |
 | Расчёты (без DOM) | `core.js`, `session.js`, `program.js`, `nutrition.js`, `muscles.js`, `cycle.js`, `summary.js`, `health.js` | Формулы, модели, миграции — покрыты модульными тестами |
 | Экраны | `program-ui.js`, `live-ui.js`, `activity-ui.js`, `sport-ui.js`, `wellness-ui.js`, `recipes-ui.js`, `profile-ui.js`, `onboard.js`, `guide-ui.js`, `diary-ui.js` | Разметка и обработчики разделов |
