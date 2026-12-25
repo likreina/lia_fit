@@ -1,4 +1,4 @@
-import {test, expect} from '../fixtures.js';
+import {test, expect, withToken} from '../fixtures.js';
 
 const labels={ru:'Повторить тренировку',en:'Repeat workout',de:'Training wiederholen'};
 const sizes=[[320,568],[390,844],[412,839],[768,1024]];
@@ -28,8 +28,14 @@ for(const [lang,label] of Object.entries(labels)){
     test(`UX-03 · self: первое действие и прокрутка ${width}×${height} ${lang}`,async({page,repo,errors,browserName,isMobile})=>{
       await page.setViewportSize({width,height});
       await page.clock.setFixedTime(new Date('2026-12-14T14:00:00+03:00'));
+      // «Самостоятельно» — дневник с тренировками и без программы. В примере дневника есть активная
+      // программа, поэтому там «Сегодня» показывает тренировку по программе.
+      repo.data.profile={...repo.data.profile,sex:'f'};
+      repo.data.food=[{id:'qa-food',date:'2026-12-13',meal:'breakfast',g:200,k100:120,name:'QA'}];
+      await withToken(page);
       await page.addInitScript(l=>localStorage.setItem('lia_lang',l),lang);
-      await page.goto('/app/?demo');
+      await page.goto('/app/#progress');
+      await expect(page.locator('#st')).toHaveAttribute('data-sync','synced');
       // Translation can temporarily hide the whole body while the splash
       // is still attached. Wait for the app to finish booting before hit tests.
       await expect(page.locator('#splash')).toHaveCount(0);

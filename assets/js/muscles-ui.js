@@ -26,7 +26,9 @@ function weakHTML(rows,period){
 const wideHead=matchMedia('(min-width:1024px)');
 function placePeriod(){
   const seg=$('#mper');
-  if(wideHead.matches)$('#mperHead').append(seg);else $('#tab-muscles .mhead').insertBefore(seg,$('#mpd'));
+  // Поля своих дат идут вместе с переключателем: на компьютере строка .mhead скрыта.
+  const dates=$('#mpd');
+  if(wideHead.matches)$('#mperHead').append(seg,dates);else $('#tab-muscles .mhead').append(seg,dates);
 }
 const PERN={'7':'неделю','28':'4 недели','91':'3 месяца',all:'всё время'};
 // период «Мышц»: [с, по]; для своих дат подпись — «с 01.09 по 30.11»

@@ -450,7 +450,8 @@ html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
   #tab-muscles .mlist .mrow .md { grid-area:d; align-self:center; }
   #tab-muscles .mlist .mrow :is(.mv,.mbar) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   #tab-muscles .mlist:not(.all) > .mrow:nth-child(n+11) { display:none; }
-  #tab-muscles .mlist:not(.all) > .mmore { display:block; }
+  /* «Ещё N мышц»: цель касания не меньше 44px. */
+  #tab-muscles .mlist:not(.all) > .mmore { display:block; min-block-size:var(--tap,44px); }
   #tab-muscles #mdetail .mstat { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (min-width:600px) {
@@ -459,6 +460,9 @@ html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
 @media (min-width:1024px) {
   #mperHead { margin-inline-start:auto; }
   #mperHead[hidden] { display:none; }
+  /* Свои даты — строкой под переключателем периода, по правому краю. */
+  #mperHead:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:var(--s1,8px); }
+  #mperHead #mpd:not([hidden]) { display:flex; align-items:center; gap:var(--s1,8px); }
   #mperHead #mper { display:flex; min-width:520px; }
   #mperHead #mper button { min-width:0; min-height:var(--tap,44px); padding-inline:var(--s1); border:0; border-radius:var(--r); background:transparent; white-space:nowrap; font-size:var(--caption); font-weight:500; }
   #mperHead #mper button[aria-pressed=true] { background:var(--seg-on); font-weight:600; }
