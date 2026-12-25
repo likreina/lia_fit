@@ -65,15 +65,21 @@ for(const [width,height,lang,theme,week,assignment,weight,skip] of [
       return {x:Math.round(x),y:Math.round(y),width:Math.round(width)};
     }));
     expect(tiles).toHaveLength(4);
-    expect(tiles[0].y).toBe(tiles[1].y);expect(tiles[2].y).toBe(tiles[3].y);
-    expect(tiles[2].y).toBeGreaterThan(tiles[0].y);
-    expect(tiles[0].x).toBe(tiles[2].x);expect(tiles[1].x).toBe(tiles[3].x);
+    if(width>=1024){
+      // На компьютере показатели стоят одной строкой над следующей тренировкой, без пустой колонки сбоку.
+      expect(new Set(tiles.map(t=>t.y)).size).toBe(1);
+      for(let i=1;i<4;i++) expect(tiles[i].x).toBeGreaterThan(tiles[i-1].x);
+    }else{
+      expect(tiles[0].y).toBe(tiles[1].y);expect(tiles[2].y).toBe(tiles[3].y);
+      expect(tiles[2].y).toBeGreaterThan(tiles[0].y);
+      expect(tiles[0].x).toBe(tiles[2].x);expect(tiles[1].x).toBe(tiles[3].x);
+    }
     expect(Math.max(...tiles.map(t=>t.width))-Math.min(...tiles.map(t=>t.width))).toBeLessThanOrEqual(1);
-    // карточка программы — сверху на всю ширину; на широком экране показатели колонкой справа от следующей тренировки
+    // карточка программы — сверху на всю ширину; на широком экране показатели строкой над следующей тренировкой
     const top=await head.boundingBox(),a=await ui(page).locator('.pgkpibox').boundingBox(),b=await next.boundingBox();
     expect(top.y+top.height).toBeLessThan(b.y);
     if(width>=1024){
-      expect(b.x+b.width).toBeLessThan(a.x);expect(b.y).toBeLessThan(a.y+a.height);
+      expect(a.y+a.height).toBeLessThanOrEqual(b.y);expect(Math.abs(a.x-b.x)).toBeLessThan(1);expect(Math.abs(a.width-b.width)).toBeLessThan(1);
       const tooWide=await ui(page).locator('.pgkpi dt,.pgkpi small').evaluateAll(els=>{
         const canvas=document.createElement('canvas').getContext('2d');
         return els.flatMap(el=>{

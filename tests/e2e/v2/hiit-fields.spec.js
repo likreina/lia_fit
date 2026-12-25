@@ -29,6 +29,8 @@ test('HIIT: поля «Работа / Отдых / Раундов», упраж�
 
 test('HIIT: режимы комплекса остаются ниже и снимаются повторным нажатием', async ({page}) => {
   await withToken(page);
+  // у пустого дневника после синхронизации открывается анкета и перекрывает форму
+  await page.addInitScript(() => localStorage.setItem('lia_onb', 'later'));
   await page.goto('/app/#other');
   await page.locator('#a_type').selectOption('hiit');
   const amrap = page.getByRole('button', {name: 'AMRAP', exact: true});

@@ -1,8 +1,10 @@
 import {test, expect, withToken} from '../fixtures.js';
 
-for (const width of [320,390]) {
-  test(`mobile sync completion preserves an in-progress sport goal press at ${width}px`, async ({page, repo, errors}) => {
+for (const [width,anchoring] of [[320,true],[390,true],[390,false]]) {
+  test(`mobile sync completion preserves an in-progress sport goal press at ${width}px${anchoring?'':' without native scroll anchoring'}`, async ({page, repo, errors}) => {
     await page.setViewportSize({width,height:width===320?568:844});
+    // Как в Safari: без встроенной привязки прокрутки всё держит код приложения
+    if (!anchoring) await page.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend','<style>*{overflow-anchor:none!important}</style>')));
     const run = {id:'run',freq:2,exp:'',coach:false};
     repo.data.profile = {wgoal:3,pseed:2,sex:'f',sports:[run]};
     await withToken(page);
@@ -105,6 +107,7 @@ for (const [width,height] of [[810,1080],[1280,800]]) {
 
     let down=false;
     try {
+      await page.locator('.pfadd > summary').click();
       await page.locator('[data-spt="swim"]').click();
       await intercepted;
       await expect(status).toHaveAttribute('data-sync','pending');

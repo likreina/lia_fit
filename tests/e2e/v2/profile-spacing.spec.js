@@ -25,7 +25,7 @@ for(const width of [390,1680]){
     // По макету на компьютере две колонки: анкета слева, настройки и «В дневнике» справа.
     if(width>=1024)expect(mx.right).toBeGreaterThanOrEqual(12);
     else{expect(Math.abs(mx.x)).toBeLessThanOrEqual(1);expect(mx.width).toBeLessThanOrEqual(1);}
-    expect(mx.footerGap).toBeLessThanOrEqual(40);
+    expect(mx.footerGap).toBeLessThanOrEqual(48); // нижнее поле страницы одинаково на всех вкладках
     expect(mx.viewport).toBeLessThanOrEqual(width);
   });
 }

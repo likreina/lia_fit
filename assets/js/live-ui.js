@@ -2,7 +2,7 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, workoutFacts, e1Row} from './core.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, planCount, workoutFacts, e1Row} from './core.js';
 import {readTrainingPreference,trainingPreferenceOp} from './training-preferences.js';
 import {newWorkoutItem} from './workout-patch.js';
 import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from './hold-duration.js';
@@ -152,6 +152,7 @@ function feedback(key) {
   feedbackTimer=setTimeout(()=>{line.hidden=true;},3500);
 }
 function titlePanel(open) {
+  if(!open&&gymForFinish){gymForFinish=null;$('#lv_details').removeAttribute('data-gym-ask');}
   const p=$('#lv_details'), detail=p.querySelector('.lvset');
   p.hidden=!open;detail.open=open;
   $('#lv_title').setAttribute('aria-expanded',String(open));
@@ -492,7 +493,8 @@ function adviceLine(e,selected,h,pp,index,note) {
   if(pp?.r>0){
     const {guide}=plannedLoad(e,index,h);
     const copy=planWeightText(guide,wtOf(e),isAssistW(e),e);
-    if(['suggested','hold','reference','estimate'].includes(guide.kind))return button(copy);
+    // «Подставить» есть у любого совета, где назван вес, в том числе предварительного: он применяется только нажатием.
+    if(guide.kind!=='coach'&&Number.isFinite(guide.w)&&guide.w>0)return button(copy);
     // вес задан тренером: он уже стоит в поле, строка только называет его
     return guide.kind==='coach'?`<p class="lv-ref lv-ref-plan-note" translate="no">${adviceText(t('Совет: {0}',copy))}${tail}</p>`:`<p class="lv-ref lv-ref-plan-note" translate="no">${esc(copy)}</p>`;
   }
@@ -521,7 +523,7 @@ function planLine(e,info,units) {
   if(!plan)return '';
   const count=plan.raw||(plan.r?`${plan.s||e.sets.length} × ${isHold(e.ex)?formatHoldDuration(plan.r):plan.r}`:'');
   if(!count)return '';
-  const text=spaced(count)+(info?.light?' · '+tr('разгрузка'):'');
+  const text=spaced(planCount(e.ex,count))+(info?.light?' · '+tr('разгрузка'):'');
   return `<p class="lv-ref lv-ref-plan"><span><span class="lv-k">${esc(tr('План'))}:</span> <b translate="no">${esc(text)}</b></span></p>`;
 }
 // Программа текущей тренировки: название для шапки, разгрузочная неделя и заметки тренера.
@@ -606,10 +608,11 @@ function adviceWeight(e,k,h,pp) {
   }
   return h.exact&&Number.isFinite(e.rec?.w)&&e.rec.w>0?e.rec.w:null;
 }
+const adviceAt=(e,k,h)=>adviceWeight(e,k,h,(planSets(e.plan)||[])[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null));
 function showNext(e,i) {
   if(!e||i<0)return '';
   const {plan,guide}=plannedLoad(e,e.sets.findIndex(s=>!s.done));
-  const count=e.plan?.raw&&plan?spaced(e.plan.raw):plan?`${plan.s} × ${plan.r}`:'';
+  const count=plan?spaced(planCount(e.ex,e.plan?.raw||`${plan.s} × ${plan.r}`)):'';
   const note=coachNote(programInfo(),e);
   return `<button type="button" data-live-next="${i}" class="lv-next"><span><small>${esc(tr('Дальше'))} · ${esc(t('{0} из {1}',i+1,S.list.length))}</small><b>${esc(tr(e.ex))}</b>
     <small class="lv-next-line">${count?`<span data-next-plan translate="no">${esc(count)}</span> · `:''}<span data-next-weight translate="no">${esc(planWeightText(guide,wtOf(e),isAssistW(e),e))}</span>${note?` · <span>${esc(tr(note))}</span>`:''}</small></span></button>`;
@@ -617,12 +620,15 @@ function showNext(e,i) {
 function exHTML(e, i) {
   const st=currentView(), active=e===st.entry, focus=viewStyle()==='focus', selected=active?st.set:null, si=e.sets.indexOf(selected), timed=isHold(e.ex);
   const base=resolve(e), units=exerciseUnits(e), free=['bw','rb'].includes(catalogOf(e.ex)?.eq)||base.vid==='bw', step=stepOf(e);
-  const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0);
   const h=hist(e), lw=lastWorkout(h.rows,Number(e.plan?.r)||0), plans=planSets(e.plan)||[], last=h.exact?(lw?.sets || []):[];
   const planAt=k=>plans[k]||(e.plan&&k<(e.plan.s||0)?{w:e.plan.w??null,r:e.plan.r}:null);
   let previousIndex=0;
   const previous=e.sets.map(set=>set.k==='w'?null:last[previousIndex++]);
   const prevAt=k=>h.exact&&(e.sets[k]?.k||'n')==='n'?previous[k]:null;
+  // Поле веса видно и у упражнений со своим весом, если есть совет или прошлый подход с весом:
+  // иначе подход ждёт вес, которого негде ввести, и «Готово» не срабатывает.
+  const weightOn=!free||st.weight.has(e)||e.sets.some(s=>num(s.w)>0)||
+    !isAssistW(e)&&e.sets.some((s,k)=>!s.done&&(adviceWeight(e,k,h,planAt(k))!=null||prevAt(k)?.w>0));
   const relevant=si>=0?si:e.sets.findIndex(s=>!s.done), editing=si>=0&&editFor(e,selected), repNums=e.sets.filter(s=>!s.k||s.k==='n').length;
   const assignment=exerciseAssignment(e);
   const sub=[e.mc&&C.mcName?C.mcName(e.mc):'',workoutConditions(exerciseConditionLabels(e).join(', '))].filter(Boolean).join(' · ');
@@ -792,9 +798,11 @@ function render() {
   // Зал один у записи. Смена после факта приписала бы уже сделанные подходы другому тренажёру.
   gym.disabled=hasCompleted()&&!!S.gym;
   // По макету «Настройки тренировки» залы показаны чипами; значение и правила остаются у списка.
-  $('#lv_gyms').innerHTML=[...gym.options].map(o=>`<button type="button" class="chip" data-gym="${esc(o.value)}" aria-pressed="${o.selected}"${gym.disabled?' disabled':''}>${esc(o.value==='__new'?'+ Новый':o.textContent)}</button>`).join('');
+  $('#lv_gyms').innerHTML=[...gym.options].map(o=>`<button type="button" class="chip" data-gym="${esc(o.value)}" aria-pressed="${o.selected&&o.value!=='__new'}"${gym.disabled?' disabled':''}>${esc(o.value==='__new'&&gym.options.length>1?'+ Новый':o.textContent)}</button>`).join('');
   const info=$('#lv_details .lv-gym-lock');
-  info.hidden=!gym.disabled;info.textContent=gym.disabled?ux('gymLock'):'';
+  const askGym=gymForFinish===S&&!S.gym;
+  info.hidden=!gym.disabled&&!askGym;info.textContent=gym.disabled?ux('gymLock'):askGym?ux('gymToFinish'):'';
+  $('#lv_details').toggleAttribute('data-gym-ask',askGym);
   $('#lv_prog').textContent=progTxt();
   const at=S.list.indexOf(st.entry), program=programInfo();
   $('#lv_exercises').innerHTML=exerciseNavHtml(S.list,at,st.set?st.entry.sets.indexOf(st.set):-1);
@@ -918,13 +926,15 @@ let finishLease=null;
 function asIs() { return S.list.map(e => ({...e,sets:e.sets.map(s=>({...s,done:s.done||num(s.r)>0}))})); }
 const watchValues=()=>watchFields.map(id=>num($(id).value));
 const existingProgramSignature=asDraft=>JSON.stringify([S.day,S.gym,S.prog,watchValues(),liveItems(asDraft?asIs():S.list)]);
+// «Завершить» без зала: шторка спрашивает только зал и после выбора сама продолжает завершение.
+let gymForFinish=null;
 function canFinish() {
   if(!S)return false;
   if(correction?.session===S){
     $('#lv_err').textContent=ux('pendingCorrection');$('#lv_cancel_correction').focus();return false;
   }
   if(S.gym)return true;
-  $('#lv_err').textContent=ux('gymRequired');titlePanel(true);$('#lv_gym').focus();return false;
+  gymForFinish=S;render();titlePanel(true);return false;
 }
 function askEnd(mode) {
   if(!S||$('#lvend').classList.contains('on'))return;
@@ -1093,6 +1103,22 @@ function flagSet(ex,k,li) {
   s.done=true;
   return true;
 }
+// Вес отмеченного подхода переходит в следующие пустые: в зале его вписывают один раз.
+// Подход со своим, другим советом остаётся пустым; вписанное человеком не меняется.
+const carried=new WeakMap();
+function carryWeight(e,k) {
+  const set=e.sets[k], w=num(set.w), h=hist(e), own=adviceAt(e,k,h);
+  if(!(w>0))return;
+  for(let n=k+1;n<e.sets.length;n++){
+    const next=e.sets[n];
+    if(next.done||(next.k||'n')!==(set.k||'n'))continue;
+    const empty=num(next.w)==null||(carried.get(next)===num(next.w)), advice=adviceAt(e,n,h);
+    if(!empty||(advice!=null&&advice!==own))continue;
+    next.w=w;carried.set(next,w);
+  }
+}
+// Снаряд с весом: штанга, гантели, тренажёр. Свой вес, резинка и упражнения на время сюда не входят.
+const needsWeight=e=>!isHold(e.ex)&&!isAssistW(e)&&!['bw','rb'].includes(catalogOf(e.ex)?.eq)&&resolve(e).vid!=='bw';
 function mark(e,k,opener) {
   const i=S.list.indexOf(e), li=$('#lv_list').children[i], s=e.sets[k];
   if(s?.done){if(editFor(e,s))applyCorrection(e,k);else selectSet(e,k,true);return;}
@@ -1100,12 +1126,15 @@ function mark(e,k,opener) {
     const weight=li.querySelector(`[data-f="w"][data-k="${k}"]`);
     const required=weight?.hasAttribute('data-weight-required')&&num(s.w)==null;
     const invalid=weight?.getAttribute('aria-invalid')==='true';
-    $('#lv_say').textContent=ux(required?'enterWeight':invalid?'invalidWeight':isHold(e.ex)?'holdInvalid':'validation');
+    // Отказ виден на экране, а не только слышен: иначе кажется, что «Готово» не работает.
+    feedback(required?'enterWeight':invalid?'invalidWeight':isHold(e.ex)?'holdInvalid':'validation');
+    if(required)weight.setAttribute('aria-invalid','true');
     focusFields(i,k,required||invalid?'w':'r');return;
   }
+  carryWeight(e,k);
   const st=currentView();
   st.set=e.sets.slice(k+1).find(s=>!s.done)||e.sets.find(s=>!s.done)||null;
-  save();render();feedback('marked');
+  save();render();feedback(!(num(s.w)>0)&&li.querySelector('[data-f=w]')&&!e.sets.some(x=>num(x.w)>0)&&needsWeight(e)?'markedNoWeight':'marked');
   if((s.k||'n')==='n'&&restAuto()){startRest(undefined,e);$('#lv_rpause').focus({preventScroll:true});return;}
   if(opener==='table'){
     const next=st.set?e.sets.indexOf(st.set):k;
@@ -1292,10 +1321,12 @@ export function initLive(ctx) {
   $('#lv_gym').addEventListener('change', e => {
     if(!S)return;
     if(hasCompleted()&&S.gym){e.target.value=S.gym;return;}
-    if (e.target.value === '__new') { const n = (prompt('Название зала') || '').trim(); if (n) S.gym = n; }
+    if (e.target.value === '__new') { const n = (prompt('Название зала', C.gyms().length?'':tr('Зал')) || '').trim(); if (n) S.gym = n; }
     else S.gym = e.target.value;
     for(const row of S.list)if(row.sets.some(s=>!s.done))row.rec=recFor(row);
+    const resume=gymForFinish===S&&!!S.gym;
     $('#lv_err').textContent = ''; save(); render();
+    if(resume){titlePanel(false);requestFinish();}
   });
   // Safari при открытых подсказках (datalist) по Enter только выбирает подсказку и форму не отправляет —
   // упражнение добавлялось лишь со второго нажатия. Если отправки не было, отправляем сами.
@@ -1410,11 +1441,18 @@ export function initLive(ctx) {
     if (b.dataset.help != null) { C.openHelp && C.openHelp(b.dataset.help); return; }
     if (b.dataset.back != null) {
       const k=+b.dataset.back;if(!ex.sets[k]||ex.sets[k].done)return;
-      const assigned=planSets(ex.plan)?.[k]||(ex.plan&&k<(ex.plan.s||0)?ex.plan:null);
-      const g=assigned?.r>0?plannedLoad(ex,k).guide:null;
-      const value=g?(['suggested','hold','reference','estimate'].includes(g.kind)?g.w:null):ex.rec?.w;
-      if(value==null||!Number.isFinite(value))return;
+      // «Подставить» заполняет выбранный подход и следующие пустые рабочие: каждый своим советом, без отметки «сделано».
+      const adviceAt=n=>{
+        const assigned=planSets(ex.plan)?.[n]||(ex.plan&&n<(ex.plan.s||0)?ex.plan:null);
+        const g=assigned?.r>0?plannedLoad(ex,n).guide:null;
+        const v=g?(g.kind!=='coach'?g.w:null):ex.rec?.w;
+        return Number.isFinite(v)&&v>0?v:null;
+      };
+      const value=adviceAt(k);
+      if(value==null)return;
+      const later=ex.sets.map((s,n)=>[s,n]).filter(([s,n])=>n>k&&!s.done&&(s.k||'n')==='n'&&num(s.w)==null).map(([s,n])=>[s,adviceAt(n)]);
       ex.sets[k].w=value;
+      for(const [s,v] of later)if(v!=null)s.w=v;
       save(); render(); focusIn(i, `[data-f=w][data-k="${k}"]`); $('#lv_say').textContent = `Вес ${fmt(value)} кг`; return;
     }
     if(b.dataset.all!=null){

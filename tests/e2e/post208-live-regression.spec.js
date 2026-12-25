@@ -16,7 +16,8 @@ test('история 47×5 не подставляется к 20 повторе�
   await page.goto('/app/');
   await page.locator('#ovtoday[data-today-state=live] [data-qa=live]').click();
   await expect(page.locator('#lv .lv-ref-past')).toContainText('47 кг × 5 повторов');
-  await expect(page.locator('#lv .lv-ref-rec')).toHaveCount(0);
+  // Совет посчитан для 20 повторов: прошлые 47 кг он не предлагает.
+  await expect(page.locator('#lv .lv-ref-rec')).toContainText('Совет (оценка): 22,5 кг');
   const w = page.locator('#lv [data-f=w]').first();
   await expect(w).toHaveAttribute('placeholder', '');
   await page.locator('#lv_set_action').click();
