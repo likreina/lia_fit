@@ -47,16 +47,17 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
 <header class="hero">
   <nav class="nav wrap" aria-label="Main menu">
-    <a class="brand" href="./?home"><img src="../assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
-    <ul>
-      <li><a href="#sports">Sports</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#who">Who it's for</a></li>
-      <li><a href="#how">How to start</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
-    <a class="btn ghost" href="../app/">Try it free</a>
+    <a class="brand" href="./?home"><img src="../assets/icons/icon.svg" width="30" height="30" alt=""><span>STREBIVO</span></a>
+    <div class="menu" id="menu">
+      <a href="#sports">Sports</a>
+      <a href="#features">Features</a>
+      <a href="#who">Who it's for</a>
+      <a href="#how">How to start</a>
+      <a href="#faq">FAQ</a>
+      <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
+    </div>
+    <a class="btn ghost" href="../app/"><span class="d">Try it free</span><span class="m">Open</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"></path></svg></button>
   </nav>
 
   <div class="wrap hero-in">
@@ -69,17 +70,16 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       </div>
       <ul class="bens"><li>Strength, running and other sports</li><li>On any device</li><li>Nothing to install</li></ul>
     </div>
-    <figure class="hero-preview">
-      <div class="shots">
-        <figure class="shot phone">
-          <picture>
-            <source srcset="../assets/img/app-phone-dark.en.webp" media="(prefers-color-scheme: dark)">
-            <img src="../assets/img/app-phone-light.en.webp" width="780" height="1688" alt="Workout and nutrition log" fetchpriority="high">
-          </picture>
-        </figure>
-      </div>
-      <figcaption>The screenshots show fictional data.</figcaption>
-    </figure>
+    <div class="shots">
+      <figure class="shot phone">
+        <picture>
+          <source srcset="../assets/img/app-phone-dark.en.webp" media="(prefers-color-scheme: dark)">
+          <img src="../assets/img/app-phone-light.en.webp" width="780" height="1688" alt="Workout and nutrition log" fetchpriority="high">
+        </picture>
+      </figure>
+      <p class="plaque rest-now" aria-hidden="true"><small>Rest</small><b>01:12</b></p>
+      <p class="plaque record" aria-hidden="true"><small>New record</small><b>Hip thrust</b><span>60 kg × 15 · +137% in 3 months</span></p>
+    </div>
   </div>
 </header>
 
@@ -87,72 +87,70 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band" id="sports" aria-labelledby="sp-h">
     <div class="wrap">
       <h2 id="sp-h" class="rv">Choose your sport</h2>
-      <p class="lead rv">Open the demo diary with sample workouts and results.</p>
+      <p class="lead rv"><span class="d">Open the demo diary with sample workouts and results.</span><span class="m">Open the demo diary with examples.</span></p>
       <div class="spg">
-        <a class="card rv spc" href="../app/?demo&amp;sport=strength"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"></path></svg></span><h3>Strength</h3><p>Compare the plan with the sets you did and see how your working weight changed.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=run"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"></circle><path d="M8 21l3-5-2-3 2-5 4 3h3M13 15l3 3v3M11 8L7 10v3"></path></svg></span><h3>Running</h3><p>Distance, time and pace, splits and intervals, best pace and a distance goal.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=swim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M4 12l6-4 4 4"></path><circle cx="17" cy="9" r="1.8"></circle></svg></span><h3>Swimming</h3><p>Splits, 25 or 50 m pool, pace per 100 m.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=bike"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"></circle><circle cx="18" cy="16" r="4"></circle><path d="M6 16l4-8h5l3 8M10 8l4 8H6M9 6h3"></path></svg></span><h3>Cycling</h3><p>Workout logging: distance, time and intensity.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=crossfit"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"></circle><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg></span><h3>CrossFit</h3><p>AMRAP, EMOM, For Time, Tabata and circuits.</p><span class="spgo">Open demo →</span></a>
-        <a class="card rv spc" href="../app/?demo&amp;sport=all"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></span><h3>Other sports</h3><p>Yoga, combat, racket, team and winter sports: time, intensity and calories.</p><span class="spgo">Open demo →</span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=strength"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"></path></svg></span><h3>Strength</h3><p>Compare the plan with the sets you did and see how your working weight changed.</p><span class="spgo"><span class="d">Open demo →</span><span class="m">Example →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=run"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"></circle><path d="M8 21l3-6 3 2 1 5M6 12l3-4 4 1 3 4h3"></path></svg></span><h3>Running</h3><p>Distance, time and pace, splits and intervals, best pace and a distance goal.</p><span class="spgo"><span class="d">Open demo →</span><span class="m">Example →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=swim"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M7 13l4-5 4 3"></path><circle cx="17" cy="7" r="1.8"></circle></svg></span><h3>Swimming</h3><p>Splits, 25 or 50 m pool, pace per 100 m.</p><span class="spgo"><span class="d">Open demo →</span><span class="m">Example →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=bike"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"></circle><circle cx="18" cy="16" r="3.5"></circle><path d="M18 16l-3-7h-5l-4 7M10 9l3 7"></path></svg></span><h3>Cycling</h3><p>Workout logging: distance, time and intensity.</p><span class="spgo"><span class="d">Open demo →</span><span class="m">Example →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=crossfit"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M5 7l2 2M19 7l-2 2M12 14v-3"></path><circle cx="12" cy="14" r="6"></circle></svg></span><h3>CrossFit</h3><p>AMRAP, EMOM, For Time, Tabata and circuits.</p><span class="spgo"><span class="d">Open demo →</span><span class="m">Example →</span></span></a>
+        <a class="card rv spc" href="../app/?demo&amp;sport=all"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="18" cy="12" r="1.5"></circle></svg></span><h3>Other sports</h3><p>Yoga, combat, racket, team and winter sports: time, intensity and calories.</p><span class="spgo"><span class="d">Open demo →</span><span class="m">Example →</span></span></a>
       </div>
     </div>
   </section>
 
-  <section class="band alt" id="features" aria-labelledby="f-h">
+  <section class="band" id="features" aria-labelledby="f-h">
     <div class="wrap">
-      <h2 id="f-h" class="rv">Features</h2>
+      <h2 id="f-h" class="rv">What the diary can do</h2>
       <div class="grid4">
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div>
-          <h3>Results and records</h3>
-          <p>Compare two periods and see your personal records in every exercise.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
-          <h3>Workouts and programmes</h3>
-          <p>Log sets by hand or by voice. Your coach’s plan comes from Excel, PDF or a photo.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></div>
-          <h3>Recovery</h3>
-          <p>How you feel each day, a cycle calendar and tips that take your limitations into account.</p>
-        </article>
-        <article class="card rv">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"></path><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"></path></svg></div>
-          <h3>Nutrition</h3>
-          <p>Find foods by name or barcode. Calories, macros and water for the day.</p>
-        </article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M21 13V7h-6"></path></svg></span><h3>Results and records</h3><p><span class="d">Compare two periods and see your personal records in every exercise.</span><span class="m">Two periods side by side and personal records for every exercise.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg></span><h3>Workouts and programmes</h3><p><span class="d">Log sets by hand or by voice. Your coach’s plan comes from Excel, PDF or a photo.</span><span class="m">Log sets by hand or by voice. Your coach’s plan from Excel, PDF or a photo.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></span><h3>Recovery</h3><p><span class="d">How you feel each day, a cycle calendar and tips that take your limitations into account.</span><span class="m">How you feel, a cycle calendar and tips that take your limitations into account.</span></p></article>
+        <article class="card rv"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 0-3 3-3 6s1 4 3 4"></path></svg></span><h3>Nutrition</h3><p><span class="d">Find foods by name or barcode. Calories, macros and water for the day.</span><span class="m">Food by name or barcode, calories, protein, fat, carbs and water.</span></p></article>
       </div>
       <ul class="more rv" aria-label="And also">
         <li>Muscle load analysis</li><li>Exercise library with technique descriptions</li><li>Export to Excel</li><li>The diary works offline</li>
       </ul>
-      <div class="scen" id="scen">
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw"><p class="scex">Hip thrust</p>
-            <table class="sct"><thead><tr><th>Set</th><th>Previous</th><th>Plan</th><th>Kg</th><th>Reps</th><th></th></tr></thead><tbody><tr class="ok"><th>W</th><td>30×12</td><td>30×12</td><td><b>30</b></td><td><b>12</b></td><td><i></i></td></tr><tr class="ok"><th>1</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>2</th><td>60×8</td><td>65×8</td><td><b>65</b></td><td><b>8</b></td><td><i></i></td></tr><tr><th>3</th><td>55×8</td><td>65×8</td><td><b>60</b></td><td><b>8</b></td><td><i></i></td></tr></tbody></table>
-            <p class="scr"><span>Rest</span><b>01:18</b><small>−15 · +15</small></p></div></div>
-          <h3>Workout in progress</h3><p>Mark your sets and check them against the plan and your last workout. The rest timer starts on its own.</p><ul class="scl"><li>Warm-up, working and drop sets</li><li>Coach’s plan vs. what you did, per session</li><li>Share your workout result</li></ul>
-        </article>
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw scn">
-            <div class="scring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"></circle><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="66 100"></circle></svg><span><b>640</b><small>kcal left</small></span></div>
-            <ul class="scm"><li><span>Breakfast</span><b>420</b></li><li><span>Lunch</span><b>610</b></li><li><span>Snack</span><b>180</b></li></ul><p class="screc"><span class="ph"></span>Buckwheat with chicken · 480 kcal</p></div></div>
-          <h3>Nutrition for your goal</h3><p>See how many calories are left today and which dishes fit. Your own recipes are calculated automatically: calories and macros per portion.</p><ul class="scl"><li>Calories and macros left for the day</li><li>Recipe ideas that fit what’s left</li><li>Your own recipes with automatic macros</li></ul>
-        </article>
-        <article class="card rv sc">
-          <div class="scv" aria-hidden="true"><div class="scw">
-            <p class="scper"><span>1 mo</span><span class="on">3 mo</span><span>Year</span></p>
-            <svg class="scch" viewBox="0 0 300 110" preserveAspectRatio="none"><path class="g" d="M0 30H300M0 60H300M0 90H300"></path><path class="l" d="M0 92 L40 86 L80 88 L120 72 L160 66 L200 54 L240 46 L300 26"></path><circle cx="300" cy="26" r="4"></circle></svg>
-            <dl class="scmx"><div><dt>Strength</dt><dd>+12%</dd></div><div><dt>Weight</dt><dd>−1,8 kg</dd></div><div><dt>Waist</dt><dd>−3 cm</dd></div></dl></div></div>
-          <h3>Progress over a period</h3><p>Compare strength, weight and measurements over one period. An outline of your last photo helps you repeat the pose.</p><ul class="scl"><li>Estimated max for each exercise</li><li>Strength, nutrition and measurements side by side</li><li>Weekly and monthly reports, guided photos</li></ul>
-        </article>
-      </div>
-      <p class="note scnote rv">Numbers in the examples are illustrative.</p>
     </div>
   </section>
 
-  <section class="band alt" id="body" aria-labelledby="b-h">
+  <section class="band" id="scen" aria-labelledby="s1-h">
+    <div class="wrap">
+      <article class="sc rv">
+        <div class="sct1"><h2 id="s1-h">Workout in progress</h2><p>Mark your sets and check them against the plan and your last workout. The rest timer starts on its own.</p><ul class="scl"><li>Warm-up, working and drop sets</li><li>Coach’s plan vs. what you did, per session</li><li>Share your workout result</li></ul></div>
+        <div class="scw" aria-hidden="true">
+          <p class="scex">Hip thrust</p>
+          <div class="sets">
+            <div class="set head"><span>Set</span><span>Previous</span><span>Plan</span><span>Kg</span><span>Reps</span></div>
+            <div class="set warm"><b>W</b><span><span class="m">last time</span> 30 × 12</span><span class="plan">—</span><i>30</i><i>12</i></div>
+            <div class="set"><b>1</b><span><span class="m">last time</span> 60 × 8</span><span class="plan">65 × 8</span><i>65</i><i>8</i></div>
+            <div class="set now"><b>2</b><span><span class="m">last time</span> 60 × 8</span><span class="plan">65 × 8</span><i>65</i><i>8</i></div>
+            <div class="set next"><b>3</b><span><span class="m">last time</span> 55 × 8</span><span class="plan">65 × 8</span><i>60</i><i>8</i></div>
+          </div>
+          <div class="rest"><p><small>Rest</small> 01:18</p><span>−15 · +15</span></div>
+        </div>
+      </article>
+      <article class="sc rv">
+        <div class="sct1"><h2>Nutrition for your goal</h2><p>See how many calories are left today and which dishes fit. Your own recipes are calculated automatically: calories and macros per portion.</p><ul class="scl"><li>Calories and macros left for the day</li><li>Recipe ideas that fit what’s left</li><li>Your own recipes with automatic macros</li></ul></div>
+        <div class="scw" aria-hidden="true">
+          <p class="left"><b>640</b><span>kcal left</span></p>
+          <dl class="meals"><div><dt>Breakfast</dt><dd>420 <span>kcal</span></dd></div><div><dt>Lunch</dt><dd>610 <span>kcal</span></dd></div><div><dt>Snack</dt><dd>180 <span>kcal</span></dd></div></dl>
+          <p class="fit"><small>Fits what’s left</small>Buckwheat with chicken · 480 kcal</p>
+        </div>
+      </article>
+      <article class="sc rv">
+        <div class="sct1"><h2>Progress over a period</h2><p>Compare strength, weight and measurements over one period. An outline of your last photo helps you repeat the pose.</p><ul class="scl"><li>Estimated max for each exercise</li><li>Strength, nutrition and measurements side by side</li><li>Weekly and monthly reports, guided photos</li></ul></div>
+        <div class="scw scprog" aria-hidden="true">
+          <p class="per"><span>1 mo</span><span class="on">3 mo</span><span>Year</span></p>
+          <dl class="nums"><div><dt>Strength</dt><dd class="up">+12%</dd></div><div><dt>Weight</dt><dd>−1.8 kg</dd></div><div><dt>Waist</dt><dd>−3 cm</dd></div></dl>
+          <svg class="chart" viewBox="0 0 464 120"><path class="g" d="M0 30H464M0 70H464M0 110H464"></path><path class="l" d="M8 100L80 92L150 80L230 70L300 52L380 40L456 22"></path></svg>
+        </div>
+      </article>
+      <p class="scnote">Numbers in the examples are illustrative.</p>
+    </div>
+  </section>
+
+  <section class="band" id="body" aria-labelledby="b-h">
     <div class="wrap">
       <h2 id="b-h" class="rv">How strength and measurements change</h2>
       <div class="grid3">
@@ -163,45 +161,49 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     </div>
   </section>
 
-  <section class="band who" id="who" aria-labelledby="w-h">
+  <section class="band" id="who" aria-labelledby="w-h">
     <div class="wrap">
-      <h2 id="w-h" class="rv">Who it's for</h2>
+      <h2 id="w-h" class="rv">Who it’s for</h2>
       <div class="grid3">
-        <article class="card rv"><h3>You train with a coach</h3><p>Upload your coach’s program. Before a workout: the plan and past weights. After it: a report for your coach.</p></article>
-        <article class="card rv"><h3>You train on your own</h3><p>Check your technique and see which muscles haven’t been worked for a while.</p></article>
-        <article class="card rv"><h3>Working on your fitness</h3><p>Weight, measurements and photos next to nutrition and strength. Compare periods with each other.</p></article>
+        <article class="card rv"><h3>You train with a coach</h3><p><span class="d">Upload your coach’s program. Before a workout: the plan and past weights. After it: a report for your coach.</span><span class="m">Your plan and previous weights before the workout, a report for your coach after.</span></p></article>
+        <article class="card rv"><h3>You train on your own</h3><p><span class="d">Check your technique and see which muscles haven’t been worked for a while.</span><span class="m">Exercise technique and muscles that haven’t been trained for a while.</span></p></article>
+        <article class="card rv"><h3>Working on your fitness</h3><p><span class="d">Weight, measurements and photos next to nutrition and strength. Compare periods with each other.</span><span class="m">Photos and measurements next to nutrition and workouts.</span></p></article>
       </div>
     </div>
   </section>
 
-  <section class="band alt" id="how" aria-labelledby="h-h">
+  <section class="band" id="how" aria-labelledby="h-h">
     <div class="wrap">
       <h2 id="h-h" class="rv">How to start</h2>
       <ol class="steps">
-        <li class="rv"><b>Open the diary</b><span>On your phone or computer. No installation needed.</span></li>
-        <li class="rv"><b>Log your first workout</b><span>Have a program from your coach? Upload it and check the exercises.</span></li>
-        <li class="rv"><b>See your progress</b><span>Once there are comparable workouts, you’ll see the changes.</span></li>
+        <li class="rv"><h3>Open the diary</h3><p><span class="d">On your phone or computer. No installation needed.</span><span class="m">No installation needed. On iPhone: “Share” → “Add to Home Screen”.</span></p></li>
+        <li class="rv"><h3>Log your first workout</h3><p><span class="d">Have a program from your coach? Upload it and check the exercises.</span><span class="m">Got a program from a coach? Upload it.</span></p></li>
+        <li class="rv"><h3>See your progress</h3><p><span class="d">Once there are comparable workouts, you’ll see the changes.</span><span class="m">You’ll see changes once there are comparable workouts.</span></p></li>
       </ol>
     </div>
   </section>
 
   <section class="band" id="faq" aria-labelledby="q-h">
-    <div class="wrap narrow">
+    <div class="wrap">
       <h2 id="q-h" class="rv">FAQ</h2>
-      <details class="rv" open=""><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
-      <details class="rv"><summary>Do I need to install anything?</summary><p>No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.</p></details>
-      <details class="rv"><summary>How is progress calculated?</summary><p>We compare results within one exercise variation. For 1–10 reps we can estimate your one-rep max. For longer sets we compare the weight at the same number of reps. Without weight we count reps; in holds, time.</p></details>
-      <details class="rv"><summary>Where is my data stored?</summary><p>Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.</p></details>
-      <details class="rv"><summary>What do I need to save entries?</summary><p>To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile. For now sync needs a GitHub key.</p></details>
+      <div class="qa rv">
+      <details open=""><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
+      <details><summary>Do I need to install anything?</summary><p>No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.</p></details>
+      <details><summary>How is progress calculated?</summary><p>We compare results within one exercise variation. For 1–10 reps we can estimate your one-rep max. For longer sets we compare the weight at the same number of reps. Without weight we count reps; in holds, time.</p></details>
+      <details><summary>Where is my data stored?</summary><p>Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.</p></details>
+      <details><summary>Do I need an account?</summary><p>To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile.</p></details>
+      </div>
     </div>
   </section>
 
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Open the diary and log your first workout</h2>
-      <p>Nothing to install</p>
-      <a class="btn primary" href="../app/">Try it free</a>
-      <a class="btn ghost" href="../app/?demo">View the demo</a>
+      <p>No installation or sign-up needed.</p>
+      <div class="cta">
+        <a class="btn primary" href="../app/">Try it free</a>
+        <a class="btn ghost" href="../app/?demo">View the demo</a>
+      </div>
     </div>
   </section>
 </main>
@@ -210,7 +212,6 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
     <a href="../app/">Diary</a>
-    <a href="https://github.com/likreina/lia_fit" rel="noopener">Source code</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="../" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
     <a href="./" hreflang="en" lang="en" translate="no" data-lang-link="en" aria-current="page">English</a>
@@ -224,6 +225,15 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserve
   document.documentElement.classList.add('js-rv');
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+// меню телефона: открывается кнопкой, закрывается выбором раздела, Escape и касанием мимо
+{
+  const btn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+  const set = on => { menu.classList.toggle('on', on); btn.setAttribute('aria-expanded', String(on)); };
+  btn.addEventListener('click', () => set(!menu.classList.contains('on')));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) { set(false); btn.focus(); } });
 }
 </script>
 <script type="module">

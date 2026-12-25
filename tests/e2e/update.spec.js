@@ -33,6 +33,19 @@ async function release(page, n, keep = false) {
   return restore;
 }
 
+test('первое открытие: плашки «Доступна новая версия» нет', async ({page, repo, errors}, info) => {
+  test.skip(info.project.name !== 'desktop', 'достаточно одного браузера');
+  await page.addInitScript(() => {
+    localStorage.setItem('t:lia_onb', 'later'); localStorage.setItem('t:lia_disc', '1');
+    new MutationObserver(() => { if (document.querySelector('.updbar')) window.__updbar = true; }).observe(document, {childList: true, subtree: true});
+  });
+  await page.goto('/test/app/');
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state), {timeout: 15000}).toBe('activated');
+  await page.waitForTimeout(500); // опрос вкладок перед показом плашки длится 300 мс
+  expect(await page.evaluate(() => !!window.__updbar)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('во время тренировки новая версия ждёт, после — предлагает обновиться', async ({page, repo, errors}, info) => {
   test.skip(info.project.name !== 'desktop', 'достаточно одного браузера');
   await controlled(page);
