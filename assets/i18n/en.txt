@@ -36,7 +36,7 @@
 Apple Health
 Excel · CSV · text · PDF · photo
 ExcelJS failed to load
-GitHub is not responding — everything is saved on the device
+Saved on this device. GitHub is unavailable.
 GitHub is not responding — everything is saved on the device — tap to set up saving
 no weight
 first time — choose a weight
@@ -82,7 +82,7 @@ August
 Activity
 Profile
 profile
-The profile sets your starting data: calorie targets and changes in weight and measurements are counted from it. You can change everything later in the menu “⋯ → Profile”.
+This data is used to calculate calories and compare measurements. You can change it in “Profile” → “Edit questionnaire”.
 Profile saved
 Appetite and scale weight may rise because of water — that is normal, look at the monthly trend.
 April
@@ -226,7 +226,7 @@ Group
 Lumbar disc herniation or protrusion
 Cervical disc herniation or protrusion
 Yes, completely.
-Let’s get to know each other
+Set up your diary
 No load for a long time
 Recency
 Load recency: the brighter, the more recent
@@ -407,7 +407,7 @@ How is progress calculated?
 How do you train?
 How I train
 How it works
-What share of the load falls on each muscle. Total — 100 %. Exercise tonnage is split between muscles by these shares.
+How a set is split between muscles. Used for the “Muscles” section in Progress.
 Calories
 Calories per day
 Calories by day
@@ -468,7 +468,7 @@ Many people find heavy sets easier these days — a good time for records.
 Model or your own name (optional)
 may be dangerous
 May be dangerous
-You can enter several exercises separated by “;”. On iPhone you can also dictate with the keyboard microphone.
+You can enter several exercises separated by “;”. On your phone you can also dictate with the keyboard microphone.
 My exercises
 My list
 My technique video
@@ -549,10 +549,10 @@ Week of {0}
 no
 No microphone access — allow it in the browser settings.
 no entries
-No internet — everything is saved on the phone, will send later
+Saved on this device. We’ll send it when you’re back online.
 No match in the diary
 No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.
-Nothing to import — all workouts are already in the diary
+All workouts from the file are already in the log.
 Low
 Low: 1–3 workouts a week
 Nothing found
@@ -645,7 +645,7 @@ Skip to content
 Switch
 No tonnage imbalances.
 Snacks
-Bring over workouts you logged before: an Excel or CSV table (including an export of this diary), PDF, photo or just text from notes. Before importing I will ask a few questions so everything fits correctly.
+Import past workouts from a spreadsheet, PDF or photo, or paste text. Check the dates and exercises before saving.
 Past surgeries
 Period
 Stats period
@@ -690,7 +690,7 @@ Later
 Search the reference
 Search exercise
 For now the diary saves data to GitHub, and the key allows it to write. You can view the diary without a key. When email sign-in arrives, the key will no longer be needed.
-Until fewer than two cycles are logged, the forecast uses these numbers, then your history.
+While fewer than two cycles are logged, the forecast uses these numbers; after that, your history.
 No data yet
 Empty for now.
 Showing {0} of {1}
@@ -720,7 +720,7 @@ Previous day
 Previous month
 Abs
 Adductors
-Send the program as your trainer gave it: a PDF file, an Excel table, a photo or screenshot of the table, or just the message text. I will recognize days, weeks and sets, show the result — and only after you check it will I build the plan.
+Choose an Excel file, PDF or photo, or paste the program text. Check the weeks, days and sets first. The plan is saved after you confirm.
 Meal
 Check the weight
 Check the weight — in kilograms.
@@ -746,7 +746,7 @@ Food or dish
 Consult your doctor before starting training: only they know the stage of the disease, the time since surgery and what is right for you.
 Pelvic organ prolapse, incontinence
 Skip
-Skip them — keep what is already logged
+Keep the existing entries
 Protein powder
 surplus
 Surplus
@@ -861,7 +861,7 @@ Medium
 Side delts
 Gluteus medius
 Medium: 3–5 workouts a week
-The old .xls format cannot be read — save the table as .xlsx (File → Save as).
+Save the .xls file as .xlsx and choose it again.
 The old .xls format cannot be read — save the table as .xlsx.
 lines
 lines
@@ -904,7 +904,7 @@ Tonnage for 17 muscles on the body map, imbalances like “more pulls than press
 Tonnage by week — last 12 weeks
 Tonnage by week: {0}
 Tonnage, kg
-Points jump when the set scheme changes; the trend line shows whether you are getting stronger overall.
+Individual points depend on the number of reps. The line shows the overall trend.
 Meniscus or knee ligament injury
 Machine
 Machine updated
@@ -926,7 +926,7 @@ Workouts
 Workouts for {0}
 workouts fall
 Workouts since Monday
-Your workouts live in your private GitHub repository, so they are the same on every device and visible only to you. To open and log them, add an access key once on each device:
+To sync your diary through GitHub, enter an access key on each device. You don’t need it to keep entries on one device.
 Workouts, measurements and nutrition are in a file on GitHub, so the diary is the same on all devices; while offline, changes wait in the browser. Progress photos are stored only on your device and never sent anywhere. Storage in a personal account with email sign-in is planned.
 workout
 workouts
@@ -975,7 +975,7 @@ exercises
 Exercises
 Exercises for {0}
 Exercises are chosen individually — preferably with a physical therapist.
-Exercises with the same name count as one — progress is shared across gyms. If another gym has a different machine, give it its own name. Weight can be written with a comma.
+Exercises with the same name can be done on different machines. Check the gym and equipment before comparing. You can enter a decimal weight with a comma.
 Level
 Level / band
 fatigue
@@ -1037,7 +1037,7 @@ Is it free?
 This is the starting point: changes in weight and measurements will be counted from it.
 This is not a video
 This does not look like a diary backup file.
-This is a reminder, not a replacement for a trainer: if something hurts, stop and check your technique with a specialist.
+These notes don’t replace a coach. If something hurts, stop.
 This is reference information, not medical advice.
 This is only your personal reminder list. Supplements must be prescribed, dosed and stopped by a doctor — consult a specialist and get tested before taking them.
 This exercise
@@ -1174,7 +1174,7 @@ Theme:
 Pace
 Tonnage for {0}:
 An already completed workout
-Enter grams and calories per 100 g (or choose a food from the list)
+Choose a food, or enter the portion weight in grams and calories per 100 g.
 Fertile window (≈)
 The formula gives {0} kcal. For the goal based on actual expenditure:
 Common mistakes
@@ -1201,7 +1201,7 @@ streak: {0} {1}
 {0}{1} of {2} {3}{4}
 {0} times in a row {1}×{2} at {3} kg
 {0} {1}, {2} of them in the diary
-% — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
+We compare the best results at the start and end of the period, up to three workouts on each side. For sets of up to 10 reps we use the estimated max; for longer ones, the weight at the same number of reps. Without weight we compare reps; in holds, time.
 Each working set counts as 1 set for the primary muscle and 0.5 for each other muscle involved. Warm-ups are excluded. Kilograms refer to external weight only, excluding body weight and assistance.
 level not recorded
 Period started
@@ -1349,7 +1349,7 @@ No workouts for these dates.
 Close summary
 Measurements and weight are edited in
 Program results
-Program results are in “Workouts → Log”, along with a summary for any period.
+Program results are in “Workouts” → “Programs” → “Results”. The summary by date is in the log.
 Personal data loaded from another device
 Program completed 🏁
 Programs
@@ -1572,7 +1572,7 @@ For example, "First program"
 Steps today
 e.g. 8500
 We estimate 1RM (Brzycki formula) for 1–10 reps, for example 4 × 60 kg and 8 × 50 kg. For 11 or more reps we compare working weights at the same rep count. Before — best set of the first workout, after — of the last. Tonnage — weight × reps × sets per workout, first vs last.
-We estimate 1RM (Brzycki formula) for 1–10 reps, for example 4 × 60 kg and 8 × 50 kg. For 11 or more reps we compare working weights at the same rep count. Before — best set of the period's first workouts, after — of the last ones.
+We compare the best results at the start and end of the period. Up to 10 reps we use the estimated max. For 11 or more reps we compare the weight at the same number of reps.
 Nothing to compare yet: each exercise has been done once — comparisons appear from week 2 of the program.
 Total tonnage
 Tonnage per workout
@@ -1773,14 +1773,14 @@ the first entry
 custom dates
 Period for charts and comparison
 Latest value and change over the period
-No measurements in this period — pick a longer one
+There are no measurements in this period. Choose other dates.
 No weigh-ins in this period — last one {0} kg, {1}
 since {0} ({1} kg)
 Growth over
 all years
 Period for growth
 Summary and date filter
-Pick dates — the log shows only them and the summary adds them up. Without dates — the last 4 weeks.
+Choose dates for the log and summary. By default the summary covers the last 4 weeks.
 Last 7 days
 Earlier
 No workouts outside the gym this week.
@@ -1835,7 +1835,7 @@ Log in a minute
 Say "squat three by ten forty" and the sets are logged. A hint shows your last result, and there's a rest timer.
 Upload a plan from Excel, PDF or a photo — the diary shows today's workout and sums up the cycle.
 Nutrition next to your workouts
-A calorie target for your goal, macros and water. Find foods by name or barcode.
+Find foods by name or barcode. Calories, macros and water for the day.
 Muscle load on a body map
 140+ exercises with technique tips
 Steps and cardio
@@ -1845,19 +1845,19 @@ And also
 Try it with sample data
 A ready-made diary covering three months: workouts, strength charts, weight and measurements. Click anything — it's a sample, no data of yours is needed and nothing is saved.
 Strength and body on one screen
-Waist, hips, weight and your own measurement points on charts — next to your strength gains for the same period.
+Charts of weight, waist, hips and other measurements.
 Before / after photos
-Compare any two dates with a slider. Photos stay on your device and are never uploaded.
+Two photos and a slider to compare them. Photos stay on your device.
 What works
 Strength up, waist down, calories on target — you see it at once, without spreadsheets or manual maths.
-After adding a strength programme, your diary shows: today's workout, last time's weights, results for every exercise and a report for your coach.
+Upload your coach’s program. Before a workout: the plan and past weights. After it: a report for your coach.
 An exercise library with technique, muscle load and hints on what you haven't trained for a while. No guesswork — just your numbers.
 Weight, measurements and photos next to nutrition and strength. See what works and what to change.
 Short hints when something's unclear, and a summary after each workout. Plain, friendly language.
 Tap "Start for free" on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.
 Log your first workout
 Or upload your coach's plan — the diary splits it into days for you.
-After a couple of workouts you'll see charts, records and growth percentages for every exercise.
+Once there are comparable workouts, you’ll see the changes.
 Yes. All features are free right now, with no ads.
 For each exercise we estimate your one-rep max with the Brzycki formula: weight × 36 / (37 − reps). It's an estimate, not a tested max, but it shows strength gains even when weight and reps change. Growth is the best of your last three workouts versus the best of your first three. For bodyweight exercises we count reps.
 Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.
@@ -1882,7 +1882,7 @@ Working weight at {0} reps went up from {1} to {2} kg: {3}.
 Working weight at {0} reps went down from {1} to {2} kg: {3}.
 Working weight at {0} reps holds at {1} kg.
 We compare the same number of reps in the same exercise variant.
-≈1RM is an estimate, not a measured max; it's less accurate at 10+ reps.
+≈1RM is a rough estimate from sets of up to 10 reps.
 Start with your first workout
 Log what you did today or load your coach's program — the diary will track your progress.
 Log first workout
@@ -1953,7 +1953,7 @@ Edit recipe {0}
 Delete recipe {0}
 + Serving
 {0} kcal per 100 g · serving {1} g — {2} kcal · P {3} F {4} C {5}
-Build a dish from products — the diary will count calories and macros per serving, and the dish will appear in product search.
+Add ingredients and set the number of servings. The dish will appear in search with calories and macros per serving.
 Dish name
 e.g. oatmeal with banana
 Servings
@@ -1975,7 +1975,7 @@ Recipe updated
 Recipe saved — it's now in product search
 Before and after
 Over this time
-Green marks smaller measurements and more strength. What counts as good depends on your goal.
+Changes are counted from the start date. Judge them against your own goal.
 Plan vs. actual
 · {0} of {1} exercises as planned ({2} %)
 · {0} of {1} exercises as planned
@@ -2080,7 +2080,7 @@ This recipe is already in «My recipes»
 No macros for: {0} — the dish's macros will be incomplete.
 Three scenarios — one diary
 Hip thrust
-Tick off sets — your last result and the coach’s plan sit next to every set. Rest is timed for you, and at the end you see what matched the plan.
+Mark your sets and check them against the plan and your last workout. The rest timer starts on its own.
 Warm-up, working and drop sets
 Coach’s plan vs. what you did, per session
 Share a workout in one tap
@@ -2095,7 +2095,7 @@ Your own recipes with automatic macros
 1 mo
 3 mo
 Progress over a period
-Strength, weight and measurements over the same period. Before/after photos are framed against your previous shot, and weekly and monthly summaries build themselves.
+Compare strength, weight and measurements over one period. An outline of your last photo helps you repeat the pose.
 Estimated max for each exercise
 Strength, nutrition and measurements side by side
 Weekly and monthly reports, guided photos
@@ -2106,11 +2106,11 @@ Your training plan, always at hand
 Workouts and nutrition in one app
 Strength gains, records and volume are calculated for you — fairly, even when the weight or rep scheme changes. Track strength gains and get load suggestions.
 One period, all numbers
-Compare changes in strength, weight and measurements over the same period — without spreadsheets or manual maths.
-An exercise library with technique, muscle load and hints on what you haven't trained for a while. Make decisions based on your own results.
+Exercise results next to weight and measurements for the same dates.
+Check your technique and see which muscles haven’t been worked for a while.
 Weight, measurements and photos next to nutrition and strength. Compare periods and decide what to change.
-Or upload your plan and check the automatically built schedule.
-One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. The growth percentage is the best result of the last three workouts versus the best of the first three. Bodyweight exercises use reps; planks and other holds use seconds.
+Have a program from your coach? Upload it and check the exercises.
+We compare results within one exercise variation. For 1–10 reps we can estimate your one-rep max. For longer sets we compare the weight at the same number of reps. Without weight we count reps; in holds, time.
 The scale says one thing, the mirror another. Without measurements and strength side by side, it's hard to see what is really changing.
 Tap a point to open that workout in the journal.
 Band-assisted pull-ups
@@ -2179,8 +2179,8 @@ Program “{0}” deleted. Workouts stay in the log
 156 exercises: technique in text, 12 illustrated
 Offline entries wait on your device
 Recipe ideas that fit what’s left
-Workouts, measurements and nutrition sync between your devices; while offline, changes wait in the browser and are sent once you're back online. The diary opens offline if it has been opened on this device before; food and gym search need a connection. Personal data — name, cycle, health — is stored only encrypted. Progress photos stay on your device and are never uploaded.
-Nothing: entries are saved in the browser on this device right away. To see them on your phone and computer at once, sync currently needs a setup step — see “Help” inside the diary. We're working on a regular email sign-in.
+Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.
+To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile. For now sync needs a GitHub key.
 , with a substitute
 3 × 10 at 40
 {0} → {1} reps
@@ -2299,7 +2299,7 @@ Rest 30 seconds longer
 How long to rest
 Help: sync
 Program only
-% — how much strength grew over the period. One rule everywhere: ≈1RM is an estimate of the one-rep max by the Brzycki formula (weight × 36 / (37 − reps)). We count it only from sets of up to 10 reps; sets of 11+ reps are not used for ≈1RM and have their own records — the best weight for that rep count. The weight actually lifted is a fact, ≈1RM is an estimate. We compare the best set of the first 3 workouts with the best of the last 3; without weight — by reps, holds — by seconds.
+We compare the best results at the start and end of the period, up to three workouts on each side. For sets of up to 10 reps we use the estimated max; for longer ones, the weight at the same number of reps. Without weight we compare reps; in holds, time.
 More
 Add a past workout
 Add workouts from a file
@@ -2417,10 +2417,9 @@ How hard on a 1–10 scale (RPE)
 Stronger than yesterday. That's enough.
 You don't have to feel like it. You just have to show up.
 Discipline does what motivation can't.
-Every set is a brick. Fortresses are built from bricks.
 Hard means it's working.
-Strength comes to those who keep coming back.
-Your body hears everything you do regularly.
+What matters is showing up next time.
+Your body responds to regular training.
 Don't wait for Monday. Today works too.
 You've already come further than you once imagined.
 The best workout is the one that happened.
@@ -2429,18 +2428,12 @@ In doubt? Do one set. The rest will follow.
 You're stronger than you think. The bar will prove it.
 Results love the patient.
 Don't compare yourself to others. Compare yourself to yesterday.
-Sweat today, confidence tomorrow.
 Hard at first, easy as a habit.
 You train for yourself, not for numbers. Numbers are a bonus.
-Strength isn't about weight. It's about not giving up.
 Tired? Rest. But don't quit.
 Today's limit is tomorrow's warm-up.
 Do what you'll thank yourself for in a year.
 Every “didn't want to, did it anyway” builds character.
-You can do more than seemed possible yesterday.
-Muscles grow as long as you don't give up.
-A journey of a thousand reps begins with the first.
-You are the main project of your life.
 Consistency beats talent.
 No one ever regretted a workout they did.
 Slow is still forward.
@@ -2506,7 +2499,7 @@ Selected:
 Whole-body endurance.
 Alpine skiing
 Yes. During testing all features are free, and there are no ads.
-The data is made up, nothing will be saved.
+You can edit entries here. Your changes disappear after a reload.
 Watch data
 Watch data (optional)
 Non-stop distance
@@ -2595,7 +2588,7 @@ Search recipes
 Search: squat, press, bridge…
 Help at every step.
 Try the app
-Example diary.
+Demo · nothing is saved
 Squats 15, push-ups 10, plank 0:40
 Squat, press, row
 Jumps and shoulder work.
@@ -2608,7 +2601,7 @@ Use your legs, not just your arm.
 Library section
 Warm up your shoulders and wrists.
 Warm up your inner thighs.
-Different sports
+Strength, running and other sports
 Stretching
 Leg stretching
 Rounds in the WOD
@@ -2640,7 +2633,7 @@ Pace, distance, working weights and results change. Track the trend without manu
 Tennis
 Type
 Trail running
-Workouts, nutrition and body changes
+How strength and measurements change
 Workouts, nutrition and sports analytics in one app
 You train on your own
 Remove block
@@ -2694,22 +2687,22 @@ STREBIVO is for information only and does not replace a doctor or a coach.
 · strength not comparable
 · symptoms: {0}
 Pain
-Quick workout logging: by voice or a couple of taps, last result alongside, rest timer. Import a strength programme from an Excel (.xlsx) table, a PDF or a photo. Review the exercises and sets before saving.
+Log sets by hand or by voice. Your coach’s plan comes from Excel, PDF or a photo.
 Exercise variant
 Weight, measurements and photos next to nutrition and strength. Compare periods with each other.
 Recovery
 Total sets
 Everything for your progress
 Everything you need to train
-Pick a sport — the demo opens straight on its logs and stats.
-Pick one or more — the app will show the right fields, stats and sections.
+Open the demo diary with sample workouts and results.
+Choose one or more sports. The fields and charts in your diary depend on this.
 Pick at least one sport
 Done
 Exercises completed
 Distance, time and pace, splits and intervals, best pace and a distance goal.
 Duration not recorded
 Daily goal{0}
-A daily wellbeing diary — with or without training. Health conditions are flagged in the library; for women there is a cycle calendar.
+How you feel each day, a cycle calendar and tips that take your limitations into account.
 Add: {0}
 Add your first meal to see your calorie and macro history.
 No workouts of this sport in 4 weeks.
@@ -2718,16 +2711,16 @@ Log: {0}
 Workout logging: distance, time and intensity.
 External weight change
 Changed
-Your achievement history
+Compare periods
 Yoga, combat, racket, team and winter sports: time, intensity and calories.
 How do you feel today?
 Which sports do you do?
 Calendar
 You can rest or log any activity — mark how you feel below.
 You can sum it up — in the ⋯ menu.
-Tap “Try it free” on your phone or computer. Nothing to install, and on iPhone you can add the diary to your Home Screen.
+On your phone or computer. No installation needed.
 Mood and appetite
-Start your journey with STREBIVO
+Open the diary and log your first workout
 Not directly comparable
 Could not save: the browser does not allow storing data (private mode?)
 No entries
@@ -2737,7 +2730,7 @@ Open demo →
 Mark removed
 The mark counts in your weekly summary — even on a day without training.
 Marks by day
-Track your results. Analyse your training results and personal records for every sport and exercise.
+Compare two periods and see your personal records in every exercise.
 First result
 Plan vs actual will appear after your first programme workout.
 Hints on the Today screen follow the programme: after each workout the next one is suggested.
@@ -2745,7 +2738,7 @@ Hints on the Today screen are based on your past workouts. You can upload a coac
 Weight hints and ⚠ / ⛔ marks on exercises are guidance based on your logs and health notes, not a prescription.
 Planned sets:
 Sets to plan
-Sets, working weights, records and estimated max for every exercise. Your coach's programme with plan vs actual.
+Compare the plan with the sets you did and see how your working weight changed.
 No nutrition data yet
 Show cycle day on the Today screen
 Showing:
@@ -2758,7 +2751,7 @@ Continue · {0}
 Done {0} of {1}
 Workouts done
 Skip workout
-Tell us a bit about yourself — targets and hints will be more accurate.
+About you and your goals
 Results
 No plan
 Wellbeing today
@@ -2771,7 +2764,7 @@ Next
 Next workout
 View the demo
 Saved: {0}{1}.{2}
-Sports analytics
+Results and records
 Your sport. Your rules.
 Today's workout is logged
 Workouts and programmes
@@ -2883,7 +2876,7 @@ Set a goal
 View progress
 Other entries
 New record: {0} — {1}
-Three steps and your weekly summary will appear here
+Choose where to start. You can set up the rest later.
 Sleep, energy, muscles and stress
 More about how you feel
 Today's workouts
@@ -2917,7 +2910,7 @@ returned to the original
 return to the original exercise
 first result
 no change
-weight and reps differ, so a direct comparison is not available
+both weight and reps changed
 Direct strength comparison is not available
 Range of motion increased
 A harder variation was mastered
@@ -2933,7 +2926,7 @@ From the program · {0} variation
 From the program · {0} variations
 From the program · {0} variations
 Variation history: {0}
-Strength progress is calculated only within the same variation: the same exercise, equipment, number of dumbbells, step, support and band assistance. Strength is based on estimated 1RM (Brzycki formula, sets of up to 10 reps). If the variation changes, the first and latest results are shown together but no strength percentage is calculated: less weight with a step means greater range of motion, not a setback.
+We compare one exercise variation under the same conditions, including equipment, support and assistance. If they changed, we show both results without a percentage. For sets of up to 10 reps we can estimate your one-rep max.
 Strength change
 New variations mastered
 {0} of {1} exercises are comparable
@@ -3553,3 +3546,1355 @@ Under the foot
 Under the knee
 Guide
 Plan and previous sets
++ Exercise in the round
+· goal reached
+No entries for these days.
+The plan changed. Open the workout from the calendar again.
+The dashed line is the goal: {0}.
+Enter the work time in seconds or mm:ss
+Enter the number of rounds
+days with {0}+
+entries
+entries
+entry
+mm:ss
+30-day average
+7-day average
+goal over 14 days
+Damaged blocks skipped in other workouts: {0}. Nothing in the diary was changed.
+all sports
+all time
+for the period
+over the program
+your own machine
+Choose another period.
+Add your weight or any measurement. After the second entry you can compare results.
+More measurements
+No measurements in the selected period
+Entries for the period
+Only one measurement so far. The change appears after the second.
+Show all · {0}
+Show all · {0} {1}
+Latest values for the selected period.
+Grey shows the previous measurement, {0}. You can log weight only.
+no measurements
+not measured
+average strength{0}
+If refreshing didn’t help
+Couldn’t open the diary
+Reload the page
+Open the diary in another browser, or report the problem on the source code page.
+The app didn’t load completely. Your entries are safe: they are stored on this device.
+Download a copy of your data
+1 dumbbell
+Gym 1
+Orange / yellow
+Blue / black
+Aug
+Apr
+yes
+Dec
+per dumbbell
+Jul
+Jun
+Mar
+Nov
+Oct
+assistance
+with {0} kg assistance
+Sep
+Feb
+Jan
+Home
+Baked salmon
+Vegetable salad
+Oven-baked cottage cheese pancakes
+Fitness club
+Glutes and back
+Type DELETE to confirm
+Saving…
+· assistance
+No muscles assigned
+Program results
+Log totals
+Best weight per side, kg
+number of dumbbells not set
+— specify the number of dumbbells
+Movement diagram, front view
+Balance
+Days of the week
+No food entries for this day
+Not set
+Enter the portion in grams
+Not recommended
+Caution
+groups to check
+group to check
+groups to check
+by ≈1RM, {0} of {1} comparable
+Add to workout
+There is an unfinished draft. The new exercise hasn’t been added yet.
+From your diary
+Type the exercise name
+Recent
+New
+Finish the current workout first.
+This exercise already exists
++ New
+{0} band ({1}–{2} kg)
+{0}: {1} sets saved, next — {2}
+· {0} sets saved
+· completed sets are saved
+Range of motion
+No support
+No step
+Only marked sets go into the log and progress. This workout has {0} {1}, but none are ticked.
+Back to “{0}”
+Next
+From today’s program
+Changes to the workout “{0}” won’t be saved.
+Change variation
+Changes the weight and reps of set {0} without the keyboard
+Partial
+The new conditions apply from the next set. Earlier sets are unchanged.
+Reverse
+Standard
+Standard
+Hand support
+Neutral
+Set {0}: {1}
+Sets will be filled in from last time.
+Full
+Band around the legs
+With support
+With hand support, only one dumbbell
+How many dumbbells were in the set?
+From a step
+Suggestion
+Step
+The workout is saved. Check your program — it couldn’t be updated.
+This exercise has no other variations. You can choose “Replace exercise”.
+Remove “{0}” together with its marked sets?
+Completed sets keep their previous conditions.
+Exercise {0} of {1}
+Variation conditions changed
+Grip
+Wide
+to
+drop set
+running {0} · {1} {2} marked
+around the legs
+set for this exercise
+assistance
+working
+deload
+warm-up
+suggestion
+suggestion: {0} kg
+reviews: Signature Series ≈ 20 lb
+reviews: counterbalanced bar ≈ 6 lb
+reviews: bar ≈ 30 lb
+reviews: platform ≈ 125 lb
+manufacturer: starting resistance of the linear leg press is 53 kg
+{0} — not a single set in {1}.
+· external-weight volume {0}
+Not assigned to muscles: {0} {1}{2} — {3}. Open the exercise on the “Progress” tab and tap “Set muscles”.
+Where the load is low
+Longest without load
+Share of all sets
+The share shows how many of this muscle’s sets came from the exercise.
+{0} more {1}
+More muscles ›
+No working sets in {0}
+Each bar is a week. The current week is highlighted.
+The least for {0} ({1}) and {2} ({3}).
+The least: {0}.
+No exercises for {0}
+Working sets by week · 12 weeks
+Working sets by week: {0}
+External-weight volume
+no external weight
+muscles
+muscle
+muscles
+sets
+working sets in {0}
+The number of dumbbells must be 1 or 2
+Choose a weight format
++ Another sport
+Quick log
+No entries today
+Log a past one
+Nutrition is hidden from “Today” ·
+Share the week’s results
+average per week
+best week
+weeks in a row on target
+by day
+by week
+volume by day
+volume by week
+Move the slider to compare. Photos stay on this device.
+{0} entries were made before exercise variations existed: the gym shows which machine it was. The entries haven’t been changed — details are added only with your consent, and the original values are kept.
+Add a band
+How you use it
+Name the band, for example “Band No. 1”
+Review and add details
+Manufacturer
+Band added
+Band removed
+Band No. 1
+Resistance from, kg
+Resistance from and to, in kilograms (as on the packaging)
+Older entries can be completed
+Colour
+Band colours differ by manufacturer. Add your own bands to track how the assistance changes.
+to, kg
+green
+km
+m
++ {0} more {1}
+{0} sets without weight — the weight plan isn’t counted
+“2 × 8” means 2 working sets of 8 reps. Choose the weight using the suggestion on the workout screen.
+Active
+Program day
+Program days
+Completed
+A substitute was used:
+How to read the plan
+W{0}
+Start Day {0}
+Weeks {0} are deload weeks: {1} {2} in each exercise.
+Week {0}
+Week {0} is a deload week: {1} {2} in each exercise.
+Open report
+PDF report
+Program completed
+Program in progress · interim report
+Dashed: deload weeks {0}, {1} {2} each.
+Deload week: {0} {1} each
+Next in the program
+Page {0} of {1}
+Current program
+The coach requires exactly this variation
+This day is already logged this week.
+range of motion
+per week
+done
+different equipment
+different number of dumbbells
+different variation
+different variation: {0}
+different machine
+strength change
+coach’s condition not met: {0} — deviation
+no weight data
+hand support
+after the first workout
+programs
+continued
+deviating from the plan
+step
+coach
+exercise linked
+exercises linked
+exercises linked
+coach’s condition
+grip
+✓ All {0} {1} linked to the diary
+{0} of {1} {2} comparable
+{0} by ≈1RM
+{0} reps{1}
+variation
+variations
+variations
+coach’s weight: {0} kg total = {1} kg per dumbbell
+coach’s weight: {0} kg total on one dumbbell
+coach’s weight: {0} kg total — set the number of dumbbells to convert it to weight per dumbbell
+not met
+coach’s condition not met
+{0}{1}. Check the packaging: ingredients differ between manufacturers.
+· no data: {0}
+Exclude foods{0}
+Per serving
+author not stated
+Heart rate
+My workout
+Workout {0}{1}{2}
+Done
+Quantity
+Skipped
+Status
+Open
+hold
+{0} km/h
+{0} per 100 m
+Active days: {0} · last week: {1}
+Butterfly
+Breaststroke
+Freestyle
+Backstroke
+{0} {1} with an unspecified number of dumbbells stay in history but not in strength calculations or records. Add the number via “Edit”{2}.
+On the assisted pull-up machine the number is the assistance. No estimated max applies here.
+For 11 or more reps we compare the working weight.
+Set the number of dumbbells to calculate the max.
+Further condition changes in the period:
+Entries
+Conditions
+Conditions for comparison
+Brzycki formula, sets of up to 10 reps. Tap a point to open the workout.
+entries
+or for all such entries of this exercise at once
+≈1RM by workout
+{0} of {1} this week
+Open: {0}
+Meals{0}
+Records
+Today’s workout is logged
+target {0} kcal
+· cycle day {0}
+All exercises on the list ›
+Choose at least one day
+{0} more ›
+Nothing for today.
+Mood
+from settings
+were expected
+Couldn’t finish deleting. Check which data is left before trying again.
+Couldn’t download the copy.
+Unsent changes will be lost. Check your backup before deleting.
+I understand that unsent changes will be deleted
+Continue without a copy
+Download a copy
+Delete the data from this device?
+Delete from device
+Only the selected diary’s data in this browser will be deleted. Other diaries and the copy on GitHub are kept.
+Photos, videos and drafts are not part of the diary copy.
+Choose an exercise to see the technique.
+The illustration didn’t load. Technique and links are below.
+The food database is unavailable. Enter the calories by hand.
+Offline you have your saved foods and recipes. Brand search works once you’re connected.
+Enter calories by hand
+Food sources
+Mine
+Find a food
+Food not found. Change the search or enter the calories by hand.
+The list is still empty
+No water logged
+Add 250 ml
+Add 500 ml
+Logged
+Tap a glass to add or remove 250 ml.
+Partial glass
+Glass
+Has entries
+Next: {0}
+Intervals completed
+total {0}
+rest
+work
+round {0} of {1}
+No workouts this month
+No workouts on this day
+Log view
+There is a draft from {0}. Its date won’t change.
+There is a draft. Its date won’t change.
+Loading workouts…
+Log a strength workout on {0}
+Go to today
+Couldn’t open the draft. It is unchanged.
+Switch months with the arrows. “Today” takes you back to the current date.
+Continue the workout you started to keep your sets.
+Previous year
+Custom
+Grey: months without workouts in {0}.
+Next year
+No date
+All sports
+Log period
+pool
+pace
++ {0} more
+More actions for the workout of
+actual
+In the log
+No muscles are set for this exercise yet.
+Shares are a rough estimate of muscle load.
+Exercise card
+Archive
+Archived workouts show in history. They don’t count towards the current working weight or records.
+There are only warm-ups in history. A working set is needed for working weight and records.
+In comparable conditions
+All progress and records
+After the first entry, this variation’s results appear here.
+Latest workouts
+Latest assistance
+≈1RM record
+{0} · Workout settings
+The previous entry doesn’t say how many dumbbells. Choose one or two to compare the weight.
+Weight per leg, kg
+Weight per arm, kg
+Rest time saved on this device
+Time, mm:ss
+All sets
+All sets done
+Mark set {0} done
+Next
+The data has changed. Close the window and check the workout.
+Demo: {0}. The log is unchanged.
+Added weight
+Finish and save
+Finish workout
+Finish the workout?
+End rest
+The gym is chosen for the whole workout. You can change it until the first set is marked.
+The workout won’t go into the log. Right after leaving you can tap “Undo”.
+Remember {0} for this exercise
+The gym, equipment or variation changed. Enter the weight yourself.
+Edit set {0}
+Correct set {0}
+15 seconds more
+15 seconds less
+Couldn’t save the rest time. Try again.
+Set focus
+Open set {0}
+Discard changes
+Mark as drop set
+Mark as warm-up
+Sets marked: {0}. Only these go into the log.
+Workout settings
+Go to the next exercise or add a set.
+Coach’s plan
+Reps per arm
+Set {0} of {1}
+Set added
+Set changed
+Set marked
+Last time
+Grey numbers are a hint. Check weight and reps before marking the set.
+Next exercise
+Save or discard the set changes first
+Saving wasn’t confirmed. The draft is still on the device. Check the log before retrying.
+Save changes
+Enter the weight in kilograms
+Enter the weight as a number, for example 7.5
+Enter the time as mm:ss, for example 01:30
+Previous result is not comparable
+The less assistance, the harder the exercise
+pec deck
+seated cable machine
+cable machine, one arm
+on the assisted pull-up machine
+in the cable crossover
+in the cable crossover, one leg
+on a machine
+on the leg press machine
+high pulley
+dumbbells in both hands
+one-arm dumbbell
+horizontal
+from last time
+classic
+on the cable
+on the elbow
+on the elbows
+on the floor
+on a bench
+on a rack
+on all fours
+started
+low pulley
+reverse pec deck
+one arm
+off the Smith bar, narrow
+with a dumbbell
+with a dumbbell at the chest
+with dumbbells, bent over
+seated with dumbbells
+with a kettlebell
+with a rope
+from the knees
+bodyweight
+braced
+with a barbell
+lying with a barbell
+standing with a barbell
+standing, one leg
+T-bar
+45° machine
+standing machine, one leg
+Hammer machine
+The draft was changed in another tab. We left it as it was.
+{0} — exercises and plan
+Or from a previous workout
+Past workout
+Upload an Excel or PDF file or a photo, or paste text. Check the plan before saving.
+No active program
+The workout order in the program is saved.
+Program finished
+No program yet
+Skipped: {0}
+Only the names from the original program are shown here.
+For the exercise:
+Text from the source
+Hide variation history
+Dates
+records
+Other sports appear here after their first entry.
+% of best
+During your period ({0}): {1} {2} at {3}, the same as in other weeks {4}.
+Volume didn’t drop during your period
+Wellbeing history is available without the cycle too.
+Summaries appear after a week of check-ins
+Luteal
+Not enough data
+Not enough data: {0} days with check-ins are needed, you have {1}.
+Menstrual
+Chart legend
+Ovulation
+Check in now
+Rate your wellbeing on the “Today” screen. The history appears here.
+Days with check-ins
+Across all comparable workouts
+No wellbeing check-ins yet
+Preliminary
+Previous period
+Missed days are not counted
+Strength and wellbeing
+Strength by cycle phase
+Next period
+A match by date doesn’t explain the cause of changes.
+Phase
+Follicular
+The cycle isn’t tracked
+The higher the point, the better you felt. Missed days are not counted.
+STREBIVO · Workout {0}
+{0} over this time
+{0} on the weight for {1} reps
+{0} vs last week
+Gym {0}
+GROWTH {0}
+Strength
+Volume {0}
+at the gym
+weight is hidden — you can turn it on before sending
+time
+gym {0}
+working weight for {0} {1}
+records
+the hardest
+strength
+strength
+volume
+coach {0}
++ {0} more exercises
+{0} vs previous
+STREBIVO workout diary
+MY WEEK
+NEW RECORD
+Weight growth at the same reps
+Weight growth at the same reps — that’s how the diary counts it
+STRENGTH WORKOUT
+this year
+this week
+gym
+first entry
+lifted in the workout
+after
+working
+records
+✓ program completed
+There’s nothing to show without weight — turn on “Show weight”.
+Not enough entries for this picture yet.
+Swipe: {0}
+Occasion
+Share “Before and after”
+Share program results
+Share your consistency
+Share your progress
+Share workout
+Show weight
+Show gym
+Post
+Download PNG
+Download file
+Save to Photos
+Sticker
+Text
+Workout {0}
+Format
+before and after
+workout summary
+week summary
+consistency
+progress
+Supplements
+Changes to the workout won’t be saved.
+Changes won’t be saved.
+“Deep Smith squat” is the “Smith squat” with full range of motion. Rewrite the entries so history and suggestions are shared.
+Log as “Smith squat”, full range of motion: {0}
+One exercise, two names
+Rewrite
+Sets and weights won’t change. Names in the program are updated too. You can undo it right after.
+Review and rewrite: {0}
+Add what you take and tick it off on the “Today” screen.
+Nothing added yet
+The list is for you. We don’t recommend dosages.
+Excel, PDF or photo
+Choose where to start.
+Choose
+The diary is still empty
+Upload the coach’s program
+Loading
+Move your old diary
+See an example of a filled-in diary
+from Excel, PDF or a photo
+strength, HIIT, running and {0} more sport
+strength, HIIT, running and {0} more sports
+strength, HIIT, running and {0} more sports
+spreadsheet, text or .json
+spreadsheet, text or .json backup
+No target
+Measurement date
+Nutrition history
+No nutrition entries yet
+Last 28 days
+Gym: {0}. The pulley ratio and starting weight are needed to calculate the real load.
+My sports
+Last HIIT — {0}.
+Last workout — {0}.
+Rounds, intervals and holds.
+# Technique cues, recipes, allergens, cycle phases
+Feet shoulder-width apart, toes turned slightly out
+Breathe in and brace your core before lowering
+Knees track in the direction of the toes
+Go down as far as your back stays neutral, stand up through the whole foot
+Knees caving in
+Heels lifting off the floor
+Back rounding at the bottom
+Bar on the front delts, elbows high
+Keep your torso more upright than in a regular squat
+Knees travel forward in line with the toes
+Elbows dropping — the bar rolls off
+Torso tipping forward
+Place your feet slightly in front of the bar — this spreads the load more evenly
+Core braced, back pressed against an imaginary wall
+Lower under control, no bouncing at the bottom
+Feet directly under the bar — overloads the knees
+Relaxed core
+Hold a dumbbell or kettlebell at your chest, elbows down
+Sit down between your thighs, chest forward
+Stand up by pushing the floor away with your whole foot
+Back rounding
+Knees caving in
+Wide stance, toes turned out
+Knees push out in line with the toes
+Lower straight down, torso upright
+Knees caving in
+Leaning forward
+Back and hips pressed firmly into the backrest
+Feet shoulder-width apart, centered on the platform
+Go deep, but without your hips lifting off
+Hips lifting off the backrest at the bottom
+Fully straightening the knees into a “lockout” at the top
+Lower back and hips pressed against the backrest
+Feet shoulder-width apart, knees in line with the toes
+Lower the platform until your knees are at about 90°
+Don't straighten your knees into a “lockout” at the top
+Hips lifting off the seat at the bottom
+Snapping the knees into a “lockout”
+One leg works, the other rests on the floor or a support
+Foot centered on the platform, knee in line with the toes
+Lower under control, without your hips lifting
+Hips tilting to one side
+Knee caving in
+Knee aligned with the machine's pivot point
+Lift the weight smoothly, pause for 1 s at the top
+Lower more slowly than you lift
+Jerking and swinging
+Lowering too fast
+Hold onto a support, body in one line from knees to shoulders
+Knees travel forward, heels rise
+Go only as deep as feels comfortable
+Bending at the hips
+Moving abruptly through the range despite knee pain
+Take a long enough step: both knees at about 90° at the bottom
+Torso upright or leaning slightly forward (more glutes)
+Front knee in line with the toes
+Drive through the heel of the front foot
+Front knee caving in
+Step too short — the heel lifts off
+Leaning on the back leg
+Rear foot on the bench, front foot a step ahead
+Lower straight down, weight on the front leg
+A slight forward lean puts more load on the glute
+Stand up by pushing the floor away through your heel
+Front foot too close to the bench
+Pushing off with the back leg
+Whole foot on the platform
+Step up with the leg on the platform, not by pushing off from below
+Lower under control
+Pushing off with the bottom leg
+Knee caving in
+Knees slightly bent, the angle barely changes
+Push your hips back, the weight slides close to your legs
+Neutral back, shoulder blades squeezed together
+Lower until you feel a stretch in your hamstrings
+Squatting instead of pushing the hips back
+Weight drifting away from the legs
+Standing knee slightly bent
+Hips stay square, don't rotate them outward
+Free leg goes back in one line with the torso
+Hold onto a support if you lose your balance
+Hips rotating open
+Bar over midfoot, shoulders slightly in front of the bar
+Breathe in, brace your core, pull the slack out of the bar before you start
+Lift by pushing the floor away with your legs, the bar sliding along your legs
+At the top, stand tall without leaning back
+Lower back rounding
+Jerking the bar off the floor
+Bar far from the legs
+Wide stance, toes out, grip inside the knees
+Knees pushed out in line with the toes
+Chest up, neutral back
+Knees caving in
+Hips rising before the shoulders
+Bar on the traps, knees slightly bent
+Bend forward by pushing your hips back
+Neutral back, go down until you feel a stretch in your hamstrings
+Too much weight
+Hips pressed down, don't lift them
+Curl all the way, short pause at the top
+Lower slowly
+Hips lifting
+Jerking and partial range of motion
+Heels securely anchored
+Lower slowly, body in one line
+Use your hands to help at the bottom if you lack strength
+Falling instead of controlling the descent
+Shoulder blades on the bench, feet placed so your shins are vertical at the top
+Chin to chest, ribs down
+Raise your hips into a straight line, squeeze your glutes at the top for 1–2 s
+Don't arch your lower back at the top
+Overarching the lower back
+Feet too far out — the hamstrings take over
+Hips not fully extended
+Lie on your back, feet on the floor hip-width apart
+Raise your hips into a straight line
+Squeeze your glutes at the top
+Arching the lower back
+Pushing through the toes
+Torso still, lower back not arching
+Move your leg back using your glute
+Pause at the top, lower slowly
+Swinging the leg with momentum
+Back pressed against the backrest
+Push your knees apart smoothly, pause at the end point
+Return slowly, don't let the weight drop
+Jerking
+Leaning the torso to help
+Stand straight, hold onto a support
+Lift your leg out to the side without turning the toes up
+Torso doesn't lean to the side
+Leaning the torso
+Band above the knees or around the ankles
+Half squat, knees pushed out
+Small steps to the side, keep the band taut
+Rising out of the half squat
+Bring your legs together smoothly, pause at the end
+Open slowly
+Starting range too wide
+Pad at hip level
+Bend at the hips, neutral back
+Rise to a straight line without overextending
+Overextending at the top
+Torso lying on the platform, hold on with your hands
+Raise your legs using your glutes
+No swinging
+Movement comes from the hips, not the arms
+The kettlebell is driven by a sharp hip extension
+At the top, glutes squeezed, torso upright
+Squatting instead of pushing the hips back
+Lifting the kettlebell with your arms
+Full range: stretch at the bottom, pause at the top
+Knees stay in one position
+Slow lowering
+Short, bouncy reps
+Start by pulling your shoulder blades down
+Pull your chest to the bar, elbows down
+Lower all the way, without jerking
+Swinging
+Shoulders up by the ears
+The more weight on the display, the more assistance
+Shoulder blades down, chest to the bar
+Lower slowly
+Bouncing your knees off the platform
+Body in one line from heels to shoulders
+Pull your chest to the bar, squeeze the shoulder blades
+The more horizontal the body, the harder it gets
+Hips sagging
+Leading with the chin
+Thighs under the pad, slight lean back
+Start the movement by pulling the shoulder blades down
+Pull to the upper chest, elbows down and back
+Return slowly until you feel the lats stretch
+Leaning far back and swinging
+Pulling behind the neck
+Working with the arms only
+Arms almost straight, slight bend in the elbows
+Pull in an arc toward your thighs using the lats
+Torso stays still
+Bending the elbows — the triceps takes over
+Swinging the torso
+Neutral back, chest forward
+Drive the elbows back along your sides, squeeze the shoulder blades
+Return slowly to a full stretch
+Pulling with the biceps only
+Lean forward 30–45°, knees slightly bent
+Bar to the lower belly
+Neutral back throughout the set
+Cheating with the torso
+Rope at face height
+Pull toward your eyes, spreading the rope ends apart
+Elbows above the wrists, squeeze the shoulder blades
+Elbows dropping
+Leaning back
+Raise your shoulders straight up
+Pause at the top
+No rolling the shoulders
+Rolling the shoulders
+Bending the elbows
+Shoulder blades squeezed and down, slight arch
+Feet planted on the floor
+Lower the weight to your lower chest, elbows at 45–70° to the torso
+Press up and slightly toward your head
+Elbows flared to 90°
+Bouncing off the chest
+Bench incline 30–45°
+Shoulder blades squeezed, chest up
+Lower to the upper chest, elbows slightly below the shoulders
+Incline too steep — the shoulders take over
+Shoulders creeping up to the ears
+Slight bend in the elbows, the angle stays the same
+Bring the arms together in an arc, “hugging a barrel”
+Stretch without shoulder pain
+Bending the elbows — it turns into a press
+Range of motion too deep
+Body in one line, core tight
+Hands slightly wider than shoulders, elbows at 45°
+Chest touches the support, full lockout
+Elbows flaring out
+Hands shoulder-width or narrower
+Elbows along the torso
+Body in one line
+Shoulders down, slight forward lean
+Lower to about 90° at the elbows
+No sharp bounce at the bottom
+Going too deep
+Shoulders rising
+Core tight, glutes squeezed
+Press straight up overhead
+Head moves forward under the bar at the top
+Pressing out in front
+Slight bend in the elbows, torso still
+Raise out to the sides to shoulder height
+Elbows slightly above the wrists, lower slowly
+Raising above the shoulders and shrugging to the ears
+Raise in front of you to shoulder height
+Raising above shoulder height
+Grip shoulder-width or wider
+Lead with the elbows out and up to shoulder height
+Bar close to the body
+Narrow grip and raising above the shoulders — shoulder discomfort
+Torso bent over, neutral back
+Raise the arms out to the sides using the rear delts
+Don't squeeze the shoulder blades at the end
+Lie chest-down on an incline bench or bend over
+Raise the arms in a Y, thumbs up
+Pull the shoulder blades down, don't shrug
+Shrugging to the ears
+Elbows pinned to your sides
+Curl without swinging, pause at the top
+Lower slowly until the arms are almost straight
+Elbows drifting forward
+Neutral grip — palms facing each other
+Elbows pinned
+Armpits against the edge of the bench
+Lower almost to full extension
+No bounce at the bottom
+Elbows lifting off the bench
+Dropping too fast
+Upper arms still and tilted slightly toward the head
+Bend only at the elbows
+Lower to the forehead or behind the head under control
+Elbows flaring
+Moving at the shoulders
+Extend fully, pause at the bottom
+Return to about 90°
+Elbows moving back and forth
+Leaning your torso over the handle
+Elbows pointing up, close to the head
+Lower behind your head until the triceps stretch
+Core tight, no arching
+Upper arm parallel to the floor and still
+Extend the arm back fully
+Slow return
+Swinging the upper arm
+Incomplete extension
+Shoulder-width grip
+Lower to the lower chest
+Grip too narrow — strain on the wrists
+Hands on the bench behind you, hips close to the bench
+Shoulders down
+Hips too far from the bench
+Lower back pressed into the floor or bench
+Curl up, bringing your ribs toward your pelvis
+Don't pull on your head with your hands
+Jerking the neck
+Using momentum to come up
+Lift your pelvis, curling it toward your ribs
+No swinging the legs
+Swinging the legs
+Curl the pelvis up at the start of the movement
+Raise the legs without swinging
+Lifting only the thighs without engaging the abs
+Kneeling, handle by your head
+Hips still, the abs do the work
+Hinging at the hips instead of crunching
+Pulling with the arms
+Elbows under the shoulders
+Body in one line, glutes and abs tight
+Breathe evenly
+Lower back sagging
+Hips too high
+Elbow under the shoulder
+Body in one line, hips don't drop
+Keep breathing evenly
+Torso rotating
+Torso leaning back, back straight
+Rotate your torso, not just your arms
+Slow tempo
+Moving only the arms
+Bend strictly to the side
+Slow tempo, no momentum
+Don't lean forward
+Rotation comes from the torso, arms almost straight
+Hips stable
+Controlled return
+Twisting the lower back
+Abs tight, pelvis tucked
+Roll out to a comfortable distance
+Roll back using your abs
+Rolling out too far
+Breathe out all the air
+Pull your belly in toward your spine and hold
+Breathe shallowly, hold for 10–30 s
+Holding your breath and straining
+Oatmeal with banana and peanut butter
+Pour the milk over the oats and simmer for 4–5 minutes, stirring.
+Slice the banana into rounds.
+Transfer the porridge to a plate and top with the banana and a spoonful of peanut butter.
+Mash the cottage cheese with a fork, add the egg and flour, and mix.
+Shape 6 small pancakes and place them on baking paper.
+Bake for 20 minutes at 190 °C and serve with sour cream.
+Vegetable omelette
+Chop the pepper and tomato and fry them in oil for 3 minutes.
+Whisk the eggs with the milk and a pinch of salt, then add the spinach.
+Pour the mixture over the vegetables, cover and cook for 5–6 minutes over low heat.
+Greek yogurt with berries and rolled oats
+Spoon the yogurt into a glass or bowl.
+Top with the berries and oats.
+Drizzle with honey.
+Avocado and egg toast
+Toast the bread in a toaster or a dry frying pan.
+Mash the avocado with salt and a drop of lemon juice and spread it on the bread.
+Top with an egg (poached or soft-boiled) and tomato slices.
+Cottage cheese bake with berries
+Mix the cottage cheese, egg, oats and honey.
+Add the berries and transfer the mixture to a baking dish.
+Bake for 30 minutes at 180 °C and let it cool for 10 minutes.
+Crêpes with cottage cheese
+Whisk the egg with the milk, then stir in the flour until the batter is smooth.
+Cook 3–4 thin crêpes in a lightly greased pan.
+Wrap some cottage cheese in each one.
+Chia pudding with berries
+Mix the chia seeds with the milk and honey.
+Refrigerate for at least 4 hours or overnight.
+Add the berries in the morning.
+Shakshuka
+Fry the onion and pepper in oil for 5 minutes.
+Add the tomatoes and simmer for 10 minutes until thick.
+Make wells, crack in the eggs, cover and cook for 5 minutes. Serve with bread.
+Banana protein smoothie
+Put everything in a blender.
+Blend for 30–40 seconds until smooth.
+Buckwheat with chicken and vegetables
+Boil the buckwheat (1 : 2 with water) for 15 minutes.
+Dice the chicken and fry it with the onion and carrot for 10 minutes.
+Mix with the buckwheat.
+Beef borscht
+Make a beef broth (1 hour).
+Add the potatoes and cabbage; after 10 minutes add the fried onion, carrot, beetroot and tomatoes.
+Simmer for another 10 minutes and serve with sour cream.
+Chicken pilaf
+Fry the chicken, onion and carrot strips for 10 minutes.
+Add the rinsed rice and pour in water to 1 cm above it.
+Cover and cook gently over low heat for 25 minutes.
+Salmon with brown rice and broccoli
+Boil the rice for 25 minutes.
+Bake the salmon for 15 minutes at 200 °C and sprinkle with lemon juice.
+Steam the broccoli for 5 minutes.
+Lentil soup
+Fry the onion and carrot in oil.
+Add the lentils, tomatoes and 400 ml of water and simmer for 15 minutes.
+Blend half of the soup so it turns creamy.
+Pasta bolognese
+Brown the ground meat with the onion.
+Add the tomatoes and simmer for 15 minutes.
+Mix with the cooked pasta and sprinkle with cheese.
+Turkey with bulgur and vegetables
+Pour boiling water over the bulgur (1 : 2), cover and leave for 15 minutes.
+Fry the turkey pieces for 7 minutes, then add the vegetables for another 5 minutes.
+Mix with the bulgur.
+Tuna and bean salad
+Boil the egg for 9 minutes and chop it.
+Chop the vegetables and mix them with the beans and tuna.
+Dress with oil and season with salt.
+Chicken Caesar salad
+Toast cubes of bread in a dry frying pan.
+Mix the yogurt with a little mustard and lemon juice for a light dressing.
+Assemble the salad: leaves, chicken, tomatoes, croutons, cheese and dressing.
+Chicken noodle soup
+Simmer the chicken in 600 ml of water for 20 minutes, then shred it.
+Add the potatoes, carrot and onion; after 10 minutes add the noodles.
+Simmer for another 7 minutes and sprinkle with herbs.
+Oven-baked cod with vegetables
+Chop the vegetables, put them in a baking dish and drizzle with oil.
+Place the fish on top, season with salt and drizzle with lemon juice.
+Bake for 20 minutes at 200 °C.
+Grilled chicken breast with vegetable salad
+Pound the breast flat and season with salt and pepper.
+Cook in a grill pan for 5–6 minutes on each side.
+Serve with a salad of vegetables and oil.
+Turkey meatballs with broccoli
+Grind the turkey with the onion, then add the egg and salt.
+Shape into meatballs and bake for 20 minutes at 190 °C.
+Shrimp with quinoa and spinach
+Boil the quinoa for 15 minutes.
+Heat the shrimp in oil for 2 minutes, then add the spinach and cook until wilted.
+Mix with the quinoa and drizzle with lemon juice.
+Stuffed peppers
+Mix the ground meat, raw rice and finely chopped onion.
+Stuff the peppers and place them in a pot.
+Pour over the tomatoes and water and simmer for 40 minutes.
+Braised cabbage with chicken
+Fry the chicken with the onion and carrot.
+Add the shredded cabbage and tomatoes.
+Cover and braise for 25 minutes.
+Spinach and feta frittata
+Fry the spinach for 1 minute, then add the tomatoes.
+Pour in the beaten eggs and crumble over the feta.
+Cook for 3 minutes on the hob and 7 minutes in the oven at 190 °C.
+Salmon with roasted sweet potato
+Cut the sweet potato into wedges and roast for 25 minutes at 200 °C.
+15 minutes before the end, add the salmon and broccoli to the same tray.
+Season with salt and drizzle with lemon juice.
+Chicken and vegetable wrap
+Spread the tortilla with yogurt.
+Add the chicken and chopped vegetables.
+Roll it up tightly and cut it in half.
+Buckwheat with mushrooms and onion
+Boil the buckwheat.
+Fry the onion and sliced mushrooms until golden, 10 minutes.
+Mix with the buckwheat and add the sour cream.
+Cottage cheese with berries and honey
+Put the cottage cheese in a bowl.
+Add the berries and drizzle with honey.
+Hummus with vegetable sticks
+Cut the vegetables into sticks.
+Serve with hummus.
+Apple with peanut butter
+Cut the apple into wedges.
+Dip them into the peanut butter.
+Kefir smoothie with banana and chia
+Blend the kefir with the banana.
+Add the chia seeds and let it stand for 5 minutes.
+Greek yogurt with walnuts and honey
+Spoon out the yogurt and top with the nuts.
+Eggs with cucumber and crispbread
+Boil the eggs for 9 minutes and cool them in cold water.
+Serve with cucumber and crispbread.
+Date and oat energy balls
+Blitz the dates in a blender.
+Add the oats and the nut butter and mix.
+Roll into 6 balls and refrigerate for 30 minutes.
+Crispbread with cottage cheese and tomato
+Mix the cottage cheese with herbs and a pinch of salt.
+Spread it on the crispbread and top with tomato slices.
+Protein shake with milk
+Pour the milk into a shaker and add the protein powder.
+Shake for 20 seconds.
+Baked apple with cottage cheese
+Core the apple.
+Fill it with cottage cheese and honey and sprinkle with cinnamon.
+Bake for 20 minutes at 180 °C.
+Oatmeal with apple and cinnamon
+Dice the apple.
+Simmer the oats in the milk for 4 minutes, add the apple and a pinch of cinnamon, and cook for another 2 minutes.
+Sprinkle with chopped nuts.
+Buckwheat porridge with milk
+Rinse the buckwheat, add 120 ml of water and a little salt, cover and cook for 15 minutes.
+Add the butter and pour over hot milk.
+Rice porridge with pumpkin
+Cut the pumpkin into small cubes.
+Pour the milk over the rice and pumpkin and simmer over low heat for 25 minutes, stirring.
+Mash the pumpkin with a spoon and add the honey.
+Fried eggs with cheese on wholegrain toast
+Toast the bread in a dry frying pan.
+Fry the eggs in oil; a minute before they are done, sprinkle with grated cheese and cover.
+Put them on the toast with tomato wedges on the side.
+Cottage cheese with banana and chia
+Mash half the banana with a fork and mix it with the cottage cheese.
+Slice the other half into rounds, place on top and sprinkle with chia seeds.
+Oat pancake with cottage cheese
+Mix the oats, eggs and milk and leave for 5 minutes.
+Pour into a non-stick pan, cover and cook for 3 minutes, then flip and cook for another 2.
+Spread the cottage cheese over one half and fold in two.
+Lazy cottage cheese dumplings
+Mix the cottage cheese, egg and flour into a firm dough.
+Roll it into a log 2 cm thick and cut into pieces.
+Boil in salted water for 3 minutes after they rise to the surface and serve with sour cream.
+Tofu scramble with spinach
+Crumble the tofu with your hands.
+Fry in oil for 3 minutes, add the diced tomato and spinach, season with salt and fry for another 2 minutes.
+Serve with bread.
+Egg muffins with vegetables
+Finely chop the pepper, onion and spinach, and crumble the feta.
+Whisk the eggs, mix with the filling and divide between 6 silicone moulds.
+Bake for 18 minutes at 180 °C.
+Quinoa cooked in milk with berries
+Rinse the quinoa under running water.
+Simmer it in the milk for 15 minutes over low heat.
+Add the berries and honey.
+Tuna and egg toast
+Hard-boil the egg for 9 minutes and slice it.
+Mix the tuna with the yogurt.
+Top the bread with the tuna, egg and sliced cucumber.
+Mushroom and cheese omelette
+Slice the mushrooms and fry them in oil for 5 minutes.
+Pour in the beaten eggs and sprinkle with cheese.
+Cook covered for 4 minutes and sprinkle with herbs.
+Overnight oats in a jar
+Mix the oats, milk, yogurt and chia in a jar.
+Close the lid and refrigerate overnight.
+In the morning, add the chopped pear.
+Hummus and egg toast
+Hard-boil the egg for 9 minutes.
+Spread the bread with hummus and top with sliced cucumber and egg.
+Fresh cabbage shchi with chicken
+Cover the chicken with 500 ml of water, simmer for 20 minutes and skim off the foam.
+Add the diced potatoes and shredded cabbage and simmer for 15 minutes.
+Fry the onion and carrot without oil in a non-stick pan, add them to the soup and simmer for another 10 minutes.
+Serve with sour cream.
+Turkey meatball soup
+Grind the turkey with half the onion, season with salt and roll into meatballs.
+Bring 500 ml of water to the boil, add the potatoes, rice, carrot and the rest of the onion and simmer for 10 minutes.
+Add the meatballs, simmer for 10 minutes and sprinkle with herbs.
+Merchant-style buckwheat with beef
+Cut the beef into small pieces and fry in oil for 5 minutes.
+Add the onion and carrot, and after 5 minutes the tomatoes.
+Add the rinsed buckwheat, pour in 150 ml of water, season with salt and simmer covered for 25 minutes.
+Indian-style chickpeas with vegetables
+Put the rice on to cook.
+Fry the onion and garlic in oil with a spoonful of curry powder for 3 minutes.
+Add the tomatoes and chickpeas, simmer for 10 minutes and add the spinach at the end.
+Serve with rice.
+Pumpkin cream soup
+Fry the onion in oil for 3 minutes.
+Add the diced pumpkin and potatoes, add water to just above the vegetables and simmer for 20 minutes.
+Blend until smooth, season with salt and serve with sour cream and seeds.
+Pasta with tuna and tomatoes
+Cook the pasta according to the packet instructions.
+Fry the garlic in oil for 1 minute, add the tomatoes and simmer for 7 minutes.
+Add the tuna, heat through and toss with the pasta.
+Chicken with couscous and vegetables
+Pour 90 ml of boiling water over the couscous and leave covered for 5 minutes.
+Dice the chicken and vegetables, fry the chicken in oil for 6 minutes, add the vegetables and fry for another 5.
+Mix with the couscous and drizzle with lemon juice.
+Bean soup with vegetables
+Fry the onion and carrot in oil for 5 minutes.
+Add the diced potatoes, tomatoes and 400 ml of water and simmer for 15 minutes.
+Add the beans, simmer for another 5 minutes and season with salt.
+Beef braised with potatoes
+Cut the beef into pieces, cover with water and simmer covered for 60 minutes.
+Add the potatoes, carrot and onion in large chunks, plus the tomatoes and salt.
+Simmer for another 25 minutes until the potatoes are soft.
+Greek salad with chicken
+Cut the vegetables and chicken into large pieces.
+Add the diced feta.
+Dress with oil and season with salt and pepper.
+Vinegret beetroot salad with beans
+Finely dice the beetroot, potatoes, carrot and cucumber.
+First mix the beetroot with the oil so it doesn't stain everything else, then add the rest and the beans.
+Season with salt and mix.
+Baked pollock with vegetables
+Slice the zucchini, tomato and onion into rounds, lay them in a baking dish and drizzle with oil.
+Place the fish on top, season with salt and drizzle with lemon juice.
+Oven-baked mackerel with potatoes
+Cut the potatoes into wedges and bake for 10 minutes at 200 °C.
+Place the mackerel next to them, season with salt and drizzle with lemon juice.
+Bake for another 20 minutes and sprinkle with herbs.
+Chicken and broccoli in yogurt sauce
+Cut up the chicken and fry it in a dry non-stick pan for 7 minutes.
+Add the broccoli and 50 ml of water and simmer covered for 5 minutes.
+Take off the heat and stir in the yogurt with garlic and grated cheese.
+Turkey with cauliflower
+Break the cauliflower into florets and cut the turkey into pieces.
+Place in a baking dish, drizzle with oil and season with salt.
+Bake for 20 minutes at 200 °C, sprinkle with cheese and bake for another 5.
+Tofu with vegetables and rice
+Fry the diced tofu in oil until golden, 5 minutes.
+Add the vegetables cut into strips, stir-fry over high heat for 4 minutes and pour in the soy sauce.
+Eggplants with ground beef
+Dice the eggplant.
+Fry the ground meat with the onion and garlic for 7 minutes, then add the eggplant and tomatoes.
+Simmer covered for 20 minutes and sprinkle with grated cheese.
+Shrimp with zucchini and garlic
+Cut the zucchini into half-moons and fry in oil with the garlic for 5 minutes.
+Add the shrimp and heat through for 2 minutes.
+Drizzle with lemon juice.
+Cod with cauliflower mash
+Boil the cauliflower in salted water for 10 minutes.
+Bake the cod for 15 minutes at 200 °C or steam it.
+Blend the cauliflower with the milk and butter and serve with the fish and herbs.
+Oven-baked chicken thighs with sweet potato
+Roughly chop the sweet potato, pepper and onion and place them in a baking dish with the chicken.
+Drizzle with oil, season with salt and add the paprika.
+Bake for 35 minutes at 200 °C.
+Lentil patties
+Mash the lentils and add the grated carrot, finely chopped onion, egg and flour.
+Shape 4 patties and fry them in oil for 4 minutes on each side.
+Serve with yogurt.
+Zucchini fritters with feta
+Grate the zucchini, salt it and squeeze out the liquid after 5 minutes.
+Mix with the egg, flour and crumbled feta.
+Fry the fritters in oil for 3 minutes on each side and serve with yogurt.
+Warm salmon and quinoa salad
+Bake the salmon for 12 minutes at 200 °C and flake it with a fork.
+Mix the quinoa, spinach, cucumber and fish and dress with oil and lemon juice.
+Beef with broccoli and rice
+Cut the beef into thin strips and fry over high heat for 3 minutes.
+Add the broccoli, garlic and soy sauce and fry for 4 minutes.
+Zucchini stuffed with turkey
+Halve the zucchini lengthways and scoop out the middle with a spoon.
+Grind the turkey with the onion, mix with the zucchini flesh and diced tomato, and season with salt.
+Fill the zucchini, sprinkle with cheese and bake for 30 minutes at 190 °C.
+Pollock fish cakes with cabbage salad
+Grind the fish with the onion and soaked bread, then add the egg and salt.
+Shape 4 fish cakes and bake them on oiled baking paper for 20 minutes at 200 °C.
+Shred the cabbage and knead it with salt and lemon juice.
+Chicken and mushrooms in sour cream with buckwheat
+Put the buckwheat on to cook.
+Fry the chicken pieces for 5 minutes, add the onion and mushrooms and fry for another 7.
+Pour in the sour cream and 50 ml of water, simmer for 5 minutes and serve with the buckwheat.
+Bean and chicken burrito
+Mash the beans with a fork and chop the chicken and tomato.
+Lay the beans, chicken, corn, tomato and lettuce on the tortilla and drizzle with yogurt.
+Fold it into a parcel and warm it in a dry pan for a minute on each side.
+Roast pumpkin with feta and chickpeas
+Dice the pumpkin, mix with the chickpeas and oil and season with salt.
+Bake for 30 minutes at 200 °C.
+Arrange on the spinach and crumble the feta on top.
+Turkey patties with green peas
+Grind the turkey with the onion, add the egg and salt and shape 3 patties.
+Fry in oil for 2 minutes on each side, then cover and cook over low heat for 10 minutes.
+Boil the peas for 5 minutes and serve with the patties.
+Vegetable stew with chicken
+Dice the chicken and vegetables.
+Fry the chicken with the onion in a dry non-stick pan for 7 minutes.
+Add the eggplant, zucchini, pepper and tomatoes, season with salt and simmer covered for 20 minutes.
+Kefir with berries and chia
+Mix the kefir with the berries and chia.
+Leave for 10 minutes for the chia to swell.
+Herbed cottage cheese spread with cucumber
+Mix the cottage cheese with the yogurt, chopped herbs and garlic, and season with salt.
+Serve with cucumber sticks.
+Apple with cheese
+Slice the apple and cheese.
+Nut, seed and raisin mix
+Measure a portion into a small jar so you don't eat straight from the pack.
+Date and oat bars
+This is one serving; it's handy to make a week's worth at once by multiplying everything by 5.
+Blend the dates and mix them with the oats and peanut butter.
+Press into a tin in a 1.5 cm layer, refrigerate for an hour and cut into bars.
+Cucumber boats with tuna
+Halve the cucumbers lengthways and scoop out the seeds.
+Mix the tuna with the yogurt and herbs and fill the cucumbers.
+Banana protein ice cream
+Slice the banana and freeze it in advance.
+Blend the frozen banana with the yogurt and protein into a thick cream.
+Carrot sticks with hummus
+Cut the carrots into sticks.
+Crispbread with egg salad
+Hard-boil the eggs for 9 minutes, let them cool and chop finely.
+Mix with the yogurt and herbs, season with salt and spread on the crispbread.
+Crispy oven-roasted chickpeas
+Pat the chickpeas dry with a towel and toss with the oil, salt and paprika.
+Bake for 30 minutes at 200 °C, shaking the tray every 10 minutes.
+Banana with peanut butter
+Halve the banana lengthways and spread with the peanut butter.
+Cottage cheese and berry shake
+Blend everything until smooth.
+Dark chocolate with almonds
+Break off a portion of 4 squares and add a handful of almonds.
+Pear baked with cottage cheese
+Halve the pear and remove the core.
+Fill with cottage cheese and drizzle with honey.
+Cabbage salad with carrot and apple
+Shred the cabbage and knead it with salt.
+Add the grated carrot and the apple cut into matchsticks.
+Dress with oil and lemon juice.
+milk
+gluten
+eggs
+nuts
+peanuts
+fish
+shellfish
+sesame
+soy
+luteal
+follicular
+# New design strings (#246)
+Previous week
+Next week
+e.g. 2,000 IU
+Days to take
+Change weight and reps
+To meal
+Add your own
+Last 3 months
+Last year
+All years
+Show all
+Take with pose guide
+Days
+Mo
+Tu
+We
+Th
+Fr
+Sa
+Su
+Interval timer
+Loading workouts…
+‹ Guide
+Which cards to show on the “Today” screen.
+Strength · log a past workout
++ Round
+Free workout without a plan
+So weights on different machines don’t get mixed up in your progress.
+To my recipes
+Add to diary
+Cooked weight
+· optional
