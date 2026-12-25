@@ -34,7 +34,7 @@ export function strengthOverviewRow(group,{latest,change,selected,inProgram}){
 
 export function strengthOverviewEmpty({hasHistory,onlyProgram}){
   const title=hasHistory?onlyProgram?'Упражнения программы пока не делались':'Ничего не нашлось':'Силовых тренировок пока нет';
-  return `<div class="empty ux-strength-empty"><strong>${esc(tr(title))}</strong>${hasHistory?'':`<p>${esc(tr('Рабочие веса, расчётная сила и рекорды появятся после записей с подходами.'))}</p>`}</div>`;
+  return `<div class="empty ux-strength-empty${hasHistory?'':' is-new'}"><strong>${esc(tr(title))}</strong>${hasHistory?'':`<p>${esc(tr('Рабочие веса, расчётная сила и рекорды появятся после записей с подходами.'))}</p>`}</div>`;
 }
 
 const sortLabels={
