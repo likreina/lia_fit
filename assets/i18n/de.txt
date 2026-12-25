@@ -384,7 +384,6 @@ Name
 Zyklusverlauf
 Ausgangsdaten
 Ausgangsdaten sind schon vorhanden — erste Messung {0}{1}
-Quellcode
 Bilanz
 Bilanz
 Bilanz & Ziele
@@ -1366,10 +1365,10 @@ pausiert
 Die Übersicht gilt für die gewählten Daten, ohne Daten — für die letzten 4 Wochen.
 Zyklusdaten sind
 verschlüsselt
-: Sie gelangen nur mit deinem GitHub-Schlüssel auf andere Geräte, niemand sonst sieht sie.
+: Sie gelangen nur mit deinem Zugangsschlüssel auf andere Geräte, niemand sonst sieht sie.
 Die Liste ist
 verschlüsselt
-und nur auf Geräten mit deinem GitHub-Schlüssel verfügbar.
+und nur auf Geräten mit deinem Zugangsschlüssel verfügbar.
 Deine Auswahl ist
 , Eiweiß an {0} von {1} Tagen
 , Wasser an {0} von {1} Tagen
@@ -2180,7 +2179,7 @@ Programm „{0}“ gelöscht. Trainings bleiben im Tagebuch
 Offline-Einträge warten auf dem Gerät
 Rezeptideen, die in den Rest passen
 Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.
-Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein. Dafür braucht es derzeit einen GitHub-Schlüssel.
+Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein.
 , mit Ersatz
 3 × 10 mit 40
 {0} → {1} Wdh.
@@ -2495,6 +2494,27 @@ Unterstützend
 Dein ganzer Sport in einer App
 Wähle eine Sportart
 Wähle deinen Sport
+−1,8 kg
+Menü
+Was das Tagebuch kann
+Für wen es ist
+Keine Installation und keine Registrierung nötig.
+Brauche ich ein Konto?
+Öffne das Demo-Tagebuch mit Beispielen.
+Beispiel →
+Zwei Zeiträume nebeneinander und persönliche Rekorde bei jeder Übung.
+Sätze per Hand oder per Sprache eintragen. Den Trainerplan aus Excel, PDF oder Foto.
+Befinden, Zykluskalender und Tipps, die deine Einschränkungen berücksichtigen.
+Lebensmittel nach Name oder Barcode, Kalorien, Eiweiß, Fett, Kohlenhydrate und Wasser.
+zuletzt
+Passt zum Rest
+Vor dem Training Plan und letzte Gewichte, danach ein Bericht für den Trainer.
+Übungstechnik und Muskeln, die lange nicht belastet wurden.
+Fotos und Maße neben Ernährung und Training.
+Keine Installation nötig. Auf dem iPhone: „Teilen“ → „Zum Home-Bildschirm“.
+Du hast ein Programm vom Trainer? Lade es hoch.
+Veränderungen siehst du, sobald es vergleichbare Trainings gibt.
+60 kg × 15 · +137 % in 3 Monaten
 Ausgewählt:
 Ganzkörper-Ausdauer.
 Ski alpin
@@ -3583,7 +3603,7 @@ Kraft im Schnitt{0}
 Falls das Neuladen nicht geholfen hat
 Das Tagebuch konnte nicht geöffnet werden
 Seite neu laden
-Öffne das Tagebuch in einem anderen Browser oder melde das Problem auf der Seite des Quellcodes.
+Öffne das Tagebuch in einem anderen Browser.
 Die App wurde nicht vollständig geladen. Deine Einträge sind sicher: Sie liegen auf diesem Gerät.
 Kopie der Daten herunterladen
 1 Kurzhantel

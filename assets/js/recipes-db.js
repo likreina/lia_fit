@@ -2,6 +2,8 @@
 // поэтому калории и БЖУ считаются тем же способом, что и весь дневник (recipeTotals).
 // Фото — assets/img/recipes/<id>.webp, свободные лицензии Wikimedia Commons; авторы — в RECIPE_CREDITS (recipe-credits.js).
 // m — приёмы пищи: b завтрак, l обед, d ужин, s перекус. t — минут на готовку. tags: hp — много белка, veg — без мяса и рыбы.
+import {saved, mergeRecipes} from './content-items.js';
+
 export const RECIPES = [
   // ---------- завтраки ----------
   {id: 'oat-banana', n: 'Овсянка с бананом и арахисовой пастой', m: 'b', t: 10, tags: ['veg'],
@@ -315,5 +317,9 @@ export const RECIPES = [
     i: [['Капуста белокочанная', 150], ['Морковь', 50], ['Яблоко', 80], ['Масло оливковое', 5], ['Лимон', 10]],
     s: ['Нашинкуй капусту и помни её с солью.', 'Добавь тёртую морковь и яблоко соломкой.', 'Заправь маслом и лимонным соком.']},
 ];
+
+// копия встроенного списка для админки и наложение записей из неё
+export const BASE_RECIPES = [...RECIPES];
+mergeRecipes(RECIPES, saved('recipe'));
 
 export const MEAL_CODE = {breakfast: 'b', lunch: 'l', dinner: 'd', snack: 's'};

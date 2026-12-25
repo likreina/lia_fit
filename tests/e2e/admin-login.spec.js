@@ -40,3 +40,13 @@ test('ответ проверки уходит в Supabase; отказ капч�
   expect(bodies[0].gotrue_meta_security).toEqual({captcha_token: 'tok-1'});
   expect(await page.evaluate(() => window.__resets)).toBe(1);
 });
+
+test('до входа нет кнопки «Выйти» и ошибок в консоли, у страницы свой значок', async ({page}) => {
+  const errors = [];
+  page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', e => errors.push(e.message));
+  await open(page, 'ok', {});
+  await expect(page.locator('#out')).toBeHidden();
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', /icons\/icon\.svg/);
+  expect(errors).toEqual([]);
+});

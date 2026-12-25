@@ -514,7 +514,7 @@ function recordLine(e,h,selected) {
   const useE1=e1>0&&(isAssistW(e)||e1>=top);
   const weight=useE1?0:recordValue(e,h,selected)||(e1>0?top:0);
   if(!useE1&&!weight)return '';
-  const value=useE1?`≈1ПМ ${fmt(Math.round(e1*10)/10)} ${tr('кг')}`:`${fmt(weight)} ${tr('кг')}`;
+  const value=useE1?t('≈1ПМ {0} кг',fmt(Math.round(e1*10)/10)):`${fmt(weight)} ${tr('кг')}`;
   return `<p class="lv-ref lv-ref-record">${uxIcon('cup')}<span><span class="lv-k">${ue('record')}:</span> <b translate="no">${esc(value)}</b></span></p>`;
 }
 const spaced=text=>String(text).replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1 × ');
@@ -1028,7 +1028,7 @@ function commitFinish(lease) {
     location.hash='journal';
   }
   C.onLocal();
-  C.receipt(t('Тренировка сохранена · {0} мин',mins),{label:tr('Поделиться'),fn:()=>getLang()==='ru'&&C.shareWorkout?C.shareWorkout(w.id):shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
+  C.receipt(t('Тренировка сохранена · {0} мин',mins).replace(/(\d) (?=\S+$)/,'$1\u00a0'),{label:tr('Поделиться'),fn:()=>getLang()==='ru'&&C.shareWorkout?C.shareWorkout(w.id):shareWorkout(w,C.W(),C.flash,C.ton?C.ton(w):0)});
   if(prog&&(C.programCompletionReceipt||C.progDone)){
     try{(C.programCompletionReceipt||C.progDone)(prog,w);}catch{C.flash(tr('Тренировка сохранена. Проверь программу — обновить её не удалось.'));}
   }

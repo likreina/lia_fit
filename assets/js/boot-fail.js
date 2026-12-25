@@ -58,7 +58,7 @@
       + '#bootfail button{width:100%;max-width:360px;min-height:48px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font:600 15px Inter,system-ui,sans-serif}#bootfail button.go{border-color:#d62d20;background:#d62d20;color:#ffffff}');
     const box = el('main', ''); box.id = 'bootfail'; box.setAttribute('role', 'alert');
     const tip = el('div', '');
-    tip.append(el('b', 'Если обновление не помогло'), el('p', 'Открой дневник в другом браузере или сообщи о проблеме на странице исходного кода.'));
+    tip.append(el('b', 'Если обновление не помогло'), el('p', 'Открой дневник в другом браузере.'));
     const reload = el('button', 'Обновить страницу', 'go'), copy = el('button', 'Скачать копию данных');
     reload.type = copy.type = 'button';
     reload.onclick = () => location.reload();

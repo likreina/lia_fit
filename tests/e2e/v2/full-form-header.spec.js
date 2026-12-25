@@ -127,6 +127,20 @@ test('UX-02 · запись бега: кнопка × подтверждает �
   expect(repo.puts).toHaveLength(0);
 });
 
+test('UX-02 · «Выйти» срабатывает, даже если окно открыли сразу после «Остаться»',async({page,errors})=>{
+  await page.goto('/app/?demo#other');
+  await page.locator('#aform #a_min').fill('42');
+  await page.locator('#sectionHead #routeBack').click();
+  const leave=page.locator('#leave');
+  await expect(leave).toBeVisible();
+  // Второй показ до того, как браузер доставил событие close от первого.
+  await page.evaluate(()=>{document.querySelector('#leave [value=stay]').click();document.querySelector('#sectionHead #routeBack').click();});
+  await expect(leave).toBeVisible();
+  await leave.locator('[value=leave]').click();
+  await expect(page).toHaveURL(/#journal$/);
+  expect(errors).toEqual([]);
+});
+
 test('UX-02 · отмена правки бега после смены интенсивности не меняет запись',async({page,repo,errors})=>{
   const run={id:'qa-a1',date:'2026-12-10',type:'run',min:30,km:5,lvl:'mid'};
   repo.data.profile.acts=[run];
