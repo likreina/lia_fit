@@ -870,7 +870,7 @@ export function renderTimer() {
     // название нужно, только когда уже открыто другое упражнение
     displayText($('#lv_rest_owner'),st.rest?.name&&st.rest.name!==st.entry?.ex?tr(st.rest.name):'');
     const total=S.restFor||restLen(), own=st.rest?.key&&fallback(pref('restByVariant',st.rest.key),parseRestPreferences()[st.rest.key]);
-    $('#lv_rbar').style.width=Math.max(0,Math.min(100,left/total*100))+'%';
+    $('#lv_rbar').style.width=Math.max(0,Math.min(100,(total-left)/total*100))+'%';
     displayText($('#lv_rof'),t('из {0}',mmss(total).padStart(5,'0'))+(own===total?' · '+tr('настроено для этого упражнения'):''));
     const remember=$('#lv_rremember');
     remember.hidden=!(st.rest?.key&&st.rest.changed&&!st.rest.remembered);

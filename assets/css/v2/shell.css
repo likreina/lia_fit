@@ -150,7 +150,8 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
   html.kbopen #dock .tabs { visibility:visible; }
   .rail { flex-direction:column; min-height:100%; gap:8px; }
   .rail > a[aria-current=page] { color:var(--ink); background:var(--card2); border-color:transparent; font-weight:600; }
-  .rail > a[aria-current=page] .ti { color:var(--acc-ink); }
+  .rail > a[aria-current=page] .ti { color:inherit; }
+  .rail > a[data-grp=progress] .ti { color:var(--acc-ink); }
   .rail > a { flex:none; flex-direction:row; gap:12px; padding:0 16px; justify-content:start; font-size:var(--nav-label); color:var(--ink); }
   .rail .sbrand { display:flex; }
   .rail .sfoot { display:flex; flex-direction:column; margin-top:auto; border-top:1px solid var(--line); padding-top:12px; }
@@ -658,6 +659,12 @@ html[data-tab=progress] #bento .today-weekbar-title { font-size:var(--fs-17); }
 #ovtoday .today-table td b { font-weight:600; }
 #ovtoday .today-table small, #ovtoday .today-table .today-adv { margin-block-start:2px; font-size:var(--fs-13); font-weight:400; }
 #ovtoday .today-table tbody tr:last-child td { border-bottom:0; }
+@media (min-width:1024px) {
+  #ovtoday .today-table :is(th,td):nth-child(2) { width:1%; padding-inline:0 16px; }
+  #ovtoday .today-table .today-adv { width:190px; }
+  html[data-tab] #appView #main > .band #ovtoday .today-table td.today-adv { font-size:var(--fs-13); }
+  #ovtoday .today-table th.today-adv { font-size:var(--fs-12); font-weight:600; }
+}
 #ovtoday .today-plan-open { margin:-8px 0 4px; min-height:44px; color:var(--mute); font-size:var(--fs-13); font-weight:400; text-decoration:none; }
 #ovtoday .today-plan-open::after { content:none; }
 #ovtoday .today-links { gap:4px 20px; margin-block-start:var(--s1); }
@@ -898,7 +905,7 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 #historyReview .history-review-options label { display:flex; align-items:center; gap:var(--s1,8px); min-height:var(--tap,44px); }
 #historyReviewBody > .acts { display:flex; flex-direction:column-reverse; align-items:stretch; gap:var(--s0,4px); }
 #historyReviewBody > .acts button { min-height:var(--tap,44px); }
-#historyReviewBody > .acts [data-history=close] { border-color:transparent; background:none; color:var(--link); }
+#historyReviewBody > .acts [data-history=close] { border-color:transparent; background:none; color:var(--act); }
 #historyReview .history-review-groups button { border-color:var(--line); }
 
 /* Первый запуск и скелетон «Сегодня». */

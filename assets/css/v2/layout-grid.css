@@ -134,6 +134,8 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #appView .bgrid > .bba > .bbat > li { align-content:center; padding:var(--s1) 12px; }
 }
 @media (max-width:1023px) { #appView #overview-analytics > :is(.pvo-left,.pvo-side) { display:contents; }
+  /* одна колонка: растянутые на две карточки не должны заводить вторую */
+  #appView #overview-analytics > *, #appView #overview-analytics > :is(.pvo-left,.pvo-side) > * { grid-column:1; }
   #appView #overview-analytics .pvo-trends { order:1; } #appView #overview-analytics .brecs { order:2; } #appView #overview-analytics .ovgoals { order:3; } #appView #overview-analytics .pvo-share { margin:0; } }
 
 /* Заголовок и действие под ним не слипаются. */

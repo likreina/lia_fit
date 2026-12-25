@@ -413,6 +413,9 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
   #lv .ux04 .lv-rest-row .lvrsel { justify-content:flex-start; }
 }
 #lv .ux04 .lvs thead th:first-child { padding-inline-start:0; }
+#lv .ux04 .lvs thead th.lv-table-ref { line-height:16px; }
+#lv .ux04 .lvrest #lv_rv { margin:0; }
+@media (max-width:899px) { #lv .ux04 .lv-guides > .lvhow { margin-block:-8px; } }
 
 /* Окна тренировки по макетам 29:89 и 29:178: на компьютере по центру, на телефоне шторкой снизу. */
 #lv .ux04 .lv-entry:not(.lv-popup) .lv-entry-head { display:none; }

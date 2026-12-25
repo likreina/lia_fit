@@ -17,7 +17,7 @@ html[data-tab] #appView #main > .band :is(h2,h3):not(.sr) { font-family:var(--te
 html[data-tab] #appView #main > .band :is(.ovpt,#pghh,#pgnh,#jpname,#gp-pg-demo,.pg-top h3,#detail > h2,#mdetail > h3,#mdetail .mhead > h3) { font-size:var(--fs-20); line-height:28px; }
 /* Дата в ленте журнала и цифры таблиц показателей. */
 html[data-tab] #appView #main > .band :is(.journal-row-day,.adapt > div > b,#fnorm b) { font-size:var(--fs-20); font-weight:600; line-height:28px; }
-html[data-tab] #appView #main > .band :is(h3 > a,h3 > span:not(.note,.sr),.ovpt > span) { font-size:var(--fs-17); font-weight:inherit; line-height:inherit; }
+html[data-tab] #appView #main > .band :is(h3 > a,h3 > span:not(.note,.sr),.ovpt:not(.today-plan-day) > span) { font-size:var(--fs-17); font-weight:inherit; line-height:inherit; }
 /* Группы внутри списка и карточки. */
 html[data-tab] #appView #main > .band :is(.journal-period > h3,.fmt h3) { font-size:var(--fs-15); line-height:22px; }
 html[data-tab] #appView #main > .band .journal-period.journal-week > h3 > span:not(.note,.sr) { font-size:var(--fs-14); line-height:20px; }

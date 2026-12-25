@@ -57,7 +57,7 @@ button:focus-visible,.btn:focus-within:has(:focus-visible),input:focus-visible,s
 .ghost{background:transparent;border-color:var(--ink)}
 .ghost:is(.icon,#todayMore){border-color:var(--line)}
 /* тихая кнопка «Отмена»/«Закрыть»: красный текст без рамки */
-button.quiet{background:transparent;border-color:transparent;color:var(--link)}
+button.quiet{background:transparent;border-color:transparent;color:var(--act)}
 header .ghost,header .icon{color:#f1f4ee;border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.05)}
 .icon{flex:none;width:44px;padding:0;font-size:18px}
 button.danger,button.danger:hover{background:transparent;border-color:transparent;color:var(--err)}
@@ -252,7 +252,7 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;borde
   .seg button{font-size:13px;padding:0 2px;white-space:nowrap}
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.stats>div>span{font-size:11px;line-height:1.3;display:block}
   .dfoot .acts{flex-direction:column-reverse;width:100%}.dfoot .primary{min-height:50px}
-  .dfoot button[data-close]{border-color:transparent;background:none;color:var(--link)}
+  .dfoot button[data-close]{border-color:transparent;background:none;color:var(--act)}
 }
 @media(max-width:600px){table{font-size:13px}.bform{grid-template-columns:repeat(2,minmax(0,1fr))}.jbar label.f{width:calc(50% - 7px)}.jbar .note{margin:0;width:100%}.panel{padding:16px;border-radius:20px}}
 
@@ -1315,8 +1315,8 @@ body:has(.lvmini:not([hidden])) #add{display:none}
 .rcl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .rcl li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:var(--rs);padding:10px 12px}
 .rcl small{display:block;color:var(--mute);margin-top:2px}
-.rctop{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
-@media(max-width:560px){.rctop{grid-template-columns:1fr 1fr}.rctop .rcwide{grid-column:1/-1}}
+.rctop{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.rctop .rcwide{grid-column:1/-1}
 .rcrows{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:6px}
 .rcrow{display:grid;grid-template-columns:minmax(0,1fr) 72px 96px 40px;gap:6px;align-items:center}
 .rcrow input{min-height:44px;min-width:0}
@@ -1739,11 +1739,11 @@ body[data-gym="0"] .str{display:none!important}
 .onbstep{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;color:var(--mute)}
 .onbstep i{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.onbstep i b{display:block;height:100%;background:var(--acc)}
 .onbq{margin:0 0 4px;font-size:22px}
-.onbspg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.onbsp{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 14px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);color:var(--ink);font:500 15px var(--text)}
-.onbsp i{opacity:0;color:var(--acc);font-style:normal}
-.onbsp[aria-pressed=true]{border-color:var(--acc);background:color-mix(in oklab,var(--acc) 10%,var(--card))}
-.onbsp[aria-pressed=true] i{opacity:1}
+.onbspg{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.onbsp{display:inline-flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:600 15px var(--text)}
+.onbsp i{display:none;font-style:normal}
+.onbsp[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.onbsp[aria-pressed=true] i{display:inline}
 .ctxs select{max-width:44vw;text-overflow:ellipsis}
 
 /* ---------- А4: самочувствие (общий дневник) и переключатель ---------- */
@@ -2057,7 +2057,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--acc);box-s
 .wmood .wsc .chip[aria-pressed="true"]{border-color:var(--line);background:var(--card);color:var(--ink);font-weight:700}
 .well-actions{display:grid;gap:8px;margin-top:16px}
 .well-actions button{min-height:48px}
-.well-actions [data-wcancel]{border-color:transparent;background:none;color:var(--link)}
+.well-actions [data-wcancel]{border-color:transparent;background:none;color:var(--act)}
 @media(max-width:767px){.wmood dialog{margin:auto 0 0;width:100%;border-radius:16px 16px 0 0}}
 .wmdots{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
 .wmdots li{aspect-ratio:1;border-radius:4px;background:var(--card2);border:1px solid var(--line)}

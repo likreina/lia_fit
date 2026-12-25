@@ -665,9 +665,9 @@
 #rdv .rdseg button[aria-pressed=true] { background:var(--card); }
 #rdv .dfoot .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); width:100%; }
 #rdv .dfoot .acts button { width:100%; min-height:var(--tap,44px); }
-#rdv #rd_save { order:-1; border:0; background:none; color:var(--link); text-align:start; }
+#rdv #rd_save { order:-1; border:0; background:none; color:var(--act); text-align:start; }
 #rdv #rd_add { order:0; }
-#rdv #rd_close { order:1; border:0; background:none; color:var(--link); }
+#rdv #rd_close { order:1; border:0; background:none; color:var(--act); }
 #rdv .rdi li { flex-direction:column; gap:0; padding:var(--s1,8px) 0; }
 #rdv .rdi li b { color:var(--mute); font-size:var(--caption); font-weight:400; }
 
@@ -679,7 +679,7 @@
 #bv #bmore summary::-webkit-details-marker { display:none; }
 #bv #bmore summary::after { content:"›"; color:var(--mute); }
 #bv #bmore[open] summary::after { content:"⌃"; }
-#bv #bcancel { border-color:transparent; background:none; color:var(--link); }
+#bv #bcancel { border-color:transparent; background:none; color:var(--act); }
 
 /* «Попап · Новая добавка»: дни чипами с галочкой, кнопки во всю ширину. */
 #sp_editor #sp_t button { text-transform:capitalize; }
@@ -695,7 +695,7 @@
 @media (max-width:599px) {
   #sp_editor .spform .acts { display:flex; flex-direction:column-reverse; gap:var(--s0,4px); }
   #sp_editor .spform .acts button { width:100%; }
-  #sp_editor #sp_cancel { border-color:transparent; background:none; color:var(--link); }
+  #sp_editor #sp_cancel { border-color:transparent; background:none; color:var(--act); }
 }
 
 /* «Попап · Новый рецепт»: заполненные продукты строками, итог «На порцию», «+ Продукт» ссылкой. */
@@ -706,16 +706,16 @@
 #rcv .rcsum b { font-weight:600; }
 #rcv .rcsum small, #rcv .rctot small { color:var(--mute); font-size:var(--fs-13); font-weight:400; }
 #rcv #rc_il { color:var(--mute); font-size:var(--fs-13); text-transform:uppercase; }
-#rcv #rc_add { justify-self:start; align-self:flex-start; padding-inline:0; border-color:transparent; background:none; color:var(--link); }
+#rcv #rc_add { justify-self:start; align-self:flex-start; padding-inline:0; border-color:transparent; background:none; color:var(--act); }
 #rcv .rctot small { display:block; margin-top:var(--s0,4px); }
 #rcv .rcper { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s1,8px); }
 #rcv .rcper > span { color:var(--mute); }
-#rcv #rc_cancel { border-color:transparent; background:none; color:var(--link); }
+#rcv #rc_cancel { border-color:transparent; background:none; color:var(--act); }
 
 /* «Попап · Новая тренировка»: «свернуть» справа, мягкие чипы прочих видов, выбранный вид под чертой. */
 #spkv .spkmore > summary { display:flex; justify-content:space-between; list-style:none; }
 #spkv .spkmore > summary::-webkit-details-marker { display:none; }
-#spkv .spkmore > summary::after { content:"развернуть"; color:var(--link); text-transform:none; }
+#spkv .spkmore > summary::after { content:"развернуть"; color:var(--act); text-transform:none; }
 #spkv .spkmore[open] > summary::after { content:"свернуть"; }
 #spkv #spk_sel { margin-top:var(--s2,12px); padding-top:var(--s2,12px); border-top:1px solid var(--line); color:var(--ink); }
 #spkv #spk_sel b { display:block; }
@@ -726,8 +726,8 @@
 #mv #mvt::before { content:attr(data-kicker); display:block; color:var(--ink); font-size:var(--fs-20); font-weight:600; }
 #mv .mrows:not(.all) .zero { display:none; }
 #mv .mrows.all .mv-all { display:none; }
-#mv .mv-all { grid-column:1 / -1; justify-self:start; min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--link); }
-#mv :is(#mreset,#mcancel), #mcv #mccancel { border-color:transparent; background:none; color:var(--link); }
+#mv .mv-all { grid-column:1 / -1; justify-self:start; min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--act); }
+#mv :is(#mreset,#mcancel), #mcv #mccancel { border-color:transparent; background:none; color:var(--act); }
 #mcv .mcgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
 /* «Попап · Самочувствие», «Синхронизация», «Настроить Сегодня» по макетам. */
@@ -743,7 +743,7 @@
   #sv .dlg > .acts button, #todayPrefs .today-prefs-form .acts button { width:100%; }
 }
 #sv #tkdel { border-color:transparent; background:none; color:var(--err); }
-#sv #tkc, #todayPrefs .acts .quiet { border-color:transparent; background:none; color:var(--link); }
+#sv #tkc, #todayPrefs .acts .quiet { border-color:transparent; background:none; color:var(--act); }
 /* Настроение — тем же переключателем, что сон, энергия, мышцы и стресс. */
 
 /* «Попап · Настрой дневник»: переключатели, три поля в ряд, «Позже» ссылкой. */
@@ -751,7 +751,7 @@
 #onbv :is(#onb_sex,#onb_goal) .chip { justify-content:center; min-height:var(--tap,44px); padding-inline:var(--s0,4px); border:0; border-radius:var(--r); background:none; color:var(--ink); }
 #onbv :is(#onb_sex,#onb_goal) .chip[aria-pressed=true] { background:var(--card); }
 #onbv :is(#onb_sex,#onb_goal) .chip::before { display:none; }
-#onbv :is(#onb_later,#onb_later1) { border-color:transparent; background:none; color:var(--link); }
+#onbv :is(#onb_later,#onb_later1) { border-color:transparent; background:none; color:var(--act); }
 @media (max-width:599px) {
   #onbv .dfoot { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
   #onbv .dfoot .acts { order:-1; }
@@ -765,10 +765,10 @@
 #iev .ieoptions summary::-webkit-details-marker { display:none; }
 #iev .ieoptions summary::after { content:"›"; color:var(--mute); }
 #iev .ielinks { display:flex; flex-direction:column; align-items:flex-start; border-top:1px solid var(--line); padding-top:var(--s1,8px); }
-#iev .ielinks button { min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--link); text-decoration:none; }
-#djv #dj_lbl { border-color:transparent; background:none; color:var(--link); }
+#iev .ielinks button { min-height:var(--tap,44px); padding-inline:0; border-color:transparent; background:none; color:var(--act); text-decoration:none; }
+#djv #dj_lbl { border-color:transparent; background:none; color:var(--act); }
 #djv .pgdrop { display:flex; flex-direction:column; align-items:center; text-align:center; }
-#iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { border-color:transparent; background:none; color:var(--link); }
+#iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { border-color:transparent; background:none; color:var(--act); }
 @media (max-width:599px) {
   #iev .iefoot, #pnv .acts, #djv .dfoot .acts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
   #iev .iefoot button, #pnv .acts button, #djv .dfoot .acts button { width:100%; }
@@ -786,7 +786,7 @@
 #bypr .bylist li { display:flex; flex-direction:column; padding-block:var(--s1,8px); border-bottom:1px solid var(--line); }
 #bypr .byacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s1,8px); margin-top:var(--s2,12px); }
 #bypr .byacts button { min-height:var(--tap,44px); }
-#bypr .byfree { border-color:transparent; background:none; color:var(--link); }
+#bypr .byfree { border-color:transparent; background:none; color:var(--act); }
 
 /* «Попап · Период журнала». */
 .jpick { display:flex; flex-direction:column; gap:var(--s2,12px); margin-block:var(--s1,8px); }
@@ -794,7 +794,7 @@
 .jpick .jpmode button { min-width:0; min-height:var(--tap,44px); padding:0 var(--s0,4px); border:0; border-radius:var(--r); background:none; color:var(--ink); }
 .jpick .jpmode button[aria-pressed=true] { background:var(--card); font-weight:600; }
 .jpick .jpyear { display:flex; align-items:center; justify-content:space-between; }
-.jpick .jpyear button { min-width:var(--tap,44px); min-height:var(--tap,44px); border-color:transparent; background:none; color:var(--link); }
+.jpick .jpyear button { min-width:var(--tap,44px); min-height:var(--tap,44px); border-color:transparent; background:none; color:var(--act); }
 .jpick .jpyear button:disabled { color:var(--mute); }
 .jpick .jpgrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s1,8px); }
 .jpick .jpgrid button { min-width:0; min-height:var(--tap,44px); padding:0 var(--s0,4px); border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--ink); font-weight:600; }
@@ -803,7 +803,7 @@
 .jsumbox:not(.jp-custom) .jbar .f { display:none; }
 .jpacts { display:none; }
 #journalPeriodSheet .jpacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
-#journalPeriodSheet #jpcancel { border-color:transparent; background:none; color:var(--link); }
+#journalPeriodSheet #jpcancel { border-color:transparent; background:none; color:var(--act); }
 
 /* «Цикл»: на телефоне кнопки друг под другом, без переноса в две строки. */
 @media (max-width:479px) { #tab-cycle .cyacts { grid-template-columns:minmax(0,1fr); } }
@@ -844,3 +844,31 @@
   #spkv .spkact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
   #spkv .spkact button { width:100%; min-height:48px; margin:0; }
 }
+
+/* «Подробнее о самочувствии» по макету 32:67. */
+#well-scales #well-title { padding-inline-end:40px; }
+#well-scales .wsx { position:absolute; inset-block-start:12px; inset-inline-end:8px; width:44px; height:44px; min-height:44px; padding:0; border:0; background:none; color:var(--mute); font-size:var(--fs-28); font-weight:300; line-height:1; }
+#well-scales .wsc { margin-block-start:12px; }
+#well-scales .wsc > span { display:block; margin-block-end:4px; font-weight:600; font-size:var(--fs-13); }
+#well-scales .wsc :is(.chips,.wseg,[role=group]) { margin-block:0; }
+#well-scales .wsmood .chips { display:flex; flex-wrap:wrap; gap:8px; padding:0; background:none; }
+#well-scales .wsmood .chip { flex:0 0 auto; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:var(--r-pill); background:var(--card); }
+#well-scales .wsmood .chip[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+#todayPrefs .prefseg { margin-block-end:12px; }
+#todayPrefs .prefseg legend { margin-block-end:4px; font-size:var(--fs-13); }
+#rcv #rc_il { font-weight:600; }
+@media (min-width:600px) {
+  #well-scales { width:min(520px,calc(100% - 32px)); padding:24px 28px; }
+  #well-scales .well-actions { display:flex; flex-direction:row-reverse; gap:8px; }
+  #well-scales .well-actions button { width:auto; padding-inline:16px; }
+  #todayPrefs .today-prefs-form > .acts { justify-content:flex-end; margin-block-start:16px; }
+  #todayPrefs .today-prefs-form { width:min(520px,100%); max-width:none; }
+}
+
+/* Макет 32:120 «Настрой дневник»: шаг над заголовком, полоса из двух отрезков. */
+#onbv .onbdlg { position:relative; }
+#onbv #onbvt { padding-block-start:20px; }
+#onbv .onbstep { flex-wrap:wrap; gap:0 12px; }
+#onbv .onbstep > span { position:absolute; inset-block-start:var(--onb-pad,28px); inset-inline-start:var(--onb-pad,28px); font-size:var(--fs-12); font-weight:600; line-height:16px; text-transform:uppercase; }
+#onbv .onbstep > i { position:relative; --edge-square:0; border-radius:var(--edge-square); }
+#onbv .onbstep > i::after { content:""; position:absolute; inset-block:0; inset-inline-start:calc(50% - 3px); width:6px; background:var(--card); }

@@ -38,7 +38,7 @@ export function moodTodayHTML(td, cyc) {
     <div class="wmoods" role="group" aria-label="Самочувствие сегодня">${MOODS.map(([k, , n]) => `<button type="button" data-wmood="${k}" aria-pressed="${md === k}">${esc(n)}</button>`).join('')}</div>
     <button class="wmore" type="button" aria-haspopup="dialog" aria-controls="well-scales">Сон, энергия, мышцы и стресс</button>
     <dialog id="well-scales" aria-labelledby="well-title">
-      <h2 id="well-title">Подробнее о самочувствии</h2>
+      <h2 id="well-title">Подробнее о самочувствии</h2><button type="button" class="wsx" data-wx aria-label="Закрыть">×</button>
       <p class="note wsdate"></p>
       <div class="wsc wsmood"><span id="well-mood">${wellnessText('Настроение')}</span><div class="chips" role="group" aria-labelledby="well-mood">${MOODS.map(([k, , n]) => `<button type="button" class="chip" data-wsc="mood" data-v="${k}" aria-pressed="false">${esc(n)}</button>`).join('')}</div></div>
       ${SCALES.map(([k, n, levels]) => `<div class="wsc"><span id="well-${k}">${esc(n)}</span><div class="chips" role="group" aria-labelledby="well-${k}">${levels.map((t, i) => `<button type="button" class="chip" data-wsc="${k}" data-v="${i + 1}" aria-pressed="false">${esc(t)}</button>`).join('')}</div></div>`).join('')}
@@ -69,7 +69,7 @@ function openScales(td) {
       for (const level of b.parentElement.querySelectorAll('[data-wsc]')) {
         level.setAttribute('aria-pressed', String(level.dataset.v === value));
       }
-    } else if (b.hasAttribute('data-wcancel') || b.hasAttribute('data-wsave')) {
+    } else if (b.hasAttribute('data-wcancel') || b.hasAttribute('data-wx') || b.hasAttribute('data-wsave')) {
       if (b.hasAttribute('data-wsave') && Object.keys(patch).length) {
         if (!setWell(td, patch)) { error.hidden = false; return; }
         C.localReceipt('Сохранено');
