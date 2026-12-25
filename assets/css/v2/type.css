@@ -35,7 +35,7 @@ html[data-tab] #appView #main > .band :is(.pg-stats,.pgkpis,.gprog,.pvo-metrics,
 html[data-tab] #appView #main > .band :is(#msum > b,.fkc > b,#bwnow > b) { font-size:var(--fs-34); font-weight:600; line-height:40px; }
 
 /* Строки списков и таблиц: 15px, важное начертанием 600. */
-html[data-tab] #appView #main > .band :is(p,li,dd,td,caption,summary,a,output,label):not(.note,.jpk,.jpmeta,.ovpk,.lgh,.pvo-metrics-range,.gc,.mt,.legend,.f,.chip,.sm,.btn,.sr,.rcard,.tact,dd.trs) { font-size:var(--fs-15); }
+html[data-tab] #appView #main > .band :is(p,li,dd,td,caption,summary,a,output,label):not(.note,.jpk,.jpmeta,.ovpk,.lgh,.pvo-metrics-range,.gc,.mt,.legend,.f,.chip,.sm,.btn,.sr,.rcard,.tact,dd.trs,.pg-sport-panel > summary) { font-size:var(--fs-15); }
 html[data-tab] #appView #main > .band td.n { font-size:var(--fs-15); }
 html[data-tab] #appView #main > .band :is(td,.up,.down,.mv,.gp) { font-weight:inherit; }
 html[data-tab] #appView #main > .band :is(tr.on td,.up,.down,.mv,.gp) { font-weight:600; }
