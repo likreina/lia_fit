@@ -46,12 +46,16 @@ test('перенос: код восстановления, дневник в б�
   expect(code).toMatch(/^([0-9A-Z]{4}-){7}[0-9A-Z]{4}$/);
   await expect(page.locator('#acgo')).toBeDisabled();
   expect(db.row).toBeNull();
+  // перезагрузка после переноса не должна спрашивать «Покинуть сайт?»: отказ оставил бы старый режим
+  const dialogs = [];
+  page.on('dialog', d => { dialogs.push(d.type()); d.dismiss(); });
   await page.locator('#acsaved').check();
   await page.locator('#acgo').click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('lia_acc')).catch(() => null)).toBe('u1');
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(db.row.data.workouts).toHaveLength(workouts);
   expect(db.row.data.profile.vault).toBeUndefined();
+  expect(dialogs).toEqual([]);
   const puts = repo.puts.length;
 
   // изменение уходит в аккаунт, а не в GitHub

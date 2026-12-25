@@ -435,7 +435,8 @@ export function createShell(app) {
     }
     stack.push(ov);
     // Активная тренировка сама сохраняет черновик. Её сворачивание ничего не отменяет.
-    if (ov.id!=='lv'&&ov.querySelector('form:not([role=search])')) initial.set(ov,overlaySnapshot(ov));
+    // В окне «Аккаунт» нечего терять, а вопрос «Покинуть сайт?» отменял перезагрузку после переноса.
+    if (ov.id!=='lv'&&ov.id!=='acv'&&ov.querySelector('form:not([role=search])')) initial.set(ov,overlaySnapshot(ov));
     const p=params();
     if(ov.id==='tqv'&&tab()==='library'&&technique) p.set('exercise',technique);
     if(ov.id==='sv'&&tab()==='profile') p.set('sync','1');
