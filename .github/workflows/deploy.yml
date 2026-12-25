@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.pin.outputs.stable }}
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -135,7 +135,7 @@ jobs:
         if: steps.need.outputs.go
         with:
           ref: ${{ needs.pin.outputs.stable }}
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7.2.0
         if: steps.need.outputs.go
         with:
           node-version: 22
