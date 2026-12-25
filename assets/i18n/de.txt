@@ -3466,7 +3466,7 @@ Standardpause
 Trainingseinstellungen konnten nicht gespeichert werden.
 Trainingstagebuch für Training und Ernährung – STREBIVO
 Dokumentiere dein Training, Gewichte und Bestleistungen. Behalte Muskelbelastung, Ernährung und Körpermaße im Blick – direkt im Browser.
-Training, Ernährung und Regeneration – in einem Tagebuch
+Trainings- und Ernährungstagebuch
 Trainingstagebuch: Trainingsgewichte, Bestleistungen, Ernährung und Körpermaße.
 Tagebuchmodus
 Training, Ernährung und Messwerte
