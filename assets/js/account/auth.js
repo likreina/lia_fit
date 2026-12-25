@@ -39,8 +39,8 @@ export function createAuth({url, key, fetch, storage, now = Date.now}) {
   return {
     user: () => read()?.user ?? null,
     token,
-    // createUser=false: код получают только заранее добавленные люди (ты и тестировщики)
-    sendCode: (email, {createUser = false} = {}) => request(cfg, '/auth/v1/otp', {body: {email: mail(email), create_user: createUser}}),
+    // регистрации нет: код получает только уже заведённая учётная запись (supabase/migrations/0003)
+    sendCode: email => request(cfg, '/auth/v1/otp', {body: {email: mail(email), create_user: false}}),
     async verifyCode(email, code) {
       keep(await request(cfg, '/auth/v1/verify', {body: {type: 'email', email: mail(email), token: String(code).trim()}}));
       return read().user;
