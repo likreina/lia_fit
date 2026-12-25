@@ -29,7 +29,7 @@ html:has(#pg_body .ux08-empty) #progAddHead { display:none; }
 #appView #tab-growth .main:has(.ux-strength-empty.is-new) { grid-template-columns:minmax(0,1fr); }
 #appView #tab-growth .main:has(.ux-strength-empty.is-new) :is(#detail,#gper,.gfrow) { display:none; }
 #appView #tab-growth .ux-strength-empty.is-new { padding:0 0 var(--s2,16px); text-align:start; }
-#appView #tab-growth .ux-strength-empty.is-new strong { color:var(--ink); font-size:var(--fs-17); font-weight:600; line-height:24px; }
+#appView #tab-growth .ux-strength-empty.is-new h3 { margin:0; color:var(--ink); font-size:var(--fs-17); font-weight:600; line-height:24px; }
 
 @media (max-width:1023px) {
   #appView #tab-growth .ux-strength-empty.is-new { padding:var(--grid-pad); }
@@ -57,4 +57,3 @@ html[data-tab] #appView .recovery-empty-card__emblem { display:none; }
 #appView .bgrid:has(> .bba > .bbat > li:only-child) > :is(.bba,.bwpan) { grid-column:1 / -1; }
 /* Одинаковые поля карточек сверху и снизу. */
 #appView #tab-body #bmp > #uxBodyMore { margin-block-end:0; }
-#appView #tab-body .bgrid > .brec > .brech > .sub { padding:0; }

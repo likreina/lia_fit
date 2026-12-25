@@ -177,7 +177,9 @@ async function shoot(page, repo, info, scheme, sc) {
   if (sc.viewport) await sc.check(page);
   // The mobile shell scrolls inside #appView. Keep the original capture above
   // for the real dock and viewport, then also compare the complete content.
-  if (pane && !sc.viewport && !['live','first-run','workout-form'].includes(sc.name)) {
+  // Пустой раздел без прокрутки уже целиком на первом снимке.
+  const whole = sc.name.startsWith('empty-') && await page.locator('#appView').evaluate(el => el.scrollHeight <= el.clientHeight);
+  if (pane && !whole && !sc.viewport && !['live','first-run','workout-form'].includes(sc.name)) {
     const view = page.locator('#appView');
     const original = await view.evaluate(el => ({top: el.scrollTop, height: el.scrollHeight}));
     const expand = await page.addStyleTag({content: 'body{height:auto!important} #appView{flex:none!important;overflow:visible!important}'});
