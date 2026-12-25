@@ -108,9 +108,9 @@ try { commit = execSync('git rev-parse HEAD', {stdio: ['ignore', 'pipe', 'ignore
 await writeFile(`${out}/version.json`, JSON.stringify({version: pkg.version, build: v, commit: commit.slice(0, 7), channel: test ? 'test' : 'stable', date: new Date().toISOString().slice(0, 10)}) + '\n');
 
 const rules = [
-  // HTML: href/src/srcset на assets/ и ../assets/ (кроме абсолютных адресов)
-  [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test"' + (sharedTestStorage ? ' data-test-storage="isolated"' : '') + ' ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)?assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
-    .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)?assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
+  // HTML: href/src/srcset на assets/, ../assets/, ../../assets/ (кроме абсолютных адресов)
+  [/\.html$/, s => (test ? s.replace(/<html /, '<html data-channel="test"' + (sharedTestStorage ? ' data-test-storage="isolated"' : '') + ' ').replace(/<head>/, '<head>\n<meta name="robots" content="noindex">') : s).replace(/((?:href|src|srcset)=")((?:\.\.\/)*assets\/[^"?#]+)"/g, `$1$2?v=${v}"`)
+    .replace(/(from\s*'\.{1,2}\/(?:\.\.\/)*assets\/[^'?]+\.js)'/g, `$1?v=${v}'`)],
   // Дневник — личный экран, а не страница для поиска: noindex (в тестовой версии noindex уже у всех страниц)
   ...(test ? [] : [[/^app[\\/]index\.html$/, s => s.replace(/<head>/, '<head>\n<meta name="robots" content="noindex">')]]),
   // подтверждение прав в Google Search Console и Яндекс Вебмастере — на главной основной версии (seo.json)
