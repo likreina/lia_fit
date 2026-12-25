@@ -24,8 +24,9 @@ const setText = (ex, f) => {
 function itemText(it) {
   const facts = workoutFacts(it).filter(f => !f.wu && f.k !== 'w');
   if (!facts.length) return 'разминка';
-  if (!it.sets?.length) return `${it.s || 1}×${isHold(it.ex) ? secT(it.r) : it.r}${it.w > 0 ? ` · ${fmt(it.w)} кг` : ''}`;
-  return facts.map(f => setText(it.ex, f)).join(', ');
+  const unit = {arm: ' на руку', leg: ' на ногу'}[wtOf(it)] || '';
+  if (!it.sets?.length) return `${it.s || 1}×${isHold(it.ex) ? secT(it.r) : it.r}${it.w > 0 ? ` · ${fmt(it.w)} кг${unit}` : ''}`;
+  return facts.map(f => setText(it.ex, f)).join(', ') + (facts.some(f => f.w > 0) ? ` кг${unit}` : '');
 }
 const tonnage = items => items.reduce((n, i) => n + (tonOf(i) || 0), 0);
 
@@ -45,8 +46,7 @@ export function today(data, {today: date}) {
 
 function hintText(it) {
   if (!it.prev) return '';
-  const facts = workoutFacts(it.prev).filter(f => !f.wu && f.k !== 'w');
-  const list = it.prev.sets?.length ? facts.map(f => setText(it.prev.ex, f)).join(', ') : itemText(it.prev);
+  const list = itemText(it.prev);
   return `${dShort(it.prev.date)}: ${list}`;
 }
 

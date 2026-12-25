@@ -17,7 +17,7 @@ struct JournalRow: Codable, Identifiable, Hashable {
     let items: [JournalItem]
 
     var summary: String {
-        [gym, minutes.map { "\($0) мин" }, tonnage > 0 ? "\(tonnage.formatted()) кг" : nil]
+        [gym, minutes.map { "\($0) мин" }, tonnage > 0 ? "\(tonnage.formatted(.number.locale(Locale(identifier: "ru_RU")))) кг" : nil]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
