@@ -42,7 +42,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <link rel="stylesheet" href="assets/css/landing.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://strebivo.com/#organization","name":"STREBIVO","url":"https://strebivo.com/","logo":"https://strebivo.com/assets/icons/icon-512.png","sameAs":["https://github.com/likreina/lia_fit"]},
+{"@type":"Organization","@id":"https://strebivo.com/#organization","name":"STREBIVO","url":"https://strebivo.com/","logo":"https://strebivo.com/assets/icons/icon-512.png","email":"hello@strebivo.com","sameAs":["https://github.com/likreina/lia_fit"]},
 {"@type":"WebSite","@id":"https://strebivo.com/#website","name":"STREBIVO","url":"https://strebivo.com/","inLanguage":["ru","en","de"],"publisher":{"@id":"https://strebivo.com/#organization"}},
 {"@type":"WebPage","@id":"https://strebivo.com/#webpage","url":"https://strebivo.com/","name":"Дневник тренировок, питания и прогресса — STREBIVO","inLanguage":"ru","isPartOf":{"@id":"https://strebivo.com/#website"},"about":{"@id":"https://strebivo.com/#app"}},
 {"@type":"WebApplication","@id":"https://strebivo.com/#app","name":"STREBIVO","url":"https://strebivo.com/","applicationCategory":"HealthApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","description":"Веди дневник тренировок, отслеживай рабочие веса, рекорды и нагрузку на мышцы. Записывай питание и замеры тела. На телефоне и компьютере.","featureList":["Результаты и рекорды","Тренировки и программы","Восстановление","Питание"],"publisher":{"@id":"https://strebivo.com/#organization"}}
@@ -194,7 +194,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="q-h" class="rv">Вопросы</h2>
       <div class="qa rv">
-      <details open><summary>Это бесплатно?</summary><p>Да. На этапе тестирования все функции бесплатны, рекламы нет.</p></details>
+      <details open><summary>Когда официальный релиз?</summary><p>Скоро откроемся для всех. Сейчас дневник на этапе тестирования, и им уже можно пользоваться.</p></details>
+      <details><summary>Это бесплатно?</summary><p>Да. На этапе тестирования все функции бесплатны, рекламы нет.</p></details>
       <details><summary>Нужно что-то устанавливать?</summary><p>Нет. Дневник работает в браузере. На iPhone открой его в Safari и выбери «Поделиться» → «На экран Домой».</p></details>
       <details><summary>Как считается прогресс?</summary><p>Сравниваем результаты одного варианта упражнения. Для 1–10 повторов можно оценить максимум на один повтор. Для длинных подходов сравниваем вес при одинаковом числе повторов. В упражнениях без веса учитываем повторы, в удержаниях — время.</p></details>
       <details><summary>Где хранятся данные?</summary><p>Записи хранятся в этом браузере. Если подключить синхронизацию, они будут доступны и на других устройствах. Без сети изменения ждут отправки. Фото остаются на устройстве. После первой загрузки дневник доступен офлайн, но для поиска залов и продуктов в сети нужен интернет.</p></details>
@@ -205,8 +206,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
-      <h2 id="c-h">Открой дневник и запиши первую тренировку</h2>
-      <p>Установка и регистрация не нужны.</p>
+      <h2 id="c-h">Скоро откроемся для всех</h2>
+      <p>Официальный релиз совсем скоро. А пока открой дневник или посмотри пример.</p>
       <div class="cta">
         <a class="btn primary" href="app/">Открыть дневник</a>
         <a class="btn ghost" href="app/?demo">Посмотреть пример</a>
@@ -219,6 +220,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
     <a href="app/">Дневник</a>
+    <a href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="./" hreflang="ru" lang="ru" translate="no" data-lang-link="ru" aria-current="page">Русский</a>
     <a href="en/" hreflang="en" lang="en" translate="no" data-lang-link="en">English</a>
