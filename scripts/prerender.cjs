@@ -59,6 +59,11 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
       if (ld) {
         const j = JSON.parse(ld.textContent), url = SITE + lang + '/';
         for (const n of j['@graph']) if (n['@type'] === 'WebPage') Object.assign(n, {'@id': url + '#webpage', url, name: d.title, inLanguage: lang});
+        // приложение: описание и возможности — те же слова, что видны на странице этого языка
+        for (const n of j['@graph']) if (n['@type'] === 'WebApplication') Object.assign(n, {
+          description: d.querySelector('meta[name=description]').content,
+          featureList: [...d.querySelectorAll('#features .grid4 h3')].map(e => e.textContent),
+        });
         ld.textContent = JSON.stringify(j);
       }
       return '<!DOCTYPE html>\n' + h.outerHTML + '\n';
