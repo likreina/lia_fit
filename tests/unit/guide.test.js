@@ -5,6 +5,7 @@ import en from '../../assets/js/guide/content-en.js';
 import de from '../../assets/js/guide/content-de.js';
 import {search, mark, readState, homeHTML, articleHTML, faqHTML, LABELS} from '../../assets/js/guide-ui.js';
 import {readFileSync} from 'node:fs';
+import {parseText} from '../../scripts/guide-content.mjs';
 
 const all = {ru, en, de};
 
@@ -67,4 +68,20 @@ test('таблица шагов веса в материале 6 совпада�
   const source = readFileSync(new URL('../../assets/js/live-ui.js', import.meta.url), 'utf8');
   const STEP_TABLE = Function('return ' + source.match(/export const STEP_TABLE = (\[[\s\S]*?\n\]);/)[1])();
   assert.deepEqual(table.rows.map(r => [r[0], parseFloat(r[1].replace(',', '.')), r[2] || '']), STEP_TABLE);
+});
+
+test('блоки каждого текста совпадают во всех трёх языках', () => {
+  const shape = x => x.blocks.map(b => b.t + (Array.isArray(b.v) ? b.v.length : b.rows?.length ?? ''));
+  for (const n of Object.keys(ru.texts)) {
+    assert.deepEqual(shape(en.texts[n]), shape(ru.texts[n]), `en, текст ${n}`);
+    assert.deepEqual(shape(de.texts[n]), shape(ru.texts[n]), `de, текст ${n}`);
+  }
+  assert.equal(ru.texts[1].blocks.find(b => b.t === 'cards').v.length, 5);
+});
+
+test('сборка текстов: пометка «⚑» не забирает соседние строки, дробное число не рвёт предложение', () => {
+  const list = parseText('ru', 1, 'Т', ['Рубрика', '', '- **А** — раз.', '', '⚑ пометка', '- **Б** — два.']);
+  assert.deepEqual(list.blocks, [{t: 'cards', v: [['А', 'раз.'], ['Б', 'два.']]}]);
+  const diary = parseText('en', 14, 'T', ['Topic', '', '**In the diary.** One. If you go to failure, it waits. It is 2.5 kg a side.']);
+  assert.equal(diary.blocks[1].v, 'One. It is 2.5 kg a side.');
 });
