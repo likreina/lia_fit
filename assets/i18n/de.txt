@@ -36,7 +36,7 @@
 Apple Health
 Excel · CSV · Text · PDF · Foto
 ExcelJS wurde nicht geladen
-GitHub antwortet nicht — alles ist auf dem Gerät gespeichert
+Auf diesem Gerät gespeichert. GitHub ist nicht erreichbar.
 GitHub antwortet nicht — alles ist auf dem Gerät gespeichert — tippe, um das Speichern einzurichten
 ohne Gewicht
 zum ersten Mal — wähle ein Gewicht
@@ -82,7 +82,7 @@ August
 Aktivität
 Profil
 Profil
-Das Profil legt deine Ausgangsdaten fest: daraus werden Kalorienziele und Veränderungen von Gewicht und Maßen berechnet. Alles lässt sich später im Menü „⋯ → Profil“ ändern.
+Diese Angaben werden für die Kalorienberechnung und den Vergleich der Maße gebraucht. Du kannst sie unter „Profil“ → „Fragebogen bearbeiten“ ändern.
 Profil gespeichert
 Appetit und Gewicht können wegen Wasser steigen — das ist normal, schau auf den Monatstrend.
 April
@@ -226,7 +226,7 @@ Gruppe
 Bandscheibenvorfall oder -vorwölbung der Lendenwirbelsäule
 Bandscheibenvorfall oder -vorwölbung der Halswirbelsäule
 Ja, vollständig.
-Lass uns kennenlernen
+Richte dein Tagebuch ein
 Lange keine Belastung
 Zeit seit Belastung
 Zeit seit Belastung: je heller, desto kürzer her
@@ -407,7 +407,7 @@ Wie wird der Fortschritt berechnet?
 Wie trainierst du?
 Wie ich trainiere
 So funktioniert es
-Welcher Anteil der Last auf jeden Muskel entfällt. Summe — 100 %. Die Tonnage der Übung wird nach diesen Anteilen auf die Muskeln verteilt.
+Wie sich ein Satz auf die Muskeln verteilt. Wird für den Bereich „Muskeln“ unter „Fortschritt“ gebraucht.
 Kalorien
 Kalorien pro Tag
 Kalorien nach Tagen
@@ -468,7 +468,7 @@ Vielen fallen schwere Sätze an diesen Tagen leichter — gute Zeit für Rekorde
 Modell oder eigener Name (optional)
 kann gefährlich sein
 Kann gefährlich sein
-Mehrere Übungen mit „;“ trennen. Auf dem iPhone kannst du auch mit dem Mikrofon der Tastatur diktieren.
+Mehrere Übungen mit „;“ trennen. Auf dem Handy kannst du auch mit dem Mikrofon der Tastatur diktieren.
 Meine Übungen
 Meine Liste
 Mein Technikvideo
@@ -549,10 +549,10 @@ Woche ab {0}
 nein
 Kein Mikrofonzugriff — erlaube ihn in den Browsereinstellungen.
 keine Einträge
-Kein Internet — alles ist auf dem Handy gespeichert, wird später gesendet
+Auf diesem Gerät gespeichert. Wir senden es, sobald wieder Netz da ist.
 Kein Gegenstück im Tagebuch
 Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.
-Nichts zu importieren — alle Trainings sind schon im Tagebuch
+Alle Trainings aus der Datei sind schon im Journal.
 Niedrig
 Niedrig: 1–3 Trainings pro Woche
 Nichts gefunden
@@ -645,7 +645,7 @@ Zum Inhalt springen
 Umschalten
 Keine Ungleichgewichte bei der Tonnage.
 Snacks
-Übertrage früher notierte Trainings: Excel- oder CSV-Tabelle (auch ein Export dieses Tagebuchs), PDF, Foto oder einfach Text aus Notizen. Vor dem Import stelle ich ein paar Fragen, damit alles richtig übernommen wird.
+Importiere frühere Trainings aus einer Tabelle, einem PDF oder Foto oder füge Text ein. Prüfe Daten und Übungen vor dem Speichern.
 Frühere Operationen
 Zeitraum
 Zeitraum der Werte
@@ -690,7 +690,7 @@ Später
 Im Nachschlagewerk suchen
 Übung suchen
 Vorerst speichert das Tagebuch die Daten auf GitHub, und der Schlüssel erlaubt das Schreiben. Ansehen geht auch ohne Schlüssel. Sobald es die Anmeldung per E-Mail gibt, wird der Schlüssel überflüssig.
-Solange weniger als zwei Zyklen erfasst sind, basiert die Prognose auf diesen Zahlen, danach auf deinem Verlauf.
+Solange weniger als zwei Zyklen erfasst sind, beruht die Prognose auf diesen Zahlen, danach auf deinem Verlauf.
 Noch keine Daten
 Noch leer.
 {0} von {1} angezeigt
@@ -720,7 +720,7 @@ Vorheriger Tag
 Vorheriger Monat
 Bauch
 Adduktoren
-Schick das Programm so, wie du es vom Trainer bekommen hast: als PDF, Excel-Tabelle, Foto oder Screenshot der Tabelle oder einfach als Nachrichtentext. Ich erkenne Tage, Wochen und Sätze, zeige das Ergebnis — und erstelle den Plan erst nach deiner Prüfung.
+Wähle Excel, PDF oder Foto oder füge den Text des Programms ein. Prüfe zuerst Wochen, Tage und Sätze. Der Plan wird nach deiner Bestätigung gespeichert.
 Mahlzeit
 Prüfe das Gewicht
 Prüfe das Gewicht — in Kilogramm.
@@ -746,7 +746,7 @@ Lebensmittel oder Gericht
 Sprich vor Trainingsbeginn mit deinem behandelnden Arzt: nur er kennt das Stadium der Erkrankung, die Zeit seit der Operation und was für dich passt.
 Senkung der Beckenorgane, Inkontinenz
 Überspringen
-Überspringen — Vorhandenes behalten
+Vorhandene Einträge behalten
 Proteinpulver
 Überschuss
 Überschuss
@@ -861,7 +861,7 @@ Mittel
 Seitliche Schulter
 Mittlerer Gesäßmuskel
 Mittel: 3–5 Trainings pro Woche
-Das alte Format .xls kann nicht gelesen werden — speichere die Tabelle als .xlsx (Datei → Speichern unter).
+Speichere die .xls-Datei im Format .xlsx und wähle sie erneut aus.
 Das alte Format .xls kann nicht gelesen werden — speichere die Tabelle als .xlsx.
 Zeilen
 Zeilen
@@ -904,7 +904,7 @@ Tonnage für 17 Muskeln auf der Körperkarte, Ungleichgewichte wie „mehr Zug- 
 Tonnage nach Wochen — letzte 12 Wochen
 Tonnage nach Wochen: {0}
 Tonnage, kg
-Die Punkte springen, wenn sich das Satzschema ändert; die Trendlinie zeigt, ob du insgesamt stärker wirst.
+Einzelne Punkte hängen von der Wiederholungszahl ab. Die Linie zeigt den allgemeinen Trend.
 Meniskus- oder Kniebandverletzung
 Gerät
 Gerät aktualisiert
@@ -926,7 +926,7 @@ Trainings
 Trainings für {0}
 Trainings fallen
 Trainings seit Montag
-Deine Trainings liegen in deinem privaten GitHub-Repository – auf allen Geräten gleich und nur für dich sichtbar. Um sie zu öffnen und einzutragen, füge auf jedem Gerät einmal einen Zugriffsschlüssel hinzu:
+Um dein Tagebuch über GitHub zu synchronisieren, gib auf jedem Gerät einen Zugriffsschlüssel ein. Für Einträge auf nur einem Gerät brauchst du ihn nicht.
 Trainings, Maße und Ernährung liegen in einer Datei auf GitHub, daher ist das Tagebuch auf allen Geräten gleich; offline warten Änderungen im Browser. Fortschrittsfotos werden nur auf deinem Gerät gespeichert und nirgendwohin gesendet. Speicherung in einem persönlichen Konto mit E-Mail-Anmeldung ist geplant.
 Training
 Trainings
@@ -975,7 +975,7 @@ Stütz auf den Händen
 Übungen
 Übungen für {0}
 Übungen werden individuell gewählt — am besten mit einer Physiotherapeutin.
-Übungen mit gleichem Namen zählen als eine — der Fortschritt gilt für alle Studios. Ist es in einem anderen Studio ein anderes Gerät, gib ihm einen eigenen Namen. Gewicht kann mit Komma geschrieben werden.
+Übungen mit gleichem Namen können zu verschiedenen Geräten gehören. Prüfe vor dem Vergleich Studio und Ausrüstung. Kommagewichte kannst du mit Komma eingeben.
 Stufe
 Stufe / Band
 Müdigkeit
@@ -1037,7 +1037,7 @@ Ist es kostenlos?
 Das ist der Ausgangspunkt: von hier aus werden Veränderungen von Gewicht und Maßen gezählt.
 Das ist kein Video
 Das sieht nicht nach einer Sicherungsdatei des Tagebuchs aus.
-Das ist eine Gedächtnisstütze, kein Trainerersatz: wenn etwas schmerzt, hör auf und prüfe die Technik mit einer Fachperson.
+Die Hinweise ersetzen keinen Coach. Wenn etwas wehtut, hör auf.
 Das ist eine Information, keine medizinische Empfehlung.
 Das ist nur deine persönliche Erinnerungsliste. Nahrungsergänzung verordnen, dosieren und absetzen sollte ein Arzt — sprich vor der Einnahme mit einer Fachperson und lass Laborwerte machen.
 Diese Übung
@@ -1174,7 +1174,7 @@ Design:
 Tempo
 Tonnage für {0}:
 Ein bereits erledigtes Training
-Gib Gramm und Kalorien pro 100 g an (oder wähle ein Lebensmittel aus der Liste)
+Wähle ein Lebensmittel oder gib das Portionsgewicht in Gramm und die Kalorien pro 100 g an.
 Fruchtbares Fenster (≈)
 Die Formel ergibt {0} kcal. Für das Ziel nach tatsächlichem Verbrauch:
 Häufige Fehler
@@ -1201,7 +1201,7 @@ Serie: {0} {1}
 {0}{1} von {2} {3}{4}
 {0}-mal in Folge {1}×{2} mit {3} kg
 {0} {1}, davon im Tagebuch — {2}
-% — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
+Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums, bis zu drei Trainings auf jeder Seite. Bei Sätzen bis 10 Wiederholungen nutzen wir das geschätzte Maximum, bei längeren das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht vergleichen wir Wiederholungen, bei Halteübungen die Zeit.
 Jeder Arbeitssatz zählt für den Hauptmuskel als 1 Satz und für jeden weiteren beteiligten Muskel als 0,5 Sätze. Aufwärmsätze zählen nicht mit. Die Kilogrammangabe berücksichtigt nur das Zusatzgewicht, ohne Körpergewicht und Unterstützung.
 Stufe nicht erfasst
 Periode hat begonnen
@@ -1349,7 +1349,7 @@ Keine Trainings in diesem Zeitraum.
 Übersicht schließen
 Maße und Gewicht bearbeitest du unter
 Programmergebnisse
-Programmergebnisse findest du unter „Training → Tagebuch“, dort auch eine Übersicht für jeden Zeitraum.
+Die Programmergebnisse findest du unter „Trainings“ → „Programme“ → „Ergebnisse“. Die Übersicht nach Datum steht im Journal.
 Persönliche Daten von einem anderen Gerät geladen
 Programm abgeschlossen 🏁
 Programme
@@ -1572,7 +1572,7 @@ Zum Beispiel „Erstes Programm“
 Schritte heute
 z. B. 8500
 Wir schätzen das 1RM (Brzycki-Formel) für 1–10 Wiederholungen, etwa 4 × 60 kg und 8 × 50 kg. Ab 11 Wiederholungen vergleichen wir Arbeitsgewichte bei gleicher Wiederholungszahl. Vorher — bester Satz des ersten Trainings, nachher — des letzten. Tonnage — Gewicht × Wiederholungen × Sätze pro Training, erstes gegen letztes.
-Wir schätzen das 1RM (Brzycki-Formel) für 1–10 Wiederholungen, etwa 4 × 60 kg und 8 × 50 kg. Ab 11 Wiederholungen vergleichen wir Arbeitsgewichte bei gleicher Wiederholungszahl. Vorher — bester Satz der ersten Trainings im Zeitraum, nachher — der letzten.
+Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums. Bis 10 Wiederholungen nutzen wir das geschätzte Maximum. Ab 11 Wiederholungen vergleichen wir das Gewicht bei gleicher Wiederholungszahl.
 Noch nichts zu vergleichen: jede Übung wurde einmal gemacht — Vergleiche gibt es ab Woche 2 des Programms.
 Tonnage gesamt
 Tonnage pro Training
@@ -1773,14 +1773,14 @@ dem ersten Eintrag
 eigenen Daten
 Zeitraum für Diagramme und Vergleich
 Letzter Wert und Änderung im Zeitraum
-Keine Maße in diesem Zeitraum — wähle einen längeren
+In diesem Zeitraum gibt es keine Messungen. Wähle andere Daten.
 Keine Wiegungen in diesem Zeitraum — zuletzt {0} kg, {1}
 seit {0} ({1} kg)
 Zuwachs über
 alle Jahre
 Zeitraum für den Zuwachs
 Übersicht und Datumsfilter
-Wähle Daten — das Tagebuch zeigt nur sie, die Übersicht rechnet sie zusammen. Ohne Daten — die letzten 4 Wochen.
+Wähle Daten für Journal und Übersicht. Standardmäßig umfasst die Übersicht die letzten 4 Wochen.
 Letzte 7 Tage
 Früher
 Diese Woche kein Training außerhalb des Studios.
@@ -1835,7 +1835,7 @@ In einer Minute eingetragen
 Sag „Kniebeuge drei mal zehn vierzig" — die Sätze werden eingetragen. Ein Hinweis zeigt das letzte Ergebnis, dazu gibt es einen Pausentimer.
 Lade einen Plan aus Excel, PDF oder Foto hoch — das Tagebuch zeigt das heutige Training und zieht am Ende Bilanz.
 Ernährung neben dem Training
-Kalorienziel passend zu deinem Ziel, Makros und Wasser. Lebensmittel per Name oder Barcode finden.
+Lebensmittel nach Name oder Barcode. Kalorien, Makros und Wasser des Tages.
 Muskelbelastung auf der Körperkarte
 140+ Übungen mit Technik
 Schritte und Cardio
@@ -1845,19 +1845,19 @@ Außerdem
 Probier es mit Beispieldaten
 Ein fertiges Tagebuch über drei Monate: Trainings, Kraftkurven, Gewicht und Maße. Klick alles an — es ist ein Beispiel, du brauchst keine eigenen Daten und nichts wird gespeichert.
 Kraft und Körper auf einem Bildschirm
-Taille, Hüfte, Gewicht und eigene Messpunkte in Diagrammen — neben dem Kraftzuwachs im selben Zeitraum.
+Diagramme für Gewicht, Taille, Hüfte und andere Maße.
 Vorher-/Nachher-Fotos
-Vergleiche beliebige Daten per Schieberegler. Fotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
+Zwei Fotos und ein Schieberegler zum Vergleich. Die Fotos bleiben auf dem Gerät.
 Was wirkt
 Kraft steigt, Taille schrumpft, Kalorien im Ziel — sofort sichtbar, ohne Tabellen und Rechnen.
-Nach dem Hinzufügen eines Krafttrainingsplans siehst du im Tagebuch: das heutige Training, die Gewichte vom letzten Mal, Ergebnisse je Übung und ein Bericht für den Coach.
+Lade das Programm vom Coach hoch. Vor dem Training: Plan und frühere Gewichte. Danach: ein Bericht für den Coach.
 Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Kein Raten — nur deine Zahlen.
 Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Du siehst, was wirkt und was du ändern kannst.
 Kurze Hinweise, wenn etwas unklar ist, und eine Bilanz nach dem Training. Einfach und per Du.
 Tippe auf „Kostenlos starten" am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.
 Trag dein erstes Training ein
 Oder lade den Plan deines Coachs hoch — das Tagebuch teilt ihn selbst in Tage auf.
-Nach ein paar Trainings erscheinen Diagramme, Rekorde und Zuwachs in Prozent für jede Übung.
+Sobald es vergleichbare Trainings gibt, siehst du die Veränderungen.
 Ja. Alle Funktionen sind derzeit kostenlos, ohne Werbung.
 Für jede Übung wird das geschätzte Ein-Wiederholungs-Maximum nach Brzycki berechnet: Gewicht × 36 / (37 − Wiederholungen). Das ist eine Schätzung, kein gemessenes Maximum, zeigt aber den Kraftzuwachs auch bei wechselndem Gewicht und Wiederholungen. Der Zuwachs ist das Beste der letzten drei Trainings gegenüber dem Besten der ersten drei. Bei Übungen ohne Gewicht zählen die Wiederholungen.
 Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
@@ -1882,7 +1882,7 @@ Das Arbeitsgewicht bei {0} Wiederholungen stieg von {1} auf {2} kg: {3}.
 Das Arbeitsgewicht bei {0} Wiederholungen sank von {1} auf {2} kg: {3}.
 Das Arbeitsgewicht bei {0} Wiederholungen bleibt bei {1} kg.
 Verglichen wird die gleiche Wiederholungszahl in derselben Übungsvariante.
-≈1RM ist eine Schätzung, kein gemessenes Maximum; ab 10 Wiederholungen ist sie ungenauer.
+≈1RM ist eine grobe Schätzung aus Sätzen bis 10 Wiederholungen.
 Starte mit deinem ersten Training
 Trag ein, was du heute gemacht hast, oder lade das Programm deines Trainers — das Tagebuch rechnet den Fortschritt selbst.
 Erstes Training eintragen
@@ -1953,7 +1953,7 @@ Rezept {0} bearbeiten
 Rezept {0} löschen
 + Portion
 {0} kcal pro 100 g · Portion {1} g — {2} kcal · E {3} F {4} K {5}
-Stell ein Gericht aus Produkten zusammen — das Tagebuch rechnet Kalorien und Makros pro Portion, und das Gericht erscheint in der Produktsuche.
+Füge Zutaten hinzu und gib die Zahl der Portionen an. Das Gericht erscheint in der Suche mit Kalorien und Makros pro Portion.
 Name des Gerichts
 z. B. Haferbrei mit Banane
 Portionen
@@ -1975,7 +1975,7 @@ Rezept aktualisiert
 Rezept gespeichert — es ist jetzt in der Produktsuche
 Vorher und nachher
 In dieser Zeit
-Grün markiert kleinere Umfänge und mehr Kraft. Was gut ist, hängt von deinem Ziel ab.
+Veränderungen werden ab dem Startdatum gezählt. Bewerte sie mit Blick auf dein Ziel.
 Plan und Ist
 · {0} von {1} Übungen nach Plan ({2} %)
 · {0} von {1} Übungen nach Plan
@@ -2080,7 +2080,7 @@ Dieses Rezept ist schon in «Meine Rezepte»
 Keine Makros für: {0} — die Makros des Gerichts sind unvollständig.
 Drei Szenarien — ein Tagebuch
 Hip Thrust
-Hake Sätze ab — dein letztes Ergebnis und der Plan des Trainers stehen neben jedem Satz. Die Pause läuft automatisch, und am Ende siehst du, was nach Plan lief.
+Hake Sätze ab und vergleiche sie mit dem Plan und dem letzten Training. Der Pausentimer startet von selbst.
 Aufwärm-, Arbeits- und Drop-Sätze
 Plan des Trainers und Ist-Werte je Einheit
 Training mit einem Tipp teilen
@@ -2095,7 +2095,7 @@ Eigene Rezepte mit automatischen Makros
 1 Mon.
 3 Mon.
 Fortschritt im Zeitraum
-Kraft, Gewicht und Maße im selben Zeitraum. Vorher-/Nachher-Fotos richtest du an der Kontur des letzten Bildes aus, Wochen- und Monatsberichte entstehen von selbst.
+Vergleiche Kraft, Gewicht und Maße im selben Zeitraum. Der Umriss des letzten Fotos hilft dir, die Pose zu wiederholen.
 Geschätztes Maximum je Übung
 Kraft, Ernährung und Maße nebeneinander
 Wochen- und Monatsberichte, Fotos mit Hilfslinien
@@ -2106,11 +2106,11 @@ Dein Trainingsplan immer griffbereit
 Training und Ernährung in einer App
 Kraftzuwachs, Rekorde und Volumen werden automatisch berechnet — fair, auch wenn sich Gewicht oder Wiederholungen ändern. Verfolge deinen Kraftzuwachs und erhalte Hinweise zur Belastung.
 Ein Zeitraum, alle Werte
-Vergleiche Kraft, Gewicht und Maße im selben Zeitraum — ohne Tabellen und Rechnen.
-Übungsbibliothek mit Technik, Muskelbelastung und Hinweise, was lange nicht trainiert wurde. Triff Entscheidungen auf Basis deiner Ergebnisse.
+Übungsergebnisse neben Gewicht und Maßen für dieselben Daten.
+Prüfe die Technik und sieh, welche Muskeln länger nicht belastet wurden.
 Gewicht, Maße und Fotos neben Ernährung und Kraftwerten. Vergleiche Zeiträume und entscheide selbst, was du änderst.
-Oder lade deinen Plan hoch und prüfe den automatisch erstellten Ablauf.
-Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Der Zuwachs in Prozent ist das beste Ergebnis der letzten drei Trainings gegenüber dem besten der ersten drei. Ohne Gewicht zählen Wiederholungen, bei Plank und anderen Halteübungen Sekunden.
+Du hast ein Programm vom Coach? Lade es hoch und prüfe die Übungen.
+Wir vergleichen Ergebnisse derselben Übungsvariante. Bei 1–10 Wiederholungen lässt sich das Maximum für eine Wiederholung schätzen. Bei längeren Sätzen vergleichen wir das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht zählen Wiederholungen, bei Halteübungen die Zeit.
 Die Waage sagt das eine, der Spiegel das andere. Ohne Maße und Kraftwerte nebeneinander ist schwer zu sehen, was sich wirklich verändert.
 Tippe auf einen Punkt, um dieses Training im Tagebuch zu öffnen.
 Klimmzüge mit Band
@@ -2179,8 +2179,8 @@ Programm „{0}“ gelöscht. Trainings bleiben im Tagebuch
 156 Übungen: Technik als Text, 12 mit Illustration
 Offline-Einträge warten auf dem Gerät
 Rezeptideen, die in den Rest passen
-Trainings, Maße und Ernährung werden zwischen Geräten synchronisiert; ohne Netz warten Änderungen im Browser und werden gesendet, sobald wieder Netz da ist. Das Tagebuch öffnet sich offline, wenn es auf diesem Gerät schon geöffnet wurde; Lebensmittel- und Studiosuche brauchen Netz. Persönliches — Name, Zyklus, Gesundheit — wird nur verschlüsselt gespeichert. Fortschrittsfotos bleiben auf deinem Gerät und werden nirgends hochgeladen.
-Nichts: Einträge werden sofort im Browser auf diesem Gerät gespeichert. Um sie auf Handy und Computer gleichzeitig zu sehen, ist die Synchronisierung derzeit einmal einzurichten — die Anleitung steht in der „Hilfe“ im Tagebuch. Wir arbeiten an einer normalen Anmeldung per E-Mail.
+Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.
+Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein. Dafür braucht es derzeit einen GitHub-Schlüssel.
 , mit Ersatz
 3 × 10 mit 40
 {0} → {1} Wdh.
@@ -2299,7 +2299,7 @@ Pause 30 Sekunden länger
 Wie lange pausieren
 Hilfe: Synchronisierung
 Nur aus dem Programm
-% — wie stark die Kraft im Zeitraum gewachsen ist. Eine Regel überall: ≈1RM ist eine Schätzung des Maximums für eine Wiederholung nach Brzycki (Gewicht × 36 / (37 − Wdh.)). Wir berechnen es nur aus Sätzen bis 10 Wiederholungen; Sätze mit 11+ Wdh. zählen nicht für ≈1RM und haben eigene Rekorde — das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist ein Fakt, ≈1RM eine Schätzung. Wir vergleichen den besten Satz der ersten 3 Trainings mit dem besten der letzten 3; ohne Gewicht nach Wiederholungen, Halteübungen nach Sekunden.
+Wir vergleichen die besten Ergebnisse am Anfang und am Ende des Zeitraums, bis zu drei Trainings auf jeder Seite. Bei Sätzen bis 10 Wiederholungen nutzen wir das geschätzte Maximum, bei längeren das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht vergleichen wir Wiederholungen, bei Halteübungen die Zeit.
 Mehr
 Vergangenes Training hinzufügen
 Trainings aus Datei hinzufügen
@@ -2417,10 +2417,9 @@ Wie schwer auf einer Skala 1–10 (RPE)
 Stärker als gestern. Das reicht.
 Du musst keine Lust haben. Du musst nur hingehen.
 Disziplin schafft, was Motivation nicht schafft.
-Jeder Satz ist ein Ziegel. Aus Ziegeln baut man Festungen.
 Schwer heißt: Es wirkt.
-Kraft kommt zu denen, die wiederkommen.
-Dein Körper hört alles, was du regelmäßig tust.
+Wichtig ist, beim nächsten Mal wiederzukommen.
+Der Körper reagiert auf regelmäßiges Training.
 Warte nicht auf Montag. Heute geht auch.
 Du bist schon weiter, als du früher dachtest.
 Das beste Training ist das, das stattgefunden hat.
@@ -2429,18 +2428,12 @@ Zweifel? Mach einen Satz. Der Rest kommt.
 Du bist stärker, als du denkst. Die Hantel beweist es.
 Ergebnisse lieben Geduldige.
 Vergleich dich nicht mit anderen. Vergleich dich mit gestern.
-Schweiß heute, Selbstvertrauen morgen.
 Anfangs schwer, als Gewohnheit leicht.
 Du trainierst für dich, nicht für Zahlen. Zahlen sind ein Bonus.
-Stärke ist kein Gewicht. Stärke heißt, nicht aufzugeben.
 Müde? Ruh dich aus. Aber hör nicht auf.
 Das Limit von heute ist das Aufwärmen von morgen.
 Tu heute, wofür du dir in einem Jahr dankst.
 Jedes „keine Lust, trotzdem gemacht“ formt Charakter.
-Du kannst mehr, als gestern möglich schien.
-Muskeln wachsen, solange du nicht aufgibst.
-Ein Weg von tausend Wiederholungen beginnt mit der ersten.
-Du bist das wichtigste Projekt deines Lebens.
 Beständigkeit schlägt Talent.
 Niemand bereut ein Training, das er gemacht hat.
 Langsam ist auch vorwärts.
@@ -2506,7 +2499,7 @@ Ausgewählt:
 Ganzkörper-Ausdauer.
 Ski alpin
 Ja. In der Testphase sind alle Funktionen kostenlos, ohne Werbung.
-Die Daten sind erfunden, nichts wird gespeichert.
+Hier kannst du Einträge ändern. Nach dem Neuladen sind die Änderungen weg.
 Uhrdaten
 Uhrdaten (optional)
 Distanz ohne Pause
@@ -2595,7 +2588,7 @@ Rezepte suchen
 Suche: Kniebeuge, Drücken, Brücke…
 Hilfe bei jedem Schritt.
 App ausprobieren
-Beispieltagebuch.
+Demo · ohne Speichern
 Kniebeugen 15, Liegestütze 10, Plank 0:40
 Kniebeuge, Drücken, Rudern
 Sprünge und Schulterarbeit.
@@ -2608,7 +2601,7 @@ Arbeite mit den Beinen, nicht nur mit dem Arm.
 Bereich der Bibliothek
 Wärme Schultern und Handgelenke auf.
 Wärme die Adduktoren auf.
-Verschiedene Sportarten
+Kraft, Laufen und andere Sportarten
 Dehnen
 Beindehnung
 Runden im WOD
@@ -2640,7 +2633,7 @@ Tempo, Distanz, Arbeitsgewichte und Ergebnisse ändern sich. Verfolge den Verlau
 Tennis
 Typ
 Trailrunning
-Training, Ernährung und Körperveränderungen
+Wie sich Kraft und Maße verändern
 Training, Ernährung und Sportanalyse in einer App
 Du trainierst selbstständig
 Block entfernen
@@ -2694,22 +2687,22 @@ STREBIVO dient nur der Information und ersetzt weder Arzt noch Trainer.
 · Kraft nicht vergleichbar
 · Symptome: {0}
 Schmerzen
-Schnelles Erfassen: per Sprache oder mit wenigen Tipps, das letzte Ergebnis daneben, Pausentimer. Importiere einen Krafttrainingsplan aus einer Excel-Tabelle (.xlsx), einer PDF-Datei oder einem Foto. Prüfe Übungen und Sätze vor dem Speichern.
+Trag Sätze von Hand oder per Sprache ein. Der Trainerplan kommt aus Excel, PDF oder einem Foto.
 Übungsvariante
 Gewicht, Maße und Fotos neben Ernährung und Kraft. Vergleiche Zeiträume miteinander.
 Erholung
 Sätze gesamt
 Alles für deinen Fortschritt
 Alles, was du zum Trainieren brauchst
-Wähle eine Sportart — die Demo öffnet direkt deren Einträge und Kennzahlen.
-Wähle eine oder mehrere — die App zeigt passende Felder, Kennzahlen und Bereiche.
+Öffne das Demo-Tagebuch mit Beispieltrainings und Ergebnissen.
+Wähle eine oder mehrere Sportarten. Davon hängen die Felder und Diagramme im Tagebuch ab.
 Wähle mindestens eine Sportart
 Erledigt
 Erledigte Übungen
 Distanz, Zeit und Pace, Abschnitte und Intervalle, beste Pace und Distanzziel.
 Dauer nicht erfasst
 Tagesziel{0}
-Ein tägliches Befindlichkeitstagebuch — mit und ohne Training. Gesundheitliche Besonderheiten werden im Katalog markiert, für Frauen gibt es einen Zykluskalender.
+Befinden an jedem Tag, ein Zykluskalender und Hinweise, die Einschränkungen berücksichtigen.
 Hinzufügen: {0}
 Füge deine erste Mahlzeit hinzu, um den Verlauf von Kalorien und Makros zu sehen.
 In 4 Wochen keine Trainings dieser Sportart.
@@ -2718,16 +2711,16 @@ Erfassen: {0}
 Trainingserfassung: Distanz, Zeit und Intensität.
 Änderung des Zusatzgewichts
 Geändert
-Deine Erfolgsgeschichte
+Zeiträume vergleichen
 Yoga, Kampfsport, Rückschlag-, Mannschafts- und Wintersport: Zeit, Intensität und Kalorien.
 Wie fühlst du dich heute?
 Welche Sportarten machst du?
 Kalender
 Du kannst dich erholen oder eine beliebige Aktivität erfassen — dein Befinden trägst du unten ein.
 Du kannst Bilanz ziehen — im Menü ⋯.
-Tippe auf „Kostenlos testen“ am Handy oder Computer. Nichts zu installieren, und auf dem iPhone kannst du das Tagebuch zum Home-Bildschirm hinzufügen.
+Auf dem Handy oder Computer. Keine Installation nötig.
 Stimmung und Appetit
-Starte deinen Weg mit STREBIVO
+Öffne das Tagebuch und trag dein erstes Training ein
 Nicht direkt vergleichbar
 Speichern fehlgeschlagen: Der Browser erlaubt kein Speichern (privater Modus?)
 Keine Einträge
@@ -2737,7 +2730,7 @@ Demo öffnen →
 Markierung entfernt
 Die Markierung zählt in der Wochenbilanz — auch an Tagen ohne Training.
 Markierungen nach Tagen
-Verfolge deine Ergebnisse. Analysiere Trainingsergebnisse und persönliche Rekorde für jede Sportart und Übung.
+Vergleiche zwei Zeiträume und sieh deine Rekorde in jeder Übung.
 Erstes Ergebnis
 Plan und Ist erscheinen nach dem ersten Training nach Plan.
 Hinweise auf dem Bildschirm „Heute“ folgen dem Plan: Nach jedem Training wird das nächste vorgeschlagen.
@@ -2745,7 +2738,7 @@ Hinweise auf dem Bildschirm „Heute“ basieren auf deinen bisherigen Trainings
 Gewichtshinweise und die Markierungen ⚠ / ⛔ an Übungen sind Orientierung anhand deiner Einträge und Gesundheitsangaben, keine Verordnung.
 Geplante Sätze:
 Sätze nach Plan
-Sätze, Arbeitsgewichte, Rekorde und geschätztes Maximum je Übung. Trainerplan mit Plan und Ist.
+Vergleiche den Plan mit den gemachten Sätzen und sieh, wie sich das Arbeitsgewicht verändert hat.
 Noch keine Ernährungsdaten
 Zyklustag auf dem Bildschirm „Heute“ anzeigen
 Anzeige:
@@ -2758,7 +2751,7 @@ Weiter · {0}
 Erledigt {0} von {1}
 Erledigte Trainings
 Training auslassen
-Erzähl ein wenig über dich — so werden Bedarf und Hinweise genauer.
+Über dich und deine Ziele
 Ergebnisse
 Ohne Plan
 Befinden heute
@@ -2771,7 +2764,7 @@ Nächstes
 Nächstes Training
 Demo ansehen
 Gespeichert: {0}{1}.{2}
-Sportanalyse
+Ergebnisse und Rekorde
 Dein Sport. Deine Regeln.
 Das heutige Training ist erfasst
 Trainings und Pläne
@@ -2883,7 +2876,7 @@ Ein Ziel setzen
 Fortschritt ansehen
 Weitere Einträge
 Neue Bestleistung: {0} — {1}
-Drei Schritte, dann erscheint hier deine Wochenübersicht
+Wähle, womit du anfängst. Den Rest kannst du später einrichten.
 Schlaf, Energie, Muskeln und Stress
 Mehr zum Wohlbefinden
 Heutige Trainings
@@ -2917,7 +2910,7 @@ zur ursprünglichen Übung zurückgekehrt
 Rückkehr zur ursprünglichen Übung
 erstes Ergebnis
 unverändert
-Gewicht und Wiederholungen unterscheiden sich; ein direkter Vergleich ist nicht möglich
+Gewicht und Wiederholungen haben sich geändert
 Ein direkter Kraftvergleich ist nicht möglich
 Bewegungsumfang vergrößert
 Eine schwierigere Variante wurde gemeistert
@@ -2933,7 +2926,7 @@ Nach Plan · {0} Variante
 Nach Plan · {0} Varianten
 Nach Plan · {0} Varianten
 Variantenverlauf: {0}
-Der Kraftfortschritt wird nur innerhalb derselben Variante berechnet: Übung, Gerät, Zahl der Hanteln, Step, Stütze und Bandunterstützung müssen übereinstimmen. Die Kraft basiert auf dem geschätzten 1RM (Brzycki-Formel, Sätze mit bis zu 10 Wiederholungen). Ändert sich die Variante, stehen erstes und letztes Ergebnis nebeneinander, doch es wird kein Kraftfortschritt in Prozent berechnet: Weniger Gewicht auf einem Step bedeutet mehr Bewegungsumfang, keinen Rückschritt.
+Wir vergleichen eine Übungsvariante unter gleichen Bedingungen, also auch Ausrüstung, Stütze und Unterstützung. Haben sie sich geändert, zeigen wir beide Ergebnisse ohne Prozentwert. Für Sätze mit bis zu 10 Wiederholungen lässt sich das Maximum für eine Wiederholung schätzen.
 Kraftveränderung
 Neue Varianten gemeistert
 {0} von {1} Übungen sind vergleichbar
@@ -3553,3 +3546,1355 @@ Unter dem Fuß
 Unter dem Knie
 Guide
 Plan und frühere Sätze
++ Übung in der Runde
+· Ziel erreicht
+Für diese Tage gibt es keine Einträge.
+Der Plan hat sich geändert. Öffne das Training erneut im Kalender.
+Die gestrichelte Linie ist das Ziel: {0}.
+Gib die Belastungszeit in Sekunden oder mm:ss an
+Gib die Zahl der Runden an
+Tage mit {0}+
+Einträge
+Einträge
+Eintrag
+mm:ss
+Durchschnitt über 30 Tage
+Durchschnitt über 7 Tage
+Ziel über 14 Tage
+Übersprungene beschädigte Blöcke in anderen Trainings: {0}. Im Tagebuch wurde nichts geändert.
+alle Sportarten
+gesamte Zeit
+im Zeitraum
+über das Programm
+eigenes Gerät
+Wähle einen anderen Zeitraum.
+Trag dein Gewicht oder ein Maß ein. Ab dem zweiten Eintrag kannst du vergleichen.
+Weitere Maße
+Im gewählten Zeitraum gibt es keine Maße
+Einträge im Zeitraum
+Bisher nur eine Messung. Die Veränderung erscheint nach der zweiten.
+Alle anzeigen · {0}
+Alle anzeigen · {0} {1}
+Letzte Werte im gewählten Zeitraum.
+Grau: die vorige Messung, {0}. Du kannst auch nur das Gewicht eintragen.
+ohne Maße
+nicht gemessen
+Kraft im Schnitt{0}
+Falls das Neuladen nicht geholfen hat
+Das Tagebuch konnte nicht geöffnet werden
+Seite neu laden
+Öffne das Tagebuch in einem anderen Browser oder melde das Problem auf der Seite des Quellcodes.
+Die App wurde nicht vollständig geladen. Deine Einträge sind sicher: Sie liegen auf diesem Gerät.
+Kopie der Daten herunterladen
+1 Kurzhantel
+Studio 1
+Orange / gelb
+Blau / schwarz
+Aug.
+Apr.
+ja
+Dez.
+pro Kurzhantel
+Juli
+Juni
+März
+Nov.
+Okt.
+Unterstützung
+mit {0} kg Unterstützung
+Sept.
+Feb.
+Jan.
+Zuhause
+Lachs aus dem Ofen
+Gemüsesalat
+Quarkküchlein aus dem Ofen
+Fitnessstudio
+Po und Rücken
+Gib zur Bestätigung LÖSCHEN ein
+Wird gespeichert…
+· Unterstützung
+Ohne Muskelzuordnung
+Programmergebnisse
+Summen im Journal
+Bestes Gewicht pro Seite, kg
+Zahl der Hanteln nicht angegeben
+— Zahl der Hanteln angeben
+Bewegungsschema, Ansicht von vorn
+Bilanz
+Wochentage
+Für diesen Tag gibt es keine Einträge zum Essen
+Nicht angegeben
+Gib die Portion in Gramm an
+Nicht empfohlen
+Vorsicht
+Gruppen zu prüfen
+Gruppe zu prüfen
+Gruppen zu prüfen
+nach ≈1RM, {0} von {1} vergleichbar
+Zum Training hinzufügen
+Es gibt einen unfertigen Entwurf. Die neue Übung wurde noch nicht hinzugefügt.
+Aus dem Tagebuch
+Gib den Namen der Übung ein
+Zuletzt
+Neu
+Beende zuerst das laufende Training.
+Diese Übung gibt es schon
++ Neu
+{0} Band ({1}–{2} kg)
+{0}: {1} Sätze gespeichert, weiter — {2}
+· {0} Sätze gespeichert
+· gemachte Sätze sind gespeichert
+Bewegungsumfang
+Ohne Stütze
+Ohne Step
+Ins Journal und in den Fortschritt kommen nur abgehakte Sätze. In diesem Training stehen {0} {1}, aber nichts ist abgehakt.
+Zurück zu „{0}“
+Weiter
+Aus dem heutigen Programm
+Änderungen am Training „{0}“ werden nicht gespeichert.
+Variante ändern
+Ändert Gewicht und Wiederholungen von Satz {0} ohne Tastatur
+Teilweise
+Die neuen Bedingungen gelten ab dem nächsten Satz. Frühere bleiben unverändert.
+Untergriff
+Normal
+Normal
+Handstütze
+Parallelgriff
+Satz {0}: {1}
+Die Sätze werden vom letzten Mal übernommen.
+Voll
+Band um die Beine
+Mit Stütze
+Mit Handstütze nur eine Kurzhantel
+Wie viele Kurzhanteln waren im Satz?
+Vom Step
+Vorschlag
+Step
+Das Training ist gespeichert. Prüfe das Programm — es konnte nicht aktualisiert werden.
+Diese Übung hat keine anderen Varianten. Du kannst „Übung ersetzen“ wählen.
+„{0}“ mitsamt den abgehakten Sätzen entfernen?
+Schon gemachte Sätze behalten ihre bisherigen Bedingungen.
+Übung {0} von {1}
+Bedingungen der Variante geändert
+Griff
+Weit
+bis
+Dropsatz
+läuft seit {0} · {1} {2} abgehakt
+um die Beine
+für diese Übung eingestellt
+Unterstützung
+Arbeitssatz
+Deload
+Aufwärmsatz
+Vorschlag
+Vorschlag: {0} kg
+Testberichte: Signature Series ≈ 20 lb
+Testberichte: Stange mit Gegengewicht ≈ 6 lb
+Testberichte: Stange ≈ 30 lb
+Testberichte: Plattform ≈ 125 lb
+Hersteller: Anfangswiderstand der linearen Beinpresse 53 kg
+{0} — kein einziger Satz in {1}.
+· Volumen mit Zusatzgewicht {0}
+Keinen Muskeln zugeordnet: {0} {1}{2} — {3}. Öffne die Übung unter „Fortschritt“ und tipp auf „Muskeln festlegen“.
+Wo wenig Belastung ist
+Am längsten ohne Belastung
+Anteil an allen Sätzen
+Der Anteil zeigt, wie viele Sätze dieses Muskels auf die Übung entfielen.
+{0} weitere {1}
+Weitere Muskeln ›
+Keine Arbeitssätze in {0}
+Jede Säule ist eine Woche. Die laufende Woche ist farbig markiert.
+Am wenigsten bei {0} ({1}) und {2} ({3}).
+Am wenigsten: {0}.
+Keine Übungen für {0}
+Arbeitssätze pro Woche · 12 Wochen
+Arbeitssätze pro Woche: {0}
+Volumen mit Zusatzgewicht
+ohne Zusatzgewicht
+Muskeln
+Muskel
+Muskeln
+Sätze
+Arbeitssätze in {0}
+Die Zahl der Hanteln muss 1 oder 2 sein
+Wähle ein Gewichtsformat
++ Andere Sportart
+Schnell eintragen
+Heute noch keine Einträge
+Vergangenes eintragen
+Ernährung ist auf „Heute“ ausgeblendet ·
+Wochenbilanz teilen
+Durchschnitt pro Woche
+beste Woche
+Wochen in Folge mit Ziel
+nach Tagen
+nach Wochen
+Volumen nach Tagen
+Volumen nach Wochen
+Zum Vergleichen den Regler bewegen. Die Fotos bleiben auf diesem Gerät.
+{0} Einträge stammen aus der Zeit vor den Übungsvarianten: Am Studio ist erkennbar, welches Gerät es war. Die Einträge wurden nicht geändert — ergänzt wird nur mit deiner Zustimmung, die Originalwerte bleiben erhalten.
+Band hinzufügen
+Wie du es nutzt
+Benenne das Band, zum Beispiel „Band Nr. 1“
+Ansehen und ergänzen
+Hersteller
+Band hinzugefügt
+Band entfernt
+Band Nr. 1
+Widerstand ab, kg
+Widerstand von–bis in Kilogramm (wie auf der Verpackung)
+Ältere Einträge lassen sich ergänzen
+Farbe
+Die Farbe hängt vom Hersteller ab. Trag deine Bänder ein, um die Veränderung der Unterstützung zu verfolgen.
+bis, kg
+grün
+km
+m
++ {0} weitere {1}
+{0} Sätze ohne Gewicht — Gewichtsvorgabe zählt nicht
+„2 × 8“ sind 2 Arbeitssätze mit je 8 Wiederholungen. Wähle das Gewicht nach dem Vorschlag auf dem Trainingsbildschirm.
+Aktiv
+Programmtag
+Programmtage
+Abgeschlossen
+Ersatz verwendet:
+So liest du den Plan
+W{0}
+Tag {0} starten
+Die Wochen {0} sind Deload-Wochen: je {1} {2} pro Übung.
+Woche {0}
+Woche {0} ist eine Deload-Woche: je {1} {2} pro Übung.
+Bericht öffnen
+PDF-Bericht
+Programm abgeschlossen
+Programm läuft · Zwischenbericht
+Gestrichelt: Deload-Wochen {0}, je {1} {2}.
+Deload-Woche: je {0} {1}
+Als Nächstes im Programm
+Seite {0} von {1}
+Aktuelles Programm
+Der Coach verlangt genau diese Variante
+Dieser Tag ist diese Woche schon eingetragen.
+Bewegungsumfang
+pro Woche
+fertig
+andere Ausrüstung
+andere Zahl an Hanteln
+andere Variante
+andere Variante: {0}
+anderes Gerät
+Kraftveränderung
+Vorgabe des Coachs nicht erfüllt: {0} — Abweichung
+keine Gewichtsangaben
+Handstütze
+nach dem ersten Training
+Programme
+Fortsetzung
+mit Abweichung vom Plan
+Step
+Coach
+Übung verknüpft
+Übungen verknüpft
+Übungen verknüpft
+Vorgabe des Coachs
+Griff
+✓ Alle {0} {1} mit dem Tagebuch verknüpft
+{0} von {1} {2} vergleichbar
+{0} nach ≈1RM
+{0} Wdh.{1}
+Variante
+Varianten
+Varianten
+Gewicht vom Coach: {0} kg gesamt = {1} kg pro Hantel
+Gewicht vom Coach: {0} kg gesamt auf einer Hantel
+Gewicht vom Coach: {0} kg gesamt — gib die Zahl der Hanteln an, um es pro Hantel umzurechnen
+nicht erfüllt
+Vorgabe des Coachs nicht erfüllt
+{0}{1}. Prüf die Verpackung: Die Zutaten sind je nach Hersteller verschieden.
+· keine Angaben: {0}
+Lebensmittel ausschließen{0}
+Pro Portion
+Autor nicht angegeben
+Puls
+Mein Training
+Training {0}{1}{2}
+Erledigt
+Anzahl
+Ausgelassen
+Status
+Öffnen
+Halten
+{0} km/h
+{0} pro 100 m
+Aktive Tage: {0} · letzte Woche: {1}
+Schmetterling
+Brust
+Freistil
+Rücken
+{0} {1} ohne Angabe zur Zahl der Hanteln stehen im Verlauf, zählen aber nicht für Kraft und Rekorde. Ergänze sie über „Bearbeiten“{2}.
+Am Gravitron steht das Gewicht für die Unterstützung. Ein geschätztes Maximum gibt es hier nicht.
+Ab 11 Wiederholungen vergleichen wir das Arbeitsgewicht.
+Gib die Zahl der Hanteln an, um das Maximum zu berechnen.
+Weitere Wechsel der Bedingungen im Zeitraum:
+Einträge
+Bedingungen
+Bedingungen für den Vergleich
+Brzycki-Formel, Sätze bis 10 Wiederholungen. Tipp auf einen Punkt, um das Training zu öffnen.
+Eintr.
+oder gleich für alle solchen Einträge dieser Übung
+≈1RM nach Trainings
+{0} von {1} in dieser Woche
+Öffnen: {0}
+Mahlzeiten{0}
+Rekorde
+Das heutige Training ist eingetragen
+Ziel {0} kcal
+· Zyklustag {0}
+Alle Übungen der Liste ›
+Wähle mindestens einen Tag
+{0} weitere ›
+Für heute gibt es nichts.
+Stimmung
+aus den Einstellungen
+wurden erwartet
+Das Löschen konnte nicht abgeschlossen werden. Prüfe vor einem neuen Versuch, welche Daten noch da sind.
+Die Kopie konnte nicht heruntergeladen werden.
+Nicht gesendete Änderungen gehen verloren. Prüfe vor dem Löschen die Sicherung.
+Mir ist klar, dass nicht gesendete Änderungen gelöscht werden
+Ohne Kopie fortfahren
+Kopie herunterladen
+Daten von diesem Gerät löschen?
+Vom Gerät löschen
+Gelöscht werden nur die Daten des gewählten Tagebuchs in diesem Browser. Andere Tagebücher und die Kopie in GitHub bleiben erhalten.
+Fotos, Videos und Entwürfe gehören nicht zur Kopie des Tagebuchs.
+Wähle eine Übung, um die Technik zu sehen.
+Die Illustration wurde nicht geladen. Technik und Links stehen unten.
+Die Lebensmitteldatenbank ist nicht erreichbar. Gib die Kalorien von Hand ein.
+Offline stehen gespeicherte Lebensmittel und Rezepte bereit. Die Markensuche geht wieder mit Verbindung.
+Kalorien von Hand eintragen
+Quellen der Lebensmittel
+Meine
+Lebensmittel suchen
+Lebensmittel nicht gefunden. Ändere die Suche oder gib die Kalorien von Hand ein.
+Die Liste ist noch leer
+Kein Wasser eingetragen
+250 ml hinzufügen
+500 ml hinzufügen
+Eingetragen
+Tipp auf ein Glas, um 250 ml hinzuzufügen oder zu entfernen.
+Angebrochenes Glas
+Glas
+Mit Einträgen
+Als Nächstes: {0}
+Intervalle geschafft
+gesamt {0}
+Pause
+Belastung
+Runde {0} von {1}
+In diesem Monat keine Trainings
+An diesem Tag keine Trainings
+Ansicht des Journals
+Es gibt einen Entwurf vom {0}. Sein Datum bleibt.
+Es gibt einen Entwurf. Sein Datum bleibt.
+Trainings werden geladen…
+Krafttraining für den {0} eintragen
+Zu heute
+Der Entwurf konnte nicht geöffnet werden. Er ist unverändert.
+Wechsle die Monate mit den Pfeilen. „Heute“ führt zum aktuellen Datum zurück.
+Setz das begonnene Training fort, um die Sätze zu speichern.
+Voriges Jahr
+Eigener
+Grau: Monate ohne Training in {0}.
+Nächstes Jahr
+Ohne Datum
+Alle Sportarten
+Zeitraum des Journals
+Becken
+Tempo
++ {0} weitere
+Weitere Aktionen zum Training vom
+tatsächlich
+Im Journal
+Für diese Übung sind noch keine Muskeln angegeben.
+Die Anteile sind eine grobe Schätzung der Muskelbelastung.
+Übungskarte
+Archiv
+Archivierte Trainings stehen im Verlauf. Sie zählen nicht für das aktuelle Arbeitsgewicht und die Rekorde.
+Im Verlauf stehen nur Aufwärmsätze. Für Arbeitsgewicht und Rekorde braucht es einen Arbeitssatz.
+Unter vergleichbaren Bedingungen
+Gesamter Fortschritt und Rekorde
+Nach dem ersten Eintrag erscheinen hier die Ergebnisse dieser Variante.
+Letzte Trainings
+Letzte Unterstützung
+≈1RM-Rekord
+{0} · Trainingseinstellungen
+Im letzten Eintrag fehlt die Zahl der Hanteln. Wähle eine oder zwei, um das Gewicht zu vergleichen.
+Gewicht pro Bein, kg
+Gewicht pro Arm, kg
+Pausenzeit auf dem Gerät gespeichert
+Zeit, mm:ss
+Alle Sätze
+Alle Sätze geschafft
+Satz {0} abhaken
+Weiter
+Die Daten haben sich geändert. Schließ das Fenster und prüfe das Training.
+Demo: {0}. Das Journal ist unverändert.
+Zusatzgewicht
+Beenden und speichern
+Training beenden
+Training beenden?
+Pause beenden
+Das Studio gilt für das ganze Training. Du kannst es ändern, bis der erste Satz abgehakt ist.
+Der Eintrag kommt nicht ins Journal. Direkt nach dem Verlassen kannst du „Rückgängig“ tippen.
+{0} für diese Übung merken
+Studio, Ausrüstung oder Variante haben sich geändert. Gib das Gewicht selbst ein.
+Satz {0} bearbeiten
+Satz {0} korrigieren
+15 Sekunden mehr
+15 Sekunden weniger
+Die Pausenzeit konnte nicht gespeichert werden. Versuch es noch einmal.
+Satzfokus
+Satz {0} öffnen
+Änderungen verwerfen
+Als Dropsatz markieren
+Als Aufwärmsatz markieren
+Abgehakte Sätze: {0}. Nur sie kommen ins Journal.
+Trainingseinstellungen
+Geh zur nächsten Übung oder füg einen Satz hinzu.
+Trainerplan
+Wiederholungen pro Arm
+Satz {0} von {1}
+Satz hinzugefügt
+Satz geändert
+Satz abgehakt
+Letztes Mal
+Graue Zahlen sind ein Hinweis. Prüfe Gewicht und Wiederholungen, bevor du den Satz abhakst.
+Nächste Übung
+Speichere oder verwirf zuerst die Änderungen am Satz
+Das Speichern wurde nicht bestätigt. Der Entwurf liegt noch auf dem Gerät. Prüf vor einem neuen Versuch das Journal.
+Änderungen speichern
+Gib das Gewicht in Kilogramm an
+Gib das Gewicht als Zahl an, zum Beispiel 7,5
+Gib die Zeit als mm:ss an, zum Beispiel 01:30
+Der vorherige Eintrag ist nicht vergleichbar
+Je weniger Unterstützung, desto schwerer die Übung
+Butterfly
+Kabelzugmaschine im Sitzen
+Kabelzugmaschine, einarmig
+am Gravitron
+am Kabelzug
+am Kabelzug, einbeinig
+am Gerät
+an der Beinpresse
+oberer Kabelzug
+Kurzhanteln beidhändig
+Kurzhantel einarmig
+horizontal
+vom letzten Mal
+klassisch
+am Kabelzug
+auf dem Ellbogen
+auf den Ellbogen
+am Boden
+auf der Bank
+am Ständer
+im Vierfüßlerstand
+begonnen
+unterer Kabelzug
+Butterfly Reverse
+einarmig
+an der Smith-Stange, eng
+mit Kurzhantel
+mit Kurzhantel vor der Brust
+mit Kurzhanteln vorgebeugt
+mit Kurzhanteln im Sitzen
+mit Kettlebell
+mit Seil
+von den Knien
+mit Eigengewicht
+abgestützt
+mit Langhantel
+mit Langhantel im Liegen
+mit Langhantel im Stehen
+im Stehen, einbeinig
+T-Stange
+45°-Gerät
+Gerät im Stehen, einbeinig
+Hammer-Gerät
+Der Entwurf wurde in einem anderen Tab geändert. Wir haben ihn so gelassen.
+{0} — Übungen und Plan
+Oder aus einem früheren Training
+Vergangenes Training
+Lade eine Excel- oder PDF-Datei oder ein Foto hoch oder füge Text ein. Prüfe den Plan vor dem Speichern.
+Kein aktives Programm
+Die Reihenfolge der Trainings im Programm ist gespeichert.
+Programm geschafft
+Noch kein Programm
+Ausgelassen: {0}
+Hier stehen nur die Namen aus dem ursprünglichen Programm.
+Zur Übung:
+Text aus der Quelle
+Verlauf der Varianten ausblenden
+Daten
+Rekorde
+Weitere Sportarten erscheinen hier nach dem ersten Eintrag.
+% vom Bestwert
+Während der Periode ({0}): {1} {2} bei {3}, so viel wie in anderen Wochen {4}.
+Während der Periode ist das Volumen nicht gesunken
+Den Verlauf des Befindens gibt es auch ohne Zyklus.
+Auswertungen erscheinen nach einer Woche mit Einträgen
+Lutealphase
+Zu wenig Daten
+Zu wenig Daten: Nötig sind {0} Tage mit Einträgen, bisher {1}.
+Menstruation
+Legende des Diagramms
+Eisprung
+Jetzt eintragen
+Bewerte dein Befinden auf „Heute“. Hier erscheint der Verlauf.
+Tage mit Einträgen
+Über alle vergleichbaren Trainings
+Noch keine Einträge zum Befinden
+Vorläufig
+Voriger Zeitraum
+Lücken zählen nicht
+Kraft und Befinden
+Kraft nach Zyklusphase
+Nächster Zeitraum
+Ein Zusammenfallen der Daten erklärt nicht die Ursache.
+Phase
+Follikelphase
+Der Zyklus wird nicht erfasst
+Je höher der Punkt, desto besser das Befinden. Lücken zählen nicht.
+STREBIVO · Training {0}
+{0} in dieser Zeit
+{0} beim Gewicht für {1} Wdh.
+{0} zur Vorwoche
+Studio {0}
+ZUWACHS {0}
+Kraft
+Volumen {0}
+im Studio
+Gewicht ausgeblendet — vor dem Senden einschaltbar
+Zeit
+Studio {0}
+Arbeitsgewicht für {0} {1}
+Rekorde
+das schwerste
+Kraft
+Kraft
+Volumen
+Coach {0}
++ {0} weitere Übungen
+{0} zum letzten
+STREBIVO Trainingstagebuch
+MEINE WOCHE
+NEUER REKORD
+Gewichtszuwachs bei gleichen Wiederholungen
+Gewichtszuwachs bei gleichen Wiederholungen — so rechnet das Tagebuch
+KRAFTTRAINING
+in diesem Jahr
+in dieser Woche
+Studio
+erster Eintrag
+im Training bewegt
+nachher
+Arbeitssätze
+Rekorde
+✓ Programm abgeschlossen
+Ohne Gewicht gibt es nichts zu zeigen — schalte „Gewicht anzeigen“ ein.
+Für dieses Bild fehlen noch Einträge.
+Wischen: {0}
+Anlass
+„Vorher/Nachher“ teilen
+Programmergebnisse teilen
+Regelmäßigkeit teilen
+Zuwachs teilen
+Training teilen
+Gewicht anzeigen
+Studio anzeigen
+Beitrag
+PNG herunterladen
+Datei herunterladen
+In Fotos speichern
+Sticker
+Text
+Training {0}
+Format
+vorher und nachher
+Trainingsbilanz
+Wochenbilanz
+Regelmäßigkeit
+Zuwachs
+Nahrungsergänzung
+Änderungen am Training werden nicht gespeichert.
+Änderungen werden nicht gespeichert.
+„Tiefe Smith-Kniebeuge“ ist die „Smith-Kniebeuge“ mit vollem Bewegungsumfang. Schreib die Einträge um, damit Verlauf und Vorschläge gemeinsam sind.
+Als „Smith-Kniebeuge“ mit vollem Bewegungsumfang eintragen: {0}
+Eine Übung, zwei Namen
+Umschreiben
+Sätze und Gewichte bleiben. Die Namen im Programm werden auch geändert. Direkt danach kannst du es rückgängig machen.
+Prüfen und umschreiben: {0}
+Trag ein, was du nimmst, und hake die Einnahme auf „Heute“ ab.
+Noch nichts hinzugefügt
+Die Liste ist für dich. Wir empfehlen keine Dosierungen.
+Excel, PDF oder Foto
+Wähle, womit du anfängst.
+Auswählen
+Das Tagebuch ist noch leer
+Programm vom Coach hochladen
+Wird geladen
+Altes Tagebuch übernehmen
+Beispiel eines ausgefüllten Tagebuchs ansehen
+aus Excel, PDF oder Foto
+Kraft, HIIT, Laufen und {0} weitere Sportart
+Kraft, HIIT, Laufen und {0} weitere Sportarten
+Kraft, HIIT, Laufen und {0} weitere Sportarten
+Tabelle, Text oder .json
+Tabelle, Text oder .json-Sicherung
+Ohne Ziel
+Datum der Messung
+Verlauf der Ernährung
+Noch keine Einträge zur Ernährung
+Letzte 28 Tage
+Studio: {0}. Übersetzung und Startgewicht sind nötig, um die echte Last zu berechnen.
+Meine Sportarten
+Letztes HIIT — {0}.
+Letztes Training — {0}.
+Runden, Intervalle und Halten.
+# Technik-Hinweise, Rezepte, Allergene, Zyklusphasen
+Füße schulterbreit, Fußspitzen leicht nach außen
+Vor dem Absenken einatmen und Rumpf anspannen
+Knie zeigen in Richtung der Fußspitzen
+So tief absenken, wie der Rücken neutral bleibt, über den ganzen Fuß aufstehen
+Knie knicken nach innen
+Fersen heben vom Boden ab
+Rücken rundet sich unten
+Stange auf den vorderen Schultern, Ellbogen hoch
+Oberkörper aufrechter halten als bei der klassischen Kniebeuge
+Knie wandern in Linie mit den Fußspitzen nach vorn
+Ellbogen sinken — die Stange rutscht ab
+Oberkörper kippt nach vorn
+Füße etwas vor die Stange stellen — so verteilt sich die Last gleichmäßiger
+Rumpf angespannt, Rücken an eine gedachte Wand gedrückt
+Kontrolliert absenken, unten nicht abfedern
+Füße direkt unter der Stange — die Knie werden überlastet
+Lockerer Rumpf
+Kurzhantel oder Kettlebell vor der Brust halten, Ellbogen nach unten
+Zwischen die Oberschenkel setzen, Brust nach vorn
+Aufstehen und den Boden mit dem ganzen Fuß wegdrücken
+Runder Rücken
+Knie nach innen
+Breiter Stand, Fußspitzen nach außen gedreht
+Knie in Linie mit den Fußspitzen nach außen schieben
+Senkrecht absenken, Oberkörper aufrecht
+Knie fallen nach innen
+Oberkörper kippt nach vorn
+Rücken und Becken fest an die Rückenlehne gedrückt
+Füße schulterbreit, mittig auf der Plattform
+Tief absenken, aber ohne dass das Becken abhebt
+Becken hebt sich unten von der Rückenlehne
+Knie oben voll durchstrecken bis zum „Einrasten“
+Unterer Rücken und Becken an die Rückenlehne gedrückt
+Füße schulterbreit, Knie in Linie mit den Fußspitzen
+Plattform absenken, bis die Knie etwa 90° gebeugt sind
+Knie oben nicht bis zum „Einrasten“ durchstrecken
+Becken hebt unten vom Sitz ab
+Ruckartiges „Einrasten“ der Knie
+Ein Bein arbeitet, das andere steht auf dem Boden oder einer Ablage
+Fuß mittig auf der Plattform, Knie in Linie mit der Fußspitze
+Kontrolliert absenken, ohne dass das Becken abhebt
+Schiefes Becken
+Knie knickt nach innen
+Knie auf Höhe der Drehachse des Geräts
+Gewicht gleichmäßig heben, oben 1 s halten
+Langsamer absenken als heben
+Reißen und Schwungholen
+Zu schnelles Absenken
+Halte dich an einer Stütze fest, Körper in einer Linie von den Knien bis zu den Schultern
+Knie wandern nach vorn, Fersen heben sich
+Nur so tief gehen, wie es angenehm ist
+Beugen in der Hüfte
+Ruckartige Bewegung trotz Knieschmerzen
+Schritt lang genug: unten beide Knie etwa 90°
+Oberkörper aufrecht oder leicht nach vorn geneigt (mehr Gesäß)
+Vorderes Knie in Linie mit der Fußspitze
+Über die Ferse des vorderen Fußes drücken
+Vorderes Knie knickt nach innen
+Schritt zu kurz — die Ferse hebt ab
+Gewicht auf dem hinteren Bein
+Hinterer Fuß auf der Bank, vorderer einen Schritt davor
+Senkrecht absenken, Gewicht auf dem vorderen Bein
+Leichte Vorlage des Oberkörpers — mehr Last auf dem Gesäß
+Aufstehen und den Boden über die Ferse wegdrücken
+Vorderer Fuß zu nah an der Bank
+Abdrücken mit dem hinteren Bein
+Ganzer Fuß auf der Plattform
+Mit dem Bein auf der Plattform hochsteigen, nicht durch Abstoßen von unten
+Kontrolliert absenken
+Abstoßen mit dem unteren Bein
+Knie nach innen
+Knie leicht gebeugt, der Winkel bleibt fast gleich
+Hüfte nach hinten schieben, das Gewicht gleitet nah an den Beinen
+Rücken neutral, Schulterblätter zusammengezogen
+Absenken bis zur Dehnung in der Oberschenkelrückseite
+Hocken statt Hüfte nach hinten schieben
+Gewicht entfernt sich von den Beinen
+Standknie leicht gebeugt
+Becken bleibt gerade, nicht nach außen aufdrehen
+Freies Bein geht nach hinten, in einer Linie mit dem Oberkörper
+Halte dich an einer Stütze fest, wenn du das Gleichgewicht verlierst
+Becken dreht auf
+Stange über der Fußmitte, Schultern leicht vor der Stange
+Einatmen, Rumpf anspannen, Stange vor dem Start auf Spannung bringen
+Heben, indem du den Boden mit den Beinen wegdrückst, die Stange gleitet an den Beinen entlang
+Oben aufrichten, ohne nach hinten zu überstrecken
+Runder unterer Rücken
+Ruckartiges Abreißen vom Boden
+Stange weit weg von den Beinen
+Breiter Stand, Fußspitzen nach außen, Griff innerhalb der Knie
+Knie in Linie mit den Fußspitzen nach außen
+Brust raus, Rücken neutral
+Knie fallen nach innen
+Becken steigt vor den Schultern
+Stange auf dem Trapez, Knie leicht gebeugt
+Vorbeugen durch Zurückschieben der Hüfte
+Rücken neutral, Bewegung bis zur Dehnung in der Oberschenkelrückseite
+Zu viel Gewicht
+Becken angedrückt, nicht abheben
+Vollständig beugen, oben kurz halten
+Langsam absenken
+Becken hebt ab
+Reißen und unvollständige Bewegung
+Fersen sicher fixiert
+Langsam absenken, Körper in einer Linie
+Unten mit den Händen helfen, wenn die Kraft nicht reicht
+Fallen statt kontrolliert absenken
+Schulterblätter auf der Bank, Füße so, dass die Schienbeine oben senkrecht sind
+Kinn zur Brust, Rippen nach unten
+Becken bis zur geraden Linie heben, oben 1–2 s das Gesäß anspannen
+Oben kein Hohlkreuz machen
+Überstrecken des unteren Rückens
+Füße zu weit weg — der Beinbeuger übernimmt
+Hüfte nicht vollständig gestreckt
+In Rückenlage, Füße hüftbreit auf dem Boden
+Becken bis zur geraden Linie heben
+Oben das Gesäß anspannen
+Hohlkreuz
+Drücken über die Zehen
+Oberkörper ruhig, unterer Rücken ohne Hohlkreuz
+Bein mit dem Gesäß nach hinten führen
+Oben halten, langsam absenken
+Bein mit Schwung werfen
+Rücken an die Rückenlehne gedrückt
+Knie gleichmäßig auseinanderdrücken, am Endpunkt kurz halten
+Langsam zurückführen, Gewicht nicht fallen lassen
+Ruckartige Bewegungen
+Mithelfen durch Neigen des Oberkörpers
+Gerade stehen, halte dich an einer Stütze fest
+Bein zur Seite führen, ohne die Fußspitze nach oben zu drehen
+Oberkörper neigt sich nicht zur Seite
+Oberkörper neigt sich
+Band über den Knien oder an den Knöcheln
+Halbe Kniebeuge, Knie nach außen
+Kleine Schritte zur Seite, Spannung nicht nachlassen
+Aufrichten aus der halben Kniebeuge
+Beine gleichmäßig schließen, am Ende kurz halten
+Langsam öffnen
+Zu weite Ausgangsposition
+Polster auf Hüfthöhe
+Aus der Hüfte beugen, Rücken neutral
+Bis zur geraden Linie aufrichten, ohne zu überstrecken
+Überstrecken oben
+Oberkörper liegt auf der Plattform, mit den Händen festhalten
+Beine mit dem Gesäß heben
+Ohne Schwung
+Bewegung aus der Hüfte, nicht aus den Armen
+Die Kettlebell fliegt durch kräftiges Strecken der Hüfte
+Oben Gesäß angespannt, Oberkörper aufrecht
+Hocken statt Hüfte nach hinten schieben
+Kettlebell mit den Armen heben
+Volle Bewegung: unten dehnen, oben halten
+Knie bleiben in einer Position
+Langsames Absenken
+Kurze, federnde Wiederholungen
+Mit dem Absenken der Schulterblätter beginnen
+Brust zur Stange ziehen, Ellbogen nach unten
+Vollständig absenken, ohne Ruck
+Schwungholen
+Schultern bis zu den Ohren
+Je mehr Gewicht angezeigt wird, desto mehr Unterstützung
+Schulterblätter nach unten, Brust zur Stange
+Langsam absenken
+Mit den Knien von der Plattform abfedern
+Körper in einer Linie von den Fersen bis zu den Schultern
+Brust zur Stange ziehen, Schulterblätter zusammenziehen
+Je waagerechter der Körper, desto schwerer
+Hüfte hängt durch
+Mit dem Kinn voran ziehen
+Oberschenkel unter dem Polster, leicht nach hinten lehnen
+Bewegung mit den Schulterblättern nach unten einleiten
+Zur oberen Brust ziehen, Ellbogen nach unten und hinten
+Langsam zurückführen bis zur Dehnung des Latissimus
+Starkes Zurücklehnen und Schwungholen
+Ziehen in den Nacken
+Nur mit den Armen arbeiten
+Arme fast gestreckt, Ellbogen leicht gebeugt
+Im Bogen zu den Oberschenkeln ziehen, aus dem Latissimus
+Oberkörper bleibt ruhig
+Ellbogen beugen — der Trizeps übernimmt
+Schwung aus dem Oberkörper
+Rücken neutral, Brust nach vorn
+Ellbogen am Körper entlang nach hinten ziehen, Schulterblätter zusammenziehen
+Langsam bis zur Dehnung zurückführen
+Nur mit dem Bizeps ziehen
+Vorbeuge 30–45°, Knie leicht gebeugt
+Stange zum unteren Bauch
+Rücken während des ganzen Satzes neutral
+Schummeln mit dem Oberkörper
+Seil auf Gesichtshöhe
+Zu den Augen ziehen, Seilenden auseinanderziehen
+Ellbogen über den Handgelenken, Schulterblätter zusammenziehen
+Ellbogen sinken ab
+Oberkörper lehnt sich zurück
+Schultern senkrecht nach oben ziehen
+Oben kurz halten
+Ohne Schulterkreisen
+Schulterkreisen
+Ellbogen beugen
+Schulterblätter zusammen und nach unten, leichtes Hohlkreuz
+Füße fest am Boden
+Gewicht zur unteren Brust absenken, Ellbogen 45–70° zum Oberkörper
+Nach oben und leicht Richtung Kopf drücken
+Ellbogen um 90° abgespreizt
+Von der Brust abfedern
+Bankneigung 30–45°
+Schulterblätter zusammen, Brust raus
+Zur oberen Brust absenken, Ellbogen etwas unter Schulterhöhe
+Zu steile Neigung — die Schultern übernehmen
+Schultern ziehen zu den Ohren
+Ellbogen leicht gebeugt, Winkel bleibt gleich
+Arme im Bogen zusammenführen, „ein Fass umarmen“
+Dehnung ohne Schulterschmerz
+Ellbogen beugen — es wird zum Drücken
+Zu tiefe Bewegungsamplitude
+Körper in einer Linie, Rumpf angespannt
+Hände etwas breiter als schulterbreit, Ellbogen 45°
+Brust berührt die Unterlage, volle Streckung
+Ellbogen nach außen
+Hände schulterbreit oder enger
+Ellbogen am Oberkörper
+Körper in einer Linie
+Schultern unten, leicht nach vorn geneigt
+Bis etwa 90° im Ellbogen absenken
+Unten nicht ruckartig abfedern
+Zu tiefes Absenken
+Schultern ziehen hoch
+Rumpf angespannt, Gesäß fest
+Senkrecht über den Kopf drücken
+Kopf geht oben nach vorn unter die Stange
+Nach vorn drücken
+Ellbogen leicht gebeugt, Oberkörper ruhig
+Seitlich bis auf Schulterhöhe heben
+Ellbogen etwas über den Handgelenken, langsam absenken
+Über Schulterhöhe heben und Schultern zu den Ohren ziehen
+Vor dem Körper bis auf Schulterhöhe heben
+Über Schulterhöhe heben
+Griff schulterbreit oder breiter
+Ellbogen seitlich und nach oben bis auf Schulterhöhe führen
+Stange nah am Körper
+Enger Griff und Heben über Schulterhöhe — Beschwerden in den Schultern
+Oberkörper vorgebeugt, Rücken neutral
+Arme seitlich heben, aus der hinteren Schulter
+Am Ende die Schulterblätter nicht zusammenziehen
+Mit der Brust auf einer Schrägbank liegen oder vorgebeugt
+Arme zu einem Y heben, Daumen nach oben
+Schulterblätter nach unten ziehen, Schultern nicht hochziehen
+Schultern zu den Ohren gezogen
+Ellbogen am Körper fixiert
+Ohne Schwung beugen, oben kurz halten
+Langsam absenken, bis die Arme fast gestreckt sind
+Ellbogen wandern nach vorn
+Neutralgriff — Handflächen zeigen zueinander
+Ellbogen fixiert
+Achseln an der Bankkante
+Fast bis zur Streckung absenken
+Unten nicht abfedern
+Ellbogen heben von der Bank ab
+Zu schnelles Absenken
+Oberarme ruhig und leicht zum Kopf geneigt
+Nur in den Ellbogen beugen
+Kontrolliert zur Stirn oder hinter den Kopf absenken
+Ellbogen gehen auseinander
+Bewegung aus den Schultern
+Vollständig strecken, unten kurz halten
+Bis etwa 90° zurückführen
+Ellbogen wandern vor und zurück
+Oberkörper über den Griff lehnen
+Ellbogen zeigen nach oben, nah am Kopf
+Hinter den Kopf absenken bis zur Dehnung des Trizeps
+Rumpf angespannt, kein Hohlkreuz
+Oberarm parallel zum Boden und ruhig
+Arm vollständig nach hinten strecken
+Langsames Zurückführen
+Schwung aus dem Oberarm
+Unvollständige Streckung
+Schulterbreiter Griff
+Zur unteren Brust absenken
+Zu enger Griff — Belastung der Handgelenke
+Hände hinter dem Körper auf der Bank, Becken nah an der Bank
+Schultern unten
+Becken zu weit von der Bank entfernt
+Unterer Rücken an den Boden oder die Bank gedrückt
+Einrollen, Rippen Richtung Becken bringen
+Nicht mit den Händen am Kopf ziehen
+Ruckartige Bewegungen mit dem Nacken
+Hochkommen mit Schwung
+Becken anheben und Richtung Rippen einrollen
+Ohne Schwung aus den Beinen
+Schwung aus den Beinen
+Becken zu Beginn der Bewegung einrollen
+Beine ohne Schwung heben
+Nur die Oberschenkel heben, ohne die Bauchmuskeln
+Kniend, Griff am Kopf
+Becken ruhig, die Bauchmuskeln arbeiten
+Beugen in der Hüfte statt Einrollen
+Mit den Armen ziehen
+Ellbogen unter den Schultern
+Körper in einer Linie, Gesäß und Bauch angespannt
+Gleichmäßig atmen
+Unterer Rücken hängt durch
+Becken zu hoch
+Ellbogen unter der Schulter
+Körper in einer Linie, Becken sinkt nicht ab
+Gleichmäßig weiteratmen
+Oberkörper dreht sich ein
+Oberkörper zurückgelehnt, Rücken gerade
+Oberkörper drehen, nicht nur die Arme
+Langsames Tempo
+Nur die Arme bewegen
+Streng zur Seite neigen
+Langsames Tempo, ohne Schwung
+Nicht nach vorn beugen
+Drehung aus dem Oberkörper, Arme fast gestreckt
+Becken stabil
+Kontrolliertes Zurückführen
+Verdrehen des unteren Rückens
+Bauch angespannt, Becken eingerollt
+Bis zu einer angenehmen Distanz ausrollen
+Mit der Bauchmuskulatur zurückrollen
+Zu weites Ausrollen
+Die ganze Luft ausatmen
+Bauch Richtung Wirbelsäule einziehen und halten
+Flach atmen, 10–30 s halten
+Luft anhalten und pressen
+Haferbrei mit Banane und Erdnussbutter
+Gieße die Milch über die Haferflocken und koche sie 4–5 Minuten unter Rühren.
+Schneide die Banane in Scheiben.
+Gib den Brei auf einen Teller und belege ihn mit der Banane und einem Löffel Erdnussbutter.
+Zerdrücke den Quark mit einer Gabel, gib das Ei und das Mehl dazu und vermische alles.
+Forme 6 kleine Küchlein und lege sie auf Backpapier.
+Backe sie 20 Minuten bei 190 °C und serviere sie mit saurer Sahne.
+Omelett mit Gemüse
+Schneide Paprika und Tomate klein und brate sie 3 Minuten in Öl an.
+Verquirle die Eier mit der Milch und einer Prise Salz und gib den Spinat dazu.
+Gieße die Masse über das Gemüse, decke die Pfanne ab und gare alles 5–6 Minuten bei schwacher Hitze.
+Griechischer Joghurt mit Beeren und Haferflocken
+Gib den Joghurt in ein Glas oder eine Schüssel.
+Gib die Beeren und die Haferflocken darauf.
+Beträufle alles mit Honig.
+Toast mit Avocado und Ei
+Röste das Brot im Toaster oder in einer trockenen Pfanne.
+Zerdrücke die Avocado mit Salz und einem Spritzer Zitrone und streiche sie auf das Brot.
+Lege ein Ei (pochiert oder weich gekocht) und Tomatenscheiben darauf.
+Quarkauflauf mit Beeren
+Vermische Quark, Ei, Haferflocken und Honig.
+Gib die Beeren dazu und fülle die Masse in eine Form.
+Backe alles 30 Minuten bei 180 °C und lass es 10 Minuten abkühlen.
+Pfannkuchen mit Quark
+Verquirle das Ei mit der Milch und rühre das Mehl ein, bis der Teig glatt ist.
+Backe 3–4 dünne Pfannkuchen in einer leicht gefetteten Pfanne.
+Wickle in jeden Pfannkuchen etwas Quark ein.
+Chiapudding mit Beeren
+Vermische die Chiasamen mit der Milch und dem Honig.
+Stelle alles mindestens 4 Stunden oder über Nacht in den Kühlschrank.
+Gib morgens die Beeren dazu.
+Shakshuka
+Brate Zwiebel und Paprika 5 Minuten in Öl an.
+Gib die Tomaten dazu und lass alles 10 Minuten schmoren, bis es eindickt.
+Drücke Mulden in die Soße, schlage die Eier hinein, decke die Pfanne ab und gare alles 5 Minuten. Serviere es mit Brot.
+Bananen-Smoothie mit Protein
+Gib alles in einen Mixer.
+Mixe alles 30–40 Sekunden, bis es glatt ist.
+Buchweizen mit Hähnchen und Gemüse
+Koche den Buchweizen (1 : 2 mit Wasser) 15 Minuten.
+Schneide das Hähnchen in Würfel und brate es 10 Minuten mit Zwiebel und Karotte an.
+Vermische alles mit dem Buchweizen.
+Borschtsch mit Rindfleisch
+Koche eine Rinderbrühe (1 Stunde).
+Gib Kartoffeln und Kohl dazu und nach 10 Minuten die angebratene Zwiebel, Karotte, Rote Bete und Tomaten.
+Koche alles weitere 10 Minuten und serviere es mit saurer Sahne.
+Hähnchen-Pilaw
+Brate Hähnchen, Zwiebel und Karottenstreifen 10 Minuten an.
+Gib den gewaschenen Reis dazu und gieße so viel Wasser an, dass es 1 cm darübersteht.
+Lass alles zugedeckt 25 Minuten bei schwacher Hitze garen.
+Lachs mit Naturreis und Brokkoli
+Koche den Reis 25 Minuten.
+Backe den Lachs 15 Minuten bei 200 °C und beträufle ihn mit Zitrone.
+Dämpfe den Brokkoli 5 Minuten.
+Linsensuppe
+Brate Zwiebel und Karotte in Öl an.
+Gib Linsen, Tomaten und 400 ml Wasser dazu und koche alles 15 Minuten.
+Püriere die Suppe zur Hälfte, so wird sie cremig.
+Pasta Bolognese
+Brate das Hackfleisch mit der Zwiebel goldbraun an.
+Gib die Tomaten dazu und lass alles 15 Minuten schmoren.
+Vermische alles mit der gekochten Pasta und bestreue es mit Käse.
+Pute mit Bulgur und Gemüse
+Übergieße den Bulgur mit kochendem Wasser (1 : 2) und lass ihn 15 Minuten zugedeckt quellen.
+Brate die Putenstücke 7 Minuten an und gib das Gemüse für weitere 5 Minuten dazu.
+Vermische alles mit dem Bulgur.
+Salat mit Thunfisch und Bohnen
+Koche das Ei 9 Minuten und schneide es klein.
+Schneide das Gemüse und vermische es mit den Bohnen und dem Thunfisch.
+Mach den Salat mit Öl an und salze ihn.
+Caesar Salad mit Hähnchen
+Röste Brotwürfel in einer trockenen Pfanne.
+Verrühre den Joghurt mit etwas Senf und Zitrone zu einer leichten Soße.
+Richte den Salat an: Blätter, Hähnchen, Tomaten, Croûtons, Käse und Soße.
+Hühnersuppe mit Nudeln
+Koche das Hähnchen 20 Minuten in 600 ml Wasser und zupfe es in Fasern.
+Gib Kartoffeln, Karotte und Zwiebel dazu und nach 10 Minuten die Nudeln.
+Koche alles weitere 7 Minuten und bestreue es mit Kräutern.
+Kabeljau mit Gemüse aus dem Ofen
+Schneide das Gemüse, gib es in eine Form und beträufle es mit Öl.
+Lege den Fisch darauf, salze ihn und beträufle ihn mit Zitrone.
+Backe alles 20 Minuten bei 200 °C.
+Gegrillte Hähnchenbrust mit Gemüsesalat
+Klopfe die Brust flach, salze und pfeffere sie.
+Brate sie in einer Grillpfanne 5–6 Minuten pro Seite.
+Serviere sie mit einem Salat aus Gemüse und Öl.
+Putenbällchen mit Brokkoli
+Zerkleinere die Pute mit der Zwiebel und gib Ei und Salz dazu.
+Forme Bällchen und backe sie 20 Minuten bei 190 °C.
+Garnelen mit Quinoa und Spinat
+Koche die Quinoa 15 Minuten.
+Erhitze die Garnelen 2 Minuten in Öl, gib den Spinat dazu und lass ihn zusammenfallen.
+Vermische alles mit der Quinoa und beträufle es mit Zitrone.
+Gefüllte Paprika
+Vermische Hackfleisch, rohen Reis und fein gehackte Zwiebel.
+Fülle die Paprika und lege sie in einen Topf.
+Gieße Tomaten und Wasser darüber und lass alles 40 Minuten schmoren.
+Geschmorter Kohl mit Hähnchen
+Brate das Hähnchen mit Zwiebel und Karotte an.
+Gib den fein geschnittenen Kohl und die Tomaten dazu.
+Schmore alles zugedeckt 25 Minuten.
+Frittata mit Spinat und Feta
+Brate den Spinat 1 Minute an und gib die Tomaten dazu.
+Gieße die verquirlten Eier darüber und zerbröckle den Feta darauf.
+Gare alles 3 Minuten auf dem Herd und 7 Minuten im Ofen bei 190 °C.
+Lachs mit gebackener Süßkartoffel
+Schneide die Süßkartoffel in Spalten und backe sie 25 Minuten bei 200 °C.
+Gib 15 Minuten vor Ende den Lachs und den Brokkoli auf dasselbe Blech.
+Salze alles und beträufle es mit Zitrone.
+Wrap mit Hähnchen und Gemüse
+Bestreiche die Tortilla mit Joghurt.
+Lege das Hähnchen und das geschnittene Gemüse darauf.
+Rolle sie fest auf und schneide sie in der Mitte durch.
+Buchweizen mit Pilzen und Zwiebeln
+Koche den Buchweizen.
+Brate Zwiebel und geschnittene Pilze 10 Minuten goldbraun an.
+Vermische alles mit dem Buchweizen und gib die saure Sahne dazu.
+Quark mit Beeren und Honig
+Gib den Quark in eine Schüssel.
+Gib die Beeren dazu und beträufle alles mit Honig.
+Hummus mit Gemüsesticks
+Schneide das Gemüse in Stifte.
+Serviere es mit Hummus.
+Apfel mit Erdnussbutter
+Schneide den Apfel in Spalten.
+Tunke sie in die Erdnussbutter.
+Kefir-Smoothie mit Banane und Chia
+Mixe den Kefir mit der Banane im Mixer.
+Gib die Chiasamen dazu und lass alles 5 Minuten stehen.
+Griechischer Joghurt mit Walnüssen und Honig
+Gib den Joghurt in eine Schüssel und die Nüsse darauf.
+Eier mit Gurke und Knäckebrot
+Koche die Eier 9 Minuten und schrecke sie in kaltem Wasser ab.
+Serviere sie mit Gurke und Knäckebrot.
+Energiebällchen aus Datteln und Haferflocken
+Zerkleinere die Datteln im Mixer.
+Gib die Haferflocken und die Nussbutter dazu und vermische alles.
+Forme 6 Bällchen und stelle sie 30 Minuten in den Kühlschrank.
+Knäckebrot mit Quark und Tomate
+Vermische den Quark mit Kräutern und einer Prise Salz.
+Streiche ihn auf das Knäckebrot und lege Tomatenscheiben darauf.
+Proteinshake mit Milch
+Gieße die Milch in einen Shaker und gib das Proteinpulver dazu.
+Schüttle alles 20 Sekunden.
+Bratapfel mit Quark
+Entferne das Kerngehäuse des Apfels.
+Fülle ihn mit Quark und Honig und bestreue ihn mit Zimt.
+Backe ihn 20 Minuten bei 180 °C.
+Haferbrei mit Apfel und Zimt
+Schneide den Apfel in Würfel.
+Koche die Haferflocken 4 Minuten in der Milch, gib den Apfel und eine Prise Zimt dazu und koche alles weitere 2 Minuten.
+Bestreue alles mit gehackten Nüssen.
+Buchweizenbrei mit Milch
+Wasche den Buchweizen, gieße 120 ml Wasser an, salze ihn und koche ihn zugedeckt 15 Minuten.
+Gib die Butter dazu und gieße heiße Milch darüber.
+Reisbrei mit Kürbis
+Schneide den Kürbis in kleine Würfel.
+Gieße Milch über Reis und Kürbis und koche alles 25 Minuten bei schwacher Hitze unter Rühren.
+Zerdrücke den Kürbis mit einem Löffel und gib den Honig dazu.
+Spiegeleier mit Käse auf Vollkorntoast
+Röste das Brot in einer trockenen Pfanne.
+Brate die Eier in Öl, bestreue sie eine Minute vor Ende mit geriebenem Käse und decke die Pfanne ab.
+Lege sie auf den Toast und Tomatenspalten daneben.
+Quark mit Banane und Chia
+Zerdrücke die halbe Banane mit einer Gabel und vermische sie mit dem Quark.
+Schneide die andere Hälfte in Scheiben, lege sie darauf und bestreue alles mit Chiasamen.
+Haferpfannkuchen mit Quark
+Vermische Haferflocken, Eier und Milch und lass alles 5 Minuten stehen.
+Gieße die Masse in eine beschichtete Pfanne, brate sie zugedeckt 3 Minuten, wende sie und brate sie weitere 2.
+Verteile den Quark auf einer Hälfte und klappe den Pfannkuchen zusammen.
+Faule Wareniki mit Quark
+Verknete Quark, Ei und Mehl zu einem festen Teig.
+Forme eine 2 cm dicke Rolle und schneide sie in Stücke.
+Koche sie in Salzwasser 3 Minuten, nachdem sie aufgestiegen sind, und serviere sie mit saurer Sahne.
+Rührtofu mit Spinat
+Zerbröckle den Tofu mit den Händen.
+Brate ihn 3 Minuten in Öl an, gib die gewürfelte Tomate und den Spinat dazu, salze alles und brate es weitere 2 Minuten.
+Serviere es mit Brot.
+Eiermuffins mit Gemüse
+Hacke Paprika, Zwiebel und Spinat fein und zerbröckle den Feta.
+Verquirle die Eier, vermische sie mit der Füllung und verteile alles auf 6 Silikonförmchen.
+Backe sie 18 Minuten bei 180 °C.
+Milchquinoa mit Beeren
+Spüle die Quinoa unter fließendem Wasser ab.
+Koche sie 15 Minuten bei schwacher Hitze in der Milch.
+Gib die Beeren und den Honig dazu.
+Toast mit Thunfisch und Ei
+Koche das Ei 9 Minuten hart und schneide es in Scheiben.
+Vermische den Thunfisch mit dem Joghurt.
+Belege das Brot mit Thunfisch, Ei und Gurkenscheiben.
+Omelett mit Pilzen und Käse
+Schneide die Pilze in Scheiben und brate sie 5 Minuten in Öl an.
+Gieße die verquirlten Eier darüber und bestreue alles mit Käse.
+Gare alles 4 Minuten mit Deckel und bestreue es mit Kräutern.
+Overnight Oats im Glas
+Vermische Haferflocken, Milch, Joghurt und Chiasamen in einem Glas.
+Verschließe das Glas und stelle es über Nacht in den Kühlschrank.
+Gib am Morgen die klein geschnittene Birne dazu.
+Toast mit Hummus und Ei
+Koche das Ei 9 Minuten hart.
+Bestreiche das Brot mit Hummus und belege es mit Gurken- und Eischeiben.
+Schtschi aus frischem Kohl mit Hähnchen
+Übergieße das Hähnchen mit 500 ml Wasser, koche es 20 Minuten und schöpfe den Schaum ab.
+Gib die gewürfelten Kartoffeln und den fein geschnittenen Kohl dazu und koche alles 15 Minuten.
+Brate Zwiebel und Möhre ohne Öl in einer beschichteten Pfanne an, gib sie in die Suppe und koche alles weitere 10 Minuten.
+Serviere die Suppe mit saurer Sahne.
+Suppe mit Putenklößchen
+Drehe die Pute mit der Hälfte der Zwiebel durch den Fleischwolf, salze sie und forme Klößchen.
+Bringe 500 ml Wasser zum Kochen, gib Kartoffeln, Reis, Möhre und die restliche Zwiebel hinein und koche alles 10 Minuten.
+Gib die Klößchen hinein, koche sie 10 Minuten und bestreue die Suppe mit Kräutern.
+Buchweizen nach Kaufmannsart mit Rindfleisch
+Schneide das Rindfleisch in kleine Stücke und brate es 5 Minuten in Öl an.
+Gib Zwiebel und Möhre dazu und nach 5 Minuten die Tomaten.
+Gib den gewaschenen Buchweizen dazu, gieße 150 ml Wasser an, salze und schmore alles 25 Minuten mit Deckel.
+Kichererbsen mit Gemüse nach indischer Art
+Setze den Reis zum Kochen auf.
+Brate Zwiebel und Knoblauch mit einem Löffel Currypulver 3 Minuten in Öl an.
+Gib Tomaten und Kichererbsen dazu, schmore alles 10 Minuten und gib zum Schluss den Spinat hinein.
+Serviere es mit Reis.
+Kürbiscremesuppe
+Brate die Zwiebel 3 Minuten in Öl an.
+Gib Kürbis- und Kartoffelwürfel dazu, gieße so viel Wasser an, dass das Gemüse knapp bedeckt ist, und koche alles 20 Minuten.
+Püriere die Suppe, salze sie und serviere sie mit saurer Sahne und Kernen.
+Pasta mit Thunfisch und Tomaten
+Koche die Nudeln nach Packungsanweisung.
+Brate den Knoblauch 1 Minute in Öl an, gib die Tomaten dazu und schmore sie 7 Minuten.
+Gib den Thunfisch dazu, erwärme ihn und vermische alles mit den Nudeln.
+Hähnchen mit Couscous und Gemüse
+Übergieße den Couscous mit 90 ml kochendem Wasser und lass ihn 5 Minuten zugedeckt ziehen.
+Schneide Hähnchen und Gemüse in Würfel, brate das Hähnchen 6 Minuten in Öl an, gib das Gemüse dazu und brate alles weitere 5 Minuten.
+Vermische alles mit dem Couscous und beträufle es mit Zitronensaft.
+Bohnensuppe mit Gemüse
+Brate Zwiebel und Möhre 5 Minuten in Öl an.
+Gib die Kartoffelwürfel, die Tomaten und 400 ml Wasser dazu und koche alles 15 Minuten.
+Gib die Bohnen dazu, koche alles weitere 5 Minuten und salze.
+Geschmortes Rindfleisch mit Kartoffeln
+Schneide das Rindfleisch in Stücke, bedecke es mit Wasser und schmore es 60 Minuten mit Deckel.
+Gib Kartoffeln, Möhre und Zwiebel in groben Stücken sowie Tomaten und Salz dazu.
+Schmore alles weitere 25 Minuten, bis die Kartoffeln weich sind.
+Griechischer Salat mit Hähnchen
+Schneide Gemüse und Hähnchen in grobe Stücke.
+Gib den gewürfelten Feta dazu.
+Beträufle alles mit Öl, salze und pfeffere.
+Rote-Bete-Salat Vinegret mit Bohnen
+Schneide Rote Bete, Kartoffeln, Möhre und Gurke in kleine Würfel.
+Vermische zuerst die Rote Bete mit dem Öl, damit sie den Rest nicht färbt, und gib dann alles andere und die Bohnen dazu.
+Salze und vermische alles.
+Alaska-Seelachs mit Gemüse aus dem Ofen
+Schneide Zucchini, Tomate und Zwiebel in Scheiben, lege sie in eine Auflaufform und beträufle sie mit Öl.
+Lege den Fisch darauf, salze ihn und beträufle ihn mit Zitronensaft.
+Makrele mit Kartoffeln aus dem Ofen
+Schneide die Kartoffeln in Spalten und backe sie 10 Minuten bei 200 °C.
+Lege die Makrele daneben, salze sie und beträufle sie mit Zitronensaft.
+Backe alles weitere 20 Minuten und bestreue es mit Kräutern.
+Hähnchen mit Brokkoli in Joghurtsoße
+Schneide das Hähnchen klein und brate es 7 Minuten in einer beschichteten Pfanne ohne Fett an.
+Gib den Brokkoli und 50 ml Wasser dazu und dünste alles 5 Minuten mit Deckel.
+Nimm die Pfanne vom Herd und rühre den Joghurt mit Knoblauch und geriebenem Käse unter.
+Pute mit Blumenkohl
+Zerteile den Blumenkohl in Röschen und schneide die Pute in Stücke.
+Gib alles in eine Auflaufform, beträufle es mit Öl und salze es.
+Backe alles 20 Minuten bei 200 °C, bestreue es mit Käse und backe es weitere 5 Minuten.
+Tofu mit Gemüse und Reis
+Brate den gewürfelten Tofu 5 Minuten in Öl, bis er goldbraun ist.
+Gib das in Streifen geschnittene Gemüse dazu, brate es 4 Minuten bei starker Hitze und gieße die Sojasoße dazu.
+Auberginen mit Rinderhackfleisch
+Schneide die Aubergine in Würfel.
+Brate das Hackfleisch mit Zwiebel und Knoblauch 7 Minuten an und gib dann Aubergine und Tomaten dazu.
+Schmore alles 20 Minuten mit Deckel und bestreue es mit geriebenem Käse.
+Garnelen mit Zucchini und Knoblauch
+Schneide die Zucchini in Halbmonde und brate sie mit dem Knoblauch 5 Minuten in Öl an.
+Gib die Garnelen dazu und erwärme sie 2 Minuten.
+Beträufle alles mit Zitronensaft.
+Kabeljau mit Blumenkohlpüree
+Koche den Blumenkohl 10 Minuten in Salzwasser.
+Backe den Kabeljau 15 Minuten bei 200 °C oder gare ihn über Dampf.
+Püriere den Blumenkohl mit Milch und Butter und serviere ihn mit dem Fisch und Kräutern.
+Hähnchenschenkel mit Süßkartoffel aus dem Ofen
+Schneide Süßkartoffel, Paprika und Zwiebel grob und lege sie mit dem Hähnchen in eine Auflaufform.
+Beträufle alles mit Öl, salze es und gib Paprikapulver dazu.
+Backe alles 35 Minuten bei 200 °C.
+Linsenbratlinge
+Zerdrücke die Linsen und gib geriebene Möhre, fein gehackte Zwiebel, Ei und Mehl dazu.
+Forme 4 Bratlinge und brate sie 4 Minuten pro Seite in Öl.
+Serviere sie mit Joghurt.
+Zucchinipuffer mit Feta
+Reibe die Zucchini, salze sie und drücke sie nach 5 Minuten aus.
+Vermische sie mit Ei, Mehl und zerbröseltem Feta.
+Brate die Puffer 3 Minuten pro Seite in Öl und serviere sie mit Joghurt.
+Warmer Salat mit Lachs und Quinoa
+Backe den Lachs 12 Minuten bei 200 °C und zerpflücke ihn mit einer Gabel.
+Vermische Quinoa, Spinat, Gurke und Fisch und mache alles mit Öl und Zitronensaft an.
+Rindfleisch mit Brokkoli und Reis
+Schneide das Rindfleisch in dünne Streifen und brate es 3 Minuten bei starker Hitze an.
+Gib Brokkoli, Knoblauch und Sojasoße dazu und brate alles 4 Minuten.
+Mit Pute gefüllte Zucchini
+Halbiere die Zucchini längs und kratze das Innere mit einem Löffel heraus.
+Drehe die Pute mit der Zwiebel durch den Fleischwolf, vermische sie mit dem Zucchinifleisch und der gewürfelten Tomate und salze.
+Fülle die Zucchini, bestreue sie mit Käse und backe sie 30 Minuten bei 190 °C.
+Seelachsfrikadellen mit Krautsalat
+Drehe den Fisch mit der Zwiebel und dem eingeweichten Brot durch den Fleischwolf und gib Ei und Salz dazu.
+Forme 4 Frikadellen und backe sie auf mit Öl bestrichenem Backpapier 20 Minuten bei 200 °C.
+Schneide den Kohl fein und knete ihn mit Salz und Zitronensaft.
+Hähnchen mit Pilzen in saurer Sahne und Buchweizen
+Setze den Buchweizen zum Kochen auf.
+Brate die Hähnchenstücke 5 Minuten an, gib Zwiebel und Pilze dazu und brate alles weitere 7 Minuten.
+Gieße saure Sahne und 50 ml Wasser dazu, schmore alles 5 Minuten und serviere es mit dem Buchweizen.
+Burrito mit Bohnen und Hähnchen
+Zerdrücke die Bohnen mit einer Gabel und schneide Hähnchen und Tomate klein.
+Lege Bohnen, Hähnchen, Mais, Tomate und Salat auf die Tortilla und beträufle alles mit Joghurt.
+Falte sie zu einem Päckchen und erwärme sie in einer Pfanne ohne Fett eine Minute pro Seite.
+Ofenkürbis mit Feta und Kichererbsen
+Schneide den Kürbis in Würfel, vermische ihn mit Kichererbsen und Öl und salze.
+Backe alles 30 Minuten bei 200 °C.
+Richte alles auf dem Spinat an und zerbrösele den Feta darüber.
+Putenfrikadellen mit grünen Erbsen
+Drehe die Pute mit der Zwiebel durch den Fleischwolf, gib Ei und Salz dazu und forme 3 Frikadellen.
+Brate sie 2 Minuten pro Seite in Öl an, lege dann den Deckel auf und gare sie 10 Minuten bei schwacher Hitze.
+Koche die Erbsen 5 Minuten und serviere sie zu den Frikadellen.
+Gemüseeintopf mit Hähnchen
+Schneide Hähnchen und Gemüse in Würfel.
+Brate das Hähnchen mit der Zwiebel 7 Minuten in einer beschichteten Pfanne ohne Fett an.
+Gib Aubergine, Zucchini, Paprika und Tomaten dazu, salze und schmore alles 20 Minuten mit Deckel.
+Kefir mit Beeren und Chia
+Vermische den Kefir mit den Beeren und Chiasamen.
+Lass alles 10 Minuten stehen, damit die Chiasamen quellen.
+Quarkcreme mit Kräutern und Gurke
+Vermische den Quark mit Joghurt, gehackten Kräutern und Knoblauch und salze.
+Serviere die Creme mit Gurkensticks.
+Apfel mit Käse
+Schneide Apfel und Käse in Scheiben.
+Mischung aus Nüssen, Kernen und Rosinen
+Fülle eine Portion in ein kleines Glas ab, damit du nicht aus der Packung isst.
+Riegel aus Datteln und Haferflocken
+Das ist eine Portion; praktisch ist es, gleich für die ganze Woche vorzubereiten und alles mit 5 zu multiplizieren.
+Püriere die Datteln und vermische sie mit Haferflocken und Erdnussbutter.
+Drücke die Masse 1,5 cm dick in eine Form, stelle sie für eine Stunde in den Kühlschrank und schneide sie in Riegel.
+Gurkenschiffchen mit Thunfisch
+Halbiere die Gurken längs und kratze die Kerne heraus.
+Vermische den Thunfisch mit Joghurt und Kräutern und fülle die Gurken damit.
+Bananeneis mit Protein
+Schneide die Banane vorher in Scheiben und friere sie ein.
+Püriere die gefrorene Banane mit Joghurt und Protein zu einer dicken Creme.
+Möhrensticks mit Hummus
+Schneide die Möhren in Stifte.
+Knäckebrot mit Eiersalat
+Koche die Eier 9 Minuten hart, lass sie abkühlen und hacke sie fein.
+Vermische sie mit Joghurt und Kräutern, salze und verteile alles auf dem Knäckebrot.
+Knusprige Kichererbsen aus dem Ofen
+Tupfe die Kichererbsen mit einem Tuch trocken und vermische sie mit Öl, Salz und Paprikapulver.
+Backe sie 30 Minuten bei 200 °C und schüttle das Blech alle 10 Minuten.
+Banane mit Erdnussbutter
+Halbiere die Banane längs und bestreiche sie mit Erdnussbutter.
+Quark-Shake mit Beeren
+Püriere alles, bis es glatt ist.
+Zartbitterschokolade mit Mandeln
+Brich eine Portion von 4 Stückchen ab und nimm eine Handvoll Mandeln dazu.
+Gebackene Birne mit Quark
+Halbiere die Birne und entferne das Kerngehäuse.
+Fülle sie mit Quark und beträufle sie mit Honig.
+Krautsalat mit Möhre und Apfel
+Schneide den Kohl fein und knete ihn mit Salz.
+Gib die geriebene Möhre und den in Stifte geschnittenen Apfel dazu.
+Mache alles mit Öl und Zitronensaft an.
+Milch
+Gluten
+Eier
+Nüsse
+Erdnüsse
+Fisch
+Meeresfrüchte
+Sesam
+Soja
+Lutealphase
+Follikelphase
+# Neue Design-Texte (#246)
+Vorherige Woche
+Nächste Woche
+z. B. 2.000 IE
+Einnahmetage
+Gewicht und Wiederholungen ändern
+Zur Mahlzeit
+Eigenes hinzufügen
+Letzte 3 Monate
+Letztes Jahr
+Alle Jahre
+Alle anzeigen
+Mit Posenhilfe aufnehmen
+Tage
+Mo
+Di
+Mi
+Do
+Fr
+Sa
+So
+Intervalltimer
+Trainings werden geladen…
+‹ Guide
+Welche Karten auf dem Bildschirm „Heute“ angezeigt werden.
+Kraft · vergangenes Training eintragen
++ Runde
+Freies Training ohne Plan
+Damit sich Gewichte an verschiedenen Geräten im Fortschritt nicht vermischen.
+Zu meinen Rezepten
+Ins Tagebuch eintragen
+Fertiggewicht
+· optional
