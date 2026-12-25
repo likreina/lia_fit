@@ -100,7 +100,7 @@ test.describe('лендинг', () => {
   test('SEO: описание, canonical и превью для соцсетей', async ({page, request, repo, errors}) => {
     await page.goto('/');
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{60,}/);
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://likreina.github.io/lia_fit/');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://strebivo.com/');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg$/);
     expect((await request.get('/assets/img/og.jpg')).ok()).toBe(true);
     expect((await request.get('/robots.txt')).ok()).toBe(true);
