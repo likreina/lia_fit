@@ -1,16 +1,19 @@
 // Тексты раздела «Гид»: из трёх файлов владельца в assets/js/guide/content-<язык>.js.
 // Запуск: node scripts/guide-content.mjs <ru.md> <en.md> <de.md>
-// Тексты берутся слово в слово (кроме «кг» в таблице статьи 6, см. ниже). Не выводятся: SEO и GEO, оглавление и таблицы для дизайнера,
+// Тексты берутся слово в слово (кроме «кг» в таблице статьи 6 и двух фраз с названием GitHub, см. ниже). Не выводятся: SEO и GEO, оглавление и таблицы для дизайнера,
 // строки с «⚑» и предложения про отметку «до отказа», пока её нет в приложении (статьи 14 и 15).
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 
 const L = {
   ru: {cats: ['Рубрика «Как пользоваться»', 'Рубрика «Как прогрессировать»', 'Рубрика «Тренировки и восстановление»', 'Частые вопросы'],
-    sub: 'Подзаголовок', diary: 'В дневнике.', diaryTitle: 'В дневнике', alt: 'Иллюстрация', short: 'Коротко', related: 'Связанные', mark: 'до отказа', kg: 'кг'},
+    sub: 'Подзаголовок', diary: 'В дневнике.', diaryTitle: 'В дневнике', alt: 'Иллюстрация', short: 'Коротко', related: 'Связанные', mark: 'до отказа', kg: 'кг',
+    github: [['Данные в GitHub и на других устройствах останутся.', 'Синхронизированная копия и данные на других устройствах останутся.'], ['Ключ GitHub вводи', 'Ключ доступа вводи']]},
   en: {cats: ['Topic “How to use”', 'Topic “How to progress”', 'Topic “Training and recovery”', 'FAQ'],
-    sub: 'Subtitle', diary: 'In the diary.', diaryTitle: 'In the diary', alt: 'Illustration', short: 'In short', related: 'Related', mark: 'to failure', kg: 'kg'},
+    sub: 'Subtitle', diary: 'In the diary.', diaryTitle: 'In the diary', alt: 'Illustration', short: 'In short', related: 'Related', mark: 'to failure', kg: 'kg',
+    github: [['Data in GitHub and on other devices stays.', 'The synced copy and data on other devices stay.'], ['your GitHub key', 'your access key']]},
   de: {cats: ['Rubrik „So funktioniert\'s“', 'Rubrik „So machst du Fortschritte“', 'Rubrik „Training und Erholung“', 'Häufige Fragen'],
-    sub: 'Untertitel', diary: 'Im Tagebuch.', diaryTitle: 'Im Tagebuch', alt: 'Illustration', short: 'Kurz gesagt', related: 'Verwandte Texte', mark: 'bis zum Muskelversagen', kg: 'kg'},
+    sub: 'Untertitel', diary: 'Im Tagebuch.', diaryTitle: 'Im Tagebuch', alt: 'Illustration', short: 'Kurz gesagt', related: 'Verwandte Texte', mark: 'bis zum Muskelversagen', kg: 'kg',
+    github: [['Daten in GitHub und auf anderen Geräten bleiben erhalten.', 'Die synchronisierte Kopie und die Daten auf anderen Geräten bleiben erhalten.'], ['Den GitHub-Schlüssel', 'Den Zugriffsschlüssel']]},
 };
 export const ORDER = {use: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 37, 38, 39], progress: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
   recovery: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], faq: [24]};
@@ -39,7 +42,8 @@ export function parseText(lang, n, title, body) {
   // всё после SEO не выводится
   const cut = body.findIndex(l => l.startsWith('**SEO**'));
   const kept = (cut < 0 ? body : body.slice(0, cut)).filter(l => l !== '---' && !l.startsWith('# '));
-  const lines = dropNotes(kept);
+  // решение владельца (25.12): GitHub в текстах не называется; синхронизация пока идёт по ключу доступа
+  const lines = dropNotes(kept).map(l => t.github.reduce((s, [from, to]) => s.replace(from, to), l));
   const chunks = [];
   let cur = [];
   for (const l of [...lines, '']) {
