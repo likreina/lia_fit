@@ -4,6 +4,7 @@ import {esc, fmt, num} from './core.js';
 import {FOODS, MEALS, recipeTotals} from './nutrition.js';
 import {RECIPES, MEAL_CODE} from './recipes-db.js';
 import {RECIPE_CREDITS} from './recipe-credits.js';
+import {imageUrl} from './supabase-config.js';
 import {ALLERGENS, ALG_NAME, recipeAllergens} from './allergens.js';
 
 const $ = s => document.querySelector(s);
@@ -125,7 +126,11 @@ const diff = r => r.s.length <= 2 && r.t <= 10 ? 'Очень легко' : r.t <
 const DB = RECIPES.map(r => ({...r, items: dbItems(r), T: recipeTotals({serv: 1, items: dbItems(r)}), ...((a) => ({alg: a.alg, unk: a.unknown}))(recipeAllergens(r.i))}));
 let rOpen = false, pN = 6, pMeal = null, pFit = true, pTag = '', pTime = 0, pNo = new Set(), pick = null, pScale = 1;
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 21 ? 'dinner' : 'snack'; };
-const img = (r, cls = '') => RECIPE_CREDITS[r.id] ? `<img class="${cls}" src="../assets/img/recipes/${r.id}.webp" alt="" loading="lazy" width="480" height="360">` : '';
+// своё фото из админки важнее встроенного; подпись автора — только у встроенного
+const img = (r, cls = '') => {
+  const src = r.img ? imageUrl(r.img) : RECIPE_CREDITS[r.id] ? `../assets/img/recipes/${r.id}.webp` : '';
+  return src ? `<img class="${cls}" src="${src}" alt="" loading="lazy" width="480" height="360">` : '';
+};
 const macro = (t, k = 1) => `Б ${Math.round(t.p * k)} г · Ж ${Math.round(t.f * k)} г · У ${Math.round(t.c * k)} г`;
 let pQ = '';
 const norm = x => String(x).toLowerCase().replace(/ё/g, 'е');
@@ -165,7 +170,7 @@ function renderPickDlg() {
     <h3>Ингредиенты</h3><ul class="rdi">${r.items.map(it => `<li><span>${esc(it.name)}</span><b>${Math.round(it.g * k)} г</b></li>`).join('')}</ul>
     <p class="note">Калории и БЖУ рассчитаны приблизительно. Значения зависят от продукта и способа приготовления.</p>
     <h3>Как готовить</h3><ol class="rds">${r.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-    ${RECIPE_CREDITS[r.id] ? `<p class="note rdcr">Фото: ${esc(RECIPE_CREDITS[r.id].a || 'автор не указан')}, <a href="${esc(RECIPE_CREDITS[r.id].u)}" target="_blank" rel="noopener">${esc(RECIPE_CREDITS[r.id].l)}</a>, Wikimedia Commons</p>` : ''}`;
+    ${!r.img && RECIPE_CREDITS[r.id] ? `<p class="note rdcr">Фото: ${esc(RECIPE_CREDITS[r.id].a || 'автор не указан')}, <a href="${esc(RECIPE_CREDITS[r.id].u)}" target="_blank" rel="noopener">${esc(RECIPE_CREDITS[r.id].l)}</a>, Wikimedia Commons</p>` : ''}`;
   $('#rd_meal').innerHTML = MEALS.map(([m, n]) => `<option value="${m}" ${m === (pMeal || mealNow()) ? 'selected' : ''}>${n}</option>`).join('');
   mealSegments();
 }
