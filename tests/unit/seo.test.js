@@ -104,6 +104,11 @@ test('JSON-LD: корректный JSON, только подтверждённ�
     const escapedTitle = h.match(/<title>([^<]+)<\/title>/)[1];
     const entities = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
     assert.equal(wp.name, escapedTitle.replace(/&(amp|lt|gt|quot|apos);/g,(_,entity)=>entities[entity]), f);
+    // описание и возможности приложения — те же, что видит посетитель на этой странице
+    const app = g.find(n => n['@type'] === 'WebApplication');
+    assert.equal(app.description, h.match(/<meta name="description" content="([^"]*)"/)[1], f);
+    const features = h.split('id="features"')[1].split('class="more')[0];
+    assert.deepEqual(app.featureList, [...features.matchAll(/<h3>([^<]*)<\/h3>/g)].map(m => m[1]), f);
     assert.doesNotMatch(JSON.stringify(g), /offers|aggregateRating|review|price|ratingValue|userInteractionCount/i, f);
     for (const n of g) for (const k of ['url', 'logo']) if (n[k]) assert.ok(n[k].startsWith(S), `${f}: ${n[k]}`);
   }
