@@ -23,7 +23,7 @@ const SECTIONS={
   food:/^(food-.*|recipes-ui|nutrition-context)\.js$/,
   wellness:/^(wellness-ui|wellness-copy|supplement-entry)\.js$/,
   library:/^(library-.*|technique-ui|item-edit-ui|exercise-detail)\.js$/,
-  profile:/^(profile-ui|profile-header|onboard|diary-ui|diary-(file-actions|shell-controls|sync-ui)|device-erase-dialog|smith-merge-ui)\.js$/,
+  profile:/^(profile-ui|profile-header|onboard|diary-ui|diary-(file-actions|shell-controls|sync-ui)|device-erase-(dialog|screen)|smith-merge-ui)\.js$/,
   guide:/^guide-ui\.js$/,
   share:/^share-(data|render|sheet)\.js$/,
 };
