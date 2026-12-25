@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci && npm run build && node mobile/prepare.mjs
-      - run: npm ci && npx cap add android && npx cap sync android
+      - run: npm ci && npx cap add android && node native.mjs android && npx cap sync android
         working-directory: mobile
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: mobile/android
@@ -47,7 +47,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm run build && node mobile/prepare.mjs
-      - run: npm ci && npx cap add ios && npx cap sync ios
+      - run: npm ci && npx cap add ios && node native.mjs ios && npx cap sync ios
         working-directory: mobile
       # Без подписи и платного аккаунта: подпись ставит программа установки на компьютере владельца (mobile/README.md)
       - run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
