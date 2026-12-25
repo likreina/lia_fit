@@ -144,7 +144,8 @@ main:focus{outline:none}
 .foot{padding-block:6px calc(20px + env(safe-area-inset-bottom));background:#111;color:#bdbdbd;font-size:14px}
 .foot .wrap{display:flex;flex-wrap:wrap;column-gap:16px}
 .foot a{display:inline-flex;align-items:center;min-height:44px}
-.foot span{order:1;flex-basis:100%;font-size:13px}
+.foot span{order:2;flex-basis:100%;font-size:13px}
+.foot .mail{order:1;flex-basis:100%}
 @media(hover:hover){.foot a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}}
 
 @media(max-width:359px){
@@ -270,6 +271,7 @@ main:focus{outline:none}
   .foot{padding-block:10px 11px}
   .foot .wrap{align-items:center;column-gap:24px}
   .foot span{order:0;flex:1;font-size:14px}
+  .foot .mail{order:0;flex-basis:auto}
 }
 @media(min-width:1440px){.bens{margin-inline-end:-100px}}
 /* Узкий компьютер: выгоды столбиком, чтобы плашка рекорда их не закрывала; колонки таблицы сжимаются без наложения. */
