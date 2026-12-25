@@ -135,7 +135,7 @@ async function shoot(page, repo, info, scheme, sc) {
   await page.emulateMedia({colorScheme: scheme, reducedMotion: 'reduce'});
   await page.addInitScript(l => { localStorage.setItem('lia_disc', '1'); if (l) localStorage.setItem('lia_lang', l); }, sc.lang || null);
   if (sc.width) await page.setViewportSize({width: sc.width, height: 740});
-  if (sc.name === 'empty') repo.data = null;
+  if (sc.name.startsWith('empty')) repo.data = null;
   if (sc.token) await withToken(page);
   if (sc.name === 'first-run') await page.addInitScript(() => { sessionStorage.setItem('onb_test', '1'); localStorage.removeItem('lia_onb'); });
   await page.goto(sc.url);
