@@ -65,7 +65,7 @@ export function initProgramReviewSource(days) {
       const rows=day.items.map((it,ii)=>{
         if(!it.src)return '';
         return `<li><button type="button" class="ux09-source-row" data-ux09-source="${di}:${ii}"
-          aria-label="${esc(c.go+it.src)}" translate="no"><span>${esc(it.src)}</span></button></li>`;
+          aria-label="${esc(c.go+it.src)}" translate="no" data-literal><span>${esc(it.src)}</span></button></li>`;
       }).join('');
       return rows?`<section><h4 translate="no">${esc(day.name||tr(`День ${di+1}`))}</h4><ol>${rows}</ol></section>`:'';
     }).join(''):'';

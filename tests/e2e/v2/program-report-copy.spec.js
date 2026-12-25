@@ -4,7 +4,11 @@ import ExcelJS from 'exceljs';
 import {test, expect, withToken} from '../fixtures.js';
 
 const dates = ['2026-12-02', '2026-12-09'];
+// название из каталога переводится на экране и в отчётах, а в дневнике остаётся русским
 const planned = 'Ягодичный мост со штангой';
+const shown = {ru: planned, en: 'Barbell glute bridge', de: 'Beckenheben mit Langhantel'};
+const shownReps = {ru: 'Отжимания от пола', en: 'Floor push-up', de: 'Liegestütz am Boden'};
+const shownLoad = {ru: 'Жим ногами', en: 'Leg press', de: 'Beinpresse'};
 const custom = 'Со штангой';
 const coach = 'Искусственный тестовый тренер';
 const copies = {
@@ -37,13 +41,13 @@ for (const [lang, labels] of Object.entries(copies)) {
     const rows=report.locator('.pgrx > li');
     await expect(rows).toHaveCount(4);
     const row = ex => rows.filter({has:page.locator('.pgrxn > b').filter({hasText:ex})});
-    const a=row(planned), lone=row(custom).filter({has:page.locator('.pgsingle')});
+    const a=row(shown[lang]), lone=row(custom).filter({has:page.locator('.pgsingle')});
     await expect(a.locator('.pgrxfl small')).toHaveText([labels.first,labels.latest]);
     await expect(a.locator('.pgrxfl')).toContainText(`40 ${labels.kg} × 8`);
     await expect(a.locator('.pgrxfl')).toContainText(`50 ${labels.kg} × 8`);
     await expect(a.locator('summary [data-metric=max]')).toHaveText(labels.score.replace(':',''));
-    await expect(row(reps).locator('summary [data-metric=reps]')).toHaveText(labels.reps.replace(':',''));
-    await expect(row(long).locator('summary [data-metric=weight]')).toHaveText(labels.load.replace(':',''));
+    await expect(row(shownReps[lang]).locator('summary [data-metric=reps]')).toHaveText(labels.reps.replace(':',''));
+    await expect(row(shownLoad[lang]).locator('summary [data-metric=weight]')).toHaveText(labels.load.replace(':',''));
     await expect(lone.locator('.pgrxn b')).toHaveText(custom);
     await expect(lone.locator('.pgrxfl small')).toHaveText([labels.single]);
     await expect(lone.locator('.pgrxfl')).not.toContainText('→');
@@ -70,7 +74,7 @@ for (const [lang, labels] of Object.entries(copies)) {
       de: ['Trainer', '2 Wochen, 1 Training pro Woche', 'ersetzt weder ärztlichen Rat noch einen Coach.'],
     }[lang];
     // Длинные строки переносятся по словам, поэтому сравниваем без лишних пробелов.
-    for(const expected of [custom,`${printCopy[0]}: ${coach}`,printCopy[1],printCopy[2],labels.group,labels.score.replace(':',''),planned,
+    for(const expected of [custom,`${printCopy[0]}: ${coach}`,printCopy[1],printCopy[2],labels.group,labels.score.replace(':',''),shown[lang],
       labels.single.toLocaleUpperCase(lang),labels.last.toLocaleUpperCase(lang)]) expect(pdf.text.replace(/\s+/g,' ')).toContain(expected);
     for(const expected of [labels.reps,labels.load,labels.explanation]) expect(pdf.text.replace(/\s+/g,' ')).toContain(expected.replace(':',''));
 
@@ -82,8 +86,8 @@ for (const [lang, labels] of Object.entries(copies)) {
     ws.eachRow(r=>out.push(r.values));
     expect(ws.getCell('E1').text).toBe(labels.single);
     expect(ws.getCell('F1').text).toBe(labels.last);
-    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([custom,planned,`40 ${labels.kg} × 8`,`50 ${labels.kg} × 8`,expect.stringContaining(labels.score)])]));
-    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([reps,expect.stringContaining(labels.reps)]),expect.arrayContaining([long,expect.stringContaining(labels.load)])]));
+    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([custom,shown[lang],`40 ${labels.kg} × 8`,`50 ${labels.kg} × 8`,expect.stringContaining(labels.score)])]));
+    expect(out).toEqual(expect.arrayContaining([expect.arrayContaining([shownReps[lang],expect.stringContaining(labels.reps)]),expect.arrayContaining([shownLoad[lang],expect.stringContaining(labels.load)])]));
     expect(out.find(a=>a[2]===custom)[6]||'').toBe('');
     expect(repo.puts).toHaveLength(0);
     expect(errors).toHaveLength(0);

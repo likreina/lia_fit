@@ -1,5 +1,5 @@
 // «Сегодня» на компьютере: две колонки заканчиваются на одной высоте.
-// Первые карточки («Тренировки» и «Эта неделя») стоят на месте, остальные раскладываются так,
+// «Тренировки», «Быстро записать» под ними и «Эта неделя» стоят на месте, остальные раскладываются так,
 // чтобы разница колонок была наименьшей. Остаток делят между собой карточки короткой колонки.
 const GAP = 24, MOVE_COST = 40;
 
@@ -50,7 +50,8 @@ export function balanceToday(bento) {
   put(main, cards.filter(card => !place(card).aside));
   put(aside, cards.filter(card => place(card).aside));
   if (!wide.matches || !main.children.length || !aside.children.length) { restore(); return; }
-  const fixed = [main.children[0], aside.children[0]];
+  const pinned = [main.children[0], ...[...main.children].slice(1).filter(card => card.matches('.today-quickbox'))];
+  const fixed = [...pinned, aside.children[0]];
   const free = cards.filter(card => !fixed.includes(card)).slice(0, 10);
   /** @param {Element} card */
   const height = card => card.getBoundingClientRect().height;
@@ -61,11 +62,11 @@ export function balanceToday(bento) {
   main.append(...free);
   const left = free.map(height);
   aside.append(...free);
-  const narrow = free.map(height), base = fixed.map(height);
+  const narrow = free.map(height), left0 = pinned.reduce((sum, card) => sum + height(card) + GAP, -GAP), right0 = height(aside.children[0]);
   delete bento.dataset.measuring;
-  const right = balanceColumns(free.map((card, i) => ({left: left[i], right: narrow[i], aside: place(card).aside})), base[0], base[1]);
-  put(main, [fixed[0], ...free.filter((_, i) => !right[i])]);
-  put(aside, [fixed[1], ...free.filter((_, i) => right[i])]);
+  const right = balanceColumns(free.map((card, i) => ({left: left[i], right: narrow[i], aside: place(card).aside})), left0, right0);
+  put(main, [...pinned, ...free.filter((_, i) => !right[i])]);
+  put(aside, [fixed[fixed.length - 1], ...free.filter((_, i) => right[i])]);
   restore();
 }
 

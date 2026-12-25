@@ -1,9 +1,9 @@
 // Presentation only: the report model and all comparison/state values stay unchanged.
-import {getLang, t, tr} from './i18n.js';
+import {exerciseName, getLang, t, tr} from './i18n.js';
 
 export const PERIOD_NOTE = 'Сравниваем один вариант упражнения при одинаковых условиях, включая оборудование, опору и помощь. Если они изменились, показываем оба результата без процента. Для подходов до 10 повторов можно рассчитать максимум на один повтор.';
 const equipment = {en: 'With a barbell', de: 'Mit Langhantel'};
-const localVariant = (name, ex) => name === ex ? name : name.split(', ').map((part, i) =>
+const localVariant = (name, ex) => name === ex ? exerciseName(name) : name.split(', ').map((part, i) =>
   i === 0 && part === 'Со штангой' ? equipment[getLang()] || part : tr(part)).join(', ');
 const localGroup = group => {
   if (!group) return '';
@@ -16,8 +16,8 @@ const localChange = (txt, comparison) => comparison ? t('Вес в подход�
 
 export const assistanceNote = count => t('Подходов с помощью выше плана — {0}', count);
 
-// Translate only generated report fields. Exercise/program names and linked substitution names
-// are user data and must not be passed through the language dictionary.
+// Translate generated report fields and exercise names (display only, the diary keeps the originals).
+// Program names are user data and must not be passed through the language dictionary.
 const localPct=value=>getLang()==='en'?value.replace(',','.'):value;
 const localPair=pair=>{
   const date=d=>new Intl.DateTimeFormat(getLang(),{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
@@ -45,8 +45,8 @@ export function localProgramReport(model) {
         ? [tr(detail), assistanceNote(model.excessAssist)].filter(Boolean).join(' · ')
         : tr(detail), cls]),
     items: model.items.map(i => ({
-      ...i, pctTxt: localPct(i.pctTxt || ''), progress:localProgress(i.progress), metrics:localMetrics(i.metrics), head: tr(i.head), ...localResults(i,i.single), verdict: localChange(i.verdict, i.comparison),
-      vars: i.vars.map(v => ({...v, progress:localProgress(v.progress), metrics:localMetrics(v.metrics), name: localVariant(v.name, v.ex), nTxt: tr(v.nTxt),
+      ...i, name: exerciseName(i.name), pctTxt: localPct(i.pctTxt || ''), progress:localProgress(i.progress), metrics:localMetrics(i.metrics), head: tr(i.head), ...localResults(i,i.single), verdict: localChange(i.verdict, i.comparison),
+      vars: i.vars.map(v => ({...v, progress:localProgress(v.progress), metrics:localMetrics(v.metrics), name: localVariant(v.name, v.ex), ex: exerciseName(v.ex), nTxt: tr(v.nTxt),
         ...localResults(v,v.n===1), change: localChange(v.change, v.comparison), note: localGroup(v.group) || tr(v.note)})),
     })),
   };
