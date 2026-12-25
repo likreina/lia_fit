@@ -5,8 +5,8 @@
 #pg_body .pgkpibox { padding:0; border:0; background:none; }
 #pg_body .pgkpibox .pgkpi { margin:0; }
 /* Keep all three destinations at one location, outside view-specific panels. */
-#pg_body > .pgtabs { margin:0 0 var(--s2,16px); inline-size:100%; }
-#pg_body > .pgtabs button { flex:1; min-inline-size:0; min-block-size:44px; white-space:normal; overflow-wrap:anywhere; }
+#pg_body .pgtabs { margin:0; inline-size:100%; }
+#pg_body .pgtabs button { flex:1; min-inline-size:0; min-block-size:44px; white-space:normal; overflow-wrap:anywhere; }
 #pg_body .ux08-next { padding:0; }
 #pg_body .ux08-day { padding:var(--s2); }
 #pg_body :is(.ux08-next,.ux08-empty) h3 { margin:0; font-size:var(--section); line-height:28px; overflow-wrap:anywhere; }
@@ -71,7 +71,7 @@
 }
 #pg_body .pgkpibox .pgkpi > div { min-width:0; overflow-wrap:anywhere; }
 @media (min-width:800px) {
-  #pg_body > .pgkpibox .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #pg_body .pgmore > .pgkpibox .pgkpi { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 @media (min-width:1024px) {
   html[data-tab=program] #sectionHead, #tab-program { padding-inline:24px; }

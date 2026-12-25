@@ -327,7 +327,7 @@ html[data-tab=health] #appView #main .band > .wrap #hl_res > .panel:only-child:h
 #appView #pg_body .pgmore > summary > h3 { margin:0; }
 #appView #main > .band .pgmore > summary::after { content:"›"; font-size:var(--fs-20); font-weight:400; color:var(--mute); transform:rotate(90deg); }
 #appView #main > .band .pgmore[open] > summary::after { transform:rotate(-90deg); }
-#appView #pg_body .pgmore[open] { display:grid; gap:var(--grid-gap); }
+#appView #main #pg_body .pgmore[open] > * + * { margin-block-start:16px; }
 #appView #pg_body .pgmore .panel { padding:0; border:0; }
 
 /* «Мышцы» по макету 51:2: упражнения простыми строками; карточка мышцы остаётся на виду при прокрутке списка. */
@@ -373,3 +373,20 @@ html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #c
   #appView #tab-growth .main > .panel:first-child { display:grid; gap:var(--s1); }
   #appView #tab-growth .main > .panel:first-child > * { margin:0; }
 }
+
+/* Узкий компьютер и планшет лежа, 1024–1279: правая колонка не уже 280px, плитки и кнопки в ней не рвут слова. */
+@media (min-width:1024px) and (max-width:1279px) {
+  .rail .sbrand { gap:10px; padding:6px 12px 22px; color:var(--ink); font-size:var(--fs-17); font-weight:700; }
+  .rail .sbrand img { border-radius:var(--r); }
+  #appView #tab-food .ux-nutrition { grid-template-columns:minmax(0,1fr) 288px; }
+  #appView #tab-muscles #mdetail .mstat { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #appView #tab-progress #bento { grid-template-columns:minmax(0,1fr) 288px; }
+  #appView :is(.ux-water-shortcuts,#fwater) button { white-space:nowrap; font-size:var(--fs-14); }
+  html[data-tab] #appView #main > .band :is(.fpgrid,.mstat) b, html[data-tab] #appView #main > .band :is(.today-week,.pvo-scoreboard) dl dd:not(.skpi-sub,.trs,.note), html[data-tab] #appView #main > .band .pvo-scoreboard dd:not(.trs) { font-size:var(--fs-17); }
+  #appView #tab-steps .sgrid { grid-template-columns:288px minmax(0,1fr); }
+  #appView #tab-steps #s_card button { white-space:nowrap; }
+}
+@media (min-width:600px) and (max-width:1279px) {
+  #appView #overview-analytics .pvo-scoreboard > div { padding-inline:12px; }
+}
+@media (max-width:359px) { #appView #tab-muscles #mmode button { padding-inline:4px; font-size:var(--fs-13); white-space:normal; line-height:16px; } }
