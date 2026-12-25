@@ -2,6 +2,7 @@ import {createAuth} from './account/auth.js';
 import {catalog, lines, search, problem, show, LANG_CODES} from './admin/overrides.js';
 import {supabaseStore, localStore} from './admin/store.js';
 import {SUPABASE, TURNSTILE_SITEKEY} from './supabase-config.js';
+import {explain as explainLogin, captchaGate} from './admin/login.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -17,19 +18,27 @@ const text = async path => {
   if (!r.ok) throw new Error(path);
   return r.text();
 };
-const explain = e => e.status === 400 && !current ? 'Неверная почта или пароль.'
-  : e.status === 401 || e.code === 'signed_out' ? 'Вход закончился. Войди ещё раз.'
-  : e.status === 403 ? 'У этой учётной записи нет прав на правку.'
-  : 'Не получилось связаться с базой. Проверь интернет и попробуй ещё раз.';
+const explain = e => explainLogin(e, !!current);
 
 // Проверка от ботов: виджет появляется, только когда задан ключ; ответ одноразовый
-let captchaToken = '', widget = null;
+let captchaToken = '', captchaState = TURNSTILE_SITEKEY ? 'wait' : 'off', widget = null;
+const captchaFailed = () => {
+  captchaState = 'failed'; captchaToken = '';
+  $('loginMsg').textContent = 'Проверка от ботов не загрузилась. Можно попробовать войти без неё.';
+};
 function loadCaptcha() {
   if (!TURNSTILE_SITEKEY) return;
   const script = el('script', {src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'});
-  script.onload = () => { widget = window.turnstile.render('#captcha', {sitekey: TURNSTILE_SITEKEY,
-    callback: t => { captchaToken = t; }, 'expired-callback': () => { captchaToken = ''; }}); };
-  script.onerror = () => { $('loginMsg').textContent = 'Не загрузилась проверка от ботов. Обнови страницу.'; };
+  script.onload = () => {
+    try {
+      widget = window.turnstile.render('#captcha', {sitekey: TURNSTILE_SITEKEY,
+        callback: t => { captchaToken = t; captchaState = 'ready'; $('loginMsg').textContent = ''; },
+        'expired-callback': () => { captchaToken = ''; captchaState = 'wait'; },
+        // адрес не в списке разрешённых у ключа, сбой Cloudflare и т. п.: вход решает сервер
+        'error-callback': () => { captchaFailed(); return true; }});
+    } catch (e) { captchaFailed(); }
+  };
+  script.onerror = captchaFailed;
   document.head.append(script);
 }
 
@@ -118,18 +127,18 @@ $('loginForm').onsubmit = async e => {
   const b = $('enter');
   b.disabled = true;
   $('loginMsg').textContent = '';
-  if (TURNSTILE_SITEKEY && !captchaToken) {
-    $('loginMsg').textContent = 'Дождись проверки от ботов и нажми «Войти» ещё раз.';
+  const gate = captchaGate(captchaState, captchaToken);
+  if (!gate.send) {
+    $('loginMsg').textContent = gate.message;
     b.disabled = false;
     return;
   }
   try {
-    await auth.signInPassword($('email').value, $('password').value, captchaToken);
+    await auth.signInPassword($('email').value, $('password').value, gate.token);
     await start();
   } catch (err) {
     $('loginMsg').textContent = explain(err);
-    captchaToken = '';
-    if (widget != null) window.turnstile.reset(widget);
+    if (widget != null && captchaState !== 'failed') { captchaToken = ''; captchaState = 'wait'; window.turnstile.reset(widget); }
   }
   b.disabled = false;
 };

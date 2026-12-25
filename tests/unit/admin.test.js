@@ -65,3 +65,18 @@ test('вход: ответ Turnstile уходит только когда про
   assert.deepEqual(bodies[0], {email: 'a@b.c', password: 'pw'});
   assert.deepEqual(bodies[1].gotrue_meta_security, {captcha_token: 'tok'});
 });
+
+test('вход в админку: понятный текст ошибки и проверка от ботов решается сервером', async () => {
+  const {explain, captchaGate} = await import('../../assets/js/admin/login.js');
+  assert.match(explain({status: 400, code: 'invalid_credentials'}), /Неверная почта или пароль/);
+  assert.match(explain({status: 400, code: 'captcha_failed'}), /Проверка от ботов не прошла/);
+  assert.match(explain({status: 429, code: 'over_request_rate_limit'}), /Слишком много попыток/);
+  assert.match(explain({status: 400}, true), /связаться с базой/);
+  assert.match(explain({code: 'signed_out'}), /Вход закончился/);
+  assert.match(explain({status: 403}), /нет прав/);
+  assert.deepEqual(captchaGate('off', ''), {send: true, token: undefined});
+  assert.equal(captchaGate('wait', '').send, false);
+  assert.deepEqual(captchaGate('ready', 'tok'), {send: true, token: 'tok'});
+  // виджет не загрузился или не работает на этом адресе — форма не блокируется, без ответа
+  assert.deepEqual(captchaGate('failed', ''), {send: true, token: undefined});
+});
