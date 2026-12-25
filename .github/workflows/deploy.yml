@@ -3,8 +3,9 @@ name: Deploy
 # GitHub Pages публикует только STABLE из main. TEST публикует отдельный Deploy TEST,
 # поэтому обновление develop эту публикацию не запускает (STABLE от него не меняется).
 #
-# D-02: оба коммита фиксируются в начале (job «pin») для проверок; артефакт содержит только STABLE.
-# Смена ветки во время CI не меняет проверенный SHA, который попадает в version.json.
+# D-02: стабильный коммит фиксируется в начале (job «pin»). Смена ветки во время CI не меняет
+# проверенный SHA, который попадает в version.json. develop здесь не проверяется: это делает Deploy TEST,
+# и красный develop не должен блокировать выпуск и откат.
 # D-03: откат — Actions → Deploy → Run workflow, поле stable_ref (тег, ветка или SHA стабильной версии).
 on:
   push:
@@ -15,10 +16,6 @@ on:
     inputs:
       stable_ref:
         description: 'Что публиковать как стабильную версию: тег, ветка или SHA из истории main (пусто — main)'
-        required: false
-        default: ''
-      test_ref:
-        description: 'Что проверять как TEST: тег, ветка или SHA из истории develop (пусто — develop)'
         required: false
         default: ''
 
@@ -33,11 +30,10 @@ concurrency:
 
 jobs:
   pin:
-    name: Фиксация коммитов
+    name: Фиксация коммита
     runs-on: ubuntu-latest
     outputs:
       stable: ${{ steps.p.outputs.stable }}
-      test: ${{ steps.p.outputs.test }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,15 +41,12 @@ jobs:
       - id: p
         env:
           STABLE_REF: ${{ inputs.stable_ref }}
-          TEST_REF: ${{ inputs.test_ref }}
         run: |
           set -euo pipefail
           res() { git rev-parse --verify "$1^{commit}" 2>/dev/null || git rev-parse --verify "origin/$1^{commit}"; }
           S=$(res "${STABLE_REF:-main}")
-          T=$(res "${TEST_REF:-develop}")
           echo "stable=$S" >> "$GITHUB_OUTPUT"
-          echo "test=$T" >> "$GITHUB_OUTPUT"
-          { echo "### Публикуемые коммиты"; echo "- стабильная: \`$S\` (${STABLE_REF:-main})"; echo "- тестовая (только проверка): \`$T\` (${TEST_REF:-develop})"; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Публикуемый коммит"; echo "- стабильная: \`$S\` (${STABLE_REF:-main})"; } >> "$GITHUB_STEP_SUMMARY"
 
   test-stable:
     name: Проверка стабильной
@@ -63,17 +56,9 @@ jobs:
       ref: ${{ needs.pin.outputs.stable }}
       lane: main
 
-  test-test:
-    name: Проверка тестовой
-    needs: pin
-    uses: ./.github/workflows/ci.yml
-    with:
-      ref: ${{ needs.pin.outputs.test }}
-      lane: develop
-
   build:
     name: Сборка
-    needs: [pin, test-stable, test-test]
+    needs: [pin, test-stable]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
