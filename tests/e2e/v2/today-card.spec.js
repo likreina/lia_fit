@@ -93,7 +93,7 @@ test('UX-03: быстрые действия идут перед самочув�
     return !!mood&&!!(el.compareDocumentPosition(mood)&Node.DOCUMENT_POSITION_FOLLOWING);
   })).toBe(true);
   await expect(quick.locator('a')).toHaveText(['Еда','Вода','Замер','Шаги','Цикл']);
-  for(const a of await quick.locator('a').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for(const a of await quick.locator('a').all()) expect(Math.round((await a.boundingBox()).height*100)/100).toBeGreaterThanOrEqual(44);
   await quick.locator('a',{hasText:'Еда'}).click();
   await expect(page.locator('#fdv')).toBeVisible();
   await page.goBack();

@@ -61,7 +61,9 @@ const SCREENS = [
     await p.evaluate(() => { window.scrollTo({top: 0, behavior: 'instant'}); document.querySelector('#appView')?.scrollTo({top: 0, behavior: 'instant'}); });
     await expect(p.locator('#sectionHead')).not.toHaveClass(/\bcompact\b/);
     await expect(w.locator('#well-scales')).toBeVisible();
-  }, area: '.wmood'},
+  // Окно закреплено в экране. На снимке всей страницы Chromium рисует его то вверху, то на высоте прежней прокрутки
+  // (1126 ↔ 1406 px), поэтому на компьютере снимаем видимый экран: ровно то, что видит человек.
+  }, modal: true, area: '.wmood'},
   // тренировка с заполненными подходами: «Повторить» открывает форму с подходами прошлой тренировки
   {name: 'workout-form', url: D + '#journal', act: async p => { await p.locator('#wk article:not(.wact) [data-card]').first().click(); await p.locator('#workoutDetailBody [data-cp]').click(); },
     check: async p => { await expect(p.locator('#ov')).toBeVisible(); await expect(p.locator('#rows input').filter({visible: true}).first()).not.toHaveValue(''); }, area: '#ov .dlg'},
@@ -168,7 +170,7 @@ async function shoot(page, repo, info, scheme, sc) {
     await page.locator('#appView').evaluate(el => el.scrollTo({top:0, behavior:'instant'}));
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
   }
-  await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport});
+  await expect.soft(page).toHaveScreenshot(`${sc.name}-${scheme}.png`, {...opts, fullPage: !sc.viewport && !(sc.modal && info.project.name === 'desktop')});
   if (report) await expect(nav).toBeVisible();
   if (sc.viewport) await sc.check(page);
   // The mobile shell scrolls inside #appView. Keep the original capture above
