@@ -4955,3 +4955,31 @@ Variants · in your diary
 {0} variants
 {0} variants
 goal
+Move diary to account
+Account
+There is no sign-up: only the diary owner can sign in.
+Email
+Password
+Your diary will be copied to your account, and you will no longer need the GitHub key. The old file stays as it is. Progress photos and videos are stored only in this browser and are not moved.
+This is your recovery code. It unlocks your name, cycle, health and supplements on a new device. Write it down and keep it separately: it cannot be shown again.
+I have written down the code
+Your account already has a diary. Enter the recovery code to open it on this device.
+Recovery code
+Your diary is stored in your account and syncs by itself.
+New recovery code
+Move diary
+Done
+Signed in: {0}
+The code did not work. Check that you copied all of it.
+Your account already has a diary. Close this window and open it again.
+The diary in your account does not match what was sent. The move was not completed and nothing changed.
+Your private data could not be decrypted with this GitHub key. The move was stopped so that nothing is lost.
+Wait for “Saved” first: some changes have not been sent yet.
+Sign in to your account again. Changes are still on this device.
+Saved on this device. Account unavailable.
+The bot check failed. Complete it again and tap “Sign in”.
+Too many sign-in attempts. Wait a couple of minutes and try again.
+Wrong email or password.
+Your session has ended. Sign in again.
+Could not reach the database. Check your connection and try again.
+Wait for the bot check and tap “Sign in” again.

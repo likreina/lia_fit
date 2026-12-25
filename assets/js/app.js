@@ -27,6 +27,7 @@ import {workoutTon,setGymNames,setLocale,esc,fmt,ndAmb,groups,migrate,live} from
 import {largeDiary,releaseReplacement} from './large-diary.js';
 import {createDiaryPersistence} from './diary-persistence.js';
 import {GH,getRemote,putRemote} from './github.js';
+import {createAccountPanel} from './v2/account-panel.js';
 import {PICKABLE} from './catalog.js';
 import {initPhotos,renderPhotos} from './photos-ui.js';
 import {initTechnique,openTQ} from './technique-ui.js';
@@ -285,8 +286,11 @@ journalTools(ls.get('lia_jtools')==='1');
 $('#journalMore').addEventListener('click',()=>{const open=!$('#tab-journal').classList.contains('jtools');journalTools(open);ls.set('lia_jtools',open?'1':'0')});
 const syncUI=createDiarySyncUI({query:$,root:document,isDemo,tr,openOv,closeOv,
   getPersistence:()=>persistence,getShell:()=>shell,getRepo:()=>GH.r,
-  confirmReplace:message=>confirm(message),
+  confirmReplace:message=>confirm(message),openAccount:()=>account.open(),accountOn:()=>account.on,
 });
+// Дневник в аккаунте вместо GitHub: пока не перенесён, всё работает как раньше.
+const account=createAccountPanel({query:$,ls,tr,t,openOv,closeOv,getPersistence:()=>persistence,getState:()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
+  available:!isDemo&&(isTestBuild||profile()==='main'),space:isTestBuild?'test':'main',github:{getRemote}});
 const {sync:vaultSync,bindTouch:bindVaultTouch}=createVaultSync({getPersistence:()=>persistence,getVault:()=>PR.vault,change,onPull:()=>{render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}});
 // повреждённые записи «другой тренировки» пропускаются только при показе: в GitHub они остаются как были (#123)
 let badNote='';
@@ -305,7 +309,7 @@ function record(op,error,after=[]){
   return false;
 }
 const persistence=createDiaryPersistence({
-  ls,isDemo,repo:GH.r,path:GH.p,largeDiary,releaseReplacement,getRemote,putRemote,
+  ls,isDemo,repo:GH.r,path:GH.p,largeDiary,releaseReplacement,...(account.on?account.remote:{getRemote,putRemote}),
   getState:()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
   setInitialState:n=>{B=n.body;M=n.muscles;MC=n.machines;PR=n.profile;FD=n.food;WA=n.water;setGymNames(PR.gymNames);W=migrate(n.workouts)[0]},
   setState:(n,raw=false)=>{W=n.workouts;B=n.body;M=raw?n.muscles:n.muscles||{};MC=raw?n.machines:n.machines||[];setNut(n)},
@@ -322,6 +326,7 @@ persistence.finishRecovery();
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')persistence.syncIfStale()});
 syncUI.bindSync(persistence,sync);
+account.bind();
 /* меню */
 const profileHeader=bindProfileHeader({
   query:$,setHTML,ls,RM,flash,

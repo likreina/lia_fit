@@ -8,12 +8,12 @@ import {cleanActs} from './session.js';
 // The caller owns views and supplies the currently visible model; no DOM calls live here.
 export function createDiaryPersistence({
   ls,isDemo,repo,path,largeDiary,releaseReplacement,getRemote,putRemote,
-  getState,setInitialState,setState,setSt,showRestoreActions,flash,tr,t,locale,
+  getState,setInitialState,setState,tokenKey='lia_tok',messages,setSt,showRestoreActions,flash,tr,t,locale,
   render,renderWellness,openActions,vaultSync,maybeOnboard,exportPending,touchLocal,online,
 }){
   const KEY='lia_fit_v1';
   const restoreRecovered=(()=>{const raw=ls.get(TX_KEY);let id=null;try{id=JSON.parse(raw||'null')?.id}catch{}const dir=recover(ls);return dir?{dir,id}:null})();
-  let tok=ls.get('lia_tok')||'',pend=[],queueBlocked=false;
+  let tok=ls.get(tokenKey)||'',pend=[],queueBlocked=false;
   try{pend=JSON.parse(ls.get('lia_pend')??'[]');if(!Array.isArray(pend)||pend.some(o=>!o||typeof o.t!=='string'))throw new Error('queue')}
   catch{queueBlocked=true;pend=[]}
   const needsPayload=pend.some(o=>o.t==='restore-ref');
@@ -131,7 +131,9 @@ export function createDiaryPersistence({
       if(tok&&!done&&!held&&pend.length&&!again)throw new Error('Conflict');
     }catch(e){
       rem=null;
-      setSt(e instanceof WorkoutConflict?tr('Эту тренировку изменили на другом устройстве. Твоя правка осталась здесь. Облачная версия не изменилась.'):e.status===413?tr('Размер дневника превышает лимит GitHub. Скачай резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ не подошёл. Проверить настройки':e.status===404?`Нет доступа к ${repo} — дай ключу доступ, изменения пока на устройстве`:!online()?'Сохранено на устройстве. Отправим при подключении к сети.':'Сохранено на устройстве. GitHub недоступен.',true)}
+      const own=messages&&(e.status===401||e.status===403?messages.auth:e.status!==413&&!localFailed&&online()&&!(e instanceof WorkoutConflict)?messages.offline:null);
+      if(own)setSt(tr(own),true);
+      else setSt(e instanceof WorkoutConflict?tr('Эту тренировку изменили на другом устройстве. Твоя правка осталась здесь. Облачная версия не изменилась.'):e.status===413?tr('Размер дневника превышает лимит GitHub. Скачай резервную копию.'):localFailed?'Не удалось сохранить на устройстве':e.status===401||e.status===403?'Ключ не подошёл. Проверить настройки':e.status===404?`Нет доступа к ${repo} — дай ключу доступ, изменения пока на устройстве`:!online()?'Сохранено на устройстве. Отправим при подключении к сети.':'Сохранено на устройстве. GitHub недоступен.',true)}
     syncing=false;if(afterSync){const resume=afterSync;afterSync=null;resume();return}if(again){again=false;sync()}else{if(rem)vaultSync();setTimeout(maybeOnboard,300)}
   }
   const moveBase=()=>persistBase(getState(),undefined,true);
@@ -227,7 +229,7 @@ export function createDiaryPersistence({
       return true;
     });
   }
-  function setToken(value){tok=value;if(tok)ls.set('lia_tok',tok);else ls.del('lia_tok')}
+  function setToken(value){tok=value;if(tok)ls.set(tokenKey,tok);else ls.del(tokenKey)}
   function syncIfStale(){if(Date.now()-lastSync>20000)sync()}
   function restoreContext(){return {unsynced:pend.length,connected:!!tok}}
   async function startDiary(onReady){
