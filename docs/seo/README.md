@@ -28,7 +28,7 @@ SEO-05 интеграция с новым лендингом → SEO-06 подк
 | Адрес сайта | [`seo.json`](../../seo.json) → `site` | Один на проект. Тест сверяет его с canonical в `index.html` |
 | Title, Description, canonical, hreflang, Open Graph, JSON-LD | `index.html` (RU) | `en/`, `de/` создаёт `node scripts/prerender.cjs`, руками не править |
 | Язык страницы | `<html lang="ru" data-static-lang="ru">` | Страница не переводится языком браузера: по каждому адресу один язык |
-| `robots.txt`, `sitemap.xml`, `404.html` | [`scripts/seo.mjs`](../../scripts/seo.mjs), вызывает `scripts/build.js` | Sitemap — из собранных страниц без `noindex` и с canonical на себя; проверяются взаимность и точные адреса hreflang, а у остальных страниц обязателен noindex |
+| `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html` | [`scripts/seo.mjs`](../../scripts/seo.mjs), вызывает `scripts/build.js` | Sitemap — из собранных страниц без `noindex` и с canonical на себя; проверяются взаимность и точные адреса hreflang, а у остальных страниц обязателен noindex |
 | `noindex` для `/app/` | `scripts/build.js` | Только при сборке: исходник дневника не меняется |
 | `noindex` для TEST | `scripts/build.js` (`CHANNEL=test`) | meta в каждой странице и заголовок `X-Robots-Tag` (`_headers`) |
 | Коды подтверждения Google и Яндекса | `seo.json` → `verification` | meta-тег на главной основной версии; пусто — тега нет |
@@ -109,7 +109,9 @@ Googlebot рендерит страницы с языком браузера `en
 
 - Основа — обычное SEO: текст в исходном HTML, открытый доступ поисковым роботам, точные факты. Google прямо пишет,
   что отдельные файлы вроде `llms.txt` и особая разметка для ИИ-поиска не нужны
-  ([руководство](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)), поэтому `llms.txt` не заводим.
+  ([руководство](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)), а крупные ИИ-поисковики чтение `llms.txt` официально не обещают.
+  Поэтому `llms.txt` — дешёвое дополнение, а не рычаг: его пишет `scripts/seo.mjs` (`llmsTxt`) из тех же страниц, что sitemap,
+  только их Title и Description, без своего текста. Файл есть только в основной версии; тест — `tests/unit/seo.test.js`.
 - JSON-LD: `WebApplication` называет описание и возможности теми же словами, что видны на странице (проверяет `tests/unit/seo.test.js`).
 - Поисковые роботы ИИ должны получать 200: OAI-SearchBot, Claude-SearchBot, PerplexityBot, bingbot. Боты обучения закрыты решением владельца (раздел «ИИ-боты»).
 - Замер раз в месяц, вручную: спросить ChatGPT, Perplexity, Алису и Google AI Mode «дневник тренировок с программой тренера», «что такое STREBIVO»

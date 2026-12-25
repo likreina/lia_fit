@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync, mkdirSync, readFileSync, existsSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {SEO, headInfo, checkAlternates, robotsTxt, sitemapXml, notFoundHtml, verificationMeta, seoFiles} from '../../scripts/seo.mjs';
+import {SEO, headInfo, checkAlternates, robotsTxt, sitemapXml, notFoundHtml, verificationMeta, seoFiles, llmsTxt} from '../../scripts/seo.mjs';
 
 const S = SEO.site;
 const page = (url, langs = {ru: S, en: S + 'en/', de: S + 'de/', 'x-default': S}) => ({url, alternates: langs});
@@ -79,6 +79,27 @@ test('основная версия: в sitemap ровно лендинг на �
   assert.ok(headInfo(read(stable, '404.html')).noindex);
   assert.match(read(stable, 'robots.txt'), new RegExp(`Sitemap: ${S}sitemap.xml`));
   assert.ok(!existsSync(join(stable, '_headers')), 'заголовки noindex тестовой версии не попадают в основную');
+});
+
+test('llms.txt: те же страницы, что в sitemap, с их Title и Description, без своего текста', () => {
+  const txt = read(stable, 'llms.txt');
+  const sitemap = [...read(stable, 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  const links = [...txt.matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map(m => m[1]);
+  assert.deepEqual([...links].sort(), [...sitemap].sort());
+  assert.match(txt, /^# STREBIVO\n\n> \S/);
+  for (const f of ['index.html', 'en/index.html', 'de/index.html']) {
+    const h = read(stable, f), title = h.match(/<title>([^<]*)<\/title>/)[1].replace(/&amp;/g, "&");
+    const url = headInfo(h).canonical;
+    assert.ok(txt.includes(`[${title}](${url})`), f);
+  }
+  assert.doesNotMatch(txt, /\/app\/|\/test\/|404/);
+  assert.ok(!existsSync(join(testOut, 'llms.txt')), 'в тестовой версии llms.txt нет');
+});
+
+test('llms.txt: главная первой, языки по порядку, неизвестный язык — в конце', () => {
+  const p = (url, lang, title) => ({url, lang, title, description: title + ' d', alternates: {}});
+  const txt = llmsTxt([p('https://x/de/', 'de', 'De'), p('https://x/', 'ru', 'Ru'), p('https://x/fr/', 'fr', 'Fr'), p('https://x/en/', 'en', 'En')], 'https://x/');
+  assert.equal(txt, '# STREBIVO\n\n> Ru d\n\n## Русский\n\n- [Ru](https://x/): Ru d\n\n## English\n\n- [En](https://x/en/): En d\n\n## Deutsch\n\n- [De](https://x/de/): De d\n\n## fr\n\n- [Fr](https://x/fr/): Fr d\n');
 });
 
 test('тестовая версия: noindex на всех страницах и в заголовках, sitemap нет', () => {
