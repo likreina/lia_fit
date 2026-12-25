@@ -413,3 +413,22 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
   #lv .ux04 .lv-rest-row .lvrsel { justify-content:flex-start; }
 }
 #lv .ux04 .lvs thead th:first-child { padding-inline-start:0; }
+
+/* Окна тренировки по макетам 29:89 и 29:178: на компьютере по центру, на телефоне шторкой снизу. */
+#lv .ux04 .lv-entry:not(.lv-popup) .lv-entry-head { display:none; }
+#lv .ux04 .lv-entry.lv-popup { position:fixed; inset:0; z-index:40; display:flex; align-items:flex-end; justify-content:center; background:var(--scrim); }
+#lv .ux04 .lv-popup .lv-entry-card { width:100%; max-height:90%; overflow:auto; overscroll-behavior:contain; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius:var(--rl); background:var(--card); }
+#lv .ux04 .lv-entry-head { display:flex; align-items:center; justify-content:space-between; gap:var(--s1,8px); }
+#lv .ux04 .lv-entry-head h2 { margin:0; font-size:var(--fs-20); font-weight:600; line-height:28px; }
+#lv .ux04 .lv-entry-head button { min-width:44px; min-height:44px; margin-inline-end:-12px; padding:0; border:0; background:none; color:var(--mute); font-size:var(--fs-28); font-weight:400; }
+#lv .ux04 .lv-popup #lv_qb { display:none; }
+#lv .ux04 .lv-picks li:last-child { border-bottom:0; }
+#lv .ux04 .lv-picks li button { color:var(--act); }
+#lv .ux04 #lv_cancel { color:var(--act); }
+@media (min-width:600px) {
+  #lv .ux04 .lv-details { position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:20px; background:var(--scrim); }
+  #lv .ux04 .lv-details .lvset { width:min(560px,100%); max-height:100%; overflow:auto; overscroll-behavior:contain; border-radius:var(--rl); background:var(--card); }
+  #lv .ux04 .lv-details .lvsetp { max-width:none; border:0; padding:28px; }
+  #lv .ux04 .lv-entry.lv-popup { align-items:center; padding:20px; }
+  #lv .ux04 .lv-popup .lv-entry-card { width:min(560px,100%); max-height:100%; padding:24px 28px; }
+}

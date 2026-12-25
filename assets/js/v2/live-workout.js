@@ -227,7 +227,12 @@ export function mountWorkoutLayout() {
   });
   settings.querySelector('summary').classList.add('sr');settings.querySelector('summary').tabIndex=-1;
   const addGroup=node('div','lv-entry','lv_entry');
-  addGroup.append(by('lv_empty'),by('lv_qf'),node('div','lv-picks','lv_picks'));
+  // По макету «Добавить упражнение» — окно с заголовком и крестиком; в пустой тренировке тот же блок стоит на странице.
+  const card=node('div','lv-entry-card'), entryHead=node('div','lv-entry-head'), entryTitle=node('h2',''), entryClose=node('button','ghost');
+  entryTitle.textContent=tr('Добавить упражнение');entryClose.type='button';entryClose.textContent='×';
+  entryClose.dataset.entryClose='';entryClose.setAttribute('aria-label',tr('Закрыть'));
+  entryHead.append(entryTitle,entryClose);
+  card.append(entryHead,by('lv_empty'),by('lv_qf'),node('div','lv-picks','lv_picks'));addGroup.append(card);
   const next=node('div','lv-next-slot','lv_next');
   const feedback=node('p','lv-feedback','lv_feedback');feedback.hidden=true;
   const restRow=node('div','lv-rest-row'), rest=by('lv_rest');restRow.append(by('lv_rbtn'),by('lv_rsel'));

@@ -188,6 +188,7 @@ function revealEntry(opener=null) {
   const entry=$('#lv_entry');
   entry.hidden=false;
   if(opener)entry.dataset.from=opener;
+  entry.classList.toggle('lv-popup',!!opener&&replaceAt<0);
   renderPicks();
   $('#lv_q').focus();
   $('#lv_q').scrollIntoView({block:'nearest'});
@@ -1062,7 +1063,7 @@ function addEx(name) {
   const li = $('#lv_list').children[at];
   li?.querySelector('h3')?.focus({preventScroll:true});
 }
-function resetReplace() { replaceAt = -1;delete $('#lv_entry').dataset.from; $('#lv_q').placeholder = 'Поиск: присед, жим, мост…'; $('#lv_qb').textContent = 'Добавить упражнение'; homeEntry(); }
+function resetReplace() { replaceAt = -1;$('#lv_entry').classList.remove('lv-popup');delete $('#lv_entry').dataset.from; $('#lv_q').placeholder = 'Поиск: присед, жим, мост…'; $('#lv_qb').textContent = 'Добавить упражнение'; homeEntry(); }
 // Поле «Чем заменить» стоит сразу под названием заменяемого упражнения: в конце списка (под «Далее»)
 // его не видно, когда открыта клавиатура. После замены или отмены поле возвращается на место.
 function homeEntry() { const entry = $('#lv_entry'), next = $('#lv_next'); if (entry && next && entry.previousElementSibling !== next) next.after(entry); }
@@ -1334,6 +1335,8 @@ export function initLive(ctx) {
   // поле поиска может стоять внутри карточки упражнения (замена): его нажатия и отправка не доходят до обработчиков списка
   $('#lv_qf').addEventListener('submit', e => { e.preventDefault(); if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); qSent = true; addEx($('#lv_q').value); });
   $('#lv_entry').addEventListener('click', e => { if (e.currentTarget.closest('#lv_list')) e.stopPropagation(); });
+  // Окно «Добавить упражнение»: крестик и касание затемнения закрывают его, как Escape.
+  $('#lv_entry').addEventListener('click', e => { if(e.currentTarget.classList.contains('lv-popup')&&(e.target===e.currentTarget||e.target.closest('[data-entry-close]')))dismissWorkoutInner(e.target); });
   $('#lv_q').addEventListener('input', renderPicks);
   $('#lv_picks').addEventListener('click', e => { const b=e.target.closest('[data-pick]'); if(b)addEx(b.dataset.pick); });
   $('#lv_q').addEventListener('keydown', e => {

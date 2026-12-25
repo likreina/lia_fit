@@ -636,7 +636,7 @@
   #fdform.fd-new .dfoot { display:block; }
   #fdform.fd-new .dfoot .acts { display:flex; flex-direction:column-reverse; gap:var(--s0,4px); width:100%; }
   #fdform.fd-new .dfoot .acts button { width:100%; min-height:var(--tap,44px); }
-  #fdform.fd-new #fd_cancel { border:0; background:none; color:var(--link); }
+  #fdform.fd-new #fd_cancel { border:0; background:none; color:var(--act); }
 }
 
 /* «Попап · Рецепт»: приём пищи переключателем, продукты строками «название над весом», «В мои рецепты» ссылкой. */
@@ -824,3 +824,23 @@
 #tab-food .fdate > .dwrap > #fday { position:absolute; inset:0; min-width:0; }
 #tab-food :is(.fsum,.fmac) .fbar { background:var(--line); }
 #tab-food #fgoal > summary { row-gap:2px; align-content:center; }
+
+/* Общие детали окон по макетам: тонкий крестик, «Отмена» и текстовые действия красным, кнопки справа. */
+.dlg > .x { color:transparent; }
+.dlg > .x::before { content:"×"; position:absolute; inset:0; display:grid; place-items:center; color:var(--mute); font-size:var(--fs-28); font-weight:300; line-height:1; }
+.ov .dfoot .quiet, #iev #ie_cancel, #pnv .acts .quiet, #djv #dj_cancel { color:var(--act); }
+#iev #ievt:focus, #spkv #spkt:focus { outline:none; }
+#iev .ielinks { flex-flow:row wrap; column-gap:var(--s2,16px); }
+#iev .ielinks button { margin:0; color:var(--act); }
+#spkv .spkcap, #spkv .spkmore > summary { font-size:var(--fs-13); font-weight:600; line-height:20px; }
+#spkv .spkmore > summary { align-items:center; min-height:var(--tap,44px); }
+#spkv .spkmore > summary::after { color:var(--act); font-weight:400; }
+#fdform #fd_sug { gap:0; }
+#fdform #fd_sug .fdo { --edge-square:0; padding-inline:0; border:0; border-bottom:1px solid var(--line); border-radius:var(--edge-square); }
+#fdform #fd_sug .fdo:last-child { border-bottom:0; }
+@media (min-width:600px) {
+  #iev .iefoot { display:flex; justify-content:flex-end; }
+  #iev .iefoot > button:first-child { margin-inline-end:0; }
+  #spkv .spkact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+  #spkv .spkact button { width:100%; min-height:48px; margin:0; }
+}
