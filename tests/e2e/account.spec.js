@@ -30,6 +30,8 @@ async function signIn(page) {
   await page.locator('#accopen').click();
   await page.locator('#acmail').fill('owner@example.com');
   await page.locator('#acpass').fill('not-a-real-password');
+  await page.locator('#acshow').check();
+  await expect(page.locator('#acpass')).toHaveAttribute('type', 'text');
   await page.locator('#acgo').click();
 }
 

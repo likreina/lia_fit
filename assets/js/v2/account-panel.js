@@ -39,6 +39,7 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     $('#acnew').hidden = step !== 'on';
     $('#acgo').textContent = tr(GO[step]);
     $('#acsaved').checked = false;
+    $('#acshow').checked = false; $('#acpass').type = 'password';
     $('#acgo').disabled = step === 'code' || step === 'fresh';
   }
   // какой шаг нужен вошедшему человеку
@@ -141,6 +142,7 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     if (on) $('#accopen').textContent = tr('Аккаунт');
     $('#accopen').onclick = () => { closeOv($('#sv')); open(); };
     $('#acform').addEventListener('submit', e => { e.preventDefault(); run(act[step]); });
+    $('#acshow').onchange = e => { $('#acpass').type = e.target.checked ? 'text' : 'password'; };
     $('#acsaved').onchange = e => { $('#acgo').disabled = !e.target.checked; };
     $('#acout').onclick = () => run(async () => { await auth.signOut(); move = null; loadCaptcha(); show('in'); });
     $('#acnew').onclick = () => run(async () => { $('#accodev').textContent = await account.renewCode(); show('fresh'); });

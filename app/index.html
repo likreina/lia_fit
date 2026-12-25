@@ -632,7 +632,8 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div id="acin">
     <p class="note">Регистрации нет: войти может только владелец дневника.</p>
     <label class="f">Почта<input id="acmail" type="email" autocomplete="username"></label>
-    <label class="f" style="margin-top:12px">Пароль<input id="acpass" type="password" autocomplete="current-password"></label>
+    <label class="f" style="margin-top:12px">Пароль<input id="acpass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
+    <label class="fdonly" style="margin-top:12px"><input type="checkbox" id="acshow"> Показать пароль</label>
     <div id="accaptcha"></div>
   </div>
   <p class="note" id="acwho" translate="no"></p>
