@@ -91,7 +91,7 @@ for(const diary of ['полный','почти пустой']) for(const route o
       if(!sideBySide&&d<8)fails.push(`заголовок слипся (${Math.round(d)}px): «${text(h)}» и ${name(n)}`);
     }
     // 7. Ничего не вылезает за экран.
-    if(document.documentElement.scrollWidth>innerWidth)fails.push(`прокрутка вбок: ${document.documentElement.scrollWidth-innerWidth}px`);
+    if(document.documentElement.scrollWidth>innerWidth)fails.push(`прокрутка вбок: ${document.documentElement.scrollWidth-document.documentElement.clientWidth}px`);
     return {titleTop,fails:[...new Set(fails)]};
   },{sizes:[...SIZES],weights:[...WEIGHTS],wide,guide});
   if(!guide)expect.soft(got.titleTop,'высота заголовка раздела').toBe(wide?52:32);

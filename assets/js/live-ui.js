@@ -798,7 +798,7 @@ function render() {
   // Зал один у записи. Смена после факта приписала бы уже сделанные подходы другому тренажёру.
   gym.disabled=hasCompleted()&&!!S.gym;
   // По макету «Настройки тренировки» залы показаны чипами; значение и правила остаются у списка.
-  $('#lv_gyms').innerHTML=[...gym.options].map(o=>`<button type="button" class="chip" data-gym="${esc(o.value)}" aria-pressed="${o.selected&&o.value!=='__new'}"${gym.disabled?' disabled':''}>${esc(o.value==='__new'?'+ Новый':o.textContent)}</button>`).join('');
+  $('#lv_gyms').innerHTML=[...gym.options].map(o=>`<button type="button" class="chip" data-gym="${esc(o.value)}" aria-pressed="${o.selected&&o.value!=='__new'}"${gym.disabled?' disabled':''}>${esc(o.value==='__new'&&gym.options.length>1?'+ Новый':o.textContent)}</button>`).join('');
   const info=$('#lv_details .lv-gym-lock');
   const askGym=gymForFinish===S&&!S.gym;
   info.hidden=!gym.disabled&&!askGym;info.textContent=gym.disabled?ux('gymLock'):askGym?ux('gymToFinish'):'';

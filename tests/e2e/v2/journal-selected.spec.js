@@ -58,10 +58,10 @@ test('UX-02 · действия карточки в desktop ⋯ без дубл�
   await expect(detail.locator('[data-ed]')).toBeFocused();
   await page.setViewportSize({width:390,height:844});
   await expect(detail.locator('[data-ed]')).toBeVisible();
-  await expect(detail.locator('.xmore summary')).toBeVisible();
+  await expect(detail.locator('.xmore')).toHaveCount(0);
   await expect(page.locator('#routeMore')).toBeVisible();
   await page.locator('#routeMore').click();
-  await expect(menu.getByRole('menuitem')).toHaveText(['Гид','Тема оформления']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Гид','Тема оформления','Поделиться','Сохранить как шаблон','Удалить']);
   expect(repo.puts).toHaveLength(0);
 });
 
@@ -73,7 +73,8 @@ test('UX-02 · закрытие редактора восстанавливае�
   await edit.click();
   await expect(editor).toBeVisible();
   await page.setViewportSize({width:390,height:844});
-  await expect.poll(()=>original.evaluate(node=>node.isConnected)).toBe(false);
+  // Разметка карточки одна на всех ширинах: кнопка остаётся той же, фокусу есть куда вернуться.
+  expect(await original.evaluate(node=>node.isConnected)).toBe(true);
   await expect(editor).toBeVisible();
   await page.locator('#cancel').click();
   await expect(editor).toBeHidden();

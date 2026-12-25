@@ -6,6 +6,7 @@ test('виды спорта: выбор в профиле, запись бега
   await page.goto('/app/#profile');
   // по умолчанию — только силовые: «Записать тренировку» сразу открывает силовую
   await expect(page.locator('[data-spt="strength"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.pfadd > summary').click();
   await page.locator('[data-spt="run"]').click();
   await page.locator('[data-spt="swim"]').click();
   await expect(page.locator('.pfsp summary b')).toHaveText(['Силовые', 'Бег', 'Плавание']);
@@ -109,6 +110,7 @@ test('залы: полное название вместо кода — в жу�
   ];
   await withToken(page);
   await page.goto('/app/#profile');
+  await page.locator('details[data-fold="gyms"] > summary').click();
   await page.locator('[data-gymn="BF"]').fill('Body Factory');
   await page.locator('#pf_gymf button[type=submit]').click();
   await expect.poll(() => repo.data.profile.gymNames?.BF).toBe('Body Factory');

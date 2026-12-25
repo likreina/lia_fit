@@ -279,8 +279,8 @@
 #lv .ux04 .lvq :is(input,button) { min-height:44px; }
 #lv .ux04 .lv-feedback {
   position:fixed; z-index:2; top:calc(80px + env(safe-area-inset-top)); inset-inline:12px;
-  margin:0 auto; max-width:430px; padding:6px 10px; border:1px solid var(--line); border-radius:var(--rs);
-  color:var(--ink); background:var(--card); text-align:center; pointer-events:none; font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
+  margin:0 auto; max-width:430px; padding:6px 10px; border:0; border-radius:var(--rs);
+  color:var(--bg); background:var(--ink); text-align:center; pointer-events:none; font-weight:600; font-size:var(--lv-chip); line-height:18px; font-family:var(--text);
 }
 #lv .ux04 .lvfoot {
   grid-area:footer; position:relative; min-width:0; bottom:auto; margin:0; display:flex; flex-direction:column; gap:8px;
@@ -386,3 +386,6 @@ html.kbopen #lv .ux04 .lvfoot { display:none; }
 /* «Завершить» без зала: в шторке остаётся один вопрос и залы. */
 #lv #lv_details[data-gym-ask] .lvset > * > :not(.lvsh,.lv-cap:first-of-type,.lv-gyms,.lv-gym-lock,.lv-gym) { display:none; }
 #lv #lv_details[data-gym-ask] .lv-gym-lock { color:var(--ink); font-size:var(--fs-15); }
+#lv #lv_details[data-gym-ask] .lvset > * { display:flex; flex-direction:column; align-items:flex-start; }
+#lv #lv_details[data-gym-ask] .lv-gym-lock { order:-1; margin:0 0 var(--s1); }
+#lv #lv_details[data-gym-ask] .lvsh { order:-2; }

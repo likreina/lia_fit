@@ -46,7 +46,7 @@ for(const [width,height,lang,theme] of cases){
         oneRow:controls.every(r=>Math.abs(middle(r)-middle(controls[0]))<2),
         ordered:controls.every(r=>r.bottom<=bounds.top)&&row[0].left<row[1].left&&(innerWidth>=600?row[1].left<row[2].left:row[0].top<row[2].top),
         hitSizes:controls.every(r=>r.width>=44&&r.height>=44&&r.left>=railBounds.left&&r.right<=railBounds.right+1),
-        noClipping:[...n.querySelectorAll('.pvo-scoreboard :is(dt,dd)')].every(e=>e.scrollWidth<=e.clientWidth+1)&&document.documentElement.scrollWidth===innerWidth,
+        noClipping:[...n.querySelectorAll('.pvo-scoreboard :is(dt,dd)')].every(e=>e.scrollWidth<=e.clientWidth+1)&&document.documentElement.scrollWidth<=document.documentElement.clientWidth,
         noInvisibleControls:rail.scrollWidth===rail.clientWidth,
       };
     });
@@ -56,7 +56,7 @@ for(const [width,height,lang,theme] of cases){
     const timeLabel=primary.locator('dt').nth(2);
     expect(await timeLabel.evaluate(label=>{
       const range=document.createRange();range.selectNodeContents(label);
-      return range.getClientRects().length===1;
+      return new Set([...range.getClientRects()].map(r=>Math.round(r.bottom))).size===1; // первая буква рисуется отдельно
     })).toBe(true);
     await expect(value(0)).toHaveText(/^2 \/ \d+$/);
     await expect(value(1)).toHaveText(/^1[,.]7/);
@@ -87,7 +87,8 @@ for(const [width,height,lang,theme] of cases){
     await page.locator('#op_f').fill('2026-12-12');
     await page.locator('#op_t').fill('2026-12-12');
     await expect(value(0)).toHaveText('1');
-    await expect(value(2)).toHaveText(words[4]);
+    await expect(value(2)).toHaveText('—');
+    await expect(primary.locator(':scope > div').nth(2)).toContainText(words[4]);
     await expect(view.locator('.pvo-extra-metrics')).toHaveCount(0);
     expect(repo.puts).toHaveLength(0);
     expect(errors).toHaveLength(0);

@@ -51,7 +51,7 @@ for(const [width,height,lang,theme,labels,time,hold] of cases){
     await expect(summaryTime).toHaveText(time);
     await expect(controls.locator('#sp_yoga,#sp_swim')).toHaveCount(0);
     await card.scrollIntoViewIfNeeded();
-    expect(await strip.evaluate(el=>document.documentElement.scrollWidth===innerWidth&&
+    expect(await strip.evaluate(el=>document.documentElement.scrollWidth<=document.documentElement.clientWidth&&
       [...el.querySelectorAll('dt,dd')].every(node=>node.scrollWidth<=node.clientWidth+1))).toBe(true);
     await page.screenshot({path:info.outputPath('pilates-summary-filled.png'),scale:'css'});
 

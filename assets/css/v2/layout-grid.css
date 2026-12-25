@@ -220,3 +220,13 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
   #tab-library #libraryWorkspace:has(> #libraryDetailDock > #tqv.on) #lbar #lreset { grid-column:2; grid-row:5; justify-self:start; }
 }
 #appView #tab-library .lfilters > #lpick > summary { margin-block:0; }
+/* «Прогресс»: рекорды и цели строками во всю ширину, график нагрузки занимает высоту соседней колонки. */
+@media (min-width:1024px) {
+  #appView #overview-analytics > :is(.brecs,.ovgoals) { grid-column:1 / -1; }
+  #appView #overview-analytics > .ovgoals > ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); column-gap:48px; }
+  #appView #overview-analytics > .pvo-side:has(.pvo-days) { grid-template-rows:auto minmax(0,1fr); }
+  #appView #overview-analytics > .pvo-side > .pvo-trends { grid-template-rows:minmax(0,1fr); }
+  #appView #overview-analytics .panel:has(> .pvo-days) > .pvo-days { flex:1; min-height:120px; margin-block-start:var(--s2,16px); }
+  #appView #overview-analytics .pvo-days li { grid-template-rows:minmax(64px,1fr) auto; }
+}
+#appView #main > .band :is(.pvo-ton-review,.sp-comparable,.pglinkd,.pg-criteria,.ux-strength-method,.ex-how) > summary { text-decoration:none; }

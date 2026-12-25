@@ -20,10 +20,10 @@ for(const [width,height,lang,theme] of [[1280,800,'ru','dark'],[320,740,'de','li
     expect(id).toBeTruthy();
     const geometry=await link.evaluate(el=>{
       const a=el.querySelector('.today-record-main').getBoundingClientRect(),b=el.querySelector('.today-record-action').getBoundingClientRect();
-      return {horizontal:b.x-a.right,vertical:b.y-a.bottom,overflow:document.documentElement.scrollWidth-innerWidth,height:el.getBoundingClientRect().height};
+      return {horizontal:b.x-a.right,vertical:b.y-a.bottom,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,height:el.getBoundingClientRect().height};
     });
     expect(Math.max(geometry.horizontal,geometry.vertical)).toBeGreaterThanOrEqual(7.5);
-    expect(geometry.overflow).toBe(0);
+    expect(geometry.overflow).toBeLessThanOrEqual(0);
     expect(geometry.height).toBeGreaterThanOrEqual(44);
     await link.click();
     await expect(page.locator('#workoutCard')).toBeVisible();
