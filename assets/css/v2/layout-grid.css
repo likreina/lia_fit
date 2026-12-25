@@ -61,7 +61,7 @@ html[data-tab] #appView .ux-body-empty button { width:auto; margin:0; }
   #appView .spgrid:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
 
   /* «Журнал»: переключатель и фильтры сразу под шапкой, лента через 24px. */
-  html[data-tab=journal] #appView #tab-journal > .wrap:has(#journalSplit:not([data-journal-view=calendar])) :is(#journalView,.journalToolbar .jselect) { margin-block:0 var(--grid-gap); }
+  html[data-tab=journal] #appView #tab-journal > .wrap:has(#journalSplit) :is(#journalView,.journalToolbar .jselect) { margin-block:0 var(--grid-gap); }
   html[data-tab=journal] #appView #journalSplit { column-gap:var(--grid-gap); }
   html[data-tab=journal] #appView .jmorebox { margin-block:var(--grid-gap) 0; }
   html[data-tab=journal] #appView #journalProgram .jpcard { padding:var(--grid-pad); }
@@ -241,3 +241,17 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 #appView #bento .today-nutrition-week :is(dt,dd) { margin:0; overflow-wrap:normal; }
 #appView #bento .today-nutrition-week dd.note { font-size:var(--fs-13); font-weight:400; line-height:20px; }
 @media (max-width:480px) { #appView #bento .today-nutrition-week dl { grid-template-columns:minmax(0,1fr); } }
+
+/* «Сегодня» на компьютере: колонки кончаются вровень (раскладку считает today-balance.js), короткие карточки заполняют строку. */
+@media (min-width:1024px) {
+  #appView #bento { align-items:stretch; }
+  #appView #bento > :is(.today-main,.today-aside) { display:flex; flex-direction:column; align-content:normal; }
+  #appView #bento:not([data-measuring]) > :is(.today-main,.today-aside) > :not(:first-child) { flex:1 0 auto; justify-content:space-between; align-content:space-between; }
+  #appView #bento .today-main > .today-clarify:has(> :nth-child(3):last-child) { grid-template-columns:minmax(0,1fr) auto; column-gap:var(--grid-gap); align-content:center; align-items:center; }
+  #appView #bento .today-main > .today-clarify:has(> :nth-child(3):last-child) > h3 { grid-column:1; }
+  #appView #bento .today-main > .today-clarify:has(> :nth-child(3):last-child) > .note { grid-column:1; }
+  #appView #bento .today-main > .today-clarify:has(> :nth-child(3):last-child) > :last-child { grid-column:2; grid-row:1 / span 2; }
+}
+/* «Эта неделя» по макету: подписи строчными, «НОВЫЙ РЕКОРД» прописными; длинное время не вылезает из плитки. */
+html[data-tab=progress] #appView #bento .today-week dt::first-letter { text-transform:lowercase; }
+html[data-tab] #appView #main > .band #bento .today-record-main > small { text-transform:uppercase; }
