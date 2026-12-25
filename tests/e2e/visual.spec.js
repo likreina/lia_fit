@@ -53,6 +53,12 @@ const SCREENS = [
     await w.locator('.wmore').click();
     await expect(w.locator('#well-scales')).toBeVisible();
     expect(await w.locator('.wsc [data-wsc][aria-pressed=true]').count()).toBe(await w.locator('.wsc').count());
+    // Нажатие «Изменить» прокручивает страницу к карточке, и шапка сжимается или нет в зависимости от того,
+    // насколько далеко ушла прокрутка: высота страницы на снимке менялась от прогона к прогону (1158 ↔ 1182).
+    // Снимок делаем от начала страницы, с обычной шапкой.
+    await p.evaluate(() => { window.scrollTo({top: 0, behavior: 'instant'}); document.querySelector('#appView')?.scrollTo({top: 0, behavior: 'instant'}); });
+    await expect(p.locator('#sectionHead')).not.toHaveClass(/\bcompact\b/);
+    await expect(w.locator('#well-scales')).toBeVisible();
   }, area: '.wmood'},
   // тренировка с заполненными подходами: «Повторить» открывает форму с подходами прошлой тренировки
   {name: 'workout-form', url: D + '#journal', act: async p => { await p.locator('#wk article:not(.wact) [data-card]').first().click(); await p.locator('#workoutDetailBody [data-cp]').click(); },

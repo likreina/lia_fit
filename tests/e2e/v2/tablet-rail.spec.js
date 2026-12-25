@@ -37,7 +37,9 @@ for(const [width,height,lang,theme] of [[640,900,'de','dark'],[768,1024,'ru','li
     expect(await bounds(a)).toMatchObject({weight:'600',hit:true});
     const tab=await bounds(a);
     expect(tab.h).toBeGreaterThanOrEqual(44);
-    expect((await bounds(icon)).color).not.toBe(tab.color);
+    // Макет: у выбранной вкладки и значок, и подпись красные, у остальных обычный цвет.
+    expect((await bounds(icon)).color).toBe(tab.color);
+    expect((await bounds(profile)).color).not.toBe(tab.color);
     const content=await page.locator('#tab-library > .wrap').boundingBox();
     expect(content.width).toBeLessThanOrEqual(632);
     expect(Math.abs(content.x-(width-content.x-content.width))).toBeLessThanOrEqual(1);
