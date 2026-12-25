@@ -508,10 +508,11 @@ export function createShell(app) {
   function confirmExit(action) {
     if(leave.open) return;
     pendingExit=action;
-    $('#leaveText').textContent=tr(stack.at(-1)==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
+    $('#leaveText').textContent=tr(stack.at(-1)?.id==='ov'?'Изменения в тренировке не сохранятся.':'Изменения не сохранятся.');
     leave.returnValue='stay';
     leave.showModal();
   }
+  $('#leaveClose').onclick=()=>leave.close('stay');
   leave.addEventListener('close',()=>{
     // Событие приходит с задержкой. Если окно уже открыли снова, оно относится к прошлому показу и не должно стирать новый выход.
     if(leave.open) return;

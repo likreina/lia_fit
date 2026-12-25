@@ -395,8 +395,14 @@ html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #c
 
 /* Первый запуск: справа ещё нечего показать, поэтому карточки занимают всю ширину, а не оставляют пустую колонку. */
 @media (min-width:1024px) {
-  #appView #bento:has(.firstrun):not(:has(> .today-aside > *)) { grid-template-columns:minmax(0,1fr); }
-  #appView #bento:has(.firstrun):not(:has(> .today-aside > *)) > .today-main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
-  #appView #bento:has(.firstrun):not(:has(> .today-aside > *)) > .today-main > #ovtoday { grid-column:1/-1; }
-  #appView #bento .firstrun ul { max-inline-size:720px; }
+  #appView #bento:has(.firstrun,.today-first):not(:has(> .today-aside > *)) { grid-template-columns:minmax(0,1fr); }
+  #appView #bento:has(.firstrun,.today-first):not(:has(> .today-aside > *)) > .today-main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  #appView #bento:has(.firstrun,.today-first):not(:has(> .today-aside > *)) > .today-main > #ovtoday { grid-column:1/-1; }
+  html[data-tab] #appView #bento #ovtoday:has(.firstrun) { min-height:0; padding:0; border-color:transparent; background:none; }
+  #appView #bento .firstrun ul + a { color:var(--act); text-decoration:none; }
+  #appView #bento .firstrun ul { gap:16px; max-inline-size:none; }
+  #appView #bento .firstrun li button, #appView #bento .firstrun li button.primary { min-height:0; margin:0; padding:20px; border-color:transparent; background:var(--card); }
+  #appView #bento .firstrun li button:hover { border-color:var(--line); }
+  html[data-tab=progress] #appView #bento:has(.firstrun,.today-first) .today-quickbox { justify-content:flex-start; }
+  #appView #bento:has(.firstrun,.today-first) .today-quickbox > * { margin-block-start:0; }
 }

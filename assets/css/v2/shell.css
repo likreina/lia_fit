@@ -92,10 +92,14 @@ html.kbopen #dock, html:has(.ov.on form) #dock { visibility:hidden; }
 #workoutDetailActions { position:relative; flex:none; }
 #workoutDetailActions #routeMore { min-width:var(--tap); min-height:var(--tap); }
 #workoutDetailActions #routeMenu { inset-inline-end:0; }
-#leave { margin:auto; padding:var(--s3); max-width:min(400px,92vw); border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
+#leave { margin:auto; padding:28px; inline-size:440px; max-width:92vw; box-sizing:border-box; border:1px solid var(--line); border-radius:var(--rl); background:var(--card); }
 #leave form { display:flex; flex-direction:column; gap:var(--s1); margin-top:var(--s2); }
-#leave .leave-go { border-color:transparent; background:none; color:var(--err); }
-@media (max-width:599px) { #leave { width:100%; max-width:100%; margin:auto 0 0; border-radius:var(--rl); } }
+#leave h2 { margin:0 48px 0 0; font-size:var(--section); }
+#leave p { margin:var(--s1) 0 0; }
+#leave .x { position:absolute; inset:18px 18px auto auto; inline-size:var(--tap); block-size:var(--tap); padding:0; border:0; background:none; color:var(--ink); }
+#leave .leave-go { border-color:transparent; background:none; color:var(--act); }
+@media (min-width:600px) { #leave form { flex-direction:row-reverse; justify-content:flex-start; } #leave form button { min-block-size:44px; padding-inline:18px; } #leave form [value=stay] { border-color:var(--ink); } }
+@media (max-width:599px) { #leave { inline-size:100%; max-width:100%; margin:auto 0 0; border-radius:var(--rl); } }
 #leave::backdrop { background:var(--scrim); }
 #syncPanel { margin-block:16px; }
 #syncStatus { overflow-wrap:anywhere; }

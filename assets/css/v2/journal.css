@@ -374,6 +374,10 @@ html:has(#journalPeriodSheet[open]) #appView { overflow:hidden; }
   .journal-period-grab { display:none; }
   #journalPeriodSheet .jpacts { flex-direction:row-reverse; justify-content:flex-start; gap:var(--s1); }
   #journalPeriodSheet .jbar .jpacts button { flex:0 0 auto; width:auto; }
+  /* «Сводка» и «Сбросить» есть только в приложении: они в одной строке под главными кнопками. */
+  #journalPeriodSheet .jbar { grid-template-columns:repeat(2,auto); justify-content:space-between; }
+  #journalPeriodSheet .jbar > :not(#jsum,#jr) { grid-column:1/-1; }
+  #journalPeriodSheet .jbar > :is(#jsum,#jr) { justify-self:start; width:auto; min-width:var(--tap); padding-inline:0; color:var(--act); }
 }
 @media (max-width:639px) {
   #tab-journal .journalToolbar :is(#journalView button,.jfilt > summary,.jhead summary,#jsp button) {
