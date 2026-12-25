@@ -510,6 +510,8 @@ export function createShell(app) {
     leave.showModal();
   }
   leave.addEventListener('close',()=>{
+    // Событие приходит с задержкой. Если окно уже открыли снова, оно относится к прошлому показу и не должно стирать новый выход.
+    if(leave.open) return;
     if(leave.returnValue==='leave') pendingExit?.();
     pendingExit=null;
   });
