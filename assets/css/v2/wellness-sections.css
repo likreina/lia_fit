@@ -884,3 +884,27 @@
 #rdv .rdi li b { font-size:var(--fs-13); line-height:18px; }
 #rdv .rds { font-size:var(--fs-15); line-height:22px; }
 @media (max-width:599px) { #onbv .onbstep > span { inset-inline-start:var(--s2,16px); } }
+
+/* «По программе» по макету 32:3: на компьютере «Начать» и «Посмотреть план» в один ряд. */
+@media (min-width:600px) {
+  #bypr .byacts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  #bypr .byacts button { width:100%; margin:0; }
+  #bypr .byacts .byfree { grid-column:1/-1; }
+}
+
+/* «Проверка истории» по макету 32:421: группа карточкой, текст с левого края. */
+#historyReview .history-review-groups button { display:grid; justify-content:stretch; justify-items:start; gap:2px; padding:12px; border:1px solid var(--line); border-radius:var(--r); background:var(--card); font-size:var(--fs-15); font-weight:600; line-height:20px; text-align:start; }
+#historyReview .history-review-groups button small { font-size:var(--fs-13); font-weight:400; line-height:18px; }
+#historyReview [data-history=groups] { min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--act); font-size:var(--fs-15); font-weight:600; }
+#historyReview [data-history=groups]::before { content:"‹ "; white-space:pre; }
+#historyReview #historyGroupHeading { margin:4px 0 2px; font-size:var(--fs-17); font-weight:600; line-height:24px; }
+#historyReview .history-review-options { gap:0; margin:12px 0; padding:12px; border:1px solid var(--line); border-radius:var(--r); }
+#historyReview .history-review-options legend { float:inline-start; width:100%; padding:0; color:var(--mute); font-size:var(--fs-13); line-height:18px; }
+#historyReview .history-review-options label { clear:both; width:100%; font-size:var(--fs-15); accent-color:var(--ink); }
+#historyReview .history-review-options input { accent-color:var(--ink); }
+#historyReview #historyReviewExclusions > summary { min-height:var(--tap,44px); align-content:center; font-size:var(--fs-15); font-weight:600; }
+#historyReview .primary:disabled { opacity:.4; }
+@media (min-width:600px) {
+  #historyReview #historyReviewBody > .acts { flex-flow:row wrap; align-items:center; justify-content:flex-end; gap:8px; }
+  #historyReview .acts button { order:0; width:auto; min-width:0; margin:0; padding-inline:20px; }
+}
