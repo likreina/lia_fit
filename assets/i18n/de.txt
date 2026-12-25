@@ -4983,3 +4983,12 @@ E-Mail oder Passwort ist falsch.
 Deine Sitzung ist abgelaufen. Melde dich erneut an.
 Die Datenbank ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut.
 Warte auf die Bot-Prüfung und tippe noch einmal auf „Anmelden“.
+Passwort anzeigen
+Anmelden und dein Tagebuch öffnen
+Beim Konto anmelden
+Bei deinem Tagebuch anmelden
+Tagebuch übertragen
+Gib E-Mail und Passwort ein.
+Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Es gibt keine Registrierung: anmelden kann sich nur, wem das Tagebuch gehört.
+Nach der Anmeldung auf einem neuen Gerät brauchst du den Wiederherstellungscode, den du beim Übertragen notiert hast.
+Der Code besteht aus 8 Gruppen mit je 4 Zeichen. Falls er fehlt, öffne „Konto“ auf einem Gerät, auf dem du schon angemeldet bist, und tippe auf „Neuer Wiederherstellungscode“.
