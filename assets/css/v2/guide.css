@@ -4,7 +4,10 @@
 html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:none; }
 #tab-guide, #tab-terms { padding-block:8px 24px; padding-inline:16px; }
 .gd { max-inline-size:1200px; margin-inline:auto; color:var(--ink); font-family:var(--text); font-weight:400; font-size:var(--gd-fs-16); line-height:24px; overflow-wrap:break-word; }
-.gd h1, .gd h2, .gd .gd-cardtext b, .gd .gd-sub, .gd .gd-body p, .gd .gd-body li, .gd .gd-short p, .gd .gd-pages b { hyphens:auto; }
+/* Переносы по слогам — в сплошном тексте; в заголовках и подписях только в немецком, где слова длиннее экрана. */
+.gd .gd-body p, .gd .gd-body li, .gd .gd-short p { hyphens:auto; }
+:lang(de) .gd :is(h1,h2,.gd-sub,.gd-cardtext b,.gd-pages b,th,td) { hyphens:auto; }
+.gd-nw { white-space:nowrap; }
 .gd h1 { margin:0; font-family:var(--display); font-weight:700; font-size:var(--gd-fs-28); line-height:36px; letter-spacing:0; }
 .gd h2 { margin:0; font-family:var(--display); font-weight:600; font-size:var(--gd-fs-20); line-height:28px; letter-spacing:0; }
 .gd h1:focus:not(:focus-visible), .gd h2:focus:not(:focus-visible), .gd-short:focus:not(:focus-visible), .gd-related:focus:not(:focus-visible) { outline:none; }
@@ -68,14 +71,20 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
 .gd .gd-sub { color:var(--mute); font-size:var(--gd-fs-17); line-height:26px; }
 .gd-anchors { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--mute); font-family:var(--text); font-weight:400; font-size:var(--gd-fs-13); line-height:18px; }
 .gd :is(.gd-anchors,.gd-toc) button { display:flex; align-items:center; justify-content:flex-start; min-block-size:44px; margin:0; padding:4px 14px; border:1px solid var(--line); border-radius:var(--r-pill); background:var(--card); color:var(--ink); font-family:var(--text); font-weight:600; font-size:var(--gd-fs-13); line-height:18px; text-align:start; }
+@media (max-width:599px) {
+  /* подпись своей строкой, чипы одной строкой под ней; не поместившиеся листаются вбок, а не переносятся по одному */
+  .gd-anchors { display:grid; grid-auto-flow:column; grid-auto-columns:max-content; justify-content:start; column-gap:0; row-gap:4px; overflow-x:auto; padding:4px; margin:-4px; scrollbar-width:none; }
+  .gd-anchors > span { grid-row:1; grid-column:1 / span 12; }
+  .gd .gd-anchors button { grid-row:2; margin-inline-end:6px; padding-inline:10px; white-space:nowrap; }
+}
 .gd-body { display:flex; flex-direction:column; gap:20px; }
 .gd-body h2 { scroll-margin-block-start:64px; }
 .gd-body h2::before { content:""; display:block; inline-size:32px; block-size:3px; margin-block-end:8px; background:var(--acc); }
 .gd-body h2 + * { margin-block-start:-12px; }
 .gd-short, .gd-related, .gd-table { scroll-margin-block-start:64px; }
 .gd .gd-steps { display:flex; flex-direction:column; gap:8px; counter-reset:gds; }
-.gd .gd-steps li { display:flex; gap:12px; padding:14px 16px; border-radius:var(--rl); background:var(--card); counter-increment:gds; }
-.gd-steps li::before { content:counter(gds); display:flex; flex:none; align-items:center; justify-content:center; inline-size:28px; block-size:28px; border-radius:var(--gd-round); background:var(--ink); color:var(--bg); font-family:var(--text); font-weight:700; font-size:var(--gd-fs-13); line-height:16px; }
+.gd .gd-steps li { position:relative; padding:14px 16px 14px 56px; min-block-size:56px; border-radius:var(--rl); background:var(--card); counter-increment:gds; }
+.gd-steps li::before { content:counter(gds); position:absolute; inset-inline-start:16px; inset-block-start:12px; display:flex; align-items:center; justify-content:center; inline-size:28px; block-size:28px; border-radius:var(--gd-round); background:var(--ink); color:var(--bg); font-family:var(--text); font-weight:700; font-size:var(--gd-fs-13); line-height:16px; }
 .gd .gd-defs, .gd .gd-dots { border-radius:var(--rl); background:var(--card); }
 .gd .gd-defs li, .gd .gd-dots li { padding:12px 16px; }
 .gd li + li:is(.gd-defs li, .gd-dots li) { border-block-start:1px solid var(--line); }
@@ -85,7 +94,7 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
 .gd-dots li::before { content:""; position:absolute; inset-inline-start:16px; inset-block-start:21px; inline-size:6px; block-size:6px; border-radius:var(--gd-round); background:var(--acc); }
 .gd-table { overflow-x:auto; border-radius:var(--rl); background:var(--card); }
 .gd-table table { inline-size:100%; margin:0; border-collapse:collapse; font-size:var(--gd-fs-14); line-height:20px; font-variant-numeric:tabular-nums; }
-.gd-table :is(th,td) { padding:10px 8px; border-block-end:1px solid var(--line); text-align:start; vertical-align:middle; hyphens:auto; }
+.gd-table :is(th,td) { padding:10px 8px; border-block-end:1px solid var(--line); text-align:start; vertical-align:middle; }
 .gd-table :is(th,td):first-child { padding-inline-start:12px; }
 .gd-table thead th { background:var(--card2); color:var(--mute); font-family:var(--text); font-weight:600; font-size:var(--gd-fs-12); line-height:16px; }
 .gd-table tbody th { font-weight:600; }
@@ -102,7 +111,7 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
 .gd-related .gd-cardtext b { font-size:var(--gd-fs-15); }
 .gd-related .gd-cardtext small { font-size:var(--gd-fs-13); line-height:18px; }
 .gd .gd-doctor { color:var(--mute); font-size:var(--gd-fs-13); line-height:18px; }
-.gd-pages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:8px; }
+.gd-pages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:8px; }
 .gd .gd-pages a { display:flex; flex-direction:column; gap:2px; min-block-size:64px; padding:12px 16px; border-radius:var(--rl); background:var(--card); }
 .gd-pages span { color:var(--link); font-family:var(--text); font-weight:600; font-size:var(--gd-fs-13); line-height:18px; }
 .gd-pages b { font-family:var(--text); font-weight:600; font-size:var(--gd-fs-15); line-height:22px; }
