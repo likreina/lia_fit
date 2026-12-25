@@ -58,6 +58,7 @@
 }
 #tab-food .ux-food-entry .ux-food-entry-name { color:var(--ink); font-size:var(--body); font-weight:600; }
 #tab-food .ux-food-entry .ux-food-entry-facts { max-width:14ch; text-align:end; }
+#tab-food .fmeal .ux-food-entry { padding-inline:0; }
 
 /* «Питание · Дневник» по макету: карточки, на компьютере две колонки. */
 #tab-food .ux-nutrition { grid-template-columns:minmax(0,1fr); align-items:start; }
@@ -805,3 +806,7 @@
 .jpacts { display:none; }
 #journalPeriodSheet .jpacts { display:flex; flex-direction:column; align-items:stretch; gap:var(--s0,4px); }
 #journalPeriodSheet #jpcancel { border-color:transparent; background:none; color:var(--acc-ink); }
+
+/* «Цикл»: на телефоне кнопки друг под другом, без переноса в две строки. */
+@media (max-width:479px) { #tab-cycle .cyacts { grid-template-columns:minmax(0,1fr); } }
+#cyRecoveryLink { margin-block-start:var(--s1); }

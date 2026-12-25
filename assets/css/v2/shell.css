@@ -945,3 +945,48 @@ html[data-tab=progress] #bento { gap:var(--s2); }
 @media(max-width:599px) {
   #pgform .dfoot .acts { display:flex; flex-direction:column-reverse; align-items:stretch; inline-size:100%; }
 }
+
+/* Ряды фильтров и быстрых кнопок на телефоне — по сетке: равные колонки, а не «лесенка». */
+@media (max-width:767px) {
+  :is(
+    html #tab-journal .journalToolbar > #jsp.chips:not([hidden]),
+    #tab-library .ldchips,
+    #appView .today-quick,
+    #tab-profile .pfsport > .chips,
+    #tab-program .pg-sport-actions
+  ) { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:var(--s1); }
+  :is(#jsp,.ldchips,#appView .today-quick,#tab-profile .pfsport > .chips,#tab-program .pg-sport-actions) > * {
+    justify-content:center; width:100%; min-width:0; margin:0; padding-inline:var(--s1); text-align:center;
+  }
+  :is(#tab-cycle .chips,#tab-profile .pfsp > .chips:not(:has(> :nth-child(5)))) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); }
+  #tab-profile .pfsp > .chips:has(> :nth-child(7)) { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--s0,4px); }
+  :is(#s_goal,#p_goal) { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:var(--s0,4px); }
+  :is(#tab-cycle .chips,#tab-profile .pfsp > .chips,#s_goal,#p_goal) > * { width:100%; min-width:0; margin:0; padding-inline:var(--s0,4px); }
+}
+
+/* Переносы: без одиноких слов и чисел на новой строке. */
+:is(#appView,.ov) :is(p,li,small,dd) { text-wrap:pretty; }
+:is(#appView,.ov) :is(h1,h2,h3) { text-wrap:balance; }
+
+/* «Настрой дневник»: вопрос отделён от выбора режима. */
+#onbv .onbq { margin-block-start:var(--s3,24px); }
+@media (max-width:767px) {
+  /* «Прогресс»: длинное «Восстановление» помещается в колонку целиком. */
+  html #subnav[data-group=progress] #subw { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+  html #subnav[data-group=progress] #subw > a { justify-content:center; width:100%; min-width:0; margin:0; padding-inline:var(--s0,4px); text-align:center; }
+  /* «Сегодня»: карточка не прилипает к выбору вида спорта, строки внутри не слипаются. */
+  html[data-tab=progress] #sectionHead:has(#sectionSport:not([hidden])) { margin-block-end:var(--s1,8px); }
+  #bento #ovtoday[data-today-state=self] .today-self :is(.ovpt,.note) { margin-block-start:var(--s0,4px); }
+}
+@media (max-width:767px) { .pvo-share > button { width:100%; } }
+/* «Сегодня»: кнопки под главной — две равные колонки и одна во всю ширину, на всех экранах. */
+#bento #ovtoday[data-today-state=self] .today-self .qrow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1,8px); }
+#bento #ovtoday[data-today-state=self] .today-self .qrow > * { width:100%; min-width:0; justify-content:center; text-align:center; }
+#bento #ovtoday[data-today-state=self] .today-self .qrow > :first-child { grid-column:1/-1; }
+#bento #ovtoday > .today-past { width:100%; }
+/* Первый запуск на компьютере: кнопки трёх карточек стоят на одной линии. */
+@media(min-width:1280px) {
+  #bento .firstrun li button { grid-template-rows:auto 1fr auto; align-content:stretch; block-size:100%; }
+  #bento .firstrun .fr-n { align-self:start; }
+}
+@media (max-width:767px) { #tab-growth .gfrow > :is(label,select) { flex:1 1 0; min-width:0; } }
