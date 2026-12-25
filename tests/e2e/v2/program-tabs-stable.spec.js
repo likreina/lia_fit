@@ -32,6 +32,10 @@ for(const [width,height,lang,theme] of [[320,568,'ru','dark'],[320,568,'de','lig
             &&[...label.getClientRects()].every(t=>t.left>=q.left-1&&t.right<=q.right+1);
         })};
     });
+    // Вкладки сначала в фокусе и на виду: сжатие шапки при прокрутке к ним проверяется отдельно,
+    // здесь — что сами вкладки не двигаются при смене вида.
+    await control.locator('[aria-selected=true]').focus();
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const start=await measure();
     expect(start.buttonFits).toBe(true);
     for(const [id,content] of [['cal','.pgplanw'],['res','.pgres'],['next','.pgnext']]){

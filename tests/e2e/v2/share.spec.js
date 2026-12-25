@@ -15,6 +15,7 @@ test('empty diary shows no share buttons', async ({page}) => {
   await expect(page.locator('[data-sharing]')).toHaveCount(0);
 });
 
+// WebKit сам меняет пробелы в имени скачиваемого файла на «_»
 for (const [theme, width] of [['light', 320], ['dark', 1440]]) {
   test(`week and year pictures preview and download, ${theme} ${width}`, async ({page}) => {
     await page.emulateMedia({colorScheme: theme});
@@ -27,7 +28,7 @@ for (const [theme, width] of [['light', 320], ['dark', 1440]]) {
     await expect(sheet(page).locator('[data-option="gym"]')).toBeHidden();
     const file = page.waitForEvent('download');
     await sheet(page).locator('[data-act="save"]').click();
-    expect((await file).suggestedFilename()).toMatch(/^STREBIVO регулярность \d{4}-\d{2}-\d{2}\.png$/);
+    expect((await file).suggestedFilename()).toMatch(/^STREBIVO[ _]регулярность[ _]\d{4}-\d{2}-\d{2}\.png$/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await sheet(page).locator('.share-close').click();
     await expect(sheet(page)).toBeHidden();
@@ -64,5 +65,5 @@ test('a finished workout shares story, post, sticker and text', async ({page, re
   await expect(sheet(page).locator('.share-text')).not.toContainText('45 кг');
   const file = page.waitForEvent('download');
   await sheet(page).locator('[data-act="save"]').click();
-  expect((await file).suggestedFilename()).toMatch(/^STREBIVO тренировка \d{4}-\d{2}-\d{2}\.txt$/);
+  expect((await file).suggestedFilename()).toMatch(/^STREBIVO[ _]тренировка[ _]\d{4}-\d{2}-\d{2}\.txt$/);
 });

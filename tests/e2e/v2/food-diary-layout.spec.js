@@ -21,8 +21,19 @@ for(const [width,height,theme,lang] of [[390,844,'dark','ru'],[1280,800,'light',
       const boxes=await page.evaluate(ids=>ids.map(id=>{
         const {left,right,top,bottom}=document.querySelector('#tab-food '+id).getBoundingClientRect();
         return {left,right,top,bottom};
-      }),width>=1024?ids.slice(1,3):ids);  // на компьютере вода стоит в правой колонке
-      for(let i=1;i<boxes.length;i++){
+      }),width>=1024?['.fcard','#fwater','.ux-food-log']:ids);
+      if(width>=1024){
+        // На компьютере норма слева и вода справа одной высоты, приёмы пищи под ними во всю ширину.
+        const [goal,water,log]=boxes;
+        expect(Math.abs(goal.top-water.top)).toBeLessThan(1);
+        expect(Math.abs(goal.bottom-water.bottom)).toBeLessThan(1);
+        expect(Math.abs(goal.left-log.left)).toBeLessThan(1);
+        expect(Math.abs(water.right-log.right)).toBeLessThan(1);
+        const gap=log.top-goal.bottom;
+        expect(gap).toBeGreaterThanOrEqual(0);
+        expect(gap).toBeLessThanOrEqual(24);
+      }
+      else for(let i=1;i<boxes.length;i++){
         expect(Math.abs(boxes[0].left-boxes[i].left)).toBeLessThan(1);
         expect(Math.abs(boxes[0].right-boxes[i].right)).toBeLessThan(1);
         const gap=boxes[i].top-boxes[i-1].bottom;

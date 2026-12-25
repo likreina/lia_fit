@@ -115,7 +115,7 @@ export function renderOverview(){if(!C)return;
   const now=new Date();
   const scheduled=running||foodOnly?null:nextScheduledToday(C.PR(),td,now.toTimeString().slice(0,5));
   // UX-03 · Q3: «День отдыха» — только при явной отметке в расписании активной программы
-  const restToday=!running&&!foodOnly&&!sport&&!completed.length&&!scheduled&&(C.PR().mode||'self')==='program'&&
+  const restToday=!running&&!foodOnly&&!sport&&!completed.length&&!scheduled&&
     (C.PR().programs||[]).some(p=>p.status==='active'&&isRestDay(C.PR(),p.id,td));
   // Записано сегодня — под зелёным блоком всё равно показываем следующий день программы.
   const program=scheduled?.sport==='strength'?overviewProgram(scheduled):
@@ -204,8 +204,6 @@ export function renderOverview(){if(!C)return;
     <a href="#steps"><span>Шаги</span></a>
     ${C.PR().sex==='f'?'<a href="#cycle"><span>Цикл</span></a>':''}
   </nav></section>
-  ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):mood?todayMoodHTML(mood,can):''}
-  ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
   ${!foodOnly&&title!=='planned'?clarify:''}
   ${cycleHint?`<details class="today-cycle-note"><summary>${esc(tr('Цикл'))}</summary>${cycleHint}</details>`:''}
 ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-labelledby="tdh"><h3 id="tdh">Черновики тренировок</h3><ul class="tdl">${liveDrafts().map((d,i)=>`<li><span><b>${esc(d.title)}</b><small>${d.saved?esc(dShort(new Date(d.saved).toISOString().slice(0,10))):''} · отмечено подходов: ${d.n}</small></span><span class="acts"><button type="button" class="sm" data-drs="${i}">Продолжить</button><button type="button" class="ghost sm" data-drd="${i}" aria-label="Удалить черновик ${esc(d.title)}">Удалить</button></span></li>`).join('')}</ul></section>
@@ -218,6 +216,8 @@ ${C.canWrite()&&liveDrafts().length?`  <section class="panel tdraft bwide" aria-
 
 
   ${(foodOnly?running&&prefs.food!=='hide':foodVisible)?todayMealsHTML({day:td,entries:C.FD(),total:tT,kc:C.kc,canWrite:can,target:foodTarget}):''}
+  ${canEditMood?moodTodayHTML(td,C.PR().sex==='f'):mood?todayMoodHTML(mood,can):''}
+  ${canEditMood&&mood?'<button class="ghost sm today-mood-close" type="button" data-qa="close-mood">Закрыть редактирование самочувствия</button>':''}
   </div>
 `);
   syncTodayPlan?.($('#bento'),program?.preview);

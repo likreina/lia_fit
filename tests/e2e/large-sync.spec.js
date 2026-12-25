@@ -1,5 +1,5 @@
 import {workoutBase} from '../../assets/js/core.js';
-import {test,expect,withToken} from './fixtures.js';
+import {test,expect,withToken,workoutAction} from './fixtures.js';
 
 test('F1 · два клиента, большой снимок, 409, офлайн и повторный вход',async({page,context,errors,repo})=>{
   test.setTimeout(90000);
@@ -113,8 +113,7 @@ test('F3 · повтор старой копии, правка и удалени
   expect(repo.data.workouts.find(w=>w.id===ids[0]).date).toBe('2026-12-02');
   await page.goto('/app/#journal');
   await page.locator('#wk [data-card="'+ids[1]+'"]').click();
-  const del=page.locator('#workoutDetailBody [data-del]');
-  if(!await del.isVisible())await page.locator('#workoutDetailBody .xmore summary').click();
+  const del=await workoutAction(page,'[data-del]');
   page.once('dialog',d=>d.accept());
   await del.click();
   await expect.poll(()=>repo.puts.length).toBe(4);

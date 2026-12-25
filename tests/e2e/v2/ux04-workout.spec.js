@@ -235,6 +235,8 @@ test('UX04 demo marks are visibly demo-only and leave no real draft after reload
     await page.locator('[data-spk=strength]').click();
     await page.locator('#spk_start').click();
   }
+  // В демо есть программа: сначала предлагается её день.
+  await page.locator('#bypr_free').click();
   await expect(opened(page)).toBeVisible();
   await page.locator('#lv_q').fill(A);await page.locator('#lv_qb').click();
   await row(page,0).locator('[data-f=r]').fill('8');

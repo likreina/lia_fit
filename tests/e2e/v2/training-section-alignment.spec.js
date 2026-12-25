@@ -12,11 +12,9 @@ test('Programs and exercise search align with their route title at narrow and wi
   for(const width of [1680,2800,390]){
     await page.setViewportSize({width,height:900});
     const title=await page.locator('#sectionTitle').boundingBox();
-    const mode=await page.locator('#pg_mode').boundingBox();
     const card=await page.locator('#pg_body .pghead').boundingBox(); // на компьютере карточка стоит в левой колонке
     await expect(page.locator('#pg_body')).not.toContainText('undefined');
-    expect(Math.abs(mode.x-card.x)).toBeLessThanOrEqual(2);
-    if(width>=1024) expect(Math.abs(title.x-card.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(title.x-card.x)).toBeLessThanOrEqual(2);
     expect(card.x+card.width).toBeLessThanOrEqual(width);
     const tops=await page.locator('#pg_body .pgkpi > div').evaluateAll(els=>els.map(e=>Math.round(e.getBoundingClientRect().top)));
     expect(new Set(tops).size).toBe(width>=1024?1:2);
@@ -49,10 +47,10 @@ for(const width of [390,1680,2800]){
         const title=document.querySelector('#sectionTitle'), wrap=document.querySelector(t==='library'?'#tab-library .lfilters':'#tab-'+t+' > .wrap');
         const r=wrap.getBoundingClientRect(), h=title.getBoundingClientRect(), style=getComputedStyle(title);
         return {left:Math.round(r.left),right:Math.round(r.right),offset:Math.round(r.left-h.left),
-          font:[style.fontFamily,style.fontSize,style.fontWeight],overflow:document.documentElement.scrollWidth-innerWidth};
+          font:[style.fontFamily,style.fontSize,style.fontWeight],overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
       },tag);
       expect(data.offset,tag).toBe(0);
-      expect(data.overflow,tag).toBe(0);
+      expect(data.overflow,tag).toBeLessThanOrEqual(0);
       values.push(data);
     }
     for (const x of values) expect(x).toEqual(values[0]);

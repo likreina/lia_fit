@@ -5,7 +5,7 @@ run-name: >-
 on:
   pull_request:
     branches: [develop, main]
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
   schedule:
     - cron: '17 3 * * 1'
   workflow_dispatch:
@@ -20,7 +20,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: browsers-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  # любая другая метка запускает пустой прогон: своя группа, чтобы не отменить идущую матрицу
+  group: browsers-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}${{ github.event.action == 'labeled' && github.event.label.name != 'release-check' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -31,12 +32,18 @@ env:
 jobs:
   prepare:
     name: Зафиксированный SHA
+    # Release PR develop → main: the full matrix runs only with the label release-check
+    # (add it when the release is next; each later develop push re-runs it). Without the
+    # label every develop merge started 24 jobs that held most runners for ~20 min and
+    # pushed PR checks back in the queue (25.12: E2E queue median 6.9 vs 1.2 min).
     # The repository variable is a comma-separated, whitespace-free list of exact
     # approved head branches. Forks are never eligible on the standard workflow.
     if: >-
       github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
-       ((github.base_ref == 'main' && github.head_ref == 'develop') ||
+       ((github.base_ref == 'main' && github.head_ref == 'develop' &&
+         contains(github.event.pull_request.labels.*.name, 'release-check') &&
+         (github.event.action != 'labeled' || github.event.label.name == 'release-check')) ||
         (github.base_ref == 'develop' &&
          (github.head_ref == 'dot/ux-v2-integration' ||
           github.head_ref == 'dot/browser-ci-infrastructure' ||
@@ -120,8 +127,9 @@ jobs:
       options: --shm-size=1g
     strategy:
       fail-fast: false
-      # 8 профилей × 3 части; бесплатный лимит GitHub — 20 задач одновременно
-      max-parallel: 18
+      # 8 профилей × 3 части = 24 задачи: при 12 и при 18 одновременно это две волны,
+      # но 12 оставляют 8 из 20 мест проверкам PR
+      max-parallel: 12
       matrix:
         project: [desktop, mobile, galaxy, firefox, webkit, iphone-se, iphone-15, ipad]
         shard: [1, 2, 3]
@@ -150,7 +158,7 @@ jobs:
           workspace="$(realpath -- "${GITHUB_WORKSPACE:?}")"
           [[ "$workspace" == "$(pwd -P)" && "$workspace" != / ]]
           printf 'GIT_CONFIG_COUNT=1\nGIT_CONFIG_KEY_0=safe.directory\nGIT_CONFIG_VALUE_0=%s\n' "$workspace" >> "${GITHUB_ENV:?}"
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: node
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -337,7 +345,7 @@ jobs:
           ref: ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.ref != '' && github.ref == 'refs/heads/dot/browser-ci-infrastructure' && github.event.repository.default_branch != 'dot/browser-ci-infrastructure')) && needs.prepare.outputs.sha || github.sha }}
           persist-credentials: false
       - *trust-mounted-worktree
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: node
         with:
           node-version: ${{ env.NODE_VERSION }}
