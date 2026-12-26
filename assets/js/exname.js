@@ -40,7 +40,9 @@ const MOVE = [
   R('жим~ от груди', 'chest press', 'Brustpresse'),
   R('французск~ жим~', 'skull crusher', 'French Press'),
   R('жим~', 'press', 'Drücken'),
-  R('ягодичн~ мост~|глют-бридж|мост~ на ягодиц~', 'glute bridge', 'Beckenheben'),
+  // «Ягодичный мост» в справочнике — со штангой: в приложении это Hip Thrust; мост на полу — Glute Bridge (EXACT)
+  R('ягодичн~ мост~|мост~ на ягодиц~', 'hip thrust', 'Hip Thrust'),
+  R('глют-бридж', 'glute bridge', 'Glute Bridge'),
   R('хип[ -]?траст~', 'hip thrust', 'Hip Thrust'),
   R('лягушач~ мост~|фрогги', 'frog bridge', 'Froschbrücke'),
   R('болгарск~', 'Bulgarian split squat', 'Bulgarische Kniebeuge'),
@@ -157,7 +159,9 @@ const PART = [
 const EXACT = new Map([
   ['обратный гакк-присед', ['Reverse hack squat', 'Umgekehrte Hackenschmidt-Kniebeuge']],
   ['присед в маятнике', ['Pendulum squat', 'Pendelkniebeuge']],
-  ['ягодичный мост / хип-траст', ['Glute bridge / hip thrust', 'Beckenheben / Hip Thrust']],
+  ['ягодичный мост / хип-траст', ['Hip thrust', 'Hip Thrust']],
+  ['ягодичный мост на полу', ['Floor glute bridge', 'Glute Bridge am Boden']],
+  ['ягодичный мостик лежа на полу', ['Glute bridge on the floor', 'Glute Bridge am Boden']],
   ['ходьба с резинкой', ['Banded walk', 'Gehen mit Band']],
   ['вертикальный жим', ['Overhead press', 'Schulterdrücken']],
   ['боковые отведения рук', ['Lateral raise', 'Seitheben']],
