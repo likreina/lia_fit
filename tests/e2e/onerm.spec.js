@@ -13,8 +13,16 @@ for (const [path, lang, h1, orm] of PAGES) test(`калькулятор 1ПМ ${
   await page.locator('#r').fill('15');
   await expect(page.locator('#orm')).toHaveText('—');
   await expect(page.locator('#warn')).toBeVisible();
+  await expect(page.locator('#r')).toHaveAttribute('aria-invalid', 'true');
   await page.locator('#r').fill('1');
   await expect(page.locator('#orm')).toHaveText('60');
+  for (const bad of ['1e3', '0x10', '1001']) {
+    await page.locator('#w').fill(bad);
+    await expect(page.locator('#orm'), bad).toHaveText('—');
+    await expect(page.locator('#w')).toHaveAttribute('aria-describedby', 'warn');
+  }
+  await page.locator('#w').fill('62,5');
+  await expect(page.locator('#orm')).not.toHaveText('—');
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

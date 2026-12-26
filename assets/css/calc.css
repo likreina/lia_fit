@@ -1,17 +1,25 @@
-/* Страница «Калькулятор 1ПМ» — поверх landing.css и tokens.css. */
-.calc{padding-block:32px 64px;max-width:600px}
-.calc h1{font-size:32px;line-height:1.15;letter-spacing:-.02em}
-.calc h2{margin-top:40px;font-size:22px;line-height:28px}
-.calc p{margin-top:12px;color:var(--mute);font-size:16px}
+/* Страница «Калькулятор 1ПМ»: шапка, секции, кнопки и подвал — из landing.css, здесь только сам калькулятор. */
+.calc .band.calc-top{padding-block:32px 48px}
+.calc h1{font-size:34px;line-height:1.08;letter-spacing:-.02em}
+.calc-lead{margin-top:16px;color:var(--mute);font-size:16px}
+.calc-grid{display:grid;gap:32px}
 .calc form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
 .calc label{display:grid;gap:8px;font-size:14px;font-weight:600}
 .calc input{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:600 20px/1 var(--text);font-variant-numeric:tabular-nums}
-.calc-out{margin-top:16px;padding:16px;border-radius:var(--rl);background:var(--bg)}
-.calc-out p{margin-top:0}
-.calc output{display:block;font-size:40px;font-weight:700;line-height:48px;font-variant-numeric:tabular-nums}
-.calc table{width:100%;margin-top:32px;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.calc caption{margin-bottom:8px;text-align:start;font-weight:600}
-.calc th,.calc td{padding:10px 0;border-bottom:1px solid var(--line);text-align:start;font-weight:400}
+.calc input[aria-invalid=true]{border-color:var(--acc)}
+.calc-out{margin-top:16px;padding:20px;border-radius:var(--rl);background:var(--bg);color:var(--mute)}
+.calc output{display:block;color:var(--ink);font-size:48px;font-weight:700;line-height:58px;font-variant-numeric:tabular-nums}
+.calc-card{padding:20px;border-radius:var(--r-window);background:var(--bg)}
+.calc table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.calc caption{margin-bottom:8px;text-align:start;font-size:17px;font-weight:700}
+.calc th,.calc td{height:40px;border-bottom:1px solid var(--line);text-align:start;font-weight:400}
 .calc thead th{color:var(--mute);font-size:13px}
-.calc .btn{margin-top:4px}
-.nav .brand+.btn{margin-inline-start:auto}
+.calc tbody tr:last-child>*{border-bottom:0}
+.calc .band.calc-how{background:var(--bg)}
+.calc .calc-how .card{background:var(--card)}
+@media(min-width:1024px){
+  .calc .band.calc-top{padding-block:64px 80px}
+  .calc h1{font-size:48px}
+  .calc-grid{grid-template-columns:minmax(0,616fr) minmax(0,520fr);column-gap:64px;align-items:start}
+  .calc-card{padding:28px}
+}
