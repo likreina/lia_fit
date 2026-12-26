@@ -1,0 +1,12 @@
+/* Профиль сообщества: поля и чипы — общие, здесь только расположение */
+#cpv #cpedit { display:grid; gap:12px; }
+#cpv #cpedit[hidden] { display:none; }
+#cpv #cpedit > * { margin:0; min-width:0; }
+#cpv .cpphotorow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#cpv .cpava { width:72px; height:72px; border-radius:var(--r-pill); object-fit:cover; }
+#cpv .cpava[hidden] { display:none; }
+#cpv .cpl { margin:0; font-weight:600; }
+#cpv .cpname { margin:12px 0 4px; font-size:var(--fs-20); font-weight:700; overflow-wrap:anywhere; }
+#cpv .cptext { margin:8px 0; overflow-wrap:anywhere; white-space:pre-line; }
+#cpv .cpacts { gap:8px; justify-content:space-between; margin-top:16px; }
+#cpv .cpacts button { flex:1 1 auto; justify-content:center; }

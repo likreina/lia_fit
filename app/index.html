@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="../assets/css/v2/shell.css">
 <link rel="stylesheet" href="../assets/css/v2/wellness-sections.css">
 <link rel="stylesheet" href="../assets/css/v2/account.css">
+<link rel="stylesheet" href="../assets/css/v2/community.css">
 <link rel="stylesheet" href="../assets/css/v2/live-workout.css">
 <link rel="stylesheet" href="../assets/css/v2/today-plan-sheet.css">
 <link rel="stylesheet" href="../assets/css/v2/share-sheet.css">
@@ -465,7 +466,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <a class="panel gd-pfrow" id="pfGuide" href="#guide"><span>Гид</span><span aria-hidden="true">›</span></a>
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
-  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><div class="acts"><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button><button type="button" class="ghost" id="profroles" hidden>Мои роли</button><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></div></section>
+  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><div class="acts"><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button><button type="button" class="ghost" id="profroles" hidden>Мои роли</button><button type="button" class="ghost" id="profcom" hidden>Профиль сообщества</button><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></div></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
 </div></section>
 <section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
@@ -675,6 +676,31 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <p class="note">Пока регистрация только по приглашению. Пример заполненного дневника открывается без входа.</p>
     <a class="acbtn" href="?demo">Посмотреть пример</a>
   </div>
+</form></div>
+<div class="ov" id="cpv" role="dialog" aria-modal="true" aria-labelledby="cpvt"><form class="dlg" id="cpform" novalidate>
+  <div class="dlghead"><h2 id="cpvt" tabindex="-1">Профиль сообщества</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
+  <div id="cpedit">
+    <p class="note">Здесь только то, что ты впишешь. Тренировки, вес, замеры и здоровье из дневника сюда не попадают.</p>
+    <div class="cpphotorow"><img id="cpphoto" class="cpava" alt="Фото профиля" hidden><label class="btn ghost" role="button" tabindex="0">Выбрать фото<input type="file" id="cpfile" accept="image/*" hidden></label><button type="button" class="quiet" id="cpnophoto" hidden>Убрать фото</button></div>
+    <label class="f">Имя в сообществе<input id="cpnick" maxlength="24" autocomplete="nickname"></label>
+    <label class="f">Город<input id="cpcity" maxlength="60" autocomplete="address-level2"></label>
+    <label class="f">О себе<textarea id="cpabout" maxlength="300" rows="3"></textarea></label>
+    <p class="cpl" id="cpsportsl">Виды спорта</p><div class="chips onbch" id="cpsports" role="group" aria-labelledby="cpsportsl" translate="no"></div>
+    <p class="cpl" id="cpexpl">Опыт</p><div class="chips onbch" id="cpexp" role="group" aria-labelledby="cpexpl" translate="no"></div>
+    <label class="f">Спортивные цели<input id="cpgoals" maxlength="200"></label>
+    <label class="fdonly"><input type="checkbox" id="cpvisible"> Показывать профиль другим участникам</label>
+  </div>
+  <div id="cpview" hidden>
+    <img id="cpvphoto" class="cpava" alt="Фото профиля" hidden>
+    <p class="cpname" id="cpvnick" translate="no"></p>
+    <p class="note" id="cpvmeta" translate="no"></p>
+    <p class="note" id="cpvsports" translate="no"></p>
+    <p class="cptext" id="cpvabout" translate="no"></p>
+    <p class="cpl" id="cpvgoalsh">Спортивные цели</p><p class="cptext" id="cpvgoals" translate="no"></p>
+    <p class="note" id="cpvhidden">Сейчас профиль скрыт: его видишь только ты.</p>
+  </div>
+  <p class="note flag" id="cpmsg" role="alert"></p>
+  <div class="acts cpacts"><button type="button" class="ghost" id="cplook">Как меня видят</button><button type="submit" class="primary" id="cpsave">Сохранить</button></div>
 </form></div>
 <div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>
   <h2 id="bvt" tabindex="-1">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
