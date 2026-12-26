@@ -40,6 +40,7 @@ struct BodyView: View {
             }
         }
         .navigationTitle("Замеры")
+            .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { AddBodySheet() }
     }
 }

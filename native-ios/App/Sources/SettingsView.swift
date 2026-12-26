@@ -43,6 +43,7 @@ struct SettingsView: View {
                     .font(.inter(13)).foregroundStyle(Color.mute)
             }
             .navigationTitle("Настройки")
+            .navigationBarTitleDisplayMode(.inline)
             .onDisappear { backup = nil }
             .confirmationDialog("Копия заменит дневник в приложении целиком", isPresented: $confirming, titleVisibility: .visible) {
                 Button("Выбрать файл") { importing = true }

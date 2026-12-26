@@ -78,6 +78,7 @@ struct ExerciseProgress: View {
             }
         }
         .navigationTitle(row.name)
+            .navigationBarTitleDisplayMode(.inline)
         .navigationBarTitleDisplayMode(.inline)
     }
 
