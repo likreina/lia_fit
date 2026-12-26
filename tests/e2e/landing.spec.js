@@ -250,6 +250,26 @@ test.describe('лендинг на других языках', () => {
     await c.close();
   });
 
+  // Регрессия: с русской страницы в английском браузере вход открывался на английском
+  for (const [path, title] of [['/?home', 'Вход в дневник'], ['/de/?home', 'Bei deinem Tagebuch anmelden'], ['/1rm/', 'Вход в дневник'], ['/de/1rm/', 'Bei deinem Tagebuch anmelden']]) {
+    test(`«Войти» с ${path} открывает вход на языке страницы`, async ({browser: b}) => {
+      const c = await b.newContext({locale: 'en-US', storageState: {cookies: [], origins: []}});
+      const p = await c.newPage();
+      await p.goto(path);
+      await p.locator('.nav a[href*="app/?login"]:visible').click();
+      await expect(p.getByRole('heading', {name: title}).first()).toBeVisible();
+      await c.close();
+    });
+  }
+
+  test('выбранный раньше язык важнее языка страницы', async ({page}) => {
+    await page.addInitScript(() => localStorage.setItem('lia_lang', 'de'));
+    await page.goto('/?home');
+    await page.locator('.nav a[href*="app/?login"]:visible').click();
+    await expect(page).toHaveURL(/app\//);
+    expect(await page.evaluate(() => localStorage.getItem('lia_lang'))).toBe('de');
+  });
+
   test('ссылка на язык в подвале запоминает выбор и сохраняет ?home', async ({page}) => {
     await page.goto('/?home');
     await page.locator('footer a[hreflang=en]').click();

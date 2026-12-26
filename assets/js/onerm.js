@@ -34,6 +34,10 @@ document.getElementById('calc').addEventListener('submit', e => e.preventDefault
 for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
   try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
 });
+// дневник и пример открываются на языке этой страницы, пока человек не выбрал язык сам
+for (const a of document.querySelectorAll('a[href*="app/"]')) a.addEventListener('click', () => {
+  try { if (!localStorage.getItem('lia_lang')) localStorage.setItem('lia_lang', document.documentElement.lang); } catch (e) { /* приватный режим */ }
+});
 show();
 
 // меню на телефоне — как на главной

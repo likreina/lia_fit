@@ -258,6 +258,10 @@ for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListen
   try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
   if (location.search) a.search = location.search;
 });
+// дневник и пример открываются на языке этой страницы, пока человек не выбрал язык сам
+for (const a of document.querySelectorAll('a[href*="app/"]')) a.addEventListener('click', () => {
+  try { if (!localStorage.getItem('lia_lang')) localStorage.setItem('lia_lang', getLang()); } catch (e) { /* приватный режим */ }
+});
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {
   const l = getLang(), sfx = ['en', 'de'].includes(l) ? '.' + l : '', th = document.documentElement.dataset.theme;
