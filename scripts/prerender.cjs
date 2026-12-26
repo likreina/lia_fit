@@ -9,6 +9,8 @@ const fs = require('node:fs');
 
 // адрес сайта — один на проект (seo.json)
 const SITE = require('../seo.json').site;
+// публичные страницы кроме главной (scripts/seo.mjs → PUBLIC_PAGES)
+const PAGES = ['1rm/'];
 const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', browser: 'de-DE'}};
 
 (async () => {
@@ -72,9 +74,49 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
     html = html.replace(/((?:href|src|srcset)=")(assets\/|app\/)/g, '$1../$2')
       .replace(/'\.\/assets\//g, "'../assets/")
       .replace("location.replace('app/'", "location.replace('../app/'");
+    const landingH1 = await p.evaluate(() => document.querySelector('h1').textContent);
     fs.mkdirSync(lang, {recursive: true});
     fs.writeFileSync(`${lang}/index.html`, html.replace('<!DOCTYPE html>\n', '<!DOCTYPE html>\n<!-- Сгенерировано scripts/prerender.cjs из index.html — не править вручную -->\n'));
     console.log(`${lang}/index.html`);
+    for (const page of PAGES) {
+      const p2 = await c.newPage();
+      await p2.route(u => new URL(u).pathname === '/' + page, async r => {
+        const res = await r.fetch();
+        await r.fulfill({response: res, body: (await res.text()).replace(' data-static-lang="ru"', '')});
+      });
+      // скрипт страницы не нужен: переводим разметку тем же модулем, что и на сайте
+      await p2.route(/\/assets\/js\/onerm\.js/, r => r.fulfill({contentType: 'text/javascript', body: ''}));
+      await p2.goto(`http://localhost:${port}/${page}`);
+      await p2.evaluate(async () => (await import('/assets/js/i18n.js')).initI18n());
+      await p2.waitForFunction(l => document.documentElement.lang === l, lang);
+      let out = await p2.evaluate(({lang, locale, SITE, page, landingH1}) => {
+        const d = document, h = d.documentElement, url = SITE + lang + '/' + page;
+        h.classList.remove('i18n-wait');
+        if (!h.className) h.removeAttribute('class');
+        h.removeAttribute('dir');
+        h.dataset.staticLang = lang;
+        for (const a of d.querySelectorAll('a[data-lang-link]')) {
+          const l = a.dataset.langLink;
+          a.setAttribute('href', l === lang ? './' : '../../' + (l === 'ru' ? '' : l + '/') + page);
+          if (l === lang) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        }
+        const set = (sel, attr, v) => d.querySelector(sel)?.setAttribute(attr, v);
+        set('link[rel=canonical]', 'href', url);
+        set('meta[property="og:url"]', 'content', url);
+        set('meta[property="og:locale"]', 'content', locale);
+        set('meta[property="og:image"]', 'content', SITE + 'assets/img/og.' + lang + '.jpg');
+        // картинка превью общая с главной, на ней её заголовок
+        set('meta[property="og:image:alt"]', 'content', landingH1);
+        const ld = d.querySelector('script[type="application/ld+json"]'), j = JSON.parse(ld.textContent);
+        Object.assign(j['@graph'][0], {'@id': url + '#webpage', url, name: d.title, inLanguage: lang});
+        ld.textContent = JSON.stringify(j);
+        return '<!DOCTYPE html>\n' + h.outerHTML + '\n';
+      }, {lang, locale, SITE, page, landingH1});
+      out = out.replace(/((?:href|src)=")\.\.\/(assets\/|app\/)/g, '$1../../$2');
+      fs.mkdirSync(`${lang}/${page}`, {recursive: true});
+      fs.writeFileSync(`${lang}/${page}index.html`, out.replace('<!DOCTYPE html>\n', `<!DOCTYPE html>\n<!-- Сгенерировано scripts/prerender.cjs из ${page}index.html — не править вручную -->\n`));
+      console.log(`${lang}/${page}index.html`);
+    }
     await c.close();
   }
   await b.close();
