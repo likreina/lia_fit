@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {variantConditions} from '../../assets/js/live-core.js';
+import {variantConditions, restVariantKey} from '../../assets/js/live-core.js';
 
 test('«Изменить вариант»: показываются только условия, которые есть у этого упражнения', () => {
   assert.deepEqual(variantConditions({ex: 'Присед со штангой'}), {count: null, uni: null, rom: '', grip: null});
@@ -12,4 +12,10 @@ test('«Изменить вариант»: показываются только
   assert.deepEqual(split.uni, {st: 1, sp: 1});
   assert.equal(split.count.oneOnly, true);
   assert.equal(variantConditions({ex: 'Тяга верхнего блока', grip: 'wide'}).grip, 'wide');
+});
+
+test('отдых запоминается за вариантом и тренажёром, без номера тренажёра — за залом', () => {
+  const e = {ex: 'Присед со штангой'};
+  assert.notEqual(restVariantKey(e, 'А'), restVariantKey(e, 'Б'));
+  assert.equal(restVariantKey({...e, mc: 'mc-1'}, 'А'), restVariantKey({...e, mc: 'mc-1'}, 'Б'));
 });

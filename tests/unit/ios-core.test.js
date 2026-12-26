@@ -301,3 +301,27 @@ test('iPhone: срок берётся из плана или спрашивае�
   assert.deepEqual(vague.unread, ['планка сколько сможешь']);
   assert.throws(() => call('saveProgram', data, {draft: vague, today}), /Проверь/);
 });
+
+test('iPhone: свой отдых и тренажёр зала сохраняются так же, как на сайте, и уходят в аккаунт', async () => {
+  const call = await core();
+  const today = '2026-12-25';
+  const {data} = call('demo', null, {today});
+  const e = call('addExercise', data, {name: 'Жим ногами', gym: 'Дом'});
+  assert.equal(call('setup', data, {exercise: e, gym: 'Дом'}).rest, null);
+  const rested = call('setRest', data, {exercise: e, gym: 'Дом', seconds: 150});
+  assert.equal(call('setup', rested.data, {exercise: e, gym: 'Дом'}).rest, 150);
+  assert.equal(call('setup', rested.data, {exercise: e, gym: 'Другой'}).rest, null);
+  const reset = call('setRest', rested.data, {exercise: e, gym: 'Дом', seconds: null});
+  assert.equal(call('setup', reset.data, {exercise: e, gym: 'Дом'}).rest, null);
+
+  const added = call('saveMachine', data, {gym: 'Дом', mt: 'legpress', brand: 'Hammer Strength', model: '', k: 1, base: '53', now: 7});
+  const view = call('setup', added.data, {exercise: e, gym: 'Дом'});
+  assert.ok(view.machines.some(m => m.id === added.id));
+  const chosen = call('condition', added.data, {exercise: e, key: 'mc', value: added.id, gym: 'Дом'}).exercises[0];
+  assert.equal(JSON.parse(chosen.fields).mc, added.id);
+  const row = {data: {v: 2, workouts: data.workouts, profile: data.profile}};
+  const sent = call('push', added.data, {row, ops: [...added.ops, ...rested.ops]});
+  assert.equal(sent.blocked, false);
+  assert.ok(sent.send.machines.some(m => m.id === added.id));
+  assert.ok(Object.values(sent.send.profile.trainingPreferences.restByVariant).includes(150));
+});

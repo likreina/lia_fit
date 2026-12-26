@@ -5,8 +5,10 @@ import {fromRow, toRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
 import {weekStart, fmtTon} from '../../assets/js/muscles.js';
 import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults, parseProgram, rowsFromText, matchExercise, normName, linkHistory, suggestStart, ensureIds} from '../../assets/js/program.js';
-import {liveItems, replaceEntry, setCond, variantConditions} from '../../assets/js/live-core.js';
+import {liveItems, replaceEntry, setCond, variantConditions, restVariantKey} from '../../assets/js/live-core.js';
 import {sameExerciseName, resolve, variantsOf, compKey} from '../../assets/js/exercises.js';
+import {readTrainingPreference, trainingPreferenceOp} from '../../assets/js/training-preferences.js';
+import {TYPES, BRANDS, RATIOS, presetFor, machineName, ratioTxt} from '../../assets/js/machines.js';
 import {exerciseConditionLabels} from '../../assets/js/exercise-annotations.js';
 import {CATALOG} from '../../assets/js/catalog.js';
 import {newWorkoutItem, patchItem, patchSets} from '../../assets/js/workout-patch.js';
@@ -476,6 +478,31 @@ export function programAction(data, {id, action, today: date}) {
   return change(data, {t: 'prof', p: {programs: next}});
 }
 
+// ── Свой отдых на упражнение и тренажёры зала — те же записи, что на сайте (training-pref, mc) ──
+export function setup(data, {exercise, gym}) {
+  const e = asLive(exercise), cat = CATALOG.find(c => sameExerciseName(c.name, e.ex));
+  const rest = readTrainingPreference(data.profile, 'restByVariant', restVariantKey(e, gym));
+  const list = (data.machines || []).filter(m => m.gym === gym && (!cat?.mt || m.mt === cat.mt || m.id === e.mc));
+  return {rest: rest ?? null, machine: e.mc || '', needsMachine: !!(cat?.mt || e.mc),
+    machines: list.map(m => ({id: m.id, name: machineName(m), note: `старт ${fmt(m.base || 0)} кг, передача ${ratioTxt(m.k)}`})),
+    types: Object.entries(TYPES).map(([id, t]) => ({id, name: t.n, note: t.hint})), type: cat?.mt || 'stack',
+    brands: BRANDS, ratios: RATIOS.map(([value, name]) => ({value, name}))};
+}
+export const preset = (data, {brand, mt}) => presetFor(brand, mt);
+
+export function setRest(data, {exercise, gym, seconds}) {
+  const op = trainingPreferenceOp(data.profile || {}, 'restByVariant', restVariantKey(asLive(exercise), gym), seconds == null ? null : Math.round(seconds));
+  return op ? change(data, op) : {data, ops: []};
+}
+
+export function saveMachine(data, {gym, mt, brand, model, k, base, now}) {
+  const start = num(base);
+  if (!gym) throw new Error('Сначала выбери зал в тренировке');
+  if (start == null || start < 0 || start > 300) throw new Error('Начальный вес — от 0 до 300 кг');
+  const m = {id: 'mc-' + stamp(now), gym, mt: TYPES[mt] ? mt : 'stack', brand: brand || 'Другая', model: String(model || '').trim(), k: +k || 1, base: start};
+  return {...change(data, {t: 'mc', m}), id: m.id};
+}
+
 // Дневник из аккаунта (строка public.diaries, открытая часть) плюс то, что записано в приложении и ещё не ушло туда
 export function pull(data, {row, ops = []}) {
   const remote = Object.fromEntries(Object.entries(fromRow({data: row.data})).filter(([, v]) => v != null));
@@ -486,7 +513,7 @@ export function pull(data, {row, ops = []}) {
 
 // Отправка в аккаунт: записи приложения ложатся поверх только что скачанной открытой части; личное (secret)
 // и ключ приложение не читает и не меняет. Уходят только отдельные записи — замена дневника копией не уходит.
-const SENDABLE = new Set(['up', 'del', 'fup', 'fdel', 'wat', 'bup', 'bdel', 'prof', 'program-complete']);
+const SENDABLE = new Set(['up', 'del', 'fup', 'fdel', 'wat', 'bup', 'bdel', 'prof', 'program-complete', 'training-pref', 'mc']);
 export function push(data, {row, ops = []}) {
   if (!ops.length) return {send: null, blocked: false};
   if (ops.some(o => !SENDABLE.has(o.t))) return {send: null, blocked: true};
@@ -690,7 +717,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

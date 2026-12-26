@@ -14,8 +14,9 @@ final class RestTimer {
         set { withMutation(keyPath: \.seconds) { UserDefaults.standard.set(newValue, forKey: "restSeconds") } }
     }
 
-    func start() {
-        total = Double(seconds)
+    /// own — отдых, запомненный для этого упражнения
+    func start(_ own: Int? = nil) {
+        total = Double(own ?? seconds)
         end = .now.addingTimeInterval(total)
         notify(after: total)
     }

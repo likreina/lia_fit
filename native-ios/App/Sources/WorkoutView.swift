@@ -260,7 +260,7 @@ struct WorkoutView: View {
         if value.done {
             marks += 1
             hideKeyboard()
-            rest.start()
+            rest.start(store.setup(item)?.rest)
         }
     }
 
@@ -498,6 +498,8 @@ struct VariantSheet: View {
     let exercise: Exercise
     let done: (UUID) -> Void
     @State private var id: UUID?
+    @State private var adding = false
+    @Environment(RestTimer.self) private var rest
 
     private var item: Exercise { store.session?.exercises.first { $0.id == (id ?? exercise.id) } ?? exercise }
 
@@ -530,10 +532,49 @@ struct VariantSheet: View {
                         Text("Уже сделанные подходы сохранятся с прежними условиями.").font(.inter(13)).foregroundStyle(Color.mute)
                     }
                 }
+                if let setup = store.setup(item) {
+                    if setup.needsMachine { machines(setup) }
+                    restCard(setup)
+                }
             }
             .navigationTitle(item.ex)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
+            .sheet(isPresented: $adding) {
+                if let setup = store.setup(item) {
+                    MachineForm(setup: setup) { made in take(store.condition(item, key: "mc", value: made)) }
+                }
+            }
+        }
+    }
+
+    private func machines(_ setup: ExerciseSetup) -> some View {
+        Card {
+            Text("Тренажёр").font(.inter(13)).foregroundStyle(Color.mute)
+            choice("Не указан (вес как на табло)", on: setup.machine.isEmpty) {
+                if !setup.machine.isEmpty { take(store.condition(item, key: "mc", value: "")) }
+            }
+            ForEach(setup.machines) { machine in
+                VStack(alignment: .leading, spacing: 4) {
+                    choice(machine.name, on: machine.id == setup.machine) {
+                        if machine.id != setup.machine { take(store.condition(item, key: "mc", value: machine.id)) }
+                    }
+                    Text(machine.note).font(.inter(12)).foregroundStyle(Color.mute)
+                }
+            }
+            Button("+ Новый тренажёр") { adding = true }.buttonStyle(LinkButton())
+        }
+    }
+
+    private func restCard(_ setup: ExerciseSetup) -> some View {
+        Card {
+            Text("Отдых для этого упражнения").font(.inter(13)).foregroundStyle(Color.mute)
+            Stepper(setup.rest == nil ? "\(rest.seconds) с (общий)" : "\(setup.rest ?? 0) с",
+                    value: Binding(get: { setup.rest ?? rest.seconds }, set: { store.setRest(item, seconds: $0) }),
+                    in: 15...600, step: 15)
+            if setup.rest != nil {
+                Button("Отдых по умолчанию") { store.setRest(item, seconds: nil) }.buttonStyle(LinkButton())
+            }
         }
     }
 
@@ -560,6 +601,62 @@ struct VariantSheet: View {
         guard let next else { return }
         id = next
         done(next)
+    }
+}
+
+/// Новый тренажёр зала: начальный вес и передача нужны для реальной нагрузки
+struct MachineForm: View {
+    @Environment(Store.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let setup: ExerciseSetup
+    let made: (String) -> Void
+    @State private var type = "stack"
+    @State private var brand = "Другая"
+    @State private var model = ""
+    @State private var ratio = 1.0
+    @State private var base = "0"
+    @State private var source = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Фирма", selection: $brand) { ForEach(setup.brands, id: \.self) { Text($0) } }
+                    Picker("Вид", selection: $type) { ForEach(setup.types) { Text($0.name).tag($0.id) } }
+                    TextField("Модель (необязательно)", text: $model)
+                }
+                Section {
+                    LabeledContent("Начальный вес, кг") {
+                        TextField("0", text: $base).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    }
+                    Picker("Передача", selection: $ratio) { ForEach(setup.ratios, id: \.value) { Text($0.name).tag($0.value) } }
+                } footer: {
+                    Text(source)
+                }
+                Button("Сохранить тренажёр") {
+                    if let id = store.saveMachine(type: type, brand: brand, model: model, ratio: ratio, base: base) {
+                        made(id)
+                        dismiss()
+                    }
+                }
+            }
+            .navigationTitle("Новый тренажёр")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } } }
+            .onAppear {
+                type = setup.type
+                preset()
+            }
+            .onChange(of: type) { preset() }
+            .onChange(of: brand) { preset() }
+        }
+    }
+
+    private func preset() {
+        guard let value = store.preset(brand: brand, type: type) else { return }
+        base = value.base.formatted(.number.grouping(.never).locale(Locale(identifier: "ru_RU")))
+        ratio = setup.ratios.first { abs($0.value - value.k) < 0.000001 }?.value ?? 1
+        source = "Подставлено: \(value.src). Проверь табличку на тренажёре, значения можно поправить."
     }
 }
 

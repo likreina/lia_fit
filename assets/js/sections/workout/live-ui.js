@@ -8,7 +8,7 @@ import {newWorkoutItem} from '../../workout-patch.js';
 import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from '../../hold-duration.js';
 import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from '../../exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from '../../exercise-annotations.js';
-import {liveItems, vpick, replaceEntry, setCond, carriedVariant, ROM, GRIP} from '../../live-core.js';
+import {liveItems, vpick, replaceEntry, setCond, carriedVariant, ROM, GRIP, restVariantKey} from '../../live-core.js';
 export {liveItems};
 import {recView} from '../../engine-view.js';
 import {programLoadView} from '../../engine-view.js';
@@ -89,11 +89,7 @@ function persistPreference(kind,key,value,localKey,localValue) {
 }
 const restLen=()=>{const seconds=fallback(pref('restSeconds'),+ls.get(RKEY));return Number.isInteger(seconds)&&seconds>=1&&seconds<=3600?seconds:90;};
 const parseRestPreferences=()=>{try {const data=JSON.parse(ls.get(RMAP)||'{}');return data&&!Array.isArray(data)&&typeof data==='object'?data:{};} catch{ return {}; }};
-function restKey(e) {
-  if(!e)return '';
-  const r=resolve(e);
-  return JSON.stringify([r.fid,r.vid,e.mc||'',e.mc?'':S?.gym||'']);
-}
+const restKey=e=>e?restVariantKey(e,S?.gym):'';
 const configuredRest=e=>{
   const key=restKey(e),v=fallback(pref('restByVariant',key),parseRestPreferences()[key]);
   return Number.isInteger(v)&&v>=1&&v<=3600?v:restLen();

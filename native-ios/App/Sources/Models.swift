@@ -199,6 +199,22 @@ struct ProgramDraft: Codable, Identifiable {
     }
 }
 
+/// Свой отдых и тренажёр для открытого упражнения
+struct ExerciseSetup: Codable {
+    struct Machine: Codable, Hashable, Identifiable { let id: String; let name: String; let note: String }
+    struct Kind: Codable, Hashable, Identifiable { let id: String; let name: String; let note: String }
+    struct Ratio: Codable, Hashable { let value: Double; let name: String }
+    let rest: Int?
+    let machine: String
+    let needsMachine: Bool
+    let machines: [Machine]
+    let types: [Kind]
+    let type: String
+    let brands: [String]
+    let ratios: [Ratio]
+}
+struct MachinePreset: Codable { let base: Double; let k: Double; let src: String }
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

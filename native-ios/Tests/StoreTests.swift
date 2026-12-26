@@ -92,6 +92,23 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(store.programs().isEmpty)
     }
 
+    func testOwnRestAndMachine() throws {
+        let store = Store(folder: try folder())
+        store.start()
+        store.addExercise("Жим ногами")
+        let exercise = try XCTUnwrap(store.session?.exercises.first)
+        XCTAssertNil(try XCTUnwrap(store.setup(exercise)).rest)
+        store.setRest(exercise, seconds: 150)
+        XCTAssertEqual(store.setup(exercise)?.rest, 150)
+        store.setRest(exercise, seconds: nil)
+        XCTAssertNil(store.setup(exercise)?.rest)
+        let id = try XCTUnwrap(store.saveMachine(type: "legpress", brand: "Hammer Strength", model: "", ratio: 1, base: "53"))
+        XCTAssertNil(store.error)
+        XCTAssertTrue(try XCTUnwrap(store.setup(exercise)).machines.contains { $0.id == id })
+        XCTAssertNotNil(store.condition(exercise, key: "mc", value: id))
+        XCTAssertEqual(store.session.flatMap { store.setup($0.exercises[0]) }?.machine, id)
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()

@@ -209,6 +209,37 @@ final class Store {
         return try? core.get(Variants.self, "variants", data: data, args: ["exercise": object])
     }
 
+    func setup(_ exercise: Exercise) -> ExerciseSetup? {
+        guard let core, let object = try? object(exercise) else { return nil }
+        return try? core.get(ExerciseSetup.self, "setup", data: data, args: ["exercise": object, "gym": session?.gym ?? ""])
+    }
+
+    /// nil — отдых по умолчанию
+    func setRest(_ exercise: Exercise, seconds: Int?) {
+        guard let object = try? object(exercise) else { return }
+        var args: [String: Any] = ["exercise": object, "gym": session?.gym ?? ""]
+        if let seconds { args["seconds"] = seconds }
+        apply("setRest", args)
+    }
+
+    func preset(brand: String, type: String) -> MachinePreset? {
+        try? core?.get(MachinePreset.self, "preset", data: data, args: ["brand": brand, "mt": type])
+    }
+
+    /// Новый тренажёр в зале тренировки; возвращает его номер.
+    func saveMachine(type: String, brand: String, model: String, ratio: Double, base: String) -> String? {
+        var id: String?
+        attempt { core in
+            let out = try core.change("saveMachine", data: data, args: ["gym": session?.gym ?? "", "mt": type, "brand": brand,
+                                                                       "model": model, "k": ratio, "base": base, "now": now()])
+            try write(out.data)
+            try remember(out.result)
+            id = out.result["id"] as? String
+        }
+        if id != nil { refresh() }
+        return id
+    }
+
     /// Зал меняется до первого отмеченного подхода, подсказки веса пересчитываются по нему.
     func changeGym(_ name: String) {
         attempt { core in
