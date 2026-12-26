@@ -23,8 +23,9 @@
 .pgday .pgt input.pg_c,.pgday .pgt input.pg_w{width:72px;padding:0 4px;text-align:center}
 .pgday .pgt input.pg_w{width:60px}
 .pgday .pgt input.pg_c.long{width:96px}
-.pgday .pgt input.pg_c.xlong{width:150px}
+.pgday .pgt input.pg_c.xlong{width:132px}
 .pgday .pgt .pgreq{white-space:normal}
+.pgday .pgt th.n,.pgday .pgt td:has(>:is(input.pg_c,input.pg_w)){text-align:center}
 .pgday .pgt input.pg_ex{min-width:200px}
 .pgday .pgt td{padding:4px}
 .pgsrc{max-width:200px;white-space:normal!important;font-size:13px;color:var(--mute)}

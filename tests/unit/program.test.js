@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseProgram, rowsFromText, decodeOcrCell, matchExercise, nextSlot, planWorkout, linkHistory, programResults, suggestStart, slots} from '../../assets/js/program.js';
+import {parseProgram, rowsFromText, decodeOcrCell, matchExercise, nextSlot, planWorkout, linkHistory, programResults, suggestStart, slots, termOf} from '../../assets/js/program.js';
 
 const fx = f => readFileSync(new URL('../fixtures/' + f, import.meta.url), 'utf8');
 
@@ -201,4 +201,21 @@ test('таблица «подход = столбец» с объединённо
   assert.deepEqual(p.days[0].items.map(i => [i.src, i.plan[0].s, i.plan[0].r, i.plan[0].raw]),
     [['Присед', 3, 15, '15 / 12 / 10'], ['Мост', 4, 15, '4×15'], ['Отведения', 3, 10, '3×(10+10)'], ['Отжимания', 3, 10, '3×10-12']]);
   assert.equal(p.days[0].items[1].note, 'пауза 2 секунды');
+});
+
+test('срок программы, названный словами, читается; заголовки недель и частота — нет', () => {
+  for (const [text, n] of [['Программа на 8 недель', 8], ['8-недельная программа', 8], ['Plan_6_weeks', 6], ['Срок: 12 нед.', 12]]) assert.equal(termOf(text), n, text);
+  for (const text of ['Неделя 2', '1–4 неделя', '2 раза в неделю', 'через 2 недели повторить', 'на 2-3 недели', '3 weeks 2']) assert.equal(termOf(text), 0, text);
+  assert.equal(parseProgram([['Программа на 8 недель'], ['День 1'], ['Присед 3×10']]).term, 8);
+});
+
+test('название из каталога без подходов не теряется — о нём спросят', () => {
+  const items = parseProgram([['День 1'], ['Присед 3×10'], ['Ягодичный мост']]).days[0].items;
+  assert.deepEqual(items.map(i => i.plan.length), [1, 0]);
+});
+
+test('«12/10/8/8 по 14 кг» — четыре подхода, вес 14, хвост не остаётся в названии', () => {
+  const [a, b] = parseProgram([['День 1'], ['Жим гантелей 12/10/8/8 по 14 кг'], ['Присед 12/10/8/ по 40 кг']]).days[0].items;
+  assert.deepEqual([a.src, a.plan[0].s, a.plan[0].raw, a.w], ['Жим гантелей', 4, '12/10/8/8', 14]);
+  assert.deepEqual([b.src, b.plan[0].s, b.plan[0].raw, b.w], ['Присед', 3, '12/10/8', 40]);
 });
