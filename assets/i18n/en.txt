@@ -5102,3 +5102,9 @@ You
 Delete this post? The workout stays in your diary.
 Write something or add a workout.
 kg
+The file doesn’t state the length, so it’s set to 4 weeks (a month). Change it if needed.
+The yellow cells are correct
+Couldn’t read sets and reps ({1}: {0}). Enter them, e.g. 3×10.
+Enter sets and reps: “{0}”, week {1}.
+Check the yellow cells against the file: “{0}”, week {1}.
+Sets and reps for “{0}”

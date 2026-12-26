@@ -215,3 +215,56 @@ test('три и четыре недели с повторами «15 / 12 / 10»
     expect(m, `недель ${weeks}`).toEqual({over: 0, cut: 0});
   }
 });
+
+test('после тренировки по программе тренеру уходит отчёт: план и факт', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.addInitScript(() => { delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async t => { window.copied = String(t); }}}); });
+  await page.goto('/app/#program');
+  await ok(page);
+  await page.locator('#pg_text').fill('День 1\nПрисед в Смите 3×10 40 кг\nЯгодичный мост 4×12 20 кг');
+  await page.locator('#pg_textgo').click();
+  await page.locator('#pgform button[type=submit]').click();
+  await page.locator('[data-pgo]').click();
+  await page.locator('#lv_set_action').click();
+  await confirmLiveWorkout(page);
+  await page.locator('#msg .msg button', {hasText: 'Отчёт тренеру'}).click();
+  const sheet = page.locator('#shareSheet');
+  await expect(sheet.locator('.share-reasons button[aria-pressed="true"]')).toHaveText('Тренеру');
+  await expect(sheet.locator('.share-slide img[data-kind="coach"]')).toBeVisible();
+  await sheet.locator('[data-format="sticker"]').click();
+  await expect(sheet.locator('.share-slide img[data-kind="sticker"]')).toBeVisible();
+  await sheet.locator('[data-format="text"]').click();
+  await expect(sheet.locator('.share-text')).toContainText('Отчёт тренеру');
+  await expect(sheet.locator('.share-text')).toContainText(/план 3×10 · 40 кг · факт /);
+  await sheet.locator('[data-act="share"]').click();
+  await expect.poll(() => page.evaluate(() => window.copied || '')).toContain('Подходы');
+});
+
+test('загрузка программы: срок 4 недели с вопросом, непонятное не угадывается', async ({page, repo}) => {
+  await withToken(page);
+  await page.goto('/app/#program');
+  const box = page.locator('#pg_text');
+  if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
+  await box.fill('День 1\nПрисед 3×10 40 кг\nЯгодичный мост');
+  await page.locator('#pg_textgo').click();
+  await expect(page.locator('#pg_weeks')).toHaveValue('4');
+  await expect(page.locator('#pg_q')).toContainText('Срок в файле не указан');
+  await page.locator('#pgform button[type=submit]').click();
+  await expect(page.locator('#pg_err')).toContainText('Ягодичный мост');
+  await expect(page.locator('#pgv')).toBeVisible();
+  await page.locator('#pg_q .pg_planq').fill('4×12');
+  await page.locator('#pgform button[type=submit]').click();
+  await expect(page.locator('#pgv')).toBeHidden();
+});
+
+test('загрузка программы: названный в файле срок берётся из файла', async ({page, repo}) => {
+  await withToken(page);
+  await page.goto('/app/#program');
+  const box = page.locator('#pg_text');
+  if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
+  await box.fill('Программа на 8 недель\nДень 1\nПрисед 3×10');
+  await page.locator('#pg_textgo').click();
+  await expect(page.locator('#pg_weeks')).toHaveValue('8');
+  await expect(page.locator('#pg_q')).not.toContainText('Срок в файле не указан');
+});

@@ -865,8 +865,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <button type="button" class="ghost sm" id="pg_addday">+ День</button>
   </details>
   <details class="pgnotes" id="pg_notes" hidden></details>
-  <p class="note flag" id="pg_err" role="alert"></p>
-  <div class="dfoot"><span class="note">Свяжи название из файла с упражнением, чтобы видеть прошлые веса.</span><span class="acts"><button type="button" class="ghost quiet" id="pg_cancel">Отмена</button><button class="primary" type="submit">Всё верно — создать</button></span></div>
+  <div class="dfoot"><p class="note flag" id="pg_err" role="alert"></p><span class="note" id="pg_hint">Свяжи название из файла с упражнением, чтобы видеть прошлые веса.</span><span class="acts"><button type="button" class="ghost quiet" id="pg_cancel">Отмена</button><button class="primary" type="submit">Всё верно — создать</button></span></div>
 </form></div>
 <div class="ov" id="djv" role="dialog" aria-modal="true" aria-labelledby="djvt"><form class="dlg djdlg" id="djform" novalidate>
   <div class="dlghead"><h2 id="djvt" tabindex="-1">Загрузить дневник тренировок</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
