@@ -154,6 +154,9 @@ main:focus{outline:none}
 .foot .mail{order:1;flex-basis:100%}
 @media(hover:hover){.foot a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}}
 
+/* немецкий заголовок: «Ernährungstagebuch» должен помещаться в строку на телефоне */
+@media(max-width:479px){:lang(de) .hero h1{font-size:32px;line-height:36px}}
+
 @media(max-width:359px){
   .hero h1{font-size:34px}
   .band h2,.sc:first-child h2{font-size:26px;line-height:32px}
