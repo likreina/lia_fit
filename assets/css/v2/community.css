@@ -12,3 +12,21 @@
 #cpv .cptext { margin:8px 0; overflow-wrap:anywhere; white-space:pre-line; }
 #cpv .cpacts { gap:8px; justify-content:space-between; margin-top:16px; }
 #cpv .cpacts button { flex:1 1 auto; justify-content:center; }
+/* Лента и люди */
+#sfv .dlghead h2 { min-width:0; }
+#sfv .sftabs { margin-bottom:12px; }
+#sfv #sffeed:not([hidden]), #sfv #sffind:not([hidden]), #sfv #sfcompose:not([hidden]) { display:grid; gap:12px; }
+#sfv #sflist, #sfv #sfpeople, #sfv #sfitems { display:grid; gap:8px; }
+#sfv #sffeed > *, #sfv #sffind > *, #sfv #sfcompose > * { margin:0; min-width:0; }
+#sfv #sfposterr:empty, #sfv #sfmsg:empty { display:none; }
+#sfv .fdonly { min-height:var(--tap,44px); align-items:center; margin:0; }
+#sfv #sfcompose .acts { gap:8px; justify-content:space-between; }
+#sfv #sfcompose .acts button { flex:1 1 auto; justify-content:center; }
+#sfv .sfcard { display:grid; gap:8px; padding:12px 0; border-top:1px solid var(--line); min-width:0; }
+#sfv .sfhead { display:flex; align-items:center; gap:12px; min-width:0; }
+#sfv .sfhead > div { display:grid; min-width:0; overflow-wrap:anywhere; }
+#sfv .cpava { width:44px; height:44px; flex:none; border-radius:var(--r-pill); object-fit:cover; }
+#sfv .cptext, #sfv .sfsets { margin:0; overflow-wrap:anywhere; }
+#sfv .cptext { white-space:pre-line; }
+#sfv .sfsets { padding-left:20px; }
+#cpv input[type=checkbox], #sfv input[type=checkbox] { accent-color:var(--acc); }

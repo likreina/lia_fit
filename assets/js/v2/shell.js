@@ -24,7 +24,8 @@ const workoutSnapshot = root => JSON.stringify([
   snapshot(root), root.querySelector('#fg')?.value,
   [...root.querySelectorAll('[data-wt],[data-pool],[data-arpe],[data-alvl]')].map(x=>x.getAttribute('aria-pressed')),
 ]);
-const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):snapshot(ov);
+// В «Сообществе» терять есть что только в начатой публикации: поиск и переключатели не в счёт.
+const overlaySnapshot = ov => ov.id==='ov'?workoutSnapshot(ov):ov.id==='sfv'?(ov.querySelector('#sfcompose').hidden?'':ov.querySelector('#sfbody').value.trim()):snapshot(ov);
 
 const MORE = '<svg class="ico-more" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg>';
 export function createShell(app) {
