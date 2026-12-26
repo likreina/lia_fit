@@ -27,3 +27,12 @@ test('страницы сравнения: меню на телефоне отк
   await page.goto('/?home');
   await expect(page.locator('a[href*="vs/"]')).toHaveCount(0);
 });
+
+test('страницы сравнения: в дневник ведут только пример и «Войти»', async ({ page }) => {
+  for (const url of ['/vs/hevy/', '/en/vs/strong/', '/de/vs/onlyfits/']) {
+    await page.goto(url);
+    const hrefs = await page.locator('a[href*="app/"]').evaluateAll(a => a.map(x => x.getAttribute('href')));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const h of hrefs) expect(h).toMatch(/app\/\?(demo|login)$/);
+  }
+});
