@@ -11,7 +11,7 @@ for (const prefix of ['', '/test']) {
       expect(await ctas.evaluateAll(links => links.map(link => {
         const url = new URL(link.href);
         return url.pathname + url.search;
-      }))).toEqual([`${base}app/`, `${base}app/?demo`]);
+      }))).toEqual([`${base}app/?demo`, `${base}app/?login`]);
       const demoBySport = page.locator('#sports a.spc');
       await expect(demoBySport).toHaveCount(6);
       for (const href of await demoBySport.evaluateAll(links => links.map(link => link.href))) {
