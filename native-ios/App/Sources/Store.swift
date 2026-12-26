@@ -257,6 +257,31 @@ final class Store {
         return saved
     }
 
+    /// Прошлая тренировка для правки; без id — новая запись на выбранный день.
+    func editor(id: String? = nil, date: String = Store.day()) -> WorkoutDraft? {
+        var draft: WorkoutDraft?
+        attempt { core in
+            var args: [String: Any] = ["date": date]
+            if let id { args["id"] = id }
+            draft = try core.get(WorkoutDraft.self, "editor", data: data, args: args)
+        }
+        return draft
+    }
+
+    /// Упражнение, добавленное в прошлую тренировку: подписи веса берутся из расчётов
+    func draftItem(_ name: String, gym: String) -> WorkoutDraft.Item? {
+        guard let core, let made = try? core.get(Exercise.self, "addExercise", data: data, args: ["name": name, "gym": gym]) else { return nil }
+        return WorkoutDraft.Item(index: nil, ex: made.ex, weightHead: made.weightHead, hold: made.hold, kind: "", sets: [.init(w: "", r: "")])
+    }
+
+    /// true — записано; пустая тренировка удаляется.
+    func save(_ draft: WorkoutDraft) -> Bool {
+        guard let object = try? object(draft) as? [String: Any] else { return false }
+        var args = object
+        args["now"] = now()
+        return apply("saveWorkout", args)
+    }
+
     func remove(_ id: String) {
         attempt { core in
             let out = try core.change("remove", data: data, args: ["id": id])

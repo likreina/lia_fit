@@ -126,6 +126,28 @@ struct Variants: Codable {
     let rows: [Row]
 }
 
+/// Правка прошлой тренировки (и запись задним числом)
+struct WorkoutDraft: Codable, Identifiable {
+    struct Row: Codable, Hashable { var w: String; var r: String }
+    struct Item: Codable, Identifiable {
+        var key = UUID()
+        /// номер строки в записанной тренировке; nil — добавлено сейчас
+        let index: Int?
+        let ex: String
+        let weightHead: String
+        let hold: Bool
+        let kind: String
+        var sets: [Row]
+        var id: UUID { key }
+        enum CodingKeys: String, CodingKey { case index, ex, weightHead, hold, kind, sets }
+    }
+    let id: String
+    var date: String
+    var gym: String
+    let gyms: [String]
+    var items: [Item]
+}
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

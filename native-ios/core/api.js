@@ -9,7 +9,7 @@ import {liveItems, replaceEntry, setCond, variantConditions} from '../../assets/
 import {sameExerciseName, resolve, variantsOf, compKey} from '../../assets/js/exercises.js';
 import {exerciseConditionLabels} from '../../assets/js/exercise-annotations.js';
 import {CATALOG} from '../../assets/js/catalog.js';
-import {newWorkoutItem} from '../../assets/js/workout-patch.js';
+import {newWorkoutItem, patchItem, patchSets} from '../../assets/js/workout-patch.js';
 import {readBackup} from '../../assets/js/backup-restore.js';
 import {demoData} from '../../assets/js/demo.js';
 import {FOODS, MEALS, GOALS, FORMULAS, ACTIVITY, dayTotals, entryTotals, weightChange, waterNorm} from '../../assets/js/nutrition.js';
@@ -300,6 +300,60 @@ export function journal(data) {
 const change = (data, ...ops) => ({data: applyOps(data, ops), ops});
 export const remove = (data, {id}) => change(data, {t: 'del', id});
 
+// ── Правка прошлой тренировки: как «Изменить» в журнале сайта — меняется только то, что изменено, остальные поля записи целы ──
+const shown = v => (v == null || v === '' ? '' : fmt(v));
+const rowsOfItem = it => (Array.isArray(it.sets) && it.sets.length
+  ? it.sets.map(x => ({w: shown(x?.w ?? it.w), r: String(x?.r ?? it.r ?? '')}))
+  : Array.from({length: Math.max(1, Math.round(it.s || 1))}, () => ({w: shown(it.w), r: String(it.r ?? '')})));
+
+export function editor(data, {id, date, gym}) {
+  const W = live(data.workouts), w = id ? W.find(x => x.id === id) : null;
+  if (id && !w) throw new Error('Тренировка не найдена');
+  return {id: w?.id || '', date: w?.date || date, gym: w?.gym || gym || lastGym(W) || 'Зал',
+    gyms: [...new Set(W.map(x => x.gym).filter(Boolean))],
+    items: (w?.items || []).map((it, index) => ({index, ex: it.ex, weightHead: WT_HEAD[wtOf(it)] || WT_HEAD.total, hold: isHold(it.ex),
+      kind: it.wu ? 'Разминка' : it.dr ? 'Дроп-сет' : '', sets: rowsOfItem(it)}))};
+}
+
+function parseSets(rows, hold) {
+  return rows.map(x => {
+    const w = String(x.w ?? '').trim(), r = num(x.r);
+    if (w && !/^\d+(?:[.,]\d+)?$/.test(w)) throw new Error('Вес впиши числом, например 22,5');
+    if (!(r > 0) || (!hold && !Number.isInteger(r))) throw new Error('В каждом подходе нужны повторы целым числом');
+    return {w: w ? num(w) : null, r};
+  });
+}
+const sameRows = (a, b) => a.length === b.length && a.every((x, i) => x.w === b[i].w && x.r === b[i].r);
+function patched(item, rows) {
+  if (sameRows(rows, rowsOfItem(item))) return item;
+  const sets = parseSets(rows, isHold(item.ex));
+  if (Array.isArray(item.sets) && item.sets.length) return patchSets(item, sets.map((v, i) => ({...item.sets[i], ...v})));
+  const even = sets.every(v => v.w === sets[0].w && v.r === sets[0].r);
+  if (even) return patchItem(item, {s: sets.length, r: sets[0].r, w: sets[0].w ?? 0});
+  // подходы стали разными — запись хранит каждый отдельно
+  return {...item, s: sets.length, r: sets[0].r, w: sets[0].w ?? 0, sets};
+}
+
+export function saveWorkout(data, {id, date, gym, items, now}) {
+  const old = id ? live(data.workouts).find(x => x.id === id) : null;
+  if (id && !old) throw new Error('Тренировка не найдена');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('Нужна дата');
+  const next = items.map(e => {
+    if (e.index != null && old?.items?.[e.index]) return patched(old.items[e.index], e.sets);
+    const base = JSON.parse(fresh(data, e.ex, gym).fields), sets = parseSets(e.sets, isHold(e.ex));
+    delete base.sets;
+    const even = sets.every(v => v.w === sets[0].w && v.r === sets[0].r);
+    return newWorkoutItem({...base, ex: e.ex, s: sets.length, r: sets[0].r, w: sets[0].w ?? 0, n: '', ...(even ? {} : {sets})});
+  });
+  if (!next.length) {
+    if (!old) throw new Error('Добавь хотя бы одно упражнение');
+    return change(data, {t: 'del', id});
+  }
+  const name = String(gym || '').trim() || old?.gym || 'Зал';
+  const w = old ? {...old, date, gym: name, items: next} : {id: `w-${date}-m-${stamp(now)}`, date, gym: name, items: next};
+  return change(data, {t: 'up', w});
+}
+
 // Дневник из аккаунта (строка public.diaries, открытая часть) плюс то, что записано в приложении и ещё не ушло туда
 export function pull(data, {row, ops = []}) {
   const remote = Object.fromEntries(Object.entries(fromRow({data: row.data})).filter(([, v]) => v != null));
@@ -514,7 +568,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

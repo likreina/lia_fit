@@ -221,3 +221,33 @@ test('iPhone: условия варианта и разминка записыв
   assert.deepEqual(saved.items.map(i => [i.w, i.wu === true, i.rom]), [[20, true, 'deep'], [40, false, 'deep']]);
   assert.equal(call('start', data, {today: '2026-12-25', now: 1, gym: 'Новый зал'}).gym, 'Новый зал');
 });
+
+test('iPhone: правка прошлой тренировки меняет только изменённое и не теряет поля записи', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const old = [...data.workouts].sort((a, b) => b.date.localeCompare(a.date))[0];
+  old.items[0] = {...old.items[0], pi: 'pi-test', was: 'Было по плану', iid: 'iid-test'};
+  const view = call('editor', data, {id: old.id});
+  assert.equal(view.items.length, old.items.length);
+
+  const untouched = call('saveWorkout', data, view).data.workouts.find(w => w.id === old.id);
+  assert.deepEqual(untouched, old, 'без изменений запись остаётся той же');
+
+  view.items[0].sets[0] = {...view.items[0].sets[0], w: '47,5'};
+  view.gym = 'Другой зал';
+  view.items.push({index: null, ex: 'Присед со штангой', sets: [{w: '40', r: '8'}, {w: '40', r: '8'}]});
+  const saved = call('saveWorkout', data, view).data.workouts.find(w => w.id === old.id);
+  assert.equal(saved.gym, 'Другой зал');
+  assert.equal(saved.items[0].pi, 'pi-test');
+  assert.equal(saved.items[0].iid, 'iid-test');
+  assert.equal(saved.items[0].was, 'Было по плану');
+  assert.equal(saved.items[0].sets?.[0].w ?? saved.items[0].w, 47.5);
+  assert.deepEqual([saved.items.at(-1).ex, saved.items.at(-1).s, saved.items.at(-1).w], ['Присед со штангой', 2, 40]);
+  assert.match(saved.items.at(-1).iid, /^[0-9a-f-]{36}$/);
+  assert.throws(() => call('saveWorkout', data, {...view, items: [{index: null, ex: 'Присед со штангой', sets: [{w: '', r: ''}]}]}), /повторы/);
+
+  const past = call('editor', data, {date: '2026-12-01'});
+  past.items.push({index: null, ex: 'Присед со штангой', sets: [{w: '30', r: '10'}]});
+  assert.equal(call('saveWorkout', data, {...past, id: '', now: 5}).data.workouts.length, data.workouts.length + 1);
+  assert.equal(call('saveWorkout', data, {...view, items: []}).data.workouts.some(w => w.id === old.id && !w.arch), false);
+});

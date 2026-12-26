@@ -58,6 +58,24 @@ final class StoreTests: XCTestCase {
         XCTAssertNil(store.error)
     }
 
+    func testPastWorkoutIsEdited() throws {
+        let folder = try folder()
+        let core = try CoreBridge()
+        let demo = try core.change("demo", data: "", args: ["today": Store.day()]).data
+        try demo.write(to: folder.appending(path: "data.json"), atomically: true, encoding: .utf8)
+        let store = Store(folder: folder)
+        let row = try XCTUnwrap(store.journal.first)
+        var draft = try XCTUnwrap(store.editor(id: row.id))
+        draft.gym = "Новый зал"
+        draft.items.append(try XCTUnwrap(store.draftItem("Присед со штангой", gym: draft.gym)))
+        draft.items[draft.items.count - 1].sets = [.init(w: "40", r: "8")]
+        XCTAssertTrue(store.save(draft))
+        XCTAssertNil(store.error)
+        let saved = try XCTUnwrap(Store(folder: folder).journal.first { $0.id == row.id })
+        XCTAssertEqual(saved.gym, "Новый зал")
+        XCTAssertEqual(saved.items.count, row.items.count + 1)
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()
