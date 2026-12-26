@@ -1,0 +1,129 @@
+/* Раздел тренировка. Правила перенесены из main.css; слои base и ovr те же (см. начало main.css). */
+@layer base{
+.row .top2{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.row .top2 select{flex:1;font-weight:500}
+.row .newx{grid-column:1/-1;display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.row.new .newx{display:flex}
+.row .newx input[type=text]{flex:1 1 220px}
+.bump{animation:bump .22s var(--ease)}
+@media (prefers-reduced-motion:no-preference){
+.rin{animation:rin .35s var(--ease) both}
+}
+/* ---------- тренажёры ---------- */
+.mcrow{display:flex;gap:8px;align-items:center}
+.mcr{margin:6px 0 0}
+.mcr:empty{display:none}
+.alist{list-style:none;margin:0;padding:0}
+.alist li:first-child{border-top:0}
+.alist li>div{flex:1;min-width:0}
+.alist b{display:block}
+.stempty p{margin:0}
+.stbig{margin:2px 0 8px;font:600 40px/1 var(--display);font-variant-numeric:tabular-nums}
+.stbar{height:10px;border-radius:var(--rs);background:var(--soft);overflow:hidden}
+.gfflt{margin:4px 0 8px}
+.gflist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:300px;overflow:auto;padding:2px}
+.gfitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:9px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.gfitem[aria-pressed=true]{border-color:var(--acc);background:color-mix(in oklab,var(--acc) 12%,var(--card2))}
+@media (hover:hover){
+.gfitem:hover{border-color:color-mix(in oklab,var(--ink) 25%,var(--line))}
+}
+.gfnoaddr{grid-column:1/-1;margin-top:4px}
+.gfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+/* выбранный переключатель остаётся читаемым и под курсором */
+.alist small.an{display:block;margin-top:2px;font-style:italic}
+.ayr{font:500 14px var(--display);color:var(--mute);margin:14px 0 4px}
+.lvx{background:var(--soft);border-radius:var(--r);padding:12px 14px}
+.lvh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lvh h3{margin:0;font:700 17px/1.25 var(--display)}
+.lvmv{display:flex;gap:2px;flex:none}
+.lvmv .ic{min-width:40px;min-height:40px}
+.lvx>.note{margin:2px 0 8px}
+.lvs{width:100%;border-collapse:separate;border-spacing:0 6px}
+.lvs td:last-child{width:52px}
+.lvok{width:48px;min-height:44px;padding:0;border-radius:var(--rs);font-size:20px;background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.lvok[aria-pressed=true]{background:var(--ok);color:#fff;box-shadow:none}
+.lvs tr.done input{background:color-mix(in oklab,var(--ok) 10%,var(--card))}
+.lvw{display:flex;align-items:stretch;gap:2px}
+.lvpm{flex:0 0 32px;min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font:700 18px/1 var(--display);color:var(--link);cursor:pointer;padding:0}
+.lvs .lvwc{min-width:140px}
+.lvs .lvrc{width:64px}
+@media (prefers-reduced-motion:no-preference){
+.lvok[aria-pressed=true]{animation:lvc .3s var(--spring,ease-out)}
+}
+@media (max-width:420px){
+.lvs tbody th{width:28px}
+.lvs td:last-child{width:48px}
+.lvmv .ic{min-width:36px}
+.lvh h3{font-size:16px}
+}
+.lvst{display:inline-grid;place-items:center;width:40px;min-height:40px;padding:0;font:700 15px var(--display);color:inherit}
+@media (prefers-reduced-motion:no-preference){
+.lvok.pop{animation:lvc .15s ease-out}
+}
+@media (max-width:420px){
+.lvs .lvp{font-size:12px}
+.lvst{width:28px}
+.lvs.wplan th:nth-child(2),.lvs.wplan td:nth-child(2){display:none}
+}
+.lvs td{vertical-align:middle}
+@media (max-width:360px){
+.lvx{padding:10px}
+.lvs .lvp{font-size:11px}
+.lvok{width:44px}
+.lvs td:last-child{width:44px}
+.lvs input{padding-inline:2px}
+}
+.lvband{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.lvband .chip{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:420px){
+.lvs .lvwc{min-width:0}
+.lvpm{flex-basis:30px}
+.lvw input{min-width:52px}
+.lvs .lvrc{width:52px}
+}
+.lvs thead th{text-align:center}
+.lvs thead th:first-child{text-align:start}
+/* ---------- этап 1Б: живая тренировка ---------- */
+.lvh{align-items:flex-start}
+.lvh h3{flex:1;min-width:0;overflow-wrap:anywhere;hyphens:auto;padding-top:8px}
+.lvmenu{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lvmgrp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:0 0 100%}
+.lvmcap{flex:0 0 100%;font-size:12px;color:var(--mute)}
+.lvwas{margin:4px 0 0;font-size:13px;color:var(--link);font-weight:600}
+.lvwas.note{color:var(--mute)}
+/* вариант упражнения и уточнение числа гантелей (аудит 1А.2, раздел 8) */
+.lvvar{display:grid;gap:10px;margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--soft)}
+.lvvar .note{margin:0;font-size:12px}
+.lvvr{display:grid;gap:6px}
+.lvvr .chips{display:flex;flex-wrap:wrap;gap:6px}
+.lvamb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0;padding:8px 10px;border-radius:var(--r);background:color-mix(in oklab,#f59e0b 14%,transparent);font-size:14px}
+.lvstep{min-height:40px;text-decoration:none;font-weight:600;color:var(--ink)}
+.lvstep::after{content:"";display:inline-block;width:6px;height:6px;margin-inline-start:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.lvstep[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
+.lvsteps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.lvsteps .chip{min-height:40px;min-width:56px;justify-content:center;font-variant-numeric:tabular-nums}
+.lvstf{display:flex;gap:8px;flex-basis:100%}
+.lvstf input{max-width:120px;min-height:40px}
+.lvhelp{flex-basis:100%;text-align:start;background:none;border:0;padding:4px 0;min-height:32px;color:var(--link);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.lvs thead th:nth-child(2){white-space:nowrap}
+.lvline{margin:8px 0 0}
+.lvline label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.lvlr{display:flex;gap:8px}
+.lvlr input{flex:1;min-width:0}
+.lvline .note:empty{display:none}
+/* «Другие тренировки»: блоки по виду спорта */
+.ablk{border:0;border-top:1px solid var(--line);margin:8px 0 0;padding:12px 0 0}
+.ablk legend{font:600 15px var(--text);padding:0}
+.ablk legend small{font-weight:400;color:var(--mute)}
+.aseg{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:end}
+.aseg .f{margin:0}
+.aseg+.aseg{margin-top:8px}
+.ablk .link{margin-top:8px}
+.spkcap{margin:0;color:var(--mute);font:600 var(--caption)/20px var(--text);text-transform:uppercase}
+}
+@layer ovr{
+.spkg{display:flex;flex-wrap:wrap;gap:8px}
+.spkmore{margin-top:4px}
+.amix{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:mx}
+#a_wod{margin-bottom:12px;flex-wrap:wrap}
+}
