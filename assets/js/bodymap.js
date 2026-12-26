@@ -73,5 +73,12 @@ export function bodyMap(values = {}, selected = new Set(), label = 'Схема �
   </svg>`;
 }
 
+// Те же контуры для приложения iPhone: оно рисует схему само
+export function bodyShapes() {
+  const both = pts => [smooth(pts), smooth(mirror(pts))];
+  const muscles = map => Object.entries(map).map(([key, pts]) => ({key, paths: both(pts)}));
+  return {body: Object.values(BODY).flatMap(both), front: muscles(FRONT), back: muscles(BACK)};
+}
+
 // Какие мышцы есть на схеме (для проверки, что ничего не забыто)
 export const MAPPED = new Set([...Object.keys(FRONT), ...Object.keys(BACK)]);

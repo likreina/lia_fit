@@ -4,7 +4,7 @@ import {initSwimReference} from './swim-reference.js';
 import {esc,dShort} from './core.js';
 import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
-import {catalogOf,MUSCLES,MNAME,profileOf} from './muscles.js';
+import {catalogOf,MUSCLES,MNAME,profileOf,musRoles} from './muscles.js';
 import {getLang,tr} from './i18n.js';
 import {liveActive,openLive} from './sections/workout/live-ui.js';
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
@@ -87,7 +87,7 @@ let lLim=12,lKey='';
 const ADV_RE=/подтяг|брусь|становая|рывок|толчок|пистолет|выход силой|фронтальн|румынск|гуд ?монинг|болгарск/i;
 const lvlOf=x=>ADV_RE.test(x.n)||x.eq==='bb'?'adv':['mc','pl','cb','rb','sm'].includes(x.eq)?'beg':'mid';
 // мышцы — по роли: основные (от 30%), вспомогательные (15–29%), стабилизаторы (меньше 15%)
-export const musRoles=m=>{const E=Object.entries(m).sort((a,b)=>b[1]-a[1]),top=E.length&&E[0][1]<30?[E[0]]:E.filter(([,v])=>v>=30),rest=E.filter(e=>!top.includes(e));return [['Основные',top],['Вспомогательные',rest.filter(([,v])=>v>=15)],['Стабилизаторы',rest.filter(([,v])=>v<15)]].filter(([,L])=>L.length)};
+export {musRoles};
 export function renderLibrary(){
   if(!C)return;
   for(const b of $('#lmus').querySelectorAll('[data-lm]'))b.setAttribute('aria-pressed',lSel.has(b.dataset.lm));

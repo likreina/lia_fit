@@ -3,14 +3,17 @@
 import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf, prsOf, prTxt, plural, workoutTon} from '../../assets/js/core.js';
 import {fromRow, toRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
-import {weekStart, fmtTon} from '../../assets/js/muscles.js';
+import {weekStart, fmtTon, fmtSets, MUSCLES, MNAME, catalogOf, profileOf, musRoles, muscleSets, weeklyMuscleSets} from '../../assets/js/muscles.js';
+import {muscleCoverage, staleMuscles, imbalance} from '../../assets/js/summary.js';
+import {bodyShapes} from '../../assets/js/bodymap.js';
+import {techniqueOf, youtubeUrl, illOf} from '../../assets/js/technique.js';
 import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults, parseProgram, rowsFromText, matchExercise, normName, linkHistory, suggestStart, ensureIds} from '../../assets/js/program.js';
 import {liveItems, replaceEntry, setCond, variantConditions, restVariantKey} from '../../assets/js/live-core.js';
 import {sameExerciseName, resolve, variantsOf, compKey} from '../../assets/js/exercises.js';
 import {readTrainingPreference, trainingPreferenceOp} from '../../assets/js/training-preferences.js';
 import {TYPES, BRANDS, RATIOS, presetFor, machineName, ratioTxt} from '../../assets/js/machines.js';
 import {exerciseConditionLabels} from '../../assets/js/exercise-annotations.js';
-import {CATALOG} from '../../assets/js/catalog.js';
+import {CATALOG, EQ} from '../../assets/js/catalog.js';
 import {newWorkoutItem, patchItem, patchSets} from '../../assets/js/workout-patch.js';
 import {readBackup} from '../../assets/js/backup-restore.js';
 import {demoData} from '../../assets/js/demo.js';
@@ -503,6 +506,55 @@ export function saveMachine(data, {gym, mt, brand, model, k, base, now}) {
   return {...change(data, {t: 'mc', m}), id: m.id};
 }
 
+// ── Мышцы и справочник упражнений — те же расчёты и памятки, что на сайте ──
+const back = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+/** Контуры схемы тела числами: [начало, по шесть чисел на каждый изгиб] */
+export function shapes() {
+  const nums = d => d.match(/-?[\d.]+/g).map(Number), all = bodyShapes();
+  const part = list => list.map(m => ({key: m.key, paths: m.paths.map(nums)}));
+  return {body: all.body.map(nums), front: part(all.front), back: part(all.back)};
+}
+
+export function muscles(data, {days, today}) {
+  const W = (data.workouts || []).filter(w => !w.arch), M = data.muscles || {}, from = back(today, days - 1);
+  const cs = muscleSets(W, M, from, today), stale = staleMuscles(W, M, today), worked = muscleCoverage(W, M, from, today);
+  const max = Math.max(1, ...Object.values(cs.per));
+  const rows = MUSCLES.map(([key, name, group]) => {
+    const sets = cs.per[key] || 0, last = stale.find(x => x.k === key)?.days ?? null;
+    return {key, name, group, sets, label: sets ? fmtSets(sets) : '—', share: sets / max, rest: last == null ? 0 : Math.max(0, 1 - last / 7)};
+  }).sort((a, b) => b.sets - a.sets);
+  return {total: fmtSets(cs.total), rows, unmarked: cs.unalloc ? fmtSets(cs.unalloc) : '',
+    stale: stale.filter(x => x.days != null && x.days >= 4).slice(0, 4).map(x => ({name: MNAME[x.k], days: x.days})),
+    missed: worked.size ? MUSCLES.filter(([k]) => !worked.has(k)).map(([k]) => MNAME[k].toLocaleLowerCase('ru')) : [],
+    balance: imbalance(cs.per)};
+}
+
+export function muscle(data, {key, days, today}) {
+  const W = (data.workouts || []).filter(w => !w.arch), M = data.muscles || {};
+  const cs = muscleSets(W, M, back(today, days - 1), today), total = cs.per[key] || 0;
+  return {name: MNAME[key], weeks: weeklyMuscleSets(W, M, key, today, 12).map(p => ({date: p.d, sets: p.v})),
+    exercises: Object.entries(cs.byEx[key] || {}).sort((a, b) => b[1] - a[1]).map(([name, v]) => ({name, sets: fmtSets(v), share: total ? v / total : 0}))};
+}
+
+export function library(data, {query}) {
+  const q = String(query || '').trim().toLocaleLowerCase('ru').replaceAll('ё', 'е');
+  const fits = c => !q || [c.n, ...(c.a || [])].some(n => n.toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(q));
+  const groups = new Map(MUSCLES.map(([, , g]) => [g, []]));
+  for (const c of CATALOG.filter(fits)) {
+    const top = Object.entries(c.m).sort((a, b) => b[1] - a[1])[0]?.[0], group = MUSCLES.find(([k]) => k === top)?.[2];
+    if (group) groups.get(group).push({name: c.n, equipment: EQ[c.eq] || ''});
+  }
+  return {groups: [...groups].filter(([, items]) => items.length).map(([name, items]) => ({name, items}))};
+}
+
+export function exerciseCard(data, {name}) {
+  const c = catalogOf(name), p = profileOf(name, data.muscles || {}), t = techniqueOf(name);
+  return {name, equipment: c ? [EQ[c.eq], c.uni ? 'на одну сторону' : '', c.wt === 'arm' ? 'вес на руку' : c.wt === 'leg' ? 'вес на ногу' : ''].filter(Boolean).join(' · ') : '',
+    image: (illOf(name, c?.n) || '').split('/').pop(), youtube: youtubeUrl(name), cues: t?.cues || [], mistakes: t?.mistakes || [],
+    heat: p ? Object.fromEntries(Object.entries(p.m).map(([k, v]) => [k, v / 100])) : {},
+    roles: p ? musRoles(p.m).map(([title, list]) => ({title, names: list.map(([k]) => MNAME[k] || k).join(', ')})) : []};
+}
+
 // Дневник из аккаунта (строка public.diaries, открытая часть) плюс то, что записано в приложении и ещё не ушло туда
 export function pull(data, {row, ops = []}) {
   const remote = Object.fromEntries(Object.entries(fromRow({data: row.data})).filter(([, v]) => v != null));
@@ -717,7 +769,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

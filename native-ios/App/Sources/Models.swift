@@ -215,6 +215,50 @@ struct ExerciseSetup: Codable {
 }
 struct MachinePreset: Codable { let base: Double; let k: Double; let src: String }
 
+struct BodyShapes: Codable {
+    struct Muscle: Codable { let key: String; let paths: [[Double]] }
+    let body: [[Double]]
+    let front: [Muscle]
+    let back: [Muscle]
+}
+
+struct MuscleSummary: Codable {
+    struct Row: Codable, Identifiable {
+        let key: String, name: String, group: String, label: String
+        let sets: Double, share: Double, rest: Double
+        var id: String { key }
+    }
+    struct Stale: Codable, Hashable { let name: String; let days: Int }
+    let total: String
+    let rows: [Row]
+    let unmarked: String
+    let stale: [Stale]
+    let missed: [String]
+    let balance: [String]
+}
+
+struct MuscleDetail: Codable {
+    struct Week: Codable, Hashable { let date: String; let sets: Double }
+    struct Item: Codable, Hashable { let name: String; let sets: String; let share: Double }
+    let name: String
+    let weeks: [Week]
+    let exercises: [Item]
+}
+
+struct LibraryList: Codable {
+    struct Item: Codable, Hashable { let name: String; let equipment: String }
+    struct Group: Codable, Hashable { let name: String; let items: [Item] }
+    let groups: [Group]
+}
+
+struct ExerciseCardInfo: Codable {
+    struct Role: Codable, Hashable { let title: String; let names: String }
+    let name: String, equipment: String, image: String, youtube: String
+    let cues: [String], mistakes: [String]
+    let heat: [String: Double]
+    let roles: [Role]
+}
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

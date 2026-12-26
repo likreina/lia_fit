@@ -16,6 +16,9 @@ targets:
         buildPhase: resources
       - path: App/Resources/core.js
         buildPhase: resources
+      - path: ../assets/img/ex
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.strebivo.ios

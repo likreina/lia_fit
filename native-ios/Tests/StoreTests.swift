@@ -109,6 +109,18 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.session.flatMap { store.setup($0.exercises[0]) }?.machine, id)
     }
 
+    func testMusclesAndLibrary() throws {
+        let store = Store(folder: try folder())
+        XCTAssertGreaterThan(try XCTUnwrap(store.bodyShapes).front.count, 5)
+        let summary = try XCTUnwrap(store.muscles(days: 28))
+        XCTAssertEqual(summary.rows.count, 17)
+        XCTAssertNotNil(store.muscle("quads", days: 28))
+        let first = try XCTUnwrap(store.library("присед")?.groups.first?.items.first)
+        XCTAssertFalse(try XCTUnwrap(store.exerciseCard(first.name)).roles.isEmpty)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: Bundle.main.resourceURL!.appendingPathComponent("ex").path))
+        XCTAssertNil(store.error)
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()

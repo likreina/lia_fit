@@ -325,3 +325,21 @@ test('iPhone: свой отдых и тренажёр зала сохраняю�
   assert.ok(sent.send.machines.some(m => m.id === added.id));
   assert.ok(Object.values(sent.send.profile.trainingPreferences.restByVariant).includes(150));
 });
+
+test('iPhone: нагрузка на мышцы, справочник и схема тела берутся из расчётов сайта', async () => {
+  const call = await core();
+  const today = '2026-12-25';
+  const {data} = call('demo', null, {today});
+  const shapes = call('shapes', null, {});
+  assert.ok([...shapes.body, ...shapes.front.flatMap(m => m.paths), ...shapes.back.flatMap(m => m.paths)].every(p => (p.length - 2) % 6 === 0));
+  const sum = call('muscles', data, {days: 91, today});
+  assert.equal(sum.rows.length, 17);
+  assert.ok(sum.rows[0].sets > 0 && sum.rows[0].share === 1);
+  const one = call('muscle', data, {key: sum.rows[0].key, days: 91, today});
+  assert.equal(one.weeks.length, 12);
+  assert.ok(one.exercises.length);
+  const found = call('library', data, {query: 'присед'});
+  const card = call('exerciseCard', data, {name: found.groups[0].items[0].name});
+  assert.ok(card.roles.length && card.youtube.startsWith('https://www.youtube.com/'));
+  assert.ok(call('exerciseCard', data, {name: 'Жим ногами'}).cues.length);
+});

@@ -240,6 +240,16 @@ final class Store {
         return id
     }
 
+    private func read<T: Decodable>(_ type: T.Type, _ method: String, _ args: [String: Any] = [:]) -> T? {
+        try? core?.get(type, method, data: data, args: args)
+    }
+
+    var bodyShapes: BodyShapes? { read(BodyShapes.self, "shapes") }
+    func muscles(days: Int) -> MuscleSummary? { read(MuscleSummary.self, "muscles", ["days": days, "today": Store.day()]) }
+    func muscle(_ key: String, days: Int) -> MuscleDetail? { read(MuscleDetail.self, "muscle", ["key": key, "days": days, "today": Store.day()]) }
+    func library(_ query: String) -> LibraryList? { read(LibraryList.self, "library", ["query": query]) }
+    func exerciseCard(_ name: String) -> ExerciseCardInfo? { read(ExerciseCardInfo.self, "exerciseCard", ["name": name]) }
+
     /// Зал меняется до первого отмеченного подхода, подсказки веса пересчитываются по нему.
     func changeGym(_ name: String) {
         attempt { core in

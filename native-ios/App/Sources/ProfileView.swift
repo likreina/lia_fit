@@ -31,6 +31,8 @@ struct ProfileView: View {
                     }
                     NavigationLink(value: "programs") { link("Программы", "План тренера и свои программы") }.buttonStyle(.plain)
                     NavigationLink(value: "body") { link("Замеры", "Вес и обхваты") }.buttonStyle(.plain)
+                    NavigationLink(value: "muscles") { link("Мышцы", "Нагрузка и отдых по группам") }.buttonStyle(.plain)
+                    NavigationLink(value: "library") { link("Упражнения", "Техника и работающие мышцы") }.buttonStyle(.plain)
                     if !info.rows.isEmpty {
                         Card {
                             Text("Анкета").font(.inter(17, .semibold))
@@ -68,7 +70,13 @@ struct ProfileView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { page in
-                if page == "body" { BodyView() } else if page == "programs" { ProgramsView() } else { SettingsView() }
+                switch page {
+                case "body": BodyView()
+                case "programs": ProgramsView()
+                case "muscles": MusclesView()
+                case "library": LibraryView()
+                default: SettingsView()
+                }
             }
         }
     }
