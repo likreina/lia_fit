@@ -80,6 +80,8 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     if (chosen === null) {
       // пока таблицы ролей нет или она недоступна, вход не должен ломаться
       chosen = await roles.load().catch(() => undefined);
+      // таблица есть — в «Профиле» можно показывать «Мои роли»
+      if (chosen !== undefined) ls.set('lia_roles', '1');
       if (chosen === null) return showRoles();
     }
     // дневник этого устройства принадлежит другому аккаунту: переносить его в этот нельзя
@@ -229,7 +231,10 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     direct.hidden = false; direct.onclick = open;
     if (on) direct.textContent = tr('Аккаунт');
     const mine = $('#profroles');
-    mine.hidden = !auth.user(); mine.onclick = openRoles;
+    mine.onclick = openRoles;
+    // кнопка только там, где роли есть в базе: без таблицы она вела бы в ошибку.
+    // В базу спрашиваем, только когда аккаунтом уже пользуются на этом устройстве
+    if (auth.user() && (on || ls.get('lia_roles'))) roles.load().then(() => { mine.hidden = false; }).catch(() => {});
     if (on) $('#accopen').textContent = tr('Аккаунт');
     // без ключа GitHub переносить нечего: это просто вход
     else if (!getPersistence().token) $('#accopen').textContent = tr('Войти в аккаунт');
