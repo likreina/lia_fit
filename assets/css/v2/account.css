@@ -9,9 +9,17 @@
 #acv .acdemo { display:none; }
 #acv .acsoon { margin:0 0 8px; font-weight:600; color:var(--ink); }
 #acv .acbtn { display:flex; align-items:center; justify-content:center; min-height:var(--tap,44px); border:1px solid var(--line); border-radius:var(--r); color:var(--ink); text-decoration:none; }
+#acv .acroles { border:0; margin:0; padding:0; min-width:0; }
+#acv .acroles[hidden] { display:none; }
+#acv .acroles legend { padding:0; }
+#acv .acroles label { display:flex; gap:12px; align-items:center; min-height:var(--tap,44px); padding:12px; margin-top:8px; border:1px solid var(--line); border-radius:var(--r); color:var(--ink); cursor:pointer; }
+#acv .acroles input { flex:0 0 auto; width:20px; height:20px; accent-color:var(--acc); }
+#acv .acroles span { display:grid; gap:4px; }
+#acv .acroles small { color:var(--mute); font-size:var(--fs-13); line-height:20px; }
 /* не вошёл — на странице только вход */
 html.locked body { visibility:hidden; overflow:hidden; }
 html.locked #acv { visibility:visible; display:flex; z-index:200; }
 html.locked #acv .x { display:none; }
+html.locked #acv .acdemo[hidden] { display:none; }
 html.locked #acv .acdemo { display:block; margin-block-start:24px; padding-block-start:24px; border-top:1px solid var(--line); }
 html.locked #acv .acts .acts, html.locked #acv #acgo { flex:1 0 100%; justify-content:center; }

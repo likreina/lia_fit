@@ -465,7 +465,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <a class="panel gd-pfrow" id="pfGuide" href="#guide"><span>Гид</span><span aria-hidden="true">›</span></a>
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
-  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button> <button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
+  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button> <button type="button" class="ghost" id="profroles" hidden>Мои роли</button> <button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
 </div></section>
 <section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
@@ -642,14 +642,22 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <img class="aclogo" src="../assets/icons/icon.svg" alt="Логотип STREBIVO" aria-hidden="true">
   <div class="dlghead"><h2 id="acvt" tabindex="-1">Аккаунт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="acin">
-    <p class="note">Войди, чтобы открыть свой дневник на этом устройстве. Регистрации нет: входит только владелец дневника.</p>
+    <p class="note" id="acinnote">Войди, чтобы открыть свой дневник на этом устройстве. Регистрации нет: входит только владелец дневника.</p>
+    <p class="note" id="acupnote" hidden>Регистрация только по приглашению. Роли выберешь на следующем шаге.</p>
     <label class="f">Почта<input id="acmail" type="email" autocomplete="username"></label>
     <label class="f" style="margin-top:12px">Пароль<input id="acpass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
     <label class="fdonly" style="margin-top:12px"><input type="checkbox" id="acshow"> Показать пароль</label>
     <div id="accaptcha"></div>
-    <p class="note">После входа на новом устройстве понадобится код восстановления, записанный при переносе дневника.</p>
+    <p class="note" id="accodenote">После входа на новом устройстве понадобится код восстановления, записанный при переносе дневника.</p>
   </div>
   <p class="note" id="acwho" translate="no"></p>
+  <fieldset id="acroles" class="acroles" hidden>
+    <legend class="note">Кто ты в дневнике? Можно отметить несколько и поменять в любой момент в «Профиле».</legend>
+    <label><input type="checkbox" value="athlete"><span><b>Спортсмен</b><small>Тренируюсь и слежу за прогрессом</small></span></label>
+    <label><input type="checkbox" value="coach"><span><b>Тренер</b><small>Веду тренировки других людей</small></span></label>
+    <label><input type="checkbox" value="client"><span><b>Клиент зала</b><small>Хожу в тренажёрный зал</small></span></label>
+  </fieldset>
+  <div id="acother" hidden><p class="note">Ты в аккаунте, но на этом устройстве открыт дневник другого аккаунта. Свой дневник открой в приватном окне или на другом устройстве.</p></div>
   <div id="acmove"><p class="note" id="acmoveold">Дневник скопируется в аккаунт, и ключ GitHub больше не понадобится. Старый файл останется как есть. Фото и видео прогресса хранятся только в этом браузере и не переносятся.</p><p class="note" id="acmovenew">В аккаунте пока нет дневника. Он создастся из записей на этом устройстве, и появится код восстановления.</p></div>
   <div id="accode">
     <p class="note">Это код восстановления. Он открывает имя, цикл, здоровье и добавки на новом устройстве. Запиши его и храни отдельно: показать его ещё раз нельзя.</p>
