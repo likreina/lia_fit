@@ -50,6 +50,9 @@ for (const [width,height] of sizes) for (const theme of ['light','dark']) for (c
   });
 }
 
+// страница предпросмотра не открывает дневник и не должна ничего писать: сеанс из общей настройки здесь не нужен
+test.use({storageState: {cookies: [], origins: []}});
+
 test('Подсказки, Enter, отмена, подтверждение, фокус и состояния показателя', async ({page}) => {
   await page.goto('/test/ui/');
   const weight = page.locator('#weight'), reps = page.locator('#reps');
