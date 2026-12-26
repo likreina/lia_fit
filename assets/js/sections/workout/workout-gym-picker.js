@@ -1,5 +1,5 @@
-import {esc,gymName} from '../core.js';
-import {findGyms,gymFinderHTML,suggestCities} from '../gymfind.js';
+import {esc,gymName} from '../../core.js';
+import {findGyms,gymFinderHTML,suggestCities} from '../../gymfind.js';
 
 export function createWorkoutGymPicker({query:$,getWorkouts,getStorage,setHTML}){
   function gymNames(){const last=new Map();for(const w of getWorkouts())if(w.gym&&!(last.get(w.gym)>w.date))last.set(w.gym,w.date);

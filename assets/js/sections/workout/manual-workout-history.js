@@ -1,7 +1,7 @@
-import {dShort, gymName, ndAmb, recsOf, fmt, raz, workoutFacts, wTxt, wtOf} from '../core.js';
-import {compKey, isAssistW, resolve, sameExerciseName} from '../exercises.js';
-import {recView} from '../engine-view.js';
-import {t, tr} from '../i18n.js';
+import {dShort, gymName, ndAmb, recsOf, fmt, raz, workoutFacts, wTxt, wtOf} from '../../core.js';
+import {compKey, isAssistW, resolve, sameExerciseName} from '../../exercises.js';
+import {recView} from '../../engine-view.js';
+import {t, tr} from '../../i18n.js';
 
 const working=fact=>!fact.wu&&fact.k!=='w'&&Number(fact.r)>0;
 

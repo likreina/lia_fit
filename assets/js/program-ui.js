@@ -13,7 +13,7 @@ import {getLang,locale,tr,t} from './i18n.js';
 import {assistanceNote, localProgramReport, PERIOD_NOTE} from './program-report-copy.js';
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
-import {stepFor} from './live-ui.js';
+import {stepFor} from './sections/workout/live-ui.js';
 import {addDays} from './cycle.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
 import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, restDaysOf, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';

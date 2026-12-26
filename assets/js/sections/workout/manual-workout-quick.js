@@ -1,5 +1,5 @@
-import {fmt} from '../core.js';
-import {parseQuick} from '../quick.js';
+import {fmt} from '../../core.js';
+import {parseQuick} from '../../quick.js';
 
 // Bind the text and dictation inputs; saving the draft remains the caller's responsibility.
 export function bindManualWorkoutQuick({query:$,browser,names,workoutRow,renum,fillMc,setWt,mcReal,refreshDumbbells,saveDraft}){

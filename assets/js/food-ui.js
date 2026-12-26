@@ -3,7 +3,7 @@ import {esc,num,fmt,dShort,dLong,niceTicks,plural} from './core.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,MEALS,FOODS,adaptiveTDEE,dayTotals,entryTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
-import {actKcal} from './activity-ui.js';
+import {actKcal} from './sections/workout/activity-ui.js';
 import {foodWeekHTML} from './v2/food-week.js';
 import {bindFoodTargetEntry,syncFoodTargetButton,dailyGoalCaption,calorieTargetCaption,calorieAmount,goalSummaryCaption} from './v2/food-target-entry.js';
 import {foodWaterHTML} from './v2/food-water.js';

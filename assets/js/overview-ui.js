@@ -13,9 +13,9 @@ import {dLong,dShort,esc,fmt,gymName,legacyFixes,live,num,plural,prTxt,prsOf} fr
 import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
 import {calendarWeek,digest,goalProgress,periodStats,uncertainDumbbellRows,streak,suggestWorkout} from './summary.js';
 import {recForExercise} from './engine-view.js';
-import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft,stepFor} from './live-ui.js';
+import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft,stepFor} from './sections/workout/live-ui.js';
 import {getLang,locale,t,tr} from './i18n.js';
-import {newAct,stepGoal} from './activity-ui.js';
+import {newAct,stepGoal} from './sections/workout/activity-ui.js';
 import {overviewProgram} from './program-ui.js';
 import {sessionsOf,sportOf} from './session.js';
 import {firstRunHTML,todaySkeletonHTML} from './v2/today-states.js';

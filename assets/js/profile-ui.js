@@ -7,7 +7,7 @@ import {adviceMode, saveAdviceMode} from './advice-mode.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {EXP, MODES, openOnboard} from './onboard.js';
 import {changesForSport} from './sport-settings.js';
-import {ACTS} from './activity-ui.js';
+import {ACTS} from './sections/workout/activity-ui.js';
 import {sportGoalKind,validSportMetricGoal} from './sport-goals.js';
 import {KIND_SPORT,SPORTS_PICK as SPORTS, mySports, parseGoal, parseTime, mmss, sportOf} from './session.js';
 
