@@ -1,6 +1,9 @@
 import {test, expect} from '@playwright/test';
 
 // «Попробовать демоверсию»: выдуманный дневник без ключа и анкеты, ничего не пишет ни на устройство, ни в GitHub
+// посетитель без сеанса: сеанс из общей настройки здесь не нужен
+test.use({storageState: {cookies: [], origins: []}});
+
 test('пример с лендинга: данные есть, анкеты нет, ничего не сохраняется', async ({page}) => {
   const errors = [], gh = [];
   page.on('pageerror', e => errors.push(e.message));

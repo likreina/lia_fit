@@ -22,7 +22,7 @@ test('в сборку попадает только сайт', () => {
 test('у всех ссылок на assets в HTML есть одна и та же версия', () => {
   const versions = new Set();
   // все собранные страницы на любой глубине: /1rm/ — ../assets, /en/1rm/ — ../../assets
-  const pages = ['index.html', 'app/index.html', ...['1rm', 'en/1rm', 'de/1rm', 'vs/hevy', 'en/vs/hevy', 'de/vs/hevy'].map(d => d + '/index.html').filter(f => existsSync(join(out, f)))];
+  const pages = ['index.html', 'app/index.html', ...['1rm', 'en/1rm', 'de/1rm'].map(d => d + '/index.html').filter(f => existsSync(join(out, f)))];
   for (const f of pages) {
     const refs = [...read(f).matchAll(/(?:href|src|srcset)="((?:\.\.\/)*assets\/[^"]+)"/g)].map(m => m[1]);
     assert.ok(refs.length > 3, f);

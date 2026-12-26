@@ -72,7 +72,7 @@ const read = (dir, f) => readFileSync(join(dir, f), 'utf8');
 test('основная версия: в sitemap ровно лендинг на трёх языках, дневник закрыт noindex', () => {
   const xml = read(stable, 'sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  assert.deepEqual(locs, [S, S + '1rm/', S + 'de/', S + 'de/1rm/', S + 'de/vs/hevy/', S + 'de/vs/onlyfits/', S + 'de/vs/strong/', S + 'en/', S + 'en/1rm/', S + 'en/vs/hevy/', S + 'en/vs/onlyfits/', S + 'en/vs/strong/', S + 'vs/hevy/', S + 'vs/onlyfits/', S + 'vs/strong/']);
+  assert.deepEqual(locs, [S, S + '1rm/', S + 'de/', S + 'de/1rm/', S + 'en/', S + 'en/1rm/']);
   assert.doesNotMatch(xml, /\/app\/|\/test\/|\/ui\/|404/);
   for (const f of ['index.html', 'en/index.html', 'de/index.html']) {
     const h = headInfo(read(stable, f));

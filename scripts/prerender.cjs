@@ -10,7 +10,7 @@ const fs = require('node:fs');
 // адрес сайта — один на проект (seo.json)
 const SITE = require('../seo.json').site;
 // публичные страницы кроме главной (scripts/seo.mjs → PUBLIC_PAGES)
-const PAGES = ['1rm/', 'vs/hevy/', 'vs/strong/', 'vs/onlyfits/'];
+const PAGES = ['1rm/'];
 const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', browser: 'de-DE'}};
 
 (async () => {
@@ -85,7 +85,7 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
         await r.fulfill({response: res, body: (await res.text()).replace(' data-static-lang="ru"', '')});
       });
       // скрипт страницы не нужен: переводим разметку тем же модулем, что и на сайте
-      await p2.route(/\/assets\/js\/(onerm|page-menu)\.js/, r => r.fulfill({contentType: 'text/javascript', body: ''}));
+      await p2.route(/\/assets\/js\/onerm\.js/, r => r.fulfill({contentType: 'text/javascript', body: ''}));
       await p2.goto(`http://localhost:${port}/${page}`);
       await p2.evaluate(async () => (await import('/assets/js/i18n.js')).initI18n());
       await p2.waitForFunction(l => document.documentElement.lang === l, lang);
@@ -97,7 +97,7 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
         h.dataset.staticLang = lang;
         for (const a of d.querySelectorAll('a[data-lang-link]')) {
           const l = a.dataset.langLink;
-          a.setAttribute('href', l === lang ? './' : '../'.repeat(page.split('/').length) + (l === 'ru' ? '' : l + '/') + page);
+          a.setAttribute('href', l === lang ? './' : '../../' + (l === 'ru' ? '' : l + '/') + page);
           if (l === lang) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         }
         const set = (sel, attr, v) => d.querySelector(sel)?.setAttribute(attr, v);
@@ -112,7 +112,7 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
         ld.textContent = JSON.stringify(j);
         return '<!DOCTYPE html>\n' + h.outerHTML + '\n';
       }, {lang, locale, SITE, page, landingH1});
-      out = out.replace(/((?:href|src)=")((?:\.\.\/)+)(assets\/|app\/)/g, '$1../$2$3');
+      out = out.replace(/((?:href|src)=")\.\.\/(assets\/|app\/)/g, '$1../../$2');
       fs.mkdirSync(`${lang}/${page}`, {recursive: true});
       fs.writeFileSync(`${lang}/${page}index.html`, out.replace('<!DOCTYPE html>\n', `<!DOCTYPE html>\n<!-- Сгенерировано scripts/prerender.cjs из ${page}index.html — не править вручную -->\n`));
       console.log(`${lang}/${page}index.html`);

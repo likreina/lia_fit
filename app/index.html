@@ -650,7 +650,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <p class="note">После входа на новом устройстве понадобится код восстановления, записанный при переносе дневника.</p>
   </div>
   <p class="note" id="acwho" translate="no"></p>
-  <div id="acmove"><p class="note">Дневник скопируется в аккаунт, и ключ GitHub больше не понадобится. Старый файл останется как есть. Фото и видео прогресса хранятся только в этом браузере и не переносятся.</p></div>
+  <div id="acmove"><p class="note" id="acmoveold">Дневник скопируется в аккаунт, и ключ GitHub больше не понадобится. Старый файл останется как есть. Фото и видео прогресса хранятся только в этом браузере и не переносятся.</p><p class="note" id="acmovenew">В аккаунте пока нет дневника. Он создастся из записей на этом устройстве, и появится код восстановления.</p></div>
   <div id="accode">
     <p class="note">Это код восстановления. Он открывает имя, цикл, здоровье и добавки на новом устройстве. Запиши его и храни отдельно: показать его ещё раз нельзя.</p>
     <p class="note"><b id="accodev" translate="no" style="font-family:monospace;font-size:1.15em;overflow-wrap:anywhere;user-select:all"></b></p>
@@ -662,6 +662,11 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div id="acon"><p class="note">Дневник хранится в аккаунте и синхронизируется сам.</p></div>
   <p class="note flag" id="acmsg" role="alert"></p>
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="acout" class="ghost">Выйти</button><span class="acts"><button type="button" id="acnew" class="quiet">Новый код восстановления</button><button class="primary" type="submit" id="acgo">Войти</button></span></div>
+  <div class="acdemo">
+    <p class="acsoon">Скоро откроемся для всех</p>
+    <p class="note">Пока вход только для владельца дневника. Пример заполненного дневника открывается без входа.</p>
+    <a class="acbtn" href="?demo">Посмотреть пример</a>
+  </div>
 </form></div>
 <div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>
   <h2 id="bvt" tabindex="-1">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
