@@ -1,6 +1,6 @@
-import {esc,fmt,gymName,num} from '../core.js';
-import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from '../machines.js';
-import {catalogOf} from '../muscles.js';
+import {esc,fmt,gymName,num} from '../../core.js';
+import {TYPES,RATIOS,BRANDS,presetFor,realLoad,ratioTxt,machineName,lastMachine} from '../../machines.js';
+import {catalogOf} from '../../muscles.js';
 
 export function createWorkoutMachineForm({query:$,getMachines,getWorkouts,getKnown,refreshDumbbells,openOv,closeOv,dismiss,change,receipt}){
   const mcMap=()=>Object.fromEntries(getMachines().map(m=>[m.id,m]));

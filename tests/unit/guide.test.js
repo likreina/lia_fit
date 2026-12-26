@@ -64,8 +64,8 @@ test('ссылки из частых вопросов ведут в назван
 
 test('таблица шагов веса в материале 6 совпадает с шагами в тренировке', () => {
   const table = ru.texts[6].blocks.find(b => b.t === 'table');
-  // live-ui.js требует браузер, поэтому таблица читается из исходника
-  const source = readFileSync(new URL('../../assets/js/live-ui.js', import.meta.url), 'utf8');
+  // sections/workout/live-ui.js требует браузер, поэтому таблица читается из исходника
+  const source = readFileSync(new URL('../../assets/js/sections/workout/live-ui.js', import.meta.url), 'utf8');
   const STEP_TABLE = Function('return ' + source.match(/export const STEP_TABLE = (\[[\s\S]*?\n\]);/)[1])();
   assert.deepEqual(table.rows.map(r => [r[0], parseFloat(r[1].replace(',', '.')), r[2] || '']), STEP_TABLE);
 });

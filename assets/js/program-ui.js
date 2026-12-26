@@ -13,7 +13,7 @@ import {getLang,locale,tr,t} from './i18n.js';
 import {assistanceNote, localProgramReport, PERIOD_NOTE} from './program-report-copy.js';
 import {planWeightText} from './v2/plan-weight-copy.js';
 import {programEmptyHTML,programNextHTML,programOverviewPart,wireProgramOverview} from './v2/program-overview.js';
-import {stepFor} from './live-ui.js';
+import {stepFor} from './sections/workout/live-ui.js';
 import {addDays} from './cycle.js';
 import {todayPlanSheet} from './v2/today-plan-sheet.js';
 import {pendingPlanSlot, planDateOf, planTimeOf, planDateChanges, restDaysOf, scheduledProgramEntries, scheduleDate, scheduleTime} from './program-schedule.js';
@@ -245,7 +245,7 @@ function renderDraft(resetReviewSource=false) {
   // Сводка по макету: название, объём и зелёная строка, когда у всех упражнений есть пара.
   const per = Math.max(0, ...d.days.map(x => x.items.length));
   $('#pg_sum').textContent = [d.name, `${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')} × ${per} ${plural(per, 'упражнение', 'упражнения', 'упражнений')}`, `${d.weeks} ${plural(d.weeks, 'неделя', 'недели', 'недель')}`].filter(Boolean).join(' · ');
-  $('#pg_ok').hidden = !nItems || ask.length > 0 || getLang() !== 'ru';
+  $('#pg_ok').hidden = !nItems || ask.length > 0;
   $('#pg_ok').textContent = `✓ Все ${nItems} ${plural(nItems, 'упражнение связано', 'упражнения связаны', 'упражнений связаны')} с дневником`;
   $('#pg_more').open = unc > 0 || d.days.length <= 2;
   $('#pg_days').innerHTML = d.days.map((day, di) => `<section class="pgday" data-di="${di}">
@@ -645,7 +645,7 @@ function programPDF(p) {
     brand: 'STREBIVO',
     title: `${kicker} «${p.name}»`,
     kicker, name: p.name,
-    status: getLang() === 'ru' ? (done ? 'Программа завершена' : 'Программа идёт · промежуточный отчёт') : '',
+    status: tr(done ? 'Программа завершена' : 'Программа идёт · промежуточный отчёт'),
     sub: [
       p.coach ? `${tr('Тренер')}: ${p.coach}` : '',
       r.from ? `${dLong(r.from)} — ${dLong(r.to)}` : '',
@@ -853,7 +853,7 @@ function programDaysHTML(p, s) {
   const week = s ? s.w : p.weeks;
   return `<h3 class="pgsec">Дни программы</h3><div class="panel pgdays">${p.days.map((day, d) => {
     const n = day.items.length, names = day.items.slice(0, 3).map(it => it.ex || it.src);
-    return `<details class="pgday"><summary><span><b><span>${esc(dayName(p, d))}</span>${s && s.d === d ? ' <em>идёт</em>' : ''}</b><span>${n} ${plural(n, 'упражнение', 'упражнения', 'упражнений')}: <span translate="no">${esc(names.join(' · '))}${n > 3 ? ` + ${n - 3}` : ''}</span></span></span></summary>
+    return `<details class="pgday"><summary><span><b><span>${esc(dayName(p, d))}</span>${s && s.d === d ? ' <em>идёт</em>' : ''}</b><span>${n} ${plural(n, 'упражнение', 'упражнения', 'упражнений')}: <span translate="no">${esc(names.join(' · '))}</span>${n > 3 ? ` + ${n - 3}` : ''}</span></span></summary>
       <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? planCount(it.ex || it.src, plTxt(planAt(it, week))) : '')}</b></li>`).join('')}</ol></details>`;
   }).join('')}</div>`;
 }

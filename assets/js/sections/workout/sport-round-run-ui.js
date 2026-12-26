@@ -1,9 +1,9 @@
 // Round runner. The device copy keeps the timer between reloads; the diary copy (SP-08, round-run)
 // syncs the marks between devices. The further state wins, so a replay never doubles a round.
-import {esc} from './core.js';
-import {tr,t} from './i18n.js';
-import {mmss} from './session.js';
-import {elapsedRound,observedRoundReview,initialRoundRun,readRoundRun,roundAt,roundRunOp,roundRunStep,stepRoundRun,totalRounds,validRoundRun} from './sport-round-run.js';
+import {esc} from '../../core.js';
+import {tr,t} from '../../i18n.js';
+import {mmss} from '../../session.js';
+import {elapsedRound,observedRoundReview,initialRoundRun,readRoundRun,roundAt,roundRunOp,roundRunStep,stepRoundRun,totalRounds,validRoundRun} from '../../sport-round-run.js';
 
 export function openSportRoundRun(root,C,entry,close) {
   const rows=entry.plan.rows, goal=totalRounds(rows), key='lia_sport_round_'+entry.id;

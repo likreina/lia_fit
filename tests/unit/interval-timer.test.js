@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {activeMs,intervalAt,intervalPosition,intervalValue} from '../../assets/js/v2/interval-timer.js';
+import {activeMs,intervalAt,intervalPosition,intervalValue} from '../../assets/js/sections/workout/interval-timer.js';
 
 const cfg={work:30,rest:15,n:3};
 

@@ -13,9 +13,8 @@ const baseline=JSON.parse(readFileSync(new URL('./architecture-baseline.json',im
 
 // Сборщики: запускают разделы и могут импортировать всё. Их самих разделы и общие модули не импортируют.
 const APP=/^(app|v2\/shell|v2\/diary-render)\.js$/;
-// Имя без папки v2/. Что не подошло ни под один раздел — общий модуль или расчёт.
+// Раздел со своей папкой sections/<раздел>/ узнаётся по ней, остальные пока по имени без v2/. Что не подошло ни под один раздел — общий модуль или расчёт.
 const SECTIONS={
-  workout:/^(activity-ui|live-ui|sport-round-run-ui|live-workout|interval-timer|manual-workout-.*|workout-(editor|gym-picker|machine-form|sport-picker))\.js$/,
   program:/^(program-ui|program-overview|program-review-source|program-variant-disclosure|sport-plan-ui|sport-plan-compare-ui)\.js$/,
   progress:/^(body-ui|muscles-ui|photos-ui|sport-ui|strength-.*|progress-.*|recovery-.*|sport-.*-summary|history-review-ui)\.js$/,
   journal:/^journal-.*\.js$/,
@@ -29,6 +28,8 @@ const SECTIONS={
 };
 const sectionOf=file=>{
   if(APP.test(file))return 'app';
+  const folder=file.match(/^sections\/([a-z]+)\//);
+  if(folder)return folder[1];
   const name=file.replace(/^v2\//,'');
   return Object.keys(SECTIONS).find(id=>SECTIONS[id].test(name))||'shared';
 };

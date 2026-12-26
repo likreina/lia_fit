@@ -3,7 +3,7 @@ import {dLong,esc,workoutTon,workoutTonUnsure} from '../core.js';
 import {fmtTon} from '../muscles.js';
 import {locale,getLang,tr} from '../i18n.js';
 import {fromAct,sportOf} from '../session.js';
-import {actCard} from '../activity-ui.js';
+import {actCard} from '../sections/workout/activity-ui.js';
 import {journalDuration} from './journal-units.js';
 import {projectJournalWeeks,renderJournalWeekGroups} from './journal-week-groups.js';
 import {renderJournalStrengthDetail,renderJournalStrengthPreview,exerciseCount} from './journal-workout-detail.js';

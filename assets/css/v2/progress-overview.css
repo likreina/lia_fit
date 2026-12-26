@@ -462,7 +462,7 @@ html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
   #mperHead:not([hidden]) { display:grid; justify-items:end; gap:var(--s1,8px); }
   #mperHead #mpd:not([hidden]) { display:flex; align-items:center; gap:var(--s1,8px); }
   #mperHead #mper { display:flex; min-width:520px; }
-  #mperHead #mper button { min-width:0; min-height:var(--tap,44px); padding-inline:var(--s1); border:0; border-radius:var(--r); background:transparent; white-space:nowrap; font-size:var(--caption); font-weight:500; }
+  #mperHead #mper button { min-width:max-content; min-height:var(--tap,44px); padding-inline:var(--s1); border:0; border-radius:var(--r); background:transparent; white-space:nowrap; font-size:var(--caption); font-weight:500; }
   #mperHead #mper button[aria-pressed=true] { background:var(--seg-on); font-weight:600; }
   .mtop { grid-template-columns:minmax(0,2fr) minmax(0,1fr); align-items:start; }
   #tab-muscles .mgrid { grid-template-columns:minmax(0,608px) minmax(0,1fr); gap:var(--s3); }
@@ -554,7 +554,7 @@ html[lang=ru] #tab-muscles #mdetail .mstat span { text-transform:lowercase; }
   #tab-body .bhead { justify-content:flex-end; }
   #tab-body #bper .pbl { display:none; }
 }
-#tab-body #bper .seg button { min-width:0; min-height:var(--tap,44px); padding-inline:var(--s2); white-space:nowrap; font-size:var(--caption); }
+#tab-body #bper .seg button { min-width:max-content; min-height:var(--tap,44px); padding-inline:var(--s2); white-space:nowrap; font-size:var(--caption); }
 #tab-body .brech .sub { margin:0; color:var(--ink); font-size:var(--section); text-transform:none; letter-spacing:0; }
 #tab-body .brech > span { color:var(--mute); }
 #tab-body .phs #ph_pose button { height:auto; min-height:var(--tap,44px); }

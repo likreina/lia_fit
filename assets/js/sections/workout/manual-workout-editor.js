@@ -1,6 +1,5 @@
-import {dShort,esc,gymName,wtOf} from '../core.js';
-import {workoutFormTitle} from './full-form-header.js';
-import {getLang} from '../i18n.js';
+import {dShort,esc,gymName,wtOf} from '../../core.js';
+import {workoutFormTitle} from '../../v2/full-form-header.js';
 
 // The caller owns navigation and draft identity; this module prepares the view.
 export function createManualWorkoutEditor({
@@ -9,14 +8,14 @@ export function createManualWorkoutEditor({
 }){
   return ({w,pre,editId,calendar,opener})=>{
     $('#ov').dataset.mode=editId?'edit':'create';
-    // Макет «Прошедшая тренировка»: название и подпись — только для русского, пока нет переводов.
-    const past=!editId&&getLang()==='ru';
+    // Макет «Прошедшая тренировка».
+    const past=!editId;
     $('#dt').textContent=editId?'Изменить тренировку':past?'Прошедшая тренировка':workoutFormTitle();
     $('#dsub').hidden=!past;
     // Переключатель «как в тренировке» по программе; список прошлых тренировок остаётся ниже.
     const plan=past?programPrefill?.():null,list=$('#fc').closest('label'),gym=$('#fgl').closest('.gymf'),toggle=$('#fprog');
     toggle.hidden=!plan;$('#fpg').checked=false;$('#fprog_s').textContent=plan?`${plan.title} — упражнения и план`:'';
-    if(getLang()==='ru')list.firstChild.textContent=plan?'Или из прошлой тренировки':'Заполнить как в тренировке';
+    list.firstChild.textContent=plan?'Или из прошлой тренировки':'Заполнить как в тренировке';
     if(plan)toggle.after(list);else gym.before(list);
     $('#fd').value=editId?w.date:calendar?.date??today();
     loadWatch(w);

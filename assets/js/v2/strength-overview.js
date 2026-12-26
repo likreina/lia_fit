@@ -16,7 +16,7 @@ export function strengthComparisonHTML(items) {
 
 export function strengthOverviewRow(group,{latest,change,selected,inProgram}){
   const kind=latest.asW?'Помощь':latest.amb?'Записанный вес':latest.w>0?'Рабочий вес':'Последняя запись';
-  const conditions=[...condText(latest).split(', ').filter(Boolean).map(tr)];
+  const conditions=condText(latest).split(/, (?!одной (?:ногой|рукой)|узко)/).filter(Boolean).map(tr);
   if(latest.amb)conditions.push(tr('Не указано число гантелей'));
   if(latest.ck.includes('|g:')&&latest.gym)conditions.push(gymName(latest.gym));
   return `<button type="button" class="ex ux-strength-row${inProgram?' inprog':''}" data-k="${esc(group.key)}" aria-current="${selected}">

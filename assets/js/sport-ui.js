@@ -2,7 +2,7 @@
 // (дистанция, лучший темп, раунды, рекорды, цель). Кто занимается только в зале — блока нет.
 import {esc, fmt, dLong} from './core.js';
 import {sportOf, sessionsOf, overall, sportStats, sportRecords, parseGoal, goalProgress, mySports, mmss, METRICS, fmtDist} from './session.js';
-import {ACTS,actKcal} from './activity-ui.js';
+import {ACTS,actKcal} from './sections/workout/activity-ui.js';
 import {sportMetricGoalProgress} from './sport-goals.js';
 import {comparableSportRecords} from './sport-records.js';
 import {t, tr} from './i18n.js';

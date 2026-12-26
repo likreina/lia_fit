@@ -1,6 +1,6 @@
 // Вид активной тренировки по утверждённому прототипу. Существующие формы и ID не дублируются.
-import {esc,planCount} from '../core.js';
-import {getLang,tr,t} from '../i18n.js';
+import {esc,planCount} from '../../core.js';
+import {getLang,tr,t} from '../../i18n.js';
 
 const copy = {
   hide:['Свернуть','Minimize','Minimieren'], finish:['Завершить','Finish','Beenden'],

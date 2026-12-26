@@ -5,6 +5,7 @@ import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {touchLocal} from './vault.js';
 import {tr} from './i18n.js';
+import {profileIssue} from './profile-check.js';
 import {getDiaryMode,setDiaryMode,modeControl,modeLabels} from './diary-mode.js';
 import {changesForSport,sportSettings} from './sport-settings.js';
 import {SPORTS_PICK as SPORTS, mySports, sportOf} from './session.js';
@@ -140,10 +141,9 @@ function sportQuestions() {
 function save() {
   const err = t => { $('#onb_err').textContent = t; };
   const sex = pressed('sex'), by = num($('#onb_by').value), h = num($('#onb_h').value), y = +C.today().slice(0, 4);
-  if (by && (by < 1920 || by > y - 10)) { $('#onb_by').focus(); return err('Проверь год рождения.'); }
-  if (h && (h < 100 || h > 230)) { $('#onb_h').focus(); return err('Проверь рост — в сантиметрах.'); }
   const m = {w: num($('#onb_w').value), waist: num($('#onb_waist').value), hips: num($('#onb_hips').value), thigh: num($('#onb_thigh').value)};
-  if (m.w != null && (m.w < 25 || m.w > 300)) { $('#onb_w').focus(); return err('Проверь вес — в килограммах.'); }
+  const issue = profileIssue({by: by || null, h: h || null, w: m.w}, y);
+  if (issue) { $('#onb_' + issue.field).focus(); return err(issue.message); }
   if (!$('#onb_ok').checked) { $('#onb_ok').focus(); return err('Отметь, что понимаешь: сайт информационный, при болезнях нужна консультация врача.'); }
   const was = !!C.PR().onb;
   const nm = $('#onb_name').value.trim().slice(0, 40), nmChanged = nm !== userName();

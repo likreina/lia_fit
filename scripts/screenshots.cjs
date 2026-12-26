@@ -48,12 +48,16 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lia-shots-'));
     for (let i = 0; i < 2; i++) { await p.locator('#lv [data-live-action=mark]').click(); await p.clock.runFor(500); }
     await p.locator('#lv .lvrbtn').click();
     await p.locator('#lv [data-rs="90"]').click();
-    await p.clock.runFor(18500);
+    await p.clock.runFor(14000);
     await p.locator('#lv').evaluate(e => { for (const x of [e, ...e.querySelectorAll('*')]) x.scrollTop = 0; });
     // Как в макете 23:39: таблица подходов, отдых и «Готово: подход N» помещаются в один экран,
     // второстепенные ссылки и пометка «Демо» на снимке не нужны (подпись есть на самой странице).
-    await p.addStyleTag({content: `.lv-channel,#lv .lvquick,#lv .lv-guides>:is(.lvhow,.lv-how),#lv .lvband,#lv_next,#lv_rpause,#lv [data-rskip]{display:none!important} #lv .lv-ref-apply{visibility:hidden}`});
+    await p.addStyleTag({content: `.lv-channel,#lv .lvquick,#lv .lv-guides>:is(.lvhow,.lv-how),#lv .lvband,#lv_next,#lv_rpause,#lv [data-rskip]{display:none!important} #lv .lv-ref-apply{visibility:hidden} #lv *{transition:none!important}`});
     await p.locator('#lv').evaluate(e => { for (const x of [e, ...e.querySelectorAll('*')]) x.scrollTop = 0; });
+    // разделитель перед скрытой пометкой «Демо»
+    await p.locator('#lv .lv-channel').evaluateAll(l => l.forEach(e => e.previousSibling?.remove()));
+    // На карточке рядом с телефоном «01:12»: снимок ждёт ту же секунду
+    await p.locator('#lv .lvrest b').first().filter({hasText: '01:12'}).waitFor();
     const file = `app-phone-${sc}` + (lang === 'ru' ? '' : '.' + lang);
     await p.screenshot({path: path.join(TMP, file + '.png')});
     execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],"WEBP",quality=80,method=6)',
