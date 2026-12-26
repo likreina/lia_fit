@@ -35,7 +35,7 @@
 #bdv .bdtabs { margin-bottom:12px; }
 #bdv #bd-card:not([hidden]), #bdv #bd-people:not([hidden]), #bdv #bd-requests:not([hidden]) { display:grid; gap:12px; }
 #bdv #bd-card > *, #bdv #bd-people > *, #bdv #bd-requests > * { margin:0; min-width:0; }
-#bdv #bdmsg:empty { display:none; }
+#bdv #bdmsg:empty, #bdv #bdsavemsg:empty, #bdv .bderr:empty { display:none; }
 #bdv .bdl { margin:0; font-weight:600; }
 #bdv .bdrow { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 #bdv #bdpeople, #bdv #bdlist { display:grid; gap:8px; }

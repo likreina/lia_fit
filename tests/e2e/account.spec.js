@@ -326,11 +326,20 @@ test('бадди: анкета скрыта по умолчанию, подбо�
   await expect(page.locator('#leave')).toBeVisible();
   await page.locator('#leaveClose').click();
   await page.locator('#bdsave').click();
-  await expect(page.locator('#bdmsg')).toHaveText('Анкета сохранена.');
+  await expect(page.locator('#bdsavemsg')).toHaveText('Анкета сохранена.');
+  await expect(page.locator('#bdsavemsg')).toBeInViewport();
   expect(saved).toMatchObject({nick: 'Me', status: 'seek', days: [4], sports: ['run']});
   await page.locator('[data-bdtab=people]').click();
   await expect(page.locator('#bdpeople')).toContainText('Совпадает: Бег · Чт 19:00–20:00');
   await page.locator('#bdpeople').getByText('Предложить тренировку').click();
+  // начатое предложение переживает смену вкладки и не теряется при закрытии
+  await page.locator('#bdpeople textarea').fill('Привет');
+  await page.locator('[data-bdtab=requests]').click();
+  await page.locator('[data-bdtab=people]').click();
+  await expect(page.locator('#bdpeople textarea')).toHaveValue('Привет');
+  await page.locator('#bdv [data-close]').click();
+  await expect(page.locator('#leave')).toBeVisible();
+  await page.locator('#leaveClose').click();
   await page.locator('#bdpeople').getByText('Отправить').click();
   await expect(page.locator('#bdpeople')).toContainText('Ждёт ответа');
   await page.locator('[data-bdtab=requests]').click();
@@ -338,4 +347,25 @@ test('бадди: анкета скрыта по умолчанию, подбо�
   await expect(page.locator('#bdlist')).toContainText('Вы бадди');
   await page.locator('#bdv [data-close]').click();
   await expect(page.locator('#bdv')).toBeHidden();
+});
+
+test('бадди: если анкета не загрузилась, сохранить пустую нельзя', async ({page, repo, errors}) => {
+  await supabase(page);
+  let down = false;
+  await page.route('https://*.supabase.co/rest/v1/community_profiles**', r => r.fulfill({json: [{nick: 'Me'}]}));
+  await page.route('https://*.supabase.co/rest/v1/buddy_cards**', r => (down ? r.fulfill({status: 503, json: {}}) : r.fulfill({json: []})));
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await expect(page.locator('#profbud')).toBeVisible();
+  down = true;
+  await page.locator('#profbud').click();
+  await expect(page.locator('#bdmsg')).not.toBeEmpty();
+  await expect(page.locator('#bdsave')).toBeHidden();
+  down = false;
+  await page.locator('[data-bdtab=card]').click();
+  await expect(page.locator('#bdsave')).toBeVisible();
 });
