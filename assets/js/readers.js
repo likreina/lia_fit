@@ -123,7 +123,11 @@ export function prepare(src, scale) {
   acc = 0;
   for (; hi > 0 && (acc += hist[hi]) < n * 0.02; hi--);
   const span = Math.max(1, hi - lo);
-  for (let i = 0; i < px.length; i += 4) { const v = (px[i] - lo) * 255 / span; px[i] = px[i + 1] = px[i + 2] = v > 150 ? 255 : 0; }
+  // тёмная тема мессенджера: светлый текст на тёмном фоне переворачиваем, иначе он не читается
+  let dark = 0;
+  for (let v = 0; v < 110; v++) dark += hist[v];
+  const inv = dark > n * 0.6;
+  for (let i = 0; i < px.length; i += 4) { const v = (px[i] - lo) * 255 / span; px[i] = px[i + 1] = px[i + 2] = (inv ? 255 - v > 150 : v > 150) ? 255 : 0; }
   // Длинные линии сетки мешают выделению строк. Короткие штрихи букв и цифр сохраняем.
   const cols = new Uint32Array(c.width), rows = new Uint32Array(c.height);
   for (let y = 0, i = 0; y < c.height; y++) for (let x = 0; x < c.width; x++, i += 4) {
@@ -136,6 +140,35 @@ export function prepare(src, scale) {
     }
   }
   g.putImageData(d, 0, 0);
+  return c;
+}
+
+// Наклон строк на снимке листа, в градусах: при верном угле тёмные точки собираются в плотные строки.
+// Уже два градуса наклона ломают распознавание таблицы.
+function skewOf(c) {
+  const {width: w, height: h} = c, px = c.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, w, h).data;
+  const step = Math.max(1, Math.round(w / 700)), pts = [];
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (px[(y * w + x) * 4] === 0) pts.push(x / step, y / step);
+  const score = deg => {
+    const k = Math.tan(deg * Math.PI / 180), bins = new Map();
+    for (let i = 0; i < pts.length; i += 2) { const b = Math.round(pts[i + 1] - pts[i] * k); bins.set(b, (bins.get(b) || 0) + 1); }
+    let s = 0;
+    for (const v of bins.values()) s += v * v;
+    return s;
+  };
+  const straight = score(0);
+  let best = 0, top = straight;
+  for (let d = -6; d <= 6; d += 0.25) { const s = score(d); if (s > top) { top = s; best = d; } }
+  return Math.abs(best) >= 0.5 && top > straight * 1.1 ? best : 0;
+}
+
+function rotated(src, deg) {
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.translate(w / 2, h / 2); g.rotate(-deg * Math.PI / 180); g.drawImage(src, -w / 2, -h / 2);
   return c;
 }
 
@@ -159,7 +192,9 @@ async function ocrCanvas(canvas, onStep) {
 export async function readImage(file, onStep) {
   onStep && onStep('Готовлю фото…');
   const bmp = await createImageBitmap(file);
-  const c = prepare(bmp);
+  let c = prepare(bmp);
+  const skew = skewOf(c);
+  if (skew) c = prepare(rotated(bmp, skew));
   bmp.close && bmp.close();
   onStep && onStep('Запускаю распознавание текста…');
   const text = await ocrCanvas(c, onStep);
