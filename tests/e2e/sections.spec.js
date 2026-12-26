@@ -218,7 +218,8 @@ test('после тренировки по программе тренеру у�
   await expect.poll(() => page.evaluate(() => window.copied || '')).toContain('Подходы');
 });
 
-test('загрузка программы: срок 4 недели с вопросом, непонятное не угадывается', async ({page}) => {
+test('загрузка программы: срок 4 недели с вопросом, непонятное не угадывается', async ({page, repo}) => {
+  await withToken(page);
   await page.goto('/app/#program');
   const box = page.locator('#pg_text');
   if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
@@ -234,7 +235,8 @@ test('загрузка программы: срок 4 недели с вопро
   await expect(page.locator('#pgv')).toBeHidden();
 });
 
-test('загрузка программы: названный в файле срок берётся из файла', async ({page}) => {
+test('загрузка программы: названный в файле срок берётся из файла', async ({page, repo}) => {
+  await withToken(page);
   await page.goto('/app/#program');
   const box = page.locator('#pg_text');
   if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
