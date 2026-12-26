@@ -1,6 +1,6 @@
-import {num} from '../core.js';
-import {setEditor} from '../workout-patch.js';
-import {inspectWorkoutRowEdit} from './workout-edit-diff.js';
+import {num} from '../../core.js';
+import {setEditor} from '../../workout-patch.js';
+import {inspectWorkoutRowEdit} from '../../v2/workout-edit-diff.js';
 
 // One open workout form owns its DOM-derived intent and preview. The caller
 // owns the selected workout, persistence and route throughout the edit.

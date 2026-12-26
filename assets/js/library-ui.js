@@ -6,7 +6,7 @@ import {CATALOG,EQ} from './catalog.js';
 import {bodyMap} from './bodymap.js';
 import {catalogOf,MUSCLES,MNAME,profileOf} from './muscles.js';
 import {getLang,tr} from './i18n.js';
-import {liveActive,openLive} from './live-ui.js';
+import {liveActive,openLive} from './sections/workout/live-ui.js';
 import {inspectJournalDraft} from './v2/journal-calendar-draft.js';
 import {libraryDisplayName,libraryGroups,libraryIdentity,libraryLabels,libraryPathHTML} from './v2/library-catalog.js';
 import {riskLine} from './health.js';

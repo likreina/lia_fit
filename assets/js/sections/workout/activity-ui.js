@@ -1,12 +1,12 @@
-import {sportScheduleEntries} from './sport-schedule.js';
+import {sportScheduleEntries} from '../../sport-schedule.js';
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
-import {esc, fmt, num, dLong, dShort} from './core.js';
-import {getLang,locale,t,tr} from './i18n.js';
-import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
-import {saveFromHeader} from './v2/full-form-header.js';
-import {INTERVAL_DEFAULTS, bindIntervalTimer} from './v2/interval-timer.js';
-import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
+import {esc, fmt, num, dLong, dShort} from '../../core.js';
+import {getLang,locale,t,tr} from '../../i18n.js';
+import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from '../../session.js';
+import {saveFromHeader} from '../../v2/full-form-header.js';
+import {INTERVAL_DEFAULTS, bindIntervalTimer} from './interval-timer.js';
+import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from '../../v2/journal-units.js';
 
 let C = null, aEdit = null, stepsAll = false, kgShown;
 const $ = s => document.querySelector(s);

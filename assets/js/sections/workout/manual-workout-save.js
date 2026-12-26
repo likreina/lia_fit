@@ -1,6 +1,6 @@
-import {live,prTxt,prsOf} from '../core.js';
-import {tr} from '../i18n.js';
-import {saveFromHeader} from './full-form-header.js';
+import {live,prTxt,prsOf} from '../../core.js';
+import {tr} from '../../i18n.js';
+import {saveFromHeader} from '../../v2/full-form-header.js';
 
 // The manual editor submits an intended workout through the app's record
 // operation. This layer coordinates only the form success/error and return.

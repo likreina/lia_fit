@@ -1,5 +1,5 @@
-import {dShort,esc,gymName,wtOf} from '../core.js';
-import {workoutFormTitle} from './full-form-header.js';
+import {dShort,esc,gymName,wtOf} from '../../core.js';
+import {workoutFormTitle} from '../../v2/full-form-header.js';
 
 // The caller owns navigation and draft identity; this module prepares the view.
 export function createManualWorkoutEditor({
