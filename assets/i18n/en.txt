@@ -5035,3 +5035,6 @@ For now only the diary owner can sign in. A filled-in example diary opens withou
 STREBIVO logo
 Previous photo for alignment
 Exercise technique diagram
+1RM calculator
+How your 1RM changes over time: see the example
+1RM calculator: 60 kg for 8 reps, estimated max 74.5 kg
