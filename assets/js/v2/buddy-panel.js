@@ -51,7 +51,7 @@ export function createBuddyPanel({query: $, tr, openOv, buddy, community}) {
   }
 
   function person({card, sports, days, from, to}) {
-    const reason = `${tr('Общее')}: ${sports.map(sportName).join(', ')}${days.length ? ` · ${daysText(days)} ${hours(from, to)}` : ''}`;
+    const reason = `${tr('Совпадает')}: ${sports.map(sportName).join(', ')}${days.length ? ` · ${daysText(days)} ${hours(from, to)}` : ''}`;
     const sent = requests.find(r => r.other === card.id);
     const form = el('div', {className: 'bdoffer', hidden: true});
     const sport = el('select', {}, ...sports.map(id => el('option', {value: id, textContent: sportName(id)})));

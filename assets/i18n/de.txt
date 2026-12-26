@@ -5118,7 +5118,7 @@ Bis
 Ich suche
 Einen festen Partner
 Ein einmaliges Training
-Andere sehen Name, Stadt, Stadtteil und die Angaben in diesem Steckbrief. Tagebuch, Studio und Zeitplan bleiben verborgen.
+Andere sehen Name, Stadt, Stadtteil und die Angaben in diesem Steckbrief. Aus dem Tagebuch wird nichts gezeigt, auch Studio und Zeitplan nicht.
 Steckbrief speichern
 Speichere zuerst deinen Steckbrief.
 Noch passt niemand. Du kannst Tage und Zeiten erweitern oder eine weitere Sportart wählen.
@@ -5142,3 +5142,4 @@ Buddy-Verbindung beenden
 Diese Buddy-Verbindung beenden? Deine Trainings bleiben erhalten.
 Gesendet
 Erhalten
+Mein Steckbrief

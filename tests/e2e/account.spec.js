@@ -329,7 +329,7 @@ test('бадди: анкета скрыта по умолчанию, подбо�
   await expect(page.locator('#bdmsg')).toHaveText('Анкета сохранена.');
   expect(saved).toMatchObject({nick: 'Me', status: 'seek', days: [4], sports: ['run']});
   await page.locator('[data-bdtab=people]').click();
-  await expect(page.locator('#bdpeople')).toContainText('Общее: Бег · Чт 19:00–20:00');
+  await expect(page.locator('#bdpeople')).toContainText('Совпадает: Бег · Чт 19:00–20:00');
   await page.locator('#bdpeople').getByText('Предложить тренировку').click();
   await page.locator('#bdpeople').getByText('Отправить').click();
   await expect(page.locator('#bdpeople')).toContainText('Ждёт ответа');

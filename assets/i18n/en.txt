@@ -5118,13 +5118,13 @@ To
 I’m looking for
 A regular partner
 A one-off session
-Others see your name, city, district and the answers on this card. Your diary, gym and schedule stay hidden.
+Others see your name, city, district and the answers on this card. Nothing from your diary is shared, including your gym and schedule.
 Save card
 Save your card first.
 No matches yet. You can widen your days and hours or pick another sport.
 No requests yet.
 Enter a city and at least one sport.
-There is already a request between you, see “Requests”.
+There is already a request between you. See “Requests”.
 Card saved.
 In common
 Greeting
@@ -5142,3 +5142,4 @@ End buddy connection
 End this buddy connection? Your workouts stay.
 Sent
 Received
+My card
