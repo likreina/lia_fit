@@ -38,7 +38,7 @@ test('Заголовок «Гида» на компьютере на той же
   await expect(page.locator('#sectionTitle')).toBeVisible();
   const title=(await page.locator('#sectionTitle').boundingBox()).y;
   await page.goto('/app/?demo#guide');
-  const guide=page.locator('#tab-guide h1').first();
+  const guide=page.locator('#tab-guide :is(h1,[aria-level="1"])').first();
   await expect(guide).toBeVisible();
   expect(Math.abs((await guide.boundingBox()).y-title)).toBeLessThanOrEqual(2);
 });

@@ -72,7 +72,7 @@
 <link rel="stylesheet" href="../assets/css/v2/type.css">
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp"><img src="../assets/icons/icon.svg" alt=""><b>STREBIVO</b><q id="spq"></q><i></i></div></div>
+<div id="splash" aria-hidden="true"><div class="sp"><img src="../assets/icons/icon.svg" alt="Логотип STREBIVO"><b>STREBIVO</b><q id="spq"></q><i></i></div></div>
 <script>
 /* Девиз дня: один и тот же весь день, на заставке и в «Обзоре» */
 window.LIA_MOTTOS=["Сильнее, чем вчера. Этого достаточно.", "Хотеть не обязательно. Обязательно прийти.", "Дисциплина делает то, на что у мотивации не хватает сил.", "Тяжело — значит, работает.", "Главное — прийти в следующий раз.", "Тело отвечает на регулярную нагрузку.", "Не жди понедельника. Сегодня тоже подходит.", "Ты уже там, где раньше было только «когда-нибудь».", "Лучшая тренировка — та, которая состоялась.", "Маленький шаг каждый день — большой путь за год.", "Сомневаешься — сделай один подход. Дальше пойдёт.", "Ты сильнее, чем думаешь. Штанга это подтвердит.", "Результат любит терпеливых.", "Не сравнивай себя с другими. Сравнивай с тем, что было вчера.", "Сложно в начале, легко в привычке.", "Ты тренируешься не ради цифр, а ради себя. Цифры — бонус.", "Нет сил — отдохни. Но не уходи.", "Сегодняшний предел — завтрашняя разминка.", "Делай для себя то, за что скажешь спасибо через год.", "Каждое «не хочу, но сделано» — это и есть характер.", "Регулярность сильнее таланта.", "Никто не пожалел о тренировке, которую сделал.", "Медленно — тоже вперёд."];
@@ -469,13 +469,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="pfgrid" id="pf_settings"></div></div></div>
 </div></section>
 <section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
-  <div id="gdtop"><button type="button" class="gd-back" id="gdback">‹</button><h1 tabindex="-1">Гид</h1></div>
+  <div id="gdtop"><button type="button" class="gd-back" id="gdback">‹</button><div class="gd-h1" role="heading" aria-level="1" tabindex="-1">Гид</div></div>
   <div id="gdsearch" class="gd-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="gq" autocomplete="off" enterkeyhint="search"><button type="button" id="gdclear" hidden>×</button></div>
   <div id="gd"></div>
 </div></section>
 <section class="band" id="tab-terms" hidden><div class="wrap gd gd-termspage">
   <a class="gd-back" href="#guide">‹ Гид</a>
-  <h1 tabindex="-1">Ответственность и условия</h1>
+  <div class="gd-h1" role="heading" aria-level="1" tabindex="-1">Ответственность и условия</div>
   <ol>
     <li>STREBIVO носит информационный характер и не заменяет врача и тренера.</li>
     <li>Ответственность за свои тренировки и здоровье несёшь ты.</li>
@@ -488,7 +488,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <footer class="band appfoot"><div class="wrap"><p class="note">STREBIVO не заменяет врача и тренера. <button type="button" class="lnk" data-help="terms">Подробнее</button></p></div></footer>
 </div>
 <div id="msg" class="toasts" role="status" aria-live="polite"></div>
-<div id="dock"><button type="button" class="lvmini" id="lvmini" hidden><span class="lvdot" aria-hidden="true"></span><span>Тренировка идёт</span><b id="lvm_t">0:00</b><span class="sr">— развернуть</span></button><nav class="tabs" aria-label="Разделы"><div class="rail"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="">STREBIVO</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#sports" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><a href="#guide" id="railGuide"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.2-1.5-5-2-9-1.5v13.6c4-.5 6.8 0 9 1.4 2.2-1.4 5-1.9 9-1.4V4.5c-4-.5-6.8 0-9 1.5Zm0 0v13.4"/></svg><span>Гид</span></a><div class="sfoot" id="sfoot"></div></div></nav></div>
+<div id="dock"><button type="button" class="lvmini" id="lvmini" hidden><span class="lvdot" aria-hidden="true"></span><span>Тренировка идёт</span><b id="lvm_t">0:00</b><span class="sr">— развернуть</span></button><nav class="tabs" aria-label="Разделы"><div class="rail"><span class="sbrand" aria-hidden="true"><img src="../assets/icons/icon.svg" width="28" height="28" alt="Логотип STREBIVO">STREBIVO</span><a href="#progress" data-grp="today"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Сегодня</span></a><a href="#journal" data-grp="train"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Тренировки</span></a><a href="#food" data-grp="food"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6"/><path d="M17 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg><span>Питание</span></a><a href="#sports" data-grp="progress"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Прогресс</span></a><a href="#profile" data-grp="profile"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Профиль</span></a><a href="#guide" id="railGuide"><svg class="ti" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.2-1.5-5-2-9-1.5v13.6c4-.5 6.8 0 9 1.4 2.2-1.4 5-1.9 9-1.4V4.5c-4-.5-6.8 0-9 1.5Zm0 0v13.4"/></svg><span>Гид</span></a><div class="sfoot" id="sfoot"></div></div></nav></div>
 <dialog id="leave" class="ds" aria-labelledby="leaveTitle">
 <h2 id="leaveTitle">Выйти без сохранения?</h2><button type="button" class="x" id="leaveClose" aria-label="Закрыть">✕</button>
 <p id="leaveText">Изменения не сохранятся.</p>
@@ -553,7 +553,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 <div class="ov" id="camv" role="dialog" aria-modal="true" aria-labelledby="camt"><div class="dlg camd">
   <div class="dlghead"><h2 id="camt" tabindex="-1">Фото прогресса</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note" id="cam_n">Совмести силуэт с прошлым фото — так сравнение будет честнее.</p>
-  <div class="camw"><video id="cam_v" playsinline muted></video><img id="cam_g" alt="" hidden><span class="camgrid" aria-hidden="true"></span><b class="camcd" id="cam_cd" aria-live="assertive"></b></div>
+  <div class="camw"><video id="cam_v" playsinline muted></video><img id="cam_g" alt="Прошлое фото для совмещения" aria-hidden="true" hidden><span class="camgrid" aria-hidden="true"></span><b class="camcd" id="cam_cd" aria-live="assertive"></b></div>
   <label class="camop"><span>Прозрачность подсказки</span><input type="range" id="cam_op" min="0" max="80" value="35"></label>
   <div class="dfoot camfoot"><button type="button" class="ghost" id="cam_go">Снять через 5 с</button><button type="button" class="primary" id="cam_now">Снять сразу</button><button type="button" class="lnk" id="cam_flip">↺ Другая камера</button></div>
 </div></div>
@@ -639,7 +639,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="tkdel" class="ghost">Забыть ключ</button><span class="acts"><button class="quiet" type="button" id="tkc">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="acv" role="dialog" aria-modal="true" aria-labelledby="acvt"><form class="dlg" id="acform" novalidate>
-  <img class="aclogo" src="../assets/icons/icon.svg" alt="">
+  <img class="aclogo" src="../assets/icons/icon.svg" alt="Логотип STREBIVO" aria-hidden="true">
   <div class="dlghead"><h2 id="acvt" tabindex="-1">Аккаунт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="acin">
     <p class="note">Войди, чтобы открыть свой дневник на этом устройстве. Регистрации нет: входит только владелец дневника.</p>
@@ -783,7 +783,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </form></div>
 <div class="ov" id="tqv" role="dialog" aria-modal="true" aria-labelledby="tqvt"><div class="dlg" style="max-width:760px">
   <h2 id="tqvt" tabindex="-1">Техника</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
-  <figure class="tqill" id="tqill" hidden><a target="_blank" rel="noopener"><img alt="" width="1448" height="1086" loading="lazy" decoding="async"></a><figcaption class="note">Нажми, чтобы открыть крупно</figcaption></figure>
+  <figure class="tqill" id="tqill" hidden><a target="_blank" rel="noopener"><img alt="Схема выполнения упражнения" width="1448" height="1086" loading="lazy" decoding="async"></a><figcaption class="note">Нажми, чтобы открыть крупно</figcaption></figure>
   <div class="tqgrid"><div class="tqbody" id="tqbody"></div><div class="tqinfo" id="tqinfo"></div></div>
   <a class="btn tqyt" id="tqyt" target="_blank" rel="noopener">Смотреть технику на YouTube <span aria-hidden="true">↗</span></a>
   <section class="tqvid" aria-labelledby="tqvh">
