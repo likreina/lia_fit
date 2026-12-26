@@ -5062,3 +5062,9 @@ Das Passwort ist zu schwach. Wähle ein längeres.
 An diese Adresse können wir keine E-Mail senden. Schreib an die Person, der die Seite gehört.
 Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich dann an.
 Abmelden
+Die Datei nennt keine Dauer, daher sind 4 Wochen (ein Monat) eingestellt. Ändere das bei Bedarf.
+Die gelben Felder stimmen
+Sätze und Wiederholungen für {0} {1} konnten nicht gelesen werden. Trage sie ein, z. B. 3×10.
+Trage Sätze und Wiederholungen ein: „{0}“, Woche {1}.
+Vergleiche die gelben Felder mit der Datei: „{0}“, Woche {1}.
+Sätze und Wiederholungen für „{0}“

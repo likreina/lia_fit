@@ -137,6 +137,15 @@ function withWeights(it) {
   pl.sets = [...Array(n)].map((_, i) => ({w: it.ws[i] ?? it.ws[it.ws.length - 1], r: pl.rs?.[i] ?? pl.r}));
   pl.s = n; pl.raw = pl.sets.map(x => `${String(x.w).replace('.', ',')}×${x.r}`).join(' · ');
 }
+// Срок программы, названный словами: «на 8 недель», «8-недельная», «8 weeks», «срок — 6 нед.».
+// Заголовки «Неделя 2», «1–4 неделя» и «2 раза в неделю» сюда не попадают. 0 — срок не назван.
+export function termOf(text) {
+  const s = String(text || '').toLowerCase().replace(/[_]+/g, ' ');
+  const found = [...s.matchAll(/(?:(?<![а-яё])на|срок|длительност[ьи]|программа|курс)[\s:—–-]{0,3}(\d{1,2})\s*[-–]?\s*(?:недел[ьи]|нед(?![а-яё]))|(?<![\d–—-])(\d{1,2})\s*-?\s*недельн|(?<![\d–—-])(\d{1,2})[\s-]*(?:weeks?\b(?! *\d)|wochen)/g)]
+    .map(m => +(m[1] || m[2] || m[3])).filter(n => n >= 2 && n <= 52);
+  return found.length ? Math.max(...found) : 0;
+}
+
 export function parseProgram(rows, opts = {}) {
   const ocr = !!opts.ocr;
   const days = [], notes = [];
@@ -145,6 +154,7 @@ export function parseProgram(rows, opts = {}) {
   const newDay = () => { cur = {name: title || '', items: [], digit: 0}; days.push(cur); title = ''; return cur; };
   // пустые ячейки нужны только таблице с колонками: в ней важен номер столбца
   const lines = rows.map(r => (Array.isArray(r) ? r : [r]).map(clean));
+  const term = termOf(lines.map(r => r.filter(c => c !== '').join(' ')).join('\n'));
   let weightTable = false;
   for (const row of lines) {
     let cells = row.filter(c => c !== '');
@@ -196,6 +206,9 @@ export function parseProgram(rows, opts = {}) {
     const dm = text.match(DAY_RE) || text.match(WEEKDAYS);
     const {sets, firstAt, pre} = setsOf(cells, ocr);
     if (!sets.length) {
+      // название из каталога без подходов и повторов — не теряем строку: в окне проверки о ней спросят
+      const bare = !ocr && !dm && cur && cur.items.length && text.length <= 60 ? matchExercise(text) : null;
+      if (bare && bare.score >= 0.9) { cur.items.push({src: nameFrom(cells, cells.length, '') || text, plan: [], ss: false, note: ''}); continue; }
       if (dm && text.length < 60) { if (cur && !cur.items.length) cur.name = text; else { title = text; cur = null; } }
       else if (text.length > 24 && /[а-яa-z]{4}/i.test(text) && !/^[|[\]\s\d]+$/.test(text)) notes.push(text);
       continue;
@@ -234,7 +247,7 @@ export function parseProgram(rows, opts = {}) {
   for (const d of days) for (const it of d.items) { delete it.ws; for (const p of it.plan) delete p.rs; }
   const kept = days.filter(d => d.items.length).map((d, i) => ({name: d.name || `День ${i + 1}`, items: d.items}));
   const weeks = Math.max(1, ...kept.flatMap(d => d.items.map(i => i.plan.length)));
-  return {days: kept, weeks, notes, uncertain: kept.reduce((n, d) => n + d.items.reduce((m, i) => m + i.plan.filter(p => p.u).length, 0), 0)};
+  return {days: kept, weeks, term, notes, uncertain: kept.reduce((n, d) => n + d.items.reduce((m, i) => m + i.plan.filter(p => p.u).length, 0), 0)};
 }
 
 // Текст (сообщение от тренера, вставка, распознанное фото) → строки таблицы
