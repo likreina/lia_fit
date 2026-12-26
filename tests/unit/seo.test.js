@@ -55,7 +55,11 @@ test('страница 404: noindex, три языка, ссылки абсол�
   for (const u of [S, S + 'en/', S + 'de/']) assert.ok(h.includes(`href="${u}"`), u);
   assert.match(h, /lang="en"/);
   assert.match(h, /lang="de"/);
-  assert.doesNotMatch(h, /<(link|script)\b/, 'без внешних файлов: страница открывается на любой глубине адреса');
+  assert.doesNotMatch(h, /<script\b/, 'без внешних файлов: страница открывается на любой глубине адреса');
+  const links = [...h.matchAll(/<link\b[^>]*>/g)].map(m => m[0]);
+  assert.deepEqual(links.map(l => /rel="icon"/.test(l) && /href="data:image\/svg\+xml,/.test(l)), [true], 'единственный link — значок вкладки внутри страницы');
+  const svg = decodeURIComponent(links[0].match(/href="data:image\/svg\+xml,([^"]+)"/)[1]);
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 512 512">/);
 });
 
 // Сборка обоих каналов: то, что реально публикуется

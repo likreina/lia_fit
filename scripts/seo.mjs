@@ -99,6 +99,9 @@ export function robotsTxt({site, test}) {
  * Страница 404: настоящий статус 404 и noindex, ссылки на главную на трёх языках.
  * Открывается по любому несуществующему адресу на любой глубине, поэтому без внешних файлов и с абсолютными ссылками.
  */
+// Тот же знак — значок вкладки 404 прямо в странице (data:), без запроса к assets/
+const ICON = 'data:image/svg+xml,' + encodeURIComponent(LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ''));
+
 export function notFoundHtml({home}) {
   const a = (href, text) => `<a href="${xml(href)}">${text}</a>`;
   return `<!doctype html>
@@ -108,6 +111,7 @@ export function notFoundHtml({home}) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Страница не найдена · Page not found · Seite nicht gefunden — STREBIVO</title>
+<link rel="icon" type="image/svg+xml" href="${ICON}">
 <style>
 /* значения — из assets/css/tokens.css (--bg, --ink, --mute, --acc-ink): страница не грузит внешних файлов */
 :root{color-scheme:light dark;--fg:light-dark(#111,#f5f5f5);--mut:light-dark(#5c5c5c,#aaa);--bg:light-dark(#f5f5f5,#101010);--acc:light-dark(#c42a1e,#f0473a);--cta:#d92d20;--faint:light-dark(#e2e2e2,#333)}
