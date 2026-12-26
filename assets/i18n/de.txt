@@ -4990,7 +4990,7 @@ Beim Konto anmelden
 Bei deinem Tagebuch anmelden
 Tagebuch übertragen
 Gib E-Mail und Passwort ein.
-Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Es gibt keine Registrierung: Anmelden kann sich nur, wem das Tagebuch gehört.
+Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Registrierung nur mit Einladung.
 Nach der Anmeldung auf einem neuen Gerät brauchst du den Wiederherstellungscode, den du beim Übertragen notiert hast.
 Der Code besteht aus 8 Gruppen mit je 4 Zeichen. Falls er fehlt, öffne „Konto“ auf einem Gerät, auf dem du schon angemeldet bist, und tippe auf „Neuer Wiederherstellungscode“.
 Wann ist der offizielle Start?
@@ -5031,7 +5031,7 @@ Erste Anmeldung
 Tagebuch anlegen
 Anlegen
 Im Konto gibt es noch kein Tagebuch. Es wird aus den Einträgen auf diesem Gerät angelegt, und du bekommst einen Wiederherstellungscode.
-Vorerst kann sich nur anmelden, wem das Tagebuch gehört. Ein ausgefülltes Beispieltagebuch öffnet sich ohne Anmeldung.
+Vorerst ist die Registrierung nur mit Einladung möglich. Ein ausgefülltes Beispieltagebuch öffnet sich ohne Anmeldung.
 STREBIVO-Logo
 Vorheriges Foto zum Ausrichten
 Schema zur Übungsausführung
@@ -5060,3 +5060,4 @@ Dieses Konto gibt es schon. Geh zur Anmeldung.
 Das Passwort ist zu schwach. Wähle ein längeres.
 An diese Adresse können wir keine E-Mail senden. Schreib an die Person, der die Seite gehört.
 Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich dann an.
+Abmelden

@@ -164,8 +164,25 @@ test('роли меняются из «Профиля»', async ({page, repo, er
   await page.evaluate(() => { location.hash = 'profile'; });
   await page.locator('#profroles').click();
   await expect(page.locator('#acroles input[value=coach]')).toBeChecked();
+  await expect(page.locator('#acout')).toBeHidden();
   await page.locator('#acroles').getByText('Спортсмен').click();
   await page.locator('#acgo').click();
   await expect(page.locator('#acv')).toBeHidden();
   expect(db.roles).toEqual(['athlete', 'coach']);
+});
+
+test('пока таблицы ролей в базе нет, вход идёт без них и «Мои роли» не видно', async ({page, repo, errors}) => {
+  await supabase(page);
+  await page.route('https://*.supabase.co/rest/v1/account_roles**', r => r.fulfill({status: 404, json: {code: 'PGRST205'}}));
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.locator('#acgo').click();
+  await page.locator('#acsaved').check();
+  await page.locator('#acgo').click();
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await expect(page.locator('#syncSettings')).toBeVisible();
+  await expect(page.locator('#profroles')).toBeHidden();
 });

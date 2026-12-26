@@ -3,7 +3,7 @@
 const PRIVATE_LOCAL=new Set([
   'lia_fit_v1','lia_fit_v1_body','lia_fit_v1_mus','lia_fit_v1_mc','lia_fit_v1_nut','lia_large',
   'lia_pend','lia_rsha','lia_restore_tx','lia_restore_undo','lia_vts',
-  'lia_dk','lia_acc','lia_name','lia_cycle','lia_well','lia_health','lia_supps','lia_draft','lia_live','lia_actlive',
+  'lia_dk','lia_acc','lia_roles','lia_name','lia_cycle','lia_well','lia_health','lia_supps','lia_draft','lia_live','lia_actlive',
 ]);
 const PROFILE_PREFS=new Set([
   'lia_onb','lia_disc','lia_ctx','lia_diary_mode','lia_today_visibility','lia_addburn','lia_gpt','lia_gpf',
