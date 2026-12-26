@@ -195,7 +195,7 @@ test('три недели программы с весом видны в окн�
   }
 });
 
-test('четыре недели с повторами «15 / 12 / 10» помещаются в окно проверки на компьютере', async ({page, repo}) => {
+test('три и четыре недели с повторами «15 / 12 / 10» помещаются в окно проверки на компьютере', async ({page, repo}) => {
   await withToken(page);
   await page.setViewportSize({width: 1440, height: 900});
   await page.goto('/app/#program');
@@ -203,13 +203,15 @@ test('четыре недели с повторами «15 / 12 / 10» поме�
   if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
   await box.fill('№\tУпражнение\tПодход (сет)\t1\t2\t3\n1\tПрисед\tКоличество повторов\t15\t12\t10');
   await page.locator('#pg_textgo').click();
-  await page.locator('#pg_weeks').fill('4');
-  await page.locator('#pg_weeks').press('Tab');
-  await expect(page.locator('#pgform .pg_c')).toHaveCount(4);
-  await expect(page.locator('#pgform .pg_c').first()).toHaveValue('15 / 12 / 10');
-  const m = await page.locator('#pgform .tscroll').first().evaluate(e => ({
-    over: e.scrollWidth - e.clientWidth,
-    cut: [...e.querySelectorAll('.pg_c')].filter(i => i.scrollWidth > i.clientWidth + 1).length
-  }));
-  expect(m).toEqual({over: 0, cut: 0});
+  for (const weeks of [3, 4]) {
+    await page.locator('#pg_weeks').fill(String(weeks));
+    await page.locator('#pg_weeks').press('Tab');
+    await expect(page.locator('#pgform .pg_c')).toHaveCount(weeks);
+    await expect(page.locator('#pgform .pg_c').first()).toHaveValue('15 / 12 / 10');
+    const m = await page.locator('#pgform .tscroll').first().evaluate(e => ({
+      over: e.scrollWidth - e.clientWidth,
+      cut: [...e.querySelectorAll('.pg_c')].filter(i => i.scrollWidth > i.clientWidth + 1).length
+    }));
+    expect(m, `недель ${weeks}`).toEqual({over: 0, cut: 0});
+  }
 });

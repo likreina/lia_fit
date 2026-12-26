@@ -54,6 +54,6 @@
 @media (min-width:1200px) {
   #pgv > .pgdlg { width:100%; max-width:1200px; }
   #pgv .pgday .pgt input.pg_ex { min-width:240px; }
-  /* Четыре недели с длинными повторами («15 / 12 / 10») рядом с источником не помещаются: источник встаёт над планом. */
-  #pgv .ux09-review-grid.ux09-has-source:has(.pgt th:nth-child(8)):has(.pg_c.xlong) { display:block; }
+  /* Три недели и больше с длинными повторами («15 / 12 / 10») рядом с источником не помещаются: источник встаёт над планом. */
+  #pgv .ux09-review-grid.ux09-has-source:has(.pgt th:nth-child(7)):has(.pg_c.xlong) { display:block; }
 }
