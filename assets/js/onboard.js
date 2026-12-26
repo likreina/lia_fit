@@ -66,6 +66,8 @@ export function initOnboard(ctx) {
 
 // Показать анкету один раз, если она ещё не заполнена
 export function maybeOnboard() {
+  // за экраном входа анкета не нужна: спросим, когда дневник откроется
+  if (document.documentElement.classList.contains('locked')) return;
   const P = C.PR();
   if (shown || P.onb || ls.get('lia_onb') || $('#onbv').classList.contains('on') || document.querySelector('.ov.on')) return;
   shown = true;

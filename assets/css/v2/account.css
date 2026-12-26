@@ -6,3 +6,12 @@
   #acv#acv { padding:0; align-items:stretch; }
   #acv#acv .dlg { width:100%; max-width:none; min-height:100dvh; max-height:none; margin:0; border:0; --acv-corner:0px; border-radius:var(--acv-corner); background:var(--bg); }
 }
+#acv .acdemo { display:none; }
+#acv .acsoon { margin:0 0 8px; font-weight:600; color:var(--ink); }
+#acv .acbtn { display:flex; align-items:center; justify-content:center; min-height:var(--tap,44px); border:1px solid var(--line); border-radius:var(--r); color:var(--ink); text-decoration:none; }
+/* не вошёл — на странице только вход */
+html.locked body { visibility:hidden; overflow:hidden; }
+html.locked #acv { visibility:visible; display:flex; z-index:200; }
+html.locked #acv .x { display:none; }
+html.locked #acv .acdemo { display:block; margin-block-start:24px; padding-block-start:24px; border-top:1px solid var(--line); }
+html.locked #acv .acts .acts, html.locked #acv #acgo { flex:1 0 100%; justify-content:center; }

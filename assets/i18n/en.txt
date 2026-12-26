@@ -5027,3 +5027,8 @@ Try the example
 It already has workouts and results. No sign-in or installation needed.
 No sign-in or installation needed.
 squat 3x10 40; hip thrust 3x12 60 kg
+First sign-in
+Create diary
+Create
+There is no diary in the account yet. It will be created from the entries on this device, and you will get a recovery code.
+For now only the diary owner can sign in. A filled-in example diary opens without signing in.
