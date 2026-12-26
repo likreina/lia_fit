@@ -25,7 +25,7 @@ const test = process.env.CHANNEL === 'test';
 const sharedTestStorage = test && process.env.SHARED_TEST_ORIGIN === '1';
 // Дневник (data.json) живёт в приватном lia_fit-data; сайт читает и пишет его через GitHub API.
 // robots.txt, sitemap.xml и 404.html создаёт scripts/seo.mjs — из того, что реально собрано
-const files = ['index.html', '1rm', 'en', 'de', 'app', 'admin', 'assets'];
+const files = ['index.html', '1rm', 'vs', 'en', 'de', 'app', 'admin', 'assets'];
 
 async function walk(dir) {
   const res = [];
@@ -70,7 +70,7 @@ for (const file of OCR_ASSETS) {
 }
 const ocrVersion = ocrHash.digest('hex').slice(0, 16);
 const tmp = `${out}/.js`;
-await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js', 'assets/js/admin-page.js', 'assets/js/onerm.js'], bundle: true, splitting: true, format: 'esm', minify: true,
+await build({entryPoints: ['assets/js/app.js', 'assets/js/i18n.js', 'assets/js/boot-fail.js', 'assets/js/admin-page.js', 'assets/js/onerm.js', 'assets/js/page-menu.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2022', charset: 'utf8', outdir: tmp, chunkNames: 'chunk-[hash]', legalComments: 'none', logLevel: 'warning'});
 await rm(`${out}/assets/js`, {recursive: true});
 for (const file of await walk(tmp)) {

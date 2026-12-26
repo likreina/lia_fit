@@ -197,7 +197,7 @@ export function verificationMeta(v = SEO.verification || {}) {
 export const REQUIRED_LANGS = ['ru', 'en', 'de', 'x-default'];
 const LANDING = {ru: 'index.html', en: 'en/index.html', de: 'de/index.html'};
 /** Публичные страницы кроме главной (папки с «/» в конце). */
-export const PUBLIC_PAGES = ['1rm/'];
+export const PUBLIC_PAGES = ['1rm/', 'vs/hevy/', 'vs/strong/', 'vs/onlyfits/'];
 
 async function checkLanding(out, site, test) {
   const expected = {ru: site, en: site + 'en/', de: site + 'de/', 'x-default': site};

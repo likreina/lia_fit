@@ -1,5 +1,6 @@
 // Страница «Калькулятор 1ПМ»: та же формула, что в дневнике (core.js → engine/rep-curve.js).
 import {repFactor} from './engine/rep-curve.js';
+import './page-menu.js';
 
 const MAX_REPS = 10; // как E1_MAX в core.js: на длинных подходах оценка завышает максимум
 const w = document.getElementById('w'), r = document.getElementById('r');
@@ -31,11 +32,4 @@ function show() {
 }
 document.getElementById('calc').addEventListener('input', show);
 document.getElementById('calc').addEventListener('submit', e => e.preventDefault());
-for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
-  try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
-});
 show();
-
-// меню на телефоне — как на главной
-const menu = document.getElementById('menu'), btn = document.getElementById('menuBtn');
-btn.addEventListener('click', () => btn.setAttribute('aria-expanded', String(menu.classList.toggle('on'))));

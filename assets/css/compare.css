@@ -1,0 +1,25 @@
+/* Страницы «STREBIVO или …»: шапка, секции, кнопки и подвал — из landing.css, здесь только таблица и карточки. */
+.vs .band.vs-top{padding-block:32px 48px}
+.vs h1{font-size:34px;line-height:1.08;letter-spacing:-.02em}
+.vs-lead{margin-top:16px;max-width:72ch;color:var(--mute);font-size:16px}
+.vs-card{margin-top:24px;padding:12px;border-radius:var(--r-window);background:var(--bg)}
+.vs table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.35;overflow-wrap:break-word;hyphens:auto}
+.vs caption{margin-bottom:12px;text-align:start;font-size:17px;font-weight:700}
+.vs th,.vs td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.vs th{width:28%}
+.vs td{font-weight:400}
+.vs thead th{font-size:14px;font-weight:700}
+.vs tbody th{color:var(--mute);font-weight:600}
+.vs tbody tr:last-child>*{border-bottom:0}
+.vs-src{margin-top:16px;color:var(--mute);font-size:13px}
+.vs .band.vs-pick{background:var(--bg)}
+.vs-two{display:grid;gap:20px}
+.vs .vs-pick .card{padding:20px;background:var(--card);font-size:16px}
+@media(min-width:1024px){
+  .vs .band.vs-top{padding-block:64px 80px}
+  .vs h1{font-size:48px}
+  .vs-card{padding:28px}
+  .vs table{font-size:15px}
+  .vs th{width:22%}
+  .vs-two{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+}
