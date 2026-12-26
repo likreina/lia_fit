@@ -6,11 +6,13 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
 .gd { max-inline-size:1200px; margin-inline:auto; color:var(--ink); font-family:var(--text); font-weight:400; font-size:var(--gd-fs-16); line-height:24px; overflow-wrap:break-word; }
 /* Переносы по слогам — в сплошном тексте; в заголовках и подписях только в немецком, где слова длиннее экрана. */
 .gd .gd-body p, .gd .gd-body li, .gd .gd-short p { hyphens:auto; }
-:lang(de) .gd :is(h1,h2,.gd-sub,.gd-cardtext b,.gd-pages b,th,td) { hyphens:auto; }
+:lang(de) .gd :is(h1,.gd-h1,h2,.gd-sub,.gd-cardtext b,.gd-pages b,th,td) { hyphens:auto; }
 .gd-nw { white-space:nowrap; }
-.gd h1 { margin:0; font-family:var(--display); font-weight:700; font-size:var(--gd-fs-28); line-height:36px; letter-spacing:0; }
+/* .gd-h1: заголовок уровня 1 без тега h1, чтобы в разметке страницы был один h1 (отчёт поисковика) */
+.gd .gd-h1 { text-wrap:balance; overflow-wrap:break-word; }
+.gd :is(h1,.gd-h1) { margin:0; font-family:var(--display); font-weight:700; font-size:var(--gd-fs-28); line-height:36px; letter-spacing:0; }
 .gd h2 { margin:0; font-family:var(--display); font-weight:600; font-size:var(--gd-fs-20); line-height:28px; letter-spacing:0; }
-.gd h1:focus:not(:focus-visible), .gd h2:focus:not(:focus-visible), .gd-short:focus:not(:focus-visible), .gd-related:focus:not(:focus-visible) { outline:none; }
+.gd :is(h1,.gd-h1):focus:not(:focus-visible), .gd h2:focus:not(:focus-visible), .gd-short:focus:not(:focus-visible), .gd-related:focus:not(:focus-visible) { outline:none; }
 .gd ul, .gd ol { list-style:none; margin:0; padding:0; }
 .gd p { margin:0; }
 .gd a { color:var(--ink); text-decoration:none; }
@@ -135,7 +137,7 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
 #gdv .gd-close { position:sticky; top:0; z-index:4; display:block; inline-size:44px; min-block-size:44px; margin-inline-start:auto; padding:0; background:var(--card); font-size:var(--gd-fs-24); }
 #gdv .gd-bar { position:static; margin:0; padding:0 0 4px; }
 #gdv .gd-progress { margin:0 0 16px; }
-#gdv .gd > h1, #gdv .gd > .gd-back { display:block; }
+#gdv .gd > :is(h1,.gd-h1), #gdv .gd > .gd-back { display:block; }
 #gdvbody > * + * { margin-block-start:16px; }
 #gdvbody > .gd-back + * { margin-block-start:4px; }
 
@@ -151,7 +153,7 @@ html[data-tab=guide] #sectionHead, html[data-tab=terms] #sectionHead { display:n
 }
 @media (min-width:1024px) {
   #tab-guide, #tab-terms { padding:32px 24px; }
-  .gd h1 { font-size:var(--gd-fs-32); line-height:40px; }
+  .gd :is(h1,.gd-h1) { font-size:var(--gd-fs-32); line-height:40px; }
   .gd-search { max-inline-size:560px; }
   #gdback { display:none; }
   .gd .gd-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }

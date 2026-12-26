@@ -89,7 +89,8 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
       await p2.goto(`http://localhost:${port}/${page}`);
       await p2.evaluate(async () => (await import('/assets/js/i18n.js')).initI18n());
       await p2.waitForFunction(l => document.documentElement.lang === l, lang);
-      let out = await p2.evaluate(({lang, locale, SITE, page, landingH1}) => {
+      let out = await p2.evaluate(async ({lang, locale, SITE, page, landingH1}) => {
+        const {t} = await import('/assets/js/i18n.js');
         const d = document, h = d.documentElement, url = SITE + lang + '/' + page;
         h.classList.remove('i18n-wait');
         if (!h.className) h.removeAttribute('class');
@@ -104,9 +105,9 @@ const LANGS = {en: {locale: 'en_GB', browser: 'en-GB'}, de: {locale: 'de_DE', br
         set('link[rel=canonical]', 'href', url);
         set('meta[property="og:url"]', 'content', url);
         set('meta[property="og:locale"]', 'content', locale);
-        set('meta[property="og:image"]', 'content', SITE + 'assets/img/og.' + lang + '.jpg');
+        set('meta[property="og:image"]', 'content', SITE + 'assets/img/og' + (page === '1rm/' ? '-1rm' : '') + '.' + lang + '.jpg');
         // картинка превью общая с главной, на ней её заголовок
-        set('meta[property="og:image:alt"]', 'content', landingH1);
+        set('meta[property="og:image:alt"]', 'content', page === '1rm/' ? t(d.querySelector('meta[property="og:image:alt"]').content) : landingH1);
         const ld = d.querySelector('script[type="application/ld+json"]'), j = JSON.parse(ld.textContent);
         Object.assign(j['@graph'][0], {'@id': url + '#webpage', url, name: d.title, inLanguage: lang});
         ld.textContent = JSON.stringify(j);

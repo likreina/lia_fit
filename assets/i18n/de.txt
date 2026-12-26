@@ -5032,3 +5032,9 @@ Tagebuch anlegen
 Anlegen
 Im Konto gibt es noch kein Tagebuch. Es wird aus den Einträgen auf diesem Gerät angelegt, und du bekommst einen Wiederherstellungscode.
 Vorerst kann sich nur anmelden, wem das Tagebuch gehört. Ein ausgefülltes Beispieltagebuch öffnet sich ohne Anmeldung.
+STREBIVO-Logo
+Vorheriges Foto zum Ausrichten
+Schema zur Übungsausführung
+1RM-Rechner
+Wie sich dein 1RM mit der Zeit ändert: sieh dir das Beispiel an
+1RM-Rechner: 60 kg für 8 Wiederholungen, geschätztes Maximum 74,5 kg
