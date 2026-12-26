@@ -1,0 +1,59 @@
+/* Пустой дневник: одна карточка во всю ширину, текст слева, кнопки в ряд; ничего не растягивается под соседнюю колонку. */
+
+/* Профиль: виды спорта и прочие карточки держат высоту содержимого, хвост колонки выравнивает последняя короткая карточка. */
+#appView .profile-layout .pfsport { align-content:start; }
+#appView .profile-layout .pfcard { display:grid; justify-items:stretch; align-content:start; }
+#appView .profile-layout .pfcard > [data-pf-onb] { justify-self:start; min-height:var(--tap,44px); margin-block-start:var(--s1,8px); }
+#appView .profile-layout .pfstat > .note { margin:0; }
+@media (min-width:1024px) {
+  #appView .profile-layout:has([data-pf-onb]) :is(#pf_body,#pf_settings) > .panel:last-child { flex:none; }
+}
+
+/* Журнал */
+#appView #tab-journal .journal-empty { inline-size:100%; margin:0; padding:var(--grid-pad); text-align:start; }
+#appView #tab-journal .journal-empty h3 { text-align:start; }
+@media (min-width:600px) {
+  #appView .journal-empty-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1,8px); }
+  #appView .journal-empty-actions > button { inline-size:auto; }
+}
+
+#appView .journal-empty-actions [data-journal-empty=import] { padding-inline:var(--s0,4px); }
+
+/* Программы: та же кнопка уже есть в карточке, вторая в шапке не нужна. */
+html:has(#pg_body .ux08-empty) #progAddHead { display:none; }
+#appView #pg_body .ux08-empty-icon { display:none; }
+#appView #pg_body .ux08-empty .primary { width:auto; min-height:var(--tap,44px); }
+#appView #pg_body .ux08-empty .note { max-width:none; }
+
+/* Силовые: без записей нечего выбирать и фильтровать. */
+#appView #tab-growth .main:has(.ux-strength-empty.is-new) { grid-template-columns:minmax(0,1fr); }
+#appView #tab-growth .main:has(.ux-strength-empty.is-new) :is(#detail,#gper,.gfrow) { display:none; }
+#appView #tab-growth .ux-strength-empty.is-new { padding:0 0 var(--s2,16px); text-align:start; }
+#appView #tab-growth .ux-strength-empty.is-new h3 { margin:0; color:var(--ink); font-size:var(--fs-17); font-weight:600; line-height:24px; }
+
+@media (max-width:1023px) {
+  #appView #tab-growth .ux-strength-empty.is-new { padding:var(--grid-pad); }
+}
+
+/* Мышцы: итог периода во всю ширину, если рядом нечего показать. */
+#appView .mtop:has(#mweak:empty) > .msumcard { grid-column:1 / -1; }
+
+/* Восстановление: значок не нужен, заголовок начинается с края карточки. */
+html[data-tab] #appView .recovery-empty-card__emblem { display:none; }
+
+/* «Сегодня»: четыре быстрые кнопки сеткой, чтобы карточка не оставалась полупустой рядом с самочувствием. */
+@media (min-width:768px) {
+  #appView #bento:has(.firstrun) .today-quick { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+#appView #tab-supps .ux-supp-empty h4 { text-align:center; }
+
+/* «Войти в аккаунт» и «Настройки синхронизации» стоят друг под другом с отступом. */
+#syncPanel #profacc:not([hidden]) + #syncSettings { margin-block-start:var(--s1,8px); }
+
+/* «Вес и замеры», когда ведётся только вес: одна плитка во всю ширину, пустые «Замеры» и «Фото» строками. */
+#appView .bgrid > .bba > .bbat:has(> li:only-child) { flex:none; grid-template-columns:minmax(0,1fr); }
+#appView .bgrid:has(#bmc > .empty) > :is(#bmp,.phs) { grid-column:1 / -1; }
+#appView #bmc > .empty { margin:0; padding:0; text-align:start; }
+#appView .bgrid:has(> .bba > .bbat > li:only-child) > :is(.bba,.bwpan) { grid-column:1 / -1; }
+/* Одинаковые поля карточек сверху и снизу. */
+#appView #tab-body #bmp > #uxBodyMore { margin-block-end:0; }

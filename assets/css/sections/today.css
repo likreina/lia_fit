@@ -1,0 +1,132 @@
+/* Раздел «Сегодня». Правила перенесены из main.css; слои base и ovr те же (см. начало main.css). */
+@layer base{
+.ovtips{margin:0 0 12px;padding-inline-start:18px;font-size:14px}
+.ovgoals{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+/* цели — компактные строки со своей областью для кнопок */
+.ovgoals .gll{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.gl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"t p a" "b b a";align-items:center;gap:5px 10px;padding:8px 6px 9px 12px;border-radius:var(--r);background:var(--card2)}
+.gl .gt{grid-area:t;margin:0;min-width:0;font-size:14px;line-height:1.3;overflow-wrap:var(--goal-title-wrap,normal)}
+.gl .gp{grid-area:p;font:500 14px var(--display);font-variant-numeric:tabular-nums;color:var(--link)}
+.gl.done .gp{color:var(--up,var(--acc))}
+.gl .fbar{grid-area:b;height:6px;margin:0}
+.gl .ga{grid-area:a;display:flex;gap:var(--goal-action-gap,2px)}
+.gl .ic{width:var(--goal-action-size,34px);height:var(--goal-action-size,34px);min-height:var(--goal-action-size,34px);padding:0;border-radius:var(--r);border-color:transparent;background:none;color:var(--mute);font-size:14px}
+@media (max-width:599px),(pointer:coarse){
+.ovgoals{--goal-action-size:44px;--goal-action-gap:var(--s1,8px);--goal-title-wrap:anywhere}
+}
+@media (hover:hover){
+.gl .ic{opacity:.55}
+.gl:hover .ic,.gl .ic:focus-visible{opacity:1}
+.gl .ic:hover{color:var(--ink);background:var(--soft)}
+}
+.gnote{margin:8px 0 0}
+.ovgadd{margin-top:10px}
+.ovgadd summary::-webkit-details-marker{display:none}
+.ovgadd[open]>summary{display:none}
+@media (hover:hover){
+.ovgadd summary:hover{color:var(--ink);border-color:color-mix(in oklab,var(--ink) 30%,var(--line))}
+}
+.ovgf{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px auto;gap:8px}
+@media (max-width:600px){
+.ovgf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ovgf select{grid-column:1/-1}
+}
+.kd{align-self:flex-start;margin-top:6px;font:700 13px/1 var(--text);padding:5px 9px;border-radius:var(--rs);background:var(--soft)}
+.kd.flat{color:var(--mute)}
+.spark.s2 .sl,.spark.s2 .sd{stroke:var(--plum);fill:var(--plum)}
+.spark.s2 .sl{fill:none}
+.spark.s2 .sa{fill:color-mix(in oklab,var(--plum) 14%,transparent)}
+.spark.s3 .sl,.spark.s3 .sd{stroke:#38bdf8;fill:#38bdf8}
+.spark.s3 .sl{fill:none}
+.spark.s3 .sa{fill:rgb(56 189 248/.12)}
+.btoday .primary{margin-top:4px}
+.hmwrap{overflow-x:auto}
+.recl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.recl .rd{font-size:12px;color:var(--mute)}
+.recl .rn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgoals .ovgadd{margin-top:10px}
+.bwide .gll{grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:6px 10px}
+/* столбцов столько, чтобы ряды были полными: 4 → 4 в ряд (или 2×2), 5–6 → по 3, 7–8 → по 4 */
+.bwide .gll[data-gc="1"]{--gc:1}
+.bwide .gll[data-gc="2"]{--gc:2}
+.bwide .gll[data-gc="3"]{--gc:3}
+.bwide .gll[data-gc="4"]{--gc:4}
+@media (max-width:1100px){
+.bwide .gll[data-gc="4"]{--gc:2}
+}
+@media (max-width:900px){
+.bwide .gll[data-gc="3"]{--gc:1}
+}
+@media (max-width:640px){
+.bwide .gll{--gc:1!important}
+}
+.bwide .ovgf{max-width:640px}
+.btoday .ovsug{margin-bottom:16px}
+.btoday .ovmotto{display:none}
+.jheat .hmwrap{max-width:640px}
+.btoday .ovfox{margin-bottom:14px}
+.btoday .ovfox img{width:56px;height:56px}
+.btoday .ovpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:8px}
+.btoday .ovpl li,.btoday .ovpl li:first-child{border:0;border-radius:var(--r);background:var(--soft);padding:10px 12px}
+.brecs .recl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.brecs .recl li{margin:0}
+.bento .bgoals .gll{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
+@media (max-width:1100px){
+.brecs .recl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+.brecs .recl{grid-template-columns:minmax(0,1fr)}
+.btoday .ovpl{gap:6px}
+}
+@media (max-width:600px){
+.btoday .ovpl .ovpn{white-space:normal;overflow:visible;text-overflow:clip}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.recl li:hover,.gll .gl:hover,.btoday .ovpl li:hover{transform:translateY(-2px)}
+}
+.btoday .ovpl li,.btoday .ovpl li:first-child{background:var(--card)}
+/* регулярность: календарь на всю ширину + итоги справа */
+.hmrow{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:center;margin-top:8px}
+.hmst{margin:0;display:grid;gap:10px}
+@media (max-width:860px){
+.hmrow{grid-template-columns:1fr}
+.hmst{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:480px){
+.hmst{grid-template-columns:1fr 1fr}
+.hmst>div:last-child{grid-column:1/-1}
+}
+/* один акцент: без зелёного и голубого — вторые линии графитовые */
+.spark.s3 .sl,.spark.s3 .sd{stroke:var(--ink);fill:var(--ink)}
+.spark.s3 .sl{fill:none}
+.spark.s3 .sa{fill:color-mix(in oklab,var(--ink) 8%,transparent)}
+/* Аудит 3: экран «Сегодня» */
+.btoday.thero{background:linear-gradient(135deg,color-mix(in oklab,var(--acc) 12%,var(--card)),var(--card) 70%);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--acc) 35%,transparent)}
+#ovtoday.thero>h3{font:700 22px/1.2 var(--display)}
+.tdl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.tdl li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tdl small{display:block;color:var(--mute);font-size:13px}
+/* ---------- вариант «Б» (DESIGN.md): плоско, без градиентов и теней, красный только на главном ---------- */
+.btoday.thero{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.hmleg{display:flex;align-items:center;gap:4px;margin:4px 0 8px;font-size:13px;color:var(--mute)}
+.hmleg span:first-child{margin-inline-end:4px}
+.hmleg span:last-child{margin-inline-start:4px}
+.hmleg i{width:12px;height:12px;border-radius:1px;background:color-mix(in oklab,var(--acc) calc(30% + var(--v) * 70%),var(--soft))}
+/* календарь регулярности открывается на свежих неделях (справа), даже если вкладка была скрыта при отрисовке */
+.hmwrap{direction:rtl}
+.hmwrap>*{direction:ltr}
+.ovday{margin:4px 0 0;font-size:15px}
+}
+@layer ovr{
+.jheat .hmwrap{max-width:none;overflow-x:auto;scrollbar-width:thin}
+.btoday .ovfox{align-items:center;gap:10px;margin:8px 0 12px}
+.btoday .ovfox img{width:48px;height:48px;margin:0}
+.btoday .ovfox .bub{padding:6px 12px;font-size:14px;border-radius:var(--rs)}
+.btoday .ovfox .bub b{font-size:14px;display:inline;margin-inline-end:6px}
+#ovtoday{padding-bottom:12px}
+}
+@layer ovr{
+@media (max-width:390px){
+#bento #ovtoday[data-today-state=self] .today-self { box-shadow:none; }
+}
+}

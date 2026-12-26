@@ -63,6 +63,9 @@ export function renderBody(){if(!C)return;
   const all=$('#ball');all.hidden=rows.length<=5;all.classList.toggle('wide',rows.length>10);
   C.setHTML(all,`<span class="bphone">${esc(t('Показать все · {0}',rows.length))}</span><span class="bwide">${esc(t('Показать все · {0} {1}',rows.length,plural(rows.length,'запись','записи','записей')))}</span>`);
   C.setHTML($('#bwnow'),!wAll.length?'<span class="note">Взвешиваний пока нет</span>':!wP.length?`<span class="note">За выбранный период взвешиваний нет — последнее ${esc(fmt(wAll[wAll.length-1].v))} кг, ${esc(dLong(wAll[wAll.length-1].d))}</span>`:`<b>${esc(fmt(wP[wP.length-1].v))}<span> кг</span></b>${wP.length>1?chg(wP,'кг')+` <span class="note">с ${esc(dLong(wP[0].d))} (${esc(fmt(wP[0].v))} кг)</span>`:''}`);
+  const loss=wP.length>1?Math.round((wP[0].v-wP.at(-1).v)*10)/10:0,warn=$('#bwarn');
+  warn.hidden=!(loss>0&&C.PR().goal==='gain');
+  C.setHTML(warn,warn.hidden?'':`<h3>Вес снижается, хотя цель — набор</h3><p>−${esc(fmt(loss))} кг с ${esc(dLong(wP[0].d))}. Проверь, хватает ли еды до нормы.</p><button type="button" class="link" data-food-goal>Открыть норму калорий</button>`);
   C.lineChart($('#bw'),[{c:'var(--ink)',last:'var(--acc)',pts:wP,wd:2,plain:true}],'кг');
   $('#uxBodyOne').hidden=wP.length!==1;
   renderBA(L,pf,pt);
@@ -132,6 +135,7 @@ const cancel=$('#bcancel');form.querySelector('[type=submit]').after(cancel);
 
 const period=$('#bper'),empty=document.createElement('section'),hint=document.createElement('p');
 empty.id='uxBodyEmpty';empty.className='panel ux-body-empty';empty.hidden=true;period.after(empty);
+$('#bwarn').addEventListener('click',e=>{if(e.target.closest('[data-food-goal]'))C.openFoodGoal()});
 empty.addEventListener('click',e=>{if(e.target.closest('[data-body-empty-add]'))openB(null)});
 hint.id='uxBodyOne';hint.className='note';hint.textContent=text('Пока один замер. Изменение появится после второго.');hint.hidden=true;$('#bw').closest('.fig').after(hint);
 const table=$('#btb').closest('.tscroll'),title=table.closest('.brec').querySelector('h3');

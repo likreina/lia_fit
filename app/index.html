@@ -33,6 +33,15 @@
 <link rel="stylesheet" href="../assets/css/inter.css">
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/sections/today.css">
+<link rel="stylesheet" href="../assets/css/sections/workout.css">
+<link rel="stylesheet" href="../assets/css/sections/program.css">
+<link rel="stylesheet" href="../assets/css/sections/journal.css">
+<link rel="stylesheet" href="../assets/css/sections/progress.css">
+<link rel="stylesheet" href="../assets/css/sections/library.css">
+<link rel="stylesheet" href="../assets/css/sections/food.css">
+<link rel="stylesheet" href="../assets/css/sections/wellness.css">
+<link rel="stylesheet" href="../assets/css/sections/profile.css">
 <link rel="stylesheet" href="../assets/css/v2/nutrition-controls.css">
 <link rel="stylesheet" href="../assets/css/v2/supplement-sheet.css">
 <link rel="stylesheet" href="../assets/css/v2/interval-timer.css">
@@ -58,6 +67,8 @@
 <link rel="stylesheet" href="../assets/css/v2/full-form-header.css">
 <link rel="stylesheet" href="../assets/css/v2/guide.css">
 <link rel="stylesheet" href="../assets/css/v2/layout-grid.css">
+<link rel="stylesheet" href="../assets/css/v2/dialogs.css">
+<link rel="stylesheet" href="../assets/css/v2/empty-states.css">
 <link rel="stylesheet" href="../assets/css/v2/type.css">
 </head>
 <body>
@@ -278,6 +289,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <div class="bgrid">
   <section class="panel bba" id="bba" aria-labelledby="bbah" hidden></section>
+  <section class="ds panel bwarn" id="bwarn" hidden></section>
   <section class="panel bwpan" aria-labelledby="bwh">
     <div class="phd"><div><h3 id="bwh">Вес</h3><p class="bwnow" id="bwnow"></p></div></div>
     <div class="fig" style="min-height:300px"><svg id="bw" role="img" aria-label="График веса"></svg></div>
@@ -305,7 +317,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </section>
 
   <section class="panel brec">
-  <div class="brech"><h3 class="sub">Все записи</h3><span id="bcount"></span></div>
+  <div class="brech"><h3>Все записи</h3><span id="bcount"></span></div>
   <div class="tscroll" style="max-height:440px"><table><thead><tr><th>Дата</th><th class="n">Вес, кг</th><th class="n">Талия</th><th class="n">Бёдра</th><th class="n">Бедро</th><th class="n bxth">Другие</th><th>Заметка</th><th><span class="sr">Действия</span></th></tr></thead><tbody id="btb"></tbody></table></div>
   <button type="button" class="pg-more" id="ball" hidden></button>
   </section>
@@ -485,16 +497,14 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 
 <div class="ov" id="historyReview" role="dialog" aria-modal="true" aria-labelledby="historyReviewTitle">
   <div class="dlg history-review-dialog">
-    <h2 id="historyReviewTitle" tabindex="-1">Проверка истории тренировок</h2>
-    <button type="button" class="x" aria-label="Закрыть" data-close>✕</button>
+    <div class="dlghead"><h2 id="historyReviewTitle" tabindex="-1">Проверка истории тренировок</h2><button type="button" class="x" aria-label="Закрыть" data-close>✕</button></div>
     <div id="historyReviewBody"></div>
   </div>
 </div>
 
 <div class="ov" id="todayPrefs" role="dialog" aria-modal="true" aria-labelledby="todayPrefsTitle">
   <form class="dlg today-prefs-form" id="today-prefs-form">
-    <h2 id="todayPrefsTitle" tabindex="-1">Настроить «Сегодня»</h2>
-    <button type="button" class="x" aria-label="Закрыть" data-close>✕</button>
+    <div class="dlghead"><h2 id="todayPrefsTitle" tabindex="-1">Настроить «Сегодня»</h2><button type="button" class="x" aria-label="Закрыть" data-close>✕</button></div>
     <p class="prefintro">Какие карточки показывать на экране «Сегодня».</p>
     <fieldset class="prefseg"><legend>Питание</legend><div class="seg"><label><input type="radio" name="food" value="auto"><span>Авто</span></label><label><input type="radio" name="food" value="show"><span>Всегда</span></label><label><input type="radio" name="food" value="hide"><span>Скрыть</span></label></div></fieldset>
     <fieldset class="prefseg"><legend>Вода</legend><div class="seg"><label><input type="radio" name="water" value="auto"><span>Авто</span></label><label><input type="radio" name="water" value="show"><span>Всегда</span></label><label><input type="radio" name="water" value="hide"><span>Скрыть</span></label></div></fieldset>
@@ -530,18 +540,18 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
 </div>
 <div class="ov" id="lvend" role="dialog" aria-modal="true" aria-labelledby="lve_h"><div class="dlg lvbd">
-  <h2 id="lve_h" tabindex="-1">Ни один подход не отмечен</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="lve_h" tabindex="-1">Ни один подход не отмечен</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p id="lve_t"></p>
   <div class="lvbacts"><button type="button" class="primary" data-lve="asis" id="lve_asis">Сохранить как есть</button><button type="button" class="ghost danger" data-lve="drop" id="lve_drop">Выйти без сохранения</button><button type="button" class="ghost" data-lve="back">Вернуться к тренировке</button></div>
 </div></div>
 <div class="ov" id="lvbusy" role="dialog" aria-modal="true" aria-labelledby="lvb_h"><div class="dlg lvbd">
-  <h2 id="lvb_h" tabindex="-1">Тренировка уже идёт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="lvb_h" tabindex="-1">Тренировка уже идёт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="lvbcard" id="lvb_t"></p><p class="note">Её можно продолжить, отложить в черновики и вернуться позже или удалить.</p>
   <div class="lvbacts"><button type="button" class="primary" data-lvb="cont">Продолжить текущую</button><button type="button" data-lvb="draft">Отложить в черновики и начать новую</button><button type="button" class="ghost danger" data-lvb="del">Удалить и начать новую</button></div>
 </div></div>
 
 <div class="ov" id="camv" role="dialog" aria-modal="true" aria-labelledby="camt"><div class="dlg camd">
-  <h2 id="camt" tabindex="-1">Фото прогресса</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="camt" tabindex="-1">Фото прогресса</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note" id="cam_n">Совмести силуэт с прошлым фото — так сравнение будет честнее.</p>
   <div class="camw"><video id="cam_v" playsinline muted></video><img id="cam_g" alt="" hidden><span class="camgrid" aria-hidden="true"></span><b class="camcd" id="cam_cd" aria-live="assertive"></b></div>
   <label class="camop"><span>Прозрачность подсказки</span><input type="range" id="cam_op" min="0" max="80" value="35"></label>
@@ -597,25 +607,25 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <section class="ivconf" aria-labelledby="iv_sh"><h3 id="iv_sh">Настройка интервалов</h3><div class="ivset"><label class="f">Работа<span class="bunit"><input id="iv_work" inputmode="numeric" maxlength="4" autocomplete="off"><i aria-hidden="true" data-iv-sec></i></span></label><label class="f">Отдых<span class="bunit"><input id="iv_rest" inputmode="numeric" maxlength="4" autocomplete="off"><i aria-hidden="true" data-iv-sec></i></span></label><label class="f">Раундов<input id="iv_n" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><p class="note">Таймер подаёт сигнал за 3 секунды до смены.</p></section>
 </div></div>
 <div class="ov" id="spkv" role="dialog" aria-modal="true" aria-labelledby="spkt"><div class="dlg" style="max-width:520px">
-  <h2 id="spkt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="spkt" tabindex="-1">Новая тренировка</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div class="spkl" id="spk_list" role="group" aria-label="Вид спорта"></div>
   <p class="note" id="spk_sel" aria-live="polite"></p>
   <div class="spkact"><button type="button" class="primary" id="spk_start">Начать сейчас</button><button type="button" class="ghost" id="spk_past">Записать прошедшую</button></div>
 </div></div>
 <div class="ov" id="bypr" role="dialog" aria-modal="true" aria-labelledby="byprt"><div class="dlg" style="max-width:520px">
-  <h2 id="byprt" tabindex="-1">По программе</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="byprt" tabindex="-1">По программе</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="bypr_body"></div>
   <div class="byacts"><button type="button" class="primary" id="bypr_start">Начать тренировку</button><button type="button" class="ghost" id="bypr_plan">Посмотреть план</button><button type="button" class="ghost byfree" id="bypr_free">Свободная тренировка без плана</button></div>
 </div></div>
 <div class="ov" id="pnv" role="dialog" aria-modal="true" aria-labelledby="pnt"><form class="dlg" id="pnform" style="max-width:460px">
-  <h2 id="pnt">Название и тренер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="pnt">Название и тренер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <label class="f">Название программы<input id="pn_name" maxlength="60" autocomplete="off" placeholder="Например, «Первая программа»"></label>
   <label class="f" style="margin-top:12px">Тренер<input id="pn_coach" maxlength="60" autocomplete="off" placeholder="Имя тренера (необязательно)"></label>
   <p class="note flag" id="pn_err" role="alert"></p>
   <div class="acts" style="margin-top:16px;justify-content:flex-end"><button type="button" class="ghost quiet" data-close>Отмена</button><button type="submit" class="primary">Сохранить</button></div>
 </form></div>
 <div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svt"><form class="dlg" id="sform" style="max-width:580px">
-  <h2 id="svt">Синхронизация данных</h2><button type="button" class="qhelp" data-help="start" aria-label="Справка: синхронизация">?</button><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="svt">Синхронизация данных</h2><button type="button" class="qhelp" data-help="start" aria-label="Справка: синхронизация">?</button><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note">Чтобы синхронизировать дневник через GitHub, укажи ключ доступа на каждом устройстве. Для записей на одном устройстве он не нужен.</p>
   <ol class="steps note">
     <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">создание ключа на GitHub</a> (нужно войти в свой аккаунт).</li>
@@ -630,7 +640,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
 </form></div>
 <div class="ov" id="acv" role="dialog" aria-modal="true" aria-labelledby="acvt"><form class="dlg" id="acform" novalidate>
   <img class="aclogo" src="../assets/icons/icon.svg" alt="">
-  <h2 id="acvt" tabindex="-1">Аккаунт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="acvt" tabindex="-1">Аккаунт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="acin">
     <p class="note">Войди, чтобы открыть свой дневник на этом устройстве. Регистрации нет: входит только владелец дневника.</p>
     <label class="f">Почта<input id="acmail" type="email" autocomplete="username"></label>
@@ -669,7 +679,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="bcancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="mv" role="dialog" aria-modal="true" aria-labelledby="mvt"><form class="dlg" id="mform" style="max-width:640px" novalidate>
-  <h2 id="mvt">Мышцы</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="mvt">Мышцы</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note" id="mvx"></p>
   <div class="mrows" id="mrows"></div>
   <label class="f mbw">Доля веса тела, % — для подходов без веса<input id="mbw" inputmode="numeric" autocomplete="off"></label>
@@ -678,13 +688,13 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot"><button type="button" id="mreset" class="ghost">Как по умолчанию</button><span class="acts"><button type="button" id="mcancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="ownv" role="dialog" aria-modal="true" aria-labelledby="ownt"><form class="dlg" id="ownform" style="max-width:480px" novalidate>
-  <h2 id="ownt">Своё упражнение</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="ownt">Своё упражнение</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <label class="f">Название упражнения<input id="ownn" maxlength="80" autocomplete="off"></label>
   <p class="note flag" id="ownerr" role="alert"></p>
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" class="ghost quiet" data-close>Отмена</button><button class="primary" type="submit">Дальше</button></span></div>
 </form></div>
 <div class="ov" id="mcv" role="dialog" aria-modal="true" aria-labelledby="mcvt"><form class="dlg" id="mcform" style="max-width:560px" novalidate>
-  <h2 id="mcvt">Новый тренажёр</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="mcvt">Новый тренажёр</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note">Чтобы веса на разных тренажёрах не смешивались в прогрессе.</p>
   <div class="mcgrid">
     <label class="f">Фирма<select id="mcb"></select></label>
@@ -699,7 +709,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="mccancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="fixv" role="dialog" aria-modal="true" aria-labelledby="fixt"><div class="dlg fixd" style="max-width:640px">
-  <h2 id="fixt" tabindex="-1">Что изменится</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="fixt" tabindex="-1">Что изменится</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note" id="fixe"></p>
   <div class="tscroll" id="fixl"></div>
   <div class="dfoot"><span class="acts"><button type="button" class="ghost quiet" id="fixno" data-close>Отмена</button><button type="button" class="primary" id="fixok">Применить</button></span></div>
@@ -710,7 +720,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot"><label class="f rdm">В приём пищи<select id="rd_meal"></select></label><div id="rd_seg" class="rdseg" role="group" aria-label="В приём пищи"></div><span class="acts"><button type="button" class="ghost" id="rd_save">В мои рецепты</button><button type="button" class="ghost quiet" id="rd_close">Закрыть</button><button type="button" class="primary" id="rd_add">Добавить в дневник</button></span></div>
 </div></div>
 <div class="ov" id="rcv" role="dialog" aria-modal="true" aria-labelledby="rcvt"><form class="dlg" id="rcform" style="max-width:640px" novalidate>
-  <h2 id="rcvt" tabindex="-1">Новый рецепт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="rcvt" tabindex="-1">Новый рецепт</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div class="rctop"><label class="f rcwide">Название блюда<input id="rc_name" autocomplete="off" placeholder="например, овсянка с бананом"></label>
     <label class="f">Порций<input autocomplete="off" id="rc_serv" inputmode="decimal"></label>
     <label class="f">Готовый вес<span class="bunit"><input aria-label="Готовый вес, г" autocomplete="off" id="rc_yield" inputmode="decimal" placeholder="необязательно" aria-describedby="rc_yh"><i aria-hidden="true">г</i></span></label></div>
@@ -723,7 +733,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot" style="justify-content:flex-end"><span class="acts" style="justify-content:flex-end"><button type="button" id="rc_cancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="fdv" role="dialog" aria-modal="true" aria-labelledby="fdvt"><form class="dlg" id="fdform" style="max-width:600px" novalidate>
-  <h2 id="fdvt" tabindex="-1">Добавить еду</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="fdvt" tabindex="-1">Добавить еду</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div class="fdtop">
     <label class="f fdmeal">Приём пищи<select id="fd_meal"></select></label>
     <label class="f fdq">Продукт, бренд или штрихкод<input id="fd_q" autocomplete="off" placeholder="гречка, творог Простоквашино, 4601234567890" aria-describedby="fd_hint"></label>
@@ -747,7 +757,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot"><button type="button" id="fd_del" class="ghost" hidden>Удалить</button><span class="acts"><button type="button" id="fd_cancel" class="ghost quiet">Отмена</button><button class="primary" type="submit">Сохранить</button></span></div>
 </form></div>
 <div class="ov" id="iev" role="dialog" aria-modal="true" aria-labelledby="ievt"><form class="dlg" id="ieform" style="max-width:560px" novalidate>
-  <h2 id="ievt" tabindex="-1">Изменить запись</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="ievt" tabindex="-1">Изменить запись</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note" id="iesub"></p>
   <div class="iegrid">
     <label class="f"><span id="ie_w_label">Вес, кг</span><input autocomplete="off" id="ie_w" inputmode="decimal"></label>
@@ -781,7 +791,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <p class="note">Памятка не заменяет тренера. Если что-то болит, остановись.</p>
 </div></div>
 <div class="ov" id="pgv" role="dialog" aria-modal="true" aria-labelledby="pgvt"><form class="dlg pgdlg" id="pgform" novalidate>
-  <h2 id="pgvt" tabindex="-1">Проверь программу</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="pgvt" tabindex="-1">Проверь программу</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <p class="note" id="pg_sum"></p>
   <p class="pgok" id="pg_ok" hidden></p>
   <ol class="qs" id="pg_q"></ol>
@@ -794,7 +804,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot"><span class="note">Свяжи название из файла с упражнением, чтобы видеть прошлые веса.</span><span class="acts"><button type="button" class="ghost quiet" id="pg_cancel">Отмена</button><button class="primary" type="submit">Всё верно — создать</button></span></div>
 </form></div>
 <div class="ov" id="djv" role="dialog" aria-modal="true" aria-labelledby="djvt"><form class="dlg djdlg" id="djform" novalidate>
-  <h2 id="djvt" tabindex="-1">Загрузить дневник тренировок</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="djvt" tabindex="-1">Загрузить дневник тренировок</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="dj_in">
     <p class="note">Загрузи прошлые тренировки из таблицы, PDF, с фото или вставь текст. Проверь даты и упражнения перед сохранением.</p>
     <div class="pgdrop" id="dj_drop"><label class="btn primary" id="dj_lbl" role="button" tabindex="0">Выбрать файл<input type="file" id="dj_file" accept=".xlsx,.xls,.csv,.txt,.md,.pdf,.json,application/json,image/*,application/pdf" hidden></label><span class="note">Excel · CSV · текст · PDF · фото · резервная копия (.json)</span></div>
@@ -805,7 +815,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div class="dfoot"><button type="button" class="ghost" id="dj_back" hidden>← Назад</button><span class="acts"><button type="button" class="ghost quiet" id="dj_cancel">Отмена</button><button type="button" id="dj_go" class="primary">Распознать</button><button class="primary" type="submit" id="dj_ok" hidden>Загрузить</button></span></div>
 </form></div>
 <div class="ov" id="onbv" role="dialog" aria-modal="true" aria-labelledby="onbvt"><form class="dlg onbdlg" id="onbform" novalidate>
-  <h2 id="onbvt" tabindex="-1">Настрой дневник</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>
+  <div class="dlghead"><h2 id="onbvt" tabindex="-1">Настрой дневник</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="onb_s1" class="onbs1">
     <p class="onbstep"><span>Шаг 1 из 2</span><i aria-hidden="true"><b style="width:50%"></b></i></p>
     <h3 class="onbq">Каким спортом ты занимаешься?</h3>

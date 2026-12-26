@@ -1,0 +1,165 @@
+/* Раздел прогресс. Правила перенесены из main.css; слои base и ovr те же (см. начало main.css). */
+@layer base{
+/* ---------- вес и замеры ---------- */
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:18px}
+@media (max-width:900px){
+.bgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){
+.fade{animation:fadein .3s var(--ease) both}
+}
+.msum{margin:14px 0 0;color:var(--mute)}
+.mdl{white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.mlist{display:grid;gap:2px;margin:-6px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n v d" "b b b";gap:6px 12px;align-items:center;width:100%;min-height:62px;height:auto;padding:10px 12px;border:0;border-radius:var(--r);background:none;text-align:start;line-height:1.3}
+.mrow[aria-current=true]{background:var(--soft)}
+.mrow.zero{color:var(--mute)}
+.mbar{grid-area:b;height:6px;border-radius:var(--r);background:var(--line);overflow:hidden}
+.mrow[aria-current=true] .mbar{background:color-mix(in oklab,var(--line) 70%,var(--card))}
+.mun{margin:10px 12px 4px}
+@media (max-width:380px){
+.mrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n d" "v v" "b b"}
+.mrow .mv{text-align:start;white-space:normal}
+}
+.mnote{margin-top:18px;max-width:80ch}
+#mdetail .back{display:none}
+/* A1-D06: скрытая таблица для экранного диктора — с nowrap таблица растягивается до длины подписи «Рабочие подходы по неделям: …» и на 320 px выходила за экран */
+#mdetail .sr table{white-space:normal}
+.mr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-size:15px}
+.mr .stp input{min-height:40px}
+.mr .stp button{min-height:40px;width:36px}
+@media (max-width:900px){
+.mgrid{grid-template-columns:minmax(0,1fr)}
+#mdetail .back{display:inline-flex}
+}
+@media (max-width:700px){
+#tab-body .fig{min-height:240px!important}
+}
+.mbody{margin:0 0 10px;padding:0 6px 10px;border-bottom:1px solid var(--line)}
+.mbody .body{max-height:300px}
+.ovstale{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.ovimb{padding:8px 12px;border-radius:var(--r);background:color-mix(in oklab,var(--acc) 8%,var(--soft));color:var(--ink)}
+.mmode{margin:0 0 6px}
+.mbleg{margin:-4px 0 12px;text-align:center}
+/* ---------- фото прогресса ---------- */
+.phs{margin-top:18px}
+.phform{display:grid;grid-template-columns:160px minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:12px 0 4px}
+#ph_filter{margin:10px 0 4px}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:8px}
+.phc{margin:0;border-radius:var(--r);overflow:hidden;border:2px solid transparent;background:var(--soft)}
+.phc.on{border-color:var(--acc)}
+.phpick{display:block;width:100%;padding:0;border:0;border-radius:0;min-height:0;height:auto;background:none}
+.phcmp{margin-top:16px}
+.phslide{position:relative;max-width:520px;max-height:70vh;margin:0 auto;border-radius:var(--r);overflow:hidden;background:var(--soft)}
+.phslide .phtop{clip-path:inset(0 0 0 var(--x))}
+.phline{position:absolute;top:0;bottom:0;left:var(--x);width:2px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.3)}
+.phrange{display:block;max-width:520px;margin:10px auto 0}
+@media (max-width:760px){
+.phform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.phform .seg,.phfile,.phform .primary{grid-column:1/-1}
+}
+.ovbal{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+@media (max-width:700px){
+.tscroll:not(.brec>.tscroll) tbody tr:has(td.tact)>:first-child{padding-inline-end:150px!important;min-height:32px;display:flex;align-items:center}
+}
+.stchart svg{width:100%;height:auto;display:block}
+.stchart rect{fill:color-mix(in oklab,var(--acc) 45%,var(--soft))}
+.stchart rect.ok{fill:var(--acc)}
+.stchart rect.none{fill:var(--line)}
+.stchart .goal{stroke:var(--up);stroke-dasharray:3 3;stroke-width:1}
+.nox .bxth,.nox .bxtd{display:none}
+circle.parch{stroke-opacity:.4;fill-opacity:.4}
+.mhint{margin:0 0 16px}
+.mtodo .ovl:first-child{margin-top:0}
+.mtodo .ovstale{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px}
+/* вес: число + изменение за выбранный период */
+.bwpan{margin-top:4px}
+.bwnow{margin:8px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bwnow b span{font:500 15px var(--text);color:var(--mute);letter-spacing:0}
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mcard{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 12px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.mspark{display:block;width:100%;height:56px}
+/* мышца: три числа, понятный пустой график, таблица упражнений с подписями */
+.mstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 4px}
+.mempty{padding:28px 12px;border:1px dashed var(--line);border-radius:var(--r);text-align:center}
+.mext{margin-top:4px;font-size:14.5px}
+.mext .lnk{text-align:start;overflow-wrap:anywhere}
+.pcb{display:inline-block;width:48px;height:6px;border-radius:var(--r);background:var(--soft);margin-inline-end:8px;vertical-align:middle;overflow:hidden}
+.pcb i{display:block;height:100%;background:var(--acc);border-radius:inherit}
+@media (max-width:560px){
+.mstat{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mstat>div:last-child{grid-column:1/-1}
+.pcb{display:none}
+}
+/* подписи-разделы внутри карточек — тот же T4 */
+.mext td{vertical-align:middle}
+.mext .lnk{margin:0;padding:0}
+/* «Сравнить с» / «Рост за»: подпись и переключатели в одну строку */
+.pbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 16px}
+.pbar[hidden]{display:none}
+.pbl{font:600 11px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pbar .chips{margin:0}
+.pbd{display:flex;gap:10px;flex-wrap:wrap}
+.pbd[hidden]{display:none}
+.pbd label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.pbd input{min-height:38px;padding:6px 10px}
+#gper{margin:0 0 12px}
+@media (max-width:700px){
+.pbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+.pbar .chips{flex-wrap:nowrap}
+.pbar .chip{white-space:nowrap}
+.mcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mcard{padding:12px}
+.mspark{height:40px}
+}
+@media (max-width:700px){
+.pbl{white-space:nowrap;flex-shrink:0}
+}
+#gpd{margin-top:10px}
+/* «Рост за» в узкой колонке: кнопки переносятся, а не уезжают за край */
+#gper,#gper .chips{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
+/* при активной программе кнопок пять: ряд не шире колонки (на телефоне flex-shrink:0 из .pbar растягивал его за край) */
+#gper .chips{flex-shrink:1;min-inline-size:0;max-inline-size:100%}
+.pbd{align-items:center}
+.pbdash{color:var(--mute)}
+#mper .chip{white-space:nowrap}
+/* поиск и зал — одним рядом: не больше двух уровней фильтров */
+.frow{display:flex;gap:8px;margin:12px 0}
+.frow input{flex:1 1 auto;min-width:0;margin:0}
+.frow select{flex:0 0 auto;width:auto;max-width:48%;margin:0}
+.frow select[hidden]{display:none}
+/* вывод словами под упражнением */
+.insight{margin:14px 0 4px;padding:14px 16px;border-radius:var(--r);background:var(--soft);border-inline-start:3px solid var(--line)}
+.insight p{margin:0}
+.insight p+p{margin-top:6px}
+.insight .facts{margin:0;padding-inline-start:1.2em}
+.insight .facts li+li{margin-top:2px}
+.insight .facts+p{margin-top:6px}
+.insight>p:first-child{font-weight:600;color:var(--ink)}
+.insight.need{border-inline-start-style:dashed}
+.trk dd.up{color:var(--up)}
+.trk dd.trs{font:500 13px var(--text);color:var(--mute);margin:0}
+.trk dd.trs:empty{display:none}
+.trk .trx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Аудит 7: до и после */
+.bba h3 .note{font:400 14px var(--text)}
+.lgh{margin:14px 8px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.lgh:first-child{margin-top:4px}
+.list .ex.inprog .nm{font-weight:700}
+.sprec{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+@media (max-width:760px){
+.phform .f:has(.seg),.phform #ph_cam{grid-column:1/-1}
+.phform .seg{width:100%}
+.phform .seg button{flex:1}
+}
+.ovsport .spall,.ovsport .spcard{margin-bottom:12px}
+}
+@layer ovr{
+.mtodo .ovbal .ovl{margin-top:18px}
+@media (max-width:700px){
+.tscroll tr.yr{display:block;background:none;border:0;box-shadow:none;padding:0;margin:14px 0 6px}
+}
+.spbars{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.pbd .dwrap{display:inline-grid}
+}

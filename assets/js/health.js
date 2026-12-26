@@ -6,6 +6,7 @@ import {catalogOf} from './muscles.js';
 import {PICKABLE} from './catalog.js';
 import {esc} from './core.js';
 import {touchLocal} from './vault.js';
+import {FAMILIES, resolve, variantsOf} from './exercises.js';
 
 // Виды нагрузки, которые определяем у упражнения
 export const LOADS = {
@@ -56,6 +57,9 @@ const RULES = [
   R(/сведения ног|сведение ног/i, ['hipDeep']),
   R(/махи гирей|прыж|бёрпи|берпи|бег|скакал/i, ['impact']),
   R(/махи гирей/i, ['axial']),
+  R(/болгарск/i, ['kneeDeep', 'hipDeep']),
+  R(/выпады со штангой/i, ['axial', 'iap']),
+  R(/^(?!обратн).*бабочка|жим т-грифа/i, ['chest']),
 ];
 
 export function loadsOf(ex) {
@@ -126,6 +130,23 @@ export function riskyList(ids, extra = []) {
   const names = [...new Set([...PICKABLE.map(c => c.n), ...extra.filter(n => !catalogOf(n))])];
   return names.map(n => ({ex: n, ...assess(n, ids)})).filter(x => x.level)
     .sort((a, b) => (a.level === b.level ? a.ex.localeCompare(b.ex, 'ru') : a.level === 'avoid' ? -1 : 1));
+}
+
+// Замены упражнения без ограничений для выбранных состояний: сначала другие варианты того же движения,
+// потом родственные движения справочника. По одному названию на вариант; пусто — безопасной замены нет.
+export function safeReplacements(ex, ids, limit = 3) {
+  const own = resolve({ex}), out = [], self = catalogOf(ex)?.n || ex;
+  for (const fid of [own.fid, ...(FAMILIES[own.fid]?.subs || [])]) {
+    const names = variantsOf(fid).map(v => v.names.map(catalogOf).find(c => c && PICKABLE.includes(c))?.n)
+      .filter(n => n && n !== self && !out.includes(n) && !assess(n, ids).level);
+    out.push(...new Set(names.slice(0, 2))); // не больше двух на движение, чтобы выбор был разным
+  }
+  return out.slice(0, limit);
+}
+// Упражнения программы с ограничениями: причина и замены. Саму программу не меняет.
+export function programRisks(program, ids) {
+  const names = [...new Set((program?.days || []).flatMap(d => (d.items || []).map(i => i.ex || i.src)).filter(Boolean))];
+  return names.map(ex => ({ex, ...assess(ex, ids)})).filter(x => x.level).map(x => ({...x, swaps: safeReplacements(x.ex, ids)}));
 }
 
 /* ---------- выбор пользователя (только на устройстве) ---------- */

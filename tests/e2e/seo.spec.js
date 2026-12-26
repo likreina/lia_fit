@@ -12,7 +12,8 @@ test.describe('SEO на собранном сайте', () => {
   test('основная версия: sitemap — только три страницы лендинга, robots ссылается на него', async ({request}) => {
     const xml = await (await request.get('/sitemap.xml')).text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
-    expect(locs).toEqual([base, base + '1rm/', base + 'de/', base + 'de/1rm/', base + 'en/', base + 'en/1rm/']);
+    expect(locs).toHaveLength(3);
+    expect(locs).toEqual([base, base + 'de/', base + 'en/']);
     expect(xml).not.toMatch(/app\/|test\/|404|ui\//);
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toMatch(/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m);

@@ -1,4 +1,4 @@
-import {test,expect} from '../fixtures.js';
+import {test,expect,withToken} from '../fixtures.js';
 for(const width of [390,1680]){
   test(`Profile follows the mock columns with spaced tools and no build information at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:900});
@@ -30,7 +30,8 @@ for(const width of [390,1680]){
   });
 }
 
-test('profile describes archived measurements and remembers the target mode on this device',async({page})=>{
+test('profile describes archived measurements and remembers the target mode on this device',async({page,repo})=>{
+  await withToken(page);
   await page.addInitScript(()=>{
     localStorage.setItem('lia_lang','ru');
     localStorage.setItem('lia_onb','later');

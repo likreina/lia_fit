@@ -245,7 +245,7 @@ function renderDraft(resetReviewSource=false) {
   // Сводка по макету: название, объём и зелёная строка, когда у всех упражнений есть пара.
   const per = Math.max(0, ...d.days.map(x => x.items.length));
   $('#pg_sum').textContent = [d.name, `${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')} × ${per} ${plural(per, 'упражнение', 'упражнения', 'упражнений')}`, `${d.weeks} ${plural(d.weeks, 'неделя', 'недели', 'недель')}`].filter(Boolean).join(' · ');
-  $('#pg_ok').hidden = !nItems || ask.length > 0 || getLang() !== 'ru';
+  $('#pg_ok').hidden = !nItems || ask.length > 0;
   $('#pg_ok').textContent = `✓ Все ${nItems} ${plural(nItems, 'упражнение связано', 'упражнения связаны', 'упражнений связаны')} с дневником`;
   $('#pg_more').open = unc > 0 || d.days.length <= 2;
   $('#pg_days').innerHTML = d.days.map((day, di) => `<section class="pgday" data-di="${di}">
@@ -645,7 +645,7 @@ function programPDF(p) {
     brand: 'STREBIVO',
     title: `${kicker} «${p.name}»`,
     kicker, name: p.name,
-    status: getLang() === 'ru' ? (done ? 'Программа завершена' : 'Программа идёт · промежуточный отчёт') : '',
+    status: tr(done ? 'Программа завершена' : 'Программа идёт · промежуточный отчёт'),
     sub: [
       p.coach ? `${tr('Тренер')}: ${p.coach}` : '',
       r.from ? `${dLong(r.from)} — ${dLong(r.to)}` : '',
