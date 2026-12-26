@@ -16,7 +16,7 @@ jobs:
   ios:
     name: Тесты, снимки и IPA
     runs-on: macos-26-intel  # в очереди на arm64 задачи отменялись, не дождавшись машины
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +50,17 @@ jobs:
       - name: Тесты
         working-directory: native-ios
         run: xcodebuild -project Strebivo.xcodeproj -scheme Strebivo -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO test
+      - name: IPA без подписи
+        working-directory: native-ios
+        run: |
+          set -euo pipefail
+          xcodebuild -project Strebivo.xcodeproj -scheme Strebivo -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Strebivo.app Payload/ && zip -qry STREBIVO-unsigned.ipa Payload
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: strebivo-ios-unsigned
+          path: native-ios/STREBIVO-unsigned.ipa
+          if-no-files-found: error
       - name: Снимки экранов
         working-directory: native-ios
         run: |
@@ -70,6 +81,7 @@ jobs:
                 xcrun simctl launch --terminate-running-process "$udid" com.strebivo.ios $demo -screen "$screen"
                 sleep 10
                 xcrun simctl io "$udid" screenshot "screens/$size-$screen-$look.png"
+                echo "$(date -u +%T) $size $screen $look, CPU приложения: $(ps -A -o %cpu=,comm= | awk '/Strebivo.app\/Strebivo$/ {print $1; exit}')%"
               done
             done
           done
@@ -88,15 +100,4 @@ jobs:
         with:
           name: strebivo-ios-screens
           path: native-ios/screens
-          if-no-files-found: error
-      - name: IPA без подписи
-        working-directory: native-ios
-        run: |
-          set -euo pipefail
-          xcodebuild -project Strebivo.xcodeproj -scheme Strebivo -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Strebivo.app Payload/ && zip -qry STREBIVO-unsigned.ipa Payload
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: strebivo-ios-unsigned
-          path: native-ios/STREBIVO-unsigned.ipa
           if-no-files-found: error

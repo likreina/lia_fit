@@ -3,6 +3,11 @@ import SwiftUI
 /// Движение в приложении: заставка с логотипом, появление карточек и новогоднее оформление.
 /// При включённом «Уменьшении движения» в настройках iPhone всё стоит на месте.
 
+enum Motion {
+    /// Снимки экранов на сборке: всё стоит на месте, чтобы кадр был готовым, а симулятор не занят перерисовкой
+    static let frozen = ProcessInfo.processInfo.arguments.contains("-screen")
+}
+
 /// Знак с иконки приложения, нарисованный линиями, чтобы стрелка росла на глазах
 struct LogoStroke: Shape {
     let points: [CGPoint]
@@ -66,8 +71,8 @@ struct Rise: ViewModifier {
     @State private var up = false
     func body(content: Content) -> some View {
         content
-            .opacity(up || still ? 1 : 0)
-            .offset(y: up || still ? 0 : 16)
+            .opacity(up || still || Motion.frozen ? 1 : 0)
+            .offset(y: up || still || Motion.frozen ? 0 : 16)
             .onAppear { withAnimation(.spring(duration: 0.45, bounce: 0.2)) { up = true } }
             .onDisappear { up = false }
     }
@@ -88,7 +93,7 @@ struct Snow: View {
 
     var body: some View {
         if !still {
-            TimelineView(.animation(minimumInterval: 1 / 30)) { context in
+            TimelineView(.animation(minimumInterval: 1 / 24, paused: Motion.frozen)) { context in
                 Canvas { canvas, size in
                     let time = context.date.timeIntervalSinceReferenceDate
                     for i in 0..<34 {
@@ -116,8 +121,8 @@ struct Garland: View {
     private let colors: [Color] = [.action, .ok, Color(light: 0xe0a100, dark: 0xf2c230), Color(light: 0x2b6fd6, dark: 0x5b9bf0)]
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.6)) { context in
-            let step = still ? 0 : Int(context.date.timeIntervalSinceReferenceDate / 0.6)
+        TimelineView(.periodic(from: .now, by: Motion.frozen ? 3600 : 0.6)) { context in
+            let step = still || Motion.frozen ? 0 : Int(context.date.timeIntervalSinceReferenceDate / 0.6)
             Canvas { canvas, size in
                 let count = 12
                 let part = size.width / Double(count)

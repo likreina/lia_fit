@@ -105,7 +105,7 @@ struct Bar: View {
     var body: some View {
         GeometryReader { geometry in
             Capsule().fill(Color.line)
-            Capsule().fill(color).frame(width: geometry.size.width * (filled || still ? min(1, max(0, value)) : 0))
+            Capsule().fill(color).frame(width: geometry.size.width * (filled || still || Motion.frozen ? min(1, max(0, value)) : 0))
                 .animation(.easeOut(duration: 0.4), value: value)
         }
         .onAppear { withAnimation(.easeOut(duration: 0.7).delay(0.15)) { filled = true } }
