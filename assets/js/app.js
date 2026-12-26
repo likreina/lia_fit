@@ -393,6 +393,6 @@ persistence.startDiary(()=>shell.start());
 bindMoreMenus(document);
 // Дневник собрался: boot-fail.js больше не показывает экран ошибки.
 document.documentElement.dataset.booted='1';
-// Жёлтая полоса «Нет сети» (пока только по-русски: переводы EN/DE ждут владельца).
-const offbar=()=>{$('#offbar').hidden=navigator.onLine!==false||getLang()!=='ru'};
+// Жёлтая полоса «Нет сети».
+const offbar=()=>{$('#offbar').hidden=navigator.onLine!==false};
 addEventListener('online',offbar);addEventListener('offline',offbar);offbar();
