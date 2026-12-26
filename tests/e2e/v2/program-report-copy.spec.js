@@ -6,7 +6,7 @@ import {test, expect, withToken} from '../fixtures.js';
 const dates = ['2026-12-02', '2026-12-09'];
 // название из каталога переводится на экране и в отчётах, а в дневнике остаётся русским
 const planned = 'Ягодичный мост со штангой';
-const shown = {ru: planned, en: 'Barbell glute bridge', de: 'Beckenheben mit Langhantel'};
+const shown = {ru: planned, en: 'Barbell hip thrust', de: 'Hip Thrust mit Langhantel'};
 const shownReps = {ru: 'Отжимания от пола', en: 'Floor push-up', de: 'Liegestütz am Boden'};
 const shownLoad = {ru: 'Жим ногами', en: 'Leg press', de: 'Beinpresse'};
 const custom = 'Со штангой';

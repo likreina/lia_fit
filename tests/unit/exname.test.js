@@ -29,3 +29,9 @@ test('незнакомое слово, не упражнение и русски
   assert.equal(exName('Бицепс', 'en'), null);
   assert.equal(exName('Присед', 'ru'), null);
 });
+
+test('«Ягодичный мост» называется так же, как в приложении; мост на полу — Glute Bridge', () => {
+  assert.equal(exName('Ягодичный мост', 'de'), 'Hip Thrust');
+  assert.equal(exName('Ягодичный мост', 'en'), 'Hip thrust');
+  assert.equal(exName('Ягодичный мостик лёжа на полу', 'de'), 'Glute Bridge am Boden');
+});
