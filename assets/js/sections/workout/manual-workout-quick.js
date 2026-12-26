@@ -1,11 +1,12 @@
 import {fmt} from '../../core.js';
+import {exerciseName} from '../../i18n.js';
 import {parseQuick} from '../../quick.js';
 
 // Bind the text and dictation inputs; saving the draft remains the caller's responsibility.
 export function bindManualWorkoutQuick({query:$,browser,names,workoutRow,renum,fillMc,setWt,mcReal,refreshDumbbells,saveDraft}){
   function quickAdd(){const txt=$('#qin').value.trim();if(!txt)return;
     const ok=[],bad=[];
-    for(const x of parseQuick(txt,names())){if(!x.ok){bad.push(x.seg);continue}
+    for(const x of parseQuick(txt,names(),exerciseName)){if(!x.ok){bad.push(x.seg);continue}
       let r=[...$('#rows').children].find(r=>!r.querySelector('.exs').value);
       if(!r){$('#rows').append(workoutRow());renum();r=$('#rows').lastElementChild;fillMc(r)}
       const sel=r.querySelector('.exs'),name=x.ex||x.name.replace(/^./,c=>c.toUpperCase());
