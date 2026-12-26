@@ -21,8 +21,10 @@ test('в сборку попадает только сайт', () => {
 
 test('у всех ссылок на assets в HTML есть одна и та же версия', () => {
   const versions = new Set();
-  for (const f of ['index.html', 'app/index.html']) {
-    const refs = [...read(f).matchAll(/(?:href|src|srcset)="((?:\.\.\/)?assets\/[^"]+)"/g)].map(m => m[1]);
+  // все собранные страницы на любой глубине: /1rm/ — ../assets, /en/1rm/ — ../../assets
+  const pages = ['index.html', 'app/index.html', ...['1rm', 'en/1rm', 'de/1rm'].map(d => d + '/index.html').filter(f => existsSync(join(out, f)))];
+  for (const f of pages) {
+    const refs = [...read(f).matchAll(/(?:href|src|srcset)="((?:\.\.\/)*assets\/[^"]+)"/g)].map(m => m[1]);
     assert.ok(refs.length > 3, f);
     for (const r of refs) {
       const m = r.match(/\?v=([0-9a-f]{10})$/);
