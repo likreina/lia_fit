@@ -1,0 +1,125 @@
+/* Раздел самочувствие. Правила перенесены из main.css; слои base и ovr те же (см. начало main.css). */
+@layer base{
+.cyc{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin:4px 0 0}
+.cyline{margin:0 0 10px;padding:8px 12px;border-radius:var(--r);background:color-mix(in oklab,var(--plum) 12%,var(--soft))}
+.disc{line-height:1.5}
+/* ---------- цикл ---------- */
+.cynow .kl{margin:0;color:var(--mute);font-size:13px}
+.cyh{font-size:26px;margin:4px 0 8px;text-transform:none}
+.cyh::first-letter{text-transform:uppercase}
+.cyfacts{list-style:none;padding:0;margin:12px 0}
+.cyfacts b{text-align:end}
+.cyacts{align-items:center}
+.cydate{margin:0;width:auto}
+.cydate input{width:auto}
+.cycalh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cycalg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cywd{text-align:center;font-size:12px;color:var(--mute);padding:4px 0}
+.cyd{position:relative;min-height:42px;padding:0;border-radius:var(--r);font-size:14px;justify-content:center;background:transparent;border-color:transparent}
+.cyd.td{border-color:var(--ink)}
+.cyd[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.cyd.period{background:light-dark(#e11d48,#fb7185);color:#fff;font-weight:700}
+.cyd.pred{background:light-dark(#ffe4e6,#4c0519);color:light-dark(#9f1239,#fecdd3);border:1px dashed light-dark(#e11d48,#fb7185)}
+.cyd.fertile{background:light-dark(#ede9fe,#2e1065);color:light-dark(#5b21b6,#ddd6fe)}
+.cyd.ovul{background:var(--plum);color:#fff;font-weight:700}
+.cyleg{margin-top:10px}
+.cyleg i{border-radius:4px}
+.cyleg .cp{background:light-dark(#e11d48,#fb7185)}
+.cyleg .cpp{background:light-dark(#ffe4e6,#4c0519);outline:1px dashed light-dark(#e11d48,#fb7185)}
+.cyleg .cf{background:light-dark(#ede9fe,#2e1065)}
+.cyleg .co{background:var(--plum)}
+.cyday{margin-bottom:16px}
+.cydgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.cyday .chips{flex-wrap:wrap}
+.cyhist{list-style:none;padding:0;margin:0}
+.cyset{display:grid;gap:12px;align-content:start}
+@media (max-width:800px){
+.cydgrid{grid-template-columns:minmax(0,1fr)}
+}
+.sptoday{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.spchk{width:100%;justify-content:flex-start;gap:12px;min-height:56px;padding:8px 12px;text-align:start;line-height:1.3}
+.spchk[aria-pressed=true]{border-color:color-mix(in oklab,var(--acc) 50%,var(--line))}
+.spchk[aria-pressed=true] .box{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.spform h3,.spform .wfull{grid-column:1/-1}
+.splist{list-style:none;padding:0;margin:0}
+.splist li>div{flex:1 1 240px}
+.splist small{display:block}
+.splist li.over{opacity:.6}
+.sp7{font-size:13px;color:var(--mute)}
+/* ---------- здоровье ---------- */
+.hlgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+.hlopts{display:grid;gap:2px}
+.hlopt{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:var(--r);cursor:pointer;line-height:1.35}
+@media (hover:hover){
+.hlopt:hover{background:var(--soft)}
+}
+#hl_res>.panel{margin-bottom:12px}
+.hlwhy{font-size:14px;line-height:1.5}
+.hlxs{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.hlx{padding:6px 10px;border-radius:var(--r);font-size:14px;line-height:1.3;max-width:100%}
+.hlx.avoid{background:color-mix(in oklab,var(--down) 12%,var(--card));border:1px solid color-mix(in oklab,var(--down) 30%,transparent)}
+.hlx.care{background:color-mix(in oklab,#f59e0b 12%,var(--card));border:1px solid color-mix(in oklab,#f59e0b 30%,transparent)}
+@media (max-width:900px){
+.hlgrid{grid-template-columns:minmax(0,1fr)}
+}
+#tab-cycle .mhead,#tab-supps .mhead,#tab-health .mhead{margin-bottom:14px}
+.cytrain{margin:14px 0;padding:14px 16px;border-radius:var(--r);background:var(--soft);border-inline-start:4px solid var(--acc)}
+.cytrain.cy-push{border-color:var(--acc)}
+.cyline{border-inline-start:3px solid var(--acc);padding-inline-start:10px}
+/* цикл: самочувствие на «Сегодня», таблица в «Прогрессе» */
+.cyline p{margin:0}
+.cylr{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px!important}
+.cymq{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cymq .chip{min-height:36px}
+.cysaved{min-height:1.4em;margin:8px 0 0;color:var(--muted,#666);font-size:14px}
+.gcyc table.cyload{width:100%;border-collapse:collapse;margin:8px 0 16px}
+.cyload caption{text-align:left;font-weight:600;padding:8px 0}
+.cyload th,.cyload td{overflow-wrap:anywhere;padding:6px 8px 6px 0;border-bottom:1px solid var(--line,#e5e5e5);text-align:left;font-weight:400}
+.cyload .n{text-align:right;font-variant-numeric:tabular-nums}
+.cybar{display:inline-block;height:8px;width:calc(var(--v)*64px);background:currentColor;opacity:.6;vertical-align:middle;margin-right:8px}
+.trmood{margin:8px 0 0}
+}
+@layer ovr{
+.cyd.period{background:var(--acc);color:var(--on-acc);font-weight:600}
+.cyd.pred{background:transparent;color:var(--ink);border:1px dashed var(--acc)}
+.cyd.fertile{background:var(--soft);color:var(--ink)}
+.cyd.ovul{background:var(--ink);color:var(--bg);font-weight:600}
+.cyd.td{box-shadow:inset 0 0 0 1px var(--ink)}
+.cyd.ovul.td,.cyd.period.td{box-shadow:inset 0 0 0 2px var(--bg)}
+.cyleg i{width:14px;height:14px;border-radius:2px}
+.cyleg .cp{background:var(--acc)}
+.cyleg .cpp{background:transparent;outline:0;border:1px dashed var(--acc)}
+.cyleg .cf{background:var(--soft);border:1px solid var(--line)}
+.cyleg .co{background:var(--ink)}
+.wmood.panel{padding:16px}
+@media (max-width:360px){
+.wmood .wmoods{margin-inline:-8px}
+}
+.wmood #wmh{margin:0 0 8px;font:700 16px/1.4 var(--text);letter-spacing:normal}
+.wmoods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:2px;border-radius:var(--rl);background:var(--seg-track)}
+.wmoods button[aria-pressed="true"]{background:var(--seg-on);color:var(--ink);font-weight:600}
+.wsc .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.wmood dialog{box-sizing:border-box;max-width:100%;width:480px;max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.wmood dialog::backdrop{background:rgb(0 0 0/.5)}
+.wmood dialog h2{font:700 20px/1.3 var(--text);letter-spacing:normal;margin:0}
+.wmood .wsc{display:grid;gap:8px;margin-top:8px}
+.wmood .wsc>span{font:500 14px/1.4 var(--text);color:var(--mute)}
+.wmood .wsc .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px;border-radius:var(--r);background:var(--line)}
+.wmood .wsc .chip{min-height:44px;min-width:0;padding:4px;border-color:transparent;border-radius:var(--r);background:none;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.wmood .wsc .chip[aria-pressed="true"]{border-color:var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.well-actions{display:grid;gap:8px;margin-top:16px}
+@media (max-width:767px){
+.wmood dialog{margin:auto 0 0;width:100%;border-radius:16px 16px 0 0}
+}
+.wmdots li{aspect-ratio:1;border-radius:4px;background:var(--card2);border:1px solid var(--line)}
+.wmdots .wm4{background:var(--ok);border-color:transparent}
+.wmdots .wm3{background:color-mix(in srgb,var(--ok) 55%,var(--card));border-color:transparent}
+.wmdots .wm2{background:color-mix(in srgb,var(--mute) 45%,var(--card));border-color:transparent}
+.wmdots .wm1{background:var(--err);border-color:transparent}
+.swl{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.cyday [data-cysym]{min-height:36px}
+.cysaved:not(:empty){color:var(--ok);font-weight:600}
+.cysaved:not(:empty)::before{content:"✓ "}
+.cysg{margin:0 0 8px}
+.cysg>.note{display:block;margin:0 0 4px;font-size:13px}
+}

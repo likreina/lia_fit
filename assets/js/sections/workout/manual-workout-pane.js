@@ -1,5 +1,5 @@
-import {fmt,num,wtOf} from '../core.js';
-import {catalogOf} from '../muscles.js';
+import {fmt,num,wtOf} from '../../core.js';
+import {catalogOf} from '../../muscles.js';
 
 // Bind only the manual form pane and keep the delegated listener order.
 // The app owns draft and save policies and supplies a callback for each.

@@ -1018,3 +1018,8 @@ html[data-tab=progress] #bento { gap:var(--s2); }
   #tab-program #pg_body .ux08-next .ux08-actions > :is(.pgskipb,.pglinkd) { inline-size:100%; margin:0; text-align:center; }
   #tab-program #pg_body .ux08-next .ux08-actions > .pglinkd[open] { grid-column:1/-1; }
 }
+
+/* Полоса «Демо» и «Тестовая версия»: в тёмной теме тёмная плашка, как таймер отдыха в макете, а не белая. */
+.demobar { background:var(--short-bg); color:var(--short-ink); }
+.demobar p { color:light-dark(var(--line),var(--mute)); }
+.demobar p b { color:var(--short-ink); }

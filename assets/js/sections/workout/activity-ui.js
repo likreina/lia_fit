@@ -1,12 +1,12 @@
-import {sportScheduleEntries} from './sport-schedule.js';
+import {sportScheduleEntries} from '../../sport-schedule.js';
 // Шаги за день и «другие» тренировки (кардио, йога, плавание…) со справочником.
 // Хранятся в анкете data.json (profile.steps, profile.acts) отдельными операциями stp / aup / adel.
-import {esc, fmt, num, dLong, dShort} from './core.js';
-import {getLang,locale,t,tr} from './i18n.js';
-import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from './session.js';
-import {saveFromHeader} from './v2/full-form-header.js';
-import {INTERVAL_DEFAULTS, bindIntervalTimer} from './v2/interval-timer.js';
-import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from './v2/journal-units.js';
+import {esc, fmt, num, dLong, dShort} from '../../core.js';
+import {getLang,locale,t,tr} from '../../i18n.js';
+import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from '../../session.js';
+import {saveFromHeader} from '../../v2/full-form-header.js';
+import {INTERVAL_DEFAULTS, bindIntervalTimer} from './interval-timer.js';
+import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from '../../v2/journal-units.js';
 
 let C = null, aEdit = null, stepsAll = false, kgShown;
 const $ = s => document.querySelector(s);
@@ -208,7 +208,7 @@ function renderBlk(a = {}) {
     const L = (a.blocks || []).length ? a.blocks : [{kind: 'intervals', label: 'Бег'}, {kind: 'sets', label: 'Силовые'}];
     h = `<fieldset class="ablk"><legend>Блоки тренировки</legend><ol class="amix" id="a_segs">${L.map(mixRow).join('')}</ol>
       <button type="button" class="link" data-mixadd>+ Блок</button><p class="note" id="a_pace" aria-live="polite"></p></fieldset>`;
-  } else if (k === 'hiit' && getLang() === 'ru') {
+  } else if (k === 'hiit') {
     h = hiitFields(a.blocks || []);
   } else if (WOD_KINDS.includes(k)) {
     const r = b?.kind === 'rounds' ? b : {mode: 'amrap'};
@@ -241,7 +241,7 @@ function wodFields(m, r = {}) {
 // Новых полей в записи нет: те же блоки rounds (task — упражнения через запятую) и holds.
 let hiitKeep = [];
 const secVal = s => s < 60 ? String(s) : mmss(s);
-const unitFld = (lab, id, val) => `<label class="f">${lab}<span class="funit"><input id="${id}" inputmode="numeric" autocomplete="off" value="${val}"><i aria-hidden="true">с</i></span></label>`;
+const unitFld = (lab, id, val) => `<label class="f">${lab}<span class="funit"><input id="${id}" inputmode="numeric" autocomplete="off" value="${val}"><i aria-hidden="true">${getLang() === 'ru' ? 'с' : 's'}</i></span></label>`;
 const exRow = (name = '') => `<div class="aseg ahx"><label class="f">Упражнение<input class="a_xn" maxlength="60" value="${esc(name)}" placeholder="Берпи"></label><button type="button" class="ghost sm" data-hdel aria-label="Убрать упражнение">✕</button></div>`;
 const hiitHold = x => holdRow(x).replace('data-segdel', 'data-hdel');
 function hiitFields(blocks) {
@@ -378,7 +378,7 @@ function sumBlk() {
   if (k0 === 'mixed') { out.textContent = `${c.blocks.length} ${c.blocks.length === 1 ? 'блок' : c.blocks.length < 5 ? 'блока' : 'блоков'} · итого ${fmtDur(t.dur, sp)}`; return; }
   if (WOD_KINDS.includes(k0)) {
     const r = c.blocks[0];
-    out.textContent = r.mode ? wodText(r) : r.kind === 'rounds' ? `${r.n} × ${mmss(r.work)}${r.rest ? `, отдых ${mmss(r.rest)}` : ''}` : '';
+    out.textContent = r.mode ? wodText(r) : r.kind === 'rounds' ? `${r.n} × ${mmss(r.work)}${r.rest ? `, ${tr('отдых')} ${mmss(r.rest)}` : ''}` : '';
     return;
   }
   out.textContent = segSport(sp) ? [t.m ? `Итого ${fmtDist(t.m, sp)}` : '', t.dur ? `за ${mmss(t.dur)}` : '', t.pace ? `темп ${mmss(t.pace)} ${sp === 'swim' ? 'на 100 м' : 'мин/км'}` : ''].filter(Boolean).join(' · ')
