@@ -186,3 +186,45 @@ test('пока таблицы ролей в базе нет, вход идёт �
   await expect(page.locator('#syncSettings')).toBeVisible();
   await expect(page.locator('#profroles')).toBeHidden();
 });
+
+test('профиль сообщества: по умолчанию скрыт, сохраняется и показывает, как его видят', async ({page, repo, errors}) => {
+  await supabase(page);
+  let saved = null;
+  await page.route('https://*.supabase.co/rest/v1/community_profiles**', r => {
+    if (r.request().method() === 'GET') return r.fulfill({json: saved ? [saved] : []});
+    saved = r.request().postDataJSON();
+    return r.fulfill({status: 201});
+  });
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await page.locator('#profcom').click();
+  await expect(page.locator('#cpvisible')).not.toBeChecked();
+  await page.locator('#cpsave').click();
+  await expect(page.locator('#cpnickhint')).toHaveText('Имя — от 3 знаков.');
+  await expect(page.locator('#cpnickhint')).toBeInViewport();
+  await expect(page.locator('#cpnick')).toBeFocused();
+  await expect(page.locator('#cpnick')).toBeInViewport();
+  await page.locator('#cplook').click();
+  await page.locator('#cplook').click();
+  await expect(page.locator('#cpnickhint')).toHaveText('От 3 до 24 знаков');
+  await page.locator('#cpnick').fill('Sam');
+  await page.locator('#cpcity').fill('Testville');
+  await page.locator('#cpsports').getByText('Бег').click();
+  await page.locator('#cpfile').setInputFiles('tests/fixtures/ocr-camera.jpg');
+  await expect(page.locator('#cpphoto')).toBeVisible();
+  await page.locator('#cplook').click();
+  await expect(page.locator('#cpvnick')).toHaveText('Sam');
+  await expect(page.locator('#cpvmeta')).toHaveText('Testville · Спортсмен');
+  await expect(page.locator('#cpvhidden')).toBeVisible();
+  await page.locator('#cplook').click();
+  await page.locator('#cpsave').click();
+  await expect(page.locator('#cpv')).toBeHidden();
+  expect(saved).toMatchObject({nick: 'Sam', sports: ['run'], visible: false});
+  expect(saved.photo).toMatch(/^data:image\/jpeg;base64,/);
+  await page.locator('#profcom').click();
+  await expect(page.locator('#cpcity')).toHaveValue('Testville');
+});
