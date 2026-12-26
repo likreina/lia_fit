@@ -153,6 +153,7 @@ test.describe('лендинг на других языках', () => {
       const text = () => p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); return m.innerText.replace(/\s+/g, ' ').trim(); });
       await p.goto('/?home');
       await expect(p.locator('html')).toHaveAttribute('lang', lang);
+      await expect(p.locator('h1')).toHaveText(h1); // перевод применился: под нагрузкой одной паузы мало
       await p.waitForTimeout(200);
       const live = await text();
       await p.goto(`/${lang}/`);
