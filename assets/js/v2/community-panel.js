@@ -24,6 +24,14 @@ async function avatar(file) {
 export function createCommunityPanel({query: $, tr, openOv, closeOv, community, roles}) {
   let photo = '', myRoles = [], busy = false, ready = false;
   const say = text => { $('#cpmsg').textContent = text ? tr(text) : ''; };
+  // под полем имени: подсказка, а после отказа — сама ошибка на её месте
+  const nickHint = error => {
+    const el = $('#cpnickhint');
+    el.textContent = tr(error || 'От 3 до 24 знаков');
+    el.classList.toggle('flag', !!error);
+    el.setAttribute('role', error ? 'alert' : 'note');
+    $('#cpnick').setAttribute('aria-invalid', String(!!error));
+  };
   const chip = (group, id, name, on) => `<button type="button" class="chip" data-cp${group}="${id}" aria-pressed="${on}">${tr(name)}</button>`;
   const picked = group => [...document.querySelectorAll(`[data-cp${group}][aria-pressed=true]`)].map(b => b.getAttribute(`data-cp${group}`));
 
@@ -46,7 +54,7 @@ export function createCommunityPanel({query: $, tr, openOv, closeOv, community, 
     exp: picked('exp')[0] ?? '', sports: picked('sport'), photo, visible: $('#cpvisible').checked});
 
   function view(on) {
-    say('');
+    say(''); nickHint();
     $('#cpedit').hidden = on; $('#cpview').hidden = !on;
     $('#cpsave').hidden = on; $('#cplook').textContent = tr(on ? 'Вернуться к правке' : 'Как меня видят');
     if (!on) return;
@@ -63,11 +71,11 @@ export function createCommunityPanel({query: $, tr, openOv, closeOv, community, 
 
   async function run(fn) {
     if (busy) return;
-    busy = true; say(''); $('#cpsave').disabled = true;
+    busy = true; say(''); nickHint(); $('#cpsave').disabled = true;
     try { await fn(); } catch (e) {
-      say(ERRORS[e.code] || explain(e, true));
-      // ошибка внизу длинной формы: показываем поле, которое надо поправить
-      if (e.code === 'short_nick' || e.code === 'nick_taken') { const f = $('#cpnick'); f.focus({preventScroll: true}); f.scrollIntoView({block: 'center'}); }
+      // ошибку имени внизу длинной формы не видно: она встаёт под самим полем
+      if (e.code === 'short_nick' || e.code === 'nick_taken') { const f = $('#cpnick'); nickHint(ERRORS[e.code]); f.focus({preventScroll: true}); f.scrollIntoView({block: 'center'}); }
+      else say(ERRORS[e.code] || explain(e, true));
     }
     finally { busy = false; $('#cpsave').disabled = !ready; }
   }
@@ -94,6 +102,7 @@ export function createCommunityPanel({query: $, tr, openOv, closeOv, community, 
       if (b.dataset.cpexp) for (const x of document.querySelectorAll('[data-cpexp]')) x.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-pressed', String(on));
     });
+    $('#cpnick').oninput = () => nickHint();
     $('#cpfile').onchange = e => {
       const [file] = e.target.files;
       e.target.value = '';

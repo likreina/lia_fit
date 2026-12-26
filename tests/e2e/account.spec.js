@@ -204,12 +204,13 @@ test('профиль сообщества: по умолчанию скрыт, �
   await page.locator('#profcom').click();
   await expect(page.locator('#cpvisible')).not.toBeChecked();
   await page.locator('#cpsave').click();
-  await expect(page.locator('#cpmsg')).toHaveText('Имя — от 3 знаков.');
+  await expect(page.locator('#cpnickhint')).toHaveText('Имя — от 3 знаков.');
+  await expect(page.locator('#cpnickhint')).toBeInViewport();
   await expect(page.locator('#cpnick')).toBeFocused();
   await expect(page.locator('#cpnick')).toBeInViewport();
   await page.locator('#cplook').click();
-  await expect(page.locator('#cpmsg')).toHaveText('');
   await page.locator('#cplook').click();
+  await expect(page.locator('#cpnickhint')).toHaveText('От 3 до 24 знаков');
   await page.locator('#cpnick').fill('Sam');
   await page.locator('#cpcity').fill('Testville');
   await page.locator('#cpsports').getByText('Бег').click();
