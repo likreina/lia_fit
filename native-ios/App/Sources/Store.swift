@@ -147,6 +147,9 @@ final class Store {
 
     func removeFood(_ id: String) { apply("removeFood", ["id": id]) }
 
+    /// Вода за сегодня (кнопки на «Сегодня»), независимо от дня, открытого в «Питании»
+    func addWaterToday(_ ml: Int) { apply("setWater", ["date": Store.day(), "ml": (today?.water.ml ?? 0) + ml]) }
+
     func setWater(_ ml: Int) { apply("setWater", ["date": foodDate, "ml": ml]) }
 
     /// Поля — как ввёл человек («61,4»), разбор чисел делают расчёты сайта.

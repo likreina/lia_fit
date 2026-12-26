@@ -11,6 +11,9 @@ targets:
     sources:
       - path: App/Sources
       - path: App/Assets.xcassets
+      - path: App/Fonts
+        excludes: ['*.txt']
+        buildPhase: resources
       - path: App/Resources/core.js
         buildPhase: resources
     settings:
@@ -30,6 +33,7 @@ targets:
         CFBundleDevelopmentRegion: ru
         CFBundleLocalizations: [ru]
         UILaunchScreen: {}
+        UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
   StrebivoTests:
     type: bundle.unit-test

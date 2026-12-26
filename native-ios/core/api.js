@@ -1,6 +1,8 @@
 // Мост к расчётам сайта для приложения iPhone. Интерфейс там свой (SwiftUI), а формулы — те же самые модули:
 // второй реализации расчётов нет (AGENTS.md). Все входы и выходы — строки JSON, DOM и сети здесь нет.
-import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf} from '../../assets/js/core.js';
+import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf, prsOf, prTxt, plural} from '../../assets/js/core.js';
+import {todayWeek} from '../../assets/js/today-summary.js';
+import {weekStart, fmtTon} from '../../assets/js/muscles.js';
 import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults} from '../../assets/js/program.js';
 import {liveItems} from '../../assets/js/live-core.js';
 import {sameExerciseName} from '../../assets/js/exercises.js';
@@ -8,7 +10,7 @@ import {CATALOG} from '../../assets/js/catalog.js';
 import {newWorkoutItem} from '../../assets/js/workout-patch.js';
 import {readBackup} from '../../assets/js/backup-restore.js';
 import {demoData} from '../../assets/js/demo.js';
-import {FOODS, MEALS, dayTotals, entryTotals, weightChange} from '../../assets/js/nutrition.js';
+import {FOODS, MEALS, dayTotals, entryTotals, weightChange, waterNorm} from '../../assets/js/nutrition.js';
 import {createNutritionContext} from '../../assets/js/v2/nutrition-context.js';
 import {SUPABASE, TURNSTILE_SITEKEY} from '../../assets/js/supabase-config.js';
 
@@ -33,19 +35,62 @@ function itemText(it) {
 }
 const tonnage = items => items.reduce((n, i) => n + (tonOf(i) || 0), 0);
 
+const at = d => new Date(d + 'T12:00:00Z');
+const plus = (d, n) => new Date(at(d).getTime() + n * 864e5).toISOString().slice(0, 10);
+const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+// «21–27 декабря» или «28 декабря – 3 января»
+function weekTitle(from) {
+  const a = at(from), b = at(plus(from, 6));
+  return a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}`
+    : `${a.getUTCDate()} ${MONTHS[a.getUTCMonth()]} – ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}`;
+}
+const duration = m => (m >= 60 ? `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ''}` : `${m} мин`);
+const count = (n, one, few, many) => `${n} ${plural(n, one, few, many)}`;
+
+// Неделя «Сегодня» — та же сводка, что на сайте (today-summary.js): цель, объём, время, рекорды
+function weekSummary(data, W, date) {
+  const from = weekStart(date), to = plus(from, 6);
+  const records = W.filter(w => w.date >= from && w.date <= date).flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const week = todayWeek(data.workouts, data.profile || {}, 'all', from, date, records, tonOf);
+  const hi = week.highlight;
+  return {range: weekTitle(from), n: week.recap.n, goal: week.goal || null, volume: week.volume, time: week.time,
+    records: week.records, highlight: hi ? `${hi.ex} · ${prTxt(hi)}` : null};
+}
+
 export function today(data, {today: date}) {
   const W = live(data.workouts), p = activeProgram(data), next = p && nextSlot(p), done = p && doneSet(p);
-  const last = [...W].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const sorted = [...W].sort((a, b) => a.date.localeCompare(b.date));
+  const last = sorted.at(-1), todays = sorted.filter(w => w.date === date).map(journalRow);
+  let planned = null;
+  if (next) {
+    const day = p.days[next.d], items = planWorkout(p, next, W, lastGym(W), {today: date});
+    planned = {w: next.w, d: next.d, title: `Неделя ${next.w} · ${dayName(p, next.d)}`, day: dayName(p, next.d),
+      exercises: day.items.map((it, i) => {
+        const weight = items[i]?.w > 0 ? items[i].w : items[i]?.advice;
+        const advice = [weight > 0 ? `${fmt(weight)} кг` : null, it.note].filter(Boolean).join(' · ');
+        return {name: items[i]?.ex || it.ex || it.src, plan: String(planAt(it, next.w).raw || '').replace(/(\d)\s*[×xх]\s*(\d)/g, '$1 × $2'), advice};
+      })};
+  }
   return {
-    date: dLong(date),
+    date: dLong(date), dayTitle: `${cap(WEEKDAYS[at(date).getUTCDay()])}, ${at(date).getUTCDate()} ${MONTHS[at(date).getUTCMonth()]}`,
     program: p ? {
-      id: p.id, name: p.name, progress: progressOf(p),
-      next: next ? {w: next.w, d: next.d, title: `Неделя ${next.w} · ${dayName(p, next.d)}`, exercises: p.days[next.d].items.map(it => ({name: it.ex || it.src, plan: planAt(it, next.w).raw || ''}))} : null,
+      id: p.id, name: p.name, progress: progressOf(p), week: next?.w || null, weeks: Math.max(...slots(p).map(s => s.w)),
+      next: planned,
       slots: slots(p).map(s => ({w: s.w, d: s.d, title: `Неделя ${s.w} · ${dayName(p, s.d)}`, done: done.has(slotKey(s.w, s.d))})),
     } : null,
+    week: weekSummary(data, W, date),
+    doneToday: todays.length ? todays.map(r => [r.minutes ? duration(r.minutes) : null, count(r.items.length, 'упражнение', 'упражнения', 'упражнений'),
+      r.tonnage ? fmtTon(r.tonnage) : null].filter(Boolean).join(' · ')) : [],
+    water: {ml: data.water?.[date] || 0, norm: waterNorm(num(data.profile?.w) || lastWeight(data, date), todays.length > 0)},
+    meals: food(data, {date}),
     last: last ? journalRow(last) : null,
   };
 }
+const lastWeight = (data, date) => (data.body || []).filter(m => m.w > 0 && m.date <= date).sort((a, b) => b.date.localeCompare(a.date))[0]?.w || null;
 
 function hintText(it) {
   if (!it.prev) return '';
@@ -128,13 +173,26 @@ export function finish(data, {session, minutes}) {
 }
 
 function journalRow(w) {
-  const t = tonnage(w.items || []);
-  return {id: w.id, date: w.date, title: dLong(w.date), gym: w.gym || '', minutes: w.dur || (w.sec ? Math.round(w.sec / 60) : null),
-    tonnage: Math.round(t), items: (w.items || []).map((i, k) => ({key: `${w.id}:${k}`, ex: i.ex, text: itemText(i)}))};
+  const t = tonnage(w.items || []), minutes = w.dur || (w.sec ? Math.round(w.sec / 60) : null), from = weekStart(w.date);
+  const n = (w.items || []).length;
+  return {id: w.id, date: w.date, title: dLong(w.date), gym: w.gym || '', minutes,
+    tonnage: Math.round(t), weekday: WD[at(w.date).getUTCDay()], day: at(w.date).getUTCDate(), week: from, weekTitle: weekTitle(from),
+    note: [count(n, 'упражнение', 'упражнения', 'упражнений'), minutes ? duration(minutes) : null, t > 0 ? fmtTon(t) : null].filter(Boolean).join(' · '),
+    items: (w.items || []).map((i, k) => ({key: `${w.id}:${k}`, ex: i.ex, text: itemText(i)}))};
 }
 
 export function journal(data) {
-  return [...live(data.workouts)].sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id))).map(journalRow);
+  const rows = [...live(data.workouts)].sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id))).map(journalRow);
+  const weeks = new Map();
+  for (const r of rows) {
+    const v = weeks.get(r.week) || {n: 0, min: 0};
+    v.n++; v.min += r.minutes || 0;
+    weeks.set(r.week, v);
+  }
+  return rows.map(r => {
+    const v = weeks.get(r.week);
+    return {...r, weekNote: [count(v.n, 'тренировка', 'тренировки', 'тренировок'), v.min ? duration(v.min) : null].filter(Boolean).join(' · ')};
+  });
 }
 
 export const remove = (data, {id}) => ({data: applyOps(data, [{t: 'del', id}])});

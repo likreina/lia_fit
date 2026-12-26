@@ -14,12 +14,12 @@ struct SettingsView: View {
             Page {
                 if store.isDemo { DemoBanner() }
                 Card {
-                    Text("Отдых между подходами").font(.headline)
+                    Text("Отдых между подходами").font(.inter(17, .semibold))
                     Stepper("\(rest.seconds) с", value: $rest.seconds, in: 15...600, step: 15)
                 }
                 Card {
-                    Text("Дневник").font(.headline)
-                    Text("Копия того же формата, что на сайте.").font(.footnote).foregroundStyle(Color.mute)
+                    Text("Дневник").font(.inter(17, .semibold))
+                    Text("Копия того же формата, что на сайте.").font(.inter(13)).foregroundStyle(Color.mute)
                     if let backup {
                         ShareLink(item: backup) { Text("Отправить файл копии") }.buttonStyle(PrimaryButton())
                     } else {
@@ -28,12 +28,12 @@ struct SettingsView: View {
                     Button("Загрузить копию") { confirming = true }.buttonStyle(SecondaryButton())
                 }
                 Card {
-                    Text("Аккаунт").font(.headline)
-                    Text(account.email ?? "").font(.footnote).foregroundStyle(Color.mute)
+                    Text("Аккаунт").font(.inter(17, .semibold))
+                    Text(account.email ?? "").font(.inter(13)).foregroundStyle(Color.mute)
                     Button("Выйти") { account.signOut() }.buttonStyle(SecondaryButton())
                 }
                 Text("Версия \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
-                    .font(.footnote).foregroundStyle(Color.mute)
+                    .font(.inter(13)).foregroundStyle(Color.mute)
             }
             .navigationTitle("Настройки")
             .onDisappear { backup = nil }

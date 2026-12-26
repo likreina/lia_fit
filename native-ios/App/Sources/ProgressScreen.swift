@@ -7,6 +7,7 @@ struct ProgressScreen: View {
     var body: some View {
         NavigationStack {
             Page {
+                ScreenHeader(caption: "Дневник", title: "Прогресс")
                 if store.isDemo { DemoBanner() }
                 if store.progress.isEmpty {
                     Card { Text("Прогресс появится после первых тренировок.").foregroundStyle(Color.mute) }
@@ -16,18 +17,18 @@ struct ProgressScreen: View {
                         NavigationLink { ExerciseProgress(row: row) } label: {
                             Card {
                                 HStack {
-                                    Text(row.name).font(.headline).multilineTextAlignment(.leading)
+                                    Text(row.name).font(.inter(17, .semibold)).multilineTextAlignment(.leading)
                                     Spacer()
                                     if let change = row.change { Change(value: change) }
                                 }
-                                Text(row.last).font(.subheadline).foregroundStyle(Color.mute).monospacedDigit()
+                                Text(row.last).font(.inter(14)).foregroundStyle(Color.mute).monospacedDigit()
                             }
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
-            .navigationTitle("Прогресс")
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -36,7 +37,7 @@ struct Change: View {
     let value: Int
     var body: some View {
         Text(value > 0 ? "+\(value) %" : "\(value) %")
-            .font(.subheadline.bold()).monospacedDigit()
+            .font(.inter(14, .semibold)).monospacedDigit()
             .foregroundStyle(value > 0 ? Color.ok : Color.mute)
     }
 }
@@ -57,7 +58,7 @@ struct ExerciseProgress: View {
             }
             if !row.points.isEmpty {
                 Card {
-                    Text(row.metric).font(.footnote).foregroundStyle(Color.mute)
+                    Text(row.metric).font(.inter(13)).foregroundStyle(Color.mute)
                     Chart(row.points, id: \.self) { point in
                         LineMark(x: .value("Дата", date(point.date)), y: .value(row.metric, point.value))
                         PointMark(x: .value("Дата", date(point.date)), y: .value(row.metric, point.value))

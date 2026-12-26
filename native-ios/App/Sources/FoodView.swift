@@ -8,12 +8,13 @@ struct FoodView: View {
     var body: some View {
         NavigationStack {
             Page {
+                ScreenHeader(caption: "Дневник", title: "Питание")
                 if store.isDemo { DemoBanner() }
                 DaySwitcher()
                 if let day = store.food {
                     Card {
                         HStack(alignment: .firstTextBaseline) {
-                            Text("\(day.totals.kcal)").font(.largeTitle.bold()).monospacedDigit()
+                            Text("\(day.totals.kcal)").font(.inter(28, .bold)).monospacedDigit()
                             Text(day.target.map { "из \($0.kcal) ккал" } ?? "ккал").foregroundStyle(Color.mute)
                         }
                         if let target = day.target {
@@ -27,16 +28,16 @@ struct FoodView: View {
                         }
                         if day.target == nil {
                             Text("Норма появится, когда в дневнике будет вес: добавь замер в «Профиле».")
-                                .font(.footnote).foregroundStyle(Color.mute)
+                                .font(.inter(13)).foregroundStyle(Color.mute)
                         }
                         if day.totals.unknown > 0 {
-                            Text("У записей без БЖУ в сумме учтены только калории.").font(.footnote).foregroundStyle(Color.mute)
+                            Text("У записей без БЖУ в сумме учтены только калории.").font(.inter(13)).foregroundStyle(Color.mute)
                         }
                     }
                     ForEach(day.meals) { meal in
                         Card {
                             HStack {
-                                Text(meal.title).font(.headline)
+                                Text(meal.title).font(.inter(17, .semibold))
                                 Spacer()
                                 if meal.kcal > 0 { Text("\(meal.kcal) ккал").foregroundStyle(Color.mute).monospacedDigit() }
                             }
@@ -44,7 +45,7 @@ struct FoodView: View {
                                 HStack(alignment: .firstTextBaseline) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.name)
-                                        Text(item.text).font(.footnote).foregroundStyle(Color.mute)
+                                        Text(item.text).font(.inter(13)).foregroundStyle(Color.mute)
                                     }
                                     Spacer(minLength: 8)
                                     Text("\(item.kcal)").monospacedDigit()
@@ -54,14 +55,14 @@ struct FoodView: View {
                                 }
                             }
                             Button("Добавить") { adding = meal.key }
-                                .font(.subheadline.bold()).foregroundStyle(Color.action)
+                                .font(.inter(14, .semibold)).foregroundStyle(Color.action)
                                 .frame(minHeight: 44)
                         }
                     }
                     Card {
-                        Text("Вода").font(.headline)
+                        Text("Вода").font(.inter(17, .semibold))
                         HStack {
-                            Text("\(day.water) мл").font(.title3.bold()).monospacedDigit()
+                            Text("\(day.water) мл").font(.inter(20, .semibold)).monospacedDigit()
                             Spacer()
                             Button { store.setWater(max(0, day.water - 250)) } label: { Image(systemName: "minus") }
                                 .frame(width: 44, height: 44).accessibilityLabel("Убрать стакан")
@@ -72,7 +73,7 @@ struct FoodView: View {
                     }
                 }
             }
-            .navigationTitle("Питание")
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: Binding(get: { adding.map(MealKey.init) }, set: { adding = $0?.id })) { meal in
                 AddFoodSheet(meal: meal.id)
             }
@@ -88,8 +89,8 @@ private struct Macro: View {
     let target: Int?
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.footnote).foregroundStyle(Color.mute)
-            Text(target.map { "\(value) / \($0) г" } ?? "\(value) г").font(.subheadline.bold()).monospacedDigit()
+            Text(title).font(.inter(13)).foregroundStyle(Color.mute)
+            Text(target.map { "\(value) / \($0) г" } ?? "\(value) г").font(.inter(14, .semibold)).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -103,7 +104,7 @@ private struct DaySwitcher: View {
             Button { shift(-1) } label: { Image(systemName: "chevron.left") }
                 .frame(width: 44, height: 44).accessibilityLabel("Предыдущий день")
             Spacer()
-            Text(store.food?.title ?? "").font(.headline)
+            Text(store.food?.title ?? "").font(.inter(17, .semibold))
             Spacer()
             Button { shift(1) } label: { Image(systemName: "chevron.right") }
                 .frame(width: 44, height: 44).accessibilityLabel("Следующий день")
@@ -135,7 +136,7 @@ struct AddFoodSheet: View {
             List {
                 if let picked {
                     Section {
-                        Text(picked.name).font(.headline)
+                        Text(picked.name).font(.inter(17, .semibold))
                         Text("\(Int(picked.k100.rounded())) ккал на 100 г").foregroundStyle(Color.mute)
                         TextField("Граммы", text: $grams).keyboardType(.decimalPad)
                         if let g = Double(grams.replacingOccurrences(of: ",", with: ".")), g > 0 {

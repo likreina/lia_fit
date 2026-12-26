@@ -13,7 +13,7 @@ struct BodyView: View {
             if let info = store.body {
                 if info.weights.count >= 2 {
                     Card {
-                        Text("Вес").font(.headline)
+                        Text("Вес").font(.inter(17, .semibold))
                         if let change = info.change {
                             Text("\(change.kg > 0 ? "+" : "")\(change.kg.formatted(.number.locale(Locale(identifier: "ru_RU")))) кг с \(change.from) по \(change.to)")
                                 .foregroundStyle(Color.mute)
@@ -32,7 +32,7 @@ struct BodyView: View {
                 }
                 ForEach(info.rows) { row in
                     Card {
-                        Text(row.title).font(.footnote).foregroundStyle(Color.mute)
+                        Text(row.title).font(.inter(13)).foregroundStyle(Color.mute)
                         Text(row.text)
                     }
                     .contextMenu { Button("Удалить", role: .destructive) { store.removeBody(row.id) } }
@@ -61,7 +61,7 @@ struct AddBodySheet: View {
                     field("Бёдра, см", $hips)
                     field("Одно бедро, см", $thigh)
                 }
-                Section { Text("Заполни нужные поля, остальные можно оставить пустыми.").font(.footnote).foregroundStyle(Color.mute) }
+                Section { Text("Заполни нужные поля, остальные можно оставить пустыми.").font(.inter(13)).foregroundStyle(Color.mute) }
             }
             .navigationTitle("Замер")
             .navigationBarTitleDisplayMode(.inline)

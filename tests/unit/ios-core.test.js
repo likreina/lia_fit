@@ -106,3 +106,21 @@ test('iPhone: настройки входа берутся из файла са�
   assert.ok(texts.some(t => /Б \d+,\d/.test(t)));
   assert.ok(texts.every(t => !/\d\.\d/.test(t)));
 });
+
+test('iPhone: «Сегодня» и журнал — неделя, совет по весу, вода и приёмы пищи из расчётов сайта', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const view = call('today', data, {today: '2026-12-25'});
+  assert.equal(view.dayTitle, 'Пятница, 25 декабря');
+  assert.equal(view.week.range, '21–27 декабря');
+  assert.ok(view.week.n >= 1);
+  assert.ok(view.program.next.exercises.some(e => /кг/.test(e.advice)));
+  assert.ok(view.program.weeks >= view.program.week);
+  assert.equal(view.doneToday.length, call('journal', data).filter(r => r.date === '2026-12-25').length);
+  assert.equal(view.meals.meals.length, 4);
+  assert.ok(view.water.norm > 0);
+  const [first] = call('journal', data);
+  assert.equal(first.weekTitle, '21–27 декабря');
+  assert.match(first.note, /упражнени/);
+  assert.match(first.weekNote, /трениров/);
+});

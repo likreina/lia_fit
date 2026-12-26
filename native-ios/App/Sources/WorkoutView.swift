@@ -92,7 +92,7 @@ struct ExerciseCard: View {
     var body: some View {
         Card {
             HStack(alignment: .top) {
-                Text(exercise.ex).font(.headline)
+                Text(exercise.ex).font(.inter(17, .semibold))
                 Spacer()
                 Menu {
                     Button("Убрать упражнение", role: .destructive, action: remove)
@@ -101,16 +101,16 @@ struct ExerciseCard: View {
                 }
                 .accessibilityLabel("Действия с упражнением")
             }
-            if !exercise.plan.isEmpty { Text("План \(exercise.plan)").font(.subheadline) }
-            if !exercise.previous.isEmpty { Text("Прошлый раз \(exercise.previous)").font(.footnote).foregroundStyle(Color.mute) }
-            if !exercise.note.isEmpty { Text(exercise.note).font(.footnote).foregroundStyle(Color.mute) }
+            if !exercise.plan.isEmpty { Text("План \(exercise.plan)").font(.inter(14)) }
+            if !exercise.previous.isEmpty { Text("Прошлый раз \(exercise.previous)").font(.inter(13)).foregroundStyle(Color.mute) }
+            if !exercise.note.isEmpty { Text(exercise.note).font(.inter(13)).foregroundStyle(Color.mute) }
             HStack(spacing: 8) {
                 Text("№").frame(width: 24)
                 Text(exercise.weightHead).frame(maxWidth: .infinity)
                 Text(exercise.hold ? "секунды" : "повторы").frame(maxWidth: .infinity)
                 Color.clear.frame(width: 44, height: 1)
             }
-            .font(.footnote).foregroundStyle(Color.mute)
+            .font(.inter(13)).foregroundStyle(Color.mute)
             ForEach(exercise.sets.indices, id: \.self) { index in row(index) }
             HStack {
                 Button("+ Подход") {
@@ -123,7 +123,7 @@ struct ExerciseCard: View {
                     Button("Убрать подход") { exercise.sets.removeLast() }
                 }
             }
-            .font(.subheadline).frame(minHeight: 44)
+            .font(.inter(14)).frame(minHeight: 44)
         }
     }
 
@@ -177,9 +177,9 @@ struct RestBar: View {
                 HStack {
                     if end > context.date {
                         Text("Отдых")
-                        Text(timerInterval: context.date...end, countsDown: true).font(.title3.bold()).monospacedDigit()
+                        Text(timerInterval: context.date...end, countsDown: true).font(.inter(20, .semibold)).monospacedDigit()
                     } else {
-                        Text("Отдых закончился").font(.headline)
+                        Text("Отдых закончился").font(.inter(17, .semibold))
                     }
                     Spacer()
                     Button(end > context.date ? "Пропустить" : "Закрыть") { rest.stop() }.frame(minHeight: 44)

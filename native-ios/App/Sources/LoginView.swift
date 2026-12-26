@@ -16,15 +16,15 @@ struct LoginView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.title.bold()).foregroundStyle(.white)
+                    .font(.inter(28, .bold)).foregroundStyle(.white)
                     .frame(width: 56, height: 56)
                     .background(Color.action, in: RoundedRectangle(cornerRadius: 12))
                     .accessibilityHidden(true)
-                Text("Вход в дневник").font(.title.bold())
+                Text("Вход в дневник").font(.inter(28, .bold))
                 Text("Войди, чтобы открыть свой дневник на этом устройстве. Регистрации нет: входит только владелец дневника.")
                     .foregroundStyle(Color.mute)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Почта").font(.subheadline.bold())
+                    Text("Почта").font(.inter(14, .semibold))
                     TextField("", text: $email)
                         .keyboardType(.emailAddress).textContentType(.username)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -32,7 +32,7 @@ struct LoginView: View {
                         .accessibilityLabel("Почта")
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Пароль").font(.subheadline.bold())
+                    Text("Пароль").font(.inter(14, .semibold))
                     Group {
                         if visible { TextField("", text: $password) } else { SecureField("", text: $password) }
                     }
@@ -43,14 +43,14 @@ struct LoginView: View {
                 }
                 Toggle("Показать пароль", isOn: $visible).tint(.action)
                 Text("Дневник в приложении хранится на телефоне и с аккаунтом пока не синхронизируется.")
-                    .font(.footnote).foregroundStyle(Color.mute)
+                    .font(.inter(13)).foregroundStyle(Color.mute)
                 if let sitekey = account.config?.sitekey, !sitekey.isEmpty {
                     CaptchaView(sitekey: sitekey, state: $captcha)
                         .frame(height: 72)
                         .id(attempt)
                 }
                 if let message {
-                    Text(message).font(.subheadline).foregroundStyle(Color.action)
+                    Text(message).font(.inter(14)).foregroundStyle(Color.action)
                 }
                 Button(busy ? "Вхожу…" : "Войти") { submit() }
                     .buttonStyle(PrimaryButton())

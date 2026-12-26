@@ -8,7 +8,7 @@ struct StrebivoApp: App {
     @State private var tab: String
     @State private var workout: Bool
     @State private var welcome: Bool
-    private let profilePath: [String]
+    @State private var profilePath: [String]
 
     init() {
         // Аргументы запуска нужны только снимкам экранов на сборке: -demo -screen workout
@@ -32,7 +32,7 @@ struct StrebivoApp: App {
         case "profile", "body", "settings": _tab = State(initialValue: "profile")
         default: _tab = State(initialValue: "today")
         }
-        profilePath = screen == "body" || screen == "settings" ? [screen ?? ""] : []
+        _profilePath = State(initialValue: screen == "body" || screen == "settings" ? [screen ?? ""] : [])
         _workout = State(initialValue: screen == "workout" && store.session != nil)
         // Мини-лендинг — когда дневник пуст и пример не открыт (и для снимка -screen welcome)
         _welcome = State(initialValue: screen == "welcome" || (screen == nil && store.isEmpty && !store.isDemo && store.session == nil))
@@ -46,17 +46,18 @@ struct StrebivoApp: App {
                     LoginView()
                 } else {
                     TabView(selection: $tab) {
-                        TodayView(workout: $workout)
-                            .tabItem { Label("Сегодня", systemImage: "house") }.tag("today")
-                        JournalView()
-                            .tabItem { Label("Журнал", systemImage: "list.bullet") }.tag("journal")
+                        TodayView(workout: $workout, tab: $tab, openBody: { profilePath = ["body"]; tab = "profile" })
+                            .toolbar(.hidden, for: .tabBar).tag("today")
+                        JournalView(workout: $workout)
+                            .toolbar(.hidden, for: .tabBar).tag("journal")
                         FoodView()
-                            .tabItem { Label("Питание", systemImage: "fork.knife") }.tag("food")
+                            .toolbar(.hidden, for: .tabBar).tag("food")
                         ProgressScreen()
-                            .tabItem { Label("Прогресс", systemImage: "chart.line.uptrend.xyaxis") }.tag("progress")
-                        ProfileView(path: profilePath)
-                            .tabItem { Label("Профиль", systemImage: "person") }.tag("profile")
+                            .toolbar(.hidden, for: .tabBar).tag("progress")
+                        ProfileView(path: $profilePath)
+                            .toolbar(.hidden, for: .tabBar).tag("profile")
                     }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { TabBar(tab: $tab) }
                     .tint(.action)
                     .fullScreenCover(isPresented: $workout) { WorkoutView(shown: $workout) }
                     .fullScreenCover(isPresented: $welcome) { WelcomeView(shown: $welcome) }
@@ -71,6 +72,7 @@ struct StrebivoApp: App {
             .environment(rest)
             .environment(account)
             .environment(\.locale, Locale(identifier: "ru_RU"))
+            .environment(\.font, .inter(16))
         }
     }
 }

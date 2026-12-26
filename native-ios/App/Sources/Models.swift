@@ -14,28 +14,38 @@ struct JournalRow: Codable, Identifiable, Hashable {
     let gym: String
     let minutes: Int?
     let tonnage: Int
+    let weekday: String
+    let day: Int
+    let week: String
+    let weekTitle: String
+    let weekNote: String?
+    let note: String
     let items: [JournalItem]
-
-    var summary: String {
-        [gym, minutes.map { "\($0) мин" }, tonnage > 0 ? "\(tonnage.formatted(.number.locale(Locale(identifier: "ru_RU")))) кг" : nil]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-    }
 }
 
 struct TodayInfo: Codable {
-    struct Planned: Codable, Hashable { let name: String; let plan: String }
-    struct Next: Codable { let w: Int; let d: Int; let title: String; let exercises: [Planned] }
+    struct Planned: Codable, Hashable { let name: String; let plan: String; let advice: String }
+    struct Next: Codable { let w: Int; let d: Int; let title: String; let day: String; let exercises: [Planned] }
+    struct Week: Codable { let range: String; let n: Int; let goal: Int?; let volume: String; let time: String; let records: Int; let highlight: String? }
+    struct Water: Codable { let ml: Int; let norm: Int? }
     struct Slot: Codable, Hashable { let w: Int; let d: Int; let title: String; let done: Bool }
     struct Progress: Codable { let done: Int; let all: Int }
     struct Program: Codable {
         let id: String
         let name: String
         let progress: Progress?
+        let week: Int?
+        let weeks: Int
         let next: Next?
         let slots: [Slot]
     }
     let date: String
+    let dayTitle: String
     let program: Program?
+    let week: Week
+    let doneToday: [String]
+    let water: Water
+    let meals: FoodDay
     let last: JournalRow?
 }
 

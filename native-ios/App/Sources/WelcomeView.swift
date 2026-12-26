@@ -10,8 +10,8 @@ struct WelcomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text("STREBIVO").font(.caption.bold()).tracking(2).foregroundStyle(Color.action)
-                Text("Дневник силы").font(.largeTitle.bold())
+                Text("STREBIVO").font(.inter(12, .bold)).tracking(2).foregroundStyle(Color.action)
+                Text("Дневник силы").font(.inter(28, .bold))
                 Text("Записывай тренировки по программе, следи за весами, питанием и замерами. Расчёты те же, что на сайте.")
                     .foregroundStyle(Color.mute)
                 VStack(alignment: .leading, spacing: 16) {
@@ -23,10 +23,10 @@ struct WelcomeView: View {
                     Button("Загрузить копию с сайта") { importing = true }.buttonStyle(PrimaryButton())
                     Button("Посмотреть на примере") { store.showDemo(); shown = false }.buttonStyle(SecondaryButton())
                     Button("Начать с чистого дневника") { shown = false }
-                        .font(.subheadline.bold()).foregroundStyle(Color.action).frame(maxWidth: .infinity, minHeight: 44)
+                        .font(.inter(14, .semibold)).foregroundStyle(Color.action).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 Text("Копию дневника можно сохранить на сайте в «Профиль → Резервная копия».")
-                    .font(.footnote).foregroundStyle(Color.mute)
+                    .font(.inter(13)).foregroundStyle(Color.mute)
             }
             .padding(24)
             .frame(maxWidth: 560, alignment: .leading)
@@ -49,8 +49,8 @@ struct WelcomeView: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: icon).font(.title3).foregroundStyle(Color.action).frame(width: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline)
-                    Text(text).font(.subheadline).foregroundStyle(Color.mute)
+                    Text(title).font(.inter(17, .semibold))
+                    Text(text).font(.inter(14)).foregroundStyle(Color.mute)
                 }
             }
         }
