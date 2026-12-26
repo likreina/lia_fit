@@ -4996,3 +4996,11 @@ When is the official release?
 We’re opening to everyone soon. The diary is in testing now, and you can already use it.
 Opening to everyone soon
 The official release is coming soon. Until then, open the diary or see an example.
+In your program
+Check any swap with your doctor or coach.
+Swap options
+There’s no unrestricted swap in the catalog. Discuss this exercise with your doctor.
+Your weight is going down, though your goal is to gain
+−{0} kg since {1}. Check that you’re eating enough to reach your target.
+Open calorie target
++ Hold

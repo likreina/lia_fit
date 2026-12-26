@@ -4996,3 +4996,11 @@ Wann ist der offizielle Start?
 Bald öffnen wir für alle. Das Tagebuch ist gerade in der Testphase, und du kannst es schon nutzen.
 Bald für alle geöffnet
 Der offizielle Start kommt bald. Bis dahin kannst du das Tagebuch öffnen oder ein Beispiel ansehen.
+In deinem Programm
+Stimme einen Ersatz mit Arzt oder Coach ab.
+Ersatzübungen
+Im Katalog gibt es keinen Ersatz ohne Einschränkungen. Besprich diese Übung mit deinem Arzt.
+Dein Gewicht sinkt, obwohl du zunehmen willst
+−{0} kg seit {1}. Prüfe, ob du genug isst, um dein Ziel zu erreichen.
+Kalorienziel öffnen
++ Halteübung

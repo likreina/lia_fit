@@ -2,8 +2,8 @@ import {test,expect,withToken,workoutAction} from '../fixtures.js';
 
 for(const [lang,title,save,close] of [
   ['ru','Прошедшая тренировка','Сохранить','Закрыть'],
-  ['en','Workout','Save','Close'],
-  ['de','Training','Speichern','Schließen'],
+  ['en','Past workout','Save','Close'],
+  ['de','Vergangenes Training','Speichern','Schließen'],
 ]) for(const theme of ['light','dark']){
   test('UX-02 · полноэкранная запись '+lang+' '+theme,async({page,repo,errors},info)=>{
     test.skip(info.project.name==='mobile','Браузерная раскладка одинаковых точных размеров проверяется один раз');
