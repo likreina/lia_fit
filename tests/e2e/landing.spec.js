@@ -55,7 +55,7 @@ test.describe('лендинг', () => {
   test('первый экран: заголовок, главная кнопка в пример, вход отдельно, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
+    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания с планом и прогрессом');
     const cta = page.locator('.hero-copy a.primary');
     await expect(cta).toHaveAttribute('href', 'app/?demo');
     // Учётку завести нельзя: без входа посетителя ведём только в пример, все остальные ссылки в дневник — «Войти»
@@ -135,12 +135,12 @@ test.describe('перенаправления', () => {
     await openProfileActions(page);
     await page.locator('#mnp').getByRole('link', {name: 'Сайт STREBIVO'}).click();
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
+    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания с планом и прогрессом');
   });
 });
 
 test.describe('лендинг на других языках', () => {
-  for (const [lang, browser, h1] of [['en', 'en-GB', 'Workout and nutrition log'], ['de', 'de-DE', 'Trainings- und Ernährungstagebuch']]) {
+  for (const [lang, browser, h1] of [['en', 'en-GB', 'Workout and nutrition log with your plan and progress'], ['de', 'de-DE', 'Trainings- und Ernährungstagebuch mit Plan und Fortschritt']]) {
     test(`/${lang}/ — готовая страница совпадает с переводом и не устарела (иначе: node scripts/prerender.cjs)`, async ({browser: b}) => {
       const c = await b.newContext({locale: browser});
       await c.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -193,7 +193,7 @@ test.describe('лендинг на других языках', () => {
       await expect(p).toHaveURL(/\/$/);
       await p.waitForLoadState('networkidle');
       await expect(p.locator('html')).toHaveAttribute('lang', 'ru');
-      await expect(p.locator('h1')).toHaveText('Дневник тренировок и питания');
+      await expect(p.locator('h1')).toHaveText('Дневник тренировок и питания с планом и прогрессом');
       await expect(p).toHaveTitle("Дневник тренировок, питания и прогресса — STREBIVO");
       await expect(p.locator('.shots img').first()).toHaveAttribute('src', /app-phone-light\.webp/);
       // перейти на свой язык можно прямо на странице
@@ -211,7 +211,7 @@ test.describe('лендинг на других языках', () => {
     expect(await page.evaluate(() => localStorage.getItem('lia_lang'))).toBe('de');
     await chooseLang(page, 'ru');
     await expect(page).toHaveURL(/\/\?home$/);
-    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
+    await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания с планом и прогрессом');
   });
 
   // SEO-04: язык задаёт адрес. Сохранённый выбор другого языка не уводит с явно открытой версии.

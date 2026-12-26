@@ -1,9 +1,9 @@
 import {test,expect} from './fixtures.js';
 
 const pages=[
-  ['ru','/','Дневник тренировок, питания и прогресса — STREBIVO','Веди дневник тренировок, отслеживай рабочие веса, рекорды и нагрузку на мышцы. Записывай питание и замеры тела. На телефоне и компьютере.','Дневник тренировок и питания','og.jpg'],
-  ['en','/en/','Workout Log, Nutrition & Progress Tracker — STREBIVO','Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.','Workout and nutrition log','og.en.jpg'],
-  ['de','/de/','Trainingstagebuch für Training und Ernährung – STREBIVO','Dokumentiere dein Training, Gewichte und Bestleistungen. Behalte Muskelbelastung, Ernährung und Körpermaße im Blick – direkt im Browser.','Trainings- und Ernährungstagebuch','og.de.jpg'],
+  ['ru','/','Дневник тренировок, питания и прогресса — STREBIVO','Веди дневник тренировок, отслеживай рабочие веса, рекорды и нагрузку на мышцы. Записывай питание и замеры тела. На телефоне и компьютере.','Дневник тренировок и питания с планом и прогрессом','og.jpg'],
+  ['en','/en/','Workout Log, Nutrition & Progress Tracker — STREBIVO','Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.','Workout and nutrition log with your plan and progress','og.en.jpg'],
+  ['de','/de/','Trainingstagebuch für Training und Ernährung – STREBIVO','Dokumentiere dein Training, Gewichte und Bestleistungen. Behalte Muskelbelastung, Ernährung und Körpermaße im Blick – direkt im Browser.','Trainings- und Ernährungstagebuch mit Plan und Fortschritt','og.de.jpg'],
 ];
 test('SEO-05: approved metadata and locale-specific previews are served without JavaScript',async ({browser,baseURL})=>{
   const ctx=await browser.newContext({baseURL,javaScriptEnabled:false});

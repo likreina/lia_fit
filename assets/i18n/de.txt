@@ -3488,7 +3488,7 @@ Trainingseinstellungen konnten nicht gespeichert werden.
 Trainingstagebuch für Training und Ernährung – STREBIVO
 Dokumentiere dein Training, Gewichte und Bestleistungen. Behalte Muskelbelastung, Ernährung und Körpermaße im Blick – direkt im Browser.
 Trainings- und Ernährungstagebuch
-Trainingstagebuch: Trainingsgewichte, Bestleistungen, Ernährung und Körpermaße.
+Sieh dir deine letzten Sätze an, trag das Gewicht ein und vergleiche das Ergebnis mit dem Plan deines Trainers. Ernährung, Maße und Befinden stehen auch dort.
 Tagebuchmodus
 Training, Ernährung und Messwerte
 Nur Ernährung und Messwerte
@@ -5038,3 +5038,7 @@ Schema zur Übungsausführung
 1RM-Rechner
 Wie sich dein 1RM mit der Zeit ändert: sieh dir das Beispiel an
 1RM-Rechner: 60 kg für 8 Wiederholungen, geschätztes Maximum 74,5 kg
+Trainings- und Ernährungstagebuch mit Plan und Fortschritt
+Beispiel · Hip Thrust
+Vorher 10 kg × 10 · jetzt 10 kg × 12
+2 Wiederholungen mehr mit gleichem Gewicht
