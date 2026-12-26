@@ -7,6 +7,8 @@ import {createCommunity} from '../account/community.js';
 import {createCommunityPanel} from './community-panel.js';
 import {createFeed} from '../account/feed.js';
 import {createCommunityFeed} from './community-feed.js';
+import {createBuddy} from '../account/buddy.js';
+import {createBuddyPanel} from './buddy-panel.js';
 import {createDiaryAccount, DK} from '../account/diary-account.js';
 import {explain, captchaGate} from '../admin/login.js';
 import {reconcile, seal, localStamp} from '../vault.js';
@@ -30,12 +32,13 @@ const SIGNUP = {
 
 export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, getPersistence, getState, available, space, github, reload = () => location.reload()}) {
   const enabled = available && !!SUPABASE.url;
-  let auth = null, account = null, roles = null, community = null, feed = null;
+  let auth = null, account = null, roles = null, community = null, feed = null, buddy = null;
   if (enabled) {
     auth = createAuth({...SUPABASE, fetch: (...a) => fetch(...a), storage: localStorage});
     roles = createRoles({...SUPABASE, fetch: (...a) => fetch(...a), auth, space});
     community = createCommunity({...SUPABASE, fetch: (...a) => fetch(...a), auth, space});
     feed = createFeed({...SUPABASE, fetch: (...a) => fetch(...a), auth, space});
+    buddy = createBuddy({...SUPABASE, fetch: (...a) => fetch(...a), auth, space});
     account = createDiaryAccount({auth, storage: localStorage, cloud: createCloudDiary({...SUPABASE, fetch: (...a) => fetch(...a), auth, space})});
   }
   const on = enabled && account.on();
@@ -243,12 +246,15 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     createCommunityPanel({query: $, tr, openOv, closeOv, community, roles}).bind(card);
     const social = $('#profsoc');
     createCommunityFeed({query: $, tr, openOv, closeOv, feed, community, getWorkouts: () => getState().workouts}).bind(social);
+    const partner = $('#profbud');
+    createBuddyPanel({query: $, tr, openOv, buddy, community}).bind(partner);
     // кнопки только там, где таблицы есть в базе: без них они вели бы в ошибку.
     // В базу спрашиваем, только когда аккаунтом уже пользуются на этом устройстве
     if (auth.user() && (on || ls.get('lia_roles'))) {
       roles.load().then(() => { mine.hidden = false; }).catch(() => {});
       community.load().then(() => { card.hidden = false; }).catch(() => {});
       feed.following().then(() => { social.hidden = false; }).catch(() => {});
+      buddy.load().then(() => { partner.hidden = false; }).catch(() => {});
     }
     if (on) $('#accopen').textContent = tr('Аккаунт');
     // без ключа GitHub переносить нечего: это просто вход

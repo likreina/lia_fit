@@ -5108,3 +5108,44 @@ Sätze und Wiederholungen konnten nicht gelesen werden ({1}: {0}). Trage sie ein
 Trage Sätze und Wiederholungen ein: „{0}“, Woche {1}.
 Vergleiche die gelben Felder mit der Datei: „{0}“, Woche {1}.
 Sätze und Wiederholungen für „{0}“
+Buddys
+Bereich Partnersuche
+Passende
+Anfragen
+Um einen Partner zu suchen, fülle zuerst dein „Community-Profil“ aus.
+Teilnahme
+Steckbrief verborgen
+Suche einen Partner
+Pausiert
+Stadtteil (optional)
+Sportart
+Von
+Bis
+Ich suche
+Einen festen Partner
+Ein einmaliges Training
+Andere sehen Name, Stadt, Stadtteil und die Angaben in diesem Steckbrief. Aus dem Tagebuch wird nichts gezeigt, auch Studio und Zeitplan nicht.
+Steckbrief speichern
+Speichere zuerst deinen Steckbrief.
+Noch passt niemand. Du kannst Tage und Zeiten erweitern oder eine weitere Sportart wählen.
+Noch keine Anfragen.
+Gib eine Stadt und mindestens eine Sportart an.
+Zwischen euch gibt es schon eine Anfrage, siehe „Anfragen“.
+Steckbrief gespeichert.
+Gemeinsam
+Gruß
+Senden
+Training vorschlagen
+Wartet auf Antwort
+Ihr seid Buddys
+Abgelehnt
+Zurückgezogen
+Beendet
+Zurückziehen
+Annehmen
+Ablehnen
+Buddy-Verbindung beenden
+Diese Buddy-Verbindung beenden? Deine Trainings bleiben erhalten.
+Gesendet
+Erhalten
+Mein Steckbrief

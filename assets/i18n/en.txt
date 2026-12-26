@@ -5108,3 +5108,44 @@ Couldn’t read sets and reps ({1}: {0}). Enter them, e.g. 3×10.
 Enter sets and reps: “{0}”, week {1}.
 Check the yellow cells against the file: “{0}”, week {1}.
 Sets and reps for “{0}”
+Buddies
+Partner search section
+Matches
+Requests
+To look for a partner, fill in your “Community profile” first.
+Status
+Card hidden
+Looking for a partner
+Paused
+District (optional)
+Sport
+From
+To
+I’m looking for
+A regular partner
+A one-off session
+Others see your name, city, district and the answers on this card. Nothing from your diary is shared, including your gym and schedule.
+Save card
+Save your card first.
+No matches yet. You can widen your days and hours or pick another sport.
+No requests yet.
+Enter a city and at least one sport.
+There is already a request between you. See “Requests”.
+Card saved.
+In common
+Greeting
+Send
+Suggest a workout
+Awaiting reply
+You are buddies
+Declined
+Withdrawn
+Ended
+Withdraw
+Accept
+Decline
+End buddy connection
+End this buddy connection? Your workouts stay.
+Sent
+Received
+My card
