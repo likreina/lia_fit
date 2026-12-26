@@ -12,12 +12,14 @@ import {programLoadView} from './engine-view.js';
 
 // «3*8», «3х12», «4x15», «3'8» (так часто читается звёздочка на фото), «2:8», «3 по 12», «3×10-12»
 const SEP = "[*xхХX×'’`\"°:]";
-const SET_RE = new RegExp(`(?<![\\d.,])([1-9])\\s*(?:${SEP}|по)\\s*(\\d{1,3}(?:\\s*[-–]\\s*\\d{1,3})?)(?![\\d.,])`, 'g');
+const SET_RE = new RegExp(`(?<![\\d.,])([1-9])\\s*(?:${SEP}|по)\\s*(\\d{1,3}(?:\\s*[-–]\\s*\\d{1,3})?)(?!\\d|[.,]\\d)`, 'g');
 // повторы, которые реально встречаются в программах — по ним расшифровываются ошибки распознавания фото
 const OCR_REPS = new Set([6, 8, 10, 12, 15, 20, 25, 30]);
 
 const clean = s => String(s ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 const reps = raw => { const m = String(raw).match(/\d+/); return m ? +m[0] : null; };
+// «3 подхода по 10», «3 sets of 10», «3 Sätze à 10» → «3 по 10», дальше разбирается как обычная запись
+const sayShort = t => t.replace(/(\d)\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|sets?|Sätze|Satz)\s*(?:по|of|à|[xх×])\s*(?=\d)/gi, '$1 по ');
 
 // Ячейка с фото: «312» → 3×12, «442» → 4×12 (звёздочка прочиталась как «4»), «2112» → 2×12,
 // «3%» → 3×8 под вопросом. Возвращает {s, r, raw, u} — u: распознано неуверенно, проверить.
@@ -48,7 +50,7 @@ function setsOf(cells, ocr) {
   const out = [];
   let firstAt = -1, pre = '';
   cells.forEach((c, i) => {
-    const t = clean(c);
+    const t = sayShort(clean(c));
     let found = false;
     const pyr = pyramidOf(t);
     if (pyr) {
@@ -88,8 +90,26 @@ function nameFrom(cells, firstAt, pre = '') {
   // название — ячейки до первого подхода и текст перед ним в той же ячейке
   let parts = [...cells.slice(0, firstAt < 0 ? cells.length : firstAt).map(clean), clean(pre)];
   parts = parts.filter(p => p && !/^(superset|суперсет|ss|\d{1,2}[.)]?|№|[|[\]_]+)$/i.test(p) && !/^(вес|weight|количество повторов|повторы|reps)$/i.test(p));
-  let n = parts.join(' ').replace(/^[\d\s.)|[\]_:-]+(?=[A-Za-zА-Яа-яЁё])/, '').replace(/[|[\]_]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s:;,.-]+$/, '').trim();
+  let n = parts.join(' ').replace(/^[\d\s.)|[\]_:–—-]+(?=[A-Za-zА-Яа-яЁё])/, '').replace(/[|[\]_]+/g, ' ').replace(/\s+/g, ' ').replace(/[\s:;,.–—-]+$/, '').trim();
   return n.length >= 2 && /[A-Za-zА-Яа-яЁё]{2}/.test(n) ? n : '';
+}
+
+// Заголовок таблицы «Упражнение | Подходы | Повторы | Вес»: номера колонок или null
+const SETS_HEAD = /^(?:(?:кол-?во|количество|число)\s+)?(?:подходы|подходов|сеты|сетов|sets|sätze)$/i;
+const REPS_HEAD = /^(?:(?:кол-?во|количество|число)\s+)?(?:повторы|повторов|повторения|повторений|повт\.?|reps|repetitions|wdh\.?|wiederholungen)$/i;
+function columnsOf(row) {
+  const s = row.findIndex(c => SETS_HEAD.test(c)), r = row.findIndex(c => REPS_HEAD.test(c));
+  if (s < 0 || r < 0) return null;
+  const name = row.findIndex(c => /^(?:упражнени[ея]|название|exercise|übung)/i.test(c));
+  return {s, r, name: name < 0 ? 0 : name, w: row.findIndex(c => /^(?:(?:рабочий\s+)?вес|weight|gewicht|кг|kg)(?![а-яa-z])/i.test(c))};
+}
+// Строка такой таблицы → упражнение или null (подзаголовок дня, заметка и т. п.)
+function columnItem(row, col) {
+  const s = (row[col.s] || '').match(/^\d{1,2}$/), r = (row[col.r] || '').match(/^(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)(?![\d.,×xх*])/);
+  const name = nameFrom([row[col.name] || ''], -1);
+  if (!name || !s || !+s[0] || !r) return null;
+  const rr = r[1].replace(/\s/g, '').replace('–', '-'), w = (row[col.w] || '').match(/^(\d+(?:[.,]\d+)?)\s*(?:кг|kg)?$/i);
+  return {src: name, plan: [{s: +s[0], r: reps(rr), raw: `${+s[0]}×${rr}`, u: false}], ss: false, note: '', ...(w && +w[1].replace(',', '.') > 0 ? {w: parseFloat(w[1].replace(',', '.'))} : {})};
 }
 
 const leadDigit = cells => { const c = clean(cells[0]); const m = c.match(/^(\d)\s*(?:[|[]|$)/); return m && cells.length > 1 ? +m[1] : (/^\d\s*\|/.test(c) ? +c[0] : 0); };
@@ -109,11 +129,13 @@ export function parseProgram(rows, opts = {}) {
   const ocr = !!opts.ocr;
   const days = [], notes = [];
   /** @type {any} */
-  let cur = null, title = '', blockWeeks = 0, setsMode = false, digitRows = [];
+  let cur = null, title = '', blockWeeks = 0, setsMode = false, columns = null, digitRows = [];
   const newDay = () => { cur = {name: title || '', items: [], digit: 0}; days.push(cur); title = ''; return cur; };
-  const lines = rows.map(r => (Array.isArray(r) ? r : [r]).map(clean).filter(c => c !== ''));
+  // пустые ячейки нужны только таблице с колонками: в ней важен номер столбца
+  const lines = rows.map(r => (Array.isArray(r) ? r : [r]).map(clean));
   let weightTable = false;
-  for (let cells of lines) {
+  for (const row of lines) {
+    let cells = row.filter(c => c !== '');
     if (!cells.length) continue;
     let text = cells.join(' ');
     if (ocr && /подход\S*\s+повтор\S*\s+вес/i.test(text)) { weightTable = true; continue; }
@@ -121,6 +143,12 @@ export function parseProgram(rows, opts = {}) {
     if (ocr && weightTable) {
       const m = text.match(/^(.+?[а-яёa-z])\s+(\d{1,2})\s+(\d{1,2})\s+(\d+(?:[.,]\d+)?)\s*(?:кг|kg)?$/i);
       if (m) { cells = [m[1], `${m[2]}×${m[3]}`, m[4] + ' кг']; text = cells.join(' '); }
+    }
+    const head = ocr ? null : columnsOf(row);
+    if (head) { columns = head; setsMode = false; continue; }
+    if (columns) {
+      const it = columnItem(row, columns);
+      if (it) { if (!cur) newDay(); cur.items.push(it); continue; }
     }
     // таблица «подход = столбец»: заголовок «№ | Упражнение | Подход | 1 | 2 | 3 | 4»
     if (/упражнени|exercise/i.test(text) && /подход|сет|set/i.test(text) && !SET_RE.test(text)) {
@@ -151,7 +179,7 @@ export function parseProgram(rows, opts = {}) {
       }
     }
     const wh = weekHeader(cells);
-    if (wh) { blockWeeks = wh; if (!cur || cur.items.length) newDay(); else if (title) cur.name = title; continue; }
+    if (wh) { columns = null; blockWeeks = wh; if (!cur || cur.items.length) newDay(); else if (title) cur.name = title; continue; }
     const dm = text.match(DAY_RE) || text.match(WEEKDAYS);
     const {sets, firstAt, pre} = setsOf(cells, ocr);
     if (!sets.length) {
@@ -161,7 +189,7 @@ export function parseProgram(rows, opts = {}) {
     }
     // Одну неделю принимаем только с явным «3×10» после названия упражнения.
     // Для неуверенного распознавания цифр оставляем прежнюю защиту от шума.
-    if (ocr && sets.length < 3 && !/[а-яёa-z]{3}.*\s\d{1,2}\s*[xх×*]\s*\d{1,2}(?:\s+\d+(?:[.,]\d+)?\s*(?:кг|kg))?\s*$/i.test(text)) continue;
+    if (ocr && sets.length < 3 && !/[а-яёa-z]{3}.*\s\d{1,2}\s*(?:[xх×*]|по)\s*\d{1,2}(?:[\s,—–-]+(?:по\s+)?\d+(?:[.,]\d+)?\s*(?:кг|kg))?\s*$/i.test(sayShort(text))) continue;
     const name = nameFrom(cells, firstAt, pre);
     if (!name) continue;
     if (!cur) newDay();
@@ -178,6 +206,8 @@ export function parseProgram(rows, opts = {}) {
   for (const day of [...days]) {
     const ds = digitRows.filter(x => x.day === day);
     if (ds.length < 2) continue;
+    // Номер растёт вместе со строкой (1, 2, 3…) — это нумерация упражнений, а не номера дней
+    if (ds.every((x, i) => !i || x.d - ds[i - 1].d === x.idx - ds[i - 1].idx)) continue;
     const cuts = [];
     for (let i = 1; i < ds.length; i++) if (ds[i].d !== ds[i - 1].d) cuts.push(Math.ceil((ds[i - 1].idx + ds[i].idx) / 2));
     if (!cuts.length) continue;
