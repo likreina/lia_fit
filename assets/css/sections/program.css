@@ -20,7 +20,8 @@
 .pgday{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
 .pgdh{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .pgday .pgt input{min-height:38px;padding:0 8px;font-size:14px;border-radius:var(--r)}
-.pgday .pgt input.pg_c{width:72px;text-align:center}
+.pgday .pgt input.pg_c,.pgday .pgt input.pg_w{width:72px;text-align:center}
+.pgday .pgt input.pg_c.long{width:150px}
 .pgday .pgt input.pg_ex{min-width:200px}
 .pgday .pgt td{padding:4px}
 .pgsrc{max-width:200px;white-space:normal!important;font-size:13px;color:var(--mute)}
@@ -30,8 +31,10 @@
 }
 @media (max-width:700px){
 /* В окне проверки значение недели находится в поле, а не в тексте ячейки. */
-#pgv .pgt td[data-e="1"]:has(>input.pg_c){display:block}
-#pgv .pgt input.pg_c{min-height:44px;scroll-margin-block-end:calc(160px + env(safe-area-inset-bottom))}
+#pgv .pgt td[data-e="1"]:has(>:is(input.pg_c,input.pg_w)){display:block}
+/* справа только крестик: общий отступ под две кнопки сжимал название до нескольких букв в строке */
+#pgv .pgt tbody tr>td.pgsrc{max-width:none;padding-inline-end:56px!important}
+#pgv .pgt input.pg_c,#pgv .pgt input.pg_w{min-height:44px;scroll-margin-block-end:calc(160px + env(safe-area-inset-bottom))}
 }
 .ovpgo{width:100%;min-height:48px;font-size:16px}
 .ovplan.ovdone{background:var(--soft);border-color:var(--line)}

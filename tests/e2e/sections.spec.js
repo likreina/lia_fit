@@ -155,3 +155,18 @@ test('анкета при первом входе: исходные данные
   await expect(page.locator('#onbvt')).toHaveText('Анкета');
   await expect(page.locator('[data-osex=m]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('вес тренера виден в окне проверки и исправляется до сохранения', async ({page}) => {
+  await page.goto('/app/#program');
+  const box = page.locator('#pg_text');
+  if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
+  await box.fill('День 1\nПрисед 3×10 40 кг\nМост 4×12');
+  await page.locator('#pg_textgo').click();
+  const weights = page.locator('#pgform .pg_w');
+  await expect(weights).toHaveCount(2);
+  await expect(weights.first()).toHaveValue('40');
+  await expect(weights.nth(1)).toHaveValue('');
+  await weights.first().fill('42,5');
+  await weights.nth(1).fill('20');
+  await expect(weights.first()).toHaveValue('42,5');
+});

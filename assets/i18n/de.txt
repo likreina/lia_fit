@@ -146,6 +146,7 @@ Gewicht über dem Kopf, axiale Belastung der Wirbelsäule
 Gewicht nach Messungen
 Gewicht zählt
 Gewicht, kg
+Gewicht für „{0}“, kg
 abends
 Blähungen
 Ansicht
