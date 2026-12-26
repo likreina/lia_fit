@@ -155,3 +155,42 @@ test('анкета при первом входе: исходные данные
   await expect(page.locator('#onbvt')).toHaveText('Анкета');
   await expect(page.locator('[data-osex=m]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('вес тренера виден в окне проверки и исправляется до сохранения', async ({page, repo}) => {
+  // фикстура repo отключает анкету первого входа: иначе она открывается поверх раздела
+  await withToken(page);
+  await page.goto('/app/#program');
+  const box = page.locator('#pg_text');
+  if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
+  await box.fill('День 1\nПрисед 3×10 40 кг\nМост 4×12');
+  await page.locator('#pg_textgo').click();
+  const weights = page.locator('#pgform .pg_w');
+  await expect(weights).toHaveCount(2);
+  await expect(weights.first()).toHaveValue('40');
+  await expect(weights.nth(1)).toHaveValue('');
+  await weights.first().fill('42,5');
+  await weights.nth(1).fill('20');
+  await expect(weights.first()).toHaveValue('42,5');
+});
+
+test('три недели программы с весом видны в окне проверки без прокрутки вбок', async ({page, repo}) => {
+  // фикстура repo отключает анкету первого входа: иначе она открывается поверх раздела
+  await withToken(page);
+  for (const [width, height] of [[1440, 900], [810, 1080]]) {
+    await page.setViewportSize({width, height});
+    await page.goto('/app/#program');
+    const box = page.locator('#pg_text');
+    if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
+    await box.fill('День 1\nПриседания со штангой на спине 3×10-12 102,5 кг\nМост 4×12');
+    await page.locator('#pg_textgo').click();
+    await page.locator('#pg_weeks').fill('3');
+    await page.locator('#pg_weeks').press('Tab');
+    await expect(page.locator('#pgform .pg_c')).toHaveCount(6);
+    const m = await page.locator('#pgform .tscroll').first().evaluate(e => ({
+      over: e.scrollWidth - e.clientWidth,
+      cut: [...e.querySelectorAll('.pg_c, .pg_w')].filter(i => i.scrollWidth > i.clientWidth + 1).map(i => i.value)
+    }));
+    expect(m, `ширина ${width}`).toEqual({over: 0, cut: []});
+    await page.reload();
+  }
+});

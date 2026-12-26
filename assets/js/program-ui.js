@@ -251,11 +251,12 @@ function renderDraft(resetReviewSource=false) {
   $('#pg_days').innerHTML = d.days.map((day, di) => `<section class="pgday" data-di="${di}">
     <div class="pgdh"><label class="f"><span class="sr">Название дня ${di + 1}</span><input class="pg_dn" value="${esc(day.name)}" aria-label="Название дня ${di + 1}"></label>
       <button type="button" class="ghost sm" data-pgdel-day="${di}" aria-label="Удалить ${esc(day.name)}">Удалить день</button></div>
-    <div class="tscroll"><table class="pgt"><thead><tr><th>В файле</th><th>Упражнение в дневнике</th>${[...Array(d.weeks)].map((_, w) => `<th class="n">Нед. ${w + 1}</th>`).join('')}<th><span class="sr">Убрать</span></th></tr></thead><tbody>
+    <div class="tscroll"><table class="pgt"><thead><tr><th>В файле</th><th>Упражнение в дневнике</th><th class="n">Вес, кг</th>${[...Array(d.weeks)].map((_, w) => `<th class="n">Нед. ${w + 1}</th>`).join('')}<th><span class="sr">Убрать</span></th></tr></thead><tbody>
     ${day.items.map((it, ii) => `<tr data-ii="${ii}"><td class="pgsrc"><span translate="no" data-literal>${esc(it.src)}</span>${it.ss ? ' <span class="tag">суперсет</span>' : ''}</td>
       <td><input class="pg_ex${!it.ex ? ' warn' : !it.sure ? ' chk' : ''}" list="pgexlist" value="${esc(it.ex)}" placeholder="как в файле" aria-label="Упражнение в дневнике для «${esc(it.src)}»">${riskBadge(it.ex || it.src)}
         <label class="pgreq"><input type="checkbox" class="pg_req" ${it.req ? 'checked' : ''}> Тренер требует именно этот вариант</label></td>
-      ${cellsOf(it, d.weeks).map((p, w) => `<td><input autocomplete="off" class="pg_c${p && p.u ? ' unc' : ''}${!p ? ' warn' : ''}" data-w="${w}" value="${esc(p ? p.raw : '')}" inputmode="text" aria-label="${esc(it.src)}, неделя ${w + 1}" size="5"></td>`).join('')}
+      <td>${it.plan.some(p => p.sets) ? '<span class="note">—</span>' : `<input autocomplete="off" class="pg_w" inputmode="decimal" size="5" value="${esc(it.w ? String(it.w).replace('.', ',') : '')}" aria-label="Вес для «${esc(it.src)}», кг">`}</td>
+      ${cellsOf(it, d.weeks).map((p, w) => `<td><input autocomplete="off" class="pg_c${p && p.raw.length > 11 ? ' xlong' : p && p.raw.length > 7 ? ' long' : ''}${p && p.u ? ' unc' : ''}${!p ? ' warn' : ''}" data-w="${w}" value="${esc(p ? p.raw : '')}" inputmode="text" aria-label="${esc(it.src)}, неделя ${w + 1}" size="5"></td>`).join('')}
       <td><button type="button" class="ghost sm" data-pgdel="${ii}" aria-label="Убрать «${esc(it.src)}»">✕</button></td></tr>`).join('')}
     </tbody></table></div>
     <button type="button" class="ghost sm" data-pgadd="${di}">+ Упражнение</button></section>`).join('');
@@ -300,6 +301,11 @@ function onDraftInput(e) {
       const ti = document.querySelector(`[data-di="${t.dataset.qdi}"] [data-ii="${t.dataset.qii}"] .pg_ex`); if (ti) { ti.value = it.ex; ti.classList.remove('warn', 'chk'); } linkPreviewSoon(); }
     else if (t.classList.contains('pg_req')) { const it = d.days[di].items[ii]; if (t.checked) it.req = true; else delete it.req; }
     else if (t.classList.contains('pg_ex')) { const it = d.days[di].items[ii]; it.ex = t.value.trim(); it.sure = true; t.classList.remove('warn', 'chk'); linkPreviewSoon(); }
+    else if (t.classList.contains('pg_w')) {
+      const it = d.days[di].items[ii], v = t.value.trim(), ok = /^\d{1,3}(?:[.,]\d*)?$/.test(v), n = ok ? parseFloat(v.replace(',', '.')) : 0;
+      if (n > 0) it.w = n; else delete it.w;
+      t.classList.toggle('warn', !!v && !ok);
+    }
     else if (t.classList.contains('pg_c')) {
       const it = d.days[di].items[ii], w = +t.dataset.w, cells = cellsOf(it, d.weeks);
       cells[w] = parseCell(t.value);

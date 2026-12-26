@@ -94,6 +94,18 @@ function nameFrom(cells, firstAt, pre = '') {
   return n.length >= 2 && /[A-Za-zА-Яа-яЁё]{2}/.test(n) ? n : '';
 }
 
+// Одна ячейка «повторы × подходы»: «15*4» — 4 подхода по 15, «(10+10)*3», «(10-12)*3».
+// Привычное «3*15» (подходы × повторы) разбирается так же, как в остальных местах.
+function repsTimesSets(cell) {
+  const m = String(cell).match(/^(\()?\s*(\d{1,3}(?:\s*[+\-–]\s*\d{1,3})*)\s*\)?\s*[*xхХ×]\s*(\d{1,3})$/);
+  if (!m) return null;
+  let [, paren, a, b] = m;
+  if (!paren && +a <= 6 && +b > 6) [a, b] = [b, a];
+  const s = +b, inner = a.replace(/\s/g, '').replace('–', '-');
+  if (!s || s > 10 || (!paren && +a <= 6)) return null;
+  return {s, r: reps(inner), raw: `${s}×${inner.includes('+') ? `(${inner})` : inner}`, u: false};
+}
+
 // Заголовок таблицы «Упражнение | Подходы | Повторы | Вес»: номера колонок или null
 const SETS_HEAD = /^(?:(?:кол-?во|количество|число)\s+)?(?:подходы|подходов|сеты|сетов|sets|sätze)$/i;
 const REPS_HEAD = /^(?:(?:кол-?во|количество|число)\s+)?(?:повторы|повторов|повторения|повторений|повт\.?|reps|repetitions|wdh\.?|wiederholungen)$/i;
@@ -158,17 +170,18 @@ export function parseProgram(rows, opts = {}) {
     if (setsMode) {
       const li = cells.findIndex(c => /^(количество повторов|повторы|повторений|reps|repetitions)$/i.test(c));
       const wi = cells.findIndex(c => /^(вес|weight|кг)$/i.test(c));
-      if (li > 0 || wi >= 0) {
-        const at = li > 0 ? li : wi, name = nameFrom(cells.slice(0, at), -1), vals = cells.slice(at + 1);
+      // в объединённой ячейке названия на строке повторов пусто — подпись оказывается первой
+      if (li >= 0 || wi >= 0) {
+        const at = li >= 0 ? li : wi, name = nameFrom(cells.slice(0, at), -1), vals = cells.slice(at + 1);
         const nums = vals.filter(v => /\d/.test(v)), note = vals.filter(v => !/\d/.test(v) || /[а-яa-z]{3}/i.test(v) && !/^\(?\d/.test(v)).join(' ');
         if (!cur) newDay();
-        let it = cur.items.find(x => x.src === name) || (!name && wi >= 0 ? cur.items[cur.items.length - 1] : null);
+        let it = cur.items.find(x => x.src === name) || (!name ? cur.items[cur.items.length - 1] : null);
         if (!it && name) { it = {src: name, plan: [], ss: /superset|суперсет/i.test(cells[0]), note: ''}; cur.items.push(it); }
         if (!it) continue;
-        if (li > 0 && nums.length) {
+        if (li >= 0 && nums.length) {
           const pure = nums.filter(v => !/[а-яa-z]{3}/i.test(v));
-          const r = reps(pure[0]);
-          it.plan = [{s: pure.length, r, raw: pure.every(v => v === pure[0]) ? `${pure.length}×${pure[0]}` : pure.join(' / '), u: false, rs: pure.map(reps)}];
+          const r = reps(pure[0]), same = pure.every(v => v === pure[0]), pack = same ? repsTimesSets(pure[0]) : null;
+          it.plan = [pack || {s: pure.length, r, raw: same ? `${pure.length}×${pure[0]}` : pure.join(' / '), u: false, rs: pure.map(reps)}];
           if (note) it.note = note;
           if (it.ws) withWeights(it);
         } else if (wi >= 0) {

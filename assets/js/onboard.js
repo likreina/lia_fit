@@ -1,6 +1,7 @@
 // Анкета: заполняется при первом входе (и правится из меню) — исходные данные,
 // от которых дальше считаются изменения. Имя хранится только на устройстве:
 // data.json в репозитории открыт всем.
+import {EXP} from './session.js';
 import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {touchLocal} from './vault.js';
@@ -14,7 +15,7 @@ let C = null, shown = false, initial=null, sportDraft=new Map();
 const $ = s => document.querySelector(s);
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }};
 export const userName = () => ls.get('lia_name') || '';
-export const EXP = [['new', 'Только начинаю'], ['y1', 'До года'], ['y3', '1–3 года'], ['y3p', 'Больше 3 лет']];
+export {EXP};
 export const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];
 const seg = (name, list, cur) => list.map(([k, n]) => `<button type="button" class="chip" data-o${name}="${k}" aria-pressed="${k === cur}">${esc(n)}</button>`).join('');
 const pressed = name => document.querySelector(`[data-o${name}][aria-pressed=true]`)?.dataset['o' + name] || '';
