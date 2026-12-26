@@ -466,7 +466,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <a class="panel gd-pfrow" id="pfGuide" href="#guide"><span>Гид</span><span aria-hidden="true">›</span></a>
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
-  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><div class="acts"><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button><button type="button" class="ghost" id="profroles" hidden>Мои роли</button><button type="button" class="ghost" id="profcom" hidden>Профиль сообщества</button><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></div></section>
+  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><div class="acts"><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button><button type="button" class="ghost" id="profroles" hidden>Мои роли</button><button type="button" class="ghost" id="profcom" hidden>Профиль сообщества</button><button type="button" class="ghost" id="profsoc" hidden>Лента и люди</button><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></div></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
 </div></section>
 <section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
@@ -701,6 +701,31 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <p class="note flag" id="cpmsg" role="alert"></p>
   <div class="acts cpacts"><button type="button" class="ghost" id="cplook">Как меня видят</button><button type="submit" class="primary" id="cpsave">Сохранить</button></div>
+</form></div>
+<div class="ov" id="fdv" role="dialog" aria-modal="true" aria-labelledby="fdvt"><form class="dlg" id="fdform" novalidate>
+  <div class="dlghead"><h2 id="fdvt" tabindex="-1">Сообщество</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
+  <div class="chips fdtabs" role="group" aria-label="Раздел сообщества"><button type="button" class="chip" data-fdtab="feed" aria-pressed="true">Лента</button><button type="button" class="chip" data-fdtab="people" aria-pressed="false">Люди</button></div>
+  <p class="note flag" id="fdmsg" role="alert"></p>
+  <div id="fdfeed">
+    <p class="note" id="fdnoprofile" hidden>Чтобы публиковать, сначала заполни «Профиль сообщества».</p>
+    <button type="button" class="primary" id="fdnew">Новая публикация</button>
+    <div id="fdcompose" hidden>
+      <label class="f">Текст<textarea id="fdbody" maxlength="1000" rows="3"></textarea></label>
+      <label class="f">Тренировка<select id="fdworkout"></select></label>
+      <div id="fditems"></div>
+      <label class="fdonly" id="fdweightsrow"><input type="checkbox" id="fdweights"> Показать веса</label>
+      <label class="f">Кто увидит<select id="fdaudience"><option value="me">Только я</option><option value="followers">Подписчики</option><option value="all">Все участники</option></select></label>
+      <p class="note" id="fdhidden">Твой профиль скрыт, поэтому публикацию пока увидишь только ты.</p>
+      <div class="acts"><button type="button" class="ghost" id="fdcancel">Отмена</button><button type="button" class="primary" id="fdpost">Опубликовать</button></div>
+    </div>
+    <p class="note" id="fdempty" hidden>Здесь появятся твои публикации и публикации тех, на кого ты подпишешься.</p>
+    <div id="fdlist"></div>
+  </div>
+  <div id="fdfind" hidden>
+    <label class="f">Поиск по имени<input type="search" id="fdq" autocomplete="off"></label>
+    <p class="note" id="fdnobody" hidden>Никого не нашлось. Здесь видны только те, кто показал свой профиль.</p>
+    <div id="fdpeople"></div>
+  </div>
 </form></div>
 <div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>
   <h2 id="bvt" tabindex="-1">Новый замер</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button>

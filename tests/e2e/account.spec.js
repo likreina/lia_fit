@@ -228,3 +228,53 @@ test('профиль сообщества: по умолчанию скрыт, �
   await page.locator('#profcom').click();
   await expect(page.locator('#cpcity')).toHaveValue('Testville');
 });
+
+test('лента и люди: подписка, публикация тренировки без весов и удаление', async ({page, repo, errors}) => {
+  await supabase(page);
+  const posts = [], follows = [];
+  await page.route('https://*.supabase.co/rest/v1/community_profiles**', r => {
+    const mine = /user_id=eq\./.test(r.request().url());
+    return r.fulfill({json: [mine ? {nick: 'Me', visible: true} : {user_id: 'u2', nick: 'Sam', city: 'Testville', sports: ['run'], exp: '', visible: true}]});
+  });
+  await page.route('https://*.supabase.co/rest/v1/community_follows**', r => {
+    const m = r.request().method();
+    if (m === 'GET') return r.fulfill({json: follows.map(followee => ({followee}))});
+    if (m === 'POST') follows.push(r.request().postDataJSON().followee); else follows.length = 0;
+    return r.fulfill({status: m === 'POST' ? 201 : 204});
+  });
+  await page.route('https://*.supabase.co/rest/v1/community_posts**', r => {
+    const m = r.request().method();
+    if (m === 'GET') return r.fulfill({json: posts});
+    if (m === 'POST') posts.push({...r.request().postDataJSON(), id: 'p1', created_at: '2026-12-26T10:00:00Z'}); else posts.length = 0;
+    return r.fulfill({status: m === 'POST' ? 201 : 204});
+  });
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await page.locator('#profsoc').click();
+  await expect(page.locator('#fdempty')).toBeVisible();
+  await page.locator('[data-fdtab=people]').click();
+  const follow = page.locator('#fdpeople button');
+  await follow.click();
+  await expect(follow).toHaveText('Отписаться');
+  expect(follows).toEqual(['u2']);
+  await page.locator('[data-fdtab=feed]').click();
+  await page.locator('#fdnew').click();
+  await expect(page.locator('#fdaudience')).toHaveValue('me');
+  await page.locator('#fdpost').click();
+  await expect(page.locator('#fdmsg')).toHaveText('Напиши что-нибудь или добавь тренировку.');
+  await page.locator('#fdbody').fill('Первая');
+  await page.locator('#fdworkout').selectOption('0');
+  await page.locator('#fdpost').click();
+  await expect(page.locator('#fdlist .fdcard')).toHaveCount(1);
+  await expect(page.locator('#fdlist')).toContainText('Только я');
+  await expect(page.locator('#fdlist .fdsets li').first()).toContainText(posts[0].items[0].ex);
+  expect(posts[0].items.length).toBeGreaterThan(0);
+  expect(posts[0].items.every(i => i.w === undefined)).toBe(true);
+  page.once('dialog', d => d.accept());
+  await page.locator('#fdlist button').click();
+  await expect(page.locator('#fdempty')).toBeVisible();
+});

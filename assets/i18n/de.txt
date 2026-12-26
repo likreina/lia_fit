@@ -5078,3 +5078,27 @@ Der Name braucht mindestens 3 Zeichen.
 Dieser Name ist schon vergeben.
 Das Foto ließ sich nicht lesen. Nimm ein anderes.
 3 bis 24 Zeichen
+Feed und Leute
+Community
+Community-Bereich
+Feed
+Leute
+Um etwas zu veröffentlichen, fülle zuerst dein „Community-Profil“ aus.
+Neuer Beitrag
+Ohne Training
+Gewichte zeigen
+Wer sieht es
+Nur ich
+Follower
+Alle Mitglieder
+Dein Profil ist verborgen, deshalb siehst vorerst nur du den Beitrag.
+Veröffentlichen
+Hier erscheinen deine Beiträge und die der Leute, denen du folgst.
+Nach Namen suchen
+Niemand gefunden. Hier erscheinen nur Leute, die ihr Profil sichtbar gemacht haben.
+Folgen
+Nicht mehr folgen
+Du
+Diesen Beitrag löschen? Das Training bleibt im Tagebuch.
+Schreib etwas oder füge ein Training hinzu.
+kg

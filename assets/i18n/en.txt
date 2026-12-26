@@ -5078,3 +5078,27 @@ The name needs at least 3 characters.
 This name is taken.
 Could not read the photo. Try another one.
 3 to 24 characters
+Feed and people
+Community
+Community section
+Feed
+People
+To post, fill in your “Community profile” first.
+New post
+No workout
+Show weights
+Who can see it
+Only me
+Followers
+All members
+Your profile is hidden, so only you will see the post for now.
+Publish
+Your posts and posts from people you follow will appear here.
+Search by name
+No one found. Only people who made their profile visible show up here.
+Follow
+Unfollow
+You
+Delete this post? The workout stays in your diary.
+Write something or add a workout.
+kg
