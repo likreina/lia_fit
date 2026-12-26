@@ -228,3 +228,144 @@ test('профиль сообщества: по умолчанию скрыт, �
   await page.locator('#profcom').click();
   await expect(page.locator('#cpcity')).toHaveValue('Testville');
 });
+
+test('лента и люди: подписка, публикация тренировки без весов и удаление', async ({page, repo, errors}) => {
+  await supabase(page);
+  const posts = [], follows = [];
+  await page.route('https://*.supabase.co/rest/v1/community_profiles**', r => {
+    const mine = /user_id=eq\./.test(r.request().url());
+    return r.fulfill({json: [mine ? {nick: 'Me', visible: true} : {user_id: 'u2', nick: 'Sam', city: 'Testville', sports: ['run'], exp: '', visible: true}]});
+  });
+  await page.route('https://*.supabase.co/rest/v1/community_follows**', r => {
+    const m = r.request().method();
+    if (m === 'GET') return r.fulfill({json: follows.map(followee => ({followee}))});
+    if (m === 'POST') follows.push(r.request().postDataJSON().followee); else follows.length = 0;
+    return r.fulfill({status: m === 'POST' ? 201 : 204});
+  });
+  await page.route('https://*.supabase.co/rest/v1/community_posts**', r => {
+    const m = r.request().method();
+    if (m === 'GET') return r.fulfill({json: posts});
+    if (m === 'POST') posts.push({...r.request().postDataJSON(), id: 'p1', created_at: '2026-12-26T10:00:00Z'}); else posts.length = 0;
+    return r.fulfill({status: m === 'POST' ? 201 : 204});
+  });
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await page.locator('#profsoc').click();
+  await expect(page.locator('#sfempty')).toBeVisible();
+  // ничего не начато — окно закрывается без вопроса
+  await page.locator('#sfv [data-close]').click();
+  await expect(page.locator('#sfv')).toBeHidden();
+  await expect(page.locator('#leave')).toBeHidden();
+  await page.locator('#profsoc').click();
+  await page.locator('[data-sftab=people]').click();
+  const follow = page.locator('#sfpeople button');
+  await follow.click();
+  await expect(follow).toHaveText('Отписаться');
+  expect(follows).toEqual(['u2']);
+  await page.locator('[data-sftab=feed]').click();
+  await page.locator('#sfnew').click();
+  await expect(page.locator('#sfaudience')).toHaveValue('me');
+  // без тренировки — ни списка упражнений, ни весов
+  await expect(page.locator('#sfitems input')).toHaveCount(0);
+  await expect(page.locator('#sfweightsrow')).toBeHidden();
+  await page.locator('#sfpost').click();
+  await expect(page.locator('#sfposterr')).toHaveText('Напиши что-нибудь или добавь тренировку.');
+  await expect(page.locator('#sfposterr')).toBeInViewport();
+  await page.locator('#sfbody').fill('Первая');
+  await page.locator('#sfv [data-close]').click();
+  await expect(page.locator('#leave')).toBeVisible();
+  await page.locator('#leaveClose').click();
+  await expect(page.locator('#sfbody')).toHaveValue('Первая');
+  await page.locator('#sfworkout').selectOption('0');
+  await page.locator('#sfpost').click();
+  await expect(page.locator('#sflist .sfcard')).toHaveCount(1);
+  await expect(page.locator('#sflist')).toContainText('Только я');
+  await expect(page.locator('#sflist .sfsets li').first()).toContainText(posts[0].items[0].ex);
+  expect(posts[0].items.length).toBeGreaterThan(0);
+  expect(posts[0].items.every(i => i.w === undefined)).toBe(true);
+  page.once('dialog', d => d.accept());
+  await page.locator('#sflist button').click();
+  await expect(page.locator('#sfempty')).toBeVisible();
+  await page.locator('#sfv [data-close]').click();
+  await expect(page.locator('#sfv')).toBeHidden();
+  await expect(page.locator('#leave')).toBeHidden();
+});
+
+test('бадди: анкета скрыта по умолчанию, подбор с причиной, заявка и ответ', async ({page, repo, errors}) => {
+  await supabase(page);
+  let saved = null;
+  const requests = [{id: 'r0', from_user: 'u3', to_user: 'u1', from_nick: 'Kim', to_nick: 'Me', sport: 'run', when_text: '', hello: 'Hi', status: 'sent'}];
+  await page.route('https://*.supabase.co/rest/v1/community_profiles**', r => r.fulfill({json: [{nick: 'Me', city: 'Testville', sports: ['run'], visible: false}]}));
+  await page.route('https://*.supabase.co/rest/v1/buddy_cards**', r => {
+    if (r.request().method() === 'POST') { saved = r.request().postDataJSON(); return r.fulfill({status: 201}); }
+    if (/status=eq\.seek/.test(r.request().url())) return r.fulfill({json: [{user_id: 'u2', nick: 'Sam', status: 'seek', city: 'Testville', sports: ['run'], days: [4], time_from: 19, time_to: 20}]});
+    return r.fulfill({json: saved ? [saved] : []});
+  });
+  await page.route('https://*.supabase.co/rest/v1/buddy_requests**', r => {
+    const m = r.request().method(), body = m === 'GET' ? null : r.request().postDataJSON();
+    if (m === 'GET') return r.fulfill({json: requests});
+    if (m === 'POST') requests.push({id: 'r1', ...body, status: 'sent'}); else requests[0].status = body.status;
+    return r.fulfill({status: m === 'POST' ? 201 : 204});
+  });
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await page.locator('#profbud').click();
+  await expect(page.locator('#bdcity')).toHaveValue('Testville');
+  await expect(page.locator('#bdstatus')).toHaveValue('hidden');
+  await page.locator('#bdstatus').selectOption('seek');
+  await page.locator('#bddays').getByText('Чт').click();
+  await page.locator('#bdv [data-close]').click();
+  await expect(page.locator('#leave')).toBeVisible();
+  await page.locator('#leaveClose').click();
+  await page.locator('#bdsave').click();
+  await expect(page.locator('#bdsavemsg')).toHaveText('Анкета сохранена.');
+  await expect(page.locator('#bdsavemsg')).toBeInViewport();
+  expect(saved).toMatchObject({nick: 'Me', status: 'seek', days: [4], sports: ['run']});
+  await page.locator('[data-bdtab=people]').click();
+  await expect(page.locator('#bdpeople')).toContainText('Совпадает: Бег · Чт 19:00–20:00');
+  await page.locator('#bdpeople').getByText('Предложить тренировку').click();
+  // начатое предложение переживает смену вкладки и не теряется при закрытии
+  await page.locator('#bdpeople textarea').fill('Привет');
+  await page.locator('[data-bdtab=requests]').click();
+  await page.locator('[data-bdtab=people]').click();
+  await expect(page.locator('#bdpeople textarea')).toHaveValue('Привет');
+  await page.locator('#bdv [data-close]').click();
+  await expect(page.locator('#leave')).toBeVisible();
+  await page.locator('#leaveClose').click();
+  await page.locator('#bdpeople').getByText('Отправить').click();
+  await expect(page.locator('#bdpeople')).toContainText('Ждёт ответа');
+  await page.locator('[data-bdtab=requests]').click();
+  await page.locator('#bdlist').getByText('Принять').click();
+  await expect(page.locator('#bdlist')).toContainText('Вы бадди');
+  await page.locator('#bdv [data-close]').click();
+  await expect(page.locator('#bdv')).toBeHidden();
+});
+
+test('бадди: если анкета не загрузилась, сохранить пустую нельзя', async ({page, repo, errors}) => {
+  await supabase(page);
+  let down = false;
+  await page.route('https://*.supabase.co/rest/v1/community_profiles**', r => r.fulfill({json: [{nick: 'Me'}]}));
+  await page.route('https://*.supabase.co/rest/v1/buddy_cards**', r => (down ? r.fulfill({status: 503, json: {}}) : r.fulfill({json: []})));
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await expect(page.locator('#profbud')).toBeVisible();
+  down = true;
+  await page.locator('#profbud').click();
+  await expect(page.locator('#bdmsg')).not.toBeEmpty();
+  await expect(page.locator('#bdsave')).toBeHidden();
+  down = false;
+  await page.locator('[data-bdtab=card]').click();
+  await expect(page.locator('#bdsave')).toBeVisible();
+});
