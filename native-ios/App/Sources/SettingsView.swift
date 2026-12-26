@@ -30,6 +30,13 @@ struct SettingsView: View {
                 Card {
                     Text("Аккаунт").font(.inter(17, .semibold))
                     Text(account.email ?? "").font(.inter(13)).foregroundStyle(Color.mute)
+                    if let note = store.syncNote {
+                        Text(note).font(.inter(13)).foregroundStyle(Color.mute)
+                    }
+                    Text("Записанное в приложении в аккаунт пока не отправляется.")
+                        .font(.inter(13)).foregroundStyle(Color.mute)
+                    Button("Обновить из аккаунта") { Task { await store.sync(account) } }.buttonStyle(SecondaryButton())
+                        .disabled(store.isDemo)
                     Button("Выйти") { account.signOut() }.buttonStyle(SecondaryButton())
                 }
                 Text("Версия \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")

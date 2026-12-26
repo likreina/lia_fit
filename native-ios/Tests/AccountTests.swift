@@ -48,4 +48,34 @@ final class AccountTests: XCTestCase {
             XCTAssertNil(account.email)
         }
     }
+
+    @MainActor
+    func testDiaryFromAccountKeepsWhatWasRecordedInTheApp() async throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // дневник «в аккаунте» — пример на выдуманных данных
+        let demo = try CoreBridge().change("demo", data: "", args: ["today": Store.day()]).data
+        let remote = try JSONSerialization.jsonObject(with: Data(demo.utf8))
+        let rows = try JSONSerialization.data(withJSONObject: [["data": remote, "ver": 3]])
+        let vault = MemoryVault()
+        var methods: [String] = []
+        let account = Account(vault: vault, transport: { request in
+            methods.append(request.httpMethod ?? "")
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            if request.url!.path.contains("diaries") { return (rows, response) }
+            return (Data(#"{"access_token":"a","refresh_token":"r","expires_in":3600,"user":{"id":"u1","email":"test@example.com"}}"#.utf8), response)
+        })
+        _ = await account.signIn(email: "test@example.com", password: "p", captcha: nil)
+
+        let store = Store(folder: folder)
+        XCTAssertTrue(store.addBody(w: "61,4", waist: "", hips: "", thigh: ""))
+        await store.sync(account)
+        XCTAssertNil(store.error)
+        XCTAssertFalse(store.journal.isEmpty, "тренировки из аккаунта появились")
+        XCTAssertTrue(store.body?.rows.contains { $0.text == "Вес 61,4 кг" } == true, "записанное в приложении не потерялось")
+        let count = store.journal.count
+        await store.sync(account)
+        XCTAssertEqual(Store(folder: folder).journal.count, count)
+        XCTAssertEqual(methods, ["POST", "GET", "GET"], "в аккаунт ничего не пишется")
+    }
 }

@@ -42,7 +42,7 @@ struct LoginView: View {
                     .accessibilityLabel("Пароль")
                 }
                 Toggle("Показать пароль", isOn: $visible).tint(.action)
-                Text("Дневник в приложении хранится на телефоне и с аккаунтом пока не синхронизируется.")
+                Text("После входа дневник скачается из аккаунта. Записанное в приложении туда пока не отправляется.")
                     .font(.inter(13)).foregroundStyle(Color.mute)
                 if let sitekey = account.config?.sitekey, !sitekey.isEmpty {
                     CaptchaView(sitekey: sitekey, state: $captcha)

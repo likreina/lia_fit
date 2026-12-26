@@ -9,6 +9,8 @@ struct StrebivoApp: App {
     @State private var workout: Bool
     @State private var welcome: Bool
     @State private var profilePath: [String]
+    @Environment(\.scenePhase) private var phase
+    private let firstLaunch: Bool
 
     init() {
         // Аргументы запуска нужны только снимкам экранов на сборке: -demo -screen workout
@@ -34,8 +36,9 @@ struct StrebivoApp: App {
         }
         _profilePath = State(initialValue: screen == "body" || screen == "settings" ? [screen ?? ""] : [])
         _workout = State(initialValue: screen == "workout" && store.session != nil)
-        // Мини-лендинг — когда дневник пуст и пример не открыт (и для снимка -screen welcome)
-        _welcome = State(initialValue: screen == "welcome" || (screen == nil && store.isEmpty && !store.isDemo && store.session == nil))
+        // Мини-лендинг — когда и после загрузки из аккаунта дневник пуст (и для снимка -screen welcome)
+        _welcome = State(initialValue: screen == "welcome")
+        firstLaunch = screen == nil
     }
 
     var body: some Scene {
@@ -58,6 +61,15 @@ struct StrebivoApp: App {
                             .toolbar(.hidden, for: .tabBar).tag("profile")
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) { TabBar(tab: $tab) }
+                    .task {
+                        // дневник из аккаунта — сразу после входа и при каждом запуске
+                        guard firstLaunch else { return }
+                        await store.sync(account)
+                        if account.email != nil && store.isEmpty && !store.isDemo && store.session == nil { welcome = true }
+                    }
+                    .onChange(of: phase) { _, now in
+                        if now == .active && firstLaunch { Task { await store.sync(account) } }
+                    }
                     .tint(.action)
                     .fullScreenCover(isPresented: $workout) { WorkoutView(shown: $workout) }
                     .fullScreenCover(isPresented: $welcome) { WelcomeView(shown: $welcome) }

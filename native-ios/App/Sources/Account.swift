@@ -9,13 +9,15 @@ protocol Vault {
 }
 
 /// Вход по почте и паролю, как на сайте (assets/js/account/auth.js). Регистрации нет.
-/// Дневник с аккаунтом не синхронизируется: вход только открывает дневник на этом телефоне.
+/// После входа дневник скачивается из аккаунта; записанное в приложении туда не отправляется.
 @Observable
 final class Account {
     struct Session: Codable, Equatable {
         var access: String
         var refresh: String
         var email: String
+        var user: String?
+        var until: Double?
     }
     struct Config: Decodable {
         let url: String
@@ -47,12 +49,56 @@ final class Account {
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard status == 200 else { return Self.explain(status: status, data: data) }
             let answer = try JSONDecoder().decode(Answer.self, from: data)
-            vault.save(Session(access: answer.access_token, refresh: answer.refresh_token, email: answer.user.email))
+            vault.save(session(answer))
             self.email = answer.user.email
             return nil
         } catch {
             return Self.offline
         }
+    }
+
+    private func session(_ answer: Answer) -> Session {
+        Session(access: answer.access_token, refresh: answer.refresh_token, email: answer.user.email,
+                user: answer.user.id, until: Date.now.timeIntervalSince1970 + (answer.expires_in ?? 3600))
+    }
+
+    struct Diary { let user: String; let row: [String: Any]? }
+    struct Expired: Error {}
+
+    /// Открытая часть дневника из аккаунта (колонка data; личное в secret приложение не читает).
+    /// Только чтение: в аккаунт приложение ничего не пишет.
+    @MainActor
+    func diary() async throws -> Diary {
+        guard var session = vault.load(), let config else { throw Expired() }
+        if session.user == nil || (session.until ?? 0) - Date.now.timeIntervalSince1970 < 60 {
+            session = try await refresh(session)
+        }
+        guard let user = session.user,
+              let url = URL(string: "\(config.url)/rest/v1/diaries?user_id=eq.\(user)&space=eq.main&select=data,ver") else { throw URLError(.badURL) }
+        var request = URLRequest(url: url)
+        request.setValue(config.key, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(session.access)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await transport(request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
+              let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw URLError(.badServerResponse) }
+        return Diary(user: user, row: rows.first)
+    }
+
+    @MainActor
+    private func refresh(_ old: Session) async throws -> Session {
+        guard let request = request("/auth/v1/token?grant_type=refresh_token", body: ["refresh_token": old.refresh]) else { throw URLError(.badURL) }
+        let (data, response) = try await transport(request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        // сеанс отозван — снова на экран входа; сбой связи входом не управляет
+        if [400, 401, 403].contains(status) {
+            vault.save(nil)
+            email = nil
+            throw Expired()
+        }
+        guard status == 200 else { throw URLError(.badServerResponse) }
+        let next = session(try JSONDecoder().decode(Answer.self, from: data))
+        vault.save(next)
+        return next
     }
 
     /// Выход сразу на телефоне; сеанс на сервере отзывается, если есть связь. Дневник остаётся.
@@ -79,9 +125,10 @@ final class Account {
     }
 
     private struct Answer: Decodable {
-        struct User: Decodable { let email: String }
+        struct User: Decodable { let id: String?; let email: String }
         let access_token: String
         let refresh_token: String
+        let expires_in: Double?
         let user: User
     }
 

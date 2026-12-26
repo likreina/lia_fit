@@ -1,6 +1,7 @@
 // Мост к расчётам сайта для приложения iPhone. Интерфейс там свой (SwiftUI), а формулы — те же самые модули:
 // второй реализации расчётов нет (AGENTS.md). Все входы и выходы — строки JSON, DOM и сети здесь нет.
 import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf, prsOf, prTxt, plural} from '../../assets/js/core.js';
+import {fromRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
 import {weekStart, fmtTon} from '../../assets/js/muscles.js';
 import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults} from '../../assets/js/program.js';
@@ -169,7 +170,7 @@ export function finish(data, {session, minutes}) {
     ops.push({t: 'program-complete', id: p.id, w: pr.w, d: pr.d, wid: workout.id, date: workout.date,
       ...(done.length >= slots(p).length ? {result: programResults({...p, done}, [...live(data.workouts), workout], {bands: data.profile?.bands || []})} : {})});
   }
-  return {data: applyOps(data, ops), workout: journalRow(workout)};
+  return {data: applyOps(data, ops), ops, workout: journalRow(workout)};
 }
 
 function journalRow(w) {
@@ -195,7 +196,16 @@ export function journal(data) {
   });
 }
 
-export const remove = (data, {id}) => ({data: applyOps(data, [{t: 'del', id}])});
+const change = (data, ...ops) => ({data: applyOps(data, ops), ops});
+export const remove = (data, {id}) => change(data, {t: 'del', id});
+
+// Дневник из аккаунта (строка public.diaries, открытая часть) плюс то, что записано в приложении и ещё не ушло туда
+export function pull(data, {row, ops = []}) {
+  const remote = Object.fromEntries(Object.entries(fromRow({data: row.data})).filter(([, v]) => v != null));
+  const next = applyOps({...emptyData(), ...remote}, ops);
+  if (data.local) next.local = data.local;
+  return {data: next, workouts: live(next.workouts).length};
+}
 
 // Строка на основное упражнение; цифры — из ряда сопоставимости последней записи (CALCULATIONS.md, раздел 3)
 export function progress(data) {
@@ -228,7 +238,7 @@ export function importBackup(data, {text}) {
   const {op, local} = readBackup(raw, data.workouts);
   const next = applyOps({...emptyData()}, [op]);
   if (Object.keys(local).length) next.local = local;
-  return {data: next, workouts: next.workouts.length, programs: (next.profile?.programs || []).length};
+  return {data: next, ops: [op], workouts: next.workouts.length, programs: (next.profile?.programs || []).length};
 }
 export const exportBackup = data => ({text: JSON.stringify(Object.fromEntries([['v', 2], ...KEYS.filter(k => data[k] != null).map(k => [k, data[k]])]))});
 export const demo = (data, {today: date}) => ({data: {v: 2, ...demoData('ru', new Date(date + 'T12:00:00'))}});
@@ -283,11 +293,11 @@ export function addFood(data, {date, meal, name, g, k100, p100, f100, c100, now}
   if (!(Number(k100) >= 0)) throw new Error('Нужны калории на 100 г');
   const e = {id: `f-${date}-${stamp(now)}`, date, meal: MEALS.some(([k]) => k === meal) ? meal : 'snack', name: String(name).trim(), g: grams,
     k100: Number(k100), p100: p100 == null ? null : Number(p100), f100: f100 == null ? null : Number(f100), c100: c100 == null ? null : Number(c100)};
-  return {data: applyOps(data, [{t: 'fup', e}]), id: e.id};
+  return {...change(data, {t: 'fup', e}), id: e.id};
 }
-export const removeFood = (data, {id}) => ({data: applyOps(data, [{t: 'fdel', id}])});
+export const removeFood = (data, {id}) => change(data, {t: 'fdel', id});
 export function setWater(data, {date, ml}) {
-  return {data: applyOps(data, [{t: 'wat', date, ml: Math.max(0, Math.round(Number(ml) || 0))}])};
+  return change(data, {t: 'wat', date, ml: Math.max(0, Math.round(Number(ml) || 0))});
 }
 
 // ── Замеры: записи body, как в разделе «Замеры» сайта (body-ui.js) ──
@@ -310,14 +320,14 @@ export function addBody(data, {date, w, waist, hips, thigh, now}) {
   const vals = {w, waist, hips, thigh};
   for (const [k] of BODY_FIELDS) { const n = num(vals[k]); m[k] = n != null && n > 0 ? n : null; }
   if (BODY_FIELDS.every(([k]) => m[k] == null)) throw new Error('Нужен хотя бы один замер');
-  return {data: applyOps(data, [{t: 'bup', m}]), id: m.id};
+  return {...change(data, {t: 'bup', m}), id: m.id};
 }
-export const removeBody = (data, {id}) => ({data: applyOps(data, [{t: 'bdel', id}])});
+export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {config, today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, config, today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

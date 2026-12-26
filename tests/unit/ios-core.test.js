@@ -124,3 +124,15 @@ test('iPhone: «Сегодня» и журнал — неделя, совет п
   assert.match(first.note, /упражнени/);
   assert.match(first.weekNote, /трениров/);
 });
+
+test('iPhone: дневник из аккаунта скачивается, записанное в приложении повторяется поверх', async () => {
+  const call = await core();
+  const {data: cloud} = call('demo', null, {today: '2026-12-25'});
+  const mine = call('addBody', null, {date: '2026-12-25', w: '61,4', now: 1800000000000});
+  const out = call('pull', mine.data, {row: {data: cloud, ver: 3}, ops: mine.ops});
+  assert.equal(out.workouts, cloud.workouts.length);
+  assert.equal(out.data.body.length, cloud.body.length + 1);
+  const again = call('pull', out.data, {row: {data: cloud, ver: 3}, ops: mine.ops});
+  assert.deepEqual(again.data.body.length, out.data.body.length);
+  assert.throws(() => call('pull', null, {row: {data: {}}}), /bad_data/);
+});

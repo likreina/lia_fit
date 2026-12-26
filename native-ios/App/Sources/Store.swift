@@ -13,6 +13,8 @@ final class Store {
     var foodDate = Store.day() { didSet { refresh() } }
     var session: Session? { didSet { saveDraft() } }
     var error: String?
+    /// Чем закончилась последняя загрузка из аккаунта — показывается в «Настройках»
+    private(set) var syncNote: String?
     /// Пример на выдуманных данных: ничего не записывается на телефон.
     private(set) var isDemo = false
 
@@ -22,6 +24,62 @@ final class Store {
 
     private var dataFile: URL { folder.appending(path: "data.json") }
     private var draftFile: URL { folder.appending(path: "workout-draft.json") }
+    private var pendingFile: URL { folder.appending(path: "pending.json") }
+
+    /// Изменения, сделанные в приложении: в аккаунт они не уходят, поэтому повторяются поверх каждой загрузки.
+    private struct Pending { var user: String?; var ops: [Any] }
+
+    private func pending() -> Pending {
+        guard let data = try? Data(contentsOf: pendingFile),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return Pending(user: nil, ops: []) }
+        return Pending(user: object["user"] as? String, ops: object["ops"] as? [Any] ?? [])
+    }
+
+    private func save(_ pending: Pending) throws {
+        var object: [String: Any] = ["ops": pending.ops]
+        if let user = pending.user { object["user"] = user }
+        try JSONSerialization.data(withJSONObject: object).write(to: pendingFile, options: .atomic)
+    }
+
+    private func remember(_ result: [String: Any]) throws {
+        guard !isDemo, let ops = result["ops"] as? [Any] else { return }
+        var next = pending()
+        next.ops += ops
+        try save(next)
+    }
+
+    /// Скачивает дневник из аккаунта. Прежний файл остаётся в data.previous.json.
+    @MainActor
+    func sync(_ account: Account) async {
+        if isDemo { return }
+        do {
+            let diary = try await account.diary()
+            if isDemo { return }
+            guard let row = diary.row else {
+                syncNote = "В этом аккаунте дневника пока нет."
+                return
+            }
+            guard let core else { return }
+            var queue = pending()
+            // чужие записи в другую учётную запись не переносятся
+            if queue.user != nil && queue.user != diary.user { queue.ops = [] }
+            queue.user = diary.user
+            let next = try core.change("pull", data: data, args: ["row": row, "ops": queue.ops]).data
+            if next != data {
+                if FileManager.default.fileExists(atPath: dataFile.path) {
+                    try data.write(to: folder.appending(path: "data.previous.json"), atomically: true, encoding: .utf8)
+                }
+                try write(next)
+                refresh()
+            }
+            try save(queue)
+            syncNote = "Дневник из аккаунта загружен в \(Date.now.formatted(.dateTime.hour().minute()))."
+        } catch is Account.Expired {
+            syncNote = nil
+        } catch {
+            syncNote = "Не получилось скачать дневник из аккаунта. Проверь интернет и попробуй ещё раз."
+        }
+    }
 
     init(folder: URL = .documentsDirectory) {
         self.folder = folder
@@ -85,6 +143,7 @@ final class Store {
             let minutes = Date.now.timeIntervalSince(session.startDate) / 60
             let out = try core.change("finish", data: data, args: ["session": object, "minutes": minutes])
             try write(out.data)
+            try remember(out.result)
             saved = true
         }
         if saved {
@@ -95,7 +154,11 @@ final class Store {
     }
 
     func remove(_ id: String) {
-        attempt { core in try write(try core.change("remove", data: data, args: ["id": id]).data) }
+        attempt { core in
+            let out = try core.change("remove", data: data, args: ["id": id])
+            try write(out.data)
+            try remember(out.result)
+        }
         refresh()
     }
 
@@ -113,6 +176,7 @@ final class Store {
                 try FileManager.default.copyItem(at: dataFile, to: previous)
             }
             try write(out.data)
+            try remember(out.result)
         }
         refresh()
     }
@@ -164,7 +228,9 @@ final class Store {
     private func apply(_ method: String, _ args: [String: Any]) -> Bool {
         var done = false
         attempt { core in
-            try write(try core.change(method, data: data, args: args).data)
+            let out = try core.change(method, data: data, args: args)
+            try write(out.data)
+            try remember(out.result)
             done = true
         }
         if done { refresh() }
