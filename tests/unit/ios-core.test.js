@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rm} from 'node:fs/promises';
@@ -411,5 +412,10 @@ test('iPhone: «Гид» — те же тексты и поиск, что на �
   const home = call('guide', null, {});
   assert.equal(home.sections.length, 4);
   assert.ok(call('guide', null, {q: 'отдых'}).results.length);
-  for (const item of home.sections.flatMap(s => s.items)) assert.ok(call('guideArticle', null, {n: item.n}).blocks.length);
+  for (const item of home.sections.flatMap(s => s.items)) {
+    const article = call('guideArticle', null, {n: item.n});
+    assert.ok(article.blocks.length);
+    // у каждой названной схемы есть обе картинки (у «Частых вопросов» схемы нет, как на сайте)
+    for (const theme of ['light', 'dark']) if (article.figure) assert.ok(existsSync(`assets/img/guide/ru/${article.figure}-m-${theme}.svg`), `нет схемы ${item.n}`);
+  }
 });

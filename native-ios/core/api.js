@@ -799,7 +799,7 @@ export function guideArticle(data, {n}) {
   if (!x) throw new Error('Материал не найден');
   const list = v => (Array.isArray(v) ? v : []);
   return {n: x.n, title: x.title, sub: x.sub, rubric: GUIDE.cats[x.cat], alt: x.alt || '', short: x.short || '', doctor: x.doctor || '',
-    figure: x.alt ? String(x.n) : '', related: list(x.related).filter(m => GUIDE.texts[m]).map(card),
+    figure: x.alt && x.cat !== 'faq' ? String(x.n) : '', related: list(x.related).filter(m => GUIDE.texts[m]).map(card),
     blocks: x.blocks.map(b => ({kind: b.t, text: typeof b.v === 'string' ? b.v : '',
       items: b.t === 'ol' || b.t === 'ul' ? b.v : [],
       pairs: b.t === 'cards' ? b.v.map(([title, rest]) => ({title, rest})) : b.t === 'faq' ? [{title: b.q, rest: b.a}] : [],
