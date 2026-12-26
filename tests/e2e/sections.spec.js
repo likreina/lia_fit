@@ -156,7 +156,9 @@ test('анкета при первом входе: исходные данные
   await expect(page.locator('[data-osex=m]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('вес тренера виден в окне проверки и исправляется до сохранения', async ({page}) => {
+test('вес тренера виден в окне проверки и исправляется до сохранения', async ({page, repo}) => {
+  // фикстура repo отключает анкету первого входа: иначе она открывается поверх раздела
+  await withToken(page);
   await page.goto('/app/#program');
   const box = page.locator('#pg_text');
   if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
@@ -171,7 +173,9 @@ test('вес тренера виден в окне проверки и испр�
   await expect(weights.first()).toHaveValue('42,5');
 });
 
-test('три недели программы с весом видны в окне проверки без прокрутки вбок', async ({page}) => {
+test('три недели программы с весом видны в окне проверки без прокрутки вбок', async ({page, repo}) => {
+  // фикстура repo отключает анкету первого входа: иначе она открывается поверх раздела
+  await withToken(page);
   for (const [width, height] of [[1440, 900], [810, 1080]]) {
     await page.setViewportSize({width, height});
     await page.goto('/app/#program');
