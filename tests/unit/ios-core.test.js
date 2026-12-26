@@ -387,3 +387,21 @@ test('iPhone: рецепты — подборка, свой рецепт и по
   assert.ok(call('foodSearch', saved.data, {q: 'каша'}).some(f => f.name === 'Каша'));
   assert.ok(!call('recipes', call('removeRecipe', saved.data, {id: own.id}).data, {today}).own.some(r => r.id === own.id));
 });
+
+test('iPhone: анкета сохраняется теми же записями, что на сайте', async () => {
+  const call = await core();
+  const today = '2026-12-25';
+  const {data} = call('demo', null, {today});
+  const form = call('profileForm', data, {});
+  assert.ok(form.sports.length && form.kinds.length > 5);
+  assert.throws(() => call('saveProfile', data, {...form, by: '1800', today}), /год/);
+  assert.throws(() => call('saveProfile', data, {...form, sports: [], today}), /хотя бы один/);
+  const out = call('saveProfile', data, {...form, h: '171,5', goal: 'gain', sports: [...form.sports, 'run'], today});
+  const after = call('profileForm', out.data, {});
+  assert.equal(after.h, '171,5');
+  assert.equal(after.goal, 'gain');
+  assert.ok(after.sports.includes('run'));
+  const sent = call('push', out.data, {row: {data: {v: 2, workouts: data.workouts, profile: data.profile}}, ops: out.ops});
+  assert.equal(sent.blocked, false);
+  assert.equal(sent.send.profile.goal, 'gain');
+});

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// «Профиль» по макету: дневник, синхронизация, анкета, цель на неделю и итоги.
 struct ProfileView: View {
+    @State private var editing = false
     @Environment(Store.self) private var store
     @Environment(Account.self) private var account
     @Binding var path: [String]
@@ -36,11 +37,12 @@ struct ProfileView: View {
                     NavigationLink(value: "photos") { link("Фото прогресса", "Хранятся только в этом телефоне") }.buttonStyle(.plain)
                     NavigationLink(value: "muscles") { link("Мышцы", "Нагрузка и отдых по группам") }.buttonStyle(.plain)
                     NavigationLink(value: "library") { link("Упражнения", "Техника и работающие мышцы") }.buttonStyle(.plain)
-                    if !info.rows.isEmpty {
+                    Group {
                         Card {
                             Text("Анкета").font(.inter(17, .semibold))
                             if let filled = info.filled { Text(filled).font(.inter(13)).foregroundStyle(Color.mute) }
                             table(info.rows)
+                            Button("Изменить анкету") { editing = true }.buttonStyle(SecondaryButton())
                         }
                     }
                     Card {
@@ -72,6 +74,7 @@ struct ProfileView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $editing) { ProfileEditor() }
             .navigationDestination(for: String.self) { page in
                 switch page {
                 case "body": BodyView()

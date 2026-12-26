@@ -277,6 +277,12 @@ final class Store {
         read([PhotoChange].self, "photoChanges", ["from": from, "to": to]) ?? []
     }
 
+    var profileForm: ProfileForm? { read(ProfileForm.self, "profileForm") }
+    func saveProfile(_ form: ProfileForm) -> Bool {
+        apply("saveProfile", ["sex": form.sex, "by": form.by, "h": form.h, "goal": form.goal, "act": form.act, "exp": form.exp,
+                              "mode": form.mode, "wgoal": form.wgoal, "sports": form.sports, "today": Store.day()])
+    }
+
     /// Зал меняется до первого отмеченного подхода, подсказки веса пересчитываются по нему.
     func changeGym(_ name: String) {
         attempt { core in

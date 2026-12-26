@@ -309,6 +309,14 @@ struct RecipeInfo: Codable {
 
 struct PhotoChange: Codable, Hashable { let name: String; let text: String }
 
+struct ProfileForm: Codable {
+    struct Choice: Codable, Hashable { let id: String; let name: String }
+    var sex: String, by: String, h: String, goal: String, act: String, exp: String, mode: String
+    var wgoal: Int
+    var sports: [String]
+    let goals: [Choice], acts: [Choice], exps: [Choice], modes: [Choice], kinds: [Choice]
+}
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

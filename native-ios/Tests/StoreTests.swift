@@ -164,6 +164,18 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(photos.items.isEmpty)
     }
 
+    func testProfileForm() throws {
+        let store = Store(folder: try folder())
+        var form = try XCTUnwrap(store.profileForm)
+        form.h = "171"
+        form.sports = ["strength", "run"]
+        XCTAssertTrue(store.saveProfile(form))
+        XCTAssertEqual(store.profileForm?.h, "171")
+        XCTAssertEqual(store.profileForm?.sports.contains("run"), true)
+        form.sports = []
+        XCTAssertFalse(store.saveProfile(form))
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()

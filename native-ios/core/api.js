@@ -9,6 +9,9 @@ import {ACTS, LVL, actKcal, actOf, stepGoal, stepKcal, buildAct, activityWeek} f
 import {DB, diff, pickRecipes, recipeProblem} from '../../assets/js/recipe-picks.js';
 import {ALLERGENS, ALG_NAME} from '../../assets/js/allergens.js';
 import {imageUrl} from '../../assets/js/supabase-config.js';
+import {profileOps} from '../../assets/js/profile-save.js';
+import {profileIssue} from '../../assets/js/profile-check.js';
+import {SPORTS_PICK, mySports} from '../../assets/js/session.js';
 import {muscleCoverage, staleMuscles, imbalance, bodyChanges} from '../../assets/js/summary.js';
 import {bodyShapes} from '../../assets/js/bodymap.js';
 import {techniqueOf, youtubeUrl, illOf} from '../../assets/js/technique.js';
@@ -671,7 +674,7 @@ export function pull(data, {row, ops = []}) {
 
 // Отправка в аккаунт: записи приложения ложатся поверх только что скачанной открытой части; личное (secret)
 // и ключ приложение не читает и не меняет. Уходят только отдельные записи — замена дневника копией не уходит.
-const SENDABLE = new Set(['up', 'del', 'fup', 'fdel', 'wat', 'bup', 'bdel', 'prof', 'program-complete', 'training-pref', 'mc', 'aup', 'adel', 'stp']);
+const SENDABLE = new Set(['up', 'del', 'fup', 'fdel', 'wat', 'bup', 'bdel', 'prof', 'program-complete', 'training-pref', 'mc', 'aup', 'adel', 'stp', 'sport-settings']);
 export function push(data, {row, ops = []}) {
   if (!ops.length) return {send: null, blocked: false};
   if (ops.some(o => !SENDABLE.has(o.t))) return {send: null, blocked: true};
@@ -763,6 +766,24 @@ export function profile(data, {today: date}) {
   };
 }
 export const setWeekGoal = (data, {n}) => change(data, {t: 'prof', p: {wgoal: Math.max(1, Math.min(7, Math.round(n)))}});
+
+// ── Анкета — те же поля и записи, что на сайте; имя и здоровье остаются только на сайте ──
+export function profileForm(data) {
+  const P = data.profile || {}, pairs = list => list.map(([id, name]) => ({id: String(id), name}));
+  return {sex: P.sex || '', by: P.by ? String(P.by) : '', h: P.h ? fmt(P.h) : '', goal: P.goal || 'keep', act: String(P.act || 1.375),
+    exp: P.exp || '', mode: P.mode || 'self', wgoal: +P.wgoal || 3, sports: mySports(P).map(s => s.id),
+    goals: pairs(Object.entries(GOALS)), acts: ACTIVITY.map(([v, n, d]) => ({id: String(v), name: `${n}: ${d}`})),
+    exps: pairs(EXP), modes: pairs(MODES), kinds: SPORTS_PICK.filter(s => s.id !== 'multi').map(s => ({id: s.id, name: s.n}))};
+}
+
+export function saveProfile(data, {sex, by, h, goal, act, exp, mode, wgoal, sports = [], today}) {
+  const year = num(by), height = num(h);
+  const issue = profileIssue({by: year || null, h: height || null}, +today.slice(0, 4));
+  if (issue) throw new Error(issue.message);
+  if (!sports.length) throw new Error('Выбери хотя бы один вид');
+  const initial = data.profile || {};
+  return change(data, ...profileOps({initial, saved: initial.onb, today, sex, by: year, h: height, goal, act, exp, mode, wgoal, sports}).ops);
+}
 
 // Копия дневника с сайта. Замена целиком — как «Загрузить копию» на сайте (restore).
 export function importBackup(data, {text}) {
@@ -877,7 +898,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, photoChanges, recipes, recipe, eatRecipe, keepRecipe, removeRecipe, saveRecipe, activity, saveAct, deleteAct, saveSteps, removeSteps, setStepGoal, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, profileForm, saveProfile, photoChanges, recipes, recipe, eatRecipe, keepRecipe, removeRecipe, saveRecipe, activity, saveAct, deleteAct, saveSteps, removeSteps, setStepGoal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {
