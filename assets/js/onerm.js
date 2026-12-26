@@ -36,7 +36,7 @@ for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListen
 });
 // дневник и пример открываются на языке этой страницы, пока человек не выбрал язык сам
 for (const a of document.querySelectorAll('a[href*="app/"]')) a.addEventListener('click', () => {
-  try { if (!localStorage.getItem('lia_lang')) localStorage.setItem('lia_lang', document.documentElement.lang); } catch (e) { /* приватный режим */ }
+  try { sessionStorage.setItem('page_lang', document.documentElement.lang); } catch (e) { /* приватный режим */ }
 });
 show();
 

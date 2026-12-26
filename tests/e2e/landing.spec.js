@@ -267,7 +267,7 @@ test.describe('лендинг на других языках', () => {
     await page.goto('/?home');
     await page.locator('.nav a[href*="app/?login"]:visible').click();
     await expect(page).toHaveURL(/app\//);
-    expect(await page.evaluate(() => localStorage.getItem('lia_lang'))).toBe('de');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   });
 
   test('ссылка на язык в подвале запоминает выбор и сохраняет ?home', async ({page}) => {
