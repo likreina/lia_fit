@@ -5,12 +5,22 @@ import {test, expect, withToken} from './fixtures.js';
 test.use({storageState: {cookies: [], origins: []}});
 
 async function supabase(page) {
-  const db = {row: null, down: false};
+  const db = {row: null, down: false, roles: ['athlete'], signup: null};
   await page.route('https://challenges.cloudflare.com/**', r => r.abort());
   await page.route('https://*.supabase.co/**', async route => {
     const req = route.request(), url = new URL(req.url());
     if (db.down) return route.fulfill({status: 503, json: {}});
     if (url.pathname === '/auth/v1/token') return route.fulfill({json: {access_token: 'a', refresh_token: 'r', expires_in: 3600, user: {id: 'u1', email: 'owner@example.com'}}});
+    if (url.pathname === '/auth/v1/signup') {
+      db.signup = req.postDataJSON();
+      if (db.signup.email !== 'owner@example.com') return route.fulfill({status: 500, json: {error_code: 'unexpected_failure'}});
+      return route.fulfill({json: {access_token: 'a', refresh_token: 'r', expires_in: 3600, user: {id: 'u1', email: 'owner@example.com'}}});
+    }
+    if (url.pathname === '/rest/v1/account_roles') {
+      if (req.method() === 'GET') return route.fulfill({json: db.roles ? [{roles: db.roles}] : []});
+      db.roles = req.postDataJSON().roles;
+      return route.fulfill({status: 201});
+    }
     if (url.pathname === '/auth/v1/logout') return route.fulfill({status: 204});
     if (url.pathname !== '/rest/v1/diaries') return route.fulfill({json: []});
     if (req.method() === 'GET') return route.fulfill({json: db.row ? [db.row] : []});
@@ -117,4 +127,62 @@ test('новое устройство без ключа и без сети к Gi
   await page.locator('#acv .acdemo a').click();
   await expect(page).toHaveURL(/demo/);
   await expect(page.locator('html')).not.toHaveClass(/locked/);
+});
+
+test('регистрация по приглашению: чужой адрес получает отказ, потом выбор ролей и смена их в «Профиле»', async ({page, repo, errors}) => {
+  const db = await supabase(page);
+  db.roles = null;
+  repo.status = 404;
+  await page.goto('/app/?signup');
+  await expect(page.locator('#acvt')).toHaveText('Регистрация');
+  await page.locator('#acmail').fill('stranger@example.com');
+  await page.locator('#acpass').fill('not-a-real-password');
+  await page.locator('#acgo').click();
+  await expect(page.locator('#acmsg')).toHaveText('Для этого адреса регистрация закрыта.');
+  await page.locator('#acmail').fill('owner@example.com');
+  await page.locator('#acpass').fill('not-a-real-password');
+  await page.locator('#acgo').click();
+  await expect(page.locator('#acvt')).toHaveText('Мои роли');
+  await page.locator('#acgo').click();
+  await expect(page.locator('#acmsg')).toHaveText('Отметь хотя бы одну роль.');
+  expect(db.roles).toBeNull();
+  await page.locator('#acroles').getByText('Тренер', {exact: true}).click();
+  await page.locator('#acroles').getByText('Клиент зала').click();
+  await page.locator('#acgo').click();
+  await expect(page.locator('#acmove')).toBeVisible();
+  expect(db.roles).toEqual(['coach', 'client']);
+});
+
+test('роли меняются из «Профиля»', async ({page, repo, errors}) => {
+  const db = await supabase(page);
+  db.roles = ['coach'];
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await page.locator('#profroles').click();
+  await expect(page.locator('#acroles input[value=coach]')).toBeChecked();
+  await expect(page.locator('#acout')).toBeHidden();
+  await page.locator('#acroles').getByText('Спортсмен').click();
+  await page.locator('#acgo').click();
+  await expect(page.locator('#acv')).toBeHidden();
+  expect(db.roles).toEqual(['athlete', 'coach']);
+});
+
+test('пока таблицы ролей в базе нет, вход идёт без них и «Мои роли» не видно', async ({page, repo, errors}) => {
+  await supabase(page);
+  await page.route('https://*.supabase.co/rest/v1/account_roles**', r => r.fulfill({status: 404, json: {code: 'PGRST205'}}));
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.locator('#acgo').click();
+  await page.locator('#acsaved').check();
+  await page.locator('#acgo').click();
+  await expect(page.locator('#st')).toContainText('Сохранено');
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await expect(page.locator('#syncSettings')).toBeVisible();
+  await expect(page.locator('#profroles')).toBeHidden();
 });
