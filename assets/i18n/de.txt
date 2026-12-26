@@ -4996,3 +4996,8 @@ Wann ist der offizielle Start?
 Bald öffnen wir für alle. Das Tagebuch ist gerade in der Testphase, und du kannst es schon nutzen.
 Bald für alle geöffnet
 Der offizielle Start kommt bald. Bis dahin kannst du das Tagebuch öffnen oder ein Beispiel ansehen.
+Erste Anmeldung
+Tagebuch anlegen
+Anlegen
+Im Konto gibt es noch kein Tagebuch. Es wird aus den Einträgen auf diesem Gerät angelegt, und du bekommst einen Wiederherstellungscode.
+Beispieltagebuch ansehen

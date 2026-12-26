@@ -6,3 +6,10 @@
   #acv#acv { padding:0; align-items:stretch; }
   #acv#acv .dlg { width:100%; max-width:none; min-height:100dvh; max-height:none; margin:0; border:0; --acv-corner:0px; border-radius:var(--acv-corner); background:var(--bg); }
 }
+#acv .acdemo { display:none; }
+#acv .acdemo a { color:var(--act); }
+/* не вошёл — на странице только вход */
+html.locked body { visibility:hidden; overflow:hidden; }
+html.locked #acv { visibility:visible; display:flex; z-index:200; }
+html.locked #acv .x { display:none; }
+html.locked #acv .acdemo { display:block; }

@@ -4996,3 +4996,8 @@ When is the official release?
 We’re opening to everyone soon. The diary is in testing now, and you can already use it.
 Opening to everyone soon
 The official release is coming soon. Until then, open the diary or see an example.
+First sign-in
+Create diary
+Create
+There is no diary in the account yet. It will be created from the entries on this device, and you will get a recovery code.
+See an example diary

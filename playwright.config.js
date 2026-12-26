@@ -1,6 +1,9 @@
 import {defineConfig, devices} from '@playwright/test';
 
 const port = 4173;
+// Без входа приложение показывает только экран входа, поэтому тесты начинают с выдуманным сеансом.
+// Сам экран входа проверяет account.spec.js с пустым хранилищем.
+const session = JSON.stringify({access: 'e2e', refresh: 'e2e', until: 4102444800000, user: {id: 'e2e', email: 'owner@example.com'}});
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -15,6 +18,7 @@ export default defineConfig({
     trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
+    storageState: {cookies: [], origins: [{origin: `http://localhost:${port}`, localStorage: [{name: 'lia_account', value: session}]}]},
     locale: 'ru-RU',
     timezoneId: 'Europe/Moscow',
     // сервис-воркер мешает подмене GitHub API; офлайн-режим проверяется отдельным тестом

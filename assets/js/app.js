@@ -289,6 +289,8 @@ const syncUI=createDiarySyncUI({query:$,root:document,isDemo,tr,openOv,closeOv,
   confirmReplace:message=>confirm(message),openAccount:()=>account.open(),accountOn:()=>account.on,
 });
 // Дневник в аккаунте вместо GitHub: пока не перенесён, всё работает как раньше.
+// без входа открыт только основной профиль: у остальных экрана входа нет
+if(!isDemo&&!isTestBuild&&profile()!=='main'&&!ls.get('lia_account')){ls.del('lia_profile');location.reload()}
 const account=createAccountPanel({query:$,ls,tr,t,openOv,closeOv,getPersistence:()=>persistence,getState:()=>({workouts:W,body:B,muscles:M,machines:MC,profile:PR,food:FD,water:WA}),
   available:!isDemo&&(isTestBuild||profile()==='main'),space:isTestBuild?'test':'main',github:{getRemote}});
 const {sync:vaultSync,bindTouch:bindVaultTouch}=createVaultSync({getPersistence:()=>persistence,getVault:()=>PR.vault,change,onPull:()=>{render();renderOverview();const t=document.documentElement.dataset.tab;if(['cycle','supps','health','recovery'].includes(t))renderWellness(t);showTab();flash('Личные данные подтянуты с другого устройства')}});
