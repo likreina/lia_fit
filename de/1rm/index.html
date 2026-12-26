@@ -19,6 +19,9 @@
 <meta property="og:description" content="Gib Arbeitsgewicht und Wiederholungen ein: Der Rechner schätzt dein 1RM nach Brzycki und die Gewichte für 1–10 Wiederholungen. Kostenlos, ohne Anmeldung.">
 <meta property="og:url" content="https://strebivo.com/de/1rm/">
 <meta property="og:image" content="https://strebivo.com/assets/img/og.de.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trainings- und Ernährungstagebuch">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
@@ -30,42 +33,71 @@
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
-<header class="wrap">
-  <nav class="nav" aria-label="Hauptmenü">
-    <a class="brand" href="../?home"><img src="../../assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
-    <a class="btn ghost" href="../../app/">Tagebuch öffnen</a>
+<header>
+  <nav class="nav wrap" aria-label="Hauptmenü">
+    <a class="brand" href="../?home"><img src="../../assets/icons/icon.svg" width="30" height="30" alt=""><span>STREBIVO</span></a>
+    <div class="menu" id="menu">
+      <a href="../?home#sports">Sportarten</a>
+      <a href="../?home#features">Funktionen</a>
+      <a href="../?home#who">Für wen</a>
+      <a href="../?home#how">So startest du</a>
+      <a href="../?home#faq">Fragen</a>
+    </div>
+    <a class="btn ghost" href="../../app/"><span class="d">Tagebuch öffnen</span><span class="m">Öffnen</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"></path></svg></button>
   </nav>
 </header>
-<main id="main" class="wrap calc" tabindex="-1">
-  <h1>1RM-Rechner (Einer-Maximum)</h1>
-  <p class="calc-lead">Gib das Gewicht deines Satzes und die Zahl der Wiederholungen ein.</p>
-  <form id="calc" novalidate="">
-    <label>Gewicht, kg<input id="w" inputmode="decimal" autocomplete="off" value="60" maxlength="6"></label>
-    <label>Wiederholungen<input id="r" inputmode="numeric" autocomplete="off" value="8" maxlength="2"></label>
-  </form>
-  <div class="calc-out" aria-live="polite">
-    <p>Geschätztes Maximum, kg</p>
-    <output id="orm" for="w r">—</output>
-    <p id="warn" hidden="">Gib ein Gewicht über null und 1 bis 10 Wiederholungen ein.</p>
-  </div>
-  <table>
-    <caption>Gewichte für andere Wiederholungszahlen</caption>
-    <thead><tr><th scope="col">Wiederholungen</th><th scope="col">Kg</th></tr></thead>
-    <tbody id="tbl"></tbody>
-  </table>
-  <h2>Berechnungsmethode</h2>
-  <p>Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Dieselbe wie im STREBIVO-Tagebuch.</p>
-  <p>Es zählen Sätze bis 10 Wiederholungen: Bei längeren Sätzen überschätzen Formeln das Maximum deutlich.</p>
-  <p>Das ist eine Schätzung, kein gemessenes Maximum. Teste schwere Gewichte nur mit Sicherung.</p>
-  <h2>Nicht mehr von Hand rechnen</h2>
-  <p>Trag deine Sätze ein: Das Tagebuch schätzt das Maximum je Übung und zeigt, wie es wächst.</p>
-  <p><a class="btn primary" href="../../app/">Tagebuch öffnen</a></p>
+<main id="main" class="calc" tabindex="-1">
+  <section class="band calc-top" aria-labelledby="c-h">
+    <div class="wrap calc-grid">
+      <div>
+        <h1 id="c-h">1RM-Rechner (Einer-Maximum)</h1>
+        <p class="calc-lead">Gib das Gewicht deines Satzes und die Zahl der Wiederholungen ein.</p>
+        <form id="calc" novalidate="">
+          <label>Gewicht, kg<input id="w" inputmode="decimal" autocomplete="off" value="60" maxlength="6"></label>
+          <label>Wiederholungen<input id="r" inputmode="numeric" autocomplete="off" value="8" maxlength="2"></label>
+        </form>
+        <div class="calc-out" aria-live="polite">
+          <p>Geschätztes Maximum, kg</p>
+          <output id="orm" for="w r">—</output>
+          <p id="warn" hidden="">Gib ein Gewicht über null und bis 1000 kg sowie 1 bis 10 Wiederholungen ein.</p>
+        </div>
+      </div>
+      <div class="calc-card">
+        <table>
+          <caption>Gewichte für andere Wiederholungszahlen</caption>
+          <thead><tr><th scope="col">Wiederholungen</th><th scope="col">Kg</th></tr></thead>
+          <tbody id="tbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="band calc-how" aria-labelledby="h-h">
+    <div class="wrap">
+      <h2 id="h-h">Berechnungsmethode</h2>
+      <div class="grid3">
+        <div class="card"><p>Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Dieselbe wie im STREBIVO-Tagebuch.</p></div>
+        <div class="card"><p>Es zählen Sätze bis 10 Wiederholungen: Bei längeren Sätzen überschätzen Formeln das Maximum deutlich.</p></div>
+        <div class="card"><p>Das ist eine Schätzung, kein gemessenes Maximum. Teste schwere Gewichte nur mit Sicherung.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="band final" aria-labelledby="d-h">
+    <div class="wrap">
+      <h2 id="d-h">Nicht mehr von Hand rechnen</h2>
+      <p>Trag deine Sätze ein: Das Tagebuch schätzt das Maximum je Übung und zeigt, wie es wächst.</p>
+      <div class="cta">
+        <a class="btn primary" href="../../app/">Tagebuch öffnen</a>
+        <a class="btn ghost" href="../../app/?demo">Demo ansehen</a>
+      </div>
+    </div>
+  </section>
 </main>
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
-    <a href="../?home">Startseite</a>
-    <a href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
+    <a href="../../app/">Tagebuch</a>
+    <a class="mail" href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <a href="../../1rm/" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
     <a href="../../en/1rm/" hreflang="en" lang="en" translate="no" data-lang-link="en">English</a>
     <a href="./" hreflang="de" lang="de" translate="no" data-lang-link="de" aria-current="page">Deutsch</a>

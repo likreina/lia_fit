@@ -5001,7 +5001,7 @@ Enter your working weight and reps to estimate your one-rep max with the Brzycki
 One-rep max (1RM) calculator
 Enter the weight you use for a set and the number of reps.
 Estimated max, kg
-Enter a weight above zero and 1 to 10 reps.
+Enter a weight above zero and up to 1000 kg, and 1 to 10 reps.
 Weights for other rep counts
 Brzycki formula: weight × 36 / (37 − reps). The same one the STREBIVO log uses.
 Only sets of up to 10 reps count: with longer sets, formulas noticeably overestimate the max.

@@ -8,8 +8,15 @@ const lang = document.documentElement.lang;
 const num = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang, {maximumFractionDigits: 1});
 
 function show() {
-  const weight = Number(w.value.trim().replace(',', '.')), reps = Number(r.value.trim());
-  const ok = weight > 0 && weight <= 1000 && Number.isInteger(reps) && reps >= 1 && reps <= MAX_REPS;
+  // только обычная запись числа: Number() принял бы и «1e3», и «0x10»
+  const wt = w.value.trim(), rt = r.value.trim();
+  const weight = /^\d+([.,]\d+)?$/.test(wt) ? Number(wt.replace(',', '.')) : NaN, reps = /^\d+$/.test(rt) ? Number(rt) : NaN;
+  const okWeight = weight > 0 && weight <= 1000, okReps = reps >= 1 && reps <= MAX_REPS;
+  const ok = okWeight && okReps;
+  for (const [input, good] of [[w, okWeight], [r, okReps]]) {
+    input.setAttribute('aria-invalid', String(!good));
+    if (good) input.removeAttribute('aria-describedby'); else input.setAttribute('aria-describedby', 'warn');
+  }
   const orm = ok ? weight * repFactor(reps) : 0;
   warn.hidden = ok;
   out.textContent = ok ? num.format(orm) : '—';
@@ -28,3 +35,7 @@ for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListen
   try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
 });
 show();
+
+// меню на телефоне — как на главной
+const menu = document.getElementById('menu'), btn = document.getElementById('menuBtn');
+btn.addEventListener('click', () => btn.setAttribute('aria-expanded', String(menu.classList.toggle('on'))));

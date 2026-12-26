@@ -19,6 +19,9 @@
 <meta property="og:description" content="Введи рабочий вес и число повторов — калькулятор оценит разовый максимум по формуле Бжицки и веса на 1–10 повторов. Бесплатно и без регистрации.">
 <meta property="og:url" content="https://strebivo.com/1rm/">
 <meta property="og:image" content="https://strebivo.com/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Дневник тренировок и питания">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
@@ -34,42 +37,71 @@
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
-<header class="wrap">
-  <nav class="nav" aria-label="Основное меню">
-    <a class="brand" href="../?home"><img src="../assets/icons/icon.svg" width="32" height="32" alt=""><span>STREBIVO</span></a>
-    <a class="btn ghost" href="../app/">Открыть дневник</a>
+<header>
+  <nav class="nav wrap" aria-label="Основное меню">
+    <a class="brand" href="../?home"><img src="../assets/icons/icon.svg" width="30" height="30" alt=""><span>STREBIVO</span></a>
+    <div class="menu" id="menu">
+      <a href="../?home#sports">Виды спорта</a>
+      <a href="../?home#features">Возможности</a>
+      <a href="../?home#who">Для кого</a>
+      <a href="../?home#how">Как начать</a>
+      <a href="../?home#faq">Вопросы</a>
+    </div>
+    <a class="btn ghost" href="../app/"><span class="d">Открыть дневник</span><span class="m">Открыть</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"/></svg></button>
   </nav>
 </header>
-<main id="main" class="wrap calc" tabindex="-1">
-  <h1>Калькулятор разового максимума (1ПМ)</h1>
-  <p class="calc-lead">Введи вес, с которым делаешь подход, и число повторов.</p>
-  <form id="calc" novalidate>
-    <label>Вес, кг<input id="w" inputmode="decimal" autocomplete="off" value="60" maxlength="6"></label>
-    <label>Повторы<input id="r" inputmode="numeric" autocomplete="off" value="8" maxlength="2"></label>
-  </form>
-  <div class="calc-out" aria-live="polite">
-    <p>Расчётный максимум, кг</p>
-    <output id="orm" for="w r">—</output>
-    <p id="warn" hidden>Введи вес больше нуля и от 1 до 10 повторов.</p>
-  </div>
-  <table>
-    <caption>Веса на другое число повторов</caption>
-    <thead><tr><th scope="col">Повторы</th><th scope="col">Кг</th></tr></thead>
-    <tbody id="tbl"></tbody>
-  </table>
-  <h2>Как считается</h2>
-  <p>Формула Бжицки: вес × 36 / (37 − повторы). Та же, что в дневнике STREBIVO.</p>
-  <p>Считаем по подходам до 10 повторов: на длинных подходах формулы заметно завышают максимум.</p>
-  <p>Это оценка, а не измеренный максимум. Проверяя большой вес, работай со страховкой.</p>
-  <h2>Чтобы не считать вручную</h2>
-  <p>Записывай подходы в дневник: он сам посчитает максимум по каждому упражнению и покажет, как он растёт.</p>
-  <p><a class="btn primary" href="../app/">Открыть дневник</a></p>
+<main id="main" class="calc" tabindex="-1">
+  <section class="band calc-top" aria-labelledby="c-h">
+    <div class="wrap calc-grid">
+      <div>
+        <h1 id="c-h">Калькулятор разового максимума (1ПМ)</h1>
+        <p class="calc-lead">Введи вес, с которым делаешь подход, и число повторов.</p>
+        <form id="calc" novalidate>
+          <label>Вес, кг<input id="w" inputmode="decimal" autocomplete="off" value="60" maxlength="6"></label>
+          <label>Повторы<input id="r" inputmode="numeric" autocomplete="off" value="8" maxlength="2"></label>
+        </form>
+        <div class="calc-out" aria-live="polite">
+          <p>Расчётный максимум, кг</p>
+          <output id="orm" for="w r">—</output>
+          <p id="warn" hidden>Введи вес больше нуля и не больше 1000 кг, повторов — от 1 до 10.</p>
+        </div>
+      </div>
+      <div class="calc-card">
+        <table>
+          <caption>Веса на другое число повторов</caption>
+          <thead><tr><th scope="col">Повторы</th><th scope="col">Кг</th></tr></thead>
+          <tbody id="tbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="band calc-how" aria-labelledby="h-h">
+    <div class="wrap">
+      <h2 id="h-h">Как считается</h2>
+      <div class="grid3">
+        <div class="card"><p>Формула Бжицки: вес × 36 / (37 − повторы). Та же, что в дневнике STREBIVO.</p></div>
+        <div class="card"><p>Считаем по подходам до 10 повторов: на длинных подходах формулы заметно завышают максимум.</p></div>
+        <div class="card"><p>Это оценка, а не измеренный максимум. Проверяя большой вес, работай со страховкой.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="band final" aria-labelledby="d-h">
+    <div class="wrap">
+      <h2 id="d-h">Чтобы не считать вручную</h2>
+      <p>Записывай подходы в дневник: он сам посчитает максимум по каждому упражнению и покажет, как он растёт.</p>
+      <div class="cta">
+        <a class="btn primary" href="../app/">Открыть дневник</a>
+        <a class="btn ghost" href="../app/?demo">Посмотреть пример</a>
+      </div>
+    </div>
+  </section>
 </main>
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
-    <a href="../?home">На главную</a>
-    <a href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
+    <a href="../app/">Дневник</a>
+    <a class="mail" href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <a href="./" hreflang="ru" lang="ru" translate="no" data-lang-link="ru" aria-current="page">Русский</a>
     <a href="../en/1rm/" hreflang="en" lang="en" translate="no" data-lang-link="en">English</a>
     <a href="../de/1rm/" hreflang="de" lang="de" translate="no" data-lang-link="de">Deutsch</a>

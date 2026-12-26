@@ -5001,7 +5001,7 @@ Gib Arbeitsgewicht und Wiederholungen ein: Der Rechner schätzt dein 1RM nach Br
 1RM-Rechner (Einer-Maximum)
 Gib das Gewicht deines Satzes und die Zahl der Wiederholungen ein.
 Geschätztes Maximum, kg
-Gib ein Gewicht über null und 1 bis 10 Wiederholungen ein.
+Gib ein Gewicht über null und bis 1000 kg sowie 1 bis 10 Wiederholungen ein.
 Gewichte für andere Wiederholungszahlen
 Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Dieselbe wie im STREBIVO-Tagebuch.
 Es zählen Sätze bis 10 Wiederholungen: Bei längeren Sätzen überschätzen Formeln das Maximum deutlich.
