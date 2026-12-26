@@ -38,7 +38,7 @@ import {initBody,renderBody,openB} from './body-ui.js';
 import {initShare} from './v2/share-sheet.js';
 import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
-import {initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo,openProgramStart,dayPicks,shareProgramData,programPrefill} from './program-ui.js';
+import {activeProgram,initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo,openProgramStart,dayPicks,shareProgramData,programPrefill} from './program-ui.js';
 import {allScheduleEntries} from './sport-schedule.js';
 import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './live-ui.js';
 import {createJournalWorkoutActions} from './v2/journal-workout-actions.js';
@@ -353,6 +353,9 @@ journalControls.bindSummary();
 function jumpWorkout(wid){
   const go=()=>journalControls.revealWorkout(wid);
   if(location.hash!=='#journal'){location.hash='journal';setTimeout(go,60)}else go()}
+function openFoodGoal(){
+  location.hash='food';
+  setTimeout(()=>{const d=$('#fgoal');if(!d.open)d.querySelector('summary').click();d.scrollIntoView({block:'start',behavior:'instant'})},60)}
 function liveToday(wid){const src=W.find(w=>w.id===wid);if(!src)return;startLive((src.items||[]).map(it=>({...it})),{gym:src.gym})}
 
 
@@ -368,7 +371,7 @@ const goGrowth=ex=>{sel=ex;$('#q').value='';gymF='Все';location.hash='growth'
 const ctx={changeBatch,openFix:(P,onOk)=>openFix(P,onOk),record,receipt,localReceipt,demoNotice:isDemo?demoNotice():null,dismiss:(ov,committed)=>shell.dismiss(ov,committed),openHelp:id=>openGuide(id),startLive:(i,m)=>startLive(i,m),W:()=>W,WC:()=>live(W),B:()=>B,PR:()=>PR,afterProfile:()=>showTab(),change,flash,openEd,openOv,closeOv,setHTML,today,exNames,canWrite:()=>canWrite,gyms:()=>gymNames(),onLocal:()=>{renderOverview();renderLibrary();renderProgram();const g=W.length&&groups(W).find(x=>x.key===sel);if(g){$('#detail')._h=null;renderDetail(g)}}};
 const share=initShare({W:()=>W,B:()=>B,M:()=>M,MC:()=>MC,today,flash,program:shareProgramData,growthRange:()=>{const [from,to]=gRange();
   return {from,to,label:gProg?'за программу':from?'за период':'за всё время'}}});
-initProgram(ctx);initGuide({openOv,dismiss:ov=>shell.dismiss(ov)});initPhotos(ctx);initOverview({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,progressSports,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({shareWorkout:id=>void share.open({sharing:'workout',id}),...ctx,ndAmb,programInfo:liveProgramInfo,dayPicks,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},programCompletion,programCompletionReceipt,progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness(ctx);initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
+initProgram(ctx);initGuide({openOv,dismiss:ov=>shell.dismiss(ov)});initPhotos(ctx);initOverview({...ctx,signIn:account,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,canWrite:()=>canWrite,change,ctxIsSport,ctxList,ctxSport,exNames,flash,kc,lastBW,liveToday,mcMap,nutPlan,pctT,pickSport,progressSports,setHTML,startToday,today,trainedOn,wTon});initBody({...ctx,openFoodGoal,M:()=>M,MC:()=>MC,FD:()=>FD,WA:()=>WA,lineChart,kc,pctT,mob,canWrite:()=>canWrite});initFood({...ctx,FD:()=>FD,WA:()=>WA,lastBW,nutPlan,trainedOn,kc,mob,ls,tipify});initMuscles({...ctx,M:()=>M,mcMap,tipify,RM,goGrowth});initLibrary({...ctx,M:()=>M,openTQ:ex=>shell.technique(ex),canWrite:()=>canWrite,goGrowth});initItemEdit({...ctx,wtSeg,limbOf,mob,RM});initTechnique({...ctx,M:()=>M,musRoles});initExerciseDetail();initLive({shareWorkout:id=>void share.open({sharing:'workout',id}),...ctx,ndAmb,programInfo:liveProgramInfo,dayPicks,finishLiveRoute:()=>shell.finishLiveRoute(),names:()=>qNames(),ton:wTon,hasTech:ex=>!!(catalogOf(ex)||profileOf(ex,M)),openTech:ex=>openTQ(ex),mcName:id=>{const m=MC.find(x=>x.id===id);return m?[m.brand&&m.brand!=='Другая'?m.brand:'',m.model].filter(Boolean).join(' ')||'свой тренажёр':''},programCompletion,programCompletionReceipt,progDone:(pr,w)=>progDone(pr,w)});initRecipes({...ctx,fDay:foodDay,left:()=>{const P=nutPlan();return P.target?Math.round(P.target-dayTotals(FD,foodDay()).kcal):null},myFoods:myFoods0,addFood:e=>{openFD(null);$('#fd_q').value=e.name;$('#fd_g').value=fmt(e.g);$('#fd_k').value=fmt(e.k100);$('#fd_p').value=fmt(e.p100);$('#fd_f').value=fmt(e.f100);$('#fd_c').value=fmt(e.c100);fdTot()}});initPicks();initWellness({...ctx,activeProgram});initDiary(ctx);initOnboard(ctx);initProfile(ctx);initActivity(ctx);renderActivity(lastBW());
 profileHeader.bindLanguage();
 const shell=createShell({
   clearDraft:clearWorkoutDraft,
@@ -390,6 +393,6 @@ persistence.startDiary(()=>shell.start());
 bindMoreMenus(document);
 // Дневник собрался: boot-fail.js больше не показывает экран ошибки.
 document.documentElement.dataset.booted='1';
-// Жёлтая полоса «Нет сети» (пока только по-русски: переводы EN/DE ждут владельца).
-const offbar=()=>{$('#offbar').hidden=navigator.onLine!==false||getLang()!=='ru'};
+// Жёлтая полоса «Нет сети».
+const offbar=()=>{$('#offbar').hidden=navigator.onLine!==false};
 addEventListener('online',offbar);addEventListener('offline',offbar);offbar();

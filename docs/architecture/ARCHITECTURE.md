@@ -50,6 +50,8 @@
 
 Это проверяет [architecture.test.js](../../tests/unit/architecture.test.js): новые связи между разделами и новые круги в зависимостях роняют `npm run test:unit`. Связи, которые были до проверки, перечислены в [architecture-baseline.json](../../tests/unit/architecture-baseline.json); список только уменьшается. Новый файл раздела с непривычным именем добавь в `SECTIONS` внутри проверки, иначе он считается общим модулем.
 
+Стили раздела лежат в его файле в `assets/css/v2/`; правила, перенесённые из `main.css` без изменения вида, — в `assets/css/sections/<раздел>.css` (слои `base` и `ovr` те же). Общий [main.css](../../assets/css/main.css) только уменьшается: в нём можно менять значения и удалять правила, но новое правило или новое свойство роняет `npm run test:unit` ([css-shared.test.js](../../tests/unit/css-shared.test.js)). Что было в `main.css` до проверки, записано в [css-shared-baseline.json](../../tests/unit/css-shared-baseline.json). После переноса правил в файлы разделов обнови список командой `UPDATE_CSS_BASELINE=1 node --test tests/unit/css-shared.test.js`: она только убирает то, чего в `main.css` больше нет, и новое не добавит.
+
 ## Целевая структура (переход постепенно, без переписывания)
 
 | Каталог | Назначение |

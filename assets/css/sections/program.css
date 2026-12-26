@@ -1,0 +1,140 @@
+/* Раздел программы. Правила перенесены из main.css; слои base и ovr те же (см. начало main.css). */
+@layer base{
+.pgtext{margin-top:4px}
+#tab-program .panel{margin-bottom:16px}
+.pgnh{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.pgprog{display:flex;gap:10px;align-items:center;min-width:180px}
+.pglist{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:2px}
+.pglink{display:inline-flex;gap:8px;flex-wrap:wrap}
+.pglink select{width:auto;max-width:260px}
+.pgt{font-size:14px}
+.pgt th.cur{color:var(--link)}
+.pgt td.dn{color:var(--mute)}
+.pgnow{color:var(--link)}
+.pgres{border-color:color-mix(in oklab,var(--acc) 35%,var(--line))}
+.pgresh{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.pgbadge{font-size:34px;line-height:1}
+.pgpaused{list-style:none;margin:0;padding:0}
+.pgu{color:light-dark(#92400e,#fbbf24)}
+.pgtop{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 110px;gap:12px;margin-bottom:12px}
+.pgday{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
+.pgdh{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.pgday .pgt input{min-height:38px;padding:0 8px;font-size:14px;border-radius:var(--r)}
+.pgday .pgt input.pg_c{width:72px;text-align:center}
+.pgday .pgt input.pg_ex{min-width:200px}
+.pgday .pgt td{padding:4px}
+.pgsrc{max-width:200px;white-space:normal!important;font-size:13px;color:var(--mute)}
+@media (max-width:600px){
+.pgtop{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pgtop label:first-child{grid-column:1/-1}
+}
+@media (max-width:700px){
+/* В окне проверки значение недели находится в поле, а не в тексте ячейки. */
+#pgv .pgt td[data-e="1"]:has(>input.pg_c){display:block}
+#pgv .pgt input.pg_c{min-height:44px;scroll-margin-block-end:calc(160px + env(safe-area-inset-bottom))}
+}
+.ovpgo{width:100%;min-height:48px;font-size:16px}
+.ovplan.ovdone{background:var(--soft);border-color:var(--line)}
+.ovplan.ovdone .ovpt{margin-bottom:6px}
+.pgfoot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pgcoach{margin:2px 0 6px;font-size:14px;color:var(--ink2,inherit)}
+/* Аудит 7: план и факт */
+.pgfact summary .note{font-weight:400}
+.pfs{margin-top:14px}
+.pfs h4{margin:0 0 6px;font:600 15px/1.3 var(--display)}
+.pfm{width:28px;text-align:center!important;font-weight:700}
+.pf-ok .pfm{color:var(--ok)}
+.pf-under .pfm{color:var(--link)}
+.pgdev sup{font-size:10px;margin-inline-start:1px;color:var(--link)}
+.gpasts{margin:0 0 20px}
+.gph{font-size:15px;margin:0 0 8px;color:var(--mute)}
+.gpast{border-top:1px solid var(--line);padding:4px 0}
+/* единый вид панелей итогов: как у остальных панелей — те же отступы, заголовок, подписи без капса в раскрывашках */
+.pgcoach{color:var(--mute)}
+.pgcoach b{color:var(--ink)}
+/* ---- Программа: шапка с меню, три показателя, вкладки, план и факт карточками (аудит 4) ---- */
+.pghead .pghr{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pghead h3{margin:0;font-size:20px}
+.pgmenu{position:relative;flex:none}
+.pgmenu>summary{list-style:none;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:var(--rs);font-size:20px;cursor:pointer}
+.pgmenu>summary::-webkit-details-marker{display:none}
+.pgmenup{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(260px,calc(100vw - 32px));padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px -12px rgb(0 0 0/.3);display:grid}
+.pgmenup button:hover{background:var(--card2)}
+.pgmenup .dng{color:var(--err)}
+.pgprog{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;margin:14px 0 4px}
+.pgprog b{font-size:22px}
+.pgprog small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.pgprog .fbar{height:6px}
+.pgtabs{margin-top:4px}
+.pgnext .pglist li:last-child{border-bottom:0}
+.pgnext .pgex{display:grid;gap:2px}
+.pgnext .pgex small{color:var(--mute);font-size:13px}
+.pggo{width:100%;min-height:48px;margin-top:12px}
+.pglinkd{margin-top:4px}
+.pglinkd>summary{color:var(--mute);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.pglink{display:flex;flex-wrap:wrap;gap:8px}
+.pgskip{color:var(--mute)}
+.pgfact h3{margin:8px 0 4px}
+.pfs{display:grid;gap:8px}
+.pfsh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pfsh h4{margin:0;font-size:17px}
+.pfsh .note{margin:2px 0 0}
+.pfst{font-size:13px;font-weight:600;padding:3px 8px;border-radius:var(--rs);border:1px solid currentColor}
+.pfl{list-style:none;margin:0;padding:0}
+.pfl>li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.pfn{display:grid;gap:2px}
+.pfn small{color:var(--mute)}
+.pfm{font-size:18px;line-height:1}
+.pf-ok .pfm{color:var(--up)}
+.pf-under .pfm{color:#b45309}
+.pf-miss .pfm{color:var(--mute)}
+.pf-dev .pfm,.pf-nodata .pfm{color:#b45309}
+.pfpf{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr auto;gap:8px;margin:0}
+.pfpf dt{font-size:12px;color:var(--mute)}
+.pfpf dd{margin:2px 0 0;font-variant-numeric:tabular-nums;display:grid;gap:2px}
+.pftot{display:flex;justify-content:space-between;margin:0;padding-top:12px;border-top:1px solid var(--line);font-weight:600}
+/* ---- отчёт программы (аудит 1А.2, раздел 12): сводка, краткий итог упражнения, история вариантов, замены ---- */
+.pgtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media (min-width:900px){
+.pgtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.pgtiles>div{background:var(--soft);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pgtiles dt{font:600 11px/1.35 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pgtiles dd{margin:0;font:400 26px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pgtiles small{font-size:12px;color:var(--mute);line-height:1.35}
+.pgrxh{font:600 12px/1.35 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.pgrx,.pgvh,.pgsubs{list-style:none;margin:0;padding:0}
+.pgrx>li{border-top:1px solid var(--line)}
+.pgrx details>summary::-webkit-details-marker{display:none}
+.pgrx details>summary::after{content:'Подробнее';font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.pgrx details[open]>summary::after{content:'Свернуть'}
+.pgrxn{display:grid;gap:2px}
+.pgrxn b{font-size:16px;overflow-wrap:anywhere}
+.pgrxn small{color:var(--mute);font-size:13px}
+.pgrxv{display:grid;gap:6px}
+.pgrxfl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;font-variant-numeric:tabular-nums;font-weight:600}
+.pgrxfl small{display:block;font:500 12px/1.3 var(--text);color:var(--mute)}
+.pgrxfl>span[aria-hidden]{color:var(--mute);padding-bottom:1px}
+.pgrxt{font-size:14px;color:var(--mute)}
+.pgrxt.up{color:var(--up)}
+.pgrxt.down{color:var(--down,#b42318)}
+.pgvh{margin:0 0 14px;padding-inline-start:12px;border-inline-start:2px solid var(--line);display:grid;gap:12px}
+.pgvh p{margin:0}
+.pgvhn{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.pgvhn small{color:var(--mute);font-size:13px}
+.pgvhr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-variant-numeric:tabular-nums}
+.pgvhr b{font-weight:600}
+.pgvhr b.up{color:var(--up)}
+.pgvhr b.down{color:var(--down,#b42318)}
+.pgsubs>li{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.pgsubs span{color:var(--mute);font-size:14px}
+.pgreq{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+.pgreq input{width:auto;margin:0}
+}
+@layer ovr{
+.pgresh{align-items:flex-start;margin-bottom:20px}
+.pgresh .ovpk{margin:0 0 8px}
+.pgresh .note{margin:8px 0 0}
+.pgrx details>summary{cursor:pointer}
+.pgrx details>summary,.pgrx .pgsingle{display:grid;gap:8px;padding:14px 0;list-style:none;font:inherit;letter-spacing:0;text-transform:none;color:var(--ink)}
+}

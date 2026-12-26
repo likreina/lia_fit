@@ -2762,7 +2762,7 @@ Vergleiche den Plan mit den gemachten Sätzen und sieh, wie sich das Arbeitsgewi
 Noch keine Ernährungsdaten
 Zyklustag auf dem Bildschirm „Heute“ anzeigen
 Anzeige:
-Kostenlos testen
+Tagebuch öffnen
 Letztes Ergebnis
 Warnungen erscheinen dort, wo sie nötig sind: bei Übungen mit Risiko für deine Gesundheitsangaben und im Bereich „Gesundheit“.
 Bei Erkrankungen, nach Operationen und Verletzungen oder in der Schwangerschaft — zuerst ärztlichen Rat einholen.
@@ -4983,3 +4983,24 @@ E-Mail oder Passwort ist falsch.
 Deine Sitzung ist abgelaufen. Melde dich erneut an.
 Die Datenbank ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut.
 Warte auf die Bot-Prüfung und tippe noch einmal auf „Anmelden“.
+Passwort anzeigen
+Anmelden und dein Tagebuch öffnen
+Beim Konto anmelden
+Bei deinem Tagebuch anmelden
+Tagebuch übertragen
+Gib E-Mail und Passwort ein.
+Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Es gibt keine Registrierung: anmelden kann sich nur, wem das Tagebuch gehört.
+Nach der Anmeldung auf einem neuen Gerät brauchst du den Wiederherstellungscode, den du beim Übertragen notiert hast.
+Der Code besteht aus 8 Gruppen mit je 4 Zeichen. Falls er fehlt, öffne „Konto“ auf einem Gerät, auf dem du schon angemeldet bist, und tippe auf „Neuer Wiederherstellungscode“.
+Wann ist der offizielle Start?
+Bald öffnen wir für alle. Das Tagebuch ist gerade in der Testphase, und du kannst es schon nutzen.
+Bald für alle geöffnet
+Der offizielle Start kommt bald. Bis dahin kannst du das Tagebuch öffnen oder ein Beispiel ansehen.
+In deinem Programm
+Stimme einen Ersatz mit Arzt oder Coach ab.
+Ersatzübungen
+Im Katalog gibt es keinen Ersatz ohne Einschränkungen. Besprich diese Übung mit deinem Arzt.
+Dein Gewicht sinkt, obwohl du zunehmen willst
+−{0} kg seit {1}. Prüfe, ob du genug isst, um dein Ziel zu erreichen.
+Kalorienziel öffnen
++ Halteübung

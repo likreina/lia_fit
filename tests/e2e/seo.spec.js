@@ -1,6 +1,10 @@
 // SEO-04: проверки на собранном сайте (dist): что видит робот и что SEO-изменения не сломали PWA.
 // Основная версия — корень, тестовая с контрольной формой — /test/ (как в playwright.config webServer).
+import {readFileSync} from 'node:fs';
 import {test, expect} from './fixtures.js';
+
+// путь сайта из seo.json: «/lia_fit/» на GitHub Pages, «/» на своём домене
+const base = new URL(JSON.parse(readFileSync('seo.json', 'utf8')).site).pathname;
 
 test.describe('SEO на собранном сайте', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'проверка сборки, не вёрстки — один браузер'));
@@ -9,7 +13,7 @@ test.describe('SEO на собранном сайте', () => {
     const xml = await (await request.get('/sitemap.xml')).text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
     expect(locs).toHaveLength(3);
-    expect(locs.map(p => p.replace(/^\/[^/]+\//, '/'))).toEqual(['/', '/de/', '/en/']);
+    expect(locs).toEqual([base, base + 'de/', base + 'en/']);
     expect(xml).not.toMatch(/app\/|test\/|404|ui\//);
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toMatch(/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m);

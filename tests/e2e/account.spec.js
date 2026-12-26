@@ -30,6 +30,8 @@ async function signIn(page) {
   await page.locator('#accopen').click();
   await page.locator('#acmail').fill('owner@example.com');
   await page.locator('#acpass').fill('not-a-real-password');
+  await page.locator('#acshow').check();
+  await expect(page.locator('#acpass')).toHaveAttribute('type', 'text');
   await page.locator('#acgo').click();
 }
 
@@ -46,12 +48,16 @@ test('перенос: код восстановления, дневник в б�
   expect(code).toMatch(/^([0-9A-Z]{4}-){7}[0-9A-Z]{4}$/);
   await expect(page.locator('#acgo')).toBeDisabled();
   expect(db.row).toBeNull();
+  // перезагрузка после переноса не должна спрашивать «Покинуть сайт?»: отказ оставил бы старый режим
+  const dialogs = [];
+  page.on('dialog', d => { dialogs.push(d.type()); d.dismiss(); });
   await page.locator('#acsaved').check();
   await page.locator('#acgo').click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('lia_acc')).catch(() => null)).toBe('u1');
   await expect(page.locator('#st')).toContainText('Сохранено');
   expect(db.row.data.workouts).toHaveLength(workouts);
   expect(db.row.data.profile.vault).toBeUndefined();
+  expect(dialogs).toEqual([]);
   const puts = repo.puts.length;
 
   // изменение уходит в аккаунт, а не в GitHub
@@ -85,4 +91,19 @@ test('без переноса приложение синхронизирует�
   await openSync(page);
   await expect(page.locator('#tk')).toBeVisible();
   await expect(page.locator('#accopen')).toBeVisible();
+});
+
+test('новое устройство без ключа GitHub: на главной вход в аккаунт, про GitHub ни слова', async ({page, repo, errors}) => {
+  await supabase(page);
+  repo.status = 404; // закрытый репозиторий для человека без ключа
+  await page.addInitScript(() => localStorage.setItem('lia_onb', 'later'));
+  await page.goto('/app/');
+  await expect(page.locator('#st')).toContainText('Только на этом устройстве');
+  await expect(page.locator('body')).not.toContainText('дай ключу доступ');
+  await page.locator('[data-qa="sign-in"]').click();
+  await expect(page.locator('#acvt')).toHaveText('Вход в дневник');
+  await page.locator('#acgo').click();
+  await expect(page.locator('#acmsg')).toHaveText('Введи почту и пароль.');
+  await page.goto('/app/?login');
+  await expect(page.locator('#acmail')).toBeVisible();
 });

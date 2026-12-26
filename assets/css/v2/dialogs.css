@@ -1,0 +1,128 @@
+/* Общая рамка окон: заголовок и кнопки закреплены, прокручивается только середина.
+   Само окно всегда целиком на экране: на телефоне шторкой снизу, от 701 px по центру. */
+/* Липкая шапка отсчитывается от внутреннего отступа окна, поэтому поднимаем её на этот отступ. */
+.dlghead {
+  position:sticky;
+  inset-block-start:calc(-1 * var(--dlg-pad,28px));
+  z-index:3;
+  display:flex;
+  align-items:flex-start;
+  gap:var(--s1,8px);
+  margin-block:-8px 8px;
+  background:var(--card);
+}
+.dlghead > h2 {
+  flex:1;
+  min-width:0;
+  margin:0;
+  padding-block:8px;
+  font-family:var(--text);
+  font-size:var(--fs-20);
+  font-weight:600;
+  line-height:28px;
+  overflow-wrap:break-word;
+}
+.dlghead > .x { position:relative; inset:auto; flex:none; width:44px; min-width:44px; height:44px; margin-inline-end:-12px; }
+.dlghead > .qhelp { position:static; flex:none; width:44px; height:44px; margin:0; }
+.ov h2[tabindex="-1"]:focus, dialog h2[tabindex="-1"]:focus { outline:none; }
+
+/* Текст мягко уходит под закреплённые кнопки. */
+:is(.ov > .dlg > .dfoot,#onbv .dfoot)::before {
+  content:"";
+  position:absolute;
+  inset:auto 0 100%;
+  height:16px;
+  /* stylelint-disable-next-line function-disallowed-list -- затухание над кнопками по ТЗ, цвет из темы */
+  background:linear-gradient(transparent,var(--card));
+  pointer-events:none;
+}
+:is(.ov > .dlg > .dfoot,#onbv .dfoot) { border-block-start:0; }
+
+@media (min-width:701px) {
+  .ov:has(> .dlg > .dlghead), #rdv.ov { align-items:center; padding:24px 16px; overflow:hidden; }
+  .ov > .dlg:has(> .dlghead), #rdv > .dlg { max-height:calc(100dvh - 48px); margin:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  .ov > .dlg:has(> .dlghead):has(.dfoot), #rdv > .dlg { padding-block-end:0; }
+  .ov > .dlg:has(> .dlghead) .dfoot, #rdv > .dlg > .dfoot { margin-block-end:0; }
+}
+@media (max-width:700px) {
+  .dlg { --dlg-pad:22px; }
+  .ov > .dlg:has(> .dlghead):not(:has(.dfoot)) { padding-block-end:calc(20px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:599px) {
+  #fdv .dlghead > .x { order:-1; margin-inline:-12px 0; }
+}
+
+#fdform.fd-is-edit { --dlg-pad:16px; }
+
+/* Рецепт: фото и текст прокручиваются, крестик и кнопки на месте. */
+#rdv > .dlg > .x { position:sticky; inset-block-start:-20px; inset-inline:auto; z-index:3; float:inline-end; margin-inline-end:-8px; background:var(--card); }
+#rdv #rdt { padding-inline-end:0; overflow-wrap:anywhere; }
+@media (min-height:700px) {
+  #rdv > .dlg > .dfoot { position:sticky; }
+}
+
+/* Не меньше 44 px под палец. */
+@media (max-width:1023px) {
+  #pgv :is(.ghost.sm,#pg_addday,summary), #rcv #rc_add, #sv .qhelp, #onbv #onb_back { min-height:var(--tap,44px); }
+  #pgv .ghost.sm { min-width:var(--tap,44px); }
+  #pgv summary { align-content:center; }
+  :is(#iev,#ov) .seg button, #mv .stp button { min-height:var(--tap,44px); }
+}
+
+/* 320 px: слова в переключателях, плитках и полях целиком. */
+@media (max-width:359px) {
+  #fdform:is(.fd-new,.fd-is-edit) .fd-edit-segments, #rdv .rdseg { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #rdv .rdk { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:479px) {
+  #rcv .rcrow:not(.rcdone) { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px; }
+  #rcv .rcrow:not(.rcdone) > .rcn { grid-column:1 / -1; }
+}
+
+@media (max-width:359px) {
+  :is(#ov,#onbv) .dtxt { font-size:var(--fs-13); }
+}
+
+/* «Сортировка упражнений» и «План тренировки» на планшете и компьютере по центру; варианты строками. */
+.ux-strength-sort-sheet { margin:auto; }
+.ux-strength-sort-head .ghost, :is(#todayPlanSheet,#byprPlanSheet) .today-plan-close { border-color:transparent; background:none; color:var(--mute); font-size:var(--fs-28); font-weight:300; line-height:1; }
+.ux-strength-sort-options { gap:0; }
+.ux-strength-sort-options button { --flat:0; display:flex; align-items:center; justify-content:space-between; min-height:48px; padding-inline:8px; border:0; border-block-start:1px solid var(--line); border-radius:var(--flat); background:none; color:var(--ink); font-weight:400; }
+.ux-strength-sort-options button[aria-pressed="true"]::after { content:"✓"; color:var(--acc); }
+
+/* «Здоровье»: замены для упражнений программы. */
+#tab-health .hlprog { --hl-order:-2; order:var(--hl-order); }
+#tab-health .hlprog .hlx > b { display:block; margin-block-start:var(--s1,8px); font-size:var(--fs-13); font-weight:600; }
+#tab-health .hlprog .hlx > p { margin:var(--s1,8px) 0 0; font-size:var(--fs-13); line-height:20px; }
+#tab-health .hlprog .hlswaps { display:flex; flex-wrap:wrap; gap:var(--s1,8px); margin-block:var(--s0,4px) var(--s0,4px); }
+#tab-health .hlprog .hlswaps .chip { min-height:var(--tap,44px); max-inline-size:100%; white-space:normal; }
+
+/* «Вес и замеры»: вес идёт против цели «набор». */
+#appView #tab-body .bgrid > .bwarn { grid-column:1 / -1; background:var(--warn-soft); color:var(--warn); }
+#appView #tab-body .bwarn p { margin:var(--s0,4px) 0 0; font-size:var(--fs-13); line-height:20px; }
+#appView #tab-body .bwarn .link { min-height:var(--tap,44px); padding:0; border:0; background:none; color:var(--warn); font-size:var(--fs-13); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+@media (min-width:600px) {
+  :is(#todayPlanSheet,#byprPlanSheet) { inset:0; width:min(440px,calc(100% - 32px)); height:max-content; max-height:calc(100dvh - 48px); margin:auto; border-radius:var(--rl); }
+  :is(#todayPlanSheet,#byprPlanSheet) .today-plan-grab { display:none; }
+}
+#appView #tab-body .bwarn h3 { color:inherit; }
+@media (min-width:1024px) {
+  #appView #tab-body .bgrid > .bwarn { order:-1; }
+}
+
+/* «Шаг 1 из 2» стоит над заголовком анкеты. */
+#onbv .onbstep > span { z-index:4; }
+
+/* «Цель и норма калорий» в узкой колонке: по два поля в ряд, длинные подписи и переключатели во всю ширину. */
+#tab-food #fgoal { container-type:inline-size; }
+@container (max-width:440px) {
+  #fgoal #pform { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #fgoal #pform > :is(.f:has([data-sex]),.pw,.ux-food-target-rate,.f:has(#p_bf)) { grid-column:1 / -1; }
+  #fgoal #p_goal { display:grid; grid-template-columns:minmax(0,1fr); }
+}
+
+/* Вход на телефоне занимает весь экран: шапка того же фона, ручка шторки не нужна. */
+@media (max-width:640px) {
+  #acv .dlghead { background:var(--bg); }
+  #acv#acv .dlg::before { display:none; }
+}

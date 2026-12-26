@@ -74,7 +74,7 @@ for(const [width,height,lang,theme,prefix,label,close] of [
     expect(styles.padX).toBeGreaterThanOrEqual(16);
     expect(styles.padBottom).toBeGreaterThanOrEqual(16);
     expect(styles.scrim).toBe(theme==='dark'?'rgba(0, 0, 0, 0.72)':'rgba(0, 0, 0, 0.52)');
-    if(width>=900){
+    if(width>=600){ // на планшете окно тоже по центру, шторка снизу только на телефоне
       expect(bounds.width).toBe(440);
       // На компьютере у страницы зарезервирована полоса прокрутки: окно стоит по центру видимой области.
       expect(bounds.x*2+bounds.width).toBeCloseTo(await page.evaluate(()=>document.body.getBoundingClientRect().right),0);
