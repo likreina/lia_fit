@@ -10,6 +10,7 @@ import {readBackup} from '../../assets/js/backup-restore.js';
 import {demoData} from '../../assets/js/demo.js';
 import {FOODS, MEALS, dayTotals, entryTotals, weightChange} from '../../assets/js/nutrition.js';
 import {createNutritionContext} from '../../assets/js/v2/nutrition-context.js';
+import {SUPABASE, TURNSTILE_SITEKEY} from '../../assets/js/supabase-config.js';
 
 const KEYS = ['workouts', 'body', 'muscles', 'machines', 'profile', 'food', 'water', 'local'];
 export const emptyData = () => ({v: 2, workouts: [], body: [], muscles: {}, machines: [], profile: {}, food: [], water: {}});
@@ -194,7 +195,7 @@ export function food(data, {date}) {
       const items = F.filter(e => e.date === date && (e.meal || 'snack') === key).map(e => {
         const x = entryTotals(e);
         return {id: e.id, name: e.name || 'Без названия', kcal: r0(x.kcal),
-          text: [e.g > 0 ? `${fmt(e.g)} г` : null, x.u ? 'БЖУ нет данных' : `Б ${r1(x.p)} · Ж ${r1(x.f)} · У ${r1(x.c)}`].filter(Boolean).join(' · ')};
+          text: [e.g > 0 ? `${fmt(e.g)} г` : null, x.u ? 'БЖУ нет данных' : `Б ${fmt(r1(x.p))} · Ж ${fmt(r1(x.f))} · У ${fmt(r1(x.c))}`].filter(Boolean).join(' · ')};
       });
       return {key, title, kcal: r0(items.reduce((n, i) => n + i.kcal, 0)), items};
     }),
@@ -255,7 +256,10 @@ export function addBody(data, {date, w, waist, hips, thigh, now}) {
 }
 export const removeBody = (data, {id}) => ({data: applyOps(data, [{t: 'bdel', id}])});
 
-const API = {today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
+// Адрес и открытые ключи входа — из того же файла, что читает сайт
+const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
+
+const API = {config, today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

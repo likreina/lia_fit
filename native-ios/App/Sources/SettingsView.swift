@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @Environment(Store.self) private var store
     @Environment(RestTimer.self) private var rest
+    @Environment(Account.self) private var account
     @State private var importing = false
     @State private var confirming = false
     @State private var backup: URL?
@@ -25,6 +26,11 @@ struct SettingsView: View {
                         Button("Сделать копию") { backup = store.backupFile() }.buttonStyle(SecondaryButton())
                     }
                     Button("Загрузить копию") { confirming = true }.buttonStyle(SecondaryButton())
+                }
+                Card {
+                    Text("Аккаунт").font(.headline)
+                    Text(account.email ?? "").font(.footnote).foregroundStyle(Color.mute)
+                    Button("Выйти") { account.signOut() }.buttonStyle(SecondaryButton())
                 }
                 Text("Версия \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
                     .font(.footnote).foregroundStyle(Color.mute)

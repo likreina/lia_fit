@@ -4,6 +4,7 @@ import SwiftUI
 struct StrebivoApp: App {
     @State private var store: Store
     @State private var rest = RestTimer()
+    @State private var account: Account
     @State private var tab: String
     @State private var workout: Bool
     @State private var welcome: Bool
@@ -20,6 +21,12 @@ struct StrebivoApp: App {
             if store.session?.exercises.isEmpty == false { store.session?.exercises[0].sets[0].done = true }
         }
         _store = State(initialValue: store)
+        var account = Account()
+        #if DEBUG
+        // Снимки на сборке: вход пропускается только в отладочной сборке, в IPA этого кода нет
+        if let screen { account = Account(vault: MemoryVault(signedIn: screen != "login")) }
+        #endif
+        _account = State(initialValue: account)
         switch screen ?? "" {
         case "journal", "progress", "food": _tab = State(initialValue: screen ?? "today")
         case "profile", "body", "settings": _tab = State(initialValue: "profile")
@@ -33,28 +40,37 @@ struct StrebivoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TabView(selection: $tab) {
-                TodayView(workout: $workout)
-                    .tabItem { Label("Сегодня", systemImage: "house") }.tag("today")
-                JournalView()
-                    .tabItem { Label("Журнал", systemImage: "list.bullet") }.tag("journal")
-                FoodView()
-                    .tabItem { Label("Питание", systemImage: "fork.knife") }.tag("food")
-                ProgressScreen()
-                    .tabItem { Label("Прогресс", systemImage: "chart.line.uptrend.xyaxis") }.tag("progress")
-                ProfileView(path: profilePath)
-                    .tabItem { Label("Профиль", systemImage: "person") }.tag("profile")
-            }
-            .tint(.action)
-            .fullScreenCover(isPresented: $workout) { WorkoutView(shown: $workout) }
-            .fullScreenCover(isPresented: $welcome) { WelcomeView(shown: $welcome) }
-            .alert("Ошибка", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
-                Button("Понятно", role: .cancel) {}
-            } message: {
-                Text(store.error ?? "")
+            Group {
+                // Кто не вошёл, видит только экран входа; дневник открывается после входа
+                if account.email == nil {
+                    LoginView()
+                } else {
+                    TabView(selection: $tab) {
+                        TodayView(workout: $workout)
+                            .tabItem { Label("Сегодня", systemImage: "house") }.tag("today")
+                        JournalView()
+                            .tabItem { Label("Журнал", systemImage: "list.bullet") }.tag("journal")
+                        FoodView()
+                            .tabItem { Label("Питание", systemImage: "fork.knife") }.tag("food")
+                        ProgressScreen()
+                            .tabItem { Label("Прогресс", systemImage: "chart.line.uptrend.xyaxis") }.tag("progress")
+                        ProfileView(path: profilePath)
+                            .tabItem { Label("Профиль", systemImage: "person") }.tag("profile")
+                    }
+                    .tint(.action)
+                    .fullScreenCover(isPresented: $workout) { WorkoutView(shown: $workout) }
+                    .fullScreenCover(isPresented: $welcome) { WelcomeView(shown: $welcome) }
+                    .alert("Ошибка", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
+                        Button("Понятно", role: .cancel) {}
+                    } message: {
+                        Text(store.error ?? "")
+                    }
+                }
             }
             .environment(store)
             .environment(rest)
+            .environment(account)
+            .environment(\.locale, Locale(identifier: "ru_RU"))
         }
     }
 }

@@ -16,7 +16,7 @@ jobs:
   ios:
     name: Тесты, снимки и IPA
     runs-on: macos-26-intel  # в очереди на arm64 задачи отменялись, не дождавшись машины
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,10 +65,10 @@ jobs:
             xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Strebivo.app
             for look in light dark; do
               xcrun simctl ui "$udid" appearance "$look"
-              for screen in welcome today workout journal food body progress settings; do
-                if [ "$screen" = welcome ]; then demo=""; else demo="-demo"; fi
+              for screen in login welcome today workout journal food body progress settings; do
+                if [ "$screen" = welcome ] || [ "$screen" = login ]; then demo=""; else demo="-demo"; fi
                 xcrun simctl launch --terminate-running-process "$udid" com.strebivo.ios $demo -screen "$screen"
-                sleep 6
+                sleep 10
                 xcrun simctl io "$udid" screenshot "screens/$size-$screen-$look.png"
               done
             done

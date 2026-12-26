@@ -94,3 +94,15 @@ test('iPhone: замеры — запись, список и удаление', 
   assert.throws(() => call('addBody', data, {date: '2026-12-25', now: 1}), /хотя бы один/);
   assert.equal(call('body', call('removeBody', added.data, {id: added.id}).data, {today: '2026-12-25'}).rows.length, before.rows.length);
 });
+
+test('iPhone: настройки входа берутся из файла сайта, числа в «Питании» пишутся по-русски', async () => {
+  const call = await core();
+  const config = call('config');
+  assert.match(config.url, /^https:\/\/.+\.supabase\.co$/);
+  assert.match(config.key, /^sb_publishable_/);
+  assert.ok(config.sitekey);
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const texts = call('food', data, {date: '2026-12-25'}).meals.flatMap(m => m.items.map(i => i.text));
+  assert.ok(texts.some(t => /Б \d+,\d/.test(t)));
+  assert.ok(texts.every(t => !/\d\.\d/.test(t)));
+});
