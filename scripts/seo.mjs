@@ -46,9 +46,10 @@ export async function indexablePages(out, site) {
     if (!f.endsWith('.html')) continue;
     const rel = relative(out, f).split(sep).join('/');
     const url = site + rel.replace(/(^|\/)index\.html$/, '$1');
-    const info = headInfo(await readFile(f, 'utf8'));
+    const html = await readFile(f, 'utf8');
+    const info = headInfo(html);
     if (info.noindex || info.canonical !== url) continue;
-    pages.push({url, alternates: info.alternates});
+    pages.push({url, alternates: info.alternates, lang: tags(html, 'html')[0]?.lang || '', ...pageText(html)});
   }
   // главная — первой
   return pages.sort((a, b) => a.url.localeCompare(b.url));
@@ -70,6 +71,34 @@ export function checkAlternates(pages) {
     }
   }
   return [...new Set(errors)];
+}
+
+const unescape = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+/** Title и Description страницы — как их видит поисковик. */
+export function pageText(html) {
+  const title = unescape((html.match(/<title>([^<]*)<\/title>/i)?.[1] || '').trim());
+  const description = unescape(tags(html, 'meta').find(a => (a.name || '').toLowerCase() === 'description')?.content || '');
+  return {title, description};
+}
+
+/**
+ * llms.txt (формат llmstxt.org): список индексируемых страниц для ИИ-ассистентов.
+ * Пишется из тех же страниц, что sitemap, их Title и Description, без своего текста:
+ * в файле нет ничего, чего нет на самих страницах. Сначала главная, потом остальные — по языкам.
+ */
+export function llmsTxt(pages, site) {
+  const home = pages.find(p => p.url === site);
+  const names = {ru: 'Русский', en: 'English', de: 'Deutsch'};
+  const order = Object.keys(names);
+  const line = p => `- [${p.title}](${p.url})${p.description ? ': ' + p.description : ''}`;
+  const out = ['# STREBIVO', ''];
+  if (home?.description) out.push('> ' + home.description, '');
+  for (const lang of [...order, ...new Set(pages.map(p => p.lang).filter(l => !order.includes(l)))]) {
+    const list = pages.filter(p => p.lang === lang).sort((a, b) => a.url.length - b.url.length || a.url.localeCompare(b.url));
+    if (list.length) out.push(`## ${names[lang] || lang}`, '', ...list.map(line), '');
+  }
+  return out.join('\n').replace(/\n+$/, '\n');
 }
 
 const xml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -216,5 +245,6 @@ export async function seoFiles(out, {test, site = SEO.site}) {
   if (errors.length) throw new Error('hreflang:\n' + errors.join('\n'));
   await checkLanding(out, site, false);
   files['sitemap.xml'] = sitemapXml(pages);
+  files['llms.txt'] = llmsTxt(pages, site);
   return files;
 }
