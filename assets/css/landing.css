@@ -39,7 +39,7 @@ main:focus{outline:none}
 
 /* первый экран */
 .hero-in{padding-block:32px 40px}
-.hero h1{font-size:38px;line-height:1.05;letter-spacing:-.025em}
+.hero h1{font-size:38px;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
 .hero .lead{margin-top:20px;color:var(--mute);font-size:16px;line-height:1.45}
 .cta{display:grid;gap:10px;margin-top:20px}
 .tool{margin-top:12px}
