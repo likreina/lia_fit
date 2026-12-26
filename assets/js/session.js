@@ -43,6 +43,8 @@ export const hasField = (id, f) => (sportOf(id).fields || []).includes(f);
 export const pacePer = id => sportOf(id).du === 'm' ? 100 : 1000;
 export const fmtDist = (m, id) => sportOf(id).du === 'm' ? `${fmt(m)} м` : `${fmt(Math.round(m / 10) / 100)} км`;
 export const paceUnit = id => sportOf(id).du === 'm' ? ' на 100 м' : ' мин/км';
+// опыт: общий для анкеты и профиля сообщества
+export const EXP = [['new', 'Только начинаю'], ['y1', 'До года'], ['y3', '1–3 года'], ['y3p', 'Больше 3 лет']];
 export const SPORTS_PICK = SPORTS.filter(s => !s.legacy);
 export const sportOf = id => SPORTS.find(s => s.id === id) || SPORTS.find(s => s.id === 'other');
 

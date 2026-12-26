@@ -171,6 +171,26 @@ test('вес тренера виден в окне проверки и испр�
   await expect(weights.first()).toHaveValue('42,5');
 });
 
+test('три недели программы с весом видны в окне проверки без прокрутки вбок', async ({page}) => {
+  for (const [width, height] of [[1440, 900], [810, 1080]]) {
+    await page.setViewportSize({width, height});
+    await page.goto('/app/#program');
+    const box = page.locator('#pg_text');
+    if (!await box.isVisible()) await page.locator('#tab-program summary').filter({hasText: /текст/i}).first().click();
+    await box.fill('День 1\nПриседания со штангой на спине 3×10-12 102,5 кг\nМост 4×12');
+    await page.locator('#pg_textgo').click();
+    await page.locator('#pg_weeks').fill('3');
+    await page.locator('#pg_weeks').press('Tab');
+    await expect(page.locator('#pgform .pg_c')).toHaveCount(6);
+    const m = await page.locator('#pgform .tscroll').first().evaluate(e => ({
+      over: e.scrollWidth - e.clientWidth,
+      cut: [...e.querySelectorAll('.pg_c, .pg_w')].filter(i => i.scrollWidth > i.clientWidth + 1).map(i => i.value)
+    }));
+    expect(m, `ширина ${width}`).toEqual({over: 0, cut: []});
+    await page.reload();
+  }
+});
+
 test('после тренировки по программе тренеру уходит отчёт: план и факт', async ({page, repo, errors}) => {
   await withToken(page);
   await page.addInitScript(() => { delete Navigator.prototype.share; delete Navigator.prototype.canShare;

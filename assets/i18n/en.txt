@@ -5062,6 +5062,22 @@ The password is too weak. Make it longer.
 We can’t send an email to this address. Contact the site owner.
 We sent you an email. Open the link in it, then sign in.
 Sign out
+Community profile
+Only what you type goes here. Workouts, weight, measurements and health data from your diary do not.
+Profile photo
+Choose photo
+Remove photo
+Community name
+About me
+Training goals
+Show my profile to other members
+Your profile is hidden: only you can see it.
+How others see me
+Back to editing
+The name needs at least 3 characters.
+This name is taken.
+Could not read the photo. Try another one.
+3 to 24 characters
 The file doesn’t state the length, so it’s set to 4 weeks (a month). Change it if needed.
 The yellow cells are correct
 Couldn’t read sets and reps for {0} {1}. Enter them, e.g. 3×10.

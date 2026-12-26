@@ -5062,6 +5062,22 @@ Das Passwort ist zu schwach. Wähle ein längeres.
 An diese Adresse können wir keine E-Mail senden. Schreib an die Person, der die Seite gehört.
 Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich dann an.
 Abmelden
+Community-Profil
+Hier steht nur, was du eingibst. Trainings, Gewicht, Maße und Gesundheitsdaten aus dem Tagebuch kommen nicht hierher.
+Profilfoto
+Foto wählen
+Foto entfernen
+Name in der Community
+Über mich
+Sportliche Ziele
+Mein Profil anderen Mitgliedern zeigen
+Dein Profil ist verborgen: Nur du kannst es sehen.
+So sehen mich andere
+Zurück zur Bearbeitung
+Der Name braucht mindestens 3 Zeichen.
+Dieser Name ist schon vergeben.
+Das Foto ließ sich nicht lesen. Nimm ein anderes.
+3 bis 24 Zeichen
 Die Datei nennt keine Dauer, daher sind 4 Wochen (ein Monat) eingestellt. Ändere das bei Bedarf.
 Die gelben Felder stimmen
 Sätze und Wiederholungen für {0} {1} konnten nicht gelesen werden. Trage sie ein, z. B. 3×10.
