@@ -64,8 +64,7 @@ export function renderBody(){if(!C)return;
   C.setHTML(all,`<span class="bphone">${esc(t('Показать все · {0}',rows.length))}</span><span class="bwide">${esc(t('Показать все · {0} {1}',rows.length,plural(rows.length,'запись','записи','записей')))}</span>`);
   C.setHTML($('#bwnow'),!wAll.length?'<span class="note">Взвешиваний пока нет</span>':!wP.length?`<span class="note">За выбранный период взвешиваний нет — последнее ${esc(fmt(wAll[wAll.length-1].v))} кг, ${esc(dLong(wAll[wAll.length-1].d))}</span>`:`<b>${esc(fmt(wP[wP.length-1].v))}<span> кг</span></b>${wP.length>1?chg(wP,'кг')+` <span class="note">с ${esc(dLong(wP[0].d))} (${esc(fmt(wP[0].v))} кг)</span>`:''}`);
   const loss=wP.length>1?Math.round((wP[0].v-wP.at(-1).v)*10)/10:0,warn=$('#bwarn');
-  // Строки пока только на русском: переводы EN и DE присылает владелец.
-  warn.hidden=!(loss>0&&C.PR().goal==='gain'&&getLang()==='ru');
+  warn.hidden=!(loss>0&&C.PR().goal==='gain');
   C.setHTML(warn,warn.hidden?'':`<h3>Вес снижается, хотя цель — набор</h3><p>−${esc(fmt(loss))} кг с ${esc(dLong(wP[0].d))}. Проверь, хватает ли еды до нормы.</p><button type="button" class="link" data-food-goal>Открыть норму калорий</button>`);
   C.lineChart($('#bw'),[{c:'var(--ink)',last:'var(--acc)',pts:wP,wd:2,plain:true}],'кг');
   $('#uxBodyOne').hidden=wP.length!==1;

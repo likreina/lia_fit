@@ -5009,3 +5009,11 @@ This is an estimate, not a tested max. Use a spotter when you try a heavy weight
 No more manual maths
 Log your sets: the diary estimates the max for every exercise and shows how it grows.
 Home
+In your program
+Check any swap with your doctor or coach.
+Swap options
+There’s no unrestricted swap in the catalog. Discuss this exercise with your doctor.
+Your weight is going down, though your goal is to gain
+−{0} kg since {1}. Check that you’re eating enough to reach your target.
+Open calorie target
++ Hold

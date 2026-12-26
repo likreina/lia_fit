@@ -5009,3 +5009,11 @@ Das ist eine Schätzung, kein gemessenes Maximum. Teste schwere Gewichte nur mit
 Nicht mehr von Hand rechnen
 Trag deine Sätze ein: Das Tagebuch schätzt das Maximum je Übung und zeigt, wie es wächst.
 Startseite
+In deinem Programm
+Stimme einen Ersatz mit Arzt oder Coach ab.
+Ersatzübungen
+Im Katalog gibt es keinen Ersatz ohne Einschränkungen. Besprich diese Übung mit deinem Arzt.
+Dein Gewicht sinkt, obwohl du zunehmen willst
+−{0} kg seit {1}. Prüfe, ob du genug isst, um dein Ziel zu erreichen.
+Kalorienziel öffnen
++ Halteübung

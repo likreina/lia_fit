@@ -4,7 +4,6 @@ import {esc, dLong, dShort} from './core.js';
 import {FLOW, SYMPTOMS, MOODS, normCycle, cycleStats, predict, dayKind, startPeriod, endPeriod, addDays, daysBetween, phaseOf, cycleLoad} from './cycle.js';
 import {WELL_KEY, SCALES, normWell, migrateWell, moodCount} from './wellness.js';
 import {CONDITIONS, SURGERIES, LOADS, loadHealth, saveHealth, riskyList, assess, conditionById, programRisks} from './health.js';
-import {getLang} from './i18n.js';
 import {touchLocal} from './vault.js';
 import {recoveryFacts} from './v2/recovery-facts.js';
 import {wellnessText} from './v2/wellness-copy.js';
@@ -273,9 +272,9 @@ function hlOptions(list, sel, key, limit) {
 }
 
 // «В твоей программе»: упражнения действующей программы с ограничениями и замены из справочника.
-// Программа не меняется. Строки пока только на русском: переводы EN и DE присылает владелец.
+// Программа не меняется.
 function programRiskHTML(ids) {
-  const program = C.activeProgram(), risks = getLang() === 'ru' && program ? programRisks(program, ids) : [];
+  const program = C.activeProgram(), risks = program ? programRisks(program, ids) : [];
   if (!risks.length) return '';
   const why = x => esc([...new Set(x.reasons.map(r => LOADS[r.load]))].join(', '));
   return `<section class="panel hlmine hlprog" aria-labelledby="hlph"><h3 id="hlph">В твоей программе</h3>
