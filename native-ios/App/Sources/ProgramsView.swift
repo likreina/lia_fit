@@ -163,10 +163,35 @@ struct ProgramEditor: View {
     var body: some View {
         NavigationStack {
             Page {
+                if draft.askWeeks {
+                    Card {
+                        Text("Сколько недель идти по этой программе?").font(.inter(17, .semibold))
+                        Text("В плане срок не назван. Обычно это месяц.").font(.inter(13)).foregroundStyle(Color.mute)
+                        HStack(spacing: 8) {
+                            ForEach([4, 6, 8], id: \.self) { number in
+                                Button { draft.weeks = number } label: {
+                                    Text("\(number)")
+                                    if draft.weeks == number { Image(systemName: "checkmark").foregroundStyle(Color.actionInk) }
+                                }
+                                .buttonStyle(Chip())
+                                .accessibilityAddTraits(draft.weeks == number ? .isSelected : [])
+                            }
+                        }
+                        Stepper("Недель: \(draft.weeks)", value: $draft.weeks, in: 1...52)
+                    }
+                }
+                if !draft.unread.isEmpty {
+                    Card {
+                        Text("Не разобрал эти строки").font(.inter(17, .semibold))
+                        ForEach(draft.unread, id: \.self) { Text("«\($0)»").font(.inter(14)) }
+                        Text("Если это упражнения, добавь их кнопкой «+ Упражнение» в нужный день.")
+                            .font(.inter(13)).foregroundStyle(Color.mute)
+                    }
+                }
                 Card {
                     labelled("Название") { field($draft.name, "Программа") }
                     labelled("Тренер") { field($draft.coach, "необязательно") }
-                    Stepper("Недель: \(draft.weeks)", value: $draft.weeks, in: 1...52)
+                    if !draft.askWeeks { Stepper("Недель: \(draft.weeks)", value: $draft.weeks, in: 1...52) }
                 }
                 ForEach($draft.days) { $day in
                     Card {
@@ -190,6 +215,17 @@ struct ProgramEditor: View {
                                 .accessibilityLabel("Убрать \(item.ex)")
                             }
                             if item.src != item.ex { Text("В плане: \(item.src)").font(.inter(12)).foregroundStyle(Color.mute) }
+                            if item.unsure {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Понял как «\(item.ex)», но не уверен. Всё верно? Проверь и подходы с повторами.")
+                                        .font(.inter(13)).foregroundStyle(Color.actionInk)
+                                    HStack(spacing: 8) {
+                                        Button("Всё верно") { item.unsure = false }
+                                        Button("Выбрать другое") { picking = Spot(day: day.id, item: item.id) }
+                                    }
+                                    .buttonStyle(Chip())
+                                }
+                            }
                             if item.same {
                                 HStack(spacing: 8) {
                                     labelled("Подходы × повторы") { field($item.plan, "3×10") }
@@ -207,9 +243,12 @@ struct ProgramEditor: View {
                     }
                 }
                 Button("+ День") { draft.days.append(.init(name: "День \(draft.days.count + 1)", items: [])) }.buttonStyle(SecondaryButton())
+                if unsure > 0 {
+                    Text("Сначала проверь отмеченные упражнения: осталось \(unsure).").font(.inter(13)).foregroundStyle(Color.actionInk)
+                }
                 Button("Сохранить программу") { if store.saveProgram(draft) { dismiss() } }
                     .buttonStyle(PrimaryButton())
-                    .disabled(store.isDemo)
+                    .disabled(store.isDemo || unsure > 0)
             }
             .navigationTitle(draft.id.isEmpty ? "Новая программа" : "Программа")
             .navigationBarTitleDisplayMode(.inline)
@@ -227,12 +266,15 @@ struct ProgramEditor: View {
         .interactiveDismissDisabled()
     }
 
+    private var unsure: Int { draft.days.reduce(0) { $0 + $1.items.filter(\.unsure).count } }
+
     private func choose(_ name: String, _ spot: Spot) {
         guard let day = draft.days.firstIndex(where: { $0.id == spot.day }) else { return }
         if let item = draft.days[day].items.firstIndex(where: { $0.id == spot.item }) {
             draft.days[day].items[item].ex = name
+            draft.days[day].items[item].unsure = false
         } else {
-            draft.days[day].items.append(.init(ref: "", src: name, ex: name, weight: "", note: "", plan: "3×10", same: true, plans: []))
+            draft.days[day].items.append(.init(ref: "", src: name, ex: name, weight: "", note: "", unsure: false, plan: "3×10", same: true, plans: []))
         }
     }
 

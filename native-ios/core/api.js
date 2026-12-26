@@ -368,6 +368,23 @@ export function programs(data) {
   }).sort((a, b) => order[a.status] - order[b.status]);
 }
 
+// Срок, названный в самом плане: «на 8 недель», «2 месяца»
+const TERM = /(?:^|[^\d×xх*.,])(\d{1,2})?\s*(недел[юьи]|нед(?![а-яё])|weeks?(?![a-z])|месяц(?:а|ев)?)/i;
+function weeksIn(text) {
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const m = line.match(TERM);
+    if (!m) continue;
+    const month = /месяц/i.test(m[2]), n = m[1] ? +m[1] : month && /на месяц/i.test(line) ? 1 : 0;
+    const weeks = month ? n * 4 : n;
+    if (weeks > 1 && weeks <= 52) return weeks;
+  }
+  return null;
+}
+// Строки плана, из которых ничего не вышло: их показываем человеку, а не теряем молча
+const HEADING = /^\s*(день|day|неделя|week|тренировка|понедельник|вторник|сред[ау]|четверг|пятниц[ау]|суббот[ау]|воскресенье)(?![а-яёa-z])/i;
+const unreadLines = text => String(text || '').split(/\r?\n/).map(x => x.trim()).filter(x => x && !HEADING.test(x) && !weeksIn(x) &&
+  !parseProgram([['День 1'], ...rowsFromText(x)]).days.length);
+
 // План текстом («Присед 4×8 60 кг», дни отдельными строками) или существующая программа — в один черновик для правки
 export function programDraft(data, {id, text, today: date}) {
   const old = id ? (data.profile?.programs || []).find(p => p.id === id) : null;
@@ -375,12 +392,16 @@ export function programDraft(data, {id, text, today: date}) {
   const parsed = old ? {days: old.days, weeks: old.weeks} : parseProgram(rowsFromText(text || ''));
   if (!parsed.days.length) throw new Error('В тексте не нашлось упражнений. Каждое — с новой строки, например «Присед 4×8 60 кг»');
   const mine = exercisesOf(data), alias = data.profile?.alias || {};
-  const weeks = old ? old.weeks : parsed.weeks > 1 ? parsed.weeks : 4;
-  return {id: old?.id || '', name: old?.name || 'Программа', coach: old?.coach || '', weeks, start: old?.start || date,
+  // срок из самого плана; если его там нет — 4 недели и вопрос человеку
+  const said = old ? old.weeks : parsed.weeks > 1 ? parsed.weeks : weeksIn(text);
+  const weeks = said || 4;
+  return {askWeeks: !said, unread: old ? [] : unreadLines(text), id: old?.id || '', name: old?.name || 'Программа', coach: old?.coach || '', weeks, start: old?.start || date,
     days: parsed.days.map((d, di) => ({name: d.name || `День ${di + 1}`, items: d.items.map((it, k) => {
-      const m = it.ex ? {ex: it.ex} : matchExercise(it.src, mine, alias);
+      const m = it.ex ? {ex: it.ex, score: 1} : matchExercise(it.src, mine, alias);
+      // непонятное (название угадано неточно или не найдено, цифры под вопросом) человек подтверждает сам
+      const unsure = !old && (!m || m.score < 0.8 || it.plan.some(q => q.u));
       const plans = Array.from({length: weeks}, (_, w) => rawText(it.plan[w] || (it.plan.length === 1 ? it.plan[0] : null)));
-      return {ref: old ? `${di}:${k}` : '', src: it.src || it.ex, ex: m?.ex || it.src, weight: it.w ? fmt(it.w) : '', note: it.note || '',
+      return {ref: old ? `${di}:${k}` : '', src: it.src || it.ex, ex: m?.ex || it.src, weight: it.w ? fmt(it.w) : '', note: it.note || '', unsure,
         plan: plans[0], same: plans.every(x => x === plans[0]), plans};
     })}))};
 }
@@ -396,6 +417,7 @@ function planOf(text) {
 export function saveProgram(data, {draft, today: date}) {
   const list = data.profile?.programs || [], old = draft.id ? list.find(x => x.id === draft.id) : null;
   if (draft.id && !old) throw new Error('Программа не найдена');
+  if (draft.days.some(d => d.items.some(x => x.unsure))) throw new Error('Проверь отмеченные упражнения: подтверди или выбери другое');
   const weeks = Math.max(1, Math.min(52, Math.round(Number(draft.weeks) || 4)));
   const days = draft.days.map((d, i) => ({name: String(d.name || '').trim() || `День ${i + 1}`, items: d.items.filter(x => String(x.ex || '').trim()).map(x => {
     const [di, k] = String(x.ref || '').split(':').map(Number);

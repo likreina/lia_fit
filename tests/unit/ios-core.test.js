@@ -284,3 +284,20 @@ test('iPhone: план тренера текстом становится акт
   assert.equal(call('programAction', made, {id, action: 'delete', today}).data.profile.programs.length, made.profile.programs.length - 1);
   assert.throws(() => call('programDraft', data, {text: 'привет', today}), /не нашлось/);
 });
+
+test('iPhone: срок берётся из плана или спрашивается, непонятное подтверждает человек', async () => {
+  const call = await core();
+  const today = '2026-12-25';
+  const {data} = call('demo', null, {today});
+  const short = call('programDraft', data, {text: 'День 1\nПрисед со штангой 4×8', today});
+  assert.deepEqual([short.askWeeks, short.weeks, short.days[0].items[0].unsure, short.unread], [true, 4, false, []]);
+  for (const [text, weeks] of [['Программа на 8 недель\nПрисед со штангой 4×8', 8], ['План на 2 месяца\nПрисед со штангой 4×8', 8]]) {
+    const long = call('programDraft', data, {text, today});
+    assert.deepEqual([long.askWeeks, long.weeks, long.unread], [false, weeks, []], text);
+  }
+  const vague = call('programDraft', data, {text: 'Неделя 1\nДень 1\nХитрая штука 3×10\nпланка сколько сможешь', today});
+  assert.equal(vague.askWeeks, true);
+  assert.equal(vague.days[0].items[0].unsure, true);
+  assert.deepEqual(vague.unread, ['планка сколько сможешь']);
+  assert.throws(() => call('saveProgram', data, {draft: vague, today}), /Проверь/);
+});

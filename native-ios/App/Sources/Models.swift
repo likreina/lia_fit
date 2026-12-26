@@ -167,12 +167,14 @@ struct ProgramDraft: Codable, Identifiable {
         var ex: String
         var weight: String
         var note: String
+        /// название или цифры распознаны неуверенно — до сохранения человек подтверждает
+        var unsure: Bool
         var plan: String
         /// один план на все недели
         var same: Bool
         var plans: [String]
         var id: UUID { key }
-        enum CodingKeys: String, CodingKey { case ref, src, ex, weight, note, plan, same, plans }
+        enum CodingKeys: String, CodingKey { case ref, src, ex, weight, note, unsure, plan, same, plans }
     }
     struct Day: Codable, Identifiable {
         var key = UUID()
@@ -181,6 +183,10 @@ struct ProgramDraft: Codable, Identifiable {
         var id: UUID { key }
         enum CodingKeys: String, CodingKey { case name, items }
     }
+    /// срок в плане не назван — спросить
+    let askWeeks: Bool
+    /// строки плана, которые не разобрались
+    let unread: [String]
     let id: String
     var name: String
     var coach: String
@@ -189,7 +195,7 @@ struct ProgramDraft: Codable, Identifiable {
     var days: [Day]
 
     static func empty(start: String) -> ProgramDraft {
-        ProgramDraft(id: "", name: "Моя программа", coach: "", weeks: 4, start: start, days: [Day(name: "День 1", items: [])])
+        ProgramDraft(askWeeks: true, unread: [], id: "", name: "Моя программа", coach: "", weeks: 4, start: start, days: [Day(name: "День 1", items: [])])
     }
 }
 
