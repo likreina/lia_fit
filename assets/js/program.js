@@ -46,6 +46,13 @@ export function pyramidOf(t) {
   const m = [...String(t).matchAll(PYR_RE)].map(x => ({w: parseFloat(x[1].replace(',', '.')), r: +x[2]})).filter(x => x.w >= 10 && x.r > 0);
   return m.length >= 2 ? m : null;
 }
+// «12/10/8/8» — повторы по подходам. Три числа принимаем только лесенкой, чтобы не спутать с датой.
+function slashReps(t) {
+  const m = String(t).match(/(?<![\d.,/])([1-9]\d?(?:\s*\/\s*[1-9]\d?){2,})(?![\d.,])/);
+  if (!m) return null;
+  const n = m[1].split('/').map(Number), down = n.every((x, i) => !i || x <= n[i - 1]), up = n.every((x, i) => !i || x >= n[i - 1]);
+  return n.length >= 4 || down || up ? {reps: n, at: m.index} : null;
+}
 function setsOf(cells, ocr) {
   const out = [];
   let firstAt = -1, pre = '';
@@ -56,6 +63,12 @@ function setsOf(cells, ocr) {
     if (pyr) {
       out.push({s: pyr.length, r: pyr[0].r, raw: pyr.map(x => `${String(x.w).replace('.', ',')}×${x.r}`).join(' · '), u: false, sets: pyr});
       if (firstAt < 0) { firstAt = i; pre = t.slice(0, t.search(/\d/)); }
+      return;
+    }
+    const list = slashReps(t);
+    if (list) {
+      out.push({s: list.reps.length, r: list.reps[0], raw: list.reps.join('/'), u: false});
+      if (firstAt < 0) { firstAt = i; pre = t.slice(0, list.at); }
       return;
     }
     for (const m of t.matchAll(SET_RE)) {

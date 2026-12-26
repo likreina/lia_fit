@@ -213,3 +213,9 @@ test('название из каталога без подходов не тер
   const items = parseProgram([['День 1'], ['Присед 3×10'], ['Ягодичный мост']]).days[0].items;
   assert.deepEqual(items.map(i => i.plan.length), [1, 0]);
 });
+
+test('«12/10/8/8 по 14 кг» — четыре подхода, вес 14, хвост не остаётся в названии', () => {
+  const [a, b] = parseProgram([['День 1'], ['Жим гантелей 12/10/8/8 по 14 кг'], ['Присед 12/10/8/ по 40 кг']]).days[0].items;
+  assert.deepEqual([a.src, a.plan[0].s, a.plan[0].raw, a.w], ['Жим гантелей', 4, '12/10/8/8', 14]);
+  assert.deepEqual([b.src, b.plan[0].s, b.plan[0].raw, b.w], ['Присед', 3, '12/10/8', 40]);
+});
