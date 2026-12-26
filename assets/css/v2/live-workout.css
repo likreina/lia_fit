@@ -257,16 +257,16 @@
 #lv .ux04 .lv-rest-row .lvrsel { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin:0; width:100%; }
 #lv .ux04 .lvrsel button { min-width:44px; min-height:44px; padding:0 12px; }
 /* Отдых — большой таймер на тёмной плашке */
-#lv .ux04 .lvrest { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px 8px; margin:16px 0 0; padding:16px; border:0; border-radius:var(--rl); background:var(--ink); color:var(--bg); }
+#lv .ux04 .lvrest { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px 8px; margin:16px 0 0; padding:16px; border:0; border-radius:var(--rl); background:var(--short-bg); color:var(--short-ink); }
 #lv .ux04 .lvrest > span { grid-area:1/1; display:grid; min-width:0; font-size:var(--lv-chip); line-height:18px; }
 #lv .ux04 .lvrest b { color:inherit; white-space:nowrap; font-weight:700; font-size:var(--lv-rest-time); line-height:40px; font-family:var(--display); font-variant-numeric:tabular-nums; }
 #lv .ux04 .lv-rest-owner { display:block; opacity:.75; font-weight:400; font-size:var(--lv-meta); line-height:16px; font-family:var(--text); }
-#lv .ux04 .lvrest button { min-width:44px; min-height:44px; padding:0 8px; border:1px solid var(--mute); border-radius:var(--r); background:transparent; color:inherit; font-weight:600; font-size:var(--lv-list-text); }
+#lv .ux04 .lvrest button { min-width:44px; min-height:44px; padding:0 8px; border:1px solid light-dark(var(--mute),var(--short-track)); border-radius:var(--r); background:transparent; color:inherit; font-weight:600; font-size:var(--lv-list-text); }
 #lv .ux04 .lvrest [data-rd] { grid-row:1; width:56px; }
 #lv .ux04 .lvrest [data-rd="-15"] { grid-column:2; }
 #lv .ux04 .lvrest [data-rd="15"] { grid-column:3; }
-#lv .ux04 .lvrest .lvrb { grid-area:2/1/3/-1; height:6px; margin:0; background:var(--mute); border-radius:var(--rs); overflow:hidden; }
-#lv .ux04 .lvrest #lv_rbar { display:block; height:100%; background:var(--bg); }
+#lv .ux04 .lvrest .lvrb { grid-area:2/1/3/-1; height:6px; margin:0; background:light-dark(var(--mute),var(--short-track)); border-radius:var(--rs); overflow:hidden; }
+#lv .ux04 .lvrest #lv_rbar { display:block; height:100%; background:var(--short-ink); }
 #lv .ux04 .lv-rest-of { grid-area:3/1/4/-1; opacity:.75; font-size:var(--lv-chip); line-height:18px; }
 #lv .ux04 .lvrest :is([data-rpause],[data-rskip]) { grid-row:4; border:0; padding:0; text-decoration:underline; text-underline-offset:3px; font-size:var(--lv-caption); }
 #lv .ux04 .lvrest [data-rpause] { grid-column:1; justify-self:start; }
