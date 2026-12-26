@@ -45,6 +45,7 @@ struct Card<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(Color.card, in: RoundedRectangle(cornerRadius: 8))
+            .modifier(Rise())
     }
 }
 
@@ -99,11 +100,16 @@ struct Chip: ButtonStyle {
 struct Bar: View {
     let value: Double
     var color = Color.action
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var filled = false
     var body: some View {
         GeometryReader { geometry in
             Capsule().fill(Color.line)
-            Capsule().fill(color).frame(width: geometry.size.width * min(1, max(0, value)))
+            Capsule().fill(color).frame(width: geometry.size.width * (filled || still ? min(1, max(0, value)) : 0))
+                .animation(.easeOut(duration: 0.4), value: value)
         }
+        .onAppear { withAnimation(.easeOut(duration: 0.7).delay(0.15)) { filled = true } }
+        .onDisappear { filled = false }
         .frame(height: 6)
         .accessibilityHidden(true)
     }
@@ -128,6 +134,8 @@ struct Page<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) { content }.padding(16)
         }
+        // прокрученное содержимое не должно заезжать под часы и батарею
+        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color.page) }
         .background(Color.page)
         .scrollDismissesKeyboard(.interactively)
     }

@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var confirming = false
     @State private var returning = false
     @State private var backup: URL?
+    @AppStorage(Festive.key) private var festive = Festive.season
 
     var body: some View {
         @Bindable var rest = rest
@@ -17,6 +18,11 @@ struct SettingsView: View {
                 Card {
                     Text("Отдых между подходами").font(.inter(17, .semibold))
                     Stepper("\(rest.seconds) с", value: $rest.seconds, in: 15...600, step: 15)
+                }
+                Card {
+                    Toggle(isOn: $festive) { Text("Новогоднее настроение").font(.inter(17, .semibold)) }
+                    Text("Снег и гирлянда на экранах. С 15 января выключается само, пока не включишь.")
+                        .font(.inter(13)).foregroundStyle(Color.mute)
                 }
                 Card {
                     Text("Дневник").font(.inter(17, .semibold))

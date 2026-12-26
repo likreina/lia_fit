@@ -55,6 +55,8 @@ struct WorkoutSet: Codable, Hashable {
     var done: Bool
     var hintW: String
     var hintR: String
+    /// n — рабочий, w — разминка, d — дроп-сет
+    var k: String? = nil
 }
 
 struct Exercise: Codable, Identifiable {
@@ -67,11 +69,15 @@ struct Exercise: Codable, Identifiable {
     let note: String
     /// Лучший ≈1ПМ, кг; пусто, если его не из чего посчитать
     let record: String
+    /// Условия варианта словами: «штанга, полная амплитуда»
+    let conditions: String
+    /// Что стояло в плане, если упражнение заменили
+    let was: String
     /// Поля записи (вариант, тренажёр, число гантелей) — приложение их не меняет и возвращает расчётам как есть.
     let fields: String
     var sets: [WorkoutSet]
 
-    enum CodingKeys: String, CodingKey { case id, ex, hold, weightHead, plan, previous, note, record, fields, sets }
+    enum CodingKeys: String, CodingKey { case id, ex, hold, weightHead, plan, previous, note, record, conditions, was, fields, sets }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -84,6 +90,8 @@ struct Exercise: Codable, Identifiable {
         note = try c.decode(String.self, forKey: .note)
         // тренировка, начатая прошлой сборкой, рекорда не хранит
         record = try c.decodeIfPresent(String.self, forKey: .record) ?? ""
+        conditions = try c.decodeIfPresent(String.self, forKey: .conditions) ?? ""
+        was = try c.decodeIfPresent(String.self, forKey: .was) ?? ""
         fields = try c.decode(String.self, forKey: .fields)
         sets = try c.decode([WorkoutSet].self, forKey: .sets)
     }
@@ -102,6 +110,20 @@ struct Session: Codable {
 
     var startDate: Date { Date(timeIntervalSince1970: started / 1000) }
     var doneSets: Int { exercises.reduce(0) { $0 + $1.sets.filter(\.done).count } }
+}
+
+/// Ответ замены и смены условий: что встаёт на место прежней записи и какую из них открыть
+struct Swap: Codable {
+    let index: Int
+    let exercises: [Exercise]
+}
+
+struct Variants: Codable {
+    struct Choice: Codable, Hashable { let value: String; let name: String; let on: Bool; let off: Bool }
+    struct Row: Codable, Hashable { let key: String; let title: String; let choices: [Choice] }
+    let names: [String]
+    let current: String
+    let rows: [Row]
 }
 
 struct ProgressRow: Codable, Identifiable {

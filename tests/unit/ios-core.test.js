@@ -177,3 +177,47 @@ test('iPhone: в аккаунт уходят только записи прил�
   const copy = call('importBackup', null, {text: call('exportBackup', data).text});
   assert.deepEqual(call('push', copy.data, {row, ops: [...copy.ops, ...added.ops]}), {send: null, blocked: true});
 });
+
+test('iPhone: замена упражнения и вариант на ходу не трогают сделанные подходы', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const {w, d} = call('today', data, {today: '2026-12-25'}).program.next;
+  const session = call('start', data, {w, d, today: '2026-12-25', now: 1800000000000});
+  const e = session.exercises[0];
+  e.sets[0] = {...e.sets[0], w: '40', r: '8', done: true};
+
+  const swapped = call('replace', data, {exercise: e, name: 'Жим гантелей сидя', gym: session.gym});
+  assert.equal(swapped.exercises.length, 2);
+  assert.equal(swapped.index, 1);
+  assert.equal(swapped.exercises[0].ex, e.ex);
+  assert.deepEqual(swapped.exercises[0].sets.map(s => s.done), [true]);
+  assert.equal(swapped.exercises[1].sets.length, e.sets.length - 1);
+  assert.equal(swapped.exercises[1].was, e.ex, 'в плане было прежнее упражнение');
+  assert.equal(swapped.exercises[1].plan, e.plan);
+
+  // в журнал уходят обе записи, замена помнит исходное назначение
+  const next = swapped.exercises[1];
+  next.sets[0] = {...next.sets[0], w: '12', r: '10', done: true};
+  session.exercises.splice(0, 1, ...swapped.exercises);
+  const saved = call('finish', data, {session, minutes: 30}).data.workouts.find(x => x.id === session.id);
+  assert.deepEqual(saved.items.map(i => i.ex), [e.ex, 'Жим гантелей сидя']);
+  assert.equal(saved.items[1].was, e.ex);
+});
+
+test('iPhone: условия варианта и разминка записываются так же, как на сайте', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const session = call('start', data, {today: '2026-12-25', now: 1800000000000});
+  const e = call('addExercise', data, {name: 'Присед со штангой', gym: session.gym});
+  const view = call('variants', data, {exercise: e});
+  assert.ok(view.names.includes('Гоблет-присед'));
+  assert.deepEqual(view.rows.map(r => r.key), ['rom']);
+  const deep = call('condition', data, {exercise: e, key: 'rom', value: 'deep', gym: session.gym}).exercises[0];
+  assert.equal(JSON.parse(deep.fields).rom, 'deep');
+  deep.sets[0] = {...deep.sets[0], w: '20', r: '10', k: 'w', done: true};
+  deep.sets[1] = {...deep.sets[1], w: '40', r: '8', done: true};
+  session.exercises.push(deep);
+  const saved = call('finish', data, {session, minutes: 20}).data.workouts.find(x => x.id === session.id);
+  assert.deepEqual(saved.items.map(i => [i.w, i.wu === true, i.rom]), [[20, true, 'deep'], [40, false, 'deep']]);
+  assert.equal(call('start', data, {today: '2026-12-25', now: 1, gym: 'Новый зал'}).gym, 'Новый зал');
+});

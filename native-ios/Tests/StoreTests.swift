@@ -30,6 +30,34 @@ final class StoreTests: XCTestCase {
         XCTAssertNil(Store(folder: folder).session)
     }
 
+    func testReplaceVariantAndNewGym() throws {
+        let store = Store(folder: try folder())
+        store.showDemo()
+        let next = try XCTUnwrap(store.today?.program?.next)
+        store.start(w: next.w, d: next.d)
+        let count = try XCTUnwrap(store.session?.exercises.count)
+
+        store.changeGym("Новый зал")
+        XCTAssertEqual(store.session?.gym, "Новый зал")
+
+        let first = try XCTUnwrap(store.session?.exercises.first)
+        XCTAssertNotNil(store.variants(first))
+        store.session?.exercises[0].sets[0] = WorkoutSet(w: "20", r: "8", done: true, hintW: "", hintR: "")
+        let done = try XCTUnwrap(store.session?.exercises.first)
+        XCTAssertNotNil(store.replace(done, with: "Жим гантелей сидя"))
+        XCTAssertNil(store.error)
+        XCTAssertEqual(store.session?.exercises.count, count + 1)
+        XCTAssertEqual(store.session?.exercises[1].ex, "Жим гантелей сидя")
+        XCTAssertEqual(store.session?.exercises[1].was, done.ex)
+
+        let squat = try XCTUnwrap(store.session?.exercises[1])
+        store.addExercise("Присед со штангой")
+        let added = try XCTUnwrap(store.session?.exercises.last)
+        XCTAssertNotEqual(added.id, squat.id)
+        XCTAssertNotNil(store.condition(added, key: "rom", value: "deep"))
+        XCTAssertNil(store.error)
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()

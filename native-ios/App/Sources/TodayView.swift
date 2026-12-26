@@ -9,11 +9,13 @@ struct TodayView: View {
     @Binding var tab: String
     let openBody: () -> Void
     @State private var importing = false
+    @AppStorage(Festive.key) private var festive = Festive.season
 
     var body: some View {
         NavigationStack {
             Page {
                 ScreenHeader(caption: store.today?.dayTitle ?? "", title: "Сегодня")
+                if festive { Garland() }
                 if store.isDemo { DemoBanner() }
                 if store.isEmpty && store.session == nil { empty }
                 if let today = store.today {
@@ -148,6 +150,7 @@ struct TodayView: View {
                 Stat(value: "\(week.records)", title: "рекорды")
                 if !week.time.isEmpty { Stat(value: week.time, title: "время") }
             }
+            .fixedSize(horizontal: false, vertical: true)
             if let highlight = week.highlight {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("НОВЫЙ РЕКОРД").font(.inter(12, .semibold)).foregroundStyle(Color.ok)
@@ -195,7 +198,7 @@ struct TodayView: View {
                 Text(value).font(.inter(18, .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 Text(title).font(.inter(12)).foregroundStyle(Color.mute)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(10)
             .background(Color.inner, in: RoundedRectangle(cornerRadius: 6))
         }

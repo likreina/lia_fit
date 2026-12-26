@@ -187,9 +187,55 @@ final class Store {
 
     func addExercise(_ name: String) {
         attempt { core in
-            let exercise = try core.get(Exercise.self, "addExercise", data: data, args: ["name": name])
+            let exercise = try core.get(Exercise.self, "addExercise", data: data, args: ["name": name, "gym": session?.gym ?? ""])
             session?.exercises.append(exercise)
         }
+    }
+
+    /// Замена упражнения (или другой его вариант). Возвращает запись, которую открыть.
+    func replace(_ exercise: Exercise, with name: String, variant: Bool = false) -> UUID? {
+        swap("replace", exercise, ["name": name, "variant": variant])
+    }
+
+    /// Условие варианта: число гантелей, степ, опора, амплитуда, хват.
+    func condition(_ exercise: Exercise, key: String, value: String) -> UUID? {
+        var args: [String: Any] = ["key": key]
+        if let number = Int(value) { args["value"] = number } else if !value.isEmpty { args["value"] = value }
+        return swap("condition", exercise, args)
+    }
+
+    func variants(_ exercise: Exercise) -> Variants? {
+        guard let core, let object = try? object(exercise) else { return nil }
+        return try? core.get(Variants.self, "variants", data: data, args: ["exercise": object])
+    }
+
+    /// Зал меняется до первого отмеченного подхода, подсказки веса пересчитываются по нему.
+    func changeGym(_ name: String) {
+        attempt { core in
+            guard let session else { return }
+            self.session = try core.get(Session.self, "regym", data: data, args: ["session": try object(session), "gym": name])
+        }
+    }
+
+    private func object<T: Encodable>(_ value: T) throws -> Any {
+        try JSONSerialization.jsonObject(with: JSONEncoder().encode(value))
+    }
+
+    private func swap(_ method: String, _ exercise: Exercise, _ args: [String: Any]) -> UUID? {
+        var open: UUID?
+        attempt { core in
+            guard let at = session?.exercises.firstIndex(where: { $0.id == exercise.id }) else { return }
+            var all = args
+            all["exercise"] = try object(exercise)
+            all["gym"] = session?.gym ?? ""
+            let made = try core.get(Swap.self, method, data: data, args: all)
+            // прежняя запись с отмеченными подходами остаётся собой, у новой — свой id
+            var list = made.exercises
+            for i in list.indices where i == made.index { list[i].id = UUID() }
+            session?.exercises.replaceSubrange(at...at, with: list)
+            open = list[made.index].id
+        }
+        return open
     }
 
     /// true — тренировка записана в дневник.

@@ -106,6 +106,7 @@ private struct OverallProgress: View {
                     tile("рекордов", "\(info.records)")
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             if let previous = info.previous { Text(previous).font(.inter(13)).foregroundStyle(Color.mute) }
         }
     }
@@ -115,7 +116,7 @@ private struct OverallProgress: View {
             Text(name).font(.inter(13)).foregroundStyle(Color.mute)
             Text(value).font(.inter(20, .bold)).monospacedDigit()
         }
-        .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 56, maxHeight: .infinity, alignment: .topLeading)
         .padding(12)
         .background(Color.inner, in: RoundedRectangle(cornerRadius: 6))
     }
@@ -206,6 +207,8 @@ private struct OverallProgress: View {
                     tile("недель подряд с целью", "\(year.streak)")
                 }
             }
+            // плитки в ряду — одной высоты, даже когда подпись одной из них в две-три строки
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

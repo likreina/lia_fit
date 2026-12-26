@@ -5,8 +5,9 @@ import {fromRow, toRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
 import {weekStart, fmtTon} from '../../assets/js/muscles.js';
 import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults} from '../../assets/js/program.js';
-import {liveItems} from '../../assets/js/live-core.js';
-import {sameExerciseName} from '../../assets/js/exercises.js';
+import {liveItems, replaceEntry, setCond, variantConditions} from '../../assets/js/live-core.js';
+import {sameExerciseName, resolve, variantsOf, compKey} from '../../assets/js/exercises.js';
+import {exerciseConditionLabels} from '../../assets/js/exercise-annotations.js';
 import {CATALOG} from '../../assets/js/catalog.js';
 import {newWorkoutItem} from '../../assets/js/workout-patch.js';
 import {readBackup} from '../../assets/js/backup-restore.js';
@@ -113,11 +114,12 @@ function entry(fields, {planS, planR, planRaw, sets, weight, hint, previous, not
     ex: fields.ex, hold: isHold(fields.ex), weightHead: WT_HEAD[wt] || WT_HEAD.total,
     plan: planRaw || '', previous: hint, note: notes || '',
     record: best > 0 ? fmt(Math.round(best * 10) / 10) : '',
+    conditions: exerciseConditionLabels({ex: fields.ex, ...keep, wt}).join(', '),
     fields: JSON.stringify({...keep, wt}),
     sets: Array.from({length: count}, (_, k) => {
       const plan = sets?.[k], prev = prevFacts[k] || prevFacts.at(-1);
       const planW = plan?.w ?? weight;
-      return {w: planW > 0 ? fmt(planW) : '', r: String(plan?.r || planR || ''), done: false,
+      return {w: planW > 0 ? fmt(planW) : '', r: String(plan?.r || planR || ''), done: false, k: 'n',
         // совет: вес тренера, иначе расчётный, иначе прошлый — он только подсказка, в поле его ставит «Подставить»
         hintW: fields.w > 0 ? fmt(fields.w) : advice > 0 ? fmt(advice) : prev?.w > 0 ? fmt(prev.w) : '', hintR: String(prev?.r || '')};
     }),
@@ -127,14 +129,14 @@ function entry(fields, {planS, planR, planRaw, sets, weight, hint, previous, not
 // Лучший ≈1ПМ по упражнению — тот же ряд, что в «Прогрессе»
 const bestOf = (W, name) => groups(W).find(g => !g.arch && sameExerciseName(g.ex, name))?.best;
 
-export function start(data, {w, d, today: date, now}) {
-  const W = live(data.workouts), gym = lastGym(W) || 'Зал';
+export function start(data, {w, d, today: date, now, gym: chosen}) {
+  const W = live(data.workouts), gym = chosen || lastGym(W) || 'Зал';
   const gyms = [...new Set(W.map(x => x.gym).filter(Boolean))];
   const base = {id: 'w-' + date + '-lv-' + now.toString(36), date, started: now, gym, gyms};
   const p = activeProgram(data);
   if (!p || w == null) return {...base, title: 'Тренировка', prog: null, exercises: []};
   const day = p.days[d];
-  const items = planWorkout(p, {w, d}, W, lastGym(W), {today: date});
+  const items = planWorkout(p, {w, d}, W, gym, {today: date});
   return {...base, title: `Неделя ${w} · ${dayName(p, d)}`, prog: {id: p.id, w, d}, exercises: items.map(({plan, prev, advice, guide, n, ...it}, i) => {
     void plan; void guide;
     const pl = planAt(day.items[i], w), assigned = day.items[i].w > 0;
@@ -143,18 +145,109 @@ export function start(data, {w, d, today: date, now}) {
   })};
 }
 
-export function addExercise(data, {name}) {
+// История упражнения для записи, добавленной или изменённой на ходу: как на сайте, вес подсказывается только
+// по записям того же зала и тех же условий; иначе прошлый раз виден текстом, но вес не переносится
+function recall(W, ex, conditions, gym) {
+  const rows = [...W].sort((a, b) => a.date.localeCompare(b.date))
+    .flatMap(x => (x.items || []).map(i => ({...i, date: x.date, gym: x.gym}))).filter(i => !i.wu && sameExerciseName(i.ex, ex));
+  const last = rows.at(-1) || null;
+  if (!conditions) return {last, same: last && (!gym || !last.gym || last.gym === gym) ? last : rows.findLast(r => r.gym === gym) || null};
+  const key = compKey({ex, ...conditions}, gym);
+  return {last, same: rows.findLast(r => (!gym || r.gym === gym) && compKey(r, r.gym) === key) || null};
+}
+const CARRY = ['nd', 'sd', 'sp', 'st', 'rom', 'grip', 'band', 'mc', 'fid', 'vid', 'm', 'l', 'v'];
+// forced — условия, выбранные сейчас (вариант упражнения), они важнее прошлой записи
+function fresh(data, name, gym, forced) {
   const W = live(data.workouts);
-  const last = [...W].sort((a, b) => a.date.localeCompare(b.date)).flatMap(x => (x.items || []).map(i => ({...i, date: x.date})))
-    .filter(i => !i.wu && sameExerciseName(i.ex, name)).at(-1);
+  const found = recall(W, name, null, gym), base = found.same || found.last;
   const cat = CATALOG.find(c => sameExerciseName(c.name, name));
   const carried = {};
-  if (last) for (const k of ['nd', 'sd', 'sp', 'st', 'rom', 'grip', 'band', 'mc', 'fid', 'vid', 'm', 'l', 'v']) if (last[k] != null && last[k] !== '') carried[k] = last[k];
-  const wt = last ? wtOf(last) : cat?.wt || 'total';
+  if (base) for (const k of CARRY) if (base[k] != null && base[k] !== '') carried[k] = base[k];
+  Object.assign(carried, forced || {});
+  const wt = base ? wtOf(base) : cat?.wt || 'total';
   // как на сайте (D03): новая запись с гантелями — по умолчанию две
-  if (!last && wt === 'arm') carried.nd = 2;
-  return entry({ex: name, wt, ...carried, w: last?.w}, {sets: null, planS: last?.s, planR: last?.r, hint: hintText({prev: last}), previous: last,
-    best: bestOf(live(data.workouts), name)});
+  if (carried.nd == null && !found.last && wt === 'arm') carried.nd = 2;
+  // другой зал и тренажёр без номера — другая машина: вес и номер тренажёра не переносим
+  const {same} = recall(W, name, {wt, ...carried}, gym);
+  if (!same) delete carried.mc;
+  return entry({ex: name, wt, ...carried, w: same?.w}, {sets: null, planS: base?.s, planR: base?.r, hint: hintText({prev: same || found.last}),
+    previous: same, best: bestOf(W, name)});
+}
+
+export const addExercise = (data, {name, gym}) => fresh(data, name, gym);
+
+// Другой зал до первого отмеченного подхода: подсказки веса пересчитываются по этому залу. То, что вписано руками, остаётся.
+export function regym(data, {session, gym}) {
+  const name = String(gym || '').trim();
+  if (!name || session.exercises.some(e => e.sets.some(s => s.done))) return session;
+  const plan = session.prog ? start(data, {w: session.prog.w, d: session.prog.d, today: session.date, now: session.started, gym: name}).exercises : [];
+  return {...session, gym: name, exercises: session.exercises.map(e => {
+    const fields = JSON.parse(e.fields);
+    const made = plan.find(x => x.ex === e.ex && JSON.parse(x.fields).pi === fields.pi) || fresh(data, e.ex, name);
+    const mc = JSON.parse(made.fields).mc;
+    delete fields.mc;
+    return {...e, fields: JSON.stringify(mc ? {...fields, mc} : fields), previous: made.previous,
+      sets: e.sets.map((s, k) => ({...s, hintW: made.sets[k]?.hintW ?? made.sets.at(-1)?.hintW ?? ''}))};
+  })};
+}
+
+// ── Замена и вариант упражнения на ходу: правила сайта (live-core.js) ──
+const asLive = e => ({...JSON.parse(e.fields), ex: e.ex, plan: e.plan || null, sets: e.sets.map(s => ({...s}))});
+// Возвращает записи, которые встают на место прежней: сделанные подходы остаются у старой, остальные — у новой
+function splice(before, list, at, made) {
+  return {index: at, exercises: list.map((x, i) => {
+    if (i !== at) return {...before, sets: x.sets};
+    const {sets, plan, ex, ...fields} = x;
+    return {...made, ex, plan: plan || '', sets, conditions: exerciseConditionLabels({ex, ...fields}).join(', '),
+      fields: JSON.stringify(fields), was: fields.was || fields.src || ''};
+  })};
+}
+// Замена на другое упражнение или другой вариант того же семейства
+export function replace(data, {exercise, name, gym, variant}) {
+  const old = asLive(exercise);
+  // условия переносятся, если имеют смысл для нового варианта (как на сайте)
+  const keep = {};
+  if (variant) {
+    for (const k of ['st', 'sp', 'rom']) if (old[k] != null) keep[k] = old[k];
+    if (resolve({ex: name}).vid === 'db' && (old.nd === 1 || old.nd === 2)) keep.nd = old.nd;
+  }
+  const made = fresh(data, name, gym, keep);
+  const list = [old], {at} = replaceEntry(list, 0, {...JSON.parse(made.fields), ex: name, sets: made.sets.map(s => ({...s}))});
+  // выполнено по плану — у новой записи нет веса прежнего упражнения
+  return splice(exercise, list, at, made);
+}
+export function condition(data, {exercise, key, value, gym}) {
+  const list = [asLive(exercise)];
+  // «без степа» и «без опоры» хранятся явным 0, «обычная» амплитуда и хват — 'norm' (как на сайте)
+  const v = value == null && (key === 'rom' || key === 'grip') ? 'norm' : value;
+  const at = setCond(list, 0, key, v);
+  if (key === 'nd') list[at].nd = v;
+  if (key === 'sp' && v === 1 && resolve(list[at]).vid === 'db') list[at].nd = 1;
+  const {sets, plan, ex, ...fields} = list[at];
+  void plan;
+  const W = live(data.workouts), {same} = recall(W, ex, fields, gym);
+  // новые условия — другая история: подсказка веса только из записей в них же
+  const hint = same ? entry({...fields, ex, w: same.w}, {planS: sets.length, previous: same, hint: ''}).sets : null;
+  list[at] = {ex, plan: exercise.plan || null, ...fields, sets: sets.map((s, k) => ({...s, w: s.done ? s.w : '', hintW: hint?.[k]?.hintW || ''}))};
+  return splice(exercise, list, at, {...exercise, previous: hintText({prev: same}), record: exercise.record});
+}
+
+// Что можно выбрать в «Изменить вариант»: те же варианты и условия, что на сайте
+export function variants(data, {exercise}) {
+  const e = asLive(exercise), r = resolve(e), c = variantConditions(e);
+  const names = variantsOf(r.fid).map(v => v.names[0]);
+  const own = [...new Set(live(data.workouts).sort((a, b) => b.date.localeCompare(a.date)).flatMap(w => w.items || [])
+    .filter(i => !i.wu && i.ex && resolve(i).fid === r.fid).map(i => i.ex))].filter(n => !names.includes(n)).slice(0, 6);
+  names.push(...own);
+  if (names.length && !names.includes(e.ex)) names.unshift(e.ex);
+  const row = (key, title, choices) => ({key, title, choices: choices.map(([value, name, on, off]) => ({value: String(value), name, on, off: !!off}))});
+  return {names: names.length > 1 ? names : [], current: e.ex, rows: [
+    c.count && row('nd', 'Гантели', [[1, 'Одна', c.count.nd === 1], [2, 'Две', c.count.nd === 2, c.count.oneOnly]]),
+    c.uni && row('st', 'Степ', [[0, 'Без степа', !c.uni.st], [1, 'Со степа', !!c.uni.st]]),
+    c.uni && row('sp', 'Опора рукой', [[0, 'Без опоры', !c.uni.sp], [1, 'С опорой', !!c.uni.sp]]),
+    c.rom != null && row('rom', 'Амплитуда', [['', 'Обычная', !c.rom || c.rom === 'norm'], ['deep', 'Полная', c.rom === 'deep'], ['partial', 'Неполная', c.rom === 'partial']]),
+    c.grip != null && row('grip', 'Хват', [['', 'Обычный', !c.grip || c.grip === 'norm'], ['wide', 'Широкий', c.grip === 'wide'], ['neutral', 'Параллельный', c.grip === 'neutral'], ['reverse', 'Обратный', c.grip === 'reverse']]),
+  ].filter(Boolean)};
 }
 
 export function exerciseNames(data) {
@@ -166,7 +259,7 @@ const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); retu
 
 export function finish(data, {session, minutes}) {
   const list = session.exercises.map(e => ({...JSON.parse(e.fields), ex: e.ex,
-    sets: e.sets.map(s => ({done: s.done, w: num(s.w === '' ? s.hintW : s.w), r: num(s.r === '' ? s.hintR : s.r), k: 'n'}))}));
+    sets: e.sets.map(s => ({done: s.done, w: num(s.w === '' ? s.hintW : s.w), r: num(s.r === '' ? s.hintR : s.r), k: s.k || 'n'}))}));
   const items = liveItems(list).map(newWorkoutItem);
   if (!items.length) throw new Error('empty');
   if (data.workouts.some(x => x.id === session.id)) throw new Error('duplicate');
@@ -421,7 +514,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

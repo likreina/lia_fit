@@ -9,6 +9,8 @@ struct StrebivoApp: App {
     @State private var workout: Bool
     @State private var welcome: Bool
     @State private var profilePath: [String]
+    @State private var splash: Bool
+    @AppStorage(Festive.key) private var festive = Festive.season
     @Environment(\.scenePhase) private var phase
     private let firstLaunch: Bool
 
@@ -44,11 +46,12 @@ struct StrebivoApp: App {
         // Мини-лендинг — когда и после загрузки из аккаунта дневник пуст (и для снимка -screen welcome)
         _welcome = State(initialValue: screen == "welcome")
         firstLaunch = screen == nil
+        _splash = State(initialValue: screen == nil)
     }
 
     var body: some Scene {
         WindowGroup {
-            Group {
+            ZStack {
                 // Кто не вошёл, видит только экран входа; дневник открывается после входа
                 if account.email == nil {
                     LoginView()
@@ -69,6 +72,7 @@ struct StrebivoApp: App {
                         }
                         TabBar(tab: $tab)
                     }
+                    .overlay { if festive { Snow() } }
                     .task {
                         // дневник из аккаунта — сразу после входа и при каждом запуске
                         guard firstLaunch else { return }
@@ -89,6 +93,11 @@ struct StrebivoApp: App {
                     } message: {
                         Text(store.error ?? "")
                     }
+                }
+                if splash {
+                    Splash { withAnimation(.easeInOut(duration: 0.35)) { splash = false } }
+                        .transition(.opacity)
+                        .zIndex(1)
                 }
             }
             .environment(store)
