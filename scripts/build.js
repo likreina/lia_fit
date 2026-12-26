@@ -83,6 +83,36 @@ await rm(tmp, {recursive: true});
 for (const f of await walk('assets/css')) if (f.endsWith('.css')) await build({entryPoints: [f], minify: true, charset: 'utf8', outfile: join(out, f),
   allowOverwrite: true, logLevel: 'warning'});
 
+// Скорость дневника: ~30 таблиц стилей подряд в app/index.html блокировали первый показ (Lighthouse,
+// мобильная сеть: FCP 4,3 с, из них ≈1,5 с — ожидание CSS). Подряд идущие таблицы склеиваются в один
+// файл в том же порядке — каскад и @layer не меняются, исходники остаются раздельными.
+// Отдельными остаются: inter.css (относительные url шрифтов и их ?v) и live-workout.css —
+// live-workout.js ищет его ссылку и подключает файл сам, если ссылки нет.
+const APP_CSS_KEEP = ['inter.css', 'v2/live-workout.css'];
+{
+  const page = join(out, 'app/index.html');
+  const html = await readFile(page, 'utf8');
+  const link = /<link rel="stylesheet" href="\.\.\/assets\/css\/([^"?]+\.css)">\n/g;
+  const runs = [];
+  let run = null;
+  for (const m of html.matchAll(link)) {
+    const keep = APP_CSS_KEEP.includes(m[1]);
+    if (!keep && run && run.end === m.index) { run.files.push(m[1]); run.end = m.index + m[0].length; continue; }
+    if (run) runs.push(run);
+    run = keep ? null : {start: m.index, end: m.index + m[0].length, files: [m[1]]};
+  }
+  if (run) runs.push(run);
+  let res = html;
+  for (const [i, r] of [...runs.entries()].reverse()) {
+    if (r.files.length < 2) continue;
+    const name = `app-${i + 1}.css`;
+    await build({stdin: {contents: r.files.map(f => `@import "./${f}";`).join('\n'), resolveDir: 'assets/css', loader: 'css'},
+      bundle: true, minify: true, charset: 'utf8', outfile: join(out, 'assets/css', name), logLevel: 'warning'});
+    res = res.slice(0, r.start) + `<link rel="stylesheet" href="../assets/css/${name}">\n` + res.slice(r.end);
+  }
+  await writeFile(page, res);
+}
+
 // Контрольная форма только в превью PR и локальной матрице. В оболочку SW не входит.
 const preview = test && (process.env.GITHUB_EVENT_NAME === 'pull_request' || process.env.UX_PREVIEW === '1');
 if (preview) {

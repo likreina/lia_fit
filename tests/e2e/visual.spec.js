@@ -73,6 +73,8 @@ const SCREENS = [
     check: async p => { await expect(p.locator('#mnb')).toHaveAttribute('aria-expanded', 'true'); await expect(p.locator('#mnp')).toBeVisible(); await expect(p.locator('#mnp .mi').first()).toBeVisible(); }},
   {name: 'live', url: D, act: async p => { await p.locator('[data-qa=live], [data-pgstart]').first().click(); if (await p.locator('#spk_start').isVisible()) await p.locator('#spk_start').click(); }, check: p => expect(p.locator('#lv')).toBeVisible(), area: '#lv'},
   {name: 'empty', url: '/app/', check: p => expect(p.locator('#ovtoday .ovempty')).toBeVisible()},
+  // Разделы нового пользователя: без записей колонки не растягиваются и не остаются полупустыми.
+  ...['journal', 'program', 'growth', 'muscles', 'body', 'food', 'profile'].map(t => ({name: 'empty-' + t, url: '/app/#' + t, check: p => tab(p, t)})),
   {name: 'first-run', url: '/app/', check: p => expect(p.locator('#onbv')).toBeVisible()},
 ];
 // узкие экраны и языки (V-07): самые плотные разделы на 320 px и в en/de
@@ -133,7 +135,7 @@ async function shoot(page, repo, info, scheme, sc) {
   await page.emulateMedia({colorScheme: scheme, reducedMotion: 'reduce'});
   await page.addInitScript(l => { localStorage.setItem('lia_disc', '1'); if (l) localStorage.setItem('lia_lang', l); }, sc.lang || null);
   if (sc.width) await page.setViewportSize({width: sc.width, height: 740});
-  if (sc.name === 'empty') repo.data = null;
+  if (sc.name.startsWith('empty')) repo.data = null;
   if (sc.token) await withToken(page);
   if (sc.name === 'first-run') await page.addInitScript(() => { sessionStorage.setItem('onb_test', '1'); localStorage.removeItem('lia_onb'); });
   await page.goto(sc.url);
@@ -175,7 +177,9 @@ async function shoot(page, repo, info, scheme, sc) {
   if (sc.viewport) await sc.check(page);
   // The mobile shell scrolls inside #appView. Keep the original capture above
   // for the real dock and viewport, then also compare the complete content.
-  if (pane && !sc.viewport && !['live','first-run','workout-form'].includes(sc.name)) {
+  // Пустой раздел без прокрутки уже целиком на первом снимке.
+  const whole = sc.name.startsWith('empty-') && await page.locator('#appView').evaluate(el => el.scrollHeight <= el.clientHeight);
+  if (pane && !whole && !sc.viewport && !['live','first-run','workout-form'].includes(sc.name)) {
     const view = page.locator('#appView');
     const original = await view.evaluate(el => ({top: el.scrollTop, height: el.scrollHeight}));
     const expand = await page.addStyleTag({content: 'body{height:auto!important} #appView{flex:none!important;overflow:visible!important}'});

@@ -51,7 +51,7 @@ export function initProfile(ctx) {
   root.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.id === 'pf_edit') openOnboard(true);
+    if (b.id === 'pf_edit' || b.dataset.pfOnb != null) openOnboard(true);
     else if (b.id === 'pf_fix') openLegacyFix();
     else if (b.dataset.pfwg) { if(!C.change({t: 'prof', p: {wgoal: +b.dataset.pfwg}}))return; C.receipt('Цель на неделю сохранена'); }
     else if (b.dataset.spt) toggleSport(b.dataset.spt);
@@ -129,26 +129,38 @@ export function renderProfile() {
   const wd = [...W].map(w => w.date).sort(), progs = P.programs || [];
   const wg = +P.wgoal || 3;
   const row = (k, v, cls = '', href = '') => `<div class="${cls}"><dt>${href ? `<a href="${href}">${esc(k)}</a>` : esc(k)}</dt><dd>${v ? esc(v) : '<span class="pfnone">не указано</span>'}</dd></div>`;
+  const rows = [
+    ['Пол', P.sex === 'f' ? 'женский' : P.sex === 'm' ? 'мужской' : ''],
+    ['Возраст', age ? `${age} ${plural(age, 'год', 'года', 'лет')}` : ''],
+    ['Рост', P.h ? `${fmt(P.h)} см` : ''],
+    ['Последний замер веса', last ? `${fmt(last.w)} кг · ${dD(last.date)}` : '', '', '#body'],
+    ['Первый замер в дневнике', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : ''],
+    ['Цель', GOALS[P.goal] || ''],
+    ['Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || ''],
+    ['Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || ''],
+    ['Активность', act ? `${act[1]}: ${act[2]}` : ''],
+  ];
+  // Пустая анкета: одно предложение и кнопка вместо девяти строк «не указано».
+  const blank = !P.onb && rows.every(r => !r[1]);
+  const stat = W.length || progs.length ? `<details class="panel pfbands pfstat" data-fold="stat"${foldOpen.has('stat') ? ' open' : ''}><summary><h3 id="pf_th">В дневнике</h3><small class="note">${W.length ? `${W.length} ${plural(W.length, 'тренировка', 'тренировки', 'тренировок')}` : ''}</small></summary>
+    <dl class="pfrows">
+      ${row('Тренировок', String(W.length))}
+      ${wd.length ? row('Первая', dD(wd[0])) + row('Последняя', dD(wd[wd.length - 1])) : ''}
+      ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)} <small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
+    </dl>
+  </details>` : '<section class="panel pfstat"><h3 id="pf_th">В дневнике</h3><p class="note">Тренировок пока нет</p></section>';
   const nFix = C.canWrite() ? legacyFixes(W)[1] : 0;
+  $('#pf_edit').hidden = blank; // на пустой анкете кнопка стоит в самой карточке
   $('#pf_edit').textContent = tr(P.onb ? 'Изменить анкету' : 'Заполнить анкету');
   C.setHTML($('#pf_body'), `
   <section class="panel pfcard" aria-labelledby="pf_h">
     <h3 id="pf_h">Анкета</h3>
     <p class="note pf-completion">${P.onb ? `Анкета заполнена ${esc(dD(P.onb))}` : 'Анкета ещё не заполнена'}</p>
-    <dl class="pfrows">
-      ${row('Пол', P.sex === 'f' ? 'женский' : P.sex === 'm' ? 'мужской' : '')}
-      ${row('Возраст', age ? `${age} ${plural(age, 'год', 'года', 'лет')}` : '')}
-      ${row('Рост', P.h ? `${fmt(P.h)} см` : '')}
-      ${row('Последний замер веса', last ? `${fmt(last.w)} кг · ${dD(last.date)}` : '', '', '#body')}
-      ${row('Первый замер в дневнике', first ? `${fmt(first.w)} кг · ${dD(first.date)}` : '')}
-      ${row('Цель', GOALS[P.goal] || '')}
-      ${row('Опыт', (EXP.find(e => e[0] === P.exp) || [])[1] || '')}
-      ${row('Как тренируюсь', (MODES.find(e => e[0] === P.mode) || [])[1] || '')}
-      ${row('Активность', act ? `${act[1]}: ${act[2]}` : '')}
-    </dl>
+    ${blank ? '<button type="button" class="primary" data-pf-onb>Заполнить анкету</button>' : `<dl class="pfrows">${rows.map(r => row(...r)).join('')}</dl>`}
   </section>
   ${sportsHTML(P)}
   ${gymsHTML(P)}
+  ${blank ? stat + bandsHTML(P) : ''}
   `);
   C.setHTML($('#pf_settings'), `
   ${nFix ? `<section class="panel pffix" aria-labelledby="pf_fixh"><h3 id="pf_fixh">Старые записи можно уточнить</h3><p class="note">${nFix} записей сделаны до появления вариантов упражнений: по залу понятно, какой это был тренажёр. Сами записи не менялись — уточнение только с твоего согласия, исходные значения сохранятся.</p><button type="button" class="sm" id="pf_fix">Посмотреть и уточнить</button></section>` : ''}
@@ -164,15 +176,7 @@ export function renderProfile() {
     <label class="pfsw"><span>Таймер отдыха запускается сам после подхода</span><input type="checkbox" role="switch" class="sw" id="pf_rest" ${lsg('lia_restauto') === '1' ? 'checked' : ''}></label>
     <label class="pfsw"><span>Добавлять расход на тренировках к норме калорий</span><input type="checkbox" role="switch" class="sw" id="pf_burn" ${lsg('lia_addburn') === '1' ? 'checked' : ''}></label>
   </section>
-  ${bandsHTML(P)}
-  <details class="panel pfbands pfstat" data-fold="stat"${foldOpen.has('stat') ? ' open' : ''}><summary><h3 id="pf_th">В дневнике</h3><small class="note">${W.length ? `${W.length} ${plural(W.length, 'тренировка', 'тренировки', 'тренировок')}` : ''}</small></summary>
-    <dl class="pfrows">
-      ${row('Тренировок', W.length ? String(W.length) : '')}
-      ${row('Первая', wd.length ? dD(wd[0]) : '')}
-      ${row('Последняя', wd.length ? dD(wd[wd.length - 1]) : '')}
-      ${progs.length ? `<div class="pfwide"><dt>Программы</dt><dd><ul class="pfprogs">${progs.map(p => `<li>${esc(p.name)} <small>${p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'}</small></li>`).join('')}</ul></dd></div>` : ''}
-    </dl>
-  </details>`);
+  ${blank ? '' : bandsHTML(P) + stat}`);
 }
 
 // ---------- виды спорта ----------
