@@ -2,7 +2,7 @@ import {adviceMode} from './advice-mode.js';
 // Вкладка «Программа»: режим (самостоятельно / по программе тренера), загрузка и проверка программы,
 // следующая тренировка, сетка плана и итоги. Данные — в profile.programs (синхронизируются).
 import {esc, fmt, dLong, dShort, e1, num, doneToday, isHold, planCount, secT} from './core.js';
-import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact, reportModel, ensureIds} from './program.js';
+import {parseProgram, rowsFromText, matchExercise, normName, slots, nextSlot, progressOf, planAt, planWorkout, linkHistory, programResults, slotKey, doneSet, suggestStart, planFact, termOf, reportModel, ensureIds} from './program.js';
 import {readProgramFile} from './readers.js';
 import {canStoreOfflineOcr, hasOfflineOcr, downloadOfflineOcr, removeOfflineOcr, ocrPackageBytes} from './ocr-offline.js';
 import {PICKABLE} from './catalog.js';
@@ -208,13 +208,15 @@ async function fromFile(f) {
 /* ---------- проверка распознанного ---------- */
 function openDraft(parsed, kind, name, edit, preview) {
   const mine = C.exNames(), alias = C.PR().alias || {};
+  // срок: из недельных колонок или названный словами; не назван — 4 недели (месяц) и явный вопрос
+  const said = Math.max(parsed.term || 0, termOf(name)), stated = Math.max(parsed.weeks > 1 ? parsed.weeks : 0, said);
   draft = {
-    id: edit?.id || null, kind, notes: parsed.notes || [],
+    id: edit?.id || null, askWeeks: !edit && !stated, kind, notes: parsed.notes || [],
     name: edit?.name || name || 'Программа', coach: edit?.coach || '', start: edit?.start || C.today(),
-    weeks: edit?.weeks || (parsed.weeks > 1 ? parsed.weeks : 4),
+    weeks: edit?.weeks || stated || 4,
     days: parsed.days.map(d => ({name: d.name, items: d.items.map(it => {
       const m = it.ex ? {ex: it.ex, score: 1} : matchExercise(it.src, mine, alias);
-      return {src: it.src, ex: m ? m.ex : '', sure: !!m && m.score >= 0.8, plan: it.plan.map(p => ({...p})), note: it.note || '', ss: !!it.ss, ...(it.w ? {w: it.w} : {}),
+      return {src: it.src, ex: m ? m.ex : '', sure: !!m && m.score >= 0.8, plan: it.plan.map(p => ({...p})), note: it.note || '', ss: !!it.ss, askPlan: !it.plan.length, ...(it.w ? {w: it.w} : {}),
         // при правке плана строка сохраняет свой planItemId, обязательность варианта и альтернативы
         ...(it.id ? {id: it.id} : {}), ...Object.fromEntries(["req", "mc", "vid", "fid"].filter(k => it[k] != null).map(k => [k, it[k]])), ...(it.alt ? {alt: it.alt} : {})};
     })})),
@@ -226,16 +228,21 @@ function openDraft(parsed, kind, name, edit, preview) {
   $('#pgvt').focus({preventScroll: true});
 }
 
-function cellsOf(it, weeks) { return [...Array(weeks)].map((_, i) => it.plan[i] || (it.plan.length === 1 ? it.plan[0] : null)); }
+// недели сверх расписанных в файле повторяют последнюю (как planAt)
+function cellsOf(it, weeks) { return [...Array(weeks)].map((_, i) => it.plan[i] || (i >= it.plan.length ? it.plan[it.plan.length - 1] : null) || null); }
 
 function renderDraft(resetReviewSource=false) {
+  $('#pg_err').textContent = ''; $('#pg_hint').hidden = false;
   const d = draft, nItems = d.days.reduce((n, x) => n + x.items.length, 0);
   const unc = d.days.reduce((n, x) => n + x.items.reduce((m, it) => m + cellsOf(it, d.weeks).filter(p => p && p.u).length, 0), 0);
   const noEx = d.days.reduce((n, x) => n + x.items.filter(it => !it.ex).length, 0);
   const ask = d.days.flatMap((x, di) => x.items.map((it, ii) => ({it, di, ii}))).filter(o => !o.it.ex || !o.it.sure);
-  const qs = [`<li><p class="qq">Найдено: <b>${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')}</b> (${esc(d.days.map(x => x.name).join(', '))}) и <b>${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}</b>. Сколько недель длится программа?</p>
+  const bare = d.days.flatMap((x, di) => x.items.map((it, ii) => ({it, di, ii}))).filter(o => o.it.askPlan);
+  const qs = [`<li><p class="qq">Найдено: <b>${d.days.length} ${plural(d.days.length, 'день', 'дня', 'дней')}</b> (${esc(d.days.map(x => x.name).join(', '))}) и <b>${nItems} ${plural(nItems, 'упражнение', 'упражнения', 'упражнений')}</b>. Сколько недель длится программа?</p>${d.askWeeks ? '<p class="note flag">Срок в файле не указан, поэтому стоит 4 недели (месяц). Измени, если нужно.</p>' : ''}
     <label class="f qin">Недель<input autocomplete="off" id="pg_weeks" inputmode="numeric" value="${d.weeks}"></label><p class="note">Дни можно переименовать, удалить или дополнить в плане ниже.</p></li>`];
-  if (unc) qs.push(`<li><p class="qq"><span class="pgu">${unc} ${plural(unc, 'ячейка распознана', 'ячейки распознаны', 'ячеек распознано')} неуверенно.</span> Они выделены жёлтым в плане ниже — сверь их с файлом и поправь, если нужно.</p>${d.preview ? `<a class="btn ghost sm" href="${d.preview}" target="_blank" rel="noopener">Открыть исходный файл</a>` : ''}</li>`);
+  if (unc) qs.push(`<li><p class="qq"><span class="pgu">${unc} ${plural(unc, 'ячейка распознана', 'ячейки распознаны', 'ячеек распознано')} неуверенно.</span> Они выделены жёлтым в плане ниже — сверь их с файлом и поправь, если нужно.</p><button type="button" class="ghost sm" id="pg_okunc">Жёлтые клетки верны</button> ${d.preview ? `<a class="btn ghost sm" href="${d.preview}" target="_blank" rel="noopener">Открыть исходный файл</a>` : ''}</li>`);
+  if (bare.length) qs.push(`<li><p class="qq">Не удалось прочитать подходы и повторы для ${bare.length} ${plural(bare.length, 'упражнения', 'упражнений', 'упражнений')}. Напиши, например 3×10.</p>
+    <div class="djmap">${bare.map(o => `<label class="f"><span translate="no" data-literal>${esc(o.it.src)}</span><input autocomplete="off" class="pg_planq" data-qdi="${o.di}" data-qii="${o.ii}" value="${esc(o.it.plan[0]?.raw || '')}" placeholder="3×10" aria-label="Подходы и повторы для «${esc(o.it.src)}»"></label>`).join('')}</div></li>`);
   if (ask.length) qs.push(`<li><p class="qq">${noEx ? 'Нет пары в дневнике' : 'Пара под вопросом'} для ${ask.length} ${plural(ask.length, 'упражнения', 'упражнений', 'упражнений')}. С чем связать? Тогда подтянутся веса прошлых тренировок; пусто — останется как в файле.</p>
     <div class="djmap">${ask.map(o => `<label class="f"><span>${esc(o.it.src || 'новое')}</span><input class="pg_exq${o.it.ex ? ' chk' : ''}" data-qdi="${o.di}" data-qii="${o.ii}" list="pgexlist" value="${esc(o.it.ex)}" placeholder="как в файле" aria-label="С чем связать «${esc(o.it.src)}»"></label>`).join('')}</div></li>`);
   qs.push(`<li id="pg_linkbox"><p class="qq">С какой даты ты занимаешься по этой программе?</p><label class="f qin">Начало<input type="date" id="pg_start" value="${esc(d.start)}"></label>
@@ -294,6 +301,11 @@ function onDraftInput(e) {
   else if (t.id === 'pg_start') { d.start = t.value; linkPreview(); }
   else if (t.id === 'pg_weeks') { const w = Math.max(1, Math.min(52, parseInt(t.value, 10) || 1)); if (w !== d.weeks && String(w) === t.value.trim()) { d.weeks = w; renderDraft(); $('#pg_weeks').focus(); } }
   else if (t.id === 'pg_link') d.link = t.checked;
+  else if (t.classList.contains('pg_planq')) {
+    const di = +t.dataset.qdi, ii = +t.dataset.qii, p = parseCell(t.value);
+    d.days[di].items[ii].plan = p ? [p] : [];
+    for (const c of document.querySelectorAll(`#pg_days [data-di="${di}"] [data-ii="${ii}"] .pg_c`)) { c.value = p ? p.raw : ''; c.classList.toggle('warn', !p); }
+  }
   else {
     const di = +t.closest('[data-di]')?.dataset.di, ii = +t.closest('[data-ii]')?.dataset.ii;
     if (t.classList.contains('pg_dn')) d.days[di].name = t.value;
@@ -325,6 +337,7 @@ function onDraftClick(e) {
   else if (b.dataset.pgdelDay != null) { d.days.splice(+b.dataset.pgdelDay, 1); renderDraft(); }
   else if (b.dataset.pgadd != null) { d.days[+b.dataset.pgadd].items.push({src: '', ex: '', sure: true, plan: [{s: 3, r: 10, raw: '3×10'}], note: '', ss: false}); renderDraft();
     const rows = document.querySelectorAll(`[data-di="${b.dataset.pgadd}"] .pg_ex`); rows[rows.length - 1]?.focus(); }
+  else if (b.id === 'pg_okunc') { for (const day of d.days) for (const it of day.items) for (const p of it.plan) p.u = false; renderDraft(); }
   else if (b.id === 'pg_addday') { d.days.push({name: `День ${d.days.length + 1}`, items: []}); renderDraft(); }
 }
 
@@ -339,10 +352,31 @@ function draftProgram() {
   };
 }
 
+// первая клетка плана, где нечего сохранять без догадки
+function openCell() {
+  for (const [di, day] of draft.days.entries()) for (const [ii, it] of day.items.entries()) {
+    if (!it.ex && !it.src) continue;
+    for (const [i, p] of cellsOf(it, draft.weeks).entries()) if (!p || p.u) return {di, ii, w: i + 1, name: it.src || it.ex, unc: !!p?.u};
+  }
+  return null;
+}
+
 function onDraftSubmit(e) {
   e.preventDefault();
   const p = draftProgram();
   if (!p.days.length) { $('#pg_err').textContent = 'В программе нет ни одного упражнения'; return; }
+  // непонятное не угадываем: пока есть пустые или неуверенные клетки, спрашиваем
+  const open = openCell();
+  if (open) {
+    $('#pg_err').textContent = open.unc ? t('Сверь жёлтые клетки с файлом: «{0}», неделя {1}.', open.name, open.w) : t('Напиши подходы и повторы: «{0}», неделя {1}.', open.name, open.w);
+    $('#pg_more').open = true;
+    $('#pg_hint').hidden = true;
+    // сначала к вопросу про это упражнение, иначе — к самой клетке
+    (document.querySelector(`#pg_q .pg_planq[data-qdi="${open.di}"][data-qii="${open.ii}"]`)
+      || document.querySelector(`#pg_days [data-di="${open.di}"] [data-ii="${open.ii}"] .pg_c[data-w="${open.w - 1}"]`))?.focus();
+    return;
+  }
+  $('#pg_err').textContent = '';
   // запоминаем, как упражнения названы в файле: в следующий раз «Болгарский» сразу станет «Болгарские выпады»
   const alias = {...(C.PR().alias || {})};
   for (const day of p.days) for (const it of day.items) if (it.src && it.ex && it.src !== it.ex) alias[normName(it.src)] = it.ex;
@@ -640,6 +674,23 @@ export function shareProgramData(id) {
   const p = progs().find(x => x.id === id);
   const r = p && resOf(p);
   return r ? {p, model: localProgramReport(reportModel(r, planFact(p, C.WC()))), range: {from: r.from, to: r.to}} : null;
+}
+// Отчёт тренеру по одной тренировке программы: план и факт по каждой строке дня (тот же расчёт, что в «План и факт»)
+export function shareCoachData(wid, {weight = true} = {}) {
+  for (const p of progs()) {
+    if (!(p.done || []).some(x => x.wid === wid && !x.skip)) continue;
+    const s = planFact(p, C.WC()).sessions.find(x => x.wid === wid);
+    if (!s) return null;
+    const rows = s.rows.map((r, k) => {
+      const it = p.days[s.d].items[k], plan = planCount(r.ex, plTxt(r.plan)), w = +(it?.w ?? r.plan.w);
+      const facts = r.parts.map(x => partTxt(weight ? x : {...x, w: 0, sets: x.sets?.map(q => ({...q, w: 0}))})).join('; ');
+      return {name: r.ex, st: r.st, mark: ST[r.st][0], note: r.sub?.from ? `у тренера: ${r.sub.from}` : r.fact?.sub ? `замена: ${r.fact.sub}` : '',
+        plan: weight && w > 0 && !/кг|kg/i.test(plan) ? `${plan} · ${fmt(w)} кг` : plan, done: r.parts.length > 0, fact: r.parts.length ? facts : 'не сделано'};
+    });
+    return {date: s.date, program: p.name, day: `Неделя ${s.w} · ${dayName(p, s.d)}`, rows, extra: s.extra,
+      summary: `Подходы ${s.volume} из ${s.setsPlan} · по плану ${s.ok} из ${s.n} ${plural(s.n, 'упражнения', 'упражнений', 'упражнений')}`};
+  }
+  return null;
 }
 const shareButton = p => getLang() === 'ru' && p.status === 'done' ? `<button type="button" class="ghost sm" data-sharing="program" data-id="${esc(p.id)}">Поделиться</button>` : '';
 function programPDF(p) {
