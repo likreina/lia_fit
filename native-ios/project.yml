@@ -19,6 +19,9 @@ targets:
       - path: ../assets/img/ex
         type: folder
         buildPhase: resources
+      - path: ../assets/img/guide/ru
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.strebivo.ios

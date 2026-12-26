@@ -38,10 +38,10 @@ struct StrebivoApp: App {
         _account = State(initialValue: account)
         switch screen ?? "" {
         case "journal", "progress", "food": _tab = State(initialValue: screen ?? "today")
-        case "profile", "body", "settings", "programs", "muscles", "library", "activity", "recipes", "photos": _tab = State(initialValue: "profile")
+        case "profile", "body", "settings", "programs", "muscles", "library", "activity", "recipes", "photos", "guide", "article": _tab = State(initialValue: "profile")
         default: _tab = State(initialValue: "today")
         }
-        _profilePath = State(initialValue: ["body", "settings", "programs", "muscles", "library", "activity", "recipes", "photos"].contains(screen ?? "") ? [screen ?? ""] : [])
+        _profilePath = State(initialValue: ["body", "settings", "programs", "muscles", "library", "activity", "recipes", "photos", "guide", "article"].contains(screen ?? "") ? [screen ?? ""] : [])
         _workout = State(initialValue: screen == "workout" && store.session != nil)
         // Мини-лендинг — когда и после загрузки из аккаунта дневник пуст (и для снимка -screen welcome)
         _welcome = State(initialValue: screen == "welcome")

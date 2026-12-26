@@ -176,6 +176,17 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(store.saveProfile(form))
     }
 
+    func testGuide() throws {
+        let store = Store(folder: try folder())
+        let home = try XCTUnwrap(store.guide(""))
+        XCTAssertEqual(home.sections.count, 4)
+        XCTAssertFalse(try XCTUnwrap(store.guide("отдых")).results.isEmpty)
+        for card in home.sections.flatMap(\.items) {
+            let article = try XCTUnwrap(store.guideArticle(card.n))
+            if !article.figure.isEmpty { XCTAssertNotNil(GuideFigure.svg(article.figure, dark: false), "нет схемы \(card.n)") }
+        }
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()

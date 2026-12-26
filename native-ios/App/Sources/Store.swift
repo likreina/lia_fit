@@ -283,6 +283,9 @@ final class Store {
                               "mode": form.mode, "wgoal": form.wgoal, "sports": form.sports, "today": Store.day()])
     }
 
+    func guide(_ query: String) -> GuideHome? { read(GuideHome.self, "guide", ["q": query]) }
+    func guideArticle(_ n: Int) -> GuideArticle? { read(GuideArticle.self, "guideArticle", ["n": n]) }
+
     /// Зал меняется до первого отмеченного подхода, подсказки веса пересчитываются по нему.
     func changeGym(_ name: String) {
         attempt { core in

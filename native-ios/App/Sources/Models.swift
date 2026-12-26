@@ -317,6 +317,23 @@ struct ProfileForm: Codable {
     let goals: [Choice], acts: [Choice], exps: [Choice], modes: [Choice], kinds: [Choice]
 }
 
+struct GuideCard: Codable, Hashable, Identifiable { let n: Int; let title: String; let sub: String; var id: Int { n } }
+
+struct GuideHome: Codable {
+    struct Section: Codable, Hashable { let key: String; let name: String; let desc: String; let items: [GuideCard] }
+    let sections: [Section]
+    let results: [GuideCard]
+}
+
+struct GuideArticle: Codable {
+    struct Pair: Codable, Hashable { let title: String; let rest: String }
+    struct Block: Codable, Hashable { let kind: String; let text: String; let items: [String]; let pairs: [Pair]; let head: [String]; let rows: [[String]] }
+    let n: Int
+    let title: String, sub: String, rubric: String, alt: String, short: String, doctor: String, figure: String
+    let related: [GuideCard]
+    let blocks: [Block]
+}
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

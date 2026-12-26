@@ -12,6 +12,8 @@ import {imageUrl} from '../../assets/js/supabase-config.js';
 import {profileOps} from '../../assets/js/profile-save.js';
 import {profileIssue} from '../../assets/js/profile-check.js';
 import {SPORTS_PICK, mySports} from '../../assets/js/session.js';
+import GUIDE from '../../assets/js/guide/content-ru.js';
+import {search as guideSearch} from '../../assets/js/guide-ui.js';
 import {muscleCoverage, staleMuscles, imbalance, bodyChanges} from '../../assets/js/summary.js';
 import {bodyShapes} from '../../assets/js/bodymap.js';
 import {techniqueOf, youtubeUrl, illOf} from '../../assets/js/technique.js';
@@ -785,6 +787,25 @@ export function saveProfile(data, {sex, by, h, goal, act, exp, mode, wgoal, spor
   return change(data, ...profileOps({initial, saved: initial.onb, today, sex, by: year, h: height, goal, act, exp, mode, wgoal, sports}).ops);
 }
 
+// ── «Гид» — тексты и поиск те же, что на сайте (пока только по-русски) ──
+const GUIDE_ORDER = ['use', 'progress', 'recovery', 'faq'];
+const card = n => ({n, title: GUIDE.texts[n].title, sub: GUIDE.texts[n].sub});
+export function guide(data, {q = ''}) {
+  return {sections: GUIDE_ORDER.map(key => ({key, name: GUIDE.cats[key], desc: GUIDE.catDesc[key] || '', items: GUIDE.order[key].map(card)})),
+    results: q.trim() ? guideSearch(GUIDE, q).map(h => ({n: h.n, title: GUIDE.texts[h.n].title, sub: h.sentence.replace(/\*\*/g, '')})) : []};
+}
+export function guideArticle(data, {n}) {
+  const x = GUIDE.texts[n];
+  if (!x) throw new Error('Материал не найден');
+  const list = v => (Array.isArray(v) ? v : []);
+  return {n: x.n, title: x.title, sub: x.sub, rubric: GUIDE.cats[x.cat], alt: x.alt || '', short: x.short || '', doctor: x.doctor || '',
+    figure: x.alt ? String(x.n) : '', related: list(x.related).filter(m => GUIDE.texts[m]).map(card),
+    blocks: x.blocks.map(b => ({kind: b.t, text: typeof b.v === 'string' ? b.v : '',
+      items: b.t === 'ol' || b.t === 'ul' ? b.v : [],
+      pairs: b.t === 'cards' ? b.v.map(([title, rest]) => ({title, rest})) : b.t === 'faq' ? [{title: b.q, rest: b.a}] : [],
+      head: b.head || [], rows: b.rows || []}))};
+}
+
 // Копия дневника с сайта. Замена целиком — как «Загрузить копию» на сайте (restore).
 export function importBackup(data, {text}) {
   const raw = JSON.parse(text);
@@ -898,7 +919,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, profileForm, saveProfile, photoChanges, recipes, recipe, eatRecipe, keepRecipe, removeRecipe, saveRecipe, activity, saveAct, deleteAct, saveSteps, removeSteps, setStepGoal, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, guide, guideArticle, profileForm, saveProfile, photoChanges, recipes, recipe, eatRecipe, keepRecipe, removeRecipe, saveRecipe, activity, saveAct, deleteAct, saveSteps, removeSteps, setStepGoal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

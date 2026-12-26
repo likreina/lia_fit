@@ -405,3 +405,11 @@ test('iPhone: анкета сохраняется теми же записями
   assert.equal(sent.blocked, false);
   assert.equal(sent.send.profile.goal, 'gain');
 });
+
+test('iPhone: «Гид» — те же тексты и поиск, что на сайте', async () => {
+  const call = await core();
+  const home = call('guide', null, {});
+  assert.equal(home.sections.length, 4);
+  assert.ok(call('guide', null, {q: 'отдых'}).results.length);
+  for (const item of home.sections.flatMap(s => s.items)) assert.ok(call('guideArticle', null, {n: item.n}).blocks.length);
+});

@@ -35,6 +35,7 @@ struct ProfileView: View {
                     NavigationLink(value: "activity") { link("Кардио и шаги", "Бег, плавание, йога и шаги за день") }.buttonStyle(.plain)
                     NavigationLink(value: "recipes") { link("Рецепты", "Подборка под остаток калорий и свои блюда") }.buttonStyle(.plain)
                     NavigationLink(value: "photos") { link("Фото прогресса", "Хранятся только в этом телефоне") }.buttonStyle(.plain)
+                    NavigationLink(value: "guide") { link("Гид", "Как пользоваться и как прогрессировать") }.buttonStyle(.plain)
                     NavigationLink(value: "muscles") { link("Мышцы", "Нагрузка и отдых по группам") }.buttonStyle(.plain)
                     NavigationLink(value: "library") { link("Упражнения", "Техника и работающие мышцы") }.buttonStyle(.plain)
                     Group {
@@ -84,6 +85,8 @@ struct ProfileView: View {
                 case "activity": ActivityView()
                 case "recipes": RecipesView()
                 case "photos": PhotosView()
+                case "guide": GuideView()
+                case "article": GuideArticleView(n: 6)
                 default: SettingsView()
                 }
             }
