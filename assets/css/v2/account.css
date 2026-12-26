@@ -14,3 +14,4 @@ html.locked body { visibility:hidden; overflow:hidden; }
 html.locked #acv { visibility:visible; display:flex; z-index:200; }
 html.locked #acv .x { display:none; }
 html.locked #acv .acdemo { display:block; margin-block-start:24px; padding-block-start:24px; border-top:1px solid var(--line); }
+html.locked #acv .acts .acts, html.locked #acv #acgo { flex:1 0 100%; justify-content:center; }
