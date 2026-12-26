@@ -726,6 +726,7 @@ Prüfe das Gewicht — in Kilogramm.
 Prüfe das Geburtsjahr
 Prüfe das Geburtsjahr.
 Prüfe das Programm
+Prüfe den Körperfettanteil.
 Prüfe die Größe — in Zentimetern.
 Programm
 Programm „{0}“ abgeschlossen —
@@ -4924,7 +4925,7 @@ So funktioniert das Programm
 Keine Verbindung. Die Einträge werden auf diesem Gerät gespeichert.
 Eine Regel: ≈1RM ist eine Schätzung deines Maximums für eine Wiederholung nach der Brzycki-Formel (Gewicht × 36 / (37 − Wiederholungen)). Wir berechnen sie nur aus Sätzen bis 10 Wiederholungen; Sätze ab 11 Wiederholungen zählen nicht zum ≈1RM, sie haben eigene Rekorde: das beste Gewicht für diese Wiederholungszahl. Das tatsächlich gehobene Gewicht ist eine Tatsache, ≈1RM eine Schätzung. Einzelne Punkte hängen von der Wiederholungszahl ab. Die Linie zeigt den Gesamttrend.
 So geht’s: Beginne mit einem Wechsel aus Laufen und Gehen, steigere den Umfang höchstens um 10 % pro Woche.
-: Sie gelangen nur mit deinem GitHub-Schlüssel auf andere Geräte. Die Prognose ist ungefähr, sie eignet sich nicht zur Verhütung und ersetzt keine gynäkologische Untersuchung. Ist dein Zyklus kürzer als 21 oder länger als 35 Tage, schwankt er stark oder hast du Schmerzen, geh zum Arzt.
+: Sie gelangen nur mit deinem Zugangsschlüssel auf andere Geräte. Die Prognose ist ungefähr, sie eignet sich nicht zur Verhütung und ersetzt keine gynäkologische Untersuchung. Ist dein Zyklus kürzer als 21 oder länger als 35 Tage, schwankt er stark oder hast du Schmerzen, geh zum Arzt.
 Sonstiges: nur für dich
 Wirkt sich nicht auf die Listen aus.
 leichte Intensität
@@ -4996,6 +4997,19 @@ Wann ist der offizielle Start?
 Bald öffnen wir für alle. Das Tagebuch ist gerade in der Testphase, und du kannst es schon nutzen.
 Bald für alle geöffnet
 Der offizielle Start kommt bald. Bis dahin kannst du das Tagebuch öffnen oder ein Beispiel ansehen.
+1RM-Rechner: Maximalkraft aus Gewicht und Wiederholungen – STREBIVO
+Gib Arbeitsgewicht und Wiederholungen ein: Der Rechner schätzt dein 1RM nach Brzycki und die Gewichte für 1–10 Wiederholungen. Kostenlos, ohne Anmeldung.
+1RM-Rechner (Einer-Maximum)
+Gib das Gewicht deines Satzes und die Zahl der Wiederholungen ein.
+Geschätztes Maximum, kg
+Gib ein Gewicht über null und bis 1000 kg sowie 1 bis 10 Wiederholungen ein.
+Gewichte für andere Wiederholungszahlen
+Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Dieselbe wie im STREBIVO-Tagebuch.
+Es zählen Sätze bis 10 Wiederholungen: Bei längeren Sätzen überschätzen Formeln das Maximum deutlich.
+Das ist eine Schätzung, kein gemessenes Maximum. Teste schwere Gewichte nur mit Sicherung.
+Nicht mehr von Hand rechnen
+Trag deine Sätze ein: Das Tagebuch schätzt das Maximum je Übung und zeigt, wie es wächst.
+Startseite
 In deinem Programm
 Stimme einen Ersatz mit Arzt oder Coach ab.
 Ersatzübungen
@@ -5004,3 +5018,7 @@ Dein Gewicht sinkt, obwohl du zunehmen willst
 −{0} kg seit {1}. Prüfe, ob du genug isst, um dein Ziel zu erreichen.
 Kalorienziel öffnen
 + Halteübung
+mit Kurzhanteln
+mit Band
+eine Kurzhantel, beidhändig
+auf der Flachbank

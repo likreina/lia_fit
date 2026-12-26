@@ -853,7 +853,7 @@ function programDaysHTML(p, s) {
   const week = s ? s.w : p.weeks;
   return `<h3 class="pgsec">Дни программы</h3><div class="panel pgdays">${p.days.map((day, d) => {
     const n = day.items.length, names = day.items.slice(0, 3).map(it => it.ex || it.src);
-    return `<details class="pgday"><summary><span><b><span>${esc(dayName(p, d))}</span>${s && s.d === d ? ' <em>идёт</em>' : ''}</b><span>${n} ${plural(n, 'упражнение', 'упражнения', 'упражнений')}: <span translate="no">${esc(names.join(' · '))}${n > 3 ? ` + ${n - 3}` : ''}</span></span></span></summary>
+    return `<details class="pgday"><summary><span><b><span>${esc(dayName(p, d))}</span>${s && s.d === d ? ' <em>идёт</em>' : ''}</b><span>${n} ${plural(n, 'упражнение', 'упражнения', 'упражнений')}: <span translate="no">${esc(names.join(' · '))}</span>${n > 3 ? ` + ${n - 3}` : ''}</span></span></summary>
       <ol>${day.items.map(it => `<li><span translate="no">${esc(it.ex || it.src)}</span><b>${esc(it.plan?.length ? planCount(it.ex || it.src, plTxt(planAt(it, week))) : '')}</b></li>`).join('')}</ol></details>`;
   }).join('')}</div>`;
 }
