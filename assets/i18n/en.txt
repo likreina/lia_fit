@@ -3488,7 +3488,7 @@ Could not save workout preferences.
 Workout Log, Nutrition & Progress Tracker — STREBIVO
 Log your workouts, track weights, personal records and muscle load. Monitor nutrition and body measurements in your browser, on any device.
 Workout and nutrition log
-Workout log: training weights, personal records, nutrition and body measurements.
+See your past sets, log the weight and compare the result with your coach’s plan. Nutrition, measurements and how you feel are there too.
 Diary mode
 Training, nutrition and measurements
 Nutrition and measurements only
@@ -5038,3 +5038,7 @@ Exercise technique diagram
 1RM calculator
 How your 1RM changes over time: see the example
 1RM calculator: 60 kg for 8 reps, estimated max 74.5 kg
+Workout and nutrition log with your plan and progress
+Example · Hip thrust
+Was 10 kg × 10 · now 10 kg × 12
+2 more reps with the same weight

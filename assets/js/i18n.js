@@ -168,6 +168,13 @@ const names = s => s.split(/( · |, )/).map((p, i) => (i % 2 ? p : ADDED[p] ?? n
 // Название упражнения там, где DOM не переводится: отчёты PDF и Excel. Незнакомое — как есть
 export const exerciseName = s => (D && s ? ADDED[s] ?? name(s) ?? s : s);
 
+// Место, приклеенное к слову («Программа{0}»), получает и пробел перед подстановкой (« · с 7 декабря»):
+// сохраняем его, если в переводе перед этим местом пробела тоже нет
+export function lead(part, n, {key, v}) {
+  const glued = t => new RegExp(`\\S\\{${n}\\}`).test(t);
+  return /^\s/.test(part) && glued(key) && glued(v) ? ' ' : '';
+}
+
 // Перевод строки (без пробелов по краям)
 export function tr(s) {
   if (!D || !s || !CYR.test(s)) return s;
@@ -178,7 +185,7 @@ export function tr(s) {
       if (r.weak !== weak || (r.literal && !s.includes(r.literal))) continue;
       const m = s.match(r.re);
       if (!m) continue;
-      const parts = r.names.map((_, i) => tr(m[i + 1].trim()));
+      const parts = r.names.map((n, i) => lead(m[i + 1], n, r) + tr(m[i + 1].trim()));
       // «с {0}», «на {0}» переводим, только если переведена и подстановка: иначе выходит «since гантелями»
       if (weak && /^[А-Яа-яЁё]/.test(r.key) && parts.some(p => CYR.test(p))) continue;
       return fill(r.v, parts);
