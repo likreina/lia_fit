@@ -4990,7 +4990,7 @@ Sign in to your account
 Sign in to your diary
 Move your diary
 Enter your email and password.
-Sign in to open your diary on this device. There is no registration: only the diary owner can sign in.
+Sign in to open your diary on this device. Sign-up is by invitation only.
 After signing in on a new device you will need the recovery code you wrote down when moving the diary.
 The code is 8 groups of 4 characters. If you don’t have it, open “Account” on a device where you are already signed in and tap “New recovery code”.
 When is the official release?
@@ -5031,7 +5031,7 @@ First sign-in
 Create diary
 Create
 There is no diary in the account yet. It will be created from the entries on this device, and you will get a recovery code.
-For now only the diary owner can sign in. A filled-in example diary opens without signing in.
+For now sign-up is by invitation only. A filled-in example diary opens without signing in.
 STREBIVO logo
 Previous photo for alignment
 Exercise technique diagram
@@ -5042,3 +5042,22 @@ Workout and nutrition log with your plan and progress
 Example · Hip thrust
 Was 10 kg × 10 · now 10 kg × 12
 2 more reps with the same weight
+Sign up
+Create account
+My roles
+Sign-up is by invitation only. You will pick your roles in the next step.
+Who are you in the diary? You can pick several and change them any time in “Profile”.
+Athlete
+I train and track my progress
+I coach other people
+Gym member
+I go to the gym
+You are signed in, but this device holds another account’s diary. Open your diary in a private window or on another device.
+Pick at least one role.
+Sign-up is closed for now.
+Sign-up is closed for this address.
+This account already exists. Go to sign-in.
+The password is too weak. Make it longer.
+We can’t send an email to this address. Contact the site owner.
+We sent you an email. Open the link in it, then sign in.
+Sign out

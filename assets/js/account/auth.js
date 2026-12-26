@@ -47,6 +47,14 @@ export function createAuth({url, key, fetch, storage, now = Date.now}) {
       keep(await request(cfg, '/auth/v1/verify', {body: {type: 'email', email: mail(email), token: String(code).trim()}}));
       return read().user;
     },
+    // Регистрация только по приглашению: чужой адрес отклоняет триггер в базе (supabase/migrations/0003).
+    // true — вошли сразу, false — сначала надо подтвердить почту по ссылке из письма.
+    async signUp(email, password, check) {
+      const s = await request(cfg, '/auth/v1/signup', {body: {email: mail(email), password, ...captcha(check)}});
+      if (!s?.access_token) return false;
+      keep(s);
+      return true;
+    },
     // вход в админку: учётную запись заводит владелец в кабинете Supabase, регистрации здесь нет
     async signInPassword(email, password, check) {
       keep(await request(cfg, '/auth/v1/token?grant_type=password', {body: {email: mail(email), password, ...captcha(check)}}));
