@@ -256,6 +256,11 @@ test('лента и люди: подписка, публикация трени�
   await page.evaluate(() => { location.hash = 'profile'; });
   await page.locator('#profsoc').click();
   await expect(page.locator('#sfempty')).toBeVisible();
+  // ничего не начато — окно закрывается без вопроса
+  await page.locator('#sfv [data-close]').click();
+  await expect(page.locator('#sfv')).toBeHidden();
+  await expect(page.locator('#leave')).toBeHidden();
+  await page.locator('#profsoc').click();
   await page.locator('[data-sftab=people]').click();
   const follow = page.locator('#sfpeople button');
   await follow.click();
@@ -264,9 +269,17 @@ test('лента и люди: подписка, публикация трени�
   await page.locator('[data-sftab=feed]').click();
   await page.locator('#sfnew').click();
   await expect(page.locator('#sfaudience')).toHaveValue('me');
+  // без тренировки — ни списка упражнений, ни весов
+  await expect(page.locator('#sfitems input')).toHaveCount(0);
+  await expect(page.locator('#sfweightsrow')).toBeHidden();
   await page.locator('#sfpost').click();
-  await expect(page.locator('#sfmsg')).toHaveText('Напиши что-нибудь или добавь тренировку.');
+  await expect(page.locator('#sfposterr')).toHaveText('Напиши что-нибудь или добавь тренировку.');
+  await expect(page.locator('#sfposterr')).toBeInViewport();
   await page.locator('#sfbody').fill('Первая');
+  await page.locator('#sfv [data-close]').click();
+  await expect(page.locator('#leave')).toBeVisible();
+  await page.locator('#leaveClose').click();
+  await expect(page.locator('#sfbody')).toHaveValue('Первая');
   await page.locator('#sfworkout').selectOption('0');
   await page.locator('#sfpost').click();
   await expect(page.locator('#sflist .sfcard')).toHaveCount(1);
@@ -277,4 +290,7 @@ test('лента и люди: подписка, публикация трени�
   page.once('dialog', d => d.accept());
   await page.locator('#sflist button').click();
   await expect(page.locator('#sfempty')).toBeVisible();
+  await page.locator('#sfv [data-close]').click();
+  await expect(page.locator('#sfv')).toBeHidden();
+  await expect(page.locator('#leave')).toBeHidden();
 });

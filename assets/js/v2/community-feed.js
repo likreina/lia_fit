@@ -18,7 +18,11 @@ const own = (tag, className, text) => { const n = el(tag, {className, textConten
 
 export function createCommunityFeed({query: $, tr, openOv, closeOv, feed, community, getWorkouts}) {
   let busy = false, mine = null, followed = new Set();
-  const say = text => { $('#sfmsg').textContent = text ? tr(text) : ''; };
+  // у открытой публикации ошибка стоит над кнопкой «Опубликовать», иначе — вверху окна
+  const say = text => {
+    $('#sfmsg').textContent = $('#sfposterr').textContent = '';
+    if (text) $($('#sfcompose').hidden || $('#sffeed').hidden ? '#sfmsg' : '#sfposterr').textContent = tr(text);
+  };
   const workouts = () => (getWorkouts() || []).filter(w => w.items?.some(i => i.ex)).slice().sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 10);
   const title = ex => exName(ex, getLang()) || ex;
   const setLine = i => `${title(i.ex)}${i.s && i.r ? ` — ${i.s}×${i.r}` : ''}${i.w ? ` · ${fmt(i.w)} ${tr('кг')}` : ''}`;
@@ -80,7 +84,7 @@ export function createCommunityFeed({query: $, tr, openOv, closeOv, feed, commun
   }
 
   function pickWorkout() {
-    const w = workouts()[+$('#sfworkout').value];
+    const value = $('#sfworkout').value, w = value === '' ? undefined : workouts()[+value];
     $('#sfitems').replaceChildren(...(w?.items || []).filter(i => i.ex).map((i, n) => el('label', {className: 'fdonly'},
       el('input', {type: 'checkbox', checked: true, value: String(n)}), own('span', '', title(i.ex)))));
     $('#sfweightsrow').hidden = !w;
@@ -103,10 +107,9 @@ export function createCommunityFeed({query: $, tr, openOv, closeOv, feed, commun
   }
 
   async function open() {
-    openOv($('#sfv')); compose(false); $('#sflist').replaceChildren(); $('#sfpeople').replaceChildren(); $('#sfempty').hidden = true; $('#sfq').value = '';
-    $('#sfnew').disabled = true;
+    compose(false); $('#sfnew').hidden = true; openOv($('#sfv')); $('#sflist').replaceChildren(); $('#sfpeople').replaceChildren(); $('#sfempty').hidden = true; $('#sfq').value = '';
     await run(async () => { mine = await community.load(); });
-    $('#sfnoprofile').hidden = !!mine; $('#sfnew').disabled = !mine;
+    $('#sfnoprofile').hidden = !!mine; $('#sfnew').hidden = !mine;
     tab('feed');
   }
 

@@ -18,6 +18,7 @@
 #sfv #sffeed:not([hidden]), #sfv #sffind:not([hidden]), #sfv #sfcompose:not([hidden]) { display:grid; gap:12px; }
 #sfv #sflist, #sfv #sfpeople, #sfv #sfitems { display:grid; gap:8px; }
 #sfv #sffeed > *, #sfv #sffind > *, #sfv #sfcompose > * { margin:0; min-width:0; }
+#sfv #sfposterr:empty, #sfv #sfmsg:empty { display:none; }
 #sfv .fdonly { min-height:var(--tap,44px); align-items:center; margin:0; }
 #sfv #sfcompose .acts { gap:8px; justify-content:space-between; }
 #sfv #sfcompose .acts button { flex:1 1 auto; justify-content:center; }
