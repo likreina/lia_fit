@@ -2180,7 +2180,7 @@ Programm „{0}“ gelöscht. Trainings bleiben im Tagebuch
 Offline-Einträge warten auf dem Gerät
 Rezeptideen, die in den Rest passen
 Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.
-Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein.
+Für das Beispiel nicht. Dein eigenes Tagebuch öffnet sich nach der Anmeldung. Während der Testphase legen wir keine neuen Konten an.
 , mit Ersatz
 3 × 10 mit 40
 {0} → {1} Wdh.
@@ -4994,9 +4994,9 @@ Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Es gibt keine Regi
 Nach der Anmeldung auf einem neuen Gerät brauchst du den Wiederherstellungscode, den du beim Übertragen notiert hast.
 Der Code besteht aus 8 Gruppen mit je 4 Zeichen. Falls er fehlt, öffne „Konto“ auf einem Gerät, auf dem du schon angemeldet bist, und tippe auf „Neuer Wiederherstellungscode“.
 Wann ist der offizielle Start?
-Bald öffnen wir für alle. Das Tagebuch ist gerade in der Testphase, und du kannst es schon nutzen.
+Bald öffnen wir für alle. Das Tagebuch wird gerade getestet, das Beispiel kannst du ohne Anmeldung ausprobieren.
 Bald für alle geöffnet
-Der offizielle Start kommt bald. Bis dahin kannst du das Tagebuch öffnen oder ein Beispiel ansehen.
+Der offizielle Start kommt bald. Sieh dir bis dahin das Beispiel an: Die Einträge darin kannst du ändern.
 1RM-Rechner: Maximalkraft aus Gewicht und Wiederholungen – STREBIVO
 Gib Arbeitsgewicht und Wiederholungen ein: Der Rechner schätzt dein 1RM nach Brzycki und die Gewichte für 1–10 Wiederholungen. Kostenlos, ohne Anmeldung.
 1RM-Rechner (Einer-Maximum)
@@ -5022,6 +5022,11 @@ mit Kurzhanteln
 mit Band
 eine Kurzhantel, beidhändig
 auf der Flachbank
+Hast du schon Zugang?
+Sieh dir das Beispiel an
+Darin sind schon Trainings und Ergebnisse. Keine Anmeldung und keine Installation nötig.
+Keine Anmeldung und keine Installation nötig.
+Kniebeuge 3x10 40; Hip Thrust 3x12 60 kg
 Erste Anmeldung
 Tagebuch anlegen
 Anlegen

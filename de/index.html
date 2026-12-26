@@ -56,7 +56,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <a href="#faq">Fragen</a>
       <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
     </div>
-    <a class="btn ghost" href="../app/"><span class="d">Tagebuch öffnen</span><span class="m">Öffnen</span></a>
+    <a class="btn ghost" href="../app/?login">Anmelden</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"></path></svg></button>
   </nav>
 
@@ -66,9 +66,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h1>Trainings- und Ernährungstagebuch</h1>
       <p class="lead">Trainingstagebuch: Trainingsgewichte, Bestleistungen, Ernährung und Körpermaße.</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Tagebuch öffnen</a>
-        <a class="btn ghost" href="../app/?demo">Demo ansehen</a>
+        <a class="btn primary" href="../app/?demo">Demo ansehen</a>
       </div>
+      <p class="have">Hast du schon Zugang? <a href="../app/?login">Anmelden</a></p>
       <ul class="bens"><li>Kraft, Laufen und andere Sportarten</li><li>Auf jedem Gerät</li><li>Ohne Installation</li></ul>
     </div>
     <div class="shots">
@@ -177,7 +177,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="h-h" class="rv">So startest du</h2>
       <ol class="steps">
-        <li class="rv"><h3>Öffne das Tagebuch</h3><p><span class="d">Auf dem Handy oder Computer. Keine Installation nötig.</span><span class="m">Keine Installation nötig. Auf dem iPhone: „Teilen“ → „Zum Home-Bildschirm“.</span></p></li>
+        <li class="rv"><h3>Sieh dir das Beispiel an</h3><p><span class="d">Darin sind schon Trainings und Ergebnisse. Keine Anmeldung und keine Installation nötig.</span><span class="m">Keine Anmeldung und keine Installation nötig.</span></p></li>
         <li class="rv"><h3>Trag dein erstes Training ein</h3><p><span class="d">Du hast ein Programm vom Coach? Lade es hoch und prüfe die Übungen.</span><span class="m">Du hast ein Programm vom Trainer? Lade es hoch.</span></p></li>
         <li class="rv"><h3>Sieh deinen Fortschritt</h3><p><span class="d">Sobald es vergleichbare Trainings gibt, siehst du die Veränderungen.</span><span class="m">Veränderungen siehst du, sobald es vergleichbare Trainings gibt.</span></p></li>
       </ol>
@@ -188,12 +188,12 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="q-h" class="rv">Fragen</h2>
       <div class="qa rv">
-      <details open=""><summary>Wann ist der offizielle Start?</summary><p>Bald öffnen wir für alle. Das Tagebuch ist gerade in der Testphase, und du kannst es schon nutzen.</p></details>
+      <details open=""><summary>Wann ist der offizielle Start?</summary><p>Bald öffnen wir für alle. Das Tagebuch wird gerade getestet, das Beispiel kannst du ohne Anmeldung ausprobieren.</p></details>
       <details><summary>Ist es kostenlos?</summary><p>Ja. In der Testphase sind alle Funktionen kostenlos, ohne Werbung.</p></details>
       <details><summary>Muss ich etwas installieren?</summary><p>Nein, das Tagebuch läuft im Browser. Öffne es auf dem iPhone in Safari, tippe „Teilen“ → „Zum Home-Bildschirm“, dann öffnet es sich wie eine App.</p></details>
       <details><summary>Wie wird der Fortschritt berechnet?</summary><p>Wir vergleichen Ergebnisse derselben Übungsvariante. Bei 1–10 Wiederholungen lässt sich das Maximum für eine Wiederholung schätzen. Bei längeren Sätzen vergleichen wir das Gewicht bei gleicher Wiederholungszahl. Ohne Gewicht zählen Wiederholungen, bei Halteübungen die Zeit.</p></details>
       <details><summary>Wo werden die Daten gespeichert?</summary><p>Einträge liegen in diesem Browser. Mit Synchronisierung sind sie auch auf anderen Geräten verfügbar. Ohne Netz warten Änderungen auf das Senden. Fotos bleiben auf dem Gerät. Nach dem ersten Laden läuft das Tagebuch offline, die Online-Suche nach Studios und Lebensmitteln braucht aber Internet.</p></details>
-      <details><summary>Brauche ich ein Konto?</summary><p>Zum Eintragen reicht es, das Tagebuch zu öffnen. Lade vor einem Gerätewechsel eine Sicherung herunter oder richte die Synchronisierung im Profil ein.</p></details>
+      <details><summary>Brauche ich ein Konto?</summary><p>Für das Beispiel nicht. Dein eigenes Tagebuch öffnet sich nach der Anmeldung. Während der Testphase legen wir keine neuen Konten an.</p></details>
       </div>
     </div>
   </section>
@@ -201,11 +201,11 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Bald für alle geöffnet</h2>
-      <p>Der offizielle Start kommt bald. Bis dahin kannst du das Tagebuch öffnen oder ein Beispiel ansehen.</p>
+      <p>Der offizielle Start kommt bald. Sieh dir bis dahin das Beispiel an: Die Einträge darin kannst du ändern.</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Tagebuch öffnen</a>
-        <a class="btn ghost" href="../app/?demo">Demo ansehen</a>
+        <a class="btn primary" href="../app/?demo">Demo ansehen</a>
       </div>
+      <p class="have">Hast du schon Zugang? <a href="../app/?login">Anmelden</a></p>
     </div>
   </section>
 </main>
@@ -213,7 +213,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
-    <a href="../app/">Tagebuch</a>
+    <a href="../app/?login">Anmelden</a>
     <a class="mail" href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="../" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
