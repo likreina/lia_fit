@@ -2,10 +2,13 @@
 // важное правило base перебивает важное правило ovr. Поэтому одно свойство не делаем !important в обоих слоях.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import postcss from 'postcss';
 
-const root = postcss.parse(readFileSync(new URL('../../assets/css/main.css', import.meta.url), 'utf8'));
+// main.css и вынесенные из него файлы разделов делят одни и те же слои.
+const css = name => readFileSync(new URL('../../assets/css/' + name, import.meta.url), 'utf8');
+const sections = readdirSync(new URL('../../assets/css/sections/', import.meta.url)).map(f => 'sections/' + f);
+const root = postcss.parse(['main.css', ...sections].map(css).join('\n'));
 const layerOf = n => { for (let p = n.parent; p; p = p.parent) if (p.type === 'atrule' && p.name === 'layer') return p.params; return ''; };
 
 test('слои объявлены, старого приёма body:not(#_) больше нет', () => {
