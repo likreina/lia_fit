@@ -20,8 +20,11 @@
 .pgday{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
 .pgdh{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .pgday .pgt input{min-height:38px;padding:0 8px;font-size:14px;border-radius:var(--r)}
-.pgday .pgt input.pg_c,.pgday .pgt input.pg_w{width:72px;text-align:center}
-.pgday .pgt input.pg_c.long{width:150px}
+.pgday .pgt input.pg_c,.pgday .pgt input.pg_w{width:72px;padding:0 4px;text-align:center}
+.pgday .pgt input.pg_w{width:60px}
+.pgday .pgt input.pg_c.long{width:96px}
+.pgday .pgt input.pg_c.xlong{width:150px}
+.pgday .pgt .pgreq{white-space:normal}
 .pgday .pgt input.pg_ex{min-width:200px}
 .pgday .pgt td{padding:4px}
 .pgsrc{max-width:200px;white-space:normal!important;font-size:13px;color:var(--mute)}
