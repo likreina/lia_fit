@@ -29,6 +29,7 @@ struct ProfileView: View {
                             .font(.inter(13)).foregroundStyle(Color.mute)
                         NavigationLink(value: "settings") { Text("Настройки и копия дневника") }.buttonStyle(SecondaryButton())
                     }
+                    NavigationLink(value: "programs") { link("Программы", "План тренера и свои программы") }.buttonStyle(.plain)
                     NavigationLink(value: "body") { link("Замеры", "Вес и обхваты") }.buttonStyle(.plain)
                     if !info.rows.isEmpty {
                         Card {
@@ -67,7 +68,7 @@ struct ProfileView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { page in
-                if page == "body" { BodyView() } else { SettingsView() }
+                if page == "body" { BodyView() } else if page == "programs" { ProgramsView() } else { SettingsView() }
             }
         }
     }

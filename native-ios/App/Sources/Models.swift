@@ -148,6 +148,51 @@ struct WorkoutDraft: Codable, Identifiable {
     var items: [Item]
 }
 
+struct ProgramInfo: Codable, Identifiable {
+    struct Day: Codable { let name: String; let items: [String] }
+    let id: String
+    let name: String
+    let coach: String
+    let status: String
+    let note: String
+    let days: [Day]
+}
+
+struct ProgramDraft: Codable, Identifiable {
+    struct Item: Codable, Identifiable {
+        var key = UUID()
+        /// место строки в сохранённой программе «день:номер»; пусто — новая
+        let ref: String
+        let src: String
+        var ex: String
+        var weight: String
+        var note: String
+        var plan: String
+        /// один план на все недели
+        var same: Bool
+        var plans: [String]
+        var id: UUID { key }
+        enum CodingKeys: String, CodingKey { case ref, src, ex, weight, note, plan, same, plans }
+    }
+    struct Day: Codable, Identifiable {
+        var key = UUID()
+        var name: String
+        var items: [Item]
+        var id: UUID { key }
+        enum CodingKeys: String, CodingKey { case name, items }
+    }
+    let id: String
+    var name: String
+    var coach: String
+    var weeks: Int
+    let start: String
+    var days: [Day]
+
+    static func empty(start: String) -> ProgramDraft {
+        ProgramDraft(id: "", name: "Моя программа", coach: "", weeks: 4, start: start, days: [Day(name: "День 1", items: [])])
+    }
+}
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

@@ -4,7 +4,7 @@ import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt
 import {fromRow, toRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
 import {weekStart, fmtTon} from '../../assets/js/muscles.js';
-import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults} from '../../assets/js/program.js';
+import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults, parseProgram, rowsFromText, matchExercise, normName, linkHistory, suggestStart, ensureIds} from '../../assets/js/program.js';
 import {liveItems, replaceEntry, setCond, variantConditions} from '../../assets/js/live-core.js';
 import {sameExerciseName, resolve, variantsOf, compKey} from '../../assets/js/exercises.js';
 import {exerciseConditionLabels} from '../../assets/js/exercise-annotations.js';
@@ -354,6 +354,106 @@ export function saveWorkout(data, {id, date, gym, items, now}) {
   return change(data, {t: 'up', w});
 }
 
+// ── Программы: список, загрузка плана текстом, правка. Разбор плана, названия и сопоставление — как на сайте (program.js, program-ui.js) ──
+const exercisesOf = data => [...new Set(live(data.workouts).flatMap(w => (w.items || []).map(i => i.ex)).filter(Boolean))];
+const rawText = p => String(p?.raw || (p ? `${p.s}×${p.r}` : '3×10'));
+
+export function programs(data) {
+  const list = data.profile?.programs || [], order = {active: 0, paused: 1, done: 2};
+  return list.map(p => {
+    const g = progressOf(p);
+    return {id: p.id, name: p.name, coach: p.coach || '', status: p.status || 'paused',
+      note: `${count(p.days.length, 'день', 'дня', 'дней')} × ${count(p.weeks, 'неделя', 'недели', 'недель')} · пройдено ${g.done} из ${g.all}`,
+      days: p.days.map((d, i) => ({name: dayName(p, i), items: d.items.map(it => `${it.ex || it.src} · ${rawText(it.plan[0])}`)}))};
+  }).sort((a, b) => order[a.status] - order[b.status]);
+}
+
+// План текстом («Присед 4×8 60 кг», дни отдельными строками) или существующая программа — в один черновик для правки
+export function programDraft(data, {id, text, today: date}) {
+  const old = id ? (data.profile?.programs || []).find(p => p.id === id) : null;
+  if (id && !old) throw new Error('Программа не найдена');
+  const parsed = old ? {days: old.days, weeks: old.weeks} : parseProgram(rowsFromText(text || ''));
+  if (!parsed.days.length) throw new Error('В тексте не нашлось упражнений. Каждое — с новой строки, например «Присед 4×8 60 кг»');
+  const mine = exercisesOf(data), alias = data.profile?.alias || {};
+  const weeks = old ? old.weeks : parsed.weeks > 1 ? parsed.weeks : 4;
+  return {id: old?.id || '', name: old?.name || 'Программа', coach: old?.coach || '', weeks, start: old?.start || date,
+    days: parsed.days.map((d, di) => ({name: d.name || `День ${di + 1}`, items: d.items.map((it, k) => {
+      const m = it.ex ? {ex: it.ex} : matchExercise(it.src, mine, alias);
+      const plans = Array.from({length: weeks}, (_, w) => rawText(it.plan[w] || (it.plan.length === 1 ? it.plan[0] : null)));
+      return {ref: old ? `${di}:${k}` : '', src: it.src || it.ex, ex: m?.ex || it.src, weight: it.w ? fmt(it.w) : '', note: it.note || '',
+        plan: plans[0], same: plans.every(x => x === plans[0]), plans};
+    })}))};
+}
+
+function planOf(text) {
+  const clean = String(text || '').trim();
+  const found = parseProgram([['День 1'], ['Упражнение', clean]]).days[0]?.items[0]?.plan[0];
+  if (!found) throw new Error(`Не понял план «${clean}». Напиши, например, 3×10`);
+  const {s, r, raw, sets} = found;
+  return {s, r, raw, ...(sets ? {sets} : {})};
+}
+
+export function saveProgram(data, {draft, today: date}) {
+  const list = data.profile?.programs || [], old = draft.id ? list.find(x => x.id === draft.id) : null;
+  if (draft.id && !old) throw new Error('Программа не найдена');
+  const weeks = Math.max(1, Math.min(52, Math.round(Number(draft.weeks) || 4)));
+  const days = draft.days.map((d, i) => ({name: String(d.name || '').trim() || `День ${i + 1}`, items: d.items.filter(x => String(x.ex || '').trim()).map(x => {
+    const [di, k] = String(x.ref || '').split(':').map(Number);
+    const was = x.ref ? old?.days[di]?.items[k] : null;
+    const weight = String(x.weight || '').trim() ? num(x.weight) : null;
+    // недели, план которых различается, сохраняются по отдельности; общий план — один на все недели
+    const plan = x.same || !x.plans?.length
+      ? (was && x.plan === rawText(was.plan[0]) && was.plan.every(q => rawText(q) === x.plan) ? Array.from({length: weeks}, (_, w) => was.plan[w] || was.plan[0]) : Array.from({length: weeks}, () => planOf(x.plan)))
+      : Array.from({length: weeks}, (_, w) => {
+        const text = x.plans[w] ?? x.plans.at(-1), kept = was?.plan[w];
+        return kept && rawText(kept) === text ? kept : planOf(text);
+      });
+    const {w: oldW, note: oldNote, ...keep} = was || {};
+    void oldW; void oldNote;
+    // другое упражнение в строке — прежние требования тренера к варианту к нему не относятся
+    if (was && was.ex !== x.ex) for (const f of ['req', 'mc', 'vid', 'fid', 'alt']) delete keep[f];
+    return {...keep, src: x.src || x.ex, ex: String(x.ex).trim(), plan,
+      ...(String(x.note || '').trim() ? {note: String(x.note).trim()} : {}), ...(weight > 0 ? {w: weight} : {})};
+  })})).filter(d => d.items.length);
+  if (!days.length) throw new Error('В программе нет ни одного упражнения');
+  const coach = String(draft.coach || '').trim().slice(0, 60);
+  const made = {id: old?.id || 'pg-' + Date.parse(date + 'T12:00:00Z').toString(36) + '-' + days.reduce((n, d) => n + d.items.length, list.length),
+    name: String(draft.name || '').trim() || 'Программа', ...(coach ? {coach} : {}), src: old?.src || 'text', start: draft.start || date, weeks, days};
+  ensureIds(made);
+  const alias = {...(data.profile?.alias || {})};
+  for (const day of days) for (const it of day.items) if (it.src && it.ex && it.src !== it.ex) alias[normName(it.src)] = it.ex;
+  let next;
+  if (old) {
+    const merged = {...old, ...made, done: (old.done || []).filter(x => x.w <= weeks && x.d < days.length)};
+    if (!coach) delete merged.coach;
+    next = list.map(x => (x.id === old.id ? merged : x));
+  } else {
+    if (list.some(x => x.id === made.id)) made.id += 'a';
+    const fresh = {...made, status: 'active', created: date, done: []};
+    fresh.start = suggestStart(fresh, live(data.workouts)) || fresh.start;
+    fresh.done = linkHistory(fresh, live(data.workouts));
+    next = [...list.map(x => (x.status === 'active' ? {...x, status: 'paused'} : x)), fresh];
+  }
+  return change(data, {t: 'prof', p: {programs: next, alias, ...(old ? {} : {mode: 'program'})}});
+}
+
+export function programAction(data, {id, action, today: date}) {
+  const list = data.profile?.programs || [], p = list.find(x => x.id === id);
+  if (!p) throw new Error('Программа не найдена');
+  const bands = data.profile?.bands || [];
+  const next = action === 'delete' ? list.filter(x => x.id !== id) : list.map(x => {
+    if (action === 'activate') return x.id === id ? {...x, status: 'active', finished: null, result: null} : x.status === 'active' ? {...x, status: 'paused'} : x;
+    if (x.id !== id) return x;
+    if (action === 'finish') return {...x, status: 'done', finished: date, result: programResults(x, live(data.workouts), {bands})};
+    if (action === 'skip') {
+      const slot = nextSlot(x);
+      return slot ? {...x, done: [...(x.done || []), {w: slot.w, d: slot.d, wid: '', skip: true, date}]} : x;
+    }
+    throw new Error('Неизвестное действие');
+  });
+  return change(data, {t: 'prof', p: {programs: next}});
+}
+
 // Дневник из аккаунта (строка public.diaries, открытая часть) плюс то, что записано в приложении и ещё не ушло туда
 export function pull(data, {row, ops = []}) {
   const remote = Object.fromEntries(Object.entries(fromRow({data: row.data})).filter(([, v]) => v != null));
@@ -568,7 +668,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

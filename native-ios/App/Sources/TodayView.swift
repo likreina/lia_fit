@@ -8,6 +8,7 @@ struct TodayView: View {
     @Binding var workout: Bool
     @Binding var tab: String
     let openBody: () -> Void
+    let openPrograms: () -> Void
     @State private var importing = false
     @AppStorage(Festive.key) private var festive = Festive.season
 
@@ -65,6 +66,7 @@ struct TodayView: View {
                 } else {
                     Button("Тренировка без программы") { begin(nil, nil) }.buttonStyle(PrimaryButton())
                 }
+                Button("Мои программы и план тренера", action: openPrograms).buttonStyle(LinkButton())
             }
         }
     }

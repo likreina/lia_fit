@@ -282,6 +282,32 @@ final class Store {
         return apply("saveWorkout", args)
     }
 
+    func programs() -> [ProgramInfo] {
+        (try? core?.get([ProgramInfo].self, "programs", data: data)) ?? []
+    }
+
+    /// Черновик из текста плана или из сохранённой программы.
+    func programDraft(id: String? = nil, text: String? = nil) -> ProgramDraft? {
+        var draft: ProgramDraft?
+        attempt { core in
+            var args: [String: Any] = ["today": Store.day()]
+            if let id { args["id"] = id }
+            if let text { args["text"] = text }
+            draft = try core.get(ProgramDraft.self, "programDraft", data: data, args: args)
+        }
+        return draft
+    }
+
+    func saveProgram(_ draft: ProgramDraft) -> Bool {
+        guard let object = try? object(draft) else { return false }
+        return apply("saveProgram", ["draft": object, "today": Store.day()])
+    }
+
+    /// activate, finish, skip, delete
+    func programAction(_ id: String, _ action: String) {
+        apply("programAction", ["id": id, "action": action, "today": Store.day()])
+    }
+
     func remove(_ id: String) {
         attempt { core in
             let out = try core.change("remove", data: data, args: ["id": id])

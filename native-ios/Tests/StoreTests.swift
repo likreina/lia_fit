@@ -76,6 +76,22 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(saved.items.count, row.items.count + 1)
     }
 
+    func testPlanTextBecomesProgram() throws {
+        let store = Store(folder: try folder())
+        var draft = try XCTUnwrap(store.programDraft(text: "День 1\nПрисед со штангой 4×8 60 кг\nЖим гантелей сидя 3×12"))
+        draft.name = "Зимняя"
+        XCTAssertTrue(store.saveProgram(draft))
+        XCTAssertNil(store.error)
+        XCTAssertEqual(store.today?.program?.name, "Зимняя")
+        let saved = try XCTUnwrap(store.programs().first)
+        var edit = try XCTUnwrap(store.programDraft(id: saved.id))
+        edit.days[0].items[0].plan = "5×5"
+        XCTAssertTrue(store.saveProgram(edit))
+        XCTAssertEqual(store.programs().first?.days.first?.items.first, "Присед со штангой · 5×5")
+        store.programAction(saved.id, "delete")
+        XCTAssertTrue(store.programs().isEmpty)
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()

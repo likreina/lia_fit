@@ -251,3 +251,36 @@ test('iPhone: правка прошлой тренировки меняет то
   assert.equal(call('saveWorkout', data, {...past, id: '', now: 5}).data.workouts.length, data.workouts.length + 1);
   assert.equal(call('saveWorkout', data, {...view, items: []}).data.workouts.some(w => w.id === old.id && !w.arch), false);
 });
+
+test('iPhone: план тренера текстом становится активной программой, правка сохраняет отмеченные дни', async () => {
+  const call = await core();
+  const today = '2026-12-25';
+  const {data} = call('demo', null, {today});
+  const draft = call('programDraft', data, {text: 'День 1\nПрисед со штангой 4×8 60 кг\nЖим гантелей сидя 3×12\n\nДень 2\nТяга верхнего блока 3×10', today});
+  assert.equal(draft.days.length, 2);
+  assert.equal(draft.days[0].items[0].weight, '60');
+  draft.name = 'Зимняя';
+  const made = call('saveProgram', data, {draft, today}).data;
+  const list = call('programs', made);
+  assert.equal(list[0].name, 'Зимняя');
+  assert.equal(list[0].status, 'active');
+  assert.equal(made.profile.programs.filter(p => p.status === 'active').length, 1);
+  assert.equal(call('today', made, {today}).program.name, 'Зимняя');
+
+  const id = list[0].id;
+  const skipped = call('programAction', made, {id, action: 'skip', today}).data;
+  const edit = call('programDraft', skipped, {id, today});
+  edit.days[0].items[0].plan = '5×5';
+  const saved = call('saveProgram', skipped, {draft: edit, today}).data.profile.programs.find(p => p.id === id);
+  const before = skipped.profile.programs.find(p => p.id === id);
+  assert.equal(saved.days[0].items[0].plan[0].raw, '5×5');
+  assert.equal(saved.days[0].items[0].id, before.days[0].items[0].id);
+  assert.deepEqual(saved.done, before.done);
+  assert.deepEqual(saved.days[0].items[1], before.days[0].items[1]);
+
+  const old = made.profile.programs.find(p => p.status === 'paused');
+  const back = call('programAction', made, {id: old.id, action: 'activate', today}).data.profile.programs;
+  assert.equal(back.find(p => p.status === 'active').id, old.id);
+  assert.equal(call('programAction', made, {id, action: 'delete', today}).data.profile.programs.length, made.profile.programs.length - 1);
+  assert.throws(() => call('programDraft', data, {text: 'привет', today}), /не нашлось/);
+});
