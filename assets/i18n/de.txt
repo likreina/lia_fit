@@ -5039,6 +5039,6 @@ Schema zur Übungsausführung
 Wie sich dein 1RM mit der Zeit ändert: sieh dir das Beispiel an
 1RM-Rechner: 60 kg für 8 Wiederholungen, geschätztes Maximum 74,5 kg
 Trainings- und Ernährungstagebuch mit Plan und Fortschritt
-Beispiel · Glute Bridge
+Beispiel · Hip Thrust
 Vorher 10 kg × 10 · jetzt 10 kg × 12
 2 Wiederholungen mehr mit gleichem Gewicht
