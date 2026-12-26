@@ -1,0 +1,103 @@
+name: iPhone (Swift)
+
+on:
+  pull_request:
+    paths: ['native-ios/**', '.github/workflows/ios-native.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Тесты, снимки и IPA
+    runs-on: macos-26-intel  # в очереди на arm64 задачи отменялись, не дождавшись машины
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+      - run: npm ci && node native-ios/build-core.mjs
+      - run: brew install xcodegen && cd native-ios && xcodegen generate
+      - name: Симуляторы
+        run: |
+          set -euo pipefail
+          # малый iPhone (обычная модель без Pro, Plus, Max и Air) и самый большой (Pro Max)
+          xcrun simctl list devices available -j > devices.json
+          pick() { python3 -c '
+          import json,sys
+          d=json.load(open("devices.json"))["devices"]
+          phones=[x for k in sorted(d) if "iOS-26" in k for x in d[k] if x["name"].startswith("iPhone")]
+          big=[x for x in phones if "Pro Max" in x["name"]]
+          small=[x for x in phones if not any(w in x["name"] for w in ("Pro","Plus","Max","Air"))]
+          x=(big if sys.argv[1]=="big" else small or phones)[-1]
+          print(x["udid"], x["name"].replace(" ","_"))' "$1"; }
+          read -r big big_name <<< "$(pick big)"
+          read -r small small_name <<< "$(pick small)"
+          echo "Большой: $big_name, малый: $small_name"
+          { echo "UDID=$big"; echo "BIG=$big"; echo "SMALL=$small"; echo "BIG_NAME=$big_name"; echo "SMALL_NAME=$small_name"; } >> "$GITHUB_ENV"
+          # второй симулятор рядом с первым на этой машине не запускается (launchd_sim, прогон 51852314861),
+          # поэтому малый iPhone запускается только после выключения большого, в шаге снимков
+          xcrun simctl boot "$big"
+          xcrun simctl bootstatus "$big"
+      - name: Тесты
+        working-directory: native-ios
+        run: xcodebuild -project Strebivo.xcodeproj -scheme Strebivo -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO test
+      - name: IPA без подписи
+        working-directory: native-ios
+        run: |
+          set -euo pipefail
+          xcodebuild -project Strebivo.xcodeproj -scheme Strebivo -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Strebivo.app Payload/ && zip -qry STREBIVO-unsigned.ipa Payload
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: strebivo-ios-unsigned
+          path: native-ios/STREBIVO-unsigned.ipa
+          if-no-files-found: error
+      - name: Снимки экранов
+        working-directory: native-ios
+        run: |
+          set -euo pipefail
+          mkdir screens
+          for size in big small; do
+            if [ "$size" = big ]; then udid=$BIG; else
+              udid=$SMALL
+              xcrun simctl shutdown "$BIG"
+              xcrun simctl boot "$udid"
+              xcrun simctl bootstatus "$udid"
+            fi
+            xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Strebivo.app
+            for look in light dark; do
+              xcrun simctl ui "$udid" appearance "$look"
+              for screen in login welcome today workout journal food body progress profile settings; do
+                if [ "$screen" = welcome ] || [ "$screen" = login ]; then demo=""; else demo="-demo"; fi
+                xcrun simctl launch --terminate-running-process "$udid" com.strebivo.ios $demo -screen "$screen"
+                sleep 10
+                xcrun simctl io "$udid" screenshot "screens/$size-$screen-$look.png"
+                echo "$(date -u +%T) $size $screen $look, CPU приложения: $(ps -A -o %cpu=,comm= | awk '/Strebivo.app\/Strebivo$/ {print $1; exit}')%"
+              done
+            done
+          done
+      # Уменьшенные копии в журнале: их можно посмотреть там, где артефакты не скачиваются
+      - name: Снимки в журнал
+        working-directory: native-ios
+        run: |
+          set -euo pipefail
+          mkdir small
+          for f in screens/*.png; do
+            out="small/$(basename "${f%.png}").jpg"
+            sips -Z 1000 -s format jpeg -s formatOptions 55 "$f" --out "$out" >/dev/null
+            echo "SHOT $(basename "$out") $(base64 -i "$out" | tr -d '\n')"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: strebivo-ios-screens
+          path: native-ios/screens
+          if-no-files-found: error

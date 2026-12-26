@@ -11,7 +11,7 @@ import {foodTargetOn} from './food-ui.js';
 import {todayCompletedHTML,todayMealsHTML,todayMoodHTML,todayWeekBarHTML,todayTrainingFacts,todayWeek,todayWeekHTML} from './today-summary.js';
 import {dLong,dShort,esc,fmt,gymName,legacyFixes,live,num,plural,prTxt,prsOf} from './core.js';
 import {dayTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
-import {calendarWeek,digest,goalProgress,periodStats,uncertainDumbbellRows,streak,suggestWorkout} from './summary.js';
+import {calendarWeek,digest,goalProgress,periodStats,uncertainDumbbellRows,streak,suggestWorkout,yearActivity} from './summary.js';
 import {recForExercise} from './engine-view.js';
 import {dropDraft,liveDrafts,liveOverview,restoreDraft,resumeDraft,stepFor} from './sections/workout/live-ui.js';
 import {getLang,locale,t,tr} from './i18n.js';
@@ -91,17 +91,9 @@ export function renderOverview(){if(!C)return;
   const showMood=prefs.mood==='show';
   const showProt=!!P.protein&&foodOn&&foodVisible,showWater=waterOn&&waterVisible;
   // регулярность: год (52 недели) × 7 дней, яркость — тоннаж дня; сверху месяцы, слева дни недели
-  const HW=52,hmStart=addDays(wkStart,-7*(HW-1)),dayT={},kgByDay={};
-  for(const w of live(C.W()))if(w.date>=hmStart&&w.date<=td){const kg=kgByDay[w.date]=(kgByDay[w.date]||0)+C.wTon(w);dayT[w.date]=kg+1}
-  // другие виды спорта: день отмечен, яркость — как у средней силовой (минуты × 40)
-  for(const a of ACT)if(a.date>=hmStart&&a.date<=td)dayT[a.date]=(dayT[a.date]||0)+Math.round((a.sec||a.min*60||1800)/60*40)+1;
-  const hmMax=Math.max(1,...Object.values(dayT));
-  let hm='',hmN=0,bestWk=0;const wkCnt=[];
-  for(let c=0;c<HW;c++){let n=0;
-    for(let r=0;r<7;r++){const d=addDays(hmStart,c*7+r);if(d>td)continue;const v=dayT[d]||0;if(v){hmN++;n++}
-      hm+=`<rect x="${c*15}" y="${r*15}" width="12" height="12" rx="1" class="${v?'on':''}" style="--v:${(v/hmMax).toFixed(2)}"><title>${esc(dLong(d))}${v?` — тренировка${kgByDay[d]?', '+esc(fmtTon(kgByDay[d])):''}`:''}</title></rect>`}
-    wkCnt.push(n);bestWk=Math.max(bestWk,n)}
-  const fw=wkCnt.findIndex(n=>n>0),activeW=fw<0?0:HW-fw,avgW=activeW?Math.round(hmN/activeW*10)/10:0;
+  const year=yearActivity(live(C.W()),ACT,td,C.wTon),HW=year.weeks;
+  let hm='';const {count:hmN,best:bestWk,average:avgW}=year;
+  for(const x of year.cells)hm+=`<rect x="${x.column*15}" y="${x.row*15}" width="12" height="12" rx="1" class="${x.on?'on':''}" style="--v:${x.level.toFixed(2)}"><title>${esc(dLong(x.date))}${x.on?` — тренировка${x.kg?', '+esc(fmtTon(x.kg)):''}`:''}</title></rect>`;
   const WL=live(C.W()),allRecs=WL.filter(w=>w.date>=S.from&&w.date<=oEnd).flatMap(w=>prsOf(WL,w).map(p=>({...p,date:w.date,wid:w.id}))).sort((a,b)=>b.date.localeCompare(a.date)),recs=allRecs.slice(0,6);
   const recsP=allRecs,dg=S.workouts?digest(C.W(),C.B(),C.M(),C.MC(),S.from,oEnd):null,bestG=dg?.all?.length?dg.all.reduce((a,x)=>x.pct>a.pct?x:a):null,tT=dayTotals(C.FD(),td);
   const pastWorkouts=WL.filter(w=>w.date<td);

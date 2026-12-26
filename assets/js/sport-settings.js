@@ -35,3 +35,7 @@ export function applySportSettings(profile={},op={}) {
   }
   return {...profile,sports:chosen.map(id=>settings.get(id)),sportPrefs:[...settings.values()].filter(s=>!chosen.includes(s.id))};
 }
+
+// Варианты анкеты «Опыт» и «Как тренируюсь» — общие для сайта и приложения iPhone
+export const EXP = [['new', 'Только начинаю'], ['y1', 'До года'], ['y3', '1–3 года'], ['y3p', 'Больше 3 лет']];
+export const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];

@@ -1,0 +1,223 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import vm from 'node:vm';
+import {bundle} from '../../native-ios/build-core.mjs';
+import {groups, tonOf} from '../../assets/js/core.js';
+
+// Голый контекст без DOM, crypto и structuredClone — как JavaScriptCore на iPhone
+async function core() {
+  const dir = await mkdtemp(join(tmpdir(), 'ios-core-'));
+  try {
+    await bundle(join(dir, 'core.js'));
+    const context = vm.createContext({});
+    vm.runInContext(await readFile(join(dir, 'core.js'), 'utf8'), context);
+    return (method, data, args) => JSON.parse(context.StrebivoCore.call(method, data ? JSON.stringify(data) : '', args ? JSON.stringify(args) : ''));
+  } finally { await rm(dir, {recursive: true, force: true}); }
+}
+
+test('iPhone: тренировка по программе записывается в дневник и отмечает день программы', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const view = call('today', data, {today: '2026-12-25'});
+  assert.deepEqual([typeof view.program.progress.done, typeof view.program.progress.all], ['number', 'number']); // поля из Models.swift
+  const {w, d} = view.program.next;
+  const session = call('start', data, {w, d, today: '2026-12-25', now: 1800000000000});
+  assert.equal(session.exercises.length, view.program.next.exercises.length);
+  const e = session.exercises[0];
+  assert.ok(e.previous, 'прошлый результат виден');
+  assert.ok(session.exercises.some(x => x.record), 'рекорд ≈1ПМ приходит в тренировку');
+  assert.ok(e.sets[0].hintW, 'совет по весу есть');
+  e.sets[0] = {...e.sets[0], w: '42,5', r: '8', done: true};
+  e.sets[1] = {...e.sets[1], w: '', r: '', done: true}; // подсказка принята отметкой
+  const out = call('finish', data, {session, minutes: 40});
+  const saved = out.data.workouts.find(x => x.id === session.id);
+  assert.equal(saved.items[0].w, 42.5);
+  assert.equal(saved.items[0].pi, JSON.parse(e.fields).pi);
+  assert.match(saved.items[0].iid, /^[0-9a-f-]{36}$/);
+  assert.equal(out.workout.tonnage, Math.round(saved.items.reduce((n, i) => n + tonOf(i), 0)));
+  assert.ok(out.data.profile.programs[0].done.some(x => x.wid === session.id && x.w === w && x.d === d));
+  assert.throws(() => call('finish', out.data, {session, minutes: 40}), /duplicate/);
+});
+
+test('iPhone: пустая тренировка не сохраняется, прогресс и копия совпадают с сайтом', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const free = call('start', data, {today: '2026-12-25', now: 1800000000000});
+  free.exercises.push(call('addExercise', data, {name: 'Присед со штангой'}));
+  assert.throws(() => call('finish', data, {session: free, minutes: 1}), /empty/);
+  const list = call('progress', data);
+  assert.equal(list.length, groups(data.workouts).length);
+  assert.ok(list.every(x => x.name && (x.points.length || x.note)));
+  assert.ok(list.some(x => x.points.length > 1));
+  const {text} = call('exportBackup', data);
+  const back = call('importBackup', null, {text});
+  assert.equal(back.workouts, data.workouts.length);
+  assert.equal(back.programs, 1);
+  assert.equal(call('journal', back.data).length, data.workouts.length);
+});
+
+test('iPhone: питание — день, норма, добавление и удаление записи, вода', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const day = call('food', data, {date: '2026-12-25'});
+  assert.equal(day.meals.length, 4);
+  assert.equal(day.totals.count, day.meals.reduce((n, m) => n + m.items.length, 0));
+  const hits = call('foodSearch', data, {q: 'гречка'});
+  assert.ok(hits.length >= 1 && hits.every(h => h.name.toLowerCase().includes('гречка')));
+  const pick = hits[0];
+  const added = call('addFood', data, {date: '2026-12-25', meal: 'lunch', name: pick.name, g: 200, k100: pick.k100, p100: pick.p100, f100: pick.f100, c100: pick.c100, now: 1800000000000});
+  const after = call('food', added.data, {date: '2026-12-25'});
+  assert.equal(after.totals.count, day.totals.count + 1);
+  assert.ok(Math.abs(after.totals.kcal - (day.totals.kcal + pick.k100 * 2)) <= 1);
+  assert.ok(after.meals.find(m => m.key === 'lunch').items.some(i => i.id === added.id && i.kcal === Math.round(pick.k100 * 2)));
+  const removed = call('removeFood', added.data, {id: added.id});
+  assert.equal(call('food', removed.data, {date: '2026-12-25'}).totals.count, day.totals.count);
+  assert.throws(() => call('addFood', data, {date: '2026-12-25', meal: 'lunch', name: 'x', g: 0, k100: 100}), /граммах/);
+  const watered = call('setWater', data, {date: '2026-12-25', ml: 1500});
+  assert.equal(call('food', watered.data, {date: '2026-12-25'}).water, 1500);
+});
+
+test('iPhone: замеры — запись, список и удаление', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const before = call('body', data, {today: '2026-12-25'});
+  const added = call('addBody', data, {date: '2026-12-25', w: '61,4', waist: '70', now: 1800000000000});
+  const m = added.data.body.find(x => x.id === added.id);
+  assert.equal(m.w, 61.4);
+  assert.equal(m.waist, 70);
+  assert.equal(m.hips, null);
+  const after = call('body', added.data, {today: '2026-12-25'});
+  assert.equal(after.rows.length, before.rows.length + 1);
+  assert.equal(after.rows[0].id, added.id);
+  assert.match(after.rows[0].text, /Вес 61,4 кг · Талия 70 см/);
+  assert.throws(() => call('addBody', data, {date: '2026-12-25', now: 1}), /хотя бы один/);
+  assert.equal(call('body', call('removeBody', added.data, {id: added.id}).data, {today: '2026-12-25'}).rows.length, before.rows.length);
+});
+
+test('iPhone: настройки входа берутся из файла сайта, числа в «Питании» пишутся по-русски', async () => {
+  const call = await core();
+  const config = call('config');
+  assert.match(config.url, /^https:\/\/.+\.supabase\.co$/);
+  assert.match(config.key, /^sb_publishable_/);
+  assert.ok(config.sitekey);
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const texts = call('food', data, {date: '2026-12-25'}).meals.flatMap(m => m.items.map(i => i.text));
+  assert.ok(texts.some(t => /Б \d+,\d/.test(t)));
+  assert.ok(texts.every(t => !/\d\.\d/.test(t)));
+});
+
+test('iPhone: «Сегодня» и журнал — неделя, совет по весу, вода и приёмы пищи из расчётов сайта', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const view = call('today', data, {today: '2026-12-25'});
+  assert.equal(view.dayTitle, 'Пятница, 25 декабря');
+  assert.equal(view.week.range, '21–27 декабря');
+  assert.ok(view.week.n >= 1);
+  assert.ok(view.program.next.exercises.some(e => /кг/.test(e.advice)));
+  assert.ok(view.program.weeks >= view.program.week);
+  assert.equal(view.doneToday.length, call('journal', data).filter(r => r.date === '2026-12-25').length);
+  assert.equal(view.meals.meals.length, 4);
+  assert.ok(view.water.norm > 0);
+  const [first] = call('journal', data);
+  assert.equal(first.weekTitle, '21–27 декабря');
+  assert.match(first.note, /упражнени/);
+  assert.match(first.weekNote, /трениров/);
+});
+
+test('iPhone: дневник из аккаунта скачивается, записанное в приложении повторяется поверх', async () => {
+  const call = await core();
+  const {data: cloud} = call('demo', null, {today: '2026-12-25'});
+  const mine = call('addBody', null, {date: '2026-12-25', w: '61,4', now: 1800000000000});
+  const out = call('pull', mine.data, {row: {data: cloud, ver: 3}, ops: mine.ops});
+  assert.equal(out.workouts, cloud.workouts.length);
+  assert.equal(out.data.body.length, cloud.body.length + 1);
+  const again = call('pull', out.data, {row: {data: cloud, ver: 3}, ops: mine.ops});
+  assert.deepEqual(again.data.body.length, out.data.body.length);
+  assert.throws(() => call('pull', null, {row: {data: {}}}), /bad_data/);
+});
+
+test('iPhone: «Общий» прогресс и «Профиль» считаются из того же дневника', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const week = call('summary', data, {today: '2026-12-25', period: 7});
+  assert.equal(week.bars.length, 7);
+  // тоннаж недели не пропадает: он есть и в «Прогрессе», и на «Сегодня», и в столбиках
+  assert.match(week.volume, /\d/);
+  assert.equal(week.volume, call('today', data, {today: '2026-12-25'}).week.volume);
+  assert.ok(week.bars.some(b => b.value > 0));
+  assert.equal(week.workouts, call('today', data, {today: '2026-12-25'}).week.n);
+  const quarter = call('summary', data, {today: '2026-12-25', period: 91});
+  assert.ok(quarter.workouts > week.workouts && quarter.records >= quarter.list.length);
+  assert.ok(quarter.year.count > 0 && quarter.year.cells.some(c => c.on));
+  const profile = call('profile', data, {today: '2026-12-25'});
+  assert.equal(profile.stats[0].value, String(data.workouts.length));
+  assert.equal(profile.programs.length, 1);
+  const set = call('setWeekGoal', data, {n: 5});
+  assert.equal(call('profile', set.data, {today: '2026-12-25'}).weekGoal, 5);
+  const day = call('food', data, {date: '2026-12-25'});
+  assert.equal(day.week.length, 7);
+  assert.equal(day.week[0].wd, 'пн');
+});
+
+test('iPhone: в аккаунт уходят только записи приложения, копия и личное не уходят', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const row = {data: {...data, profile: {...data.profile}}, ver: 3};
+  delete row.data.profile.vault;
+  const added = call('addBody', data, {date: '2026-12-25', w: '61,4', now: 1800000000000});
+  const out = call('push', added.data, {row, ops: added.ops});
+  assert.equal(out.blocked, false);
+  assert.equal(out.send.body.length, data.body.length + 1);
+  assert.equal(out.send.workouts.length, data.workouts.length);
+  assert.ok(!('vault' in out.send.profile) && !('local' in out.send));
+  assert.equal(call('push', data, {row, ops: []}).send, null);
+  const copy = call('importBackup', null, {text: call('exportBackup', data).text});
+  assert.deepEqual(call('push', copy.data, {row, ops: [...copy.ops, ...added.ops]}), {send: null, blocked: true});
+});
+
+test('iPhone: замена упражнения и вариант на ходу не трогают сделанные подходы', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const {w, d} = call('today', data, {today: '2026-12-25'}).program.next;
+  const session = call('start', data, {w, d, today: '2026-12-25', now: 1800000000000});
+  const e = session.exercises[0];
+  e.sets[0] = {...e.sets[0], w: '40', r: '8', done: true};
+
+  const swapped = call('replace', data, {exercise: e, name: 'Жим гантелей сидя', gym: session.gym});
+  assert.equal(swapped.exercises.length, 2);
+  assert.equal(swapped.index, 1);
+  assert.equal(swapped.exercises[0].ex, e.ex);
+  assert.deepEqual(swapped.exercises[0].sets.map(s => s.done), [true]);
+  assert.equal(swapped.exercises[1].sets.length, e.sets.length - 1);
+  assert.equal(swapped.exercises[1].was, e.ex, 'в плане было прежнее упражнение');
+  assert.equal(swapped.exercises[1].plan, e.plan);
+
+  // в журнал уходят обе записи, замена помнит исходное назначение
+  const next = swapped.exercises[1];
+  next.sets[0] = {...next.sets[0], w: '12', r: '10', done: true};
+  session.exercises.splice(0, 1, ...swapped.exercises);
+  const saved = call('finish', data, {session, minutes: 30}).data.workouts.find(x => x.id === session.id);
+  assert.deepEqual(saved.items.map(i => i.ex), [e.ex, 'Жим гантелей сидя']);
+  assert.equal(saved.items[1].was, e.ex);
+});
+
+test('iPhone: условия варианта и разминка записываются так же, как на сайте', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const session = call('start', data, {today: '2026-12-25', now: 1800000000000});
+  const e = call('addExercise', data, {name: 'Присед со штангой', gym: session.gym});
+  const view = call('variants', data, {exercise: e});
+  assert.ok(view.names.includes('Гоблет-присед'));
+  assert.deepEqual(view.rows.map(r => r.key), ['rom']);
+  const deep = call('condition', data, {exercise: e, key: 'rom', value: 'deep', gym: session.gym}).exercises[0];
+  assert.equal(JSON.parse(deep.fields).rom, 'deep');
+  deep.sets[0] = {...deep.sets[0], w: '20', r: '10', k: 'w', done: true};
+  deep.sets[1] = {...deep.sets[1], w: '40', r: '8', done: true};
+  session.exercises.push(deep);
+  const saved = call('finish', data, {session, minutes: 20}).data.workouts.find(x => x.id === session.id);
+  assert.deepEqual(saved.items.map(i => [i.w, i.wu === true, i.rom]), [[20, true, 'deep'], [40, false, 'deep']]);
+  assert.equal(call('start', data, {today: '2026-12-25', now: 1, gym: 'Новый зал'}).gym, 'Новый зал');
+});
