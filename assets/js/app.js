@@ -276,7 +276,7 @@ if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttr
 // тестовая версия (/test/): видно сразу, что это не основной дневник
 else if(isTestBuild){const b=document.createElement('div');b.className='demobar testbar';b.setAttribute('role','note');
   // основная версия: из /test/ — соседняя папка, с отдельного адреса TEST (#126) — GitHub Pages
-  const STABLE_APP=location.pathname.includes('/test/')?'../../app/':'https://likreina.github.io/lia_fit/app/';
+  const STABLE_APP=location.pathname.includes('/test/')?'../../app/':'https://strebivo.com/app/';
   b.innerHTML=`<div class="wrap"><p><b>Тестовая версия.</b> <span class="dbx">Записи хранятся отдельно от основного дневника.</span></p><a class="primary" href="${esc(STABLE_APP)}">Основная версия</a></div>`;
   $('#appView').prepend(b)}
 const ls={read:k=>{try{return {ok:true,value:localStorage.getItem(k)}}catch(e){return {ok:false}}},get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};

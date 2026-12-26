@@ -411,11 +411,13 @@ html[data-tab] #appView #main #tab-library #lbar #lreset, #appView #tab-cycle #c
 #appView #tab-profile .pfsport > .chips { display:flex; flex-wrap:wrap; gap:var(--s1,8px); }
 #appView :is(#tab-profile .pfsport > .chips,#jsp) > * { flex:0 0 auto; inline-size:auto; max-inline-size:100%; white-space:nowrap; }
 
+@media (min-width:600px) and (max-width:1023px) {
+  #appView #tab-muscles #mper { inline-size:max-content; max-inline-size:100%; }
+  #appView #tab-muscles #mper button { flex:none; padding-inline:12px; white-space:nowrap; }
+}
 /* После выпуска: «Восстановление» на планшете в общей колонке, плитки мышцы без тесноты, подписи без переносов. */
 @media (min-width:768px) and (max-width:1023px) {
   #appView #main > .band > #recoveryView.wrap { max-inline-size:632px; margin-inline:auto; }
-  #appView #tab-muscles #mper { inline-size:max-content; max-inline-size:100%; }
-  #appView #tab-muscles #mper button { flex:none; padding-inline:12px; white-space:nowrap; }
   #appView #main > .band details.pgimp:not([open]) > summary { justify-content:center; text-align:center; }
 }
 @media (min-width:1280px) {
