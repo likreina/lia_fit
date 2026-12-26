@@ -685,7 +685,7 @@ export function shareCoachData(wid, {weight = true} = {}) {
       const it = p.days[s.d].items[k], plan = planCount(r.ex, plTxt(r.plan)), w = +(it?.w ?? r.plan.w);
       const facts = r.parts.map(x => partTxt(weight ? x : {...x, w: 0, sets: x.sets?.map(q => ({...q, w: 0}))})).join('; ');
       return {name: r.ex, st: r.st, mark: ST[r.st][0], note: r.sub?.from ? `у тренера: ${r.sub.from}` : r.fact?.sub ? `замена: ${r.fact.sub}` : '',
-        plan: weight && w > 0 && !/кг|kg/i.test(plan) ? `${plan} · ${fmt(w)} кг` : plan, fact: r.parts.length ? facts : 'не сделано'};
+        plan: weight && w > 0 && !/кг|kg/i.test(plan) ? `${plan} · ${fmt(w)} кг` : plan, done: r.parts.length > 0, fact: r.parts.length ? facts : 'не сделано'};
     });
     return {date: s.date, program: p.name, day: `Неделя ${s.w} · ${dayName(p, s.d)}`, rows, extra: s.extra,
       summary: `Подходы ${s.volume} из ${s.setsPlan} · по плану ${s.ok} из ${s.n} ${plural(s.n, 'упражнения', 'упражнений', 'упражнений')}`};

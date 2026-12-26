@@ -224,7 +224,7 @@ export function coachText(c) {
     `Программа: ${c.program}`,
     c.summary,
     '',
-    ...c.rows.map(r => `${r.mark} ${r.name}${r.note ? ` (${r.note})` : ''} — план ${r.plan} · факт ${r.fact}`),
+    ...c.rows.map(r => `${r.mark} ${r.name}${r.note ? ` (${r.note})` : ''} — план ${r.plan} · ${r.done ? `факт ${r.fact}` : r.fact}`),
     ...(c.extra.length ? ['', `Сверх плана: ${c.extra.join(', ')}`] : []),
   ].join('\n');
 }

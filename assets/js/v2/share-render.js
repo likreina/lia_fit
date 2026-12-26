@@ -409,7 +409,7 @@ function coachReport(c, story) {
     p.text(row.mark, W - PAD, y + 52 * k, {size: 40 * k, weight: 800, color: color[row.st], align: 'right'});
     p.text(row.note ? `${row.name} (${row.note})` : row.name, PAD, y + 46 * k, {size: 34 * k, weight: 700, max: WIDE - 70});
     const w = p.text(`план ${row.plan}`, PAD, y + 90 * k, {size: 28 * k, color: p.theme.mute, max: WIDE * .42});
-    p.text(`факт ${row.fact}`, PAD + w + 36, y + 90 * k, {size: 28 * k, weight: 700, max: WIDE - w - 36});
+    p.text(row.done ? `факт ${row.fact}` : row.fact, PAD + w + 36, y + 90 * k, {size: 28 * k, weight: 700, max: WIDE - w - 36});
   });
   if (c.extra.length) p.text(`Сверх плана: ${c.extra.join(', ')}`, PAD, H - 120, {size: 28, color: p.theme.mute});
   signature(p, H - 60);
