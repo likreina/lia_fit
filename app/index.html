@@ -466,7 +466,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <a class="panel gd-pfrow" id="pfGuide" href="#guide"><span>Гид</span><span aria-hidden="true">›</span></a>
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
-  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><div class="acts"><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button><button type="button" class="ghost" id="profroles" hidden>Мои роли</button><button type="button" class="ghost" id="profcom" hidden>Профиль сообщества</button><button type="button" class="ghost" id="profsoc" hidden>Лента и люди</button><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></div></section>
+  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><div class="acts"><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button><button type="button" class="ghost" id="profroles" hidden>Мои роли</button><button type="button" class="ghost" id="profcom" hidden>Профиль сообщества</button><button type="button" class="ghost" id="profsoc" hidden>Лента и люди</button><button type="button" class="ghost" id="profbud" hidden>Бадди</button><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></div></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
 </div></section>
 <section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
@@ -726,6 +726,34 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <label class="f">Поиск по имени<input type="search" id="sfq" autocomplete="off"></label>
     <p class="note" id="sfnobody" hidden>Никого не нашлось. Здесь видны только те, кто показал свой профиль.</p>
     <div id="sfpeople"></div>
+  </div>
+</form></div>
+<div class="ov" id="bdv" role="dialog" aria-modal="true" aria-labelledby="bdvt"><form class="dlg" id="bdform" novalidate>
+  <div class="dlghead"><h2 id="bdvt" tabindex="-1">Бадди</h2><button type="button" class="x" data-close aria-label="Закрыть">✕</button></div>
+  <div class="chips bdtabs" role="group" aria-label="Раздел поиска партнёра"><button type="button" class="chip" data-bdtab="card" aria-pressed="true">Анкета</button><button type="button" class="chip" data-bdtab="people" aria-pressed="false">Подходят</button><button type="button" class="chip" data-bdtab="requests" aria-pressed="false">Заявки</button></div>
+  <p class="note flag" id="bdmsg" role="status"></p>
+  <div id="bd-card">
+    <p class="note" id="bdnoprofile" hidden>Чтобы искать партнёра, сначала заполни «Профиль сообщества».</p>
+    <label class="f">Участие<select id="bdstatus"><option value="hidden">Анкета скрыта</option><option value="seek">Ищу партнёра</option><option value="pause">На паузе</option></select></label>
+    <label class="f">Город<input id="bdcity" maxlength="60" autocomplete="off"></label>
+    <label class="f">Район (по желанию)<input id="bddistrict" maxlength="60" autocomplete="off"></label>
+    <p class="bdl">Спорт</p><div class="chips" id="bdsports" role="group" aria-label="Спорт"></div>
+    <label class="f">Опыт<select id="bdexp"></select></label>
+    <label class="f">Цель<input id="bdgoal" maxlength="100" autocomplete="off"></label>
+    <p class="bdl">Дни</p><div class="chips" id="bddays" role="group" aria-label="Дни"></div>
+    <div class="bdrow"><label class="f">С<select id="bdfrom"></select></label><label class="f">До<select id="bdto"></select></label></div>
+    <label class="f">Кого ищу<select id="bdregular"><option value="yes">Постоянного партнёра</option><option value="no">На разовое занятие</option></select></label>
+    <p class="note">Другие увидят имя, город, район и ответы из этой анкеты. Дневник, зал и расписание не видны.</p>
+    <button type="button" class="primary" id="bdsave">Сохранить анкету</button>
+  </div>
+  <div id="bd-people" hidden>
+    <p class="note" id="bdnocard" hidden>Сначала сохрани анкету.</p>
+    <p class="note" id="bdnobody" hidden>Пока никто не подходит. Можно расширить дни и часы или выбрать ещё один вид спорта.</p>
+    <div id="bdpeople"></div>
+  </div>
+  <div id="bd-requests" hidden>
+    <p class="note" id="bdnone" hidden>Заявок пока нет.</p>
+    <div id="bdlist"></div>
   </div>
 </form></div>
 <div class="ov" id="bv" role="dialog" aria-modal="true" aria-labelledby="bvt"><form class="dlg" id="bform" style="max-width:620px" novalidate>

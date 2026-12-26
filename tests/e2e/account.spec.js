@@ -294,3 +294,48 @@ test('лента и люди: подписка, публикация трени�
   await expect(page.locator('#sfv')).toBeHidden();
   await expect(page.locator('#leave')).toBeHidden();
 });
+
+test('бадди: анкета скрыта по умолчанию, подбор с причиной, заявка и ответ', async ({page, repo, errors}) => {
+  await supabase(page);
+  let saved = null;
+  const requests = [{id: 'r0', from_user: 'u3', to_user: 'u1', from_nick: 'Kim', to_nick: 'Me', sport: 'run', when_text: '', hello: 'Hi', status: 'sent'}];
+  await page.route('https://*.supabase.co/rest/v1/community_profiles**', r => r.fulfill({json: [{nick: 'Me', city: 'Testville', sports: ['run'], visible: false}]}));
+  await page.route('https://*.supabase.co/rest/v1/buddy_cards**', r => {
+    if (r.request().method() === 'POST') { saved = r.request().postDataJSON(); return r.fulfill({status: 201}); }
+    if (/status=eq\.seek/.test(r.request().url())) return r.fulfill({json: [{user_id: 'u2', nick: 'Sam', status: 'seek', city: 'Testville', sports: ['run'], days: [4], time_from: 19, time_to: 20}]});
+    return r.fulfill({json: saved ? [saved] : []});
+  });
+  await page.route('https://*.supabase.co/rest/v1/buddy_requests**', r => {
+    const m = r.request().method(), body = m === 'GET' ? null : r.request().postDataJSON();
+    if (m === 'GET') return r.fulfill({json: requests});
+    if (m === 'POST') requests.push({id: 'r1', ...body, status: 'sent'}); else requests[0].status = body.status;
+    return r.fulfill({status: m === 'POST' ? 201 : 204});
+  });
+  await withToken(page);
+  await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await page.evaluate(() => { location.hash = 'profile'; });
+  await page.locator('#profbud').click();
+  await expect(page.locator('#bdcity')).toHaveValue('Testville');
+  await expect(page.locator('#bdstatus')).toHaveValue('hidden');
+  await page.locator('#bdstatus').selectOption('seek');
+  await page.locator('#bddays').getByText('Чт').click();
+  await page.locator('#bdv [data-close]').click();
+  await expect(page.locator('#leave')).toBeVisible();
+  await page.locator('#leaveClose').click();
+  await page.locator('#bdsave').click();
+  await expect(page.locator('#bdmsg')).toHaveText('Анкета сохранена.');
+  expect(saved).toMatchObject({nick: 'Me', status: 'seek', days: [4], sports: ['run']});
+  await page.locator('[data-bdtab=people]').click();
+  await expect(page.locator('#bdpeople')).toContainText('Общее: Бег · Чт 19:00–20:00');
+  await page.locator('#bdpeople').getByText('Предложить тренировку').click();
+  await page.locator('#bdpeople').getByText('Отправить').click();
+  await expect(page.locator('#bdpeople')).toContainText('Ждёт ответа');
+  await page.locator('[data-bdtab=requests]').click();
+  await page.locator('#bdlist').getByText('Принять').click();
+  await expect(page.locator('#bdlist')).toContainText('Вы бадди');
+  await page.locator('#bdv [data-close]').click();
+  await expect(page.locator('#bdv')).toBeHidden();
+});

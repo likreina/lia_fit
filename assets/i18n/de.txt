@@ -5102,3 +5102,43 @@ Du
 Diesen Beitrag löschen? Das Training bleibt im Tagebuch.
 Schreib etwas oder füge ein Training hinzu.
 kg
+Buddys
+Bereich Partnersuche
+Passende
+Anfragen
+Um einen Partner zu suchen, fülle zuerst dein „Community-Profil“ aus.
+Teilnahme
+Steckbrief verborgen
+Suche einen Partner
+Pausiert
+Stadtteil (optional)
+Sportart
+Von
+Bis
+Ich suche
+Einen festen Partner
+Ein einmaliges Training
+Andere sehen Name, Stadt, Stadtteil und die Angaben in diesem Steckbrief. Tagebuch, Studio und Zeitplan bleiben verborgen.
+Steckbrief speichern
+Speichere zuerst deinen Steckbrief.
+Noch passt niemand. Du kannst Tage und Zeiten erweitern oder eine weitere Sportart wählen.
+Noch keine Anfragen.
+Gib eine Stadt und mindestens eine Sportart an.
+Zwischen euch gibt es schon eine Anfrage, siehe „Anfragen“.
+Steckbrief gespeichert.
+Gemeinsam
+Gruß
+Senden
+Training vorschlagen
+Wartet auf Antwort
+Ihr seid Buddys
+Abgelehnt
+Zurückgezogen
+Beendet
+Zurückziehen
+Annehmen
+Ablehnen
+Buddy-Verbindung beenden
+Diese Buddy-Verbindung beenden? Deine Trainings bleiben erhalten.
+Gesendet
+Erhalten
