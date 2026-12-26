@@ -52,12 +52,15 @@ test.describe('лендинг', () => {
     }
   });
 
-  test('первый экран: заголовок, кнопка в дневник, снимки загружены', async ({page, repo, errors}) => {
+  test('первый экран: заголовок, главная кнопка в пример, вход отдельно, снимки загружены', async ({page, repo, errors}) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('h1')).toHaveText('Дневник тренировок и питания');
     const cta = page.locator('.hero-copy a.primary');
-    await expect(cta).toHaveAttribute('href', 'app/');
+    await expect(cta).toHaveAttribute('href', 'app/?demo');
+    // Учётку завести нельзя: без входа посетителя ведём только в пример, все остальные ссылки в дневник — «Войти»
+    const own = await page.locator('a[href^="app/"]:not([href*="demo"])').evaluateAll(l => l.map(a => [a.getAttribute('href'), a.textContent.trim()].join(' ')));
+    expect(new Set(own)).toEqual(new Set(['app/?login Войти']));
     for (const img of await page.locator('.shots img').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
@@ -83,11 +86,16 @@ test.describe('лендинг', () => {
     expect(r.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
-  test('кнопка ведёт в дневник', async ({page, repo, errors}) => {
+  test('главная кнопка открывает пример, «Войти» ведёт в дневник', async ({page, repo, errors}) => {
     await page.goto('/');
     await page.locator('.hero-copy a.primary').click();
-    await expect(page).toHaveURL(/\/app\/$/);
+    await expect(page).toHaveURL(/\/app\/\?demo$/);
+    await expect(page.locator('.demobar')).toBeVisible();
     await expect(page.locator('#bento #ovtoday').first()).toBeVisible();
+    await page.goto('/?home');
+    await page.locator('.hero-copy .have a').click();
+    await expect(page).toHaveURL(/\/app\/\?login$/);
+    await expect(page.locator('#bento #ovtoday').first()).toBeAttached();
   });
 
   test('вопросы раскрываются', async ({page, repo, errors}) => {

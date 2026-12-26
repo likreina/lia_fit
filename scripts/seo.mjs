@@ -169,8 +169,8 @@ a{color:var(--acc);font-weight:600;display:block;min-height:44px;line-height:44p
 <p class="code" aria-hidden="true">404</p>
 <h1>Такой страницы нет</h1>
 <p>Возможно, ссылка устарела или в адресе опечатка. Твои записи на месте — они хранятся на этом устройстве.</p>
-<div class="acts"><a class="btn main" href="${xml(home + 'app/')}">Открыть дневник</a>
-<a class="btn second" href="${xml(home)}">На главную</a></div>
+<div class="acts"><a class="btn main" href="${xml(home)}">На главную</a>
+<a class="btn second" href="${xml(home + 'app/?login')}">Войти</a></div>
 </main>
 <footer>
 <p lang="en">This page does not exist. ${a(home + 'en/', 'Go to the home page')}</p>
