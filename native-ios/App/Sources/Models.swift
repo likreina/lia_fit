@@ -259,6 +259,25 @@ struct ExerciseCardInfo: Codable {
     let roles: [Role]
 }
 
+struct ActivityInfo: Codable {
+    struct Item: Codable, Hashable, Identifiable {
+        let id: String, title: String, date: String, note: String, type: String, lvl: String
+        let minutes: String, km: String, comment: String, watchKcal: String, hr: String
+        let kcal: Int?
+        let rpe: Int
+    }
+    struct Kind: Codable, Hashable, Identifiable { let id: String; let name: String; let hasDistance: Bool; let about: String; let tip: String }
+    struct Level: Codable, Hashable { let id: String; let name: String }
+    struct Day: Codable, Hashable { let date: String; let label: String; let n: Int }
+    struct Steps: Codable { let goal: Int; let goals: [Int]; let today: Int?; let kcal: Int; let days: [Day] }
+    let count: Int, minutes: Int
+    let kcal: Int?
+    let week: [Item], older: [Item]
+    let types: [Kind]
+    let levels: [Level]
+    let steps: Steps
+}
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

@@ -343,3 +343,27 @@ test('iPhone: нагрузка на мышцы, справочник и схем
   assert.ok(card.roles.length && card.youtube.startsWith('https://www.youtube.com/'));
   assert.ok(call('exerciseCard', data, {name: 'Жим ногами'}).cues.length);
 });
+
+test('iPhone: кардио и шаги записываются так же, как на сайте, и уходят в аккаунт', async () => {
+  const call = await core();
+  const today = '2026-12-25';
+  const {data} = call('demo', null, {today});
+  const added = call('saveAct', data, {type: 'run', date: today, minutes: '25:30', km: '4,2', lvl: 'high', rpe: 7, now: 11});
+  const view = call('activity', added.data, {today});
+  const run = view.week.find(a => a.id === added.id);
+  assert.equal(run.minutes, '25:30');
+  assert.equal(run.km, '4,2');
+  assert.ok(view.count >= 1 && view.minutes >= 26);
+  assert.throws(() => call('saveAct', data, {type: 'run', date: today, minutes: '', now: 1}), /длительность/);
+  const gone = call('deleteAct', added.data, {id: added.id});
+  assert.ok(!call('activity', gone.data, {today}).week.some(a => a.id === added.id));
+  const stepped = call('saveSteps', data, {date: today, n: '9100'});
+  assert.equal(call('activity', stepped.data, {today}).steps.today, 9100);
+  assert.throws(() => call('saveSteps', data, {date: today, n: 'много'}), /шагов/);
+  const goal = call('setStepGoal', stepped.data, {n: 10000});
+  assert.equal(call('activity', goal.data, {today}).steps.goal, 10000);
+  const sent = call('push', goal.data, {row: {data: {v: 2, workouts: data.workouts, profile: data.profile}}, ops: [...added.ops, ...stepped.ops]});
+  assert.equal(sent.blocked, false);
+  assert.ok(sent.send.profile.acts.some(a => a.id === added.id));
+  assert.equal(sent.send.profile.steps[today], 9100);
+});

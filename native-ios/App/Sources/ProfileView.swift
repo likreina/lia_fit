@@ -31,6 +31,7 @@ struct ProfileView: View {
                     }
                     NavigationLink(value: "programs") { link("Программы", "План тренера и свои программы") }.buttonStyle(.plain)
                     NavigationLink(value: "body") { link("Замеры", "Вес и обхваты") }.buttonStyle(.plain)
+                    NavigationLink(value: "activity") { link("Кардио и шаги", "Бег, плавание, йога и шаги за день") }.buttonStyle(.plain)
                     NavigationLink(value: "muscles") { link("Мышцы", "Нагрузка и отдых по группам") }.buttonStyle(.plain)
                     NavigationLink(value: "library") { link("Упражнения", "Техника и работающие мышцы") }.buttonStyle(.plain)
                     if !info.rows.isEmpty {
@@ -75,6 +76,7 @@ struct ProfileView: View {
                 case "programs": ProgramsView()
                 case "muscles": MusclesView()
                 case "library": LibraryView()
+                case "activity": ActivityView()
                 default: SettingsView()
                 }
             }

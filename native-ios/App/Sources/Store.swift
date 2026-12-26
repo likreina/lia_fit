@@ -250,6 +250,13 @@ final class Store {
     func library(_ query: String) -> LibraryList? { read(LibraryList.self, "library", ["query": query]) }
     func exerciseCard(_ name: String) -> ExerciseCardInfo? { read(ExerciseCardInfo.self, "exerciseCard", ["name": name]) }
 
+    var activity: ActivityInfo? { read(ActivityInfo.self, "activity", ["today": Store.day()]) }
+    func saveActivity(_ fields: [String: Any]) -> Bool { apply("saveAct", fields.merging(["now": now()]) { first, _ in first }) }
+    func deleteActivity(_ id: String) { apply("deleteAct", ["id": id]) }
+    func saveSteps(_ n: String) -> Bool { apply("saveSteps", ["date": Store.day(), "n": n]) }
+    func removeSteps(_ date: String) { apply("removeSteps", ["date": date]) }
+    func setStepGoal(_ n: Int) { apply("setStepGoal", ["n": n]) }
+
     /// Зал меняется до первого отмеченного подхода, подсказки веса пересчитываются по нему.
     func changeGym(_ name: String) {
         attempt { core in

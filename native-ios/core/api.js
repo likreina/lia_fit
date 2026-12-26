@@ -1,9 +1,11 @@
 // Мост к расчётам сайта для приложения iPhone. Интерфейс там свой (SwiftUI), а формулы — те же самые модули:
 // второй реализации расчётов нет (AGENTS.md). Все входы и выходы — строки JSON, DOM и сети здесь нет.
 import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf, prsOf, prTxt, plural, workoutTon} from '../../assets/js/core.js';
+import {mmss} from '../../assets/js/session.js';
 import {fromRow, toRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
-import {weekStart, fmtTon, fmtSets, MUSCLES, MNAME, catalogOf, profileOf, musRoles, muscleSets, weeklyMuscleSets} from '../../assets/js/muscles.js';
+import {weekStart, fmtTon, fmtSets, MUSCLES, MNAME, catalogOf, profileOf, musRoles, muscleSets, weeklyMuscleSets, bodyWeightAt} from '../../assets/js/muscles.js';
+import {ACTS, LVL, actKcal, actOf, stepGoal, stepKcal, buildAct, activityWeek} from '../../assets/js/activity.js';
 import {muscleCoverage, staleMuscles, imbalance} from '../../assets/js/summary.js';
 import {bodyShapes} from '../../assets/js/bodymap.js';
 import {techniqueOf, youtubeUrl, illOf} from '../../assets/js/technique.js';
@@ -555,6 +557,38 @@ export function exerciseCard(data, {name}) {
     roles: p ? musRoles(p.m).map(([title, list]) => ({title, names: list.map(([k]) => MNAME[k] || k).join(', ')})) : []};
 }
 
+// ── Кардио, спорт и шаги — записи те же, что на сайте (aup, adel, stp) ──
+export function activity(data, {today}) {
+  const P = data.profile || {}, kg = bodyWeightAt(data.body, today), w = activityWeek(P.acts || [], data.workouts || [], today, kg);
+  const item = a => ({id: a.id, title: a.name || actOf(a.type).n, date: a.date,
+    note: [dLong(a.date), fmt(Math.round((a.sec || a.min * 60) / 60)) + ' мин', a.km ? fmt(a.km) + ' км' : '', a.rpe ? 'RPE ' + a.rpe : ''].filter(Boolean).join(' · '),
+    kcal: actKcal(a, kg), type: a.type, lvl: a.lvl || 'mid', rpe: a.rpe || 0, minutes: a.sec > 0 && a.sec % 60 ? mmss(a.sec) : String(a.sec > 0 ? a.sec / 60 : a.min || ''),
+    km: a.km ? fmt(a.km) : '', comment: a.n || '', watchKcal: a.kcal ? String(a.kcal) : '', hr: a.hr ? String(a.hr) : ''});
+  const steps = P.steps || {}, goal = stepGoal(P);
+  return {count: w.week.length, minutes: w.minutes, kcal: kg || w.kcal ? w.kcal : null,
+    week: w.week.map(item), older: w.all.filter(a => a.date < w.from).slice(0, 60).map(item),
+    types: ACTS.map(t => ({id: t.k, name: t.n, hasDistance: !!t.dist, about: t.d, tip: t.t})), levels: LVL.map(([id, name]) => ({id, name})),
+    steps: {goal, goals: [5000, 6000, 8000, 10000, 12000], today: steps[today] ?? null, kcal: stepKcal(steps[today] || 0, kg),
+      days: Object.entries(steps).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14).map(([date, n]) => ({date, label: dLong(date), n}))}};
+}
+
+export function saveAct(data, {now, ...fields}) {
+  const old = (data.profile?.acts || []).find(a => a.id === fields.id);
+  // блоки (интервалы, раунды) записываются на сайте: при правке здесь они остаются как были
+  const built = buildAct({...fields, blocks: old?.blocks || [], pool: old?.pool, now: Number(now || Date.now())});
+  if (built.err) throw new Error(built.err);
+  return {...change(data, {t: 'aup', a: built.a}), id: built.a.id};
+}
+export const deleteAct = (data, {id}) => change(data, {t: 'adel', id});
+
+export function saveSteps(data, {date, n}) {
+  const text = String(n ?? '').trim();
+  if (!/^\d+$/.test(text) || +text > 150000) throw new Error('Проверь число шагов');
+  return change(data, {t: 'stp', date, n: +text, recorded: true});
+}
+export const removeSteps = (data, {date}) => change(data, {t: 'stp', date, n: 0});
+export const setStepGoal = (data, {n}) => change(data, {t: 'prof', p: {stepGoal: +n}});
+
 // Дневник из аккаунта (строка public.diaries, открытая часть) плюс то, что записано в приложении и ещё не ушло туда
 export function pull(data, {row, ops = []}) {
   const remote = Object.fromEntries(Object.entries(fromRow({data: row.data})).filter(([, v]) => v != null));
@@ -565,7 +599,7 @@ export function pull(data, {row, ops = []}) {
 
 // Отправка в аккаунт: записи приложения ложатся поверх только что скачанной открытой части; личное (secret)
 // и ключ приложение не читает и не меняет. Уходят только отдельные записи — замена дневника копией не уходит.
-const SENDABLE = new Set(['up', 'del', 'fup', 'fdel', 'wat', 'bup', 'bdel', 'prof', 'program-complete', 'training-pref', 'mc']);
+const SENDABLE = new Set(['up', 'del', 'fup', 'fdel', 'wat', 'bup', 'bdel', 'prof', 'program-complete', 'training-pref', 'mc', 'aup', 'adel', 'stp']);
 export function push(data, {row, ops = []}) {
   if (!ops.length) return {send: null, blocked: false};
   if (ops.some(o => !SENDABLE.has(o.t))) return {send: null, blocked: true};
@@ -769,7 +803,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, activity, saveAct, deleteAct, saveSteps, removeSteps, setStepGoal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

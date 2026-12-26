@@ -616,6 +616,7 @@ struct MachineForm: View {
     @State private var ratio = 1.0
     @State private var base = "0"
     @State private var source = ""
+    @State private var problem: String?
 
     var body: some View {
         NavigationStack {
@@ -633,10 +634,15 @@ struct MachineForm: View {
                 } footer: {
                     Text(source)
                 }
+                if let problem { Text(problem).foregroundStyle(Color.actionInk) }
                 Button("Сохранить тренажёр") {
                     if let id = store.saveMachine(type: type, brand: brand, model: model, ratio: ratio, base: base) {
                         made(id)
                         dismiss()
+                    } else {
+                        // общее окно ошибки под листом не показывается
+                        problem = store.error
+                        store.error = nil
                     }
                 }
             }

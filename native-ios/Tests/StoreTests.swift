@@ -121,6 +121,20 @@ final class StoreTests: XCTestCase {
         XCTAssertNil(store.error)
     }
 
+    func testActivityAndSteps() throws {
+        let store = Store(folder: try folder())
+        XCTAssertTrue(store.saveActivity(["type": "run", "date": Store.day(), "minutes": "25:30", "km": "4,2", "lvl": "mid", "rpe": 6]))
+        let item = try XCTUnwrap(store.activity?.week.first)
+        XCTAssertEqual(item.minutes, "25:30")
+        store.deleteActivity(item.id)
+        XCTAssertEqual(store.activity?.week.count, 0)
+        XCTAssertTrue(store.saveSteps("9100"))
+        XCTAssertEqual(store.activity?.steps.today, 9100)
+        store.setStepGoal(10000)
+        XCTAssertEqual(store.activity?.steps.goal, 10000)
+        XCTAssertFalse(store.saveSteps("много"))
+    }
+
     func testBackupRoundTrip() throws {
         let source = Store(folder: try folder())
         source.showDemo()
