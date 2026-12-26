@@ -65,11 +65,13 @@ struct Exercise: Codable, Identifiable {
     let plan: String
     let previous: String
     let note: String
+    /// Лучший ≈1ПМ, кг; пусто, если его не из чего посчитать
+    let record: String
     /// Поля записи (вариант, тренажёр, число гантелей) — приложение их не меняет и возвращает расчётам как есть.
     let fields: String
     var sets: [WorkoutSet]
 
-    enum CodingKeys: String, CodingKey { case id, ex, hold, weightHead, plan, previous, note, fields, sets }
+    enum CodingKeys: String, CodingKey { case id, ex, hold, weightHead, plan, previous, note, record, fields, sets }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -80,6 +82,8 @@ struct Exercise: Codable, Identifiable {
         plan = try c.decode(String.self, forKey: .plan)
         previous = try c.decode(String.self, forKey: .previous)
         note = try c.decode(String.self, forKey: .note)
+        // тренировка, начатая прошлой сборкой, рекорда не хранит
+        record = try c.decodeIfPresent(String.self, forKey: .record) ?? ""
         fields = try c.decode(String.self, forKey: .fields)
         sets = try c.decode([WorkoutSet].self, forKey: .sets)
     }
@@ -126,6 +130,11 @@ struct FoodDay: Codable {
     let target: Macros?
     let water: Int
     let meals: [FoodMeal]
+    struct WeekDay: Codable, Hashable { let date: String; let wd: String; let n: Int }
+    let goal: String?
+    let calc: String?
+    let waterNorm: Int?
+    let week: [WeekDay]
 }
 struct FoodOption: Codable, Hashable, Identifiable {
     let name: String
@@ -142,4 +151,35 @@ struct BodyInfo: Codable {
     let change: Change?
     let weights: [ProgressRow.Point]
     let rows: [Row]
+}
+
+struct SummaryInfo: Codable {
+    struct Record: Codable, Hashable { let date: String; let name: String; let text: String }
+    struct Load: Codable, Hashable { let label: String; let value: Double }
+    struct Goal: Codable, Hashable { let name: String; let target: String; let pct: Double; let done: Bool; let estimate: Bool }
+    struct Cell: Codable, Hashable { let x: Int; let y: Int; let level: Double; let on: Bool }
+    struct Year: Codable { let count: Int; let average: String; let best: Int; let streak: Int; let cells: [Cell] }
+    let range: String
+    let workouts: Int
+    let goal: Int?
+    let volume: String
+    let time: String
+    let records: Int
+    let previous: String?
+    let main: Record?
+    let barsNote: String
+    let bars: [Load]
+    let list: [Record]
+    let goals: [Goal]
+    let year: Year
+}
+
+struct ProfileInfo: Codable {
+    struct Pair: Codable, Hashable { let name: String; let value: String }
+    let since: String
+    let filled: String?
+    let rows: [Pair]
+    let weekGoal: Int
+    let stats: [Pair]
+    let programs: [Pair]
 }

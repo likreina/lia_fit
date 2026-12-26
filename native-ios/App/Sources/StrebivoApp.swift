@@ -20,7 +20,12 @@ struct StrebivoApp: App {
         if arguments.contains("-demo") { store.showDemo() }
         if screen == "workout", store.isDemo, let next = store.today?.program?.next {
             store.start(w: next.w, d: next.d)
-            if store.session?.exercises.isEmpty == false { store.session?.exercises[0].sets[0].done = true }
+            if var first = store.session?.exercises.first?.sets.first {
+                first.w = first.hintW
+                first.r = first.r.isEmpty ? first.hintR : first.r
+                first.done = true
+                store.session?.exercises[0].sets[0] = first
+            }
         }
         _store = State(initialValue: store)
         var account = Account()

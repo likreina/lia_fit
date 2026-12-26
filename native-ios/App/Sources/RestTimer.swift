@@ -6,6 +6,8 @@ import UserNotifications
 @Observable
 final class RestTimer {
     private(set) var end: Date?
+    /// Длина идущего отдыха вместе с добавками ±15 с — для полосы
+    private(set) var total: TimeInterval = 0
 
     var seconds: Int {
         get { access(keyPath: \.seconds); return UserDefaults.standard.object(forKey: "restSeconds") as? Int ?? 90 }
@@ -13,9 +15,23 @@ final class RestTimer {
     }
 
     func start() {
-        end = .now.addingTimeInterval(Double(seconds))
+        total = Double(seconds)
+        end = .now.addingTimeInterval(total)
+        notify(after: total)
+    }
+
+    /// Прибавить или убавить идущий отдых
+    func shift(_ delta: TimeInterval) {
+        guard let end else { return }
+        let left = max(0, end.timeIntervalSinceNow) + delta
+        guard left > 0 else { stop(); return }
+        total = max(left, total + delta)
+        self.end = .now.addingTimeInterval(left)
+        notify(after: left)
+    }
+
+    private func notify(after delay: TimeInterval) {
         let center = UNUserNotificationCenter.current()
-        let delay = Double(seconds)
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()

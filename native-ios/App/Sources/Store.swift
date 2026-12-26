@@ -9,6 +9,10 @@ final class Store {
     private(set) var progress: [ProgressRow] = []
     private(set) var food: FoodDay?
     private(set) var body: BodyInfo?
+    private(set) var summary: SummaryInfo?
+    private(set) var profile: ProfileInfo?
+    /// Период «Общего» прогресса: 7, 30 или 91 день
+    var period = 7 { didSet { refresh() } }
     /// День, который открыт в «Питании»
     var foodDate = Store.day() { didSet { refresh() } }
     var session: Session? { didSet { saveDraft() } }
@@ -111,6 +115,8 @@ final class Store {
             progress = try core.get([ProgressRow].self, "progress", data: data)
             food = try core.get(FoodDay.self, "food", data: data, args: ["date": foodDate])
             body = try core.get(BodyInfo.self, "body", data: data, args: ["today": Store.day()])
+            summary = try core.get(SummaryInfo.self, "summary", data: data, args: ["today": Store.day(), "period": period])
+            profile = try core.get(ProfileInfo.self, "profile", data: data, args: ["today": Store.day()])
         }
     }
 
@@ -221,6 +227,8 @@ final class Store {
     func addBody(w: String, waist: String, hips: String, thigh: String) -> Bool {
         apply("addBody", ["date": Store.day(), "w": w, "waist": waist, "hips": hips, "thigh": thigh, "now": now()])
     }
+
+    func setWeekGoal(_ n: Int) { apply("setWeekGoal", ["n": n]) }
 
     func removeBody(_ id: String) { apply("removeBody", ["id": id]) }
 

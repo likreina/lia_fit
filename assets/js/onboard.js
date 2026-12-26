@@ -7,15 +7,14 @@ import {touchLocal} from './vault.js';
 import {tr} from './i18n.js';
 import {profileIssue} from './profile-check.js';
 import {getDiaryMode,setDiaryMode,modeControl,modeLabels} from './diary-mode.js';
-import {changesForSport,sportSettings} from './sport-settings.js';
+import {changesForSport,sportSettings,EXP,MODES} from './sport-settings.js';
 import {SPORTS_PICK as SPORTS, mySports, sportOf} from './session.js';
 
 let C = null, shown = false, initial=null, sportDraft=new Map();
 const $ = s => document.querySelector(s);
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }};
 export const userName = () => ls.get('lia_name') || '';
-export const EXP = [['new', 'Только начинаю'], ['y1', 'До года'], ['y3', '1–3 года'], ['y3p', 'Больше 3 лет']];
-export const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];
+export {EXP, MODES};
 const seg = (name, list, cur) => list.map(([k, n]) => `<button type="button" class="chip" data-o${name}="${k}" aria-pressed="${k === cur}">${esc(n)}</button>`).join('');
 const pressed = name => document.querySelector(`[data-o${name}][aria-pressed=true]`)?.dataset['o' + name] || '';
 

@@ -104,6 +104,28 @@ export function streak(W, goal, today) {
   return n;
 }
 
+// Регулярность за год: 52 недели × 7 дней до сегодняшнего, яркость дня — тоннаж (другие виды — по минутам).
+// Один расчёт для «Прогресса» на сайте и в приложении iPhone.
+export function yearActivity(W, acts, today, wTon) {
+  const weeks = 52, start = addDays(weekStart(today), -7 * (weeks - 1)), load = {}, kg = {};
+  for (const w of W) if (!w.arch && w.date >= start && w.date <= today) { kg[w.date] = (kg[w.date] || 0) + wTon(w); load[w.date] = kg[w.date] + 1; }
+  for (const a of acts) if (a.date >= start && a.date <= today) load[a.date] = (load[a.date] || 0) + Math.round((a.sec || a.min * 60 || 1800) / 60 * 40) + 1;
+  const max = Math.max(1, ...Object.values(load)), perWeek = [], cells = [];
+  for (let c = 0; c < weeks; c++) {
+    let n = 0;
+    for (let r = 0; r < 7; r++) {
+      const date = addDays(start, c * 7 + r);
+      if (date > today) continue;
+      const v = load[date] || 0;
+      if (v) n++;
+      cells.push({column: c, row: r, date, on: !!v, level: v / max, kg: kg[date] || 0});
+    }
+    perWeek.push(n);
+  }
+  const first = perWeek.findIndex(n => n > 0), active = first < 0 ? 0 : weeks - first, count = perWeek.reduce((a, b) => a + b, 0);
+  return {weeks, cells, count, best: Math.max(0, ...perWeek), average: active ? Math.round(count / active * 10) / 10 : 0};
+}
+
 // Тот же набор используется в счётчике и в списке уточнений.
 export const uncertainDumbbellRows = (W, from, to) => W.filter(w=>w.date>=from&&w.date<=to)
   .flatMap(w=>(w.items||[]).flatMap((item,ii)=>!item.wu&&ndAmb(item)?[{wid:w.id,ii,date:w.date,item}]:[]));

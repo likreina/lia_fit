@@ -4,11 +4,24 @@ import Charts
 /// Замеры тела: вес и обхваты, как в разделе «Замеры» сайта.
 struct BodyView: View {
     @Environment(Store.self) private var store
-    @State private var adding = false
 
     var body: some View {
         Page {
             if store.isDemo { DemoBanner() }
+            BodyContent()
+        }
+        .navigationTitle("Замеры")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Содержимое «Замеров»: отдельным экраном из «Профиля» и вкладкой «Прогресса»
+struct BodyContent: View {
+    @Environment(Store.self) private var store
+    @State private var adding = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
             Button("Записать замер") { adding = true }.buttonStyle(PrimaryButton())
             if let info = store.body {
                 if info.weights.count >= 2 {
@@ -39,8 +52,6 @@ struct BodyView: View {
                 }
             }
         }
-        .navigationTitle("Замеры")
-            .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { AddBodySheet() }
     }
 }

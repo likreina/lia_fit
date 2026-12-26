@@ -28,6 +28,8 @@ test('iPhone: тренировка по программе записывает�
   assert.equal(session.exercises.length, view.program.next.exercises.length);
   const e = session.exercises[0];
   assert.ok(e.previous, 'прошлый результат виден');
+  assert.ok(session.exercises.some(x => x.record), 'рекорд ≈1ПМ приходит в тренировку');
+  assert.ok(e.sets[0].hintW, 'совет по весу есть');
   e.sets[0] = {...e.sets[0], w: '42,5', r: '8', done: true};
   e.sets[1] = {...e.sets[1], w: '', r: '', done: true}; // подсказка принята отметкой
   const out = call('finish', data, {session, minutes: 40});
@@ -135,4 +137,23 @@ test('iPhone: дневник из аккаунта скачивается, за�
   const again = call('pull', out.data, {row: {data: cloud, ver: 3}, ops: mine.ops});
   assert.deepEqual(again.data.body.length, out.data.body.length);
   assert.throws(() => call('pull', null, {row: {data: {}}}), /bad_data/);
+});
+
+test('iPhone: «Общий» прогресс и «Профиль» считаются из того же дневника', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const week = call('summary', data, {today: '2026-12-25', period: 7});
+  assert.equal(week.bars.length, 7);
+  assert.equal(week.workouts, call('today', data, {today: '2026-12-25'}).week.n);
+  const quarter = call('summary', data, {today: '2026-12-25', period: 91});
+  assert.ok(quarter.workouts > week.workouts && quarter.records >= quarter.list.length);
+  assert.ok(quarter.year.count > 0 && quarter.year.cells.some(c => c.on));
+  const profile = call('profile', data, {today: '2026-12-25'});
+  assert.equal(profile.stats[0].value, String(data.workouts.length));
+  assert.equal(profile.programs.length, 1);
+  const set = call('setWeekGoal', data, {n: 5});
+  assert.equal(call('profile', set.data, {today: '2026-12-25'}).weekGoal, 5);
+  const day = call('food', data, {date: '2026-12-25'});
+  assert.equal(day.week.length, 7);
+  assert.equal(day.week[0].wd, 'пн');
 });

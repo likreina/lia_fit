@@ -11,8 +11,10 @@ import {CATALOG} from '../../assets/js/catalog.js';
 import {newWorkoutItem} from '../../assets/js/workout-patch.js';
 import {readBackup} from '../../assets/js/backup-restore.js';
 import {demoData} from '../../assets/js/demo.js';
-import {FOODS, MEALS, dayTotals, entryTotals, weightChange, waterNorm} from '../../assets/js/nutrition.js';
+import {FOODS, MEALS, GOALS, FORMULAS, ACTIVITY, dayTotals, entryTotals, weightChange, waterNorm} from '../../assets/js/nutrition.js';
+import {calendarWeek, periodStats, goalProgress, streak, yearActivity} from '../../assets/js/summary.js';
 import {createNutritionContext} from '../../assets/js/v2/nutrition-context.js';
+import {EXP, MODES} from '../../assets/js/sport-settings.js';
 import {SUPABASE, TURNSTILE_SITEKEY} from '../../assets/js/supabase-config.js';
 
 const KEYS = ['workouts', 'body', 'muscles', 'machines', 'profile', 'food', 'water', 'local'];
@@ -101,7 +103,7 @@ function hintText(it) {
 
 // Одно упражнение активной тренировки. В поле веса — только вес тренера; расчётный и прошлый вес показываются
 // серой подсказкой в пустом поле и записываются, когда подход отмечен (как «Совет» на сайте).
-function entry(fields, {planS, planR, planRaw, sets, weight, hint, previous, notes}) {
+function entry(fields, {planS, planR, planRaw, sets, weight, hint, previous, notes, advice, best}) {
   const {s, r, w, ...keep} = fields;
   void s; void r; void w;
   const wt = fields.wt || wtOf({ex: fields.ex, w: fields.w});
@@ -110,15 +112,20 @@ function entry(fields, {planS, planR, planRaw, sets, weight, hint, previous, not
   return {
     ex: fields.ex, hold: isHold(fields.ex), weightHead: WT_HEAD[wt] || WT_HEAD.total,
     plan: planRaw || '', previous: hint, note: notes || '',
+    record: best > 0 ? fmt(Math.round(best * 10) / 10) : '',
     fields: JSON.stringify({...keep, wt}),
     sets: Array.from({length: count}, (_, k) => {
       const plan = sets?.[k], prev = prevFacts[k] || prevFacts.at(-1);
       const planW = plan?.w ?? weight;
       return {w: planW > 0 ? fmt(planW) : '', r: String(plan?.r || planR || ''), done: false,
-        hintW: fields.w > 0 ? fmt(fields.w) : prev?.w > 0 ? fmt(prev.w) : '', hintR: String(prev?.r || '')};
+        // совет: вес тренера, иначе расчётный, иначе прошлый — он только подсказка, в поле его ставит «Подставить»
+        hintW: fields.w > 0 ? fmt(fields.w) : advice > 0 ? fmt(advice) : prev?.w > 0 ? fmt(prev.w) : '', hintR: String(prev?.r || '')};
     }),
   };
 }
+
+// Лучший ≈1ПМ по упражнению — тот же ряд, что в «Прогрессе»
+const bestOf = (W, name) => groups(W).find(g => !g.arch && sameExerciseName(g.ex, name))?.best;
 
 export function start(data, {w, d, today: date, now}) {
   const W = live(data.workouts), gym = lastGym(W) || 'Зал';
@@ -129,10 +136,10 @@ export function start(data, {w, d, today: date, now}) {
   const day = p.days[d];
   const items = planWorkout(p, {w, d}, W, lastGym(W), {today: date});
   return {...base, title: `Неделя ${w} · ${dayName(p, d)}`, prog: {id: p.id, w, d}, exercises: items.map(({plan, prev, advice, guide, n, ...it}, i) => {
-    void plan; void advice; void guide;
+    void plan; void guide;
     const pl = planAt(day.items[i], w), assigned = day.items[i].w > 0;
     return entry(it, {planS: pl.s, planR: pl.r || it.r, planRaw: pl.raw || `${pl.s}×${pl.r}`, sets: pl.sets,
-      weight: assigned ? it.w : null, hint: hintText({prev}), previous: prev, notes: n});
+      weight: assigned ? it.w : null, hint: hintText({prev}), previous: prev, notes: n, advice, best: bestOf(W, it.ex)});
   })};
 }
 
@@ -146,7 +153,8 @@ export function addExercise(data, {name}) {
   const wt = last ? wtOf(last) : cat?.wt || 'total';
   // как на сайте (D03): новая запись с гантелями — по умолчанию две
   if (!last && wt === 'arm') carried.nd = 2;
-  return entry({ex: name, wt, ...carried, w: last?.w}, {sets: null, planS: last?.s, planR: last?.r, hint: hintText({prev: last}), previous: last});
+  return entry({ex: name, wt, ...carried, w: last?.w}, {sets: null, planS: last?.s, planR: last?.r, hint: hintText({prev: last}), previous: last,
+    best: bestOf(live(data.workouts), name)});
 }
 
 export function exerciseNames(data) {
@@ -232,6 +240,67 @@ export function progress(data) {
   }).sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name, 'ru'));
 }
 
+// «Прогресс» → «Общий»: периоды и счёт те же, что на сайте (overview-ui.js): неделя — календарная,
+// месяц — 30 дней, три месяца — 92 дня до сегодня.
+export function summary(data, {today: date, period}) {
+  const W = live(data.workouts), acts = (data.profile?.acts || []).filter(a => a.date), week = period === 7;
+  const end = week ? calendarWeek(date).to : date, length = week ? 7 : period === 91 ? 92 : 30;
+  const S = periodStats(data.workouts, data.body || [], data.muscles || {}, {}, end, length);
+  const records = W.filter(w => w.date >= S.from && w.date <= end).flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const sum = todayWeek(data.workouts, data.profile || {}, 'all', S.from, end, records, tonOf);
+  const prevFrom = plus(S.from, -length), previous = S.prevWorkouts + acts.filter(a => a.date >= prevFrom && a.date < S.from).length;
+  const step = week ? 1 : 7;
+  const bars = Array.from({length: Math.ceil(length / step)}, (_, i) => {
+    const day = plus(S.from, i * step);
+    return {label: week ? `${WD[at(day).getUTCDay()].toLowerCase()} ${at(day).getUTCDate()}` : dShort(day), value: 0};
+  });
+  for (const w of W) if (w.date >= S.from && w.date <= end) bars[Math.floor((at(w.date) - at(S.from)) / 864e5 / step)].value += tonOf(w) || 0;
+  const year = yearActivity(W, acts, date, tonOf), record = r => ({date: dShort(r.date), name: r.ex, text: prTxt(r)});
+  return {
+    range: week ? weekTitle(S.from) : `${dShort(S.from)} — ${dShort(end)}`,
+    workouts: sum.recap.n, goal: week ? sum.goal || null : null, volume: sum.volume || '—', time: sum.time || '—', records: records.length,
+    previous: previous ? `${week ? 'Прошлая неделя' : 'Прошлый период'}: ${count(previous, 'тренировка', 'тренировки', 'тренировок')}${S.prevTonnage ? `, ${fmtTon(S.prevTonnage)}` : ''}` : null,
+    main: records[0] ? record(records[0]) : null,
+    barsNote: week ? 'тоннаж по дням' : 'тоннаж по неделям', bars,
+    list: records.slice(0, 6).map(record),
+    goals: (data.profile?.goals || []).map(g => {
+      const p = goalProgress(W, g);
+      return {name: g.ex, target: `цель ${fmt(g.w)} кг × ${g.r || 1}`, pct: p.done ? 1 : p.pct || 0, done: p.done, estimate: p.by === 'e1'};
+    }),
+    year: {count: year.count, average: fmt(year.average), best: year.best, streak: streak([...W, ...acts], +data.profile?.wgoal || 3, date),
+      cells: year.cells.map(c => ({x: c.column, y: c.row, level: c.on ? Math.round(c.level * 100) / 100 : 0, on: c.on}))},
+  };
+}
+
+// «Профиль»: анкета только для чтения и итоги дневника — те же поля, что на сайте (profile-ui.js)
+export function profile(data, {today: date}) {
+  const P = data.profile || {}, W = live(data.workouts).map(w => w.date).sort();
+  const B = (data.body || []).filter(m => m.w > 0).sort((a, b) => a.date.localeCompare(b.date));
+  const dots = iso => (iso ? iso.split('-').reverse().join('.') : '');
+  const measure = m => (m ? `${fmt(m.w)} кг · ${dots(m.date)}` : '');
+  const age = P.by ? +date.slice(0, 4) - P.by : null, act = ACTIVITY.find(a => a[0] === +P.act);
+  const rows = [
+    ['Пол', P.sex === 'f' ? 'женский' : P.sex === 'm' ? 'мужской' : ''],
+    ['Возраст', age ? count(age, 'год', 'года', 'лет') : ''],
+    ['Рост', P.h ? `${fmt(P.h)} см` : ''],
+    ['Последний замер веса', measure(B.at(-1))],
+    ['Первый замер в дневнике', measure(B[0])],
+    ['Цель', GOALS[P.goal] || ''],
+    ['Опыт', EXP.find(e => e[0] === P.exp)?.[1] || ''],
+    ['Как тренируюсь', MODES.find(e => e[0] === P.mode)?.[1] || ''],
+    ['Активность', act ? `${act[1]}: ${act[2]}` : ''],
+  ].filter(r => r[1]).map(([name, value]) => ({name, value}));
+  return {
+    since: W.length ? `${count(W.length, 'тренировка', 'тренировки', 'тренировок')} · с ${MONTHS[at(W[0]).getUTCMonth()]} ${W[0].slice(0, 4)}` : 'Тренировок пока нет',
+    filled: P.onb ? `Анкета заполнена ${dots(P.onb)}` : null, rows,
+    weekGoal: +P.wgoal || 3,
+    stats: W.length ? [{name: 'Тренировок', value: String(W.length)}, {name: 'Первая', value: dots(W[0])}, {name: 'Последняя', value: dots(W.at(-1))}] : [],
+    programs: (P.programs || []).map(p => ({name: p.name, value: p.status === 'done' ? 'завершена' : p.status === 'active' ? 'идёт' : 'на паузе'})),
+  };
+}
+export const setWeekGoal = (data, {n}) => change(data, {t: 'prof', p: {wgoal: Math.max(1, Math.min(7, Math.round(n)))}});
+
 // Копия дневника с сайта. Замена целиком — как «Загрузить копию» на сайте (restore).
 export function importBackup(data, {text}) {
   const raw = JSON.parse(text);
@@ -253,9 +322,17 @@ const stamp = now => Number(now || Date.now()).toString(36);
 export function food(data, {date}) {
   const F = data.food || [], t = dayTotals(F, date);
   const ctx = createNutritionContext({getBody: () => data.body || [], getProfile: () => data.profile || {}, today: () => date});
-  const pl = ctx.nutPlan();
+  const pl = ctx.nutPlan(), from = weekStart(date);
+  const weight = num(data.profile?.w) || lastWeight(data, date), trained = live(data.workouts).some(w => w.date === date);
   return {
     date, title: dLong(date),
+    goal: pl.formula ? GOALS[data.profile?.goal] || null : null,
+    calc: pl.formula ? calcNote(pl, +data.profile?.act || 1.375) : null,
+    waterNorm: waterNorm(weight, trained),
+    week: Array.from({length: 7}, (_, i) => {
+      const day = plus(from, i);
+      return {date: day, wd: WD[at(day).getUTCDay()].toLowerCase(), n: at(day).getUTCDate()};
+    }),
     totals: {kcal: r0(t.kcal), p: r0(t.p), f: r0(t.f), c: r0(t.c), count: t.n, unknown: t.u},
     target: pl.formula ? {kcal: r0(pl.target), p: r0(pl.protein), f: r0(pl.fat), c: r0(pl.carbs)} : null,
     water: (data.water || {})[date] || 0,
@@ -268,6 +345,14 @@ export function food(data, {date}) {
       return {key, title, kcal: r0(items.reduce((n, i) => n + i.kcal, 0)), items};
     }),
   };
+}
+
+// «Расчёт: …» под нормой — те же слагаемые, что на сайте (food-ui.js)
+const kc = v => r0(v).toLocaleString('ru-RU');
+function calcNote(pl, act) {
+  const terms = [`Основной обмен ${kc(pl.bmr)} × ${fmt(act)}`];
+  if (pl.delta) terms.push(`с учётом цели ${pl.delta < 0 ? '−' : '+'}${kc(Math.abs(pl.delta))} ккал`);
+  return `Расчёт: ${FORMULAS[pl.formula]}. ${terms.join(', ')}.`;
 }
 
 // Подсказки продуктов: сначала то, что человек уже записывал, потом встроенная база
@@ -328,7 +413,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
 const API = {pull, config, today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
-  food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody};
+  food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {
   const data = {...emptyData(), ...(dataJson ? JSON.parse(dataJson) : {})};
