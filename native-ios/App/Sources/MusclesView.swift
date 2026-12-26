@@ -193,7 +193,8 @@ struct LibraryView: View {
         Page {
             TextField("Найти упражнение", text: $query)
                 .padding(12)
-                .background(Color.field, in: RoundedRectangle(cornerRadius: 8))
+                .background(Color.card, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.line))
                 .autocorrectionDisabled()
             if let list = store.library(query) {
                 if list.groups.isEmpty {
