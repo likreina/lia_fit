@@ -184,7 +184,7 @@ main:focus{outline:none}
   .plaque.rest-now{top:112px;left:270px;gap:0;background:#111;color:#fff;box-shadow:0 0 0 1px light-dark(transparent,#343434)}
   .plaque.rest-now small{color:#bdbdbd;font-size:12px;line-height:15px}
   .plaque.rest-now b{font-size:28px;font-weight:700;line-height:34px;font-variant-numeric:tabular-nums}
-  .plaque.record{top:390px;left:-90px;border:1px solid var(--line);background:var(--card);font-size:13px;line-height:16px;color:var(--mute)}
+  .plaque.record{top:378px;left:-90px;padding-block:10px;border:1px solid var(--line);background:var(--card);font-size:13px;line-height:16px;color:var(--mute)}
   .plaque.record small{color:var(--ok);font-size:11px;font-weight:600;line-height:13px;letter-spacing:.04em;text-transform:uppercase}
   .plaque.record b{color:var(--ink);font-size:15px;font-weight:600;line-height:18px}
 
