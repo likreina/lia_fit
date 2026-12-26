@@ -5026,3 +5026,4 @@ Already have access?
 Try the example
 It already has workouts and results. No sign-in or installation needed.
 No sign-in or installation needed.
+squat 3x10 40; hip thrust 3x12 60 kg
