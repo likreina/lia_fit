@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {wordsToNumbers, parseSet, parseQuick, matchName} from '../../assets/js/quick.js';
+import {wordsToNumbers, parseSet, parseQuick, matchName, matchTranslated} from '../../assets/js/quick.js';
 import {CATALOG} from '../../assets/js/catalog.js';
 
 const mine = ['Присед в Смите глубокий', 'Румынская с гантелями', 'Румынская на 1 ноге', 'Болгарские выпады', 'Ягодичный мост',
@@ -44,4 +44,18 @@ test('несколько упражнений за раз', () => {
 test('непонятое помечается, а не выдумывается', () => {
   const [x] = parseQuick('что-то непонятное', names);
   assert.equal(x.ok, false);
+});
+
+test('переведённое название связывается с упражнением дневника на en и de', () => {
+  const names = ['Присед', 'Присед со штангой', 'Хип-траст', 'Жим гантелей лёжа', 'Мой секретный круг'];
+  const ex = text => parseQuick(text, names).map(x => x.ex);
+  assert.deepEqual(ex('squat 3x10 40; hip thrust 3x12 60 kg'), ['Присед со штангой', 'Хип-траст']);
+  assert.deepEqual(ex('Kniebeuge 3x10 40; Hip Thrust 3x12 60 kg'), ['Присед со штангой', 'Хип-траст']);
+  assert.deepEqual(ex('Bankdrücken mit Kurzhanteln 3x10 20; dumbbell bench press 3x10 20'), ['Жим гантелей лёжа', 'Жим гантелей лёжа']);
+});
+
+test('незнакомое и неоднозначное название остаётся как набрано', () => {
+  assert.equal(parseQuick('zercher carry 3x10 40', ['Присед'])[0].ex, null);
+  assert.equal(matchTranslated('crunch', ['Скручивания', 'Молитва']), null);
+  assert.equal(matchTranslated('squat', ['Присед', 'squat']), 'squat');
 });

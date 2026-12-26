@@ -153,6 +153,7 @@ test.describe('лендинг на других языках', () => {
       const text = () => p.evaluate(() => { const m = document.querySelector('main').cloneNode(true); return m.innerText.replace(/\s+/g, ' ').trim(); });
       await p.goto('/?home');
       await expect(p.locator('html')).toHaveAttribute('lang', lang);
+      await expect(p.locator('h1')).toHaveText(h1); // перевод применился: под нагрузкой одной паузы мало
       await p.waitForTimeout(200);
       const live = await text();
       await p.goto(`/${lang}/`);
@@ -248,6 +249,26 @@ test.describe('лендинг на других языках', () => {
     await p.locator('footer a[hreflang=ru]').click();
     await expect(p.locator('html')).toHaveAttribute('lang', 'ru');
     await c.close();
+  });
+
+  // Регрессия: с русской страницы в английском браузере вход открывался на английском
+  for (const [path, title] of [['/?home', 'Вход в дневник'], ['/de/?home', 'Bei deinem Tagebuch anmelden'], ['/1rm/', 'Вход в дневник'], ['/de/1rm/', 'Bei deinem Tagebuch anmelden']]) {
+    test(`«Войти» с ${path} открывает вход на языке страницы`, async ({browser: b}) => {
+      const c = await b.newContext({locale: 'en-US', storageState: {cookies: [], origins: []}});
+      const p = await c.newPage();
+      await p.goto(path);
+      await p.locator('.nav a[href*="app/?login"]:visible').click();
+      await expect(p.getByRole('heading', {name: title}).first()).toBeVisible();
+      await c.close();
+    });
+  }
+
+  test('выбранный раньше язык важнее языка страницы', async ({page}) => {
+    await page.addInitScript(() => localStorage.setItem('lia_lang', 'de'));
+    await page.goto('/?home');
+    await page.locator('.nav a[href*="app/?login"]:visible').click();
+    await expect(page).toHaveURL(/app\//);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   });
 
   test('ссылка на язык в подвале запоминает выбор и сохраняет ?home', async ({page}) => {

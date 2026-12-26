@@ -120,7 +120,7 @@ test('бренд: знак в меню, в заставке — значок, м
     await page.locator('[data-grp=profile]').click();
     await page.locator('#pfGuide').click();
   } else await page.locator('#railGuide').click();
-  await expect(page.locator('#tab-guide h1').first()).toHaveText('Гид');
+  await expect(page.locator('#tab-guide [aria-level="1"]').first()).toHaveText('Гид');
   await expect(page.locator('#tab-guide img[src*=fox]')).toHaveCount(0);
 });
 

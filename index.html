@@ -119,6 +119,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <ul class="more rv" aria-label="А ещё">
         <li>Анализ мышечной нагрузки</li><li>Техника выполнения</li><li>Экспорт в Excel</li><li>Работает без интернета</li>
       </ul>
+      <p class="tool rv"><a href="1rm/">Калькулятор разового максимума (1ПМ)</a></p>
     </div>
   </section>
 
@@ -221,6 +222,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
     <a href="app/?login">Войти</a>
+    <a href="1rm/">Калькулятор 1ПМ</a>
     <a class="mail" href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="./" hreflang="ru" lang="ru" translate="no" data-lang-link="ru" aria-current="page">Русский</a>
@@ -264,6 +266,10 @@ s.onchange = () => {
 for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
   try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
   if (location.search) a.search = location.search;
+});
+// дневник и пример открываются на языке этой страницы, пока человек не выбрал язык сам
+for (const a of document.querySelectorAll('a[href*="app/"]')) a.addEventListener('click', () => {
+  try { sessionStorage.setItem('page_lang', getLang()); } catch (e) { /* приватный режим */ }
 });
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {

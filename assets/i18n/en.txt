@@ -5027,3 +5027,14 @@ Try the example
 It already has workouts and results. No sign-in or installation needed.
 No sign-in or installation needed.
 squat 3x10 40; hip thrust 3x12 60 kg
+First sign-in
+Create diary
+Create
+There is no diary in the account yet. It will be created from the entries on this device, and you will get a recovery code.
+For now only the diary owner can sign in. A filled-in example diary opens without signing in.
+STREBIVO logo
+Previous photo for alignment
+Exercise technique diagram
+1RM calculator
+How your 1RM changes over time: see the example
+1RM calculator: 60 kg for 8 reps, estimated max 74.5 kg

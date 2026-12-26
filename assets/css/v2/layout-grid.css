@@ -187,14 +187,14 @@ html[data-tab] #appView #main > .band dt::first-letter { text-transform:uppercas
 
 /* «Гид» начинается на той же высоте, что и остальные разделы. */
 @media (max-width:1023px) {
-  #appView #tab-guide #gdtop > h1 { font-size:var(--fs-34); line-height:41px; }
+  #appView #tab-guide #gdtop > .gd-h1 { font-size:var(--fs-34); line-height:41px; }
   #appView #tab-guide #gdtop:has(> .gd-back) { gap:0; margin-block-start:-8px; }
-  #appView #tab-guide #gdtop:has(> .gd-back) > h1 { margin-block-start:-12px; }
+  #appView #tab-guide #gdtop:has(> .gd-back) > .gd-h1 { margin-block-start:-12px; }
 }
 @media (min-width:1024px) {
-  #appView #tab-guide #gdtop > h1 { font-size:var(--gd-fs-32); line-height:44px; }
+  #appView #tab-guide #gdtop > .gd-h1 { font-size:var(--gd-fs-32); line-height:44px; }
   #appView #tab-guide #gdtop:is(div) { padding-block-start:52px; margin-block:0 24px; }
-  #appView #tab-guide #gdtop > h1:is(h1) { margin:0; }
+  #appView #tab-guide #gdtop > .gd-h1:is(div) { margin:0; }
 }
 @media (min-width:1024px) {
   #appView #tab-library #llist > .lcard { padding:var(--grid-pad); }
