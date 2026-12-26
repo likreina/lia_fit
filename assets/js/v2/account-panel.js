@@ -67,7 +67,8 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     $('#acunlock').hidden = step !== 'unlock';
     $('#acon').hidden = step !== 'on';
     $('#acwho').textContent = user ? fill('Вход: {0}', user.email) : '';
-    $('#acout').hidden = !user;
+    // «Мои роли» из «Профиля» закрываются крестиком: «Выйти» там легко нажать вместо отмены
+    $('#acout').hidden = !user || (step === 'roles' && !$('#acv').dataset.entry);
     $('#acnew').hidden = step !== 'on';
     $('#acgo').textContent = tr(first && step === 'move' ? 'Создать дневник' : first && step === 'code' ? 'Создать' : GO[step]);
     $('#acsaved').checked = false;

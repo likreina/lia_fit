@@ -465,7 +465,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   </div>
   <a class="panel gd-pfrow" id="pfGuide" href="#guide"><span>Гид</span><span aria-hidden="true">›</span></a>
   <div class="profile-layout"><div class="pfgrid" id="pf_body"></div><div class="pfgrid">
-  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button> <button type="button" class="ghost" id="profroles" hidden>Мои роли</button> <button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></section>
+  <section class="panel" id="syncPanel"><h3>Данные и синхронизация</h3><p id="syncStatus" role="status"></p><div class="acts"><button type="button" class="primary" id="profacc" hidden>Войти в аккаунт</button><button type="button" class="ghost" id="profroles" hidden>Мои роли</button><button type="button" class="ghost" id="syncSettings">Настройки синхронизации</button></div></section>
   <div class="pfgrid" id="pf_settings"></div></div></div>
 </div></section>
 <section class="band" id="tab-guide" hidden><div class="wrap gd" translate="no">
@@ -669,7 +669,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
     <p class="note">Код состоит из 8 групп по 4 знака. Если его нет, открой «Аккаунт» на устройстве, где вход уже выполнен, и нажми «Новый код восстановления».</p></div>
   <div id="acon"><p class="note">Дневник хранится в аккаунте и синхронизируется сам.</p></div>
   <p class="note flag" id="acmsg" role="alert"></p>
-  <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="acout" class="ghost">Выйти</button><span class="acts"><button type="button" id="acnew" class="quiet">Новый код восстановления</button><button class="primary" type="submit" id="acgo">Войти</button></span></div>
+  <div class="acts" style="margin-top:16px;justify-content:space-between"><button type="button" id="acout" class="ghost">Выйти из аккаунта</button><span class="acts"><button type="button" id="acnew" class="quiet">Новый код восстановления</button><button class="primary" type="submit" id="acgo">Войти</button></span></div>
   <div class="acdemo">
     <p class="acsoon">Скоро откроемся для всех</p>
     <p class="note">Пока регистрация только по приглашению. Пример заполненного дневника открывается без входа.</p>

@@ -164,6 +164,7 @@ test('роли меняются из «Профиля»', async ({page, repo, er
   await page.evaluate(() => { location.hash = 'profile'; });
   await page.locator('#profroles').click();
   await expect(page.locator('#acroles input[value=coach]')).toBeChecked();
+  await expect(page.locator('#acout')).toBeHidden();
   await page.locator('#acroles').getByText('Спортсмен').click();
   await page.locator('#acgo').click();
   await expect(page.locator('#acv')).toBeHidden();

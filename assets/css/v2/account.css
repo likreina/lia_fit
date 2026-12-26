@@ -16,6 +16,7 @@
 #acv .acroles input { flex:0 0 auto; width:20px; height:20px; accent-color:var(--acc); }
 #acv .acroles span { display:grid; gap:4px; }
 #acv .acroles small { color:var(--mute); font-size:var(--fs-13); line-height:20px; }
+#syncPanel .acts { gap:8px; }
 /* не вошёл — на странице только вход */
 html.locked body { visibility:hidden; overflow:hidden; }
 html.locked #acv { visibility:visible; display:flex; z-index:200; }

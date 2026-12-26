@@ -5060,3 +5060,4 @@ This account already exists. Go to sign-in.
 The password is too weak. Make it longer.
 We can’t send an email to this address. Contact the site owner.
 We sent you an email. Open the link in it, then sign in.
+Sign out
