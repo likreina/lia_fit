@@ -4996,6 +4996,19 @@ Wann ist der offizielle Start?
 Bald öffnen wir für alle. Das Tagebuch ist gerade in der Testphase, und du kannst es schon nutzen.
 Bald für alle geöffnet
 Der offizielle Start kommt bald. Bis dahin kannst du das Tagebuch öffnen oder ein Beispiel ansehen.
+1RM-Rechner: Maximalkraft aus Gewicht und Wiederholungen – STREBIVO
+Gib Arbeitsgewicht und Wiederholungen ein: Der Rechner schätzt dein 1RM nach Brzycki und die Gewichte für 1–10 Wiederholungen. Kostenlos, ohne Anmeldung.
+1RM-Rechner (Einer-Maximum)
+Gib das Gewicht deines Satzes und die Zahl der Wiederholungen ein.
+Geschätztes Maximum, kg
+Gib ein Gewicht über null und bis 1000 kg sowie 1 bis 10 Wiederholungen ein.
+Gewichte für andere Wiederholungszahlen
+Brzycki-Formel: Gewicht × 36 / (37 − Wiederholungen). Dieselbe wie im STREBIVO-Tagebuch.
+Es zählen Sätze bis 10 Wiederholungen: Bei längeren Sätzen überschätzen Formeln das Maximum deutlich.
+Das ist eine Schätzung, kein gemessenes Maximum. Teste schwere Gewichte nur mit Sicherung.
+Nicht mehr von Hand rechnen
+Trag deine Sätze ein: Das Tagebuch schätzt das Maximum je Übung und zeigt, wie es wächst.
+Startseite
 In deinem Programm
 Stimme einen Ersatz mit Arzt oder Coach ab.
 Ersatzübungen
