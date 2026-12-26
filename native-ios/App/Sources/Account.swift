@@ -9,7 +9,7 @@ protocol Vault {
 }
 
 /// Вход по почте и паролю, как на сайте (assets/js/account/auth.js). Регистрации нет.
-/// После входа дневник скачивается из аккаунта; записанное в приложении туда не отправляется.
+/// После входа дневник скачивается из аккаунта, а записанное в приложении отправляется туда.
 @Observable
 final class Account {
     struct Session: Codable, Equatable {
@@ -65,23 +65,52 @@ final class Account {
     struct Diary { let user: String; let row: [String: Any]? }
     struct Expired: Error {}
 
-    /// Открытая часть дневника из аккаунта (колонка data; личное в secret приложение не читает).
-    /// Только чтение: в аккаунт приложение ничего не пишет.
+    /// Открытая часть дневника из аккаунта (колонка data; личное в secret приложение не читает и не меняет).
     @MainActor
     func diary() async throws -> Diary {
-        guard var session = vault.load(), let config else { throw Expired() }
-        if session.user == nil || (session.until ?? 0) - Date.now.timeIntervalSince1970 < 60 {
-            session = try await refresh(session)
-        }
-        guard let user = session.user,
-              let url = URL(string: "\(config.url)/rest/v1/diaries?user_id=eq.\(user)&space=eq.main&select=data,ver") else { throw URLError(.badURL) }
-        var request = URLRequest(url: url)
-        request.setValue(config.key, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(session.access)", forHTTPHeaderField: "Authorization")
+        let (session, user) = try await current()
+        guard let request = diaryRequest(session, user: user, query: "select=data,ver") else { throw URLError(.badURL) }
         let (data, response) = try await transport(request)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw URLError(.badServerResponse) }
         return Diary(user: user, row: rows.first)
+    }
+
+    /// Записывает открытую часть поверх той версии, которую читали, как сайт (cloud-diary.js).
+    /// false — версия уже другая, надо скачать заново. Новую строку приложение не создаёт: ключ дневника есть только на сайте.
+    @MainActor
+    func upload(_ diary: Any, over ver: Int, user expected: String) async throws -> Bool {
+        let (session, user) = try await current()
+        // пока шла загрузка, могли войти под другой учётной записью
+        guard user == expected else { throw Expired() }
+        guard var request = diaryRequest(session, user: user, query: "ver=eq.\(ver)&select=ver") else { throw URLError(.badURL) }
+        request.httpMethod = "PATCH"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("return=representation", forHTTPHeaderField: "Prefer")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["data": diary])
+        let (data, response) = try await transport(request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
+              let rows = try JSONSerialization.jsonObject(with: data) as? [Any] else { throw URLError(.badServerResponse) }
+        return !rows.isEmpty
+    }
+
+    /// Действующий сеанс: просроченный обновляется.
+    @MainActor
+    private func current() async throws -> (Session, String) {
+        guard var session = vault.load(), config != nil else { throw Expired() }
+        if session.user == nil || (session.until ?? 0) - Date.now.timeIntervalSince1970 < 60 {
+            session = try await refresh(session)
+        }
+        guard let user = session.user else { throw URLError(.badServerResponse) }
+        return (session, user)
+    }
+
+    private func diaryRequest(_ session: Session, user: String, query: String) -> URLRequest? {
+        guard let config, let url = URL(string: "\(config.url)/rest/v1/diaries?user_id=eq.\(user)&space=eq.main&\(query)") else { return nil }
+        var request = URLRequest(url: url)
+        request.setValue(config.key, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(session.access)", forHTTPHeaderField: "Authorization")
+        return request
     }
 
     @MainActor

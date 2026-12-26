@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(Account.self) private var account
     @State private var importing = false
     @State private var confirming = false
+    @State private var returning = false
     @State private var backup: URL?
 
     var body: some View {
@@ -33,9 +34,12 @@ struct SettingsView: View {
                     if let note = store.syncNote {
                         Text(note).font(.inter(13)).foregroundStyle(Color.mute)
                     }
-                    Text("Записанное в приложении в аккаунт пока не отправляется.")
+                    Text("Записанное в приложении отправляется в аккаунт. Имя, цикл, здоровье и БАДы приложение не читает и не меняет.")
                         .font(.inter(13)).foregroundStyle(Color.mute)
-                    Button("Обновить из аккаунта") { Task { await store.sync(account) } }.buttonStyle(SecondaryButton())
+                    if store.copyLoaded {
+                        Button("Вернуться к дневнику из аккаунта") { returning = true }.buttonStyle(SecondaryButton())
+                    }
+                    Button("Синхронизировать") { Task { await store.sync(account) } }.buttonStyle(SecondaryButton())
                         .disabled(store.isDemo)
                     Button("Выйти") { account.signOut() }.buttonStyle(SecondaryButton())
                 }
@@ -45,7 +49,11 @@ struct SettingsView: View {
             .navigationTitle("Настройки")
             .navigationBarTitleDisplayMode(.inline)
             .onDisappear { backup = nil }
-            .confirmationDialog("Копия заменит дневник в приложении целиком", isPresented: $confirming, titleVisibility: .visible) {
+            .confirmationDialog("Убрать копию и всё записанное после неё?", isPresented: $returning, titleVisibility: .visible) {
+                Button("Вернуться к аккаунту", role: .destructive) { Task { await store.backToAccount(account) } }
+                Button("Отмена", role: .cancel) {}
+            }
+            .confirmationDialog("Копия заменит дневник в приложении. В аккаунт после этого ничего не уходит", isPresented: $confirming, titleVisibility: .visible) {
                 Button("Выбрать файл") { importing = true }
                 Button("Отмена", role: .cancel) {}
             }

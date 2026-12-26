@@ -25,7 +25,7 @@ struct ProfileView: View {
                     Card {
                         Text("Данные и синхронизация").font(.inter(17, .semibold))
                         Text(account.email ?? "").font(.inter(14))
-                        Text(store.syncNote ?? "Записанное в приложении в аккаунт пока не отправляется.")
+                        Text(store.syncNote ?? "Записанное в приложении отправляется в аккаунт.")
                             .font(.inter(13)).foregroundStyle(Color.mute)
                         NavigationLink(value: "settings") { Text("Настройки и копия дневника") }.buttonStyle(SecondaryButton())
                     }

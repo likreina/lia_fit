@@ -161,3 +161,19 @@ test('iPhone: «Общий» прогресс и «Профиль» считаю
   assert.equal(day.week.length, 7);
   assert.equal(day.week[0].wd, 'пн');
 });
+
+test('iPhone: в аккаунт уходят только записи приложения, копия и личное не уходят', async () => {
+  const call = await core();
+  const {data} = call('demo', null, {today: '2026-12-25'});
+  const row = {data: {...data, profile: {...data.profile}}, ver: 3};
+  delete row.data.profile.vault;
+  const added = call('addBody', data, {date: '2026-12-25', w: '61,4', now: 1800000000000});
+  const out = call('push', added.data, {row, ops: added.ops});
+  assert.equal(out.blocked, false);
+  assert.equal(out.send.body.length, data.body.length + 1);
+  assert.equal(out.send.workouts.length, data.workouts.length);
+  assert.ok(!('vault' in out.send.profile) && !('local' in out.send));
+  assert.equal(call('push', data, {row, ops: []}).send, null);
+  const copy = call('importBackup', null, {text: call('exportBackup', data).text});
+  assert.deepEqual(call('push', copy.data, {row, ops: [...copy.ops, ...added.ops]}), {send: null, blocked: true});
+});

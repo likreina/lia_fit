@@ -1,7 +1,7 @@
 // Мост к расчётам сайта для приложения iPhone. Интерфейс там свой (SwiftUI), а формулы — те же самые модули:
 // второй реализации расчётов нет (AGENTS.md). Все входы и выходы — строки JSON, DOM и сети здесь нет.
 import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf, prsOf, prTxt, plural, workoutTon} from '../../assets/js/core.js';
-import {fromRow} from '../../assets/js/account/diary-split.js';
+import {fromRow, toRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
 import {weekStart, fmtTon} from '../../assets/js/muscles.js';
 import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults} from '../../assets/js/program.js';
@@ -215,6 +215,15 @@ export function pull(data, {row, ops = []}) {
   return {data: next, workouts: live(next.workouts).length};
 }
 
+// Отправка в аккаунт: записи приложения ложатся поверх только что скачанной открытой части; личное (secret)
+// и ключ приложение не читает и не меняет. Уходят только отдельные записи — замена дневника копией не уходит.
+const SENDABLE = new Set(['up', 'del', 'fup', 'fdel', 'wat', 'bup', 'bdel', 'prof', 'program-complete']);
+export function push(data, {row, ops = []}) {
+  if (!ops.length) return {send: null, blocked: false};
+  if (ops.some(o => !SENDABLE.has(o.t))) return {send: null, blocked: true};
+  return {send: toRow(pull(data, {row, ops}).data).data, blocked: false};
+}
+
 // Строка на основное упражнение; цифры — из ряда сопоставимости последней записи (CALCULATIONS.md, раздел 3)
 export function progress(data) {
   return groups(live(data.workouts)).filter(g => !g.arch).map(g => {
@@ -412,7 +421,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, config, today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, exerciseNames, finish, journal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

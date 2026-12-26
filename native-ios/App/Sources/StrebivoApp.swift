@@ -78,6 +78,9 @@ struct StrebivoApp: App {
                     .onChange(of: phase) { _, now in
                         if now == .active && firstLaunch { Task { await store.sync(account) } }
                     }
+                    .onChange(of: store.changes) {
+                        if firstLaunch { Task { await store.sync(account) } }
+                    }
                     .tint(.action)
                     .fullScreenCover(isPresented: $workout) { WorkoutView(shown: $workout) }
                     .fullScreenCover(isPresented: $welcome) { WelcomeView(shown: $welcome) }

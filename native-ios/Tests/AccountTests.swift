@@ -59,10 +59,21 @@ final class AccountTests: XCTestCase {
         let rows = try JSONSerialization.data(withJSONObject: [["data": remote, "ver": 3]])
         let vault = MemoryVault()
         var methods: [String] = []
+        var patched: [URLRequest] = []
+        var stored = rows
+        var conflicts = 1
         let account = Account(vault: vault, transport: { request in
             methods.append(request.httpMethod ?? "")
             let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
-            if request.url!.path.contains("diaries") { return (rows, response) }
+            if request.httpMethod == "PATCH" {
+                patched.append(request)
+                // первый раз версию успели сменить на сайте: ничего не записано
+                if conflicts > 0 { conflicts -= 1; return (Data("[]".utf8), response) }
+                let body = try JSONSerialization.jsonObject(with: request.httpBody!) as! [String: Any]
+                stored = try JSONSerialization.data(withJSONObject: [["data": body["data"]!, "ver": 4]])
+                return (Data(#"[{"ver":4}]"#.utf8), response)
+            }
+            if request.url!.path.contains("diaries") { return (stored, response) }
             return (Data(#"{"access_token":"a","refresh_token":"r","expires_in":3600,"user":{"id":"u1","email":"test@example.com"}}"#.utf8), response)
         })
         _ = await account.signIn(email: "test@example.com", password: "p", captcha: nil)
@@ -76,6 +87,11 @@ final class AccountTests: XCTestCase {
         let count = store.journal.count
         await store.sync(account)
         XCTAssertEqual(Store(folder: folder).journal.count, count)
-        XCTAssertEqual(methods, ["POST", "GET", "GET"], "в аккаунт ничего не пишется")
+        XCTAssertEqual(methods, ["POST", "GET", "PATCH", "GET", "PATCH", "GET"], "отправка повторяется после конфликта и один раз")
+        let last = try XCTUnwrap(patched.last)
+        XCTAssertTrue(last.url?.query?.contains("ver=eq.3") == true, "только поверх прочитанной версии")
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(last.httpBody)) as? [String: Any])
+        XCTAssertEqual(Array(body.keys), ["data"], "личное и ключ не трогаются")
+        XCTAssertNil(((body["data"] as? [String: Any])?["profile"] as? [String: Any])?["vault"])
     }
 }

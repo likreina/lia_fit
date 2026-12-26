@@ -17,8 +17,14 @@ final class Store {
     var foodDate = Store.day() { didSet { refresh() } }
     var session: Session? { didSet { saveDraft() } }
     var error: String?
-    /// Чем закончилась последняя загрузка из аккаунта — показывается в «Настройках»
+    /// Чем закончился последний обмен с аккаунтом — показывается в «Настройках» и «Профиле»
     private(set) var syncNote: String?
+    /// Растёт с каждой новой записью: по нему приложение запускает отправку в аккаунт
+    private(set) var changes = 0
+    /// Загружена копия: пока не вернулись к дневнику из аккаунта, туда ничего не уходит
+    private(set) var copyLoaded = false
+    @ObservationIgnored private var syncing = false
+    @ObservationIgnored private var again = false
     /// Пример на выдуманных данных: ничего не записывается на телефон.
     private(set) var isDemo = false
 
@@ -30,7 +36,7 @@ final class Store {
     private var draftFile: URL { folder.appending(path: "workout-draft.json") }
     private var pendingFile: URL { folder.appending(path: "pending.json") }
 
-    /// Изменения, сделанные в приложении: в аккаунт они не уходят, поэтому повторяются поверх каждой загрузки.
+    /// Изменения, сделанные в приложении и ещё не отправленные: повторяются поверх каждой загрузки из аккаунта.
     private struct Pending { var user: String?; var ops: [Any] }
 
     private func pending() -> Pending {
@@ -50,38 +56,84 @@ final class Store {
         var next = pending()
         next.ops += ops
         try save(next)
+        changes += 1
     }
 
-    /// Скачивает дневник из аккаунта. Прежний файл остаётся в data.previous.json.
+    /// Скачивает дневник из аккаунта и отправляет туда записанное в приложении. Прежний файл остаётся в data.previous.json.
     @MainActor
     func sync(_ account: Account) async {
         if isDemo { return }
+        // второй запрос во время обмена не теряется, а выполняется следом
+        if syncing { again = true; return }
+        syncing = true
+        defer { syncing = false }
+        repeat {
+            again = false
+            await exchange(account)
+        } while again
+    }
+
+    /// Забыть загруженную копию и записи после неё и вернуться к дневнику из аккаунта.
+    @MainActor
+    func backToAccount(_ account: Account) async {
+        attempt { _ in try save(Pending(user: pending().user, ops: [])) }
+        await sync(account)
+    }
+
+    @MainActor
+    private func exchange(_ account: Account) async {
         do {
-            let diary = try await account.diary()
-            if isDemo { return }
-            guard let row = diary.row else {
-                syncNote = "В этом аккаунте дневника пока нет."
+            // три попытки: дневник могли изменить на сайте, пока шла отправка
+            for _ in 0..<3 {
+                let diary = try await account.diary()
+                if isDemo { return }
+                var queue = pending()
+                // чужие записи в другую учётную запись не переносятся
+                if queue.user != nil && queue.user != diary.user { queue.ops = [] }
+                queue.user = diary.user
+                try save(queue)
+                guard let row = diary.row, let ver = row["ver"] as? Int else {
+                    syncNote = "В этом аккаунте дневника пока нет: записи остаются на телефоне, пока дневник не перенесён в аккаунт на сайте."
+                    return
+                }
+                guard let core else { return }
+                let answer = try core.raw("push", data: data, args: ["row": row, "ops": queue.ops])
+                let out = try JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: Any] ?? [:]
+                copyLoaded = out["blocked"] as? Bool ?? false
+                var remote = row
+                var sent = 0
+                if let body = out["send"], !(body is NSNull) {
+                    // открытая часть, какой она была до отправки, — на случай ошибки
+                    if let before = row["data"] {
+                        try JSONSerialization.data(withJSONObject: before)
+                            .write(to: folder.appending(path: "data.account-before.json"), options: .atomic)
+                    }
+                    guard try await account.upload(body, over: ver, user: diary.user) else { continue }
+                    remote["data"] = body
+                    sent = queue.ops.count
+                }
+                // пока шла отправка, могли записать ещё: из очереди уходит только отправленное
+                var rest = pending()
+                rest.ops.removeFirst(min(sent, rest.ops.count))
+                try save(rest)
+                let next = try core.change("pull", data: data, args: ["row": remote, "ops": rest.ops]).data
+                if next != data {
+                    if FileManager.default.fileExists(atPath: dataFile.path) {
+                        try data.write(to: folder.appending(path: "data.previous.json"), atomically: true, encoding: .utf8)
+                    }
+                    try write(next)
+                    refresh()
+                }
+                let time = Date.now.formatted(.dateTime.hour().minute())
+                syncNote = copyLoaded ? "Загружена копия: в аккаунт ничего не отправляется."
+                    : sent > 0 ? "Записи отправлены в аккаунт в \(time)." : "Дневник совпадает с аккаунтом, \(time)."
                 return
             }
-            guard let core else { return }
-            var queue = pending()
-            // чужие записи в другую учётную запись не переносятся
-            if queue.user != nil && queue.user != diary.user { queue.ops = [] }
-            queue.user = diary.user
-            let next = try core.change("pull", data: data, args: ["row": row, "ops": queue.ops]).data
-            if next != data {
-                if FileManager.default.fileExists(atPath: dataFile.path) {
-                    try data.write(to: folder.appending(path: "data.previous.json"), atomically: true, encoding: .utf8)
-                }
-                try write(next)
-                refresh()
-            }
-            try save(queue)
-            syncNote = "Дневник из аккаунта загружен в \(Date.now.formatted(.dateTime.hour().minute()))."
+            syncNote = "Дневник в аккаунте всё время меняется. Записи остались на телефоне, отправлю позже."
         } catch is Account.Expired {
             syncNote = nil
         } catch {
-            syncNote = "Не получилось скачать дневник из аккаунта. Проверь интернет и попробуй ещё раз."
+            syncNote = "Нет связи с аккаунтом. Записи остались на телефоне и уйдут позже."
         }
     }
 
