@@ -5000,4 +5000,4 @@ Erste Anmeldung
 Tagebuch anlegen
 Anlegen
 Im Konto gibt es noch kein Tagebuch. Es wird aus den Einträgen auf diesem Gerät angelegt, und du bekommst einen Wiederherstellungscode.
-Beispieltagebuch ansehen
+Vorerst kann sich nur anmelden, wem das Tagebuch gehört. Ein ausgefülltes Beispieltagebuch öffnet sich ohne Anmeldung.

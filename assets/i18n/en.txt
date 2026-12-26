@@ -5000,4 +5000,4 @@ First sign-in
 Create diary
 Create
 There is no diary in the account yet. It will be created from the entries on this device, and you will get a recovery code.
-See an example diary
+For now only the diary owner can sign in. A filled-in example diary opens without signing in.

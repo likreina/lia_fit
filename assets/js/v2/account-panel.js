@@ -167,8 +167,6 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     const direct = $('#profacc');
     direct.hidden = false; direct.onclick = open;
     if (on) direct.textContent = tr('Аккаунт');
-    // ссылка «Войти» снаружи приложения: app/?login
-    if (!locked && !on && new URLSearchParams(location.search).has('login')) queueMicrotask(open);
     if (on) $('#accopen').textContent = tr('Аккаунт');
     // без ключа GitHub переносить нечего: это просто вход
     else if (!getPersistence().token) $('#accopen').textContent = tr('Войти в аккаунт');

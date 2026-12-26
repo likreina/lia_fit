@@ -18,7 +18,9 @@ export default defineConfig({
     trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
-    storageState: {cookies: [], origins: [{origin: `http://localhost:${port}`, localStorage: [{name: 'lia_account', value: session}]}]},
+    // оба адреса: два теста открывают сайт и по 127.0.0.1; тестовая сборка /test/ держит ключи с приставкой
+    storageState: {cookies: [], origins: ['localhost', '127.0.0.1'].map(host => ({origin: `http://${host}:${port}`,
+      localStorage: ['lia_account', 't:lia_account', 'tb:lia_account'].map(name => ({name, value: session}))}))},
     locale: 'ru-RU',
     timezoneId: 'Europe/Moscow',
     // сервис-воркер мешает подмене GitHub API; офлайн-режим проверяется отдельным тестом
