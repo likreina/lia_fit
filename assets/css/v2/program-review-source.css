@@ -50,3 +50,8 @@
   #pgv .ux09-review-grid .ux09-source-pane { margin-block-start:14px; }
   #pgv .ux09-review-grid.ux09-has-source .pgsrc { min-width:124px; }
 }
+/* Рядом с исходным текстом три недели плана видны без прокрутки вбок. */
+@media (min-width:1200px) {
+  #pgv > .pgdlg { width:100%; max-width:1200px; }
+  #pgv .pgday .pgt input.pg_ex { min-width:240px; }
+}
