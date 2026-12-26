@@ -1,13 +1,14 @@
 // Анкета: заполняется при первом входе (и правится из меню) — исходные данные,
 // от которых дальше считаются изменения. Имя хранится только на устройстве:
 // data.json в репозитории открыт всем.
+import {EXP} from './session.js';
 import {esc, fmt, num} from './core.js';
 import {ACTIVITY, GOALS} from './nutrition.js';
 import {touchLocal} from './vault.js';
 import {tr} from './i18n.js';
 import {profileIssue} from './profile-check.js';
 import {getDiaryMode,setDiaryMode,modeControl,modeLabels} from './diary-mode.js';
-import {changesForSport,sportSettings,EXP,MODES} from './sport-settings.js';
+import {changesForSport,sportSettings,MODES} from './sport-settings.js';
 import {SPORTS_PICK as SPORTS, mySports, sportOf} from './session.js';
 
 let C = null, shown = false, initial=null, sportDraft=new Map();
