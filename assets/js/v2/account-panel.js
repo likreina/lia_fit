@@ -5,6 +5,8 @@ import {createCloudDiary} from '../account/cloud-diary.js';
 import {createRoles, ROLES} from '../account/roles.js';
 import {createCommunity} from '../account/community.js';
 import {createCommunityPanel} from './community-panel.js';
+import {createFeed} from '../account/feed.js';
+import {createCommunityFeed} from './community-feed.js';
 import {createDiaryAccount, DK} from '../account/diary-account.js';
 import {explain, captchaGate} from '../admin/login.js';
 import {reconcile, seal, localStamp} from '../vault.js';
@@ -28,11 +30,12 @@ const SIGNUP = {
 
 export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, getPersistence, getState, available, space, github, reload = () => location.reload()}) {
   const enabled = available && !!SUPABASE.url;
-  let auth = null, account = null, roles = null, community = null;
+  let auth = null, account = null, roles = null, community = null, feed = null;
   if (enabled) {
     auth = createAuth({...SUPABASE, fetch: (...a) => fetch(...a), storage: localStorage});
     roles = createRoles({...SUPABASE, fetch: (...a) => fetch(...a), auth, space});
     community = createCommunity({...SUPABASE, fetch: (...a) => fetch(...a), auth, space});
+    feed = createFeed({...SUPABASE, fetch: (...a) => fetch(...a), auth, space});
     account = createDiaryAccount({auth, storage: localStorage, cloud: createCloudDiary({...SUPABASE, fetch: (...a) => fetch(...a), auth, space})});
   }
   const on = enabled && account.on();
@@ -238,11 +241,14 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     mine.onclick = openRoles;
     const card = $('#profcom');
     createCommunityPanel({query: $, tr, openOv, closeOv, community, roles}).bind(card);
+    const social = $('#profsoc');
+    createCommunityFeed({query: $, tr, openOv, closeOv, feed, community, getWorkouts: () => getState().workouts}).bind(social);
     // кнопки только там, где таблицы есть в базе: без них они вели бы в ошибку.
     // В базу спрашиваем, только когда аккаунтом уже пользуются на этом устройстве
     if (auth.user() && (on || ls.get('lia_roles'))) {
       roles.load().then(() => { mine.hidden = false; }).catch(() => {});
       community.load().then(() => { card.hidden = false; }).catch(() => {});
+      feed.following().then(() => { social.hidden = false; }).catch(() => {});
     }
     if (on) $('#accopen').textContent = tr('Аккаунт');
     // без ключа GitHub переносить нечего: это просто вход
