@@ -35,6 +35,27 @@ const escape=value=>String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
       const usable=await page.locator('.shot').evaluate(img=>img.complete&&img.naturalWidth>0);
       if(!usable)throw new Error('Missing demo screenshot '+lang);
       await page.screenshot({path:`assets/img/og${sub}.jpg`,type:'jpeg',quality:84});
+      // Карточка калькулятора: пример расчёта берём с самой страницы.
+      await page.goto(origin+'/'+(lang==='ru'?'':lang+'/')+'1rm/');
+      const title=escape(await page.locator('h1').textContent());
+      const [w,r]=await Promise.all([page.locator('#w').inputValue(),page.locator('#r').inputValue()]);
+      const max=escape(await page.locator('#orm').textContent());
+      const [wl,rl]=(await page.locator('#calc label').allTextContents()).map(x=>escape(x.trim()));
+      const out=escape(await page.locator('.calc-out p').first().textContent());
+      await page.setContent(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
+        <link rel="stylesheet" href="${origin}/assets/css/inter.css">
+        <style>
+        *{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#f7f7f7;color:#161616;font-family:Inter,sans-serif;padding:62px;display:flex;flex-direction:column;justify-content:center}
+        .brand{display:flex;gap:14px;align-items:center;font-size:24px;font-weight:700}
+        h1{font-size:50px;letter-spacing:-.03em;line-height:1.08;margin:36px 0 40px;max-width:1000px}
+        .row{display:flex;gap:20px}.box{background:#fff;border-radius:16px;padding:24px 30px;min-width:220px}
+        .box span{display:block;font-size:22px;color:#505050}.box b{display:block;font-size:76px;line-height:1.15}
+        .res{background:#161616;color:#fff;min-width:420px}.res span{color:#cfcfcf}
+        </style></head><body><div class="brand"><img width="48" height="48" alt="" src="${origin}/assets/icons/icon.svg">STREBIVO</div>
+        <h1>${title}</h1><div class="row"><div class="box"><span>${wl}</span><b>${escape(w)}</b></div><div class="box"><span>${rl}</span><b>${escape(r)}</b></div>
+        <div class="box res"><span>${out}</span><b>${max}</b></div></div></body></html>`);
+      await page.evaluate(()=>document.fonts.ready);
+      await page.screenshot({path:`assets/img/og-1rm${sub}.jpg`,type:'jpeg',quality:84});
     }
   } finally {
     await browser?.close();

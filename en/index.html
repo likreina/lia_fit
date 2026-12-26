@@ -56,7 +56,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <a href="#faq">FAQ</a>
       <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
     </div>
-    <a class="btn ghost" href="../app/"><span class="d">Open the diary</span><span class="m">Open</span></a>
+    <a class="btn ghost" href="../app/?login">Sign in</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"></path></svg></button>
   </nav>
 
@@ -66,9 +66,9 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h1>Workout and nutrition log</h1>
       <p class="lead">Workout log: training weights, personal records, nutrition and body measurements.</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Open the diary</a>
-        <a class="btn ghost" href="../app/?demo">View the demo</a>
+        <a class="btn primary" href="../app/?demo">View the demo</a>
       </div>
+      <p class="have">Already have access? <a href="../app/?login">Sign in</a></p>
       <ul class="bens"><li>Strength, running and other sports</li><li>On any device</li><li>Nothing to install</li></ul>
     </div>
     <div class="shots">
@@ -112,6 +112,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <ul class="more rv" aria-label="And also">
         <li>Muscle load analysis</li><li>Exercise library with technique descriptions</li><li>Export to Excel</li><li>The diary works offline</li>
       </ul>
+      <p class="tool rv"><a href="1rm/">One-rep max (1RM) calculator</a></p>
     </div>
   </section>
 
@@ -177,7 +178,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="h-h" class="rv">How to start</h2>
       <ol class="steps">
-        <li class="rv"><h3>Open the diary</h3><p><span class="d">On your phone or computer. No installation needed.</span><span class="m">No installation needed. On iPhone: “Share” → “Add to Home Screen”.</span></p></li>
+        <li class="rv"><h3>Try the example</h3><p><span class="d">It already has workouts and results. No sign-in or installation needed.</span><span class="m">No sign-in or installation needed.</span></p></li>
         <li class="rv"><h3>Log your first workout</h3><p><span class="d">Have a program from your coach? Upload it and check the exercises.</span><span class="m">Got a program from a coach? Upload it.</span></p></li>
         <li class="rv"><h3>See your progress</h3><p><span class="d">Once there are comparable workouts, you’ll see the changes.</span><span class="m">You’ll see changes once there are comparable workouts.</span></p></li>
       </ol>
@@ -188,12 +189,12 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="q-h" class="rv">FAQ</h2>
       <div class="qa rv">
-      <details open=""><summary>When is the official release?</summary><p>We’re opening to everyone soon. The diary is in testing now, and you can already use it.</p></details>
+      <details open=""><summary>When is the official release?</summary><p>We’re opening to everyone soon. The diary is in testing now, and you can try the example without signing in.</p></details>
       <details><summary>Is it free?</summary><p>Yes. During testing all features are free, and there are no ads.</p></details>
       <details><summary>Do I need to install anything?</summary><p>No, the diary works in the browser. On iPhone open it in Safari, tap “Share” → “Add to Home Screen”, and it will open like an app.</p></details>
       <details><summary>How is progress calculated?</summary><p>We compare results within one exercise variation. For 1–10 reps we can estimate your one-rep max. For longer sets we compare the weight at the same number of reps. Without weight we count reps; in holds, time.</p></details>
       <details><summary>Where is my data stored?</summary><p>Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.</p></details>
-      <details><summary>Do I need an account?</summary><p>To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile.</p></details>
+      <details><summary>Do I need an account?</summary><p>Not for the example. Your own diary opens after you sign in. We’re not creating new accounts during testing.</p></details>
       </div>
     </div>
   </section>
@@ -201,11 +202,11 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Opening to everyone soon</h2>
-      <p>The official release is coming soon. Until then, open the diary or see an example.</p>
+      <p>The official release is coming soon. Until then, try the example: you can edit its entries.</p>
       <div class="cta">
-        <a class="btn primary" href="../app/">Open the diary</a>
-        <a class="btn ghost" href="../app/?demo">View the demo</a>
+        <a class="btn primary" href="../app/?demo">View the demo</a>
       </div>
+      <p class="have">Already have access? <a href="../app/?login">Sign in</a></p>
     </div>
   </section>
 </main>
@@ -213,7 +214,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
-    <a href="../app/">Diary</a>
+    <a href="../app/?login">Sign in</a>
+    <a href="1rm/">1RM calculator</a>
     <a class="mail" href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="../" hreflang="ru" lang="ru" translate="no" data-lang-link="ru">Русский</a>
@@ -257,6 +259,10 @@ s.onchange = () => {
 for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
   try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
   if (location.search) a.search = location.search;
+});
+// дневник и пример открываются на языке этой страницы, пока человек не выбрал язык сам
+for (const a of document.querySelectorAll('a[href*="app/"]')) a.addEventListener('click', () => {
+  try { sessionStorage.setItem('page_lang', getLang()); } catch (e) { /* приватный режим */ }
 });
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {

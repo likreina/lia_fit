@@ -25,7 +25,8 @@ let lang = 'ru', D = null, C = null, RE = [], WORDS = [], NODOT = {}, obs = null
 
 export function pickLang() {
   let l = null;
-  try { l = localStorage.getItem('lia_lang'); } catch (e) { /* приватный режим */ }
+  // выбор человека, затем язык страницы сайта, с которой он пришёл в этой вкладке
+  try { l = localStorage.getItem('lia_lang') || sessionStorage.getItem('page_lang'); } catch (e) { /* приватный режим */ }
   if (l && LANGS.some(x => x[0] === l)) return l;
   for (const n of navigator.languages || [navigator.language || 'ru']) {
     const k = String(n).toLowerCase().slice(0, 2);

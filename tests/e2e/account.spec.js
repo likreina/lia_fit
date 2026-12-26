@@ -1,6 +1,9 @@
 import {test, expect, withToken} from './fixtures.js';
 
 // Вход и перенос дневника в аккаунт: Supabase и Turnstile подменены, адреса и пароль выдуманные.
+// здесь сеанса нет: проверяется сам вход
+test.use({storageState: {cookies: [], origins: []}});
+
 async function supabase(page) {
   const db = {row: null, down: false};
   await page.route('https://challenges.cloudflare.com/**', r => r.abort());
@@ -26,8 +29,7 @@ async function supabase(page) {
 // «Синхронизация»: статус в шапке после успешного сохранения скрыт, вход — из «Профиля»
 const openSync = page => page.evaluate(() => { location.hash = 'profile?sync'; });
 async function signIn(page) {
-  await openSync(page);
-  await page.locator('#accopen').click();
+  await expect(page.locator('#acvt')).toHaveText('Вход в дневник');
   await page.locator('#acmail').fill('owner@example.com');
   await page.locator('#acpass').fill('not-a-real-password');
   await page.locator('#acshow').check();
@@ -39,7 +41,12 @@ test('перенос: код восстановления, дневник в б�
   const db = await supabase(page);
   await withToken(page);
   await page.goto('/app/');
-  await expect(page.locator('#st')).toContainText('Сохранено');
+  // до входа виден только экран входа: ни дневника, ни меню
+  await expect(page.locator('html')).toHaveClass(/locked/);
+  await expect(page.locator('#st')).toBeHidden();
+  await expect(page.locator('#acv .x')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#acmail')).toBeVisible();
   const workouts = repo.data.workouts.length;
   await signIn(page);
   await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
@@ -67,7 +74,7 @@ test('перенос: код восстановления, дневник в б�
   expect(repo.puts.length).toBe(puts);
 
   // новое устройство: почта, пароль и код, без ключа GitHub
-  const other = await browser.newContext({...test.info().project.use});
+  const other = await browser.newContext({...test.info().project.use, storageState: {cookies: [], origins: []}});
   const second = await other.newPage();
   const db2 = await supabase(second);
   db2.row = db.row;
@@ -83,27 +90,31 @@ test('перенос: код восстановления, дневник в б�
   await other.close();
 });
 
-test('без переноса приложение синхронизируется через GitHub как раньше', async ({page, repo, errors}) => {
+test('с ключом GitHub до входа тоже экран входа; после выхода дневник снова закрыт', async ({page, repo, errors}) => {
   await supabase(page);
   await withToken(page);
   await page.goto('/app/');
+  await signIn(page);
+  await expect(page.locator('#acgo')).toHaveText('Перенести дневник');
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/locked/);
   await expect(page.locator('#st')).toContainText('Сохранено');
   await openSync(page);
   await expect(page.locator('#tk')).toBeVisible();
-  await expect(page.locator('#accopen')).toBeVisible();
+  await page.locator('#accopen').click();
+  await page.locator('#acout').click();
+  await expect(page.locator('html')).toHaveClass(/locked/);
+  await expect(page.locator('#acmail')).toBeVisible();
 });
 
-test('новое устройство без ключа GitHub: на главной вход в аккаунт, про GitHub ни слова', async ({page, repo, errors}) => {
+test('новое устройство без ключа и без сети к GitHub: пустые поля и пример дневника', async ({page, repo, errors}) => {
   await supabase(page);
-  repo.status = 404; // закрытый репозиторий для человека без ключа
-  await page.addInitScript(() => localStorage.setItem('lia_onb', 'later'));
+  repo.status = 404;
   await page.goto('/app/');
-  await expect(page.locator('#st')).toContainText('Только на этом устройстве');
-  await expect(page.locator('body')).not.toContainText('дай ключу доступ');
-  await page.locator('[data-qa="sign-in"]').click();
-  await expect(page.locator('#acvt')).toHaveText('Вход в дневник');
   await page.locator('#acgo').click();
   await expect(page.locator('#acmsg')).toHaveText('Введи почту и пароль.');
-  await page.goto('/app/?login');
-  await expect(page.locator('#acmail')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('дай ключу доступ');
+  await page.locator('#acv .acdemo a').click();
+  await expect(page).toHaveURL(/demo/);
+  await expect(page.locator('html')).not.toHaveClass(/locked/);
 });

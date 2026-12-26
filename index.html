@@ -63,7 +63,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <a href="#faq">Вопросы</a>
       <select class="lang" id="langsel" translate="no" aria-label="Язык · Language"></select>
     </div>
-    <a class="btn ghost" href="app/"><span class="d">Открыть дневник</span><span class="m">Открыть</span></a>
+    <a class="btn ghost" href="app/?login">Войти</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4.3 7.6h17.4M4.3 13h17.4M4.3 18.4h17.4"/></svg></button>
   </nav>
 
@@ -73,10 +73,10 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <h1>Дневник тренировок и питания</h1>
       <p class="lead">Записывай подходы, сверяйся с планом тренера и смотри, как растут рабочие веса. Питание, замеры и самочувствие — там же.</p>
       <div class="cta">
-        <a class="btn primary" href="app/">Открыть дневник</a>
-        <a class="btn ghost" href="app/?demo">Посмотреть пример</a>
+        <a class="btn primary" href="app/?demo">Посмотреть пример</a>
       </div>
-      <ul class="bens"><li>Силовые, бег и другие виды спорта</li><li>Телефон и компьютер</li><li>Без установки и регистрации</li></ul>
+      <p class="have">Уже есть доступ? <a href="app/?login">Войти</a></p>
+      <ul class="bens"><li>Силовые, бег и другие виды спорта</li><li>Телефон и компьютер</li><li>Без установки</li></ul>
     </div>
     <div class="shots">
       <figure class="shot phone">
@@ -119,6 +119,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
       <ul class="more rv" aria-label="А ещё">
         <li>Анализ мышечной нагрузки</li><li>Техника выполнения</li><li>Экспорт в Excel</li><li>Работает без интернета</li>
       </ul>
+      <p class="tool rv"><a href="1rm/">Калькулятор разового максимума (1ПМ)</a></p>
     </div>
   </section>
 
@@ -184,7 +185,7 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="h-h" class="rv">Как начать</h2>
       <ol class="steps">
-        <li class="rv"><h3>Открой дневник</h3><p><span class="d">На телефоне или компьютере. Установка не нужна.</span><span class="m">Установка не нужна. На iPhone: «Поделиться» → «На экран Домой».</span></p></li>
+        <li class="rv"><h3>Посмотри пример</h3><p><span class="d">В нём уже есть тренировки и результаты. Вход и установка не нужны.</span><span class="m">Вход и установка не нужны.</span></p></li>
         <li class="rv"><h3>Запиши первую тренировку</h3><p><span class="d">Есть программа тренера — загрузи её и проверь упражнения.</span><span class="m">Есть программа тренера — загрузи её.</span></p></li>
         <li class="rv"><h3>Смотри прогресс</h3><p><span class="d">Когда появятся сопоставимые тренировки, увидишь изменения.</span><span class="m">Изменения видны, когда появятся сопоставимые тренировки.</span></p></li>
       </ol>
@@ -195,12 +196,12 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
     <div class="wrap">
       <h2 id="q-h" class="rv">Вопросы</h2>
       <div class="qa rv">
-      <details open><summary>Когда официальный релиз?</summary><p>Скоро откроемся для всех. Сейчас дневник на этапе тестирования, и им уже можно пользоваться.</p></details>
+      <details open><summary>Когда официальный релиз?</summary><p>Скоро откроемся для всех. Сейчас дневник на этапе тестирования, попробовать его можно на примере без входа.</p></details>
       <details><summary>Это бесплатно?</summary><p>Да. На этапе тестирования все функции бесплатны, рекламы нет.</p></details>
       <details><summary>Нужно что-то устанавливать?</summary><p>Нет. Дневник работает в браузере. На iPhone открой его в Safari и выбери «Поделиться» → «На экран Домой».</p></details>
       <details><summary>Как считается прогресс?</summary><p>Сравниваем результаты одного варианта упражнения. Для 1–10 повторов можно оценить максимум на один повтор. Для длинных подходов сравниваем вес при одинаковом числе повторов. В упражнениях без веса учитываем повторы, в удержаниях — время.</p></details>
       <details><summary>Где хранятся данные?</summary><p>Записи хранятся в этом браузере. Если подключить синхронизацию, они будут доступны и на других устройствах. Без сети изменения ждут отправки. Фото остаются на устройстве. После первой загрузки дневник доступен офлайн, но для поиска залов и продуктов в сети нужен интернет.</p></details>
-      <details><summary>Нужен ли аккаунт?</summary><p>Для записи достаточно открыть дневник. Перед сменой устройства скачай резервную копию или настрой синхронизацию в профиле.</p></details>
+      <details><summary>Нужен ли аккаунт?</summary><p>Для примера не нужен. Свой дневник открывается после входа. Пока идёт тестирование, новые аккаунты не заводим.</p></details>
       </div>
     </div>
   </section>
@@ -208,11 +209,11 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
   <section class="band final" aria-labelledby="c-h">
     <div class="wrap rv">
       <h2 id="c-h">Скоро откроемся для всех</h2>
-      <p>Официальный релиз совсем скоро. А пока открой дневник или посмотри пример.</p>
+      <p>Официальный релиз совсем скоро. А пока посмотри пример: записи в нём можно менять.</p>
       <div class="cta">
-        <a class="btn primary" href="app/">Открыть дневник</a>
-        <a class="btn ghost" href="app/?demo">Посмотреть пример</a>
+        <a class="btn primary" href="app/?demo">Посмотреть пример</a>
       </div>
+      <p class="have">Уже есть доступ? <a href="app/?login">Войти</a></p>
     </div>
   </section>
 </main>
@@ -220,7 +221,8 @@ try{const q=new URLSearchParams(location.search),old=/^#(progress|muscles|librar
 <footer class="foot">
   <div class="wrap">
     <span>© 2026 STREBIVO</span>
-    <a href="app/">Дневник</a>
+    <a href="app/?login">Войти</a>
+    <a href="1rm/">Калькулятор 1ПМ</a>
     <a class="mail" href="mailto:hello@strebivo.com" translate="no">hello@strebivo.com</a>
     <!-- ссылки между языковыми версиями: для посетителей без JavaScript и для поисковиков (SEO-04) -->
     <a href="./" hreflang="ru" lang="ru" translate="no" data-lang-link="ru" aria-current="page">Русский</a>
@@ -264,6 +266,10 @@ s.onchange = () => {
 for (const a of document.querySelectorAll('a[data-lang-link]')) a.addEventListener('click', () => {
   try { localStorage.setItem('lia_lang', a.dataset.langLink); } catch (e) { /* приватный режим */ }
   if (location.search) a.search = location.search;
+});
+// дневник и пример открываются на языке этой страницы, пока человек не выбрал язык сам
+for (const a of document.querySelectorAll('a[href*="app/"]')) a.addEventListener('click', () => {
+  try { sessionStorage.setItem('page_lang', getLang()); } catch (e) { /* приватный режим */ }
 });
 // снимки дневника — на языке страницы и в выбранной вручную теме
 {

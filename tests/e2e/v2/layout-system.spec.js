@@ -29,7 +29,7 @@ for(const diary of ['полный','почти пустой']) for(const route o
   await page.goto('/app/'+(diary==='полный'?'?demo':'')+'#'+route);
   await expect(page.locator('#splash,html.boot')).toHaveCount(0);
   // У «Гида» свой заголовок внутри страницы, остальные правила те же.
-  const guide=route==='guide', heading=guide?page.locator('#tab-guide :is(h1,h2)').first():page.locator('#sectionTitle');
+  const guide=route==='guide', heading=guide?page.locator('#tab-guide :is(h1,h2,[aria-level="1"])').first():page.locator('#sectionTitle');
   await expect(heading).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -39,7 +39,7 @@ for(const diary of ['полный','почти пустой']) for(const route o
     const text=e=>(e.innerText||'').trim().replace(/\s+/g,' ').slice(0,30), fails=[];
     const colorOf=token=>{const i=document.createElement('i');i.style.color=`var(${token})`;document.querySelector('#appView').append(i);const c=getComputedStyle(i).color;i.remove();return c;};
     const accents=[colorOf('--acc'),colorOf('--acc-ink')], card=colorOf('--card');
-    const main=document.querySelector('#main'), head=document.querySelector('#sectionHead'), title=document.querySelector(guide?'#tab-guide :is(h1,h2)':'#sectionTitle');
+    const main=document.querySelector('#main'), head=document.querySelector('#sectionHead'), title=document.querySelector(guide?'#tab-guide :is(h1,h2,[aria-level="1"])':'#sectionTitle');
     // 1. Заголовок: одинаковое расстояние от верха шапки на всех вкладках.
     const titleTop=Math.round(title.getBoundingClientRect().top-head.getBoundingClientRect().top);
     // 2. Уровни шрифта и цвета.

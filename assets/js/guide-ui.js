@@ -209,7 +209,7 @@ export async function renderGuide() {
   shown = key;
   root.dataset.view = home ? (q ? 'search' : 'home') : state.a && state.a !== FAQ ? 'article' : state.s === 'faq' || state.a === FAQ ? 'faq' : 'rubric';
   $('#gdtop').hidden = $('#gdsearch').hidden = !home;
-  $('#gdtop h1').textContent = L.guide;
+  $('#gdtop .gd-h1').textContent = L.guide;
   $('#gdback').textContent = '‹ ' + L.back;
   input.placeholder = L.search;
   input.setAttribute('aria-label', L.search);
@@ -233,7 +233,7 @@ export async function openGuide(id) {
     v.querySelector('#gdvbody').innerHTML = [...$('#tab-terms .wrap').children].filter(el => !el.matches('.gd-back')).map(el => el.outerHTML).join('');
     v.querySelector('.dlg').scrollTop = 0;
     C.openOv(v);
-    requestAnimationFrame(() => v.querySelector('h1')?.focus({preventScroll: true}));
+    requestAnimationFrame(() => v.querySelector('h1, .gd-h1')?.focus({preventScroll: true}));
     return;
   }
   const target = HELP_TARGETS[id];
@@ -248,7 +248,7 @@ export async function openGuide(id) {
   const v = $('#gdv');
   show({a: target.a, s: ''});
   C.openOv(v);
-  requestAnimationFrame(() => (target.to ? jump(v, 'gd-' + target.to) : v.querySelector('h1')?.focus({preventScroll: true})));
+  requestAnimationFrame(() => (target.to ? jump(v, 'gd-' + target.to) : v.querySelector('h1, .gd-h1')?.focus({preventScroll: true})));
 }
 function show(state) {
   const v = $('#gdv'), L = LABELS[loaded];

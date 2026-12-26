@@ -42,6 +42,12 @@ main:focus{outline:none}
 .hero h1{font-size:38px;line-height:1.05;letter-spacing:-.025em}
 .hero .lead{margin-top:20px;color:var(--mute);font-size:16px;line-height:1.45}
 .cta{display:grid;gap:10px;margin-top:20px}
+.tool{margin-top:12px}
+.tool a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.have{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;min-height:44px;margin-top:4px;color:var(--mute);font-size:15px;line-height:18px}
+.have a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.final .have{color:#bdbdbd}
+.final .have a{color:#fff}
 .bens{display:grid;gap:8px;margin-top:20px}
 .bens li,.scl li{position:relative;padding-inline-start:26px;line-height:18px}
 .bens li::before,.scl li::before{content:"";position:absolute;inset-inline-start:4px;top:4px;width:10px;height:5px;border:solid var(--ok);border-width:0 0 1.65px 1.65px;transform:rotate(-45deg)}
@@ -268,6 +274,7 @@ main:focus{outline:none}
   .final h2{font-size:clamp(34px,3.05vw,44px);line-height:1.2;letter-spacing:-.015em}
   .final h2+p{margin-top:24px;font-size:17px;line-height:21px}
   .final .cta{justify-content:center;gap:12px;margin-top:24px}
+  .final .have{justify-content:center}
   .foot{padding-block:10px 11px}
   .foot .wrap{align-items:center;column-gap:24px}
   .foot span{order:0;flex:1;font-size:14px}
