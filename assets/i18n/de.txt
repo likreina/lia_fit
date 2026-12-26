@@ -5042,3 +5042,21 @@ Trainings- und Ernährungstagebuch mit Plan und Fortschritt
 Beispiel · Hip Thrust
 Vorher 10 kg × 10 · jetzt 10 kg × 12
 2 Wiederholungen mehr mit gleichem Gewicht
+Registrierung
+Konto erstellen
+Meine Rollen
+Registrierung nur mit Einladung. Deine Rollen wählst du im nächsten Schritt.
+Wer bist du im Tagebuch? Du kannst mehrere wählen und sie jederzeit im „Profil“ ändern.
+Sportlich aktiv
+Ich trainiere und verfolge meinen Fortschritt
+Ich betreue das Training anderer
+Studiomitglied
+Ich gehe ins Fitnessstudio
+Du bist angemeldet, aber auf diesem Gerät liegt das Tagebuch eines anderen Kontos. Öffne dein Tagebuch in einem privaten Fenster oder auf einem anderen Gerät.
+Wähle mindestens eine Rolle.
+Die Registrierung ist derzeit geschlossen.
+Für diese Adresse ist die Registrierung geschlossen.
+Dieses Konto gibt es schon. Geh zur Anmeldung.
+Das Passwort ist zu schwach. Wähle ein längeres.
+An diese Adresse können wir keine E-Mail senden. Schreib an die Person, der die Seite gehört.
+Wir haben dir eine E-Mail geschickt. Öffne den Link darin und melde dich dann an.

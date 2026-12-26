@@ -5042,3 +5042,21 @@ Workout and nutrition log with your plan and progress
 Example · Hip thrust
 Was 10 kg × 10 · now 10 kg × 12
 2 more reps with the same weight
+Sign up
+Create account
+My roles
+Sign-up is by invitation only. You will pick your roles in the next step.
+Who are you in the diary? You can pick several and change them any time in “Profile”.
+Athlete
+I train and track my progress
+I coach other people
+Gym member
+I go to the gym
+You are signed in, but this device holds another account’s diary. Open your diary in a private window or on another device.
+Pick at least one role.
+Sign-up is closed for now.
+Sign-up is closed for this address.
+This account already exists. Go to sign-in.
+The password is too weak. Make it longer.
+We can’t send an email to this address. Contact the site owner.
+We sent you an email. Open the link in it, then sign in.
