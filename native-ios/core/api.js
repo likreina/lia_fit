@@ -1,6 +1,6 @@
 // Мост к расчётам сайта для приложения iPhone. Интерфейс там свой (SwiftUI), а формулы — те же самые модули:
 // второй реализации расчётов нет (AGENTS.md). Все входы и выходы — строки JSON, DOM и сети здесь нет.
-import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf, prsOf, prTxt, plural} from '../../assets/js/core.js';
+import {applyOps, live, groups, repProgress, e1s, extW, tonOf, workoutFacts, fmt, dShort, dLong, isHold, secT, wtOf, prsOf, prTxt, plural, workoutTon} from '../../assets/js/core.js';
 import {fromRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
 import {weekStart, fmtTon} from '../../assets/js/muscles.js';
@@ -58,7 +58,7 @@ function weekSummary(data, W, date) {
   const from = weekStart(date);
   const records = W.filter(w => w.date >= from && w.date <= date).flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})))
     .sort((a, b) => b.date.localeCompare(a.date));
-  const week = todayWeek(data.workouts, data.profile || {}, 'all', from, date, records, tonOf);
+  const week = todayWeek(data.workouts, data.profile || {}, 'all', from, date, records, workoutTon);
   const hi = week.highlight;
   return {range: weekTitle(from), n: week.recap.n, goal: week.goal || null, volume: week.volume, time: week.time,
     records: week.records, highlight: hi ? `${hi.ex} · ${prTxt(hi)}` : null};
@@ -248,15 +248,15 @@ export function summary(data, {today: date, period}) {
   const S = periodStats(data.workouts, data.body || [], data.muscles || {}, {}, end, length);
   const records = W.filter(w => w.date >= S.from && w.date <= end).flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})))
     .sort((a, b) => b.date.localeCompare(a.date));
-  const sum = todayWeek(data.workouts, data.profile || {}, 'all', S.from, end, records, tonOf);
+  const sum = todayWeek(data.workouts, data.profile || {}, 'all', S.from, end, records, workoutTon);
   const prevFrom = plus(S.from, -length), previous = S.prevWorkouts + acts.filter(a => a.date >= prevFrom && a.date < S.from).length;
   const step = week ? 1 : 7;
   const bars = Array.from({length: Math.ceil(length / step)}, (_, i) => {
     const day = plus(S.from, i * step);
     return {label: week ? `${WD[at(day).getUTCDay()].toLowerCase()} ${at(day).getUTCDate()}` : dShort(day), value: 0};
   });
-  for (const w of W) if (w.date >= S.from && w.date <= end) bars[Math.floor((at(w.date) - at(S.from)) / 864e5 / step)].value += tonOf(w) || 0;
-  const year = yearActivity(W, acts, date, tonOf), record = r => ({date: dShort(r.date), name: r.ex, text: prTxt(r)});
+  for (const w of W) if (w.date >= S.from && w.date <= end) bars[Math.floor((at(w.date) - at(S.from)) / 864e5 / step)].value += workoutTon(w);
+  const year = yearActivity(W, acts, date, workoutTon), record = r => ({date: dShort(r.date), name: r.ex, text: prTxt(r)});
   return {
     range: week ? weekTitle(S.from) : `${dShort(S.from)} — ${dShort(end)}`,
     workouts: sum.recap.n, goal: week ? sum.goal || null : null, volume: sum.volume || '—', time: sum.time || '—', records: records.length,

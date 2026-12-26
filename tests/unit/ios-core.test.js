@@ -144,6 +144,10 @@ test('iPhone: «Общий» прогресс и «Профиль» считаю
   const {data} = call('demo', null, {today: '2026-12-25'});
   const week = call('summary', data, {today: '2026-12-25', period: 7});
   assert.equal(week.bars.length, 7);
+  // тоннаж недели не пропадает: он есть и в «Прогрессе», и на «Сегодня», и в столбиках
+  assert.match(week.volume, /\d/);
+  assert.equal(week.volume, call('today', data, {today: '2026-12-25'}).week.volume);
+  assert.ok(week.bars.some(b => b.value > 0));
   assert.equal(week.workouts, call('today', data, {today: '2026-12-25'}).week.n);
   const quarter = call('summary', data, {today: '2026-12-25', period: 91});
   assert.ok(quarter.workouts > week.workouts && quarter.records >= quarter.list.length);

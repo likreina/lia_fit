@@ -65,7 +65,7 @@ jobs:
             xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Strebivo.app
             for look in light dark; do
               xcrun simctl ui "$udid" appearance "$look"
-              for screen in login welcome today workout journal food body progress settings; do
+              for screen in login welcome today workout journal food body progress profile settings; do
                 if [ "$screen" = welcome ] || [ "$screen" = login ]; then demo=""; else demo="-demo"; fi
                 xcrun simctl launch --terminate-running-process "$udid" com.strebivo.ios $demo -screen "$screen"
                 sleep 10
