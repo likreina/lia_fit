@@ -211,6 +211,8 @@ test('после тренировки по программе тренеру у�
   const sheet = page.locator('#shareSheet');
   await expect(sheet.locator('.share-reasons button[aria-pressed="true"]')).toHaveText('Тренеру');
   await expect(sheet.locator('.share-slide img[data-kind="coach"]')).toBeVisible();
+  await sheet.locator('[data-format="sticker"]').click();
+  await expect(sheet.locator('.share-slide img[data-kind="sticker"]')).toBeVisible();
   await sheet.locator('[data-format="text"]').click();
   await expect(sheet.locator('.share-text')).toContainText('Отчёт тренеру');
   await expect(sheet.locator('.share-text')).toContainText(/план 3×10 · 40 кг · факт /);

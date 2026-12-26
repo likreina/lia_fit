@@ -116,7 +116,8 @@ export function initShare(C) {
     const token = ++run, options = {weight: weight.checked, gym: gym.checked};
     for (const b of $('.share-formats').children) b.setAttribute('aria-pressed', String(b.dataset.format === format));
     const isText = format === 'text';
-    const keep = slides[index]?.reason || picked;
+    // один слайд (например, «Стикер») не меняет выбор повода
+    const keep = (slides.length > 1 ? slides[index]?.reason : null) || picked;
     picked = keep;
     clear();
     strip.replaceChildren();
