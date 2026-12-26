@@ -36,3 +36,23 @@ test('страницы сравнения: в дневник ведут толь
     for (const h of hrefs) expect(h).toMatch(/app\/\?(demo|login)$/);
   }
 });
+
+test('страницы сравнения: обе колонки и STREBIVO видны целиком на любой ширине', async ({ page }) => {
+  for (const url of ['/vs/hevy/', '/en/vs/strong/', '/de/vs/onlyfits/']) {
+    for (const width of [320, 390, 768, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(url);
+      const r = await page.locator('.vs table').evaluate(t => ({
+        view: document.documentElement.clientWidth,
+        page: document.documentElement.scrollWidth,
+        cols: [...t.rows[0].cells].map(c => c.getBoundingClientRect()).map(b => [b.width, b.right]),
+      }));
+      expect(r.page, `${url} ${width}`).toBeLessThanOrEqual(r.view);
+      expect(r.cols).toHaveLength(3);
+      for (const [w, right] of r.cols) {
+        expect(w, `${url} ${width}`).toBeGreaterThan(60);
+        expect(right, `${url} ${width}`).toBeLessThanOrEqual(r.view);
+      }
+    }
+  }
+});
