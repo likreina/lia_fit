@@ -4990,7 +4990,7 @@ Beim Konto anmelden
 Bei deinem Tagebuch anmelden
 Tagebuch übertragen
 Gib E-Mail und Passwort ein.
-Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Es gibt keine Registrierung: anmelden kann sich nur, wem das Tagebuch gehört.
+Melde dich an, um dein Tagebuch auf diesem Gerät zu öffnen. Es gibt keine Registrierung: Anmelden kann sich nur, wem das Tagebuch gehört.
 Nach der Anmeldung auf einem neuen Gerät brauchst du den Wiederherstellungscode, den du beim Übertragen notiert hast.
 Der Code besteht aus 8 Gruppen mit je 4 Zeichen. Falls er fehlt, öffne „Konto“ auf einem Gerät, auf dem du schon angemeldet bist, und tippe auf „Neuer Wiederherstellungscode“.
 Wann ist der offizielle Start?
