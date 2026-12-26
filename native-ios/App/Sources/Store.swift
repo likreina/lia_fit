@@ -257,6 +257,26 @@ final class Store {
     func removeSteps(_ date: String) { apply("removeSteps", ["date": date]) }
     func setStepGoal(_ n: Int) { apply("setStepGoal", ["n": n]) }
 
+    func recipes(_ filters: [String: Any]) -> RecipeBook? {
+        read(RecipeBook.self, "recipes", filters.merging(["today": Store.day(), "hour": Calendar.current.component(.hour, from: .now)]) { first, _ in first })
+    }
+    func recipe(_ id: String, scale: Double) -> RecipeInfo? { read(RecipeInfo.self, "recipe", ["id": id, "scale": scale, "today": Store.day()]) }
+    func eatRecipe(_ id: String, scale: Double, meal: String) -> Bool {
+        apply("eatRecipe", ["id": id, "scale": scale, "meal": meal, "date": foodDate, "now": now()])
+    }
+    func keepRecipe(_ id: String) -> Bool { apply("keepRecipe", ["id": id, "now": now()]) }
+    func removeRecipe(_ id: String) { apply("removeRecipe", ["id": id]) }
+    func saveRecipe(id: String?, name: String, serv: String, yield: String, rows: [RecipeBook.Row]) -> Bool {
+        var args: [String: Any] = ["name": name, "serv": serv, "yieldG": yield, "now": now(),
+                                   "rows": rows.map { ["name": $0.name, "g": $0.g, "k100": $0.k100, "p100": $0.p100, "f100": $0.f100, "c100": $0.c100] }]
+        if let id { args["id"] = id }
+        return apply("saveRecipe", args)
+    }
+
+    func photoChanges(from: String, to: String) -> [PhotoChange] {
+        read([PhotoChange].self, "photoChanges", ["from": from, "to": to]) ?? []
+    }
+
     /// Зал меняется до первого отмеченного подхода, подсказки веса пересчитываются по нему.
     func changeGym(_ name: String) {
         attempt { core in

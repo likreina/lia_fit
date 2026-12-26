@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Питание за день по макету: неделя, дневная цель, приёмы пищи, вода. Норму и суммы считают формулы сайта.
 struct FoodView: View {
+    @State private var showRecipes = false
     @Environment(Store.self) private var store
     @State private var adding: String?
     @State private var choosing = false
@@ -59,6 +60,13 @@ struct FoodView: View {
                 Text("У записей без БЖУ в сумме учтены только калории.").font(.inter(13)).foregroundStyle(Color.mute)
             }
             Button("+ Добавить еду") { choosing = true }.buttonStyle(PrimaryButton())
+            Button("Рецепты") { showRecipes = true }.buttonStyle(SecondaryButton())
+                .sheet(isPresented: $showRecipes) {
+                    NavigationStack {
+                        RecipesView()
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { showRecipes = false } } }
+                    }
+                }
         }
     }
 

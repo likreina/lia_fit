@@ -278,6 +278,37 @@ struct ActivityInfo: Codable {
     let steps: Steps
 }
 
+struct RecipeBook: Codable {
+    struct Pick: Codable, Hashable, Identifiable {
+        let id: String, name: String, difficulty: String, image: String
+        let time: Int, kcal: Int, p: Int
+    }
+    struct Row: Codable, Hashable { var name: String; var g: String; var k100: String; var p100: String; var f100: String; var c100: String }
+    struct Own: Codable, Hashable, Identifiable {
+        let id: String, name: String
+        let serv: Double, yieldG: Double
+        let portion: Int, kcal: Int, k100: Int
+        let rows: [Row]
+    }
+    struct Choice: Codable, Hashable { let id: String; let name: String }
+    let meal: String
+    let left: Int?
+    let list: [Pick]
+    let hidden: Int
+    let meals: [Choice], allergens: [Choice]
+    let own: [Own]
+}
+
+struct RecipeInfo: Codable {
+    struct Ingredient: Codable, Hashable { let name: String; let g: Int }
+    let id: String, name: String, difficulty: String, image: String, fit: String, allergens: String, unknown: String
+    let time: Int, g: Int, kcal: Int, p: Int, f: Int, c: Int
+    let ingredients: [Ingredient]
+    let steps: [String]
+}
+
+struct PhotoChange: Codable, Hashable { let name: String; let text: String }
+
 struct ProgressRow: Codable, Identifiable {
     struct Point: Codable, Hashable { let date: String; let value: Double }
     let key: String

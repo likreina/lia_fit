@@ -367,3 +367,23 @@ test('iPhone: кардио и шаги записываются так же, к�
   assert.ok(sent.send.profile.acts.some(a => a.id === added.id));
   assert.equal(sent.send.profile.steps[today], 9100);
 });
+
+test('iPhone: рецепты — подборка, свой рецепт и порция в дневнике питания', async () => {
+  const call = await core();
+  const today = '2026-12-25';
+  const {data} = call('demo', null, {today});
+  const view = call('recipes', data, {meal: 'breakfast', fit: false, today});
+  assert.ok(view.list.length && view.own.length);
+  const card = call('recipe', data, {id: view.list[0].id, scale: 0.5, today});
+  assert.ok(card.steps.length && card.ingredients.length);
+  const eaten = call('eatRecipe', data, {id: card.id, scale: 0.5, meal: 'breakfast', date: today, now: 3});
+  assert.ok(call('food', eaten.data, {date: today}).meals[0].items.some(i => i.name === card.name));
+  const kept = call('keepRecipe', data, {id: card.id, now: 4});
+  assert.throws(() => call('keepRecipe', kept.data, {id: card.id, now: 5}), /уже есть/);
+  assert.throws(() => call('saveRecipe', data, {name: 'Каша', rows: [{name: 'Овсянка', g: '', k100: '350'}], now: 6}), /граммы/);
+  const saved = call('saveRecipe', data, {name: 'Каша', serv: '2', rows: [{name: 'Овсянка', g: '100', k100: '350', p100: '', f100: '', c100: ''}], now: 6});
+  const own = call('recipes', saved.data, {today}).own.find(r => r.name === 'Каша');
+  assert.equal(own.portion, 50);
+  assert.ok(call('foodSearch', saved.data, {q: 'каша'}).some(f => f.name === 'Каша'));
+  assert.ok(!call('recipes', call('removeRecipe', saved.data, {id: own.id}).data, {today}).own.some(r => r.id === own.id));
+});

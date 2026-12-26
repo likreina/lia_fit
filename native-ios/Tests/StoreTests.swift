@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Strebivo
 
@@ -133,6 +134,34 @@ final class StoreTests: XCTestCase {
         store.setStepGoal(10000)
         XCTAssertEqual(store.activity?.steps.goal, 10000)
         XCTAssertFalse(store.saveSteps("много"))
+    }
+
+    func testRecipes() throws {
+        let store = Store(folder: try folder())
+        let book = try XCTUnwrap(store.recipes(["meal": "breakfast", "fit": false]))
+        let first = try XCTUnwrap(book.list.first)
+        XCTAssertFalse(try XCTUnwrap(store.recipe(first.id, scale: 1)).steps.isEmpty)
+        XCTAssertTrue(store.eatRecipe(first.id, scale: 1, meal: "breakfast"))
+        XCTAssertTrue(store.keepRecipe(first.id))
+        let own = try XCTUnwrap(store.recipes([:])?.own.first)
+        XCTAssertTrue(store.saveRecipe(id: own.id, name: own.name, serv: "2", yield: "", rows: own.rows))
+        store.removeRecipe(own.id)
+        XCTAssertEqual(store.recipes([:])?.own.count, 0)
+    }
+
+    func testPhotosStayOnDevice() throws {
+        let photos = PhotoLibrary(folder: try folder())
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 2000)).image { context in
+            UIColor.gray.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 3000, height: 2000))
+        }
+        try photos.add(try XCTUnwrap(image.jpegData(compressionQuality: 0.9)), date: "2026-12-01", pose: "front")
+        let saved = try XCTUnwrap(photos.items.first)
+        XCTAssertEqual(saved.pose, "front")
+        XCTAssertEqual(saved.date, "2026-12-01")
+        XCTAssertLessThanOrEqual(max(try XCTUnwrap(photos.image(saved)).size.width, 0), 1280)
+        photos.remove(saved)
+        XCTAssertTrue(photos.items.isEmpty)
     }
 
     func testBackupRoundTrip() throws {

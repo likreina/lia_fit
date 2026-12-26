@@ -6,7 +6,10 @@ import {fromRow, toRow} from '../../assets/js/account/diary-split.js';
 import {todayWeek} from '../../assets/js/today-summary.js';
 import {weekStart, fmtTon, fmtSets, MUSCLES, MNAME, catalogOf, profileOf, musRoles, muscleSets, weeklyMuscleSets, bodyWeightAt} from '../../assets/js/muscles.js';
 import {ACTS, LVL, actKcal, actOf, stepGoal, stepKcal, buildAct, activityWeek} from '../../assets/js/activity.js';
-import {muscleCoverage, staleMuscles, imbalance} from '../../assets/js/summary.js';
+import {DB, diff, pickRecipes, recipeProblem} from '../../assets/js/recipe-picks.js';
+import {ALLERGENS, ALG_NAME} from '../../assets/js/allergens.js';
+import {imageUrl} from '../../assets/js/supabase-config.js';
+import {muscleCoverage, staleMuscles, imbalance, bodyChanges} from '../../assets/js/summary.js';
 import {bodyShapes} from '../../assets/js/bodymap.js';
 import {techniqueOf, youtubeUrl, illOf} from '../../assets/js/technique.js';
 import {nextSlot, planAt, planWorkout, progressOf, slotKey, doneSet, slots, programResults, parseProgram, rowsFromText, matchExercise, normName, linkHistory, suggestStart, ensureIds} from '../../assets/js/program.js';
@@ -19,7 +22,7 @@ import {CATALOG, EQ} from '../../assets/js/catalog.js';
 import {newWorkoutItem, patchItem, patchSets} from '../../assets/js/workout-patch.js';
 import {readBackup} from '../../assets/js/backup-restore.js';
 import {demoData} from '../../assets/js/demo.js';
-import {FOODS, MEALS, GOALS, FORMULAS, ACTIVITY, dayTotals, entryTotals, weightChange, waterNorm} from '../../assets/js/nutrition.js';
+import {FOODS, MEALS, GOALS, FORMULAS, ACTIVITY, dayTotals, entryTotals, weightChange, waterNorm, recipeTotals} from '../../assets/js/nutrition.js';
 import {calendarWeek, periodStats, goalProgress, streak, yearActivity} from '../../assets/js/summary.js';
 import {createNutritionContext} from '../../assets/js/v2/nutrition-context.js';
 import {EXP, MODES} from '../../assets/js/sport-settings.js';
@@ -589,6 +592,75 @@ export function saveSteps(data, {date, n}) {
 export const removeSteps = (data, {date}) => change(data, {t: 'stp', date, n: 0});
 export const setStepGoal = (data, {n}) => change(data, {t: 'prof', p: {stepGoal: +n}});
 
+// ── Рецепты: подборка из базы и свои, как на сайте ──
+const leftKcal = (data, today) => {
+  const t = food(data, {date: today});
+  return t.target ? t.target.kcal - t.totals.kcal : null;
+};
+const mealByHour = h => h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 21 ? 'dinner' : 'snack';
+const pickCard = r => ({id: r.id, name: r.n, time: r.t, kcal: r0(r.T.kcal), p: r0(r.T.p), difficulty: diff(r),
+  image: r.img ? imageUrl(r.img) : ''});
+
+export function recipes(data, {meal, hour = 12, query = '', tag = '', time = 0, no = [], fit = true, today}) {
+  const left = leftKcal(data, today), at = meal || mealByHour(hour);
+  const {list, all} = pickRecipes({meal: at, query, tag, time, no: new Set(no), fit, left});
+  return {meal: at, left: left == null ? null : r0(left), list: list.map(pickCard), hidden: all - list.length,
+    meals: MEALS.map(([id, name]) => ({id, name})), allergens: ALLERGENS.map(([id, name]) => ({id, name})),
+    own: (data.profile?.recipes || []).map(r => {
+      const t = recipeTotals(r);
+      return {id: r.id, name: r.name, serv: r.serv || 1, yieldG: r.yieldG || 0, portion: t.portion, kcal: r0(t.k100 * t.portion / 100), k100: r0(t.k100),
+        rows: (r.items || []).map(i => ({name: i.name, g: fmt(i.g), k100: i.k100 == null ? '' : fmt(i.k100),
+          p100: i.nobju ? '' : fmt(i.p100 || 0), f100: i.nobju ? '' : fmt(i.f100 || 0), c100: i.nobju ? '' : fmt(i.c100 || 0)}))};
+    })};
+}
+
+export function recipe(data, {id, scale = 1, today}) {
+  const r = DB.find(x => x.id === id);
+  if (!r) throw new Error('Рецепт не найден');
+  const left = leftKcal(data, today), t = r.T, kcal = t.kcal * scale;
+  return {...pickCard(r), g: r0(t.g * scale), kcal: r0(kcal), p: r0(t.p * scale), f: r0(t.f * scale), c: r0(t.c * scale),
+    fit: left != null && left > 0 ? (kcal <= left ? `Помещается в остаток: после него останется ${kc(left - kcal)} ккал.` : `Больше остатка на ${kc(kcal - left)} ккал.`) : '',
+    allergens: r.alg.map(x => ALG_NAME[x]).join(', '), unknown: r.unk.join(', '),
+    ingredients: r.items.map(i => ({name: i.name, g: r0(i.g * scale)})), steps: r.s};
+}
+
+export function eatRecipe(data, {id, scale = 1, meal, date, now}) {
+  const r = DB.find(x => x.id === id), own = (data.profile?.recipes || []).find(x => x.id === id);
+  if (!r && !own) throw new Error('Рецепт не найден');
+  const t = r ? r.T : recipeTotals(own);
+  return addFood(data, {date, meal, name: r ? r.n : own.name, g: r ? Math.round(t.g * scale) : Math.round(t.portion * scale),
+    k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100, now});
+}
+
+const setRecipes = (data, list) => change(data, {t: 'prof', p: {recipes: list}});
+export function keepRecipe(data, {id, now}) {
+  const r = DB.find(x => x.id === id), own = data.profile?.recipes || [];
+  if (!r) throw new Error('Рецепт не найден');
+  if (own.some(x => x.name === r.n)) throw new Error('Этот рецепт уже есть в «Моих рецептах»');
+  return setRecipes(data, [...own, {id: 'r-' + stamp(now), name: r.n, serv: 1, yieldG: 0, items: r.items}]);
+}
+export const removeRecipe = (data, {id}) => setRecipes(data, (data.profile?.recipes || []).filter(x => x.id !== id));
+
+/** rows — поля как ввёл человек; пустые Б, Ж, У значат «состав не указан» */
+export function saveRecipe(data, {id, name, serv, yieldG, rows, now}) {
+  const items = (rows || []).map(row => {
+    const p = num(row.p100), f = num(row.f100), c = num(row.c100);
+    return {name: String(row.name || '').trim(), g: num(row.g) || 0, k100: num(row.k100), p100: p || 0, f100: f || 0, c100: c || 0,
+      ...(p == null && f == null && c == null ? {nobju: true} : {})};
+  }).filter(x => x.name || x.g);
+  const r = {name: String(name || '').trim(), serv: Math.max(0.5, Math.round((num(serv) || 1) * 2) / 2), yieldG: num(yieldG) || 0, items};
+  const problem = recipeProblem(r);
+  if (problem) throw new Error(problem.message);
+  const own = data.profile?.recipes || [], next = {...r, id: id || 'r-' + stamp(now)};
+  return setRecipes(data, own.some(x => x.id === next.id) ? own.map(x => (x.id === next.id ? next : x)) : [...own, next]);
+}
+
+// Фото прогресса лежат только в телефоне; из дневника нужны лишь замеры рядом с датами снимков
+export function photoChanges(data, {from, to}) {
+  return bodyChanges(data.body || [], from, to).map(({name, unit, change: v}) => ({name,
+    text: `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(Math.round(v * 10) / 10))} ${unit}`}));
+}
+
 // Дневник из аккаунта (строка public.diaries, открытая часть) плюс то, что записано в приложении и ещё не ушло туда
 export function pull(data, {row, ops = []}) {
   const remote = Object.fromEntries(Object.entries(fromRow({data: row.data})).filter(([, v]) => v != null));
@@ -752,8 +824,10 @@ export function foodSearch(data, {q}) {
   const mine = [...(data.food || [])].reverse().filter(e => e.k100 != null)
     .map(e => ({name: e.name, k100: e.k100, p100: e.p100 ?? null, f100: e.f100 ?? null, c100: e.c100 ?? null, g: e.g || null}));
   const base = FOODS.map(([name, k100, p100, f100, c100]) => ({name, k100, p100, f100, c100, g: null}));
+  // свои рецепты ищутся вместе с продуктами, как на сайте
+  const own = (data.profile?.recipes || []).map(r => { const t = recipeTotals(r); return {name: r.name, k100: t.k100, p100: t.p100, f100: t.f100, c100: t.c100, g: t.portion || null}; });
   const seen = new Set(), out = [];
-  for (const f of [...mine, ...base]) {
+  for (const f of [...mine, ...own, ...base]) {
     const key = f.name.toLowerCase();
     if (seen.has(key) || (query && !key.includes(query))) continue;
     seen.add(key); out.push(f);
@@ -803,7 +877,7 @@ export const removeBody = (data, {id}) => change(data, {t: 'bdel', id});
 // Адрес и открытые ключи входа — из того же файла, что читает сайт
 const config = () => ({url: SUPABASE.url, key: SUPABASE.key, sitekey: TURNSTILE_SITEKEY});
 
-const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, activity, saveAct, deleteAct, saveSteps, removeSteps, setStepGoal, remove, progress, importBackup, exportBackup, demo, empty,
+const API = {pull, push, config, today, start, addExercise, replace, condition, variants, regym, exerciseNames, finish, journal, editor, saveWorkout, programs, programDraft, saveProgram, programAction, setup, preset, setRest, saveMachine, shapes, muscles, muscle, library, exerciseCard, photoChanges, recipes, recipe, eatRecipe, keepRecipe, removeRecipe, saveRecipe, activity, saveAct, deleteAct, saveSteps, removeSteps, setStepGoal, remove, progress, importBackup, exportBackup, demo, empty,
   food, foodSearch, addFood, removeFood, setWater, body, addBody, removeBody, summary, profile, setWeekGoal};
 // Единая точка входа для JavaScriptCore: имя метода, дневник и аргументы — строки, ответ — строка.
 export function call(method, dataJson, argsJson) {

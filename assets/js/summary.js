@@ -261,3 +261,15 @@ export function insightOf(rows, weighted) {
   const flat = best.ds.length >= 3 && tail.every(v => v === tail[0]) && to <= from;
   return {kind: flat ? 'flat' : 'weight', reps: best.reps, from, to, pct: from ? to / from - 1 : 0, n: best.ds.length, wt: last.wt || '', mc: last.mc || ''};
 }
+
+/** Что изменилось в замерах между двумя фото: берётся замер не дальше 10 дней от даты снимка */
+export function bodyChanges(B, from, to) {
+  const near = (date, k) => {
+    const L = B.filter(m => m[k] != null).sort((a, b) => Math.abs(Date.parse(a.date) - Date.parse(date)) - Math.abs(Date.parse(b.date) - Date.parse(date)));
+    return L[0] && Math.abs(Date.parse(L[0].date) - Date.parse(date)) <= 10 * 864e5 ? L[0] : null;
+  };
+  return [['w', 'вес', 'кг'], ['waist', 'талия', 'см'], ['hips', 'бёдра', 'см']].flatMap(([k, name, unit]) => {
+    const x = near(from, k), y = near(to, k);
+    return x && y && x.date !== y.date ? [{name, unit, change: y[k] - x[k]}] : [];
+  });
+}
