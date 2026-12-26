@@ -102,7 +102,7 @@ struct TodayView: View {
                 Text("+ ещё \(next.exercises.count - 4) упр.").font(.inter(13)).foregroundStyle(Color.mute)
             }
         }
-        Button("Начать \(next.day)") { begin(next.w, next.d) }.buttonStyle(PrimaryButton())
+        Button(next.day.count > 2 ? "Начать \(next.day)" : "Начать тренировку") { begin(next.w, next.d) }.buttonStyle(PrimaryButton())
         Menu {
             ForEach(program.slots.filter { !$0.done }, id: \.self) { slot in
                 Button(slot.title) { begin(slot.w, slot.d) }

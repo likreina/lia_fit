@@ -48,19 +48,22 @@ struct StrebivoApp: App {
                 if account.email == nil {
                     LoginView()
                 } else {
-                    TabView(selection: $tab) {
-                        TodayView(workout: $workout, tab: $tab, openBody: { profilePath = ["body"]; tab = "profile" })
-                            .toolbar(.hidden, for: .tabBar).tag("today")
-                        JournalView(workout: $workout)
-                            .toolbar(.hidden, for: .tabBar).tag("journal")
-                        FoodView()
-                            .toolbar(.hidden, for: .tabBar).tag("food")
-                        ProgressScreen()
-                            .toolbar(.hidden, for: .tabBar).tag("progress")
-                        ProfileView(path: $profilePath)
-                            .toolbar(.hidden, for: .tabBar).tag("profile")
+                    // меню — под вкладками, а не поверх: так кнопки внизу экранов не прячутся за ним
+                    VStack(spacing: 0) {
+                        TabView(selection: $tab) {
+                            TodayView(workout: $workout, tab: $tab, openBody: { profilePath = ["body"]; tab = "profile" })
+                                .toolbar(.hidden, for: .tabBar).tag("today")
+                            JournalView(workout: $workout)
+                                .toolbar(.hidden, for: .tabBar).tag("journal")
+                            FoodView()
+                                .toolbar(.hidden, for: .tabBar).tag("food")
+                            ProgressScreen()
+                                .toolbar(.hidden, for: .tabBar).tag("progress")
+                            ProfileView(path: $profilePath)
+                                .toolbar(.hidden, for: .tabBar).tag("profile")
+                        }
+                        TabBar(tab: $tab)
                     }
-                    .safeAreaInset(edge: .bottom, spacing: 0) { TabBar(tab: $tab) }
                     .task {
                         // дневник из аккаунта — сразу после входа и при каждом запуске
                         guard firstLaunch else { return }
