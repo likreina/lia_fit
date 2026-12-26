@@ -1,0 +1,87 @@
+/* Раздел справочник. Правила перенесены из main.css; слои base и ovr те же (см. начало main.css). */
+@layer base{
+/* ---------- справочник ---------- */
+.lpick{margin-top:16px}
+.lpgroups{display:grid;gap:10px}
+.lpg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lpgn{width:72px;flex:none;font:500 12px var(--display);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.lbar{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+#lcount{margin:14px 0 0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:12px}
+.lcard{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:16px 18px;box-shadow:var(--sh1)}
+.lm{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:760px){
+.lbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lbar #lq{grid-column:1/-1}
+.lpgn{width:100%}
+}
+@media (max-width:700px){
+/* справочник */
+.lpick{padding:0}
+}
+.lpick>summary::-webkit-details-marker{display:none}
+.lpick>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s var(--ease)}
+.lpick[open]>summary::after{transform:rotate(-135deg)}
+.lpick[open]>summary{margin-bottom:8px}
+@media (max-width:700px){
+.lpick{padding:4px 16px 12px}
+}
+.lpwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:center}
+@media (max-width:700px){
+.lpwrap{grid-template-columns:minmax(0,1fr)}
+.lbody .body{max-height:300px}
+}
+.tqc,.tqm{margin:0;padding-inline-start:20px;line-height:1.5}
+.tqm li::marker{color:var(--down)}
+.tqva{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.lmore{grid-column:1/-1;justify-self:center;min-width:240px}
+.arefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+/* ---------- аудит: справочник упражнений ---------- */
+.lroles{margin:8px 0;display:grid;gap:4px;font-size:14px}
+.lroles>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px}
+.lroles dt{color:var(--mute)}
+.lroles dd{margin:0}
+@media (max-width:420px){
+.lroles>div{grid-template-columns:1fr;gap:0}
+}
+.lroles>div{display:flex;flex-wrap:wrap;gap:0 6px}
+.lroles dt{flex:none}
+@media (max-width:420px){
+.lroles>div{display:flex}
+}
+/* ---- библиотека: основное упражнение и варианты (аудит 1А.2, раздел 3) ---- */
+.lvars{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.lvars>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;padding:12px 0}
+.lvars ul{list-style:none;margin:6px 0 0;padding:0}
+.lvars li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.lvars li:first-child{border-top:0}
+.lvn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
+.lvn b{overflow-wrap:anywhere}
+.lvn small{flex-basis:100%;color:var(--mute);font-size:12px}
+.lva{display:flex;flex-wrap:wrap;gap:8px}
+.lcard :is(.lf,.lva)>button.sm{min-width:44px;min-height:44px}
+}
+@layer ovr{
+.lcard.done{background:none;border-color:var(--line)}
+.lm{display:flex;flex-wrap:wrap;gap:2px 0;font-size:14px;color:var(--mute)}
+.lm .mchip{background:none;border:0;padding:0;border-radius:0;font:400 14px/1.5 var(--text);color:var(--mute)}
+.lm .mchip::after{content:"·";margin:0 8px}
+.lm .mchip:last-child::after{content:none}
+.lm .mchip.on{color:var(--ink)}
+.lm .mchip::before{display:none}
+.lcard .tag{background:none;border:0;padding:0;color:var(--mute);font-size:13px}
+.lm .mchip.on{outline:0;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px}
+.lsp{margin:0 0 12px}
+.lfav{min-width:44px;min-height:44px;font-size:20px;line-height:1;color:var(--mute);border:0;background:none}
+.lfav[aria-pressed=true]{color:light-dark(var(--acc-ink),#ff8076)}
+.lroles .mchip{background:none;border:0;padding:0;font:inherit;color:var(--ink)}
+.lroles .mchip.on{color:var(--acc);font-weight:600}
+.lt>.lfav{grid-column:2;grid-row:1}
+#lbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#lbar>input{flex:1 1 100%;min-height:48px}
+#lbar>select{flex:1 1 140px;min-height:44px}
+#lbar[hidden]{display:none}
+@media (max-width:520px){
+#lbar>select{flex:1 1 100%}
+}
+}

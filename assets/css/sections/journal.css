@@ -1,0 +1,56 @@
+/* Раздел журнал. Правила перенесены из main.css; слои base и ovr те же (см. начало main.css). */
+@layer base{
+.jbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:16px 0 4px}
+.jbar label.f{width:170px}
+@media (max-width:600px){
+.jbar label.f{width:calc(50% - 7px)}
+}
+@media (max-width:700px){
+/* журнал: фильтр дат в одну строку */
+.jbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+.jbar label.f{width:auto}
+.jbar #jr{grid-column:2;grid-row:2;justify-self:end;min-height:40px;padding:0 12px}
+.jbar #jsum{grid-column:1/-1;grid-row:3;min-height:44px}
+}
+.jhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+/* ---------- шаблоны, цикл, реальный расход ---------- */
+.tpls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}
+.tpls:empty{display:none}
+.tplh{font-size:13px;color:var(--mute)}
+.tpl{display:inline-flex;align-items:center;gap:2px}
+.tplx{width:36px;padding:0}
+.jhead .acts{gap:8px}
+.jresk{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 12px}
+.jresl{list-style:none;margin:6px 0 0;padding:0;columns:2 300px;column-gap:24px}
+.jresl li>span{flex:1;min-width:0}
+.jresl li b{flex:none;min-width:4.5em;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.jresl .pgsub{display:block}
+.jsumh{margin:-6px 0 14px}
+.tag.tarch{background:color-mix(in srgb,var(--mute,#888) 18%,transparent);color:inherit;margin-inline-start:6px}
+.tag.tpreg{background:color-mix(in srgb,#ec4899 16%,transparent);color:inherit;margin-inline-start:6px}
+/* журнал: сводка по датам — отдельной карточкой с воздухом */
+.jsumbox{margin:20px 0 16px}
+.jsumbox #jc{white-space:nowrap}
+.gprog .jresl{columns:2 280px;column-gap:32px}
+}
+@layer ovr{
+.jsumbox .jbar{margin:14px 0 0;gap:12px 14px;align-items:flex-end}
+.jsumbox .jbar .note{margin:0}
+.jresk{gap:12px;margin:0 0 18px}
+.jresk dt{font:600 11px/1.35 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.jresk dd{font:400 28px/1 var(--display);letter-spacing:-.03em;margin:0}
+@media (max-width:600px){
+.jsumbox .jbar{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+.jsumbox .jbar label.f{width:auto}
+}
+@media (max-width:600px){
+.jsumbox #jsum,.jsumbox #jr{grid-column:auto;grid-row:auto;justify-self:stretch}
+}
+.jsp{margin:4px 0 12px;flex-wrap:nowrap;overflow-x:auto}
+/* V-03: виды спорта в журнале — одна строка с прокруткой, кнопки не сжимаются и не обрезаются */
+.jsp{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 4px;scroll-padding-inline:16px}
+.jsp::-webkit-scrollbar{display:none}
+.jsp .chip{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+}
