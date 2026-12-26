@@ -170,3 +170,26 @@ test('вес тренера виден в окне проверки и испр�
   await weights.nth(1).fill('20');
   await expect(weights.first()).toHaveValue('42,5');
 });
+
+test('после тренировки по программе тренеру уходит отчёт: план и факт', async ({page, repo, errors}) => {
+  await withToken(page);
+  await page.addInitScript(() => { delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async t => { window.copied = String(t); }}}); });
+  await page.goto('/app/#program');
+  await ok(page);
+  await page.locator('#pg_text').fill('День 1\nПрисед в Смите 3×10 40 кг\nЯгодичный мост 4×12 20 кг');
+  await page.locator('#pg_textgo').click();
+  await page.locator('#pgform button[type=submit]').click();
+  await page.locator('[data-pgo]').click();
+  await page.locator('#lv_set_action').click();
+  await confirmLiveWorkout(page);
+  await page.locator('#msg .msg button', {hasText: 'Отчёт тренеру'}).click();
+  const sheet = page.locator('#shareSheet');
+  await expect(sheet.locator('.share-reasons button[aria-pressed="true"]')).toHaveText('Тренеру');
+  await expect(sheet.locator('.share-slide img[data-kind="coach"]')).toBeVisible();
+  await sheet.locator('[data-format="text"]').click();
+  await expect(sheet.locator('.share-text')).toContainText('Отчёт тренеру');
+  await expect(sheet.locator('.share-text')).toContainText(/план 3×10 · 40 кг · факт /);
+  await sheet.locator('[data-act="share"]').click();
+  await expect.poll(() => page.evaluate(() => window.copied || '')).toContain('Подходы');
+});

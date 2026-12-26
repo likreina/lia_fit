@@ -216,4 +216,17 @@ export function workoutText(W, w, {weight, gym}) {
   ].join('\n');
 }
 
+// Отчёт тренеру текстом — для мессенджера
+export function coachText(c) {
+  return [
+    'STREBIVO · Отчёт тренеру',
+    `${dLong(c.date)} · ${c.day}`,
+    `Программа: ${c.program}`,
+    c.summary,
+    '',
+    ...c.rows.map(r => `${r.mark} ${r.name}${r.note ? ` (${r.note})` : ''} — план ${r.plan} · факт ${r.fact}`),
+    ...(c.extra.length ? ['', `Сверх плана: ${c.extra.join(', ')}`] : []),
+  ].join('\n');
+}
+
 export const hasTonnage = w => (w.items || []).some(i => tonOf(i) > 0);

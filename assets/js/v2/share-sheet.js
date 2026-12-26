@@ -2,7 +2,7 @@
 import {dLong, live} from '../core.js';
 import {digest} from '../summary.js';
 import {listPhotos} from '../photos.js';
-import {beforeAfterCard, growthCard, mondayOf, programCard, recordCards, weekCard, workoutCard, workoutText, yearCard} from './share-data.js';
+import {beforeAfterCard, coachText, growthCard, mondayOf, programCard, recordCards, weekCard, workoutCard, workoutText, yearCard} from './share-data.js';
 import {canvasPng, renderShare} from './share-render.js';
 
 const FORMATS = [['story', 'История'], ['post', 'Пост'], ['sticker', 'Стикер'], ['text', 'Текст']];
@@ -24,7 +24,10 @@ function occasionsFor(C, d) {
   if (d.sharing === 'workout') {
     const w = live(W).find(x => x.id === d.id);
     if (!w) return null;
-    return {title: 'Поделиться тренировкой', gym: !!w.gym, workout: w, list: [
+    // тренировка по программе: отчёт тренеру идёт первым
+    const coach = options => C.coach?.(w.id, options);
+    return {title: 'Поделиться тренировкой', gym: !!w.gym, workout: w, coach: coach() ? coach : null, list: [
+      ...(coach() ? [{id: 'coach', label: 'Тренеру', hint: 'отчёт тренеру', images: (f, o) => one('coach', coach(o), 'отчёт тренеру')}] : []),
       {id: 'workout', label: 'Тренировка', hint: 'итог тренировки', images: (f, o) => one(f === 'sticker' ? 'sticker' : 'workout', workoutCard(W, w, o), 'тренировка')},
       {id: 'record', label: 'Рекорд', hint: 'рекорд', images: (f, o) => {
         const cards = recordCards(W, w, o);
@@ -85,7 +88,7 @@ export function initShare(C) {
   const strip = $('.share-strip'), dots = $('.share-dots'), text = $('.share-text');
   const weight = $('[data-option=weight] input'), gym = $('[data-option=gym] input');
   const phone = matchMedia('(max-width: 767px)');
-  let ctx = null, format = 'story', slides = [], index = 0, run = 0, opener = null;
+  let ctx = null, format = 'story', slides = [], index = 0, run = 0, opener = null, picked = null;
 
   const clear = () => { for (const s of slides) if (s.url) URL.revokeObjectURL(s.url); slides = []; };
   function close() {
@@ -96,8 +99,16 @@ export function initShare(C) {
     strip.replaceChildren();
     if (opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll: true});
   }
+  const chip = (reason, label) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.dataset.reason = reason;
+    b.textContent = label;
+    return b;
+  };
   function mark() {
-    const current = slides[index];
+    const current = slides[index] || {reason: picked};
     [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === index));
     for (const b of $('.share-reasons').children) b.setAttribute('aria-pressed', String(b.dataset.reason === current?.reason));
   }
@@ -105,15 +116,21 @@ export function initShare(C) {
     const token = ++run, options = {weight: weight.checked, gym: gym.checked};
     for (const b of $('.share-formats').children) b.setAttribute('aria-pressed', String(b.dataset.format === format));
     const isText = format === 'text';
-    const keep = slides[index]?.reason;
+    const keep = slides[index]?.reason || picked;
+    picked = keep;
     clear();
     strip.replaceChildren();
     text.hidden = !isText;
     strip.hidden = dots.hidden = isText;
-    $('.share-reasons').hidden = $('.share-hint').hidden = isText;
+    $('.share-reasons').hidden = isText && !ctx.coach;
+    $('.share-hint').hidden = isText;
     $('[data-act=save]').textContent = isText ? 'Скачать файл' : phone.matches ? 'Сохранить в Фото' : 'Скачать PNG';
     if (isText) {
-      text.textContent = workoutText(C.W(), ctx.workout, options);
+      const toCoach = ctx.coach && (picked || 'coach') === 'coach';
+      picked = toCoach ? 'coach' : 'workout';
+      text.textContent = toCoach ? coachText(ctx.coach(options)) : workoutText(C.W(), ctx.workout, options);
+      $('.share-reasons').replaceChildren(...(ctx.coach ? [chip('coach', 'Тренеру'), chip('workout', 'Тренировка')] : []));
+      mark();
       $('.share-empty').hidden = true;
       for (const b of $('.share-actions').children) b.disabled = false;
       return;
@@ -125,14 +142,7 @@ export function initShare(C) {
     empty.textContent = made.length ? '' : options.weight ? 'Для этой картинки пока не хватает записей.' : 'Без веса показать нечего — включи «Показывать вес».';
     for (const b of $('.share-actions').children) b.disabled = true;
     const reasons = [...new Map(made.map(x => [x.reason, x])).values()];
-    $('.share-reasons').replaceChildren(...(reasons.length > 1 ? reasons.map(x => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip';
-      b.dataset.reason = x.reason;
-      b.textContent = x.label;
-      return b;
-    }) : []));
+    $('.share-reasons').replaceChildren(...(reasons.length > 1 ? reasons.map(x => chip(x.reason, x.label)) : []));
     $('.share-hint').textContent = reasons.length > 1 ? `Листай: ${reasons.map(x => x.hint).join(' · ')}` : '';
     for (const item of made) {
       const canvas = await renderShare(item.kind, item.card, format);
@@ -164,6 +174,7 @@ export function initShare(C) {
     format = 'story';
     index = 0;
     slides = [];
+    picked = null;
     weight.checked = ctx.weight !== false;
     gym.checked = true;
     $('#shareTitle').textContent = ctx.title;
@@ -209,12 +220,13 @@ export function initShare(C) {
       download(file);
       return;
     }
-    const title = format === 'text' ? `Тренировка ${dLong(ctx.workout.date)}` : file.name.replace(/\.png$/, '');
+    const toCoach = picked === 'coach';
+    const title = format === 'text' ? `${toCoach ? 'Отчёт тренеру' : 'Тренировка'} ${dLong(ctx.workout.date)}` : file.name.replace(/\.png$/, '');
     if (format === 'text') {
       if (navigator.share) {
         try { await navigator.share({title, text: text.textContent}); return; } catch (e) { if (aborted(e)) return; }
       }
-      try { await navigator.clipboard.writeText(text.textContent); close(); C.flash('Текст тренировки скопирован — вставь его в сообщение'); } catch { download(file); }
+      try { await navigator.clipboard.writeText(text.textContent); close(); C.flash(toCoach ? 'Отчёт тренеру скопирован — вставь его в сообщение' : 'Текст тренировки скопирован — вставь его в сообщение'); } catch { download(file); }
       return;
     }
     if (canFiles) {
@@ -229,6 +241,8 @@ export function initShare(C) {
     if (!b) return;
     if (b.dataset.format) { format = b.dataset.format; void draw(); }
     else if (b.dataset.reason) {
+      picked = b.dataset.reason;
+      if (format === 'text') return void draw();
       index = slides.findIndex(s => s.reason === b.dataset.reason);
       strip.scrollLeft = index * strip.clientWidth;
       mark();
@@ -240,7 +254,7 @@ export function initShare(C) {
   strip.addEventListener('scroll', () => {
     if (!strip.clientWidth) return;
     const next = Math.round(strip.scrollLeft / strip.clientWidth);
-    if (next !== index && slides[next]) { index = next; mark(); }
+    if (next !== index && slides[next]) { index = next; picked = slides[next].reason; mark(); }
   }, {passive: true});
   addEventListener('hashchange', close);
   document.addEventListener('click', e => {

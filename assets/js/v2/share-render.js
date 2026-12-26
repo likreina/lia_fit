@@ -393,7 +393,31 @@ function beforeAfter(c, story) {
   return p.canvas;
 }
 
+// Отчёт тренеру: все упражнения дня, план и факт. Шаг строк сжимается, чтобы день помещался целиком.
+function coachReport(c, story) {
+  const H = story ? 1920 : 1350, p = pen(H, LIGHT);
+  const color = {ok: LIGHT.good, dev: '#9a6700', nodata: LIGHT.mute, under: ACC, miss: ACC};
+  p.brand(dayMonth(c.date));
+  p.text('ОТЧЁТ ТРЕНЕРУ', PAD, story ? 270 : 232, {size: 31, weight: 700, color: ACC, space: 3});
+  p.text(c.day, PAD, story ? 350 : 302, {size: story ? 64 : 52, weight: 800});
+  p.text(c.summary, PAD, story ? 408 : 350, {size: 32, color: p.theme.mute});
+  const top = story ? 450 : 382, bottom = H - (c.extra.length ? 170 : 120);
+  const step = Math.min(story ? 140 : 120, (bottom - top) / Math.max(c.rows.length, 1)), k = Math.min(1, step / 112);
+  c.rows.forEach((row, i) => {
+    const y = top + i * step;
+    p.rect(PAD, y, WIDE, 2, p.theme.line);
+    p.text(row.mark, W - PAD, y + 52 * k, {size: 40 * k, weight: 800, color: color[row.st], align: 'right'});
+    p.text(row.note ? `${row.name} (${row.note})` : row.name, PAD, y + 46 * k, {size: 34 * k, weight: 700, max: WIDE - 70});
+    const w = p.text(`план ${row.plan}`, PAD, y + 90 * k, {size: 28 * k, color: p.theme.mute, max: WIDE * .42});
+    p.text(`факт ${row.fact}`, PAD + w + 36, y + 90 * k, {size: 28 * k, weight: 700, max: WIDE - w - 36});
+  });
+  if (c.extra.length) p.text(`Сверх плана: ${c.extra.join(', ')}`, PAD, H - 120, {size: 28, color: p.theme.mute});
+  signature(p, H - 60);
+  return p.canvas;
+}
+
 const RENDER = {
+  coach: {story: c => coachReport(c, true), post: c => coachReport(c, false)},
   workout: {story: workoutStory, post: workoutPost},
   record: {story: recordStory},
   records: {post: recordPost},
