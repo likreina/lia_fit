@@ -3,13 +3,14 @@ import {esc,num,fmt,dShort,dLong,niceTicks,plural} from './core.js';
 import {ACTIVITY,GOALS,FORMULAS,KCAL_PER_KG_FAT,MEALS,FOODS,adaptiveTDEE,dayTotals,entryTotals,periodSummary,waterNorm,weightChange} from './nutrition.js';
 import {searchOFF,isBarcode,canScan,scanBarcode} from './offood.js';
 import {renderRecipes,recipeFoods,renderPicks} from './recipes-ui.js';
-import {actKcal} from './activity-ui.js';
+import {actKcal} from './sections/workout/activity-ui.js';
 import {foodWeekHTML} from './v2/food-week.js';
 import {bindFoodTargetEntry,syncFoodTargetButton,dailyGoalCaption,calorieTargetCaption,calorieAmount,goalSummaryCaption} from './v2/food-target-entry.js';
 import {foodWaterHTML} from './v2/food-water.js';
 import {chooserCopy,chooserRows,chooserRowHTML,fromManufacturer} from './v2/food-chooser.js';
 import {wellnessText as text} from './v2/wellness-copy.js';
 import {locale,t as translateTemplate,tr} from './i18n.js';
+import {profileIssue} from './profile-check.js';
 
 const $=s=>document.querySelector(s);
 const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -270,7 +271,8 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();
   const sex=$('#pform [data-sex][aria-pressed=true]')?.dataset.sex;
   const p={...(sex?{sex}:{}),goal:document.querySelector('[data-goal][aria-pressed=true]').dataset.goal,
     by:num($('#p_by').value),h:num($('#p_h').value),w:num($('#p_w').value),bf:num($('#p_bf').value),act:+$('#p_act').value,rate:+$('#p_rate').value,f:$('#p_f').value};
-  if(p.by&&(p.by<1920||p.by>+C.today().slice(0,4)-10)){C.flash('Проверь год рождения');$('#p_by').focus();return}
+  const issue=profileIssue(p,+C.today().slice(0,4));
+  if(issue){C.flash(issue.message);$('#p_'+issue.field).focus();return}
   if(!C.change({t:'prof',p}))return;pFilled=false;C.receipt('Цель сохранена')});
 $('#fperb').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;fPer=+b.dataset.fp;renderFood()});
 $('#fday').addEventListener('change',e=>{if(e.target.value){fDay=e.target.value;renderFood()}});

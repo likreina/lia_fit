@@ -3,14 +3,14 @@ import {createNutritionContext} from './v2/nutrition-context.js';
 import {bindMoreMenus} from './v2/more-menus.js';
 import {createDiarySyncUI} from './v2/diary-sync-ui.js';
 import {createFlash} from './v2/flash.js';
-import {createWorkoutEditor,restoreMovedWorkoutEditOpener} from './v2/workout-editor.js';
+import {createWorkoutEditor,restoreMovedWorkoutEditOpener} from './sections/workout/workout-editor.js';
 import {installServiceWorkerUpdate} from './sw-update-ui.js';
 import {installResponsiveTables} from './v2/responsive-tables.js';
 import {createStrengthDetail,pctT} from './strength-detail-ui.js';
 import {installChartDismiss,tipify,lineChart} from './charts-ui.js';
 import {bindDiaryFileActions,downloadDiaryFile as dl} from './v2/diary-file-actions.js';
 import {initExerciseDetail,restoreExerciseOpener} from './v2/exercise-detail.js';
-import {bindWorkoutSportPicker} from './v2/workout-sport-picker.js';
+import {bindWorkoutSportPicker} from './sections/workout/workout-sport-picker.js';
 import {bindProfileHeader,curProfileName} from './v2/profile-header.js';
 import {createStrengthFilters} from './v2/strength-filters.js';
 import {createShell} from './v2/shell.js';
@@ -40,12 +40,12 @@ import {initOverview,renderOverview} from './overview-ui.js';
 import {initFood,renderFood,openFD,fdTot,myFoods0,foodDay} from './food-ui.js';
 import {activeProgram,initProgram,renderProgram,progDone,programCompletion,programCompletionReceipt,openScheduledProgramWorkout,journalProgramCard,liveProgramInfo,openProgramStart,dayPicks,shareProgramData,programPrefill} from './program-ui.js';
 import {allScheduleEntries} from './sport-schedule.js';
-import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './live-ui.js';
+import {initLive,startLive,openLive,liveActive,renderTimer as refreshLiveTimer,stepFor} from './sections/workout/live-ui.js';
 import {createJournalWorkoutActions} from './v2/journal-workout-actions.js';
 import {initRecipes,initPicks} from './recipes-ui.js';
 import {initProfile,renderProfile} from './profile-ui.js';
-import {initActivity,renderActivity,newAct} from './activity-ui.js';
-import {createWorkoutGymPicker} from './v2/workout-gym-picker.js';
+import {initActivity,renderActivity,newAct} from './sections/workout/activity-ui.js';
+import {createWorkoutGymPicker} from './sections/workout/workout-gym-picker.js';
 // Анимированные фигуры (figure.js) отложены: показ в справочнике выключен до переработки
 import {touchLocal} from './vault.js';
 import {initGuide,openGuide,renderGuide} from './guide-ui.js';
@@ -276,7 +276,7 @@ if(isDemo){const b=document.createElement('div');b.className='demobar';b.setAttr
 // тестовая версия (/test/): видно сразу, что это не основной дневник
 else if(isTestBuild){const b=document.createElement('div');b.className='demobar testbar';b.setAttribute('role','note');
   // основная версия: из /test/ — соседняя папка, с отдельного адреса TEST (#126) — GitHub Pages
-  const STABLE_APP=location.pathname.includes('/test/')?'../../app/':'https://likreina.github.io/lia_fit/app/';
+  const STABLE_APP=location.pathname.includes('/test/')?'../../app/':'https://strebivo.com/app/';
   b.innerHTML=`<div class="wrap"><p><b>Тестовая версия.</b> <span class="dbx">Записи хранятся отдельно от основного дневника.</span></p><a class="primary" href="${esc(STABLE_APP)}">Основная версия</a></div>`;
   $('#appView').prepend(b)}
 const ls={read:k=>{try{return {ok:true,value:localStorage.getItem(k)}}catch(e){return {ok:false}}},get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};

@@ -2,24 +2,24 @@
 // типы подходов (разминка / рабочий / дроп-сет), таймер отдыха, черновик на устройстве
 // (IndexedDB + копия в localStorage, отдельно для каждого профиля), свёрнутая панель внизу экрана.
 // При завершении подходы складываются в обычную запись тренировки.
-import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, planCount, workoutFacts, e1Row} from './core.js';
-import {readTrainingPreference,trainingPreferenceOp} from './training-preferences.js';
-import {newWorkoutItem} from './workout-patch.js';
-import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from './hold-duration.js';
-import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from './exercises.js';
-import {exerciseAssignment,exerciseConditionLabels} from './exercise-annotations.js';
-import {liveItems, vpick, replaceEntry, setCond, carriedVariant} from './live-core.js';
+import {gymName, esc, fmt, num, dShort, prsOf, prTxt, live as liveW, plural, wtOf, weightPolicy, BANDS, bandOf, isHold, planCount, workoutFacts, e1Row} from '../../core.js';
+import {readTrainingPreference,trainingPreferenceOp} from '../../training-preferences.js';
+import {newWorkoutItem} from '../../workout-patch.js';
+import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from '../../hold-duration.js';
+import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from '../../exercises.js';
+import {exerciseAssignment,exerciseConditionLabels} from '../../exercise-annotations.js';
+import {liveItems, vpick, replaceEntry, setCond, carriedVariant} from '../../live-core.js';
 export {liveItems};
-import {recView} from './engine-view.js';
-import {programLoadView} from './engine-view.js';
-import {adviceMode} from './advice-mode.js';
-import {planWeightText} from './v2/plan-weight-copy.js';
-import {parseSet} from './quick.js';
-import {catalogOf} from './muscles.js';
-import {shareWorkout} from './share.js';
-import {getLang,tr,t} from './i18n.js';
-import {profile,isDemo} from './profiles.js';
-import {mountWorkoutLayout,exerciseNavHtml,ux,ue,uxIcon,workoutConditions} from './v2/live-workout.js';
+import {recView} from '../../engine-view.js';
+import {programLoadView} from '../../engine-view.js';
+import {adviceMode} from '../../advice-mode.js';
+import {planWeightText} from '../../v2/plan-weight-copy.js';
+import {parseSet} from '../../quick.js';
+import {catalogOf} from '../../muscles.js';
+import {shareWorkout} from '../../share.js';
+import {getLang,tr,t} from '../../i18n.js';
+import {profile,isDemo} from '../../profiles.js';
+import {mountWorkoutLayout,exerciseNavHtml,ux,ue,uxIcon,workoutConditions} from './live-workout.js';
 
 const KEY = 'lia_live', RKEY = 'lia_rest', AKEY = 'lia_restauto', SKEY = 'lia_steps', IDB_KEY = () => (document.documentElement.dataset.channel === 'test' ? 'live:T:' : 'live:') + profile(); // тестовая сборка — свой ключ (D-01)
 const $ = s => document.querySelector(s);

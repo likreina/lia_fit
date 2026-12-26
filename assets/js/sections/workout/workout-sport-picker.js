@@ -1,6 +1,6 @@
-import {esc,dLong} from '../core.js';
-import {t} from '../i18n.js';
-import {mySports,onlyGym,sessionsOf,sportOf,SPORTS_PICK} from '../session.js';
+import {esc,dLong} from '../../core.js';
+import {t} from '../../i18n.js';
+import {mySports,onlyGym,sessionsOf,sportOf,SPORTS_PICK} from '../../session.js';
 
 // Own the picker state and modal presentation; the app supplies the route actions.
 export function bindWorkoutSportPicker({query:$,getProfile,setHTML,openOv,closeOv,getWorkouts,liveActive,openLive,openStrengthForm,startLive,newAct}){

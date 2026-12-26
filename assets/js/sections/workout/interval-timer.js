@@ -1,7 +1,7 @@
 // Таймер интервалов HIIT: раунды «работа — отдых». Положение считается по часам, поэтому
 // свёрнутое приложение и перезагрузка не сбивают отсчёт. Дневник не меняется до «Добавить».
-import {mmss} from '../session.js';
-import {t,tr} from '../i18n.js';
+import {mmss} from '../../session.js';
+import {t,tr} from '../../i18n.js';
 
 export const INTERVAL_DEFAULTS = {work: 30, rest: 30, n: 20};
 const LIMITS = {work: [5, 3600], rest: [0, 3600], n: [1, 99]};

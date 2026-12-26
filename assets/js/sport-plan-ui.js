@@ -4,7 +4,7 @@ import {locale,tr,t} from './i18n.js';
 import {parseSportImport} from './sport-plan-import.js';
 import {readProgramFile} from './readers.js';
 import {openSportPlanComparison} from './sport-plan-compare-ui.js';
-import {openSportRoundRun} from './sport-round-run-ui.js';
+import {openSportRoundRun} from './sections/workout/sport-round-run-ui.js';
 import {SPORTS} from './session.js';
 import {MAX_SPORT_PLANS,intervalPlanTotals,sportPlanContract,validateSportPlan,validSavedSportPlan} from './sport-plan.js';
 

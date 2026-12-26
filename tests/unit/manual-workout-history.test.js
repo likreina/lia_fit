@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {manualHistory,manualHistoryHint,manualAutofill} from '../../assets/js/v2/manual-workout-history.js';
+import {manualHistory,manualHistoryHint,manualAutofill} from '../../assets/js/sections/workout/manual-workout-history.js';
 
 const ex='Присед в Смите',e={ex,wt:'total',mc:'smith-a'};
 const row=(fields={})=>({...e,s:1,r:8,w:15,...fields});

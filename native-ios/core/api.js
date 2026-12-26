@@ -52,7 +52,7 @@ const count = (n, one, few, many) => `${n} ${plural(n, one, few, many)}`;
 
 // Неделя «Сегодня» — та же сводка, что на сайте (today-summary.js): цель, объём, время, рекорды
 function weekSummary(data, W, date) {
-  const from = weekStart(date), to = plus(from, 6);
+  const from = weekStart(date);
   const records = W.filter(w => w.date >= from && w.date <= date).flatMap(w => prsOf(W, w).map(p => ({...p, date: w.date})))
     .sort((a, b) => b.date.localeCompare(a.date));
   const week = todayWeek(data.workouts, data.profile || {}, 'all', from, date, records, tonOf);

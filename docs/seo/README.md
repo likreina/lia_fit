@@ -12,6 +12,7 @@ SEO-05 интеграция с новым лендингом → SEO-06 подк
 | Адрес | Индексация | Почему |
 |---|---|---|
 | `/` (RU), `/en/`, `/de/` | Да, в sitemap | Лендинг. Canonical на себя, взаимные hreflang и x-default → `/` |
+| `/1rm/`, `/en/1rm/`, `/de/1rm/` | Да, в sitemap | Калькулятор 1ПМ (SEO-09). Canonical на себя, взаимные hreflang и x-default → `/1rm/` |
 | `/app/` и любые параметры (`?demo`, `?sport=`) | Нет: `noindex` | Личный дневник и демо — экраны приложения, а не страницы для поиска |
 | `/404.html` и несуществующие адреса | Нет: статус 404 и `noindex` | Своя страница 404 со ссылками на главную на трёх языках |
 | Старые `/test/` и `/test/app/` на основном адресе | Не публикуются (404) | Открывать прямой адрес TEST; эта выкладка не очищает локальные данные |
@@ -28,7 +29,7 @@ SEO-05 интеграция с новым лендингом → SEO-06 подк
 | Адрес сайта | [`seo.json`](../../seo.json) → `site` | Один на проект. Тест сверяет его с canonical в `index.html` |
 | Title, Description, canonical, hreflang, Open Graph, JSON-LD | `index.html` (RU) | `en/`, `de/` создаёт `node scripts/prerender.cjs`, руками не править |
 | Язык страницы | `<html lang="ru" data-static-lang="ru">` | Страница не переводится языком браузера: по каждому адресу один язык |
-| `robots.txt`, `sitemap.xml`, `404.html` | [`scripts/seo.mjs`](../../scripts/seo.mjs), вызывает `scripts/build.js` | Sitemap — из собранных страниц без `noindex` и с canonical на себя; проверяются взаимность и точные адреса hreflang, а у остальных страниц обязателен noindex |
+| `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html` | [`scripts/seo.mjs`](../../scripts/seo.mjs), вызывает `scripts/build.js` | Sitemap — из собранных страниц без `noindex` и с canonical на себя; проверяются взаимность и точные адреса hreflang, а у остальных страниц обязателен noindex |
 | `noindex` для `/app/` | `scripts/build.js` | Только при сборке: исходник дневника не меняется |
 | `noindex` для TEST | `scripts/build.js` (`CHANNEL=test`) | meta в каждой странице и заголовок `X-Robots-Tag` (`_headers`) |
 | Коды подтверждения Google и Яндекса | `seo.json` → `verification` | meta-тег на главной основной версии; пусто — тега нет |
@@ -40,7 +41,7 @@ SEO-05 интеграция с новым лендингом → SEO-06 подк
 1. Согласовать с владельцем (страницы и тексты — только о том, что уже работает).
 2. Свой адрес на каждом языке, свой Title, Description и H1; canonical на себя; hreflang на все языковые версии и x-default.
 3. Основной текст — в исходном HTML, без JavaScript.
-4. Добавить папку в список `files` в `scripts/build.js`. Sitemap обновится сам; несогласованные hreflang остановят сборку.
+4. Добавить папку в список `files` в `scripts/build.js` и в `PUBLIC_PAGES` в `scripts/seo.mjs`. Sitemap обновится сам; несогласованные hreflang и пропущенная языковая версия остановят сборку.
 
 ## Робот и язык страницы
 
@@ -89,14 +90,14 @@ Googlebot рендерит страницы с языком браузера `en
 
 1. [search.google.com/search-console](https://search.google.com/search-console) → «Добавить ресурс» → тип «Домен» → `strebivo.com`.
    Подтверждение — вход через Cloudflare или TXT-запись в DNS Cloudflare. Можно сделать до выпуска.
-2. «Файлы Sitemap» → `https://strebivo.com/sitemap.xml`. Статус «Успешно», обнаружено 3 страницы.
+2. «Файлы Sitemap» → `https://strebivo.com/sitemap.xml`. Статус «Успешно», обнаружено 6 страниц (главная и калькулятор 1ПМ на трёх языках; до выпуска калькулятора — 3).
 3. «Проверка URL» → `/`, `/en/`, `/de/`: язык и текст совпадают с адресом → «Запросить индексирование».
 4. Раз в неделю: «Эффективность», «Страницы», «Основные интернет-показатели».
 
 ### Яндекс Вебмастер
 
 1. [webmaster.yandex.ru](https://webmaster.yandex.ru/) → «Добавить сайт» → `https://strebivo.com/`, подтверждение записью DNS в Cloudflare.
-2. «Индексирование» → «Файлы Sitemap» → `https://strebivo.com/sitemap.xml`; «Переобход страниц» → `/`, `/en/`, `/de/`.
+2. «Индексирование» → «Файлы Sitemap» → `https://strebivo.com/sitemap.xml`; «Переобход страниц» → `/`, `/en/`, `/de/` (после выпуска калькулятора и `/1rm/`, `/en/1rm/`, `/de/1rm/`).
 3. Раз в неделю: «Страницы в поиске», «Диагностика», «Поисковые запросы».
 
 ### Bing Webmaster Tools
@@ -109,7 +110,9 @@ Googlebot рендерит страницы с языком браузера `en
 
 - Основа — обычное SEO: текст в исходном HTML, открытый доступ поисковым роботам, точные факты. Google прямо пишет,
   что отдельные файлы вроде `llms.txt` и особая разметка для ИИ-поиска не нужны
-  ([руководство](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)), поэтому `llms.txt` не заводим.
+  ([руководство](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)), а крупные ИИ-поисковики чтение `llms.txt` официально не обещают.
+  Поэтому `llms.txt` — дешёвое дополнение, а не рычаг: его пишет `scripts/seo.mjs` (`llmsTxt`) из тех же страниц, что sitemap,
+  только их Title и Description, без своего текста. Файл есть только в основной версии; тест — `tests/unit/seo.test.js`.
 - JSON-LD: `WebApplication` называет описание и возможности теми же словами, что видны на странице (проверяет `tests/unit/seo.test.js`).
 - Поисковые роботы ИИ должны получать 200: OAI-SearchBot, Claude-SearchBot, PerplexityBot, bingbot. Боты обучения закрыты решением владельца (раздел «ИИ-боты»).
 - Замер раз в месяц, вручную: спросить ChatGPT, Perplexity, Алису и Google AI Mode «дневник тренировок с программой тренера», «что такое STREBIVO»
@@ -121,7 +124,7 @@ Googlebot рендерит страницы с языком браузера `en
 |---|---|---|
 | SEO-A1 | Открыть `/` в браузере с английским и с немецким языком, без сохранённого выбора языка | Русский текст, `lang="ru"`; переключатель открывает `/en/` или `/de/` |
 | SEO-A2 | `curl -s <сайт>/` , `/en/`, `/de/` — исходный HTML без JavaScript | Свой язык, свой Title и H1, canonical на себя, 4 hreflang (ru, en, de, x-default) |
-| SEO-A3 | `curl -s <сайт>/sitemap.xml` | Ровно 3 адреса лендинга; нет `/app/`, `/test/`, `404` |
+| SEO-A3 | `curl -s <сайт>/sitemap.xml` | Только публичные страницы: `/`, `/en/`, `/de/` и `/1rm/`, `/en/1rm/`, `/de/1rm/` (до выпуска калькулятора — 3 адреса лендинга); все на `https://strebivo.com/`; нет `/app/`, `/test/`, `404` |
 | SEO-A4 | `curl -s <сайт>/robots.txt` | `Sitemap:` с адресом основной версии; нет `Disallow` для поисковых роботов. После переезда на `strebivo.com` строки Cloudflare для ботов обучения ИИ — не ошибка (раздел «ИИ-боты») |
 | SEO-A5 | `curl -s <сайт>/app/ \| grep robots` | `<meta name="robots" content="noindex">` |
 | SEO-A6 | `curl -sI <сайт>/no-such-page` | Статус 404; страница с `noindex` и ссылками на главную на трёх языках, в светлой и тёмной теме |

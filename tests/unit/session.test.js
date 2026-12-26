@@ -2,7 +2,7 @@ import {tonOf} from '../../assets/js/core.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SPORTS, KIND_SPORT, fromWorkout, fromAct, sessionsOf, validate, totals, load, healthType, parseTime, mmss, pace, unitsFor, toKg, fromKg, fromM} from '../../assets/js/session.js';
-import {ACTS} from '../../assets/js/activity-ui.js';
+import {ACTS} from '../../assets/js/sections/workout/activity-ui.js';
 import {readFileSync} from 'node:fs';
 
 test('справочник: постоянные id без повторов, у каждого типа «Других тренировок» есть вид спорта', () => {

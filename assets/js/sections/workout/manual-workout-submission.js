@@ -1,7 +1,7 @@
-import {num} from '../core.js';
-import {catalogOf} from '../muscles.js';
-import {newWorkoutItem,patchItem,replaceExercise,patchSets} from '../workout-patch.js';
-import {inspectWorkoutRowEdit} from './workout-edit-diff.js';
+import {num} from '../../core.js';
+import {catalogOf} from '../../muscles.js';
+import {newWorkoutItem,patchItem,replaceExercise,patchSets} from '../../workout-patch.js';
+import {inspectWorkoutRowEdit} from '../../v2/workout-edit-diff.js';
 
 // Read and validate the current form; return an intended record without
 // creating a saved workout. A caller owns persistence and conflict commits.

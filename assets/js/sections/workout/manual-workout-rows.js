@@ -1,7 +1,7 @@
-import {fmt,num,weightPolicy,wtOf} from '../core.js';
-import {catalogOf,profileOf} from '../muscles.js';
-import {PICKABLE} from '../catalog.js';
-import {resolve as resolveEx} from '../exercises.js';
+import {fmt,num,weightPolicy,wtOf} from '../../core.js';
+import {catalogOf,profileOf} from '../../muscles.js';
+import {PICKABLE} from '../../catalog.js';
+import {resolve as resolveEx} from '../../exercises.js';
 
 // Keep row rendering and labels together. Diary state and save handlers are
 // injected; constructing or repainting a row cannot persist anything.
