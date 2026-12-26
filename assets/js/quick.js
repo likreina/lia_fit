@@ -2,6 +2,10 @@
 // «присед 3х10 40 кг», «румынская три по двенадцать семнадцать с половиной»,
 // «болгарские 3 подхода по 10, 5 кг на ногу». Несколько упражнений — через «;», новую строку или «, потом».
 
+import {exName} from './exname.js';
+import {catalogEntry} from './exercises.js';
+import {CATALOG} from './catalog.js';
+
 const UNITS = {ноль: 0, один: 1, одна: 1, одну: 1, одного: 1, два: 2, две: 2, двух: 2, три: 3, трех: 3, четыре: 4, четырех: 4,
   пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9};
 const TEENS = {десять: 10, одиннадцать: 11, двенадцать: 12, тринадцать: 13, четырнадцать: 14, пятнадцать: 15, шестнадцать: 16,
@@ -36,7 +40,7 @@ export function wordsToNumbers(text) {
 
 const norm = s => s.toLowerCase().replace(/ё/g, 'е');
 // основы слов (5 букв); «одной/одну/одна» = «1», цифры сохраняются
-const toks = s => norm(s).split(/[^a-zа-я0-9]+/).map(w => /^одн(ой|у|а|ом)$/.test(w) ? '1' : w)
+const toks = s => norm(s).split(/[^a-zäöüßéа-я0-9]+/).map(w => /^одн(ой|у|а|ом)$/.test(w) ? '1' : w)
   .filter(w => (w.length >= 3 || /^\d+$/.test(w)) && !STOP.has(w)).map(w => w.slice(0, 5));
 const STOP = new Set(['сделала', 'сделал', 'делала', 'делал', 'подход', 'подхода', 'подходов', 'повтор', 'повтора', 'повторов', 'весом', 'потом', 'затем',
   'кг', 'килограмм', 'килограмма', 'килограммов', 'раз', 'раза', 'каждую', 'ногу', 'руку']);
@@ -59,6 +63,25 @@ export function matchName(raw, names) {
   return best && best.score >= .5 ? best.n : null;
 }
 
+// Название, набранное латиницей («squat», «Kniebeuge»), — это перевод того, что дневник знает по-русски.
+// Связываем только при точном и однозначном совпадении: разные упражнения с одним переводом не угадываем.
+const plain = s => norm(s).replace(/[^a-zäöüßéа-я0-9]+/g, ' ').trim();
+const ALIASES = new Map(CATALOG.map(c => [c.n, c.a || []]));
+export function matchTranslated(raw, names, shown = () => null) {
+  const q = plain(raw), hits = new Map();
+  if (!q) return null;
+  const own = names.find(n => plain(n) === q);
+  if (own) return own;
+  for (const n of names) {
+    const main = catalogEntry(n)?.n || n;
+    const forms = [shown(n), ...[n, main, ...(ALIASES.get(main) || [])].flatMap(x => [exName(x, 'en'), exName(x, 'de')])];
+    if (forms.some(f => f && plain(f) === q)) (hits.get(main) || hits.set(main, []).get(main)).push(n);
+  }
+  if (hits.size !== 1) return null;
+  const [[main, found]] = hits;
+  return found.includes(main) ? main : found[0];
+}
+
 // Один фрагмент → {name (как сказано), s, r, w, wt}
 export function parseSet(text) {
   let t = wordsToNumbers(norm(text)).replace(/(\d),(\d)/g, '$1.$2');
@@ -77,15 +100,16 @@ export function parseSet(text) {
     if (rest && sr) { w = +rest[1]; t = t.replace(rest[0], ' '); }
   }
   // \b в JS не видит кириллицу — границы слов задаём пробелами
-  const name = (' ' + t + ' ').replace(/\s(?:с|со|весом|вес|сделала|сделал|делала|делал|по|и)(?=\s)/g, ' ').replace(/\s(?:с|со|весом|вес|сделала|сделал|делала|делал|по|и)(?=\s)/g, ' ').replace(/[^a-zа-я0-9\- ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const name = (' ' + t + ' ').replace(/\s(?:с|со|весом|вес|сделала|сделал|делала|делал|по|и)(?=\s)/g, ' ').replace(/\s(?:с|со|весом|вес|сделала|сделал|делала|делал|по|и)(?=\s)/g, ' ').replace(/[^a-zäöüßéа-я0-9\- ]/g, ' ').replace(/\s+/g, ' ').trim();
   return {name, s, r, w, wt};
 }
 
 // Весь текст → список подходов; names — известные упражнения (сначала свои, потом справочник)
-export function parseQuick(text, names) {
+export function parseQuick(text, names, shown) {
   return text.split(/[;\n]+|,\s*(?:потом|затем|дальше)\s+|\s+(?:потом|затем)\s+/i).map(x => x.trim()).filter(Boolean).map(seg => {
     const p = parseSet(seg);
-    const ex = p.name ? matchName(p.name, names) : null;
+    const ex = !p.name ? null : /[а-я]/.test(p.name) ? matchName(p.name, names)
+      : matchTranslated(p.name, names, shown) ?? matchName(p.name, names);
     return {...p, ex, seg, ok: !!(p.s && p.r && (ex || p.name))};
   });
 }
