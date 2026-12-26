@@ -6,6 +6,7 @@
 #cpv .cpava { width:72px; height:72px; border-radius:var(--r-pill); object-fit:cover; }
 #cpv .cpava[hidden] { display:none; }
 #cpv .cpl { margin:0; font-weight:600; }
+#cpv #cpedit .fdonly { min-height:var(--tap,44px); align-items:center; }
 #cpv .cpname { margin:12px 0 4px; font-size:var(--fs-20); font-weight:700; overflow-wrap:anywhere; }
 #cpv .cptext { margin:8px 0; overflow-wrap:anywhere; white-space:pre-line; }
 #cpv .cpacts { gap:8px; justify-content:space-between; margin-top:16px; }

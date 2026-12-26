@@ -46,6 +46,7 @@ export function createCommunityPanel({query: $, tr, openOv, closeOv, community, 
     exp: picked('exp')[0] ?? '', sports: picked('sport'), photo, visible: $('#cpvisible').checked});
 
   function view(on) {
+    say('');
     $('#cpedit').hidden = on; $('#cpview').hidden = !on;
     $('#cpsave').hidden = on; $('#cplook').textContent = tr(on ? 'Вернуться к правке' : 'Как меня видят');
     if (!on) return;
@@ -63,7 +64,11 @@ export function createCommunityPanel({query: $, tr, openOv, closeOv, community, 
   async function run(fn) {
     if (busy) return;
     busy = true; say(''); $('#cpsave').disabled = true;
-    try { await fn(); } catch (e) { say(ERRORS[e.code] || explain(e, true)); }
+    try { await fn(); } catch (e) {
+      say(ERRORS[e.code] || explain(e, true));
+      // ошибка внизу длинной формы: показываем поле, которое надо поправить
+      if (e.code === 'short_nick' || e.code === 'nick_taken') { const f = $('#cpnick'); f.focus({preventScroll: true}); f.scrollIntoView({block: 'center'}); }
+    }
     finally { busy = false; $('#cpsave').disabled = !ready; }
   }
   async function open() {

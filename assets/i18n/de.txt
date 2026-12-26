@@ -5076,3 +5076,4 @@ Zurück zur Bearbeitung
 Der Name braucht mindestens 3 Zeichen.
 Dieser Name ist schon vergeben.
 Das Foto ließ sich nicht lesen. Nimm ein anderes.
+3 bis 24 Zeichen

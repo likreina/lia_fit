@@ -682,7 +682,7 @@ setTimeout(()=>document.getElementById('splash')?.classList.add('out'),6000);
   <div id="cpedit">
     <p class="note">Здесь только то, что ты впишешь. Тренировки, вес, замеры и здоровье из дневника сюда не попадают.</p>
     <div class="cpphotorow"><img id="cpphoto" class="cpava" alt="Фото профиля" hidden><label class="btn ghost" role="button" tabindex="0">Выбрать фото<input type="file" id="cpfile" accept="image/*" hidden></label><button type="button" class="quiet" id="cpnophoto" hidden>Убрать фото</button></div>
-    <label class="f">Имя в сообществе<input id="cpnick" maxlength="24" autocomplete="nickname"></label>
+    <label class="f">Имя в сообществе<input id="cpnick" maxlength="24" autocomplete="nickname" aria-describedby="cpnickhint"><small class="note" id="cpnickhint">От 3 до 24 знаков</small></label>
     <label class="f">Город<input id="cpcity" maxlength="60" autocomplete="address-level2"></label>
     <label class="f">О себе<textarea id="cpabout" maxlength="300" rows="3"></textarea></label>
     <p class="cpl" id="cpsportsl">Виды спорта</p><div class="chips onbch" id="cpsports" role="group" aria-labelledby="cpsportsl" translate="no"></div>
