@@ -2180,7 +2180,7 @@ Program “{0}” deleted. Workouts stay in the log
 Offline entries wait on your device
 Recipe ideas that fit what’s left
 Entries are kept in this browser. If you turn on sync, they’re available on your other devices too. Offline, changes wait to be sent. Photos stay on your device. After the first load the diary works offline, but searching for gyms and foods online needs the internet.
-To start logging, just open the diary. Before switching devices, download a backup or set up sync in your profile.
+Not for the example. Your own diary opens after you sign in. We’re not creating new accounts during testing.
 , with a substitute
 3 × 10 at 40
 {0} → {1} reps
@@ -4994,9 +4994,9 @@ Sign in to open your diary on this device. There is no registration: only the di
 After signing in on a new device you will need the recovery code you wrote down when moving the diary.
 The code is 8 groups of 4 characters. If you don’t have it, open “Account” on a device where you are already signed in and tap “New recovery code”.
 When is the official release?
-We’re opening to everyone soon. The diary is in testing now, and you can already use it.
+We’re opening to everyone soon. The diary is in testing now, and you can try the example without signing in.
 Opening to everyone soon
-The official release is coming soon. Until then, open the diary or see an example.
+The official release is coming soon. Until then, try the example: you can edit its entries.
 1RM Calculator: One-Rep Max from Weight and Reps — STREBIVO
 Enter your working weight and reps to estimate your one-rep max with the Brzycki formula, plus weights for 1–10 reps. Free, no sign-up.
 One-rep max (1RM) calculator
@@ -5022,3 +5022,13 @@ with dumbbells
 with a band
 one dumbbell, both hands
 on a flat bench
+Already have access?
+Try the example
+It already has workouts and results. No sign-in or installation needed.
+No sign-in or installation needed.
+squat 3x10 40; hip thrust 3x12 60 kg
+First sign-in
+Create diary
+Create
+There is no diary in the account yet. It will be created from the entries on this device, and you will get a recovery code.
+For now only the diary owner can sign in. A filled-in example diary opens without signing in.

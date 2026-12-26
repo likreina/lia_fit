@@ -22,6 +22,13 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     account = createDiaryAccount({auth, storage: localStorage, cloud: createCloudDiary({...SUPABASE, fetch: (...a) => fetch(...a), auth, space})});
   }
   const on = enabled && account.on();
+  // Кто не вошёл, видит только экран входа. Дневник прячется стилем (account.css), а не окном:
+  // такой экран нельзя закрыть крестиком, Escape или кнопкой «Назад». Защита самих данных — на сервере.
+  const signedIn = () => { const u = auth.user(); return !!u && (!account.on() || u.id === ls.get('lia_acc')); };
+  const locked = enabled && !signedIn();
+  if (locked) document.documentElement.classList.add('locked');
+  // без ключа GitHub переносить нечего: дневник в аккаунте просто создаётся
+  const fresh = () => !getPersistence()?.token;
   let step = 'in', move = null, busy = false, token = '', state = TURNSTILE_SITEKEY ? 'wait' : 'off', widget = null, loaded = false;
 
   const say = text => { $('#acmsg').textContent = text ? tr(text) : ''; };
@@ -29,7 +36,10 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
   const TITLE = {in: 'Вход в дневник', move: 'Перенос дневника', code: 'Код восстановления', unlock: 'Открыть дневник', on: 'Аккаунт', fresh: 'Код восстановления'};
   function show(next) {
     step = next;
-    $('#acvt').textContent = tr(TITLE[next]);
+    const first = fresh();
+    $('#acvt').textContent = tr(next === 'move' && first ? 'Первый вход' : TITLE[next]);
+    $('#acmoveold').hidden = first;
+    $('#acmovenew').hidden = !first;
     const user = auth.user();
     $('#acin').hidden = step !== 'in';
     $('#acmove').hidden = step !== 'move';
@@ -39,7 +49,7 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     $('#acwho').textContent = user ? fill('Вход: {0}', user.email) : '';
     $('#acout').hidden = !user;
     $('#acnew').hidden = step !== 'on';
-    $('#acgo').textContent = tr(GO[step]);
+    $('#acgo').textContent = tr(first && step === 'move' ? 'Создать дневник' : first && step === 'code' ? 'Создать' : GO[step]);
     $('#acsaved').checked = false;
     $('#acshow').checked = false; $('#acpass').type = 'password';
     $('#acgo').disabled = step === 'code' || step === 'fresh';
@@ -143,14 +153,20 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     run(next);
   }
 
+  function gate() {
+    $('#acv').classList.add('on');
+    loadCaptcha();
+    show('in');
+    run(next);
+  }
+
   function bind() {
     if (!enabled) return;
+    if (locked) gate();
     $('#accrow').hidden = false;
     const direct = $('#profacc');
     direct.hidden = false; direct.onclick = open;
     if (on) direct.textContent = tr('Аккаунт');
-    // ссылка «Войти» снаружи приложения: app/?login
-    if (!on && new URLSearchParams(location.search).has('login')) queueMicrotask(open);
     if (on) $('#accopen').textContent = tr('Аккаунт');
     // без ключа GitHub переносить нечего: это просто вход
     else if (!getPersistence().token) $('#accopen').textContent = tr('Войти в аккаунт');
@@ -158,7 +174,12 @@ export function createAccountPanel({query: $, ls, tr, openOv, closeOv, t: fill, 
     $('#acform').addEventListener('submit', e => { e.preventDefault(); run(act[step]); });
     $('#acshow').onchange = e => { $('#acpass').type = e.target.checked ? 'text' : 'password'; };
     $('#acsaved').onchange = e => { $('#acgo').disabled = !e.target.checked; };
-    $('#acout').onclick = () => run(async () => { await auth.signOut(); move = null; loadCaptcha(); show('in'); });
+    $('#acout').onclick = () => run(async () => {
+      await auth.signOut(); move = null;
+      // после выхода из открытого дневника он снова закрывается экраном входа
+      if (!locked) return reload();
+      loadCaptcha(); show('in');
+    });
     $('#acnew').onclick = () => run(async () => { $('#accodev').textContent = await account.renewCode(); show('fresh'); });
   }
 

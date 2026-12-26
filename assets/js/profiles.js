@@ -7,7 +7,7 @@ import {pickLang} from './i18n.js';
 
 const S = Storage.prototype, get0 = S.getItem, set0 = S.setItem, del0 = S.removeItem;
 // Свои профили (создаются в меню профиля в шапке): id «p-…», свой файл data-<id>.json и приставка «<id>:».
-const SHARED0 = ['lia_tok', 'lia_lang', 'lia_theme', 'lia_profile', 'lia_profiles', 'lia_gymcache'];
+const SHARED0 = ['lia_account', 'lia_tok', 'lia_lang', 'lia_theme', 'lia_profile', 'lia_profiles', 'lia_gymcache'];
 const ls0 = k => { try { return get0.call(localStorage, k); } catch (e) { return null; } };
 export function customProfiles() { if (document.documentElement.dataset.channel === 'test') return []; try { const a = JSON.parse(ls0('lia_profiles') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^p-[a-z0-9]+$/.test(x.id) && x.name) : []; } catch (e) { return []; } }
 let cur = 'main';

@@ -24,6 +24,9 @@ async function open(page, mode, reply) {
   return bodies;
 }
 
+// посетитель без сеанса: сеанс из общей настройки здесь не нужен
+test.use({storageState: {cookies: [], origins: []}});
+
 test('виджет не загрузился на этом адресе — вход не заблокирован, ответа капчи нет', async ({page}) => {
   const bodies = await open(page, 'fail', {error_code: 'invalid_credentials', msg: 'Invalid login credentials'});
   await expect(page.locator('#loginMsg')).toContainText('Проверка от ботов не загрузилась');
