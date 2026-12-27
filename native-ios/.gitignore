@@ -1,0 +1,10 @@
+# создаются сборкой (README.md)
+App/Resources/core.js
+App/Info.plist
+*.xcodeproj/
+build/
+# сборка в CrossCode
+/Resources/
+.build/
+.swiftpm/
+.crosscode/

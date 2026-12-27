@@ -104,6 +104,28 @@ export function streak(W, goal, today) {
   return n;
 }
 
+// Регулярность за год: 52 недели × 7 дней до сегодняшнего, яркость дня — тоннаж (другие виды — по минутам).
+// Один расчёт для «Прогресса» на сайте и в приложении iPhone.
+export function yearActivity(W, acts, today, wTon) {
+  const weeks = 52, start = addDays(weekStart(today), -7 * (weeks - 1)), load = {}, kg = {};
+  for (const w of W) if (!w.arch && w.date >= start && w.date <= today) { kg[w.date] = (kg[w.date] || 0) + wTon(w); load[w.date] = kg[w.date] + 1; }
+  for (const a of acts) if (a.date >= start && a.date <= today) load[a.date] = (load[a.date] || 0) + Math.round((a.sec || a.min * 60 || 1800) / 60 * 40) + 1;
+  const max = Math.max(1, ...Object.values(load)), perWeek = [], cells = [];
+  for (let c = 0; c < weeks; c++) {
+    let n = 0;
+    for (let r = 0; r < 7; r++) {
+      const date = addDays(start, c * 7 + r);
+      if (date > today) continue;
+      const v = load[date] || 0;
+      if (v) n++;
+      cells.push({column: c, row: r, date, on: !!v, level: v / max, kg: kg[date] || 0});
+    }
+    perWeek.push(n);
+  }
+  const first = perWeek.findIndex(n => n > 0), active = first < 0 ? 0 : weeks - first, count = perWeek.reduce((a, b) => a + b, 0);
+  return {weeks, cells, count, best: Math.max(0, ...perWeek), average: active ? Math.round(count / active * 10) / 10 : 0};
+}
+
 // Тот же набор используется в счётчике и в списке уточнений.
 export const uncertainDumbbellRows = (W, from, to) => W.filter(w=>w.date>=from&&w.date<=to)
   .flatMap(w=>(w.items||[]).flatMap((item,ii)=>!item.wu&&ndAmb(item)?[{wid:w.id,ii,date:w.date,item}]:[]));
@@ -238,4 +260,16 @@ export function insightOf(rows, weighted) {
   const tail = best.ds.slice(-3).map(d => best.m.get(d));
   const flat = best.ds.length >= 3 && tail.every(v => v === tail[0]) && to <= from;
   return {kind: flat ? 'flat' : 'weight', reps: best.reps, from, to, pct: from ? to / from - 1 : 0, n: best.ds.length, wt: last.wt || '', mc: last.mc || ''};
+}
+
+/** Что изменилось в замерах между двумя фото: берётся замер не дальше 10 дней от даты снимка */
+export function bodyChanges(B, from, to) {
+  const near = (date, k) => {
+    const L = B.filter(m => m[k] != null).sort((a, b) => Math.abs(Date.parse(a.date) - Date.parse(date)) - Math.abs(Date.parse(b.date) - Date.parse(date)));
+    return L[0] && Math.abs(Date.parse(L[0].date) - Date.parse(date)) <= 10 * 864e5 ? L[0] : null;
+  };
+  return [['w', 'вес', 'кг'], ['waist', 'талия', 'см'], ['hips', 'бёдра', 'см']].flatMap(([k, name, unit]) => {
+    const x = near(from, k), y = near(to, k);
+    return x && y && x.date !== y.date ? [{name, unit, change: y[k] - x[k]}] : [];
+  });
 }

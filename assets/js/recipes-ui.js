@@ -2,10 +2,10 @@
 // Хранятся в profile.recipes (синхронизируются), появляются в поиске продуктов и добавляются порцией в дневник.
 import {esc, fmt, num} from './core.js';
 import {FOODS, MEALS, recipeTotals} from './nutrition.js';
-import {RECIPES, MEAL_CODE} from './recipes-db.js';
+import {DB, diff, pickRecipes, recipeProblem} from './recipe-picks.js';
 import {RECIPE_CREDITS} from './recipe-credits.js';
 import {imageUrl} from './supabase-config.js';
-import {ALLERGENS, ALG_NAME, recipeAllergens} from './allergens.js';
+import {ALLERGENS, ALG_NAME} from './allergens.js';
 
 const $ = s => document.querySelector(s);
 let C = null, edit = null;
@@ -103,12 +103,13 @@ export function initRecipes(ctx) {
   $('#rcform').addEventListener('submit', e => {
     e.preventDefault();
     const r = readForm();
-    if (!r.name) { $('#rc_err').textContent = 'Назови блюдо'; $('#rc_name').focus(); return; }
-    const bad = r.items.find(x => !(x.g > 0) || x.k100 == null);
     document.querySelectorAll('#rc_rows [aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
-    if (bad || !r.items.length) {
-      $('#rc_err').textContent = bad ? `Укажи граммы и калории для «${bad.name || 'продукта'}»` : 'Добавь хотя бы один продукт';
-      if (bad) { const li = [...document.querySelectorAll('#rc_rows .rcrow')].find(x => x.querySelector('.rcn').value.trim() === bad.name); const f = li && (!(bad.g > 0) ? li.querySelector('.rcg') : li.querySelector('.rck')); if (f) { li.classList.remove('rcdone'); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'rc_err'); f.focus(); } }
+    const problem = recipeProblem(r);
+    if (problem) {
+      const bad = problem.item;
+      $('#rc_err').textContent = problem.message;
+      if (!r.name) $('#rc_name').focus();
+      if (r.name && bad) { const li = [...document.querySelectorAll('#rc_rows .rcrow')].find(x => x.querySelector('.rcn').value.trim() === bad.name); const f = li && (!(bad.g > 0) ? li.querySelector('.rcg') : li.querySelector('.rck')); if (f) { li.classList.remove('rcdone'); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'rc_err'); f.focus(); } }
       return;
     }
     const nr = {...r, id: edit?.id || 'r-' + Date.now().toString(36)};
@@ -118,12 +119,6 @@ export function initRecipes(ctx) {
 }
 
 /* ---------- подборка рецептов: база с фото, по приёму пищи и под оставшиеся калории ---------- */
-const FM = new Map(FOODS.map(f => [f[0], f]));
-const dbItems = r => r.i.map(([name, g]) => { const f = FM.get(name) || [name, 0, 0, 0, 0]; return {name, g, k100: f[1], p100: f[2], f100: f[3], c100: f[4]}; });
-// аллергены — по справочнику продуктов (allergens.js); «без X» = ни одного продукта с X,
-// продукт без данных = рецепт не показываем при любом исключении (лучше не показать, чем ошибиться)
-const diff = r => r.s.length <= 2 && r.t <= 10 ? 'Очень легко' : r.t <= 25 ? 'Легко' : 'Средне';
-const DB = RECIPES.map(r => ({...r, items: dbItems(r), T: recipeTotals({serv: 1, items: dbItems(r)}), ...((a) => ({alg: a.alg, unk: a.unknown}))(recipeAllergens(r.i))}));
 let rOpen = false, pN = 6, pMeal = null, pFit = true, pTag = '', pTime = 0, pNo = new Set(), pick = null, pScale = 1;
 const mealNow = () => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 16 ? 'lunch' : h < 21 ? 'dinner' : 'snack'; };
 // своё фото из админки важнее встроенного; подпись автора — только у встроенного
@@ -133,18 +128,12 @@ const img = (r, cls = '') => {
 };
 const macro = (t, k = 1) => `Б ${Math.round(t.p * k)} г · Ж ${Math.round(t.f * k)} г · У ${Math.round(t.c * k)} г`;
 let pQ = '';
-const norm = x => String(x).toLowerCase().replace(/ё/g, 'е');
 
 export function renderPicks() {
   if (!C) return;
-  const meal = pMeal || mealNow(), code = MEAL_CODE[meal], left = C.left();
-  const q = norm(pQ.trim());
-  let L = DB.filter(r => (q ? (norm(r.n).includes(q) || r.i.some(([n]) => norm(n).includes(q))) : r.m.includes(code)) && (!pTag || r.tags.includes(pTag)) && (!pTime || r.t <= pTime) && !r.alg.some(a => pNo.has(a)) && !(pNo.size && r.unk.length));
-  const all = L.length;
-  if (pFit && left != null) L = L.filter(r => r.T.kcal <= left);
-  // Сначала порции с белком от 30 г (как он показан на карточке), внутри групп — по доле белка в калориях.
-  const hearty = r => Math.round(r.T.p) >= 30;
-  L.sort((a, b) => hearty(b) - hearty(a) || b.T.p / b.T.kcal - a.T.p / a.T.kcal);
+  const meal = pMeal || mealNow(), left = C.left();
+  const q = pQ.trim();
+  const {list: L, all} = pickRecipes({meal, query: q, tag: pTag, time: pTime, no: pNo, fit: pFit, left});
   const lt = left == null ? '<p class="note">Задай норму калорий в «Дневнике питания» — подборка покажет, что помещается в остаток дня.</p>'
     : left <= 0 ? '<p class="rleft">На сегодня норма набрана. Если голодно — выбирай лёгкие перекусы.</p>'
       : `<p class="rleft">Осталось на сегодня: ${kc(left)} ккал</p>`;

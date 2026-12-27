@@ -4,6 +4,7 @@ import {sportScheduleEntries} from '../../sport-schedule.js';
 import {esc, fmt, num, dLong, dShort} from '../../core.js';
 import {getLang,locale,t,tr} from '../../i18n.js';
 import {SPORTS, KIND_SPORT, sportOf, fromAct, validate, totals, parseTime, mmss, fmtDur, mySports, hasField, fmtDist} from '../../session.js';
+import {ACTS, LVL, actOf, actKcal, stepGoal, stepKcal, buildAct, activityWeek} from '../../activity.js';
 import {saveFromHeader} from '../../v2/full-form-header.js';
 import {INTERVAL_DEFAULTS, bindIntervalTimer} from './interval-timer.js';
 import {journalDistance, journalDistanceNote, journalDuration, journalKilometres} from '../../v2/journal-units.js';
@@ -15,51 +16,7 @@ const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 &
 const nf = n => Math.round(n).toLocaleString('ru-RU');
 
 // Справочник: MET по интенсивности (Compendium of Physical Activities), dist — есть ли дистанция
-export const ACTS = [
-  {k: 'walk', i: '🚶', n: 'Быстрая ходьба', met: [3, 3.8, 5], dist: true, d: 'Самая щадящая кардионагрузка: подходит каждый день, в том числе в дни восстановления.', t: 'Темп, при котором можно говорить, но не петь. Удобная обувь, спина прямая.'},
-  {k: 'nordic', i: '🥢', n: 'Скандинавская ходьба', met: [4, 4.8, 6], dist: true, d: 'Ходьба с палками: подключает руки и спину, меньше нагружает колени.', t: 'Палки по росту (рост × 0,68), толчок назад, а не вниз.'},
-  {k: 'run', i: '🏃', n: 'Бег', met: [7, 9.8, 11.5], dist: true, d: 'Выносливость, сердце, расход калорий. Нагрузка на суставы выше, чем у ходьбы.', t: 'Начинай с чередования бега и ходьбы, прибавляй объём не больше 10 % в неделю.'},
-  {k: 'bike', i: '🚴', n: 'Велосипед / велотренажёр', met: [4, 6.8, 10], dist: true, d: 'Кардио без ударной нагрузки, хорошо для ног и ягодиц.', t: 'Седло на высоте, при которой нога почти выпрямлена внизу.'},
-  {k: 'ellip', i: '〰️', n: 'Эллипс', met: [4.5, 5.5, 7.5], d: 'Мягкое кардио для всего тела, щадит колени и спину.', t: 'Не наваливайся на поручни — держи корпус ровно.'},
-  {k: 'row', i: '🚣', n: 'Гребной тренажёр', met: [4.8, 7, 8.5], dist: true, d: 'Кардио, в котором работают ноги, спина и руки.', t: 'Сначала толчок ногами, потом корпус, в конце — руки.'},
-  {k: 'stairs', i: '🪜', n: 'Степпер / лестница', met: [4, 6.5, 9], d: 'Сильная нагрузка на ягодицы и бёдра, быстро поднимает пульс.', t: 'Ставь стопу целиком, не опирайся на поручни.'},
-  {k: 'swim', i: '🏊', n: 'Плавание', met: [5, 7, 9.8], dist: true, d: 'Всё тело без нагрузки на суставы, хорошо для спины.', t: 'Чередуй стили, следи за дыханием.'},
-  {k: 'hiit', i: '⚡', n: 'HIIT — интервальная', met: [6, 8, 10], d: 'Короткие интенсивные отрезки с отдыхом: экономит время, сильно нагружает.', t: 'Не чаще 2–3 раз в неделю и не в дни тяжёлых ног.'},
-  {k: 'cross', i: '', n: 'Кроссфит (WOD)', met: [6, 8, 10], d: 'Комплексы на время и раунды: AMRAP, EMOM, For Time, Tabata, круговая.', t: 'Записывай результат комплекса, чтобы сравнивать с прошлым разом.'},
-  {k: 'func', i: '🔥', n: 'Функциональная тренировка', met: [5, 6.5, 8], d: 'Смешанные движения с весом тела и снарядами, выносливость и сила.', t: 'Техника важнее скорости, особенно в рывковых движениях.'},
-  {k: 'yoga', i: '🧘', n: 'Йога', met: [2.3, 3, 4], d: 'Гибкость, баланс, дыхание и восстановление.', t: 'Без боли в суставах; на «лёгкой неделе» цикла — спокойные практики.'},
-  {k: 'pilates', i: '🤸', n: 'Пилатес', met: [2.8, 3.5, 4.5], d: 'Мышцы кора и осанка, контроль движения.', t: 'Медленно и под контролем, дыхание не задерживай.'},
-  {k: 'stretch', i: '🙆', n: 'Растяжка / МФР', met: [2, 2.3, 2.8], d: 'Подвижность и восстановление после силовых.', t: 'Тянись до лёгкого натяжения, держи 20–40 секунд.'},
-  {k: 'dance', i: '💃', n: 'Танцы', met: [4, 5.5, 7.8], d: 'Кардио с координацией и хорошим настроением.', t: 'Разминай стопы и голеностопы.'},
-  {k: 'box', i: '🥊', n: 'Бокс', met: [5.5, 7.8, 10], d: 'Кардио, координация, сила рук и корпуса.', t: 'Бинты и перчатки, удар идёт от ног и корпуса.'},
-  {k: 'tennis', i: '🎾', n: 'Теннис', met: [5, 7, 8], d: 'Игровое кардио с рывками и поворотами.', t: 'Разминай плечи и колени перед игрой.'},
-  {k: 'team', i: '⚽', n: 'Другая командная игра', met: [5, 7, 9], d: 'Футбол, волейбол, баскетбол — кардио и ловкость.', t: 'Следи за голеностопами и коленями при прыжках.'},
-  {k: 'ski', i: '⛷️', n: 'Горные лыжи', met: [5, 7, 9], dist: true, d: 'Выносливость и сильные ноги.', t: 'Первые спуски — разминочные.'},
-  {k: 'rope', i: '➰', n: 'Скакалка', met: [8, 10, 12], d: 'Очень интенсивное кардио и работа икр.', t: 'Прыгай на носках, невысоко.'},
-  {k: 'trail', i: '', n: 'Трейл', met: [8, 10, 12], dist: true, d: 'Бег по пересечённой местности: выносливость и сильные стопы.', t: 'Темп ниже, чем на асфальте, — смотри на пульс и ощущения.'},
-  {k: 'open', i: '', n: 'Открытая вода', met: [6, 8, 10], dist: true, d: 'Плавание в озере или море: выносливость и ориентирование.', t: 'Плавай с сопровождением и в яркой шапочке.'},
-  {k: 'mma', i: '', n: 'ММА', met: [6, 8, 10.3], d: 'Ударная и борцовская техника, выносливость.', t: 'Раунды и отдых записывай отдельно.'},
-  {k: 'wrestle', i: '', n: 'Борьба / дзюдо / BJJ', met: [6, 8, 10.3], d: 'Сила хвата, корпус, выносливость.', t: 'Схватки записывай как раунды.'},
-  {k: 'padel', i: '', n: 'Падел', met: [5, 6, 7.3], d: 'Игровое кардио с короткими рывками.', t: 'Разминай плечи и колени перед игрой.'},
-  {k: 'badminton', i: '', n: 'Бадминтон', met: [4.5, 5.5, 7], d: 'Скорость реакции и прыжки.', t: 'Следи за голеностопом на выпадах.'},
-  {k: 'squash', i: '', n: 'Сквош', met: [7.3, 9, 12], d: 'Очень интенсивная игра с рывками.', t: 'Хорошая разминка обязательна.'},
-  {k: 'tabletennis', i: '', n: 'Настольный теннис', met: [3, 4, 5], d: 'Реакция и координация.', t: 'Работай ногами, а не только рукой.'},
-  {k: 'football', i: '', n: 'Футбол', met: [5, 7, 10], d: 'Кардио, рывки, смена направления.', t: 'Разминай приводящие мышцы бедра.'},
-  {k: 'basketball', i: '', n: 'Баскетбол', met: [4.5, 6.5, 8], d: 'Прыжки, ускорения, координация.', t: 'Береги голеностоп при приземлении.'},
-  {k: 'volleyball', i: '', n: 'Волейбол', met: [3, 4, 8], d: 'Прыжки и работа плеч.', t: 'Разминай плечи и кисти.'},
-  {k: 'hockey', i: '', n: 'Хоккей', met: [6, 8, 10], d: 'Скорость и сила ног.', t: 'Защита обязательна.'},
-  {k: 'xcski', i: '', n: 'Беговые лыжи', met: [6.8, 9, 12.5], dist: true, d: 'Выносливость всего тела.', t: 'Палки по росту, темп по пульсу.'},
-  {k: 'snowboard', i: '', n: 'Сноуборд', met: [4.3, 5.3, 8], dist: false, d: 'Баланс и сильные ноги.', t: 'Защита запястий и шлем.'},
-  {k: 'skating', i: '', n: 'Коньки', met: [5, 7, 9], d: 'Баланс, ягодицы и бёдра.', t: 'Начинай с коротких кругов.'},
-  {k: 'mixed', i: '', n: 'Смешанная тренировка', met: [5, 6.5, 8], d: 'Несколько частей в одной тренировке: бег, силовые, интервалы, растяжка.', t: 'Добавь блоки по порядку — получится одна запись.'},
-  {k: 'other', i: '✨', n: 'Другой спорт', met: [3, 5, 7], d: 'Любая активность, которой нет в списке.', t: 'Опиши её в заметке.'},
-];
-const LVL = [['low', 'Лёгкая'], ['mid', 'Средняя'], ['high', 'Высокая']];
-const actOf = k => ACTS.find(a => a.k === k) || ACTS[ACTS.length - 1];
-// ккал с часов важнее оценки по MET
-export const actKcal = (a, kg) => { if (a.kcal > 0) return a.kcal; const t = actOf(a.type), li = Math.max(0, LVL.findIndex(l => l[0] === a.lvl)); return kg && a.min ? Math.round(t.met[li] * kg * a.min / 60) : null; };
-export const stepGoal = P => +P.stepGoal || 8000;
-export const stepKcal = (n, kg) => Math.round(n * 0.57 * (kg || 70) / 1000);
+export {ACTS, actKcal, stepGoal, stepKcal};
 
 export function initActivity(ctx) {
   C = ctx;
@@ -405,29 +362,17 @@ function editAct(id) {
   $('#a_min').focus({preventScroll: true});
 }
 function saveAct() {
-  const c = collectBlk(), type = $('#a_type').value, sport = KIND_SPORT[type] || 'other';
+  const c = collectBlk();
   for (const el of document.querySelectorAll('#aform [aria-invalid]')) el.removeAttribute('aria-invalid');
   const bad_ = (msg, el) => { $('#a_err').textContent = msg; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } };
   if (c.err) return bad_(c.err, c.el);
-  const bt = totals({sport, blocks: c.blocks});
-  const dv = $('#a_min').value.trim();
-  let sec = dv ? parseTime(dv) : null, km = num($('#a_km').value);
-  if (dv && !sec) return bad_('Неверная длительность: минуты (45) или мм:сс (25:30), секунды от 00 до 59', $('#a_min'));
-  const date = $('#a_d').value || C.today();
-  if (!sec && bt.dur) sec = bt.dur;
-  if (!(sec > 0 && sec <= 600 * 60)) return bad_('Укажи длительность: минуты (45) или мм:сс (25:30)', $('#a_min'));
-  const min = Math.max(1, Math.round(sec / 60));
-  const a = {id: aEdit || 'a-' + date + '-' + Date.now().toString(36), date, type, sport, min, sec, lvl: document.querySelector('[data-alvl][aria-pressed=true]')?.dataset.alvl || 'mid'};
-  if (c.blocks.length) a.blocks = c.blocks;
-  if (c.pool) a.pool = c.pool;
-  if (bt.m > 0 && sportOf(sport).du !== 'm') km = bt.m / 1000;
-  if (km > 0 && actOf(type).dist) a.km = Math.round(km * 100) / 100;
-  const rpe = +(document.querySelector('[data-arpe][aria-pressed=true]')?.dataset.arpe || 0); if (rpe) a.rpe = rpe;
-  const n = $('#a_note').value.trim().slice(0, 120); if (n) a.n = n;
-  const nm = type === 'other' ? $('#a_name').value.trim().slice(0, 40) : ''; if (nm) a.name = nm;
-  const kc = Math.round(num($('#a_kc').value) || 0), hr = Math.round(num($('#a_hr').value) || 0);
-  if (kc > 0 && kc <= 5000) a.kcal = kc;
-  if (hr >= 40 && hr <= 230) a.hr = hr;
+  const pressedOf = k => document.querySelector(`[data-${k}][aria-pressed=true]`)?.dataset[k];
+  const built = buildAct({id: aEdit, date: $('#a_d').value || C.today(), type: $('#a_type').value,
+    minutes: $('#a_min').value, km: $('#a_km').value, lvl: pressedOf('alvl'), rpe: pressedOf('arpe'),
+    note: $('#a_note').value, name: $('#a_name').value, kcal: $('#a_kc').value, hr: $('#a_hr').value,
+    blocks: c.blocks, pool: c.pool, now: Date.now()});
+  if (built.err) return bad_(built.err, built.field ? $('#a_' + built.field) : null);
+  const a = built.a, {date, sport} = a;
   const was = !!aEdit;
   const bad = validate(fromAct(a));
   if (bad.length) return bad_('Проверь поля: ' + bad.join(', '));
@@ -453,11 +398,7 @@ export function renderActivity(kg) {
   kgShown = kg;
   const P = C.PR(), td = C.today(), can = C.canWrite();
   // ---- другие тренировки
-  const acts = [...(P.acts || [])].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const wk = addDays(td, -6), w7 = acts.filter(a => a.date >= wk && a.date <= td);
-  // + ккал с часов у силовых за ту же неделю
-  const wkc = C.W().filter(w => w.date >= wk && w.date <= td && w.kcal > 0).reduce((s, w) => s + w.kcal, 0);
-  const kc = w7.reduce((s, a) => s + (actKcal(a, kg) || 0), 0) + wkc, mins = Math.round(w7.reduce((s, a) => s + (a.sec || a.min * 60), 0) / 60);
+  const {all: acts, from: wk, week: w7, strengthKcal: wkc, kcal: kc, minutes: mins} = activityWeek(P.acts || [], C.W(), td, kg);
   $('#aform').hidden = !can;
   $('#a_save').hidden = !can || document.documentElement.dataset.tab !== 'other';
   C.setHTML($('#a_sum'), `<div><dt>Тренировок</dt><dd>${w7.length}</dd></div>

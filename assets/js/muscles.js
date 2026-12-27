@@ -258,4 +258,6 @@ export function validMap(m) {
 }
 
 // 1234 → «1,2 т», 850 → «850 кг»
+// Роли мышц упражнения по долям нагрузки: основные, вспомогательные, стабилизаторы
+export const musRoles=m=>{const E=Object.entries(m).sort((a,b)=>b[1]-a[1]),top=E.length&&E[0][1]<30?[E[0]]:E.filter(([,v])=>v>=30),rest=E.filter(e=>!top.includes(e));return [['Основные',top],['Вспомогательные',rest.filter(([,v])=>v>=15)],['Стабилизаторы',rest.filter(([,v])=>v<15)]].filter(([,L])=>L.length)};
 export const fmtTon = kg => !kg ? '0' : kg >= 1000 ? `${fmt(Math.round(kg / 100) / 10)} т` : `${Math.round(kg)} кг`;

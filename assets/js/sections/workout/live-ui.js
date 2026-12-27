@@ -8,7 +8,7 @@ import {newWorkoutItem} from '../../workout-patch.js';
 import {formatHoldDuration,parseHoldDuration,MAX_HOLD_SECONDS} from '../../hold-duration.js';
 import {compKey, resolve, variantsOf, isAssistW, sameExerciseName} from '../../exercises.js';
 import {exerciseAssignment,exerciseConditionLabels} from '../../exercise-annotations.js';
-import {liveItems, vpick, replaceEntry, setCond, carriedVariant} from '../../live-core.js';
+import {liveItems, vpick, replaceEntry, setCond, carriedVariant, ROM, GRIP, restVariantKey} from '../../live-core.js';
 export {liveItems};
 import {recView} from '../../engine-view.js';
 import {programLoadView} from '../../engine-view.js';
@@ -89,11 +89,7 @@ function persistPreference(kind,key,value,localKey,localValue) {
 }
 const restLen=()=>{const seconds=fallback(pref('restSeconds'),+ls.get(RKEY));return Number.isInteger(seconds)&&seconds>=1&&seconds<=3600?seconds:90;};
 const parseRestPreferences=()=>{try {const data=JSON.parse(ls.get(RMAP)||'{}');return data&&!Array.isArray(data)&&typeof data==='object'?data:{};} catch{ return {}; }};
-function restKey(e) {
-  if(!e)return '';
-  const r=resolve(e);
-  return JSON.stringify([r.fid,r.vid,e.mc||'',e.mc?'':S?.gym||'']);
-}
+const restKey=e=>e?restVariantKey(e,S?.gym):'';
 const configuredRest=e=>{
   const key=restKey(e),v=fallback(pref('restByVariant',key),parseRestPreferences()[key]);
   return Number.isInteger(v)&&v>=1&&v<=3600?v:restLen();
@@ -541,8 +537,6 @@ function stepHTML(e, i, step) {
 }
 // Компактная форма варианта (раздел 8): варианты того же упражнения и условия, влияющие на расчёт.
 // «Изменить вариант» не делает замену; «Заменить упражнение» — другое основное упражнение.
-const ROM = new Set(['squat', 'front_squat', 'plie_squat', 'hack_squat', 'leg_press', 'bulgarian', 'lunge', 'reverse_lunge', 'split_squat', 'step_up', 'romanian_dl', 'single_leg_rdl', 'stiff_leg_dl', 'hip_thrust', 'glute_bridge', 'calf_raise', 'pushup', 'dip', 'bench_press', 'incline_press', 'chest_fly']);
-const GRIP = new Set(['pullup', 'lat_pulldown', 'seated_row', 'bent_row', 'tbar_row', 'australian_row', 'biceps_curl', 'bench_press', 'upright_row']);
 // Свои названия упражнений по семействам, последние сначала; пересчёт — только при смене дневника
 const ownVariantCache = new WeakMap();
 function ownVariants(fid) {

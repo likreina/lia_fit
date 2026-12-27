@@ -1,4 +1,4 @@
-import {SPORTS_PICK,mySports} from './session.js';
+import {SPORTS_PICK,mySports,EXP} from './session.js';
 import {validSportMetricGoal} from './sport-goals.js';
 
 const validId=id=>SPORTS_PICK.some(s=>s.id===id);
@@ -35,3 +35,7 @@ export function applySportSettings(profile={},op={}) {
   }
   return {...profile,sports:chosen.map(id=>settings.get(id)),sportPrefs:[...settings.values()].filter(s=>!chosen.includes(s.id))};
 }
+
+// Варианты анкеты «Опыт» и «Как тренируюсь» — общие для сайта и приложения iPhone
+export {EXP};
+export const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];

@@ -1,10 +1,10 @@
 // Фото прогресса и камера с подсказкой позы. Фото и видео хранятся только на устройстве (IndexedDB).
 import {esc,fmt,dLong,plural} from './core.js';
+import {bodyChanges} from './summary.js';
 import {POSES,addPhoto,listPhotos,deletePhoto,supported as photosOK} from './photos.js';
 
 const $=s=>document.querySelector(s);
 let C=null,phPose='front',phSel=[],phURLs=[];
-const near=(date,k)=>{const L=C.B().filter(m=>m[k]!=null).sort((a,b)=>Math.abs(Date.parse(a.date)-Date.parse(date))-Math.abs(Date.parse(b.date)-Date.parse(date)));return L[0]&&Math.abs(Date.parse(L[0].date)-Date.parse(date))<=10*864e5?L[0]:null};
 export async function renderPhotos(){
   if(!C)return;
   if(!photosOK()){$('#ph_list').innerHTML='<p class="empty">Этот браузер не умеет хранить фото.</p>';return}
@@ -17,8 +17,7 @@ export async function renderPhotos(){
     return `<figure class="phc${on?' on':''}"><button type="button" class="phpick" data-phs="${p.id}" aria-pressed="${on}" aria-label="Выбрать фото от ${esc(dLong(p.date))} для сравнения"><img src="${u}" alt="Фото от ${esc(dLong(p.date))}" loading="lazy" width="${p.w}" height="${p.h}"></button><figcaption>${esc(dLong(p.date))}<button type="button" class="ghost sm" data-phdel="${p.id}" aria-label="Удалить фото от ${esc(dLong(p.date))}">✕</button></figcaption></figure>`}).join(''):'<p class="empty">Фото пока нет</p>';
   const cmp=$('#ph_cmp');
   if(phSel.length===2){const [a,b]=phSel.map(id=>L.find(p=>p.id===id)).sort((x,y)=>x.date<y.date?-1:1),ua=URL.createObjectURL(a.blob),ub=URL.createObjectURL(b.blob);phURLs.push(ua,ub);
-    const diff=k=>{const x=near(a.date,k),y=near(b.date,k);return x&&y&&x.date!==y.date?y[k]-x[k]:null},dw=diff('w'),dwa=diff('waist'),dh=diff('hips');
-    const ch=[[dw,'вес','кг'],[dwa,'талия','см'],[dh,'бёдра','см']].filter(x=>x[0]!=null).map(([v,n,u])=>`<div><dt>${n}</dt><dd>${v>0?'+':v<0?'−':''}${fmt(Math.abs(Math.round(v*10)/10))} ${u}</dd></div>`);
+    const ch=bodyChanges(C.B(),a.date,b.date).map(({name,unit,change:v})=>`<div><dt>${name}</dt><dd>${v>0?'+':v<0?'−':''}${fmt(Math.abs(Math.round(v*10)/10))} ${unit}</dd></div>`);
     const pick=(side,label,id)=>`<label class="f">${label}<select data-phpick="${side}">${L.map(p=>`<option value="${p.id}"${p.id===id?' selected':''}>${esc(dLong(p.date))}</option>`).join('')}</select></label>`;
     cmp.hidden=false;cmp.innerHTML=`<h4>${esc(dLong(a.date))} → ${esc(dLong(b.date))} · ${daysBetweenUI(a.date,b.date)} ${plural(daysBetweenUI(a.date,b.date),'день','дня','дней')}</h4>
       <div class="phslide" style="--x:50%;aspect-ratio:${b.w}/${b.h}"><img src="${ua}" alt="До: ${esc(dLong(a.date))}"><img class="phtop" src="${ub}" alt="После: ${esc(dLong(b.date))}"><span class="phline" aria-hidden="true"></span></div>

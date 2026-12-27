@@ -8,15 +8,15 @@ import {touchLocal} from './vault.js';
 import {tr} from './i18n.js';
 import {profileIssue} from './profile-check.js';
 import {getDiaryMode,setDiaryMode,modeControl,modeLabels} from './diary-mode.js';
-import {changesForSport,sportSettings} from './sport-settings.js';
+import {sportSettings,MODES} from './sport-settings.js';
+import {profileOps} from './profile-save.js';
 import {SPORTS_PICK as SPORTS, mySports, sportOf} from './session.js';
 
 let C = null, shown = false, initial=null, sportDraft=new Map();
 const $ = s => document.querySelector(s);
 const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }};
 export const userName = () => ls.get('lia_name') || '';
-export {EXP};
-export const MODES = [['self', 'Самостоятельно'], ['program', 'По программе тренера']];
+export {EXP, MODES};
 const seg = (name, list, cur) => list.map(([k, n]) => `<button type="button" class="chip" data-o${name}="${k}" aria-pressed="${k === cur}">${esc(n)}</button>`).join('');
 const pressed = name => document.querySelector(`[data-o${name}][aria-pressed=true]`)?.dataset['o' + name] || '';
 
@@ -148,19 +148,11 @@ function save() {
   if (!$('#onb_ok').checked) { $('#onb_ok').focus(); return err('Отметь, что понимаешь: сайт информационный, при болезнях нужна консультация врача.'); }
   const was = !!C.PR().onb;
   const nm = $('#onb_name').value.trim().slice(0, 40), nmChanged = nm !== userName();
-  const p = {goal: pressed('goal') || 'keep', act: +$('#onb_act').value, exp: pressed('exp') || '', mode: pressed('mode') || 'self', wgoal: +pressed('wg') || 3, onb: C.PR().onb || C.today()};
   readSportQuestions();
-  const ids=chosenSports(), prev=mySports(initial||{}).map(x=>x.id);
-  const mode=$('#onb_diary_mode').value, foodOnly=mode==='nutrition';
+  const ids=chosenSports(), mode=$('#onb_diary_mode').value, foodOnly=mode==='nutrition';
   if (!foodOnly&&!ids.length) return err('Выбери хотя бы один вид');
-  const changes=[];
-  for (const [id,patch] of sportDraft) changes.push(...changesForSport(initial,id,patch));
-  if (ids.includes('strength')) changes.push(...changesForSport(initial,'strength',{exp:p.exp,freq:p.wgoal,coach:p.mode==='program'}));
-  if (sex) p.sex = sex;
-  if (by) p.by = by;
-  if (h) p.h = h;
-  if(foodOnly)for(const k of ['exp','mode','wgoal'])delete p[k];
-  const ops=[...(foodOnly?[]:[{t:'sport-settings',add:ids.filter(id=>!prev.includes(id)),remove:prev.filter(id=>!ids.includes(id)),changes}]),{t:'prof',p}];
+  const {p, ops} = profileOps({initial, saved: C.PR().onb, today: C.today(), sex, by, h, goal: pressed('goal'),
+    act: $('#onb_act').value, exp: pressed('exp'), mode: pressed('mode'), wgoal: pressed('wg'), sports: ids, answers: sportDraft, foodOnly});
   if (Object.values(m).some(v => v != null)) {
     const date = $('#onb_d').value || C.today();
     ops.push({t: 'bup', m: {id: 'm-' + date + '-' + Date.now().toString(36), date, ...m, n: 'анкета'}});
