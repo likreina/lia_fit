@@ -28,6 +28,21 @@
 
 На Mac: `npm ci && node native-ios/build-core.mjs && cd native-ios && xcodegen generate`.
 
+## Отладка на iPhone с Windows (CrossCode)
+
+[CrossCode](https://github.com/nab138/CrossCode) (бывший YCode) собирает эту же папку в WSL, ставит
+приложение на iPhone по кабелю и показывает его журнал. Пошагового отладчика в нём пока нет, сама программа в альфе.
+
+1. Windows: WSL2 с Ubuntu, приложение «Apple Devices» из Microsoft Store, Node.js.
+2. В WSL: Swift 6.2 через [swiftly](https://www.swift.org/install/linux/).
+3. CrossCode: в его настройках выбрать этот Swift и сделать Darwin SDK из `Xcode_26.xip`
+   (скачивается с developer.apple.com/download/all под своим Apple ID).
+4. В папке репозитория: `npm ci && node native-ios/crosscode.mjs` (повторять после изменений в `assets/`).
+5. Открыть в CrossCode папку `native-ios`, войти своим Apple ID, подключить iPhone, нажать сборку и установку.
+   На iPhone включить «Режим разработчика» и доверить разработчику в «VPN и управление устройством».
+
+Бесплатный Apple ID подписывает на 7 дней. IPA для Sideloadly по-прежнему собирается на GitHub.
+
 ## Вход
 
 Без входа приложение показывает только экран входа (почта и пароль, как на сайте; регистрации нет).

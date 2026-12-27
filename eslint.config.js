@@ -4,7 +4,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  {ignores: ['dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'assets/vendor/**', 'coverage/**', 'native-ios/App/Resources/**', 'native-ios/build/**', 'mobile/www/**', 'mobile/android/**', 'mobile/ios/**']},
+  {ignores: ['dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'assets/vendor/**', 'coverage/**', 'native-ios/App/Resources/**', 'native-ios/Resources/**', 'native-ios/.build/**', 'native-ios/build/**', 'mobile/www/**', 'mobile/android/**', 'mobile/ios/**']},
   js.configs.recommended,
   {
     files: ['assets/js/**/*.js'],

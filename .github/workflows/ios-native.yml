@@ -16,7 +16,7 @@ jobs:
   ios:
     name: Тесты, снимки и IPA
     runs-on: macos-26-intel  # в очереди на arm64 задачи отменялись, не дождавшись машины
-    timeout-minutes: 90
+    timeout-minutes: 105
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -101,3 +101,11 @@ jobs:
           name: strebivo-ios-screens
           path: native-ios/screens
           if-no-files-found: error
+      # та же сборка, что делает CrossCode на Windows (SwiftPM, без проекта Xcode)
+      - name: Сборка через SwiftPM
+        working-directory: native-ios
+        run: |
+          set -euo pipefail
+          node crosscode.mjs
+          swift build --triple arm64-apple-ios17.0 --sdk "$(xcrun --sdk iphoneos --show-sdk-path)"
+          test -f .build/arm64-apple-ios/debug/Strebivo

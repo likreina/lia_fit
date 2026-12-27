@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import vm from 'node:vm';
 import {bundle} from '../../native-ios/build-core.mjs';
+import {prepare} from '../../native-ios/crosscode.mjs';
 import {groups, tonOf} from '../../assets/js/core.js';
 
 // Голый контекст без DOM, crypto и structuredClone — как JavaScriptCore на iPhone
@@ -418,4 +419,16 @@ test('iPhone: «Гид» — те же тексты и поиск, что на �
     // у каждой названной схемы есть обе картинки (у «Частых вопросов» схемы нет, как на сайте)
     for (const theme of ['light', 'dark']) if (article.figure) assert.ok(existsSync(`assets/img/guide/ru/${article.figure}-m-${theme}.svg`), `нет схемы ${item.n}`);
   }
+});
+
+test('CrossCode: в Resources лежит всё, что приложение берёт из себя', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ios-res-'));
+  try {
+    await prepare(join(dir, 'Resources'));
+    const plist = await readFile(new URL('../../native-ios/Info.plist', import.meta.url), 'utf8');
+    const project = await readFile(new URL('../../native-ios/project.yml', import.meta.url), 'utf8');
+    const fonts = project.match(/UIAppFonts: \[(.+)\]/)[1].split(', ');
+    for (const file of ['core.js', 'ex', 'ru', 'AppIcon60x60@3x.png', ...fonts]) assert.ok(existsSync(join(dir, 'Resources', file)), file);
+    for (const font of fonts) assert.ok(plist.includes(`<string>${font}</string>`), font);
+  } finally { await rm(dir, {recursive: true, force: true}); }
 });
